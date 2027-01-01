@@ -32,6 +32,8 @@ encoding data names-and-labels/table-1
   An encoding defines a mapping from a scalar value sequence to a byte
 name Web.Indexes.nameOf
   An encoding defines a mapping from a scalar value sequence to a byte
+label data names-and-labels/table-1
+  #249e0ec5c8b578b0
 error-mode steps concept-encoding-run, concept-encoding-process, encode, encode-or-fail
   An error mode as used below is *"replacement"* or *"fatal"* for a decoder
 names-and-labels/requirement-1 data names-and-labels/table-1

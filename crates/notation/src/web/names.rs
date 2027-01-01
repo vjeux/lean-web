@@ -114,6 +114,16 @@ pub fn of_the_host(root: &Path) -> Result<String> {
     Ok(out)
 }
 
+/// Every name in the modules of the host, `n%"name"`, and in the one that makes the realm and its settings: algorithms, fields and enums.
+pub fn named_by_the_host(root: &Path) -> Result<BTreeSet<String>> {
+    let mut text = of_the_host(root)?;
+    let program = root.join("lean/Run/Interfaces.lean");
+    if asked::is_file(&program) {
+        text.push_str(&asked::read(&program)?);
+    }
+    Ok(text.split("n%\"").skip(1).filter_map(|rest| Some(rest.split_once('"')?.0.to_string())).collect())
+}
+
 impl<'a> Names<'a> {
     pub fn of(library: &'a Library, root: &Path) -> Result<Names<'a>> {
         let calls = in_parallel(&library.webs, |web| web.calls().with_context(|| format!("in {}", web.name)));

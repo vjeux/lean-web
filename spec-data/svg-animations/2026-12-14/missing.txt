@@ -6,8 +6,3 @@
 InitializeAnEvent: TimeEvent.initTimeEvent
 ParseSomethingAccordingToACSSGrammar: ParseAPairOfCoordinates, ParseTheNumbersOfATransform, TheRotationOnAMotionPath
 TheComputedStyleOf: TheValueWithoutAnimations
-
-# The slots that the steps of a member read of its object, and those that a definition names and steps read, that no text gives: they need an entry `fields X`, or a run stops there.
-[slots]
-TimeEvent.[[detail]]: TimeEvent.initTimeEvent, get TimeEvent.detail
-TimeEvent.[[view]]: TimeEvent.initTimeEvent, get TimeEvent.view

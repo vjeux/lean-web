@@ -434,6 +434,8 @@ clip-property/prose-2 head
   auto
 clip-property/prose-3 steps clip-property/prose-1
   #8ecaed0c792358dc
+funcdef-clip-rect steps clip-property/requirement-2
+  #8068d3833c55f667
 typedef-clip-top steps clip-property/requirement-2
   #75d65da823b4c7d9
 typedef-clip-right steps clip-property/requirement-2

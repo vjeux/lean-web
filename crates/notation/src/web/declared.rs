@@ -340,6 +340,105 @@ pub fn members_of(library: &Library, web: &Web) -> Result<BTreeMap<String, Strin
     Ok(out)
 }
 
+/// What the IDL of all texts declares and nobody has written the steps of (spec 020 FR1), by the definition that the name of the member leads to: `fetch#dom-request-destination` with
+/// `get Request.destination`. A program that comes to one stops there; one that asks for the properties of an object with a getter finds none, where no text says which there are.
+///
+/// HTML has steps for two kinds of attributes once for all of them: one that reflects a content attribute, and an event handler. These need one algorithm for each kind (`OF_ALL`).
+///
+/// These have none of their own: a constant, `[Default]` of `toJSON`, the setter of a read-only attribute, the getter of an attribute that `inherits`, the constructor of an heir of `Event`
+/// (`lean/Web/Idl/Records.lean`), the operation of a callback interface, which a script has, and `[HTMLConstructor]`, whose steps are one algorithm of HTML for all elements.
+pub fn without_steps(library: &Library, root: &Path) -> Result<BTreeMap<String, BTreeSet<String>>> {
+    // The host has some by their names.
+    let mut written: BTreeSet<String> = names::named_by_the_host(root)?;
+    for of_a_text in in_parallel(&library.webs, |web| -> Result<Vec<String>> {
+        let entries = web.sections()?.into_iter().flat_map(|section| section.entries);
+        let name = |entry: Entry| match entry.clause.items.as_slice() {
+            [Item::Algorithm(header, _)] => Some(header.name.clone()),
+            _ => None,
+        };
+        Ok(entries.filter_map(name).chain(members_of(library, web)?.into_keys()).collect())
+    }) {
+        written.extend(of_a_text?);
+    }
+    let idl = all_idl(library)?;
+    let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for (link, name, of_all) in steps_wanted(&idl) {
+        if !written.contains(&name) && of_all.is_none_or(|of_all| !written.contains(of_all)) {
+            out.entry(link).or_default().insert(of_all.map_or(name, str::to_string));
+        }
+    }
+    Ok(out)
+}
+
+/// What HTML says once for many attributes, each with the section that does: the getter and the setter of one with `[Reflect]`, or with another extended attribute that begins so, and of one whose
+/// type is that of an event handler.
+pub const OF_ALL: [(&str, &str); 2] = [
+    ("get and set of a reflected IDL attribute", "html#reflecting-content-attributes-in-idl-attributes"),
+    ("get and set of an event handler IDL attribute", "html#event-handler-idl-attributes"),
+];
+
+/// Which of the two is for an attribute.
+fn of_all(ty: &idl::Type, extended: &[idl::Extended]) -> Option<&'static str> {
+    let is_a_handler = matches!(&ty.kind, idl::Kind::Named(name) if name.ends_with("EventHandler"));
+    let which = [extended.iter().any(|one| one.name.starts_with("Reflect")), is_a_handler];
+    OF_ALL.iter().zip(which).find(|(_, is_so)| *is_so).map(|((name, _), _)| *name)
+}
+
+/// The algorithms that the members of some IDL need, by the definition that the name of each leads to. For one of `OF_ALL` it is that where nothing else is written: some have steps of their own.
+fn steps_wanted(idl: &Idl) -> Vec<(String, String, Option<&'static str>)> {
+    let has = |all: &[idl::Extended], name: &str| all.iter().any(|one| one.name == name);
+    let is_an_event = |interface: &str| {
+        std::iter::successors(Some(interface), |above| idl.parent_of(above)).any(|above| above == "Event")
+    };
+    let is_indexed = |arguments: &[idl::Argument]| {
+        arguments.first().is_some_and(|first| first.ty.kind == idl::Kind::Integer(32, false))
+    };
+    let mut out = Vec::new();
+    for part in idl.parts().filter(|part| !idl.callback_interfaces.contains_key(&part.name)) {
+        let mut before: BTreeMap<(bool, &str, bool), usize> = BTreeMap::new();
+        for member in &part.members {
+            let is_a_constructor = matches!(member.kind, MemberKind::Constructor { .. });
+            let n = before.entry((member.is_static, member.name(), is_a_constructor)).or_default();
+            let mut names = own_names(member, *n);
+            *n += 1;
+            let (of, mut shared) = (&member.of, None);
+            match &member.kind {
+                MemberKind::Attribute { name, ty, read_only, inherits } => {
+                    shared = of_all(ty, &member.extended);
+                    let which = if member.is_static { "static " } else { "" };
+                    let both = [("get", !inherits), ("set", !read_only)];
+                    let both = both.iter().filter(|(_, is_there)| *is_there);
+                    names = both.map(|(how, _)| format!("{how} {which}{of}.{name}")).collect();
+                }
+                MemberKind::Constructor { .. }
+                    if is_an_event(of) || has(&member.extended, "HTMLConstructor") =>
+                {
+                    names.clear();
+                }
+                MemberKind::Operation { .. } if has(&member.extended, "Default") => names.clear(),
+                MemberKind::Operation { arguments, special, .. } if special.as_deref() == Some("getter") => {
+                    let what = if is_indexed(arguments) { "indices" } else { "names" };
+                    names.push(format!("supported property {what} of {of}"));
+                }
+                MemberKind::Stringifier => names.push(format!("stringification behavior of {of}")),
+                MemberKind::Collection(kind) if kind == "pair iterable" => {
+                    names.push(format!("value pairs to iterate over of {of}"));
+                }
+                MemberKind::Collection(kind) if kind.ends_with("async_iterable") => {
+                    names.push(format!("get the next iteration result steps of {of}"));
+                }
+                _ => {}
+            }
+            out.extend(names.into_iter().map(|name| (member.link.clone(), name, shared)));
+        }
+        for one in part.extended.iter().filter(|one| one.name == "LegacyFactoryFunction") {
+            let named = one.values.iter().map(|name| format!("legacy factory function {name}"));
+            out.extend(named.map(|name| (one.link.clone(), name, None)));
+        }
+    }
+    out
+}
+
 /// The algorithms that a text describes for an interface or a namespace and that Web IDL's steps run with a `?` in front (`? interface.[[stringification behavior]].(O)`), by how their names begin. It
 /// runs the others, `supported property names of X`, `supported property indices of X` and `value pairs to iterate over of X`, for their value, and `after creating X` for what it does.
 const RUN: &[&str] = &[
@@ -513,181 +612,6 @@ fn slots_that_are_set(
     }
 }
 
-/// What the transcriptions of all texts say of slots: whoever asks for one text needs all, and whoever asks for many reads them once.
-pub struct AllSlots {
-    idl: Arc<Idl>,
-    /// The slots and fields that each interface and each thing is given somewhere.
-    fields: BTreeMap<String, BTreeSet<String>>,
-    /// What the steps of each algorithm read and make.
-    read: Vec<(String, Slots)>,
-}
-
-impl AllSlots {
-    pub fn of(library: &Library) -> Result<AllSlots> {
-        let mut fields: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-        for section in in_parallel(&library.webs, Web::sections) {
-            for entry in section?.iter().flat_map(|section| &section.entries) {
-                for (of, field) in fields::members_of(entry) {
-                    fields.entry(of.to_string()).or_default().insert(field.to_string());
-                }
-            }
-        }
-        for state in first_states(library)?.into_values().flatten() {
-            fields.entry(state.interface).or_default().extend(state.slots);
-        }
-        let read = in_parallel(&library.webs, |web: &Web| -> Result<Vec<(String, Slots)>> {
-            let entries = web.sections()?.into_iter().flat_map(|section| section.entries);
-            let of = |entry: Entry| {
-                let [Item::Algorithm(header, lines)] = entry.clause.items.as_slice() else { return None };
-                let mut slots = Slots::default();
-                slots.add(lines);
-                Some((header.name.clone(), slots))
-            };
-            Ok(entries.filter_map(of).collect())
-        });
-        let read = read.into_iter().collect::<Result<Vec<_>>>()?.into_iter().flatten().collect();
-        Ok(AllSlots { idl: all_idl(library)?, fields, read })
-    }
-}
-
-/// The slots that the steps of a member read of its object, and that no text says an object of that interface has (spec 020 FR1), each with the steps that read it: “_x_ has an associated …” is an
-/// entry `fields X`, and an attribute that “must return the value it was initialized to” needs one too. A run that comes to such a step stops there, for nobody made the slot. So does one that
-/// comes to what a definition of the text says that something has, and that nothing gives it: that is listed by its name alone.
-pub fn missing_slots(
-    all: &AllSlots,
-    web: &Web,
-    words: &Vocabulary,
-) -> Result<BTreeMap<String, BTreeSet<String>>> {
-    let AllSlots { idl, fields, read } = all;
-    // An interface has what its mixins and those above it have, a mixin what all of its hosts have, and steps that ask first which interface their object implements read what an heir has.
-    let has = |interface: &str, slot: &str| {
-        let (mut next, mut seen) = (vec![interface.to_string()], BTreeSet::new());
-        while let Some(name) = next.pop() {
-            if !seen.insert(name.clone()) {
-                continue;
-            }
-            if fields.get(&name).is_some_and(|all| all.contains(slot)) {
-                return true;
-            }
-            next.extend(idl.mixins_of(&name).map(str::to_string));
-            next.extend(idl.parent_of(&name).map(str::to_string));
-        }
-        false
-    };
-    let heirs_have = |interface: &str, slot: &str| {
-        fields.iter().filter(|(_, all)| all.contains(slot)).any(|(name, _)| {
-            std::iter::successors(idl.parent_of(name), |above| idl.parent_of(above))
-                .any(|above| above == interface)
-        })
-    };
-    let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for entry in web.sections()?.into_iter().flat_map(|section| section.entries) {
-        let [Item::Algorithm(header, lines)] = entry.clause.items.as_slice() else { continue };
-        if !is_a_member(&header.name) {
-            continue;
-        }
-        let Some(own) = bulk::own(&header.name, std::iter::empty()) else { continue };
-        let mut slots = BTreeSet::new();
-        slots_of_this(lines, &mut slots);
-        let hosts: Vec<&str> = idl.hosts_of(&own.interface).collect();
-        let is_there = |slot: &str| {
-            GIVEN.contains(&slot)
-                || has(&own.interface, slot)
-                || heirs_have(&own.interface, slot)
-                || !hosts.is_empty() && hosts.iter().all(|host| has(host, slot))
-        };
-        for slot in slots.into_iter().filter(|slot| !is_there(slot)) {
-            out.entry(format!("{}.[[{slot}]]", own.interface)).or_default().insert(header.name.clone());
-        }
-    }
-    // What a definition of this text says that something has at first, “has associated abort algorithms …, which is initially empty”: an entry has to say it, or the steps that make a Record have to
-    // give it, before other steps read it.
-    let mut given: BTreeSet<String> = fields.values().flatten().cloned().collect();
-    given.extend(read.iter().flat_map(|(_, slots)| slots.made.iter().cloned()));
-    let own = format!("{}#", web.name);
-    let page = web.standard()?;
-    let says_its_first_value = |id: &str| {
-        let words = page.paragraph(id).map(|text| text.trim().to_lowercase()).unwrap_or_default();
-        FIRST.iter().any(|first| words.contains(first))
-    };
-    let named: BTreeSet<&str> = words
-        .iter()
-        .filter_map(|(target, meaning)| match meaning {
-            Meaning::Member(slot) if !given.contains(slot) && !GIVEN.contains(&slot.as_str()) => {
-                Some((target.strip_prefix(&own)?, slot.as_str()))
-            }
-            _ => None,
-        })
-        .filter(|(id, _)| says_its_first_value(id))
-        .map(|(_, slot)| slot)
-        .collect();
-    for (name, slots) in read {
-        for slot in slots.read.iter().filter(|slot| named.contains(slot.as_str())) {
-            out.entry(format!("[[{slot}]]")).or_default().insert(name.clone());
-        }
-    }
-    Ok(out)
-}
-
-/// How a definition says what something is at first.
-const FIRST: &[&str] =
-    &["initially", "unless stated otherwise", "unless otherwise", "set when", "initial value", "starts out"];
-
-/// The slots and fields that some steps read, and those of the Records that they make.
-#[derive(Default)]
-struct Slots {
-    read: BTreeSet<String>,
-    made: BTreeSet<String>,
-}
-
-impl Slots {
-    fn add(&mut self, lines: &[Line]) {
-        for line in lines {
-            self.add_term(&line.step);
-            self.add(&line.body);
-        }
-    }
-
-    fn add_term(&mut self, term: &Term) {
-        match term {
-            Term::Node("field", parts) if matches!(parts.as_slice(), [_, Term::Word(_)]) => {
-                self.read.insert(parts[1].text().to_string());
-            }
-            Term::Node("record", parts) => {
-                self.made.extend(parts[1].parts().iter().map(|field| field.parts()[0].text().to_string()));
-            }
-            _ => {}
-        }
-        if let Term::Node(_, parts) | Term::List(parts) = term {
-            parts.iter().for_each(|part| self.add_term(part));
-        }
-    }
-}
-
-/// The slots that Web IDL gives every platform object, and those that its declarations bring (§2.5.11, §2.5.12, §3.7.5).
-const GIVEN: &[&str] =
-    &["Realm", "PrimaryInterface", "Prototype", "Extensible", "map entries", "set entries", "Stack"];
-
-/// The slots of _thisObject_ in some steps.
-fn slots_of_this(lines: &[Line], out: &mut BTreeSet<String>) {
-    fn of(term: &Term, out: &mut BTreeSet<String>) {
-        if let Term::Node("field", parts) = term
-            && let [Term::Node("var", object), slot] = parts.as_slice()
-            && object[0].text() == "thisObject"
-            && matches!(slot, Term::Word(_))
-        {
-            out.insert(slot.text().to_string());
-        }
-        if let Term::Node(_, parts) | Term::List(parts) = term {
-            parts.iter().for_each(|part| of(part, out));
-        }
-    }
-    for line in lines {
-        of(&line.step, out);
-        slots_of_this(&line.body, out);
-    }
-}
-
 /// What the two files of a text say.
 pub fn files(library: &Library, web: &Web) -> Result<Vec<(PathBuf, String)>> {
     let mut out = Vec::new();
@@ -761,6 +685,43 @@ pub fn module(web: &Web, namespace: &str, states: &[FirstState]) -> Result<Optio
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 020 FR1: each member of an interface needs steps, and these have none of their own: a constant, `[Default]`, an attribute that inherits its getter, one that is only read, a constructor of an
+    /// event, what a script has. An attribute that reflects, and an event handler, have what HTML says of all of them, unless they have steps of their own.
+    #[test]
+    fn a_member_needs_steps() {
+        let page = "<pre class=idl>interface A { constructor(); const long x = 1; attribute long <a href=#b>b</a>; readonly attribute long <a href=#c>c</a>; [Default] object toJSON();
+            undefined <a href=#d>d</a>(); undefined <a href=#d>d</a>(long e); static long <a href=#e>e</a>(); getter DOMString (unsigned long i); iterable&lt;DOMString, long>; stringifier;
+            [Reflect] attribute DOMString <a href=#f>f</a>; attribute EventHandler <a href=#g>ong</a>; inherit attribute long <a href=#h>h</a>; };
+            interface Event { constructor(); }; interface Talk : Event { constructor(); }; callback interface Called { undefined handle(); }; typedef long EventHandler;</pre>";
+        let page = Standard::parse(page).expect("the page reads");
+        let mut idl = Idl::default();
+        page.idl().iter().for_each(|block| idl.add(Idl::of(&idl::in_text(block, "a")).expect("it reads")));
+        let [reflected, handler] = OF_ALL.map(|(name, _)| name);
+        let wanted: Vec<(String, String, Option<&str>)> = steps_wanted(&idl);
+        let of = |link: &str, name: &str, shared| (link.to_string(), name.to_string(), shared);
+        assert_eq!(
+            wanted,
+            [
+                of("", "new A", None),
+                of("a#b", "get A.b", None),
+                of("a#b", "set A.b", None),
+                of("a#c", "get A.c", None),
+                of("a#d", "A.d", None),
+                of("a#d", "A.d#2", None),
+                of("a#e", "static A.e", None),
+                of("", "determine the value of an indexed property of A", None),
+                of("", "supported property indices of A", None),
+                of("", "value pairs to iterate over of A", None),
+                of("", "stringification behavior of A", None),
+                of("a#f", "get A.f", Some(reflected)),
+                of("a#f", "set A.f", Some(reflected)),
+                of("a#g", "get A.ong", Some(handler)),
+                of("a#g", "set A.ong", Some(handler)),
+                of("a#h", "set A.h", None),
+            ]
+        );
+    }
 
     /// spec 020 FR2: the definitions of a page's IDL are cut where one ends, whatever a comment or a string has in it, and an index at the end repeats none.
     #[test]

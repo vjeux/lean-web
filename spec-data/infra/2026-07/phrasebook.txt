@@ -1239,6 +1239,10 @@ ascii-lowercase: operation AsciiLowercase(string)
 ascii-uppercase: operation AsciiUppercase(string)
 byte-lowercase: operation ByteLowercase(sequence)
 byte-uppercase: operation ByteUppercase(sequence)
+success: value ~success~
+failure: value ~failure~
+allowed: value ~allowed~
+blocked: value ~blocked~
 string-position-variable: nothing
 code-unit-substring: nothing
 code-point-substring: nothing

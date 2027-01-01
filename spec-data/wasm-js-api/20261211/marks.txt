@@ -10,6 +10,22 @@ identified-with Web.Assembly.dataBlock, Web.Assembly.withBytes, Web.Assembly.han
   Elements of the WebAssembly store may be identified with JavaScript
 object-caches/prose-1 steps memory-object-cache
   Each agent is associated with the following ordered maps:
+table-object-cache steps memory-object-cache, initialize-a-table-object
+  #9a93ef1eca0d9188
+exported-function-cache steps memory-object-cache, a-new-exported-function
+  #4837c286c237c6b3
+exported-struct-cache steps memory-object-cache, a-new-exported-gc-object
+  #ca36e46b68c46a92
+exported-array-cache steps memory-object-cache, a-new-exported-gc-object
+  #12ee446595b9d8e8
+global-object-cache steps memory-object-cache, initialize-a-global-object
+  #af687641324a995f
+tag-object-cache steps memory-object-cache, initialize-a-tag-object
+  #638c84ded28fd024
+exception-object-cache steps memory-object-cache, initialize-an-exception-object
+  #650f7546b39a10a1
+host-value-cache steps memory-object-cache, towebassemblyvalue
+  #31f9495f7751d79e
 webassembly-namespace/prose-1 steps construct-a-webassembly-module-object, dom-module-module
   A `Module` object represents a single WebAssembly module. Each `Module`
 webassembly-namespace/prose-2 steps construct-a-webassembly-module-object, dom-module-module

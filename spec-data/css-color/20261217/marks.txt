@@ -196,6 +196,8 @@ hue-syntax/prose-1 reader
   Hue is represented as an angle of the color circle (the rainbow, twisted
 hue-syntax/prose-4 reader
   <hue> components are the most common components to become powerless; any
+missing-color-component steps prepare-a-color-col1-for-conversion
+  #5df6c9c462d721fa
 missing/prose-1 reader
   In this specification, this happens automatically due to hue-based
 valdef-color-none steps serializing-lab-lch/requirement-3
@@ -906,6 +908,8 @@ HTML-compatible-serialization-of-srgb/prose-3 steps HTML-compatible-serializatio
   #881d2cfec130ee93
 HTML-compatible-serialization-of-srgb/prose-4 steps HTML-compatible-serialization-of-srgb/prose-1
   #54b68282a56d9191
+color-serialization-html-compatible-serialization-is-requested steps HTML-compatible-serialization-of-srgb/prose-1
+  #55a68aa0f07e429f
 HTML-compatible-serialization-of-srgb/prose-5 steps HTML-compatible-serialization-of-srgb/prose-6
   #2cb7bd4832821ad2
 css-serialization-of-srgb/prose-3 steps css-serialization-of-srgb/prose-1

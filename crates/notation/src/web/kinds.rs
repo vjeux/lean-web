@@ -80,6 +80,43 @@ fn arguments_of(idl: &Idl, member: &idl::Member) -> Vec<(String, Ty)> {
     }
 }
 
+/// What the steps of a member have to give, so that Web IDL's steps make a value of the language of it that is one of its type (§3.2, `ConvertToJavaScript` of `spec-data/webidl/`). None for a constructor, whose
+/// object is there before its steps, and for a type that everything can be of.
+fn wanted_of(idl: &Idl, member: &idl::Member, is_a_getter: bool) -> Option<Ty> {
+    match &member.kind {
+        MemberKind::Operation { returns, special, .. } if special.as_deref() != Some("deleter") => {
+            result_of(idl, returns, 0)
+        }
+        MemberKind::Attribute { ty, .. } if is_a_getter => result_of(idl, ty, 0),
+        _ => None,
+    }
+}
+
+fn result_of(idl: &Idl, ty: &Type, depth: usize) -> Option<Ty> {
+    let inner = |ty: &Type| result_of(idl, ty, depth + 1);
+    if depth > 12 {
+        return None;
+    }
+    match &ty.kind {
+        IdlKind::Plain(name) if name == "undefined" || name == "any" => None,
+        // It takes a mathematical value for an integer, and either for the others.
+        IdlKind::Float(..) => Some(Ty::All(kinds::MATH | kinds::NUMBER)),
+        IdlKind::Nullable(of) => Some(Ty::Either(vec![Ty::All(kinds::NULL), inner(of)?])),
+        IdlKind::Union(all) => Some(Ty::Either(all.iter().map(inner).collect::<Option<_>>()?)),
+        // The array itself, which a page gets each time.
+        IdlKind::Of(name, _) if name == "FrozenArray" || name == "ObservableArray" => {
+            Some(Ty::All(kinds::OBJECT))
+        }
+        IdlKind::Named(name) if idl.typedefs.contains_key(name) => inner(&idl.typedefs[name]),
+        _ => match of_idl(idl, ty, depth) {
+            Ty::Any => None,
+            // Null goes to the page as it is, whether the IDL has a `?` there or not.
+            Ty::Object(name) => Some(Ty::Either(vec![Ty::All(kinds::NULL), Ty::Object(name)])),
+            wanted => Some(wanted),
+        },
+    }
+}
+
 /// What the parameters of a member's steps get (`lean/Web/Idl/Bindings.lean`, `given`).
 fn given(params: &[(Interned, Mode)], arguments: &[(String, Ty)], object: Option<Ty>) -> Vec<Option<Ty>> {
     let is_an_argument = |name: &str| arguments.iter().any(|(one, _)| one == name);
@@ -128,6 +165,7 @@ fn add_steps(
         let algorithm = Algorithm {
             text,
             given,
+            wanted: None,
             params,
             wraps: program::returns_completion(&header),
             steps: reader.steps(steps),
@@ -199,7 +237,8 @@ pub fn world(library: &Library) -> Result<World> {
         world.results.insert(name, Ty::All(*bits));
     }
     world.taken = Taken::of(&asked::read(Path::new(prims::TABLE))?)?;
-    world.names = names_of_fields(library, &world, &reader)?;
+    world.names = fields::given(library, Path::new("."))?;
+    world.names.extend(world.above.keys());
     for (target, meaning) in vocabulary(library)?.iter() {
         if let (Meaning::Member(name), Some((text, _))) = (meaning, target.split_once('#')) {
             world.defined.entry(head(name)).or_default().insert(head(text));
@@ -248,7 +287,14 @@ fn add_interfaces(world: &mut World, idl: &Idl, others: &BTreeMap<String, String
                 let Some(algorithm) = world.algorithms.get_mut(algorithm) else { continue };
                 // A constructor's object is made before its steps run.
                 let object = (!member.is_static).then_some(Ty::Object(of));
-                let arguments = if name.starts_with("get ") { &[] } else { arguments.as_slice() };
+                let is_a_getter = name.starts_with("get ");
+                // The setter of an indexed property has the getter's name with other words in front of it.
+                if let Some(wanted) =
+                    wanted_of(idl, member, is_a_getter).filter(|_| !name.starts_with("set "))
+                {
+                    algorithm.wanted = Some(flow::either(algorithm.wanted.take(), wanted));
+                }
+                let arguments = if is_a_getter { &[] } else { arguments.as_slice() };
                 for (at, ty) in given(&algorithm.params, arguments, object).into_iter().enumerate() {
                     if let Some(ty) = ty {
                         algorithm.given[at] = Some(flow::either(algorithm.given[at].take(), ty));
@@ -268,49 +314,6 @@ fn add_interfaces(world: &mut World, idl: &Idl, others: &BTreeMap<String, String
             algorithm.given[0] = Some(Ty::Object(of));
         }
     }
-}
-
-/// The names of all fields and slots that something gives a value: a step that makes a Record or sets a field, a text that says that something has it, ECMA-262, and the modules of the host.
-fn names_of_fields(library: &Library, world: &World, reader: &Reader) -> Result<BTreeSet<Interned>> {
-    let mut known: BTreeSet<Interned> = reader.given.clone();
-    known.extend(world.fields.values().flat_map(BTreeMap::keys));
-    known.extend(world.above.keys());
-    let language = library.versions.version("ecma262")?;
-    let language = Edition::new(language, &library.versions.directory("ecma262")?);
-    for part in language.read()? {
-        for item in part.clauses.iter().flat_map(|clause| &clause.items) {
-            match item {
-                Item::Members(members) => {
-                    let name = |one: &Term| Some(head(one.parts().first()?.parts().first()?.text()));
-                    known.extend(members.all.iter().filter_map(name));
-                }
-                Item::Algorithm(_, lines) | Item::Rule(_, lines) => {
-                    let mut steps = Vec::new();
-                    crate::layout::all_steps(lines, &mut steps);
-                    steps.iter().for_each(|term| fields_in(term, &mut known));
-                }
-                _ => {}
-            }
-        }
-    }
-    // `n%"name"` in a module of the host, and in the one that makes the realm and its settings.
-    let mut text = names::of_the_host(Path::new("."))?;
-    let program = Path::new("lean/Run/Interfaces.lean");
-    if asked::is_file(program) {
-        text.push_str(&asked::read(program)?);
-    }
-    known.extend(text.split("n%\"").skip(1).filter_map(|rest| Some(head(rest.split_once('"')?.0))));
-    Ok(known)
-}
-
-/// The names of fields in a term.
-fn fields_in(term: &Term, out: &mut BTreeSet<Interned>) {
-    match term {
-        Term::Node("field" | "hasfield" | "hasslot", parts) => drop(out.insert(head(parts[1].text()))),
-        Term::Node("fieldname" | "init", parts) => drop(out.insert(head(parts[0].text()))),
-        _ => {}
-    }
-    term.parts().iter().for_each(|part| fields_in(part, out));
 }
 
 /// What stops in a text, by the doubt, the rule and what is wrong.
@@ -657,7 +660,12 @@ mod tests {
     /// A world with one text, `a`: its algorithms, what its entries `fields X` say that something has, and its IDL.
     fn small(notation: &str, idl: &str) -> World {
         let book = Phrasebook::parse(BOOK).expect("the phrasebook reads");
-        let clauses = file::parse(notation).expect("the notation reads");
+        let mut clauses = file::parse(notation).expect("the notation reads");
+        for item in clauses.iter_mut().flat_map(|clause| &mut clause.items) {
+            if let Item::Algorithm(_, lines) = item {
+                ends::return_at_the_end(lines);
+            }
+        }
         let mut world = World::default();
         let mut reader = Reader::default();
         for clause in &clauses {
@@ -828,6 +836,92 @@ mod tests {
             steps("Up.d(thisObject, x)", "return x.[[mixed]]"),
             ["Up.d: stops: a field that it hasn't: [[mixed]]"]
         );
+    }
+
+    /// spec 020 FR1: what the steps of a member give has to be a value of the type that its IDL says. “Return” without a value gives ~unused~, and so does the end of the steps: a page would get that. Four members of
+    /// DOM's `TreeWalker` did it, whose steps only perform another algorithm.
+    #[test]
+    fn a_member_gives_what_its_idl_says() {
+        let idl = "interface A { A? b(); undefined c(); any d(); attribute unrestricted double e; readonly attribute FrozenArray<A> f; (A or DOMString) g(); long h(); A i(); getter A (unsigned long j); };";
+        let result = |header: &str, lines: &str| {
+            let own = format!("clause s\n\n  operation {header}\n    {}\n", lines.replace('\n', "\n    "));
+            let all = listed_of(&own, idl);
+            let told = |line: &String| line.contains("another result");
+            all.iter().filter(|line| told(line)).count()
+        };
+        // No “return”, one without a value, and values of another kind.
+        for (header, lines) in [
+            ("A.b(thisObject)", "perform A.c(thisObject)"),
+            ("A.b(thisObject)", "return true"),
+            ("get A.e(thisObject)", "return \"1\""),
+            ("get A.f(thisObject)", "return « thisObject »"),
+            ("A.g(thisObject)", "return 1"),
+            ("A.h(thisObject)", "if thisObject is null then return 1\nreturn ~unused~"),
+            ("determine the value of an indexed property of A(thisObject, j)", "return « »"),
+        ] {
+            assert_eq!(result(header, lines), 1, "{header}: {lines}");
+        }
+        for (header, lines) in [
+            ("A.b(thisObject)", "if thisObject is null then return null\nreturn thisObject"),
+            // It is for a page to see.
+            ("A.b(thisObject)", "return ThrowCompletion(1)"),
+            ("A.c(thisObject)", "set thisObject = 1"),
+            ("A.d(thisObject)", "set thisObject = 1"),
+            ("get A.e(thisObject)", "return 1"),
+            ("set A.e(thisObject, value)", "set value = 1"),
+            ("A.g(thisObject)", "return \"a\""),
+            // A mixin of SVG 2 gives null without a `?` in its IDL: a page gets null.
+            ("A.i(thisObject)", "return null"),
+            // Nobody comes behind the last of these cases, as DOM's `nodeType` has them.
+            ("A.h(thisObject)", "if thisObject is an Object with slot [[A]] then return 1"),
+        ] {
+            assert_eq!(result(header, lines), 0, "{header}: {lines}");
+        }
+    }
+
+    /// spec 020 FR1: a condition takes values of its own kinds, as a primitive does, and some have one name for both. A wrong one is found in each place where a condition can have one, by the kinds that the
+    /// machine takes there; where Infra says what the words of a condition mean, in its operation, with whoever asks.
+    #[test]
+    fn a_condition_takes_its_kinds_too() {
+        let asks = |condition: &str| {
+            format!(
+                "A(x)\n  if {condition} then return 1\n  return Record {{ [[a]]: x, [[b]]: Record {{ [[c]]: 1 }} }}"
+            )
+        };
+        for (condition, about) in [
+            ("#startsWith(\"a\", null)", "another kind: #startsWith"),
+            ("#startsWith(1, \"a\")", "another kind: #startsWith"),
+            ("#isEven(\"2\")", "another kind: #isEven"),
+            ("#isValidUtf8(\"a\")", "another kind: #isValidUtf8"),
+            // A primitive in a condition.
+            ("#stringLength(1) is 2", "another kind: #stringLength"),
+            ("1 < \"a\"", "another kind: a comparison"),
+            ("some one in 1 satisfies (one is 2)", "no List: a search"),
+            ("null has field [[a]]", "a field of something that has none: [[a]]"),
+            ("Record { [[c]]: 1 }.[[a]] is 1", "a field that it hasn't: [[a]]"),
+        ] {
+            // By itself, behind another one, and turned around.
+            for condition in
+                [condition.to_string(), format!("x is 3 or {condition}"), format!("not ({condition})")]
+            {
+                assert_eq!(of(&asks(&condition)), [format!("A: stops: {about}")], "{condition}");
+            }
+        }
+        // Infra's operations, and somebody who asks them right.
+        let infra = "\n\nHasNoItems(things)\n  if #isEmpty(things) then return true else return false\n\n\
+                     IsAnItemOf(item, things)\n  if things contains item then return true else return false\n\n\
+                     B()\n  if #isEmpty(« ») or « 1 » contains 1 then return 1 else return 2";
+        for (condition, found) in [
+            ("#isEmpty(1)", "HasNoItems: may stop: another kind: #isEmpty, from A"),
+            ("null contains 1", "IsAnItemOf: may stop: no List: a search, from A"),
+        ] {
+            assert_eq!(of(&(asks(condition) + infra)), [found], "{condition}");
+        }
+        for condition in
+            ["#isEmpty(\"\")", "« x » contains 1", "#startsWith(\"a\", \"\")", "#isEven(2)", "1 < 2"]
+        {
+            assert_eq!(of(&(asks(condition) + infra)), [""; 0], "{condition}");
+        }
     }
 
     /// spec 020 FR1: a list has no line about what does not stop any more, and none about more runs than stop; its first line stays, and with nothing left there is no list.

@@ -24,6 +24,10 @@ values/prose-2 text css-cascade-5#defaulting-keywords
   In addition to the property-specific values listed in their definitions,
 definitions/prose-1 head
   When used in this specification, terms have the meanings assigned in this
+filter-primitive data filter-effects-elements
+  #df89eacc5427463c
+pass-through-filter steps feColorMatrixElement/requirement-1
+  #8864a5d7003220ed
 definitions/prose-3 head
   #224f4852de77547c
 FilterProperty/prose-1 head
@@ -202,6 +206,8 @@ FilterPrimitiveTree/prose-2 reader
   A filter chain is one possible filter structure that can also be
 primary-filter-primitive-tree steps FilterPrimitiveTree/requirement-1
   #f082e9da9923d3e6
+filter-primitive-subregion steps FilterPrimitiveSubRegion/prose-1, FilterPrimitiveSubRegion/prose-4
+  #52932724c5ed3081
 FilterPrimitiveSubRegion/prose-3 steps FilterEffectsRegion/prose-10
   #f825886013e60132
 FilterPrimitiveSubRegion/prose-5 steps FilterEffectsRegion/prose-10
@@ -652,8 +658,12 @@ feTurbulenceElement/requirement-2 steps feTurbulenceElement/prose-1
   #60d928fa4da9d793
 ColorInterpolationFiltersProperty/prose-1 head
   The description of the color-interpolation-filters property is as
+valdef-color-interpolation-filters-srgb steps FilterPrimitivesOverviewIntro/prose-4
+  #8f026a199c229fd5
 ColorInterpolationFiltersProperty/requirement-1 steps FilterPrimitivesOverviewIntro/prose-4
   #69fada2bf13800ef
+valdef-color-interpolation-filters-linearrgb steps FilterPrimitivesOverviewIntro/prose-4
+  #7a13c6e840378d33
 ColorInterpolationFiltersProperty/requirement-2 steps FilterPrimitivesOverviewIntro/prose-4
   #ebf7d6d81e48b6fb
 ColorInterpolationFiltersProperty/prose-3 steps FilterPrimitivesOverviewIntro/prose-4

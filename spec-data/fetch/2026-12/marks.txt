@@ -328,6 +328,8 @@ dom-permissionspolicy-deferred-fetch steps available-deferred-fetch-quota
   This specification defines a policy-controlled feature identified by the
 dom-permissionspolicy-deferred-fetch-minimal steps available-deferred-fetch-quota
   This specification defines a policy-controlled feature identified by the
+headers-guard steps concept-headers-guard
+  #5c27a25717428275
 body-mixin/prose-1 reader
   The above is a rough approximation of what is needed for
 request-class/prose-1 steps concept-body-body

@@ -14,6 +14,7 @@
 //! notation web lists                      the same, and write `missing.txt`
 //! notation web stops [<standard> …]       which steps no run gets past, as far as they show it, and what comes there;
 //!                                         `web stops values <operation> …`: what an operation gets and gives
+//! notation web members [<standard> …]     the members of the interfaces that nobody has written the steps of
 //! notation web passed <standard> …       the wordings with a link that nothing in their meaning calls, for
 //!                                         `passed-over.txt`
 //! notation web beside <standard> <file> …  committed files with the standard's words beside every step, for
@@ -91,6 +92,7 @@ use crate::corrections::{self, Correction};
 use crate::coverage::{self, Unit};
 use crate::edition::{self, Edition, Transcribed};
 use crate::file::{self, Clause, Header, Item, Kind};
+use crate::flow::value::Name as Interned;
 use crate::idl_grammar;
 use crate::indexes;
 use crate::layers;
@@ -297,6 +299,8 @@ struct Library<'a> {
     /// What each text declares in the syntax of its time and nobody declares otherwise, by its name.
     of_their_time: OnceLock<BTreeMap<String, Idl>>,
     language: OnceLock<Vec<Header>>,
+    /// The names of the fields that ECMA-262 has: those that a clause lists, and those in its steps.
+    fields_of_the_language: OnceLock<BTreeSet<Interned>>,
     /// The headers of the texts that came after ECMA-262's edition.
     later: OnceLock<Vec<Header>>,
     /// Which units of ECMA-262 define what the texts call of it.
@@ -426,6 +430,7 @@ impl<'a> Library<'a> {
             idl,
             of_their_time: OnceLock::new(),
             language,
+            fields_of_the_language: OnceLock::new(),
             later: OnceLock::new(),
             defined: OnceLock::new(),
             headers: vec![],
@@ -467,6 +472,17 @@ impl<'a> Library<'a> {
             self.language.get_or_init(|| headers);
         }
         Ok(self.language.get().expect("just set"))
+    }
+
+    /// The names of the fields that ECMA-262 has.
+    fn fields_of_the_language(&self) -> Result<&BTreeSet<Interned>> {
+        if self.fields_of_the_language.get().is_none() {
+            let edition =
+                Edition::new(self.versions.version("ecma262")?, &self.versions.directory("ecma262")?);
+            let names = fields::names_in(&edition.read()?);
+            self.fields_of_the_language.get_or_init(|| names);
+        }
+        Ok(self.fields_of_the_language.get().expect("just set"))
     }
 
     /// Those of the texts that came after the edition, the draft of the next one and TC39's proposals, for what a program with them calls.
@@ -665,6 +681,16 @@ fn execute(library: &Library, command: &str, names: &[&str]) -> Result<bool> {
     }
     if *command == "stops" {
         return kinds::stops(library, names);
+    }
+    if *command == "members" {
+        // `web members [<text> …]`: those of the interfaces that nobody has written the steps of, by the definition that the name leads to.
+        for (link, all) in declared::without_steps(library, Path::new("."))? {
+            let text = link.split('#').next().unwrap_or_default();
+            if names.is_empty() || names.contains(&text) {
+                println!("{link}\t{}", all.into_iter().collect::<Vec<_>>().join(", "));
+            }
+        }
+        return Ok(true);
     }
     if *command == "loose" {
         return loose(library, names).map(|()| true);
@@ -3344,7 +3370,6 @@ fn stops(lines: &[Line], place: &str, found: &mut Found) {
 struct Lists {
     steps: String,
     operations: String,
-    slots: String,
     words: String,
     begun: String,
 }
@@ -3355,9 +3380,6 @@ impl Lists {
          # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.\n";
     /// What stands in front of the aliases that a text begins with “Set”, which are not missing.
     const BEGUN: &str = "# The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.\n";
-    /// What stands in front of the slots that nobody makes.
-    const SLOTS: &str = "# The slots that the steps of a member read of its object, and those that a definition names and steps read, that no text gives: they need an entry `fields X`, or a run stops there.\n";
-
     fn add(&mut self, entry: &Entry, found: &Found) {
         let [Item::Algorithm(header, lines)] = entry.clause.items.as_slice() else { return };
         let name = &header.name;
@@ -3383,30 +3405,17 @@ impl Lists {
         }
     }
 
-    /// The slots of a member's object that no text says it has.
-    fn add_slots(&mut self, slots: &BTreeMap<String, BTreeSet<String>>) {
-        for (slot, readers) in slots {
-            let readers = readers.iter().map(String::as_str).collect::<Vec<_>>().join(", ");
-            self.slots.push_str(&format!("{slot}: {readers}\n"));
-        }
-    }
-
     /// The file with its text.
     fn file(&self, data: &Path) -> (PathBuf, String) {
         let mut out = Lists::HEAD.to_string();
         let parts = [
             ("steps", &self.steps),
             ("operations", &self.operations),
-            ("slots", &self.slots),
             ("words", &self.words),
             ("begun with set", &self.begun),
         ];
         for (name, lines) in parts.into_iter().filter(|(_, lines)| !lines.is_empty()) {
-            let says = match name {
-                "begun with set" => Lists::BEGUN,
-                "slots" => Lists::SLOTS,
-                _ => "",
-            };
+            let says = if name == "begun with set" { Lists::BEGUN } else { "" };
             out += &format!("\n{says}[{name}]\n{lines}");
         }
         (data.join("missing.txt"), out)
@@ -3498,18 +3507,12 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
         }
     }
     // What needs nothing of each other goes beside each other. The operations that nobody calls need the words and the names.
-    let (words, defined, calls, slots) = std::thread::scope(|scope| {
+    let (words, defined, calls) = std::thread::scope(|scope| {
         let words = scope.spawn(|| vocabulary(library));
         let calls = scope.spawn(|| Calls::of(library));
-        let slots = scope.spawn(|| declared::AllSlots::of(library));
         let defined = names::Names::of(library, Path::new("."));
         let ended = "no thread ends early";
-        anyhow::Ok((
-            words.join().expect(ended)?,
-            defined?,
-            calls.join().expect(ended)?,
-            slots.join().expect(ended)?,
-        ))
+        anyhow::Ok((words.join().expect(ended)?, defined?, calls.join().expect(ended)?))
     })?;
     let uncalled = defined.uncalled(library)?;
     let idl = all_idl(library)?;
@@ -3522,7 +3525,7 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
     }
     let texts: Vec<&Web> = texts.into_iter().filter(|web| library::is_transcribed(&web.data)).collect();
     // Beside each other: whoever asks for one text waits for the reading of all, and with this for no more when they ask for all.
-    let read = Compared { library, words, defined, uncalled, calls, slots, idl };
+    let read = Compared { library, words, defined, uncalled, calls, idl };
     // Which steps no run gets past is one question about all texts together, and goes beside those about each.
     let held = std::thread::scope(|scope| -> Result<_> {
         let is_asked = matches!(what, Show::Wrong | Show::Lists);
@@ -3555,14 +3558,13 @@ struct Compared<'a> {
     defined: names::Names<'a>,
     uncalled: BTreeMap<&'a str, Vec<names::Uncalled>>,
     calls: Calls<'a>,
-    slots: declared::AllSlots,
     idl: Arc<Idl>,
 }
 
 impl Compared<'_> {
     /// Every committed file of a text against its standard: what there is to say, and how much of that is to be repaired.
     fn check(&self, web: &Web, what: Show) -> Result<(String, usize)> {
-        let Compared { library, words, defined, uncalled, calls, slots, idl } = self;
+        let Compared { library, words, defined, uncalled, calls, idl } = self;
         let (mut out, mut wrong) = (String::new(), 0);
         macro_rules! say {
             ($($what:tt)*) => {{ let _ = writeln!(out, $($what)*); }};
@@ -3622,9 +3624,6 @@ impl Compared<'_> {
         calls.iter().chain(&callers).for_each(|message| say!("{name}: {message}"));
         wrong += all.wrong.len() + calls.len() + callers.len();
         lists.add_missing(defined, web);
-        if page.is_some() {
-            lists.add_slots(&declared::missing_slots(slots, web, words)?);
-        }
         let mut files = vec![lists.file(&web.data)];
         if page.is_some() {
             for message in declared::wrong_arguments(library, web)? {

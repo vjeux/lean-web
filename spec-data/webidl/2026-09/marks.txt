@@ -106,6 +106,8 @@ dfn-member Web.Idl.Member, Web.Idl.membersOf
   Interfaces, interface mixins, and namespaces are specifications of a set
 this steps dfn-attribute-getter, dfn-attribute-setter, dfn-create-operation-function, create-an-interface-object
   The constructor steps, getter steps, setter steps, and method steps for
+the-given-value steps dfn-attribute-setter
+  #2f6d105f2bd3e687
 idl-members/prose-1 head
   Interfaces, interface mixins, callback interfaces and namespaces each
 idl-members/table-1 data idl-grammar
@@ -164,6 +166,8 @@ idl-attributes/prose-1 steps define-the-regular-attributes
   regular attributes, which are those used to declare that objects
 idl-attributes/prose-2 steps define-the-static-attributes
   static attributes, which are used to declare attributes that are not
+dfn-regular-attribute Web.Idl.memberOf, Web.Idl.Rules.isStatic
+  #6146251a5991526c
 getter-steps steps dfn-attribute-getter
   The getter steps of an attribute _attr_ should be introduced using text
 setter-steps steps dfn-attribute-setter
@@ -204,6 +208,8 @@ idl-operations/prose-2 steps LegacyPlatformObjectGetOwnProperty, js-stringifier/
   special operations, which are used to declare special behavior on objects
 idl-operations/prose-3 steps define-the-static-operations
   static operations, which are used to declare operations that are not
+dfn-regular-operation Web.Idl.memberOf, Web.Idl.Rules.isStatic
+  #96d396b56dbafb45
 idl-operations/requirement-1 Web.Idl.Rules.operationsWithoutANameAreSpecial
   If an operation has no identifier, then it must be declared to be a
 idl-operations/requirement-2 Web.Idl.Rules.operationsHaveTheirOwnNames
@@ -348,6 +354,8 @@ dfn-static-operation Web.Idl.memberOf, Web.Idl.Rules.isStatic
   Static attributes and static operations are ones that are not associated
 idl-static-attributes-and-operations/prose-1 reader
   It is language binding specific whether it is possible to invoke a static
+dfn-overloaded steps compute-the-effective-overload-set, dfn-overload-resolution-algorithm
+  #406881ce08469396
 idl-overloading/requirement-1 Web.Idl.Rules.overloadsAgreeOnPromises
   A set of overloaded operations must either:
 idl-overloading/prose-1 Web.Idl.Rules.overloadsAgreeOnPromises
@@ -386,6 +394,10 @@ idl-overloading/prose-15 reader
   An effective overload set is used, among other things, to determine
 idl-overloading/prose-16 steps compute-the-effective-overload-set
   The items of an effective overload set are tuples of the form (callable,
+effective-overload-set-tuple-callable steps compute-the-effective-overload-set
+  #a43d8c1920d11446
+type-list steps compute-the-effective-overload-set
+  #744c1f6a392ab812
 idl-overloading/requirement-3 steps compute-the-effective-overload-set
   Each tuple represents an allowable invocation of the operation,
 idl-overloading/requirement-4 steps compute-the-effective-overload-set
@@ -426,6 +438,10 @@ dfn-async-iterable-declaration Web.Idl.MemberKind.asyncIterable, Web.Idl.memberO
   An interface can be declared to be asynchronously iterable by using an
 idl-async-iterable-declaration/prose-1 steps define-the-asynchronous-iteration-methods
   Objects that implement an interface that is declared to be asynchronously
+value-asynchronously-iterable-declaration Web.Idl.MemberKind.asyncIterable, Web.Idl.memberOf
+  #9a98744c5c838cd7
+pair-asynchronously-iterable-declaration Web.Idl.MemberKind.asyncIterable, Web.Idl.memberOf
+  #9a98744c5c838cd7
 idl-async-iterable-declaration/requirement-1 Web.Idl.Rules.asyncIterableArgumentsAreOptional
   If given, an asynchronously iterable declaration's arguments (matching
 dfn-get-the-next-iteration-result steps js-asynchronous-iterator-prototype-object
@@ -902,6 +918,8 @@ idl-observable-array/requirement-3 steps observable-array-attribute-set-an-index
   Both of these algorithms are optional, and if not provided, the default
 idl-observable-array/prose-3 steps observable-array-exotic-object-set-the-indexed-value
   Note that when JavaScript code sets an existing index to a new value,
+observable-array-attribute-backing-list steps js-observable-array
+  #6d9f81f0f662c97d
 idl-observable-array/prose-4 data idl-grammar
   There is no way to represent a constant observable array value in IDL.
 dfn-extended-attribute Web.Idl.Extended, Web.Idl.extendedOf, Web.Idl.Rules.places
@@ -1444,6 +1462,8 @@ js-default-asynchronous-iterator-object/prose-1 steps dfn-default-asynchronous-i
   A default asynchronous iterator object has internal values:
 js-asynchronous-iterator-prototype-object/prose-1 steps js-asynchronous-iterator-prototype-object
   The class string of an asynchronous iterator prototype object for a given
+dfn-map-size-getter steps js-map-size/1
+  #f41a8ceeaa270599
 js-map-entries/prose-1 steps js-map-entries
   The property has attributes { [[Writable]]: true, [[Enumerable]]: true,
 js-map-keys/prose-1 steps js-map-keys
@@ -1468,6 +1488,8 @@ js-map-clear/prose-1 steps js-map-clear
   The property has attributes { [[Writable]]: true, [[Enumerable]]: true,
 js-map-clear/requirement-2 out it says how standards are to be written
   If the interface does declare a `clear` method, it must preserve the map
+dfn-set-size-getter steps js-set-size/1
+  #78c4ad67ff4a494f
 js-set-entries/prose-1 steps js-set-entries
   The property has attributes { [[Writable]]: true, [[Enumerable]]: true,
 js-set-values/prose-1 steps js-set-values
@@ -1622,9 +1644,15 @@ conformance/prose-2 reader
   This specification depends on the Infra Standard.
 conformance/prose-3 head
   The following conformance classes are defined by this specification:
+dfn-conforming-set-of-idl-fragments head
+  #e7a7d49cf7633302
 conformance/requirement-1 Web.Idl.Rules.isConforming, Web.Idl.Rules.criteria
   A set of IDL fragments is considered to be a conforming set of IDL
+dfn-conforming-implementation head
+  #01419ebb5c8c1bc7
 conformance/requirement-2 reader
   A user agent is considered to be a conforming implementation relative to
+dfn-conforming-javascript-implementation head
+  #861ab1d01458d394
 conformance/requirement-3 reader
   A user agent is considered to be a conforming JavaScript implementation

@@ -8,7 +8,3 @@ Language: IsAGlyphFor
 ParseSomethingAccordingToACSSGrammar: TheFamilyOfAFontFace, TheFontNumberOf
 TheFirstAvailableFontOf: TheBaselineByTheScriptOf
 TheInstalledFontNamed: TheLocalFontOf
-
-# The slots that the steps of a member read of its object, and those that a definition names and steps read, that no text gives: they need an entry `fields X`, or a run stops there.
-[slots]
-SVGZoomAndPan.[[view]]: get SVGZoomAndPan.zoomAndPan

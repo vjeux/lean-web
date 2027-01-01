@@ -7,6 +7,8 @@
 
 use super::*;
 use crate::file::Members;
+use crate::flow::value::Name as Interned;
+use crate::term::head;
 use crate::vocabulary::Meaning;
 use notation::whatwg::{DEFINES, Other};
 
@@ -50,12 +52,7 @@ pub fn member_of(entry: &Entry) -> Option<(&str, &str, &Term)> {
     Some((&members.of, name.parts().first()?.text(), kind))
 }
 
-/// Everything that an entry says that something has, each with whose it is. One of our own can have several, where a text lists them: “Each `Module` object has the following internal slots:”.
-pub fn members_of(entry: &Entry) -> Vec<(&str, &str)> {
-    all_members_of(entry).into_iter().map(|(of, name, _)| (of, name)).collect()
-}
-
-/// The same, with what each holds.
+/// Everything that an entry says that something has, each with whose it is and what it holds. One of our own can have several, where a text lists them: “Each `Module` object has the following internal slots:”.
 pub fn all_members_of(entry: &Entry) -> Vec<(&str, &str, &Term)> {
     let mut out = Vec::new();
     for item in &entry.clause.items {
@@ -69,6 +66,85 @@ pub fn all_members_of(entry: &Entry) -> Vec<(&str, &str, &Term)> {
         }
     }
     out
+}
+
+/// The names of all fields and slots that something gives a value: a text that says that something has it, a step that makes a Record or sets a field, ECMA-262, and the modules of the host. What none of
+/// them names is a word that means a field which nothing has.
+pub fn given(library: &Library, root: &Path) -> Result<BTreeSet<Interned>> {
+    let mut known: BTreeSet<Interned> = BTreeSet::new();
+    for of_a_text in in_parallel(&library.webs, |web| given_in(&web.corrected()?)) {
+        known.extend(of_a_text?);
+    }
+    known.extend(library.fields_of_the_language()?);
+    known.extend(names::named_by_the_host(root)?.iter().map(|name| head(name)));
+    Ok(known)
+}
+
+/// The names of the fields that some parts have at all, whether their steps give them or read them.
+pub fn names_in(parts: &[Transcribed]) -> BTreeSet<Interned> {
+    let mut out = BTreeSet::new();
+    for item in parts.iter().flat_map(|part| &part.clauses).flat_map(|clause| &clause.items) {
+        match item {
+            Item::Members(members) => out.extend(named_in(members)),
+            Item::Algorithm(_, lines) | Item::Rule(_, lines) => {
+                let mut steps = Vec::new();
+                crate::layout::all_steps(lines, &mut steps);
+                steps.iter().for_each(|term| fields_in(term, &mut out));
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The same of some parts alone: what their entries say that something has, and what their steps give.
+pub fn given_in(parts: &[Transcribed]) -> Result<BTreeSet<Interned>> {
+    let mut out = BTreeSet::new();
+    for item in parts.iter().flat_map(|part| &part.clauses).flat_map(|clause| &clause.items) {
+        // A row of a table is a Record with the headings as its fields, and a cell can have one.
+        if let Some(table) = item.table() {
+            out.extend(table.columns.iter().map(|name| head(name)));
+            table.rows.iter().for_each(|row| fields_given(row, &mut out));
+        }
+        match item {
+            Item::Members(members) => out.extend(named_in(members)),
+            Item::Algorithm(_, lines) | Item::Rule(_, lines) => {
+                let mut steps = Vec::new();
+                crate::layout::all_steps(lines, &mut steps);
+                steps.iter().for_each(|term| fields_given(term, &mut out));
+            }
+            _ => {}
+        }
+    }
+    Ok(out)
+}
+
+fn named_in(members: &Members) -> impl Iterator<Item = Interned> {
+    members.all.iter().filter_map(|one| Some(head(one.parts().first()?.parts().first()?.text())))
+}
+
+/// The names of the fields that a step gives a value: those of the Records that it makes, and one that it sets.
+fn fields_given(term: &Term, out: &mut BTreeSet<Interned>) {
+    match term {
+        Term::Node("init", parts) => drop(out.insert(head(parts[0].text()))),
+        Term::Node("set", parts) => {
+            if let Term::Node("field", of) = &parts[0] {
+                out.insert(head(of[1].text()));
+            }
+        }
+        _ => {}
+    }
+    term.parts().iter().for_each(|part| fields_given(part, out));
+}
+
+/// The names of the fields in a term.
+fn fields_in(term: &Term, out: &mut BTreeSet<Interned>) {
+    match term {
+        Term::Node("field" | "hasfield" | "hasslot", parts) => drop(out.insert(head(parts[1].text()))),
+        Term::Node("fieldname" | "init", parts) => drop(out.insert(head(parts[0].text()))),
+        _ => {}
+    }
+    term.parts().iter().for_each(|part| fields_in(part, out));
 }
 
 /// The readings of what a sentence says that something holds, the one with the largest phrases first.
@@ -435,7 +511,8 @@ mod tests {
     fn an_entry_of_our_own_has_all_of_its_slots() {
         let text = "helper a: “Each `Hat` object has the following internal slots:”\n\n  fields Hat\n    [[top]]: Number\n    [[brim]]: (null | String) default null\n";
         let entries = parse(text).expect("the entry reads");
-        assert_eq!(members_of(&entries[0]), [("Hat", "top"), ("Hat", "brim")]);
+        let all = all_members_of(&entries[0]).into_iter().map(|(of, name, _)| (of, name)).collect::<Vec<_>>();
+        assert_eq!(all, [("Hat", "top"), ("Hat", "brim")]);
         assert!(member_of(&entries[0]).is_none());
     }
 

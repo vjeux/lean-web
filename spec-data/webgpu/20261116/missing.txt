@@ -8,11 +8,6 @@ TheNaturalHeightOf: ExternalSourceDimensions
 TheNaturalWidthOf: ExternalSourceDimensions
 TheValueOfAnEventHandlerIDLAttribute: get GPUDevice.onuncapturederror
 
-# The slots that the steps of a member read of its object, and those that a definition names and steps read, that no text gives: they need an entry `fields X`, or a run stops there.
-[slots]
-GPUBindingCommandsMixin.[[usage scope]]: GPUBindingCommandsMixin.setBindGroup
-GPUComputePassEncoder.[[usage scope]]: GPUComputePassEncoder.dispatchWorkgroups, GPUComputePassEncoder.dispatchWorkgroupsIndirect
-
 # The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.
 [begun with set]
 GPUBuffer.mapAsync: deviceLost

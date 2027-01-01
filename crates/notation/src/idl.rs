@@ -157,10 +157,12 @@ pub enum MemberKind {
         ty: Type,
         value: Value,
     },
+    /// Whether it `inherits`: then its getter is that of the attribute with its name further up (Web IDL §2.5.2).
     Attribute {
         name: String,
         ty: Type,
         read_only: bool,
+        inherits: bool,
     },
     /// `special` is `getter`, `setter`, `deleter` or `stringifier`; the name can be empty then.
     Operation {
@@ -672,9 +674,10 @@ fn members_written(of: &Interface) -> Result<String> {
             MemberKind::Constant { name, ty, value } => {
                 format!("const {} {name} = {}", ty.written()?, value.written())
             }
-            MemberKind::Attribute { name, ty, read_only } => {
+            MemberKind::Attribute { name, ty, read_only, inherits } => {
                 format!(
-                    "{word}{}attribute {} {name}",
+                    "{word}{}{}attribute {} {name}",
+                    if *inherits { "inherit " } else { "" },
                     if *read_only { "readonly " } else { "" },
                     ty.written()?
                 )
@@ -1205,7 +1208,7 @@ impl Parser {
                 special = Some(word.to_string());
             }
         }
-        self.take("inherit");
+        let inherits = self.take("inherit");
         let kind = if special.as_deref() == Some("stringifier") && self.is(";") {
             MemberKind::Stringifier
         } else if self.take("const") {
@@ -1227,7 +1230,7 @@ impl Parser {
                 let to_types = ["LegacyNullToEmptyString", "Clamp", "EnforceRange"];
                 ty.extended.extend(extended.iter().filter(|e| to_types.contains(&e.name.as_str())).cloned());
                 extended.retain(|e| !to_types.contains(&e.name.as_str()));
-                MemberKind::Attribute { name: self.identifier()?, ty, read_only }
+                MemberKind::Attribute { name: self.identifier()?, ty, read_only, inherits }
             }
         } else if matches!(self.peek(), "iterable" | "async_iterable" | "maplike" | "setlike") {
             self.collection()?
@@ -1237,7 +1240,7 @@ impl Parser {
             // SVG Paths has `DOMString type;` in an interface.
             if self.is(";") {
                 self.is_old = true;
-                MemberKind::Attribute { name, ty: returns, read_only: false }
+                MemberKind::Attribute { name, ty: returns, read_only: false, inherits }
             } else {
                 MemberKind::Operation { name, returns, arguments: self.arguments()?, special }
             }

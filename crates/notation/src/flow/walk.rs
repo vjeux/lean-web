@@ -165,6 +165,35 @@ impl<'e, 'w> Walk<'e, 'w> {
         way
     }
 
+    /// Whether what the steps of a member give can be a value of the type that its IDL says. A program gets what they give: “return” without a value is ~unused~, which is right only for `undefined`, and so is
+    /// the end of steps that have no “return” there. Behind a list of cases, “if _node_ is an element, … if _node_ is a document, …”, nobody comes to that end, and nothing says so but the text: nothing is
+    /// said of it as long as another way gives something right.
+    fn gives_what_its_idl_says(&mut self, step: &Step, value: &Value) -> Option<()> {
+        let world = self.engine.world;
+        let Body::Algorithm(name) = self.engine.contexts[self.context as usize].body else { return Some(()) };
+        let Some(algorithm) = world.algorithms.get(name) else { return Some(()) };
+        let Some(wanted) = &algorithm.wanted else { return Some(()) };
+        if self.fits(value, wanted) {
+            return Some(());
+        }
+        let is_the_end = algorithm.steps.last().is_some_and(|last| std::ptr::eq(last, step));
+        let others = self.engine.read(Key::Return(self.context));
+        if is_the_end && !others.is_none() && self.fits(&others, wanted) {
+            return Some(());
+        }
+        let own = value.completed();
+        let own = own.inner.as_deref().map(in_words).unwrap_or_default();
+        let wanted = in_words(&self.engine.of_type(wanted));
+        self.stops("another result", "the result", format!("a program gets {own}, and the IDL says {wanted}"))
+    }
+
+    fn fits(&mut self, value: &Value, wanted: &Ty) -> bool {
+        // An abrupt completion throws, whatever the type is.
+        let own = value.completed();
+        let own = own.inner.as_deref().filter(|own| !own.is_waiting());
+        own.is_none_or(|own| !self.of_type(own, wanted).0.is_none())
+    }
+
     fn returns(&mut self, value: &Value) {
         let value = if self.wraps { value.completed() } else { value.clone() };
         self.engine.write(Key::Return(self.context), &value);
@@ -272,6 +301,7 @@ impl<'e, 'w> Walk<'e, 'w> {
             }
             Kind::Return(of) => {
                 let value = self.exp(of, &mut known)?;
+                self.gives_what_its_idl_says(step, &value)?;
                 self.returns(&value);
                 return None;
             }

@@ -23,6 +23,7 @@ use super::names::{Helper, Names, leaves_out};
 use super::*;
 use crate::coverage::{PROSE, READING, SECOND, SENTENCE, UNWRITTEN};
 use crate::dictionary::{Claim, Dictionary};
+use crate::flow::value::Name as Interned;
 use crate::known::{self, Known};
 use notation::whatwg::Other;
 use units::marks::{self, Readings, Signed, in_one_word, marks};
@@ -50,6 +51,12 @@ const NOT_COUNTED: &str = "a section that does not count";
 /// What an operation waits for that steps call and nothing defines, and how that begins of one that another text defines, whose lane writes it.
 const UNDEFINED: &str = "an operation that nothing defines";
 const ELSEWHERE: &str = "a definition of another text: ";
+
+/// What a definition waits for whose words mean a field that nothing gives: no text says that something has it, no step sets it and no Record is made with it, and the host has none.
+const UNGIVEN: &str = "something that gives the field";
+
+/// What a member of an interface waits for where some of its steps are not written: its getter, its setter, or what it does.
+const STEPS: &str = "the steps of a member";
 
 /// How what a unit waits for begins whose operation nothing calls: the definition whose steps have to stands behind it.
 const CALLER: &str = "a caller: ";
@@ -92,6 +99,11 @@ pub struct Outside<'a> {
     several: BTreeSet<String>,
     /// The sections that do not count, of all texts.
     scope: Scope,
+    /// The names of the fields that something gives.
+    given: BTreeSet<Interned>,
+    /// The members that nobody has written the steps of, each with their names, by the definition that its name leads to.
+    without_steps: OnceLock<BTreeMap<String, BTreeSet<String>>>,
+    root: PathBuf,
     /// Whether the units are only counted, perhaps those of another commit, whose marks this reader can find under other names: a mark that does not fit marks nothing then, and is named.
     /// Everybody else is told, and `gen --check` refuses it.
     is_counting: bool,
@@ -303,16 +315,17 @@ impl<'a> Outside<'a> {
         root: &Path,
         inputs: BTreeMap<String, known::Input>,
     ) -> Result<Outside<'a>> {
-        // Four things that need nothing of each other.
-        let (words, known, names, several) = std::thread::scope(|scope| {
+        // Five things that need nothing of each other.
+        let (words, known, names, several, given) = std::thread::scope(|scope| {
             let known = scope.spawn(|| Known::of_the_project(root, inputs));
             let names = scope.spawn(|| Names::of(library, root));
             let several = scope.spawn(|| several(library));
+            let given = scope.spawn(|| fields::given(library, root));
             let words = vocabulary(library);
             fn of<T>(one: std::thread::ScopedJoinHandle<'_, Result<T>>) -> Result<T> {
                 one.join().expect("no thread ends early")
             }
-            anyhow::Ok((words?, of(known)?, of(names)?, of(several)?))
+            anyhow::Ok((words?, of(known)?, of(names)?, of(several)?, of(given)?))
         })?;
         let scope = units::scope::of_a_tree(root)?;
         Ok(Outside {
@@ -323,8 +336,20 @@ impl<'a> Outside<'a> {
             read: OnceLock::new(),
             several,
             scope,
+            given,
+            without_steps: OnceLock::new(),
+            root: root.to_path_buf(),
             is_counting: false,
         })
+    }
+
+    /// The members without steps, for whoever counts units. They need the page of every text.
+    fn without_steps(&self) -> Result<&BTreeMap<String, BTreeSet<String>>> {
+        if let Some(known) = self.without_steps.get() {
+            return Ok(known);
+        }
+        let found = declared::without_steps(self.library, &self.root)?;
+        Ok(self.without_steps.get_or_init(|| found))
     }
 
     /// The wordings that a second agent has read: by themselves, or in an algorithm that it has read whole.
@@ -510,10 +535,37 @@ impl<'a> Outside<'a> {
             let waits = loose.map(|(_, by)| format!("{CALLER}{by}"));
             read.unit.waits.extend(waits.filter(|_| read.unit.excluded.is_none()));
         }
-        let missing =
-            self.of_missing(web, out.first().map(|read| read.unit.page.clone()).unwrap_or_default());
-        out.extend(missing);
+        let page = out.first().map(|read| read.unit.page.clone()).unwrap_or_default();
+        // A text of which nothing is written waits for that.
+        if !entries.is_empty() {
+            let of_members = self.of_members(web, &mut out, &page)?;
+            out.extend(of_members);
+        }
+        out.extend(self.of_missing(web, page));
         Ok(out)
+    }
+
+    /// The members of the interfaces that a text declares and whose steps nobody has written (spec 020 FR1). The definition that a member's name leads to waits for them, whoever has read it: its
+    /// words are no steps. Where that is no unit, because it only stands in the IDL, each algorithm is one, as an operation is that steps call and nothing defines: a program calls it.
+    fn of_members(&self, web: &Web, out: &mut [Read], page: &Path) -> Result<Vec<Read>> {
+        let own = format!("{}#", web.name);
+        let without = self.without_steps()?.iter();
+        let mut left: BTreeMap<&str, &BTreeSet<String>> =
+            without.filter_map(|(link, names)| Some((link.strip_prefix(&own)?, names))).collect();
+        for read in out {
+            let id = read.unit.unit.split('+').next().unwrap_or_default();
+            if left.remove(id).is_some() && read.unit.excluded.is_none() {
+                read.unit.waits.insert(STEPS.to_string());
+            }
+        }
+        let names: BTreeSet<&String> = left.into_values().flatten().collect();
+        let of_one = |name: &String| {
+            let home = declared::OF_ALL.iter().find(|(own, _)| own == name).map(|(_, home)| *home);
+            let home = home.filter(|home| !home.starts_with(&own));
+            let waits = home.map_or_else(|| UNDEFINED.to_string(), |home| format!("{ELSEWHERE}{home}"));
+            nothing_defines(web, name.clone(), waits, "a program calls it by the IDL".to_string(), page)
+        };
+        Ok(names.into_iter().map(of_one).collect())
     }
 
     /// The operations that the steps call and nothing defines, each a unit in the first text that calls it, or in the one that declares it for the host: nobody can finish a text
@@ -527,21 +579,8 @@ impl<'a> Outside<'a> {
                 text != web.name && self.library.webs.iter().any(|other| other.name == text)
             });
             let waits = home.map_or_else(|| UNDEFINED.to_string(), |target| format!("{ELSEWHERE}{target}"));
-            let unit = Unit {
-                text: web.name.clone(),
-                unit: format!("{}{name}", units::UNDEFINED),
-                kind: "algorithm",
-                waits: BTreeSet::from([waits]),
-                uses: BTreeSet::new(),
-                excluded: None,
-                under: Vec::new(),
-                subsystem: None,
-                page: page.clone(),
-                says: format!("{} calls it", callers.into_iter().collect::<Vec<_>>().join(", ")),
-                mark: None,
-            };
-            let (called, defines) = Default::default();
-            Read { name: unit.unit.clone(), number: 0, unit, as_: String::new(), called, defines }
+            let says = format!("{} calls it", callers.into_iter().collect::<Vec<_>>().join(", "));
+            nothing_defines(web, name, waits, says, &page)
         };
         self.names.missing_here(&web.name).into_iter().map(of_one).collect()
     }
@@ -720,6 +759,9 @@ impl<'a> Outside<'a> {
         let title = web.title.rsplit_once(", ").map_or(web.title.as_str(), |(title, _)| title);
         let known = self.known.with(ids, &web.book, |heading| heading == title);
         let quoted: Vec<BTreeSet<usize>> = entries.iter().map(|entry| quoted_by(page, entry)).collect();
+        let idl = all_idl(self.library)?;
+        let is_an_attribute =
+            |id: &str| matches!(idl.said.get(&format!("{name}#{id}")), Some(idl::Said::Field(_)));
         let mut others: Vec<String> = Vec::new();
         for (mut unit, id, text, at) in found {
             let words = on_a_line(&unit.says);
@@ -824,6 +866,13 @@ impl<'a> Outside<'a> {
             let waits = match (&meaning, unit.kind) {
                 (_, "definition" | "requirement" | "prose" | "table") if !own.is_empty() => Some(SECOND),
                 (Some(Meaning::Operation(_) | Meaning::Condition(_) | Meaning::Kind(_)), _) => Some(READING),
+                // What an attribute of the IDL is, its steps say.
+                (Some(Meaning::Member(field)), _)
+                    if !self.given.contains(field.as_str())
+                        && !id.as_ref().is_some_and(|id| is_an_attribute(id)) =>
+                {
+                    Some(UNGIVEN)
+                }
                 (Some(_), _) => Some(SECOND),
                 (None, "definition") => Some("a definition without a meaning here"),
                 _ => None,
@@ -886,6 +935,25 @@ impl<'a> Outside<'a> {
         );
         Ok(out)
     }
+}
+
+/// The unit that an operation is which something calls and nothing defines.
+fn nothing_defines(web: &Web, name: String, waits: String, says: String, page: &Path) -> Read {
+    let unit = Unit {
+        text: web.name.clone(),
+        unit: format!("{}{name}", units::UNDEFINED),
+        kind: "algorithm",
+        waits: BTreeSet::from([waits]),
+        uses: BTreeSet::new(),
+        excluded: None,
+        under: Vec::new(),
+        subsystem: None,
+        page: page.to_path_buf(),
+        says,
+        mark: None,
+    };
+    let (called, defines) = Default::default();
+    Read { name: unit.unit.clone(), number: 0, unit, as_: String::new(), called, defines }
 }
 
 /// The words that mean several things, by the dictionaries of all texts.
@@ -1032,6 +1100,7 @@ pub fn units(versions: &Versions, names: &BTreeSet<&str>) -> Result<Vec<Unit>> {
     let webs: Vec<&Web> =
         library.wanted(&[])?.into_iter().filter(|web| names.contains(web.name.as_str())).collect();
     outside.read_wordings()?;
+    outside.without_steps()?;
     let of_each = in_parallel(&webs, |web| -> Result<(Vec<Unit>, Option<String>)> {
         let units = outside.units(web).with_context(|| format!("in {}", web.name))?;
         let readings = Readings::at(&web.data)?;
@@ -1400,6 +1469,7 @@ mod tests {
                 idl: OnceLock::new(),
                 of_their_time: OnceLock::new(),
                 language: OnceLock::from(Vec::new()),
+                fields_of_the_language: OnceLock::from(BTreeSet::new()),
                 later: OnceLock::from(Vec::new()),
                 defined: OnceLock::from(Defined {
                     text: "ecma262".to_string(),
@@ -1460,6 +1530,45 @@ mod tests {
             ("nodes/prose-2", PROSE),
         ];
         assert_eq!(project.units(), expected.map(|(unit, waits)| (unit.to_string(), waits.to_string())));
+    }
+
+    /// spec 004 FR25, spec 020 FR1: a definition whose words mean a field is written when something gives that field: an entry that says what it holds, a step that sets it, a Record that is made with it, or the
+    /// host. And a member of an interface is written when it has its steps, whatever its words say; one that only stands in the IDL is a unit by its name.
+    #[test]
+    fn what_nothing_gives_is_not_written() {
+        let page = "<h2 id=nodes><span class=secno>1. </span>Nodes</h2><p>A node has an associated <dfn id=age>age</dfn>.<p>To <dfn id=top>find the top</dfn> of a <var>node</var>:<ol><li>Return <var>node</var>.</ol>\
+             <pre class=idl>interface Node { readonly attribute long <a href=#size>size</a>; readonly attribute long <dfn id=depth>depth</dfn>; };</pre><p>The <dfn class=idl-code data-dfn-type=attribute id=size><code>size</code></dfn> attribute is how large it is.";
+        let project = Project::new("ungiven");
+        let states = |steps: &str| {
+            let own = format!(
+                "clause top: To find the top of a _node_:\n\n  operation FindTheTop(node)\n    {steps}\n"
+            );
+            project.write("a/entries.notation", &own);
+            let units = project.with(page, |outside, web| outside.units(web)).expect("they read");
+            let all =
+                units.into_iter().filter(|read| read.unit.kind != "structure" && read.unit.unit != "top");
+            all.map(|read| (read.unit.unit, read.unit.waits.into_iter().collect::<Vec<_>>().join("; ")))
+                .collect::<Vec<_>>()
+        };
+        let all = |age: &str, size: &str, depth: Option<&str>| {
+            let one = |name: &str, waits: &str| (name.to_string(), waits.to_string());
+            let mut out = vec![one("age", age), one("size", size)];
+            out.extend(depth.map(|waits| one("operations:get Node.depth", waits)));
+            out
+        };
+        let without = [SECOND, STEPS].join("; ");
+        // Steps that only read a field don't give it.
+        assert_eq!(states("return node.[[age]]"), all(UNGIVEN, &without, Some(UNDEFINED)));
+        assert_eq!(states("set node.[[age]] = 1\n    return node"), all(SECOND, &without, Some(UNDEFINED)));
+        assert_eq!(states("return Record { [[age]]: 1 }"), all(SECOND, &without, Some(UNDEFINED)));
+        let steps = "return node\n\nclause depth: It is\n\n  operation get Node.depth(thisObject)\n    return 1\n\nclause size: It is\n\n  operation get Node.size(thisObject)\n    return 1";
+        assert_eq!(states(steps), all(UNGIVEN, SECOND, None));
+        // The host has one.
+        project.write(
+            "lean/Web/Ops.lean",
+            "namespace Web\n/-- It keeps them. -/\ndef keep := n%\"age\"\nend Web\n",
+        );
+        assert_eq!(states("return node"), all(SECOND, &without, Some(UNDEFINED)));
     }
 
     /// spec 004 FR25: a mark for other words stops whoever reads the text, and not the counts: they are taken of an older commit too, whose marks were written for a reader that named the

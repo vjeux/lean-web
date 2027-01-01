@@ -78,6 +78,8 @@ pub struct Algorithm {
     pub params: Vec<(Name, Mode)>,
     /// What a caller that is no step gives it: a program, by the IDL of a member.
     pub given: Vec<Option<Ty>>,
+    /// What a program gets of it, by the IDL of the member that it is; none where that is nothing, or anything.
+    pub wanted: Option<Ty>,
     /// Whether it returns Completion Records.
     pub wraps: bool,
     pub steps: Vec<Step>,

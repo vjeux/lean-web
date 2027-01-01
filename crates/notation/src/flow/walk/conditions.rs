@@ -359,7 +359,7 @@ impl Walk<'_, '_> {
     }
 
     /// What of a value is of a type, and what is not.
-    fn of_type(&mut self, value: &Value, ty: &Ty) -> (Value, Value) {
+    pub fn of_type(&mut self, value: &Value, ty: &Ty) -> (Value, Value) {
         match ty {
             Ty::Any => (value.clone(), Value::default()),
             Ty::All(kinds) => (value.only(*kinds), value.without(*kinds)),
