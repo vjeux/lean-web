@@ -106,9 +106,14 @@ def keys {cs : List DefType} (h : Closures C cs) : Keys C where
     rw [closeAt_def, closeAt_def] at k
     exact .def_ (.refl (h.clos_deftype b) (by rw [h.clos_deftype, toHeapType_inj k]))
 
+/-- A type of such a context names only those before it. -/
+theorem names_before (h : ValidTypes C) (i : Nat) (d : DefType) (m : C.TYPES[i]? = some d) (σ τ : Subst) (a : Subst.Agree i σ τ) : d.subst σ = d.subst τ := by
+  obtain ⟨C', n, le, t, _, ok⟩ := h.types i d m
+  exact agree_of_valid ok σ τ ⟨fun x l => a.1 x (by rw [t, List.length_take] at l; omega), a.2⟩
+
 /-- Where the types of a context are valid and no more than an index can count, they have closures. -/
 theorem closures (h : ValidTypes C) (small : C.TYPES.length ≤ 2 ^ 32) : ∃ cs, Closures C cs := by
-  obtain ⟨cs, clos, each⟩ := closing_types C.TYPES small h.types
+  obtain ⟨cs, clos, each⟩ := closing_types C.TYPES small (names_before h)
   exact ⟨cs, by rw [each]; simpa using small, clos, each⟩
 
 /-- spec 016 FR9: where the types of a context are valid the rules derive of two valid heap types exactly what `Below` says, which has no rule for transitivity. -/

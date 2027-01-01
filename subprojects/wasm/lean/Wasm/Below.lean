@@ -364,12 +364,34 @@ theorem sub_top_of (c : ChainedContext C) (g : GoodRecs C) {a : HeapType} {s : S
   · obtain ⟨i, rfl⟩ := h; exact sub_top_rec c g.ok g.before i s e
   · exact sub_top (fun i k => h ⟨i, k⟩) e
 
-/-- An abstract type is valid, and so is every other one that is given as such. -/
-theorem ok_top (s : Shape) : Spec.Heaptype_ok C s.top := by
-  cases s
-  · exact .abs (absheaptype := .STRUCT)
-  · exact .abs (absheaptype := .ARRAY)
-  · exact .abs (absheaptype := .FUNC)
+/-- An abstract type is valid in every context. -/
+theorem abstract_ok {ht : HeapType} (h : isAbstract ht = true) : Spec.Heaptype_ok C ht := by
+  cases ht with
+  | IDX _ | REC _ | DEF _ _ => cases h
+  | BOT => exact .bot
+  | ANY => exact .abs (absheaptype := .ANY)
+  | EQ => exact .abs (absheaptype := .EQ)
+  | I31 => exact .abs (absheaptype := .I31)
+  | STRUCT => exact .abs (absheaptype := .STRUCT)
+  | ARRAY => exact .abs (absheaptype := .ARRAY)
+  | NONE => exact .abs (absheaptype := .NONE)
+  | FUNC => exact .abs (absheaptype := .FUNC)
+  | NOFUNC => exact .abs (absheaptype := .NOFUNC)
+  | EXN => exact .abs (absheaptype := .EXN)
+  | NOEXN => exact .abs (absheaptype := .NOEXN)
+  | EXTERN => exact .abs (absheaptype := .EXTERN)
+  | NOEXTERN => exact .abs (absheaptype := .NOEXTERN)
+
+theorem ok_top (s : Shape) : Spec.Heaptype_ok C s.top := abstract_ok (by cases s <;> rfl)
+
+/-- A type use is valid if the heap type that it is is valid. -/
+theorem use_of_heap {tu : TypeUse} (h : Spec.Heaptype_ok C tu.toHeapType) : Spec.Typeuse_ok C tu := by
+  generalize e : tu.toHeapType = ht at h
+  cases h with
+  | abs => rename_i a; cases a <;> cases tu <;> cases e
+  | bot => cases tu <;> cases e
+  | typeuse u => rename_i tu'; obtain rfl : tu = tu' := by cases tu <;> cases tu' <;> cases e <;> rfl
+                 exact u
 
 /-- The key of a type that is no index: its own, or that of a definition. -/
 theorem sub_of_key {a b : HeapType} (k : K.key a = K.key b) (ha : Known C a) (hb : Known C b) : Spec.Heaptype_sub C a b := by

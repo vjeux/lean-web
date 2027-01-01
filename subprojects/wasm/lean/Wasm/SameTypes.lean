@@ -15,9 +15,9 @@ theorem SameTypes.unroll {C C' : Context} (h : SameTypes C' C) (ht : HeapType) :
 
 theorem SameTypes.clos {C C' : Context} (h : SameTypes C' C) (d : DefType) : Spec.clos_deftype C' d = Spec.clos_deftype C d := by simp only [Spec.clos_deftype, h.1]
 
-/-- spec 016 FR9: a valid type use is valid in every context with the same types. -/
-theorem typeuse_ok_congr {C : Context} {tu : TypeUse} (h : Spec.Typeuse_ok C tu) : ∀ C', SameTypes C' C → Spec.Typeuse_ok C' tu := by
-  apply Spec.Typeuse_ok.rec (motive_1 := fun C x _ => ∀ C', SameTypes C' C → Spec.Heaptype_ok C' x) (motive_2 := fun C x _ => ∀ C', SameTypes C' C → Spec.Reftype_ok C' x)
+/-- The induction over the rules of all 19 relations at once, by the recursor of the one that it is wanted for. -/
+local macro "by_all_rules" recursor:ident h:ident : tactic => `(tactic| (
+  apply $recursor:ident (motive_1 := fun C x _ => ∀ C', SameTypes C' C → Spec.Heaptype_ok C' x) (motive_2 := fun C x _ => ∀ C', SameTypes C' C → Spec.Reftype_ok C' x)
     (motive_3 := fun C x _ => ∀ C', SameTypes C' C → Spec.Valtype_ok C' x) (motive_4 := fun C x _ => ∀ C', SameTypes C' C → Spec.Typeuse_ok C' x)
     (motive_5 := fun C x _ => ∀ C', SameTypes C' C → Spec.Resulttype_ok C' x) (motive_6 := fun C x _ => ∀ C', SameTypes C' C → Spec.Fieldtype_ok C' x)
     (motive_7 := fun C x _ => ∀ C', SameTypes C' C → Spec.Storagetype_ok C' x) (motive_8 := fun C x _ => ∀ C', SameTypes C' C → Spec.Comptype_ok C' x)
@@ -26,7 +26,7 @@ theorem typeuse_ok_congr {C : Context} {tu : TypeUse} (h : Spec.Typeuse_ok C tu)
     (motive_13 := fun C x y _ => ∀ C', SameTypes C' C → Spec.Deftype_sub C' x y) (motive_14 := fun C x y _ => ∀ C', SameTypes C' C → Spec.Heaptype_sub C' x y)
     (motive_15 := fun C x y _ => ∀ C', SameTypes C' C → Spec.Reftype_sub C' x y) (motive_16 := fun C x y _ => ∀ C', SameTypes C' C → Spec.Valtype_sub C' x y)
     (motive_17 := fun C x y _ => ∀ C', SameTypes C' C → Spec.Resulttype_sub C' x y) (motive_18 := fun C x y _ => ∀ C', SameTypes C' C → Spec.Storagetype_sub C' x y)
-    (motive_19 := fun C x y _ => ∀ C', SameTypes C' C → Spec.Fieldtype_sub C' x y) (t := h)
+    (motive_19 := fun C x y _ => ∀ C', SameTypes C' C → Spec.Fieldtype_sub C' x y) (t := $h:ident)
   -- Heaptype_ok, Reftype_ok, Valtype_ok
   · intro C a C' _; exact .abs
   · intro C tu _ ih C' s; exact .typeuse (ih C' s)
@@ -93,5 +93,17 @@ theorem typeuse_ok_congr {C : Context} {tu : TypeUse} (h : Spec.Typeuse_ok C tu)
   · intro C a b e C' _; cases e; exact .pack .mk
   · intro C a b _ ih C' s; exact .const (ih C' s)
   · intro C a b _ _ ih₁ ih₂ C' s; exact .var (ih₁ C' s) (ih₂ C' s)
+  ))
+
+variable {C : Context}
+
+/-- spec 016 FR9: a valid type use is valid in every context with the same types. -/
+theorem typeuse_ok_congr {tu : TypeUse} (h : Spec.Typeuse_ok C tu) : ∀ C', SameTypes C' C → Spec.Typeuse_ok C' tu := by by_all_rules Spec.Typeuse_ok.rec h
+
+theorem comptype_ok_congr {ct : CompType} (h : Spec.Comptype_ok C ct) : ∀ C', SameTypes C' C → Spec.Comptype_ok C' ct := by by_all_rules Spec.Comptype_ok.rec h
+
+theorem subtype_ok_congr {st : SubType} {k : OkTypeNat} (h : Spec.Subtype_ok2 C st k) : ∀ C', SameTypes C' C → Spec.Subtype_ok2 C' st k := by by_all_rules Spec.Subtype_ok2.rec h
+
+theorem comptype_sub_congr {a b : CompType} (h : Spec.Comptype_sub C a b) : ∀ C', SameTypes C' C → Spec.Comptype_sub C' a b := by by_all_rules Spec.Comptype_sub.rec h
 
 end Wasm.Types

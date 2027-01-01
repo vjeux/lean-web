@@ -1,3 +1,4 @@
+import Wasm.Forms
 import Wasm.Keys
 import Wasm.Principal
 
@@ -18,14 +19,6 @@ namespace Types
 variable {C : Context} {K : Keys C}
 
 /-! ## Keys of every context -/
-
-theorem mapM_none {α β : Type} {f : α → Option β} {x : α} (e : f x = none) : (xs : List α) → x ∈ xs → xs.mapM f = none
-  | [], m => by cases m
-  | y :: ys, m => by
-    rw [List.mapM_cons]
-    rcases List.mem_cons.mp m with rfl | m
-    · rw [e]; rfl
-    · rw [mapM_none e ys m]; cases f y <;> rfl
 
 theorem clos_length : (ds cs : List DefType) → Spec.clos_deftypes_rev ds = some cs → cs.length = ds.length
   | [], _, h => by cases h; rfl
@@ -341,45 +334,6 @@ theorem heap_lub {S : HeapType → Prop} {a b : HeapType} (ha : Known C a) (hb :
     exact ⟨l, sl, hl, bl, fun c sc ac bc => least c ⟨sc, bc⟩ ac⟩
 
 /-! ## Value types -/
-
-/-- What `Valtype_sub` says of each kind of value type. -/
-theorem val_cases {a b : ValType} : Spec.Valtype_sub C a b ↔ a = .BOT ∨ (a = b ∧ ∀ n ht, a ≠ .REF n ht) ∨
-    ∃ n h n' h', a = .REF n h ∧ b = .REF n' h' ∧ (n = none ∨ n' ≠ none) ∧ Spec.Heaptype_sub C h h' := by
-  constructor
-  · intro h
-    cases h with
-    | num h => rename_i x _; cases h; exact .inr (.inl ⟨rfl, by cases x <;> exact fun _ _ h => by cases h⟩)
-    | vec h => rename_i x _; cases h; exact .inr (.inl ⟨rfl, by cases x; exact fun _ _ h => by cases h⟩)
-    | bot => exact .inl rfl
-    | ref h =>
-      refine .inr (.inr ?_)
-      cases h with
-      | nonnull s => exact ⟨_, _, _, _, rfl, rfl, .inl rfl, s⟩
-      | null s => exact ⟨_, _, _, _, rfl, rfl, .inr (by simp), s⟩
-  · rintro (rfl | ⟨rfl, n⟩ | ⟨n, h, n', h', rfl, rfl, e, s⟩)
-    · exact .bot
-    · cases a with
-      | I32 => exact .num (numtype_1 := .I32) .mk
-      | I64 => exact .num (numtype_1 := .I64) .mk
-      | F32 => exact .num (numtype_1 := .F32) .mk
-      | F64 => exact .num (numtype_1 := .F64) .mk
-      | V128 => exact .vec (vectype_1 := .V128) .mk
-      | BOT => exact .bot
-      | REF m ht => exact absurd rfl (n m ht)
-    · cases n' with
-      | none => obtain rfl : n = none := e.resolve_right (by simp); exact .ref (reftype_1 := .REF none h) (reftype_2 := .REF none h') (.nonnull s)
-      | some u => exact .ref (reftype_1 := .REF n h) (reftype_2 := .REF (some u) h') (.null s)
-
-theorem ref_ok {n : Option Null} {h : HeapType} : Spec.Valtype_ok C (.REF n h) ↔ Spec.Heaptype_ok C h := by
-  constructor
-  · intro o
-    generalize e : ValType.REF n h = t at o
-    cases o with
-    | num => rename_i x _; cases x <;> cases e
-    | vec => rename_i x _; cases x; cases e
-    | bot => cases e
-    | ref r => cases r; cases e; assumption
-  · exact fun o => .ref (reftype := .REF n h) (.mk o)
 
 theorem val_refl {a : ValType} : Spec.Valtype_sub C a a := by
   cases a with

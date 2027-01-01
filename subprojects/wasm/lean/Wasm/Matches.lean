@@ -1,3 +1,4 @@
+import Wasm.Forms
 import Wasm.Keys
 import Wasm.Matching
 
@@ -5,8 +6,8 @@ import Wasm.Matching
 # Matching decides the relations
 
 What runs compares closed types (`Wasm.Matching`), and the specification derives by rules (`Heaptype_sub` and those around it). Both say the same of the types that a context has, if its types are valid: `heap_iff` of
-heap types, `matches_spec` of value types, `comp_iff` of composite types, and `matches_extern_spec` of external types (spec 016 FR9). The closures that they are compared by are given here (`Closures`); that a valid
-module has such a context, and that `addType` makes its closures, is not proved yet.
+heap types, `matches_spec` of value types, `comp_iff` of composite types, and `matches_extern_spec` of external types (spec 016 FR9). The closures that they are compared by are given here (`Closures`). That a valid
+module has such a context, and that `addType` makes its closures, is in `Wasm.ModuleTypes`.
 
 The functions follow at most `longest` supertypes, 2^32 of them, so the theorems ask that a chain is no longer (`EndsWithin`). Where the types of a context stand as those of a module do, none is (`short_chains`).
 -/
@@ -276,14 +277,6 @@ theorem zip_all_iff {α : Type} {f : α → α} {q : α × α → Bool} {R : α 
       · exact r a' b' m
     · exact fun h => ⟨h a b (.inl ⟨rfl, rfl⟩), fun a' b' m => h a' b' (.inr m)⟩
 
-theorem valuesSubst_eq (σ : Subst) : (ts : List ValType) → valuesSubst ts σ = ts.map (·.subst σ)
-  | [] => rfl
-  | t :: ts => by simp only [valuesSubst, valuesSubst_eq σ ts, List.map_cons]
-
-theorem fieldsSubst_eq (σ : Subst) : (ts : List FieldType) → fieldsSubst ts σ = ts.map (·.subst σ)
-  | [] => rfl
-  | t :: ts => by simp only [fieldsSubst, fieldsSubst_eq σ ts, List.map_cons]
-
 theorem all_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {as bs : List ValType} (ha : ∀ t ∈ as, FitVal C t) (hb : ∀ t ∈ bs, FitVal C t) :
     matchesAll (valuesSubst as (closing cs)) (valuesSubst bs (closing cs)) = true ↔ Spec.Resulttype_sub C as bs := by
   have zip := zip_all_iff (f := fun t : ValType => t.subst (closing cs)) (q := fun (a, b) => matchesVal a b) as bs fun a m b m' => val_iff v k (ha a m) (hb b m')
@@ -504,17 +497,21 @@ theorem extern_iff (v : ValidTypes C) {cs : List DefType} (k : Closures C cs) {a
 
 /-! ## Chains of a module's types -/
 
-/-- How the types of a module stand in its context: the definitions of a recursive type one behind the other, and each supertype by an index (`Spec.Rectype_ok`, `Spec.rolldt`). -/
-def AsInAModule (C : Context) : Prop := ∀ (x : Nat) (d : DefType), C.TYPES[x]? = some d → ∃ sts i, d = ⟨.REC sts, i⟩ ∧ i ≤ x ∧
-  (∀ j ≤ i, C.TYPES[x - i + j]? = some ⟨.REC sts, j⟩) ∧ ∀ f tus ct, SubType.SUB f tus ct ∈ sts → ∀ tu ∈ tus, ∀ rt k, tu ≠ .DEF rt k
+/-- What a heap type in a rolled group of `n` definitions is, where `x` types stand before the group: abstract, an index of a type before, or the recursive index of one of its own. -/
+def IsRolled (x n : Nat) (ht : HeapType) : Prop := isAbstract ht = true ∨ (∃ y : TypeIdx, ht = .IDX y ∧ y.toNat < x) ∨ ∃ j, ht = .REC j ∧ j < n
+
+/-- How the types of a module stand in its context: the definitions of a group one behind the other, and each names only types before the group and the group's own. -/
+def AsInAModule (C : Context) : Prop := ∀ (y : Nat) (d : DefType), C.TYPES[y]? = some d → ∃ x sts i, d = ⟨.REC sts, i⟩ ∧ y = x + i ∧ i < sts.length ∧
+  (∀ j, j < sts.length → C.TYPES[x + j]? = some ⟨.REC sts, j⟩) ∧
+    ∀ f tus ct, SubType.SUB f tus ct ∈ sts → (∀ tu ∈ tus, IsRolled x sts.length tu.toHeapType) ∧ ct.Every (IsRolled x sts.length)
 
 /-- spec 016 FR9: the chain of the `x`th type of a module has `x` steps at most, so no chain of a module is too long for `matchesDef`. -/
 theorem short_chains (v : ValidTypes C) (own : AsInAModule C) (x : Nat) : ∀ d, C.TYPES[x]? = some d → EndsWithin C x d.toHeapType := by
   induction x using Nat.strongRecOn with
   | ind x ih =>
     intro d e
-    obtain ⟨C', t, ok⟩ := v.types x d e
-    obtain ⟨sts, i, rfl, le, group, names⟩ := own x d e
+    obtain ⟨C', m, less, t, _, ok⟩ := v.types x d e
+    obtain ⟨x₀, sts, i, rfl, here, _, group, names⟩ := own x d e
     -- the supertypes: a recursive index stands before in the group, and an index before in the context
     have before (f : Option Final) (tus : List TypeUse) (ct : CompType) (u : Spec.unrollht_ C (DefType.toHeapType ⟨.REC sts, i⟩) = some (.SUB f tus ct)) : ∀ tu ∈ tus, ∃ y < x, EndsWithin C y tu.toHeapType := by
       cases ok with
@@ -531,16 +528,16 @@ theorem short_chains (v : ValidTypes C) (own : AsInAModule C) (x : Nat) : ∀ d,
         obtain ⟨tu₀, m₀, rfl⟩ := List.mem_map.mp m
         obtain ⟨first, us, ct₂, un₂, _⟩ := good tu₀ m₀
         cases tu₀ with
-        | DEF rt k => exact absurd rfl (names _ _ _ (List.mem_of_getElem? get) _ m₀ rt k)
+        | DEF rt k => rcases (names _ _ _ (List.mem_of_getElem? get)).1 _ m₀ with h | ⟨_, h, _⟩ | ⟨_, h, _⟩ <;> cases h
         | REC j =>
           have l : j < i := by simpa [Spec.before] using first
           rw [unrolledUse, ite_eq_left (by omega)]
-          exact ⟨x - i + j, by omega, ih _ (by omega) _ (group j (by omega))⟩
+          exact ⟨x₀ + j, by omega, ih _ (by omega) _ (group j (by omega))⟩
         | IDX y =>
           obtain ⟨d', td, _⟩ := Option.bind_eq_some_iff.mp (show C'.TYPES[y.toNat]?.bind Spec.unrolldt = _ from un₂)
           rw [t, List.getElem?_take] at td
           split at td
-          · exact ⟨y.toNat, by assumption, (ih _ (by assumption) _ td).congr (by simp [Spec.unrollht_, DefType.toHeapType, unrolledUse, TypeUse.toHeapType, td])⟩
+          · exact ⟨y.toNat, by omega, (ih _ (by omega) _ td).congr (by simp [Spec.unrollht_, DefType.toHeapType, unrolledUse, TypeUse.toHeapType, td])⟩
           · cases td
     cases x with
     | zero => intro f tus ct u; exact List.eq_nil_iff_forall_not_mem.mpr fun tu m => by obtain ⟨y, l, _⟩ := before f tus ct u tu m; omega

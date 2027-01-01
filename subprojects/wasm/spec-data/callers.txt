@@ -109,10 +109,6 @@ Wasm.Spec.Ttypeuse_: a theorem: spec 016 FR2
 Wasm.Spec.Ttypeuse_.*: a theorem: spec 016 FR2
 Wasm.Spec.TuN: a theorem: spec 016 FR2
 
-# Matching of types: what decides it answers what the relations say (`Wasm.matches_spec`).
-Wasm.Spec.Expand_use: a theorem: spec 016 FR9
-Wasm.Spec.Instrtype_sub: a theorem: spec 016 FR9
-
 # Validation: a module is accepted exactly when the rules derive its type (`Wasm.validate_spec`).
 Wasm.Algorithm.Checks: a theorem: spec 016 FR16
 Wasm.Algorithm.Checks.*: a theorem: spec 016 FR16
@@ -126,6 +122,7 @@ Wasm.Spec.Data_ok: a theorem: spec 016 FR16
 Wasm.Spec.Datamode_ok: a theorem: spec 016 FR16
 Wasm.Spec.Elem_ok: a theorem: spec 016 FR16
 Wasm.Spec.Elemmode_ok: a theorem: spec 016 FR16
+Wasm.Spec.Expand_use: a theorem: spec 016 FR16
 Wasm.Spec.Export_ok: a theorem: spec 016 FR16
 Wasm.Spec.Expr_const: a theorem: spec 016 FR16
 Wasm.Spec.Expr_ok: a theorem: spec 016 FR16
@@ -142,6 +139,7 @@ Wasm.Spec.Instr_ok.*: a theorem: spec 016 FR16
 Wasm.Spec.Instrs_ok: a theorem: spec 016 FR16
 Wasm.Spec.Instrs_ok.*: a theorem: spec 016 FR16
 Wasm.Spec.Instrtype_ok: a theorem: spec 016 FR16
+Wasm.Spec.Instrtype_sub: a theorem: spec 016 FR16
 Wasm.Spec.Limits_ok: a theorem: spec 016 FR16
 Wasm.Spec.Local_ok: a theorem: spec 016 FR16
 Wasm.Spec.Local_ok.*: a theorem: spec 016 FR16
@@ -150,15 +148,12 @@ Wasm.Spec.Memarg_ok: a theorem: spec 016 FR16
 Wasm.Spec.Memarg_ok_atomic: a theorem: spec 016 FR16
 Wasm.Spec.Memtype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Module_ok: a theorem: spec 016 FR16
-Wasm.Spec.Rectype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Rethrow: a theorem: spec 016 FR16
 Wasm.Spec.Rethrow.*: a theorem: spec 016 FR16
-Wasm.Spec.Subtype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Table_ok: a theorem: spec 016 FR16
 Wasm.Spec.Tabletype_ok: a theorem: spec 016 FR16
 Wasm.Spec.Tag_ok: a theorem: spec 016 FR16
 Wasm.Spec.Tagtype_ok: a theorem: spec 016 FR16
-Wasm.Spec.Types_ok: a theorem: spec 016 FR16
 Wasm.Spec.blocktype_: a theorem: spec 016 FR16
 Wasm.Spec.with_locals: a theorem: spec 016 FR16
 Wasm.Test.Notes.*: a theorem: spec 016 FR16

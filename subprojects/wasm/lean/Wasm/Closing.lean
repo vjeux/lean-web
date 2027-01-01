@@ -24,9 +24,9 @@ theorem fieldsSubst_congr {σ τ : Subst} : (ts : List FieldType) → (∀ t ∈
   | [], _ => rfl
   | t :: ts, h => by simp only [fieldsSubst, h t (by simp), fieldsSubst_congr ts fun u m => h u (by simp [m])]
 
-/-- What a valid defined type becomes by a substitution depends only on the types that its context has, and on recursive indices. -/
-theorem agree_of_valid {C : Context} {d : DefType} (h : Spec.Deftype_ok C d) : ∀ σ τ, Subst.Agree C.TYPES.length σ τ → d.subst σ = d.subst τ := by
-  apply Spec.Deftype_ok.rec (motive_1 := fun C ht _ => ∀ σ τ, Subst.Agree C.TYPES.length σ τ → ht.subst σ = ht.subst τ)
+/-- What a valid composite type becomes by a substitution depends only on the types that its context has, and on recursive indices. -/
+theorem agree_of_comptype {C : Context} {ct : CompType} (h : Spec.Comptype_ok C ct) : ∀ σ τ, Subst.Agree C.TYPES.length σ τ → ct.subst σ = ct.subst τ := by
+  apply Spec.Comptype_ok.rec (motive_1 := fun C ht _ => ∀ σ τ, Subst.Agree C.TYPES.length σ τ → ht.subst σ = ht.subst τ)
     (motive_2 := fun C rt _ => ∀ σ τ, Subst.Agree C.TYPES.length σ τ → rt.heaptype.subst σ = rt.heaptype.subst τ)
     (motive_3 := fun C t _ => ∀ σ τ, Subst.Agree C.TYPES.length σ τ → t.subst σ = t.subst τ) (motive_4 := fun C tu _ => ∀ σ τ, Subst.Agree C.TYPES.length σ τ → tu.subst σ = tu.subst τ)
     (motive_5 := fun C ts _ => ∀ σ τ, Subst.Agree C.TYPES.length σ τ → valuesSubst ts σ = valuesSubst ts τ)
@@ -63,6 +63,18 @@ theorem agree_of_valid {C : Context} {d : DefType} (h : Spec.Deftype_ok C d) : �
   · intro C st sts i _ _ ih₁ ih₂ all e σ τ a; cases e; simp only [List.singleton_append, subtypesSubst, ih₁ σ τ a, ih₂ sts rfl σ τ a]
   · intro C rt i n sts _ _ e _ ih σ τ a; subst e; simp only [DefType.subst, RecType.subst, ih sts rfl σ.inner τ.inner a.inner]
 
+/-- The same of a valid defined type, for a structure with a reference to it is valid. -/
+theorem agree_of_valid {C : Context} {d : DefType} (h : Spec.Deftype_ok C d) : ∀ σ τ, Subst.Agree C.TYPES.length σ τ → d.subst σ = d.subst τ := by
+  intro σ τ a
+  have ok : Spec.Comptype_ok C (.STRUCT [.mk none (.REF none d.toHeapType)]) := .struct fun ft m => by
+    obtain rfl := List.mem_singleton.mp m
+    exact .mk (.val (valtype := .REF none d.toHeapType) (.ref (reftype := .REF none d.toHeapType) (.mk (.typeuse (.deftype h)))))
+  have := agree_of_comptype ok σ τ a
+  obtain ⟨rt, i⟩ := d
+  simp only [CompType.subst, fieldsSubst, FieldType.subst, StorageType.subst, DefType.toHeapType, HeapType.subst, CompType.STRUCT.injEq, List.cons.injEq, FieldType.mk.injEq, StorageType.REF.injEq,
+    HeapType.DEF.injEq, and_true, true_and] at this
+  simp only [DefType.subst, this]
+
 /-! ## The closures of all types -/
 
 /-- The indices of types with these definitions in their places. -/
@@ -76,6 +88,14 @@ theorem closing_apart (ds : List DefType) : (closing ds).IsApart := by
   cases h : ds[x.toNat]? with
   | none => simp [h] at e
   | some d => simp [h, DefType.toTypeUse] at e
+
+theorem mapM_none {α β : Type} {f : α → Option β} {x : α} (e : f x = none) : (xs : List α) → x ∈ xs → xs.mapM f = none
+  | [], m => by cases m
+  | y :: ys, m => by
+    rw [List.mapM_cons]
+    rcases List.mem_cons.mp m with rfl | m
+    · rw [e]; rfl
+    · rw [mapM_none e ys m]; cases f y <;> rfl
 
 theorem mapM_some {α β : Type} (f : α → Option β) (g : α → β) : (xs : List α) → (∀ x ∈ xs, f x = some (g x)) → xs.mapM f = some (xs.map g)
   | [], _ => rfl
@@ -122,40 +142,60 @@ theorem clos_deftypes_snoc (ds : List DefType) (d : DefType) (cs : List DefType)
   simp only [List.reverse_append, List.reverse_cons, List.reverse_nil, List.nil_append, List.singleton_append, Spec.clos_deftypes_rev, h, Option.bind_eq_bind, Option.bind_some,
     subst_all_deftype_eq d (len ▸ small)]
 
+/-- More types behind those that have closures, which only name these. -/
+theorem clos_append {ds cs : List DefType} (h : Spec.clos_deftypes ds = some cs) (len : cs.length = ds.length) (more : List DefType) : ds.length + more.length ≤ 2 ^ 32 →
+    (∀ d ∈ more, ∀ σ τ, Subst.Agree ds.length σ τ → d.subst σ = d.subst τ) → Spec.clos_deftypes (ds ++ more) = some (cs ++ more.map (·.subst (closing cs))) := by
+  suffices rev : ∀ n, ∀ more : List DefType, more.length = n → ds.length + more.length ≤ 2 ^ 32 → (∀ d ∈ more, ∀ σ τ, Subst.Agree ds.length σ τ → d.subst σ = d.subst τ) →
+      Spec.clos_deftypes (ds ++ more) = some (cs ++ more.map (·.subst (closing cs))) from rev _ more rfl
+  intro n
+  induction n with
+  | zero => intro more e _ _; obtain rfl := List.length_eq_zero_iff.mp e; simpa using h
+  | succ n ih =>
+    intro more e small names
+    obtain ⟨init, d, rfl⟩ : ∃ xs x, more = xs ++ [x] := by
+      rcases List.eq_nil_or_concat more with rfl | ⟨xs, x, h⟩
+      · simp at e
+      · exact ⟨xs, x, by simpa using h⟩
+    simp only [List.length_append, List.length_singleton] at e small
+    have := clos_deftypes_snoc (ds ++ init) d _ (ih init (by omega) (by omega) fun d m => names d (by simp [m])) (by simp; omega) (by simp [len])
+    rw [← List.append_assoc, this, List.map_append, List.map_singleton, ← List.append_assoc]
+    refine congrArg (fun x => some (cs ++ init.map (·.subst (closing cs)) ++ [x])) (names d (by simp) _ _ ⟨fun x l => ?_, fun _ => rfl⟩)
+    simp [closing, List.getElem?_append_left (len ▸ l)]
+
+/-- The closures of types that each name only those before them: one substitution makes them, that which puts them in the place of the indices. -/
+theorem closing_append {ds cs : List DefType} (each : cs = ds.map (·.subst (closing cs))) (names : ∀ (i : Nat) (d : DefType), ds[i]? = some d → ∀ σ τ, Subst.Agree i σ τ → d.subst σ = d.subst τ)
+    (more : List DefType) (new : ∀ d ∈ more, ∀ σ τ, Subst.Agree ds.length σ τ → d.subst σ = d.subst τ) :
+    cs ++ more.map (·.subst (closing cs)) = (ds ++ more).map (·.subst (closing (cs ++ more.map (·.subst (closing cs))))) := by
+  have len : cs.length = ds.length := by rw [each]; simp
+  have same : Subst.Agree ds.length (closing cs) (closing (cs ++ more.map (·.subst (closing cs)))) := ⟨fun x l => by simp [closing, List.getElem?_append_left (len ▸ l)], fun _ => rfl⟩
+  rw [List.map_append]
+  congr 1
+  · conv => lhs; rw [each]
+    refine List.map_congr_left fun d m => ?_
+    obtain ⟨i, e⟩ := List.getElem?_of_mem m
+    exact names i d e _ _ ⟨fun x l => same.1 x (Nat.lt_trans l (List.getElem?_eq_some_iff.mp e).1), fun _ => rfl⟩
+  · exact List.map_congr_left fun d m => new d m _ _ same
+
 /-- spec 016 FR9: the closures that the specification makes of the types of a context, one after the other, are what one substitution makes of all: the one that puts them in the place of the indices. -/
-theorem closing_types : (ds : List DefType) → ds.length ≤ 2 ^ 32 → (∀ (i : Nat) (d : DefType), ds[i]? = some d → ∃ C, C.TYPES = ds.take i ∧ Spec.Deftype_ok C d) →
+theorem closing_types (ds : List DefType) : ds.length ≤ 2 ^ 32 → (∀ (i : Nat) (d : DefType), ds[i]? = some d → ∀ σ τ, Subst.Agree i σ τ → d.subst σ = d.subst τ) →
     ∃ cs, Spec.clos_deftypes ds = some cs ∧ cs = ds.map (·.subst (closing cs)) := by
-  suffices rev : ∀ n, ∀ ds : List DefType, ds.length = n → ds.length ≤ 2 ^ 32 → (∀ (i : Nat) (d : DefType), ds[i]? = some d → ∃ C, C.TYPES = ds.take i ∧ Spec.Deftype_ok C d) →
-      ∃ cs, Spec.clos_deftypes ds = some cs ∧ cs = ds.map (·.subst (closing cs)) from fun ds => rev _ ds rfl
+  suffices rev : ∀ n, ∀ ds : List DefType, ds.length = n → ds.length ≤ 2 ^ 32 → (∀ (i : Nat) (d : DefType), ds[i]? = some d → ∀ σ τ, Subst.Agree i σ τ → d.subst σ = d.subst τ) →
+      ∃ cs, Spec.clos_deftypes ds = some cs ∧ cs = ds.map (·.subst (closing cs)) from rev _ ds rfl
   intro n
   induction n with
   | zero => intro ds e _ _; obtain rfl := List.length_eq_zero_iff.mp e; exact ⟨[], rfl, rfl⟩
   | succ n ih =>
-    intro ds e small ok
+    intro ds e small names
     obtain ⟨ds, d, rfl⟩ : ∃ xs x, ds = xs ++ [x] := by
       rcases List.eq_nil_or_concat ds with rfl | ⟨xs, x, h⟩
       · simp at e
       · exact ⟨xs, x, by simpa using h⟩
-    have length : ds.length = n := by simpa using e
-    have before : ∀ (i : Nat) (d' : DefType), ds[i]? = some d' → ∃ C, C.TYPES = ds.take i ∧ Spec.Deftype_ok C d' := by
-      intro i d' m
-      have l : i < ds.length := (List.getElem?_eq_some_iff.mp m).1
-      obtain ⟨C, t, h⟩ := ok i d' (by rw [List.getElem?_append_left l]; exact m)
-      exact ⟨C, by rw [t, List.take_append_of_le_length (by omega)], h⟩
-    obtain ⟨cs, closed, eq⟩ := ih ds length (by simp at small; omega) before
-    have len : cs.length = ds.length := by rw [eq]; simp
-    refine ⟨_, clos_deftypes_snoc ds d cs closed (by simp at small; omega) len, ?_⟩
-    have more (i : Nat) (d' : DefType) (m : (ds ++ [d])[i]? = some d') : d'.subst (closing cs) = d'.subst (closing (cs ++ [d.subst (closing cs)])) := by
-      obtain ⟨C, t, h⟩ := ok i d' m
-      refine agree_of_valid h _ _ ⟨fun x l => ?_, fun _ => rfl⟩
-      have : x.toNat < cs.length := by
-        have := (List.getElem?_eq_some_iff.mp m).1
-        rw [t, List.length_take] at l; simp at this; omega
-      simp [closing, List.getElem?_append_left this]
-    rw [List.map_append, List.map_singleton, ← more ds.length d (by simp)]
-    congr 1
-    rw [← List.map_congr_left fun d' m => (more _ d' ((List.getElem?_append_left (List.getElem?_eq_some_iff.mp (List.getElem?_of_mem m).choose_spec).1).trans (List.getElem?_of_mem m).choose_spec) : _)]
-    exact eq
+    simp only [List.length_append, List.length_singleton] at e small
+    have before : ∀ (i : Nat) (d' : DefType), ds[i]? = some d' → ∀ σ τ, Subst.Agree i σ τ → d'.subst σ = d'.subst τ := fun i d' m =>
+      names i d' ((List.getElem?_append_left (List.getElem?_eq_some_iff.mp m).1).trans m)
+    have last : ∀ d' ∈ [d], ∀ σ τ, Subst.Agree ds.length σ τ → d'.subst σ = d'.subst τ := fun d' m => by cases List.mem_singleton.mp m; exact names ds.length d (by simp)
+    obtain ⟨cs, closed, each⟩ := ih ds (by omega) (by omega) before
+    exact ⟨_, clos_append closed (by rw [each]; simp) [d] (by simpa using small) last, closing_append each before [d] last⟩
 
 end Types
 
