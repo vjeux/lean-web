@@ -90,15 +90,94 @@ theorem collects_what_is_not_alive :
         members := [.obj 2, gone], registries := [16] } := by
   decide +kernel
 
-/-- What a collection has to do with what is chosen: after it nothing that is alive holds it weakly, but for what is alive itself or can be reached from something that is held weakly and not chosen. -/
+/-- What a collection has to do with what is chosen: after it nothing that a program can get to holds it weakly, but for what can be reached through something that is held weakly and not chosen. -/
 def Takes (f : (home : Name) → M.Store → (roots : List Ref) → List (Value M) → Option (List Ref × M.Store)) : Prop :=
   ∀ home σ roots chosen registries σ', f home σ roots chosen = some (registries, σ') → ∀ v ∈ chosen,
-    (∀ ws : List (Value M), (∀ w ∈ ws, w ∉ chosen ∧ ∃ r, Garbage.Alive home σ roots r ∧ w ∈ Garbage.held σ r) →
-      ∀ o ∈ v.refs, ¬Garbage.Alive home σ (Val.refsOfList ws ++ roots) o) →
-    ∀ r, Garbage.Alive home σ roots r → v ∉ Garbage.held σ' r
+    (∀ o ∈ v.refs, ¬Garbage.Staying home σ roots (Garbage.NotChosen chosen) o) →
+    ∀ r, Garbage.Staying home σ roots (Garbage.NotChosen chosen) r → v ∉ Garbage.held σ' r
 
 /-- spec 013 FR5 (§9.9.3): a collection takes what was chosen. -/
 theorem collections_take : Takes Garbage.collect := fun _ _ _ _ _ _ h _ hv hn _ hr => Garbage.collect_takes h hv hn hr
+
+/-! ## What a program can still get to
+
+`rx` and `ry` are WeakRefs to `x` and `y`. `y` holds `z` weakly, and `z` has `x`:
+
+```js
+const x = {}, z = { x }, y = { w: new WeakRef(z) };
+rx = new WeakRef(x); ry = new WeakRef(y);
+```
+
+When nothing else has the three, and `x` alone is chosen, `ry.deref().w.deref().x` is `x`. So it stays. -/
+
+/-- A store with these Records, each with its fields and elements, at the addresses 0, 1, 2, …. -/
+def storeOf (records : List (List (Name × Value M) × List (Value M))) : M.Store :=
+  records.foldl (fun σ (fields, elems) => match M.alloc σ n%"Record" fields with | (r, σ) => M.setElems σ r elems) M.empty
+
+/-- The agent (0), `rx` (2), `ry` (3), `y` (4), what it holds `z` with (5), `z` (6) and `x` (7). -/
+def chained (holder : List (Name × Value M)) : M.Store := storeOf
+  [([(n%"KeptAlive", .list 1)], []), ([], []), ([(n%"WeakRefTarget", .obj 7)], []), ([(n%"WeakRefTarget", .obj 4)], []), ([(n%"w", .record 5)], []), (holder, []),
+    ([(n%"x", .obj 7)], []), ([], []), ([], [.record 9]), ([(n%"WeakRefTarget", .obj 6), (n%"HeldValue", .undefined)], []), ([], [.obj 6]),
+    ([], [.record 12]), ([(n%"Key", .obj 6), (n%"Value", .undefined)], [])]
+
+/-- A WeakRef to `z`, a FinalizationRegistry with a cell about it, a WeakSet and a WeakMap with it. -/
+def holders : List (List (Name × Value M)) := [[(n%"WeakRefTarget", .obj 6)], [(n%"Cells", .list 8)], [(n%"WeakSetData", .list 10)], [(n%"WeakMapData", .list 11)]]
+
+/-- What `rx` and `ry` have after a collection that is given some of the objects. -/
+def left (σ : M.Store) (chosen : List Ref) : Option (List (Val sorts)) :=
+  (Garbage.collect n%"first" σ [0, 2, 3] (chosen.map .obj)).map fun (_, σ) => [M.field σ 2 n%"WeakRefTarget", M.field σ 3 n%"WeakRefTarget"]
+
+/-- What is offered then to who chooses. -/
+def offered (σ : M.Store) : Option (List (Val sorts)) := Garbage.garbage n%"first" σ [0, 2, 3]
+
+/-- spec 013 FR5 (§9.9.2, §9.9.3): `x` is not taken alone, whatever `y` holds `z` with, since an execution that is oblivious to `x` gets to it. It is taken with `y`, or with `z`, where nobody can
+get to it any more. And all three are offered to who chooses, though only `y` leads to what holds `z`. -/
+theorem takes_what_nobody_gets_to : ∀ h ∈ holders, offered (chained h) = some [.obj 7, .obj 4, .obj 6] ∧
+    left (chained h) [7] = some [.obj 7, .obj 4] ∧ left (chained h) [7, 4] = some [gone, gone] ∧ left (chained h) [7, 6] = some [gone, .obj 4] := by
+  decide +kernel
+
+/-- The agent (0), a WeakRef (2) to `x` (3), which alone has a FinalizationRegistry (4) with a cell (6) about `y` (7). The callback gets `x`. -/
+def callingBack : M.Store := storeOf
+  [([(n%"KeptAlive", .list 1)], []), ([], []), ([(n%"WeakRefTarget", .obj 3)], []), ([(n%"registry", .obj 4)], []), ([(n%"Cells", .list 5)], []), ([], [.record 6]),
+    ([(n%"WeakRefTarget", .obj 7), (n%"HeldValue", .obj 3)], []), ([], [])]
+
+/-- spec 013 FR5 (§9.9.3, step 1.b.ii): a collection of `y` alone asks for the callback, which gets `x`, though only a WeakRef leads to the registry. One of `x` takes that and asks for nothing. All
+three engines do both (`docs/spec-issues/a-registry-that-is-not-live.md`). -/
+theorem calls_back_or_takes : ((Garbage.collect n%"first" callingBack [0, 2] [.obj 7]).map fun (registries, σ) => (registries, (M.field σ 2 n%"WeakRefTarget" : Val sorts))) = some ([4], .obj 3) ∧
+    ((Garbage.collect n%"first" callingBack [0, 2] [.obj 3]).map fun (registries, σ) => (registries, (M.field σ 2 n%"WeakRefTarget" : Val sorts))) = some ([], gone) := by
+  decide +kernel
+
+/-- What a collection may take: nothing that can be reached through something which is held weakly and stays. -/
+def TakesOnly (f : (home : Name) → M.Store → (roots : List Ref) → List (Value M) → Option (Garbage.Taking M)) : Prop :=
+  ∀ home σ roots chosen t, f home σ roots chosen = some t → ∀ v, t.isTaken v = true → ∀ o ∈ v.refs, ¬Garbage.Staying home σ roots (Garbage.NotChosen chosen) o
+
+/-- spec 013 FR5 (§9.9.3): collections take nothing else. -/
+theorem collections_take_only : TakesOnly Garbage.together := fun _ _ _ _ _ h v hv => ((Garbage.together_spec h).1 v hv).2
+
+/-- A collection that goes one step: from what something alive holds weakly and that is not chosen it follows nothing that is held weakly. -/
+def oneStep (home : Name) (σ : M.Store) (roots : List Ref) (chosen : List (Value M)) : Option (Garbage.Taking M) :=
+  (Garbage.reached home σ roots).bind fun F =>
+    let asked := Garbage.Marks.addAll (Val.refsOfList chosen) (.new σ)
+    (Garbage.reached home σ (Val.addRefsOfList ((Garbage.others (F.holders.reverse.flatMap (Garbage.held σ)) F.marks).filter fun v => !asked.hasAny v) roots)).map fun F =>
+      { holders := F.holders.reverse, isTaken := fun v => asked.hasAny v && !F.marks.hasAny v }
+
+/-- spec 005 FR13, spec 013 FR5: `TakesOnly` refuses a collection that goes one step: it takes `x`, and `ry.deref().w.deref().x` is still there. -/
+theorem not_takes_only : ¬ TakesOnly oneStep := by
+  intro h
+  let σ := chained [(n%"WeakRefTarget", .obj 6)]
+  have ho : (oneStep n%"first" σ [0, 2, 3] [.obj 7]).isSome = true ∧ ((oneStep n%"first" σ [0, 2, 3] [.obj 7]).map fun t => t.isTaken (.obj 7)) = some true := by decide +kernel
+  obtain ⟨t, ht⟩ := Option.isSome_iff_exists.1 ho.1
+  have taken : t.isTaken (.obj 7) = true := by have := ho.2; rw [ht] at this; exact Option.some.inj this
+  have none_ {v : Ref} (hv : v ≠ 7) : Garbage.NotChosen (M := M) [.obj 7] (.obj v) := fun o ho hc => by
+    rw [List.mem_singleton.1 ho] at hc; exact hv (List.mem_singleton.1 hc)
+
+  have here : ∀ r ∈ ([4, 6] : List Ref), Garbage.isForeign n%"first" σ r = false := by decide +kernel
+  have y : Garbage.Staying n%"first" σ [0, 2, 3] (Garbage.NotChosen [.obj 7]) 4 :=
+    .weak (r := 3) (v := .obj 4) (.root (by decide)) (by decide +kernel) (none_ (by decide)) (.head _)
+  have w : Garbage.Staying n%"first" σ [0, 2, 3] (Garbage.NotChosen [.obj 7]) 5 :=
+    .keeps y ⟨here 4 (by decide), Garbage.refers_of_field (f := n%"w") (by decide) (by decide +kernel)⟩
+  have z : Garbage.Staying n%"first" σ [0, 2, 3] (Garbage.NotChosen [.obj 7]) 6 := .weak (v := .obj 6) w (by decide +kernel) (none_ (by decide)) (.head _)
+  exact h _ _ _ _ _ ht _ taken 7 (.head _) (.keeps z ⟨here 6 (by decide), Garbage.refers_of_field (f := n%"x") (by decide) (by decide +kernel)⟩)
 
 /-- A WeakRef (0) whose target (1) nothing else refers to. -/
 def aWeakRef : M.Store := match M.alloc M.empty n%"Object" [(n%"WeakRefTarget", .obj 1)] with | (_, σ) => (M.alloc σ n%"Object" []).2
@@ -129,15 +208,11 @@ theorem not_takes : ¬ Takes fun home σ roots _ => Garbage.collect home σ root
       unfold Garbage.isHolder at hh
       rw [show M.fields aWeakRef (r + 2) = [] from congrArg Contents.fields (M.laws.contents_none _ _ hk)] at hh
       cases hh
-  refine h 0 aWeakRef [0] [.obj 1] registries σ' hc' (.obj 1) (.head _) (fun ws hws o ho ha => ?_) 0 (.root (.head _)) ?_
-  · have : ws = [] := by
-      cases ws with
-      | nil => rfl
-      | cons w ws => obtain ⟨hn, r, _, hw⟩ := hws w (.head _); exact absurd (held_one r w hw ▸ .head _) hn
-    subst this
-    rw [show o = 1 from List.mem_singleton.1 ho] at ha
+  refine h 0 aWeakRef [0] [.obj 1] registries σ' hc' (.obj 1) (.head _) (fun o ho ha => ?_) 0 (.root (.head _)) ?_
+  · rw [show o = 1 from List.mem_singleton.1 ho] at ha
     have hf : F.marks.has 1 = false := Option.some.inj hd.2
-    rw [(Garbage.reached_iff hF 1).2 ha] at hf; cases hf
+    have ha := ha.mono (stays' := fun _ => False) fun r v hv hn => hn 1 (held_one r v hv ▸ .head _) (.head _)
+    rw [(Garbage.reached_iff hF 1).2 ((Garbage.staying_none fun _ h => h).1 ha)] at hf; cases hf
   · have hf : M.field σ' 0 n%"WeakRefTarget" = .obj 1 := Option.some.inj hc.2
     exact List.mem_filter.2 ⟨List.mem_append_left _ (hf ▸ .head _), rfl⟩
 
@@ -166,8 +241,8 @@ nothing of the chain is when its first key isn't. The search follows one referen
 theorem chains_take_one_search :
     Garbage.garbage 0 (chain 40) [0, 42] = some [] ∧ Garbage.garbage 0 (chain 40) [42] = some [] ∧
     Garbage.garbage 0 (chain 40) [0] = some ((List.range 40).map fun i => .obj (42 + i)) ∧
-    (Garbage.search 0 (chain 40) 42 [0, 42] { marks := .new (chain 40) }).isSome = true ∧
-    (Garbage.search 0 (chain 40) 41 [0, 42] { marks := .new (chain 40) }).isNone = true := by
+    (Garbage.search 0 (chain 40) (fun _ => false) 42 [0, 42] { marks := .new (chain 40) }).isSome = true ∧
+    (Garbage.search 0 (chain 40) (fun _ => false) 41 [0, 42] { marks := .new (chain 40) }).isNone = true := by
   decide +kernel
 
 /-- A search for which a WeakMap holds the values of all its entries, as a Map does. -/

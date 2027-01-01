@@ -59,6 +59,55 @@ inductive Alive (home : Name) (σ : M.Store) (roots : List Ref) : Ref → Prop w
   | value {map p k s} (h : Alive home σ roots map) (hp : p ∈ entriesOf σ map) (hk : k ∈ (M.field σ p n%"Key").refs)
       (ha : Alive home σ roots k) (hs : s ∈ (M.field σ p n%"Value").refs) : Alive home σ roots s
 
+/-- The value of a List, if it is one. -/
+def elemsOf (σ : M.Store) : Value M → List (Value M)
+  | .list l => M.elems σ l
+  | _ => []
+
+/-- Whether a value can be held weakly (CanBeHeldWeakly, §9.13): an object or a symbol. -/
+def isTarget : Value M → Bool
+  | .obj _ | .sym _ => true
+  | _ => false
+
+/-- The objects and symbols that what is at an address holds weakly, not only as an [[UnregisterToken]]: nothing is ever read from
+there. -/
+def held (σ : M.Store) (r : Ref) : List (Value M) :=
+  (M.field σ r n%"WeakRefTarget" :: elemsOf σ (M.field σ r n%"WeakSetData") ++
+    (entriesOf σ r).map fun p => M.field σ p n%"Key").filter isTarget
+
+/-- What is alive, and what a program can still get to through something that is held weakly and that `stays` is true of. A collection that leaves these where they are may take nothing of it, for
+WeakRefDeref gives them, and what is held weakly from there as well: "it is not conformant for an implementation to empty a WeakRef pointing to a value _v_ without emptying out other WeakRefs
+that, if not emptied, could result in an execution that observes the value of _v_" (§9.9.3). -/
+inductive Staying (home : Name) (σ : M.Store) (roots : List Ref) (stays : Value M → Prop) : Ref → Prop where
+  | root {r} (h : r ∈ roots) : Staying home σ roots stays r
+  | keeps {r s} (h : Staying home σ roots stays r) (hs : Keeps home σ r s) : Staying home σ roots stays s
+  | value {map p k s} (h : Staying home σ roots stays map) (hp : p ∈ entriesOf σ map) (hk : k ∈ (M.field σ p n%"Key").refs)
+      (ha : Staying home σ roots stays k) (hs : s ∈ (M.field σ p n%"Value").refs) : Staying home σ roots stays s
+  | weak {r v s} (h : Staying home σ roots stays r) (hv : v ∈ held σ r) (hy : stays v) (hs : s ∈ v.refs) : Staying home σ roots stays s
+
+theorem Staying.mono {roots : List Ref} {stays stays' : Value M → Prop} (hy : ∀ r, ∀ v ∈ held σ r, stays v → stays' v) {r : Ref} (h : Staying home σ roots stays r) :
+    Staying home σ roots stays' r := by
+  induction h with
+  | root h => exact .root h
+  | keeps _ hs ih => exact .keeps ih hs
+  | value _ hp hk _ hs ih ih' => exact .value ih hp hk ih' hs
+  | weak _ hv h hs ih => exact .weak ih hv (hy _ _ hv h) hs
+
+theorem Alive.staying {roots : List Ref} {stays : Value M → Prop} {r : Ref} (h : Alive home σ roots r) : Staying home σ roots stays r := by
+  induction h with
+  | root h => exact .root h
+  | keeps _ hs ih => exact .keeps ih hs
+  | value _ hp hk _ hs ih ih' => exact .value ih hp hk ih' hs
+
+/-- Where nothing stays that is held weakly, that is what is alive. -/
+theorem staying_none {roots : List Ref} {stays : Value M → Prop} (hn : ∀ v, ¬stays v) {r : Ref} : Staying home σ roots stays r ↔ Alive home σ roots r := by
+  refine ⟨fun h => ?_, Alive.staying⟩
+  induction h with
+  | root h => exact .root h
+  | keeps _ hs ih => exact .keeps ih hs
+  | value _ hp hk _ hs ih ih' => exact .value ih hp hk ih' hs
+  | weak _ _ hy => exact absurd hy (hn _)
+
 theorem Alive.trans {roots roots' : List Ref} (hr : ∀ r ∈ roots, Alive home σ roots' r) {r : Ref} (h : Alive home σ roots r) :
     Alive home σ roots' r := by
   induction h with
@@ -432,6 +481,8 @@ structure Found (M : Model) where
   marks : Marks M
   /-- Those that hold something weakly, the last one first. -/
   holders : List Ref := []
+  /-- What is held weakly and stays. It is followed when nothing else is left, so everything that is alive is found first. -/
+  later : List Ref := []
 
 /-- The addresses of the key and the value of each entry of a WeakMap. -/
 def pairsOf (σ : M.Store) (map : Ref) : List (Ref × Value M) :=
@@ -444,26 +495,30 @@ def addPairs : List (Ref × Value M) → Marks M → (todo : List Ref) → Marks
     | true => addPairs ps m (v.addRefs todo)
     | false => addPairs ps (m.wait k v) todo
 
-/-- Finds everything that can be reached from `todo`. Something new comes with all that it keeps alive, and with the values that waited for it.
+/-- Finds everything that can be reached from `todo`, also through what is held weakly where `stays` says so. Something new comes with all that it keeps alive, and with the values that waited for it.
 Each reference is followed once, so a chain of WeakMap keys takes no longer than as many objects in one another. `fuel` bounds how many
 references there are; without enough of it there is no answer. -/
-def search (home : Name) (σ : M.Store) : (fuel : Nat) → (todo : List Ref) → Found M → Option (Found M)
-  | _, [], F => some F
-  | 0, _ :: _, _ => none
-  | n + 1, r :: todo, { marks, holders } => match marks.has r with
-    | true => search home σ n todo { marks, holders }
+def search (home : Name) (σ : M.Store) (stays : Value M → Bool) : (fuel : Nat) → (todo : List Ref) → Found M → Option (Found M)
+  | _, [], { marks, holders, later := [] } => some { marks, holders }
+  | 0, _, _ => none
+  | n + 1, [], { marks, holders, later } => search home σ stays n later { marks, holders }
+  | n + 1, r :: todo, { marks, holders, later } => match marks.has r with
+    | true => search home σ stays n todo { marks, holders, later }
     | false =>
       -- What waits is read first: nothing else uses `marks` then, and adding to it copies nothing.
       let todo := kept home σ r (Val.addRefsOfList (marks.waiting r) todo)
       let marks := marks.add r
       match isHolder σ r with
       | true => match addPairs (pairsOf σ r) marks todo with
-        | (marks, todo) => search home σ n todo { marks, holders := r :: holders }
-      | false => search home σ n todo { marks, holders }
+        | (marks, todo) => search home σ stays n todo { marks, holders := r :: holders, later := Val.addRefsOfList ((held σ r).filter stays) later }
+      | false => search home σ stays n todo { marks, holders, later }
 
-/-- Finds everything that is alive. A search follows at most a million million references. -/
-def reached (home : Name) (σ : M.Store) (roots : List Ref) : Option (Found M) :=
-  search home σ 1000000000000 roots { marks := .new σ }
+/-- Finds everything that `Staying` speaks of. A search follows at most a million million references. -/
+def staying (home : Name) (σ : M.Store) (roots : List Ref) (stays : Value M → Bool) : Option (Found M) :=
+  search home σ stays 1000000000000 roots { marks := .new σ }
+
+/-- Finds everything that is alive. -/
+def reached (home : Name) (σ : M.Store) (roots : List Ref) : Option (Found M) := staying home σ roots fun _ => false
 
 /-- What `addPairs` does: everything that is to be followed is still there, no address is found, and each value is to be followed or waits. -/
 structure Added (ps : List (Ref × Value M)) (m : Marks M) (todo : List Ref) (m' : Marks M) (todo' : List Ref) : Prop where
@@ -547,19 +602,43 @@ theorem isHolder_of_field {r : Ref} {f : Name} (hf : isHolding f = true) (h : M.
   obtain ⟨v, hv⟩ := this _ h
   exact List.any_eq_true.2 ⟨_, hv, hf⟩
 
+theorem refs_of_isTarget {v : Value M} (h : isTarget v = true) : ∃ o, v.refs = [o] := by
+  cases v with
+  | obj o => exact ⟨o, rfl⟩
+  | sym o => exact ⟨o, rfl⟩
+  | _ => cases h
+
+theorem isTarget_of_held {r : Ref} {v : Value M} (h : v ∈ held σ r) : isTarget v = true := (List.mem_filter.1 h).2
+
+theorem isHolder_of_held {r : Ref} {v : Value M} (h : v ∈ held σ r) : isHolder σ r = true := by
+  obtain ⟨h, ht⟩ := List.mem_filter.1 h
+  rcases List.mem_append.1 h with h | h
+  · rcases List.mem_cons.1 h with rfl | h
+    · refine isHolder_of_field (f := n%"WeakRefTarget") (by decide) fun he => ?_
+      rw [he] at ht; cases ht
+    · refine isHolder_of_field (f := n%"WeakSetData") (by decide) fun he => ?_
+      rw [he] at h; cases h
+  · obtain ⟨p, hp, _⟩ := List.mem_map.1 h
+    refine isHolder_of_field (f := n%"WeakMapData") (by decide) fun he => ?_
+    unfold entriesOf at hp
+    rw [he] at hp; cases hp
+
 /-- What holds while a search that began at `roots` goes on from `todo`: an address is found or to be followed when something found keeps it
-alive, a value of a WeakMap that was found is too when its key was found, and otherwise it waits for the key. And everything there is alive. -/
-structure Searching (home : Name) (σ : M.Store) (roots todo : List Ref) (F : Found M) : Prop where
+alive, a value of a WeakMap that was found is too when its key was found, and otherwise it waits for the key. What is held weakly and stays is found or to be followed, too, if only later. And
+everything there is alive, or can be reached through what stays. -/
+structure Searching (home : Name) (σ : M.Store) (stays : Value M → Bool) (roots todo : List Ref) (F : Found M) : Prop where
   ok : F.marks.Ok
   begun : ∀ s ∈ roots, F.marks.has s = true ∨ s ∈ todo
   keeps : ∀ r, F.marks.has r = true → ∀ s, Keeps home σ r s → F.marks.has s = true ∨ s ∈ todo
   holders : ∀ r, F.marks.has r = true → isHolder σ r = true → r ∈ F.holders
   found : ∀ map ∈ F.holders, ∀ p ∈ pairsOf σ map, F.marks.has p.1 = true → ∀ s ∈ p.2.refs, F.marks.has s = true ∨ s ∈ todo
   waits : ∀ map ∈ F.holders, ∀ p ∈ pairsOf σ map, F.marks.has p.1 = false → p.2 ∈ F.marks.waiting p.1
-  alive : ∀ r, F.marks.has r = true → Alive home σ roots r
-  aliveHolders : ∀ r ∈ F.holders, Alive home σ roots r
-  aliveTodo : ∀ r ∈ todo, Alive home σ roots r
-  aliveWaiting : ∀ k, ∀ v ∈ F.marks.waiting k, Alive home σ roots k → ∀ s ∈ v.refs, Alive home σ roots s
+  weak : ∀ r ∈ F.holders, ∀ v ∈ held σ r, stays v = true → ∀ s ∈ v.refs, F.marks.has s = true ∨ s ∈ todo ∨ s ∈ F.later
+  alive : ∀ r, F.marks.has r = true → Staying home σ roots (stays · = true) r
+  aliveHolders : ∀ r ∈ F.holders, Staying home σ roots (stays · = true) r
+  aliveTodo : ∀ r ∈ todo, Staying home σ roots (stays · = true) r
+  aliveLater : ∀ r ∈ F.later, Staying home σ roots (stays · = true) r
+  aliveWaiting : ∀ k, ∀ v ∈ F.marks.waiting k, Staying home σ roots (stays · = true) k → ∀ s ∈ v.refs, Staying home σ roots (stays · = true) s
 
 theorem pairsOf_holder {map : Ref} {p : Ref × Value M} (h : p ∈ pairsOf σ map) : isHolder σ map = true := by
   obtain ⟨k, v⟩ := p
@@ -569,13 +648,24 @@ theorem pairsOf_holder {map : Ref} {p : Ref × Value M} (h : p ∈ pairsOf σ ma
   rw [hn] at he
   cases he
 
-theorem search_spec {roots : List Ref} : ∀ (n : Nat) (todo : List Ref) (F F' : Found M), Searching home σ roots todo F →
-    search home σ n todo F = some F' → Searching home σ roots [] F'
-  | n, [], F, F', hF, h => by
-    obtain rfl : F = F' := by cases n <;> simpa [search] using h
-    exact hF
+theorem search_spec {stays : Value M → Bool} {roots : List Ref} : ∀ (n : Nat) (todo : List Ref) (F F' : Found M), Searching home σ stays roots todo F →
+    search home σ stays n todo F = some F' → Searching home σ stays roots [] F' ∧ F'.later = []
+  | n, [], ⟨m, hs, []⟩, F', hF, h => by
+    obtain rfl : ⟨m, hs, []⟩ = F' := by cases n <;> simpa [search] using h
+    exact ⟨hF, rfl⟩
+  | 0, [], ⟨_, _, _ :: _⟩, _, _, h => by simp [search] at h
   | 0, _ :: _, _, _, _, h => by simp [search] at h
-  | n + 1, r :: todo, ⟨m, hs⟩, F', hF, h => by
+  | n + 1, [], ⟨m, hs, s :: later⟩, F', hF, h => by
+    have go : ∀ {t : Ref}, m.has t = true ∨ t ∈ [] → m.has t = true ∨ t ∈ s :: later := fun h => h.imp id nofun
+    refine search_spec n (s :: later) ⟨m, hs, []⟩ F' ?_ (by simpa [search] using h)
+    exact { hF with
+      begun := fun t h => go (hF.begun t h)
+      keeps := fun r hr t ht => go (hF.keeps r hr t ht)
+      found := fun map hm p hp hk t ht => go (hF.found map hm p hp hk t ht)
+      weak := fun r hr v hv hy t ht => (hF.weak r hr v hv hy t ht).imp id fun h => .inl (h.elim nofun id)
+      aliveTodo := hF.aliveLater
+      aliveLater := nofun }
+  | n + 1, r :: todo, ⟨m, hs, later⟩, F', hF, h => by
     unfold search at h
     cases hr : m.has r with
     | true =>
@@ -588,12 +678,13 @@ theorem search_spec {roots : List Ref} : ∀ (n : Nat) (todo : List Ref) (F F' :
         begun := fun s h => go (hF.begun s h)
         keeps := fun s hs t ht => go (hF.keeps s hs t ht)
         found := fun map hm p hp hk s hs => go (hF.found map hm p hp hk s hs)
+        weak := fun q hq v hv hy s hs => (hF.weak q hq v hv hy s hs).elim .inl fun h => h.elim (fun h => (go (.inr h)).imp id .inl) fun h => .inr (.inr h)
         aliveTodo := fun s hs => hF.aliveTodo s (.tail _ hs) }
     | false =>
       rw [hr] at h
       simp only at h
       obtain ⟨hok, hadd, hwait⟩ := Marks.add_spec hF.ok r
-      have hAr : Alive home σ roots r := hF.aliveTodo r (.head _)
+      have hAr : Staying home σ roots (stays · = true) r := hF.aliveTodo r (.head _)
       -- what is to be followed after `r` is found, but for the entries of `r`
       have mem_next : ∀ {s}, s ∈ kept home σ r (Val.addRefsOfList (m.waiting r) todo) ↔
           Keeps home σ r s ∨ (∃ v ∈ m.waiting r, s ∈ v.refs) ∨ s ∈ todo := by
@@ -612,41 +703,39 @@ theorem search_spec {roots : List Ref} : ∀ (n : Nat) (todo : List Ref) (F F' :
           intro e
           rw [(hadd s).2 (.inr e)] at h
           cases h
-      have aliveNext : ∀ s ∈ next, Alive home σ roots s := fun s hs => by
+      have aliveNext : ∀ s ∈ next, Staying home σ roots (stays · = true) s := fun s hs => by
         rcases mem_next.1 hs with hs | ⟨v, hv, hs⟩ | hs
         · exact .keeps hAr hs
         · exact hF.aliveWaiting r v hv hAr s hs
         · exact hF.aliveTodo s (.tail _ hs)
       -- all that is asked, but that `r` is noted when it holds something weakly
-      have hF₁ : ∀ hs' : List Ref, (∀ x ∈ hs, x ∈ hs') → (∀ x ∈ hs', x ∈ hs ∨ x = r) → (isHolder σ r = true → r ∈ hs') →
-          (∀ p ∈ pairsOf σ r, False) → Searching home σ roots next ⟨m.add r, hs'⟩ := by
-        intro hs' hin hout hr' hno
-        have old : ∀ {map : Ref} {p : Ref × Value M}, map ∈ hs' → p ∈ pairsOf σ map → map ∈ hs := fun hm hp =>
-          (hout _ hm).elim id fun e => (hno _ (e ▸ hp)).elim
+      have hF₁ : isHolder σ r = false → Searching home σ stays roots next ⟨m.add r, hs, later⟩ := by
+        intro hn
         refine ⟨hok, fun s hs => go (hF.begun s hs), fun s hs t ht => ?_, fun s hs hh => ?_, fun map hm p hp hk s hs => ?_,
-          fun map hm p hp hk => ?_, fun s hs => ?_, fun s hs => ?_, aliveNext, fun k v hv => ?_⟩
+          fun map hm p hp hk => ?_, fun q hq v hv hy s hs => ?_, fun s hs => ?_, hF.aliveHolders, aliveNext, hF.aliveLater, fun k v hv => ?_⟩
         · rcases (hadd s).1 hs with rfl | hs
           · exact .inr (mem_next.2 (.inl ht))
           · exact go (hF.keeps s hs t ht)
         · rcases (hadd s).1 hs with rfl | hs
-          · exact hr' hh
-          · exact hin s (hF.holders s hs hh)
+          · rw [hn] at hh; cases hh
+          · exact hF.holders s hs hh
         · rcases (hadd p.1).1 hk with hk | hk
           · refine .inr (mem_next.2 (.inr (.inl ⟨p.2, ?_, hs⟩)))
             rw [← hk]
-            exact hF.waits map (old hm hp) p hp (by rw [hk]; exact hr)
-          · exact go (hF.found map (old hm hp) p hp hk s hs)
+            exact hF.waits map hm p hp (by rw [hk]; exact hr)
+          · exact go (hF.found map hm p hp hk s hs)
         · obtain ⟨hne, hk⟩ := notHere hk
           show p.2 ∈ (m.add r).waiting p.1
           rw [hwait, ite_eq_right hne]
-          exact hF.waits map (old hm hp) p hp hk
+          exact hF.waits map hm p hp hk
+        · rcases hF.weak q hq v hv hy s hs with h | h | h
+          · exact (go (.inl h)).imp id .inl
+          · exact (go (.inr h)).imp id .inl
+          · exact .inr (.inr h)
         · rcases (hadd s).1 hs with rfl | hs
           · exact hAr
           · exact hF.alive s hs
-        · rcases hout s hs with hs | rfl
-          · exact hF.aliveHolders s hs
-          · exact hAr
-        · rw [show (Found.mk (m.add r) hs').marks.waiting k = _ from hwait k] at hv
+        · rw [show (Found.mk (m.add r) hs later).marks.waiting k = _ from hwait k] at hv
           split at hv
           · cases hv
           · exact hF.aliveWaiting k v hv
@@ -654,8 +743,7 @@ theorem search_spec {roots : List Ref} : ∀ (n : Nat) (todo : List Ref) (F F' :
       | false =>
         rw [hh] at h
         simp only at h
-        refine search_spec n _ _ F' (hF₁ hs (fun _ h => h) (fun _ h => .inl h) (fun h => by rw [hh] at h; cases h) fun p hp => ?_) h
-        rw [pairsOf_holder hp] at hh; cases hh
+        exact search_spec n _ _ F' (hF₁ hh) h
       | true =>
         rw [hh] at h
         simp only at h
@@ -666,7 +754,7 @@ theorem search_spec {roots : List Ref} : ∀ (n : Nat) (todo : List Ref) (F F' :
         have go' : ∀ {s}, (m.add r).has s = true ∨ s ∈ next → m'.has s = true ∨ s ∈ next' := fun h =>
           h.elim (fun h => .inl (by rw [hA.has]; exact h)) fun h => .inr (hA.follows _ h)
         refine search_spec n _ _ F' ⟨hA.ok, fun s hs => go' (go (hF.begun s hs)), fun s hs t ht => ?_, fun s hs hh => ?_,
-          fun map hm p hp hk s hs => ?_, fun map hm p hp hk => ?_, fun s hs => ?_, fun s hs => ?_, fun s hs => ?_, fun k v hv => ?_⟩ h
+          fun map hm p hp hk s hs => ?_, fun map hm p hp hk => ?_, fun q hq v hv hy s hs => ?_, fun s hs => ?_, fun s hs => ?_, fun s hs => ?_, fun s hs => ?_, fun k v hv => ?_⟩ h
         · rw [show m'.has s = _ from hA.has s] at hs
           rcases (hadd s).1 hs with rfl | hs
           · exact go' (.inr (mem_next.2 (.inl ht)))
@@ -690,6 +778,12 @@ theorem search_spec {roots : List Ref} : ∀ (n : Nat) (todo : List Ref) (F F' :
             refine hA.waiting p.1 p.2 ?_
             rw [hwait, ite_eq_right hne]
             exact hF.waits map hm p hp hk'
+        · rcases List.mem_cons.1 hq with rfl | hq
+          · exact .inr (.inr (Val.mem_addRefsOfList.2 (.inl ⟨v, List.mem_filter.2 ⟨hv, hy⟩, hs⟩)))
+          · rcases hF.weak q hq v hv hy s hs with h | h | h
+            · exact (go' (go (.inl h))).imp id .inl
+            · exact (go' (go (.inr h))).imp id .inl
+            · exact .inr (.inr (Val.mem_addRefsOfList.2 (.inr h)))
         · rw [show m'.has s = _ from hA.has s] at hs
           rcases (hadd s).1 hs with rfl | hs
           · exact hAr
@@ -704,6 +798,10 @@ theorem search_spec {roots : List Ref} : ∀ (n : Nat) (todo : List Ref) (F F' :
             rcases (hadd k).1 hk with rfl | hk
             · exact hAr
             · exact hF.alive k hk
+        · rcases Val.mem_addRefsOfList.1 hs with ⟨v, hv, hs⟩ | hs
+          · obtain ⟨hv, hy⟩ := List.mem_filter.1 hv
+            exact .weak hAr hv hy hs
+          · exact hF.aliveLater s hs
         · intro ha s hs
           rcases hA.only' k v hv with hv | hp
           · rw [hwait] at hv
@@ -713,7 +811,8 @@ theorem search_spec {roots : List Ref} : ∀ (n : Nat) (todo : List Ref) (F F' :
           · obtain ⟨p, he, hk', rfl⟩ := mem_pairsOf.1 hp
             exact .value hAr he hk' ha hs
 
-theorem reached_from {roots : List Ref} {F : Found M} (h : reached home σ roots = some F) : Searching home σ roots [] F := by
+theorem staying_from {stays : Value M → Bool} {roots : List Ref} {F : Found M} (h : staying home σ roots stays = some F) :
+    Searching home σ stays roots [] F ∧ F.later = [] := by
   obtain ⟨hok, hnew⟩ := Marks.new_spec (M := M) σ
   have hno : ∀ r, (Marks.new σ).has r = true → False := fun r hr => by unfold Marks.has at hr; rw [hnew r] at hr; cases hr
   have hw : ∀ r, (Marks.new σ).waiting r = [] := fun r => by unfold Marks.waiting; rw [hnew r]
@@ -725,15 +824,17 @@ theorem reached_from {roots : List Ref} {F : Found M} (h : reached home σ roots
     holders := fun r hr => (hno r hr).elim
     found := by simp
     waits := by simp
+    weak := by simp
     alive := fun r hr => (hno r hr).elim
     aliveHolders := by simp
     aliveTodo := fun _ => .root
+    aliveLater := by simp
     aliveWaiting := fun k v hv => by rw [show (Marks.new σ).waiting k = [] from hw k] at hv; cases hv }
 
-/-- spec 013 FR5, §9.9.2: the search finds exactly what is alive. -/
-theorem reached_iff {roots : List Ref} {F : Found M} (h : reached home σ roots = some F) (r : Ref) :
-    F.marks.has r = true ↔ Alive home σ roots r := by
-  have hF := reached_from h
+/-- spec 013 FR5, §9.9.3: the search finds exactly what can be reached when what `stays` says yes to isn't taken. -/
+theorem staying_iff {stays : Value M → Bool} {roots : List Ref} {F : Found M} (h : staying home σ roots stays = some F) (r : Ref) :
+    F.marks.has r = true ↔ Staying home σ roots (stays · = true) r := by
+  obtain ⟨hF, hl⟩ := staying_from h
   have done : ∀ {s}, F.marks.has s = true ∨ s ∈ [] → F.marks.has s = true := fun h => h.elim id nofun
   refine ⟨hF.alive r, fun ha => ?_⟩
   induction ha with
@@ -742,29 +843,21 @@ theorem reached_iff {roots : List Ref} {F : Found M} (h : reached home σ roots 
   | value _ hp hk _ hs ih ih' =>
     have hp := mem_pairsOf.2 ⟨_, hp, hk, rfl⟩
     exact done (hF.found _ (hF.holders _ ih (pairsOf_holder hp)) _ hp ih' _ hs)
+  | weak _ hv hy hs ih =>
+    have := hF.weak _ (hF.holders _ ih (isHolder_of_held hv)) _ hv hy _ hs
+    rw [hl] at this
+    exact done (this.imp id fun h => h.elim nofun nofun)
 
-/-- What holds something weakly and is alive is among the holders, and nothing else. -/
-theorem mem_holders {roots : List Ref} {F : Found M} (h : reached home σ roots = some F) {r : Ref} (hh : isHolder σ r = true) :
-    r ∈ F.holders ↔ Alive home σ roots r :=
-  ⟨(reached_from h).aliveHolders r, fun hr => (reached_from h).holders r ((reached_iff h r).2 hr) hh⟩
+/-- spec 013 FR5, §9.9.2: the search finds exactly what is alive. -/
+theorem reached_iff {roots : List Ref} {F : Found M} (h : reached home σ roots = some F) (r : Ref) :
+    F.marks.has r = true ↔ Alive home σ roots r := (staying_iff h r).trans (staying_none fun _ => Bool.false_ne_true)
+
+/-- What holds something weakly and was reached is among the holders, and nothing else. -/
+theorem mem_holders {stays : Value M → Bool} {roots : List Ref} {F : Found M} (h : staying home σ roots stays = some F) {r : Ref} (hh : isHolder σ r = true) :
+    r ∈ F.holders ↔ Staying home σ roots (stays · = true) r :=
+  ⟨(staying_from h).1.aliveHolders r, fun hr => (staying_from h).1.holders r ((staying_iff h r).2 hr) hh⟩
 
 /-! ## What is held weakly -/
-
-/-- The value of a List, if it is one. -/
-def elemsOf (σ : M.Store) : Value M → List (Value M)
-  | .list l => M.elems σ l
-  | _ => []
-
-/-- Whether a value can be held weakly (CanBeHeldWeakly, §9.13): an object or a symbol. -/
-def isTarget : Value M → Bool
-  | .obj _ | .sym _ => true
-  | _ => false
-
-/-- The objects and symbols that what is at an address holds weakly, not only as an [[UnregisterToken]]: nothing is ever read from
-there. -/
-def held (σ : M.Store) (r : Ref) : List (Value M) :=
-  (M.field σ r n%"WeakRefTarget" :: elemsOf σ (M.field σ r n%"WeakSetData") ++
-    (entriesOf σ r).map fun p => M.field σ p n%"Key").filter isTarget
 
 /-- Those of some values that have none of their addresses in a set, each once. -/
 def others : List (Value M) → Marks M → List (Value M)
@@ -791,9 +884,12 @@ def othersByLoop (vs : List (Value M)) (m : Marks M) : List (Value M) := othersL
 @[csimp] theorem others_eq : @others = @othersByLoop := by
   funext M vs m; rw [othersByLoop, othersLoop_eq]; rfl
 
-/-- The objects and symbols that something alive holds weakly and that are not alive. -/
+/-- What a collection can take: the objects and symbols that are not alive and that something holds weakly which is alive, or which can be reached through what is held weakly. Those that something
+alive holds come first. -/
 def garbage (home : Name) (σ : M.Store) (roots : List Ref) : Option (List (Value M)) :=
-  (reached home σ roots).map fun F => others (F.holders.reverse.flatMap (held σ)) F.marks
+  match reached home σ roots, staying home σ roots fun _ => true with
+  | some alive, some F => some (others (F.holders.reverse.flatMap (held σ)) alive.marks)
+  | _, _ => none
 
 /-! ## Taking them -/
 
@@ -854,21 +950,17 @@ def hasTaken (σ : M.Store) (isTaken : Value M → Bool) (r : Ref) : Bool :=
 
 /-- What is taken. -/
 structure Taking (M : Model) where
-  /-- Everything alive that holds something weakly. -/
+  /-- Everything that holds something weakly, of what is alive and what can be reached through what stays. -/
   holders : List Ref
   isTaken : Value M → Bool
 
 /-- Which of `chosen` can be taken together: "it is not conformant for an implementation to empty a WeakRef pointing to a value _v_
 without emptying out other WeakRefs that, if not emptied, could result in an execution that observes the value of _v_". So what is
-held weakly and not chosen keeps alive what can be reached from there. *none* when a search has no answer. -/
+held weakly and not chosen stays, with all that can be reached from there, also through what is held weakly there and not chosen. *none* when the search has no answer. -/
 def together (home : Name) (σ : M.Store) (roots : List Ref) (chosen : List (Value M)) : Option (Taking M) :=
-  match garbage home σ roots with
-  | none => none
-  | some vs =>
-    let asked := Marks.addAll (Val.refsOfList chosen) (.new σ)
-    match reached home σ (Val.addRefsOfList (vs.filter fun v => !asked.hasAny v) roots) with
-    | none => none
-    | some F => some { holders := F.holders.reverse, isTaken := fun v => asked.hasAny v && !F.marks.hasAny v }
+  let asked := Marks.addAll (Val.refsOfList chosen) (.new σ)
+  (staying home σ roots fun v => !asked.hasAny v).map fun F =>
+    { holders := F.holders.reverse, isTaken := fun v => asked.hasAny v && !F.marks.hasAny v }
 
 /-- Takes what can be taken of `chosen`: the FinalizationRegistries with a cell about something of it, and the store after it. -/
 def collect (home : Name) (σ : M.Store) (roots : List Ref) (chosen : List (Value M)) : Option (List Ref × M.Store) :=
@@ -911,97 +1003,93 @@ theorem mem_others {o : Ref} : ∀ {vs : List (Value M)} {m : Marks M} {v : Valu
             · exact .inl ⟨k, hk, hk'⟩
           · exact .inr ⟨u, .tail _ hu, hk⟩
 
-/-- Something that can be held weakly is one address. -/
-theorem refs_of_isTarget {v : Value M} (h : isTarget v = true) : ∃ o, v.refs = [o] := by
-  cases v with
-  | obj o => exact ⟨o, rfl⟩
-  | sym o => exact ⟨o, rfl⟩
-  | _ => cases h
+theorem others_apart : ∀ {vs : List (Value M)} {m : Marks M} {w : Value M}, m.Ok → w ∈ others vs m → ∀ o ∈ w.refs, m.has o = false
+  | v :: vs, m, w, hm, hw, o, ho => by
+    unfold others at hw
+    split at hw
+    · exact others_apart hm hw o ho
+    · next hv =>
+      rcases List.mem_cons.1 hw with rfl | hw
+      · cases h : m.has o with
+        | false => rfl
+        | true => rw [Marks.hasAny_iff.2 ⟨o, ho, h⟩] at hv; cases hv
+      · obtain ⟨hm', h⟩ := Marks.addAll_spec v.refs hm
+        have := others_apart hm' hw o ho
+        cases h' : m.has o with
+        | false => rfl
+        | true => rw [(h o).2 (.inr h')] at this; cases this
 
-theorem isTarget_of_held {r : Ref} {v : Value M} (h : v ∈ held σ r) : isTarget v = true := (List.mem_filter.1 h).2
-
-theorem isHolder_of_held {r : Ref} {v : Value M} (h : v ∈ held σ r) : isHolder σ r = true := by
-  obtain ⟨h, ht⟩ := List.mem_filter.1 h
-  rcases List.mem_append.1 h with h | h
-  · rcases List.mem_cons.1 h with rfl | h
-    · refine isHolder_of_field (f := n%"WeakRefTarget") (by decide) fun he => ?_
-      rw [he] at ht; cases ht
-    · refine isHolder_of_field (f := n%"WeakSetData") (by decide) fun he => ?_
-      rw [he] at h; cases h
-  · obtain ⟨p, hp, _⟩ := List.mem_map.1 h
-    refine isHolder_of_field (f := n%"WeakMapData") (by decide) fun he => ?_
-    unfold entriesOf at hp
-    rw [he] at hp; cases hp
-
-/-- spec 013 FR5, §9.9.3: only what was chosen is taken, and nothing that is alive. And what is held weakly and not taken keeps all
-that can be reached from there. -/
-theorem together_spec {roots : List Ref} {chosen : List (Value M)} {t : Taking M} (h : together home σ roots chosen = some t) :
-    (∀ v, t.isTaken v = true → (∃ o ∈ v.refs, o ∈ Val.refsOfList chosen) ∧ ∀ o ∈ v.refs, ¬Alive home σ roots o) ∧
-    (∀ r v, Alive home σ roots r → v ∈ held σ r → t.isTaken v = false →
-      ∀ w, t.isTaken w = true → ∀ o ∈ w.refs, ¬Alive home σ (v.refs ++ roots) o) ∧
-    ∀ r, Alive home σ roots r → isHolder σ r = true → r ∈ t.holders := by
-  unfold together at h
+/-- spec 013 FR5, §9.9.3: what a collection is offered: everything that is not alive and that is held weakly where a program could get to, and nothing else. -/
+theorem garbage_spec {roots : List Ref} {vs : List (Value M)} (h : garbage home σ roots = some vs) :
+    (∀ v ∈ vs, (∃ r, Staying home σ roots (fun _ => True) r ∧ v ∈ held σ r) ∧ ∀ o ∈ v.refs, ¬Alive home σ roots o) ∧
+    ∀ r v, Staying home σ roots (fun _ => True) r → v ∈ held σ r → (∃ o ∈ v.refs, Alive home σ roots o) ∨ ∃ w ∈ vs, w.refs = v.refs := by
+  unfold garbage at h
   split at h
+  · next F₁ F hF₁ hF =>
+    cases h
+    have hok := (staying_from hF₁).1.ok
+    refine ⟨fun v hv => ?_, fun r v hr hv => ?_⟩
+    · obtain ⟨r, hr, hv'⟩ := List.mem_flatMap.1 (others_subset hv)
+      refine ⟨⟨r, ((staying_from hF).1.aliveHolders r (List.mem_reverse.1 hr)).mono fun _ _ _ _ => trivial, hv'⟩, fun o ho ha => ?_⟩
+      have := others_apart hok hv o ho
+      rw [(reached_iff hF₁ o).2 ha] at this; cases this
+    · have hr' := (mem_holders hF (isHolder_of_held hv)).2 (hr.mono fun _ _ _ _ => rfl)
+      obtain ⟨k, hk⟩ := refs_of_isTarget (isTarget_of_held hv)
+      rcases mem_others hok (List.mem_flatMap.2 ⟨r, List.mem_reverse.2 hr', hv⟩) (o := k) (by rw [hk]; exact .head _) with ⟨j, hj, hj'⟩ | ⟨w, hw, j, hj, hj'⟩
+      · exact .inl ⟨j, hj, (reached_iff hF₁ j).1 hj'⟩
+      · obtain ⟨i, hi⟩ := refs_of_isTarget (by obtain ⟨_, _, hw⟩ := List.mem_flatMap.1 (others_subset hw); exact isTarget_of_held hw)
+        rw [hk, List.mem_singleton] at hj
+        rw [hi, List.mem_singleton] at hj'
+        exact .inr ⟨w, hw, by rw [hi, hk, ← hj', hj]⟩
   · cases h
-  · next vs hvs =>
-    unfold garbage at hvs
-    cases hF₁ : reached home σ roots with
-    | none => rw [hF₁] at hvs; cases hvs
-    | some F₁ =>
-      rw [hF₁] at hvs
-      cases hvs
-      simp only at h
-      split at h
-      · cases h
-      · next F hF =>
-        cases h
-        obtain ⟨hnew, hnone⟩ := Marks.new_spec (M := M) σ
-        obtain ⟨hok, hasked⟩ := Marks.addAll_spec (Val.refsOfList chosen) hnew
-        have hmono : ∀ {r}, Alive home σ roots r → F.marks.has r = true := fun hr =>
-          (reached_iff hF _).2 (hr.mono fun _ hr => Val.mem_addRefsOfList.2 (.inr hr))
-        refine ⟨fun v hv => ?_, fun r v hr hv hn w hw o ho ha => ?_, fun r hr hh => ?_⟩
-        · rw [Bool.and_eq_true, Bool.not_eq_true'] at hv
-          refine ⟨?_, fun o ho ha => ?_⟩
-          · obtain ⟨o, ho, ho'⟩ := Marks.hasAny_iff.1 hv.1
-            rcases (hasked o).1 ho' with ho' | ho'
-            · exact ⟨o, ho, ho'⟩
-            · unfold Marks.has at ho'; rw [hnone o] at ho'; cases ho'
-          · have := Marks.hasAny_iff.2 ⟨o, ho, hmono ha⟩
-            rw [this] at hv; cases hv.2
-        · obtain ⟨k, hk⟩ := refs_of_isTarget (isTarget_of_held hv)
-          have hkF : F.marks.has k = true := by
-            rw [Bool.and_eq_false_iff, Bool.not_eq_false'] at hn
-            rcases hn with hn | hn
-            · have hmem : v ∈ F₁.holders.reverse.flatMap (held σ) := List.mem_flatMap.2
-                ⟨r, List.mem_reverse.2 ((mem_holders hF₁ (isHolder_of_held hv)).2 hr), hv⟩
-              rcases mem_others (reached_from hF₁).ok hmem (o := k) (by rw [hk]; exact .head _) with ⟨j, hj, hj'⟩ | ⟨u, hu, j, hj, hj'⟩
-              · rw [hk, List.mem_singleton] at hj
-                subst hj
-                exact hmono ((reached_iff hF₁ _).1 hj')
-              · rw [hk, List.mem_singleton] at hj
-                subst hj
-                obtain ⟨i, hi⟩ := refs_of_isTarget (by
-                  obtain ⟨_, _, hu⟩ := List.mem_flatMap.1 (others_subset hu)
-                  exact isTarget_of_held hu)
-                rw [hi, List.mem_singleton] at hj'
-                subst hj'
-                refine (reached_iff hF _).2 (.root (Val.mem_addRefsOfList.2 (.inl ⟨u, List.mem_filter.2 ⟨hu, ?_⟩, ?_⟩)))
-                · rw [Bool.not_eq_true', ← hn]
-                  unfold Marks.hasAny
-                  rw [hi, hk]
-                · rw [hi]; exact .head _
-            · obtain ⟨j, hj, hj'⟩ := Marks.hasAny_iff.1 hn
-              rw [hk, List.mem_singleton] at hj
-              exact hj ▸ hj'
-          rw [Bool.and_eq_true, Bool.not_eq_true'] at hw
-          have : F.marks.has o = true := (reached_iff hF o).2 (ha.trans fun s hs => (by
-            rcases List.mem_append.1 hs with hs | hs
-            · rw [hk, List.mem_singleton] at hs
-              exact hs ▸ (reached_iff hF k).1 hkF
-            · exact .root (Val.mem_addRefsOfList.2 (.inr hs))))
-          rw [Marks.hasAny_iff.2 ⟨o, ho, this⟩] at hw
-          cases hw.2
-        · exact List.mem_reverse.2 ((mem_holders hF hh).2 (hr.mono fun _ hr => Val.mem_addRefsOfList.2 (.inr hr)))
+
+/-- Nothing of these was chosen. -/
+def NotChosen (chosen : List (Value M)) (v : Value M) : Prop := ∀ o ∈ v.refs, o ∉ Val.refsOfList chosen
+
+theorem asked_iff {chosen : List (Value M)} {v : Value M} : (Marks.addAll (Val.refsOfList chosen) (.new σ)).hasAny v = true ↔ ∃ o ∈ v.refs, o ∈ Val.refsOfList chosen := by
+  obtain ⟨hnew, hnone⟩ := Marks.new_spec (M := M) σ
+  obtain ⟨_, hasked⟩ := Marks.addAll_spec (Val.refsOfList chosen) hnew
+  rw [Marks.hasAny_iff]
+  refine exists_congr fun o => and_congr_right fun _ => (hasked o).trans ⟨fun h => h.elim id fun h => ?_, .inl⟩
+  unfold Marks.has at h; rw [hnone o] at h; cases h
+
+theorem notAsked_iff {chosen : List (Value M)} {v : Value M} : (!(Marks.addAll (Val.refsOfList chosen) (.new σ)).hasAny v) = true ↔ NotChosen chosen v := by
+  rw [Bool.not_eq_true', ← Bool.not_eq_true, asked_iff]
+  exact ⟨fun h o ho hc => h ⟨o, ho, hc⟩, fun h ⟨o, ho, hc⟩ => h o ho hc⟩
+
+theorem together_staying {roots : List Ref} {chosen : List (Value M)} {t : Taking M} (h : together home σ roots chosen = some t) :
+    (∀ v, t.isTaken v = true ↔ (∃ o ∈ v.refs, o ∈ Val.refsOfList chosen) ∧ ∀ o ∈ v.refs, ¬Staying home σ roots (NotChosen chosen) o) ∧
+    ∀ r, Staying home σ roots (NotChosen chosen) r → isHolder σ r = true → r ∈ t.holders := by
+  unfold together at h
+  cases hF : staying home σ roots fun v => !(Marks.addAll (Val.refsOfList chosen) (.new σ)).hasAny v with
+  | none => simp only [hF] at h; cases h
+  | some F =>
+    simp only [hF] at h
+    cases h
+    have same : ∀ r, F.marks.has r = true ↔ Staying home σ roots (NotChosen chosen) r := fun r => (staying_iff hF r).trans
+      ⟨fun h => h.mono fun _ _ _ hy => notAsked_iff.1 hy, fun h => h.mono fun _ _ _ hy => notAsked_iff.2 hy⟩
+    refine ⟨fun v => ?_, fun r hr hh => List.mem_reverse.2 ((staying_from hF).1.holders r ((same r).2 hr) hh)⟩
+    rw [Bool.and_eq_true, Bool.not_eq_true', asked_iff]
+    refine and_congr_right fun _ => ⟨fun h o ho ha => ?_, fun h => ?_⟩
+    · rw [Marks.hasAny_iff.2 ⟨o, ho, (same o).2 ha⟩] at h; cases h
+    · rw [← Bool.not_eq_true, Marks.hasAny_iff]
+      exact fun ⟨o, ho, ho'⟩ => h o ho ((same o).1 ho')
+
+/-- spec 013 FR5, §9.9.3: only what was chosen is taken, and nothing that is alive or that can be reached through something that is held weakly and not taken. Whatever is held weakly there is
+taken, or can be reached so itself. -/
+theorem together_spec {roots : List Ref} {chosen : List (Value M)} {t : Taking M} (h : together home σ roots chosen = some t) :
+    (∀ v, t.isTaken v = true → (∃ o ∈ v.refs, o ∈ Val.refsOfList chosen) ∧ ∀ o ∈ v.refs, ¬Staying home σ roots (NotChosen chosen) o) ∧
+    (∀ r v, Staying home σ roots (NotChosen chosen) r → v ∈ held σ r → t.isTaken v = true ∨ ∀ o ∈ v.refs, Staying home σ roots (NotChosen chosen) o) ∧
+    ∀ r, Staying home σ roots (NotChosen chosen) r → isHolder σ r = true → r ∈ t.holders := by
+  obtain ⟨ht, hh⟩ := together_staying h
+  refine ⟨fun v => (ht v).1, fun r v hr hv => ?_, hh⟩
+  by_cases hc : NotChosen chosen v
+  · exact .inr fun o ho => .weak hr hv hc ho
+  · obtain ⟨k, hk⟩ := refs_of_isTarget (isTarget_of_held hv)
+    by_cases hs : Staying home σ roots (NotChosen chosen) k
+    · exact .inr fun o ho => by rw [hk, List.mem_singleton] at ho; exact ho ▸ hs
+    · refine .inl ((ht v).2 ⟨Classical.byContradiction fun hn => hc fun o ho hm => hn ⟨o, ho, hm⟩, fun o ho => ?_⟩)
+      rw [hk, List.mem_singleton] at ho; exact ho ▸ hs
 
 /-! ## What changes -/
 
@@ -1177,7 +1265,7 @@ theorem field_of_alive {roots : List Ref} {chosen : List (Value M)} {registries 
   obtain ⟨t, ht, hs, _⟩ := collect_spec h
   rcases hs.field r f with h | ⟨_, h | ⟨h, _⟩⟩
   · exact h
-  · exact absurd ha (((together_spec ht).1 _ h).2 o ho)
+  · exact absurd ha.staying (((together_spec ht).1 _ h).2 o ho)
   · exact absurd h hf
 
 /-! ## That it takes them -/
@@ -1391,13 +1479,12 @@ theorem take_all {isTaken : Value M → Bool} (he : isTaken empty = false) (ha :
       exact take_one he ha r σ v ((holdsLess_take (isTaken := isTaken) rs _).held hv)
     · exact take_all he ha rs _ r hr v hv
 
-/-- spec 013 FR5, §9.9.3: a collection takes what was chosen: after it nothing that is alive holds such a value weakly. But for one that is alive itself, and one that something leads to which is held weakly and was not
-chosen (`ws` are any such values): for "it is not conformant for an implementation to empty a WeakRef pointing to a value _v_ without emptying out other WeakRefs that, if not emptied, could result in an execution
-that observes the value of _v_". What else changes, `collect_spec` says: nothing. -/
+/-- spec 013 FR5, §9.9.3: a collection takes what was chosen: after it nothing that a program can get to holds such a value weakly. But for one that is alive itself, and one that can be reached through something
+which is held weakly and was not chosen: for "it is not conformant for an implementation to empty a WeakRef pointing to a value _v_ without emptying out other WeakRefs that, if not emptied, could result in an
+execution that observes the value of _v_". What else changes, `collect_spec` says: nothing. -/
 theorem collect_takes {roots : List Ref} {chosen : List (Value M)} {registries : List Ref} {σ' : M.Store}
-    (h : collect home σ roots chosen = some (registries, σ')) {v : Value M} (hv : v ∈ chosen)
-    (hn : ∀ ws : List (Value M), (∀ w ∈ ws, w ∉ chosen ∧ ∃ r, Alive home σ roots r ∧ w ∈ held σ r) → ∀ o ∈ v.refs, ¬Alive home σ (Val.refsOfList ws ++ roots) o)
-    {r : Ref} (hr : Alive home σ roots r) : v ∉ held σ' r := fun hh => by
+    (h : collect home σ roots chosen = some (registries, σ')) {v : Value M} (hv : v ∈ chosen) (hn : ∀ o ∈ v.refs, ¬Staying home σ roots (NotChosen chosen) o)
+    {r : Ref} (hr : Staying home σ roots (NotChosen chosen) r) : v ∉ held σ' r := fun hh => by
   unfold collect at h
   cases ht : together home σ roots chosen with
   | none => rw [ht] at h; cases h
@@ -1411,39 +1498,8 @@ theorem collect_takes {roots : List Ref} {chosen : List (Value M)} {registries :
     have hv' := (holdsLess_take (isTaken := t.isTaken) t.holders σ).held hh
     have hf := take_all (none_taken _ rfl) (none_taken _ rfl) t.holders σ r ((together_spec ht).2.2 r hr (isHolder_of_held hv')) v hh
     obtain ⟨k, hk⟩ := refs_of_isTarget (isTarget_of_held hv')
-    unfold together at ht
-    split at ht
-    · cases ht
-    · next vs hvs =>
-      unfold garbage at hvs
-      cases hF₁ : reached home σ roots with
-      | none => rw [hF₁] at hvs; cases hvs
-      | some F₁ =>
-        rw [hF₁] at hvs
-        cases hvs
-        simp only at ht
-        split at ht
-        · cases ht
-        · next F hF =>
-          cases ht
-          obtain ⟨hnew, _⟩ := Marks.new_spec (M := M) σ
-          obtain ⟨_, hasked⟩ := Marks.addAll_spec (Val.refsOfList chosen) hnew
-          have asked : ∀ {w : Value M} {o : Ref}, w ∈ chosen → o ∈ w.refs → (Marks.addAll (Val.refsOfList chosen) (.new σ)).hasAny w = true := fun hw ho =>
-            Marks.hasAny_iff.2 ⟨_, ho, (hasked _).2 (.inl (Val.mem_refsOfList.2 ⟨_, hw, ho⟩))⟩
-          rw [Bool.and_eq_false_iff, Bool.not_eq_false'] at hf
-          rcases hf with hf | hf
-          · rw [asked hv (by rw [hk]; exact .head _)] at hf; cases hf
-          · obtain ⟨o, ho, ho'⟩ := Marks.hasAny_iff.1 hf
-            refine hn ((others (F₁.holders.reverse.flatMap (held σ)) F₁.marks).filter fun v => !(Marks.addAll (Val.refsOfList chosen) (.new σ)).hasAny v) (fun w hw => ?_) o ho
-              (((reached_iff hF o).1 ho').mono fun s hs => ?_)
-            · obtain ⟨hw, hna⟩ := List.mem_filter.1 hw
-              obtain ⟨q, hq, hw⟩ := List.mem_flatMap.1 (others_subset hw)
-              refine ⟨fun hc => ?_, q, (reached_from hF₁).aliveHolders q (List.mem_reverse.1 hq), hw⟩
-              obtain ⟨j, hj⟩ := refs_of_isTarget (isTarget_of_held hw)
-              rw [asked hc (by rw [hj]; exact .head _)] at hna; cases hna
-            · rcases Val.mem_addRefsOfList.1 hs with hs | hs
-              · exact List.mem_append_left _ (Val.mem_refsOfList.2 hs)
-              · exact List.mem_append_right _ hs
+    have := ((together_staying ht).1 v).2 ⟨⟨k, by rw [hk]; exact .head _, Val.mem_refsOfList.2 ⟨v, hv, by rw [hk]; exact .head _⟩⟩, hn⟩
+    rw [this] at hf; cases hf
 
 /-- §9.9.2: everything in `S` is out of reach. "In practice, engines use conservative approximations such as reachability" for the second condition of liveness, "There exists a valid
 future hypothetical WeakRef-oblivious execution with respect to _S_ that observes the identity of any value in _S_." `taken_is_out_of_reach` says that a collection takes such values only.
@@ -1456,7 +1512,7 @@ def IsOutOfReach (home : Name) (σ : M.Store) (roots : List Ref) (S : Value M �
 
 /-- §9.9.2, §9.9.3: what a collection takes is out of reach. -/
 theorem taken_is_out_of_reach {roots : List Ref} {chosen : List (Value M)} {t : Taking M} (h : together home σ roots chosen = some t) :
-    IsOutOfReach home σ roots fun v => t.isTaken v = true := fun v hv => ((together_spec h).1 v hv).2
+    IsOutOfReach home σ roots fun v => t.isTaken v = true := fun v hv o ho ha => ((together_spec h).1 v hv).2 o ho ha.staying
 
 /-- §9.9.2: "Any element in _S_ is included in any agent's [[KeptAlive]] List" makes a set live. -/
 theorem alive_of_keptAlive {callers : List (Frame M.toSorts)} {context : List Ref} {agent l o : Ref} {more : List Ref} {v : Value M}
