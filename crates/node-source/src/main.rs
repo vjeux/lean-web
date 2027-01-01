@@ -41,6 +41,10 @@ const JOINED: &str = "crates/node-source/tests/joined";
 #[cfg(test)]
 const API: [&str; 2] = ["crates/node-source/tests/api.cc", "lean/NodeHost/ApiTest.lean"];
 
+/// Calls of `std::filesystem` in a program, and the same calls in Lean with the lines that the program prints.
+#[cfg(test)]
+const FILESYSTEM: [&str; 2] = ["crates/node-source/tests/filesystem.cc", "lean/NodeHost/FilesystemTest.lean"];
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match run(&args) {
@@ -303,6 +307,35 @@ mod tests {
             String::from_utf8(output.stdout).unwrap().lines().map(|line| format!("  {line:?}")).collect();
         let wanted = format!("def wanted : List String := [\n{}]\n", lines.join(",\n"));
         assert!(lines.len() > 20 && std::fs::read_to_string(API[1]).unwrap().contains(&wanted), "{wanted}");
+    }
+
+    /// spec 021 FR25: `std::filesystem` of GNU's library gives what the same calls are held to in Lean (`NodeHost.FilesystemTest`), with the system's own compiler, for the pinned one has another library.
+    #[test]
+    fn the_library_gives_these_lines() {
+        go_to_the_root();
+        let scratch = std::env::temp_dir().join(format!("node-source-filesystem-{}", std::process::id()));
+        std::fs::create_dir_all(scratch.join("r")).unwrap();
+        let program = scratch.join("program");
+        let compiler = std::env::var("CXX").unwrap_or_else(|_| "c++".to_string());
+        let made = std::process::Command::new(&compiler)
+            .args(["-std=c++20", "-o"])
+            .arg(&program)
+            .arg(FILESYSTEM[0])
+            .output();
+        if !made.as_ref().is_ok_and(|made| made.status.success()) {
+            eprintln!("not run: `{compiler}` makes no program of C++20 here");
+            return;
+        }
+        let output = std::process::Command::new(&program).arg(scratch.join("r")).output().unwrap();
+        std::fs::remove_dir_all(&scratch).ok();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        let lines: Vec<String> =
+            String::from_utf8(output.stdout).unwrap().lines().map(|line| format!("  {line:?}")).collect();
+        let wanted = format!("def expected : List String := [\n{}]\n", lines.join(",\n"));
+        assert!(
+            lines.len() > 50 && std::fs::read_to_string(FILESYSTEM[1]).unwrap().contains(&wanted),
+            "{wanted}"
+        );
     }
 
     /// spec 021 FR25: a function that is said to let the processor only wait has nothing but that instruction on x86-64, as the source has it.

@@ -283,7 +283,7 @@ def element_std_pair_BuiltinSourceType_vector_47 : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_2_4 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_std_pair_9 false (fun _ => Std.noSuch "`pair` without a value") (fun _ _ => Std.noSuch "`pair` has none for `copy`") (fun p q => std.pair.pair_80 outside p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair.end_pair outside p)
+  Std.Element.mk size_of_std_pair_9 false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := element_std_unique_ptr_4_2 outside) (second := 8) p) (fun _ _ => Std.noSuch "`pair` has none for `copy`") (fun p q => std.pair.pair_80 outside p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair.end_pair outside p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_BuiltinSourceType_vector_48 : Std.Element :=
@@ -299,7 +299,7 @@ def element_std_pair_BuiltinSourceType_vector_50 : Std.Element :=
 
 /-- `std::pair`, as an element -/
 def element_std_pair_unsigned_short_unique_ptr : Std.Element :=
-  Std.Element.mk size_of_std_pair_unsigned_short_unique_ptr false (fun _ => Std.noSuch "`pair` without a value") (fun _ _ => Std.noSuch "`pair` has none for `copy`") (fun p q => std.pair_unsigned_short_unique_ptr.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_unsigned_short_unique_ptr.end_pair p)
+  Std.Element.mk size_of_std_pair_unsigned_short_unique_ptr false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 2 "UInt16")) (T2 := element_std_unique_ptr_11) (second := 8) p) (fun _ _ => Std.noSuch "`pair` has none for `copy`") (fun p q => std.pair_unsigned_short_unique_ptr.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_unsigned_short_unique_ptr.end_pair p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_BuiltinSourceType_vector_51 : Std.Element :=
@@ -469,11 +469,6 @@ def element_std_basic_string_char_char_traits_allocator_109 : Std.Element :=
 def element_node_BaseObjectPtrImpl_2_3 (outside : Outside) (through : Through) : Std.Element :=
   Std.Element.mk size_of_node_BaseObjectPtrImpl_2 false (fun p => node.BaseObjectPtrImpl.BaseObjectPtrImpl_188 p) (fun p q => node.BaseObjectPtrImpl.BaseObjectPtrImpl_214 outside through p q) (fun p q => node.BaseObjectPtrImpl.BaseObjectPtrImpl_235_2 p q) (fun p q => discard (nobody.node_BaseObjectPtrImpl_operatorIs p q)) (fun p q => discard (node.BaseObjectPtrImpl.operatorIs_244_2 p q)) (fun p => node.BaseObjectPtrImpl.end_BaseObjectPtrImpl p)
 
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_285 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_71 c -- :59
-  return t1
-
 /-- `what `std::cend` calls`, made here -/
 def Std.called_287 (c : Ptr) : M Ptr := do
   let t1 : Ptr ← std.end__71 c -- :64
@@ -481,11 +476,11 @@ def Std.called_287 (c : Ptr) : M Ptr := do
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_Rule_default_delete (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_Rule_default_delete false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Rule_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Rule_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Rule_default_delete.end_unique_ptr through p)
+  Std.Element.mk size_of_std_unique_ptr_Rule_default_delete false (fun p => zero size_of_std_unique_ptr_Rule_default_delete p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Rule_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Rule_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Rule_default_delete.end_unique_ptr through p)
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_3_3 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_145 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_30 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_35 through p q)) (fun p => std.unique_ptr.end_unique_ptr_193 through p)
+  Std.Element.mk size_of_std_unique_ptr_145 false (fun p => zero size_of_std_unique_ptr_145 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_30 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_35 through p q)) (fun p => std.unique_ptr.end_unique_ptr_193 through p)
 
 /-- `v8::internal::LocalUnchecked`, as an element -/
 def element_v8_internal_LocalUnchecked_Value_34 : Std.Element :=
@@ -699,7 +694,7 @@ def element_v8_Global_RegExp.fresh (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_RegExp (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_RegExp false (element_v8_Global_RegExp.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_RegExp.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_RegExp.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_RegExp false (element_v8_Global_RegExp.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_RegExp.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (v8.Global_RegExp.operatorIs_541 outside p q)) (fun p => v8.Global_RegExp.end_Global outside p)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_338 (outside : Outside) (p : Ptr) (args : Ptr) : M Unit := do
@@ -767,14 +762,9 @@ def Std.ended_76 (outside : Outside) (p : Ptr) : M Unit := do
   ProcessTimeoutWatchdog.State.end_State outside p
   free p
 
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_315 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_78 c -- :59
-  return t1
-
-/-- `what `std::cend` calls`, made here -/
-def Std.called_317 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__78 c -- :64
-  return t1
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_369 (through : Through) (p : Ptr) : M Unit := do
+  zero 65 p
+  RadixTree.Node.Node_37 through p
 
 end NodeProgram.Gen

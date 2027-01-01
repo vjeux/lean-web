@@ -645,6 +645,23 @@ def v8.PersistentBase_Context.Reset_449 (outside : Outside) (this : Ptr) : M Uni
 def v8.Global_Context.end_Global (outside : Outside) (this : Ptr) : M Unit := do
   v8.PersistentBase_Context.Reset_449 outside this -- :383
 
+/-- `v8::Global::operator=`, deps/v8/include/v8-persistent-handle.h:541 -/
+def v8.Global_Context.operatorIs_541 (outside : Outside) (this : Ptr) (rhs : Ptr) : M Ptr := do
+  if (this != rhs) then -- :543
+    v8.PersistentBase_Context.Reset_449 outside this -- :544
+    let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty rhs -- :545
+    if (!t1) then
+      let t2 : Ptr ← api_internal.IndirectHandleBase.slot_84 rhs -- :546
+      let t3 : Ptr ← load Ptr t2
+      let t4 : Ptr ← api_internal.IndirectHandleBase.slot_84 this
+      let t5 : Ptr := t3
+      store t4 t5
+      let t6 : Ptr ← api_internal.IndirectHandleBase.slot_84 rhs -- :547
+      let t7 : Ptr ← api_internal.IndirectHandleBase.slot_84 this
+      outside.v8.v8_api_internal_MoveGlobalReference t6 t7
+      api_internal.IndirectHandleBase.Clear rhs -- :548
+  return this -- :551
+
 /-- `v8::PersistentBase::New`, deps/v8/include/v8-persistent-handle.h:424 -/
 def v8.PersistentBase_Context.New (outside : Outside) (isolate : Ptr) (that : Ptr) : M Ptr := do
   let mut isolate' : Ptr := isolate
@@ -1422,6 +1439,23 @@ def v8.PersistentBase_RegExp.Reset_449 (outside : Outside) (this : Ptr) : M Unit
 /-- `v8::Global::~Global`, deps/v8/include/v8-persistent-handle.h:383 -/
 def v8.Global_RegExp.end_Global (outside : Outside) (this : Ptr) : M Unit := do
   v8.PersistentBase_RegExp.Reset_449 outside this -- :383
+
+/-- `v8::Global::operator=`, deps/v8/include/v8-persistent-handle.h:541 -/
+def v8.Global_RegExp.operatorIs_541 (outside : Outside) (this : Ptr) (rhs : Ptr) : M Ptr := do
+  if (this != rhs) then -- :543
+    v8.PersistentBase_RegExp.Reset_449 outside this -- :544
+    let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty rhs -- :545
+    if (!t1) then
+      let t2 : Ptr ← api_internal.IndirectHandleBase.slot_84 rhs -- :546
+      let t3 : Ptr ← load Ptr t2
+      let t4 : Ptr ← api_internal.IndirectHandleBase.slot_84 this
+      let t5 : Ptr := t3
+      store t4 t5
+      let t6 : Ptr ← api_internal.IndirectHandleBase.slot_84 rhs -- :547
+      let t7 : Ptr ← api_internal.IndirectHandleBase.slot_84 this
+      outside.v8.v8_api_internal_MoveGlobalReference t6 t7
+      api_internal.IndirectHandleBase.Clear rhs -- :548
+  return this -- :551
 
 /-- `v8::PersistentBase::New`, deps/v8/include/v8-persistent-handle.h:424 -/
 def v8.PersistentBase_RegExp.New (outside : Outside) (isolate : Ptr) (that : Ptr) : M Ptr := do

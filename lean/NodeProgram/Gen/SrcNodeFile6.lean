@@ -954,7 +954,7 @@ def unnamed.CopyDirRecursive.operatorCall.from_5113 (outside : Outside) (through
     return some ()
   if created then -- :5119
     let t95 : Ptr ← alloc size_of_std_filesystem_file_status -- :5120
-    filesystem.directory_entry.status_161 t95 dir_entry error
+    filesystem.directory_entry.status_161 outside t95 dir_entry error
     let t96 : UInt32 ← filesystem.file_status.permissions_43 t95
     std.filesystem.permissions outside dest_file_path t96 error
     filesystem.file_status.end_file_status t95
@@ -962,7 +962,7 @@ def unnamed.CopyDirRecursive.operatorCall.from_5113 (outside : Outside) (through
     if t97 then
       let t98 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :5123
       node.ConvertPathToUTF8 t98 dest_file_path
-      unnamed.CpError.Std result error t98
+      unnamed.CpError.Std outside result error t98
       std.basic_string_char_char_traits_allocator.end_basic_string t98
       unnamed.CpError.end_CpError inner
       filesystem.path.end_path entry_dir_path
@@ -1012,7 +1012,7 @@ def unnamed.CopyDirRecursive.operatorCall.from_5175 (outside : Outside) (through
     unnamed.CpError.end_CpError result
   if copied then -- :5196
     let t132 : Ptr ← alloc size_of_std_filesystem_file_status -- :5197
-    filesystem.directory_entry.status_161 t132 dir_entry error
+    filesystem.directory_entry.status_161 outside t132 dir_entry error
     let t133 : UInt32 ← filesystem.file_status.permissions_43 t132
     std.filesystem.permissions outside dest_file_path t133 error
     filesystem.file_status.end_file_status t132
@@ -1020,7 +1020,7 @@ def unnamed.CopyDirRecursive.operatorCall.from_5175 (outside : Outside) (through
     if t134 then
       let t135 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :5200
       node.ConvertPathToUTF8 t135 dest_file_path
-      unnamed.CpError.Std result error t135
+      unnamed.CpError.Std outside result error t135
       std.basic_string_char_char_traits_allocator.end_basic_string t135
       std.basic_string_char_char_traits_allocator.end_basic_string dest_str
       filesystem.path.end_path dest_file_path

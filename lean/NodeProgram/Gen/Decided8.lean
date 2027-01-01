@@ -115,11 +115,11 @@ def element_std_pair_string_unsigned_long : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_5 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_6 through p q)) (fun p => std.unique_ptr.end_unique_ptr_4 through p)
+  Std.Element.mk size_of_std_unique_ptr false (fun p => zero size_of_std_unique_ptr p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_5 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_6 through p q)) (fun p => std.unique_ptr.end_unique_ptr_4 through p)
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_evp_md_st_FunctionDeleter (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_evp_md_st_FunctionDeleter false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_evp_md_st_FunctionDeleter.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_evp_md_st_FunctionDeleter.operatorIs_239 through p q)) (fun p => std.unique_ptr_evp_md_st_FunctionDeleter.end_unique_ptr through p)
+  Std.Element.mk size_of_std_unique_ptr_evp_md_st_FunctionDeleter false (fun p => zero size_of_std_unique_ptr_evp_md_st_FunctionDeleter p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_evp_md_st_FunctionDeleter.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_evp_md_st_FunctionDeleter.operatorIs_239 through p q)) (fun p => std.unique_ptr_evp_md_st_FunctionDeleter.end_unique_ptr through p)
 
 /-- `ncrypto::Ec`, as an element -/
 def element_ncrypto_Ec (through : Through) : Std.Element :=
@@ -537,14 +537,9 @@ def element_cppgc_HeapStatistics_PageStatistics : Std.Element :=
 def Std.made_349 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) : M Unit := do
   worker.MessagePortData.MessagePortData_627 outside through p Ptr.null
 
-/-- `a virtual call of `v8::EmbedderGraph::Node::IsRootNode``, made here -/
-def called.virtual_ZN2v813EmbedderGraph4Node10IsRootNodeEv (outside : Outside) (through : Through) (object : Ptr) : M Bool := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2509 then
-    return (← node.MemoryRetainerNode.IsRootNode through object)
-  if t0 == Ptr.code 2512 || t0 == Ptr.code 2763 then
-    return (← EmbedderGraph.Node.IsRootNode object)
-  return (← outside.v8.v8_EmbedderGraph_Node_IsRootNode object)
+/-- `std::basic_string`, as an element -/
+def element_std_basic_string_char_char_traits_allocator_150 : Std.Element :=
+  Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `a virtual call of `v8::EmbedderGraph::Node::NamePrefix``, made here -/
 def called.virtual_ZN2v813EmbedderGraph4Node10NamePrefixEv (outside : Outside) (object : Ptr) : M Ptr := do
@@ -615,11 +610,6 @@ def called.virtual_ZN2v813EmbedderGraph7AddNodeENSt3__110unique_ptrINS0_4NodeENS
   return (← outside.v8.v8_EmbedderGraph_AddNode object a0)
 
 /-- `a virtual call of `v8::MicrotaskQueue::EnqueueMicrotask``, made here -/
-def called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateENS_5LocalINS_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  return (← outside.v8.v8_MicrotaskQueue_EnqueueMicrotask object a0 a1)
-
-/-- `a virtual call of `v8::MicrotaskQueue::EnqueueMicrotask``, made here -/
 def called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ (outside : Outside) (object : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
   return (← outside.v8.v8_MicrotaskQueue_EnqueueMicrotask_2 object a0 a1 a2)
@@ -633,6 +623,17 @@ def called.virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE (outsi
 def called.virtual_ZN2v814MicrotaskQueueD1Ev (outside : Outside) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
   return (← outside.v8.v8_MicrotaskQueue_end_MicrotaskQueue object)
+
+/-- `a virtual call of `v8::ValueSerializer::Delegate::HasCustomHostObject``, made here -/
+def called.virtual_ZN2v815ValueSerializer8Delegate19HasCustomHostObjectEPNS_7IsolateE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Bool := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2890 || t0 == Ptr.code 2892 then
+    return (← outside.v8.v8_ValueSerializer_Delegate_HasCustomHostObject object a0)
+  if t0 == Ptr.code 2900 then
+    return (← unnamed.SerializerDelegate.HasCustomHostObject object a0)
+  if t0 == Ptr.code 2939 then
+    return (← outside.v8.v8_ValueSerializer_Delegate_HasCustomHostObject ((object -ₚ 48) +ₚ 48) a0)
+  return (← outside.v8.v8_ValueSerializer_Delegate_HasCustomHostObject_2 object a0)
 
 /-- `a virtual call of `v8::AllocationProfile::GetSamples``, made here -/
 def called.virtual_ZN2v817AllocationProfile10GetSamplesEv (outside : Outside) (object : Ptr) : M Ptr := do
@@ -693,6 +694,17 @@ def called.virtual_ZN2v817TracingController26AddTraceEventWithTimestampEcPKhPKcS
   if t0 == Ptr.code 3067 then
     return (← outside.v8.v8_platform_tracing_TracingController_AddTraceEventWithTimestamp object a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12)
   return (← outside.v8.v8_TracingController_AddTraceEventWithTimestamp object a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12)
+
+/-- `a virtual call of `v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId``, made here -/
+def called.virtual_ZN2v817ValueDeserializer8Delegate26GetSharedArrayBufferFromIdEPNS_7IsolateEj (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : UInt32) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2889 || t0 == Ptr.code 2891 then
+    return (← outside.v8.v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId result object a0 a1)
+  if t0 == Ptr.code 2901 then
+    return (← unnamed.DeserializerDelegate.GetSharedArrayBufferFromId outside through result object a0 a1)
+  if t0 == Ptr.code 2937 then
+    return (← outside.v8.v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId result ((object -ₚ 48) +ₚ 48) a0 a1)
+  return (← outside.v8.v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2 result object a0 a1)
 
 /-- `a virtual call of `v8::MeasureMemoryDelegate::~MeasureMemoryDelegate``, made here -/
 def called.virtual_ZN2v821MeasureMemoryDelegateD1Ev (outside : Outside) (object : Ptr) : M Unit := do
@@ -1444,48 +1456,6 @@ def called.virtual_ZNK4node14PrincipalRealm27immediate_callback_functionEv (resu
   let t0 : Ptr ← load Ptr object
   if t0 == Ptr.code 2934 then
     return (← node.PrincipalRealm.immediate_callback_function result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::PrincipalRealm::snapshot_serialize_callback``, made here -/
-def called.virtual_ZNK4node14PrincipalRealm27snapshot_serialize_callbackEv (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2934 then
-    return (← node.PrincipalRealm.snapshot_serialize_callback result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::PrincipalRealm::async_hooks_destroy_function``, made here -/
-def called.virtual_ZNK4node14PrincipalRealm28async_hooks_destroy_functionEv (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2934 then
-    return (← node.PrincipalRealm.async_hooks_destroy_function result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::PrincipalRealm::prepare_stack_trace_callback``, made here -/
-def called.virtual_ZNK4node14PrincipalRealm28prepare_stack_trace_callbackEv (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2934 then
-    return (← node.PrincipalRealm.prepare_stack_trace_callback result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::PrincipalRealm::http2session_on_ping_function``, made here -/
-def called.virtual_ZNK4node14PrincipalRealm29http2session_on_ping_functionEv (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2934 then
-    return (← node.PrincipalRealm.http2session_on_ping_function result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::PrincipalRealm::tls_wrap_constructor_function``, made here -/
-def called.virtual_ZNK4node14PrincipalRealm29tls_wrap_constructor_functionEv (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2934 then
-    return (← node.PrincipalRealm.tls_wrap_constructor_function result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::PrincipalRealm::trace_category_state_function``, made here -/
-def called.virtual_ZNK4node14PrincipalRealm29trace_category_state_functionEv (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2934 then
-    return (← node.PrincipalRealm.trace_category_state_function result object)
   undefined "a virtual function of an object that has none"
 
 end NodeProgram.Gen

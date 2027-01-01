@@ -1256,6 +1256,19 @@ the order of an `unordered_map` in `process.allowedNodeEnvironmentFlags`, and si
 | [vector.capacity], [vector.modifiers], how much memory a vector takes | At least what `reserve` asks for, and an element behind the last one takes the same time on average | Twice as much as before, or as much as it needs | The same: `Open.ofVector` (`a_vector_grows_as_gnus`) |
 | [string.capacity], how much memory a string takes | At least what `reserve` asks for | 15 characters of one byte are in the string itself; then it has twice as much as before, or as much as it needs | The same: `Open.inString`, `Open.ofString` (`a_string_grows_as_gnus`) |
 
+| [fs.err.report], [fs.op.copy.file]: which number an error has, and of which category | The one that the system gives its error | Of `generic_category()`. What `copy_file` refuses by itself is `EINVAL` for a file that is no regular one, and `EEXIST` for one that is there or is the same | The same (`NodeHost.FilesystemTest`, 54 lines beside the compiled program, seen on Jan 1 2027) |
+| [fs.class.directory.iterator], the order of the entries, and whether a file that comes or goes later is among them | Both are open | The order in which the system gives them, and what comes later may be there | All names are read at the beginning, in the order of the file system of the run |
+| [fs.class.directory.entry], what an entry keeps of its file | A library may keep the attributes | The kind of the file | Nothing: each question asks the system |
+| [expr.add], 4, a pointer before the first element of an array | It has no meaning | On this processor the address before it, and going forward leads back | The same: such a pointer is there, and only reading or writing at it has no meaning (`Ptr.ahead`). merve begins with one before its text |
+
+## Linux
+
+What the pages of the Linux manual leave to the machine, for the calls that Node's own C++ makes (spec 021 FR25).
+
+| Where | What the page says | What a machine has | Here |
+|---|---|---|---|
+| getifaddrs(3), which networks there are | Nothing | The loopback and its own ones | The loopback alone, with 127.0.0.1 and ::1: a run has no other network |
+
 ## V8's API
 
 What the comments in V8's headers leave open for the functions that Node's own C++ calls (spec 021 FR26), and what V8 14.6, as in Node 26.15.1, does by its source.

@@ -5,8 +5,11 @@ import NodeProgram.Gen.LibraryUtilityInPlaceHeader
 import NodeProgram.Gen.Decided5
 import NodeProgram.Gen.SrcNodeHttp2Header
 import NodeProgram.Gen.SrcNodeEnvVar2
+import NodeProgram.Gen.SrcNodeIpcSerdes
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.Decided11
+import NodeProgram.Gen.SrcNodeIpcSerdes2
+import NodeProgram.Gen.SrcNodeSerdes2
 import NodeProgram.Gen.Decided12
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
 import NodeProgram.Gen.LibraryOptional7
@@ -227,7 +230,7 @@ def element_std_pair_u16string_deque (through : Through) : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_5 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_125 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_22 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_26 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_171 outside p)
+  Std.Element.mk size_of_std_unique_ptr_125 false (fun p => zero size_of_std_unique_ptr_125 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_22 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_26 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_171 outside p)
 
 /-- `the end of a shared node::worker::Message`, made here -/
 def Std.ended_45 (outside : Outside) (through : Through) (p : Ptr) : M Unit := do
@@ -272,6 +275,52 @@ def element_ada_url_pattern_result.fresh (p : Ptr) : M Unit := do
 /-- `ada::url_pattern_result`, as an element -/
 def element_ada_url_pattern_result (outside : Outside) : Std.Element :=
   Std.Element.mk size_of_ada_url_pattern_result false (element_ada_url_pattern_result.fresh) (fun p q => outside.ada.ada_url_pattern_result_url_pattern_result p q) (fun p q => outside.ada.ada_url_pattern_result_url_pattern_result_2 p q) (fun p q => discard (outside.ada.ada_url_pattern_result_operatorIs p q)) (fun p q => discard (outside.ada.ada_url_pattern_result_operatorIs_2 p q)) (fun p => ada.url_pattern_result.end_url_pattern_result p)
+
+/-- `a virtual call of `v8::ValueSerializer::Delegate::IsHostObject``, made here -/
+def called.virtual_ZN2v815ValueSerializer8Delegate12IsHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE (outside : Outside) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2890 || t0 == Ptr.code 2892 then
+    return (← outside.v8.v8_ValueSerializer_Delegate_IsHostObject result object a0 a1)
+  if t0 == Ptr.code 2900 then
+    return (← unnamed.SerializerDelegate.IsHostObject outside result object a0 a1)
+  if t0 == Ptr.code 2939 then
+    return (← outside.v8.v8_ValueSerializer_Delegate_IsHostObject result ((object -ₚ 48) +ₚ 48) a0 a1)
+  return (← outside.v8.v8_ValueSerializer_Delegate_IsHostObject_2 result object a0 a1)
+
+/-- `a virtual call of `v8::ValueSerializer::Delegate::ThrowDataCloneError``, made here -/
+def called.virtual_ZN2v815ValueSerializer8Delegate19ThrowDataCloneErrorENS_5LocalINS_6StringEEE (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2890 then
+    return (← ipc_serdes.IPCSerializerDelegate.ThrowDataCloneError outside object a0)
+  if t0 == Ptr.code 2900 then
+    return (← unnamed.SerializerDelegate.ThrowDataCloneError outside through object a0)
+  if t0 == Ptr.code 2939 then
+    return (← serdes.SerializerContext.ThrowDataCloneError outside through (object -ₚ 48) a0)
+  return (← outside.v8.v8_ValueSerializer_Delegate_ThrowDataCloneError object a0)
+
+/-- `a virtual call of `v8::ValueSerializer::Delegate::GetSharedArrayBufferId``, made here -/
+def called.virtual_ZN2v815ValueSerializer8Delegate22GetSharedArrayBufferIdEPNS_7IsolateENS_5LocalINS_17SharedArrayBufferEEE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2890 || t0 == Ptr.code 2892 then
+    return (← outside.v8.v8_ValueSerializer_Delegate_GetSharedArrayBufferId result object a0 a1)
+  if t0 == Ptr.code 2900 then
+    return (← unnamed.SerializerDelegate.GetSharedArrayBufferId outside through result object a0 a1)
+  if t0 == Ptr.code 2939 then
+    return (← serdes.SerializerContext.GetSharedArrayBufferId outside through result (object -ₚ 48) a0 a1)
+  return (← outside.v8.v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2 result object a0 a1)
+
+/-- `a virtual call of `v8::ValueDeserializer::Delegate::ReadHostObject``, made here -/
+def called.virtual_ZN2v817ValueDeserializer8Delegate14ReadHostObjectEPNS_7IsolateE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2889 then
+    return (← ipc_serdes.IPCDeserializerDelegate.ReadHostObject outside through result object a0)
+  if t0 == Ptr.code 2891 then
+    return (← outside.v8.v8_ValueDeserializer_Delegate_ReadHostObject result object a0)
+  if t0 == Ptr.code 2901 then
+    return (← unnamed.DeserializerDelegate.ReadHostObject outside through result object a0)
+  if t0 == Ptr.code 2937 then
+    return (← serdes.DeserializerContext.ReadHostObject outside through result (object -ₚ 48) a0)
+  return (← outside.v8.v8_ValueDeserializer_Delegate_ReadHostObject_2 result object a0)
 
 /-- `a virtual call of `v8::Platform::GetForegroundTaskRunner``, made here -/
 def called.virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : UInt8) : M Unit := do

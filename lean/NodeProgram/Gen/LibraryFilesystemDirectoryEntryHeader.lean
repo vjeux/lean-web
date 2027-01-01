@@ -14,51 +14,30 @@ variable [Surroundings]
 
 /-- `std::filesystem::directory_entry::path`, __filesystem/directory_entry.h:92 -/
 def filesystem.directory_entry.path (this : Ptr) : M Ptr := do
-  missing "the type `__int128`" -- :92
-
-/-- `std::filesystem::directory_entry::__get_ft`, __filesystem/directory_entry.h:324 -/
-def filesystem.directory_entry.get_ft (this : Ptr) (ec : Ptr) : M Int8 := do
-  let mut ec' : Ptr := ec
-  missing "the type `__int128`" -- :325
-
-/-- `std::filesystem::directory_entry::is_directory`, __filesystem/directory_entry.h:116 -/
-def filesystem.directory_entry.is_directory_116 (this : Ptr) (ec : Ptr) : M Bool := do
-  let t1 : Int8 ← filesystem.directory_entry.get_ft this ec -- :117
-  return (t1 == filesystem.file_type.directory)
-
-/-- `std::filesystem::directory_entry::__get_status`, __filesystem/directory_entry.h:346 -/
-def filesystem.directory_entry.get_status (result : Ptr) (this : Ptr) (ec : Ptr) : M Unit := do
-  let mut ec' : Ptr := ec
-  missing "the type `__int128`" -- :347
-
-/-- `std::filesystem::directory_entry::status`, __filesystem/directory_entry.h:161 -/
-def filesystem.directory_entry.status_161 (result : Ptr) (this : Ptr) (ec : Ptr) : M Unit := do
-  filesystem.directory_entry.get_status result this ec -- :161
-  return ()
-
-/-- `std::filesystem::directory_entry::is_fifo`, __filesystem/directory_entry.h:122 -/
-def filesystem.directory_entry.is_fifo_122 (this : Ptr) (ec : Ptr) : M Bool := do
-  let t1 : Int8 ← filesystem.directory_entry.get_ft this ec -- :122
-  return (t1 == filesystem.file_type.fifo)
-
-/-- `std::filesystem::directory_entry::is_socket`, __filesystem/directory_entry.h:138 -/
-def filesystem.directory_entry.is_socket_138 (this : Ptr) (ec : Ptr) : M Bool := do
-  let t1 : Int8 ← filesystem.directory_entry.get_ft this ec -- :138
-  return (t1 == filesystem.file_type.socket)
-
-/-- `std::filesystem::directory_entry::is_regular_file`, __filesystem/directory_entry.h:132 -/
-def filesystem.directory_entry.is_regular_file_132 (this : Ptr) (ec : Ptr) : M Bool := do
-  let t1 : Int8 ← filesystem.directory_entry.get_ft this ec -- :133
-  return (t1 == filesystem.file_type.regular)
-
-/-- `std::filesystem::directory_entry::__get_sym_ft`, __filesystem/directory_entry.h:299 -/
-def filesystem.directory_entry.get_sym_ft (this : Ptr) (ec : Ptr) : M Int8 := do
-  let mut ec' : Ptr := ec
-  missing "the type `__int128`" -- :300
+  return (← Std.PathOf.pathOfEntry this)
 
 /-- `std::filesystem::directory_entry::is_symlink`, __filesystem/directory_entry.h:142 -/
-def filesystem.directory_entry.is_symlink_142 (this : Ptr) (ec : Ptr) : M Bool := do
-  let t1 : Int8 ← filesystem.directory_entry.get_sym_ft this ec -- :143
-  return (t1 == filesystem.file_type.symlink)
+def filesystem.directory_entry.is_symlink_142 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Bool := do
+  return (← Std.PathOf.isSymlink (symlink_status := outside.cpp.std_filesystem_symlink_status) this a0)
+
+/-- `std::filesystem::directory_entry::is_directory`, __filesystem/directory_entry.h:116 -/
+def filesystem.directory_entry.is_directory_116 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Bool := do
+  return (← Std.PathOf.isDirectory (status := outside.cpp.std_filesystem_status) this a0)
+
+/-- `std::filesystem::directory_entry::status`, __filesystem/directory_entry.h:161 -/
+def filesystem.directory_entry.status_161 (outside : Outside) (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.PathOf.statusOfEntry (status := outside.cpp.std_filesystem_status) result this a0
+
+/-- `std::filesystem::directory_entry::is_regular_file`, __filesystem/directory_entry.h:132 -/
+def filesystem.directory_entry.is_regular_file_132 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Bool := do
+  return (← Std.PathOf.isRegularFile (status := outside.cpp.std_filesystem_status) this a0)
+
+/-- `std::filesystem::directory_entry::is_socket`, __filesystem/directory_entry.h:138 -/
+def filesystem.directory_entry.is_socket_138 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Bool := do
+  return (← Std.PathOf.isSocket (status := outside.cpp.std_filesystem_status) this a0)
+
+/-- `std::filesystem::directory_entry::is_fifo`, __filesystem/directory_entry.h:122 -/
+def filesystem.directory_entry.is_fifo_122 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Bool := do
+  return (← Std.PathOf.isFifo (status := outside.cpp.std_filesystem_status) this a0)
 
 end NodeProgram.Gen

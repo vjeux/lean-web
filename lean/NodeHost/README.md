@@ -6,7 +6,7 @@ Node's C++ calls V8 by its API, `v8::Object::Get`. Here each such function is an
 
 Nothing builds it by itself, for it needs all of `NodeProgram`, which is large. `lake build NodeHost` makes it, and `lake build lean-web-node` the program.
 
-**How far it is.** `cargo xtask conformance node` runs fourteen small programs of ours, `tests/node/programs/`, here and in the pinned Node. Eleven write the same bytes and end with the same code: files, paths, buffers, URLs, events, timers, `util.inspect`, modules of both kinds with their `package.json`, `process.exit`. `faults` has files `package.json` that are no JSON texts and that Node takes all the same ([why they are refused here](../../DIFFERENCES.md)). `errors` does not: an error that the language itself throws has an empty message here, and `stack` of every error is `undefined`. Neither does `prototypes`, about how `util.inspect` names some objects. The eleven stay away from all that, so they say nothing of it. **None of Node's own tests passes yet**: all that were tried stop at their end, where they look at every global and so load cryptography ([plan](../../specs/021-node/plan.md)). What a function of somebody else would do that nobody has written yet stops with its name, and `to-write.txt` has every such place: OpenSSL, c-ares, zlib, Brotli, Zstandard, SQLite, uvwasi, llhttp and most of nghttp2 are to come. `cargo xtask callers --apart` finds them in what Lean's kernel has checked, so the list can not be forgotten.
+**How far it is.** `cargo xtask conformance node` runs sixteen small programs of ours, `tests/node/programs/`, here and in the pinned Node. Thirteen write the same bytes and end with the same code: files, whole directories that are copied and removed, paths, buffers, URLs, events, timers, `util.inspect`, values that go to another thread or into bytes, modules of both kinds with their `package.json`, `process.exit`. `faults` has files `package.json` that are no JSON texts and that Node takes all the same ([why they are refused here](../../DIFFERENCES.md)). `errors` does not: an error that the language itself throws has an empty message here, and `stack` of every error is `undefined`. Neither does `prototypes`, about how `util.inspect` names some objects. The thirteen stay away from all that, so they say nothing of it. **None of Node's own tests passes yet**: all that were tried stop at their end, where they look at every global and so load cryptography ([plan](../../specs/021-node/plan.md)). What a function of somebody else would do that nobody has written yet stops with its name, and `to-write.txt` has every such place: OpenSSL, c-ares, zlib, Brotli, Zstandard, SQLite, uvwasi, llhttp and most of nghttp2 are to come. `cargo xtask callers --apart` finds them in what Lean's kernel has checked, so the list can not be forgotten.
 
 | Module | Has |
 |---|---|
@@ -21,11 +21,13 @@ Nothing builds it by itself, for it needs all of `NodeProgram`, which is large. 
 | `Gen/Pieces.lean` | `v8Api`, which answers every function of V8 that the program calls |
 | `C.lean`, `System.lean` | C's library and the calls of Linux, by the pages of the Linux manual, and what of them has to wait or to ask |
 | `Others.lean`, `Base64.lean`, `Ada.lean`, `Json.lean` | every other library that Node's C++ calls, one value for each: simdutf, ada, simdjson, ICU, and of OpenSSL what a start asks for |
+| `Filesystem.lean`, `Stack.lean` | what `std::filesystem` asks the system, by the C++ draft; and OpenSSL's stacks of pointers |
 | `Gen/Stops.lean` | for each of these a structure of what is there, and stops for the rest |
 | `to-write.txt`, `stopping.txt` | every function of others that stops with a name for some of what it can be given, with the words of each stop, and the functions of Node's C++ that come to one |
 | `Release.lean` | what differs between releases of Node and is not in their sources |
 | `Environment.lean`, `Into.lean` | the two sides as one environment of the machine: how JavaScript calls C++, and how C++ goes on after an answer |
-| `Process.lean`, `Main.lean` | a process with its threads, its files and its clock, and the program |
+| `Process.lean`, `Main.lean` | a process with its threads, its files and its clock, and the program; for a suite it keeps Node's start, and the next script goes on from there |
 | `Gen/Traced.lean` | the same calls, each noted by its name, for who looks where a run stops |
 | `Base64Test.lean` | base64 beside the algorithm of the Infra Standard |
+| `FilesystemTest.lean` | `std::filesystem` beside a program that the system's compiler makes: 54 calls, each with what it gives and the number of its error |
 | `ApiTest.lean` | calls of V8 from C++, held to what an addon with the same calls prints in the pinned Node |

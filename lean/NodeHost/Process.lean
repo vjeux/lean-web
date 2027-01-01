@@ -15,20 +15,27 @@ open Ecma Ecma.Machine Host
 open Node.Cpp (M Ptr Byte State load store alloc missing)
 open NodeProgram.Gen (Outside Through)
 
-/-- What C++ calls of others, in the program `P`. Others call the program too: a function of C's library one by its pointer, and V8 those of the objects that it was given. Within such a call there is no
-further one. -/
+/-- What C++ calls of others, in the program `P`. Others call the program too: a function of C's library one by its pointer, and V8 those of the objects that it was given. Such a call can come to others again.
+-/
 def outsideOf (P : Machine.Program) : Outside :=
   letI := runner P
-  let none_ : Asked :=
-    { run := fun _ => missing "a call back in a call back", finish := fun _ _ => missing "the end of an object in a call back", choose := fun _ _ => missing "a call back in a call back"
-      compare := fun _ _ _ => missing "a call back in a call back", taskRunner := fun _ _ _ => missing "a task runner in a call back" }
-  outside {
-    run f := (NodeProgram.Gen.through (outside none_)).byPointer__Unit f
-    finish f p := (NodeProgram.Gen.through (outside none_)).byPointer_Ptr_Unit f p
-    choose f a := (NodeProgram.Gen.through (outside none_)).byPointer_Ptr_Int32 f a
-    compare f a b := (NodeProgram.Gen.through (outside none_)).byPointer_Ptr_Ptr_Int32 f a b
-    taskRunner result platform isolate :=
-      (NodeProgram.Gen.through (outside none_)).virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE result platform isolate (2 : UInt8) }
+  outside (deep mostCallsBack).get
+where
+  /-- Calls back, one in the other: `uv_once` calls a function of Node's, which calls OpenSSL, which calls Node again. One that is too deep never ends, as with the calls that the program makes itself (`NodeProgram.Gen.deep`). -/
+  deep [Runner] : Nat → Thunk Asked
+    | 0 => Thunk.pure
+      { run := fun _ => Node.Cpp.stop .forever, finish := fun _ _ => Node.Cpp.stop .forever, choose := fun _ _ => Node.Cpp.stop .forever
+        compare := fun _ _ _ => Node.Cpp.stop .forever, taskRunner := fun _ _ _ => Node.Cpp.stop .forever }
+    | n + 1 => Thunk.mk fun _ =>
+      let below := deep n
+      let through := Thunk.mk fun _ => NodeProgram.Gen.through (outside below.get)
+      { run := fun f s => through.get.byPointer__Unit f s
+        finish := fun f p s => through.get.byPointer_Ptr_Unit f p s
+        choose := fun f a s => through.get.byPointer_Ptr_Int32 f a s
+        compare := fun f a b s => through.get.byPointer_Ptr_Ptr_Int32 f a b s
+        taskRunner := fun result platform isolate s =>
+          through.get.virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE result platform isolate (2 : UInt8) s }
+  mostCallsBack : Nat := 1099511627776
 
 /-- `main`, with the arguments that the process has, and before it what begins then. The texts of the arguments stand one behind the other in one piece of memory, as Linux puts them (proc_pid_cmdline(5)). -/
 def mainOf (o : Outside) (t : Through) : M Int32 := do

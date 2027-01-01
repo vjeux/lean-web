@@ -102,7 +102,7 @@ def fs.unnamed.CopyDirRecursive (outside : Outside) (through : Through) (result 
     let t5 : Bool ← std.filesystem.create_directories outside dest_path error -- :4938
     let t6 : Bool ← std.error_code.operator_bool error -- :4939
     if t6 then
-      unnamed.CpError.Std result error dest_display -- :4940
+      unnamed.CpError.Std outside result error dest_display -- :4940
       return ()
   let file_copy_opts : Ptr ← alloc 2 -- :4944
   store file_copy_opts filesystem.copy_options.recursive
@@ -145,7 +145,7 @@ def fs.unnamed.CopyDirRecursive (outside : Outside) (through : Through) (result 
     filesystem.file_status.end_file_status t18
     let t20 : Bool ← std.error_code.operator_bool error -- :5220
     if t20 then
-      unnamed.CpError.Std result error dest_display -- :5221
+      unnamed.CpError.Std outside result error dest_display -- :5221
       unnamed.CpError.end_CpError result'
       std.function.end_function through copy_dir_contents
       return ()
@@ -549,7 +549,7 @@ def unnamed.CopyDirRecursive.operatorCall.loop_4965 (outside : Outside) (through
     if t6 then
       let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :4968
       node.ConvertPathToUTF8 t7 src
-      unnamed.CpError.Std result error t7
+      unnamed.CpError.Std outside result error t7
       std.basic_string_char_char_traits_allocator.end_basic_string t7
       filesystem.directory_iterator.end_directory_iterator through end_'
       filesystem.directory_iterator.end_directory_iterator through it
@@ -565,7 +565,7 @@ def unnamed.CopyDirRecursive.operatorCall.loop_4965 (outside : Outside) (through
     filesystem.path.end_path t9
     let dest_str : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :4972
     node.ConvertPathToUTF8 dest_str dest
-    let t11 : Bool ← filesystem.directory_entry.is_symlink_142 dir_entry error -- :4980
+    let t11 : Bool ← filesystem.directory_entry.is_symlink_142 outside dir_entry error -- :4980
     let mut is_symlink : Bool := t11
     let mut t13 : Bool := is_symlink -- :4981
     if t13 then
@@ -588,14 +588,14 @@ def unnamed.CopyDirRecursive.operatorCall.loop_4965 (outside : Outside) (through
         back := some answer
         break
     else
-      let t76 : Bool ← filesystem.directory_entry.is_directory_116 dir_entry error -- :5088
+      let t76 : Bool ← filesystem.directory_entry.is_directory_116 outside dir_entry error -- :5088
       if t76 then
         let part_5089 : (Option Unit) ← unnamed.CopyDirRecursive.operatorCall.part_5089 outside through result src t1 t2 error it end_' dir_entry dest_file_path dest_str is_symlink -- :5089
         if let some answer := part_5089 then
           back := some answer
           break
       else
-        let t101 : Bool ← filesystem.directory_entry.is_regular_file_132 dir_entry error -- :5130
+        let t101 : Bool ← filesystem.directory_entry.is_regular_file_132 outside dir_entry error -- :5130
         if t101 then
           let mut t103 : Bool := is_symlink -- :5131
           if t103 then
@@ -611,7 +611,7 @@ def unnamed.CopyDirRecursive.operatorCall.loop_4965 (outside : Outside) (through
             if t106 then
               let t107 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :5141
               node.ConvertPathToUTF8 t107 dest_file_path
-              unnamed.CpError.Std result dest_error t107
+              unnamed.CpError.Std outside result dest_error t107
               std.basic_string_char_char_traits_allocator.end_basic_string t107
               std.basic_string_char_char_traits_allocator.end_basic_string dest_str
               filesystem.path.end_path dest_file_path
@@ -646,7 +646,7 @@ def unnamed.CopyDirRecursive.operatorCall.loop_4965 (outside : Outside) (through
               if t113 then
                 let t114 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :5160
                 node.ConvertPathToUTF8 t114 dest_file_path
-                unnamed.CpError.Std result dest_error t114
+                unnamed.CpError.Std outside result dest_error t114
                 std.basic_string_char_char_traits_allocator.end_basic_string t114
                 std.basic_string_char_char_traits_allocator.end_basic_string dest_str
                 filesystem.path.end_path dest_file_path
@@ -680,7 +680,7 @@ def unnamed.CopyDirRecursive.operatorCall.loop_4965 (outside : Outside) (through
             back := some answer
             break
         else
-          let part_5203 : (Option Unit) ← unnamed.CopyDirRecursive.operatorCall.part_5203 through result t1 error it end_' dir_entry dest_file_path dest_str -- :5203
+          let part_5203 : (Option Unit) ← unnamed.CopyDirRecursive.operatorCall.part_5203 outside through result t1 error it end_' dir_entry dest_file_path dest_str -- :5203
           if let some answer := part_5203 then
             back := some answer
             break
@@ -701,7 +701,7 @@ def unnamed.CopyDirRecursive.operatorCall (outside : Outside) (through : Through
   if t3 then
     let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :4963
     node.ConvertPathToUTF8 t4 src
-    unnamed.CpError.Std result error t4
+    unnamed.CpError.Std outside result error t4
     std.basic_string_char_char_traits_allocator.end_basic_string t4
     filesystem.directory_iterator.end_directory_iterator through it
     return ()

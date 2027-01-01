@@ -51,6 +51,21 @@ def begin_fast_crc32_ (outside : Outside) : M Unit := do
 def begin_fast_crc32c_ (outside : Outside) : M Unit := do
   v8.CFunction.Make_405_41 outside (Ptr.to 20482 0) (Ptr.code 2340) CFunctionInfo.Int64Representation.kNumber
 
+/-- `what `std::cbegin` calls`, made here -/
+def Std.called_332 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.begin_82 c -- :59
+  return t1
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_334 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.end__82 c -- :64
+  return t1
+
+/-- `what `std::cbegin` calls`, made here -/
+def Std.called_336 (result : Ptr) (c : Ptr) : M Unit := do
+  std.begin_83 result c -- :59
+  return ()
+
 /-- `what `std::cend` calls`, made here -/
 def Std.called_338 (result : Ptr) (c : Ptr) : M Unit := do
   std.end__83 result c -- :64

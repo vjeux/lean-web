@@ -457,7 +457,7 @@ def node.task_runner.RunTask (outside : Outside) (through : Through) (result' : 
     let t2 : Ptr ← outside.c.place_of_stderr -- :287
     let t3 : Ptr ← load Ptr t2
     let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.error_code.message t4 error_code'
+    std.error_code.message outside t4 error_code'
     let t5 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t4
     let t6 : Ptr ← alloc 8
     store t6 t5

@@ -652,16 +652,4 @@ def std.begin_81 (result : Ptr) (a0 : Ptr) : M Unit := do
 def std.end__81 (result : Ptr) (a0 : Ptr) : M Unit := do
   Std.Choice.ofContainerInto (call := Std.called_328 result a0)
 
-/-- `std::begin`, __iterator/access.h:40 -/
-def std.begin_82 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_331 a0))
-
-/-- `std::end`, __iterator/access.h:50 -/
-def std.end__82 (a0 : Ptr) : M Ptr := do
-  return (← Std.Choice.ofContainer (call := Std.called_333 a0))
-
-/-- `std::begin`, __iterator/access.h:40 -/
-def std.begin_83 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Choice.ofContainerInto (call := Std.called_335 result a0)
-
 end NodeProgram.Gen

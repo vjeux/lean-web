@@ -17,8 +17,8 @@ def std.error_code.error_code_47 (this : Ptr) : M Unit := do
   Std.ErrorCode.empty this
 
 /-- `std::error_code::message`, __system_error/error_code.h:82 -/
-def std.error_code.message (result : Ptr) (this : Ptr) : M Unit := do
-  missing "`error_code::message()` by hand"
+def std.error_code.message (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  Std.ErrorCode.message (strerror := outside.c.strerror) result this
 
 /-- `std::error_code::operator bool`, __system_error/error_code.h:84 -/
 def std.error_code.operator_bool (this : Ptr) : M Bool := do

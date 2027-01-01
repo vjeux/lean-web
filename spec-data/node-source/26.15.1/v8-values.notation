@@ -1305,18 +1305,23 @@ clause deps/v8/include/v8-array-buffer.h
     set buffer.[[ArrayBufferDetachKey]] = key
     return ~unused~
 
-  operation v8::copyOut(buffer, start, count, target, targetStart)
-    let length = v8::ArrayBuffer::ByteLength(buffer)
-    if start >= length then return 0
-    let n = #min(count, length - start)
-    if n > 0 then perform memcpy(cxx::forward(target, targetStart, 1), cxx::forward(buffer.[[ArrayBufferData]], start, 1), n)
+# `CopyArrayBufferBytesImpl`: as many bytes as were asked for, as there are behind the place in the one, and as there is room for behind the place in the other.
+
+  operation v8::copyBetween(buffer, start, count, target, targetStart)
+    let left = v8::ArrayBuffer::ByteLength(buffer) - start
+    let room = v8::ArrayBuffer::ByteLength(target) - targetStart
+    let n = #min(count, left, room)
+    if n <= 0 then return 0
+    perform memcpy(cxx::forward(target.[[ArrayBufferData]], targetStart, 1), cxx::forward(buffer.[[ArrayBufferData]], start, 1), n)
     return n
 
   operation v8::ArrayBuffer::CopyArrayBufferBytes(buffer, start, count, target, targetStart)
-    return v8::copyOut(buffer, start, count, target, targetStart)
+    if v8::ArrayBuffer::WasDetached(buffer) is true then return 0
+    if v8::ArrayBuffer::WasDetached(target) is true or v8::ArrayBuffer::IsImmutable(target) is true then return 0
+    return v8::copyBetween(buffer, start, count, target, targetStart)
 
   operation v8::SharedArrayBuffer::CopyArrayBufferBytes(buffer, start, count, target, targetStart)
-    return v8::copyOut(buffer, start, count, target, targetStart)
+    return v8::copyBetween(buffer, start, count, target, targetStart)
 
   operation v8::SharedArrayBuffer::ByteLength(buffer)
     return ArrayBufferByteLength(buffer, ~seq-cst~)

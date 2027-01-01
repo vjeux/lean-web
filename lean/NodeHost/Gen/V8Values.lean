@@ -3437,8 +3437,8 @@ def «v8::ArrayBuffer::SetDetachKey» : Alg :=
         .set 0x01 (.field (.var n%"buffer") n%"ArrayBufferDetachKey") (.var n%"key"),
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
-def «v8::copyOut» : Alg :=
-  { id := n%"v8::copyOut",
+def «v8::copyBetween» : Alg :=
+  { id := n%"v8::copyBetween",
     clause := n%"deps/v8/include/v8-array-buffer.h",
     params := [
       { name := n%"buffer" },
@@ -3448,20 +3448,26 @@ def «v8::copyOut» : Alg :=
       { name := n%"targetStart" }],
     body := .steps
       [
-        .let_ 0x01 n%"length" (.call n%"v8::ArrayBuffer::ByteLength" [.var n%"buffer"]),
-        .if_ 0x02 (.compare .ge (.var n%"start") (.var n%"length"))
-          [.return_ 0x0200 (.lit (.math 0 1))] [],
-        .let_ 0x03 n%"n" (.prim .min [.var n%"count", .prim .sub [.var n%"length", .var n%"start"]]),
-        .if_ 0x04 (.compare .gt (.var n%"n") (.lit (.math 0 1)))
-          [
-            .perform 0x0400
-              (.call n%"memcpy"
+        .let_ 0x01 n%"left"
+          (.prim .sub [.call n%"v8::ArrayBuffer::ByteLength" [.var n%"buffer"], .var n%"start"]),
+        .let_ 0x02 n%"room"
+          (.prim .sub
+            [.call n%"v8::ArrayBuffer::ByteLength" [.var n%"target"], .var n%"targetStart"]),
+        .let_ 0x03 n%"n" (.prim .min [.var n%"count", .var n%"left", .var n%"room"]),
+        .if_ 0x04 (.compare .le (.var n%"n") (.lit (.math 0 1)))
+          [.return_ 0x0400 (.lit (.math 0 1))] [],
+        .perform 0x05
+          (.call n%"memcpy"
+            [
+              .call n%"cxx::forward"
                 [
-                  .call n%"cxx::forward" [.var n%"target", .var n%"targetStart", .lit (.math 1 1)],
-                  .call n%"cxx::forward"
-                    [.field (.var n%"buffer") n%"ArrayBufferData", .var n%"start", .lit (.math 1 1)],
-                  .var n%"n"])] [],
-        .return_ 0x05 (.var n%"n")] }
+                  .field (.var n%"target") n%"ArrayBufferData",
+                  .var n%"targetStart",
+                  .lit (.math 1 1)],
+              .call n%"cxx::forward"
+                [.field (.var n%"buffer") n%"ArrayBufferData", .var n%"start", .lit (.math 1 1)],
+              .var n%"n"]),
+        .return_ 0x06 (.var n%"n")] }
 
 def «v8::ArrayBuffer::CopyArrayBufferBytes» : Alg :=
   { id := n%"v8::ArrayBuffer::CopyArrayBufferBytes",
@@ -3474,8 +3480,17 @@ def «v8::ArrayBuffer::CopyArrayBufferBytes» : Alg :=
       { name := n%"targetStart" }],
     body := .steps
       [
-        .return_ 0x01
-          (.call n%"v8::copyOut"
+        .if_ 0x01
+          (.is (.call n%"v8::ArrayBuffer::WasDetached" [.var n%"buffer"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.math 0 1))] [],
+        .if_ 0x02
+          (.or
+            [
+              .is (.call n%"v8::ArrayBuffer::WasDetached" [.var n%"target"]) (.lit (.bool true)),
+              .is (.call n%"v8::ArrayBuffer::IsImmutable" [.var n%"target"]) (.lit (.bool true))])
+          [.return_ 0x0200 (.lit (.math 0 1))] [],
+        .return_ 0x03
+          (.call n%"v8::copyBetween"
             [.var n%"buffer", .var n%"start", .var n%"count", .var n%"target", .var n%"targetStart"])] }
 
 def «v8::SharedArrayBuffer::CopyArrayBufferBytes» : Alg :=
@@ -3490,7 +3505,7 @@ def «v8::SharedArrayBuffer::CopyArrayBufferBytes» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.call n%"v8::copyOut"
+          (.call n%"v8::copyBetween"
             [.var n%"buffer", .var n%"start", .var n%"count", .var n%"target", .var n%"targetStart"])] }
 
 def «v8::SharedArrayBuffer::ByteLength» : Alg :=

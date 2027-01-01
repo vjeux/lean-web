@@ -1674,6 +1674,10 @@ v8	v8_Function_SetName	v8::Function::SetName	v8::Function:: void (Local<String>)
 v8	v8_Global_Global	v8::Global::Global	v8::Global<v8::Function>:: void (Global<Function> &&)	Ptr Ptr	Unit
 v8	v8_Global_Global_2	v8::Global::Global	v8::Global<v8::SharedArrayBuffer>:: void ()	Ptr	Unit
 v8	v8_Global_Global_3	v8::Global::Global	v8::Global<v8::Name>:: void ()	Ptr	Unit
+v8	v8_Global_operatorIs	v8::Global::operator=	v8::Global<v8::Module>:: Global<Module> &(Global<Module> &&)	Ptr Ptr	Ptr
+v8	v8_Global_operatorIs_2	v8::Global::operator=	v8::Global<v8::Value>:: Global<Value> &(Global<Value> &&)	Ptr Ptr	Ptr
+v8	v8_Global_operatorIs_3	v8::Global::operator=	v8::Global<v8::Function>:: Global<Function> &(Global<Function> &&)	Ptr Ptr	Ptr
+v8	v8_Global_operatorIs_4	v8::Global::operator=	v8::Global<v8::Object>:: Global<Object> &(Global<Object> &&)	Ptr Ptr	Ptr
 v8	v8_HandleScope_HandleScope	v8::HandleScope::HandleScope	v8::HandleScope:: void (Isolate *)	Ptr Ptr	Unit
 v8	v8_HandleScope_end_HandleScope	v8::HandleScope::~HandleScope	v8::HandleScope:: void () noexcept	Ptr	Unit
 v8	v8_HeapCodeStatistics_HeapCodeStatistics	v8::HeapCodeStatistics::HeapCodeStatistics	v8::HeapCodeStatistics:: void ()	Ptr	Unit
@@ -2122,9 +2126,11 @@ v8	v8_V8_SetFlagsFromCommandLine	v8::V8::SetFlagsFromCommandLine	void (int *, ch
 v8	v8_V8_SetFlagsFromString	v8::V8::SetFlagsFromString	void (const char *, size_t)	Ptr UInt64	Unit
 v8	v8_V8_SetFlagsFromString_2	v8::V8::SetFlagsFromString	void (const char *)	Ptr	Unit
 v8	v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId	v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId	v8::ValueDeserializer::Delegate:: MaybeLocal<SharedArrayBuffer> (Isolate *, uint32_t)	Ptr Ptr Ptr UInt32	Unit
+v8	v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2	v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId	v8::ValueDeserializer::Delegate:: MaybeLocal<SharedArrayBuffer> (Isolate *, uint32_t)	Ptr Ptr Ptr UInt32	Unit
 v8	v8_ValueDeserializer_Delegate_GetSharedValueConveyor	v8::ValueDeserializer::Delegate::GetSharedValueConveyor	v8::ValueDeserializer::Delegate:: const SharedValueConveyor *(Isolate *)	Ptr Ptr	Ptr
 v8	v8_ValueDeserializer_Delegate_GetWasmModuleFromId	v8::ValueDeserializer::Delegate::GetWasmModuleFromId	v8::ValueDeserializer::Delegate:: MaybeLocal<WasmModuleObject> (Isolate *, uint32_t)	Ptr Ptr Ptr UInt32	Unit
 v8	v8_ValueDeserializer_Delegate_ReadHostObject	v8::ValueDeserializer::Delegate::ReadHostObject	v8::ValueDeserializer::Delegate:: MaybeLocal<Object> (Isolate *)	Ptr Ptr Ptr	Unit
+v8	v8_ValueDeserializer_Delegate_ReadHostObject_2	v8::ValueDeserializer::Delegate::ReadHostObject	v8::ValueDeserializer::Delegate:: MaybeLocal<Object> (Isolate *)	Ptr Ptr Ptr	Unit
 v8	v8_ValueDeserializer_GetWireFormatVersion	v8::ValueDeserializer::GetWireFormatVersion	v8::ValueDeserializer:: uint32_t () const	Ptr	UInt32
 v8	v8_ValueDeserializer_ReadDouble	v8::ValueDeserializer::ReadDouble	v8::ValueDeserializer:: bool (double *)	Ptr Ptr	Bool
 v8	v8_ValueDeserializer_ReadHeader	v8::ValueDeserializer::ReadHeader	v8::ValueDeserializer:: Maybe<bool> (Local<Context>)	Ptr Ptr Ptr	Unit
@@ -2139,11 +2145,16 @@ v8	v8_ValueDeserializer_end_ValueDeserializer	v8::ValueDeserializer::~ValueDeser
 v8	v8_ValueSerializer_Delegate_AdoptSharedValueConveyor	v8::ValueSerializer::Delegate::AdoptSharedValueConveyor	v8::ValueSerializer::Delegate:: bool (Isolate *, SharedValueConveyor &&)	Ptr Ptr Ptr	Bool
 v8	v8_ValueSerializer_Delegate_FreeBufferMemory	v8::ValueSerializer::Delegate::FreeBufferMemory	v8::ValueSerializer::Delegate:: void (void *)	Ptr Ptr	Unit
 v8	v8_ValueSerializer_Delegate_GetSharedArrayBufferId	v8::ValueSerializer::Delegate::GetSharedArrayBufferId	v8::ValueSerializer::Delegate:: Maybe<uint32_t> (Isolate *, Local<SharedArrayBuffer>)	Ptr Ptr Ptr Ptr	Unit
+v8	v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2	v8::ValueSerializer::Delegate::GetSharedArrayBufferId	v8::ValueSerializer::Delegate:: Maybe<uint32_t> (Isolate *, Local<SharedArrayBuffer>)	Ptr Ptr Ptr Ptr	Unit
 v8	v8_ValueSerializer_Delegate_GetWasmModuleTransferId	v8::ValueSerializer::Delegate::GetWasmModuleTransferId	v8::ValueSerializer::Delegate:: Maybe<uint32_t> (Isolate *, Local<WasmModuleObject>)	Ptr Ptr Ptr Ptr	Unit
 v8	v8_ValueSerializer_Delegate_HasCustomHostObject	v8::ValueSerializer::Delegate::HasCustomHostObject	v8::ValueSerializer::Delegate:: bool (Isolate *)	Ptr Ptr	Bool
+v8	v8_ValueSerializer_Delegate_HasCustomHostObject_2	v8::ValueSerializer::Delegate::HasCustomHostObject	v8::ValueSerializer::Delegate:: bool (Isolate *)	Ptr Ptr	Bool
 v8	v8_ValueSerializer_Delegate_IsHostObject	v8::ValueSerializer::Delegate::IsHostObject	v8::ValueSerializer::Delegate:: Maybe<bool> (Isolate *, Local<Object>)	Ptr Ptr Ptr Ptr	Unit
+v8	v8_ValueSerializer_Delegate_IsHostObject_2	v8::ValueSerializer::Delegate::IsHostObject	v8::ValueSerializer::Delegate:: Maybe<bool> (Isolate *, Local<Object>)	Ptr Ptr Ptr Ptr	Unit
 v8	v8_ValueSerializer_Delegate_ReallocateBufferMemory	v8::ValueSerializer::Delegate::ReallocateBufferMemory	v8::ValueSerializer::Delegate:: void *(void *, size_t, size_t *)	Ptr Ptr UInt64 Ptr	Ptr
+v8	v8_ValueSerializer_Delegate_ThrowDataCloneError	v8::ValueSerializer::Delegate::ThrowDataCloneError	v8::ValueSerializer::Delegate:: void (Local<String>)	Ptr Ptr	Unit
 v8	v8_ValueSerializer_Delegate_WriteHostObject	v8::ValueSerializer::Delegate::WriteHostObject	v8::ValueSerializer::Delegate:: Maybe<bool> (Isolate *, Local<Object>)	Ptr Ptr Ptr Ptr	Unit
+v8	v8_ValueSerializer_Delegate_WriteHostObject_2	v8::ValueSerializer::Delegate::WriteHostObject	v8::ValueSerializer::Delegate:: Maybe<bool> (Isolate *, Local<Object>)	Ptr Ptr Ptr Ptr	Unit
 v8	v8_ValueSerializer_Release	v8::ValueSerializer::Release	v8::ValueSerializer:: std::pair<uint8_t *, size_t> ()	Ptr Ptr	Unit
 v8	v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects	v8::ValueSerializer::SetTreatArrayBufferViewsAsHostObjects	v8::ValueSerializer:: void (bool)	Ptr Bool	Unit
 v8	v8_ValueSerializer_TransferArrayBuffer	v8::ValueSerializer::TransferArrayBuffer	v8::ValueSerializer:: void (uint32_t, Local<ArrayBuffer>)	Ptr UInt32 Ptr	Unit

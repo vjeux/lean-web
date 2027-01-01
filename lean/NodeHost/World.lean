@@ -80,6 +80,8 @@ structure Kernel where
   /-- The object that V8 asks for its threads (`v8::Platform`), and for each isolate the `std::shared_ptr` to the one that runs its tasks. -/
   platform : Node.Cpp.Ptr := .null
   taskRunners : List (Node.Cpp.Ptr × Node.Cpp.Ptr) := []
+  /-- What the program has told OpenSSL's provider, each setting with its value, the last one first. -/
+  providerSettings : List (String × String) := []
   /-- V8's heaps for objects of C++, and for each class of such an object, from the number 1 on, the function that ends one. -/
   heaps : List CppHeap := []
   classes : List Node.Cpp.Ptr := []
@@ -222,6 +224,7 @@ def ofPtr : Ptr → Val
   | .address n => .math (.int (4 * n : Nat))
   | .code f => .math (.int (4 * f + 1 : Nat))
   | .to o k => .math (.int (4 * (o * farthest + k) + 2 : Nat))
+  | .ahead o k => .math (.int (4 * (o * farthest + k) + 3 : Nat))
   | .unwritten => .enum n%"unwritten"
 
 /-- The pointer that such a value is. -/
@@ -231,10 +234,10 @@ def toPtr? : Val → Option Ptr
     | 0 => some (.address (n / 4))
     | 1 => some (.code (n / 4))
     | 2 => some (.to (n / 4 / farthest) (n / 4 % farthest))
-    | _ => none
+    | _ => some (.ahead (n / 4 / farthest) (n / 4 % farthest))
   | _ => none
 
-theorem toPtr_ofPtr (p : Ptr) (h : ∀ o k, p = .to o k → k < farthest) (hp : p ≠ .unwritten) : toPtr? (ofPtr p) = some p := by
+theorem toPtr_ofPtr (p : Ptr) (h : ∀ o k, p = .to o k ∨ p = .ahead o k → k < farthest) (hp : p ≠ .unwritten) : toPtr? (ofPtr p) = some p := by
   cases p with
   | address n => cases n with
     | zero => rfl
@@ -245,10 +248,16 @@ theorem toPtr_ofPtr (p : Ptr) (h : ∀ o k, p = .to o k → k < farthest) (hp : 
     show toPtr? (.math (.int (Int.ofNat (4 * f + 1)))) = _
     simp only [toPtr?, show (4 * f + 1) % 4 = 1 by omega, show (4 * f + 1) / 4 = f by omega]
   | to o k =>
-    have hk := h o k rfl
+    have hk := h o k (.inl rfl)
     show toPtr? (.math (.int (Int.ofNat (4 * (o * farthest + k) + 2)))) = _
     have hpos : 0 < farthest := Nat.lt_of_le_of_lt (Nat.zero_le k) hk
     simp only [toPtr?, show (4 * (o * farthest + k) + 2) % 4 = 2 by omega, show (4 * (o * farthest + k) + 2) / 4 = o * farthest + k by omega]
+    rw [Nat.add_comm, Nat.add_mul_div_right _ _ hpos, Nat.add_mul_mod_self_right, Nat.div_eq_of_lt hk, Nat.mod_eq_of_lt hk, Nat.zero_add]
+  | ahead o k =>
+    have hk := h o k (.inr rfl)
+    show toPtr? (.math (.int (Int.ofNat (4 * (o * farthest + k) + 3)))) = _
+    have hpos : 0 < farthest := Nat.lt_of_le_of_lt (Nat.zero_le k) hk
+    simp only [toPtr?, show (4 * (o * farthest + k) + 3) % 4 = 3 by omega, show (4 * (o * farthest + k) + 3) / 4 = o * farthest + k by omega]
     rw [Nat.add_comm, Nat.add_mul_div_right _ _ hpos, Nat.add_mul_mod_self_right, Nat.div_eq_of_lt hk, Nat.mod_eq_of_lt hk, Nat.zero_add]
   | unwritten => exact absurd rfl hp
 

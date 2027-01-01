@@ -468,4 +468,8 @@ def std.unordered_multimap.end_unordered_multimap_4 (through : Through) (this : 
 def std.unordered_map.unordered_map_1690_102 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Table.ofList (value_type := element_std_pair_BuiltinSourceType_vector_101) (Hash := Std.Hash.whole Int32) (Pred := fun a0 a1 => do std.equal_to_BuiltinSourceType.operatorCall Ptr.null a0 a1) this a0
 
+/-- `std::unordered_map::operator[]`, unordered_map:1741 -/
+def std.unordered_map.operatorAt_1741_58 (this : Ptr) (a0 : Ptr) : M Ptr := do
+  return (← Std.Table.index (value_type := element_std_pair_44) (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_2 Ptr.null a0 a1) (Key := Std.Element.plain 8 "Ptr") (Tp := Std.Element.plain 8 "Ptr") (second := 8) this a0)
+
 end NodeProgram.Gen

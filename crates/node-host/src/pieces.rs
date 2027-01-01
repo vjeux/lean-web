@@ -286,8 +286,10 @@ fn back(ty: &str, ret: &str) -> Option<String> {
         "real v".to_string()
     } else if of == "char *" {
         "toText v".to_string()
-    } else if of == "void *" {
+    } else if of == "void *" || of == "SharedValueConveyor *" {
         "toPtr v".to_string()
+    } else if of == "std::pair<uint8_t *, size_t>" {
+        "putPair result v".to_string()
     } else if of == "Maybe<bool>" {
         "putMaybe result truth v".to_string()
     } else if of == "Maybe<void>" {
@@ -478,6 +480,8 @@ fn piece(f: &Asked, named: &BTreeMap<String, Vec<&Algorithm>>) -> std::result::R
         given_.push(match class {
             "Isolate" => "isolate".to_string(),
             "PersistentBase" | "Global" => "(← atLocal this)".to_string(),
+            // An object of C++, whose class has this one as its base.
+            "ValueDeserializer::Delegate" | "ValueSerializer::Delegate" => "(ofPtr this)".to_string(),
             _ if is_beginning && IN_PLACE.contains(&class) => {
                 format!("(← begins n%\"v8::{class} Record\" this)")
             }

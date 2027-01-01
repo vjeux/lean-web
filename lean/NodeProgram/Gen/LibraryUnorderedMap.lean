@@ -382,8 +382,4 @@ def std.unordered_map.operatorAt_1741_56 (this : Ptr) (a0 : Ptr) : M Ptr := do
 def std.unordered_map.operatorAt_1741_57 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Table.index (value_type := element_std_pair_43) (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_2 Ptr.null a0 a1) (Key := Std.Element.plain 8 "Ptr") (Tp := Std.Element.plain 8 "Ptr") (second := 8) this a0)
 
-/-- `std::unordered_map::operator[]`, unordered_map:1741 -/
-def std.unordered_map.operatorAt_1741_58 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Table.index (value_type := element_std_pair_44) (Hash := Std.Hash.pointer) (Pred := fun a0 a1 => do std.equal_to.operatorCall_2 Ptr.null a0 a1) (Key := Std.Element.plain 8 "Ptr") (Tp := Std.Element.plain 8 "Ptr") (second := 8) this a0)
-
 end NodeProgram.Gen

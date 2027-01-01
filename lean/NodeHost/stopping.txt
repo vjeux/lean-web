@@ -91,8 +91,6 @@ deps/ncrypto/ncrypto.cc:3027: openssl
 deps/ncrypto/ncrypto.cc:3116: openssl
 deps/ncrypto/ncrypto.cc:3201: openssl
 deps/ncrypto/ncrypto.cc:3266: openssl
-deps/ncrypto/ncrypto.cc:3568: openssl
-deps/ncrypto/ncrypto.cc:3576: openssl
 deps/ncrypto/ncrypto.cc:3592: openssl
 deps/ncrypto/ncrypto.cc:3596: openssl
 deps/ncrypto/ncrypto.cc:3613: openssl
@@ -155,7 +153,6 @@ deps/ncrypto/ncrypto.cc:5405: openssl
 deps/ncrypto/ncrypto.cc:5410: openssl
 deps/ncrypto/ncrypto.cc:5474: openssl
 deps/ncrypto/ncrypto.cc:551: openssl
-deps/ncrypto/ncrypto.cc:5535: node
 deps/ncrypto/ncrypto.cc:5583: openssl
 deps/ncrypto/ncrypto.cc:5618: openssl
 deps/ncrypto/ncrypto.cc:5630: openssl
@@ -172,7 +169,6 @@ deps/ncrypto/ncrypto.cc:5880: openssl
 deps/ncrypto/ncrypto.cc:5922: openssl
 deps/ncrypto/ncrypto.cc:595: openssl
 deps/ncrypto/ncrypto.cc:5969: openssl
-deps/ncrypto/ncrypto.cc:60: openssl
 deps/ncrypto/ncrypto.cc:6000: openssl
 deps/ncrypto/ncrypto.cc:6005: openssl
 deps/ncrypto/ncrypto.cc:601: openssl
@@ -323,9 +319,7 @@ deps/ncrypto/ncrypto.cc:9047: openssl
 deps/ncrypto/ncrypto.cc:9088: openssl
 deps/ncrypto/ncrypto.cc:959: openssl
 deps/ncrypto/ncrypto.cc:978: openssl
-deps/ncrypto/ncrypto.h:1540: openssl
 deps/ncrypto/ncrypto.h:1563: openssl
-deps/ncrypto/ncrypto.h:351: openssl
 deps/ncrypto/ncrypto.h:925: openssl
 deps/ncrypto/ncrypto.h:955: openssl
 deps/uv/src/inet.c:48: node
@@ -346,12 +340,6 @@ deps/uv/src/unix/core.c:719: c
 deps/uv/src/unix/fs.c:1030: c
 deps/uv/src/unix/fs.c:1142: c
 deps/uv/src/unix/fs.c:1177: c
-deps/uv/src/unix/fs.c:1228: c
-deps/uv/src/unix/fs.c:1679: c
-deps/uv/src/unix/fs.c:1999: c
-deps/uv/src/unix/fs.c:2139: c
-deps/uv/src/unix/fs.c:2181: c
-deps/uv/src/unix/fs.c:236: c
 deps/uv/src/unix/fs.c:266: c
 deps/uv/src/unix/fs.c:274: c
 deps/uv/src/unix/fs.c:290: c
@@ -370,7 +358,6 @@ deps/uv/src/unix/linux.c:1279: c
 deps/uv/src/unix/linux.c:1640: node
 deps/uv/src/unix/linux.c:1675: c
 deps/uv/src/unix/linux.c:1695: c node
-deps/uv/src/unix/linux.c:1939: c
 deps/uv/src/unix/linux.c:2036: c
 deps/uv/src/unix/linux.c:2058: c
 deps/uv/src/unix/linux.c:2074: c
@@ -404,7 +391,6 @@ deps/uv/src/unix/stream.c:625: c
 deps/uv/src/unix/stream.c:753: c
 deps/uv/src/unix/stream.c:980: c
 deps/uv/src/unix/tcp.c:151: c
-deps/uv/src/unix/tcp.c:228: c
 deps/uv/src/unix/tcp.c:277: c
 deps/uv/src/unix/tcp.c:38: c
 deps/uv/src/unix/tcp.c:396: c
@@ -495,7 +481,6 @@ src/crypto/crypto_client_hello.cc:124: openssl
 src/crypto/crypto_client_hello.cc:15: openssl
 src/crypto/crypto_client_hello.cc:61: openssl
 src/crypto/crypto_client_hello.h:101: openssl
-src/crypto/crypto_common.cc:108: openssl
 src/crypto/crypto_common.cc:206: openssl
 src/crypto/crypto_common.cc:259: openssl
 src/crypto/crypto_common.cc:287: openssl
@@ -504,7 +489,6 @@ src/crypto/crypto_common.cc:92: openssl
 src/crypto/crypto_context.cc:1066: openssl
 src/crypto/crypto_context.cc:1206: openssl
 src/crypto/crypto_context.cc:1471: openssl
-src/crypto/crypto_context.cc:1495: openssl
 src/crypto/crypto_context.cc:157: openssl
 src/crypto/crypto_context.cc:1586: openssl
 src/crypto/crypto_context.cc:1678: openssl
@@ -564,8 +548,6 @@ src/crypto/crypto_hash.cc:828: openssl
 src/crypto/crypto_hmac.cc:257: openssl
 src/crypto/crypto_keygen.h:252: openssl
 src/crypto/crypto_keys.cc:1291: openssl
-src/crypto/crypto_keys.cc:2021: v8
-src/crypto/crypto_keys.cc:2060: v8
 src/crypto/crypto_keys.cc:585: openssl
 src/crypto/crypto_kmac.cc:117: openssl
 src/crypto/crypto_kmac.cc:185: openssl
@@ -641,7 +623,6 @@ src/crypto/crypto_util.cc:734: openssl
 src/crypto/crypto_util.cc:738: openssl
 src/crypto/crypto_util.cc:782: openssl
 src/crypto/crypto_util.cc:886: node openssl
-src/crypto/crypto_x509.cc:109: openssl
 src/crypto/crypto_x509.cc:1208: openssl
 src/crypto/crypto_x509.cc:1230: openssl
 src/crypto/crypto_x509.cc:1316: openssl
@@ -669,16 +650,13 @@ src/debug_utils.cc:99: c cpp
 src/env-inl.h:1008: v8
 src/env-inl.h:1018: v8
 src/env-inl.h:108: node
-src/env-inl.h:804: node
 src/env-inl.h:988: v8
 src/env-inl.h:998: v8
-src/env.cc:115: node
 src/env.cc:1231: v8
 src/env.cc:132: node
 src/env.cc:1451: v8
 src/env.cc:1532: c
 src/env.cc:1730: v8
-src/env.cc:181: node
 src/env.cc:1979: node
 src/env.cc:1998: node
 src/env.cc:2072: node
@@ -688,8 +666,6 @@ src/env.cc:2213: c
 src/env.cc:2265: c cpp node
 src/env.cc:2655: v8
 src/env.cc:2673: v8
-src/env.cc:268: node
-src/env.cc:280: node
 src/env.cc:324: node
 src/env.cc:334: node
 src/env.cc:423: c cpp node
@@ -730,7 +706,6 @@ src/node.cc:667: c
 src/node.cc:872: c
 src/node_binding.cc:259: c
 src/node_binding.cc:375: c
-src/node_blob.cc:189: node
 src/node_blob.cc:485: ada
 src/node_buffer.cc:1714: simdutf
 src/node_builtins.cc:225: c
@@ -751,13 +726,7 @@ src/node_errors.cc:230: node v8
 src/node_errors.cc:425: c node
 src/node_errors.h:275: node
 src/node_errors.h:292: node
-src/node_file.cc:1842: c cpp node
-src/node_file.cc:4621: cpp
-src/node_file.cc:4760: cpp
-src/node_file.cc:4808: node
-src/node_file.cc:4927: cpp
-src/node_file.cc:4955: cpp node
-src/node_file.cc:5230: cpp
+src/node_file.cc:1842: c
 src/node_file.cc:5475: ada
 src/node_http2.cc:1022: nghttp2
 src/node_http2.cc:109: nghttp2
@@ -828,19 +797,9 @@ src/node_i18n.cc:555: icu
 src/node_i18n.cc:607: icu
 src/node_i18n.cc:646: icu
 src/node_i18n.h:57: icu
-src/node_ipc_serdes.cc:177: v8
-src/node_ipc_serdes.cc:250: v8
-src/node_ipc_serdes.cc:305: v8
-src/node_ipc_serdes.cc:342: v8
 src/node_messaging.cc:116: v8
-src/node_messaging.cc:140: v8
-src/node_messaging.cc:1425: v8
-src/node_messaging.cc:1484: v8
 src/node_messaging.cc:250: v8
-src/node_messaging.cc:323: v8
 src/node_messaging.cc:376: v8
-src/node_messaging.cc:474: v8
-src/node_messaging.cc:87: v8
 src/node_messaging.h:52: v8
 src/node_modules.cc:104: ada
 src/node_modules.cc:555: ada
@@ -867,10 +826,6 @@ src/node_realm.cc:236: c
 src/node_realm.cc:240: cpp node
 src/node_realm.cc:283: c
 src/node_sea.cc:306: node
-src/node_serdes.cc:189: v8
-src/node_serdes.cc:207: v8
-src/node_serdes.cc:355: v8
-src/node_serdes.cc:98: v8
 src/node_snapshotable.cc:102: node
 src/node_snapshotable.cc:112: node
 src/node_snapshotable.cc:128: node
@@ -960,9 +915,8 @@ src/node_sqlite_vfs.cc:91: sqlite
 src/node_task_queue.cc:44: c
 src/node_task_runner.cc:147: cpp node
 src/node_task_runner.cc:213: c
-src/node_task_runner.cc:225: cpp
 src/node_task_runner.cc:261: c
-src/node_task_runner.cc:281: c cpp node
+src/node_task_runner.cc:281: c
 src/node_trace_events.cc:138: v8
 src/node_url.cc:178: ada
 src/node_url.cc:219: ada
@@ -1100,7 +1054,6 @@ src/node_zlib.cc:417: zstandard
 src/node_zlib.cc:800: c
 src/path.cc:357: ada
 src/spawn_sync.cc:1010: c
-src/spawn_sync.cc:969: node
 src/stream_base.cc:812: v8
 src/stream_wrap.cc:353: c
 src/string_bytes.cc:192: v8
@@ -1109,7 +1062,6 @@ src/string_bytes.cc:274: simdutf
 src/tcp_wrap.cc:235: c
 src/tcp_wrap.cc:299: c
 src/tracing/agent_legacy.cc:111: v8
-src/tracing/agent_legacy.cc:192: node
 src/tracing/agent_legacy.cc:223: v8
 src/tracing/agent_legacy.cc:289: v8
 src/tracing/agent_legacy.cc:30: v8

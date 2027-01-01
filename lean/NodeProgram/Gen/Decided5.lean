@@ -15,6 +15,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcNodePlatformHeader
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader2
+import NodeProgram.Gen.SrcNodeEnvVar
 import NodeProgram.Gen.SrcNodeMutexHeader2
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcDebugUtils2
@@ -89,7 +90,7 @@ def element_v8_Global_Module.fresh (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Module (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Module false (element_v8_Global_Module.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Module.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Module.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Module false (element_v8_Global_Module.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Module.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (outside.v8.v8_Global_operatorIs p q)) (fun p => v8.Global_Module.end_Global outside p)
 
 /-- `node::BaseObjectPtrImpl`, as an element -/
 def element_node_BaseObjectPtrImpl (outside : Outside) (through : Through) : Std.Element :=
@@ -106,7 +107,7 @@ def element_v8_Global_Module.fresh_3 (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Module_3 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Module false (element_v8_Global_Module.fresh_3) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Module.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Module.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Module false (element_v8_Global_Module.fresh_3) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Module.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (outside.v8.v8_Global_operatorIs p q)) (fun p => v8.Global_Module.end_Global outside p)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_197 (outside : Outside) (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
@@ -127,7 +128,7 @@ def element_v8_Global_Function.fresh (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Function (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Function false (element_v8_Global_Function.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => outside.v8.v8_Global_Global p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Function.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Function false (element_v8_Global_Function.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => outside.v8.v8_Global_Global p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (outside.v8.v8_Global_operatorIs_3 p q)) (fun p => v8.Global_Function.end_Global outside p)
 
 /-- `v8::Global`, made here -/
 def element_v8_Global_Context.fresh (p : Ptr) : M Unit := do
@@ -136,7 +137,7 @@ def element_v8_Global_Context.fresh (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Context (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Context false (element_v8_Global_Context.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Context.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Context.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Context false (element_v8_Global_Context.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Context.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (v8.Global_Context.operatorIs_541 outside p q)) (fun p => v8.Global_Context.end_Global outside p)
 
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_21 (through : Through) (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
@@ -186,7 +187,7 @@ def element_v8_Global_Value.fresh (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Value (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Value false (element_v8_Global_Value.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Value.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Value.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Value false (element_v8_Global_Value.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Value.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (outside.v8.v8_Global_operatorIs_2 p q)) (fun p => v8.Global_Value.end_Global outside p)
 
 /-- `v8::LocalVector`, as an element -/
 def element_v8_LocalVector_Value_4 (outside : Outside) : Std.Element :=
@@ -241,7 +242,7 @@ def element_v8_Global_Module.fresh_2 (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Module_2 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Module false (element_v8_Global_Module.fresh_2) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Module.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Module.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Module false (element_v8_Global_Module.fresh_2) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Module.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (outside.v8.v8_Global_operatorIs p q)) (fun p => v8.Global_Module.end_Global outside p)
 
 /-- `v8::LocalVector`, as an element -/
 def element_v8_LocalVector_Value_7 (outside : Outside) : Std.Element :=
@@ -254,7 +255,7 @@ def element_v8_Global_Object.fresh (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Object (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Object false (element_v8_Global_Object.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Object.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Object.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Object false (element_v8_Global_Object.fresh) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Object.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (outside.v8.v8_Global_operatorIs_4 p q)) (fun p => v8.Global_Object.end_Global outside p)
 
 /-- `v8::LocalVector`, as an element -/
 def element_v8_LocalVector_Value_8 (outside : Outside) : Std.Element :=
@@ -267,7 +268,7 @@ def element_v8_Global_Value.fresh_2 (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Value_2 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Value false (element_v8_Global_Value.fresh_2) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Value.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Value.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Value false (element_v8_Global_Value.fresh_2) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Value.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (outside.v8.v8_Global_operatorIs_2 p q)) (fun p => v8.Global_Value.end_Global outside p)
 
 /-- `node::options_parser::OptionMappingDetails`, as an element -/
 def element_node_options_parser_OptionMappingDetails_2 : Std.Element :=
@@ -327,7 +328,7 @@ def element_v8_Global_Value.fresh_3 (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Value_3 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Value false (element_v8_Global_Value.fresh_3) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Value.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Value.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Value false (element_v8_Global_Value.fresh_3) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Value.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (outside.v8.v8_Global_operatorIs_2 p q)) (fun p => v8.Global_Value.end_Global outside p)
 
 /-- `node::SnapshotConfig`, as an element -/
 def element_node_SnapshotConfig_3 : Std.Element :=
@@ -348,7 +349,7 @@ def element_v8_Global_Value.fresh_4 (p : Ptr) : M Unit := do
 
 /-- `v8::Global`, as an element -/
 def element_v8_Global_Value_4 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_v8_Global_Value false (element_v8_Global_Value.fresh_4) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Value.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun _ _ => Std.noSuch "`Global` has none for `moveAssign`") (fun p => v8.Global_Value.end_Global outside p)
+  Std.Element.mk size_of_v8_Global_Value false (element_v8_Global_Value.fresh_4) (fun _ _ => Std.noSuch "`Global` has none for `copy`") (fun p q => v8.Global_Value.Global_532 outside p q) (fun _ _ => Std.noSuch "`Global` has none for `assign`") (fun p q => discard (outside.v8.v8_Global_operatorIs_2 p q)) (fun p => v8.Global_Value.end_Global outside p)
 
 /-- `v8::LocalVector`, as an element -/
 def element_v8_LocalVector_Value_10 (outside : Outside) : Std.Element :=
@@ -402,9 +403,10 @@ def element_v8_internal_LocalUnchecked_Value_23 : Std.Element :=
 def element_v8_LocalVector_Value_12 (outside : Outside) : Std.Element :=
   Std.Element.mk size_of_v8_LocalVector_Value false (fun _ => Std.noSuch "`LocalVector` without a value") (fun p q => outside.v8.v8_LocalVector_LocalVector p q) (fun p q => outside.v8.v8_LocalVector_LocalVector_2 p q) (fun p q => discard (outside.v8.v8_LocalVector_operatorIs p q)) (fun p q => discard (outside.v8.v8_LocalVector_operatorIs_2 p q)) (fun p => v8.LocalVector_Value.end_LocalVector p)
 
-/-- `env_var_mutex`, made here -/
-def begin_env_var_mutex (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 12681 0)
+/-- `the end of a shared node::RealEnvStore`, made here -/
+def Std.ended_40 (p : Ptr) : M Unit := do
+  node.RealEnvStore.end_RealEnvStore p
+  free p
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_225 (c : Ptr) : M Ptr := do
@@ -565,7 +567,7 @@ def element_std_weak_ptr_SiblingGroup : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_2_2 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_130 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_24 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_29 through p q)) (fun p => std.unique_ptr.end_unique_ptr_179 through p)
+  Std.Element.mk size_of_std_unique_ptr_130 false (fun p => zero size_of_std_unique_ptr_130 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_24 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_29 through p q)) (fun p => std.unique_ptr.end_unique_ptr_179 through p)
 
 /-- `std::shared_ptr`, as an element -/
 def element_std_shared_ptr_BackingStore (through : Through) : Std.Element :=
@@ -852,19 +854,19 @@ def begin_fast_performance_now (outside : Outside) : M Unit := do
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_6 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_133 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_26 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_30 through p q)) (fun p => std.unique_ptr.end_unique_ptr_182 through p)
+  Std.Element.mk size_of_std_unique_ptr_133 false (fun p => zero size_of_std_unique_ptr_133 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_26 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_30 through p q)) (fun p => std.unique_ptr.end_unique_ptr_182 through p)
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_2_3 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_134 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_27 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_31 through p q)) (fun p => std.unique_ptr.end_unique_ptr_183 through p)
+  Std.Element.mk size_of_std_unique_ptr_134 false (fun p => zero size_of_std_unique_ptr_134 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_27 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_31 through p q)) (fun p => std.unique_ptr.end_unique_ptr_183 through p)
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_Task_default_delete (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_Task_default_delete false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Task_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Task_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Task_default_delete.end_unique_ptr through p)
+  Std.Element.mk size_of_std_unique_ptr_Task_default_delete false (fun p => zero size_of_std_unique_ptr_Task_default_delete p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Task_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Task_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Task_default_delete.end_unique_ptr through p)
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_3_2 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_135 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_28 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_32 through p q)) (fun p => std.unique_ptr.end_unique_ptr_184 through p)
+  Std.Element.mk size_of_std_unique_ptr_135 false (fun p => zero size_of_std_unique_ptr_135 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_28 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_32 through p q)) (fun p => std.unique_ptr.end_unique_ptr_184 through p)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_293 (p : Ptr) (args : Ptr) : M Unit := do
@@ -897,7 +899,7 @@ def Std.made_298 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Un
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_9 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_177 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_39 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_38 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_232 outside p)
+  Std.Element.mk size_of_std_unique_ptr_177 false (fun p => zero size_of_std_unique_ptr_177 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_39 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_38 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_232 outside p)
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_98 : Std.Element :=
@@ -973,5 +975,10 @@ def element_std_basic_string_char_char_traits_allocator_104 : Std.Element :=
 def element_node_SnapshotConfig.fresh_2 (p : Ptr) : M Unit := do
   zero size_of_node_SnapshotConfig p
   node.SnapshotConfig.SnapshotConfig_673_2 p
+
+/-- `what `std::cbegin` calls`, made here -/
+def Std.called_285 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.begin_71 c -- :59
+  return t1
 
 end NodeProgram.Gen

@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
-//! The suite `node` (spec 004 FR3, spec 021 FR26): programs that our Node runs, each held to what the pinned release does with it. `programs/paths` is the file `tests/node/programs/paths.js`, started as
-//! `node paths.js` in its directory. Ours has to end with the same code, and to write the same bytes to its output and to its errors.
+//! The suite `node` (spec 004 FR3, spec 021 FR26): programs that our Node runs, each held to what the pinned release does with it. `programs/paths` is the file `tests/node/programs/paths.js`, and `programs/esm` is `esm/main.js`
+//! there. Both are started in the directory of all programs, by a symbolic link that leads to the program. Ours has to end with the same code, and to write the same bytes to its output and to its errors.
 //!
 //! The release is asked when the cases are read, so that nobody keeps what it has said. It has the environment that ours has, and no more: what a program prints may depend on nothing else. A program that
 //! shows something that is another one in each run, as a time or a path of this machine, belongs elsewhere.
@@ -17,7 +17,26 @@ struct Node;
 /// Where the programs are, from the project's `tests/`.
 const PROGRAMS: &str = "node/programs";
 
-/// The most steps of a run: a start takes 210 million.
+/// The path by which every program is started. For the release it is a symbolic link as long as that runs. Ours is told where it leads, and keeps the state of Node before it asks for that, which is the same for every program and comes
+/// after nine tenths of what a small one takes (`answer` in `lean/NodeHost/Main.lean`).
+struct Link(PathBuf);
+
+impl Link {
+    fn new() -> Link {
+        Link(std::env::temp_dir().join(format!("lean-web-node-program-{}", std::process::id())))
+    }
+
+    /// What something gives while the link leads to a program.
+    fn to<T>(&self, program: &str, what: impl FnOnce(&str) -> Result<T>) -> Result<T> {
+        std::os::unix::fs::symlink(program, &self.0)
+            .with_context(|| format!("making {}", self.0.display()))?;
+        let given = utf8(&self.0).and_then(what);
+        std::fs::remove_file(&self.0).with_context(|| format!("removing {}", self.0.display()))?;
+        given
+    }
+}
+
+/// The most steps of a run: a start takes near 90 million.
 const STEPS: u64 = 3_000_000_000;
 
 /// The environment of a process in `directory`, besides what a case sets: what `lean-web-node` gives each (`started` in `lean/NodeHost/Main.lean`).
@@ -83,7 +102,7 @@ impl Suite for Node {
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
         let node = inputs.directory("node")?;
         let release = release(node)?;
-        let program = release.join("bin/node");
+        let own = release.join("bin/node");
         let dependencies = inputs.directory("node-source")?.join("deps");
         let configuration = release.join("include/node/config.gypi");
         let directory = inputs.own().join(PROGRAMS).canonicalize().context("finding our programs")?;
@@ -95,14 +114,16 @@ impl Suite for Node {
             let name = entry.file_name();
             let name = name.to_str().context("a name is not UTF-8")?.to_string();
             if entry.path().join("main.js").is_file() {
-                programs.push((format!("{directory}/{name}"), "main.js".to_string(), name));
+                programs.push((format!("{name}/main.js"), name));
             } else {
                 let own = name.strip_suffix(".js").with_context(|| format!("{name} is no program"))?;
-                programs.push((directory.to_string(), name.clone(), own.to_string()));
+                programs.push((name.clone(), own.to_string()));
             }
         }
         ensure!(!programs.is_empty(), "no program in {directory}");
-        let case = |(directory, file, name): &(String, String, String)| -> Result<Case> {
+        let link = Link::new();
+        let case = |(file, name): &(String, String)| -> Result<Case> {
+            let program = format!("{directory}/{file}");
             Ok(Case {
                 id: format!("programs/{name}"),
                 request: json!({
@@ -110,10 +131,11 @@ impl Suite for Node {
                     "dependencies": utf8(&dependencies.canonicalize()?)?,
                     "configuration": utf8(&configuration.canonicalize()?)?,
                     "directory": directory,
-                    "arguments": ["node", file],
+                    "arguments": ["node", utf8(&link.0)?],
+                    "link": [utf8(&link.0)?, program],
                     "steps": STEPS,
                 }),
-                expected: of_release(&program, directory, &[file])?,
+                expected: link.to(&program, |link| of_release(&own, directory, &[link]))?,
             })
         };
         programs.iter().map(case).collect()

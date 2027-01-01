@@ -13,6 +13,8 @@ import NodeProgram.Gen.LibraryMap
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader2
+import NodeProgram.Gen.SrcMemoryTrackerInlHeader
+import NodeProgram.Gen.DepsV8IncludeV8ProfilerHeader
 import NodeProgram.Gen.Decided4
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
@@ -66,7 +68,7 @@ def element_node_BaseObjectPtrImpl_Channel_0 (outside : Outside) (through : Thro
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_15 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_57 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_11 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_11 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_94 outside p)
+  Std.Element.mk size_of_std_unique_ptr_57 false (fun p => zero size_of_std_unique_ptr_57 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_11 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_11 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_94 outside p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_string_Global_3 (outside : Outside) : Std.Element :=
@@ -74,11 +76,11 @@ def element_std_pair_string_Global_3 (outside : Outside) : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_evp_md_st_FunctionDeleter_3 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_evp_md_st_FunctionDeleter false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_evp_md_st_FunctionDeleter.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_evp_md_st_FunctionDeleter.operatorIs_239 through p q)) (fun p => std.unique_ptr_evp_md_st_FunctionDeleter.end_unique_ptr through p)
+  Std.Element.mk size_of_std_unique_ptr_evp_md_st_FunctionDeleter false (fun p => zero size_of_std_unique_ptr_evp_md_st_FunctionDeleter p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_evp_md_st_FunctionDeleter.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_evp_md_st_FunctionDeleter.operatorIs_239 through p q)) (fun p => std.unique_ptr_evp_md_st_FunctionDeleter.end_unique_ptr through p)
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_12 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_5 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_6 through p q)) (fun p => std.unique_ptr.end_unique_ptr_4 through p)
+  Std.Element.mk size_of_std_unique_ptr false (fun p => zero size_of_std_unique_ptr p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_5 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_6 through p q)) (fun p => std.unique_ptr.end_unique_ptr_4 through p)
 
 /-- `node::BaseObjectPtrImpl`, as an element -/
 def element_node_BaseObjectPtrImpl_BaseObject_0 (outside : Outside) (through : Through) : Std.Element :=
@@ -96,7 +98,7 @@ def Std.made_61 (through : Through) (p : Ptr) : M Unit := do
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_2 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_57 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_11 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_11 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_94 outside p)
+  Std.Element.mk size_of_std_unique_ptr_57 false (fun p => zero size_of_std_unique_ptr_57 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_11 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_11 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_94 outside p)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_93 (outside : Outside) (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
@@ -109,7 +111,7 @@ def element_node_crypto_CShakeOptions.fresh (p : Ptr) : M Unit := do
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_evp_md_st_FunctionDeleter_2 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_evp_md_st_FunctionDeleter false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_evp_md_st_FunctionDeleter.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_evp_md_st_FunctionDeleter.operatorIs_239 through p q)) (fun p => std.unique_ptr_evp_md_st_FunctionDeleter.end_unique_ptr through p)
+  Std.Element.mk size_of_std_unique_ptr_evp_md_st_FunctionDeleter false (fun p => zero size_of_std_unique_ptr_evp_md_st_FunctionDeleter p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_evp_md_st_FunctionDeleter.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_evp_md_st_FunctionDeleter.operatorIs_239 through p q)) (fun p => std.unique_ptr_evp_md_st_FunctionDeleter.end_unique_ptr through p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_string_Global_2 (outside : Outside) : Std.Element :=
@@ -441,6 +443,16 @@ def element_node_unnamed_ResourceList_Entry : Std.Element :=
   Std.Element.mk size_of_node_unnamed_ResourceList_Entry false (fun _ => Std.noSuch "`node::(anonymous namespace)::ResourceList::Entry::Entry`, which nobody uses") (fun _ _ => Std.noSuch "`node::(anonymous namespace)::ResourceList::Entry::Entry`, which nobody uses") (fun p q => ResourceList.Entry.Entry_245 p q) (fun _ _ => Std.noSuch "`node::(anonymous namespace)::ResourceList::Entry::operator=`, which nobody uses") (fun _ _ => Std.noSuch "`node::(anonymous namespace)::ResourceList::Entry::operator=`, which nobody uses") (fun p => ResourceList.Entry.end_Entry p)
 
 /-- `what `std::cbegin` calls`, made here -/
+def Std.called_315 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.begin_78 c -- :59
+  return t1
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_317 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.end__78 c -- :64
+  return t1
+
+/-- `what `std::cbegin` calls`, made here -/
 def Std.called_319 (result : Ptr) (c : Ptr) : M Unit := do
   std.begin_79 result c -- :59
   return ()
@@ -540,13 +552,27 @@ def element_v8_internal_LocalUnchecked_Value_40 : Std.Element :=
 def element_std_pair_int_unsigned_int : Std.Element :=
   Std.Element.mk size_of_std_pair_int_unsigned_int false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 4 "Int32")) (T2 := (Std.Element.plain 4 "UInt32")) (second := 4) p) (fun p q => copy size_of_std_pair_int_unsigned_int p q) (fun p q => copy size_of_std_pair_int_unsigned_int p q) (fun p q => discard (std.pair_int_unsigned_int.operatorIs_226 p q)) (fun p q => discard (std.pair_int_unsigned_int.operatorIs_235 p q)) (fun _ => pure ())
 
+/-- `std::pair`, as an element -/
+def element_std_pair_44 : Std.Element :=
+  Std.Element.mk size_of_std_pair_4 true (fun p => Std.Pair.empty (T1 := (Std.Element.plain 8 "Ptr")) (T2 := (Std.Element.plain 8 "Ptr")) (second := 8) p) (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
+
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_129 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_367 (p : Ptr) (args : Ptr) : M Unit := do
+  let t1 : Int8 ← load Int8 args
+  store p t1
+
 /-- `std::vector`, as an element -/
 def element_std_vector_string_allocator_128 : Std.Element :=
   Std.Element.mk size_of_std_vector_string_allocator false (fun p => std.vector_string_allocator.vector_133_129 p) (fun p q => std.vector_string_allocator.vector_261_128 p q) (fun p q => std.vector_string_allocator.vector_965_25 p q) (fun p q => discard (std.vector_string_allocator.operatorIs_1016_24 p q)) (fun p q => discard (std.vector_string_allocator.operatorIs_298_128 p q)) (fun p => std.vector_string_allocator.end_vector_129 p)
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_372 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  let t1 : Int8 ← load Int8 u1
+  store p t1
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_373 (through : Through) (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
@@ -564,36 +590,32 @@ def Std.made_370 (through : Through) (p : Ptr) (args : Ptr) : M Unit := do
   std.basic_string_view_char_char_traits.basic_string_view_312 t1 args
   RadixTree.Node.Node_35 through p t1
 
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_369 (through : Through) (p : Ptr) : M Unit := do
-  zero 65 p
-  RadixTree.Node.Node_37 through p
-
-/-- `std::unique_ptr`, as an element -/
-def element_std_unique_ptr_Node_default_delete_2 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_Node_default_delete_3 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => through.again_std_unique_ptr_Node_default_delete_unique_ptr_221_2 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (through.again_std_unique_ptr_Node_default_delete_operatorIs_239_3 p q)) (fun p => through.again_std_unique_ptr_Node_default_delete_end_unique_ptr_3 p)
-
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_26 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_view_char_char_traits true (fun p => std.basic_string_view_char_char_traits.basic_string_view_310 p) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun p q => copy size_of_std_basic_string_view_char_char_traits p q) (fun _ => pure ())
+
+/-- `how the library compares an element with a value`, made here -/
+def Std.equal_19 (a : Ptr) (b : Ptr) : M Bool := do
+  let t1 : Bool ← std.operatorIsIs_8 a b
+  return t1
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_131 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_332 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_82 c -- :59
+/-- `what `std::begin` calls`, made here -/
+def Std.called_331 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.basic_string_view_char_char_traits.begin c -- :41
   return t1
 
-/-- `what `std::cend` calls`, made here -/
-def Std.called_334 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__82 c -- :64
+/-- `what `std::end` calls`, made here -/
+def Std.called_333 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.basic_string_view_char_char_traits.end_ c -- :51
   return t1
 
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_336 (result : Ptr) (c : Ptr) : M Unit := do
-  std.begin_83 result c -- :59
+/-- `what `std::begin` calls`, made here -/
+def Std.called_335 (result : Ptr) (c : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.begin_1270 result c -- :41
   return ()
 
 /-- `what `std::end` calls`, made here -/
@@ -729,7 +751,7 @@ def element_std_basic_string_char_char_traits_allocator_145 : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_2_4 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_178 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_40 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_39 through p q)) (fun p => std.unique_ptr.end_unique_ptr_233 through p)
+  Std.Element.mk size_of_std_unique_ptr_178 false (fun p => zero size_of_std_unique_ptr_178 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_40 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_39 through p q)) (fun p => std.unique_ptr.end_unique_ptr_233 through p)
 
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_27 : Std.Element :=
@@ -775,12 +797,18 @@ def element_std_basic_string_char_char_traits_allocator_149 : Std.Element :=
 def begin_seq : M Unit := do
   std.atomic_int.atomic_241 (Ptr.to 22367 0) (0 : Int32)
 
-/-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_150 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
+/-- `a virtual call of `v8::EmbedderGraph::Node::IsRootNode``, made here -/
+def called.virtual_ZN2v813EmbedderGraph4Node10IsRootNodeEv (outside : Outside) (through : Through) (object : Ptr) : M Bool := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2509 then
+    return (← node.MemoryRetainerNode.IsRootNode through object)
+  if t0 == Ptr.code 2512 || t0 == Ptr.code 2763 then
+    return (← EmbedderGraph.Node.IsRootNode object)
+  return (← outside.v8.v8_EmbedderGraph_Node_IsRootNode object)
 
-/-- `std::unique_ptr::unique_ptr for a function by hand`, made here -/
-def called.again_std_unique_ptr_Node_default_delete_unique_ptr_221_2 (through : Through) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  return (← std.unique_ptr_Node_default_delete.unique_ptr_221_2 through a0 a1)
+/-- `a virtual call of `v8::MicrotaskQueue::EnqueueMicrotask``, made here -/
+def called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateENS_5LocalINS_8FunctionEEE (outside : Outside) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  return (← outside.v8.v8_MicrotaskQueue_EnqueueMicrotask object a0 a1)
 
 end NodeProgram.Gen

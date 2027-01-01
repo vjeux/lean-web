@@ -126,6 +126,13 @@ inductive Reaches (P : Program) (A : Agents H) : Cluster H → List H.Choice →
   | step {C C' C'' k i x cs} (hi : A.named? i = some k) (h : Step P A C k x C') (hr : Reaches P A C' cs C'') :
       Reaches P A C (i :: (x.toList ++ cs)) C''
 
+/-- spec 021 FR26: a run that has come to a state goes on as one that begins with it: what is chosen on the way there and what is chosen from there on, one behind the other, lead to the same. So a state can be kept, and several
+runs can go on from it. -/
+theorem Reaches.trans {P : Program} {A : Agents H} {C C' C'' : Cluster H} {cs cs' : List H.Choice} (h : Reaches P A C cs C') (h' : Reaches P A C' cs' C'') : Reaches P A C (cs ++ cs') C'' := by
+  induction h with
+  | refl => exact h'
+  | step hi hs _ ih => simpa only [List.cons_append, List.append_assoc] using Reaches.step hi hs (ih h')
+
 /-! ## Runs -/
 
 /-- What a run of a cluster gives, with the choices it did not take. -/

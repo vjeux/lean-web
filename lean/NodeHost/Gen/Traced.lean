@@ -3362,6 +3362,10 @@ def v8_Function_SetName (o : OutsideV8) := fun a0 a1 => (do note "v8::Function::
 def v8_Global_Global (o : OutsideV8) := fun a0 a1 => (do note "v8::Global::Global"; o.v8_Global_Global a0 a1)
 def v8_Global_Global_2 (o : OutsideV8) := fun a0 => (do note "v8::Global::Global"; o.v8_Global_Global_2 a0)
 def v8_Global_Global_3 (o : OutsideV8) := fun a0 => (do note "v8::Global::Global"; o.v8_Global_Global_3 a0)
+def v8_Global_operatorIs (o : OutsideV8) := fun a0 a1 => (do note "v8::Global::operator="; o.v8_Global_operatorIs a0 a1)
+def v8_Global_operatorIs_2 (o : OutsideV8) := fun a0 a1 => (do note "v8::Global::operator="; o.v8_Global_operatorIs_2 a0 a1)
+def v8_Global_operatorIs_3 (o : OutsideV8) := fun a0 a1 => (do note "v8::Global::operator="; o.v8_Global_operatorIs_3 a0 a1)
+def v8_Global_operatorIs_4 (o : OutsideV8) := fun a0 a1 => (do note "v8::Global::operator="; o.v8_Global_operatorIs_4 a0 a1)
 def v8_HandleScope_HandleScope (o : OutsideV8) := fun a0 a1 => (do note "v8::HandleScope::HandleScope"; o.v8_HandleScope_HandleScope a0 a1)
 def v8_HandleScope_end_HandleScope (o : OutsideV8) := fun a0 => (do note "v8::HandleScope::~HandleScope"; o.v8_HandleScope_end_HandleScope a0)
 def v8_HeapCodeStatistics_HeapCodeStatistics (o : OutsideV8) := fun a0 => (do note "v8::HeapCodeStatistics::HeapCodeStatistics"; o.v8_HeapCodeStatistics_HeapCodeStatistics a0)
@@ -3810,9 +3814,11 @@ def v8_V8_SetFlagsFromCommandLine (o : OutsideV8) := fun a0 a1 a2 => (do note "v
 def v8_V8_SetFlagsFromString (o : OutsideV8) := fun a0 a1 => (do note "v8::V8::SetFlagsFromString"; o.v8_V8_SetFlagsFromString a0 a1)
 def v8_V8_SetFlagsFromString_2 (o : OutsideV8) := fun a0 => (do note "v8::V8::SetFlagsFromString"; o.v8_V8_SetFlagsFromString_2 a0)
 def v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId"; o.v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId a0 a1 a2 a3)
+def v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2 (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId"; o.v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2 a0 a1 a2 a3)
 def v8_ValueDeserializer_Delegate_GetSharedValueConveyor (o : OutsideV8) := fun a0 a1 => (do note "v8::ValueDeserializer::Delegate::GetSharedValueConveyor"; o.v8_ValueDeserializer_Delegate_GetSharedValueConveyor a0 a1)
 def v8_ValueDeserializer_Delegate_GetWasmModuleFromId (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueDeserializer::Delegate::GetWasmModuleFromId"; o.v8_ValueDeserializer_Delegate_GetWasmModuleFromId a0 a1 a2 a3)
 def v8_ValueDeserializer_Delegate_ReadHostObject (o : OutsideV8) := fun a0 a1 a2 => (do note "v8::ValueDeserializer::Delegate::ReadHostObject"; o.v8_ValueDeserializer_Delegate_ReadHostObject a0 a1 a2)
+def v8_ValueDeserializer_Delegate_ReadHostObject_2 (o : OutsideV8) := fun a0 a1 a2 => (do note "v8::ValueDeserializer::Delegate::ReadHostObject"; o.v8_ValueDeserializer_Delegate_ReadHostObject_2 a0 a1 a2)
 def v8_ValueDeserializer_GetWireFormatVersion (o : OutsideV8) := fun a0 => (do note "v8::ValueDeserializer::GetWireFormatVersion"; o.v8_ValueDeserializer_GetWireFormatVersion a0)
 def v8_ValueDeserializer_ReadDouble (o : OutsideV8) := fun a0 a1 => (do note "v8::ValueDeserializer::ReadDouble"; o.v8_ValueDeserializer_ReadDouble a0 a1)
 def v8_ValueDeserializer_ReadHeader (o : OutsideV8) := fun a0 a1 a2 => (do note "v8::ValueDeserializer::ReadHeader"; o.v8_ValueDeserializer_ReadHeader a0 a1 a2)
@@ -3827,11 +3833,16 @@ def v8_ValueDeserializer_end_ValueDeserializer (o : OutsideV8) := fun a0 => (do 
 def v8_ValueSerializer_Delegate_AdoptSharedValueConveyor (o : OutsideV8) := fun a0 a1 a2 => (do note "v8::ValueSerializer::Delegate::AdoptSharedValueConveyor"; o.v8_ValueSerializer_Delegate_AdoptSharedValueConveyor a0 a1 a2)
 def v8_ValueSerializer_Delegate_FreeBufferMemory (o : OutsideV8) := fun a0 a1 => (do note "v8::ValueSerializer::Delegate::FreeBufferMemory"; o.v8_ValueSerializer_Delegate_FreeBufferMemory a0 a1)
 def v8_ValueSerializer_Delegate_GetSharedArrayBufferId (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueSerializer::Delegate::GetSharedArrayBufferId"; o.v8_ValueSerializer_Delegate_GetSharedArrayBufferId a0 a1 a2 a3)
+def v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2 (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueSerializer::Delegate::GetSharedArrayBufferId"; o.v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2 a0 a1 a2 a3)
 def v8_ValueSerializer_Delegate_GetWasmModuleTransferId (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueSerializer::Delegate::GetWasmModuleTransferId"; o.v8_ValueSerializer_Delegate_GetWasmModuleTransferId a0 a1 a2 a3)
 def v8_ValueSerializer_Delegate_HasCustomHostObject (o : OutsideV8) := fun a0 a1 => (do note "v8::ValueSerializer::Delegate::HasCustomHostObject"; o.v8_ValueSerializer_Delegate_HasCustomHostObject a0 a1)
+def v8_ValueSerializer_Delegate_HasCustomHostObject_2 (o : OutsideV8) := fun a0 a1 => (do note "v8::ValueSerializer::Delegate::HasCustomHostObject"; o.v8_ValueSerializer_Delegate_HasCustomHostObject_2 a0 a1)
 def v8_ValueSerializer_Delegate_IsHostObject (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueSerializer::Delegate::IsHostObject"; o.v8_ValueSerializer_Delegate_IsHostObject a0 a1 a2 a3)
+def v8_ValueSerializer_Delegate_IsHostObject_2 (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueSerializer::Delegate::IsHostObject"; o.v8_ValueSerializer_Delegate_IsHostObject_2 a0 a1 a2 a3)
 def v8_ValueSerializer_Delegate_ReallocateBufferMemory (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueSerializer::Delegate::ReallocateBufferMemory"; o.v8_ValueSerializer_Delegate_ReallocateBufferMemory a0 a1 a2 a3)
+def v8_ValueSerializer_Delegate_ThrowDataCloneError (o : OutsideV8) := fun a0 a1 => (do note "v8::ValueSerializer::Delegate::ThrowDataCloneError"; o.v8_ValueSerializer_Delegate_ThrowDataCloneError a0 a1)
 def v8_ValueSerializer_Delegate_WriteHostObject (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueSerializer::Delegate::WriteHostObject"; o.v8_ValueSerializer_Delegate_WriteHostObject a0 a1 a2 a3)
+def v8_ValueSerializer_Delegate_WriteHostObject_2 (o : OutsideV8) := fun a0 a1 a2 a3 => (do note "v8::ValueSerializer::Delegate::WriteHostObject"; o.v8_ValueSerializer_Delegate_WriteHostObject_2 a0 a1 a2 a3)
 def v8_ValueSerializer_Release (o : OutsideV8) := fun a0 a1 => (do note "v8::ValueSerializer::Release"; o.v8_ValueSerializer_Release a0 a1)
 def v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects (o : OutsideV8) := fun a0 a1 => (do note "v8::ValueSerializer::SetTreatArrayBufferViewsAsHostObjects"; o.v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects a0 a1)
 def v8_ValueSerializer_TransferArrayBuffer (o : OutsideV8) := fun a0 a1 a2 => (do note "v8::ValueSerializer::TransferArrayBuffer"; o.v8_ValueSerializer_TransferArrayBuffer a0 a1 a2)
@@ -4113,6 +4124,10 @@ def traced.v8 (o : OutsideV8) : OutsideV8 where
   v8_Global_Global := v8_Global_Global o
   v8_Global_Global_2 := v8_Global_Global_2 o
   v8_Global_Global_3 := v8_Global_Global_3 o
+  v8_Global_operatorIs := v8_Global_operatorIs o
+  v8_Global_operatorIs_2 := v8_Global_operatorIs_2 o
+  v8_Global_operatorIs_3 := v8_Global_operatorIs_3 o
+  v8_Global_operatorIs_4 := v8_Global_operatorIs_4 o
   v8_HandleScope_HandleScope := v8_HandleScope_HandleScope o
   v8_HandleScope_end_HandleScope := v8_HandleScope_end_HandleScope o
   v8_HeapCodeStatistics_HeapCodeStatistics := v8_HeapCodeStatistics_HeapCodeStatistics o
@@ -4561,9 +4576,11 @@ def traced.v8 (o : OutsideV8) : OutsideV8 where
   v8_V8_SetFlagsFromString := v8_V8_SetFlagsFromString o
   v8_V8_SetFlagsFromString_2 := v8_V8_SetFlagsFromString_2 o
   v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId := v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId o
+  v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2 := v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2 o
   v8_ValueDeserializer_Delegate_GetSharedValueConveyor := v8_ValueDeserializer_Delegate_GetSharedValueConveyor o
   v8_ValueDeserializer_Delegate_GetWasmModuleFromId := v8_ValueDeserializer_Delegate_GetWasmModuleFromId o
   v8_ValueDeserializer_Delegate_ReadHostObject := v8_ValueDeserializer_Delegate_ReadHostObject o
+  v8_ValueDeserializer_Delegate_ReadHostObject_2 := v8_ValueDeserializer_Delegate_ReadHostObject_2 o
   v8_ValueDeserializer_GetWireFormatVersion := v8_ValueDeserializer_GetWireFormatVersion o
   v8_ValueDeserializer_ReadDouble := v8_ValueDeserializer_ReadDouble o
   v8_ValueDeserializer_ReadHeader := v8_ValueDeserializer_ReadHeader o
@@ -4578,11 +4595,16 @@ def traced.v8 (o : OutsideV8) : OutsideV8 where
   v8_ValueSerializer_Delegate_AdoptSharedValueConveyor := v8_ValueSerializer_Delegate_AdoptSharedValueConveyor o
   v8_ValueSerializer_Delegate_FreeBufferMemory := v8_ValueSerializer_Delegate_FreeBufferMemory o
   v8_ValueSerializer_Delegate_GetSharedArrayBufferId := v8_ValueSerializer_Delegate_GetSharedArrayBufferId o
+  v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2 := v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2 o
   v8_ValueSerializer_Delegate_GetWasmModuleTransferId := v8_ValueSerializer_Delegate_GetWasmModuleTransferId o
   v8_ValueSerializer_Delegate_HasCustomHostObject := v8_ValueSerializer_Delegate_HasCustomHostObject o
+  v8_ValueSerializer_Delegate_HasCustomHostObject_2 := v8_ValueSerializer_Delegate_HasCustomHostObject_2 o
   v8_ValueSerializer_Delegate_IsHostObject := v8_ValueSerializer_Delegate_IsHostObject o
+  v8_ValueSerializer_Delegate_IsHostObject_2 := v8_ValueSerializer_Delegate_IsHostObject_2 o
   v8_ValueSerializer_Delegate_ReallocateBufferMemory := v8_ValueSerializer_Delegate_ReallocateBufferMemory o
+  v8_ValueSerializer_Delegate_ThrowDataCloneError := v8_ValueSerializer_Delegate_ThrowDataCloneError o
   v8_ValueSerializer_Delegate_WriteHostObject := v8_ValueSerializer_Delegate_WriteHostObject o
+  v8_ValueSerializer_Delegate_WriteHostObject_2 := v8_ValueSerializer_Delegate_WriteHostObject_2 o
   v8_ValueSerializer_Release := v8_ValueSerializer_Release o
   v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects := v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects o
   v8_ValueSerializer_TransferArrayBuffer := v8_ValueSerializer_TransferArrayBuffer o

@@ -1693,32 +1693,4 @@ def std.vector_string_allocator.end_vector_147 (this : Ptr) : M Unit := do
 def std.vector_string_allocator.vector_273_146 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_149) this a0
 
-/-- `std::vector::vector`, __vector/vector.h:133 -/
-def std.vector_string_allocator.vector_133_148 (this : Ptr) : M Unit := do
-  Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_150) this
-
-/-- `std::vector::vector`, __vector/vector.h:261 -/
-def std.vector_string_allocator.vector_261_147 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Vector.ofVector (Tp := element_std_basic_string_char_char_traits_allocator_150) this a0
-
-/-- `std::vector::vector`, __vector/vector.h:289 -/
-def std.vector_string_allocator.vector_289_122 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Vector.ofMoved (Tp := element_std_basic_string_char_char_traits_allocator_150) this a0
-
-/-- `std::vector::operator=`, __vector/vector.h:270 -/
-def std.vector_string_allocator.operatorIs_270_122 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Vector.assign (Tp := element_std_basic_string_char_char_traits_allocator_150) this a0)
-
-/-- `std::vector::operator=`, __vector/vector.h:298 -/
-def std.vector_string_allocator.operatorIs_298_147 (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Vector.assignMoved (Tp := element_std_basic_string_char_char_traits_allocator_150) this a0)
-
-/-- `std::vector::~vector`, __vector/vector.h:259 -/
-def std.vector_string_allocator.end_vector_148 (this : Ptr) : M Unit := do
-  Std.Vector.finish (Tp := element_std_basic_string_char_char_traits_allocator_150) this
-
-/-- `std::vector::vector`, __vector/vector.h:273 -/
-def std.vector_string_allocator.vector_273_147 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_150) this a0
-
 end NodeProgram.Gen

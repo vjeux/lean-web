@@ -4,7 +4,10 @@ import NodeHost.Ada
 import NodeHost.Base64
 import NodeHost.C
 import NodeHost.Json
+import NodeHost.Filesystem
 import NodeHost.Release
+import NodeHost.Stack
+import Unicode.Gen.Editions
 
 /-!
 # What others do for Node's C++
@@ -41,10 +44,10 @@ def cApi (asked : Asked) : OutsideC :=
     eventfd := C.eventfd, exit := C.exit, exit_2 := C.quickExit, fchmod := C.fchmod, fchown := C.fchown, fclose := C.fclose, fcntl := C.fcntl, fcntl_2 := C.fcntl, fdatasync := C.fsync, fdopen := C.fdopen,
     fflush := C.fflush, fgets := C.fgets, fopen := C.fopen, fprintf := C.fprintf, fstat := C.fstat, fstat_2 := C.fstat, fsync := C.fsync, ftruncate := C.ftruncate, fwrite := C.fwrite, getauxval := C.getauxval,
     getcwd := C.getcwd, getegid := C.getegid, getenv := C.getenv, geteuid := C.geteuid, getgid := C.getgid, getgroups := C.getgroups, gethostname := C.gethostname, getpagesize := C.getpagesize,
-    getpid := C.getpid, getppid := C.getppid, getrlimit := fun r p => C.getrlimit r.toNat p, getrlimit_2 := fun r p => C.getrlimit r.toNatClampNeg p, gettimeofday := C.gettimeofday, getuid := C.getuid,
+    getpid := C.getpid, getppid := C.getppid, getrlimit := fun r p => C.getrlimit r.toNat p, getrlimit_2 := fun r p => C.getrlimit r.toNatClampNeg p, getifaddrs := C.getifaddrs, freeifaddrs := C.freeifaddrs, gettimeofday := C.gettimeofday, getuid := C.getuid,
     gnu_dev_makedev := C.makedev, gnu_get_libc_version := C.gnu_get_libc_version, ioctl := C.ioctl, isatty := C.isatty, isxdigit := C.isxdigit, kill := C.kill, lchown := C.lchown, link := C.link, llabs := C.llabs,
     llround := C.llround,
-    lstat := C.lstat, memmem := C.memmem, memrchr := C.memrchr, mkdir := C.mkdir, open_ := C.open_, open__2 := C.open_, opendir := C.opendir, pipe2 := C.pipe2,
+    lstat := C.lstat, memmem := C.memmem, memrchr := C.memrchr, mkdir := C.mkdir, open_ := C.open_, open__2 := C.open_, opendir := C.opendir, pathconf := C.pathconf, pipe2 := C.pipe2,
     place_of_environ := return (← kernel).environ, place_of_in6addr_any := return (← kernel).anyAddress, place_of_stderr := return (← kernel).stderr, place_of_stdout := return (← kernel).stdout,
     poll := C.poll, prctl := C.prctl, pread := C.pread, printf := C.printf, pthread_atfork := fun _ _ _ => return 0, pthread_attr_destroy := C.done1, pthread_attr_init := C.done1,
     pthread_attr_setstacksize := fun _ _ => return 0, pthread_cond_broadcast := C.pthread_cond_broadcast, pthread_cond_destroy := C.done1, pthread_cond_init := C.pthread_cond_init,
@@ -59,11 +62,29 @@ def cApi (asked : Asked) : OutsideC :=
     sigemptyset := C.sigemptyset, sigfillset := C.sigfillset, signal := C.signal, sigprocmask := C.pthread_sigmask, stat := C.stat, strcspn := C.strcspn, strdup := C.strdup, strerror := C.strerror,
     strncpy := C.strncpy, strnlen := C.strnlen, strstr := C.strstr, strtoull := C.strtoull, symlink := C.symlink, syscall := C.syscall, sysconf := C.sysconf, tcgetattr := C.tcgetattr,
     sscanf := C.sscanf, fscanf := C.fscanf, strtod := C.strtod,
-    tcsetattr := C.tcsetattr, trunc := C.trunc, tzset := C.tzset, umask := C.umask, uname := C.uname, unlink := C.unlink, unsetenv := C.unsetenv, write_ := C.write_, writev := C.writev }
+    tcsetattr := C.tcsetattr, trunc := C.trunc, tzset := C.tzset, umask := C.umask, uname := C.uname, unlink := C.unlink, unsetenv := C.unsetenv, utimensat := C.utimensat, futimens := C.futimens, write_ := C.write_, writev := C.writev }
+
+/-- C++'s library where it asks the system. -/
+def cppApi : OutsideCpp :=
+  Gen.cpp {
+    std_filesystem_absolute := Filesystem.absolute, std_filesystem_copy_file := Filesystem.copyFile, std_filesystem_copy_symlink := Filesystem.copySymlink,
+    std_filesystem_create_directories := Filesystem.createDirectories, std_filesystem_create_directory := Filesystem.createDirectory,
+    std_filesystem_create_directory_symlink := Filesystem.createSymlink, std_filesystem_create_symlink := Filesystem.createSymlink, std_filesystem_current_path := Filesystem.currentPath,
+    std_filesystem_directory_iterator_dereference := Filesystem.entry, std_filesystem_directory_iterator_directory_iterator := Filesystem.iterate,
+    std_filesystem_directory_iterator_increment := Filesystem.next, std_filesystem_equivalent := Filesystem.equivalent, std_filesystem_permissions := Filesystem.permissions,
+    std_filesystem_read_symlink := Filesystem.readSymlink, std_filesystem_remove := Filesystem.remove, std_filesystem_remove_all := Filesystem.removeAll, std_filesystem_status := Filesystem.status true,
+    std_filesystem_symlink_status := Filesystem.status false, std_filesystem_weakly_canonical := Filesystem.weaklyCanonical }
 
 /-! ## Versions, which the headers and the files of the pinned source say -/
 
 def brotliApi : OutsideBrotli := Gen.brotli { BrotliEncoderVersion := return release.brotli }
+
+/-- The characters of ICU 78, which has Unicode 17. -/
+def characters : _root_.Unicode.Database := _root_.Unicode.v17_0_0
+
+/-- The general categories in the order of their numbers in ICU (`UCharCategory`). -/
+def categories : List _root_.Unicode.GeneralCategory :=
+  [.Cn, .Lu, .Ll, .Lt, .Lm, .Lo, .Mn, .Me, .Mc, .Nd, .Nl, .No, .Zs, .Zl, .Zp, .Cc, .Cf, .Co, .Cs, .Pd, .Ps, .Pe, .Pc, .Po, .Sm, .Sc, .Sk, .So, .Pi, .Pf]
 
 def icuApi : OutsideIcu :=
   Gen.icu {
@@ -74,6 +95,15 @@ def icuApi : OutsideIcu :=
       let all ← bytesFrom version 4
       let n := max 2 (4 - (all.reverse.takeWhile (· == 0)).length)
       C.putText to_ (".".intercalate ((all.take n).map fun b => toString b.toNat))
+    -- `uchar.h`: what Unicode says of a character, by the numbers that ICU has for it.
+    u_getIntPropertyValue_78 := fun c property => do
+      if property != 0x1004 then missing s!"u_getIntPropertyValue of the property {property}"
+      return match characters.eastAsianWidth c.toNatClampNeg with | .N => 0 | .A => 1 | .H => 2 | .F => 3 | .Na => 4 | .W => 5
+    u_hasBinaryProperty_78 := fun c property => do
+      if property == 58 then return if characters.isEmojiPresentation c.toNatClampNeg then 1 else 0
+      if property == 59 then return if characters.isEmojiModifier c.toNatClampNeg then 1 else 0
+      missing s!"u_hasBinaryProperty of the property {property}"
+    u_charType_78 := fun c => return Int8.ofNat (categories.findIdx (· == characters.generalCategory c.toNatClampNeg))
     u_init_78 := fun _ => return ()
     U_SUCCESS := fun n => return if n ≤ 0 then 1 else 0
     U_FAILURE := fun n => return if n > 0 then 1 else 0 }
@@ -81,8 +111,20 @@ def icuApi : OutsideIcu :=
 /-- What `EVP_md5()` and its like give: a place that nobody reads but this library, a number for each digest. -/
 def digest (i : Nat) : M Ptr := return .address (2 ^ 56 + 8 * i)
 
-def opensslApi : OutsideOpenssl :=
+/-- The provider "default", which a library has without any configuration: an address that nobody reads but this library. -/
+def defaultProvider : Ptr := .address (2 ^ 57)
+
+def opensslApi (asked : Asked) : OutsideOpenssl :=
   Gen.openssl {
+    -- OSSL_PROVIDER(3): one provider is there. Legacy algorithms and FIPS are others, which a program of Node only has when an option or the system's configuration loads them.
+    OSSL_PROVIDER_do_all := fun _ f data => asked.compare f defaultProvider data
+    OSSL_PROVIDER_available := fun _ name => return if (← C.pathAt name) == "default" then 1 else 0
+    -- It gives how a key is written in PKCS #8 (`ml-kem.output_formats`). The functions that write one say what they take from it.
+    OSSL_PROVIDER_add_conf_parameter := fun provider name value => do
+      if provider != defaultProvider then undefined "a parameter of a provider that isn't there"
+      let (name, value) := (← C.pathAt name, ← C.pathAt value)
+      modifyKernel fun k => { k with providerSettings := (name, value) :: k.providerSettings }
+      return 1
     OpenSSL_version := fun _ => C.newText release.openssl
     EVP_md5 := digest 1, EVP_sha1 := digest 2, EVP_sha256 := digest 3, EVP_sha384 := digest 4, EVP_sha512 := digest 5
     -- OPENSSL_init_crypto(3): settings of its own form, and a library that needs no beginning. There is no file with a configuration, and FIPS is off.
@@ -112,9 +154,17 @@ def opensslApi : OutsideOpenssl :=
     CRYPTO_realloc := fun p n _ _ => Node.Cpp.Library.realloc p n
     CRYPTO_free := fun p _ _ => Node.Cpp.free p
     OPENSSL_cleanse := fun p n => Node.Cpp.zero n.toNat p
-    -- SSL_COMP_get_compression_methods(3): none. A stack is a word with its length here.
-    SSL_COMP_get_compression_methods := do let p ← alloc 8; store p (0 : UInt64); return p
-    OPENSSL_sk_num := fun p => do if p == .null then return -1 else return Node.Cpp.cast Int32 (← load UInt64 p)
+    -- SSL_COMP_get_compression_methods(3): none.
+    SSL_COMP_get_compression_methods := Stack.new
+    OPENSSL_sk_new_null := Stack.new, OPENSSL_sk_num := Stack.num, OPENSSL_sk_value := Stack.value, OPENSSL_sk_push := Stack.push, OPENSSL_sk_delete := Stack.delete, OPENSSL_sk_pop := Stack.pop
+    OPENSSL_sk_pop_free := Stack.popFree asked.finish
+    ossl_check_ACCESS_DESCRIPTION_freefunc_type := Stack.same, ossl_check_ACCESS_DESCRIPTION_sk_type := Stack.same, ossl_check_ASN1_OBJECT_freefunc_type := Stack.same, ossl_check_ASN1_OBJECT_sk_type := Stack.same
+    ossl_check_ASN1_TYPE_freefunc_type := Stack.same, ossl_check_ASN1_TYPE_sk_type := Stack.same, ossl_check_GENERAL_NAME_freefunc_type := Stack.same, ossl_check_GENERAL_NAME_sk_type := Stack.same
+    ossl_check_SSL_COMP_sk_type := Stack.same, ossl_check_X509_CRL_sk_type := Stack.same, ossl_check_X509_CRL_type := Stack.same, ossl_check_X509_OBJECT_freefunc_type := Stack.same
+    ossl_check_X509_OBJECT_sk_type := Stack.same, ossl_check_X509_compfunc_type := Stack.same, ossl_check_X509_freefunc_type := Stack.same, ossl_check_X509_sk_type := Stack.same
+    ossl_check_X509_type := Stack.same, ossl_check_const_ACCESS_DESCRIPTION_sk_type := Stack.same, ossl_check_const_ASN1_OBJECT_sk_type := Stack.same, ossl_check_const_ASN1_TYPE_sk_type := Stack.same
+    ossl_check_const_GENERAL_NAME_sk_type := Stack.same, ossl_check_const_SSL_CIPHER_sk_type := Stack.same, ossl_check_const_SSL_COMP_sk_type := Stack.same
+    ossl_check_const_X509_OBJECT_sk_type := Stack.same, ossl_check_const_X509_sk_type := Stack.same
     ENGINE_load_builtin_engines := return ()
     ENGINE_register_all_complete := return 1 }
 
@@ -386,7 +436,7 @@ def outside (asked : Asked) : Outside where
   brotli := brotliApi
   c := cApi asked
   cares := Gen.cares
-  cpp := Gen.cpp
+  cpp := cppApi
   given := Gen.given
   icu := icuApi
   inspector := inspectorApi
@@ -395,7 +445,7 @@ def outside (asked : Asked) : Outside where
   nodesjavascript := sourcesApi
   nodessingleexecutables := Gen.nodessingleexecutables { node_sea_IsSingleExecutable := return false }
   nodessnapshot := Gen.nodessnapshot { node_SnapshotBuilder_GetEmbeddedSnapshotData := return .null }
-  openssl := opensslApi
+  openssl := opensslApi asked
   simdjson := Json.api
   simdutf := simdutfApi
   sqlite := Gen.sqlite

@@ -89,6 +89,13 @@ def globalizeTraced (_isolate : Ptr) (value : UInt64) (_slot : Ptr) (_mode _hand
 /-- `v8::internal::DisposeTracedReference` -/
 def disposeTraced (slot : Ptr) : M Unit := free slot
 
+/-- `v8::ValueSerializer::Delegate::ReallocateBufferMemory` -/
+def reallocate (_this old : Ptr) (size : UInt64) (actual : Ptr) : M Ptr := do
+  store actual size
+  Node.Cpp.Library.realloc old size
+/-- `v8::ValueSerializer::Delegate::FreeBufferMemory` -/
+def freeBuffer (_this buffer : Ptr) : M Unit := Node.Cpp.Library.free buffer
+
 /-- `v8::api_internal::FromJustIsNothing` -/
 def fromNothing : M Unit := Node.Cpp.stop (.check "v8::FromJust of what is Nothing")
 /-- `v8::api_internal::ToLocalEmpty` -/

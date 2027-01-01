@@ -722,8 +722,4 @@ def std.optional_unsigned_long.optional_670 (this : Ptr) : M Unit := do
 def std.optional_unsigned_long.operatorStar_812 (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := Std.Element.plain 8 "UInt64") this)
 
-/-- `std::optional::optional`, optional:690 -/
-def std.optional_char.optional_690_15 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.ofValue (Tp := Std.Element.plain 1 "Int8") (make := fun p => Std.made_367 p a0) this a0
-
 end NodeProgram.Gen

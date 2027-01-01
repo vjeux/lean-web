@@ -10,7 +10,6 @@ deps/v8/include/v8-array-buffer.h: 182 198
 deps/v8/include/v8-cppgc.h: 153
 deps/v8/include/v8-inspector.h: 61 62 66 67
 deps/v8/include/v8-internal.h: 493 1558 1574 1668 1678
-deps/v8/include/v8-local-handle.h: 649
 deps/v8/include/v8-object.h: 587
 deps/v8/include/v8-platform.h: 170 175 187 189 191 194 197 399 463 1212 1214 1215 1240 1251 1366 1446 1453 1472 1486 1496 1507 1514
 deps/v8/include/v8-primitive.h: 252 259 270 273 289 305 318 323
@@ -44,7 +43,6 @@ src/memory_tracker-inl.h: 85
 src/node_blob.cc: 590 598
 src/node_buffer.cc: 657 1301 1541 1637 1809 1986
 src/node_diagnostics_channel.cc: 114 127
-src/node_env_var.cc: 404
 src/node_external_reference.h: 16
 src/node_file.cc: 5663 5681
 src/node_http2.cc: 994 1011 1155 1396 1437 1454 1549 1572 2192 2466 2622 2889 2947
@@ -53,10 +51,9 @@ src/node_http_common-inl.h: 82 107 115
 src/node_http_common.h: 290 371
 src/node_http_parser.cc: 84 86 87 198 356 367 378 410 523 616 1104 1113 1224
 src/node_internals.h: 132 135 387 393
-src/node_ipc_serdes.cc: 57 58 62 63 65 85 104 173 177 250
 src/node_locks.h: 161
 src/node_mem-inl.h: 76 87
-src/node_messaging.cc: 52 87 110 116 123 236 245 250 313 315 323 359 376 381 436
+src/node_messaging.cc: 116 123 245 250 376 381
 src/node_metadata.h: 115 123 141
 src/node_modules.cc: 51 58
 src/node_options.cc: 577 582 591 597
@@ -66,7 +63,6 @@ src/node_perf.cc: 380
 src/node_platform.cc: 123 197 295 303 360 416 421 520 695 713 749 755 774 783 792 797
 src/node_platform.h: 127 128
 src/node_process_methods.cc: 743 754
-src/node_serdes.cc: 104 123 148 302
 src/node_snapshotable.cc: 1691 1702
 src/node_snapshotable.h: 47 108 110 149
 src/node_sockaddr.cc: 178 1040
@@ -86,5 +82,4 @@ src/tracing/agent_legacy.cc: 59 203 212 232 285
 src/tracing/agent_legacy.h: 35 58
 src/tracing/traced_value.cc: 137 142 191 216 240
 src/udp_wrap.cc: 688 692 696
-src/util-inl.h: 585
 src/util.h: 1125 1127 1129

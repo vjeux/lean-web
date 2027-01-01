@@ -443,7 +443,7 @@ def node.fs.RmSync.from_1937 (outside : Outside) (through : Through) (env : Ptr)
       return answer
   let message'4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1968
   let t59 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.error_code.message t59 error
+  std.error_code.message outside t59 error
   std.operatorPlus_4 message'4 (Ptr.to 13906 0) t59
   std.basic_string_char_char_traits_allocator.end_basic_string t59
   let t60 : Ptr ← std.basic_string_char_char_traits_allocator.c_str message'4 -- :1969

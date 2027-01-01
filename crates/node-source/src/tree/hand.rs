@@ -773,6 +773,17 @@ impl<'t> Lowering<'t> {
                     })?;
                     format!("({name} Ptr.null)")
                 }
+                // A function of somebody else that the library itself calls.
+                ("status" | "symlink_status" | "strerror", _) => {
+                    let whole = match told.as_str() {
+                        "strerror" => told.clone(),
+                        _ => format!("std::filesystem::__{told}"),
+                    };
+                    let is_it = |f: &Id| is_function(self.p.node(*f)) && self.p.qualified[f] == whole;
+                    let f = self.p.qualified.keys().copied().filter(is_it).min();
+                    let f = f.with_context(|| format!("`{whole}`, which this file doesn't declare"))?;
+                    self.outside(f).with_context(|| format!("`{whole}` from outside"))?
+                }
                 // It is called with the places of elements.
                 (_, f) if f.contains("→") => {
                     let ty = self.argument_of(decl, told)?;
@@ -2574,9 +2585,23 @@ impl Body<'_, '_> {
     /// `T()`, as [dcl.init] has it for a value that nobody gives.
     fn made_fresh(&mut self, c: Id, at: &str) -> Result<()> {
         let n = self.node(c);
-        // The constructors without arguments of these two are templates, of which clang's tree only has those that somebody uses. Each part of a pair begins without a value ([pairs.pair], 1), and a
-        // `unique_ptr` has null and a deleter without a value ([unique.ptr.single.ctor], 2).
+        // The constructors without arguments of these three are templates, of which clang's tree only has those that somebody uses. Each part of a pair begins without a value ([pairs.pair], 1), a
+        // `unique_ptr` has null and a deleter without a value ([unique.ptr.single.ctor], 2), and a `variant` has its first type without a value ([variant.ctor], 2).
         let whole = self.l.p.qualified.get(&c).cloned().unwrap_or_default();
+        if whole == "std::unique_ptr" {
+            // A deleter is a class with nothing in it, or a pointer to a function, which is null then.
+            return self.zero(&Ty::Class(c), at);
+        }
+        if whole == "std::variant" {
+            let texts = super::program::arguments(&self.l.p, self.l.p.node(c));
+            let first = texts.first().context("a variant of nothing")?;
+            let ty = self.l.p.ty_from(first, c)?;
+            self.zero(&Ty::Class(c), at)?;
+            let element = self.l.element(&ty)?;
+            ensure!(self.l.begins_without_a_value(&element), "`variant` without a value");
+            self.act(format!("Std.Element.fresh {element} {at}"));
+            return Ok(());
+        }
         if whole == "std::pair" {
             let second = self.l.offset_in(c, &["second"])?;
             let mut elements = Vec::new();
@@ -2620,24 +2645,28 @@ impl Body<'_, '_> {
         let n = self.node(c);
         let (is_move, is_assignment) = (what.starts_with("move"), what.to_lowercase().ends_with("assign"));
         let kind = if is_assignment { "CXXMethodDecl" } else { "CXXConstructorDecl" };
-        let mut found: [Option<Id>; 2] = [None, None];
-        for f in n.inner.iter().copied().filter(|f| self.node(*f).kind == kind) {
-            let m = self.node(f);
-            if is_assignment && m.name != "operator=" {
-                continue;
+        let find = |all: &[Id]| {
+            let mut found: [Option<Id>; 2] = [None, None];
+            for f in all.iter().copied().filter(|f| self.node(*f).kind == kind) {
+                let m = self.node(f);
+                if is_assignment && m.name != "operator=" {
+                    continue;
+                }
+                let params: Vec<&super::json::Node> =
+                    m.inner.iter().map(|p| self.node(*p)).filter(|p| p.kind == "ParmVarDecl").collect();
+                let Some(first) = params.first().filter(|_| params[1..].iter().all(|p| !p.inner.is_empty()))
+                else {
+                    continue;
+                };
+                let t = first.whole_type();
+                let bare = t.trim_end_matches('&').trim_end().trim_start_matches("const ");
+                if t.ends_with('&') && self.l.p.ty(bare, c).is_ok_and(|t| t == Ty::Class(c)) {
+                    found[usize::from(t.ends_with("&&"))] = Some(f);
+                }
             }
-            let params: Vec<&super::json::Node> =
-                m.inner.iter().map(|p| self.node(*p)).filter(|p| p.kind == "ParmVarDecl").collect();
-            let Some(first) = params.first().filter(|_| params[1..].iter().all(|p| !p.inner.is_empty()))
-            else {
-                continue;
-            };
-            let t = first.whole_type();
-            let bare = t.trim_end_matches('&').trim_end().trim_start_matches("const ");
-            if t.ends_with('&') && self.l.p.ty(bare, c).is_ok_and(|t| t == Ty::Class(c)) {
-                found[usize::from(t.ends_with("&&"))] = Some(f);
-            }
-        }
+            found
+        };
+        let found = find(&n.inner);
         let f = if is_move { found[1].or(found[0]) } else { found[0] };
         let trivial = match (is_move && found[1].is_some() || is_move && found[0].is_none(), is_assignment) {
             (false, false) => "copyCtor.trivial",
@@ -2648,7 +2677,15 @@ impl Body<'_, '_> {
         let is_gone = |f: Id| {
             self.node(f).is("explicitlyDeleted") || self.node(f).say("explicitlyDefaulted") == Some("deleted")
         };
-        ensure!(!f.is_some_and(is_gone), "`{}` has none for `{what}`", n.name);
+        if f.is_some_and(is_gone) {
+            // `Global<T>::operator=(Global<S> &&)` is a template. What somebody fills in with the class itself stands below it, and that is the one that C++ takes for a value that may be moved, for it fits better than one that
+            // is deleted and takes a constant ([over.ics.rank]).
+            let templates = n.inner.iter().filter(|f| self.node(**f).kind == "FunctionTemplateDecl");
+            let filled: Vec<Id> = templates.flat_map(|f| self.node(*f).inner.clone()).collect();
+            let moved = find(&filled)[1].filter(|f| is_move && !is_gone(*f));
+            let f = moved.with_context(|| format!("`{}` has none for `{what}`", n.name))?;
+            return self.call_member_by_name(f, &[at, from]);
+        }
         if n.is(trivial) {
             return self.copied(&Ty::Class(c), at, from);
         }

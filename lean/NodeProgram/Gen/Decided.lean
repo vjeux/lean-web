@@ -22,9 +22,14 @@ def Std.called_13 (result : Ptr) (c : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end__1276 result c -- :51
   return ()
 
+/-- `std::variant`, made here -/
+def element_std_variant_2.fresh (p : Ptr) : M Unit := do
+  zero size_of_std_variant_2 p
+  Std.Element.fresh (Std.Element.plain 8 "Ptr") p
+
 /-- `std::variant`, as an element -/
 def element_std_variant_2 : Std.Element :=
-  Std.Element.mk size_of_std_variant_2 true (fun _ => Std.noSuch "`variant` without a value") (fun p q => copy size_of_std_variant_2 p q) (fun p q => copy size_of_std_variant_2 p q) (fun p q => copy size_of_std_variant_2 p q) (fun p q => copy size_of_std_variant_2 p q) (fun _ => pure ())
+  Std.Element.mk size_of_std_variant_2 true (element_std_variant_2.fresh) (fun p q => copy size_of_std_variant_2 p q) (fun p q => copy size_of_std_variant_2 p q) (fun p q => copy size_of_std_variant_2 p q) (fun p q => copy size_of_std_variant_2 p q) (fun _ => pure ())
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_375 (p : Ptr) : M Unit := do
@@ -137,9 +142,13 @@ def Std.made_145 (outside : Outside) (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args
   outside.inspector.node_inspector_Agent_Agent p t1
 
+/-- `std::unique_ptr`, as an element -/
+def element_std_unique_ptr_Node_default_delete_2 (through : Through) : Std.Element :=
+  Std.Element.mk size_of_std_unique_ptr_Node_default_delete_3 false (fun p => zero size_of_std_unique_ptr_Node_default_delete_3 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => through.again_std_unique_ptr_Node_default_delete_unique_ptr_221_2 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (through.again_std_unique_ptr_Node_default_delete_operatorIs_239_3 p q)) (fun p => through.again_std_unique_ptr_Node_default_delete_end_unique_ptr_3 p)
+
 /-- `std::pair`, as an element -/
 def element_std_pair_char_unique_ptr (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_pair_char_unique_ptr false (fun _ => Std.noSuch "`pair` without a value") (fun _ _ => Std.noSuch "`pair` has none for `copy`") (fun p q => through.again_std_pair_char_unique_ptr_pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => through.again_std_pair_char_unique_ptr_end_pair p)
+  Std.Element.mk size_of_std_pair_char_unique_ptr false (fun p => Std.Pair.empty (T1 := (Std.Element.plain 1 "Int8")) (T2 := element_std_unique_ptr_Node_default_delete_2 through) (second := 8) p) (fun _ _ => Std.noSuch "`pair` has none for `copy`") (fun p q => through.again_std_pair_char_unique_ptr_pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => through.again_std_pair_char_unique_ptr_end_pair p)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_141 (p : Ptr) : M Unit := do
@@ -1706,23 +1715,11 @@ def element_v8_Global_Name.fresh (outside : Outside) (p : Ptr) : M Unit := do
   zero size_of_v8_Global_Name p
   outside.v8.v8_Global_Global_3 p
 
-/-- `node::sqlite::StatusInfo`, as an element -/
-def element_node_sqlite_StatusInfo : Std.Element :=
-  Std.Element.mk size_of_node_sqlite_StatusInfo true (fun _ => Std.noSuch "`node::sqlite::StatusInfo::StatusInfo`, which nobody uses") (fun p q => copy 20 p q) (fun p q => copy 20 p q) (fun p q => copy 20 p q) (fun p q => copy 20 p q) (fun _ => pure ())
-
-/-- `node::sqlite::Database::ApplyChangeset::type`, as an element -/
-def element_node_sqlite_Database_ApplyChangeset_type : Std.Element :=
-  Std.Element.mk size_of_node_sqlite_Database_ApplyChangeset_type true (fun _ => Std.noSuch "`` without a value") (fun p q => copy size_of_node_sqlite_Database_ApplyChangeset_type p q) (fun p q => copy size_of_node_sqlite_Database_ApplyChangeset_type p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun _ => pure ())
-
-/-- `the target of a function`, made here -/
-def Std.targetEnded_42 (p : Ptr) : M Unit := do
-  Std.Element.finish (element_node_sqlite_Database_ApplyChangeset_type) p
-  free p
-
-/-- `the other value`, made here -/
-def Std.other_11 (v : Ptr) : M Bool := do
-  let t1 : Bool ← load Bool v
-  return t1
+/-- `how the library compares an element with a value`, made here -/
+def Std.equal_15 (a : Ptr) (b : Ptr) : M Bool := do
+  let t1 : UInt8 ← load UInt8 a
+  let t2 : Int32 ← load Int32 b
+  return ((cast Int32 t1) == t2)
 
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_46 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do

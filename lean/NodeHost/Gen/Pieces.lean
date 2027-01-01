@@ -1706,17 +1706,32 @@ def v8_V8_SetFlagsFromString_2 (a0 : Ptr) : M Unit := do
 
 /-- `v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId` -/
 def v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : UInt32) : M Unit := do
-  let v ← call n%"v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId" [(← atObject this), isolate, (.math (.int (toInt a1)))]
+  let v ← call n%"v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId" [(ofPtr this), isolate, (.math (.int (toInt a1)))]
   putLocal result v
+
+/-- `v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId` -/
+def v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : UInt32) : M Unit := do
+  let v ← call n%"v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId" [(ofPtr this), isolate, (.math (.int (toInt a1)))]
+  putLocal result v
+
+/-- `v8::ValueDeserializer::Delegate::GetSharedValueConveyor` -/
+def v8_ValueDeserializer_Delegate_GetSharedValueConveyor (this : Ptr) (a0 : Ptr) : M Ptr := do
+  let v ← call n%"v8::ValueDeserializer::Delegate::GetSharedValueConveyor" [(ofPtr this), isolate]
+  toPtr v
 
 /-- `v8::ValueDeserializer::Delegate::GetWasmModuleFromId` -/
 def v8_ValueDeserializer_Delegate_GetWasmModuleFromId (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : UInt32) : M Unit := do
-  let v ← call n%"v8::ValueDeserializer::Delegate::GetWasmModuleFromId" [(← atObject this), isolate, (.math (.int (toInt a1)))]
+  let v ← call n%"v8::ValueDeserializer::Delegate::GetWasmModuleFromId" [(ofPtr this), isolate, (.math (.int (toInt a1)))]
   putLocal result v
 
 /-- `v8::ValueDeserializer::Delegate::ReadHostObject` -/
 def v8_ValueDeserializer_Delegate_ReadHostObject (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
-  let v ← call n%"v8::ValueDeserializer::Delegate::ReadHostObject" [(← atObject this), isolate]
+  let v ← call n%"v8::ValueDeserializer::Delegate::ReadHostObject" [(ofPtr this), isolate]
+  putLocal result v
+
+/-- `v8::ValueDeserializer::Delegate::ReadHostObject` -/
+def v8_ValueDeserializer_Delegate_ReadHostObject_2 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
+  let v ← call n%"v8::ValueDeserializer::Delegate::ReadHostObject" [(ofPtr this), isolate]
   putLocal result v
 
 /-- `v8::ValueDeserializer::GetWireFormatVersion` -/
@@ -1776,33 +1791,58 @@ def v8_ValueDeserializer_end_ValueDeserializer (this : Ptr) : M Unit := do
 
 /-- `v8::ValueSerializer::Delegate::AdoptSharedValueConveyor` -/
 def v8_ValueSerializer_Delegate_AdoptSharedValueConveyor (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Bool := do
-  let v ← call n%"v8::ValueSerializer::Delegate::AdoptSharedValueConveyor" [(← atObject this), isolate, (ofPtr a1)]
+  let v ← call n%"v8::ValueSerializer::Delegate::AdoptSharedValueConveyor" [(ofPtr this), isolate, (ofPtr a1)]
   truth v
 
 /-- `v8::ValueSerializer::Delegate::GetSharedArrayBufferId` -/
 def v8_ValueSerializer_Delegate_GetSharedArrayBufferId (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  let v ← call n%"v8::ValueSerializer::Delegate::GetSharedArrayBufferId" [(← atObject this), isolate, (← atLocal a1)]
+  let v ← call n%"v8::ValueSerializer::Delegate::GetSharedArrayBufferId" [(ofPtr this), isolate, (← atLocal a1)]
+  putMaybe result (whole : Val → M UInt32) v
+
+/-- `v8::ValueSerializer::Delegate::GetSharedArrayBufferId` -/
+def v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  let v ← call n%"v8::ValueSerializer::Delegate::GetSharedArrayBufferId" [(ofPtr this), isolate, (← atLocal a1)]
   putMaybe result (whole : Val → M UInt32) v
 
 /-- `v8::ValueSerializer::Delegate::GetWasmModuleTransferId` -/
 def v8_ValueSerializer_Delegate_GetWasmModuleTransferId (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  let v ← call n%"v8::ValueSerializer::Delegate::GetWasmModuleTransferId" [(← atObject this), isolate, (← atLocal a1)]
+  let v ← call n%"v8::ValueSerializer::Delegate::GetWasmModuleTransferId" [(ofPtr this), isolate, (← atLocal a1)]
   putMaybe result (whole : Val → M UInt32) v
 
 /-- `v8::ValueSerializer::Delegate::HasCustomHostObject` -/
 def v8_ValueSerializer_Delegate_HasCustomHostObject (this : Ptr) (a0 : Ptr) : M Bool := do
-  let v ← call n%"v8::ValueSerializer::Delegate::HasCustomHostObject" [(← atObject this), isolate]
+  let v ← call n%"v8::ValueSerializer::Delegate::HasCustomHostObject" [(ofPtr this), isolate]
+  truth v
+
+/-- `v8::ValueSerializer::Delegate::HasCustomHostObject` -/
+def v8_ValueSerializer_Delegate_HasCustomHostObject_2 (this : Ptr) (a0 : Ptr) : M Bool := do
+  let v ← call n%"v8::ValueSerializer::Delegate::HasCustomHostObject" [(ofPtr this), isolate]
   truth v
 
 /-- `v8::ValueSerializer::Delegate::IsHostObject` -/
 def v8_ValueSerializer_Delegate_IsHostObject (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  let v ← call n%"v8::ValueSerializer::Delegate::IsHostObject" [(← atObject this), isolate, (← atLocal a1)]
+  let v ← call n%"v8::ValueSerializer::Delegate::IsHostObject" [(ofPtr this), isolate, (← atLocal a1)]
+  putMaybe result truth v
+
+/-- `v8::ValueSerializer::Delegate::IsHostObject` -/
+def v8_ValueSerializer_Delegate_IsHostObject_2 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  let v ← call n%"v8::ValueSerializer::Delegate::IsHostObject" [(ofPtr this), isolate, (← atLocal a1)]
   putMaybe result truth v
 
 /-- `v8::ValueSerializer::Delegate::WriteHostObject` -/
 def v8_ValueSerializer_Delegate_WriteHostObject (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  let v ← call n%"v8::ValueSerializer::Delegate::WriteHostObject" [(← atObject this), isolate, (← atLocal a1)]
+  let v ← call n%"v8::ValueSerializer::Delegate::WriteHostObject" [(ofPtr this), isolate, (← atLocal a1)]
   putMaybe result truth v
+
+/-- `v8::ValueSerializer::Delegate::WriteHostObject` -/
+def v8_ValueSerializer_Delegate_WriteHostObject_2 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  let v ← call n%"v8::ValueSerializer::Delegate::WriteHostObject" [(ofPtr this), isolate, (← atLocal a1)]
+  putMaybe result truth v
+
+/-- `v8::ValueSerializer::Release` -/
+def v8_ValueSerializer_Release (result : Ptr) (this : Ptr) : M Unit := do
+  let v ← call n%"v8::ValueSerializer::Release" [(← atObject this)]
+  putPair result v
 
 /-- `v8::ValueSerializer::SetTreatArrayBufferViewsAsHostObjects` -/
 def v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects (this : Ptr) (a0 : Bool) : M Unit := do
@@ -2386,6 +2426,14 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_Global_Global := Hand.movedGlobal
   v8_Global_Global_2 := Hand.emptyGlobal
   v8_Global_Global_3 := Hand.emptyGlobal
+  -- (Global<Module> &&): nobody has written it
+  v8_Global_operatorIs := fun _ _ => missing "v8::Global::operator="
+  -- (Global<Value> &&): nobody has written it
+  v8_Global_operatorIs_2 := fun _ _ => missing "v8::Global::operator="
+  -- (Global<Function> &&): nobody has written it
+  v8_Global_operatorIs_3 := fun _ _ => missing "v8::Global::operator="
+  -- (Global<Object> &&): nobody has written it
+  v8_Global_operatorIs_4 := fun _ _ => missing "v8::Global::operator="
   v8_HandleScope_HandleScope := Hand.scope
   v8_HandleScope_end_HandleScope := Hand.ends
   v8_HeapCodeStatistics_HeapCodeStatistics := Hand.noCodeStatistics
@@ -2887,10 +2935,11 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_V8_SetFlagsFromString := Piece.v8_V8_SetFlagsFromString
   v8_V8_SetFlagsFromString_2 := Piece.v8_V8_SetFlagsFromString_2
   v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId := Piece.v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId
-  -- (Isolate *): it gives `const SharedValueConveyor *`
-  v8_ValueDeserializer_Delegate_GetSharedValueConveyor := fun _ _ => missing "v8::ValueDeserializer::Delegate::GetSharedValueConveyor"
+  v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2 := Piece.v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2
+  v8_ValueDeserializer_Delegate_GetSharedValueConveyor := Piece.v8_ValueDeserializer_Delegate_GetSharedValueConveyor
   v8_ValueDeserializer_Delegate_GetWasmModuleFromId := Piece.v8_ValueDeserializer_Delegate_GetWasmModuleFromId
   v8_ValueDeserializer_Delegate_ReadHostObject := Piece.v8_ValueDeserializer_Delegate_ReadHostObject
+  v8_ValueDeserializer_Delegate_ReadHostObject_2 := Piece.v8_ValueDeserializer_Delegate_ReadHostObject_2
   v8_ValueDeserializer_GetWireFormatVersion := Piece.v8_ValueDeserializer_GetWireFormatVersion
   v8_ValueDeserializer_ReadDouble := Piece.v8_ValueDeserializer_ReadDouble
   v8_ValueDeserializer_ReadHeader := Piece.v8_ValueDeserializer_ReadHeader
@@ -2903,17 +2952,20 @@ def v8Api : NodeProgram.Gen.OutsideV8 where
   v8_ValueDeserializer_ValueDeserializer := Piece.v8_ValueDeserializer_ValueDeserializer
   v8_ValueDeserializer_end_ValueDeserializer := Piece.v8_ValueDeserializer_end_ValueDeserializer
   v8_ValueSerializer_Delegate_AdoptSharedValueConveyor := Piece.v8_ValueSerializer_Delegate_AdoptSharedValueConveyor
-  -- (void *): nobody has written it
-  v8_ValueSerializer_Delegate_FreeBufferMemory := fun _ _ => missing "v8::ValueSerializer::Delegate::FreeBufferMemory"
+  v8_ValueSerializer_Delegate_FreeBufferMemory := Hand.freeBuffer
   v8_ValueSerializer_Delegate_GetSharedArrayBufferId := Piece.v8_ValueSerializer_Delegate_GetSharedArrayBufferId
+  v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2 := Piece.v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2
   v8_ValueSerializer_Delegate_GetWasmModuleTransferId := Piece.v8_ValueSerializer_Delegate_GetWasmModuleTransferId
   v8_ValueSerializer_Delegate_HasCustomHostObject := Piece.v8_ValueSerializer_Delegate_HasCustomHostObject
+  v8_ValueSerializer_Delegate_HasCustomHostObject_2 := Piece.v8_ValueSerializer_Delegate_HasCustomHostObject_2
   v8_ValueSerializer_Delegate_IsHostObject := Piece.v8_ValueSerializer_Delegate_IsHostObject
-  -- (void *, size_t, size_t *): nobody has written it
-  v8_ValueSerializer_Delegate_ReallocateBufferMemory := fun _ _ _ _ => missing "v8::ValueSerializer::Delegate::ReallocateBufferMemory"
+  v8_ValueSerializer_Delegate_IsHostObject_2 := Piece.v8_ValueSerializer_Delegate_IsHostObject_2
+  v8_ValueSerializer_Delegate_ReallocateBufferMemory := Hand.reallocate
+  -- (Local<String>): nobody has written it
+  v8_ValueSerializer_Delegate_ThrowDataCloneError := fun _ _ => missing "v8::ValueSerializer::Delegate::ThrowDataCloneError"
   v8_ValueSerializer_Delegate_WriteHostObject := Piece.v8_ValueSerializer_Delegate_WriteHostObject
-  -- (): it gives `std::pair<uint8_t *, size_t>`
-  v8_ValueSerializer_Release := fun _ _ => missing "v8::ValueSerializer::Release"
+  v8_ValueSerializer_Delegate_WriteHostObject_2 := Piece.v8_ValueSerializer_Delegate_WriteHostObject_2
+  v8_ValueSerializer_Release := Piece.v8_ValueSerializer_Release
   v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects := Piece.v8_ValueSerializer_SetTreatArrayBufferViewsAsHostObjects
   v8_ValueSerializer_TransferArrayBuffer := Piece.v8_ValueSerializer_TransferArrayBuffer
   v8_ValueSerializer_ValueSerializer := Piece.v8_ValueSerializer_ValueSerializer

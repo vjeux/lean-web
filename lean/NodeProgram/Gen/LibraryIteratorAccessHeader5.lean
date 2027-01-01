@@ -12,6 +12,18 @@ open Node.Cpp
 
 variable [Surroundings]
 
+/-- `std::cbegin`, __iterator/access.h:58 -/
+def std.cbegin_81 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_332 a0))
+
+/-- `std::cend`, __iterator/access.h:63 -/
+def std.cend_81 (a0 : Ptr) : M Ptr := do
+  return (← Std.Choice.ofContainer (call := Std.called_334 a0))
+
+/-- `std::cbegin`, __iterator/access.h:58 -/
+def std.cbegin_82 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Choice.ofContainerInto (call := Std.called_336 result a0)
+
 /-- `std::cend`, __iterator/access.h:63 -/
 def std.cend_82 (result : Ptr) (a0 : Ptr) : M Unit := do
   Std.Choice.ofContainerInto (call := Std.called_338 result a0)

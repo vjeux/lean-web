@@ -265,6 +265,10 @@ def std.optional_LocalVector.operatorStar_812_18 (outside : Outside) (this : Ptr
 def std.optional_LocalVector.operatorMinusMore_802_18 (outside : Outside) (this : Ptr) : M Ptr := do
   return (← Std.Optional.value (Tp := element_v8_LocalVector_Value_18 outside) this)
 
+/-- `std::optional::optional`, optional:690 -/
+def std.optional_char.optional_690_15 (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofValue (Tp := Std.Element.plain 1 "Int8") (make := fun p => Std.made_367 p a0) this a0
+
 /-- `std::optional::~optional`, optional:582 -/
 def std.optional_LocalVector.end_optional_19 (outside : Outside) (this : Ptr) : M Unit := do
   Std.Optional.finish (Tp := element_v8_LocalVector_Value_19 outside) this

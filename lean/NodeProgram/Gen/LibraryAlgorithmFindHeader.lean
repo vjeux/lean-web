@@ -37,8 +37,4 @@ def std.find_4 (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
 def std.find_5 (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Ptr := do
   return (← Std.Algorithm.findPointer (Iterator := Std.Pointers.steps 1) (Equal := Std.equal_15) a0 a1 a2)
 
-/-- `std::find`, __algorithm/find.h:174 -/
-def std.find_7 (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Algorithm.find (Iterator := Std.Contiguous.steps 32) (Equal := Std.equal_19) result a0 a1 a2
-
 end NodeProgram.Gen

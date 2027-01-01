@@ -2248,6 +2248,22 @@ def std.vector_LocalUnchecked_allocator.size_10 (this : Ptr) : M UInt64 := do
 def std.vector_LocalUnchecked_allocator.vector_135_13 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Vector.emptyWith (Tp := element_v8_internal_LocalUnchecked_Value_14) this a0
 
+/-- `std::vector::~vector`, __vector/vector.h:259 -/
+def std.vector_LocalUnchecked_allocator.end_vector_18 (this : Ptr) : M Unit := do
+  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_15) this
+
+/-- `std::vector::resize`, __vector/vector.h:1352 -/
+def std.vector_LocalUnchecked_allocator.resize_1352_8 (this : Ptr) (a0 : UInt64) : M Unit := do
+  Std.Vector.resize (Tp := element_v8_internal_LocalUnchecked_Value_15) this a0
+
+/-- `std::vector::operator[]`, __vector/vector.h:402 -/
+def std.vector_LocalUnchecked_allocator.operatorAt_402_11 (this : Ptr) (a0 : UInt64) : M Ptr := do
+  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_15) this a0)
+
+/-- `std::vector::vector`, __vector/vector.h:154 -/
+def std.vector_LocalUnchecked_allocator.vector_154_10 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
+  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_15) this a0 a1
+
 /-- `std::vector::operator[]`, __vector/vector.h:402 -/
 def std.vector_LocalUnchecked_allocator.operatorAt_402_12 (this : Ptr) (a0 : UInt64) : M Ptr := do
   return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_String) this a0)

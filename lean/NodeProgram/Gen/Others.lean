@@ -3421,6 +3421,14 @@ structure OutsideV8 where
   v8_Global_Global_2 : Ptr → M Unit
   /-- `v8::Global::Global` -/
   v8_Global_Global_3 : Ptr → M Unit
+  /-- `v8::Global::operator=` -/
+  v8_Global_operatorIs : Ptr → Ptr → M Ptr
+  /-- `v8::Global::operator=` -/
+  v8_Global_operatorIs_2 : Ptr → Ptr → M Ptr
+  /-- `v8::Global::operator=` -/
+  v8_Global_operatorIs_3 : Ptr → Ptr → M Ptr
+  /-- `v8::Global::operator=` -/
+  v8_Global_operatorIs_4 : Ptr → Ptr → M Ptr
   /-- `v8::HandleScope::HandleScope` -/
   v8_HandleScope_HandleScope : Ptr → Ptr → M Unit
   /-- `v8::HandleScope::~HandleScope` -/
@@ -4317,12 +4325,16 @@ structure OutsideV8 where
   v8_V8_SetFlagsFromString_2 : Ptr → M Unit
   /-- `v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId` -/
   v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId : Ptr → Ptr → Ptr → UInt32 → M Unit
+  /-- `v8::ValueDeserializer::Delegate::GetSharedArrayBufferFromId` -/
+  v8_ValueDeserializer_Delegate_GetSharedArrayBufferFromId_2 : Ptr → Ptr → Ptr → UInt32 → M Unit
   /-- `v8::ValueDeserializer::Delegate::GetSharedValueConveyor` -/
   v8_ValueDeserializer_Delegate_GetSharedValueConveyor : Ptr → Ptr → M Ptr
   /-- `v8::ValueDeserializer::Delegate::GetWasmModuleFromId` -/
   v8_ValueDeserializer_Delegate_GetWasmModuleFromId : Ptr → Ptr → Ptr → UInt32 → M Unit
   /-- `v8::ValueDeserializer::Delegate::ReadHostObject` -/
   v8_ValueDeserializer_Delegate_ReadHostObject : Ptr → Ptr → Ptr → M Unit
+  /-- `v8::ValueDeserializer::Delegate::ReadHostObject` -/
+  v8_ValueDeserializer_Delegate_ReadHostObject_2 : Ptr → Ptr → Ptr → M Unit
   /-- `v8::ValueDeserializer::GetWireFormatVersion` -/
   v8_ValueDeserializer_GetWireFormatVersion : Ptr → M UInt32
   /-- `v8::ValueDeserializer::ReadDouble` -/
@@ -4351,16 +4363,26 @@ structure OutsideV8 where
   v8_ValueSerializer_Delegate_FreeBufferMemory : Ptr → Ptr → M Unit
   /-- `v8::ValueSerializer::Delegate::GetSharedArrayBufferId` -/
   v8_ValueSerializer_Delegate_GetSharedArrayBufferId : Ptr → Ptr → Ptr → Ptr → M Unit
+  /-- `v8::ValueSerializer::Delegate::GetSharedArrayBufferId` -/
+  v8_ValueSerializer_Delegate_GetSharedArrayBufferId_2 : Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `v8::ValueSerializer::Delegate::GetWasmModuleTransferId` -/
   v8_ValueSerializer_Delegate_GetWasmModuleTransferId : Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `v8::ValueSerializer::Delegate::HasCustomHostObject` -/
   v8_ValueSerializer_Delegate_HasCustomHostObject : Ptr → Ptr → M Bool
+  /-- `v8::ValueSerializer::Delegate::HasCustomHostObject` -/
+  v8_ValueSerializer_Delegate_HasCustomHostObject_2 : Ptr → Ptr → M Bool
   /-- `v8::ValueSerializer::Delegate::IsHostObject` -/
   v8_ValueSerializer_Delegate_IsHostObject : Ptr → Ptr → Ptr → Ptr → M Unit
+  /-- `v8::ValueSerializer::Delegate::IsHostObject` -/
+  v8_ValueSerializer_Delegate_IsHostObject_2 : Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `v8::ValueSerializer::Delegate::ReallocateBufferMemory` -/
   v8_ValueSerializer_Delegate_ReallocateBufferMemory : Ptr → Ptr → UInt64 → Ptr → M Ptr
+  /-- `v8::ValueSerializer::Delegate::ThrowDataCloneError` -/
+  v8_ValueSerializer_Delegate_ThrowDataCloneError : Ptr → Ptr → M Unit
   /-- `v8::ValueSerializer::Delegate::WriteHostObject` -/
   v8_ValueSerializer_Delegate_WriteHostObject : Ptr → Ptr → Ptr → Ptr → M Unit
+  /-- `v8::ValueSerializer::Delegate::WriteHostObject` -/
+  v8_ValueSerializer_Delegate_WriteHostObject_2 : Ptr → Ptr → Ptr → Ptr → M Unit
   /-- `v8::ValueSerializer::Release` -/
   v8_ValueSerializer_Release : Ptr → Ptr → M Unit
   /-- `v8::ValueSerializer::SetTreatArrayBufferViewsAsHostObjects` -/
@@ -5105,6 +5127,11 @@ structure Through where
   virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ : Ptr → Ptr → Ptr → Ptr → M Unit
   virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE : Ptr → Ptr → M Unit
   virtual_ZN2v814MicrotaskQueueD1Ev : Ptr → M Unit
+  virtual_ZN2v815ValueSerializer8Delegate12IsHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE : Ptr → Ptr → Ptr → Ptr → M Unit
+  virtual_ZN2v815ValueSerializer8Delegate15WriteHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE : Ptr → Ptr → Ptr → Ptr → M Unit
+  virtual_ZN2v815ValueSerializer8Delegate19HasCustomHostObjectEPNS_7IsolateE : Ptr → Ptr → M Bool
+  virtual_ZN2v815ValueSerializer8Delegate19ThrowDataCloneErrorENS_5LocalINS_6StringEEE : Ptr → Ptr → M Unit
+  virtual_ZN2v815ValueSerializer8Delegate22GetSharedArrayBufferIdEPNS_7IsolateENS_5LocalINS_17SharedArrayBufferEEE : Ptr → Ptr → Ptr → Ptr → M Unit
   virtual_ZN2v817AllocationProfile10GetSamplesEv : Ptr → M Ptr
   virtual_ZN2v817AllocationProfile11GetRootNodeEv : Ptr → M Ptr
   virtual_ZN2v817AllocationProfileD1Ev : Ptr → M Unit
@@ -5113,6 +5140,8 @@ structure Through where
   virtual_ZN2v817TracingController24RemoveTraceStateObserverEPNS0_18TraceStateObserverE : Ptr → Ptr → M Unit
   virtual_ZN2v817TracingController24UpdateTraceEventDurationEPKhPKcm : Ptr → Ptr → Ptr → UInt64 → M Unit
   virtual_ZN2v817TracingController26AddTraceEventWithTimestampEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEjl : Ptr → Int8 → Ptr → Ptr → Ptr → UInt64 → UInt64 → Int32 → Ptr → Ptr → Ptr → Ptr → UInt32 → Int64 → M UInt64
+  virtual_ZN2v817ValueDeserializer8Delegate14ReadHostObjectEPNS_7IsolateE : Ptr → Ptr → Ptr → M Unit
+  virtual_ZN2v817ValueDeserializer8Delegate26GetSharedArrayBufferFromIdEPNS_7IsolateEj : Ptr → Ptr → Ptr → UInt32 → M Unit
   virtual_ZN2v821MeasureMemoryDelegateD1Ev : Ptr → M Unit
   virtual_ZN2v824ConvertableToTraceFormatD1Ev : Ptr → M Unit
   virtual_ZN2v824DiscardedSamplesDelegateD1Ev : Ptr → M Unit

@@ -640,6 +640,10 @@ def std.make_unique_57 (result : Ptr) : M Unit := do
 def std.make_unique_85 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_12) (make := fun p => Std.made_152 through p a0 a1) result
 
+/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
+def std.make_unique_124 (result : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_unnamed_PlatformWorkerData) (make := fun p => Std.made_301 p a0) result
+
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_ProcessTimeoutWatchdog.operatorCall (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr

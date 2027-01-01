@@ -19974,9 +19974,6 @@ variable [Surroundings]
 /-- `std::filesystem::file_type::directory`, __filesystem/file_type.h:29 -/
 @[simp] abbrev filesystem.file_type.directory : Int8 := (2 : Int8)
 
-/-- `std::filesystem::file_type::fifo`, __filesystem/file_type.h:33 -/
-@[simp] abbrev filesystem.file_type.fifo : Int8 := (6 : Int8)
-
 /-- `std::filesystem::file_type::none`, __filesystem/file_type.h:26 -/
 @[simp] abbrev filesystem.file_type.none_ : Int8 := (0 : Int8)
 
@@ -19985,9 +19982,6 @@ variable [Surroundings]
 
 /-- `std::filesystem::file_type::regular`, __filesystem/file_type.h:28 -/
 @[simp] abbrev filesystem.file_type.regular : Int8 := (1 : Int8)
-
-/-- `std::filesystem::file_type::socket`, __filesystem/file_type.h:34 -/
-@[simp] abbrev filesystem.file_type.socket : Int8 := (7 : Int8)
 
 /-- `std::filesystem::file_type::symlink`, __filesystem/file_type.h:30 -/
 @[simp] abbrev filesystem.file_type.symlink : Int8 := (3 : Int8)

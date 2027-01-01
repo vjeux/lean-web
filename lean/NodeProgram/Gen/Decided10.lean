@@ -10,16 +10,13 @@ import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcNodeRealm
 import NodeProgram.Gen.SrcCppgcHelpersHeader
 import NodeProgram.Gen.LibraryOptional2
+import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.Decided6
-import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.SrcNodeHttpCommonHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.SrcNodeEnvVar2
 import NodeProgram.Gen.SrcBaseObject4
-import NodeProgram.Gen.SrcStreamBase
-import NodeProgram.Gen.SrcCryptoCryptoTls
 import NodeProgram.Gen.Decided8
-import NodeProgram.Gen.LibraryUtilityPairHeader4
 import NodeProgram.Gen.SrcCallbackQueueHeader
 import NodeProgram.Gen.SrcInspectorProfiler
 import NodeProgram.Gen.SrcNodeInternalsHeader2
@@ -467,6 +464,10 @@ def begin_fast_has_methods_ (outside : Outside) : M Unit := do
   v8.CFunction.Make_405_14 outside (Ptr.to 21260 0) (Ptr.code 2347) CFunctionInfo.Int64Representation.kNumber
   v8.CFunction.Make_405 outside ((Ptr.to 21260 0) +ₚ 16) (Ptr.code 2348) CFunctionInfo.Int64Representation.kNumber
 
+/-- `std::vector`, as an element -/
+def element_std_vector_string_allocator_147 : Std.Element :=
+  Std.Element.mk size_of_std_vector_string_allocator false (fun p => std.vector_string_allocator.vector_133_148 p) (fun p q => std.vector_string_allocator.vector_261_147 p q) (fun p q => std.vector_string_allocator.vector_289_122 p q) (fun p q => discard (std.vector_string_allocator.operatorIs_270_122 p q)) (fun p q => discard (std.vector_string_allocator.operatorIs_298_147 p q)) (fun p => std.vector_string_allocator.end_vector_148 p)
+
 /-- `a virtual call of `v8::ArrayBuffer::Allocator::AllocateUninitialized``, made here -/
 def called.virtual_ZN2v811ArrayBuffer9Allocator21AllocateUninitializedEm (outside : Outside) (through : Through) (object : Ptr) (a0 : UInt64) : M Ptr := do
   let t0 : Ptr ← load Ptr object
@@ -506,20 +507,6 @@ def called.virtual_ZN2v811ArrayBuffer9AllocatorD1Ev (outside : Outside) (through
   if t0 == Ptr.code 2503 then
     return (← ArrayBuffer.Allocator.end_Allocator object)
   return (← outside.v8.v8_ArrayBuffer_Allocator_end_Allocator object)
-
-/-- `a virtual call of `node::CallbackQueue::CallbackImpl::~CallbackImpl``, made here -/
-def called.virtual_ZN4node13CallbackQueueIvJPNS_11EnvironmentEEE12CallbackImplIZNS_6fs_dir9DirHandle7GCCloseEvEUlS2_E0_ED1Ev (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2827 then
-    return (← CallbackQueue.CallbackImpl.end_CallbackImpl_40 through object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::CallbackQueue::CallbackImpl::~CallbackImpl``, made here -/
-def called.virtual_ZN4node13CallbackQueueIvJPNS_11EnvironmentEEE12CallbackImplIZNS_6fs_dir9DirHandle7GCCloseEvEUlS2_E_ED1Ev (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2828 then
-    return (← CallbackQueue.CallbackImpl.end_CallbackImpl_41 through object)
-  undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::CallbackQueue::CallbackImpl::~CallbackImpl``, made here -/
 def called.virtual_ZN4node13CallbackQueueIvJPNS_11EnvironmentEEE12CallbackImplIZNS_6worker5locks11LockManager15WakeEnvironmentES2_E3__0ED1Ev_srcSlashnode_locks_cc (through : Through) (object : Ptr) : M Unit := do
@@ -818,6 +805,48 @@ def called.virtual_ZNK4node14MemoryRetainer15GetDetachednessEv (object : Ptr) : 
     return (← node.MemoryRetainer.GetDetachedness ((object -ₚ 24) +ₚ 24))
   undefined "a virtual function of an object that has none"
 
+/-- `a virtual call of `node::PrincipalRealm::snapshot_serialize_callback``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm27snapshot_serialize_callbackEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2934 then
+    return (← node.PrincipalRealm.snapshot_serialize_callback result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::async_hooks_destroy_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm28async_hooks_destroy_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2934 then
+    return (← node.PrincipalRealm.async_hooks_destroy_function result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::prepare_stack_trace_callback``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm28prepare_stack_trace_callbackEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2934 then
+    return (← node.PrincipalRealm.prepare_stack_trace_callback result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::http2session_on_ping_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm29http2session_on_ping_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2934 then
+    return (← node.PrincipalRealm.http2session_on_ping_function result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::tls_wrap_constructor_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm29tls_wrap_constructor_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2934 then
+    return (← node.PrincipalRealm.tls_wrap_constructor_function result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::trace_category_state_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm29trace_category_state_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2934 then
+    return (← node.PrincipalRealm.trace_category_state_function result object)
+  undefined "a virtual function of an object that has none"
+
 /-- `a virtual call of `node::PrincipalRealm::http2session_on_error_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm30http2session_on_error_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
@@ -979,19 +1008,6 @@ def called.virtual_ZNK4node14PrincipalRealm44crypto_internal_x509_certificate_co
     return (← node.PrincipalRealm.crypto_internal_x509_certificate_constructor result object)
   undefined "a virtual function of an object that has none"
 
-/-- `a virtual call of `node::StreamResource::Error``, made here -/
-def called.virtual_ZNK4node14StreamResource5ErrorEv (object : Ptr) : M Ptr := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2545 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 3035 || t0 == Ptr.code 3063 || t0 == Ptr.code 3072 then
-    return (← node.StreamResource.Error ((object -ₚ 104) +ₚ 104))
-  if t0 == Ptr.code 2550 || t0 == Ptr.code 2687 then
-    return (← node.StreamResource.Error object)
-  if t0 == Ptr.code 2685 then
-    return (← crypto.TLSWrap.Error (object -ₚ 72))
-  if t0 == Ptr.code 2759 || t0 == Ptr.code 2782 || t0 == Ptr.code 2848 || t0 == Ptr.code 2862 then
-    return (← node.StreamResource.Error ((object -ₚ 72) +ₚ 72))
-  undefined "a virtual function of an object that has none"
-
 /-- `a virtual call of `node::InitializationResultImpl::early_return``, made here -/
 def called.virtual_ZNK4node24InitializationResultImpl12early_returnEv (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
@@ -1006,33 +1022,8 @@ def called.virtual_ZNK4node24InitializationResultImpl4argsEv (object : Ptr) : M 
     return (← node.InitializationResultImpl.args object)
   undefined "a virtual function of an object that has none"
 
-/-- `a virtual call of `node::InitializationResultImpl::errors``, made here -/
-def called.virtual_ZNK4node24InitializationResultImpl6errorsEv (object : Ptr) : M Ptr := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2785 then
-    return (← node.InitializationResultImpl.errors object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::InitializationResultImpl::exec_args``, made here -/
-def called.virtual_ZNK4node24InitializationResultImpl9exec_argsEv (object : Ptr) : M Ptr := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2785 then
-    return (← node.InitializationResultImpl.exec_args object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::fs::FileHandle::GetTransferMode``, made here -/
-def called.virtual_ZNK4node2fs10FileHandle15GetTransferModeEv (object : Ptr) : M UInt32 := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2847 then
-    return (← fs.FileHandle.GetTransferMode object)
-  undefined "a virtual function of an object that has none"
-
 /-- `std::pair::pair for a function by hand`, made here -/
 def called.again_std_pair_char_unique_ptr_pair_80 (through : Through) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   return (← std.pair_char_unique_ptr.pair_80 through a0 a1)
-
-/-- `std::pair::~pair for a function by hand`, made here -/
-def called.again_std_pair_char_unique_ptr_end_pair (through : Through) (a0 : Ptr) : M Unit := do
-  return (← std.pair_char_unique_ptr.end_pair through a0)
 
 end NodeProgram.Gen

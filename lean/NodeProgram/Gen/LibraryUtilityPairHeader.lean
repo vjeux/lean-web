@@ -1049,4 +1049,12 @@ def std.get_26 (a0 : Ptr) : M Ptr := do
 def std.get_27 (a0 : Ptr) : M Ptr := do
   return (← Std.Pair.get (Ip := 1) (second := 8) a0)
 
+/-- `std::pair::pair`, __utility/pair.h:80 -/
+def std.pair_char_unique_ptr.pair_80 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Pair.ofMoved (T1 := Std.Element.plain 1 "Int8") (T2 := element_std_unique_ptr_Node_default_delete_2 through) (second := 8) this a0
+
+/-- `std::pair::~pair`, __utility/pair.h:63 -/
+def std.pair_char_unique_ptr.end_pair (through : Through) (this : Ptr) : M Unit := do
+  Std.Pair.finish (T1 := Std.Element.plain 1 "Int8") (T2 := element_std_unique_ptr_Node_default_delete_2 through) (second := 8) this
+
 end NodeProgram.Gen

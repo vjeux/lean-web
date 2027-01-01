@@ -4720,6 +4720,19 @@ paths = [
 hash = "sha256:7fb47e9faf6c621abef902bfa97cd786cd3b9fcdc1b8abe5b19206ea3c8bf9f4"
 license = "Apache-2.0 (LICENSE.txt)"
 
+# What the functions of OpenSSL do that Node's C++ calls: what is between them and our own library is written from these pages by hand (`lean/NodeHost/`, spec 021 FR25), cited by the page's name and section, as `BIO_ctrl(3)`.
+[openssl-manual]
+title = "The manual of OpenSSL: what each function and each command does"
+read-by = "people"
+latest = { fixed = "the version that `process.versions.openssl` of the Node above gives" }
+
+[openssl-manual.versions."3.5.10"]
+git = "https://github.com/openssl/openssl"
+commit = "938b2b47eb2a7c2d12fd0f23aa14b560249883ca"
+paths = ["LICENSE.txt", "doc/man1", "doc/man3", "doc/man5", "doc/man7"]
+hash = "sha256:af3f68e1337af71b55b2aa7ddeeff04cf308cbac5612e22ee2bb801946c4aaa2"
+license = "Apache-2.0 (LICENSE.txt)"
+
 [node-crypto-source]
 title = "Node's source of `crypto`, between its library and OpenSSL"
 read-by = "people"

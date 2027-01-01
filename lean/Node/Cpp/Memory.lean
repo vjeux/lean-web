@@ -17,6 +17,8 @@ inductive Ptr where
   | address (n : Nat)
   /-- A place in an object of the store: so many bytes behind its beginning. -/
   | to (object : Nat) (at_ : Nat)
+  /-- So many bytes before the beginning of an object, at least one. C++ gives such a pointer no meaning ([expr.add], 4), and processors do: merve begins with the one before its text, and goes forward from there. Nothing can be read there. -/
+  | ahead (object : Nat) (by_ : Nat)
   /-- A function, by its number in the program. -/
   | code (function : Nat)
   /-- What eight bytes are that nobody has written, for a function that saves them and puts them back, whatever they are (`loadKept`). -/
@@ -191,16 +193,29 @@ def limit {α : Type} (what : String) : M α := stop (.limit what)
 
 namespace Ptr
 
+/-- The pointer that is so many bytes from the beginning of an object, behind it or before it. -/
+def fromStart (o : Nat) : Int → Ptr
+  | .ofNat k => .to o k
+  | .negSucc k => .ahead o (k + 1)
+
+/-- The object that a pointer goes with, and how far it is from its beginning. -/
+def place? : Ptr → Option (Nat × Int)
+  | .to o k => some (o, k)
+  | .ahead o k => some (o, -k)
+  | _ => none
+
 /-- So many bytes further. -/
 def plus : Ptr → Nat → Ptr
   | .to o k, n => .to o (k + n)
   | .address a, n => .address (a + n)
+  | .ahead o k, n => fromStart o ((n : Int) - k)
   | p, _ => p
 
 /-- So many bytes back: from a base to the class that has it. -/
 def minus : Ptr → Nat → Ptr
-  | .to o k, n => .to o (k - n)
+  | .to o k, n => fromStart o ((k : Int) - n)
   | .address a, n => .address (a - n)
+  | .ahead o k, n => .ahead o (k + n)
   | p, _ => p
 
 end Ptr
@@ -210,7 +225,8 @@ end Ptr
 
 /-- `p + n`, where each element has `size` bytes. -/
 def forward (p : Ptr) (n : Int) (size : Nat) : M Ptr := match p with
-  | .to o k => if 0 ≤ (k : Int) + n * size then pure (.to o ((k : Int) + n * size).toNat) else undefined "a pointer before its object"
+  | .to o k => pure (.fromStart o ((k : Int) + n * size))
+  | .ahead o k => pure (.fromStart o (n * size - k))
   | .address a => if 0 ≤ (a : Int) + n * size then pure (.address ((a : Int) + n * size).toNat) else undefined "a pointer before all memory"
   | p => if n = 0 then pure p else undefined "a number of elements behind what is no array"
 
@@ -218,14 +234,18 @@ def forward (p : Ptr) (n : Int) (size : Nat) : M Ptr := match p with
 def distance (p q : Ptr) (size : Nat) : M Int := match p, q with
   | .to o k, .to o' k' => if o = o' then pure (((k : Int) - (k' : Int)) / size) else undefined "the distance of pointers into two objects"
   | .address a, .address b => pure (((a : Int) - (b : Int)) / size)
-  | _, _ => undefined "the distance of pointers into two objects"
+  | p, q => match p.place?, q.place? with
+    | some (o, i), some (o', j) => if o = o' then pure ((i - j) / size) else undefined "the distance of pointers into two objects"
+    | _, _ => undefined "the distance of pointers into two objects"
 
 /-- `p < q`. For pointers into two objects C++ leaves it open; the order here is that of the objects. -/
 def before : Ptr → Ptr → Bool
   | .to o k, .to o' k' => if o = o' then decide (k < k') else decide (o < o')
   | .address a, .address b => decide (a < b)
   | .address _, .to .. => true
-  | _, _ => false
+  | p, q => match p.place?, q.place? with
+    | some (o, i), some (o', j) => if o = o' then decide (i < j) else decide (o < o')
+    | _, _ => false
 
 /-! ### An address as a number
 
@@ -237,6 +257,7 @@ def Ptr.number : Ptr → Nat
   | .address n => n
   | .to o k => 2 ^ 62 + o * 2 ^ 32 + k
   | .code n => 2 ^ 61 + 16 * n
+  | .ahead o k => 2 ^ 62 + o * 2 ^ 32 - k
   | .unwritten => 2 ^ 63
 
 /-- The pointer with a number. -/
@@ -250,7 +271,7 @@ def Ptr.hasNumber : Ptr → Bool
   | .address n => decide (n < 2 ^ 61 ∨ 2 ^ 63 ≤ n)
   | .to o k => decide (o < 2 ^ 30 ∧ k < 2 ^ 32)
   | .code n => decide (n < 2 ^ 57)
-  | .unwritten => false
+  | .ahead .. | .unwritten => false
 
 omit [Surroundings] in
 /-- A pointer comes back from its number. -/
@@ -283,6 +304,7 @@ theorem Ptr.ofNumber_number {p : Ptr} (h : p.hasNumber) : Ptr.ofNumber p.number 
         · rw [show (2 ^ 61 + 16 * n - 2 ^ 61) / 16 = n by omega]
         · exfalso; omega
       · exfalso; omega
+  | ahead => cases h
   | unwritten => cases h
 
 /-! ## Objects -/

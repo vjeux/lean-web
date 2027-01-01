@@ -34,8 +34,8 @@ import NodeProgram.Gen.SrcNodeFileHeader
 import NodeProgram.Gen.SrcReqWrapHeader
 import NodeProgram.Gen.LibrarySystemErrorErrorCodeHeader
 import NodeProgram.Gen.LibraryFilesystemOperationsHeader
-import NodeProgram.Gen.LibrarySystemErrorErrorConditionHeader
 import NodeProgram.Gen.LibraryFilesystemDirectoryEntryHeader
+import NodeProgram.Gen.LibrarySystemErrorErrorConditionHeader
 import NodeProgram.Gen.LibraryFilesystemPathIteratorHeader
 import NodeProgram.Gen.LibraryAlgorithmEqualHeader
 import NodeProgram.Gen.DepsUvSrcUnixFs
@@ -795,12 +795,12 @@ def unnamed.CpError.CpError_4790_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1042 (this +ₚ at_unnamed_CpError_path) (unnamed' +ₚ at_unnamed_CpError_path)
 
 /-- `node::fs::(anonymous namespace)::CpError::Std`, src/node_file.cc:4808 -/
-def unnamed.CpError.Std (result : Ptr) (error : Ptr) (path' : Ptr) : M Unit := do
+def unnamed.CpError.Std (outside : Outside) (result : Ptr) (error : Ptr) (path' : Ptr) : M Unit := do
   store (result +ₚ at_unnamed_CpError_kind) unnamed.CpError.kErrno -- :4809
   let t1 : Int32 ← std.error_code.value error
   store (result +ₚ at_unnamed_CpError_code) t1
   store (result +ₚ at_unnamed_CpError_syscall) (Ptr.to 13126 0)
-  std.error_code.message (result +ₚ at_unnamed_CpError_message) error
+  std.error_code.message outside (result +ₚ at_unnamed_CpError_message) error
   std.basic_string_char_char_traits_allocator.basic_string_1022 (result +ₚ at_unnamed_CpError_path) path'
   return ()
 
@@ -925,7 +925,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_5007 (outside : Outside) (through
   filesystem.path.end_path t32
   let t35 : Bool ← std.error_code.operator_bool error -- :5009
   if t35 then
-    unnamed.CpError.Std result error dest_str -- :5010
+    unnamed.CpError.Std outside result error dest_str -- :5010
     filesystem.path.end_path current_dest_symlink_target
     filesystem.path.end_path symlink_target
     std.basic_string_char_char_traits_allocator.end_basic_string dest_str
@@ -983,7 +983,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_5007 (outside : Outside) (through
   let t49 : Bool ← std.filesystem.remove outside dest_file_path error -- :5042
   let t50 : Bool ← std.error_code.operator_bool error -- :5043
   if t50 then
-    unnamed.CpError.Std result error dest_str -- :5044
+    unnamed.CpError.Std outside result error dest_str -- :5044
     filesystem.path.end_path current_dest_symlink_target
     filesystem.path.end_path symlink_target
     std.basic_string_char_char_traits_allocator.end_basic_string dest_str
@@ -995,7 +995,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_5007 (outside : Outside) (through
   return none
 
 /-- `node::fs::(anonymous namespace)::CopyDirRecursive::::operator()`, src/node_file.cc:4955 :5047 -/
-def unnamed.CopyDirRecursive.operatorCall.part_5047 (through : Through) (result : Ptr) (t1 : Ptr) (it : Ptr) (end_' : Ptr) (dest_file_path : Ptr) (dest_str : Ptr) (symlink_target : Ptr) : M (Option Unit) := do
+def unnamed.CopyDirRecursive.operatorCall.part_5047 (outside : Outside) (through : Through) (result : Ptr) (t1 : Ptr) (it : Ptr) (end_' : Ptr) (dest_file_path : Ptr) (dest_str : Ptr) (symlink_target : Ptr) : M (Option Unit) := do
   let t52 : Bool ← load Bool (t1 +ₚ at_unnamed_CpDirOptions_dereference) -- :5048
   let mut t57 : Bool := (!t52)
   if !t57 then
@@ -1012,7 +1012,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_5047 (through : Through) (result 
     std.make_error_code t59 std.errc.file_exists
     let t60 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     node.ConvertPathToUTF8 t60 dest_file_path
-    unnamed.CpError.Std result t59 t60
+    unnamed.CpError.Std outside result t59 t60
     std.basic_string_char_char_traits_allocator.end_basic_string t60
     filesystem.path.end_path symlink_target
     std.basic_string_char_char_traits_allocator.end_basic_string dest_str
@@ -1026,7 +1026,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_5047 (through : Through) (result 
 def unnamed.CopyDirRecursive.operatorCall.part_5046 (outside : Outside) (through : Through) (result : Ptr) (t1 : Ptr) (error : Ptr) (it : Ptr) (end_' : Ptr) (dest_file_path : Ptr) (dest_str : Ptr) (symlink_target : Ptr) : M (Option Unit) := do
   let t51 : Bool ← std.filesystem.is_regular_file outside dest_file_path error -- :5046
   if t51 then
-    let part_5047 : (Option Unit) ← unnamed.CopyDirRecursive.operatorCall.part_5047 through result t1 it end_' dest_file_path dest_str symlink_target -- :5047
+    let part_5047 : (Option Unit) ← unnamed.CopyDirRecursive.operatorCall.part_5047 outside through result t1 it end_' dest_file_path dest_str symlink_target -- :5047
     if let some answer := part_5047 then
       return some answer
   return none
@@ -1083,7 +1083,7 @@ def unnamed.CopyDirRecursive.operatorCall.from_5056 (outside : Outside) (through
     filesystem.path.end_path t71
   let t73 : Bool ← std.error_code.operator_bool error -- :5068
   if t73 then
-    unnamed.CpError.Std result error dest_str -- :5069
+    unnamed.CpError.Std outside result error dest_str -- :5069
     filesystem.path.end_path symlink_target_absolute
     filesystem.path.end_path symlink_target
     std.basic_string_char_char_traits_allocator.end_basic_string dest_str
@@ -1091,14 +1091,14 @@ def unnamed.CopyDirRecursive.operatorCall.from_5056 (outside : Outside) (through
     filesystem.directory_iterator.end_directory_iterator through end_'
     filesystem.directory_iterator.end_directory_iterator through it
     return some ()
-  let t74 : Bool ← filesystem.directory_entry.is_directory_116 dir_entry error -- :5077
+  let t74 : Bool ← filesystem.directory_entry.is_directory_116 outside dir_entry error -- :5077
   if t74 then
     std.filesystem.create_directory_symlink outside symlink_target_absolute dest_file_path error -- :5078
   else
     std.filesystem.create_symlink outside symlink_target_absolute dest_file_path error -- :5081
   let t75 : Bool ← std.error_code.operator_bool error -- :5084
   if t75 then
-    unnamed.CpError.Std result error dest_str -- :5085
+    unnamed.CpError.Std outside result error dest_str -- :5085
     filesystem.path.end_path symlink_target_absolute
     filesystem.path.end_path symlink_target
     std.basic_string_char_char_traits_allocator.end_basic_string dest_str
@@ -1128,7 +1128,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_5176 (outside : Outside) (through
     filesystem.directory_iterator.end_directory_iterator through end_'
     filesystem.directory_iterator.end_directory_iterator through it
     return ()
-  unnamed.CpError.Std result error dest_str -- :5185
+  unnamed.CpError.Std outside result error dest_str -- :5185
   std.basic_string_char_char_traits_allocator.end_basic_string dest_str
   filesystem.path.end_path dest_file_path
   filesystem.directory_iterator.end_directory_iterator through end_'
@@ -1136,15 +1136,15 @@ def unnamed.CopyDirRecursive.operatorCall.part_5176 (outside : Outside) (through
   return ()
 
 /-- `node::fs::(anonymous namespace)::CopyDirRecursive::::operator()`, src/node_file.cc:4955 :5203 -/
-def unnamed.CopyDirRecursive.operatorCall.part_5203 (through : Through) (result : Ptr) (t1 : Ptr) (error : Ptr) (it : Ptr) (end_' : Ptr) (dir_entry : Ptr) (dest_file_path : Ptr) (dest_str : Ptr) : M (Option Unit) := do
+def unnamed.CopyDirRecursive.operatorCall.part_5203 (outside : Outside) (through : Through) (result : Ptr) (t1 : Ptr) (error : Ptr) (it : Ptr) (end_' : Ptr) (dir_entry : Ptr) (dest_file_path : Ptr) (dest_str : Ptr) : M (Option Unit) := do
   let t136 : Bool ← load Bool (t1 +ₚ at_unnamed_CpDirOptions_fresh_destination) -- :5203
   if t136 then
-    let t137 : Bool ← filesystem.directory_entry.is_socket_138 dir_entry error -- :5204
+    let t137 : Bool ← filesystem.directory_entry.is_socket_138 outside dir_entry error -- :5204
     let mut t138 : UInt32 := (default : UInt32)
     if t137 then
       t138 := unnamed.CpError.kSocket
     else
-      let t139 : Bool ← filesystem.directory_entry.is_fifo_122 dir_entry error
+      let t139 : Bool ← filesystem.directory_entry.is_fifo_122 outside dir_entry error
       t138 := (if t139 then unnamed.CpError.kFifo else unnamed.CpError.kUnknown)
     let t141 : UInt32 := t138
     let mut kind : UInt32 := t141

@@ -395,6 +395,37 @@ def realpath (path to_ : Ptr) : M Ptr := do
   match ← onFiles (-1) (Disk.realPath path) with
   | .ok text => if to_ == .null then newText text else putText to_ text; return to_
   | .error n => failed n .null
+/-- pathconf(3): what holds for a path. `_PC_NAME_MAX` and `_PC_PATH_MAX` are Linux's own, 255 and 4096, `_PC_PIPE_BUF` is pipe(7)'s, and `_PC_NO_TRUNC` says that a longer name is an error. -/
+def pathconf (path : Ptr) (name : Int32) : M Int64 := do
+  let p ← pathAt path
+  match ← onFiles (-1) (Disk.numberOf p) with
+  | .error n => failed n (-1)
+  | .ok _ =>
+    if name == 3 then return 255
+    if name == 4 || name == 5 then return 4096
+    if name == 6 || name == 7 then return 1
+    missing s!"pathconf with the name {name}"
+
+/-- A time of `utimensat` and its `tv_nsec`: none leaves it as it is, and some number in the place of the nanoseconds stands for now. -/
+def timeAt (p : Ptr) (now : Nat) : M (Option Nat) := do
+  let (seconds, rest) := (← load Int64 p, ← load Int64 (p +ₚ 8))
+  if rest == 0x3ffffffe then return none
+  if rest == 0x3fffffff then return some now
+  return some (toInt seconds * 1000000000 + toInt rest).toNat
+def timesAt (p : Ptr) : M (Option Nat × Option Nat) := do
+  let now := (← kernel).now
+  if p == .null then return (some now, some now)
+  return (← timeAt p now, ← timeAt (p +ₚ 16) now)
+/-- utimensat(2), for a path from where the process is, for that is all that libuv asks for. `AT_SYMLINK_NOFOLLOW` means the link itself. -/
+def utimensat (directory : Int32) (path times : Ptr) (flags : Int32) : M Int32 := do
+  let p ← pathAt path
+  if directory != -100 && !p.startsWith "/" then missing "utimensat in another directory"
+  let (read, written) ← timesAt times
+  onNothing (-1) (do Disk.setTimes (← Disk.numberOf p (!Disk.hasFlag flags.toNatClampNeg 0x100)) read written)
+def futimens (fd : Int32) (times : Ptr) : M Int32 := do
+  let (read, written) ← timesAt times
+  onNothing (-1) (do Disk.setTimes (← Disk.fileOf (toInt fd)) read written)
+
 def unlink (path : Ptr) : M Int32 := do let p ← pathAt path; onNothing (-1) (Disk.removeName p false)
 def rmdir (path : Ptr) : M Int32 := do let p ← pathAt path; onNothing (-1) (Disk.removeName p true)
 def mkdir (path : Ptr) (mode : UInt32) : M Int32 := do let p ← pathAt path; onNothing (-1) (Disk.makeDirectory p mode.toNat)
@@ -574,6 +605,39 @@ def readdir (directory : Ptr) : M Ptr := do
   store (directory +ₚ 24) (next + 1)
   return (← load Ptr (directory +ₚ 8)) +ₚ 280 * next.toNat
 def closedir (directory : Ptr) : M Int32 := do close (← load Int32 directory)
+
+/-! ## Networks -/
+
+/-- An address of the loopback and the mask of its network, each as a `sockaddr`: 127.0.0.1/8 for IPv4 (ip(7)), ::1/128 for IPv6 (ipv6(7)). -/
+def loopback (is6 : Bool) : M (Ptr × Ptr) := do
+  let make (bytes : List UInt8) : M Ptr := Node.Cpp.allocWith (bytes.map Byte.number).toArray
+  let zeros (n : Nat) : List UInt8 := List.replicate n 0
+  if is6 then return (← make ([10, 0] ++ zeros 6 ++ zeros 15 ++ [1] ++ zeros 4), ← make ([10, 0] ++ zeros 6 ++ List.replicate 16 255 ++ zeros 4))
+  return (← make ([2, 0, 0, 0, 127, 0, 0, 1] ++ zeros 8), ← make ([2, 0, 0, 0, 255, 0, 0, 0] ++ zeros 8))
+
+/-- getifaddrs(3): a run has the loopback and no other network (`docs/open-points.md`). Its flags are `IFF_UP`, `IFF_LOOPBACK` and `IFF_RUNNING` of netdevice(7). -/
+def getifaddrs (place : Ptr) : M Int32 := do
+  let mut next := Ptr.null
+  for is6 in [true, false] do
+    let (address, mask) ← loopback is6
+    let p ← alloc size_of_ifaddrs
+    Node.Cpp.zero size_of_ifaddrs p
+    store (p +ₚ at_ifaddrs_ifa_next) next
+    store (p +ₚ at_ifaddrs_ifa_name) (← newText "lo")
+    store (p +ₚ at_ifaddrs_ifa_flags) (0x49 : UInt32)
+    store (p +ₚ at_ifaddrs_ifa_addr) address
+    store (p +ₚ at_ifaddrs_ifa_netmask) mask
+    next := p
+  store place next
+  return 0
+def freeifaddrs (list : Ptr) : M Unit := do
+  let mut p := list
+  for _ in [true, false] do
+    if p == .null then return
+    for k in [at_ifaddrs_ifa_name, at_ifaddrs_ifa_addr, at_ifaddrs_ifa_netmask] do Node.Cpp.free (← load Ptr (p +ₚ k))
+    let next ← load Ptr (p +ₚ at_ifaddrs_ifa_next)
+    Node.Cpp.free p
+    p := next
 
 /-- scandir(3): the entries of a directory that a filter chooses, each in memory of its own, in an array that `qsort` has put into the order of a comparison. `isChosen` and `compare` call the two functions. -/
 def scandir (isChosen : (filter entry : Ptr) → M Int32) (compare : (compar a b : Ptr) → M Int32) (path list filter compar : Ptr) : M Int32 := do

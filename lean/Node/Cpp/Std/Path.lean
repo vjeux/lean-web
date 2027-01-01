@@ -44,6 +44,8 @@ def clear (this : Ptr) : M Unit := empty this
 def value (this : Ptr) : M Int32 := load Int32 this
 /-- `error_code::category()`, `error_condition::category()` -/
 def category (this : Ptr) : M Ptr := load Ptr (this +ₚ 8)
+/-- `error_code::message()`: [syserr.errcode.observers]: what the category says of the number. Of the two that there are here, both say what `strerror` does, as GNU's library has it ([syserr.errcat.objects] leaves that open). -/
+def message (strerror : (n : Int32) → M Ptr) (result this : Ptr) : M Unit := do Text.ofView 1 result (← View.ofText 1 (← strerror (← value this)))
 /-- `error_code::operator bool()`, `error_condition::operator bool()` -/
 def isThere (this : Ptr) : M Bool := return (← value this) != 0
 /-- `make_error_code(errc)`: [syserr.errcode.nonmembers] -/
@@ -331,5 +333,37 @@ def type (this : Ptr) : M Int8 := load Int8 this
 def permissions (this : Ptr) : M UInt32 := load UInt32 (this +ₚ 4)
 /-- `filesystem::file_status::~file_status()` -/
 def finishStatus (_this : Ptr) : M Unit := pure ()
+
+/-! ## An entry of a directory ([fs.class.directory.entry]): its path
+
+The draft lets a library keep what it knows of a file there, and this one doesn't: each question is asked of the system, by the function that is given (`__status` or `__symlink_status`). -/
+
+/-- `sizeof(filesystem::directory_entry)` -/
+def size_of_entry : Nat := 40
+
+/-- `filesystem::directory_entry::path()`, `filesystem::directory_entry::operator const path &()`: [fs.dir.entry.obs] -/
+def pathOfEntry (this : Ptr) : M Ptr := pure this
+/-- `filesystem::directory_entry::~directory_entry()` -/
+def finishEntry (this : Ptr) : M Unit := finish this
+/-- `filesystem::directory_entry::status(error_code &)` -/
+def statusOfEntry (status : (result path error : Ptr) → M Unit) (result this error : Ptr) : M Unit := status result this error
+
+/-- What `status` says of an entry. -/
+def kindOfEntry (status : (result path error : Ptr) → M Unit) (this error : Ptr) : M Int8 := do
+  let s ← alloc 8
+  status s this error
+  let kind ← type s
+  free s
+  return kind
+/-- `filesystem::directory_entry::is_regular_file(error_code &)` -/
+def isRegularFile (status : (result path error : Ptr) → M Unit) (this error : Ptr) : M Bool := return (← kindOfEntry status this error) == 1
+/-- `filesystem::directory_entry::is_directory(error_code &)` -/
+def isDirectory (status : (result path error : Ptr) → M Unit) (this error : Ptr) : M Bool := return (← kindOfEntry status this error) == 2
+/-- `filesystem::directory_entry::is_symlink(error_code &)` -/
+def isSymlink (symlink_status : (result path error : Ptr) → M Unit) (this error : Ptr) : M Bool := return (← kindOfEntry symlink_status this error) == 3
+/-- `filesystem::directory_entry::is_fifo(error_code &)` -/
+def isFifo (status : (result path error : Ptr) → M Unit) (this error : Ptr) : M Bool := return (← kindOfEntry status this error) == 6
+/-- `filesystem::directory_entry::is_socket(error_code &)` -/
+def isSocket (status : (result path error : Ptr) → M Unit) (this error : Ptr) : M Bool := return (← kindOfEntry status this error) == 7
 
 end Node.Cpp.Std.PathOf

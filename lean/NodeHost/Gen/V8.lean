@@ -20,7 +20,7 @@ set_option maxRecDepth 100000
 def v8 : Program :=
   { algs := .node n%"v8::Object::IsConstructor" «v8::Object::IsConstructor»
       (.node n%"v8::Array::Length" «v8::Array::Length»
-        (.node n%"v8::entriesOf" «v8::entriesOf»
+        (.node n%"v8::failClone" «v8::failClone»
           (.node n%"v8::console" «v8::console»
             (.node n%"cpp::begin" «cpp::begin»
               (.node n%"cpp::main" «cpp::main»
@@ -68,110 +68,110 @@ def v8 : Program :=
                       (.node n%"cpp::thread" «cpp::thread» .leaf .leaf) .leaf)
                     (.node n%"v8::builtin" «v8::builtin»
                       (.node n%"host::never" «host::never» .leaf .leaf) .leaf)))))
-            (.node n%"v8::describe" «v8::describe»
-              (.node n%"cpp::message" «cpp::message»
-                (.node n%"v8::readSet" «v8::readSet»
-                  (.node n%"v8::isSpace" «v8::isSpace»
-                    (.node n%"v8::isAscii" «v8::isAscii»
-                      (.node n%"v8::copyOut" «v8::copyOut» .leaf .leaf)
-                      (.node n%"v8::isDense" «v8::isDense» .leaf .leaf))
-                    (.node n%"v8::readMap" «v8::readMap»
-                      (.node n%"v8::nextTag" «v8::nextTag» .leaf .leaf) .leaf))
-                  (.node n%"ada::partsOf" «ada::partsOf»
-                    (.node n%"v8::traceOf" «v8::traceOf»
-                      (.node n%"v8::storeOf" «v8::storeOf» .leaf .leaf) .leaf)
-                    (.node n%"cpp::entered" «cpp::entered»
-                      (.node n%"cpp::definer" «cpp::definer» .leaf .leaf) .leaf)))
-                (.node n%"host::system" «host::system»
-                  (.node n%"cxx::isAmong" «cxx::isAmong»
-                    (.node n%"cxx::forward" «cxx::forward»
-                      (.node n%"cpp::resolve" «cpp::resolve» .leaf .leaf) .leaf)
-                    (.node n%"host::source" «host::source»
-                      (.node n%"host::atExit" «host::atExit» .leaf .leaf) .leaf))
-                  (.node n%"v8::Map::Set" «v8::Map::Set»
-                    (.node n%"v8::Map::New" «v8::Map::New»
-                      (.node n%"v8::Map::Get" «v8::Map::Get» .leaf .leaf) .leaf)
-                    (.node n%"v8::Set::New" «v8::Set::New»
-                      (.node n%"v8::Set::Add" «v8::Set::Add» .leaf .leaf) .leaf))))
-              (.node n%"v8::writeKey" «v8::writeKey»
-                (.node n%"v8::readPart" «v8::readPart»
-                  (.node n%"v8::nextByte" «v8::nextByte»
-                    (.node n%"v8::newError" «v8::newError»
-                      (.node n%"v8::isUnitOf" «v8::isUnitOf» .leaf .leaf) .leaf)
-                    (.node n%"v8::ownValue" «v8::ownValue»
-                      (.node n%"v8::originOf" «v8::originOf» .leaf .leaf) .leaf))
-                  (.node n%"v8::sourceOf" «v8::sourceOf»
-                    (.node n%"v8::readView" «v8::readView»
-                      (.node n%"v8::readUtf8" «v8::readUtf8» .leaf .leaf) .leaf)
-                    (.node n%"v8::viewTags" «v8::viewTags»
-                      (.node n%"v8::takesTag" «v8::takesTag» .leaf .leaf) .leaf)))
-                (.node n%"cxx::wideText" «cxx::wideText»
-                  (.node n%"cpp::rejected" «cpp::rejected»
-                    (.node n%"cpp::function" «cpp::function»
-                      (.node n%"v8::writeTag" «v8::writeTag» .leaf .leaf) .leaf)
-                    (.node n%"cxx::toSigned" «cxx::toSigned»
-                      (.node n%"cxx::distance" «cxx::distance» .leaf .leaf) .leaf))
-                  (.node n%"v8::className" «v8::className»
-                    (.node n%"v8::Undefined" «v8::Undefined»
-                      (.node n%"v8::Date::New" «v8::Date::New» .leaf .leaf) .leaf)
-                    (.node n%"v8::elementAt" «v8::elementAt»
-                      (.node n%"v8::configure" «v8::configure» .leaf .leaf) .leaf))))))
-          (.node n%"v8::Symbol::New" «v8::Symbol::New»
-            (.node n%"v8::newBuiltin" «v8::newBuiltin»
-              (.node n%"cxx::dataBlock" «cxx::dataBlock»
-                (.node n%"v8::shortened" «v8::shortened»
-                  (.node n%"v8::readBytes" «v8::readBytes»
-                    (.node n%"v8::intercept" «v8::intercept»
-                      (.node n%"v8::failClone" «v8::failClone» .leaf .leaf)
-                      (.node n%"v8::isWritten" «v8::isWritten» .leaf .leaf))
-                    (.node n%"v8::readValue" «v8::readValue»
-                      (.node n%"v8::readError" «v8::readError» .leaf .leaf) .leaf))
-                  (.node n%"ada::can_parse" «ada::can_parse»
-                    (.node n%"v8::writeView" «v8::writeView»
-                      (.node n%"v8::writeByte" «v8::writeByte» .leaf .leaf) .leaf)
-                    (.node n%"cpp::microtask" «cpp::microtask»
-                      (.node n%"cpp::iteration" «cpp::iteration» .leaf .leaf) .leaf)))
-                (.node n%"v8::encodeUtf8" «v8::encodeUtf8»
-                  (.node n%"v8::builtinsOf" «v8::builtinsOf»
-                    (.node n%"v8::attributes" «v8::attributes»
-                      (.node n%"host::measured" «host::measured» .leaf .leaf) .leaf)
-                    (.node n%"v8::decodeUtf8" «v8::decodeUtf8»
-                      (.node n%"v8::declaredAs" «v8::declaredAs» .leaf .leaf) .leaf))
-                  (.node n%"v8::keepObject" «v8::keepObject»
-                    (.node n%"v8::isMadeFrom" «v8::isMadeFrom»
-                      (.node n%"v8::heapSpaces" «v8::heapSpaces» .leaf .leaf) .leaf)
-                    (.node n%"v8::nativeData" «v8::nativeData»
-                      (.node n%"v8::magicValue" «v8::magicValue» .leaf .leaf) .leaf))))
-              (.node n%"v8::writeValue" «v8::writeValue»
-                (.node n%"v8::readString" «v8::readString»
-                  (.node n%"v8::readDouble" «v8::readDouble»
-                    (.node n%"v8::readBigInt" «v8::readBigInt»
-                      (.node n%"v8::newPromise" «v8::newPromise» .leaf .leaf) .leaf)
-                    (.node n%"v8::readRegExp" «v8::readRegExp»
-                      (.node n%"v8::readObject" «v8::readObject» .leaf .leaf) .leaf))
-                  (.node n%"v8::realHolder" «v8::realHolder»
-                    (.node n%"v8::readZigZag" «v8::readZigZag»
-                      (.node n%"v8::readVarint" «v8::readVarint» .leaf .leaf) .leaf)
-                    (.node n%"v8::writeError" «v8::writeError»
-                      (.node n%"v8::writeArray" «v8::writeArray» .leaf .leaf) .leaf)))
-                (.node n%"host::endThread" «host::endThread»
-                  (.node n%"cpp::importMeta" «cpp::importMeta»
-                    (.node n%"cpp::evaluation" «cpp::evaluation»
-                      (.node n%"cpp::enumerator" «cpp::enumerator» .leaf .leaf) .leaf)
-                    (.node n%"cpp::stackTrace" «cpp::stackTrace»
-                      (.node n%"cpp::modifyCode" «cpp::modifyCode» .leaf .leaf) .leaf))
-                  (.node n%"v8::Map::Delete" «v8::Map::Delete»
-                    (.node n%"v8::Error.stack" «v8::Error.stack»
-                      (.node n%"v8::BigInt::New" «v8::BigInt::New» .leaf .leaf) .leaf)
-                    (.node n%"v8::Symbol::For" «v8::Symbol::For»
-                      (.node n%"v8::Number::New" «v8::Number::New» .leaf .leaf) .leaf)))))
+            (.node n%"v8::isUnitOf" «v8::isUnitOf»
+              (.node n%"cpp::resolve" «cpp::resolve»
+                (.node n%"v8::storeOf" «v8::storeOf»
+                  (.node n%"v8::nextTag" «v8::nextTag»
+                    (.node n%"v8::isDense" «v8::isDense»
+                      (.node n%"v8::isAscii" «v8::isAscii» .leaf .leaf)
+                      (.node n%"v8::isSpace" «v8::isSpace» .leaf .leaf))
+                    (.node n%"v8::readSet" «v8::readSet»
+                      (.node n%"v8::readMap" «v8::readMap» .leaf .leaf) .leaf))
+                  (.node n%"cpp::definer" «cpp::definer»
+                    (.node n%"ada::partsOf" «ada::partsOf»
+                      (.node n%"v8::traceOf" «v8::traceOf» .leaf .leaf) .leaf)
+                    (.node n%"cpp::message" «cpp::message»
+                      (.node n%"cpp::entered" «cpp::entered» .leaf .leaf) .leaf)))
+                (.node n%"v8::Map::Get" «v8::Map::Get»
+                  (.node n%"host::atExit" «host::atExit»
+                    (.node n%"cxx::isAmong" «cxx::isAmong»
+                      (.node n%"cxx::forward" «cxx::forward» .leaf .leaf) .leaf)
+                    (.node n%"host::system" «host::system»
+                      (.node n%"host::source" «host::source» .leaf .leaf) .leaf))
+                  (.node n%"v8::Set::Add" «v8::Set::Add»
+                    (.node n%"v8::Map::Set" «v8::Map::Set»
+                      (.node n%"v8::Map::New" «v8::Map::New» .leaf .leaf) .leaf)
+                    (.node n%"v8::describe" «v8::describe»
+                      (.node n%"v8::Set::New" «v8::Set::New» .leaf .leaf) .leaf))))
+              (.node n%"v8::writeTag" «v8::writeTag»
+                (.node n%"v8::readUtf8" «v8::readUtf8»
+                  (.node n%"v8::originOf" «v8::originOf»
+                    (.node n%"v8::nextByte" «v8::nextByte»
+                      (.node n%"v8::newError" «v8::newError» .leaf .leaf) .leaf)
+                    (.node n%"v8::readPart" «v8::readPart»
+                      (.node n%"v8::ownValue" «v8::ownValue» .leaf .leaf) .leaf))
+                  (.node n%"v8::takesTag" «v8::takesTag»
+                    (.node n%"v8::sourceOf" «v8::sourceOf»
+                      (.node n%"v8::readView" «v8::readView» .leaf .leaf) .leaf)
+                    (.node n%"v8::writeKey" «v8::writeKey»
+                      (.node n%"v8::viewTags" «v8::viewTags» .leaf .leaf) .leaf)))
+                (.node n%"v8::Date::New" «v8::Date::New»
+                  (.node n%"cxx::distance" «cxx::distance»
+                    (.node n%"cpp::rejected" «cpp::rejected»
+                      (.node n%"cpp::function" «cpp::function» .leaf .leaf) .leaf)
+                    (.node n%"cxx::wideText" «cxx::wideText»
+                      (.node n%"cxx::toSigned" «cxx::toSigned» .leaf .leaf) .leaf))
+                  (.node n%"v8::configure" «v8::configure»
+                    (.node n%"v8::className" «v8::className»
+                      (.node n%"v8::Undefined" «v8::Undefined» .leaf .leaf) .leaf)
+                    (.node n%"v8::entriesOf" «v8::entriesOf»
+                      (.node n%"v8::elementAt" «v8::elementAt» .leaf .leaf) .leaf))))))
+          (.node n%"v8::V8::Dispose" «v8::V8::Dispose»
+            (.node n%"v8::newPromise" «v8::newPromise»
+              (.node n%"host::measured" «host::measured»
+                (.node n%"v8::writeByte" «v8::writeByte»
+                  (.node n%"v8::readError" «v8::readError»
+                    (.node n%"v8::isWritten" «v8::isWritten»
+                      (.node n%"v8::intercept" «v8::intercept» .leaf .leaf)
+                      (.node n%"v8::readBytes" «v8::readBytes» .leaf .leaf))
+                    (.node n%"v8::shortened" «v8::shortened»
+                      (.node n%"v8::readValue" «v8::readValue» .leaf .leaf) .leaf))
+                  (.node n%"cpp::iteration" «cpp::iteration»
+                    (.node n%"ada::can_parse" «ada::can_parse»
+                      (.node n%"v8::writeView" «v8::writeView» .leaf .leaf) .leaf)
+                    (.node n%"cxx::dataBlock" «cxx::dataBlock»
+                      (.node n%"cpp::microtask" «cpp::microtask» .leaf .leaf) .leaf)))
+                (.node n%"v8::heapSpaces" «v8::heapSpaces»
+                  (.node n%"v8::declaredAs" «v8::declaredAs»
+                    (.node n%"v8::builtinsOf" «v8::builtinsOf»
+                      (.node n%"v8::attributes" «v8::attributes» .leaf .leaf) .leaf)
+                    (.node n%"v8::encodeUtf8" «v8::encodeUtf8»
+                      (.node n%"v8::decodeUtf8" «v8::decodeUtf8» .leaf .leaf) .leaf))
+                  (.node n%"v8::magicValue" «v8::magicValue»
+                    (.node n%"v8::keepObject" «v8::keepObject»
+                      (.node n%"v8::isMadeFrom" «v8::isMadeFrom» .leaf .leaf) .leaf)
+                    (.node n%"v8::newBuiltin" «v8::newBuiltin»
+                      (.node n%"v8::nativeData" «v8::nativeData» .leaf .leaf) .leaf))))
+              (.node n%"cpp::enumerator" «cpp::enumerator»
+                (.node n%"v8::readVarint" «v8::readVarint»
+                  (.node n%"v8::readObject" «v8::readObject»
+                    (.node n%"v8::readDouble" «v8::readDouble»
+                      (.node n%"v8::readBigInt" «v8::readBigInt» .leaf .leaf) .leaf)
+                    (.node n%"v8::readString" «v8::readString»
+                      (.node n%"v8::readRegExp" «v8::readRegExp» .leaf .leaf) .leaf))
+                  (.node n%"v8::writeArray" «v8::writeArray»
+                    (.node n%"v8::realHolder" «v8::realHolder»
+                      (.node n%"v8::readZigZag" «v8::readZigZag» .leaf .leaf) .leaf)
+                    (.node n%"v8::writeValue" «v8::writeValue»
+                      (.node n%"v8::writeError" «v8::writeError» .leaf .leaf) .leaf)))
+                (.node n%"v8::BigInt::New" «v8::BigInt::New»
+                  (.node n%"cpp::modifyCode" «cpp::modifyCode»
+                    (.node n%"cpp::importMeta" «cpp::importMeta»
+                      (.node n%"cpp::evaluation" «cpp::evaluation» .leaf .leaf) .leaf)
+                    (.node n%"host::endThread" «host::endThread»
+                      (.node n%"cpp::stackTrace" «cpp::stackTrace» .leaf .leaf) .leaf))
+                  (.node n%"v8::Number::New" «v8::Number::New»
+                    (.node n%"v8::Map::Delete" «v8::Map::Delete»
+                      (.node n%"v8::Error.stack" «v8::Error.stack» .leaf .leaf) .leaf)
+                    (.node n%"v8::Symbol::New" «v8::Symbol::New»
+                      (.node n%"v8::Symbol::For" «v8::Symbol::For» .leaf .leaf) .leaf)))))
             (.node n%"v8::Boolean::New" «v8::Boolean::New»
               (.node n%"v8::setHandlers" «v8::setHandlers»
                 (.node n%"v8::instantiate" «v8::instantiate»
-                  (.node n%"v8::console.run" «v8::console.run»
-                    (.node n%"v8::behaviourOf" «v8::behaviourOf»
-                      (.node n%"v8::V8::Dispose" «v8::V8::Dispose» .leaf .leaf)
-                      (.node n%"v8::behindSpace" «v8::behindSpace» .leaf .leaf))
+                  (.node n%"v8::copyBetween" «v8::copyBetween»
+                    (.node n%"v8::behindSpace" «v8::behindSpace»
+                      (.node n%"v8::behaviourOf" «v8::behaviourOf» .leaf .leaf)
+                      (.node n%"v8::console.run" «v8::console.run» .leaf .leaf))
                     (.node n%"v8::hasProperty" «v8::hasProperty»
                       (.node n%"v8::getProperty" «v8::getProperty» .leaf .leaf) .leaf))
                   (.node n%"v8::phaseNumber" «v8::phaseNumber»

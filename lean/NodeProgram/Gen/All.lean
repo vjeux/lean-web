@@ -290,8 +290,8 @@ import NodeProgram.Gen.LibraryAtomicAtomicRefHeader
 import NodeProgram.Gen.DepsV8IncludeCppgcTraceTraitHeader
 import NodeProgram.Gen.SrcNodeDirHeader
 import NodeProgram.Gen.LibraryFilesystemCopyOptionsHeader
-import NodeProgram.Gen.LibrarySystemErrorErrorConditionHeader
 import NodeProgram.Gen.LibraryFilesystemDirectoryEntryHeader
+import NodeProgram.Gen.LibrarySystemErrorErrorConditionHeader
 import NodeProgram.Gen.LibraryFilesystemPathIteratorHeader
 import NodeProgram.Gen.LibraryAlgorithmEqualHeader
 import NodeProgram.Gen.SrcNodeHttp2Header
@@ -909,6 +909,7 @@ import NodeProgram.Gen.DepsAdaAdaHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader7
 import NodeProgram.Gen.SrcNodeV83
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader3
+import NodeProgram.Gen.LibraryAlgorithmFindHeader2
 import NodeProgram.Gen.LibrarySpan2
 import NodeProgram.Gen.DepsV8IncludeLibplatformV8TracingHeader2
 import NodeProgram.Gen.LibraryOptional8
@@ -1316,6 +1317,7 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader24
 import NodeProgram.Gen.SrcNodeHttpParser4
 import NodeProgram.Gen.SrcNodeLocks4
 import NodeProgram.Gen.SrcNodeMessaging5
+import NodeProgram.Gen.SrcNodeMessaging6
 import NodeProgram.Gen.SrcNodeModules3
 import NodeProgram.Gen.SrcNodeModules4
 import NodeProgram.Gen.SrcNodeModulesHeader3
@@ -1372,7 +1374,6 @@ import NodeProgram.Gen.SrcNode7
 import NodeProgram.Gen.SrcNodeCrypto2
 import NodeProgram.Gen.SrcNodeHttp216
 import NodeProgram.Gen.SrcNodeLocksHeader2
-import NodeProgram.Gen.SrcNodeMessaging6
 import NodeProgram.Gen.SrcNodeOptions7
 import NodeProgram.Gen.SrcNodeOptions8
 import NodeProgram.Gen.SrcNodeWasi11
@@ -1520,6 +1521,11 @@ def never : Through where
   virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ _ _ _ _ := stop .forever
   virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE _ _ := stop .forever
   virtual_ZN2v814MicrotaskQueueD1Ev _ := stop .forever
+  virtual_ZN2v815ValueSerializer8Delegate12IsHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE _ _ _ _ := stop .forever
+  virtual_ZN2v815ValueSerializer8Delegate15WriteHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE _ _ _ _ := stop .forever
+  virtual_ZN2v815ValueSerializer8Delegate19HasCustomHostObjectEPNS_7IsolateE _ _ := stop .forever
+  virtual_ZN2v815ValueSerializer8Delegate19ThrowDataCloneErrorENS_5LocalINS_6StringEEE _ _ := stop .forever
+  virtual_ZN2v815ValueSerializer8Delegate22GetSharedArrayBufferIdEPNS_7IsolateENS_5LocalINS_17SharedArrayBufferEEE _ _ _ _ := stop .forever
   virtual_ZN2v817AllocationProfile10GetSamplesEv _ := stop .forever
   virtual_ZN2v817AllocationProfile11GetRootNodeEv _ := stop .forever
   virtual_ZN2v817AllocationProfileD1Ev _ := stop .forever
@@ -1528,6 +1534,8 @@ def never : Through where
   virtual_ZN2v817TracingController24RemoveTraceStateObserverEPNS0_18TraceStateObserverE _ _ := stop .forever
   virtual_ZN2v817TracingController24UpdateTraceEventDurationEPKhPKcm _ _ _ _ := stop .forever
   virtual_ZN2v817TracingController26AddTraceEventWithTimestampEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEjl _ _ _ _ _ _ _ _ _ _ _ _ _ _ := stop .forever
+  virtual_ZN2v817ValueDeserializer8Delegate14ReadHostObjectEPNS_7IsolateE _ _ _ := stop .forever
+  virtual_ZN2v817ValueDeserializer8Delegate26GetSharedArrayBufferFromIdEPNS_7IsolateEj _ _ _ _ := stop .forever
   virtual_ZN2v821MeasureMemoryDelegateD1Ev _ := stop .forever
   virtual_ZN2v824ConvertableToTraceFormatD1Ev _ := stop .forever
   virtual_ZN2v824DiscardedSamplesDelegateD1Ev _ := stop .forever
@@ -2310,6 +2318,11 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ a0 a1 a2 a3 := called.virtual_ZN2v814MicrotaskQueue16EnqueueMicrotaskEPNS_7IsolateEPFvPvES3_ outside a0 a1 a2 a3
   virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE a0 a1 := called.virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE outside a0 a1
   virtual_ZN2v814MicrotaskQueueD1Ev a0 := called.virtual_ZN2v814MicrotaskQueueD1Ev outside a0
+  virtual_ZN2v815ValueSerializer8Delegate12IsHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE a0 a1 a2 a3 := called.virtual_ZN2v815ValueSerializer8Delegate12IsHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE outside a0 a1 a2 a3
+  virtual_ZN2v815ValueSerializer8Delegate15WriteHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE a0 a1 a2 a3 := called.virtual_ZN2v815ValueSerializer8Delegate15WriteHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE outside through.get a0 a1 a2 a3
+  virtual_ZN2v815ValueSerializer8Delegate19HasCustomHostObjectEPNS_7IsolateE a0 a1 := called.virtual_ZN2v815ValueSerializer8Delegate19HasCustomHostObjectEPNS_7IsolateE outside a0 a1
+  virtual_ZN2v815ValueSerializer8Delegate19ThrowDataCloneErrorENS_5LocalINS_6StringEEE a0 a1 := called.virtual_ZN2v815ValueSerializer8Delegate19ThrowDataCloneErrorENS_5LocalINS_6StringEEE outside through.get a0 a1
+  virtual_ZN2v815ValueSerializer8Delegate22GetSharedArrayBufferIdEPNS_7IsolateENS_5LocalINS_17SharedArrayBufferEEE a0 a1 a2 a3 := called.virtual_ZN2v815ValueSerializer8Delegate22GetSharedArrayBufferIdEPNS_7IsolateENS_5LocalINS_17SharedArrayBufferEEE outside through.get a0 a1 a2 a3
   virtual_ZN2v817AllocationProfile10GetSamplesEv a0 := called.virtual_ZN2v817AllocationProfile10GetSamplesEv outside a0
   virtual_ZN2v817AllocationProfile11GetRootNodeEv a0 := called.virtual_ZN2v817AllocationProfile11GetRootNodeEv outside a0
   virtual_ZN2v817AllocationProfileD1Ev a0 := called.virtual_ZN2v817AllocationProfileD1Ev outside a0
@@ -2318,6 +2331,8 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   virtual_ZN2v817TracingController24RemoveTraceStateObserverEPNS0_18TraceStateObserverE a0 a1 := called.virtual_ZN2v817TracingController24RemoveTraceStateObserverEPNS0_18TraceStateObserverE outside a0 a1
   virtual_ZN2v817TracingController24UpdateTraceEventDurationEPKhPKcm a0 a1 a2 a3 := called.virtual_ZN2v817TracingController24UpdateTraceEventDurationEPKhPKcm outside a0 a1 a2 a3
   virtual_ZN2v817TracingController26AddTraceEventWithTimestampEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEjl a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 := called.virtual_ZN2v817TracingController26AddTraceEventWithTimestampEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEjl outside a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13
+  virtual_ZN2v817ValueDeserializer8Delegate14ReadHostObjectEPNS_7IsolateE a0 a1 a2 := called.virtual_ZN2v817ValueDeserializer8Delegate14ReadHostObjectEPNS_7IsolateE outside through.get a0 a1 a2
+  virtual_ZN2v817ValueDeserializer8Delegate26GetSharedArrayBufferFromIdEPNS_7IsolateEj a0 a1 a2 a3 := called.virtual_ZN2v817ValueDeserializer8Delegate26GetSharedArrayBufferFromIdEPNS_7IsolateEj outside through.get a0 a1 a2 a3
   virtual_ZN2v821MeasureMemoryDelegateD1Ev a0 := called.virtual_ZN2v821MeasureMemoryDelegateD1Ev outside a0
   virtual_ZN2v824ConvertableToTraceFormatD1Ev a0 := called.virtual_ZN2v824ConvertableToTraceFormatD1Ev outside a0
   virtual_ZN2v824DiscardedSamplesDelegateD1Ev a0 := called.virtual_ZN2v824DiscardedSamplesDelegateD1Ev outside a0

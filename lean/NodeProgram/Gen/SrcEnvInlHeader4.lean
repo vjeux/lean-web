@@ -1423,7 +1423,7 @@ def node.Environment.ThrowStdErrException (outside : Outside) (through : Through
   let mut path'2 : Ptr := path'
   let t1 : Int32 ← std.error_code.value error_code' -- :807
   let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.error_code.message t2 error_code'
+  std.error_code.message outside t2 error_code'
   let t3 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t2
   node.Environment.ThrowErrnoException outside through this t1 syscall' t3 path'2
   std.basic_string_char_char_traits_allocator.end_basic_string t2

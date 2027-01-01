@@ -22,7 +22,8 @@ def «v8::ValueSerializer::ValueSerializer(v8::Isolate*, v8::ValueSerializer::De
         .if_ 0x07 (.not (.is (.var n%"delegate") (.lit (.enum n%"nullptr"))))
           [
             .set 0x0700 (.field (.var n%"serializer") n%"AsksForHostObjects")
-              (.method (.var n%"delegate") n%"HasCustomHostObject" [.var n%"isolate"])] [],
+              (.call n%"cpp::call" [.lit (.enum n%"HasCustomHostObject"), .list [.var n%"delegate"]])]
+          [],
         .return_ 0x08 (.lit (.enum n%"unused"))] }
 
 def «v8::ValueSerializer::WriteHeader» : Alg :=
@@ -107,11 +108,11 @@ def «v8::ValueSerializer::WriteDouble» : Alg :=
       [
         .act 0x01 .appendAll
           [
-            .prim .bytesAt
+            .call n%"cxx::listAt"
               [
-                .call n%"cxx::block" [.lit (.enum n%"float64"), .list [.var n%"value"]],
-                .lit (.math 0 1),
-                .lit (.math 8 1)],
+                .call n%"cxx::block" [.lit (.enum n%"double"), .list [.var n%"value"]],
+                .lit (.math 8 1),
+                .lit (.enum n%"uint8")],
             .field (.var n%"serializer") n%"Bytes"],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
@@ -178,11 +179,23 @@ def «v8::ValueSerializer::Delegate::GetWasmModuleTransferId» : Alg :=
     params := [{ name := n%"delegate" }, { name := n%"isolate" }, { name := n%"module" }],
     body := .steps [.return_ 0x01 (.lit (.enum n%"empty"))] }
 
+set_option exponentiation.threshold 16777216 in
 def «v8::ValueSerializer::Delegate::AdoptSharedValueConveyor» : Alg :=
   { id := n%"v8::ValueSerializer::Delegate::AdoptSharedValueConveyor",
     clause := n%"deps/v8/src/api/api.cc",
     params := [{ name := n%"delegate" }, { name := n%"isolate" }, { name := n%"conveyor" }],
-    body := .steps [.return_ 0x01 (.lit (.bool false))] }
+    body := .steps
+      [
+        .perform 0x01
+          (.call n%"v8::threw"
+            [
+              .mustBeNormal
+                (.call n%"v8::newError"
+                  [
+                    .lit (.intrinsic n%"Error"),
+                    .lit (.string u%"shared value could not be cloned."),
+                    .lit (.enum n%"empty")])]),
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «v8::ValueDeserializer::Delegate::ReadHostObject» : Alg :=
   { id := n%"v8::ValueDeserializer::Delegate::ReadHostObject",
@@ -267,7 +280,10 @@ def «v8::failClone» : Alg :=
       [
         .let_ 0x01 n%"delegate" (.field (.var n%"serializer") n%"Delegate"),
         .if_ 0x02 (.not (.is (.var n%"delegate") (.lit (.enum n%"nullptr"))))
-          [.perform 0x0201 (.method (.var n%"delegate") n%"ThrowDataCloneError" [.var n%"message"])]
+          [
+            .perform 0x0201
+              (.call n%"cpp::call"
+                [.lit (.enum n%"ThrowDataCloneError"), .list [.var n%"delegate", .var n%"message"]])]
           [
             .perform 0x0301
               (.call n%"v8::threw"
@@ -655,7 +671,8 @@ def «v8::isHostObject» : Alg :=
             .return_ 0x0102 (.lit (.bool false))] [],
         .let_ 0x02 n%"delegate" (.field (.var n%"serializer") n%"Delegate"),
         .let_ 0x03 n%"answer"
-          (.method (.var n%"delegate") n%"IsHostObject" [.lit (.enum n%"isolate"), .var n%"object"]),
+          (.call n%"cpp::call"
+            [.lit (.enum n%"IsHostObject"), .list [.var n%"delegate", .var n%"object"]]),
         .if_ 0x04 (.is (.var n%"answer") (.lit (.enum n%"empty")))
           [.return_ 0x0400 (.lit (.enum n%"failed"))] [],
         .return_ 0x05 (.var n%"answer")] }
@@ -675,9 +692,9 @@ def «v8::writeHostObject» : Alg :=
             .return_ 0x0302 (.lit (.enum n%"failed"))] [],
         .if_ 0x04
           (.is
-            (.method (.var n%"delegate") n%"WriteHostObject"
-              [.lit (.enum n%"isolate"), .var n%"object"]) (.lit (.enum n%"empty")))
-          [.return_ 0x0400 (.lit (.enum n%"failed"))] [],
+            (.call n%"cpp::call"
+              [.lit (.enum n%"WriteHostObject"), .list [.var n%"delegate", .var n%"object"]])
+            (.lit (.enum n%"empty"))) [.return_ 0x0400 (.lit (.enum n%"failed"))] [],
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «v8::keysToWrite» : Alg :=
@@ -979,8 +996,10 @@ def «v8::writeArrayBuffer» : Alg :=
                   (.call n%"v8::failClone"
                     [.var n%"serializer", .call n%"v8::cloneMessage" [.var n%"buffer"]])] [],
             .let_ 0x0202 n%"index"
-              (.method (.var n%"delegate") n%"GetSharedArrayBufferId"
-                [.lit (.enum n%"isolate"), .var n%"buffer"]),
+              (.call n%"cpp::call"
+                [
+                  .lit (.enum n%"GetSharedArrayBufferId"),
+                  .list [.var n%"delegate", .var n%"buffer"]]),
             .if_ 0x0203 (.is (.var n%"index") (.lit (.enum n%"empty")))
               [.return_ 0x020300 (.lit (.enum n%"failed"))] [],
             .perform 0x0204 (.call n%"v8::writeTag" [.var n%"serializer", .lit (.string u%"u")]),
@@ -1353,7 +1372,7 @@ def «v8::ValueDeserializer::ReadDouble» : Alg :=
           [],
         .perform 0x03
           (.call n%"cxx::store"
-            [.var n%"place", .lit (.math 0 1), .lit (.enum n%"float64"), .var n%"x"]),
+            [.var n%"place", .lit (.math 0 1), .lit (.enum n%"double"), .var n%"x"]),
         .return_ 0x04 (.lit (.bool true))] }
 
 def «v8::ValueDeserializer::ReadRawBytes» : Alg :=
@@ -1372,7 +1391,7 @@ def «v8::ValueDeserializer::ReadRawBytes» : Alg :=
             [
               .var n%"place",
               .lit (.math 0 1),
-              .lit (.enum n%"value"),
+              .lit (.enum n%"pointer"),
               .call n%"cxx::forward"
                 [
                   .field (.var n%"deserializer") n%"Data",
@@ -1537,7 +1556,7 @@ def «v8::readDouble» : Alg :=
             [
               .call n%"cxx::block" [.lit (.enum n%"uint8"), .var n%"bytes"],
               .lit (.math 0 1),
-              .lit (.enum n%"float64")])] }
+              .lit (.enum n%"double")])] }
 
 def «v8::readBytes» : Alg :=
   { id := n%"v8::readBytes",
@@ -1816,8 +1835,10 @@ def «v8::readPart» : Alg :=
                 [
                   .var n%"deserializer",
                   .var n%"id",
-                  .method (.var n%"delegate") n%"GetSharedArrayBufferFromId"
-                    [.lit (.enum n%"isolate"), .var n%"shared"]])] [],
+                  .call n%"cpp::call"
+                    [
+                      .lit (.enum n%"GetSharedArrayBufferFromId"),
+                      .list [.var n%"delegate", .var n%"shared"]]])] [],
         .if_ 0x1B (.is (.var n%"tag") (.lit (.string u%"r")))
           [.return_ 0x1B00 (.call n%"v8::readError" [.var n%"deserializer"])] [],
         .if_ 0x1C (.is (.var n%"tag") (.lit (.string u%"\\")))
@@ -1856,7 +1877,7 @@ def «v8::readHostObject» : Alg :=
             [
               .var n%"deserializer",
               .var n%"id",
-              .method (.var n%"delegate") n%"ReadHostObject" [.lit (.enum n%"isolate")]])] }
+              .call n%"cpp::call" [.lit (.enum n%"ReadHostObject"), .list [.var n%"delegate"]]])] }
 
 def «v8::readObject» : Alg :=
   { id := n%"v8::readObject",

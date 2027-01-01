@@ -42,6 +42,8 @@ import NodeProgram.Gen.SrcHandleWrap2
 import NodeProgram.Gen.SrcJsStream
 import NodeProgram.Gen.SrcNodeBlob2
 import NodeProgram.Gen.SrcNodeSockaddr
+import NodeProgram.Gen.SrcNodeIpcSerdes2
+import NodeProgram.Gen.SrcNodeSerdes2
 import NodeProgram.Gen.DepsV8IncludeV8ObjectHeader2
 import NodeProgram.Gen.SrcNodeFile5
 import NodeProgram.Gen.SrcCryptoCryptoBio2
@@ -103,6 +105,7 @@ import NodeProgram.Gen.SrcNodeHttp214
 import NodeProgram.Gen.SrcNodeHttp215
 import NodeProgram.Gen.SrcNodeHttpParser4
 import NodeProgram.Gen.SrcNodeMessaging5
+import NodeProgram.Gen.SrcNodeMessaging6
 import NodeProgram.Gen.SrcNodeOptions6
 import NodeProgram.Gen.SrcNodeSnapshotable4
 import NodeProgram.Gen.SrcNodeSockaddr3
@@ -254,6 +257,19 @@ def called.virtual_ZN2v813EmbedderGraph7AddEdgeEPNS0_4NodeES2_PKc (outside : Out
   if t0 == Ptr.code 2762 then
     return (← heap.JSGraph.AddEdge object a0 a1 a2)
   return (← outside.v8.v8_EmbedderGraph_AddEdge object a0 a1 a2)
+
+/-- `a virtual call of `v8::ValueSerializer::Delegate::WriteHostObject``, made here -/
+def called.virtual_ZN2v815ValueSerializer8Delegate15WriteHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2890 then
+    return (← ipc_serdes.IPCSerializerDelegate.WriteHostObject outside through result object a0 a1)
+  if t0 == Ptr.code 2892 then
+    return (← outside.v8.v8_ValueSerializer_Delegate_WriteHostObject result object a0 a1)
+  if t0 == Ptr.code 2900 then
+    return (← unnamed.SerializerDelegate.WriteHostObject_323 outside through result object a0 a1)
+  if t0 == Ptr.code 2939 then
+    return (← serdes.SerializerContext.WriteHostObject outside through result (object -ₚ 48) a0 a1)
+  return (← outside.v8.v8_ValueSerializer_Delegate_WriteHostObject_2 result object a0 a1)
 
 /-- `a virtual call of `v8::Object::Wrappable::~Wrappable``, made here -/
 def called.virtual_ZN2v86Object9WrappableD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do

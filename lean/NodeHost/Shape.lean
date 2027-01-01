@@ -142,6 +142,13 @@ def putMaybeNothing (place : Ptr) (v : Val) : M Unit := store place (!isWord v n
 /-- `std::unique_ptr<T>` with an object of V8. -/
 def putOwner (place : Ptr) (v : Val) : M Unit := do store place (← toObject v)
 
+/-- `std::pair<uint8_t *, size_t>`: bytes and how many they are. -/
+def putPair (place : Ptr) (v : Val) : M Unit := do
+  let .record r := v | notSo v "a pair"
+  let σ := (← inner).store
+  store place (← toPtr (Js.field σ r n%"first"))
+  store (place +ₚ 8) (← (whole (Js.field σ r n%"second") : M UInt64))
+
 /-- `std::shared_ptr<T>` with an object of V8: nobody ends it, for a value of the machine goes by itself. -/
 def putShared (place : Ptr) (v : Val) : M Unit := do
   store place (← toObject v)

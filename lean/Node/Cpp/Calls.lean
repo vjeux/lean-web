@@ -133,6 +133,7 @@ def nameOf (codes : Array Nat) (known : Known) (p : Ptr) : String × Known × Op
   | .code n => (nameOfCode codes n, known, none)
   | .unwritten => ("blank", known, none)
   | .to o k => let (l, known) := label known o; (s!"{l}+{k}", known, some o)
+  | .ahead o k => let (l, known) := label known o; (s!"{l}-{k}", known, some o)
 
 def hex (n : UInt8) : String := let d (n : Nat) : Char := Nat.digitChar n; String.ofList [d (n.toNat / 16), d (n.toNat % 16)]
 

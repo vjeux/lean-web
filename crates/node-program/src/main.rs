@@ -43,6 +43,15 @@ const OUTSIDE: &str = "outside.txt";
 const ASKED_BY_OTHERS: &[&str] = &[
     // `Platform::GetForegroundTaskRunner(Isolate *, TaskPriority)`
     "_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE",
+    // `ValueSerializer::Delegate`: `HasCustomHostObject`, `IsHostObject`, `WriteHostObject`, `GetSharedArrayBufferId` and `ThrowDataCloneError`
+    "_ZN2v815ValueSerializer8Delegate19HasCustomHostObjectEPNS_7IsolateE",
+    "_ZN2v815ValueSerializer8Delegate12IsHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE",
+    "_ZN2v815ValueSerializer8Delegate15WriteHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE",
+    "_ZN2v815ValueSerializer8Delegate22GetSharedArrayBufferIdEPNS_7IsolateENS_5LocalINS_17SharedArrayBufferEEE",
+    "_ZN2v815ValueSerializer8Delegate19ThrowDataCloneErrorENS_5LocalINS_6StringEEE",
+    // `ValueDeserializer::Delegate`: `ReadHostObject` and `GetSharedArrayBufferFromId`
+    "_ZN2v817ValueDeserializer8Delegate14ReadHostObjectEPNS_7IsolateE",
+    "_ZN2v817ValueDeserializer8Delegate26GetSharedArrayBufferFromIdEPNS_7IsolateEj",
 ];
 
 /// The types of functions that others call, in Lean, where the C++ itself may call none of that type: V8's callbacks (`v8-callbacks.h`, `v8-template.h`, `v8-script.h`), and what the system calls. What a function
@@ -105,13 +114,6 @@ const STOPS: &[(&str, &str)] = &[
         "std::regex_replace",
         "the constructor `void (std::__wrap_iter<const char *>, std::__wrap_iter<const char *>, const regex_type &, regex_constants::match_flag_type)` of `__wrap_iter`",
     ),
-    // The words for an error's number, which the system has.
-    ("std::error_code::message", "`error_code::message()` by hand"),
-    // An entry of a directory, which `fs.cpSync` goes through.
-    ("std::filesystem::directory_entry::__get_ft", "the type `__int128`"),
-    ("std::filesystem::directory_entry::__get_status", "the type `__int128`"),
-    ("std::filesystem::directory_entry::__get_sym_ft", "the type `__int128`"),
-    ("std::filesystem::directory_entry::path", "the type `__int128`"),
 ];
 
 /// What the program is made by, beside its inputs: the crate that reads C++, this one, and C++'s library by hand, whose comments say which function there is for which call.

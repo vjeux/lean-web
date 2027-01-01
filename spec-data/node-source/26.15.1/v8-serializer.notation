@@ -12,7 +12,7 @@ clause deps/v8/include/v8-value-serializer.h
     set serializer.[[Transferred]] = « »
     set serializer.[[ViewsAreHostObjects]] = false
     set serializer.[[AsksForHostObjects]] = false
-    if delegate is not ~nullptr~ then set serializer.[[AsksForHostObjects]] = delegate.HasCustomHostObject(isolate)
+    if delegate is not ~nullptr~ then set serializer.[[AsksForHostObjects]] = cpp::call(~HasCustomHostObject~, « delegate »)
     return ~unused~
 
   operation v8::ValueSerializer::WriteHeader(serializer)
@@ -47,7 +47,7 @@ clause deps/v8/include/v8-value-serializer.h
     return v8::writeVarint(serializer, value)
 
   operation v8::ValueSerializer::WriteDouble(serializer, value)
-    #appendAll(#bytesAt(cxx::block(~float64~, « value »), 0, 8), serializer.[[Bytes]])
+    #appendAll(cxx::listAt(cxx::block(~double~, « value »), 8, ~uint8~), serializer.[[Bytes]])
     return ~unused~
 
   operation v8::ValueSerializer::WriteRawBytes(serializer, source, length)
@@ -81,6 +81,7 @@ clause deps/v8/src/api/api.cc
     return ~empty~
 
   operation v8::ValueSerializer::Delegate::AdoptSharedValueConveyor(delegate, isolate, conveyor)
+    perform v8::threw(! v8::newError(%Error%, "shared value could not be cloned.", ~empty~))
     return false
 
   operation v8::ValueDeserializer::Delegate::ReadHostObject(delegate, isolate)
@@ -115,7 +116,7 @@ clause deps/v8/src/objects/value-serializer.cc
   operation v8::failClone(serializer, message)
     let delegate = serializer.[[Delegate]]
     if delegate is not ~nullptr~ then
-      perform delegate.ThrowDataCloneError(message)
+      perform cpp::call(~ThrowDataCloneError~, « delegate, message »)
     else
       perform v8::threw(! v8::newError(%Error%, message, ~empty~))
     return ~failed~
@@ -267,7 +268,7 @@ clause deps/v8/src/objects/value-serializer.cc
       if v8::internalFieldCount(object) > 0 then return true
       return false
     let delegate = serializer.[[Delegate]]
-    let answer = delegate.IsHostObject(~isolate~, object)
+    let answer = cpp::call(~IsHostObject~, « delegate, object »)
     if answer is ~empty~ then return ~failed~
     return answer
 
@@ -277,7 +278,7 @@ clause deps/v8/src/objects/value-serializer.cc
     if delegate is ~nullptr~ then
       perform v8::threw(v8::newDataCloneError(object))
       return ~failed~
-    if delegate.WriteHostObject(~isolate~, object) is ~empty~ then return ~failed~
+    if cpp::call(~WriteHostObject~, « delegate, object ») is ~empty~ then return ~failed~
     return ~unused~
 
 # The names of own enumerable properties that are Strings; those that a getter took away meanwhile are not written.
@@ -410,7 +411,7 @@ clause deps/v8/src/objects/value-serializer.cc
     let delegate = serializer.[[Delegate]]
     if IsSharedArrayBuffer(buffer) is true then
       if delegate is ~nullptr~ then return v8::failClone(serializer, v8::cloneMessage(buffer))
-      let index = delegate.GetSharedArrayBufferId(~isolate~, buffer)
+      let index = cpp::call(~GetSharedArrayBufferId~, « delegate, buffer »)
       if index is ~empty~ then return ~failed~
       perform v8::writeTag(serializer, "u")
       return v8::writeVarint(serializer, index)
@@ -546,12 +547,12 @@ clause deps/v8/include/v8-value-serializer.h
   operation v8::ValueDeserializer::ReadDouble(deserializer, place)
     let x = v8::readDouble(deserializer)
     if x is ~none~ then return false
-    perform cxx::store(place, 0, ~float64~, x)
+    perform cxx::store(place, 0, ~double~, x)
     return true
 
   operation v8::ValueDeserializer::ReadRawBytes(deserializer, length, place)
     if length > deserializer.[[End]] - deserializer.[[Position]] then return false
-    perform cxx::store(place, 0, ~value~, cxx::forward(deserializer.[[Data]], deserializer.[[Position]], 1))
+    perform cxx::store(place, 0, ~pointer~, cxx::forward(deserializer.[[Data]], deserializer.[[Position]], 1))
     set deserializer.[[Position]] = deserializer.[[Position]] + length
     return true
 
@@ -623,7 +624,7 @@ clause deps/v8/src/objects/value-serializer.cc
     while i < 8
       #append(v8::byteAt(deserializer, at + i), bytes)
       set i = i + 1
-    return cxx::load(cxx::block(~uint8~, bytes), 0, ~float64~)
+    return cxx::load(cxx::block(~uint8~, bytes), 0, ~double~)
 
   operation v8::readBytes(deserializer, n)
     let at = deserializer.[[Position]]
@@ -732,7 +733,7 @@ clause deps/v8/src/objects/value-serializer.cc
       let shared = v8::readVarint(deserializer, 32)
       let delegate = deserializer.[[Delegate]]
       if shared is ~none~ or delegate is ~nullptr~ then return ~none~
-      return v8::fromDelegate(deserializer, id, delegate.GetSharedArrayBufferFromId(~isolate~, shared))
+      return v8::fromDelegate(deserializer, id, cpp::call(~GetSharedArrayBufferFromId~, « delegate, shared »))
     if tag is "r" then return v8::readError(deserializer)
     if tag is "\\" then return v8::readHostObject(deserializer)
     if deserializer.[[Version]] < 13 then
@@ -750,7 +751,7 @@ clause deps/v8/src/objects/value-serializer.cc
     let delegate = deserializer.[[Delegate]]
     if delegate is ~nullptr~ then return ~none~
     let id = v8::newId(deserializer)
-    return v8::fromDelegate(deserializer, id, delegate.ReadHostObject(~isolate~))
+    return v8::fromDelegate(deserializer, id, cpp::call(~ReadHostObject~, « delegate »))
 
   operation v8::readObject(deserializer)
     let object = v8::keepObject(deserializer, v8::newId(deserializer), OrdinaryObjectCreate(%Object.prototype%))

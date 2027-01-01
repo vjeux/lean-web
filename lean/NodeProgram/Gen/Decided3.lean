@@ -6,10 +6,8 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.LibraryIteratorAccessHeader2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNode
 import NodeProgram.Gen.SrcEnv
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader
-import NodeProgram.Gen.SrcNodePlatform
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -48,7 +46,7 @@ def element_std_basic_string_char_char_traits_allocator_6 : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_4_4 : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_136 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_29 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_33 p q)) (fun p => std.unique_ptr.end_unique_ptr_185 p)
+  Std.Element.mk size_of_std_unique_ptr_136 false (fun p => zero size_of_std_unique_ptr_136 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_29 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_33 p q)) (fun p => std.unique_ptr.end_unique_ptr_185 p)
 
 /-- `std::shared_ptr`, as an element -/
 def element_std_shared_ptr_PerIsolatePlatformData (through : Through) : Std.Element :=
@@ -224,7 +222,7 @@ def element_std_basic_string_char_char_traits_allocator_132 : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_4 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_28 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_9 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_9 through p q)) (fun p => std.unique_ptr.end_unique_ptr_39 through p)
+  Std.Element.mk size_of_std_unique_ptr_28 false (fun p => zero size_of_std_unique_ptr_28 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_9 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_9 through p q)) (fun p => std.unique_ptr.end_unique_ptr_39 through p)
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_8 : Std.Element :=
@@ -272,7 +270,7 @@ def element_std_basic_string_char_char_traits_allocator_17 : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_3 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_59 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_12 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_12 through p q)) (fun p => std.unique_ptr.end_unique_ptr_97 through p)
+  Std.Element.mk size_of_std_unique_ptr_59 false (fun p => zero size_of_std_unique_ptr_59 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_12 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_12 through p q)) (fun p => std.unique_ptr.end_unique_ptr_97 through p)
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_18 : Std.Element :=
@@ -661,7 +659,7 @@ def element_v8_internal_LocalUnchecked_Value_11 : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_Entry_default_delete (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_Entry_default_delete false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Entry_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Entry_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Entry_default_delete.end_unique_ptr through p)
+  Std.Element.mk size_of_std_unique_ptr_Entry_default_delete false (fun p => zero size_of_std_unique_ptr_Entry_default_delete p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Entry_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Entry_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Entry_default_delete.end_unique_ptr through p)
 
 /-- `the end of a shared node::BufferValue`, made here -/
 def Std.ended_17 (p : Ptr) : M Unit := do
@@ -682,7 +680,7 @@ def element_std_basic_string_char_char_traits_allocator_52 : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_14 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_59 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_12 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_12 through p q)) (fun p => std.unique_ptr.end_unique_ptr_97 through p)
+  Std.Element.mk size_of_std_unique_ptr_59 false (fun p => zero size_of_std_unique_ptr_59 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_12 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_12 through p q)) (fun p => std.unique_ptr.end_unique_ptr_97 through p)
 
 /-- `std::shared_ptr`, as an element -/
 def element_std_shared_ptr_PermissionBase (through : Through) : Std.Element :=
@@ -690,7 +688,7 @@ def element_std_shared_ptr_PermissionBase (through : Through) : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_11 : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_82 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_15 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_21 p q)) (fun p => std.unique_ptr.end_unique_ptr_133 p)
+  Std.Element.mk size_of_std_unique_ptr_82 false (fun p => zero size_of_std_unique_ptr_82 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_15 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_21 p q)) (fun p => std.unique_ptr.end_unique_ptr_133 p)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_151 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
@@ -746,7 +744,7 @@ def element_std_pair_3_3 : Std.Element :=
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_Node_default_delete (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_Node_default_delete false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Node_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Node_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Node_default_delete.end_unique_ptr through p)
+  Std.Element.mk size_of_std_unique_ptr_Node_default_delete false (fun p => zero size_of_std_unique_ptr_Node_default_delete p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Node_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Node_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Node_default_delete.end_unique_ptr through p)
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_59 : Std.Element :=
@@ -874,31 +872,8 @@ def Std.called_159 (c : Ptr) : M Ptr := do
 def element_v8_internal_LocalUnchecked_Value_14 : Std.Element :=
   Std.Element.mk size_of_v8_internal_LocalUnchecked_Value true (fun p => internal.LocalUnchecked_Value.LocalUnchecked_549 p) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun _ => pure ())
 
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_184 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.basic_string_1042 p u1
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_185 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.basic_string_1042 p u2
-
-/-- `what `std::cbegin` calls`, made here -/
-def Std.called_167 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.begin_45 c -- :59
-  return t1
-
-/-- `what `std::cend` calls`, made here -/
-def Std.called_169 (c : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.end__45 c -- :64
-  return t1
-
-/-- `how the library calls what it is given`, made here -/
-def Std.called_175 (f : Ptr) (a0 : Ptr) : M Bool := do
-  let t1 : Bool ← node.ProcessGlobalArgsInternal.operatorCall f a0
-  return t1
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_301 (p : Ptr) (args : Ptr) : M Unit := do
-  unnamed.PlatformWorkerData.PlatformWorkerData_20 p args
+/-- `v8::internal::LocalUnchecked`, as an element -/
+def element_v8_internal_LocalUnchecked_Value_15 : Std.Element :=
+  Std.Element.mk size_of_v8_internal_LocalUnchecked_Value true (fun p => internal.LocalUnchecked_Value.LocalUnchecked_549 p) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun _ => pure ())
 
 end NodeProgram.Gen

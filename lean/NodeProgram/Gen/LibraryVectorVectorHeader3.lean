@@ -278,22 +278,6 @@ def std.vector_string_allocator.end_vector_62 (this : Ptr) : M Unit := do
 def std.vector_string_allocator.vector_273_61 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Vector.ofList (Tp := element_std_basic_string_char_char_traits_allocator_63) this a0
 
-/-- `std::vector::~vector`, __vector/vector.h:259 -/
-def std.vector_LocalUnchecked_allocator.end_vector_18 (this : Ptr) : M Unit := do
-  Std.Vector.finish (Tp := element_v8_internal_LocalUnchecked_Value_15) this
-
-/-- `std::vector::resize`, __vector/vector.h:1352 -/
-def std.vector_LocalUnchecked_allocator.resize_1352_8 (this : Ptr) (a0 : UInt64) : M Unit := do
-  Std.Vector.resize (Tp := element_v8_internal_LocalUnchecked_Value_15) this a0
-
-/-- `std::vector::operator[]`, __vector/vector.h:402 -/
-def std.vector_LocalUnchecked_allocator.operatorAt_402_11 (this : Ptr) (a0 : UInt64) : M Ptr := do
-  return (← Std.Vector.index (Tp := element_v8_internal_LocalUnchecked_Value_15) this a0)
-
-/-- `std::vector::vector`, __vector/vector.h:154 -/
-def std.vector_LocalUnchecked_allocator.vector_154_10 (this : Ptr) (a0 : UInt64) (a1 : Ptr) : M Unit := do
-  Std.Vector.ofCountWith (Tp := element_v8_internal_LocalUnchecked_Value_15) this a0 a1
-
 /-- `std::vector::vector`, __vector/vector.h:133 -/
 def std.vector_string_allocator.vector_133_63 (this : Ptr) : M Unit := do
   Std.Vector.empty (Tp := element_std_basic_string_char_char_traits_allocator_64) this

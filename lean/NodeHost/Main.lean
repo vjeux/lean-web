@@ -126,6 +126,7 @@ structure Sources where
   dependencies : System.FilePath
   library : System.FilePath
   configuration : System.FilePath
+deriving BEq
 
 /-- `deps_files` and `node_builtin_shareable_builtins` of `node.gyp`, without `deps/` in front. -/
 def dependencyFiles : List String := [
@@ -202,6 +203,8 @@ inductive Ended where
   | stopped (why : Ecma.Stop) (thread : Nat)
   | exited (code : Int)
   | outOfSteps (now : Now P S)
+  /-- It is about to ask for the path of `Asks.link`. -/
+  | reached (now : Now P S)
   | allWait
 
 /-- What a run needs beside the machine. -/
@@ -213,8 +216,10 @@ structure Asks where
   /-- Whether each call of C++ gets a line, and when the run began. -/
   isTraced : Bool := false
   began : Nat := 0
-  /-- What sees every state between two turns. -/
-  watch : Now P S → IO Unit := fun _ => pure ()
+  /-- A path that leads to another one, as a symbolic link does, and nobody outside has to have it. -/
+  link : Option (String × String) := none
+  /-- Whether the run stops before it asks for that path the first time, so that somebody can go on from there. -/
+  isToStop : Bool := false
 
 /-- How many steps a thread takes before the next one goes on. -/
 def turnSteps : Nat := 100000
@@ -244,9 +249,10 @@ inductive Turn where
   | stop (why : Ecma.Stop)
   | steps
   | waits (time : Option Nat)
+  | reached
   | cannot
 
-partial def turn (l : Asks P S) (last jumped k : Nat) (trees : Trees Js P.parser) (C : Cluster (H S)) (choices : List Choice) :
+partial def turn (l : Asks) (last jumped k : Nat) (trees : Trees Js P.parser) (C : Cluster (H S)) (choices : List Choice) :
     IO (Turn × Nat × Trees Js P.parser × Cluster (H S)) := do
   let all := C.agents
   match Cluster.config (agents S) C k with
@@ -270,7 +276,12 @@ partial def turn (l : Asks P S) (last jumped k : Nat) (trees : Trees Js P.parser
       | .time t =>
         let now := time C.steps jumped
         if t ≤ now then turn l last (jumped + reading) k trees C [.now now] else return (.waits (some t), jumped, trees, C)
-      | .ask n (.entry _ _ path) => turn l last jumped k trees C [.io n (← entryOutside path)]
+      | .ask n (.entry _ _ path) =>
+        if let some (own, to_) := l.link then
+          if path == own then
+            if l.isToStop then return (.reached, jumped, trees, C)
+            return ← turn l last jumped k trees C [.io n (.ok ("l777\n" ++ nameOutside to_).toUTF8)]
+        turn l last jumped k trees C [.io n (← entryOutside path)]
       | .ask n (.names _ path) => turn l last jumped k trees C [.io n (← namesOutside path)]
       | .source n file => turn l last jumped k trees C [.io n (← sourceOutside l.sources l.ids file)]
       | .measure n what count => turn l last jumped k trees C [.io n (measuredOutside S C what count)]
@@ -284,8 +295,7 @@ def earlier : Option Nat → Option Nat → Option Nat
   | some a, none => some a
   | none, b => b
 
-partial def takeTurns (l : Asks P S) (now : Now P S) : IO (Ended P S × Cluster (H S)) := do
-  l.watch now
+partial def takeTurns (l : Asks) (now : Now P S) : IO (Ended P S × Cluster (H S)) := do
   let { cluster := C, trees, jumped, turn := k, waiting, wake } := now
   let kernel := C.host.kept.inner.kernel
   if let some code := kernel.exited then return (.exited code, C)
@@ -306,6 +316,7 @@ partial def takeTurns (l : Asks P S) (now : Now P S) : IO (Ended P S × Cluster 
   let last := min l.budget (first + turnSteps)
   match ← turn P S l last jumped k trees C [] with
   | (.cannot, jumped, trees, C) => next trees jumped C (waiting + 1) wake
+  | (.reached, jumped, trees, C) => return (.reached { cluster := C, trees, jumped, turn := k }, C)
   | (.waits t, jumped, trees, C) => if C.steps > first then next trees jumped C 1 t else next trees jumped C (waiting + 1) (earlier wake t)
   | (.steps, jumped, trees, C) =>
     if C.steps ≥ l.budget then return (.outOfSteps { cluster := C, trees, jumped, turn := k, waiting := 0, wake := none }, C) else next trees jumped C 0 none
@@ -324,10 +335,11 @@ def Ended.show (C : Cluster (H S)) : Ended P S → String × Nat
   | .stopped why k => (showStop why, k)
   | .exited code => (s!"exit {code}", 0)
   | .outOfSteps now => ("out of steps", now.turn)
+  | .reached now => ("it has reached the link", now.turn)
   | .allWait => ("every thread waits", 0)
 
 /-- Runs on from a state, and says how it ended. -/
-def goOn (l : Asks P S) (now : Now P S) : IO UInt32 := do
+def goOn (l : Asks) (now : Now P S) : IO UInt32 := do
   let started ← IO.monoMsNow
   let (ended, C) ← takeTurns P S l now
   let (what, thread) := ended.show P S C
@@ -383,30 +395,61 @@ def started (P : Machine.Program) (arguments set ids : List String) (directory :
   let cluster ← begin P { arguments := arguments.map bytes, environment := environment.map bytes, directory, sources := ids }
   return { cluster }
 
-/-- The answer to a request of a suite: `{"library": …, "dependencies": …, "configuration": …, "directory": …, "arguments": […], "environment": […], "steps": …}`. The first three say where the files are that are
-a part of the program (`Sources`), and then comes a process: its directory, its arguments and some variables. It takes at most so many steps. The answer has the code with which the process ended and what it
-has written, `{"exit": 0, "stdout": …, "stderr": …, "steps": …}`, each a text, or a list of bytes when they are no UTF-8; or what it needs that isn't there yet. -/
-def answer (P : Machine.Program) (request : Protocol.Json) : Except String (IO Protocol.Json) := do
+/-- What a process is started from, all but what stands at the path of a link. Two with the same start are in the same state until they ask for that path: a step depends on the state and on what comes from outside. -/
+structure Beginning where
+  sources : Sources
+  arguments : List String
+  set : List String
+  directory : String
+  link : Option String
+deriving BEq
+
+/-- A start that is kept, and the state before the link is asked for. -/
+abbrev Kept? (P : Machine.Program) : Type := Option (Beginning × Now P (sides P))
+
+/-- The answer to a request of a suite: `{"library": …, "dependencies": …, "configuration": …, "directory": …, "arguments": […], "environment": […], "link": […], "steps": …}`. The first three say where the files are
+that are a part of the program (`Sources`), and then comes a process: its directory, its arguments and some variables. It takes at most so many steps. The answer has the code with which the process ended and
+what it has written, `{"exit": 0, "stdout": …, "stderr": …, "steps": …}`, each a text, or a list of bytes when they are no UTF-8; or what it needs that isn't there yet.
+
+`link` is a path and where that leads, when the process is to see a symbolic link that isn't outside. Nine steps of ten are Node's own start, the same whatever program it runs. So where several requests have the same start and
+name their programs by such a link, the state before it is asked for is kept, and the next one goes on from there. That is the same run: a run that comes to a state goes on as one that begins with it (`Host.Reaches.trans`). -/
+def answer (P : Machine.Program) (before : Kept? P) (request : Protocol.Json) : Except String (IO (Protocol.Json × Kept? P)) := do
   let strings (j : Protocol.Json) : Option (List String) := j.arr? >>= fun all => all.mapM (·.str?)
   let sources : Sources := ⟨← request.get "dependencies" (·.str?), ← request.get "library" (·.str?), ← request.get "configuration" (·.str?)⟩
   let arguments ← request.get "arguments" strings
   let set ← request.getD "environment" strings []
   let directory ← request.get "directory" (·.str?)
+  let link ← request.getD "link" (fun j => strings j >>= fun | [one, other] => some (some (ofBytes one.toUTF8, ofBytes other.toUTF8)) | _ => none) none
   let budget ← request.get "steps" (·.nat?)
-  request.only ["library", "dependencies", "configuration", "arguments", "environment", "directory", "steps"]
+  request.only ["library", "dependencies", "configuration", "arguments", "environment", "directory", "link", "steps"]
+  let own : Beginning := { sources, arguments, set, directory, link := link.map (·.1) }
   return do
     let S := sides P
     let ids ← sourceIds sources
-    match started P arguments set ids directory with
-    | .error why => return Protocol.unsupported (showStop why)
-    | .ok now =>
-      let (ended, C) ← takeTurns P S { budget, sources, ids := ids.toArray } now
+    let asks : Asks := { budget, sources, ids := ids.toArray, link }
+    let known := before.filter fun (one, _) => link.isSome && one == own
+    -- A state that is not needed any more goes before another one is made.
+    let begun : Except Protocol.Json (Now P S × Kept? P) ← match known with
+      | some (_, now) => pure (.ok (now, known))
+      | none => match started P arguments set ids directory with
+        | .error why => pure (.error (Protocol.unsupported (showStop why)))
+        | .ok now =>
+          if link.isNone then pure (.ok (now, none)) else
+          match ← takeTurns P S { asks with isToStop := true } now with
+          | (.reached now, _) => pure (.ok (now, some (own, now)))
+          -- It never asks for it, or not within so many steps: then it is run whole.
+          | _ => pure (.ok (now, none))
+    match begun with
+    | .error said => return (said, none)
+    | .ok (now, kept) =>
+      let (ended, C) ← takeTurns P S asks now
       let text (stream : Stream) : Protocol.Json := .ofBytes (written S C stream)
-      match ended with
-      | .exited code => return .obj [("exit", .num code), ("stdout", text .stdout), ("stderr", text .stderr), ("steps", .num C.steps)]
-      | .stopped (.unsupported what) _ => return Protocol.unsupported (Name.toString what)
-      | .outOfSteps _ => return Protocol.limit "steps"
-      | ended => return .obj [("broken", .str (ended.show P S C).1), ("stdout", text .stdout), ("stderr", text .stderr), ("steps", .num C.steps)]
+      let said := match ended with
+        | .exited code => .obj [("exit", .num code), ("stdout", text .stdout), ("stderr", text .stderr), ("steps", .num C.steps)]
+        | .stopped (.unsupported what) _ => Protocol.unsupported (Name.toString what)
+        | .outOfSteps _ => Protocol.limit "steps"
+        | ended => .obj [("broken", .str (ended.show P S C).1), ("stdout", text .stdout), ("stderr", text .stderr), ("steps", .num C.steps)]
+      return (said, kept)
 
 def usage : String :=
   "lean-web-node BUDGET [--external DIRECTORY] [--library DIRECTORY] [--set NAME=VALUE]… [--trace] ARGUMENT…, or lean-web-node for requests on its input, a line for each"
@@ -416,7 +459,7 @@ def run (args : List String) : IO UInt32 := do
   let P ← match program? with
     | .ok P => pure P
     | .error why => IO.eprintln why; return 2
-  if args.isEmpty then return ← Protocol.serve (answer P)
+  if args.isEmpty then return ← Protocol.serveFrom (none : Kept? P) (answer P)
   let some budget := args.head?.bind String.toNat? | IO.eprintln usage; return 2
   let o := ({} : Options).read args.tail
   let sources ← o.sources

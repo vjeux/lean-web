@@ -118,7 +118,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_4998 (outside : Outside) (through
   filesystem.path.end_path t25
   let t29 : Bool ← std.error_code.operator_bool error -- :5001
   if t29 then
-    unnamed.CpError.Std result error dest_str -- :5002
+    unnamed.CpError.Std outside result error dest_str -- :5002
     filesystem.path.end_path symlink_target
     std.basic_string_char_char_traits_allocator.end_basic_string dest_str
     filesystem.path.end_path dest_file_path
@@ -143,7 +143,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_4992 (outside : Outside) (through
     std.filesystem.copy_symlink outside t23 dest_file_path error
     let t24 : Bool ← std.error_code.operator_bool error -- :4995
     if t24 then
-      unnamed.CpError.Std result error dest_str -- :4996
+      unnamed.CpError.Std outside result error dest_str -- :4996
       std.basic_string_char_char_traits_allocator.end_basic_string dest_str
       filesystem.path.end_path dest_file_path
       filesystem.directory_iterator.end_directory_iterator through end_'
@@ -165,7 +165,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_5097 (outside : Outside) (through
   if t83 then
     let t84 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :5099
     node.ConvertPathToUTF8 t84 dest_file_path
-    unnamed.CpError.Std result error t84
+    unnamed.CpError.Std outside result error t84
     std.basic_string_char_char_traits_allocator.end_basic_string t84
     filesystem.path.end_path entry_dir_path
     std.basic_string_char_char_traits_allocator.end_basic_string dest_str
@@ -179,7 +179,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_5097 (outside : Outside) (through
     if t86 then
       let t87 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :5104
       node.ConvertPathToUTF8 t87 dest_file_path
-      unnamed.CpError.Std result error t87
+      unnamed.CpError.Std outside result error t87
       std.basic_string_char_char_traits_allocator.end_basic_string t87
       filesystem.path.end_path entry_dir_path
       std.basic_string_char_char_traits_allocator.end_basic_string dest_str
@@ -205,7 +205,7 @@ def unnamed.CopyDirRecursive.operatorCall.part_5094 (outside : Outside) (through
     if t90 then
       let t91 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :5110
       node.ConvertPathToUTF8 t91 dest_file_path
-      unnamed.CpError.Std result error t91
+      unnamed.CpError.Std outside result error t91
       std.basic_string_char_char_traits_allocator.end_basic_string t91
       filesystem.path.end_path entry_dir_path
       std.basic_string_char_char_traits_allocator.end_basic_string dest_str

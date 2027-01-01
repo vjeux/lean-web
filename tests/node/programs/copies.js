@@ -1,0 +1,38 @@
+// What `fs` does with `std::filesystem`: copies and removes whole directories, with the options and the errors of both.
+const fs = require('fs'), path = require('path'), os = require('os');
+const root = fs.mkdtempSync ? path.join('/tmp', `lean-web-copies-${process.pid}`) : '';
+const at = (...names) => path.join(root, ...names);
+const said = (what) => { try { const v = what(); return v === undefined ? 'done' : v; } catch (e) { return `${e.code}: ${e.message.replaceAll(root, '~')}`; } };
+const tree = (d, before = '') => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((e) => {
+  const own = before + e.name, p = path.join(d, e.name);
+  if (e.isSymbolicLink()) return [`${own} -> ${fs.readlinkSync(p).replaceAll(root, '~')}`];
+  return e.isDirectory() ? [`${own}/`, ...tree(p, `${own}/`)] : [`${own} ${fs.readFileSync(p, 'utf8')} ${(fs.statSync(p).mode & 0o777).toString(8)}`];
+});
+fs.rmSync(root, { recursive: true, force: true });
+fs.mkdirSync(at('from', 'inner', 'deep'), { recursive: true });
+fs.writeFileSync(at('from', 'a'), 'one');
+fs.writeFileSync(at('from', 'inner', 'b'), 'two', { mode: 0o640 });
+fs.writeFileSync(at('from', 'inner', 'deep', 'c'), '');
+fs.symlinkSync('a', at('from', 'link'));
+fs.symlinkSync(at('from', 'inner'), at('from', 'whole'));
+fs.symlinkSync('nowhere', at('from', 'lost'));
+console.log(said(() => fs.cpSync(at('from'), at('to'))));
+console.log(said(() => fs.cpSync(at('from'), at('to'), { recursive: true })), tree(at('to')));
+fs.writeFileSync(at('from', 'a'), 'new');
+console.log(said(() => fs.cpSync(at('from', 'a'), at('to', 'a'), { force: false })), fs.readFileSync(at('to', 'a'), 'utf8'));
+console.log(said(() => fs.cpSync(at('from', 'a'), at('to', 'a'), { force: false, errorOnExist: true })));
+console.log(said(() => fs.cpSync(at('from', 'a'), at('to', 'a'))), fs.readFileSync(at('to', 'a'), 'utf8'));
+console.log(said(() => fs.cpSync(at('from', 'a'), at('from', 'a'))));
+console.log(said(() => fs.cpSync(at('from'), at('from', 'inner', 'again'), { recursive: true })));
+console.log(said(() => fs.cpSync(at('from'), at('to', 'a'), { recursive: true })));
+console.log(said(() => fs.cpSync(at('from', 'a'), at('to', 'inner'))));
+console.log(said(() => fs.cpSync(at('nothing'), at('to', 'x'))));
+console.log(said(() => fs.cpSync(at('from', 'inner'), at('new', 'far', 'away'), { recursive: true, dereference: true })), tree(at('new')));
+console.log(said(() => fs.rmSync(at('from', 'inner'))), said(() => fs.rmSync(at('nothing'))), said(() => fs.rmSync(at('nothing'), { force: true })));
+console.log(said(() => fs.rmSync(at('from', 'link'))), said(() => fs.rmSync(at('from', 'whole'))), tree(at('from')));
+console.log(said(() => fs.rmSync(at('to'), { recursive: true })), fs.existsSync(at('to')), fs.existsSync(at('from', 'inner', 'b')));
+fs.utimesSync(at('from', 'a'), 1000, 2000.5);
+const { atimeMs, mtimeMs } = fs.statSync(at('from', 'a'));
+console.log(atimeMs, mtimeMs);
+fs.rmSync(root, { recursive: true });
+console.log(fs.existsSync(root), os.EOL === '\n');

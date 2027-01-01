@@ -2,11 +2,6 @@
 # These stop where they are called, each with why:
 std::basic_regex::__parse: a base of Whole('Int32')
 std::regex_replace: the constructor `void (std::__wrap_iter<const char *>, std::__wrap_iter<const char *>, const regex_type &, regex_constants::match_flag_type)` of `__wrap_iter`
-std::error_code::message: `error_code::message()` by hand
-std::filesystem::directory_entry::__get_ft: the type `__int128`
-std::filesystem::directory_entry::__get_status: the type `__int128`
-std::filesystem::directory_entry::__get_sym_ft: the type `__int128`
-std::filesystem::directory_entry::path: the type `__int128`
 # These come from outside, by their names in `OutsideCpp`:
 __cxxabiv1::__cxa_demangle: cxxabiv1_cxa_demangle
 cerr: place_of_cerr

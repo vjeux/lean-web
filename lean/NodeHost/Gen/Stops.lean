@@ -178,11 +178,13 @@ structure GivenC where
   fgets : Ptr → Int32 → Ptr → M Ptr
   fopen : Ptr → Ptr → M Ptr
   fprintf : Ptr → Ptr → Ptr → M Int32
+  freeifaddrs : Ptr → M Unit
   fscanf : Ptr → Ptr → Ptr → M Int32
   fstat : Int32 → Ptr → M Int32
   fstat_2 : Int32 → Ptr → M Int32
   fsync : Int32 → M Int32
   ftruncate : Int32 → Int64 → M Int32
+  futimens : Int32 → Ptr → M Int32
   fwrite : Ptr → UInt64 → UInt64 → Ptr → M UInt64
   getauxval : UInt64 → M UInt64
   getcwd : Ptr → UInt64 → M Ptr
@@ -192,6 +194,7 @@ structure GivenC where
   getgid : M UInt32
   getgroups : Int32 → Ptr → M Int32
   gethostname : Ptr → UInt64 → M Int32
+  getifaddrs : Ptr → M Int32
   getpagesize : M Int32
   getpid : M Int32
   getppid : M Int32
@@ -216,6 +219,7 @@ structure GivenC where
   open_ : Ptr → Int32 → Ptr → M Int32
   open__2 : Ptr → Int32 → Ptr → M Int32
   opendir : Ptr → M Ptr
+  pathconf : Ptr → Int32 → M Int64
   pipe2 : Ptr → Int32 → M Int32
   place_of_environ : M Ptr
   place_of_in6addr_any : M Ptr
@@ -300,6 +304,7 @@ structure GivenC where
   uname : Ptr → M Int32
   unlink : Ptr → M Int32
   unsetenv : Ptr → M Int32
+  utimensat : Int32 → Ptr → Ptr → Int32 → M Int32
   write_ : Int32 → Ptr → UInt64 → M Int64
   writev : Int32 → Ptr → Int32 → M Int64
 
@@ -351,14 +356,14 @@ def c (there : GivenC) : NodeProgram.Gen.OutsideC where
   fork := missing "fork"
   fprintf := there.fprintf
   freeaddrinfo := fun _ => missing "freeaddrinfo"
-  freeifaddrs := fun _ => missing "freeifaddrs"
+  freeifaddrs := there.freeifaddrs
   fscanf := there.fscanf
   fstat := there.fstat
   fstat_2 := there.fstat_2
   fstatfs := fun _ _ => missing "fstatfs"
   fsync := there.fsync
   ftruncate := there.ftruncate
-  futimens := fun _ _ => missing "futimens"
+  futimens := there.futimens
   fwrite := there.fwrite
   getaddrinfo := fun _ _ _ _ => missing "getaddrinfo"
   getauxval := there.getauxval
@@ -370,7 +375,7 @@ def c (there : GivenC) : NodeProgram.Gen.OutsideC where
   getgrnam_r := fun _ _ _ _ _ => missing "getgrnam_r"
   getgroups := there.getgroups
   gethostname := there.gethostname
-  getifaddrs := fun _ => missing "getifaddrs"
+  getifaddrs := there.getifaddrs
   getnameinfo := fun _ _ _ _ _ _ _ => missing "getnameinfo"
   getpagesize := there.getpagesize
   getpeername := fun _ _ _ => missing "getpeername"
@@ -421,7 +426,7 @@ def c (there : GivenC) : NodeProgram.Gen.OutsideC where
   open_ := there.open_
   open__2 := there.open__2
   opendir := there.opendir
-  pathconf := fun _ _ => missing "pathconf"
+  pathconf := there.pathconf
   perror := fun _ => missing "perror"
   pipe2 := there.pipe2
   place_of_environ := there.place_of_environ
@@ -530,7 +535,7 @@ def c (there : GivenC) : NodeProgram.Gen.OutsideC where
   uname := there.uname
   unlink := there.unlink
   unsetenv := there.unsetenv
-  utimensat := fun _ _ _ _ => missing "utimensat"
+  utimensat := there.utimensat
   waitpid := fun _ _ _ => missing "waitpid"
   write_ := there.write_
   writev := there.writev
@@ -573,28 +578,50 @@ def cares : NodeProgram.Gen.OutsideCares where
   ares_set_servers_ports := fun _ _ => missing "ares_set_servers_ports"
   ares_strerror := fun _ => missing "ares_strerror"
 
-def cpp : NodeProgram.Gen.OutsideCpp where
+/-- What of `cpp` is there. -/
+structure GivenCpp where
+  std_filesystem_absolute : Ptr → Ptr → Ptr → M Unit
+  std_filesystem_copy_file : Ptr → Ptr → UInt16 → Ptr → M Bool
+  std_filesystem_copy_symlink : Ptr → Ptr → Ptr → M Unit
+  std_filesystem_create_directories : Ptr → Ptr → M Bool
+  std_filesystem_create_directory : Ptr → Ptr → M Bool
+  std_filesystem_create_directory_symlink : Ptr → Ptr → Ptr → M Unit
+  std_filesystem_create_symlink : Ptr → Ptr → Ptr → M Unit
+  std_filesystem_current_path : Ptr → Ptr → M Unit
+  std_filesystem_directory_iterator_dereference : Ptr → M Ptr
+  std_filesystem_directory_iterator_directory_iterator : Ptr → Ptr → Ptr → UInt8 → M Unit
+  std_filesystem_directory_iterator_increment : Ptr → Ptr → M Ptr
+  std_filesystem_equivalent : Ptr → Ptr → Ptr → M Bool
+  std_filesystem_permissions : Ptr → UInt32 → UInt8 → Ptr → M Unit
+  std_filesystem_read_symlink : Ptr → Ptr → Ptr → M Unit
+  std_filesystem_remove : Ptr → Ptr → M Bool
+  std_filesystem_remove_all : Ptr → Ptr → M UInt64
+  std_filesystem_status : Ptr → Ptr → Ptr → M Unit
+  std_filesystem_symlink_status : Ptr → Ptr → Ptr → M Unit
+  std_filesystem_weakly_canonical : Ptr → Ptr → Ptr → M Unit
+
+def cpp (there : GivenCpp) : NodeProgram.Gen.OutsideCpp where
   cxxabiv1_cxa_demangle := fun _ _ _ _ => missing "__cxxabiv1::__cxa_demangle"
   place_of_cerr := missing "cerr"
-  std_filesystem_absolute := fun _ _ _ => missing "std::filesystem::__absolute"
-  std_filesystem_copy_file := fun _ _ _ _ => missing "std::filesystem::__copy_file"
-  std_filesystem_copy_symlink := fun _ _ _ => missing "std::filesystem::__copy_symlink"
-  std_filesystem_create_directories := fun _ _ => missing "std::filesystem::__create_directories"
-  std_filesystem_create_directory := fun _ _ => missing "std::filesystem::__create_directory"
-  std_filesystem_create_directory_symlink := fun _ _ _ => missing "std::filesystem::__create_directory_symlink"
-  std_filesystem_create_symlink := fun _ _ _ => missing "std::filesystem::__create_symlink"
-  std_filesystem_current_path := fun _ _ => missing "std::filesystem::__current_path"
-  std_filesystem_directory_iterator_dereference := fun _ => missing "std::filesystem::directory_iterator::__dereference"
-  std_filesystem_directory_iterator_directory_iterator := fun _ _ _ _ => missing "std::filesystem::directory_iterator::directory_iterator"
-  std_filesystem_directory_iterator_increment := fun _ _ => missing "std::filesystem::directory_iterator::__increment"
-  std_filesystem_equivalent := fun _ _ _ => missing "std::filesystem::__equivalent"
-  std_filesystem_permissions := fun _ _ _ _ => missing "std::filesystem::__permissions"
-  std_filesystem_read_symlink := fun _ _ _ => missing "std::filesystem::__read_symlink"
-  std_filesystem_remove := fun _ _ => missing "std::filesystem::__remove"
-  std_filesystem_remove_all := fun _ _ => missing "std::filesystem::__remove_all"
-  std_filesystem_status := fun _ _ _ => missing "std::filesystem::__status"
-  std_filesystem_symlink_status := fun _ _ _ => missing "std::filesystem::__symlink_status"
-  std_filesystem_weakly_canonical := fun _ _ _ => missing "std::filesystem::__weakly_canonical"
+  std_filesystem_absolute := there.std_filesystem_absolute
+  std_filesystem_copy_file := there.std_filesystem_copy_file
+  std_filesystem_copy_symlink := there.std_filesystem_copy_symlink
+  std_filesystem_create_directories := there.std_filesystem_create_directories
+  std_filesystem_create_directory := there.std_filesystem_create_directory
+  std_filesystem_create_directory_symlink := there.std_filesystem_create_directory_symlink
+  std_filesystem_create_symlink := there.std_filesystem_create_symlink
+  std_filesystem_current_path := there.std_filesystem_current_path
+  std_filesystem_directory_iterator_dereference := there.std_filesystem_directory_iterator_dereference
+  std_filesystem_directory_iterator_directory_iterator := there.std_filesystem_directory_iterator_directory_iterator
+  std_filesystem_directory_iterator_increment := there.std_filesystem_directory_iterator_increment
+  std_filesystem_equivalent := there.std_filesystem_equivalent
+  std_filesystem_permissions := there.std_filesystem_permissions
+  std_filesystem_read_symlink := there.std_filesystem_read_symlink
+  std_filesystem_remove := there.std_filesystem_remove
+  std_filesystem_remove_all := there.std_filesystem_remove_all
+  std_filesystem_status := there.std_filesystem_status
+  std_filesystem_symlink_status := there.std_filesystem_symlink_status
+  std_filesystem_weakly_canonical := there.std_filesystem_weakly_canonical
   std_locale_end_locale := fun _ => missing "std::locale::~locale"
   std_locale_locale := fun _ => missing "std::locale::locale"
   std_locale_use_facet := fun _ _ => missing "std::locale::use_facet"
@@ -700,6 +727,9 @@ structure GivenIcu where
   U_FAILURE : Int32 → M Int8
   U_SUCCESS : Int32 → M Int8
   icu_78_TimeZone_getTZDataVersion : Ptr → M Ptr
+  u_charType_78 : Int32 → M Int8
+  u_getIntPropertyValue_78 : Int32 → Int32 → M Int32
+  u_hasBinaryProperty_78 : Int32 → Int32 → M Int8
   u_init_78 : Ptr → M Unit
   u_versionToString_78 : Ptr → Ptr → M Unit
   ulocdata_getCLDRVersion_78 : Ptr → Ptr → M Unit
@@ -709,10 +739,10 @@ def icu (there : GivenIcu) : NodeProgram.Gen.OutsideIcu where
   U_FAILURE := there.U_FAILURE
   U_SUCCESS := there.U_SUCCESS
   icu_78_TimeZone_getTZDataVersion := there.icu_78_TimeZone_getTZDataVersion
-  u_charType_78 := fun _ => missing "u_charType_78"
+  u_charType_78 := there.u_charType_78
   u_errorName_78 := fun _ => missing "u_errorName_78"
-  u_getIntPropertyValue_78 := fun _ _ => missing "u_getIntPropertyValue_78"
-  u_hasBinaryProperty_78 := fun _ _ => missing "u_hasBinaryProperty_78"
+  u_getIntPropertyValue_78 := there.u_getIntPropertyValue_78
+  u_hasBinaryProperty_78 := there.u_hasBinaryProperty_78
   u_init_78 := there.u_init_78
   u_setDataDirectory_78 := fun _ => missing "u_setDataDirectory_78"
   u_versionToString_78 := there.u_versionToString_78
@@ -940,13 +970,47 @@ structure GivenOpenssl where
   OPENSSL_cleanse : Ptr → UInt64 → M Unit
   OPENSSL_init_crypto : UInt64 → Ptr → M Int32
   OPENSSL_init_ssl : UInt64 → Ptr → M Int32
+  OPENSSL_sk_delete : Ptr → Int32 → M Ptr
+  OPENSSL_sk_new_null : M Ptr
   OPENSSL_sk_num : Ptr → M Int32
+  OPENSSL_sk_pop : Ptr → M Ptr
+  OPENSSL_sk_pop_free : Ptr → Ptr → M Unit
+  OPENSSL_sk_push : Ptr → Ptr → M Int32
+  OPENSSL_sk_value : Ptr → Int32 → M Ptr
   OSSL_INDICATOR_set_callback : Ptr → Ptr → M Unit
+  OSSL_PROVIDER_add_conf_parameter : Ptr → Ptr → Ptr → M Int32
+  OSSL_PROVIDER_available : Ptr → Ptr → M Int32
+  OSSL_PROVIDER_do_all : Ptr → Ptr → Ptr → M Int32
   OpenSSL_version : Int32 → M Ptr
   RAND_bytes_ex : Ptr → Ptr → UInt64 → UInt32 → M Int32
   RAND_poll : M Int32
   RAND_status : M Int32
   SSL_COMP_get_compression_methods : M Ptr
+  ossl_check_ACCESS_DESCRIPTION_freefunc_type : Ptr → M Ptr
+  ossl_check_ACCESS_DESCRIPTION_sk_type : Ptr → M Ptr
+  ossl_check_ASN1_OBJECT_freefunc_type : Ptr → M Ptr
+  ossl_check_ASN1_OBJECT_sk_type : Ptr → M Ptr
+  ossl_check_ASN1_TYPE_freefunc_type : Ptr → M Ptr
+  ossl_check_ASN1_TYPE_sk_type : Ptr → M Ptr
+  ossl_check_GENERAL_NAME_freefunc_type : Ptr → M Ptr
+  ossl_check_GENERAL_NAME_sk_type : Ptr → M Ptr
+  ossl_check_SSL_COMP_sk_type : Ptr → M Ptr
+  ossl_check_X509_CRL_sk_type : Ptr → M Ptr
+  ossl_check_X509_CRL_type : Ptr → M Ptr
+  ossl_check_X509_OBJECT_freefunc_type : Ptr → M Ptr
+  ossl_check_X509_OBJECT_sk_type : Ptr → M Ptr
+  ossl_check_X509_compfunc_type : Ptr → M Ptr
+  ossl_check_X509_freefunc_type : Ptr → M Ptr
+  ossl_check_X509_sk_type : Ptr → M Ptr
+  ossl_check_X509_type : Ptr → M Ptr
+  ossl_check_const_ACCESS_DESCRIPTION_sk_type : Ptr → M Ptr
+  ossl_check_const_ASN1_OBJECT_sk_type : Ptr → M Ptr
+  ossl_check_const_ASN1_TYPE_sk_type : Ptr → M Ptr
+  ossl_check_const_GENERAL_NAME_sk_type : Ptr → M Ptr
+  ossl_check_const_SSL_CIPHER_sk_type : Ptr → M Ptr
+  ossl_check_const_SSL_COMP_sk_type : Ptr → M Ptr
+  ossl_check_const_X509_OBJECT_sk_type : Ptr → M Ptr
+  ossl_check_const_X509_sk_type : Ptr → M Ptr
 
 def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   ACCESS_DESCRIPTION_free := fun _ => missing "ACCESS_DESCRIPTION_free"
@@ -1295,14 +1359,14 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   OPENSSL_cleanse := there.OPENSSL_cleanse
   OPENSSL_init_crypto := there.OPENSSL_init_crypto
   OPENSSL_init_ssl := there.OPENSSL_init_ssl
-  OPENSSL_sk_delete := fun _ _ => missing "OPENSSL_sk_delete"
+  OPENSSL_sk_delete := there.OPENSSL_sk_delete
   OPENSSL_sk_new := fun _ => missing "OPENSSL_sk_new"
-  OPENSSL_sk_new_null := missing "OPENSSL_sk_new_null"
+  OPENSSL_sk_new_null := there.OPENSSL_sk_new_null
   OPENSSL_sk_num := there.OPENSSL_sk_num
-  OPENSSL_sk_pop := fun _ => missing "OPENSSL_sk_pop"
-  OPENSSL_sk_pop_free := fun _ _ => missing "OPENSSL_sk_pop_free"
-  OPENSSL_sk_push := fun _ _ => missing "OPENSSL_sk_push"
-  OPENSSL_sk_value := fun _ _ => missing "OPENSSL_sk_value"
+  OPENSSL_sk_pop := there.OPENSSL_sk_pop
+  OPENSSL_sk_pop_free := there.OPENSSL_sk_pop_free
+  OPENSSL_sk_push := there.OPENSSL_sk_push
+  OPENSSL_sk_value := there.OPENSSL_sk_value
   OSSL_DECODER_CTX_add_decoder := fun _ _ => missing "OSSL_DECODER_CTX_add_decoder"
   OSSL_DECODER_CTX_free := fun _ => missing "OSSL_DECODER_CTX_free"
   OSSL_DECODER_CTX_get_construct := fun _ => missing "OSSL_DECODER_CTX_get_construct"
@@ -1344,9 +1408,9 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   OSSL_PARAM_free := fun _ => missing "OSSL_PARAM_free"
   OSSL_PARAM_locate_const := fun _ _ => missing "OSSL_PARAM_locate_const"
   OSSL_PARAM_modified := fun _ => missing "OSSL_PARAM_modified"
-  OSSL_PROVIDER_add_conf_parameter := fun _ _ _ => missing "OSSL_PROVIDER_add_conf_parameter"
-  OSSL_PROVIDER_available := fun _ _ => missing "OSSL_PROVIDER_available"
-  OSSL_PROVIDER_do_all := fun _ _ _ => missing "OSSL_PROVIDER_do_all"
+  OSSL_PROVIDER_add_conf_parameter := there.OSSL_PROVIDER_add_conf_parameter
+  OSSL_PROVIDER_available := there.OSSL_PROVIDER_available
+  OSSL_PROVIDER_do_all := there.OSSL_PROVIDER_do_all
   OSSL_PROVIDER_load := fun _ _ => missing "OSSL_PROVIDER_load"
   OSSL_PROVIDER_self_test := fun _ => missing "OSSL_PROVIDER_self_test"
   OSSL_PROVIDER_unload := fun _ => missing "OSSL_PROVIDER_unload"
@@ -1586,31 +1650,31 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   i2d_X509_PUBKEY := fun _ _ => missing "i2d_X509_PUBKEY"
   i2d_X509_PUBKEY_bio := fun _ _ => missing "i2d_X509_PUBKEY_bio"
   i2d_X509_bio := fun _ _ => missing "i2d_X509_bio"
-  ossl_check_ACCESS_DESCRIPTION_freefunc_type := fun _ => missing "ossl_check_ACCESS_DESCRIPTION_freefunc_type"
-  ossl_check_ACCESS_DESCRIPTION_sk_type := fun _ => missing "ossl_check_ACCESS_DESCRIPTION_sk_type"
-  ossl_check_ASN1_OBJECT_freefunc_type := fun _ => missing "ossl_check_ASN1_OBJECT_freefunc_type"
-  ossl_check_ASN1_OBJECT_sk_type := fun _ => missing "ossl_check_ASN1_OBJECT_sk_type"
-  ossl_check_ASN1_TYPE_freefunc_type := fun _ => missing "ossl_check_ASN1_TYPE_freefunc_type"
-  ossl_check_ASN1_TYPE_sk_type := fun _ => missing "ossl_check_ASN1_TYPE_sk_type"
-  ossl_check_GENERAL_NAME_freefunc_type := fun _ => missing "ossl_check_GENERAL_NAME_freefunc_type"
-  ossl_check_GENERAL_NAME_sk_type := fun _ => missing "ossl_check_GENERAL_NAME_sk_type"
-  ossl_check_SSL_COMP_sk_type := fun _ => missing "ossl_check_SSL_COMP_sk_type"
-  ossl_check_X509_CRL_sk_type := fun _ => missing "ossl_check_X509_CRL_sk_type"
-  ossl_check_X509_CRL_type := fun _ => missing "ossl_check_X509_CRL_type"
-  ossl_check_X509_OBJECT_freefunc_type := fun _ => missing "ossl_check_X509_OBJECT_freefunc_type"
-  ossl_check_X509_OBJECT_sk_type := fun _ => missing "ossl_check_X509_OBJECT_sk_type"
-  ossl_check_X509_compfunc_type := fun _ => missing "ossl_check_X509_compfunc_type"
-  ossl_check_X509_freefunc_type := fun _ => missing "ossl_check_X509_freefunc_type"
-  ossl_check_X509_sk_type := fun _ => missing "ossl_check_X509_sk_type"
-  ossl_check_X509_type := fun _ => missing "ossl_check_X509_type"
-  ossl_check_const_ACCESS_DESCRIPTION_sk_type := fun _ => missing "ossl_check_const_ACCESS_DESCRIPTION_sk_type"
-  ossl_check_const_ASN1_OBJECT_sk_type := fun _ => missing "ossl_check_const_ASN1_OBJECT_sk_type"
-  ossl_check_const_ASN1_TYPE_sk_type := fun _ => missing "ossl_check_const_ASN1_TYPE_sk_type"
-  ossl_check_const_GENERAL_NAME_sk_type := fun _ => missing "ossl_check_const_GENERAL_NAME_sk_type"
-  ossl_check_const_SSL_CIPHER_sk_type := fun _ => missing "ossl_check_const_SSL_CIPHER_sk_type"
-  ossl_check_const_SSL_COMP_sk_type := fun _ => missing "ossl_check_const_SSL_COMP_sk_type"
-  ossl_check_const_X509_OBJECT_sk_type := fun _ => missing "ossl_check_const_X509_OBJECT_sk_type"
-  ossl_check_const_X509_sk_type := fun _ => missing "ossl_check_const_X509_sk_type"
+  ossl_check_ACCESS_DESCRIPTION_freefunc_type := there.ossl_check_ACCESS_DESCRIPTION_freefunc_type
+  ossl_check_ACCESS_DESCRIPTION_sk_type := there.ossl_check_ACCESS_DESCRIPTION_sk_type
+  ossl_check_ASN1_OBJECT_freefunc_type := there.ossl_check_ASN1_OBJECT_freefunc_type
+  ossl_check_ASN1_OBJECT_sk_type := there.ossl_check_ASN1_OBJECT_sk_type
+  ossl_check_ASN1_TYPE_freefunc_type := there.ossl_check_ASN1_TYPE_freefunc_type
+  ossl_check_ASN1_TYPE_sk_type := there.ossl_check_ASN1_TYPE_sk_type
+  ossl_check_GENERAL_NAME_freefunc_type := there.ossl_check_GENERAL_NAME_freefunc_type
+  ossl_check_GENERAL_NAME_sk_type := there.ossl_check_GENERAL_NAME_sk_type
+  ossl_check_SSL_COMP_sk_type := there.ossl_check_SSL_COMP_sk_type
+  ossl_check_X509_CRL_sk_type := there.ossl_check_X509_CRL_sk_type
+  ossl_check_X509_CRL_type := there.ossl_check_X509_CRL_type
+  ossl_check_X509_OBJECT_freefunc_type := there.ossl_check_X509_OBJECT_freefunc_type
+  ossl_check_X509_OBJECT_sk_type := there.ossl_check_X509_OBJECT_sk_type
+  ossl_check_X509_compfunc_type := there.ossl_check_X509_compfunc_type
+  ossl_check_X509_freefunc_type := there.ossl_check_X509_freefunc_type
+  ossl_check_X509_sk_type := there.ossl_check_X509_sk_type
+  ossl_check_X509_type := there.ossl_check_X509_type
+  ossl_check_const_ACCESS_DESCRIPTION_sk_type := there.ossl_check_const_ACCESS_DESCRIPTION_sk_type
+  ossl_check_const_ASN1_OBJECT_sk_type := there.ossl_check_const_ASN1_OBJECT_sk_type
+  ossl_check_const_ASN1_TYPE_sk_type := there.ossl_check_const_ASN1_TYPE_sk_type
+  ossl_check_const_GENERAL_NAME_sk_type := there.ossl_check_const_GENERAL_NAME_sk_type
+  ossl_check_const_SSL_CIPHER_sk_type := there.ossl_check_const_SSL_CIPHER_sk_type
+  ossl_check_const_SSL_COMP_sk_type := there.ossl_check_const_SSL_COMP_sk_type
+  ossl_check_const_X509_OBJECT_sk_type := there.ossl_check_const_X509_OBJECT_sk_type
+  ossl_check_const_X509_sk_type := there.ossl_check_const_X509_sk_type
 
 /-- What of `simdjson` is there. -/
 structure GivenSimdjson where

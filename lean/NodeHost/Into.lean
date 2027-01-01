@@ -77,6 +77,10 @@ def indexOf? : Val → Option UInt32
 section
 variable (outside : Outside) (through : Through)
 
+/-- What a `v8::Maybe` has, whose value stands behind its truth value at the place that its size asks for, or ~empty~. -/
+def maybe (size : Nat) (place : Ptr) (read : Ptr → M Val) : M Val := do
+  if ← load Bool place then read (place +ₚ size) else return .enum n%"empty"
+
 /-- `v8::Intercepted` and the value of the frame, as a List. -/
 def intercepted (frame : Ptr) (answer : UInt32) : M Val := do newList [.math (.int answer.toNat), ← given frame]
 
@@ -99,8 +103,34 @@ def callInto (main : M Int32) (kind : Name) (args : List Val) : M Val := do
       if is n%"nothing" then
         through.byPointer__Unit f
         return unused
+      -- The virtual functions of a `v8::ValueSerializer::Delegate` or a `v8::ValueDeserializer::Delegate`: `f` is the object.
+      if is n%"HasCustomHostObject" then
+        return .bool (← through.virtual_ZN2v815ValueSerializer8Delegate19HasCustomHostObjectEPNS_7IsolateE f (← currentIsolate))
+      if is n%"ReadHostObject" then
+        let result ← alloc 8
+        through.virtual_ZN2v817ValueDeserializer8Delegate14ReadHostObjectEPNS_7IsolateE result f (← currentIsolate)
+        return ← atLocal result
       broken s!"a call of C++ of the kind {Name.toString kind}"
     | [a] =>
+      if is n%"IsHostObject" then
+        let result ← alloc 2
+        through.virtual_ZN2v815ValueSerializer8Delegate12IsHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE result f (← currentIsolate) (← localWith a)
+        return ← maybe 1 result fun p => return .bool (← load Bool p)
+      if is n%"WriteHostObject" then
+        let result ← alloc 2
+        through.virtual_ZN2v815ValueSerializer8Delegate15WriteHostObjectEPNS_7IsolateENS_5LocalINS_6ObjectEEE result f (← currentIsolate) (← localWith a)
+        return ← maybe 1 result fun p => return .bool (← load Bool p)
+      if is n%"GetSharedArrayBufferId" then
+        let result ← alloc 8
+        through.virtual_ZN2v815ValueSerializer8Delegate22GetSharedArrayBufferIdEPNS_7IsolateENS_5LocalINS_17SharedArrayBufferEEE result f (← currentIsolate) (← localWith a)
+        return ← maybe 4 result fun p => return .math (.int (← load UInt32 p).toNat)
+      if is n%"ThrowDataCloneError" then
+        through.virtual_ZN2v815ValueSerializer8Delegate19ThrowDataCloneErrorENS_5LocalINS_6StringEEE f (← localWith a)
+        return unused
+      if is n%"GetSharedArrayBufferFromId" then
+        let result ← alloc 8
+        through.virtual_ZN2v817ValueDeserializer8Delegate26GetSharedArrayBufferFromIdEPNS_7IsolateEj result f (← currentIsolate) (← whole a)
+        return ← atLocal result
       if is n%"function" then
         let frame ← functionFrame (← infoOf a)
         -- The object is one word: where the words of the frame are.

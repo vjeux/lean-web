@@ -56,7 +56,7 @@ brotli.BrotliEncoderDestroyInstance	BrotliEncoderDestroyInstance
 brotli.BrotliEncoderDestroyPreparedDictionary	BrotliEncoderDestroyPreparedDictionary
 brotli.BrotliEncoderPrepareDictionary	BrotliEncoderPrepareDictionary
 brotli.BrotliEncoderSetParameter	BrotliEncoderSetParameter
-# c: 146 of 230
+# c: 149 of 230
 c.accept4	accept4
 c.backtrace	backtrace
 c.bind	bind
@@ -76,13 +76,10 @@ c.fcntl_2	fcntl with the command
 c.fork	fork
 c.fprintf	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 c.freeaddrinfo	freeaddrinfo
-c.freeifaddrs	freeifaddrs
 c.fscanf	a conversion of scanf	scanf of a float
 c.fstatfs	fstatfs
-c.futimens	futimens
 c.getaddrinfo	getaddrinfo
 c.getgrnam_r	getgrnam_r
-c.getifaddrs	getifaddrs
 c.getnameinfo	getnameinfo
 c.getpeername	getpeername
 c.getpriority	getpriority
@@ -110,7 +107,7 @@ c.mmap	mmap
 c.msync	msync
 c.munmap	munmap
 c.nanosleep	nanosleep
-c.pathconf	pathconf
+c.pathconf	pathconf with the name 
 c.perror	perror
 c.pow	pow
 c.printf	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
@@ -139,7 +136,7 @@ c.statfs	statfs
 c.sysconf	sysconf with the name 
 c.sysinfo	sysinfo
 c.ttyname_r	ttyname_r
-c.utimensat	utimensat
+c.utimensat	utimensat in another directory
 c.waitpid	waitpid
 # cares: 0 of 36
 cares.ares_cancel	ares_cancel
@@ -178,28 +175,9 @@ cares.ares_set_local_ip6	ares_set_local_ip6
 cares.ares_set_servers	ares_set_servers
 cares.ares_set_servers_ports	ares_set_servers_ports
 cares.ares_strerror	ares_strerror
-# cpp: 0 of 24
+# cpp: 19 of 24
 cpp.cxxabiv1_cxa_demangle	__cxxabiv1::__cxa_demangle
 cpp.place_of_cerr	cerr
-cpp.std_filesystem_absolute	std::filesystem::__absolute
-cpp.std_filesystem_copy_file	std::filesystem::__copy_file
-cpp.std_filesystem_copy_symlink	std::filesystem::__copy_symlink
-cpp.std_filesystem_create_directories	std::filesystem::__create_directories
-cpp.std_filesystem_create_directory	std::filesystem::__create_directory
-cpp.std_filesystem_create_directory_symlink	std::filesystem::__create_directory_symlink
-cpp.std_filesystem_create_symlink	std::filesystem::__create_symlink
-cpp.std_filesystem_current_path	std::filesystem::__current_path
-cpp.std_filesystem_directory_iterator_dereference	std::filesystem::directory_iterator::__dereference
-cpp.std_filesystem_directory_iterator_directory_iterator	std::filesystem::directory_iterator::directory_iterator
-cpp.std_filesystem_directory_iterator_increment	std::filesystem::directory_iterator::__increment
-cpp.std_filesystem_equivalent	std::filesystem::__equivalent
-cpp.std_filesystem_permissions	std::filesystem::__permissions
-cpp.std_filesystem_read_symlink	std::filesystem::__read_symlink
-cpp.std_filesystem_remove	std::filesystem::__remove
-cpp.std_filesystem_remove_all	std::filesystem::__remove_all
-cpp.std_filesystem_status	std::filesystem::__status
-cpp.std_filesystem_symlink_status	std::filesystem::__symlink_status
-cpp.std_filesystem_weakly_canonical	std::filesystem::__weakly_canonical
 cpp.std_locale_end_locale	std::locale::~locale
 cpp.std_locale_locale	std::locale::locale
 cpp.std_locale_use_facet	std::locale::use_facet
@@ -298,12 +276,11 @@ given.byPointer_UInt32_Ptr_UInt32	a function that others gave
 given.byPointer_UInt64_Ptr	a function that others gave
 given.byPointer_UInt64_UInt64_Ptr	a function that others gave
 given.byPointer__Unit	a function that others gave
-# icu: 6 of 24
+# icu: 7 of 24
 icu.UCNV_TO_U_CALLBACK_STOP_78	UCNV_TO_U_CALLBACK_STOP_78
-icu.u_charType_78	u_charType_78
 icu.u_errorName_78	u_errorName_78
-icu.u_getIntPropertyValue_78	u_getIntPropertyValue_78
-icu.u_hasBinaryProperty_78	u_hasBinaryProperty_78
+icu.u_getIntPropertyValue_78	u_getIntPropertyValue of the property 
+icu.u_hasBinaryProperty_78	u_hasBinaryProperty of the property 
 icu.u_setDataDirectory_78	u_setDataDirectory_78
 icu.ucnv_close_78	ucnv_close_78
 icu.ucnv_convertEx_78	ucnv_convertEx_78
@@ -414,7 +391,7 @@ nghttp2.nghttp2_submit_trailer	nghttp2_submit_trailer
 # nodessingleexecutables: 1 of 2
 nodessingleexecutables.node_sea_BuildSingleExecutable	node::sea::BuildSingleExecutable
 # nodessnapshot: 1 of 1
-# openssl: 32 of 662
+# openssl: 66 of 662
 openssl.ACCESS_DESCRIPTION_free	ACCESS_DESCRIPTION_free
 openssl.ASN1_INTEGER_new	ASN1_INTEGER_new
 openssl.ASN1_INTEGER_set_int64	ASN1_INTEGER_set_int64
@@ -736,13 +713,7 @@ openssl.OBJ_obj2nid	OBJ_obj2nid
 openssl.OBJ_obj2txt	OBJ_obj2txt
 openssl.OBJ_sn2nid	OBJ_sn2nid
 openssl.OPENSSL_INIT_set_config_filename	a configuration for OpenSSL
-openssl.OPENSSL_sk_delete	OPENSSL_sk_delete
 openssl.OPENSSL_sk_new	OPENSSL_sk_new
-openssl.OPENSSL_sk_new_null	OPENSSL_sk_new_null
-openssl.OPENSSL_sk_pop	OPENSSL_sk_pop
-openssl.OPENSSL_sk_pop_free	OPENSSL_sk_pop_free
-openssl.OPENSSL_sk_push	OPENSSL_sk_push
-openssl.OPENSSL_sk_value	OPENSSL_sk_value
 openssl.OSSL_DECODER_CTX_add_decoder	OSSL_DECODER_CTX_add_decoder
 openssl.OSSL_DECODER_CTX_free	OSSL_DECODER_CTX_free
 openssl.OSSL_DECODER_CTX_get_construct	OSSL_DECODER_CTX_get_construct
@@ -783,9 +754,6 @@ openssl.OSSL_PARAM_construct_utf8_string	OSSL_PARAM_construct_utf8_string
 openssl.OSSL_PARAM_free	OSSL_PARAM_free
 openssl.OSSL_PARAM_locate_const	OSSL_PARAM_locate_const
 openssl.OSSL_PARAM_modified	OSSL_PARAM_modified
-openssl.OSSL_PROVIDER_add_conf_parameter	OSSL_PROVIDER_add_conf_parameter
-openssl.OSSL_PROVIDER_available	OSSL_PROVIDER_available
-openssl.OSSL_PROVIDER_do_all	OSSL_PROVIDER_do_all
 openssl.OSSL_PROVIDER_load	OSSL_PROVIDER_load
 openssl.OSSL_PROVIDER_self_test	OSSL_PROVIDER_self_test
 openssl.OSSL_PROVIDER_unload	OSSL_PROVIDER_unload
@@ -1020,31 +988,6 @@ openssl.i2d_X509	i2d_X509
 openssl.i2d_X509_PUBKEY	i2d_X509_PUBKEY
 openssl.i2d_X509_PUBKEY_bio	i2d_X509_PUBKEY_bio
 openssl.i2d_X509_bio	i2d_X509_bio
-openssl.ossl_check_ACCESS_DESCRIPTION_freefunc_type	ossl_check_ACCESS_DESCRIPTION_freefunc_type
-openssl.ossl_check_ACCESS_DESCRIPTION_sk_type	ossl_check_ACCESS_DESCRIPTION_sk_type
-openssl.ossl_check_ASN1_OBJECT_freefunc_type	ossl_check_ASN1_OBJECT_freefunc_type
-openssl.ossl_check_ASN1_OBJECT_sk_type	ossl_check_ASN1_OBJECT_sk_type
-openssl.ossl_check_ASN1_TYPE_freefunc_type	ossl_check_ASN1_TYPE_freefunc_type
-openssl.ossl_check_ASN1_TYPE_sk_type	ossl_check_ASN1_TYPE_sk_type
-openssl.ossl_check_GENERAL_NAME_freefunc_type	ossl_check_GENERAL_NAME_freefunc_type
-openssl.ossl_check_GENERAL_NAME_sk_type	ossl_check_GENERAL_NAME_sk_type
-openssl.ossl_check_SSL_COMP_sk_type	ossl_check_SSL_COMP_sk_type
-openssl.ossl_check_X509_CRL_sk_type	ossl_check_X509_CRL_sk_type
-openssl.ossl_check_X509_CRL_type	ossl_check_X509_CRL_type
-openssl.ossl_check_X509_OBJECT_freefunc_type	ossl_check_X509_OBJECT_freefunc_type
-openssl.ossl_check_X509_OBJECT_sk_type	ossl_check_X509_OBJECT_sk_type
-openssl.ossl_check_X509_compfunc_type	ossl_check_X509_compfunc_type
-openssl.ossl_check_X509_freefunc_type	ossl_check_X509_freefunc_type
-openssl.ossl_check_X509_sk_type	ossl_check_X509_sk_type
-openssl.ossl_check_X509_type	ossl_check_X509_type
-openssl.ossl_check_const_ACCESS_DESCRIPTION_sk_type	ossl_check_const_ACCESS_DESCRIPTION_sk_type
-openssl.ossl_check_const_ASN1_OBJECT_sk_type	ossl_check_const_ASN1_OBJECT_sk_type
-openssl.ossl_check_const_ASN1_TYPE_sk_type	ossl_check_const_ASN1_TYPE_sk_type
-openssl.ossl_check_const_GENERAL_NAME_sk_type	ossl_check_const_GENERAL_NAME_sk_type
-openssl.ossl_check_const_SSL_CIPHER_sk_type	ossl_check_const_SSL_CIPHER_sk_type
-openssl.ossl_check_const_SSL_COMP_sk_type	ossl_check_const_SSL_COMP_sk_type
-openssl.ossl_check_const_X509_OBJECT_sk_type	ossl_check_const_X509_OBJECT_sk_type
-openssl.ossl_check_const_X509_sk_type	ossl_check_const_X509_sk_type
 # simdjson: 58 of 58
 # simdutf: 27 of 31
 simdutf.simdutf_base64_to_binary	simdutf's base64 with other options
@@ -1216,7 +1159,7 @@ uvwasi.uvwasi_sock_accept	uvwasi_sock_accept
 uvwasi.uvwasi_sock_recv	uvwasi_sock_recv
 uvwasi.uvwasi_sock_send	uvwasi_sock_send
 uvwasi.uvwasi_sock_shutdown	uvwasi_sock_shutdown
-# v8: 620 of 746
+# v8: 633 of 757
 v8.cppgc_LivenessBroker_IsHeapObjectAliveImpl	cppgc::LivenessBroker::IsHeapObjectAliveImpl
 v8.cppgc_internal_FatalImpl	cppgc::internal::FatalImpl
 v8.cppgc_internal_TraceTraitFromInnerAddressImpl_GetTraceDescriptor	cppgc::internal::TraceTraitFromInnerAddressImpl::GetTraceDescriptor
@@ -1249,6 +1192,10 @@ v8.v8_EmbedderGraph_Node_WrapperNode	v8::EmbedderGraph::Node::WrapperNode
 v8.v8_EmbedderGraph_Node_end_Node	v8::EmbedderGraph::Node::~Node
 v8.v8_EmbedderGraph_V8Node	v8::EmbedderGraph::V8Node
 v8.v8_EmbedderGraph_V8Node_2	v8::EmbedderGraph::V8Node
+v8.v8_Global_operatorIs	v8::Global::operator=
+v8.v8_Global_operatorIs_2	v8::Global::operator=
+v8.v8_Global_operatorIs_3	v8::Global::operator=
+v8.v8_Global_operatorIs_4	v8::Global::operator=
 v8.v8_HeapProfiler_AddBuildEmbedderGraphCallback	`cpp::graph`, which is not there
 v8.v8_HeapProfiler_GetAllocationProfile	v8::HeapProfiler::GetAllocationProfile
 v8.v8_HeapProfiler_QueryObjects	v8::HeapProfiler::QueryObjects
@@ -1318,13 +1265,7 @@ v8.v8_Task_end_Task	v8::Task::~Task
 v8.v8_TracingController_AddTraceEvent	v8::TracingController::AddTraceEvent
 v8.v8_TracingController_UpdateTraceEventDuration	v8::TracingController::UpdateTraceEventDuration
 v8.v8_TryHandleWebAssemblyTrapPosix	v8::TryHandleWebAssemblyTrapPosix
-v8.v8_ValueDeserializer_Delegate_GetSharedValueConveyor	v8::ValueDeserializer::Delegate::GetSharedValueConveyor
-v8.v8_ValueDeserializer_ReadValue	`v8::readHostObject` calls `ReadHostObject` of an object of C++	`v8::readPart` calls `GetSharedArrayBufferFromId` of an object of C++
-v8.v8_ValueSerializer_Delegate_FreeBufferMemory	v8::ValueSerializer::Delegate::FreeBufferMemory
-v8.v8_ValueSerializer_Delegate_ReallocateBufferMemory	v8::ValueSerializer::Delegate::ReallocateBufferMemory
-v8.v8_ValueSerializer_Release	v8::ValueSerializer::Release
-v8.v8_ValueSerializer_ValueSerializer	`v8::ValueSerializer::ValueSerializer(v8::Isolate*, v8::ValueSerializer::Delegate*)` calls `HasCustomHostObject` of an object of C++
-v8.v8_ValueSerializer_WriteValue	`v8::failClone` calls `ThrowDataCloneError` of an object of C++	`v8::isHostObject` calls `IsHostObject` of an object of C++	`v8::writeArrayBuffer` calls `GetSharedArrayBufferId` of an object of C++	`v8::writeHostObject` calls `WriteHostObject` of an object of C++
+v8.v8_ValueSerializer_Delegate_ThrowDataCloneError	v8::ValueSerializer::Delegate::ThrowDataCloneError
 v8.v8_WasmMemoryObject_Buffer	v8::WasmMemoryObject::Buffer
 v8.v8_WasmModuleObject_FromCompiledModule	v8::WasmModuleObject::FromCompiledModule
 v8.v8_WasmModuleObject_GetCompiledModule	v8::WasmModuleObject::GetCompiledModule
@@ -1375,7 +1316,6 @@ zstandard.ZSTD_getErrorString	ZSTD_getErrorString
 zstandard.ZSTD_isError	ZSTD_isError
 # In Node's C++ itself, by the place where the function begins: a form of C++ or a part of its library.
 deps/ada/ada.h:6017	`ada::url_pattern_init::operator=`, which nobody uses
-deps/ncrypto/ncrypto.cc:5535	`unique_ptr` without a value
 deps/uv/src/inet.c:48	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 deps/uv/src/inet.c:62	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 deps/uv/src/unix/linux.c:1640	strtol in another base than 10
@@ -1400,16 +1340,11 @@ src/debug_utils-inl.h:128	a `long double` in a format	a number that is no number
 src/debug_utils-inl.h:183	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 src/debug_utils.cc:302	a stream to a file
 src/env-inl.h:108	a new  …  without a value
-src/env-inl.h:804	`error_code::message()` by hand
-src/env.cc:115	`Global` has none for `moveAssign`
-src/env.cc:132	`variant` without a value	a new  …  without a value
-src/env.cc:181	`variant` without a value
+src/env.cc:132	a new  …  without a value
 src/env.cc:1979	a stream to a file
 src/env.cc:1998	a stream to a file
 src/env.cc:2072	a stream to a file
 src/env.cc:2265	a stream to a file
-src/env.cc:268	`Global` has none for `moveAssign`
-src/env.cc:280	`Global` has none for `moveAssign`
 src/env.cc:324	a stream to a file
 src/env.cc:334	a stream to a file
 src/env.cc:423	a stream to a file
@@ -1418,15 +1353,11 @@ src/json_utils.h:151	a form of `to_chars` for a number with a point	a number in 
 src/json_utils.h:34	a stream to a file
 src/json_utils.h:40	a stream to a file
 src/node.cc:1710	a new  …  without a value
-src/node_blob.cc:189	`unique_ptr` without a value
 src/node_dotenv.cc:21	`next` that goes back
 src/node_errors.cc:230	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 src/node_errors.cc:425	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 src/node_errors.h:275	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 src/node_errors.h:292	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
-src/node_file.cc:1842	`error_code::message()` by hand
-src/node_file.cc:4808	`error_code::message()` by hand
-src/node_file.cc:4955	the type `__int128`
 src/node_options.cc:1895	a place in a stream	a stream to a file
 src/node_os.cc:195	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 src/node_perf.cc:137	a stream to a file
@@ -1438,13 +1369,10 @@ src/node_snapshotable.cc:128	a stream to a file
 src/node_snapshotable.cc:86	a stream to a file
 src/node_snapshotable.cc:96	a stream to a file
 src/node_task_runner.cc:147	a base of Whole('Int32')	the constructor `void (std::__wrap_iter<const char *>, std::__wrap_iter<const char *>, const regex_type &, regex_constants::match_flag_type)` of `__wrap_iter`
-src/node_task_runner.cc:281	`error_code::message()` by hand
 src/node_url_pattern.cc:178	`ada::url_pattern_init::operator=`, which nobody uses
 src/node_url_pattern.cc:567	`ada::url_pattern_init::operator=`, which nobody uses
 src/node_url_pattern.cc:568	`ada::url_pattern_init::operator=`, which nobody uses
 src/node_url_pattern.cc:583	`ada::url_pattern_init::operator=`, which nobody uses
-src/spawn_sync.cc:969	`unique_ptr` without a value
-src/tracing/agent_legacy.cc:192	`unique_ptr` without a value
 src/tracing/traced_value.cc:30	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 src/util.cc:221	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 src/util.cc:247	a stream to a file

@@ -5,8 +5,10 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryIteratorAccessHeader2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.SrcNode
 import NodeProgram.Gen.LibraryFilesystemPathHeader
 import NodeProgram.Gen.SrcEnv
+import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.LibraryUnorderedMap
@@ -21,7 +23,6 @@ import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcDebugUtilsHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcCallbackQueueInlHeader
-import NodeProgram.Gen.SrcNodeEnvVar
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcNodeMutexHeader2
 import NodeProgram.Gen.SrcCleanupQueue
@@ -709,7 +710,7 @@ def Std.ended_15 (outside : Outside) (p : Ptr) : M Unit := do
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_4_2 (outside : Outside) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_60 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_13 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_13 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_99 outside p)
+  Std.Element.mk size_of_std_unique_ptr_60 false (fun p => zero size_of_std_unique_ptr_60 p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_13 outside p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_13 outside p q)) (fun p => std.unique_ptr.end_unique_ptr_99 outside p)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_149 (outside : Outside) (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
@@ -800,10 +801,6 @@ def element_std_vector_string_allocator_60 : Std.Element :=
 def element_std_basic_string_char_char_traits_allocator_63 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
-/-- `v8::internal::LocalUnchecked`, as an element -/
-def element_v8_internal_LocalUnchecked_Value_15 : Std.Element :=
-  Std.Element.mk size_of_v8_internal_LocalUnchecked_Value true (fun p => internal.LocalUnchecked_Value.LocalUnchecked_549 p) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun p q => copy size_of_v8_internal_LocalUnchecked_Value p q) (fun _ => pure ())
-
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_64 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
@@ -811,6 +808,24 @@ def element_std_basic_string_char_char_traits_allocator_64 : Std.Element :=
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_65 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_184 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.basic_string_1042 p u1
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_185 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.basic_string_char_char_traits_allocator.basic_string_1042 p u2
+
+/-- `what `std::cbegin` calls`, made here -/
+def Std.called_167 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.begin_45 c -- :59
+  return t1
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_169 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.end__45 c -- :64
+  return t1
 
 /-- `v8::internal::LocalUnchecked`, as an element -/
 def element_v8_internal_LocalUnchecked_Value_16 : Std.Element :=
@@ -830,6 +845,11 @@ def Std.called_198 (through : Through) (f : Ptr) (a0 : Ptr) : M Bool := do
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t1 a0
   let t2 : Bool ← through.byPointer_Ptr_Bool f t1
   return t2
+
+/-- `how the library calls what it is given`, made here -/
+def Std.called_175 (f : Ptr) (a0 : Ptr) : M Bool := do
+  let t1 : Bool ← node.ProcessGlobalArgsInternal.operatorCall f a0
+  return t1
 
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_29 (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
@@ -882,6 +902,10 @@ def Std.made_210 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_211 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1174 p u2
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_301 (p : Ptr) (args : Ptr) : M Unit := do
+  unnamed.PlatformWorkerData.PlatformWorkerData_20 p args
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_117 : Std.Element :=
@@ -973,7 +997,7 @@ def Std.ended_32 (outside : Outside) (p : Ptr) : M Unit := do
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_Entry_default_delete_2 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_std_unique_ptr_Entry_default_delete false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Entry_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Entry_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Entry_default_delete.end_unique_ptr through p)
+  Std.Element.mk size_of_std_unique_ptr_Entry_default_delete false (fun p => zero size_of_std_unique_ptr_Entry_default_delete p) (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Entry_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Entry_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Entry_default_delete.end_unique_ptr through p)
 
 /-- `the end of a shared v8::BackingStore`, made here -/
 def Std.ended_33 (outside : Outside) (p : Ptr) : M Unit := do
@@ -1096,9 +1120,8 @@ def Std.made_216 (p : Ptr) (args : Ptr) : M Unit := do
 def Std.made_217 (p : Ptr) (args : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1042 p args
 
-/-- `the end of a shared node::RealEnvStore`, made here -/
-def Std.ended_40 (p : Ptr) : M Unit := do
-  node.RealEnvStore.end_RealEnvStore p
-  free p
+/-- `env_var_mutex`, made here -/
+def begin_env_var_mutex (outside : Outside) (through : Through) : M Unit := do
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 12681 0)
 
 end NodeProgram.Gen
