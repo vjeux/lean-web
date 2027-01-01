@@ -1,12 +1,22 @@
-# The marks that a second agent has read (`marks.txt`): the unit or its part, the number of the words, the mark and the Lean that it named then,
-# and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it has to be read again.
+# What a second agent has read, a mark (`marks.txt`) or the Lean beside the comments that account for a sentence: the unit or its part, the number of
+# the words, the mark and the Lean, and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it
+# has to be read again.
 1/1 9732def3d0e5d574 compression-unicode
 1/2 a4cf35773e084900 compression-unicode
 1/3 45a4795aa35a9909 compression-unicode
 1/4 523541128b698dbb compression-unicode
 1/5 e74b5f6686b6715a compression-unicode
 2/1 b1aeedae1cb893ce compression-unicode
+2/10 976a644ad9b282be coordinator
 2/2 b5d4d69e3d9c5710 compression-unicode
+2/3 fb756700a8995e26 coordinator
+2/4 b5640bc375f98c9c coordinator
+2/5 ef7c31d8cabe6f08 coordinator
+2/6 995a376bb6bbd2ce coordinator
+2/7 fb86cb3c664d2a12 coordinator
+2/8 1b6095a5535ba9f6 coordinator
+2/9 3915ce3eccd353a0 coordinator
+3 7483f97a63355771 coordinator
 3/1 8c15c28bef3ce04c compression-unicode
 3/10 dd2670753dbc01c2 compression-unicode
 3/103 65b534306476f111 compression-unicode
@@ -49,6 +59,7 @@
 3/86 d57cccbab860d0f1 compression-unicode
 3/91 0a4d9465ce23a060 compression-unicode
 3/97 6fce57350b7023c0 compression-unicode
+4 7431f92b03a80d8c coordinator
 4/1 81eee20557acd77c compression-unicode
 4/102 65b1c885d766f271 compression-unicode
 4/107 2edc11307ef923c1 compression-unicode
@@ -93,6 +104,7 @@
 4/91 69fe3172d06a8477 compression-unicode
 4/97 5782b285a38f4e18 compression-unicode
 4/99 259685977c158b0e compression-unicode
+5 5da9c62f95467f35 coordinator
 5/1 95ef8fc22978ba40 compression-unicode
 5/103 0a4d9465ce23a060 compression-unicode
 5/108 6fce57350b7023c0 compression-unicode
@@ -134,6 +146,7 @@
 5/9 dd2670753dbc01c2 compression-unicode
 5/93 2edc11307ef923c1 compression-unicode
 5/98 d57cccbab860d0f1 compression-unicode
+6 b2eeed2136a3177a coordinator
 6/1 c11af53ad76d6b4e compression-unicode
 6/104 65b534306476f111 compression-unicode
 6/12 768b28ac8ecdc874 compression-unicode
@@ -173,6 +186,7 @@
 6/9 dd2670753dbc01c2 compression-unicode
 6/92 0a4d9465ce23a060 compression-unicode
 6/98 6fce57350b7023c0 compression-unicode
+7 f23a774b3a7261e6 coordinator
 7/1 617963e35aa7ac15 compression-unicode
 7/10 768b28ac8ecdc874 compression-unicode
 7/104 3ccca48bb2b40655 compression-unicode

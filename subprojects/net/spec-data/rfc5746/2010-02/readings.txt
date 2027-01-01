@@ -1,5 +1,6 @@
-# The marks that a second agent has read (`marks.txt`): the unit or its part, the number of the words, the mark and the Lean that it named then,
-# and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it has to be read again.
+# What a second agent has read, a mark (`marks.txt`) or the Lean beside the comments that account for a sentence: the unit or its part, the number of
+# the words, the mark and the Lean, and the lane of the reader. `cargo xtask coverage --sign <text> --by <lane> …` writes it. When a number changes, it
+# has to be read again.
 2/1 f57479d137e79201 crypto
 3.1/1 1a73b04f96b99f5a crypto
 3.1/2 532825dfaf9b5df1 crypto
@@ -12,12 +13,13 @@
 3.2/11 01e654a584b5ddb5 crypto
 3.2/12 ce71f12868cbeafb crypto
 3.2/2 67c45ebfcbc885de crypto
+3.2/3 dd28d070b28d641b coordinator
 3.2/4 bb1370640ddde61c crypto
-3.2/5 7bb4f8529e5d6569 crypto
+3.2/5 b1c5af484557718d coordinator
 3.2/6 1538b77a0ffc55d7 crypto
 3.2/7 fdb5baf5b9288914 crypto
 3.2/8 991d54ad1e67c00a crypto
-3.2/9 342b14c41ad7a5e7 crypto
+3.2/9 d3f9c6b375cb9ab1 coordinator
 3.3/1 bc0e81777b3b1a63 crypto
 3.3/10 97b83bd730f34d94 crypto
 3.3/2 41d865e23083a680 crypto
@@ -30,6 +32,8 @@
 3.3/9 09f8eb9dd1ef5150 crypto
 3.4/1 9c02657f8d685370 crypto
 3.4/10 8e192179173035ad crypto
+3.4/2 2e7034e40bb85613 coordinator
+3.4/3 f52c50182db60542 coordinator
 3.4/4 ecda4ff0e28d7d27 crypto
 3.4/5 6e76656a35897850 crypto
 3.4/6 57cd65e5e38be564 crypto
@@ -38,10 +42,32 @@
 3.4/9 f9d02257fb334a68 crypto
 3.5/1 ebb5d35dbe10ebb7 crypto
 3.5/2 2e1d639c6c7cb85d crypto
+3.5/3 ff16d734c3efc4a5 coordinator
 3.5/4 9edef382e8e94c5e crypto
 3.5/5 0c57ecac573ea322 crypto
 3.5/6 a3b56b1b9c9df0c9 crypto
 3.5/7 0dbdc26dc70ae050 crypto
+3.6/1 ad75c01480274e5b coordinator
+3.6/10 8798172f6b1457a8 coordinator
+3.6/11 56fffa56dc3baf29 coordinator
+3.6/12 64f7afa0ed4cb2e1 coordinator
+3.6/13 557817f6cd1c5602 coordinator
+3.6/14 2c8047591f0d0c29 coordinator
+3.6/2 49bf896c3995ee3b coordinator
+3.6/3 d4b6a91eabdbf586 coordinator
+3.6/4 b9eea29bcb7c1267 coordinator
+3.6/5 33548f4b008ce598 coordinator
+3.6/6 2953f49e62d26aff coordinator
+3.6/7 c48a53eea5f053cb coordinator
+3.6/8 62248beebb27ecbd coordinator
+3.6/9 1c3ef97336158a30 coordinator
+3.7/1 2498d7e344a2aad1 coordinator
+3.7/2 049248e8543c71a2 coordinator
+3.7/3 d0cbf9039d686886 coordinator
+3.7/4 0838f47fcb1ff624 coordinator
+3.7/5 626f4e147a1990fa coordinator
+3.7/6 4e38644a5d88eaaa coordinator
+3.7/7 f734d4ac3917e777 coordinator
 4.1/1 aa1894d942fcc7ec crypto
 4.1/2 b6710534343a272a crypto
 4.1/3 76377bdbe5bf020f crypto
@@ -57,22 +83,35 @@
 4.2/12 68ba5741303e7201 crypto
 4.2/13 f10d237a1af5aff2 crypto
 4.2/14 0fbad413b0fb7a2f crypto
+4.2/15 79541b001378fbed coordinator
 4.2/16 4217c4df398a5a74 crypto
 4.2/17 20bc1d139faaf43a crypto
 4.2/2 bc6491ced2cdb322 crypto
-4.2/3 1c96a2254599dcc1 crypto
-4.2/4 589bd996d56e4b15 crypto
+4.2/3 b5cdc2c975cb8895 coordinator
+4.2/4 1fa9c6c0f0779361 coordinator
 4.2/5 8dc008e3c378d6a0 crypto
 4.2/6 f44d50fbc33bfbc7 crypto
 4.2/7 10504dfbbde7f983 crypto
 4.2/8 8d082f332b908567 crypto
 4.2/9 bc02e3ba1c9f7488 crypto
+4.3/1 b442a8a0dca20c97 coordinator
+4.3/2 cc4c53ec6d7fe940 coordinator
+4.3/3 5649a384939626d4 coordinator
+4.3/4 d38a987443b5ddea coordinator
+4.3/5 cb696616c62b2767 coordinator
+4.4/1 079374d778ad8669 coordinator
+4.4/2 64bf59da9edd175e coordinator
+4.4/3 437ef26f717897ce coordinator
+4.4/4 049248e8543c71a2 coordinator
+4.4/5 d0cbf9039d686886 coordinator
+4.4/6 685be74ab22cab74 coordinator
 4/1 e0631b6197f89194 crypto
 4/2 afc78bc8d48f4655 crypto
 5/1 309d7a500aab2369 crypto
+5/10 93313a8b7e72ffd1 coordinator
 5/11 11db2142c1742421 crypto
-5/12 40fddcaed8b281d7 crypto
-5/13 0c5f3f85e2bab9eb crypto
+5/12 7e7cc8469fffcd8e coordinator
+5/13 ef1b2055e78e7411 coordinator
 5/14 283a2fcab56380d0 crypto
 5/15 85564983f7373f5b crypto
 5/16 54f83989e285daa6 crypto
@@ -80,7 +119,7 @@
 5/2 48882b9cd99367bb crypto
 5/3 22ae7b67cf6b2366 crypto
 5/4 fcff8a71df90636d crypto
-5/5 437bdcf7b287a9fa crypto
+5/5 8e04e0b08d811ce0 coordinator
 5/6 72567196178fafe3 crypto
 5/7 b406e50d791c7a3a crypto
 5/8 9882162ada92691f crypto
