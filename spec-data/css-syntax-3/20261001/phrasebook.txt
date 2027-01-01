@@ -1,4 +1,240 @@
-# What the definitions of CSS Syntax 3 are called that steps of other texts name. Its own steps nobody has written yet.
+# The words of CSS Syntax 3. The words every web standard uses are in the phrasebook of the Infra Standard.
+#
+# The stream that the tokenizer consumes is a Record `input stream`: its code points as a List in [[code points]], and in [[position]] how many of them have been consumed. The text speaks
+# of “the stream” and “the next input code point” without saying of which stream; it is the one that each of its steps is given, _stream_. “The EOF code point” is ~EOF code point~, and a
+# code point is the value that Infra's are. Consuming goes on over the end: consuming “the next input code point” there makes ~EOF code point~ the current one, and “reconsume” takes that
+# back too.
+#
+# A token is a Record `CSS token` with its kind in [[type]], the name of the production as the text writes it, "ident-token", and what §4 gives it besides: [[value]], [[type flag]], [[sign character]],
+# [[unit]], [[start of range]], [[end of range]]. A token of a stream of text knows where it stands there, [[start]] and [[end]], in code points, with the code points in [[source]], for §5.1
+# wants “the precise text that was parsed” of some declarations. Lists that somebody else has made of tokens have none of these. Two tokens are of one kind when their [[type]] is the same.
+#
+# What is parsed are Records of their own: `stylesheet`, `at rule`, `qualified rule`, `nested declarations rule`, `declaration`, `CSS function`, `simple block`, and a `token stream`. “Nothing” is ~nothing~, “a syntax error” ~syntax error~,
+# and “an invalid rule error” ~invalid rule error~.
 
 [definitions]
+environment-encoding: operation TheEnvironmentEncoding(stylesheet)
+input-stream: thing input stream
+css-filter-code-points: operation FilterCodePoints(input)
+css-tokenize: operation Tokenize(input, optional unicodeRangesAllowed)
+parse-error: operation ParseError()
+next-input-code-point: operation TheNextInputCodePoint(stream)
+current-input-code-point: operation TheCurrentInputCodePoint(stream)
+reconsume-the-current-input-code-point: operation ReconsumeTheCurrentInputCodePoint(stream)
+eof-code-point: value ~EOF code point~
+digit: operation IsADigit(c)
+hex-digit: operation IsAHexDigit(c)
+uppercase-letter: operation IsAnUppercaseLetter(c)
+lowercase-letter: operation IsALowercaseLetter(c)
+letter: operation IsALetter(c)
+non-ascii-ident-code-point: operation IsANonASCIIIdentCodePoint(c)
+ident-start-code-point: operation IsAnIdentStartCodePoint(c)
+ident-code-point: operation IsAnIdentCodePoint(c)
+non-printable-code-point: operation IsANonPrintableCodePoint(c)
+newline: operation IsANewline(c)
+whitespace: operation IsWhitespace(c)
+maximum-allowed-code-point: value 0x10FFFF
+ident-sequence: nothing
+tokenizer-consume-a-token: operation ConsumeATokenOfTheStream(stream, optional unicodeRangesAllowed)
+consume-comments: operation ConsumeComments(stream)
+consume-a-numeric-token: operation ConsumeANumericToken(stream)
+consume-an-ident-like-token: operation ConsumeAnIdentLikeToken(stream)
+consume-a-string-token: operation ConsumeAStringToken(stream, optional endingCodePoint)
+consume-a-url-token: operation ConsumeAUrlToken(stream)
+consume-an-escaped-code-point: operation ConsumeAnEscapedCodePoint(stream)
+check-if-two-code-points-are-a-valid-escape: operation AreAValidEscape(first, second)
+check-if-three-code-points-would-start-an-ident-sequence: operation WouldStartAnIdentSequence(first, second, third)
+check-if-three-code-points-would-start-a-number: operation WouldStartANumber(first, second, third)
+check-if-three-code-points-would-start-a-unicode-range: operation WouldStartAUnicodeRange(first, second, third)
+consume-an-ident-sequence: operation ConsumeAnIdentSequence(stream)
+consume-a-number: operation ConsumeANumber(stream)
+consume-a-unicode-range-token: operation ConsumeAUnicodeRangeToken(stream)
+consume-the-remnants-of-a-bad-url: operation ConsumeTheRemnantsOfABadUrl(stream)
+css-decode-bytes: operation DecodeBytesOfAStylesheet(stylesheet)
+determine-the-fallback-encoding: operation DetermineTheFallbackEncoding(stylesheet)
+css-stylesheet: thing CSS stylesheet
+css-rule: nothing
+css-at-rule: thing at rule
+qualified-rule: thing qualified rule
+declaration: thing declaration
+component-value: nothing
+preserved-tokens: nothing
+function: thing CSS function
+simple-block: thing simple block
+css-token-stream: thing CSS token stream
+token-stream-tokens: field tokens
+token-stream-index: field index
+token-stream-marked-indexes: field marked indexes
+token-stream-next-token: operation TheNextToken(input)
+token-stream-empty: operation IsAnEmptyTokenStream(input)
+token-stream-consume-a-token: operation ConsumeAToken(input)
+token-stream-discard-a-token: operation DiscardAToken(input)
+token-stream-mark: operation Mark(input)
+token-stream-restore-a-mark: operation RestoreAMark(input)
+token-stream-discard-a-mark: operation DiscardAMark(input)
+token-stream-discard-whitespace: operation DiscardWhitespace(input)
+token-stream-process: nothing
+normalize-into-a-token-stream: operation NormalizeIntoATokenStream(input)
 css-parse-something-according-to-a-css-grammar: operation ParseSomethingAccordingToACSSGrammar(input, grammar)
+css-parse-a-comma-separated-list-according-to-a-css-grammar: operation ParseACommaSeparatedListAccordingToACSSGrammar(input, grammar)
+parse-a-stylesheet: operation ParseAStylesheet(input, optional location)
+parse-a-stylesheets-contents: operation ParseAStylesheetsContents(input)
+parse-a-blocks-contents: operation ParseABlocksContents(input)
+parse-a-rule: operation ParseARule(input)
+parse-a-declaration: operation ParseADeclaration(input)
+parse-a-component-value: operation ParseAComponentValue(input)
+parse-a-list-of-component-values: operation ParseAListOfComponentValues(input)
+parse-a-comma-separated-list-of-component-values: operation ParseACommaSeparatedListOfComponentValues(input)
+consume-a-stylesheets-contents: operation ConsumeAStylesheetsContents(input)
+consume-an-at-rule: operation ConsumeAnAtRule(input, optional nested)
+consume-a-qualified-rule: operation ConsumeAQualifiedRule(input, optional stopToken, optional nested)
+invalid-rule-error: value ~invalid rule error~
+consume-a-block: operation ConsumeABlock(input)
+consume-a-blocks-contents: operation ConsumeABlocksContents(input)
+consume-a-declaration: operation ConsumeADeclaration(input, optional nested)
+consume-the-remnants-of-a-bad-declaration: operation ConsumeTheRemnantsOfABadDeclaration(input, nested)
+consume-a-list-of-component-values: operation ConsumeAListOfComponentValues(input, optional stopToken, optional nested)
+consume-a-component-value: operation ConsumeAComponentValue(input)
+consume-a-simple-block: operation ConsumeASimpleBlock(input)
+consume-a-function: operation ConsumeAFunction(input)
+consume-the-value-of-a-unicode-range-descriptor: operation ConsumeTheValueOfAUnicodeRangeDescriptor(inputString)
+serialize-an-a-n-plus-b-value: operation SerializeAnAnPlusBValue(A, B)
+typedef-n-dimension: operation IsAnNDimension(value)
+typedef-ndash-dimension: operation IsAnNDashDimension(value)
+typedef-ndashdigit-dimension: operation IsAnNDashDigitDimension(value)
+typedef-ndashdigit-ident: operation IsAnNDashDigitIdent(value)
+typedef-dashndashdigit-ident: operation IsADashNDashDigitIdent(value)
+typedef-integer: operation IsAnIntegerToken(value)
+typedef-signed-integer: operation IsASignedInteger(value)
+typedef-signless-integer: operation IsASignlessInteger(value)
+anb: operation IsRepresentedByAnPlusB(index, A, B)
+typedef-declaration-value: operation MatchesDeclarationValue(values)
+typedef-any-value: operation MatchesAnyValue(values)
+style-rule: operation IsAStyleRule(rule, rulesAround)
+statement-at-rule: operation IsAStatementAtRule(rule)
+block-at-rule: operation IsABlockAtRule(rule)
+parse-a-css-stylesheet: operation ParseACSSStylesheet(input, optional location)
+typedef-ident-token: value "ident-token"
+typedef-function-token: value "function-token"
+typedef-at-keyword-token: value "at-keyword-token"
+typedef-hash-token: value "hash-token"
+typedef-string-token: value "string-token"
+typedef-bad-string-token: value "bad-string-token"
+typedef-url-token: value "url-token"
+typedef-bad-url-token: value "bad-url-token"
+typedef-delim-token: value "delim-token"
+typedef-number-token: value "number-token"
+typedef-percentage-token: value "percentage-token"
+typedef-dimension-token: value "dimension-token"
+typedef-unicode-range-token: value "unicode-range-token"
+typedef-whitespace-token: value "whitespace-token"
+typedef-cdo-token: value "CDO-token"
+typedef-cdc-token: value "CDC-token"
+typedef-colon-token: value "colon-token"
+typedef-semicolon-token: value "semicolon-token"
+typedef-comma-token: value "comma-token"
+typedef-eof-token: value "EOF-token"
+tokendef-open-square: value "[-token"
+tokendef-close-square: value "]-token"
+tokendef-open-paren: value "(-token"
+tokendef-close-paren: value ")-token"
+tokendef-open-curly: value "{-token"
+tokendef-close-curly: value "}-token"
+
+[atom]
+~EOF code point~
+  EOF
+  an EOF code point {an}
+TheCurrentInputCodePoint(stream)
+  the ⟦current⟧(css-syntax-3#current-input-code-point) input code point
+  the current input code point {case}
+TheNextInputCodePoint(stream)
+  the ⟦next⟧(css-syntax-3#next-input-code-point) input code point
+  the next input code point {no-link}
+
+[test]
+IsADigit($c) is true
+  $c is a ⟦digit⟧(css-syntax-3#digit)
+  $c is ⟦digit⟧(css-syntax-3#digit) {case}
+IsAHexDigit($c) is true
+  $c is a ⟦hex⟧(css-syntax-3#hex-digit) digit
+  $c is ⟦hex⟧(css-syntax-3#hex-digit) digit {case}
+IsANewline($c) is true
+  $c is a ⟦newline⟧(css-syntax-3#newline)
+  $c is ⟦newline⟧(css-syntax-3#newline) {case}
+IsWhitespace($c) is true
+  $c is ⟦whitespace⟧(css-syntax-3#whitespace)
+IsAnIdentStartCodePoint($c) is true
+  $c is an ⟦ident⟧(css-syntax-3#ident-start-code-point)-start code point
+  $c is ⟦ident⟧(css-syntax-3#ident-start-code-point)-start code point {case}
+IsAnIdentCodePoint($c) is true
+  $c is an ⟦ident⟧(css-syntax-3#ident-code-point) code point
+  $c is ⟦ident⟧(css-syntax-3#ident-code-point) code point {case}
+TheNextToken(input).[[type]] is $t
+  the next token is $t:atom {case}
+  the ⟦next⟧(css-syntax-3#token-stream-next-token) token is a(n) $t:atom
+  the ⟦next⟧(css-syntax-3#token-stream-next-token) token from _input_ is a(n) $t:atom {from}
+TheNextToken(input).[[type]] is one of ($ts...)
+  the next token is $ts:atom{,or} {case}
+  the ⟦next⟧(css-syntax-3#token-stream-next-token) token of _input_ is $ts:atom{,or} {of}
+IsAnEmptyTokenStream($x) is true
+  $x is ⟦empty⟧(css-syntax-3#token-stream-empty)
+IsAnEmptyTokenStream($x) is false
+  $x is not ⟦empty⟧(css-syntax-3#token-stream-empty)
+
+[step]
+perform ConsumeTheNextInputCodePoint(stream)
+  consume the ⟦next⟧(css-syntax-3#next-input-code-point) input code point
+  consume the next input code point {no-link}
+  consume it {it}
+perform ReconsumeTheCurrentInputCodePoint(stream)
+  ⟦reconsume⟧(css-syntax-3#reconsume-the-current-input-code-point) the current input code point
+return ANewTokenWithTheValue($t, $v)
+  return a(n) $t:atom with its value set to $v
+  create a(n) $t:atom with its value set to $v and return it {create}
+return ~nothing~
+  return nothing
+return ~syntax error~
+  return a syntax error
+
+return token
+  return the ⟦<hash-token>⟧(css-syntax-3#typedef-hash-token)
+  return the ⟦<dimension-token>⟧(css-syntax-3#typedef-dimension-token) {dimension}
+  return the ⟦<string-token>⟧(css-syntax-3#typedef-string-token) {string}
+  return the ⟦<url-token>⟧(css-syntax-3#typedef-url-token) {url}
+set token.[[type flag]] = $v
+  set the ⟦<hash-token>⟧(css-syntax-3#typedef-hash-token)'s type flag to $v
+  set the ⟦<dimension-token>⟧(css-syntax-3#typedef-dimension-token)'s type flag to $v {dimension}
+  set the ⟦<string-token>⟧(css-syntax-3#typedef-string-token)'s type flag to $v {string}
+  set the ⟦<url-token>⟧(css-syntax-3#typedef-url-token)'s type flag to $v {url}
+set token.[[unit]] = $v
+  set the ⟦<hash-token>⟧(css-syntax-3#typedef-hash-token)'s unit to $v
+  set the ⟦<dimension-token>⟧(css-syntax-3#typedef-dimension-token)'s unit to $v {dimension}
+  set the ⟦<string-token>⟧(css-syntax-3#typedef-string-token)'s unit to $v {string}
+  set the ⟦<url-token>⟧(css-syntax-3#typedef-url-token)'s unit to $v {url}
+set token.[[value]] = $v
+  set the ⟦<hash-token>⟧(css-syntax-3#typedef-hash-token)'s value to $v
+  set the ⟦<dimension-token>⟧(css-syntax-3#typedef-dimension-token)'s value to $v {dimension}
+  set the ⟦<string-token>⟧(css-syntax-3#typedef-string-token)'s value to $v {string}
+  set the ⟦<url-token>⟧(css-syntax-3#typedef-url-token)'s value to $v {url}
+set token.[[value]] = Appended(token.[[value]], $x)
+  append $x to the ⟦<hash-token>⟧(css-syntax-3#typedef-hash-token)'s value
+  append $x to the ⟦<dimension-token>⟧(css-syntax-3#typedef-dimension-token)'s value {dimension}
+  append $x to the ⟦<string-token>⟧(css-syntax-3#typedef-string-token)'s value {string}
+  append $x to the ⟦<url-token>⟧(css-syntax-3#typedef-url-token)'s value {url}
+
+[line]
+return ANewToken($t)
+  Return a(n) $t:atom.
+let token = ANewToken($t)
+  Create a(n) $t:atom.
+let token = ANewTokenWithTheValue($t, $v)
+  Initially create a(n) $t:atom with its value set to $v.
+perform ParseError()
+  This is a ⟦parse⟧(css-syntax-3#parse-error) error.
+else perform ParseError()
+  Otherwise, this is a ⟦parse⟧(css-syntax-3#parse-error) error.
+repeat
+  ⟦Process⟧(css-syntax-3#token-stream-process) _input_:
+while HasConsumedTheNextInputCodePoint(stream) is true
+  Repeatedly consume the ⟦next⟧(css-syntax-3#next-input-code-point) input code point from the stream:

@@ -1,33 +1,125 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+tokenizing-and-parsing/requirement-1 steps parse-a-css-stylesheet, css-tokenize
+  #b3ab606304a336d1
 tokenizing-and-parsing/requirement-2 out it asks something of tools that check or write documents, or of user agents that are no browser
   Conformance checkers must report at least one parse error condition to
 parsing-overview/prose-1 reader
   The input to the CSS parsing process consists of a stream of Unicode code
+input-byte-stream/requirement-1 steps css-decode-bytes, determine-the-fallback-encoding
+  #281b688fb7c2c9ae
 input-byte-stream/requirement-2 out it says how standards are to be written
   The concept of environment encoding only exists for compatibility with
+input-preprocessing/prose-2 steps css-filter-code-points
+  #85da95bc649c5517
+typedef-delim-token steps tokenizer-consume-a-token
+  #94cd73a17f83ce14
+typedef-number-token steps consume-a-numeric-token, consume-a-number
+  #94cd73a17f83ce14
+typedef-percentage-token steps consume-a-numeric-token, consume-a-number
+  #94cd73a17f83ce14
+typedef-dimension-token steps consume-a-numeric-token, consume-a-number
+  #94cd73a17f83ce14
+tokenization/prose-2 steps tokenizer-consume-a-token
+  #6726392f707753e3
+tokenization/requirement-1 steps consume-a-numeric-token, consume-a-number
+  #94b5bc4d9f93e092
 tokenizer-definitions/prose-1 reader
   This section defines several terms used during the tokenization phase.
+tokenizer-definitions/prose-5 steps next-input-code-point
+  #781d2200027837ff
 tokenizer-definitions/prose-11 head
   A code point whose value is any of:
+tokenizer-definitions/prose-12 steps non-ascii-ident-code-point
+  #3749329a00a99d92
+tokenizer-definitions/prose-13 steps non-ascii-ident-code-point
+  #de38db573da703ab
+tokenizer-definitions/prose-14 steps non-ascii-ident-code-point
+  #5bc9c86121335b10
+tokenizer-definitions/prose-15 steps non-ascii-ident-code-point
+  #9b3ed336241647ec
+tokenizer-definitions/prose-16 steps non-ascii-ident-code-point
+  #32c8f9abe72bf497
+tokenizer-definitions/prose-17 steps non-ascii-ident-code-point
+  #4d0f0aa9733d4976
+tokenizer-definitions/prose-18 steps non-ascii-ident-code-point
+  #4d0f0da9733d4e8f
+tokenizer-definitions/prose-19 steps non-ascii-ident-code-point
+  #4d04dda97334a87a
+tokenizer-definitions/prose-20 steps non-ascii-ident-code-point
+  #4d1cb1a97348ef97
+tokenizer-definitions/prose-21 steps non-ascii-ident-code-point
+  #8ca9e917926eb770
+tokenizer-definitions/prose-22 steps non-ascii-ident-code-point
+  #fcbaa2df0e721b3e
+tokenizer-definitions/prose-23 steps non-ascii-ident-code-point
+  #cc193c27bbd11575
+tokenizer-definitions/prose-24 steps non-ascii-ident-code-point
+  #93d68d1be4f8fa14
+tokenizer-definitions/prose-25 steps non-ascii-ident-code-point
+  #4e89f0f1b5dedfa2
+tokenizer-definitions/prose-26 steps non-ascii-ident-code-point
+  #a69b01dfb20ad019
+tokenizer-definitions/prose-33 steps consume-an-escaped-code-point
+  #35152b0efc063e66
+tokenizer-definitions/prose-34 steps consume-an-ident-sequence
+  #d5553d88cb58affc
 tokenizer-algorithms/prose-1 head
   The algorithms defined in this section transform a stream of code points
 parsing/prose-1 reader
   The CSS parser converts a token stream (produced by the tokenization
 css-tree/prose-1 head
   The result of parsing can be any of the following (or lists of these):
+css-rule steps consume-an-at-rule, consume-a-qualified-rule
+  #bfe6be1f6f51fd33
+css-tree/prose-3 steps consume-an-at-rule, consume-a-qualified-rule
+  #3fc761effec26f88
+css-tree/prose-5 steps consume-an-at-rule
+  #937c9178b3853ce5
+css-tree/prose-6 steps consume-a-qualified-rule
+  #2add88d8ce9ee7d2
+css-tree/requirement-1 steps consume-a-declaration
+  #caf53e66162764e7
 css-property-declarations reader
   Declarations are further categorized as property declarations or
 css-descriptor-declarations reader
   Declarations are further categorized as property declarations or
+component-value steps consume-a-component-value
+  #cfb29e672c2968f1
+css-tree/prose-7 steps consume-a-component-value
+  #5200d748208a5aaa
+css-tree/prose-8 steps consume-a-component-value
+  #65ac2d6466564eee
+curly-block steps consume-a-simple-block
+  #f7d2144b63f5f029
+square-block steps consume-a-simple-block
+  #817a66b6fc598fa9
+paren-block steps consume-a-simple-block
+  #ab7ae3eb04546b52
+css-tree/prose-11 steps consume-a-simple-block
+  #8e7ac780e0b854d3
+parser-definitions/prose-1 steps css-token-stream
+  #d10b2cfb106ee62b
+parser-definitions/prose-2 steps css-token-stream
+  #6eef17a8ee26aaa0
+parser-definitions/prose-3 steps css-token-stream
+  #8ba5442e307cc489
 parser-definitions/prose-4 head
   Several operations can be performed on a token stream:
+parser-definitions/prose-6 steps token-stream-next-token
+  #aa7c14c413b9205f
+token-stream-process steps consume-a-stylesheets-contents, consume-a-blocks-contents, consume-a-declaration
+  #01dabe85903dc59a
+parser-definitions/prose-14 steps consume-a-stylesheets-contents, consume-a-blocks-contents, consume-a-declaration
+  #2ddb3037a914aab3
 parser-entry-points/prose-1 head
   The algorithms defined in this section produce high-level CSS objects
 parser-entry-points/prose-2 reader
   The algorithms here operate on a token stream as input, but for
 parse-grammar/requirement-1 reader
   It is often desirable to parse a string or token list to see if it
+parse-grammar/requirement-2 steps css-parse-something-according-to-a-css-grammar
+  #50b5e78c5c89d0d8
 parse-comma-list/prose-1 reader
   While one can definitely parse a value according to a grammar with commas
 parse-comma-list/prose-2 reader
@@ -36,10 +128,18 @@ parse-comma-list/prose-3 reader
   This algorithm provides an easy hook to accomplish exactly that. It
 parser-algorithms/requirement-1 reader
   The following algorithms comprise the parser. They are called by the
+parser-algorithms/requirement-2 steps css-stylesheets/prose-1
+  #fbb1904e786909aa
 anb-microsyntax/prose-1 reader
   Several things in CSS, such as the:nth-child() pseudoclass, need to
 anb-microsyntax/prose-2 reader
   For values of _A_ and _B_ greater than 0, this effectively divides the
+anb-microsyntax/prose-3 steps the-anb-type/requirement-1
+  #5da5f5bec280a84c
+anb-microsyntax/prose-4 steps anb
+  #7cbaf21f3b3020a3
+anb-microsyntax/prose-5 steps anb
+  #f465b78aeb98df5b
 the-anb-type/prose-1 reader
   The _An+B_ notation was originally defined using a slightly different
 the-anb-type/prose-2 head
@@ -48,22 +148,52 @@ the-anb-type/prose-3 head
   where:
 the-anb-type/prose-4 head
   The clauses of the production are interpreted as follows:
+the-anb-type/prose-6 steps the-anb-type/requirement-1
+  #1ae767fefe374761
+the-anb-type/prose-8 steps the-anb-type/requirement-1
+  #1ae445fefe34d7c4
+the-anb-type/prose-10 steps the-anb-type/requirement-1
+  #27084744c4a67fd8
+the-anb-type/prose-14 steps the-anb-type/requirement-1
+  #e119e107bd3cbf89
+the-anb-type/prose-17 steps the-anb-type/requirement-1
+  #27654753b4fe81f7
+the-anb-type/prose-19 steps the-anb-type/requirement-1
+  #eda4ccc058a07b63
+the-anb-type/prose-23 steps the-anb-type/requirement-1
+  #7b7cec81d37fa083
+the-anb-type/prose-27 steps the-anb-type/requirement-1
+  #c51b3f444b9b0372
+the-anb-type/prose-31 steps the-anb-type/requirement-1
+  #f870c6c141a10a10
 rule-defs/prose-1 reader
   CSS Values 4 § 2 Value Definition Syntax defines how to specify a
 block-contents/prose-1 reader
   The CSS parser is agnostic as to the contents of blocks—​they're all
+typedef-block-contents steps block-contents/prose-2
+  #6975584c8e7e6813
 block-contents/requirement-1 out it says how standards are to be written
   Accompanying prose must define what is valid and invalid in this context.
 block-contents/requirement-2 out it says how standards are to be written
   In many cases, however, a block can't validly contain any constructs of a
+typedef-declaration-list steps block-contents/prose-2
+  #6cf3d4d96408dedd
+typedef-qualified-rule-list steps block-contents/prose-2
+  #fd8d7a416d8a4f14
+typedef-at-rule-list steps block-contents/prose-2
+  #23a1f4bbe4d8189b
+typedef-declaration-rule-list steps block-contents/prose-2
+  #134698da2746028a
+typedef-rule-list steps block-contents/prose-2
+  #93c5fadd0cde16cb
 any-value/prose-1 reader
   In some grammars, it is useful to accept any reasonable input in the
 any-value/prose-2 reader
   For example, custom properties allow any reasonable value, as they can
 any-value/prose-3 head
   To aid in this, two additional productions are defined:
-style-rules/requirement-3 reader
-  Qualified rules at the top-level of a CSS stylesheet are style rules.
+style-rules/requirement-3 steps css-stylesheets/prose-1, style-rules/prose-1
+  #c23da47e4b3c2924
 at-rules/prose-1 reader
   At-rules are used to:
 at-rules/prose-2 reader
@@ -74,8 +204,12 @@ at-rules/prose-4 reader
   manage syntactic constructs such as imports and keyword mappings
 at-rules/prose-5 reader
   and serve other miscellaneous purposes not served by a style rule
+css-descriptor steps style-rules/requirement-2
+  #b08cc58ddec031db
 charset-rule/prose-1 reader
   The algorithm used to determine the fallback encoding for a stylesheet
+serialization/requirement-1 steps css-tokenize
+  #079e0d053e92497e
 serialization/prose-1 reader
   This specification does not define how to serialize CSS in general,
 privacy/prose-1 reader

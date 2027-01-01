@@ -1025,6 +1025,14 @@ What the browsers do otherwise than the Candidate Recommendation Draft of March 
 | – | In SVG masking isolates a group (§3.3; mask, a gradient as the `mask-image` of a `g`) | as the text says | draws nothing of the group | as the text says | |
 | – | `plus-lighter` adds both, each with its opacity (Compositing 2, “Plus-lighter”; `operations/blending`, plus-lighter) | as the text says | as the text says | white, where the text has 0, 136, 255 | |
 
+## CSS Syntax 3
+
+What the browsers and WPT do otherwise than the Candidate Recommendation Draft of Oct 1 2026. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 ran the page of `tests/profiles/css/syntax` on Jan 1 2027.
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | The value of `unicode-range` is read again from its source, with a token for a range (§5.5.6, §5.5.11), so a comment inside of a range ends it: `u/**/+0a/**/?`, `U+2/**/6` | as the text says | as the text says | takes a range with comments in it, as WPT's `css/css-syntax/urange-parsing.html` asserts for six values | `webkit` |
+
 ## CSS Color 4
 
 What the browsers do otherwise than the Candidate Recommendation Draft of Dec 17 2026. The same three ran `tests/profiles/svg/colors` and `colors-2` on Dec 31 2026.

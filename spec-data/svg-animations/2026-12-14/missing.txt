@@ -3,6 +3,5 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [operations]
-ParseSomethingAccordingToACSSGrammar: ParseAPairOfCoordinates, ParseTheNumbersOfATransform, TheRotationOnAMotionPath
 TheComputedStyleOf: TheValueWithoutAnimations
 TheInheritedValueOf: ParseAnAnimatedValue

@@ -491,7 +491,7 @@ pub fn alias(text: &str) -> String {
 
 /// Whether an element holds nothing that belongs to the step around it: notes, examples and
 /// references to the list of standards.
-fn aside(element: &Element) -> bool {
+pub(crate) fn aside(element: &Element) -> bool {
     is_a_note(element) || is_a_remark(element)
 }
 
@@ -716,6 +716,11 @@ impl Writer {
     }
 }
 
+/// The words of some nodes, without notes.
+pub(crate) fn words_of(nodes: &[Node]) -> String {
+    prose(nodes).trim().to_string()
+}
+
 fn prose(nodes: &[Node]) -> Text {
     prose_of(nodes)
 }
@@ -729,7 +734,7 @@ fn prose_of<'a>(nodes: impl IntoIterator<Item = &'a Node>) -> Text {
 }
 
 /// Whether an element's content is on a line of its own.
-fn is_block(element: &Element) -> bool {
+pub(crate) fn is_block(element: &Element) -> bool {
     ENDS_PARAGRAPH.contains(&element.name.as_str()) || matches!(element.name.as_str(), "li" | "dt" | "dd")
 }
 
@@ -800,6 +805,11 @@ const DOES: &str = "abort acquire add adjust advance after align allocate append
 /// Whether one of some steps, or one under them, says that something is done. The items of a list of parameters, of the parts of a string or of
 /// conditions do not: “A U+003C LESS-THAN SIGN character (<).” (HTML §13.1.2.1), “the local time is less than the before-active boundary time” (Web
 /// Animations §4.5.5).
+/// Whether a paragraph says that something is done.
+pub(crate) fn does_something(nodes: &[Node]) -> bool {
+    do_something(&item_steps(nodes))
+}
+
 fn do_something(steps: &[Step]) -> bool {
     let does = |step: &Step| {
         let text: &str = &step.text;
@@ -1120,6 +1130,24 @@ fn is_under(condition: &Step, next: &Step) -> bool {
         && !starts(next, &["If ", "Otherwise", "Else", "Then", "Finally", "In both cases", "In all cases"])
 }
 
+/// Whether points say what to do where the line in front of them holds, one for each case: each begins with a condition and ends with “return”, and the last one is for what is so otherwise, or for the
+/// opposite of the first. “If _nested_ is true: • If _rule_ is valid …, return it. • Otherwise, return nothing.” (CSS Syntax §5.5.2), “• If _nested_ is true, … • If _nested_ is false, …” (§5.5.3)
+fn are_steps_of_a_condition(lines: &[Text], items: &[Step]) -> bool {
+    let is_condition = |line: &Text| line.starts_with("If ") && line.ends_with(':');
+    let [first, last] = items else { return false };
+    let condition =
+        first.text.strip_prefix("If ").and_then(|rest| rest.split_once(", ")).map(|(condition, _)| condition);
+    let is_the_opposite = condition.is_some_and(|condition| {
+        let other = condition.strip_suffix(" is true").map(|subject| format!("If {subject} is false, "));
+        other.is_some_and(|other| last.text.starts_with(&other))
+    });
+    let return_ = |item: &Step| item.text.contains("return ");
+    lines.last().is_some_and(is_condition)
+        && condition.is_some()
+        && items.iter().all(return_)
+        && (is_the_opposite || last.text.starts_with("Otherwise, return "))
+}
+
 /// The steps of one item of a list. What an item says after a list of its own is a step of its own:
 /// `Run these steps while catching any exceptions: … If any of these steps threw an exception: …`
 fn item_steps(nodes: &[Node]) -> Vec<Step> {
@@ -1188,6 +1216,8 @@ fn item_steps(nodes: &[Node]) -> Vec<Step> {
                 items if items.iter().any(|item| !item.body.is_empty()) => {
                     body.extend(items);
                 }
+                // “If _nested_ is true: • If _rule_ is valid in the current context, return it. • Otherwise, return nothing.” (CSS Syntax §5.5.2)
+                items if are_steps_of_a_condition(&lines, &items) => body.extend(items),
                 _ => lines.extend(points(element)),
             },
             // “Let _entry_ be a new session history entry, with” (HTML §7.3.1) its items.
@@ -1747,7 +1777,7 @@ impl Other {
 }
 
 /// Whether an element is around the text and none of it: its table of contents, its index, its title page.
-fn is_around(element: &Element) -> bool {
+pub(crate) fn is_around(element: &Element) -> bool {
     matches!(element.name.as_str(), "nav" | "head" | "script" | "style" | "template")
         || [
             "toc",
@@ -1765,7 +1795,7 @@ fn is_around(element: &Element) -> bool {
 }
 
 /// Whether an element shows how something is used, for the reader.
-fn is_example(element: &Element) -> bool {
+pub(crate) fn is_example(element: &Element) -> bool {
     ["example", "illegal", "bad", "extract", "css-example", "markup-example", "note", "wpt-tests-block"]
         .iter()
         .any(|class| element.has_class(class))
@@ -2306,6 +2336,7 @@ impl Standard {
         }
         number(&mut root, &mut 0);
         let gone = crate::timelines::of_page(&mut root);
+        crate::paragraphs::of_page(&mut root);
         name_headings(&mut root);
         let mut ids = BTreeMap::new();
         let mut open = vec![(&root, Vec::new())];

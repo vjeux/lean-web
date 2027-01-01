@@ -18,7 +18,6 @@ LayOutAsIfAbsolutelyPositioned: TheCSSLayoutOf
 MatchASelectorAgainstAnElement: DoesAStyleRuleApplyTo
 ParseACSSDeclarationBlock: TheDeclarationsOfTheStyleAttribute
 ParseAnXMLDocument: ParseADocumentFrom
-ParseSomethingAccordingToACSSGrammar: ParseAPresentationAttribute, ParseAnAttributeValue, set SVGAngle.valueAsString, set SVGLength.valueAsString
 PrepareTheScriptElement: PrepareAnSVGScriptElement
 ResolvedToAnAbsoluteLength: TheLengthInPixelsOf
 RulesForParsingIntegers: HasAValidTabindex, TheTabindexOf

@@ -9,6 +9,7 @@ pub mod forms;
 pub mod grammar;
 pub mod idl;
 pub mod library;
+mod paragraphs;
 pub mod prose;
 pub mod respec;
 pub mod timelines;

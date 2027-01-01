@@ -5,6 +5,5 @@
 [operations]
 IsAFontFormatSupported: DoesAFormatHintFit
 Language: IsAGlyphFor
-ParseSomethingAccordingToACSSGrammar: TheFamilyOfAFontFace, TheFontNumberOf
 TheFirstAvailableFontOf: TheBaselineByTheScriptOf
 TheInstalledFontNamed: TheLocalFontOf

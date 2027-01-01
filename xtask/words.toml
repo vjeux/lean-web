@@ -129,6 +129,7 @@ webtrans-http3 = "yes: its notice is the newer RFCs' word for word"
 # What anybody would write though one of the texts has the same words, each with why. A line lets the words pass wherever they stand, so it is
 # for no sentence of a text, and one that nothing needs is refused.
 [turns]
+"u u 0075 latin small letter" = "two characters by their names, one behind the other (CSS Syntax 3, 4.3.1)"
 "hours and diff and fraction subset" = "a type of the module DefinedTimeTypes, by its name (X.680, B.2)"
 "minutes and diff and fraction subset" = "another one"
 "seconds and diff and fraction subset" = "another one"

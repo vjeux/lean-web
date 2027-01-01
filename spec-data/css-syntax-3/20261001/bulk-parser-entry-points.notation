@@ -1,0 +1,94 @@
+clause normalize-into-a-token-stream: To normalize into a token stream a given _input_:
+
+  operation NormalizeIntoATokenStream(input)
+    if input is a CSS token stream then return input
+    if input is a List then return ANewTokenStream(input)
+    if input is a String then return ANewTokenStream(Tokenize(FilterCodePoints(input)))
+    assert input is a CSS token stream
+
+clause css-parse-something-according-to-a-css-grammar: To parse something according to a CSS grammar (aka simply parse) given an _input_ and a CSS _grammar_ production:
+
+  operation ParseSomethingAccordingToACSSGrammar(input, grammar)
+    set input = NormalizeIntoATokenStream(input)
+    perform ParseAListOfComponentValues(input); let result = #result()
+    return MatchAgainstTheGrammar(result, grammar)
+
+clause css-parse-a-comma-separated-list-according-to-a-css-grammar: To parse a comma-separated list according to a CSS grammar (aka parse a list) given an _input_ and a CSS _grammar_ production:
+
+  operation ParseACommaSeparatedListAccordingToACSSGrammar(input, grammar)
+    set input = NormalizeIntoATokenStream(input)
+    if every one in input.[[tokens]] satisfies (one.[[type]] is "whitespace-token") then return « »
+    perform ParseACommaSeparatedListOfComponentValues(input); let list = #result()
+    for each i in IndicesOf(list) do set list[i] = ParseSomethingAccordingToACSSGrammar(list[i], grammar)
+    return list
+
+clause parse-a-stylesheet: To parse a stylesheet from an _input_ given an optional url _location_:
+
+  operation ParseAStylesheet(input, optional location)
+    if input is a stylesheet source then set input = DecodeBytesOfAStylesheet(input)
+    set input = NormalizeIntoATokenStream(input)
+    let stylesheet = ANewStylesheet(location)
+    set stylesheet.[[rules]] = ConsumeAStylesheetsContents(input)
+    return stylesheet
+
+clause parse-a-stylesheets-contents: To parse a stylesheet's contents from _input_:
+
+  operation ParseAStylesheetsContents(input)
+    set input = NormalizeIntoATokenStream(input)
+    perform ConsumeAStylesheetsContents(input); return #result()
+
+clause parse-a-blocks-contents: To parse a block's contents from _input_:
+
+  operation ParseABlocksContents(input)
+    set input = NormalizeIntoATokenStream(input)
+    perform ConsumeABlocksContents(input); return #result()
+
+clause parse-a-rule: To parse a rule from _input_:
+
+  operation ParseARule(input)
+    set input = NormalizeIntoATokenStream(input)
+    perform DiscardWhitespace(input)
+    in one step
+      if TheNextToken(input).[[type]] is "EOF-token" then return ~syntax error~
+      else if TheNextToken(input).[[type]] is "at-keyword-token" then perform ConsumeAnAtRule(input); let rule = #result()
+      else perform ConsumeAQualifiedRule(input); let rule = #result()
+      if rule is one of (~nothing~, ~invalid rule error~) then return ~syntax error~
+    perform DiscardWhitespace(input)
+    in one step
+      if TheNextToken(input).[[type]] is "EOF-token" then return rule
+      else return ~syntax error~
+
+clause parse-a-declaration: To parse a declaration from _input_:
+
+  operation ParseADeclaration(input)
+    set input = NormalizeIntoATokenStream(input)
+    perform DiscardWhitespace(input)
+    let declaration = ConsumeADeclaration(input); if declaration is ~nothing~ then return ~syntax error~ else return declaration
+
+clause parse-a-component-value: To parse a component value from _input_:
+
+  operation ParseAComponentValue(input)
+    set input = NormalizeIntoATokenStream(input)
+    perform DiscardWhitespace(input)
+    if IsAnEmptyTokenStream(input) is true then return ~syntax error~
+    perform ConsumeAComponentValue(input); let value = #result()
+    perform DiscardWhitespace(input)
+    in one step
+      if IsAnEmptyTokenStream(input) is true then return value
+      else return ~syntax error~
+
+clause parse-a-list-of-component-values: To parse a list of component values from _input_:
+
+  operation ParseAListOfComponentValues(input)
+    set input = NormalizeIntoATokenStream(input)
+    perform ConsumeAListOfComponentValues(input); return #result()
+
+clause parse-a-comma-separated-list-of-component-values: To parse a comma-separated list of component values from _input_:
+
+  operation ParseACommaSeparatedListOfComponentValues(input)
+    set input = NormalizeIntoATokenStream(input)
+    let groups = « »
+    while IsAnEmptyTokenStream(input) is false
+      #append(ConsumeAListOfComponentValues(input, "comma-token"), groups)
+      perform DiscardAToken(input)
+    return groups

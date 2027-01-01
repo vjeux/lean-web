@@ -1,0 +1,293 @@
+# What sentences of `css-syntax-3` say, one by one.
+
+[line]
+return DecodeInEncoding(stylesheet.[[bytes]], fallback)
+  Decode _stylesheet_'s stream of bytes with fallback encoding _fallback_, and return the result.
+let encodingLabel = stylesheet.[[encoding label]]; let found = ~failure~; if encodingLabel is not null then set found = GetAnEncoding(encodingLabel)
+  If HTTP or equivalent protocol provides an _encodingLabel_ (e.g. via the charset parameter of the Content-Type header) for the _stylesheet_, get an encoding from _encodingLabel_.
+if found is not ~failure~ then return found
+  If that does not return failure, return it.
+note "Each of the steps returns what it finds."
+  Otherwise, check _stylesheet_'s byte stream.
+set found = TheEncodingOfAnAtCharset(stylesheet.[[bytes]])
+  If the first 1024 bytes of the stream begin with the hex sequence `40 63 68 61 72 73 65 74 20 22 XX* 22 3B` where each `XX` byte is a value between 0<sub>16</sub> and 21<sub>16</sub> inclusive or a value between 23<sub>16</sub> and 7F<sub>16</sub> inclusive, then get an encoding from a string formed out of the sequence of `XX` bytes, interpreted as `ASCII`.
+if found is one of (~UTF-16BE~, ~UTF-16LE~) then return ~UTF-8~ else if found is not ~failure~ then return found
+  If the return value was `utf-16be` or `utf-16le`, return `utf-8`; if it was anything else except failure, return it.
+if TheEnvironmentEncoding(stylesheet) is not null then return TheEnvironmentEncoding(stylesheet)
+  Otherwise, if an environment encoding is provided by the referring document, return it.
+return ~UTF-8~
+  Otherwise, return `utf-8`.
+perform ConsumeComments(stream)
+  Consume comments.
+perform ConsumeAsMuchWhitespaceAsPossible(stream)
+  Consume as much whitespace as possible.
+return ConsumeAStringToken(stream)
+  Consume a string token and return it.
+if IsAnIdentCodePoint(TheNextInputCodePoint(stream)) is true or StartsBehindWithAValidEscape(stream) is true then
+  If the next input code point is an ident code point or the next two input code points are a valid escape, then:
+if WouldStartAnIdentSequence(TheNthNext(stream, 1), TheNthNext(stream, 2), TheNthNext(stream, 3)) is true then set token.[[type flag]] = "id"
+  If the next 3 input code points would start an ident sequence, set the <hash-token>'s type flag to *"id"*.
+set token.[[value]] = ConsumeAnIdentSequence(stream)
+  Consume an ident sequence, and set the <hash-token>'s value to the returned string.
+if TheStreamStartsWithANumber(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeANumericToken(stream)
+  If the input stream starts with a number, reconsume the current input code point, consume a numeric token, and return it.
+else if TheNextInputCodePointsAre(stream, « <U+002D HYPHEN-MINUS>, <U+003E GREATER-THAN SIGN> ») is true then perform ConsumeInputCodePoints(stream, 2); return ANewToken("CDC-token")
+  Otherwise, if the next 2 input code points are U+002D HYPHEN-MINUS U+003E GREATER-THAN SIGN (->), consume them and return a <CDC-token>.
+else if TheStreamStartsWithAnIdentSequence(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAnIdentLikeToken(stream)
+  Otherwise, if the input stream starts with an ident sequence, reconsume the current input code point, consume an ident-like token, and return it.
+if TheNextInputCodePointsAre(stream, « <U+0021 EXCLAMATION MARK>, <U+002D HYPHEN-MINUS>, <U+002D HYPHEN-MINUS> ») is true then perform ConsumeInputCodePoints(stream, 3); return ANewToken("CDO-token")
+  If the next 3 input code points are U+0021 EXCLAMATION MARK U+002D HYPHEN-MINUS U+002D HYPHEN-MINUS (!--), consume them and return a <CDO-token>.
+if WouldStartAnIdentSequence(TheNthNext(stream, 1), TheNthNext(stream, 2), TheNthNext(stream, 3)) is true then return ANewTokenWithTheValue("at-keyword-token", ConsumeAnIdentSequence(stream))
+  If the next 3 input code points would start an ident sequence, consume an ident sequence, create an <at-keyword-token> with its value set to the returned value, and return it.
+if TheStreamStartsWithAValidEscape(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAnIdentLikeToken(stream)
+  If the input stream starts with a valid escape, reconsume the current input code point, consume an ident-like token, and return it.
+perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeANumericToken(stream)
+  Reconsume the current input code point, consume a numeric token, and return it.
+else if TheCurrentInputCodePoint(stream) is one of (<U+0055 LATIN CAPITAL LETTER U>, <U+0075 LATIN SMALL LETTER U>) then
+  Otherwise, if the current input code point is U+0055 LATIN CAPITAL LETTER U (U) or u+0075 LATIN LOWERCASE LETTER U (u):
+if unicodeRangesAllowed is true and TheStreamWouldStartAUnicodeRange(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAUnicodeRangeToken(stream)
+  If _unicodeRangesAllowed_ is true and the input stream would start a unicode-range, reconsume the current input code point, consume a unicode-range token, and return it.
+else perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAnIdentLikeToken(stream)
+  Otherwise, reconsume the current input code point, consume an ident-like token, and return it.
+else if IsAnIdentStartCodePoint(TheCurrentInputCodePoint(stream)) is true then
+  Otherwise, if the current input code point is ident-start code point:
+perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAnIdentLikeToken(stream)
+  Reconsume the current input code point, consume an ident-like token, and return it.
+if wasOpen is true then perform ParseError()
+  If the preceding paragraph ended by consuming an EOF code point, this is a parse error.
+let number = ConsumeANumber(stream)
+  Consume a number and let _number_ be the result.
+if WouldStartAnIdentSequence(TheNthNext(stream, 1), TheNthNext(stream, 2), TheNthNext(stream, 3)) is true then
+  If the next 3 input code points would start an ident sequence, then:
+let token = ANumericToken("dimension-token", number); set token.[[unit]] = ""
+  Create a <dimension-token> with the same value, type flag, and sign character as _number_, and a unit set initially to the empty string.
+perform ConsumeAnIdentSequence(stream)
+  Consume an ident sequence.
+else if TheNextInputCodePoint(stream) is <U+0025 PERCENTAGE SIGN> then perform ConsumeTheNextInputCodePoint(stream); return APercentageToken(number)
+  Otherwise, if the next input code point is U+0025 PERCENTAGE SIGN (%), consume it. Create a <percentage-token> with the same value and sign character as _number_, and return it.
+else return ANumericToken("number-token", number)
+  Otherwise, create a <number-token> with the same value, type flag, and sign character as _number_, and return it.
+let string = ConsumeAnIdentSequence(stream)
+  Consume an ident sequence, and let _string_ be the result.
+if IsAnASCIICaseInsensitiveMatch(string, "url") is true and TheNextInputCodePoint(stream) is <U+0028 LEFT PARENTHESIS> then return ConsumeAUrlOrAFunctionNamedUrl(stream, string)
+  If _string_'s value is an ASCII case-insensitive match for *"url"*, and the next input code point is U+0028 LEFT PARENTHESIS ((), consume it. While the next two input code points are whitespace, consume the next input code point. If the next one or two input code points are U+0022 QUOTATION MARK ("), U+0027 APOSTROPHE ('), or whitespace followed by U+0022 QUOTATION MARK (") or U+0027 APOSTROPHE ('), then create a <function-token> with its value set to _string_ and return it. Otherwise, consume a url token, and return it.
+if endingCodePoint is not present then set endingCodePoint = TheCurrentInputCodePoint(stream)
+  This algorithm may be called with an _endingCodePoint_, which denotes the code point that ends the string. If an _endingCodePoint_ is not specified, the current input code point is used.
+perform ReconsumeTheCurrentInputCodePoint(stream); return ANewToken("bad-string-token")
+  Reconsume the current input code point, create a <bad-string-token>, and return it.
+else if IsANewline(TheNextInputCodePoint(stream)) is true then perform ConsumeTheNextInputCodePoint(stream)
+  Otherwise, if the next input code point is a newline, consume it.
+else set token.[[value]] = Appended(token.[[value]], ConsumeAnEscapedCodePoint(stream))
+  Otherwise, consume an escaped code point and append the returned code point to the <string-token>'s value.
+perform ConsumeAsMuchWhitespaceAsPossible(stream)
+  Consume as much whitespace as possible.
+if TheNextInputCodePoint(stream) is one of (<U+0029 RIGHT PARENTHESIS>, ~EOF code point~) then perform ConsumeTheNextInputCodePoint(stream); perform ParseErrorAtEOF(stream); return token else perform ConsumeTheRemnantsOfABadUrl(stream); return ANewToken("bad-url-token")
+  If the next input code point is U+0029 RIGHT PARENTHESIS ()) or EOF, consume it and return the <url-token> (if EOF was encountered, this is a parse error); otherwise, consume the remnants of a bad url, create a <bad-url-token>, and return it.
+else if TheCurrentInputCodePoint(stream) is one of (<U+0022 QUOTATION MARK>, <U+0027 APOSTROPHE>, <U+0028 LEFT PARENTHESIS>) or IsANonPrintableCodePoint(TheCurrentInputCodePoint(stream)) is true then
+  Otherwise, if the current input code point is U+0022 QUOTATION MARK ("), U+0027 APOSTROPHE ('), U+0028 LEFT PARENTHESIS ((), or non-printable code point:
+perform ConsumeTheRemnantsOfABadUrl(stream); return ANewToken("bad-url-token")
+  Consume the remnants of a bad url, create a <bad-url-token>, and return it.
+if TheStreamStartsWithAValidEscape(stream) is true then set token.[[value]] = Appended(token.[[value]], ConsumeAnEscapedCodePoint(stream)) else perform ParseError(); perform ConsumeTheRemnantsOfABadUrl(stream); return ANewToken("bad-url-token")
+  If the stream starts with a valid escape, consume an escaped code point and append the returned code point to the <url-token>'s value. Otherwise, this is a parse error. Consume the remnants of a bad url, create a <bad-url-token>, and return it.
+let digits = ConcatenationOf(« TheCurrentInputCodePoint(stream), ConsumeHexDigits(stream, 5) »)
+  Consume as many hex digits as possible, but no more than 5.
+if IsWhitespace(TheNextInputCodePoint(stream)) is true then perform ConsumeTheNextInputCodePoint(stream)
+  If the next input code point is whitespace, consume it as well.
+let number = IntegerRepresentedBy(digits, 16)
+  Interpret the hex digits as a hexadecimal number.
+if number = 0 or IsASurrogate(number) is true or number > 0x10FFFF then return <U+FFFD REPLACEMENT CHARACTER>
+  If this number is zero, or is for a surrogate, or is greater than the maximum allowed code point, return U+FFFD REPLACEMENT CHARACTER (�).
+else return number
+  Otherwise, return the code point with that value.
+if first is not <U+005C REVERSE SOLIDUS> then return false
+  If the first code point is not U+005C REVERSE SOLIDUS (\), return false.
+else if IsANewline(second) is true then return false
+  Otherwise, if the second code point is a newline, return false.
+if first is <U+002D HYPHEN-MINUS> then
+  If the first code point is U+002D HYPHEN-MINUS:
+if IsAnIdentStartCodePoint(second) is true or second is <U+002D HYPHEN-MINUS> or AreAValidEscape(second, third) is true then return true
+  If the second code point is an ident-start code point or a U+002D HYPHEN-MINUS, or the second and third code points are a valid escape, return true.
+else if IsAnIdentStartCodePoint(first) is true then
+  Otherwise, if the first code point is ident-start code point:
+else if first is <U+005C REVERSE SOLIDUS> then
+  Otherwise, if the first code point is U+005C REVERSE SOLIDUS (\):
+if AreAValidEscape(first, second) is true then return true
+  If the first and second code points are a valid escape, return true.
+if first is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then
+  If the first code point is U+002B PLUS SIGN (+) or U+002D HYPHEN-MINUS (-):
+if IsADigit(second) is true then return true
+  If the second code point is a digit, return true.
+else if second is <U+002E FULL STOP> and IsADigit(third) is true then return true
+  Otherwise, if the second code point is a U+002E FULL STOP (.) and the third code point is a digit, return true.
+else if first is <U+002E FULL STOP> then
+  Otherwise, if the first code point is U+002E FULL STOP (.):
+else if IsADigit(first) is true then
+  Otherwise, if the first code point is digit:
+if first is one of (<U+0055 LATIN CAPITAL LETTER U>, <U+0075 LATIN SMALL LETTER U>) and second is <U+002B PLUS SIGN> and (third is <U+003F QUESTION MARK> or IsAHexDigit(third) is true) then return true
+  If all of the following are true: • The first code point is either U+0055 LATIN CAPITAL LETTER U (U) or U+0075 LATIN SMALL LETTER U (u). • The second code point is U+002B PLUS SIGN (+). • The third code point is either U+003F QUESTION MARK (?) or a hex digit. then return true.
+set result = Appended(result, TheCurrentInputCodePoint(stream))
+  Append the code point to _result_.
+else if TheStreamStartsWithAValidEscape(stream) is true then
+  Otherwise, if the current input code point is the stream starts with a valid escape:
+perform ConsumeAnEscapedCodePoint(stream)
+  Consume an escaped code point.
+set result = Appended(result, #result())
+  Append the returned code point to _result_.
+in parts
+  Execute the following steps in order:
+let signCharacter = ~missing~; if TheNextInputCodePoint(stream) is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then set signCharacter = ConcatenationOf(« ConsumeTheNextInputCodePoint(stream) »); set numberPart = Appended(numberPart, signCharacter)
+  If the next input code point is U+002B PLUS SIGN (+) or U+002D HYPHEN-MINUS (-), consume it. Append it to _numberPart_ and set _signCharacter_ to it.
+while IsADigit(TheNextInputCodePoint(stream)) is true do set numberPart = Appended(numberPart, ConsumeTheNextInputCodePoint(stream))
+  While the next input code point is a digit, consume it and append it to _numberPart_.
+if TheNthNext(stream, 1) is <U+002E FULL STOP> and IsADigit(TheNthNext(stream, 2)) is true then
+  If the next 2 input code points are U+002E FULL STOP (.) followed by a digit, then:
+set numberPart = Appended(numberPart, ConsumeTheNextInputCodePoint(stream))
+  Consume the next input code point and append it to _numberPart_.
+if AnExponentFollows(stream) is true then
+  If the next 2 or 3 input code points are U+0045 LATIN CAPITAL LETTER E (E) or U+0065 LATIN SMALL LETTER E (e), optionally followed by U+002D HYPHEN-MINUS (-) or U+002B PLUS SIGN (+), followed by a digit, then:
+if TheNextInputCodePoint(stream) is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then set exponentPart = Appended(exponentPart, ConsumeTheNextInputCodePoint(stream))
+  If the next input code point is *"+"* or *"-"*, consume it and append it to _exponentPart_.
+while IsADigit(TheNextInputCodePoint(stream)) is true do set exponentPart = Appended(exponentPart, ConsumeTheNextInputCodePoint(stream))
+  While the next input code point is a digit, consume it and append it to _exponentPart_.
+let value = TheBase10Number(numberPart)
+  Let _value_ be the result of interpreting _numberPart_ as a base-10 number.
+if exponentPart is not "" then set value = value * 10 ^ TheBase10Number(exponentPart)
+  If _exponentPart_ is non-empty, interpret it as a base-10 integer, then raise 10 to the power of the result, multiply it by _value_, and set _value_ to that result.
+perform ConsumeInputCodePoints(stream, 2)
+  Consume the next two input code points and discard them.
+let firstSegment = ConsumeHexDigits(stream, 6); if CodePointLength(firstSegment) < 6 then set firstSegment = ConcatenationOf(« firstSegment, ConsumeQuestionMarks(stream, 6 - CodePointLength(firstSegment)) »)
+  Consume as many hex digits as possible, but no more than 6. If less than 6 hex digits were consumed, consume as many U+003F QUESTION MARK (?) code points as possible, but no more than enough to make the total of hex digits and U+003F QUESTION MARK (?) code points equal to 6. Let _firstSegment_ be the consumed code points.
+if some c in StringToCodePoints(firstSegment) satisfies (c is <U+003F QUESTION MARK>) then
+  If _firstSegment_ contains any question mark code points, then:
+let startOfRange = IntegerRepresentedBy(WithThisForQuestionMarks(firstSegment, "0"), 16)
+  Replace the question marks in _firstSegment_ with U+0030 DIGIT ZERO (0) code points, and interpret the result as a hexadecimal number. Let this be _startOfRange_.
+let endOfRange = IntegerRepresentedBy(WithThisForQuestionMarks(firstSegment, "F"), 16)
+  Replace the question marks in _firstSegment_ with U+0046 LATIN CAPITAL LETTER F (F) code points, and interpret the result as a hexadecimal number. Let this be _endOfRange_.
+return ANewUnicodeRangeToken(startOfRange, endOfRange)
+  Return a new <unicode-range-token> starting at _startOfRange_ and ending at _endOfRange_.
+if TheNthNext(stream, 1) is <U+002D HYPHEN-MINUS> and IsAHexDigit(TheNthNext(stream, 2)) is true then
+  If the next 2 input code points are U+002D HYPHEN-MINUS (-) followed by a hex digit, then:
+let endOfRange = IntegerRepresentedBy(ConsumeHexDigits(stream, 6), 16)
+  Consume as many hex digits as possible, but no more than 6. Interpret the consumed code points as a hexadecimal number. Let this be _endOfRange_.
+else return ANewUnicodeRangeToken(startOfRange, startOfRange)
+  Otherwise, return a new <unicode-range-token> both starting and ending at _startOfRange_.
+else if TheStreamStartsWithAValidEscape(stream) is true then
+  Otherwise, if the current input code point is the input stream starts with a valid escape:
+if input is a CSS token stream then return input
+  If _input_ is already a token stream, return it.
+if input is a List then return ANewTokenStream(input)
+  If _input_ is a list of CSS tokens and/or component values, create a new token stream with _input_ as its tokens, and return it.
+if input is a String then return ANewTokenStream(Tokenize(FilterCodePoints(input)))
+  If _input_ is a string, then filter code points from _input_, tokenize the result, and return the stream of tokens.
+assert input is a CSS token stream
+  Assert: Only the preceding types should be passed as _input_.
+return MatchAgainstTheGrammar(result, grammar)
+  Attempt to match _result_ against _grammar_. If this is successful, return the matched result; otherwise, return failure.
+if every one in input.[[tokens]] satisfies (one.[[type]] is "whitespace-token") then return « »
+  If _input_ contains only <whitespace-token>s, return an empty list.
+if input is a stylesheet source then set input = DecodeBytesOfAStylesheet(input)
+  If _input_ is a byte stream for a stylesheet, decode bytes from _input_, and set _input_ to the result.
+let stylesheet = ANewStylesheet(location)
+  Create a new stylesheet, with its location set to _location_ (or null, if _location_ was not passed).
+set stylesheet.[[rules]] = ConsumeAStylesheetsContents(input)
+  Consume a stylesheet's contents from _input_, and set the stylesheet's rules to the result.
+return stylesheet
+  Return the stylesheet.
+if rule is one of (~nothing~, ~invalid rule error~) then return ~syntax error~
+  If nothing or an invalid rule error was returned, return a syntax error.
+let declaration = ConsumeADeclaration(input); if declaration is ~nothing~ then return ~syntax error~ else return declaration
+  Consume a declaration from _input_. If anything was returned, return it. Otherwise, return a syntax error.
+#append(ConsumeAListOfComponentValues(input, "comma-token"), groups)
+  Consume a list of component values from _input_, with <comma-token> as the stop token, and append the result to _groups_.
+let rule = ConsumeAnAtRule(input); if rule is not ~nothing~ then #append(rule, rules)
+  Consume an at-rule from _input_. If anything is returned, append it to _rules_.
+let rule = ConsumeAQualifiedRule(input); if rule is a qualified rule then #append(rule, rules)
+  Consume a qualified rule from _input_. If a rule is returned, append it to _rules_.
+let rule = at rule { [[name]]: ConsumeAToken(input).[[value]], [[prelude]]: « », [[declarations]]: ~none~, [[child rules]]: ~none~ }
+  Consume a token from _input_, and let _rule_ be a new at-rule with its name set to the returned token's value, its prelude initially set to an empty list, and no declarations or child rules.
+if IsValidInTheCurrentContext(input, rule) is true then return rule else return ~nothing~
+  If _rule_ is valid in the current context, return it; otherwise return nothing.
+if IsValidInTheCurrentContext(input, rule) is true then return rule
+  If _rule_ is valid in the current context, return it.
+else #append(ConsumeAToken(input), rule.[[prelude]])
+  Otherwise, consume a token and append the result to _rule_'s prelude.
+set rule.[[child rules]] = ConsumeTheBlockOf(input, rule)
+  Consume a block from _input_, and assign the result to _rule_'s child rules.
+#append(ConsumeAComponentValue(input), rule.[[prelude]])
+  Consume a component value from _input_ and append the returned value to _rule_'s prelude.
+let rule = qualified rule { [[prelude]]: « », [[declarations]]: « », [[child rules]]: « » }
+  Let _rule_ be a new qualified rule with its prelude, declarations, and child rules all initially set to empty lists.
+if TheNextToken(input).[[type]] is "EOF-token" or stopToken is present and TheNextToken(input).[[type]] is stopToken then
+  If the next token is <EOF-token> or _stopToken_ (if passed):
+if BeginsLikeACustomProperty(rule.[[prelude]]) is true then
+  If the first two non-<whitespace-token> values of _rule_'s prelude are an <ident-token> whose value starts with *"--"* followed by a <colon-token>, then:
+else let childRules = ConsumeTheBlockOf(input, rule); perform TakeTheFirstDeclarations(rule, childRules); set rule.[[child rules]] = WithNestedDeclarationsRules(childRules); if IsValidInTheCurrentContext(input, rule) is true then return rule else return ~invalid rule error~
+  Otherwise, consume a block from _input_, and let _childRules_ be the result. If the first item of _childRules_ is a list of declarations, remove it from _childRules_ and assign it to _rule_'s declarations. If any remaining items of _childRules_ are lists of declarations, replace them with nested declarations rules containing the list as its sole child. Assign _childRules_ to _rule_'s child rules. If _rule_ is valid in the current context, return it; otherwise return an invalid rule error.
+#append(ConsumeAComponentValue(input), rule.[[prelude]])
+  Consume a component value from _input_ and append the result to _rule_'s prelude.
+perform DiscardAToken(input); let rules = ConsumeABlocksContents(input); perform DiscardAToken(input)
+  Discard a token from _input_. Consume a block's contents from _input_ and let _rules_ be the result. Discard a token from _input_.
+let rules = « »
+  Let _rules_ be an empty list, containing either rules or lists of declarations.
+if not #isEmpty(decls) then #append(decls, rules); set decls = « »
+  If _decls_ is not empty, append it to _rules_, and set _decls_ to a fresh empty list of declarations.
+if #result() is not ~nothing~ then #append(#result(), rules)
+  If a rule was returned, append it to _rules_.
+perform Mark(input); let declaration = ConsumeADeclaration(input, true); let rule = ARuleWhereThereIsNoDeclaration(input, declaration, decls) and then
+  Mark _input_. Consume a declaration from _input_, with _nested_ set to true. If a declaration was returned, append it to _decls_, and discard a mark from _input_. Otherwise, restore a mark from _input_, then consume a qualified rule from _input_, with _nested_ set to true, and <semicolon-token> as the _stopToken_. ↪
+if rule is ~nothing~ then
+  If nothing was returned:
+else if rule is ~invalid rule error~ then
+  Otherwise, if an invalid rule error was returned:
+if not #isEmpty(decls) then #append(decls, rules); set decls = « »
+  If _decls_ is not empty, append _decls_ to _rules_, and set _decls_ to a fresh empty list of declarations. (Otherwise, do nothing.)
+else if rule is a qualified rule then
+  Otherwise, if a rule was returned:
+if not #isEmpty(decls) then #append(decls, rules); set decls = « »
+  If _decls_ is not empty, append _decls_ to _rules_, and set _decls_ to a fresh empty list of declarations.
+#append(rule, rules)
+  Append the rule to _rules_.
+let decl = declaration { [[name]]: "", [[value]]: « », [[important]]: false, [[original text]]: null }
+  Let _decl_ be a new declaration, with an initially empty name and a value set to an empty list.
+if TheNextToken(input).[[type]] is "ident-token" then set decl.[[name]] = ConsumeAToken(input).[[value]]
+  If the next token is an <ident-token>, consume a token from _input_ and set _decl_'s name to the token's value.
+let consumed = ConsumeAListOfComponentValues(input, "semicolon-token", nested); set decl.[[value]] = #copy(consumed)
+  Consume a list of component values from _input_, with _nested_, and with <semicolon-token> as the stop token, and set _decl_'s value to the result.
+if EndsWithImportant(decl.[[value]]) is true then perform RemoveTheLastTwoTokens(decl.[[value]]); set decl.[[important]] = true
+  If the last two non-<whitespace-token>s in _decl_'s value are a <delim-token> with the value *"!"* followed by an <ident-token> with a value that is an ASCII case-insensitive match for *"important"*, remove them from _decl_'s value and set _decl_'s _important_ flag.
+while not #isEmpty(decl.[[value]]) and #last(decl.[[value]]).[[type]] is "whitespace-token" do #removeLast(decl.[[value]])
+  While the last item in _decl_'s value is a <whitespace-token>, remove that token.
+if IsCustomPropertyNameString(decl.[[name]]) is true then set decl.[[original text]] = TheSourceTextOf(decl.[[value]]) else if HasABlockAndSomethingElse(decl.[[value]]) is true then return ~nothing~ else if IsAnASCIICaseInsensitiveMatch(decl.[[name]], "unicode-range") is true then set decl.[[value]] = ConsumeTheValueOfAUnicodeRangeDescriptor(TheSourceTextOf(consumed))
+  If _decl_'s name is a custom property name string, then set _decl_'s _originalText_ to the segment of the original source text string corresponding to the tokens of _decl_'s value. Otherwise, if _decl_'s value contains a top-level simple block with an associated token of <{-token>, and also contains any other non-<whitespace-token> value, return nothing. (That is, a top-level {}-block is only allowed as the entire value of a non-custom property.) Otherwise, if _decl_'s name is an ASCII case-insensitive match for *"unicode-range"*, consume the value of a unicode-range descriptor from the segment of the original source text string corresponding to the tokens returned by the consume a list of component values call, and replace _decl_'s value with the result.
+if IsValidInTheCurrentContext(input, decl) is true then return decl else return ~nothing~
+  If _decl_ is valid in the current context, return it; otherwise return nothing.
+else perform DiscardAToken(input)
+  Otherwise, discard a token.
+if TheNextToken(input).[[type]] is "EOF-token" or stopToken is present and TheNextToken(input).[[type]] is stopToken then
+  If the next token is <eof-token> or _stopToken_ (if passed):
+let endingToken = TheMirrorVariantOf(TheNextToken(input).[[type]])
+  Let _endingToken_ be the mirror variant of the next token. (E.g. if it was called with <[-token>, the _endingToken_ is <]-token>.)
+let block = ANewSimpleBlock(TheNextToken(input))
+  Let _block_ be a new simple block with its associated token set to the next token and with its value initially set to an empty list.
+let function = ANewFunction(ConsumeAToken(input))
+  Consume a token from _input_, and let _function_ be a new function with its name equal the returned token's value, and a value set to an empty list.
+if A = 0 then return TheSerializationOfAnInteger(B)
+  If _A_ is zero, return the serialization of _B_.
+
+[line]
+let wasOpen = ConsumeAllCommentsThatFollow(stream)
+  If the next two input code point are U+002F SOLIDUS (/) followed by a U+002A ASTERISK (*), consume them and all following code points up to and including the first U+002A ASTERISK (*) followed by a U+002F SOLIDUS (/), or up to an EOF code point. Return to the start of this step.
+set result = Appended(result, TheSerializationOfAnInteger(A)); set result = Appended(result, "n")
+  Serialize _A_ and append it to _result_, then append *"n"* to _result_.
+if B > 0 then
+  If _B_ is greater than zero:
+set result = Appended(result, "+"); set result = Appended(result, TheSerializationOfAnInteger(B))
+  Append *"+"* to _result_, then append the serialization of _B_ to _result_.
+else if B < 0 then
+  Otherwise, if _B_ is less than zero:
+set result = Appended(result, TheSerializationOfAnInteger(B))
+  Append the serialization of _B_ to _result_.
+else if TheNextInputCodePoint(stream) is <U+0028 LEFT PARENTHESIS> then perform ConsumeTheNextInputCodePoint(stream); return ANewTokenWithTheValue("function-token", string)
+  Otherwise, if the ⟦next⟧(css-syntax-3#next-input-code-point) input code point is U+0028 LEFT PARENTHESIS ((), consume it. Create a ⟦<function-token>⟧(css-syntax-3#typedef-function-token) with its value set to _string_ and return it.
+for each i in IndicesOf(list) do set list[i] = ParseSomethingAccordingToACSSGrammar(list[i], grammar)
+  For each _item_ of _list_, replace _item_ with the result of ⟦parsing⟧(css-syntax-3#css-parse-something-according-to-a-css-grammar) _item_ with _grammar_.

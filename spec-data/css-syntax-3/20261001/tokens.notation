@@ -1,0 +1,234 @@
+# The tokens, the trees that the parser makes of them, and the streams that it reads (CSS Syntax 3, 4, 5.1 to 5.3 and 9).
+
+prose tokenization: <ident-token>, <function-token>, <at-keyword-token>, <hash-token>, <string-token>, and <url-token> have a value composed of zero or more code points. Additionally, hash tokens have a type flag set to either *"id"* or *"unrestricted"*. The type flag defaults to *"unrestricted"* if not otherwise set.
+
+  operation ANewToken(type)
+    let typeFlag = "integer"
+    if type is "hash-token" then set typeFlag = "unrestricted"
+    return CSS token { [[type]]: type, [[value]]: "", [[type flag]]: typeFlag, [[sign character]]: ~missing~, [[unit]]: "", [[start of range]]: 0, [[end of range]]: 0, [[source]]: « », [[start]]: 0, [[end]]: 0 }
+
+helper tokenization: a new token of a type with its value
+
+  operation ANewTokenWithTheValue(type, value)
+    let token = ANewToken(type)
+    set token.[[value]] = value
+    return token
+
+prose tokenization: <number-token> and <dimension-token> additionally have a type flag set to either *"integer"* or *"number"*. The type flag defaults to *"integer"* if not otherwise set. <dimension-token> additionally have a unit composed of one or more code points.
+
+  operation ANumericToken(type, number)
+    let (value, typeFlag, signCharacter) = number
+    let token = ANewTokenWithTheValue(type, value)
+    set token.[[type flag]] = typeFlag
+    set token.[[sign character]] = signCharacter
+    return token
+
+helper consume-a-numeric-token: a <percentage-token> with the value and the sign character of a number
+
+  operation APercentageToken(number)
+    let token = ANewTokenWithTheValue("percentage-token", number[0])
+    set token.[[sign character]] = number[2]
+    return token
+
+prose tokenization: <unicode-range-token> has a starting and ending code point. It represents an inclusive range of codepoints (including both the start and end). If the ending code point is before the starting code point, it represents an empty range.
+
+  operation ANewUnicodeRangeToken(start, end)
+    let token = ANewToken("unicode-range-token")
+    set token.[[start of range]] = start
+    set token.[[end of range]] = end
+    return token
+
+prose css-stylesheet: A stylesheet has a list of rules.
+
+  operation ANewStylesheet(optional location)
+    let stylesheet = CSS stylesheet { [[rules]]: « », [[location]]: null }
+    if location is present then set stylesheet.[[location]] = location
+    return stylesheet
+
+prose css-token-stream: A token stream is a struct representing a stream of tokens and/or component values. It has the following items:
+
+  operation ANewTokenStream(tokens)
+    return CSS token stream { [[tokens]]: tokens, [[index]]: 0, [[marked indexes]]: « », [[validity]]: null, [[rules around]]: « » }
+
+helper parser-algorithms: gives a token stream the algorithm that says what is valid in it
+
+  operation PutIntoAContext(input, isValid)
+    set input.[[validity]] = isValid
+    return ~unused~
+
+prose token-stream-next-token: The item of tokens at index.
+
+  operation TheNextToken(input)
+    if input.[[index]] >= #listLength(input.[[tokens]]) then return ANewToken("EOF-token")
+    return input.[[tokens]][input.[[index]]]
+
+prose token-stream-empty: A token stream is empty if the next token is an <eof-token>.
+
+  operation IsAnEmptyTokenStream(input)
+    if TheNextToken(input).[[type]] is "EOF-token" then return true else return false
+
+prose token-stream-consume-a-token: Let _token_ be the next token. Increment index, then return _token_.
+
+  operation ConsumeAToken(input)
+    let token = TheNextToken(input)
+    set input.[[index]] = input.[[index]] + 1
+    return token
+
+prose token-stream-discard-a-token: If the token stream is not empty, increment index.
+
+  operation DiscardAToken(input)
+    if IsAnEmptyTokenStream(input) is false then set input.[[index]] = input.[[index]] + 1
+    return ~unused~
+
+prose token-stream-mark: Append index to marked indexes.
+
+  operation Mark(input)
+    #append(input.[[index]], input.[[marked indexes]])
+    return ~unused~
+
+prose token-stream-restore-a-mark: Pop from marked indexes, and set index to the popped value.
+
+  operation RestoreAMark(input)
+    set input.[[index]] = #last(input.[[marked indexes]])
+    #removeLast(input.[[marked indexes]])
+    return ~unused~
+
+prose token-stream-discard-a-mark: Pop from marked indexes, and do nothing with the popped value.
+
+  operation DiscardAMark(input)
+    #removeLast(input.[[marked indexes]])
+    return ~unused~
+
+prose token-stream-discard-whitespace: While the next token is a <whitespace-token>, discard a token.
+
+  operation DiscardWhitespace(input)
+    while TheNextToken(input).[[type]] is "whitespace-token" do perform DiscardAToken(input)
+    return ~unused~
+
+helper consume-a-simple-block: “the mirror variant of the next token”: the type of the token that closes what it opens
+
+  operation TheMirrorVariantOf(type)
+    if type is "{-token" then return "}-token"
+    if type is "[-token" then return "]-token"
+    return ")-token"
+
+helper consume-a-qualified-rule: whether the first two values that are no whitespace are an identifier that begins with two hyphens, and a colon
+
+  operation BeginsLikeACustomProperty(prelude)
+    let values = all one in prelude satisfying (one.[[type]] is not "whitespace-token")
+    if #listLength(values) < 2 then return false
+    if values[0].[[type]] is not "ident-token" or StartsWith(values[0].[[value]], "--") is false then return false
+    if values[1].[[type]] is "colon-token" then return true else return false
+
+helper consume-a-qualified-rule: “If the first item of _childRules_ is a list of declarations, remove it from _childRules_ and assign it to _rule_'s declarations.”
+
+  operation TakeTheFirstDeclarations(rule, childRules)
+    if not #isEmpty(childRules) and childRules[0] is a List then
+      set rule.[[declarations]] = childRules[0]
+      #removeFirst(childRules)
+    return ~unused~
+
+helper consume-a-qualified-rule: the same items, with a nested declarations rule in the place of each list of declarations
+
+  operation WithNestedDeclarationsRules(childRules)
+    let result = « »
+    for each item in childRules
+      if item is a List then #append(nested declarations rule { [[declarations]]: item }, result) else #append(item, result)
+    return result
+
+helper consume-a-blocks-contents: keeps a declaration that there is, and gives up the mark. Where there is none it goes back to the mark and consumes a qualified rule there, which is the result
+
+  operation ARuleWhereThereIsNoDeclaration(input, declaration, decls)
+    if declaration is not ~nothing~ then
+      #append(declaration, decls)
+      perform DiscardAMark(input)
+      return ~nothing~
+    perform RestoreAMark(input)
+    return ConsumeAQualifiedRule(input, "semicolon-token", true)
+
+# CSS Typed OM 1 defines “a custom property name string” (`custom-property-name-string`). Whoever writes that text takes this one along.
+
+helper consume-a-declaration: “a custom property name string”: a string that begins with two hyphens, as `--foo` does
+
+  operation IsCustomPropertyNameString(string)
+    return StartsWith(string, "--")
+
+helper consume-a-declaration: whether the last two values that are no whitespace are the delimiter “!” and the identifier “important”
+
+  operation EndsWithImportant(value)
+    let values = all one in value satisfying (one.[[type]] is not "whitespace-token")
+    let n = #listLength(values)
+    if n < 2 then return false
+    if values[n - 2].[[type]] is not "delim-token" or values[n - 2].[[value]] is not <U+0021 EXCLAMATION MARK> then return false
+    if values[n - 1].[[type]] is "ident-token" and IsAnASCIICaseInsensitiveMatch(values[n - 1].[[value]], "important") is true then return true else return false
+
+helper consume-a-declaration: removes the last two values that are no whitespace, and what stands between and behind them
+
+  operation RemoveTheLastTwoTokens(value)
+    let left = 2
+    while left > 0
+      if #last(value).[[type]] is not "whitespace-token" then set left = left - 1
+      #removeLast(value)
+    return ~unused~
+
+helper consume-a-declaration: whether a value has a block of its own in braces, and something else that is no whitespace
+
+  operation HasABlockAndSomethingElse(value)
+    let values = all one in value satisfying (one.[[type]] is not "whitespace-token")
+    if #listLength(values) < 2 then return false
+    if some one in values satisfies (one.[[type]] is "simple block" and one.[[associated token]] is "{-token") then return true else return false
+
+# The text “intentionally does not specify” how the context is passed around. Here a token stream has the one that whoever parses gives it, an algorithm that is asked with the thing and the rules around it. Without one everything is valid.
+
+prose parser-algorithms: checking the validity of constructs in a given context must be done during parsing in at least some circumstances.
+
+  operation IsValidInTheCurrentContext(input, thing)
+    if input.[[validity]] is null then return true
+    return input.[[validity]].(thing, input.[[rules around]])
+
+helper consume-a-block: a block of a rule, whose contents are in the context of that rule
+
+  operation ConsumeTheBlockOf(input, rule)
+    #append(rule, input.[[rules around]])
+    let rules = ConsumeABlock(input)
+    #removeLast(input.[[rules around]])
+    return rules
+
+prose simple-block: A simple block has an associated token (either a <[-token>, <(-token>, or <{-token>) and a value consisting of a list of component values.
+
+  operation ANewSimpleBlock(token)
+    return simple block { [[type]]: "simple block", [[associated token]]: token.[[type]], [[value]]: « », [[source]]: token.[[source]], [[start]]: token.[[start]], [[end]]: token.[[end]] }
+
+prose function: A function has a name and a value consisting of a list of component values.
+
+  operation ANewFunction(token)
+    return CSS function { [[type]]: "CSS function", [[name]]: token.[[value]], [[value]]: « », [[source]]: token.[[source]], [[start]]: token.[[start]], [[end]]: token.[[end]] }
+
+helper parser-definitions: where a component value ends in the text that it was parsed from: a block ends with the token behind its last value, which is its own closing one, and it can lack that at the end of the text
+
+  operation WhereAComponentValueEnds(value)
+    if value.[[type]] is not one of ("simple block", "CSS function") then return value.[[end]]
+    let end = value.[[end]]
+    if not #isEmpty(value.[[value]]) then set end = WhereAComponentValueEnds(#last(value.[[value]]))
+    return TheEndOfTheNextToken(value.[[source]], end)
+
+helper parser-definitions: where the token behind a place in the text ends, with the comments in front of it, and the end of the text where there is none
+
+  operation TheEndOfTheNextToken(source, place)
+    let stream = input stream { [[code points]]: source, [[position]]: place }
+    if place >= #listLength(source) then return place
+    perform ConsumeATokenOfTheStream(stream, false)
+    return WhereTheStreamIs(stream)
+
+prose parser-definitions: CSS has a small number of places that require referencing the precise text that was parsed for a declaration's value (not just what tokens were produced from that text). This is not explicitly described in the algorithmic structure here, but the token stream must, thus, have the ability to reproduce the original text of declarations on demand. See consume a declaration for details on when this is required.
+
+  operation TheSourceTextOf(values)
+    if #isEmpty(values) then return ""
+    let source = values[0].[[source]]
+    let parts = « »
+    let at = values[0].[[start]]
+    let end = WhereAComponentValueEnds(#last(values))
+    while at < end
+      #append(source[at], parts)
+      set at = at + 1
+    return ConcatenationOf(parts)

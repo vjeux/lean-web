@@ -673,6 +673,8 @@ An algorithm whose steps are all printed back with the dictionary waits for `a s
 
 **A list in a box.** A box without a name that is only drawn around a list, as SVG 2 has it for parts that wait for a review, takes nothing from the paragraph in front of it: the list is that paragraph's. A box with an id is about itself.
 
+**Steps that are paragraphs.** CSS Syntax writes its algorithms without lists: “To ⟦consume a block⟧, from a token stream _input_:” or “This section describes how to ⟦consume comments⟧ from a stream of code points.”, and a paragraph behind it for each step, up to the next heading or introduction. These paragraphs become the items of a list (`crates/notation/src/paragraphs.rs`), and no word is changed. Points, cases and lists with numbers go with the paragraph in front of them that ends in a colon, and “then return true.” behind such points goes on with it. Where a list with numbers has the steps already, what stands in front of it stays what it was. CSS Properties and Values API 1 writes three of its algorithms so, too.
+
 **A section without an id** is called by its number or by its place among the headings, as its units are: `prose 3.3.4: …`. A list of steps under it that no id names has its unit's name, `prose 3.6.4/1: …`.
 
 ### What the reader of the web's pages does not do yet

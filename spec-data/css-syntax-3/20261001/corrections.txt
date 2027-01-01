@@ -1,0 +1,17 @@
+# What is generated differently from how CSS Syntax 3 writes it, because its steps lose something there (spec 010 FR7). Each has a page in docs/spec-issues/ and an entry in
+# DIFFERENCES.md. The transcription itself says what the text says.
+
+correction last-declarations-of-a-block
+  in consume-a-blocks-contents ConsumeABlocksContents
+  step 3.2.1
+    return rules
+  becomes
+    if not #isEmpty(decls) then #append(decls, rules)
+    return rules
+
+correction tokens-that-are-no-stream
+  in consume-the-value-of-a-unicode-range-descriptor ConsumeTheValueOfAUnicodeRangeDescriptor
+  step 1
+    let tokens = Tokenize(inputString, true)
+  becomes
+    let tokens = NormalizeIntoATokenStream(Tokenize(inputString, true))

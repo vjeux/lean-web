@@ -1,0 +1,184 @@
+clause consume-a-stylesheets-contents: To consume a stylesheet's contents from a token stream _input_:
+
+  operation ConsumeAStylesheetsContents(input)
+    let rules = « » of "rules"
+    repeat
+      if TheNextToken(input).[[type]] is "whitespace-token" then
+        perform DiscardAToken(input)
+      else if TheNextToken(input).[[type]] is "EOF-token" then
+        return rules
+      else if TheNextToken(input).[[type]] is one of ("CDO-token", "CDC-token") then
+        perform DiscardAToken(input)
+      else if TheNextToken(input).[[type]] is "at-keyword-token" then
+        let rule = ConsumeAnAtRule(input); if rule is not ~nothing~ then #append(rule, rules)
+      else
+        let rule = ConsumeAQualifiedRule(input); if rule is a qualified rule then #append(rule, rules)
+
+clause consume-an-at-rule: To consume an at-rule from a token stream _input_, given an optional bool _nested_ (default false):
+
+  operation ConsumeAnAtRule(input, optional nested = false)
+    assert TheNextToken(input).[[type]] is "at-keyword-token"
+    let rule = at rule { [[name]]: ConsumeAToken(input).[[value]], [[prelude]]: « », [[declarations]]: ~none~, [[child rules]]: ~none~ }
+    repeat
+      if TheNextToken(input).[[type]] is one of ("semicolon-token", "EOF-token") then
+        in one step
+          perform DiscardAToken(input)
+          if IsValidInTheCurrentContext(input, rule) is true then return rule else return ~nothing~
+      else if TheNextToken(input).[[type]] is "}-token" then
+        if nested is true then
+          if IsValidInTheCurrentContext(input, rule) is true then return rule
+          else return ~nothing~
+        else #append(ConsumeAToken(input), rule.[[prelude]])
+      else if TheNextToken(input).[[type]] is "{-token" then
+        in one step
+          set rule.[[child rules]] = ConsumeTheBlockOf(input, rule)
+          if IsValidInTheCurrentContext(input, rule) is true then return rule
+          else return ~nothing~
+      else
+        #append(ConsumeAComponentValue(input), rule.[[prelude]])
+
+clause consume-a-qualified-rule: To consume a qualified rule, from a token stream _input_, given an optional token _stopToken_ and an optional bool _nested_ (default false):
+
+  operation ConsumeAQualifiedRule(input, optional stopToken, optional nested = false)
+    let rule = qualified rule { [[prelude]]: « », [[declarations]]: « », [[child rules]]: « » }
+    repeat
+      if TheNextToken(input).[[type]] is "EOF-token" or stopToken is present and TheNextToken(input).[[type]] is stopToken then
+        in one step
+          perform ParseError()
+          return ~nothing~
+      else if TheNextToken(input).[[type]] is "}-token" then
+        in one step
+          perform ParseError()
+          if nested is true then return ~nothing~
+          else #append(ConsumeAToken(input), rule.[[prelude]])
+      else if TheNextToken(input).[[type]] is "{-token" then
+        if BeginsLikeACustomProperty(rule.[[prelude]]) is true then
+          if nested is true then perform ConsumeTheRemnantsOfABadDeclaration(input, true); return ~nothing~
+          if nested is false then perform ConsumeABlock(input); return ~nothing~
+        else let childRules = ConsumeTheBlockOf(input, rule); perform TakeTheFirstDeclarations(rule, childRules); set rule.[[child rules]] = WithNestedDeclarationsRules(childRules); if IsValidInTheCurrentContext(input, rule) is true then return rule else return ~invalid rule error~
+      else
+        #append(ConsumeAComponentValue(input), rule.[[prelude]])
+
+clause consume-a-block: To consume a block, from a token stream _input_:
+
+  operation ConsumeABlock(input)
+    assert TheNextToken(input).[[type]] is "{-token"
+    perform DiscardAToken(input); let rules = ConsumeABlocksContents(input); perform DiscardAToken(input)
+    return rules
+
+clause consume-a-blocks-contents: To consume a block's contents from a token stream _input_:
+
+  operation ConsumeABlocksContents(input)
+    let rules = « »
+    let decls = « » of "declarations"
+    repeat
+      if TheNextToken(input).[[type]] is one of ("whitespace-token", "semicolon-token") then
+        perform DiscardAToken(input)
+      else if TheNextToken(input).[[type]] is one of ("EOF-token", "}-token") then
+        return rules
+      else if TheNextToken(input).[[type]] is "at-keyword-token" then
+        in one step
+          if not #isEmpty(decls) then #append(decls, rules); set decls = « »
+          perform ConsumeAnAtRule(input, true)
+          if #result() is not ~nothing~ then #append(#result(), rules)
+      else
+        perform Mark(input); let declaration = ConsumeADeclaration(input, true); let rule = ARuleWhereThereIsNoDeclaration(input, declaration, decls) and then
+          if rule is ~nothing~ then
+            note "nothing"
+          else if rule is ~invalid rule error~ then
+            if not #isEmpty(decls) then #append(decls, rules); set decls = « »
+          else if rule is a qualified rule then
+            in one step
+              if not #isEmpty(decls) then #append(decls, rules); set decls = « »
+              #append(rule, rules)
+
+clause consume-a-declaration: To consume a declaration from a token stream _input_, given an optional bool _nested_ (default false):
+
+  operation ConsumeADeclaration(input, optional nested = false)
+    let decl = declaration { [[name]]: "", [[value]]: « », [[important]]: false, [[original text]]: null }
+    in one step
+      if TheNextToken(input).[[type]] is "ident-token" then set decl.[[name]] = ConsumeAToken(input).[[value]]
+      else perform ConsumeTheRemnantsOfABadDeclaration(input, nested); return ~nothing~
+    perform DiscardWhitespace(input)
+    in one step
+      if TheNextToken(input).[[type]] is "colon-token" then perform DiscardAToken(input)
+      else perform ConsumeTheRemnantsOfABadDeclaration(input, nested); return ~nothing~
+    perform DiscardWhitespace(input)
+    let consumed = ConsumeAListOfComponentValues(input, "semicolon-token", nested); set decl.[[value]] = #copy(consumed)
+    if EndsWithImportant(decl.[[value]]) is true then perform RemoveTheLastTwoTokens(decl.[[value]]); set decl.[[important]] = true
+    while not #isEmpty(decl.[[value]]) and #last(decl.[[value]]).[[type]] is "whitespace-token" do #removeLast(decl.[[value]])
+    if IsCustomPropertyNameString(decl.[[name]]) is true then set decl.[[original text]] = TheSourceTextOf(decl.[[value]]) else if HasABlockAndSomethingElse(decl.[[value]]) is true then return ~nothing~ else if IsAnASCIICaseInsensitiveMatch(decl.[[name]], "unicode-range") is true then set decl.[[value]] = ConsumeTheValueOfAUnicodeRangeDescriptor(TheSourceTextOf(consumed))
+    if IsValidInTheCurrentContext(input, decl) is true then return decl else return ~nothing~
+
+clause consume-the-remnants-of-a-bad-declaration: To consume the remnants of a bad declaration from a token stream _input_, given a bool _nested_:
+
+  operation ConsumeTheRemnantsOfABadDeclaration(input, nested)
+    repeat
+      if TheNextToken(input).[[type]] is one of ("EOF-token", "semicolon-token") then
+        perform DiscardAToken(input); return ~nothing~
+      else if TheNextToken(input).[[type]] is "}-token" then
+        in one step
+          if nested is true then return ~nothing~
+          else perform DiscardAToken(input)
+      else
+        perform ConsumeAComponentValue(input); note "nothing"
+
+clause consume-a-list-of-component-values: To consume a list of component values from a token stream _input_, given an optional token _stopToken_ and an optional boolean _nested_ (default false):
+
+  operation ConsumeAListOfComponentValues(input, optional stopToken, optional nested = false)
+    let values = « » of "component values"
+    repeat
+      if TheNextToken(input).[[type]] is "EOF-token" or stopToken is present and TheNextToken(input).[[type]] is stopToken then
+        return values
+      else if TheNextToken(input).[[type]] is "}-token" then
+        in one step
+          if nested is true then return values
+          else perform ParseError()
+          set values = Appended(values, ConsumeAToken(input))
+      else
+        set values = Appended(values, ConsumeAComponentValue(input))
+
+clause consume-a-component-value: To consume a component value from a token stream _input_:
+
+  operation ConsumeAComponentValue(input)
+    repeat
+      if TheNextToken(input).[[type]] is one of ("{-token", "[-token", "(-token") then
+        perform ConsumeASimpleBlock(input); return #result()
+      else if TheNextToken(input).[[type]] is "function-token" then
+        perform ConsumeAFunction(input); return #result()
+      else
+        perform ConsumeAToken(input); return #result()
+
+clause consume-a-simple-block: To consume a simple block from a token stream _input_:
+
+  operation ConsumeASimpleBlock(input)
+    assert TheNextToken(input).[[type]] is one of ("{-token", "[-token", "(-token")
+    let endingToken = TheMirrorVariantOf(TheNextToken(input).[[type]])
+    let block = ANewSimpleBlock(TheNextToken(input))
+    perform DiscardAToken(input)
+    repeat
+      if TheNextToken(input).[[type]] is one of ("EOF-token", endingToken) then
+        in one step
+          perform DiscardAToken(input)
+          return block
+      else
+        set block.[[value]] = Appended(block.[[value]], ConsumeAComponentValue(input))
+
+clause consume-a-function: To consume a function from a token stream _input_:
+
+  operation ConsumeAFunction(input)
+    assert TheNextToken(input).[[type]] is "function-token"
+    let function = ANewFunction(ConsumeAToken(input))
+    repeat
+      if TheNextToken(input).[[type]] is one of ("EOF-token", ")-token") then
+        in one step
+          perform DiscardAToken(input)
+          return function
+      else
+        set function.[[value]] = Appended(function.[[value]], ConsumeAComponentValue(input))
+
+clause consume-the-value-of-a-unicode-range-descriptor: To consume the value of a unicode-range descriptor from a string _inputString_:
+
+  operation ConsumeTheValueOfAUnicodeRangeDescriptor(inputString)
+    let tokens = Tokenize(inputString, true)
+    perform ConsumeAListOfComponentValues(tokens); return #result()

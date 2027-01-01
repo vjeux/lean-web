@@ -384,6 +384,16 @@ What the Working Draft of Dec 18 2018 leaves open, and what holds here, the same
 | §9.17, `feMorphologyElement`, a radius that isn't whole | The kernel is “a rectangle with a width of 2\*x-radius”, and nothing says which pixels are in it | Chromium takes the nearest whole number, Firefox the next larger and WebKit the next smaller one | The nearest |
 | §9.21, `feTurbulenceElement`, the point of a pixel | The code takes “point”, and nothing says which one of a pixel | Its middle in Chromium and WebKit, its corner in Firefox | Its corner |
 
+## CSS Syntax 3
+
+What the Candidate Recommendation Draft of Oct 1 2026 leaves open, and what holds here, the same everywhere (spec 022). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 were asked with `tests/profiles/css/syntax` on Jan 1 2027.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §3, `parse-error`, what happens at a parse error | “user agents must either act as described below when encountering such problems, or must abort processing at the first error that they encounter for which they do not wish to apply the rules described below” | All three go on as the rules describe, in each of the page's sheets with an error | They go on |
+| §5.5, `parser-algorithms`, how it is known what is valid in a context | It “intentionally does not specify how sufficient context should be passed around to enable validity-checking” | No page sees it | A token stream has an algorithm that says it, and without one everything is valid |
+| §9, `serialization/requirement-1`, comments in the stream of tokens | “Implementations may preserve the contents of comments and their location in the token stream” | Not asked | They are not kept; the source of a custom property has them |
+
 ## CSS Color 4
 
 What the Candidate Recommendation Draft of Dec 17 2026 leaves open, and what holds here, the same everywhere (spec 065). The same three were asked with `tests/profiles/svg/colors` and `colors-2`.

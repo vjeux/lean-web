@@ -1,0 +1,302 @@
+# The input stream, the classes of its code points, and what the steps of the tokenizer say of it (CSS Syntax 3, 3.3 to 4.3).
+
+prose input-stream: The input stream consists of the filtered code points pushed into it as the input byte stream is decoded.
+
+  fields input stream
+    [[code points]]: List of anything
+
+prose css-filter-code-points: Replace any U+000D CARRIAGE RETURN (CR) code points, U+000C FORM FEED (FF) code points, or pairs of U+000D CARRIAGE RETURN (CR) followed by U+000A LINE FEED (LF) in _input_ by a single U+000A LINE FEED (LF) code point.
+
+  operation FilterCodePoints(input)
+    let filtered = « »
+    let before = null
+    for each c in StringToCodePoints(input)
+      if c is <U+000A LINE FEED> and before is <U+000D CARRIAGE RETURN> then
+        note "the second of a pair"
+      else if c is one of (<U+000D CARRIAGE RETURN>, <U+000C FORM FEED>) then #append(<U+000A LINE FEED>, filtered)
+      else if c is <U+0000 NULL> or IsASurrogate(c) is true then #append(<U+FFFD REPLACEMENT CHARACTER>, filtered)
+      else #append(c, filtered)
+      set before = c
+    return ConcatenationOf(filtered)
+
+prose css-tokenize: To tokenize a stream of code points into a stream of CSS tokens _input_, repeatedly consume a token from _input_ until an <EOF-token> is reached, pushing each of the returned tokens into a stream.
+
+  operation Tokenize(input, optional unicodeRangesAllowed)
+    if unicodeRangesAllowed is not present then set unicodeRangesAllowed = false
+    let stream = input stream { [[code points]]: StringToCodePoints(input), [[position]]: 0 }
+    let tokens = « »
+    repeat
+      perform ConsumeComments(stream)
+      let start = stream.[[position]]
+      let token = ConsumeATokenOfTheStream(stream, unicodeRangesAllowed)
+      if token.[[type]] is "EOF-token" then return tokens
+      set token.[[source]] = stream.[[code points]]
+      set token.[[start]] = start
+      set token.[[end]] = WhereTheStreamIs(stream)
+      #append(token, tokens)
+
+helper css-tokenize: how many code points of the input are consumed: consuming goes on behind the end, and a token that the end closes ends there
+
+  operation WhereTheStreamIs(stream)
+    if stream.[[position]] > #listLength(stream.[[code points]]) then return #listLength(stream.[[code points]])
+    return stream.[[position]]
+
+open parse-error: The error handling for parse errors is well-defined: user agents must either act as described below when encountering such problems, or must abort processing at the first error that they encounter for which they do not wish to apply the rules described below.
+  chosen: it acts as the rules describe, as all browsers do, and no page can see that there was one
+
+  operation ParseError()
+    return ~unused~
+
+helper eof-code-point: a parse error where the code point that was just consumed is EOF
+
+  operation ParseErrorAtEOF(stream)
+    if TheCurrentInputCodePoint(stream) is ~EOF code point~ then perform ParseError()
+    return ~unused~
+
+helper next-input-code-point: the code point that is the nth of those which have not been consumed yet, and the EOF code point behind the end
+
+  operation TheNthNext(stream, n)
+    let at = stream.[[position]] + n - 1
+    if at >= #listLength(stream.[[code points]]) then return ~EOF code point~
+    return stream.[[code points]][at]
+
+prose next-input-code-point: The first code point in the input stream that has not yet been consumed.
+
+  operation TheNextInputCodePoint(stream)
+    return TheNthNext(stream, 1)
+
+helper consume-an-ident-like-token: behind the identifier “url” and its parenthesis: consumes both, and then a url token where no quotation mark follows, or the name of a function
+
+  operation ConsumeAUrlOrAFunctionNamedUrl(stream, string)
+    perform ConsumeTheNextInputCodePoint(stream)
+    perform ConsumeWhitespaceButTheLast(stream)
+    if AQuotationMarkFollows(stream) is true then return ANewTokenWithTheValue("function-token", string)
+    return ConsumeAUrlToken(stream)
+
+prose current-input-code-point: The last code point to have been consumed.
+
+  operation TheCurrentInputCodePoint(stream)
+    return TheNthNext(stream, 0)
+
+prose reconsume-the-current-input-code-point: Push the current input code point back onto the front of the input stream, so that the next time you are instructed to consume the next input code point, it will instead reconsume the current input code point.
+
+  operation ReconsumeTheCurrentInputCodePoint(stream)
+    set stream.[[position]] = stream.[[position]] - 1
+    return ~unused~
+
+helper next-input-code-point: “consume the next input code point”: it is the current one then, and what comes back
+
+  operation ConsumeTheNextInputCodePoint(stream)
+    set stream.[[position]] = stream.[[position]] + 1
+    return TheCurrentInputCodePoint(stream)
+
+helper next-input-code-point: “Repeatedly consume the next input code point from the stream”: a loop that consumes one in front of each round, and ends where its steps return
+
+  operation HasConsumedTheNextInputCodePoint(stream)
+    perform ConsumeTheNextInputCodePoint(stream)
+    return true
+
+helper next-input-code-point: consumes a number of code points
+
+  operation ConsumeInputCodePoints(stream, count)
+    set stream.[[position]] = stream.[[position]] + count
+    return ~unused~
+
+helper next-input-code-point: whether the next code points are these
+
+  operation TheNextInputCodePointsAre(stream, codePoints)
+    let n = 1
+    for each c in codePoints
+      if TheNthNext(stream, n) is not c then return false
+      set n = n + 1
+    return true
+
+prose digit: A code point between U+0030 DIGIT ZERO (0) and U+0039 DIGIT NINE (9) inclusive.
+
+  operation IsADigit(c)
+    return IsAnASCIIDigit(c)
+
+prose hex-digit: A digit, or a code point between U+0041 LATIN CAPITAL LETTER A (A) and U+0046 LATIN CAPITAL LETTER F (F) inclusive, or a code point between U+0061 LATIN SMALL LETTER A (a) and U+0066 LATIN SMALL LETTER F (f) inclusive.
+
+  operation IsAHexDigit(c)
+    return IsAnASCIIHexDigit(c)
+
+prose uppercase-letter: A code point between U+0041 LATIN CAPITAL LETTER A (A) and U+005A LATIN CAPITAL LETTER Z (Z) inclusive.
+
+  operation IsAnUppercaseLetter(c)
+    return IsAnASCIIUpperAlpha(c)
+
+prose lowercase-letter: A code point between U+0061 LATIN SMALL LETTER A (a) and U+007A LATIN SMALL LETTER Z (z) inclusive.
+
+  operation IsALowercaseLetter(c)
+    return IsAnASCIILowerAlpha(c)
+
+prose letter: An uppercase letter or a lowercase letter.
+
+  operation IsALetter(c)
+    if IsAnUppercaseLetter(c) is true or IsALowercaseLetter(c) is true then return true else return false
+
+prose non-ascii-ident-code-point: All of these ranges are inclusive.
+
+  operation IsANonASCIIIdentCodePoint(c)
+    if c is ~EOF code point~ then return false
+    if c is one of (<U+00B7 MIDDLE DOT>, <U+200C ZWNJ>, <U+200D ZWJ>, <U+203F UNDERTIE>, <U+2040 CHARACTER TIE>) then return true
+    if c >= 0x10000 then return true
+    let ranges = « « 0xC0, 0xD6 », « 0xD8, 0xF6 », « 0xF8, 0x37D », « 0x37F, 0x1FFF », « 0x2070, 0x218F », « 0x2C00, 0x2FEF », « 0x3001, 0xD7FF », « 0xF900, 0xFDCF », « 0xFDF0, 0xFFFD » »
+    if some range in ranges satisfies (c >= range[0] and c <= range[1]) then return true else return false
+
+prose ident-start-code-point: A letter, a non-ASCII ident code point, or U+005F LOW LINE (_).
+
+  operation IsAnIdentStartCodePoint(c)
+    if IsALetter(c) is true or IsANonASCIIIdentCodePoint(c) is true or c is <U+005F LOW LINE> then return true else return false
+
+prose ident-code-point: An ident-start code point, a digit, or U+002D HYPHEN-MINUS (-).
+
+  operation IsAnIdentCodePoint(c)
+    if IsAnIdentStartCodePoint(c) is true or IsADigit(c) is true or c is <U+002D HYPHEN-MINUS> then return true else return false
+
+prose non-printable-code-point: A code point between U+0000 NULL and U+0008 BACKSPACE inclusive, or U+000B LINE TABULATION, or a code point between U+000E SHIFT OUT and U+001F INFORMATION SEPARATOR ONE inclusive, or U+007F DELETE.
+
+  operation IsANonPrintableCodePoint(c)
+    if c is ~EOF code point~ then return false
+    if c <= 0x8 or c = 0xB or c >= 0xE and c <= 0x1F or c = 0x7F then return true else return false
+
+prose newline: U+000A LINE FEED.
+
+  operation IsANewline(c)
+    if c is <U+000A LINE FEED> then return true else return false
+
+prose whitespace: A newline, U+0009 CHARACTER TABULATION, or U+0020 SPACE.
+
+  operation IsWhitespace(c)
+    if IsANewline(c) is true or c is one of (<U+0009 CHARACTER TABULATION>, <U+0020 SPACE>) then return true else return false
+
+helper whitespace: consumes as much whitespace as possible
+
+  operation ConsumeAsMuchWhitespaceAsPossible(stream)
+    while IsWhitespace(TheNextInputCodePoint(stream)) is true do perform ConsumeTheNextInputCodePoint(stream)
+    return ~unused~
+
+helper whitespace: “While the next two input code points are whitespace, consume the next input code point.”
+
+  operation ConsumeWhitespaceButTheLast(stream)
+    while IsWhitespace(TheNthNext(stream, 1)) is true and IsWhitespace(TheNthNext(stream, 2)) is true do perform ConsumeTheNextInputCodePoint(stream)
+    return ~unused~
+
+helper hex-digit: consumes as many hex digits as possible, but no more than a number of them, and returns them as a string
+
+  operation ConsumeHexDigits(stream, most)
+    let digits = ""
+    while CodePointLength(digits) < most and IsAHexDigit(TheNextInputCodePoint(stream)) is true do set digits = Appended(digits, ConsumeTheNextInputCodePoint(stream))
+    return digits
+
+helper consume-a-unicode-range-token: the same with question marks
+
+  operation ConsumeQuestionMarks(stream, most)
+    let marks = ""
+    while CodePointLength(marks) < most and TheNextInputCodePoint(stream) is <U+003F QUESTION MARK> do set marks = Appended(marks, ConsumeTheNextInputCodePoint(stream))
+    return marks
+
+helper consume-a-unicode-range-token: a string with another one in the place of each question mark
+
+  operation WithThisForQuestionMarks(string, digit)
+    let result = ""
+    for each c in StringToCodePoints(string)
+      if c is <U+003F QUESTION MARK> then set result = Appended(result, digit) else set result = Appended(result, c)
+    return result
+
+helper consume-comments: consumes the comments that stand one behind the other, and returns whether the last of them ended with the EOF code point
+
+  operation ConsumeAllCommentsThatFollow(stream)
+    let isOpen = false
+    while TheNextInputCodePointsAre(stream, « <U+002F SOLIDUS>, <U+002A ASTERISK> ») is true
+      perform ConsumeInputCodePoints(stream, 2)
+      while TheNextInputCodePoint(stream) is not ~EOF code point~ and TheNextInputCodePointsAre(stream, « <U+002A ASTERISK>, <U+002F SOLIDUS> ») is false do perform ConsumeTheNextInputCodePoint(stream)
+      if TheNextInputCodePoint(stream) is ~EOF code point~ then set isOpen = true else perform ConsumeInputCodePoints(stream, 2)
+    return isOpen
+
+helper check-if-two-code-points-are-a-valid-escape: “the input stream starts with a valid escape”: the two code points are the current input code point and the next one
+
+  operation TheStreamStartsWithAValidEscape(stream)
+    return AreAValidEscape(TheCurrentInputCodePoint(stream), TheNextInputCodePoint(stream))
+
+helper check-if-two-code-points-are-a-valid-escape: “the next two input code points are a valid escape”
+
+  operation StartsBehindWithAValidEscape(stream)
+    return AreAValidEscape(TheNthNext(stream, 1), TheNthNext(stream, 2))
+
+helper check-if-three-code-points-would-start-an-ident-sequence: of the current input code point and the next two
+
+  operation TheStreamStartsWithAnIdentSequence(stream)
+    return WouldStartAnIdentSequence(TheCurrentInputCodePoint(stream), TheNthNext(stream, 1), TheNthNext(stream, 2))
+
+helper check-if-three-code-points-would-start-a-number: of the current input code point and the next two
+
+  operation TheStreamStartsWithANumber(stream)
+    return WouldStartANumber(TheCurrentInputCodePoint(stream), TheNthNext(stream, 1), TheNthNext(stream, 2))
+
+helper check-if-three-code-points-would-start-a-unicode-range: of the current input code point and the next two
+
+  operation TheStreamWouldStartAUnicodeRange(stream)
+    return WouldStartAUnicodeRange(TheCurrentInputCodePoint(stream), TheNthNext(stream, 1), TheNthNext(stream, 2))
+
+helper consume-an-ident-like-token: whether the next code point is a quotation mark, or is whitespace with one behind it
+
+  operation AQuotationMarkFollows(stream)
+    let marks = « <U+0022 QUOTATION MARK>, <U+0027 APOSTROPHE> »
+    let first = TheNthNext(stream, 1)
+    if marks contains first then return true
+    if IsWhitespace(first) is true and marks contains TheNthNext(stream, 2) then return true
+    return false
+
+helper consume-a-number: whether the letter e, perhaps a sign, and a digit are next
+
+  operation AnExponentFollows(stream)
+    if TheNthNext(stream, 1) is not one of (<U+0045 LATIN CAPITAL LETTER E>, <U+0065 LATIN SMALL LETTER E>) then return false
+    let second = TheNthNext(stream, 2)
+    if IsADigit(second) is true then return true
+    if second is one of (<U+002D HYPHEN-MINUS>, <U+002B PLUS SIGN>) and IsADigit(TheNthNext(stream, 3)) is true then return true
+    return false
+
+helper consume-a-number: the number that a sign, digits, a full stop and digits stand for in base ten; each of them can be missing, but there is a digit
+
+  operation TheBase10Number(text)
+    let sign = 1
+    let digits = ""
+    let behind = 0
+    let isBehind = false
+    for each c in StringToCodePoints(text)
+      if c is <U+002D HYPHEN-MINUS> then set sign = -1
+      else if c is <U+002E FULL STOP> then set isBehind = true
+      else if IsADigit(c) is true then
+        set digits = Appended(digits, c)
+        if isBehind is true then set behind = behind + 1
+    return sign * IntegerRepresentedBy(digits, 10) / 10 ^ behind
+
+prose environment-encoding: Document languages that refer to CSS stylesheets that are decoded from bytes may define an environment encoding for each such stylesheet, which is used as a fallback when other encoding hints are not available or can not be used.
+
+  operation TheEnvironmentEncoding(stylesheet)
+    return stylesheet.[[environment encoding]]
+
+helper css-decode-bytes: a style sheet as it comes over the network: its bytes, the label of the encoding that the protocol gives or null, and the environment encoding or null
+
+  operation ASourceOfAStylesheet(bytes, label, environmentEncoding)
+    return stylesheet source { [[bytes]]: bytes, [[encoding label]]: label, [[environment encoding]]: environmentEncoding }
+
+helper determine-the-fallback-encoding: the encoding whose label stands between `@charset "` and `";` at the start of some bytes, within the first 1024, or failure
+
+  operation TheEncodingOfAnAtCharset(bytes)
+    let start = `@charset "`
+    if ByteSequenceStartsWith(bytes, start) is false then return ~failure~
+    let list = BytesOf(bytes)
+    let label = « »
+    let at = 10
+    while at < #listLength(list) and at < 1024
+      let byte = list[at]
+      if byte = 0x22 then
+        if at + 1 < #listLength(list) and at + 1 < 1024 and list[at + 1] = 0x3B then return GetAnEncoding(IsomorphicDecode(ByteSequenceOf(label)))
+        return ~failure~
+      if byte > 0x7F then return ~failure~
+      #append(byte, label)
+      set at = at + 1
+    return ~failure~

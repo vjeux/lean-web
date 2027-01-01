@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8">
+<title>What a browser's parser makes of style sheets with errors in them, and of the two places where CSS Syntax 3 loses something</title>
+<body><script>
+const say = {};
+const ask = (name, program) => { let answer; try { answer = program(); } catch (error) { answer = error.name; } say[name] = answer; };
+// A rule as its kind with what is in it: declarations and the rules in the order that the browser has them.
+const declarations = (style) => Array.from(style, (name) => `${name}: ${style.getPropertyValue(name).trim()}${style.getPropertyPriority(name) && " !important"}`).join("; ");
+const shown = (rule) => rule instanceof CSSStyleRule ? `${rule.selectorText} { ${[declarations(rule.style), ...Array.from(rule.cssRules, shown)].filter(Boolean).join(" | ")} }`
+  : rule instanceof CSSMediaRule ? `@media ${rule.conditionText} { ${Array.from(rule.cssRules, shown).join(" ")} }`
+  : rule instanceof CSSFontFaceRule ? `@font-face { ${declarations(rule.style)} }`
+  : rule.constructor.name === "CSSNestedDeclarations" ? `& ${declarations(rule.style)}` : rule.cssText;
+const sheet = (text) => ask("sheet: " + text, () => { const style = document.createElement("style"); style.textContent = text; document.head.append(style); const out = Array.from(style.sheet.cssRules, shown).join(" "); style.remove(); return out; });
+// §5.5.5: what is behind the last rule of a block, and all of a block without a rule.
+for (const text of ["a { color: red }", "a { color: red; }", "a { & b { color: blue } color: red }", "a { color: red; & b { color: blue } width: 1px }", "a { & b { color: blue } }"]) sheet(text);
+// §5.5.11: the value of `unicode-range`.
+for (const range of ["U+26", "u+0-7F", "U+4??", "U+26, u+0-7F, U+4??", "u/**/+/**/a/**/?", "u/**/+0a/**/?", "u/**/+0/**/?", "u/**/+0/**/-0a", "u/**/+0/**/-1", "u/**/+/**/?", "U+26/**/", "U+2/**/6"]) sheet(`@font-face { font-family: x; src: local("y"); unicode-range: ${range} }`);
+// §5.5: what is no rule is left out, and what stands behind it is read again.
+for (const text of ["a { color: red; --x: {a:b}; width: 1px !important } /* c */ @media print { p { margin: 0 } }", "a{} --> b{color:red;& e{width:1px}height:2px}", "a { b: {c} d; color: red } --x:hover { color: blue } g{width:1px",
+  "a { --x:hover {b}; color: red } } e { width: 1px }", "a { --x:hover { color: blue } color: red }", "a { color: red{}; width: 1px }", "a { color: red; ] width: 1px; height: 2px }", "a { color: red !important; width: 1px ! IMPORTANT; height: 1px !other }"]) sheet(text);
+Object.assign(document.body.appendChild(document.createElement("pre")), { textContent: JSON.stringify(say) });
+</script>

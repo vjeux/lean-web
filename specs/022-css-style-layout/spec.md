@@ -91,7 +91,7 @@ The CSS Working Group's specifications, each at its latest published version (sp
 | Req | Verification | Level |
 |---|---|---|
 | FR1 | `TODO xtask gen --check` (round trip of each CSS standard and its property tables); `review: docs/css-readings.md lists every reading with its differential tests` | integration, review |
-| FR2 | `TODO suite wpt/css/css-syntax`; `TODO suite wpt/css/css-nesting`, `TODO suite wpt/css/css-namespaces` | conformance |
+| FR2 | `Web.CssSyntax.nothing_is_wrong` (the tokenizer and the parser on texts with errors); `TODO suite wpt/css/css-syntax`; `TODO suite wpt/css/css-nesting`, `TODO suite wpt/css/css-namespaces` | conformance |
 | FR3 | `TODO suite wpt/css/cssom`; `TODO suite wpt/css/css-typed-om`, `TODO suite wpt/css/css-properties-values-api` | conformance |
 | FR4 | `TODO suite wpt/css/selectors`; `TODO suite wpt/css/css-pseudo` | conformance |
 | FR5 | `TODO suite wpt/css/css-cascade`, `TODO suite wpt/css/css-variables`; `TODO suite wpt/css/css-values`; `TODO theorem Css.cascade_order` | conformance, proof |

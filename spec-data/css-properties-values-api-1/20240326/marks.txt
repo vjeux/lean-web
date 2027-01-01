@@ -42,16 +42,8 @@ syntax-strings/prose-4 reader
   The remainder of this chapter describes the internal grammar of the
 css-supported-syntax-component-name head
   This section defines the supported syntax component names, and the
-consume-syntax-component/prose-3 head
-  Consume the next input code point in _stream_:
-consume-data-type-name/prose-2 head
-  Repeatedly consume the next input code point:
 the-css-property-rule-interface/prose-1 reader
   The `CSSPropertyRule` interface represents an @property rule.
-css-style-value-reification/prose-1 head
-  To reify a registered custom property value given a property _property_
-css-style-value-reification/prose-3 head
-  For computed values:
 security-considerations/prose-1 reader
   There are no known security issues introduced by these features.
 privacy-considerations/prose-1 reader

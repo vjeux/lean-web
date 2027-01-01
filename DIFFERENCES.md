@@ -2452,6 +2452,15 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: the suite `operations` (`tests/operations/masks.js`, `effects.js`).
 
+### The declarations at the end of a block, and the tokens of `unicode-range` (CSS Syntax 3 §5.5.5, §5.5.11)
+
+- **The reference**: a block gives back the rules in it, with the declarations in front of each; those behind the last rule are in no result. The value of `unicode-range` is consumed from a list of tokens, by an algorithm that takes a token stream.
+- **Here** ([last-declarations-of-a-block](docs/spec-issues/last-declarations-of-a-block.md), [tokens-that-are-no-stream](docs/spec-issues/tokens-that-are-no-stream.md)): the last declarations are appended where the block ends, and the list is made a token stream first. Both corrections are in `spec-data/css-syntax-3/20261001/corrections.txt`, and hold in every profile.
+- **Why**: by the text, `a { color: red }` has no declaration, and no `unicode-range` can be read. The three engines agree against it, and WPT with them (`css/css-syntax/missing-semicolon.html`, `urange-parsing.html`).
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked with the page of `tests/profiles/css/syntax` on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `lean/Web/CssSyntaxTest.lean`, `cases` and `asked`.
+
 ### What Filter Effects asks for and no browser does (Filter Effects 1 §9.2, §9.5, §9.9, §9.10, §9.17, §9.21, §11.4, §14.3, appendix A)
 
 - **The reference**: `BackgroundImage` and `BackgroundAlpha` are what is behind the element; `no-composite` turns off alpha compositing in `feBlend`; one radius of 0 or less disables `feMorphology`; a spot light has any exponent; a script gets the sum of the kernel for a `divisor` that is not there, and the attribute `in` for the `type` of a transfer function; `feImage` shows a `symbol`, as a `use` does; the formula of `feConvolveMatrix` multiplies `bias` by the opacity; the code of `feTurbulence` leaves out random vectors longer than 1; and of two accumulated filters only the second one is left.

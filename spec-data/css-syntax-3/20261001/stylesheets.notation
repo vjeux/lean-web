@@ -1,0 +1,92 @@
+# CSS style sheets, style rules and at-rules (CSS Syntax 3, 7 to 10).
+
+prose block-contents: All of these are exactly equivalent to <block-contents> in terms of parsing, but the accompanying prose only has to define validity for the categories that aren't automatically invalid.
+
+  operation IsAllowedByTheContents(production, thing)
+    let isQualified = false
+    if thing is a qualified rule or thing is a nested declarations rule then set isQualified = true
+    if production is "<declaration-list>" then
+      if thing is a declaration then return true else return false
+    if production is "<qualified-rule-list>" then return isQualified
+    if production is "<at-rule-list>" then
+      if thing is an at rule then return true else return false
+    if production is "<declaration-rule-list>" and isQualified is true then return false
+    if production is "<rule-list>" and thing is a declaration then return false
+    return true
+
+prose typedef-declaration-value: The <declaration-value> production matches any sequence of one or more tokens, so long as the sequence does not contain <bad-string-token>, <bad-url-token>, unmatched <)-token>, <]-token>, or <}-token>, or top-level <semicolon-token> tokens or <delim-token> tokens with a value of *"!"*. It represents the entirety of what a valid declaration can have as its value.
+
+  operation MatchesDeclarationValue(values)
+    if MatchesAnyValue(values) is false then return false
+    for each one in values
+      if one.[[type]] is "semicolon-token" then return false
+      if one.[[type]] is "delim-token" and one.[[value]] is <U+0021 EXCLAMATION MARK> then return false
+    return true
+
+prose typedef-any-value: The <any-value> production is identical to <declaration-value>, but also allows top-level <semicolon-token> tokens and <delim-token> tokens with a value of *"!"*. It represents the entirety of what valid CSS can be in any context.
+
+  operation MatchesAnyValue(values)
+    if #isEmpty(values) then return false
+    return HasNothingThatIsNoValue(values)
+
+helper typedef-any-value: whether no bad token and no closing one without its opening one stands in some values, and in what is in them
+
+  operation HasNothingThatIsNoValue(values)
+    for each one in values
+      if one.[[type]] is one of ("bad-string-token", "bad-url-token", ")-token", "]-token", "}-token") then return false
+      if one.[[type]] is one of ("simple block", "CSS function") and HasNothingThatIsNoValue(one.[[value]]) is false then return false
+    return true
+
+prose parse-a-css-stylesheet: To parse a CSS stylesheet, first parse a stylesheet. Interpret all of the resulting top-level qualified rules as style rules, defined below.
+
+  operation ParseACSSStylesheet(input, optional location)
+    if location is not present then set location = null
+    let stream = NormalizeIntoATokenStream(TheCodePointsOfAStylesheet(input))
+    perform PutIntoAContext(stream, algorithm "IsValidInAStylesheet")
+    let stylesheet = ANewStylesheet(location)
+    set stylesheet.[[rules]] = ConsumeAStylesheetsContents(stream)
+    return stylesheet
+
+helper parse-a-css-stylesheet: a style sheet that comes as bytes, decoded, and any other as it is
+
+  operation TheCodePointsOfAStylesheet(input)
+    if input is a stylesheet source then return DecodeBytesOfAStylesheet(input)
+    return input
+
+prose css-stylesheets: If any style rule is invalid, or any at-rule is not recognized or is invalid according to its grammar or context, it's a parse error. Discard that rule.
+
+  operation IsValidInAStylesheet(thing, rulesAround)
+    if thing is an at rule then return IsAValidAtRule(thing, rulesAround)
+    if thing is a qualified rule then return IsAValidStyleRule(thing, rulesAround)
+    return IsAValidDeclaration(thing, rulesAround)
+
+prose style-rules: The prelude of the qualified rule is parsed as a <selector-list>. If this returns failure, the entire style rule is invalid.
+
+  operation IsAValidStyleRule(rule, rulesAround)
+    if some around in rulesAround satisfies (around is an at rule and IsAnAtRuleWithoutStyleRules(around) is true) then return IsAValidRuleOf(rule, #last(rulesAround))
+    let isNested = false
+    if some around in rulesAround satisfies (around is a qualified rule) then set isNested = true
+    if ParseTheSelectorsOfAStyleRule(rule.[[prelude]], isNested) is ~failure~ then return false
+    return true
+
+prose style-rule: A style rule is a qualified rule that associates a selector list with a list of property declarations and possibly a list of nested rules. They are also called rule sets in.
+
+  operation IsAStyleRule(rule, rulesAround)
+    if rule is not a qualified rule then return false
+    return IsAValidStyleRule(rule, rulesAround)
+
+prose style-rules: Declarations for an unknown CSS property or whose value does not match the syntax defined by the property are invalid and must be ignored. The validity of the style rule's contents have no effect on the validity of the style rule itself. Unless otherwise specified, property names are ASCII case-insensitive.
+
+  operation IsAValidDeclaration(declaration, rulesAround)
+    if not #isEmpty(rulesAround) and #last(rulesAround) is an at rule and HasDescriptors(#last(rulesAround)) is true then return IsAValidDescriptor(declaration, #last(rulesAround))
+    return IsAValidPropertyDeclaration(declaration)
+
+prose statement-at-rule: At-rules take many forms, depending on the specific rule and its purpose, but broadly speaking there are two kinds: statement at-rules which are simpler constructs that end in a semicolon, and block at-rules which end in a {}-block that can contain nested qualified rules, at-rules, or declarations.
+
+  operation IsAStatementAtRule(rule)
+    if rule is an at rule and rule.[[child rules]] is ~none~ then return true else return false
+
+prose block-at-rule: At-rules take many forms, depending on the specific rule and its purpose, but broadly speaking there are two kinds: statement at-rules which are simpler constructs that end in a semicolon, and block at-rules which end in a {}-block that can contain nested qualified rules, at-rules, or declarations.
+
+  operation IsABlockAtRule(rule)
+    if rule is an at rule and rule.[[child rules]] is not ~none~ then return true else return false

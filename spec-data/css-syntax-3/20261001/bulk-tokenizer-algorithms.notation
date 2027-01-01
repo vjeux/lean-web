@@ -1,0 +1,286 @@
+clause tokenizer-consume-a-token: This section describes how to consume a token from a stream of code points. It additionally takes an optional boolean _unicodeRangesAllowed_, defaulting to false. It will return a single token of any type.
+
+  operation ConsumeATokenOfTheStream(stream, optional unicodeRangesAllowed = false)
+    perform ConsumeComments(stream)
+    perform ConsumeTheNextInputCodePoint(stream) and then
+      if IsWhitespace(TheCurrentInputCodePoint(stream)) is true then
+        in one step
+          perform ConsumeAsMuchWhitespaceAsPossible(stream)
+          return ANewToken("whitespace-token")
+      else if TheCurrentInputCodePoint(stream) is <U+0022 QUOTATION MARK> then
+        return ConsumeAStringToken(stream)
+      else if TheCurrentInputCodePoint(stream) is <U+0023 NUMBER SIGN> then
+        if IsAnIdentCodePoint(TheNextInputCodePoint(stream)) is true or StartsBehindWithAValidEscape(stream) is true then
+          let token = ANewToken("hash-token")
+          if WouldStartAnIdentSequence(TheNthNext(stream, 1), TheNthNext(stream, 2), TheNthNext(stream, 3)) is true then set token.[[type flag]] = "id"
+          set token.[[value]] = ConsumeAnIdentSequence(stream)
+          return token
+        else return ANewTokenWithTheValue("delim-token", TheCurrentInputCodePoint(stream))
+      else if TheCurrentInputCodePoint(stream) is <U+0027 APOSTROPHE> then
+        return ConsumeAStringToken(stream)
+      else if TheCurrentInputCodePoint(stream) is <U+0028 LEFT PARENTHESIS> then
+        return ANewToken("(-token")
+      else if TheCurrentInputCodePoint(stream) is <U+0029 RIGHT PARENTHESIS> then
+        return ANewToken(")-token")
+      else if TheCurrentInputCodePoint(stream) is <U+002B PLUS SIGN> then
+        in one step
+          if TheStreamStartsWithANumber(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeANumericToken(stream)
+          else return ANewTokenWithTheValue("delim-token", TheCurrentInputCodePoint(stream))
+      else if TheCurrentInputCodePoint(stream) is <U+002C COMMA> then
+        return ANewToken("comma-token")
+      else if TheCurrentInputCodePoint(stream) is <U+002D HYPHEN-MINUS> then
+        in one step
+          if TheStreamStartsWithANumber(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeANumericToken(stream)
+          else if TheNextInputCodePointsAre(stream, « <U+002D HYPHEN-MINUS>, <U+003E GREATER-THAN SIGN> ») is true then perform ConsumeInputCodePoints(stream, 2); return ANewToken("CDC-token")
+          else if TheStreamStartsWithAnIdentSequence(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAnIdentLikeToken(stream)
+          else return ANewTokenWithTheValue("delim-token", TheCurrentInputCodePoint(stream))
+      else if TheCurrentInputCodePoint(stream) is <U+002E FULL STOP> then
+        in one step
+          if TheStreamStartsWithANumber(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeANumericToken(stream)
+          else return ANewTokenWithTheValue("delim-token", TheCurrentInputCodePoint(stream))
+      else if TheCurrentInputCodePoint(stream) is <U+003A COLON> then
+        return ANewToken("colon-token")
+      else if TheCurrentInputCodePoint(stream) is <U+003B SEMICOLON> then
+        return ANewToken("semicolon-token")
+      else if TheCurrentInputCodePoint(stream) is <U+003C LESS-THAN SIGN> then
+        in one step
+          if TheNextInputCodePointsAre(stream, « <U+0021 EXCLAMATION MARK>, <U+002D HYPHEN-MINUS>, <U+002D HYPHEN-MINUS> ») is true then perform ConsumeInputCodePoints(stream, 3); return ANewToken("CDO-token")
+          else return ANewTokenWithTheValue("delim-token", TheCurrentInputCodePoint(stream))
+      else if TheCurrentInputCodePoint(stream) is <U+0040 COMMERCIAL AT> then
+        in one step
+          if WouldStartAnIdentSequence(TheNthNext(stream, 1), TheNthNext(stream, 2), TheNthNext(stream, 3)) is true then return ANewTokenWithTheValue("at-keyword-token", ConsumeAnIdentSequence(stream))
+          else return ANewTokenWithTheValue("delim-token", TheCurrentInputCodePoint(stream))
+      else if TheCurrentInputCodePoint(stream) is <U+005B LEFT SQUARE BRACKET> then
+        return ANewToken("[-token")
+      else if TheCurrentInputCodePoint(stream) is <U+005C REVERSE SOLIDUS> then
+        in one step
+          if TheStreamStartsWithAValidEscape(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAnIdentLikeToken(stream)
+          else perform ParseError()
+          return ANewTokenWithTheValue("delim-token", TheCurrentInputCodePoint(stream))
+      else if TheCurrentInputCodePoint(stream) is <U+005D RIGHT SQUARE BRACKET> then
+        return ANewToken("]-token")
+      else if TheCurrentInputCodePoint(stream) is <U+007B LEFT CURLY BRACKET> then
+        return ANewToken("{-token")
+      else if TheCurrentInputCodePoint(stream) is <U+007D RIGHT CURLY BRACKET> then
+        return ANewToken("}-token")
+      else if IsADigit(TheCurrentInputCodePoint(stream)) is true then
+        perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeANumericToken(stream)
+      else if TheCurrentInputCodePoint(stream) is one of (<U+0055 LATIN CAPITAL LETTER U>, <U+0075 LATIN SMALL LETTER U>) then
+        in one step
+          if unicodeRangesAllowed is true and TheStreamWouldStartAUnicodeRange(stream) is true then perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAUnicodeRangeToken(stream)
+          else perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAnIdentLikeToken(stream)
+      else if IsAnIdentStartCodePoint(TheCurrentInputCodePoint(stream)) is true then
+        perform ReconsumeTheCurrentInputCodePoint(stream); return ConsumeAnIdentLikeToken(stream)
+      else if TheCurrentInputCodePoint(stream) is ~EOF code point~ then
+        return ANewToken("EOF-token")
+      else
+        return ANewTokenWithTheValue("delim-token", TheCurrentInputCodePoint(stream))
+
+clause consume-comments: This section describes how to consume comments from a stream of code points. It returns nothing.
+
+  operation ConsumeComments(stream)
+    let wasOpen = ConsumeAllCommentsThatFollow(stream)
+    if wasOpen is true then perform ParseError()
+    return ~nothing~
+
+clause consume-a-numeric-token: This section describes how to consume a numeric token from a stream of code points. It returns either a <number-token>, <percentage-token>, or <dimension-token>.
+
+  operation ConsumeANumericToken(stream)
+    let number = ConsumeANumber(stream)
+    if WouldStartAnIdentSequence(TheNthNext(stream, 1), TheNthNext(stream, 2), TheNthNext(stream, 3)) is true then
+      let token = ANumericToken("dimension-token", number); set token.[[unit]] = ""
+      in one step
+        perform ConsumeAnIdentSequence(stream)
+        set token.[[unit]] = #result()
+      return token
+    else if TheNextInputCodePoint(stream) is <U+0025 PERCENTAGE SIGN> then perform ConsumeTheNextInputCodePoint(stream); return APercentageToken(number)
+    else return ANumericToken("number-token", number)
+
+clause consume-an-ident-like-token: This section describes how to consume an ident-like token from a stream of code points. It returns an <ident-token>, <function-token>, <url-token>, or <bad-url-token>.
+
+  operation ConsumeAnIdentLikeToken(stream)
+    let string = ConsumeAnIdentSequence(stream)
+    if IsAnASCIICaseInsensitiveMatch(string, "url") is true and TheNextInputCodePoint(stream) is <U+0028 LEFT PARENTHESIS> then return ConsumeAUrlOrAFunctionNamedUrl(stream, string)
+    else if TheNextInputCodePoint(stream) is <U+0028 LEFT PARENTHESIS> then perform ConsumeTheNextInputCodePoint(stream); return ANewTokenWithTheValue("function-token", string)
+    else return ANewTokenWithTheValue("ident-token", string)
+
+clause consume-a-string-token: This section describes how to consume a string token from a stream of code points. It returns either a <string-token> or <bad-string-token>.
+
+  operation ConsumeAStringToken(stream, optional endingCodePoint)
+    if endingCodePoint is not present then set endingCodePoint = TheCurrentInputCodePoint(stream)
+    let token = ANewTokenWithTheValue("string-token", "")
+    while HasConsumedTheNextInputCodePoint(stream) is true
+      if TheCurrentInputCodePoint(stream) is endingCodePoint then
+        return token
+      else if TheCurrentInputCodePoint(stream) is ~EOF code point~ then
+        in one step
+          perform ParseError()
+          return token
+      else if IsANewline(TheCurrentInputCodePoint(stream)) is true then
+        in one step
+          perform ParseError()
+          perform ReconsumeTheCurrentInputCodePoint(stream); return ANewToken("bad-string-token")
+      else if TheCurrentInputCodePoint(stream) is <U+005C REVERSE SOLIDUS> then
+        in one step
+          if TheNextInputCodePoint(stream) is ~EOF code point~ then note "nothing"
+          else if IsANewline(TheNextInputCodePoint(stream)) is true then perform ConsumeTheNextInputCodePoint(stream)
+          else set token.[[value]] = Appended(token.[[value]], ConsumeAnEscapedCodePoint(stream))
+      else
+        set token.[[value]] = Appended(token.[[value]], TheCurrentInputCodePoint(stream))
+
+clause consume-a-url-token: This section describes how to consume a url token from a stream of code points. It returns either a <url-token> or a <bad-url-token>.
+
+  operation ConsumeAUrlToken(stream)
+    let token = ANewTokenWithTheValue("url-token", "")
+    perform ConsumeAsMuchWhitespaceAsPossible(stream)
+    while HasConsumedTheNextInputCodePoint(stream) is true
+      if TheCurrentInputCodePoint(stream) is <U+0029 RIGHT PARENTHESIS> then
+        return token
+      else if TheCurrentInputCodePoint(stream) is ~EOF code point~ then
+        in one step
+          perform ParseError()
+          return token
+      else if IsWhitespace(TheCurrentInputCodePoint(stream)) is true then
+        in one step
+          perform ConsumeAsMuchWhitespaceAsPossible(stream)
+          if TheNextInputCodePoint(stream) is one of (<U+0029 RIGHT PARENTHESIS>, ~EOF code point~) then perform ConsumeTheNextInputCodePoint(stream); perform ParseErrorAtEOF(stream); return token else perform ConsumeTheRemnantsOfABadUrl(stream); return ANewToken("bad-url-token")
+      else if TheCurrentInputCodePoint(stream) is one of (<U+0022 QUOTATION MARK>, <U+0027 APOSTROPHE>, <U+0028 LEFT PARENTHESIS>) or IsANonPrintableCodePoint(TheCurrentInputCodePoint(stream)) is true then
+        in one step
+          perform ParseError()
+          perform ConsumeTheRemnantsOfABadUrl(stream); return ANewToken("bad-url-token")
+      else if TheCurrentInputCodePoint(stream) is <U+005C REVERSE SOLIDUS> then
+        if TheStreamStartsWithAValidEscape(stream) is true then set token.[[value]] = Appended(token.[[value]], ConsumeAnEscapedCodePoint(stream)) else perform ParseError(); perform ConsumeTheRemnantsOfABadUrl(stream); return ANewToken("bad-url-token")
+      else
+        set token.[[value]] = Appended(token.[[value]], TheCurrentInputCodePoint(stream))
+
+clause consume-an-escaped-code-point: This section describes how to consume an escaped code point. It assumes that the U+005C REVERSE SOLIDUS (\) has already been consumed and that the next input code point has already been verified to be part of a valid escape. It will return a code point.
+
+  operation ConsumeAnEscapedCodePoint(stream)
+    perform ConsumeTheNextInputCodePoint(stream) and then
+      if IsAHexDigit(TheCurrentInputCodePoint(stream)) is true then
+        in one step
+          let digits = ConcatenationOf(« TheCurrentInputCodePoint(stream), ConsumeHexDigits(stream, 5) »)
+          if IsWhitespace(TheNextInputCodePoint(stream)) is true then perform ConsumeTheNextInputCodePoint(stream)
+          let number = IntegerRepresentedBy(digits, 16)
+          if number = 0 or IsASurrogate(number) is true or number > 0x10FFFF then return <U+FFFD REPLACEMENT CHARACTER>
+          else return number
+      else if TheCurrentInputCodePoint(stream) is ~EOF code point~ then
+        in one step
+          perform ParseError()
+          return <U+FFFD REPLACEMENT CHARACTER>
+      else
+        return TheCurrentInputCodePoint(stream)
+
+clause check-if-two-code-points-are-a-valid-escape: This section describes how to check if two code points are a valid escape. The algorithm described here can be called explicitly with two code points, or can be called with the input stream itself. In the latter case, the two code points in question are the current input code point and the next input code point, in that order.
+
+  operation AreAValidEscape(first, second)
+    if first is not <U+005C REVERSE SOLIDUS> then return false
+    else if IsANewline(second) is true then return false
+    else return true
+
+clause check-if-three-code-points-would-start-an-ident-sequence: This section describes how to check if three code points would start an ident sequence. The algorithm described here can be called explicitly with three code points, or can be called with the input stream itself. In the latter case, the three code points in question are the current input code point and the next two input code points, in that order.
+
+  operation WouldStartAnIdentSequence(first, second, third)
+    in parts
+      if first is <U+002D HYPHEN-MINUS> then
+        in one step
+          if IsAnIdentStartCodePoint(second) is true or second is <U+002D HYPHEN-MINUS> or AreAValidEscape(second, third) is true then return true
+          else return false
+      else if IsAnIdentStartCodePoint(first) is true then
+        return true
+      else if first is <U+005C REVERSE SOLIDUS> then
+        in one step
+          if AreAValidEscape(first, second) is true then return true
+          else return false
+      else
+        return false
+
+clause check-if-three-code-points-would-start-a-number: This section describes how to check if three code points would start a number. The algorithm described here can be called explicitly with three code points, or can be called with the input stream itself. In the latter case, the three code points in question are the current input code point and the next two input code points, in that order.
+
+  operation WouldStartANumber(first, second, third)
+    in parts
+      if first is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then
+        in one step
+          if IsADigit(second) is true then return true
+          else if second is <U+002E FULL STOP> and IsADigit(third) is true then return true
+          else return false
+      else if first is <U+002E FULL STOP> then
+        in one step
+          if IsADigit(second) is true then return true
+          else return false
+      else if IsADigit(first) is true then
+        return true
+      else
+        return false
+
+clause check-if-three-code-points-would-start-a-unicode-range: This section describes how to check if three code points would start a unicode-range. The algorithm described here can be called explicitly with three code points, or can be called with the input stream itself. In the latter case, the three code points in question are the current input code point and the next two input code points, in that order.
+
+  operation WouldStartAUnicodeRange(first, second, third)
+    if first is one of (<U+0055 LATIN CAPITAL LETTER U>, <U+0075 LATIN SMALL LETTER U>) and second is <U+002B PLUS SIGN> and (third is <U+003F QUESTION MARK> or IsAHexDigit(third) is true) then return true
+    else return false
+
+clause consume-an-ident-sequence: This section describes how to consume an ident sequence from a stream of code points. It returns a string containing the largest name that can be formed from adjacent code points in the stream, starting from the first.
+
+  operation ConsumeAnIdentSequence(stream)
+    let result = ""
+    while HasConsumedTheNextInputCodePoint(stream) is true
+      if IsAnIdentCodePoint(TheCurrentInputCodePoint(stream)) is true then
+        set result = Appended(result, TheCurrentInputCodePoint(stream))
+      else if TheStreamStartsWithAValidEscape(stream) is true then
+        in one step
+          perform ConsumeAnEscapedCodePoint(stream)
+          set result = Appended(result, #result())
+      else
+        in one step
+          perform ReconsumeTheCurrentInputCodePoint(stream)
+          return result
+
+clause consume-a-number: This section describes how to consume a number from a stream of code points. It returns a numeric _value_, a string _type_ which is either *"integer"* or *"number"*, and an optional _signCharacter_ which is either *"+"*, *"-"*, or missing.
+
+  operation ConsumeANumber(stream)
+    in parts
+      in one step
+        let type = "integer"
+        let numberPart = ""; let exponentPart = ""
+      let signCharacter = ~missing~; if TheNextInputCodePoint(stream) is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then set signCharacter = ConcatenationOf(« ConsumeTheNextInputCodePoint(stream) »); set numberPart = Appended(numberPart, signCharacter)
+      while IsADigit(TheNextInputCodePoint(stream)) is true do set numberPart = Appended(numberPart, ConsumeTheNextInputCodePoint(stream))
+      if TheNthNext(stream, 1) is <U+002E FULL STOP> and IsADigit(TheNthNext(stream, 2)) is true then
+        set numberPart = Appended(numberPart, ConsumeTheNextInputCodePoint(stream))
+        while IsADigit(TheNextInputCodePoint(stream)) is true do set numberPart = Appended(numberPart, ConsumeTheNextInputCodePoint(stream))
+        set type = "number"
+      if AnExponentFollows(stream) is true then
+        perform ConsumeTheNextInputCodePoint(stream)
+        if TheNextInputCodePoint(stream) is one of (<U+002B PLUS SIGN>, <U+002D HYPHEN-MINUS>) then set exponentPart = Appended(exponentPart, ConsumeTheNextInputCodePoint(stream))
+        while IsADigit(TheNextInputCodePoint(stream)) is true do set exponentPart = Appended(exponentPart, ConsumeTheNextInputCodePoint(stream))
+        set type = "number"
+      in one step
+        let value = TheBase10Number(numberPart)
+        if exponentPart is not "" then set value = value * 10 ^ TheBase10Number(exponentPart)
+      return « value, type, signCharacter »
+
+clause consume-a-unicode-range-token: This section describes how to consume a unicode-range token from a stream of code points. It returns a <unicode-range-token>.
+
+  operation ConsumeAUnicodeRangeToken(stream)
+    perform ConsumeInputCodePoints(stream, 2)
+    let firstSegment = ConsumeHexDigits(stream, 6); if CodePointLength(firstSegment) < 6 then set firstSegment = ConcatenationOf(« firstSegment, ConsumeQuestionMarks(stream, 6 - CodePointLength(firstSegment)) »)
+    if some c in StringToCodePoints(firstSegment) satisfies (c is <U+003F QUESTION MARK>) then
+      let startOfRange = IntegerRepresentedBy(WithThisForQuestionMarks(firstSegment, "0"), 16)
+      let endOfRange = IntegerRepresentedBy(WithThisForQuestionMarks(firstSegment, "F"), 16)
+      return ANewUnicodeRangeToken(startOfRange, endOfRange)
+    else perform IntegerRepresentedBy(firstSegment, 16); let startOfRange = #result()
+    if TheNthNext(stream, 1) is <U+002D HYPHEN-MINUS> and IsAHexDigit(TheNthNext(stream, 2)) is true then
+      perform ConsumeTheNextInputCodePoint(stream)
+      let endOfRange = IntegerRepresentedBy(ConsumeHexDigits(stream, 6), 16)
+      return ANewUnicodeRangeToken(startOfRange, endOfRange)
+    else return ANewUnicodeRangeToken(startOfRange, startOfRange)
+
+clause consume-the-remnants-of-a-bad-url: This section describes how to consume the remnants of a bad url from a stream of code points, *"cleaning up"* after the tokenizer realizes that it's in the middle of a <bad-url-token> rather than a <url-token>. It returns nothing; its sole use is to consume enough of the input stream to reach a recovery point where normal tokenizing can resume.
+
+  operation ConsumeTheRemnantsOfABadUrl(stream)
+    while HasConsumedTheNextInputCodePoint(stream) is true
+      if TheCurrentInputCodePoint(stream) is one of (<U+0029 RIGHT PARENTHESIS>, ~EOF code point~) then
+        return ~unused~
+      else if TheStreamStartsWithAValidEscape(stream) is true then
+        perform ConsumeAnEscapedCodePoint(stream)
+      else
+        note "nothing"

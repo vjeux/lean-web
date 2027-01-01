@@ -1,0 +1,116 @@
+# The An+B notation (CSS Syntax 3, 6): what a list of component values stands for, as its step and its offset, and which positions that are.
+
+prose typedef-n-dimension: `<n-dimension>` is a <dimension-token> with its type flag set to *"integer"*, and a unit that is an ASCII case-insensitive match for *"n"*
+
+  operation IsAnNDimension(value)
+    if value.[[type]] is "dimension-token" and value.[[type flag]] is "integer" and IsAnASCIICaseInsensitiveMatch(value.[[unit]], "n") is true then return true else return false
+
+prose typedef-ndash-dimension: `<ndash-dimension>` is a <dimension-token> with its type flag set to *"integer"*, and a unit that is an ASCII case-insensitive match for *"n-"*
+
+  operation IsAnNDashDimension(value)
+    if value.[[type]] is "dimension-token" and value.[[type flag]] is "integer" and IsAnASCIICaseInsensitiveMatch(value.[[unit]], "n-") is true then return true else return false
+
+helper typedef-ndashdigit-dimension: whether a text is another one in small or capital letters, with one or more digits behind it
+
+  operation IsThisWithDigits(text, start)
+    let n = CodePointLength(start)
+    if CodePointLength(text) <= n then return false
+    if IsAnASCIICaseInsensitiveMatch(CodePointSubstring(text, 0, n), start) is false then return false
+    if every c in StringToCodePoints(CodePointSubstringToTheEnd(text, n)) satisfies (IsADigit(c) is true) then return true else return false
+
+prose typedef-ndashdigit-dimension: `<ndashdigit-dimension>` is a <dimension-token> with its type flag set to *"integer"*, and a unit that is an ASCII case-insensitive match for *"n-*"*, where *"*"* is a series of one or more digits
+
+  operation IsAnNDashDigitDimension(value)
+    if value.[[type]] is "dimension-token" and value.[[type flag]] is "integer" and IsThisWithDigits(value.[[unit]], "n-") is true then return true else return false
+
+prose typedef-ndashdigit-ident: `<ndashdigit-ident>` is an <ident-token> whose value is an ASCII case-insensitive match for *"n-*"*, where *"*"* is a series of one or more digits
+
+  operation IsAnNDashDigitIdent(value)
+    if value.[[type]] is "ident-token" and IsThisWithDigits(value.[[value]], "n-") is true then return true else return false
+
+prose typedef-dashndashdigit-ident: `<dashndashdigit-ident>` is an <ident-token> whose value is an ASCII case-insensitive match for *"-n-*"*, where *"*"* is a series of one or more digits
+
+  operation IsADashNDashDigitIdent(value)
+    if value.[[type]] is "ident-token" and IsThisWithDigits(value.[[value]], "-n-") is true then return true else return false
+
+prose typedef-integer: `<integer>` is a <number-token> with its type flag set to *"integer"*
+
+  operation IsAnIntegerToken(value)
+    if value.[[type]] is "number-token" and value.[[type flag]] is "integer" then return true else return false
+
+prose typedef-signed-integer: `<signed-integer>` is a <number-token> with its type flag set to *"integer"*, and a sign character
+
+  operation IsASignedInteger(value)
+    if IsAnIntegerToken(value) is true and value.[[sign character]] is not ~missing~ then return true else return false
+
+prose typedef-signless-integer: `<signless-integer>` is a <number-token> with its type flag set to *"integer"*, and no sign character
+
+  operation IsASignlessInteger(value)
+    if IsAnIntegerToken(value) is true and value.[[sign character]] is ~missing~ then return true else return false
+
+helper the-anb-type: whether a value is a certain word, in small or capital letters
+
+  operation IsTheWord(value, word)
+    if value.[[type]] is "ident-token" and IsAnASCIICaseInsensitiveMatch(value.[[value]], word) is true then return true else return false
+
+prose the-anb-type: <sup>†</sup>: When a plus sign (+) precedes an ident starting with *"n"*, as in the cases marked above, there must be no whitespace between the two tokens, or else the tokens do not match the above grammar. Whitespace is valid (and ignored) between any other two tokens.
+
+  operation ParseAnAnPlusB(values)
+    let all = all one in values satisfying (one.[[type]] is not "whitespace-token")
+    if #isEmpty(all) then return ~failure~
+    let first = all[0]
+    if first.[[type]] is "delim-token" and first.[[value]] is <U+002B PLUS SIGN> then
+      if #listLength(all) < 2 then return ~failure~
+      if some i in IndicesOf(values) satisfies (i + 1 < #listLength(values) and values[i] is first and values[i + 1].[[type]] is "whitespace-token") then return ~failure~
+      if IsTheWord(all[1], "n") is false and IsTheWord(all[1], "n-") is false and IsAnNDashDigitIdent(all[1]) is false then return ~failure~
+      return ThePartsOfAnAnPlusB(1, all[1].[[value]], TheComponentValuesFrom(all, 2))
+    if #listLength(all) = 1 and IsTheWord(first, "odd") is true then return « 2, 1 »
+    if #listLength(all) = 1 and IsTheWord(first, "even") is true then return « 2, 0 »
+    if #listLength(all) = 1 and IsAnIntegerToken(first) is true then return « 0, first.[[value]] »
+    if IsTheWord(first, "n") is true or IsTheWord(first, "n-") is true or IsAnNDashDigitIdent(first) is true then return ThePartsOfAnAnPlusB(1, first.[[value]], TheComponentValuesFrom(all, 1))
+    if IsTheWord(first, "-n") is true or IsTheWord(first, "-n-") is true or IsADashNDashDigitIdent(first) is true then return ThePartsOfAnAnPlusB(-1, CodePointSubstringToTheEnd(first.[[value]], 1), TheComponentValuesFrom(all, 1))
+    if IsAnNDimension(first) is true or IsAnNDashDimension(first) is true or IsAnNDashDigitDimension(first) is true then return ThePartsOfAnAnPlusB(first.[[value]], first.[[unit]], TheComponentValuesFrom(all, 1))
+    return ~failure~
+
+helper the-anb-type: the items of a list from a place on
+
+  operation TheComponentValuesFrom(list, place)
+    let result = « »
+    for each i in IndicesOf(list)
+      if i >= place then #append(list[i], result)
+    return result
+
+helper the-anb-type: “_A_ is the dimension's value, 1, or -1, respectively”: the step is known, `text` is “n”, “n-” or “n-” with digits, and `others` has the values behind it
+
+  operation ThePartsOfAnAnPlusB(A, text, others)
+    if IsThisWithDigits(text, "n-") is true then
+      if not #isEmpty(others) then return ~failure~
+      return « A, 0 - IntegerRepresentedBy(CodePointSubstringToTheEnd(text, 2), 10) »
+    if IsAnASCIICaseInsensitiveMatch(text, "n-") is true then
+      if #listLength(others) = 1 and IsASignlessInteger(others[0]) is true then return « A, 0 - others[0].[[value]] »
+      return ~failure~
+    if #isEmpty(others) then return « A, 0 »
+    if #listLength(others) = 1 and IsASignedInteger(others[0]) is true then return « A, others[0].[[value]] »
+    if #listLength(others) = 2 and others[0].[[type]] is "delim-token" and IsASignlessInteger(others[1]) is true then
+      if others[0].[[value]] is <U+002B PLUS SIGN> then return « A, others[1].[[value]] »
+      if others[0].[[value]] is <U+002D HYPHEN-MINUS> then return « A, 0 - others[1].[[value]] »
+    return ~failure~
+
+prose anb: The An+B notation defines an integer step (_A_) and offset (_B_), and represents the _An+B_th elements in a list, for every positive integer or zero value of _n_, with the first element in the list having index 1 (not 0).
+
+  operation IsRepresentedByAnPlusB(index, A, B)
+    let difference = index - B
+    if A = 0 then
+      if difference = 0 then return true else return false
+    if difference modulo A = 0 and difference / A >= 0 then return true else return false
+
+helper the-anb-type: a text as an <a-n-plus-b>: its step and its offset, or failure
+
+  operation ParseAnAnPlusBOf(input)
+    return ParseAnAnPlusB(ParseAListOfComponentValues(input))
+
+helper serialize-an-a-n-plus-b-value: “the serialization of _B_”: its digits in base ten, with a hyphen-minus in front of a negative one
+
+  operation TheSerializationOfAnInteger(integer)
+    if integer < 0 then return ConcatenationOf(« "-", SerializeAnInteger(0 - integer) »)
+    return SerializeAnInteger(integer)

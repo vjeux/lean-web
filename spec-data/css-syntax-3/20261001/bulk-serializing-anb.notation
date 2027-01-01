@@ -1,0 +1,18 @@
+clause serialize-an-a-n-plus-b-value: To serialize an <a-n-plus-b> value, with integer values _A_ and _B_:
+
+  operation SerializeAnAnPlusBValue(A, B)
+    if A = 0 then return TheSerializationOfAnInteger(B)
+    else let result = ""
+    in parts
+      if A is 1 then
+        set result = Appended(result, "n")
+      else if A is - 1 then
+        set result = Appended(result, "-n")
+      else if A is not 0 then
+        set result = Appended(result, TheSerializationOfAnInteger(A)); set result = Appended(result, "n")
+    in parts
+      if B > 0 then
+        set result = Appended(result, "+"); set result = Appended(result, TheSerializationOfAnInteger(B))
+      else if B < 0 then
+        set result = Appended(result, TheSerializationOfAnInteger(B))
+    return result

@@ -64,6 +64,7 @@ const ENDS: &[&str] = &[
 /// §4.8.11, §4.10.20, §4.12.5, §6.6.4, §6.11, §8.5.6), WebDriver BiDi (§7.2.2, §7.3.3.2), Indexed Database (§7.1), Web Animations (§4.4),
 /// Encrypted Media (§3.2.2.2), WebDriver, CSS Typed OM and others.
 const CHOICES: &[&str] = &[
+    "look at the first code point",
     "run the steps under the first matching condition",
     "run the appropriate steps from the following list",
     "run the appropriate step from the following list",
@@ -106,12 +107,16 @@ const FIRST_TRUE: &[&str] = &[
     "first of these conditions that ",
 ];
 
+/// The step of CSS Syntax §4.3.1 whose cases are about what it has consumed.
+pub const CONSUMES: &str = "Consume the next input code point.";
+
 /// What can be the last case.
 fn is_otherwise(case: &str) -> bool {
     // The star of the last is a note's.
     let others = [
         "Otherwise",
         "Anything else",
+        "anything else",
         "Any other value",
         "Any other case",
         "Everything else",
@@ -567,8 +572,11 @@ fn switch_or_list(intro: &Text, cases: Vec<Step>, is_switch: bool) -> Vec<Step> 
     if let Some((subject, _)) = interface.filter(|_| !conditions) {
         return one_of(&Text::of(&[&intro.piece(subject), &" "]), cases);
     }
-    // HTML §13.2.5 and §13.2.6: what a state consumes, and the token that an insertion mode is given.
+    // HTML §13.2.5 and §13.2.6: what a state consumes, and the token that an insertion mode is given. The same of CSS Syntax §4.3 and §5.5.
     let given = [
+        ("onsume the next input code point", "the current input code point"),
+        ("Process _input_", "the next token"),
+        ("Look at the first code point", "the first code point"),
         ("Consume the next input character:", "the current input character"),
         ("must handle the token as follows:", "the token"),
         ("depending on the first character", "the first character"),

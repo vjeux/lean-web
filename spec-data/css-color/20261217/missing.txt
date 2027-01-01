@@ -4,6 +4,5 @@
 
 [operations]
 IsAProfileValid: TheSpaceOfAnImage
-ParseSomethingAccordingToACSSGrammar: ParseACSSColorValue
 TheInheritedValueOf: TheComputedValueOfColor
 TheUsedColorSchemeOf: TheColorOfASystemColorOn

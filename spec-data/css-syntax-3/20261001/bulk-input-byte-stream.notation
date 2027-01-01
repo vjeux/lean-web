@@ -1,0 +1,18 @@
+clause css-decode-bytes: To decode a _stylesheet_'s stream of bytes into a stream of code points:
+
+  operation DecodeBytesOfAStylesheet(stylesheet)
+    let fallback = DetermineTheFallbackEncoding(stylesheet)
+    return DecodeInEncoding(stylesheet.[[bytes]], fallback)
+
+clause determine-the-fallback-encoding: To determine the fallback encoding of a _stylesheet_:
+
+  operation DetermineTheFallbackEncoding(stylesheet)
+    in one step
+      let encodingLabel = stylesheet.[[encoding label]]; let found = ~failure~; if encodingLabel is not null then set found = GetAnEncoding(encodingLabel)
+      if found is not ~failure~ then return found
+    in one step
+      note "Each of the steps returns what it finds."
+      set found = TheEncodingOfAnAtCharset(stylesheet.[[bytes]])
+      if found is one of (~UTF-16BE~, ~UTF-16LE~) then return ~UTF-8~ else if found is not ~failure~ then return found
+    if TheEnvironmentEncoding(stylesheet) is not null then return TheEnvironmentEncoding(stylesheet)
+    return ~UTF-8~

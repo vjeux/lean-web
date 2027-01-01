@@ -33,7 +33,6 @@ MovedShapes: CanvasText.fillText, CanvasText.strokeText
 NewBlobRepresenting: HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
 NotifyAboutRejectedPromises: PerformAMicrotaskCheckpoint
 PaintTheShapesOfGlyphs: CanvasText.fillText, CanvasText.strokeText
-ParseSomethingAccordingToACSSGrammar: AreTheExternalFiltersLoaded, InitialSpacing, TheFontOf, TheResultOfTheFilter, set CanvasFilters.filter, set CanvasTextDrawingStyles.font, set CanvasTextDrawingStyles.letterSpacing, set CanvasTextDrawingStyles.wordSpacing
 RecordTimingInfoForMicrotaskCheckpoint: PerformAMicrotaskCheckpoint
 ReflectTheUnsignedLong: set HTMLCanvasElement.height, set HTMLCanvasElement.width
 RenderedToABitmapOfTheSize: CreateAnImageBitmap

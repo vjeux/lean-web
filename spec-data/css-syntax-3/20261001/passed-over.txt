@@ -1,0 +1,14 @@
+# Links in the steps of CSS Syntax 3 whose meaning does not come to what they lead to, and why that is right.
+
+TheNextInputCodePoint: the words are about the next code points and not about the first of them alone, or consume it: a helper of ours looks at them one by one, or moves the place in the stream
+  else if TheNextInputCodePointsAre(stream, « <U+002D HYPHEN-MINUS>, <U+003E GREATER-THAN SIGN> ») is true then perform ConsumeInputCodePoints(stream, 2); return ANewToken("CDC-token")
+  if AnExponentFollows(stream) is true then
+  if TheNextInputCodePointsAre(stream, « <U+0021 EXCLAMATION MARK>, <U+002D HYPHEN-MINUS>, <U+002D HYPHEN-MINUS> ») is true then perform ConsumeInputCodePoints(stream, 3); return ANewToken("CDO-token")
+  if TheNthNext(stream, 1) is <U+002D HYPHEN-MINUS> and IsAHexDigit(TheNthNext(stream, 2)) is true then
+  if TheNthNext(stream, 1) is <U+002E FULL STOP> and IsADigit(TheNthNext(stream, 2)) is true then
+  if WouldStartAnIdentSequence(TheNthNext(stream, 1), TheNthNext(stream, 2), TheNthNext(stream, 3)) is true then
+  if WouldStartAnIdentSequence(TheNthNext(stream, 1), TheNthNext(stream, 2), TheNthNext(stream, 3)) is true then set token.[[type flag]] = $a
+  perform ConsumeInputCodePoints(stream, 2)
+  perform ConsumeTheNextInputCodePoint(stream)
+  set $a = Appended($a, ConsumeTheNextInputCodePoint(stream))
+  while HasConsumedTheNextInputCodePoint(stream) is true
