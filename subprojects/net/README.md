@@ -355,6 +355,43 @@ def chosen : Option (String × Nat × Nat × Nat) :=
 
 `Net.Tls12.Sessions` keeps the sessions of such a server by their IDs, `Net.Tls12.TicketVault` seals them as tickets, and `Net.Tls12.Choices.OfServer` has what it does where a text leaves that open.
 
+**Streams of QUIC** are a value as well, all of a connection together. `Net.Quic.Streams` takes the frames of the peer, one by one, and gives the next frame that has to go out. It sees no packets: whoever sends them says later which frames were acknowledged or lost, and what was lost goes out again in new frames. Here a client may send 3 bytes of a stream and then more:
+
+```lean
+import Net.Quic.Streams
+open Net.Quic
+
+/-- What both sides allow: a stream, and 3 bytes on it. -/
+def limits : Parameters :=
+  { initial_max_data := 9, initial_max_stream_data_bidi_remote := 3, initial_max_streams_bidi := 1 }
+
+/-- The next frame, as its name, the place of its data and the data, and the streams behind it. -/
+def next (own : Streams) : Option (String × Nat × List UInt8) × Streams :=
+  match own.take 100 with
+  | some (.stream frame, _, own) => (some ("STREAM", (frame.offset.map (·.value)).getD 0, frame.stream_data.toList), own)
+  | some (.stream_data_blocked frame, _, own) => (some ("STREAM_DATA_BLOCKED", frame.maximum_stream_data.value, []), own)
+  | _ => (none, own)
+
+def frames : List (Option (String × Nat × List UInt8)) :=
+  let (_, own) := (Streams.start false limits limits).openNew false
+  let (first, own) := next (own.onSending 0 fun one => (one.write ⟨#[1, 2, 3, 4, 5]⟩).finish)
+  let (second, own) := next own
+  -- the peer takes 8 bytes now, and the packet with the first frame was lost
+  match own.receive (.max_stream_data { stream_id := 0, maximum_stream_data := 8 }) with
+  | some (.ok (own, _)) =>
+    let (third, own) := next (own.lost (.stream 0 0 3 false))
+    [first, second, third, (next own).1]
+  | _ => []
+
+#eval frames
+-- [some ("STREAM", 0, [1, 2, 3]),
+--  some ("STREAM_DATA_BLOCKED", 3, []),
+--  some ("STREAM", 0, [1, 2, 3]),
+--  some ("STREAM", 3, [4, 5])]
+```
+
+`openNew` and `onSending` are for who sends, `read` and `stopReading` for who receives, and `raise` lets limits grow with what was read. That a reader gets the bytes that were written, in their order and each once, is proved for every order in which the pieces come.
+
 **Names of domains** are lists of labels, each of them bytes, and `Name.read?` and `Name.write` have them as text. Which servers a domain has for a service, its `SRV` records say, each with a priority and a weight. `Reply.locate?` puts them in the order in which a client asks them; what is random comes from you, as everywhere:
 
 ```lean
@@ -386,12 +423,12 @@ def servers : List (String × Nat) := match answer.locate? most () (name "_a._tc
 
 **The same by a program.** `lean-web-net` offers all of this, asked line by line with JSON; `Net.Run.Main` says where each part tells what there is to ask for. `cargo xtask differential net/openssl` holds its client of TLS to OpenSSL's server and its server to Node's client, `net/http1` its HTTP/1.1 to Node's client and server, `net/messages` what it reads of messages to Node's own parser, and `net/http2` its HTTP/2 to nghttp2 in Node. Our Node does what the texts say. Where the pinned one does not, [DIFFERENCES.md](../../DIFFERENCES.md#node) has an entry, and where they leave it open, [open-points.md](../../docs/open-points.md#network-protocols) has a row; `cargo xtask conformance net/profiles` runs a case for each, here and in Node. `Net.Node` has all of it as one profile, for the comparison alone.
 
-**Not there yet:** the rest: DTLS, QUIC's connection, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
+**Not there yet:** the rest: DTLS, QUIC's packets and its handshake, HTTP/3, the messages of the DNS, cookies, and the other protocols. The [plan](specs/069-network-protocols/plan.md) says in which order they come.
 
 ## What is where
 
 - [Spec 069](specs/069-network-protocols/spec.md) says what it has to do, and which tests hold it to that.
-- `lean/Net/` is its library, `Net`. It may import `Compression` and `Crypto`, and Lean's own library. `lean/Net/Wire/` has how values become bytes, `lean/Net/Grammar/` how a grammar is read, `lean/Net/Http/` HTTP, `lean/Net/Tls/` TLS, `lean/Net/Dns/` names, and `lean/Net/Gen/` what is generated from the RFCs.
+- `lean/Net/` is its library, `Net`. It may import `Compression` and `Crypto`, and Lean's own library. `lean/Net/Wire/` has how values become bytes, `lean/Net/Grammar/` how a grammar is read, `lean/Net/Http/` HTTP, `lean/Net/Tls/` TLS, `lean/Net/Quic/` QUIC, `lean/Net/Dns/` names, and `lean/Net/Gen/` what is generated from the RFCs.
 - `crates/net-gen` reads the RFCs and generates it, `spec-data/` has the licenses and the corrections of what is read, and what makes each sentence of a text true (`marks.txt`), and `tests/` will have its own cases and what its suites are expected to do.
 
 To build it and to check it alone, from the root of the repository:
