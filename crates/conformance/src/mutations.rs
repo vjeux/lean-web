@@ -208,12 +208,20 @@ pub struct OfAComparison<'a> {
 }
 
 impl OfAComparison<'_> {
-    /// Try these mutations on the cases, as `try_all` does on the runs of a suite.
+    /// Try these mutations on the cases, as `try_all` does on the runs of a suite. A case is called by the test that it asks for, where it names one, so that a report says which test noticed something.
     pub fn try_all(&self, asks: &Asks<'_>, mutations: &[Mutation]) -> Result<Tried> {
-        let key = |i: usize| (format!("case {}", i + 1), Mode::Only);
-        let runs: Vec<(Key, &Kept)> = self.cases.iter().enumerate().map(|(i, own)| (key(i), own)).collect();
+        let key = |(i, own): (usize, &Kept)| (name_of(i, own), Mode::Only);
+        let runs: Vec<(Key, &Kept)> =
+            self.cases.iter().enumerate().map(|(i, own)| (key((i, own)), own)).collect();
         try_on(self, &runs, asks, mutations)
     }
+}
+
+/// What a case of a comparison is called: the test that its question names, or its place among all of them.
+fn name_of(i: usize, own: &Kept) -> String {
+    let named = serde_json::from_str::<serde_json::Value>(&own.asked).ok();
+    let named = named.as_ref().and_then(|asked| asked.get("test")).and_then(serde_json::Value::as_str);
+    named.map_or_else(|| format!("case {}", i + 1), str::to_string)
 }
 
 impl<'a> Asked for OfAComparison<'a> {
@@ -769,6 +777,19 @@ done
         );
         assert_eq!(tried.fates[4].noticed.as_ref().unwrap().run, "a/first/2");
         assert_eq!(all[0].name(), "Demo.f neighbor/1");
+    }
+
+    /// spec 004 FR13: a case of a comparison is called by the test that it asks for, where it names one, so that a report says which test noticed a mutation; another is called by its place.
+    #[test]
+    fn a_case_is_called_by_its_test() {
+        let kept = |asked: &str| Kept { asked: asked.into(), said: String::new() };
+        assert_eq!(
+            name_of(0, &kept("{\"test\":\"Compression.Test.roundtrip\"}")),
+            "Compression.Test.roundtrip"
+        );
+        assert_eq!(name_of(4, &kept("{\"case\":\"x\"}")), "case 5");
+        assert_eq!(name_of(1, &kept("not json")), "case 2");
+        assert_eq!(name_of(2, &kept("{\"test\":3}")), "case 3");
     }
 
     /// spec 004 FR13: a case of a comparison has our own program's answer without a mutation, and notices one by any other answer, or by none.
