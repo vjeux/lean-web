@@ -60,9 +60,10 @@ def shownBoxes? (page : Page) (file : File) (occasion : OptionalContent.Occasion
 def shownBox? (page : Page) (file : File) (occasion : OptionalContent.Occasion := .view) : Option Rectangle :=
   (page.shownBoxes? file occasion).map (·.1)
 
-/-- How many quarters a page is turned clockwise (table 31: 0x73b2c44e, 0xcfa0255c). -/
+/-- How many quarters a page is turned clockwise (table 31: 0x73b2c44e, 0xcfa0255c). An angle between two quarters, which no page may have,
+counts as none (`docs/open-points.md`). -/
 def quarters (page : Page) (file : File) : Nat := match page.get file Gen.Page.Rotate with
-  | some (.integer angle) => ((angle / 90) % 4).toNat
+  | some (.integer angle) => if angle % 90 = 0 then ((angle / 90) % 4).toNat else 0
   | _ => 0
 
 /-- How many points a unit of its space has, 1 where it says nothing (table 31: 0x21c595e7, 0x863fa783). -/
@@ -115,6 +116,7 @@ structure Reading where
   /-- What becomes of pairs of operators that are not nested: the standards profile refuses them, and a viewer's does what that does (spec
   070 FR4). -/
   pairing : Pairing := .nested
+
   hasImages : Bool := true
   limits : Limits := {}
 

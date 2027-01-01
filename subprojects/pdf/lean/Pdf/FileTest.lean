@@ -130,6 +130,19 @@ def streams_of_objects_are_read : Bool :=
     ∧ (file? compressed).any fun file => file.sections.any fun own => own.locations[0]? = some (.free 0 255)
 #guard streams_of_objects_are_read
 
+/-- spec 070 FR1, FR8: a section that is a stream is in no encryption, so a filter of that kind refuses it, whatever it names (7.5.8.2). -/
+def sections_are_never_encrypted : Bool :=
+  let section' (filters : String) : Option File :=
+    let draft := ({} : Draft).object 1 "<</Type/Catalog>>"
+    let place := draft.bytes.size
+
+    let data := "00000000" ++ "01000900" ++ "01" ++ hex place 4 ++ "00" ++ ">"
+    let entries := s!"/Type/XRef/W[1 2 1]/Size 3/Root 1 0 R{filters}/Length {data.utf8ByteSize}"
+    file? ((draft.object 2 s!"<<{entries}>>stream\n{data}\nendstream").ended place)
+  (section' "/Filter/ASCIIHexDecode").isSome && (section' "/Filter[/Crypt/ASCIIHexDecode]").isNone
+    && (section' "/Filter[/Crypt/ASCIIHexDecode]/DecodeParms[<</Name/Identity>>null]").isNone
+#guard sections_are_never_encrypted
+
 /-- spec 070 FR1: the generation of an object is part of who it is, in a table and in a stream: one with another generation is not the one
 that is looked for, and the file says so (7.3.10, 7.5.8.3). -/
 def generations_count : Bool :=
@@ -372,7 +385,9 @@ def texts_have_three_encodings : Bool :=
       = .ofList ([0x10000, 0x10FFFF, 0xD7FF, 0xE000].map Char.ofNat)
     ∧ of [239, 187, 191, 0xC3, 0xA9] = "é"
     ∧ written ("\x1ben\x1bone\x1bdeCH\x1btwo".toList) none [] = [⟨some ("en", none), "one"⟩, ⟨some ("de", some "CH"), "two"⟩]
-    ∧ written ("a\x1bb".toList) none [] = [⟨none, "a\x1bb"⟩]
+    -- An escape of another form, and one without an end.
+    ∧ written ("a\x1bdeutsch\x1bb\x1bfr\x1b\x1bc".toList) none [] = [⟨none, "a"⟩, ⟨none, "b"⟩]
+    ∧ of [254, 255, 0, 0x1B, 0, 0x65, 0, 0x6E, 0, 0x1B, 0, 0x61] = "a"
 #guard texts_have_three_encodings
 
 /-- spec 070 FR2: dates, with as many of their fields as there are (7.9.4). -/

@@ -644,7 +644,8 @@ def commentState (place : Place) (data : Dictionary) (annotation : Annotation) (
     : Bool × Option Bool :=
   let isFor := (place.find? data "3DA").any fun own => match place.follow own with
     | .string name => annotation.uniqueName? place = some name
-    | object => if annotation.identifier.isSome then place.identifier? own = annotation.identifier else object.entries == annotation.entries
+    | object => if annotation.identifier.isSome then place.identifier? own = annotation.identifier
+      else (Object.dictionary object.entries).saysSame (.dictionary annotation.entries)
   let isView := (place.find? data "3DV").all fun view => (place.identifier? view).isNone || place.identifier? view = current
   (isFor && isView, match (place.find? data "MD5").map place.follow with
     | some (.string sum) => some (sum = Crypto.Md5.digest { bytes := model })

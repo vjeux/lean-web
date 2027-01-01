@@ -531,21 +531,27 @@ private theorem streamAt_nestingDepth {bytes : ByteArray} {pos : Nat} {limits : 
     · split at h
       · simp at h
       · rename_i start length type second third index _ _ _ _ _ _
-        cases hda : dataAt bytes start length with
-        | error e => simp [hda, liftM, monadLift, MonadLift.monadLift, Except.mapError] at h
-        | ok pair =>
-          simp only [hda, liftM, monadLift, MonadLift.monadLift, Except.mapError] at h
-          cases hdec : decoded { version := ⟨1, 5⟩ } defn.value.entries pair.1 limits with
-          | error e => simp [hdec] at h
-          | ok raw =>
-            simp only [hdec] at h
-            cases hidx : indexed raw type second third index 0 {} with
-            | error e => simp [hidx] at h
-            | ok locs =>
-              simp only [hidx, pure, Except.pure, Except.ok.injEq] at h
-              rw [← h]
-              intro p hp
-              exact Nat.le_trans (mem_object_entries_nestingDepth_le hp) hdep
+        cases hnamed : Filter.named { version := ⟨1, 5⟩ } defn.value.entries with
+        | error e => simp [hnamed, liftM, monadLift, MonadLift.monadLift, Except.mapError] at h
+        | ok filters =>
+          simp only [hnamed, liftM, monadLift, MonadLift.monadLift, Except.mapError] at h
+          split at h
+          · simp at h
+          · cases hda : dataAt bytes start length with
+            | error e => simp [hda] at h
+            | ok pair =>
+              simp only [hda] at h
+              cases hdec : decoded { version := ⟨1, 5⟩ } defn.value.entries pair.1 limits with
+              | error e => simp [hdec] at h
+              | ok raw =>
+                simp only [hdec] at h
+                cases hidx : indexed raw type second third index 0 {} with
+                | error e => simp [hidx] at h
+                | ok locs =>
+                  simp only [hidx, pure, Except.pure, Except.ok.injEq] at h
+                  rw [← h]
+                  intro p hp
+                  exact Nat.le_trans (mem_object_entries_nestingDepth_le hp) hdep
     · simp at h
 
 private theorem sectionAt_nestingDepth {bytes : ByteArray} {pos : Nat} {limits : Limits} {sec : Section}

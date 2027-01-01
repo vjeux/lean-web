@@ -51,21 +51,23 @@ deriving Repr, DecidableEq
 /-- What an escape begins with and ends with (0x247f561e, 0x0f3fc84d). -/
 def escapeCharacter : Char := '\x1b'
 
-/-- Cut a text where an escape says another language for what comes behind it (0x3e011e88, 0x457f8e8b): two letters for the language
-(0x28d96610), and two for the country if there is one (0x7908339a). An escape of another form is part of the text. -/
-def written : List Char → (language : Option (String × Option String)) → (before : List Char) → List Written
-  | e :: a :: b :: c :: d :: f :: rest, language, before =>
-    if e == escapeCharacter && c == escapeCharacter then
-      ended language before ++ written (d :: f :: rest) (some (.ofList [a, b], none)) []
-    else if e == escapeCharacter && f == escapeCharacter then
-      ended language before ++ written rest (some (.ofList [a, b], some (.ofList [c, d]))) []
-    else written (a :: b :: c :: d :: f :: rest) language (e :: before)
-  | [e, a, b, c], language, before =>
-    if e == escapeCharacter && c == escapeCharacter then ended language before else ended language ([c, b, a, e] ++ before)
-  | [e, a, b, c, d], language, before =>
-    if e == escapeCharacter && c == escapeCharacter then ended language before ++ ended (some (.ofList [a, b], none)) [d]
-    else ended language ([d, c, b, a, e] ++ before)
-  | rest, language, before => ended language (rest.reverse ++ before)
+/-- What stands between two escape characters: two letters for the language (0x28d96610), and two for the country if there is one (0x7908339a).
+Of anything else nobody knows the language. -/
+def languageCode? : List Char → Option (String × Option String)
+  | [a, b] => some (.ofList [a, b], none)
+  | [a, b, c, d] => some (.ofList [a, b], some (.ofList [c, d]))
+  | _ => none
+
+/-- Cut a text where an escape says another language for what comes behind it (0x3e011e88, 0x457f8e8b). `code` has what stands behind the first
+character of an escape, the last first. That is never a part of the text, whatever it is and also where the second one is missing, as in the
+viewers that browsers have (`docs/open-points.md`). -/
+def written : List Char → (language : Option (String × Option String)) → (before : List Char) → (code : Option (List Char) := none) →
+    List Written
+  | [], language, before, _ => ended language before
+  | c :: rest, language, before, none =>
+    if c == escapeCharacter then ended language before ++ written rest language [] (some []) else written rest language (c :: before)
+  | c :: rest, language, before, some code =>
+    if c == escapeCharacter then written rest (languageCode? code.reverse) before else written rest language before (some (c :: code))
 where
   ended (language : Option (String × Option String)) (before : List Char) : List Written :=
     if before.isEmpty then [] else [⟨language, .ofList before.reverse⟩]

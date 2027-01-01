@@ -114,7 +114,8 @@ def fieldAt (data : ByteArray) (pos width : Nat) : Nat :=
   (List.range width).foldl (fun value i => 256 * value + data[pos + i]!.toNat) 0
 
 /-- The entries of a stream for so many objects from a number on, each with its fields one after the other (0xaf048df3, 0x87e44b46). A field
-without any bytes has the value that holds then (table 17, 0x2b18a2ef): 1 for the type (0x4fad2043), and 0 for the last one (table 18). -/
+without any bytes has the value that holds then (table 17, 0x2b18a2ef): 1 for the type (0x4fad2043), where table 18 has 0
+(`docs/spec-issues/pdf-type-that-is-not-there.md`), and 0 for the last one (table 18). -/
 def rowsAt (data : ByteArray) (type second third : Nat) : (count number pos : Nat) → Locations → Except Fault (Locations × Nat)
   | 0, _, pos, locations => .ok (locations, pos)
   | count + 1, number, pos, locations => do
@@ -144,8 +145,8 @@ def indexed (data : ByteArray) (type second third : Nat) : List Nat → (pos : N
 
 /-- A section that is a stream (0xa86d8c78, 0x614bc649). What its dictionary has is there itself and no reference (0x214a5e4c, 0x8a2f0a6a,
 0xf339ad85, 0xe0dd22ff, 0x83408ef0), for nobody knows yet where other objects are; what a trailer has is looked at later and can be one
-(0x42823f38). Its data are in no other file (0xf34573a2), and the second of the three fields has at least one byte (table 17,
-0xb68dac9e). -/
+(0x42823f38). Its data are in no other file (0xf34573a2), and have no filter for encrypted ones (0x45d310fe), for nobody knows yet how a
+file is encrypted. The second of the three fields has at least one byte (table 17, 0xb68dac9e). -/
 def streamAt (bytes : ByteArray) (pos : Nat) (limits : Limits) : Except Stop Section := do
   let place : Place := { version := ⟨1, 5⟩ }
   let (definition, next) ← definitionAt bytes pos limits
@@ -155,6 +156,7 @@ def streamAt (bytes : ByteArray) (pos : Nat) (limits : Limits) : Except Stop Sec
       naturals? (get Gen.CrossReferenceStream.W), naturals? (get Gen.CrossReferenceStream.Index) with
   | some start, some (.name "XRef"), some length, some [type, second, third], some index =>
     if second = 0 then throw (.wrong ⟨pos, .section⟩)
+    if (← Filter.named place trailer).any (·.1 == "Crypt") then throw (.wrong ⟨pos, .section⟩)
     let (data, _) ← dataAt bytes start length
     return { locations := ← indexed (← decoded place trailer data limits) type second third index 0 {}, trailer }
   | _, _, _, _, _ => throw (.wrong ⟨next, .section⟩)

@@ -385,8 +385,8 @@ end Linearized
 /-- What is wrong with a file that says that it is linearized: its groups of objects (F.3.1: 0xf4bf566c, 0x2eab9162, 0xdde70b13, 0x239bf9fe,
 0xdc4ac503, 0x30ca4cca), its two tables (F.3.4: 0x654b0e59, 0x677e867c, 0x79a58cd2, 0x6185e17f; F.3.11: 0xdaebab86, 0xad22d4dc, 0xd2e72d08,
 0xebcd9e81), references to the parameters and to the tables of hints (F.3.3, 0xd502fefa; F.3.6: 0x1c690f8c, 0x71174627, 0x1b0f336f), its
-first page (F.3.7: 0xcb0ecdf6, 0x95ab7a06, 0x9c80321f), and what may be in no object stream (F.3.1: 0x479ddf69, 0x10427be3): the parameters,
-the catalog and the pages. -/
+first page (F.3.7: 0xcb0ecdf6, 0x95ab7a06, 0x9c80321f), pages that have something from a node above them (7.7.3.4, 0x7d744caf), and what may
+be in no object stream (F.3.1: 0x479ddf69, 0x10427be3): the parameters, the catalog and the pages. -/
 def File.linearizationProblems (file : File) (parameters : Linearized.Parameters) : Except Fault (List String) := do
   let numbers := file.objects.toList.map (·.1)
   let first := file.sections.head?
@@ -407,6 +407,7 @@ def File.linearizationProblems (file : File) (parameters : Linearized.Parameters
       .integer (one.locations.size + (first.map (·.locations.size)).getD 0)))
     ++ say "F.3.7: first page" (firstPage.isNone || firstPage.any fun page => (page.entries.lookup "Resources").isNone
         || (page.entries.lookup "MediaBox").isNone)
+    ++ say "7.7.3.4: inheritance" (pages.any (·.inheritsSomething file))
     ++ say "F.3.7: index" (pages.findIdx? (·.identifier = (parameters.firstPage, 0)) != some parameters.firstIndex)
     ++ say "F.3.3: references" (file.objects.toList.any fun (_, object) =>
       (referencesIn [object]).contains (parameters.number, 0))

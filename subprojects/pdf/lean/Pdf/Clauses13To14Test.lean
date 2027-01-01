@@ -215,4 +215,29 @@ def structures_and_texts_are_read : Bool :=
 #guard renditions_and_models_are_read
 #guard structures_and_texts_are_read
 
+/-! ## Languages (14.9.2) -/
+
+/-- spec 070 FR25: what has the form of a tag is a language, with the examples that the RFC has at its end, and some that have an older form; large and small
+letters are the same (14.9.2.2). All else is none. That a region or an extension is there twice only its text forbids, and two regions have no form either. -/
+def tags_have_a_form : Bool :=
+  let right := ["de", "fr", "ja", "i-enochian", "zh-Hant", "zh-Hans", "sr-Cyrl", "sr-Latn", "zh-cmn-Hans-CN", "cmn-Hans-CN", "zh-yue-HK", "yue-HK",
+    "zh-Hans-CN", "sr-Latn-RS", "sl-rozaj", "sl-rozaj-biske", "sl-nedis", "de-CH-1901", "sl-IT-nedis", "hy-Latn-IT-arevela", "de-DE", "en-US", "es-419",
+    "de-CH-x-phonebk", "az-Arab-x-AZE-derbend", "x-whatever", "qaa-Qaaa-QM-x-southern", "de-Qaaa", "sr-Latn-QM", "sr-Qaaa-RS", "en-US-u-islamcal",
+    "zh-CN-a-myext-x-private", "en-a-myext-b-another", "EN-gb", "zh-min-nan", "art-lojban", "en-GB-oed", "zxx"]
+  let wrong := ["", "no language at all!", "de-419-DE", "a-DE", "e", "en-", "-en", "en--US", "en_US", "en-x", "en-a", "en-a-x-b", "en-US-abc", "deutschland",
+    "en-123456789", "\u00e9n", "x", "sl-1abcd-DE"]
+  right.all isLanguageTag && wrong.all (!isLanguageTag ·)
+
+#guard tags_have_a_form
+
+/-- spec 070 FR16, FR25: a document that says no language, or something that is none, is in one that nobody knows (table 29), and so is a part that says such
+a thing itself: it does not go on in the language around it. -/
+def unknown_languages_are_none : Bool :=
+  let opened (language : String) := (file? [("Lang", txt language)] [] []).map (·.opened.language)
+  let of (entries : Dictionary) (around : String) := Structure.languageOf basePlace entries around
+  opened "en-US" == some "en-US" && opened "no language at all!" == some "" && opened "" == some ""
+    && of [("Lang", txt "de")] "en" == "de" && of [] "en" == "en" && of [("Lang", txt "")] "en" == "" && of [("Lang", txt "g\u00e4rman")] "en" == ""
+
+#guard unknown_languages_are_none
+
 end Pdf.Clauses13To14Test

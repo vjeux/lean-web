@@ -1,3 +1,4 @@
+import Pdf.FileTest
 import Pdf.Write
 
 /-!
@@ -112,17 +113,128 @@ def updates_are_read_again : Bool :=
     (kept ++ changed).mergeSort fun a b => a.1.1 ≤ b.1.1
   let expected := before.map fun (number, object) => ((number, 0), object)
   let after := of [((2, 0), one 7), ((60, 0), one 8)] [5, 6] expected
-  [Write.file? ⟨1, 7⟩ before trailer, Write.compressedFile? ⟨1, 7⟩ before trailer].all fun first =>
+  -- Where the sections are streams, the second one has the number 61, and the third one 63.
+  [(Write.file? ⟨1, 7⟩ before trailer, 61, 62), (Write.compressedFile? ⟨1, 7⟩ before trailer, 62, 64)].all fun (first, new, size) =>
     match first with
     | some first =>
       let second := step first [(2, one 7), (60, one 8)] [5, 6]
-      let third := second.bind fun second => step second [(5, one 9), (61, one 10)] [60]
+      let third := second.bind fun second => step second [(5, one 9), (new, one 10)] [60]
       isRead second after trailer 2
-        && isRead third (of [((5, 1), one 9), ((61, 0), one 10)] [60] after) (("Size", .integer 62) :: trailer) 3
+        && isRead third (of [((5, 1), one 9), ((new, 0), one 10)] [60] after) (("Size", .integer size) :: trailer) 3
         && second.any (fun second => second.extract 0 first.size == first)
         -- Of the numbers that were free in the first file one is taken with the generation that its entry says.
         && isRead (step first [(3, one 11)] []) (of [((3, 0), one 11)] [] expected) trailer 2
     | none => false
 #guard updates_are_read_again
+
+/-- spec 070 FR1: the stream that the trailer of a file leads to beside its table is not named again by an update, for it would undo what the updates between
+have changed (7.5.6, 7.5.8.4; `docs/spec-issues/pdf-update-of-a-hybrid-file.md`). Whoever names it sees just that. -/
+def updates_of_hybrid_files : Bool :=
+  let first := FileTest.hybrid
+  let place : Option Object := do ((← (← FileTest.file? first).sections.head?).trailer.lookup "XRefStm")
+  let after (trailer : Dictionary) : Option (Option Object × Bool) := do
+    let second ← Write.update? first.bytes (← FileTest.file? first) [(5, .integer 7)] []
+    let third ← Write.update? second (← (File.read second).toOption) [(4, .null)] [] trailer
+    let file ← (File.read third).toOption
+    return (file.objects[(5, 0)]?, file.sections.all fun one => (one.trailer.lookup "XRefStm").isNone || one.locations.contains 1)
+  after [] == some (some (.integer 7), true) && (after [("XRefStm", place.getD .null)]).map (·.1) == some (some (.integer 3))
+#guard updates_of_hybrid_files
+
+/-- spec 070 FR1: a new file has an identifier twice, and two files have different ones; an update keeps the first and has a new second one, also behind an
+update, and whoever gives others has those (14.4). -/
+def files_have_identifiers : Bool :=
+  let identifiers (bytes : Option ByteArray) : Option (ByteArray × ByteArray) := do
+    match (← (File.read (← bytes)).toOption).trailer.lookup "ID" with
+    | some (.array [.string first, .string second]) => some (first, second)
+    | _ => none
+  let given : Object := .array [.string "0123456789abcdef".toUTF8, .string "fedcba9876543210".toUTF8]
+  let objects := many 12 3
+  [Write.file? ⟨2, 0⟩ objects trailer, Write.compressedFile? ⟨2, 0⟩ objects trailer].all fun first =>
+    let step (bytes : Option ByteArray) (value : Int) (trailer : Dictionary := []) : Option ByteArray := do
+      Write.update? (← bytes) (← (File.read (← bytes)).toOption) [(1, .dictionary [("Type", .name "Catalog"), ("Own", .integer value)])] [] trailer
+    let (second, other) := (step first 5, step first 6)
+    match identifiers first, identifiers second, identifiers other, identifiers (step second 7), identifiers (step second 7 [("ID", given)]) with
+    | some (a, b), some (c, d), some (e, f), some (g, h), some (i, _) =>
+      a.size == 16 && a == b && c == a && e == a && g == a && [b, d, f, h].Nodup && i == "0123456789abcdef".toUTF8
+    | _, _, _, _, _ => false
+#guard files_have_identifiers
+
+/-- The entries of a section, from the number 0 on. -/
+def entriesOf (bytes : Option ByteArray) : Option (List (Nat × Location)) := do
+  return (← (← (File.read (← bytes)).toOption).sections.head?).locations.toList
+
+def updated (bytes : Option ByteArray) (changed : List (Nat × Object)) (gone : List Nat := []) (trailer : Dictionary := []) :
+    Option ByteArray := do
+  let bytes ← bytes
+  Write.update? bytes (← (File.read bytes).toOption) changed gone trailer
+
+/-- A file whose objects have the numbers 1, 2 and 5, so that 3 and 4 are free, with the other entries of a catalog. -/
+def withGap (catalog : Dictionary := []) : List (Nat × Object) :=
+  [(1, .dictionary (("Type", .name "Catalog") :: catalog)), (2, .integer 5), (5, .integer 6)]
+
+/-- spec 070 FR1: an update has entries for the objects that are others, and for a free number only if what its entry says is something else than
+before (7.5.6): with 2 deleted, 0 leads to 2 and 2 to 3, and 3 and 4 stay as they are. A new number beyond the end makes all numbers between free, for
+there has to be an entry for each (7.5.4), and the last free one before them leads to the first of them. Deleting what nobody uses changes nothing. -/
+def updates_have_only_what_changes : Bool :=
+  let plain := Write.file? ⟨1, 7⟩ (withGap) trailer
+  let places (found : Option (List (Nat × Location))) : Option (List (Nat × Location)) := found.map (·.filter (·.2 matches .free ..))
+  places (entriesOf (updated plain [] [2])) == some [(0, .free 2 65535), (2, .free 3 1)]
+    && places (entriesOf (updated plain [(3, .integer 7)])) == some [(0, .free 4 65535)]
+    && places (entriesOf (updated plain [(4, .integer 7)])) == some [(0, .free 3 65535), (3, .free 0 0)]
+    && places (entriesOf (updated plain [(9, .integer 7)])) == some [(0, .free 3 65535), (4, .free 6 0), (6, .free 7 0), (7, .free 8 0), (8, .free 0 0)]
+    && (entriesOf (updated plain [] [3, 40, 0])) == some [(0, .free 3 65535)]
+    && (updated plain [(9, .integer 7)]).any fun bytes => match File.read bytes with
+      | .ok file => file.faults.isEmpty && (List.range 10).all fun number => (locations file.sections).contains number
+      | .error _ => false
+#guard updates_have_only_what_changes
+
+/-- spec 070 FR1: behind a section that is a stream an update has one, too (7.5.8.1), with a number of its own and none of the entries that only the
+stream before it had; and behind a table a table. Nothing of the file before it is another one. -/
+def sections_stay_of_their_kind : Bool :=
+  let stands (bytes : ByteArray) (word : String) : Bool := (find? bytes word bytes.size 0).isSome
+  [Write.file? ⟨1, 7⟩ withGap trailer, Write.compressedFile? ⟨1, 7⟩ withGap trailer].map (fun first => do
+      let first ← first
+      let second ← updated (some first) [(2, .string "new".toUTF8)] [5]
+      let own := second.extract first.size second.size
+      let file ← (File.read second).toOption
+      return (stands own "xref\n0 ", stands own "trailer", stands own "/Type /XRef", (file.trailer.lookup "Type").isSome, file.faults.isEmpty,
+        (← file.trailer.lookup "Size") == .integer (if stands own "trailer" then 6 else 9), second.extract 0 first.size == first))
+    == [some (true, true, false, false, true, true, true), some (false, false, true, true, true, true, true)]
+#guard sections_stay_of_their_kind
+
+/-- spec 070 FR1: what an update can't do: a number twice, one that changes and goes, 0, a free one with the generation 65535, which is never used again
+(7.5.4), an object stream with the number of an object that is gone (7.5.7), and a catalog with a lower version than the one before (7.5.6). -/
+def impossible_updates_are_refused : Bool :=
+  let plain := Write.file? ⟨1, 4⟩ (withGap [("Version", .name "1.6")]) trailer
+  let catalog (version : Option String) : Object :=
+    .dictionary ([("Type", .name "Catalog")] ++ version.toList.map fun version => ("Version", .name version))
+  let used := plain.bind fun bytes => (find? bytes "0000000004 00000 f" bytes.size 0).map fun place =>
+    bytes.extract 0 (place + 11) ++ "65535".toUTF8 ++ bytes.extract (place + 16) bytes.size
+  let objectStream : Object := .stream [("Type", .name "ObjStm"), ("N", .integer 0), ("First", .integer 0)] .empty
+  (updated plain [(2, .integer 1)]).isSome && (updated plain [(2, .integer 1), (2, .integer 2)]).isNone && (updated plain [(2, .integer 1)] [2]).isNone
+    && (updated plain [(0, .integer 1)]).isNone && (updated plain [(3, .integer 1)]).isSome && (updated used [(3, .integer 1)]).isNone
+    && (updated used [(4, .integer 1)]).isSome
+    && (updated plain [(3, objectStream)]).isNone && (updated plain [(6, objectStream)]).isSome && (updated (updated plain [] [2]) [(2, objectStream)]).isNone
+    && (updated plain [(1, catalog (some "1.7"))]).isSome && (updated plain [(1, catalog (some "1.6"))]).isSome
+    && (updated plain [(1, catalog (some "1.5"))]).isNone && (updated plain [(1, catalog none)]).isNone
+    && (updated plain [(7, catalog none)] [] [("Root", .reference 7 0)]).isNone
+    && (Write.file? ⟨1, 7⟩ [(1, .null), (1, .null)] trailer).isNone && (Write.compressedFile? ⟨1, 7⟩ [(0, .null)] trailer).isNone
+#guard impossible_updates_are_refused
+
+/-- spec 070 FR1: places are counted from the header, whatever stands before it, and an update is right behind such a file, too. -/
+def updates_count_from_the_header : Bool :=
+  let plain := (Write.file? ⟨1, 7⟩ withGap trailer).map fun bytes => "From: me\n\n".toUTF8 ++ bytes.extract 0 (bytes.size - 1)
+  let second := updated plain [(2, .integer 9)] [5]
+  (plain.bind fun first => second.map fun second => second.extract 0 first.size == first) == some true
+    && isRead second [((1, 0), .dictionary [("Type", .name "Catalog")]), ((2, 0), .integer 9)] trailer 2
+#guard updates_count_from_the_header
+
+/-- spec 070 FR1, FR8: what can't stand in an object stream stands outside of it without being asked for (7.5.7): streams, a reference alone, the
+encryption dictionary, and in an encrypted file its catalog. -/
+def some_objects_stand_outside : Bool :=
+  let objects : List (Nat × Object) := withGap ++ [(7, .dictionary [("Filter", .name "Standard")]), (8, .reference 2 0), (9, .stream [] "a".toUTF8)]
+  let inside (trailer : Dictionary) : List Nat := (objects.filter fun (number, value) => Write.mayBeInside trailer number value).map (·.1)
+  inside trailer == [1, 2, 5, 7] && inside (trailer ++ [("Encrypt", .reference 7 0)]) == [2, 5]
+#guard some_objects_stand_outside
 
 end Pdf.WriteTest

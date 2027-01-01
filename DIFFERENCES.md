@@ -2535,6 +2535,15 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 
 ## PDF
 
+### A glyph without resources has those of the stream that shows it (ISO 32000-2, 7.8.3)
+
+- **The reference**: a glyph of a Type 3 font that names a resource looks for it in the dictionary of its own stream, then in that of its font, and then in that of the page.
+- **Here** ([pdf-resources-of-a-glyph](docs/spec-issues/pdf-resources-of-a-glyph.md)): the third place is the stream that shows the glyph, in every profile. Where that is a form or a pattern with resources of its own, these are others than the page's.
+- **Why**: both viewers agree against the text.
+- **Browsers**: Chromium 159.0.8154.112 and Firefox 162.0.2, shown the file of `tests/profiles/iso32000-2/glyph-without-resources.case` on Jan 1 2027, once each. WebKit's builds for Linux show no PDF.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite pdf/viewers`, `Pdf.PageTest.glyphs_have_resources`.
+
 ### The second light of a `CalRGB` space has the other sign (ISO 32000-2, 8.6.5.3)
 
 - **The reference**: a formula for each of the three lights of such a space, by their chromaticities and those of its white. The one for the second light gives it with the wrong sign.

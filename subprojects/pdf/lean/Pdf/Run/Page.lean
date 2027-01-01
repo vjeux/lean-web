@@ -30,11 +30,24 @@ def reading : Page.Reading where
   predefined := Adobe.predefined?
   pairing := .apart
 
-/-- A file that is asked for, with its password. -/
+/-- The same for one who does as the text says, where that is what none of the viewers does. -/
+def standard : Page.Reading := { reading with pairing := .nested }
+
+/-- What a request wants a page shown with: `"profile": "standard"` is the text, and both browsers' viewers do as `reading`. -/
+def readingOf (request : Json) : Except String Page.Reading := match request.field? "profile" with
+  | some (.str "standard") => .ok standard
+  | none | some (.str "chromium") | some (.str "firefox") => .ok reading
+  | _ => .error "`profile` is none of `standard`, `chromium` and `firefox`"
+
+/-- A file that is asked for, with its password: `"file"` is where it is, and `"data"` has its bytes as hexadecimal digits. -/
 def fileOf (request : Json) : Except String (IO (Except Stop File)) := do
-  let some (.str path) := request.field? "file" | throw "no `file`"
   let password := match request.field? "password" with | some (.str password) => some password | _ => none
-  return do return File.read (← IO.FS.readBinFile path) (password := password)
+  match request.field? "file", request.field? "data" with
+  | some (.str path), _ => return do return File.read (← IO.FS.readBinFile path) (password := password)
+  | _, some (.str text) =>
+    let some data := bytes? text | throw "`data` is not in hexadecimal digits"
+    return do return File.read data (password := password)
+  | _, _ => throw "neither `file` nor `data`"
 
 def has (request : Json) (name : String) : Bool := request.field? name == some (.bool true)
 
@@ -72,7 +85,8 @@ def tagsOf : Structure.Content → List Json
   | .sequence tag _ contents => .arr [.str tag, .bool (Structure.isTag tag)] :: contents.flatMap tagsOf
 
 /-- A page with what is on it. -/
-def answerFor (file : File) (index : Nat) (request : Json) (occasion : OptionalContent.Occasion) : Except Stop Json := do
+def answerFor (file : File) (index : Nat) (request : Json) (occasion : OptionalContent.Occasion) (reading : Page.Reading := reading) :
+    Except Stop Json := do
   let some page := (← file.pages)[index]? | throw (.wrong ⟨0, .node⟩)
   let isTextOnly := has request "textOnly"
   let reading := { reading with occasion, hasImages := !isTextOnly
@@ -97,7 +111,8 @@ def answerFor (file : File) (index : Nat) (request : Json) (occasion : OptionalC
 def answer (request : Json) : Except String (IO Json) := do
   let file ← fileOf request
   let occasion ← occasionOf (request.field? "occasion")
-  let one (index : Nat) (file : File) : Json := orStop id (answerFor file index request occasion)
+  let reading ← readingOf request
+  let one (index : Nat) (file : File) : Json := orStop id (answerFor file index request occasion reading)
   return do match ← file, request.field? "indexes", request.field? "index" with
     | .error stop, _, _ => return ofStop stop
     | .ok file, some (.arr indexes), _ => return .obj [("pages", .arr ((indexes.filterMap Json.nat?).map (one · file)))]

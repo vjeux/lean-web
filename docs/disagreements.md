@@ -802,6 +802,15 @@ What PDFium's decoder does otherwise than T.88 (08/2018). Chromium has it in its
 | `t88/edge-of-a-refined-part` | a refinement of the page refines the part that its region covers, and every pixel outside of that part is 0 (7.4.7.4, 6.3.5.2) | the pixels of the page to the right of the part count up to the end of a byte. In regions whose width is a multiple of 8, and that don't go beyond the right edge of the page, nothing differs | `pdfium` |
 | `t88/symbol-moved-by-its-height` | a symbol can lie anywhere below what refines it, and every pixel outside of the symbol is 0 (6.4.11, 6.3.5.2) | other pixels come out, or none at all, where it is moved up or down by its whole height or more, not moved to a side, what refines it is as wide, and the adaptive pixels are at their nominal places or not there | `pdfium` |
 
+## ISO 32000-2, PDF
+
+What the viewers of Chromium 159.0.8154.112 and Firefox 162.0.2 show otherwise than ISO 32000-2 says, seen in both on Jan 1 2027. `pdf/viewers` holds each profile to the cases. Where both do the same against the text every profile does so too, and [DIFFERENCES.md](../DIFFERENCES.md#pdf) has it.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| `iso32000-2/angle-between-quarters` | `Rotate` is a multiple of 90 (table 31), and nothing says what a page with another angle looks like | Firefox doesn't turn it, and so it is here. Chromium's viewer takes the multiple next to it in the direction of 0, so that 100 is 90 | `chromium` |
+| `iso32000-2/user-unit` | `UserUnit` says how many points a unit of the page's space has (table 31) | Chromium's viewer takes a unit for a point | `chromium` |
+
 ## Web IDL, DOM, URL, Fetch and HTML's events
 
 What the browsers do otherwise than the standards of `external.toml`, or than each other where these leave it open. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 ran pages with these questions on Dec 30 and 31 2026. No profile of a browser is there yet, so the cases are still to be written, and “here” is what the texts say.

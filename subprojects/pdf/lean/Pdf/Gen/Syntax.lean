@@ -956,7 +956,7 @@ def Page.Type : Entry where
 def Page.Parent : Entry where
   key := .name "Parent"
   kinds := [.dictionary]
-  needs := [.required, .indirect]
+  needs := [.requiredIf (.not (.is "Type" [(.name "Template")])), .indirect, .absentIf (.is "Type" [(.name "Template")])]
   prose := [0x3567d51e, 0xa3fc6493]
 
 /-- Table 31. -/
@@ -1063,7 +1063,7 @@ def Page.Thumb : Entry where
 def Page.B : Entry where
   key := .name "B"
   kinds := [.array]
-  needs := [.optional, .since ⟨1, 1⟩, .recommendedIf (.fact .pageHasArticleBeads)]
+  needs := [.optional, .since ⟨1, 1⟩, .recommendedIf (.fact .pageHasArticleBeads), .absentIf (.is "Type" [(.name "Template")])]
   items := some { areIndirect := true }
   refers := [.clause "12.4.3"]
   prose := [0x209d5fa2, 0xd9ab8749, 0xdf54efaa]

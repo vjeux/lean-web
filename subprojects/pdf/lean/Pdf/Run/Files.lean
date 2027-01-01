@@ -95,6 +95,7 @@ def files (request : Json) (file : File) : Json :=
   -- Who changes the document takes its source, who counts with it its data, and who reads it aloud another form of it (table 43).
   let taken (kinds : List String) : Json := orNull (ofFile place) (fileFor? associated kinds)
   .obj [("attached", orFault (fun all => .arr (all.map fun (name, one) => .arr [.str (textOf name), ofFile place one])) file.attachments),
+    ("withoutFile", orFault (fun all => .arr (all.map (.str <| textOf ·))) file.attachmentsWithoutFile),
     ("associated", .arr (associated.map fun (one, relationship) => .arr [ofFile place one, .str relationship, located one])),
     ("taken", .obj [("source", taken ["Source"]), ("data", taken ["Data"]), ("instead", taken ["Alternative"])]),
     ("payload", orNull (fun (one, type, version) => .arr [ofFile place one, .str type, orNull .str version]) file.payload?),

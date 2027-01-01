@@ -139,6 +139,19 @@ def object_streams_are_encrypted_once : Bool :=
     opens bytes (some "u") .owner && isClosed bytes none && bytes.any (!stands · secret)
 #guard object_streams_are_encrypted_once
 
+/-- spec 070 FR8: in an encrypted file the catalog and the encryption dictionary stand in no object stream (7.5.7, 7.7.2), and all others that can do. Without
+encryption the catalog can, too. -/
+def catalogs_of_encrypted_files_stand_outside : Bool :=
+  let inside (bytes : Option ByteArray) (password : Option String) : Option (List Nat) := do
+    let file ← (File.read (← bytes) (password := password)).toOption
+    let own ← file.sections.head?
+    return ((own.locations.toList.filter fun (_, place) => place matches .inStream ..).map (·.1)).mergeSort
+  let values := (objects.filter fun (_, value) => !(value matches .stream ..)).map (·.1)
+  (inside (file? withAes { user := "u" } (isCompressed := true)) (some "u")).any fun own =>
+    values.contains 1 && own == (values.filter (· ≠ 1)).mergeSort
+      && inside (Write.compressedFile? ⟨2, 0⟩ objects trailer) none == some values.mergeSort
+#guard catalogs_of_encrypted_files_stand_outside
+
 /-- spec 070 FR8, FR22: a stream that names the filter `Identity` is not encrypted, one that names another filter of the file has the key of
 the file itself, and one that names none of them is not written. `Crypt` has to be the first of the filters (7.4.10). -/
 def streams_have_their_own_filters : Bool :=

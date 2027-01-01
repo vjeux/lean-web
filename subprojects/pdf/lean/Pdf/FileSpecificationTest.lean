@@ -44,6 +44,13 @@ def withFiles : FileTest.Draft :=
   let draft := draft.object 8 s!"<</Type/Extensions/ADBE 7 0 R/ISO_[{level 24064}{level 24654}]/X 5>>"
   draft.table "/Size 9/Root 1 0 R"
 
+/-- spec 070 FR2: a name in the tree of files that leads to none in the document is said (table 32): the third is only a name, and the second has its file
+under a key that older systems had. -/
+def names_without_a_file_are_said : Bool :=
+  (FileTest.file? withFiles).any fun file => file.attachmentsWithoutFile.toOption == some ["two".toUTF8, "three".toUTF8]
+
+#guard names_without_a_file_are_said
+
 /-- spec 070 FR2: the files that a document carries, with their names, their types and their checksums (7.11.3, 7.11.4; tables 43 to 45). -/
 def files_inside_are_found : Bool :=
   (FileTest.file? withFiles).any fun file =>

@@ -41,6 +41,11 @@ def place (page : Page) (file : File) : Place := { file.place with above := some
 without any. -/
 def get (page : Page) (file : File) (entry : Entry) : Option Object := Gen.Page.get (page.place file) page.entries entry
 
+/-- Whether a page has an attribute only from a node above it, which no page of a linearized file has (0x7d744caf). -/
+def inheritsSomething (page : Page) (file : File) : Bool :=
+  let place := page.place file
+  Gen.Page.entries.any fun entry => (entry.own? place page.entries).isNone && (entry.find? place page.entries).isSome
+
 end Page
 
 namespace File

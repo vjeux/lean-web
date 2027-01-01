@@ -1,3 +1,4 @@
+import Pdf.Interchange.Language
 import Pdf.Interchange.Tables
 import Unicode.Casing.Mappings
 /-!
@@ -95,9 +96,10 @@ def instead? (place : Place) (entries : Dictionary) (language : String) : Option
     | _ => none
   find "ActualText" false <|> find "Alt" true <|> find "E" true
 
-/-- The language of some properties, or that of what they are in. Table 29, 0x0754c1a7. -/
+/-- The language of some properties, or that of what they are in. Table 29, 0x0754c1a7. One that is there and is no language is unknown, and
+not that of what is around (`languageIn`). -/
 def languageOf (place : Place) (entries : Dictionary) (around : String) : String :=
-  ((place.find? entries "Lang").bind fun object => textOf? (some (place.follow object))).getD around
+  (((place.find? entries "Lang").bind fun object => textOf? (some (place.follow object))).map languageIn).getD around
 
 /-- The text of content in the order of its stream (14.8.2.5.1, 0x44089262; 14.8.2.6.2: 0x39ee6c96, 0xaf6b7705), without what is no content
 (14.8.2.2) and without what a tree has by itself, which `isOwned` knows by its number. `Span` can say a language and other text (14.9.2.3,
@@ -351,7 +353,7 @@ def File.contents (file : File) (reading : Page.Reading)
 /-- The text of a document: by its tree where it has one, and otherwise by the streams of its pages. -/
 def File.text (file : File) (reading : Page.Reading) : Except Stop (List Structure.Run) := do
   let (all, annotations) ← file.contents reading
-  let language := (textOf? (Gen.Catalog.get file.place file.catalog Gen.Catalog.Lang)).getD ""
+  let language := ((textOf? (Gen.Catalog.get file.place file.catalog Gen.Catalog.Lang)).map languageIn).getD ""
   match ← file.structure? reading.limits with
   | some tree =>
     let pages : Structure.Pages := { content := fun page => (all.lookup page).getD [], annotation := fun one => (annotations.lookup one).getD [] }

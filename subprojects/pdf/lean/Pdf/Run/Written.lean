@@ -189,7 +189,7 @@ def written (request : Json) (file : File) : Except String (Except Stop Json) :=
       let identifier := match file.identifiers? with
         | some (first, _) => if 16 ≤ first.size then first else Crypto.Md5.digest { bytes := file.bytes }
         | none => Crypto.Md5.digest { bytes := file.bytes }
-      let trailer := Write.set trailer [("ID", .array [.string identifier, .string identifier])]
+      let trailer := Write.set trailer [("ID", .array [.string identifier, .string (Crypto.Md5.digest { bytes := file.bytes })])]
       Encrypt.file (versionAfter version (if choice.revision = 6 then ⟨2, 0⟩ else ⟨1,
         5⟩)) all trailer choice passwords (chanceOf identifier) (as == "compressed")
     | "compressed", none => match Write.compressedFile? version all trailer with

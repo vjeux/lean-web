@@ -136,6 +136,7 @@ Figure_1 reader
 7.3.7/16 dea128be reader
 7.3.7/17 f2c71319 reader
 7.3.7/18 6903178d reader
+7.3.7/19 4b161210 Pdf.Entry.problems, Pdf.Kind.has
 7.3.7/21 1895d8d0 reader
 7.3.7/24 d1ffccff out it is for whoever writes a file, and a reader takes any
 7.3.8.1/1 45f7d7bd Pdf.Object
@@ -291,10 +292,10 @@ Figure_2 Pdf.lastSection, Pdf.File.read
 7.5.6/12 36d3e851 out it is for whoever writes a file, and a reader takes any
 Figure_3 Pdf.sectionsFrom
 7.5.7/1 45d8c4d0 Pdf.File.compressed
-7.5.7/4 68dc2424 out it is for whoever writes a file, and a reader takes any
-7.5.7/5 ace41bad out it is for whoever writes a file, and a reader takes any
-7.5.7/6 8b72bffd out it is for whoever writes a file, and a reader takes any
-7.5.7/8 528c12ed out it is for whoever writes a file, and a reader takes any
+7.5.7/4 68dc2424 Pdf.Write.compressedFile?
+7.5.7/5 ace41bad Pdf.Write.mayBeInside
+7.5.7/6 8b72bffd Pdf.Write.objectStream?
+7.5.7/8 528c12ed Pdf.Write.mayBeInside
 7.5.7/9 717cf468 head
 7.5.7/10 b62af6ee out it is for whoever writes a file, and a reader takes any
 7.5.7/16 48637f3b Pdf.File.compressed
@@ -467,6 +468,7 @@ Figure_6 Pdf.Page.get, Pdf.Place.ancestors
 7.8.3/11 2c738404 out it is for whoever writes a file, and a reader takes any
 7.8.3/12 8591cd44 Pdf.Page.resources
 7.8.3/13 26c236fc out it is for whoever writes a file, and a reader takes any
+7.8.3/14 383377d4 issue pdf-resources-of-a-glyph
 7.8.3/15 20e20ba2 Pdf.Context.resource
 7.8.3/18 ac79dc0d Pdf.Context.resource
 7.9.1 Pdf.Kind, Pdf.characters
@@ -4462,21 +4464,23 @@ table_29/63 2cbb47b1 head
 table_29/65 e4e63c70 Pdf.File.parts?
 table_29/66 db0b22d1 head
 table_31/1 3567d51e Pdf.Place.pageProblems
+table_31/2 a3fc6493 Pdf.Gen.Page.Parent, Pdf.Table.isUnwanted
 table_31/3 4b22c876 Pdf.Place.leftBy?
 table_31/5 2e480e1d Pdf.Page.resources
 table_31/20 8433a04a reader
 table_31/22 9ee9310f out it is for whoever writes a file, and a reader takes any
+table_31/30 df54efaa Pdf.Gen.Page.B, Pdf.Table.isUnwanted
 table_31/36 044fc9bc Pdf.Action.triggered?
 table_31/38 70d655a3 Pdf.Place.leftBy?
 table_31/39 febb11e7 Pdf.Structure.Tree.parentOf?
 table_31/40 e5d998a3 Pdf.File.contentSetOf?
-table_31/47 e73dbbe2 Pdf.Page.annotationsInTabOrder
+table_31/47 e73dbbe2 issue pdf-widgets-first
 table_31/52 227c7312 Pdf.Page.userUnit
 table_31/54 57ff5e84 Pdf.Place.associatedFiles
 table_31/55 c3dac5c8 head
 table_31/57 f3539fd9 Pdf.DocumentPart
 table_32/1 a232789a Pdf.GoTo.read?
-table_32/2 a8443a59 Pdf.Form.submission, Pdf.Fdf.appearancePages
+table_32/2 a8443a59 Pdf.File.namedAppearances
 table_32/3 c81378ff Pdf.File.scripts
 table_32/4 2955bfe7 Pdf.File.namedPages
 table_32/5 af7f605a Pdf.File.namedPages

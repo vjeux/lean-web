@@ -188,9 +188,17 @@ def FileSpecification.isPdf? (file : FileSpecification) (place : Place) : Option
     if last.endsWith fileExtension then some true else if last.toList.contains '.' then some false else none
   | none, _ => none
 
-/-- The files that a document carries as a whole, by their names in the tree of the catalog (table 32, 0x8380c754). -/
+/-- The files that a document carries as a whole, by their names in the tree of the catalog (table 32, 0x8dc1726a). -/
 def File.attachments (file : File) : Except Fault (List (ByteArray × FileSpecification)) := do
   return (← file.namesOf "EmbeddedFiles").filterMap fun (name, object) => (file.place.fileSpecification? object).map (name, ·)
+
+/-- The names of this tree that lead to no file inside of the document: each of them has to have `EF` with the stream of a file for `F` or
+`UF` (0x8380c754). -/
+def File.attachmentsWithoutFile (file : File) : Except Fault (List ByteArray) := do
+  let place := file.place
+  return (← file.namesOf "EmbeddedFiles").filterMap fun (name, object) =>
+    let files := ((Gen.FileSpecification.get place (place.follow object).entries Gen.FileSpecification.EF).map Object.entries).getD []
+    if ["F", "UF"].any fun key => ((place.find? files key).map place.follow).any (· matches .stream ..) then none else some name
 
 /-! ## What developers add (7.12) -/
 

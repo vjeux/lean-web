@@ -34,11 +34,9 @@ deriving Repr, DecidableEq
 
 def File.opened (file : File) : Opened :=
   let get := Gen.Catalog.get file.place file.catalog
-  let language := (textOf? (get Gen.Catalog.Lang)).getD ""
-  let isTag := !language.isEmpty && (language.splitOn "-").all fun part => 1 ≤ part.length && part.length ≤ 8
-      && part.toList.all Char.isAlphanum
+  let language := ((textOf? (get Gen.Catalog.Lang)).map languageIn).getD ""
   { layout := nameIn (get Gen.Catalog.PageLayout) "SinglePage", mode := nameIn (get Gen.Catalog.PageMode) "UseNone"
-    needsRendering := flagOf (get Gen.Catalog.NeedsRendering), language := if isTag then language else "" }
+    needsRendering := flagOf (get Gen.Catalog.NeedsRendering), language }
 
 /-- The pages that are seen together with one, by the layout: alone, in one column, or in two of which the first page stands left or
 right. -/

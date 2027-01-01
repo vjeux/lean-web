@@ -356,6 +356,29 @@ def texts_are_painted : Bool :=
 
 #guard texts_are_painted
 
+/-- spec 070 FR10, FR12: a glyph that names something and has no resources has those of its font, and then those of the stream that shows it: inside of a
+form not the page's, which have another thing with that name (7.8.3). -/
+def glyphs_have_resources : Bool :=
+  let form (own : Dictionary) (content : String) : Object := .stream ([("Type", name "XObject"), ("Subtype", name "Form"), ("BBox", integers [0, 0, 1000, 1000])] ++ own)
+    content.toUTF8
+  let named (number : Nat) : Dictionary := [("XObject", .dictionary [("G", .reference number 0)])]
+  let font (own : Dictionary) : Dictionary := [("Type", name "Font"), ("Subtype", name "Type3"), ("FontBBox", integers [0, 0, 1000, 1000]),
+    ("FontMatrix", .array [.real (1 / 1000), .integer 0, .integer 0, .real (1 / 1000), .integer 0, .integer 0]), ("FirstChar", .integer 97),
+    ("LastChar", .integer 97), ("Widths", integers [1000]), ("CharProcs", .dictionary [("sq", .reference 5 0)]),
+    ("Encoding", .dictionary [("Type", name "Encoding"), ("Differences", .array [.integer 97, name "sq"])])] ++ own
+  let colored (color : String) := form [] (color ++ " rg 0 0 1000 1000 re f")
+  let one (ofGlyph ofFont ofForm : Dictionary) (color : List Rat) : Bool :=
+    let fonts : Dictionary := [("Font", .dictionary [("T", .reference 6 0)])]
+    let case : Case := { draws := "/F Do", resources := [("XObject", .dictionary [("F", .reference 7 0), ("G", .reference 8 0)])]
+                         others := [.stream ofGlyph "1000 0 d0 /G Do".toUTF8, .dictionary (font ofFont),
+                           form [("Resources", .dictionary (fonts ++ ofForm))] "BT /T 50 Tf 10 10 Td (a) Tj ET", colored "1 0 0", colored "0 1 0",
+                           colored "0 0 1"] }
+    case.at [(30, 70)] == some [color]
+  one [] [] (named 9) green && one [] [] (named 8) red && one [("Resources", .dictionary (named 10))] [("Resources", .dictionary (named 8))] (named 9) blue
+    && one [] [("Resources", .dictionary (named 10))] (named 9) blue
+
+#guard glyphs_have_resources
+
 /-! ## The page -/
 
 /-- spec 070 FR12, FR14: a page that is turned, one that shows only a part of itself, content in several streams, and content that a

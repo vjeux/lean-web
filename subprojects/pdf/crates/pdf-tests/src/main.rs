@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! The suites of PDF (spec 070 FR21): `cargo xtask conformance pdf/<suite>`, and `pdf-tests compare <name> …`, as `cargo xtask differential pdf/<name>`
-//! calls it.
+//! calls it. `pdf-tests file <case> <file>` writes the file that a case of `pdf/viewers` is about.
 
 mod collections;
 mod compare;
@@ -13,6 +13,7 @@ mod objects;
 mod openjpeg;
 mod pages;
 mod profiles;
+mod viewers;
 
 use std::process::ExitCode;
 
@@ -28,6 +29,19 @@ fn main() -> ExitCode {
             }
         };
     }
+    if arguments.next_if(|first| first == "file").is_some() {
+        let written = match (arguments.next(), arguments.next()) {
+            (Some(case), Some(file)) => viewers::write(case.as_ref(), file.as_ref()),
+            _ => Err(anyhow::anyhow!("`file` takes a case and the file to write")),
+        };
+        return match written {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(why) => {
+                eprintln!("{why:#}");
+                ExitCode::from(2)
+            }
+        };
+    }
     conformance::main(&[
         &collections::Collections,
         &encryption::Encryption,
@@ -35,5 +49,6 @@ fn main() -> ExitCode {
         &itu::Itu,
         &jpx::Jpx,
         &pages::Pages,
+        &viewers::Viewers,
     ])
 }

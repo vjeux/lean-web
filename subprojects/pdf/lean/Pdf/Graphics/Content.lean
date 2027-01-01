@@ -201,7 +201,7 @@ def closeContent (machine : Machine) (inner : List OpenPair) (tag : String) (pro
   | some inner => { machine with pairs := inner ++ outer, marks := [] }
   | none => { machine with pairs := inner ++ outer, marks := sequence machine.marks }
 
-/-- Whether a compatibility section is open (7.8.2: 0x1c025364, 0x2d9bc01c, 0x932b22bc; table 33: 0x2220f0d0, 0x3d005ec0, 0xb038bc2b). -/
+/-- Whether a compatibility section is open (7.8.2: 0x1c025364, 0x2d9bc01c, 0x932b22bc; table 33: 0x2220f0d0, 0x3d005ec0). -/
 def isCompatible (machine : Machine) : Bool := machine.pairs.any fun | .compatibility => true | _ => false
 
 /-- The group that a dictionary makes of a form or of a page (8.10.3: 0x841ccca6, 0x48124dcb, 0x3f9d8904; 11.6.6: 0x36a8cd8b, 0x93f95a5e;
@@ -218,8 +218,9 @@ def groupOf (context : Context) (resources : Dictionary) (object : Option Object
   return some (get Gen.TransparencyGroup.I == some (.boolean true), get Gen.TransparencyGroup.K == some (.boolean true), space)
 
 /-- All operators of a content stream from a place on (7.8.2: 0x2c709310, 0xf21e5aa2, 0x8c8a5731; 7.8.3, 0x9c501778). An unknown one is an
-error (0x5357a55e), but not in a compatibility section, where it is left out with its operands (table 33, 0x434d9dcf). `budget` bounds the
-operators left for the whole page, and each operator takes one from it. -/
+error (0x5357a55e), but not in a compatibility section, where it is left out with its operands (table 33, 0x434d9dcf): each that stands
+between `BX` and the `EX` that closes it (0xb038bc2b), since this is asked while that is open. `budget` bounds the operators left for the
+whole page, and each operator takes one from it. -/
 def run (context : Context) (bytes : ByteArray) (step : Machine → Nat → String → List Object → Except Stop (Machine × Nat)) :
     (fuel pos budget : Nat) → (machine : Machine) → Except Stop (List Mark × Nat)
   | 0, pos, _, _ => .error (.wrong ⟨pos, .object⟩)
@@ -318,11 +319,11 @@ def paintGlyphs (context : Context) : (depth budget : Nat) → (machine : Machin
       | .content stream matrix => do
         if mode = 3 || mode = 7 then return (machine, budget)
         let .stream entries data := context.place.follow stream | throw (.wrong ⟨0, .font⟩)
-        -- 7.8.3, 0x383377d4; 9.6.4, 0xa73ab9a9
+        -- 9.6.4, 0xa73ab9a9
         let ofFont := match font with | .type3 _ _ _ _ _ resources _ => resources | _ => none
-        let own := ((context.place.find? entries "Resources").map fun object => (context.place.follow object).entries) <|> ofFont
+        let own := (context.place.find? entries "Resources").map fun object => (context.place.follow object).entries
         let inner := { state with matrix }
-        let (marks, left) ← runStream { context with resources := own.getD context.resources, first := inner } depth budget inner
+        let (marks, left) ← runStream { context with resources := context.glyphResources own ofFont, first := inner } depth budget inner
             machine.isUncolored (← decoded context.place entries data context.limits)
         return ({ machine with marks := marks.reverse ++ machine.marks }, left)
 

@@ -37,6 +37,11 @@ seconds = 60
 runner = "lean-web-pdf"
 inputs = ["cmap-resources", "unicode"]
 
+# Pages that the browsers' viewers show otherwise than the text says, as `tests/profiles/iso32000-2/` has them.
+[package.metadata.suites.viewers]
+runner = "lean-web-pdf"
+inputs = []
+
 # Files that another program has encrypted.
 [package.metadata.suites.encryption]
 runner = "lean-web-pdf"

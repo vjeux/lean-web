@@ -1,6 +1,6 @@
 import Pdf.Filter.Decode
 import Pdf.Jbig2.Write
-import Protocol.Batch
+import Pdf.Run.Words
 
 /-!
 # Streams of JBIG2 that nobody wrote (spec 070 FR6, FR21)
@@ -176,15 +176,6 @@ def hex (data : ByteArray) : String :=
   let digit (value : UInt8) : Char := if value < 10 then .ofNat (48 + value.toNat) else .ofNat (87 + value.toNat)
   data.foldl (init := "") fun text byte => (text.push (digit (byte >>> 4))).push (digit (byte &&& 15))
 
-/-- The bytes of a text that has two digits for each. -/
-def bytes? (text : String) : Option ByteArray :=
-  let digit? (c : Char) : Option Nat :=
-    if c.isDigit then some (c.toNat - 48) else if 'a' ≤ c && c ≤ 'f' then some (c.toNat - 87) else none
-  let rec go : List Char → ByteArray → Option ByteArray
-    | [], out => some out
-    | a :: b :: rest, out => do go rest (out.push (16 * (← digit? a) + (← digit? b)).toUInt8)
-    | [_], _ => none
-  go text.toList .empty
 
 /-- What the filter gives of some data, or why it stops. -/
 def decoded (data : ByteArray) : List (String × Json) :=

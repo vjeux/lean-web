@@ -35,6 +35,23 @@ def some_objects_are_in_no_stream : Bool :=
 
 #guard some_objects_are_in_no_stream
 
+/-- spec 070 FR1: each page of a linearized file has all of its attributes itself (7.7.3.4): what the tree has for one of them is a fault, also for a later
+page and for an attribute that no page needs, but not where every page says it itself. -/
+def pages_have_their_own_attributes : Bool :=
+  let inherits (ofTree ofSecond : String) : Option Bool := do
+    let draft := ({} : FileTest.Draft).object 1 "<</Type/Catalog/Pages 2 0 R>>"
+      |>.object 2 s!"<</Count 2/Kids[3 0 R 4 0 R]/Type/Pages{ofTree}>>"
+      |>.object 3 "<</MediaBox[0 0 9 9]/Resources<<>>/Rotate 0/Parent 2 0 R/Type/Page>>"
+      |>.object 4 s!"<</Resources<<>>/Parent 2 0 R/Type/Page{ofSecond}>>"
+    let file ← FileTest.file? (draft.table "/Root 1 0 R")
+    let all ← (file.linearizationProblems { number := 9, length := 0, hints := [], firstPage := 3, firstPageEnd := 0, firstIndex := 0, pages := 2
+                                            mainTable := 0 }).toOption
+    return all.contains "7.7.3.4: inheritance"
+  inherits "" "/MediaBox[0 0 5 5]" == some false && inherits "/MediaBox[0 0 7 7]" "" == some true
+    && inherits "/Rotate 90" "/MediaBox[0 0 5 5]" == some true && inherits "/Rotate 90" "/MediaBox[0 0 5 5]/Rotate 0" == some false
+
+#guard pages_have_their_own_attributes
+
 /-! ## Hint streams (annex F) -/
 
 /-- A file that is being written, with the place where each object begins and where it ends. -/

@@ -14,7 +14,7 @@ namespace Pdf.Run.Jpx
 
 open Jpeg2000
 open Protocol (Json)
-open Streams (hex bytes?)
+open Streams (hex)
 
 /-- A sample as two bytes, or four where it has more bits: the lowest ones of it, the highest byte first. -/
 def digits (bits : Nat) (values : Array Int) : String :=

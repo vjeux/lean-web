@@ -295,8 +295,9 @@ def negative_byterange_and_out_of_range_docmdp : Bool :=
 
 #guard negative_byterange_and_out_of_range_docmdp
 
-/-- What is different in a later revision of a document (12.8.2.2.2, 0x85f0fc72), object by object. The value of a field and what it looks
-like are one change; a new signature field with its value is a signing. -/
+/-- What is different in a later revision of a document (12.8.2.2.2, 0x85f0fc72), object by object. An object that is written again with its
+entries in another order is the same (7.3.7: 0x1997937d, 0xbb5a3830). The value of a field and what it looks like are one change; a new
+signature field with its value is a signing. -/
 def changes (before after : File) (limits : Limits := {}) : Except Stop (List Change) := do
   let new := after.place
   let fields : List (Nat × Nat × String × String) := match ← after.form? limits with
@@ -307,7 +308,7 @@ def changes (before after : File) (limits : Limits := {}) : Except Stop (List Ch
   let ofForm := (Gen.Catalog.get new after.catalog Gen.Catalog.AcroForm).isSome
   let changed := after.objects.foldl (init := ([] : List ((Nat × Nat) × Object))) fun all key object =>
     match (before.objects[key]? : Option Object) with
-    | some own => if own == object then all else (key, object) :: all
+    | some own => if own == object || own.saysSame object then all else (key, object) :: all
     | none => (key, object) :: all
   let isGone := before.objects.any fun key _ => !after.objects.contains key
   let typeOf (place : Place) (object : Object) : String := nameIn ((place.find? object.entries "Type").map place.follow)
@@ -326,11 +327,11 @@ def changes (before after : File) (limits : Limits := {}) : Except Stop (List Ch
           -- A page can have other annotations, and nothing else of it may be different.
           let without (entries : Dictionary) := entries.filter fun (key, _) => key != "Annots"
           let own := (((before.objects[key]? : Option Object).map Object.entries).getD [])
-          if Object.dictionary (without own) == Object.dictionary (without object.entries) then some .annotation else some .other
+          if (Object.dictionary (without own)).saysSame (.dictionary (without object.entries)) then some .annotation else some .other
       | "Catalog", _ =>
         let without (entries : Dictionary) := entries.filter fun (key, _) => key != "DSS" && key != "AcroForm"
         let own := (((before.objects[key]? : Option Object).map Object.entries).getD [])
-        if Object.dictionary (without own) == Object.dictionary (without object.entries) then some .validationData else some .other
+        if (Object.dictionary (without own)).saysSame (.dictionary (without object.entries)) then some .validationData else some .other
       -- An appearance or data that did not exist before: what refers to it says what it is.
       | _, .stream .. => if isNew then none else some .other
       | _, _ => if isNew && ofForm then none else some .other

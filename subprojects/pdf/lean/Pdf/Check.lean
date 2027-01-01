@@ -1,3 +1,4 @@
+import Pdf.ObjectOrder
 import Pdf.Table
 import Std.Data.TreeMap
 
@@ -169,8 +170,7 @@ def isInPlace (entry : Entry) (object : Object) : Bool :=
 
 /-- Whether a value is one of those that the text allows. They are the ones of their types: where the value can also be of a type that none
 of them has, the text says nothing of it. In an array it is about each element, unless the values are arrays themselves. A `Type` or a
-`Subtype` that is there has to be the right one, and need not be there where nothing says so (7.3.7: 0x4b161210, 0x29b9c9ce, 0x269c6279,
-0x1a10485c). -/
+`Subtype` that is there has to be the right one, and need not be there where nothing says so (7.3.7: 0x29b9c9ce, 0x269c6279, 0x1a10485c). -/
 def isAllowed (entry : Entry) (place : Place) (object : Object) : Bool :=
   !entry.isClosed ||
     match object with

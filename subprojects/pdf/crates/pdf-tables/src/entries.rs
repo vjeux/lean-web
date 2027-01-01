@@ -212,6 +212,8 @@ fn entry(row: &[Cell], phrases: &Phrases) -> Result<Entry> {
                 is_read = true;
             } else if is_inside {
                 // It is about the entry of that dictionary.
+            } else if let Some(reading) = phrases.whole("absence", sentence)? {
+                without(&mut entry.needs, reading.term);
             } else if let Some(reading) = phrases.whole("default", sentence)? {
                 if !reading.left.is_empty() {
                     entry.prose.push(sentence.to_vec());
@@ -292,6 +294,15 @@ fn with_what_is_otherwise(needs: Vec<String>) -> Result<Vec<String>> {
     let mut found: Vec<String> = found.iter().map(|need| simplified(need)).collect();
     found.dedup();
     Ok(found)
+}
+
+/// What an entry asks for, with a sentence of its own that forbids it to some objects: it isn't asked of them either.
+fn without(needs: &mut Vec<String>, absence: String) {
+    let Some(condition) = absence.strip_prefix(".absentIf ").map(str::to_string) else { return };
+    for need in needs.iter_mut().filter(|need| *need == ".required") {
+        *need = simplified(&format!(".requiredIf {}", negated(&condition)));
+    }
+    needs.push(absence);
 }
 
 /// The opposite of a condition.
@@ -657,6 +668,27 @@ mod tests {
             found.sort();
             assert_eq!(found, [format!(".onlyIf {choice}"), format!(".requiredIf {choice}")]);
         }
+    }
+
+    /// spec 070 FR3: an entry that has to be there, and that a sentence of its own forbids to some objects, has to be there in all others. The sentence stays, for
+    /// other places say the same of it.
+    #[test]
+    fn some_objects_lack_what_others_need() {
+        let needs = |own: &str, absence: &str| {
+            let mut needs = vec![own.to_string(), ".indirect".to_string()];
+            without(&mut needs, absence.to_string());
+            needs.join(", ")
+        };
+        let template = ".absentIf (.is \"Type\" [x])";
+        assert_eq!(
+            needs(".required", template),
+            format!(".requiredIf (.not (.is \"Type\" [x])), .indirect, {template}")
+        );
+        assert_eq!(
+            needs(".required", ".absentIf (.not (.fact .b))"),
+            ".requiredIf (.fact .b), .indirect, .absentIf (.not (.fact .b))"
+        );
+        assert_eq!(needs(".optional", template), format!(".optional, .indirect, {template}"));
     }
 
     /// spec 070 FR3: the first sentence of a cell can say that the value is a reference, and is still to be read. A later one says it of

@@ -1,0 +1,15 @@
+# not yet: chromium
+# A page is turned by 100 degrees, and it may only be turned by a multiple of 90 (table 31). Nothing says what a reader does with such a page. Firefox doesn't turn it, and Chromium's viewer
+# turns it by the multiple that is below the angle.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 4 3]/Parent 2 0 R/Type/Page/Contents 4 0 R/Resources<<>>/Rotate 100>> endobj 4 0 obj <</Length 43>> stream 1 0 0 rg 0 0 1 1 re f 0 0 1 rg 3 0 1 1 re f endstream endobj
+
+standard, firefox:
+....
+....
+r..b
+chromium:
+r..
+...
+...
+b..

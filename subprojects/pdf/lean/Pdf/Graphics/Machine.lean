@@ -141,10 +141,17 @@ structure Context where
   elsewhere : (form : Dictionary) → Transform → Clip → (budget : Nat) → Except Stop (Option (List Mark) × Nat) :=
     fun _ _ _ budget => .ok (none, budget)
   pairing : Pairing := .nested
+
   /-- Whether images are painted. Who only wants to know what a page says needs none. -/
   hasImages : Bool := true
   /-- The fonts of the document by their objects, each read when the first string is shown in it, and only once. -/
   fonts : Std.HashMap (Nat × Nat) (Thunk (Except Stop (Font × Program))) := {}
+
+/-- The resources of a glyph that is a content stream (7.8.3, 0x383377d4): its own, then those of its font, and then those of the stream that
+shows the glyph. By the text these last ones are the page's, which are others when that stream is a form or a pattern, and no viewer takes them
+(`docs/spec-issues/pdf-resources-of-a-glyph.md`). -/
+def Context.glyphResources (context : Context) (ofGlyph ofFont : Option Dictionary) : Dictionary :=
+  (ofGlyph <|> ofFont).getD context.resources
 
 /-- Read a font from the file, with its program. -/
 def Context.readFont (context : Context) (object : Object) : Except Stop (Font × Program) := do

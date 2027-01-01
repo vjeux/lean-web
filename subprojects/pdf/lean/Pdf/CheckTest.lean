@@ -57,6 +57,15 @@ theorem pages_inherit :
       ∧ Gen.Page.check place [("Type", .name "Page"), ("Parent", .reference 6 0)]
         = [(.name "Resources", .missing), (.name "MediaBox", .missing)] := by decide +kernel
 
+/-- spec 070 FR3: a page that is only made when somebody asks for it is no child of the tree: it has neither a parent nor beads (table 31; 12.7.7). -/
+theorem templates_are_in_no_tree :
+    let template (more : Dictionary) := ("Type", .name "Template") :: ("Resources", .dictionary []) :: ("MediaBox", box 612 792) :: more
+    Gen.Page.check place (template []) = []
+      ∧ Gen.Page.check place (template [("Parent", .reference 2 0)]) = [(.name "Parent", .unwanted)]
+      ∧ Gen.Page.check place (template [("B", .array [.reference 2 0])]) = [(.name "B", .unwanted)]
+      ∧ Gen.Page.check place (page.filter (·.1 != "Parent")) = [(.name "Parent", .missing)]
+      ∧ Gen.Page.check place (("B", .array [.reference 2 0]) :: page) = [] := by decide +kernel
+
 /-- spec 070 FR3: an entry that is not inheritable is the dictionary's own or not there (7.7.3.3). -/
 theorem others_are_not_inherited :
     Gen.Page.Metadata.find? { place with above := some [[("Metadata", .reference 1 0)]] } page = none

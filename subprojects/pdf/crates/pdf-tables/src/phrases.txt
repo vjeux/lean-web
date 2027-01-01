@@ -198,6 +198,12 @@ $a, $b -- the first one, and what follows it
 .lowerCaseDeprecated $v -- from this version on nobody ought to use the spelling with small letters
   @383:2.3.1:10-17 $v:version=17 #ddaa45f0
 
+# A sentence by which some objects of the table must not have the entry.
+[absence]
+.absentIf (.is "Type" [$x]) -- objects of this type must not have it
+  @31:2.3.1:24-33 $x:constant=27 #ef97211e
+  @31:15.3.1:51-60 $x:constant=54 #8668c1f5
+
 # Versions from one to another.
 [versions]
 $r -- as they stand

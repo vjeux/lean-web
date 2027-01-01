@@ -390,6 +390,24 @@ def signatures_hold_for_their_document : Bool :=
 
 #guard signatures_hold_for_their_document
 
+/-- spec 070 FR16: an object that an update writes again is no change when only the order of its entries is another one (7.3.7), an entry is null, or
+a number has a point (12.8.2.2.2). A page that gets another annotation is a change of its annotations, in whatever order its entries stand, and one that is
+turned is another one. -/
+def order_of_entries_is_no_change : Bool :=
+  let changes (number : Nat) (value : Object) : Option (List Signature.Change) := do
+    let file ← FileTest.file? (signed 1)
+    let bytes ← Write.update? file.bytes file [(number, value)] []
+    (Signature.changes file (← (File.read bytes).toOption)).toOption
+  let page (more : Dictionary) (annotations := [4, 5]) : Object := dict ([("Parent", .reference 2 0), ("Annots", .array (annotations.map (.reference · 0))),
+    ("Resources", dict []), ("Type", name "Page")] ++ more)
+  let box : Object := .array [.integer 0, .real 0, .integer 9, .integer 9]
+  changes 3 (page [("MediaBox", box)]) == some [] && changes 3 (page [("Rotate", .null), ("MediaBox", box)]) == some []
+    && changes 3 (page [("MediaBox", box)] [4]) == some [.annotation] && changes 3 (page [("MediaBox", box), ("Rotate", .integer 90)]) == some [.other]
+    && changes 1 (dict [("AcroForm", dict [("SigFlags", .integer 3), ("Fields", .array [.reference 4 0, .reference 5 0])]), ("Pages", .reference 2 0),
+      ("Perms", dict [("DocMDP", .reference 6 0)]), ("Type", name "Catalog")]) == some []
+
+#guard order_of_entries_is_no_change
+
 /-- spec 070 FR16: the first of the formats that somebody can sign in is taken, and none where it has to be another one (table 237); and a
 certificate is fit that has what the author asks for: a use of its key, and a name for its subject (table 238). -/
 def signers_are_asked_for_what_they_have : Bool :=
@@ -463,11 +481,10 @@ and G); the objects that are there twice (annex J); a name of a developer in the
 its identifiers (14.4). -/
 def bytes_are_asked_about : Bool :=
   let other := File.read LinearizedTest.linearized.bytes |>.toOption
-  let file := (file? [("ACME_Extra", .integer 1), ("Names", .reference 10 0)] [] [dict [("a", .integer 1)],
-    dict [("a", .integer 1)]]).map fun file =>
-    { file with sections := file.sections.map fun own => { own with trailer := own.trailer ++ [("ID", .array [str "one", str "two"])] } }
-  let later := file.map fun file => { file with sections := file.sections.map fun own =>
-    { own with trailer := (own.trailer.filter (·.1 != "ID")) ++ [("ID", .array [str "one", str "three"])] } }
+  let with' (identifier : String) (file : File) : File := { file with sections := file.sections.map fun own =>
+    { own with trailer := Write.set own.trailer [("ID", .array [str "one", str identifier])] } }
+  let file := (file? [("ACME_Extra", .integer 1), ("Names", .reference 10 0)] [] [dict [("a", .integer 1)], dict [("a", .integer 1)]]).map (with' "two")
+  let later := file.map (with' "three")
   says (about other (Written.bytes (.obj [("changed", nats [2])]))) [("linearized.pages", .num 3), ("linearized.first", .num 1),
       ("linearized.problems", .arr []), ("linearized.needs.1", .arr [nats [0, LinearizedTest.linearized.stop 12]]),
       ("linearized.unchanged", nats [1, 2]), ("linearized.steps.0", texts ["links", "contents", "annotations", "fonts"])]

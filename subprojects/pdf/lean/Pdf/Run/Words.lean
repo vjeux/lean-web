@@ -69,4 +69,14 @@ def ofVersion (version : Version) : Json := .str s!"{version.major}.{version.min
 def digits (bytes : ByteArray) : String :=
   String.ofList ((bytes.toList.flatMap Write.twoHexadecimal).map fun c => (Char.ofNat c.toNat).toLower)
 
+/-- The bytes of a text that has two digits for each. -/
+def bytes? (text : String) : Option ByteArray :=
+  let digit? (c : Char) : Option Nat :=
+    if c.isDigit then some (c.toNat - 48) else if 'a' ≤ c && c ≤ 'f' then some (c.toNat - 87) else none
+  let rec go : List Char → ByteArray → Option ByteArray
+    | [], out => some out
+    | a :: b :: rest, out => do go rest (out.push (16 * (← digit? a) + (← digit? b)).toUInt8)
+    | [_], _ => none
+  go text.toList .empty
+
 end Pdf.Run

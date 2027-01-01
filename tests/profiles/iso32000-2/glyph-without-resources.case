@@ -1,0 +1,11 @@
+# A glyph of a Type 3 font names a form, `G`, and neither its stream nor its font has resources. By the text it has those of the page then (7.8.3), where `G` is red. The string
+# stands in a form whose own resources have a green `G`, and both viewers take that one, so all profiles do (docs/spec-issues/pdf-resources-of-a-glyph.md).
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</MediaBox[0 0 6 5]/Parent 2 0 R/Type/Page/Contents 4 0 R/Resources<</XObject<</F 7 0 R/G 8 0 R>>>>>> endobj 4 0 obj <</Length 5>> stream /F Do endstream endobj 5 0 obj <</Length 12>> stream 1 0 d0 /G Do endstream endobj 6 0 obj <</Subtype/Type3/Type/Font/FontBBox[0 0 1 1]/FontMatrix[1 0 0 1 0 0]/FirstChar 97/LastChar 97/Widths[1]/CharProcs<</a 5 0 R>>/Encoding<</Differences[97/a]>>>> endobj 7 0 obj <</Subtype/Form/Resources<</Font<</T 6 0 R>>/XObject<</G 9 0 R>>>>/BBox[0 0 9 9]/Length 27>> stream BT /T 3 Tf 1 1 Td (a) Tj ET endstream endobj 8 0 obj <</Subtype/Form/BBox[0 0 9 9]/Length 21>> stream 1 0 0 rg 0 0 1 1 re f endstream endobj 9 0 obj <</Subtype/Form/BBox[0 0 9 9]/Length 21>> stream 0 1 0 rg 0 0 1 1 re f endstream endobj
+
+standard, chromium, firefox:
+......
+.ggg..
+.ggg..
+.ggg..
+......
