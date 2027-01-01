@@ -1416,8 +1416,8 @@ means 8.2.5.3 5
       numLongTerm++
   }
 means 8.2.5.3 8
-  if ( numShortTerm + numLongTerm == Max( max_num_ref_frames, 1 ) ) {
-    require( numShortTerm > 0 )
+  isFull = numShortTerm + numLongTerm == Max( max_num_ref_frames, 1 )
+  if ( isFull ) {
     least = -1
     for ( s = 0; s < 16; s++ )
       if ( MarkOf[ s ][ 0 ] == 1 || MarkOf[ s ][ 1 ] == 1 )
@@ -1575,6 +1575,7 @@ defines C.4.1 1-7
     FrameNumOf[ s ] = 0
     FrameNumWrapOf[ s ] = 0
     LongTermFrameIdxOf[ s ] = 0
+    NumberOf[ s ] = 0
     forget( PlanesOf[ s ] )
     mark_frame( s, 0 )
   }
@@ -1682,6 +1683,7 @@ defines C.4.5.1 1-11
     MarkOf[ at ][ 0 ] = MarkOf[ CurrPic ][ 0 ]
     MarkOf[ at ][ 1 ] = MarkOf[ CurrPic ][ 1 ]
     PlanesOf[ at ] = S
+    keep_motion( at )
   }
 defines C.4.5.2 4-20
   store_unreferenced( ) {
@@ -2239,6 +2241,128 @@ means 6.4.11.7 26
   xD = N == 2 ? predPartWidth : XD[ N ]
   yD = YD[ N ]
 
+# Direct prediction (8.4.1.2): a partition of a B slice has the motion of its neighbours, or that of the block at its place in the first picture of the second list. So of every picture in the
+# buffer is kept what its macroblocks had: type and parts, vectors and indices by partition, and which picture an index named then. That one is known by its number, for its place may have another
+# picture by now.
+constant One_To_One 0 8.4.1.2.1 2
+constant Frm_To_Fld 1 8.4.1.2.1 2
+constant Fld_To_Frm 2 8.4.1.2.1 2
+everywhere colPic mbAddrCol mvCol refIdxCol numberCol vertMvScale
+defines 8.4.1.2.1 1
+  keep_motion( at ) {
+    TypesKept[ at ] = TypeOf
+    SubTypesKept[ at ] = SubTypesOf
+    MotionKept[ at ] = MotionOf
+    IndicesKept[ at ] = IndicesOf
+    FlagsKept[ at ] = FlagsOf
+    NumbersKept[ at ] = NumbersOf
+  }
+takes 8.4.1.2.1 mbPartIdx subMbPartIdx ->
+takes 8.4.1.2.2 mbPartIdx subMbPartIdx ->
+takes 8.4.1.2.3 mbPartIdx subMbPartIdx ->
+remarks 8.4.1.2 5-7
+means 8.4.1.2 9
+  if ( direct_spatial_mv_pred_flag )
+    process_8_4_1_2_2( mbPartIdx, subMbPartIdx )
+means 8.4.1.2 10
+  if ( !direct_spatial_mv_pred_flag ) {
+    process_8_4_1_2_3( mbPartIdx, subMbPartIdx )
+    items( )
+  }
+
+# The picture, the macroblock and the partition (8.4.1.2.1, Tables 8-6 to 8-8). In frames the picture is the first one of the second list, and the macroblock the one at the same address. Fields
+# and pairs of macroblocks are not here yet, and stop by the name of a function that nobody defines.
+means 8.4.1.2.1 3
+  if ( field_pic_flag || MbaffFrameFlag )
+    place_in_fields( )
+  require( RefPicList[ 1 ][ 0 ] >= 0 )
+  colPic = RefPicList[ 1 ][ 0 ] / 2
+  mbAddrCol = CurrMbAddr
+  vertMvScale = One_To_One
+case 8.4.1.2.1 4-5 field_pic_flag||MbaffFrameFlag
+case 8.4.1.2.1 26-32 field_pic_flag||MbaffFrameFlag
+remarks 8.4.1.2.1 6-7,9,11,16-17,20,22-25,33
+reads-at 8.4.1.2.1 15 35 #1-35 => run [6.4.3] on luma4x4BlkIdx give xCol , yCol .
+means 8.4.1.2.1 34
+  yM = yCol
+  mbTypeCol = TypesKept[ colPic ][ mbAddrCol ]
+reads-at 8.4.1.2.1 35 106 #1-106 => run [6.4.13.4] on xCol , yM , mbTypeCol , SubTypesKept[ colPic ] [ mbAddrCol ] give mbPartIdxCol , subMbPartIdxCol .
+reads-at 8.4.1.2.1 38 31 #2-31 => mbTypeCol < 100 || mbTypeCol == 300 , refIdxCol is set equal to - 1 , mvCol[ 1 ] is set equal to 0 , and mvCol[ 0 ] is set equal to 0 .
+reads-at 8.4.1.2.1 39 78 #17-78 => predFlagLCol[ 0 ] is set equal to FlagsKept[ colPic ] [ mbAddrCol ] [ 0 ] [ mbPartIdxCol ] , predFlagLCol[ 1 ] is set equal to FlagsKept[ colPic ] [ mbAddrCol ] [ 1 ] [ mbPartIdxCol ] , and the following applies :
+reads-at 8.4.1.2.1 40 83 #12-83 => mvCol is set equal to MotionKept[ colPic ] [ mbAddrCol ] [ 0 ] [ mbPartIdxCol ] [ subMbPartIdxCol ] , refIdxCol is set equal to IndicesKept[ colPic ] [ mbAddrCol ] [ 0 ] [ mbPartIdxCol ] , and numberCol is set equal to NumbersKept[ colPic ] [ mbAddrCol ] [ 0 ] [ mbPartIdxCol ] .
+reads-at 8.4.1.2.1 41 94 #23-94 => mvCol is set equal to MotionKept[ colPic ] [ mbAddrCol ] [ 1 ] [ mbPartIdxCol ] [ subMbPartIdxCol ] , refIdxCol is set equal to IndicesKept[ colPic ] [ mbAddrCol ] [ 1 ] [ mbPartIdxCol ] , and numberCol is set equal to NumbersKept[ colPic ] [ mbAddrCol ] [ 1 ] [ mbPartIdxCol ] .
+
+# From the neighbours of the whole macroblock (8.4.1.2.2). The type of a part is asked for where there are parts.
+means 8.4.1.2.2 8
+  currSubMbType = mb_type == B_8x8 ? sub_mb_type[ mbPartIdx ] : na
+means 8.4.1.2.2 10
+  process_8_4_1_3_2( 0, 0, currSubMbType, 0, mbAddrN )
+means 8.4.1.2.2 12
+  process_8_4_1_3_2( 0, 0, currSubMbType, 1, mbAddrN )
+defines 8.4.1.2.2 19
+  MinPositive( x, y ) {
+    return x >= 0 && y >= 0 ? Min( x, y ) : Max( x, y )
+  }
+reads-at 8.4.1.2.2 21 18 #1-18 => When refIdxL[ 0 ] < 0 and refIdxL[ 1 ] < 0 ,
+reads-at 8.4.1.2.2 24 24 #1-24 => run [8.4.1.2.1] on mbPartIdx , subMbPartIdx as input .
+head 8.4.1.2.2 7
+defines 8.4.1.2.2 1
+  IsStill( mv ) {
+    return Abs( mv[ 0 ] ) <= 1 && Abs( mv[ 1 ] ) <= 1
+  }
+  IsShortTerm( entry ) {
+    return field_pic_flag ? MarkOf[ entry / 2 ][ entry % 2 ] == 1 : IsFrameMarked( entry / 2, 1 )
+  }
+means 8.4.1.2.2 26
+  colZeroFlag = refIdxCol == 0 && IsShortTerm( RefPicList[ 1 ][ 0 ] ) && IsStill( mvCol )
+remarks 8.4.1.2.2 27-31,34
+reads-at 8.4.1.2.2 36 25 #11-25 => mvL[ X ] [ 0 ] is set equal to 0 and mvL[ X ] [ 1 ] is set equal to 0 :
+reads-at 8.4.1.2.2 40 38 #3-38 => the function spatial_motion( X , currSubMbType ) is invoked .
+defines 8.4.1.2.2 5
+  spatial_motion( X, currSubMbType ) {
+    process_8_4_1_3( 0, 0, currSubMbType, X )
+    mvL[ X ] = mvpL[ X ]
+  }
+means 8.4.1.2.2 42
+  predFlagL[ 0 ] = refIdxL[ 0 ] >= 0
+  predFlagL[ 1 ] = refIdxL[ 1 ] >= 0
+remarks 8.4.1.2.2 43
+reads-at 8.4.1.2.2 46 21 #20 => predFlagL[ 1 ]
+
+# From the block at the same place, scaled by the distances of the pictures (8.4.1.2.3). What an index named there is known by the number of its picture.
+remarks 8.4.1.2.3 12,37
+reads-at 8.4.1.2.3 7 31 #1-31 => run [8.4.1.2.1] on mbPartIdx , subMbPartIdx as input .
+
+defines 8.4.1.2.3 13
+  index_of_number( number ) {
+    for ( n = 0; n <= num_ref_idx_l_active_minus1[ 0 ]; n++ )
+      if ( RefPicList[ 0 ][ n ] >= 0 )
+        if ( NumberOf[ RefPicList[ 0 ][ n ] / 2 ] == number )
+          return n
+    return -1
+  }
+  MapColToList0( refIdxCol ) {
+    return field_pic_flag || MbaffFrameFlag ? index_in_fields( refIdxCol ) : index_of_number( numberCol )
+  }
+means 8.4.1.2.3 39
+  if ( field_pic_flag || MbaffFrameFlag )
+    pictures_in_fields( )
+remarks 8.4.1.2.3 40-45
+reads-at 8.4.1.2.3 46 56 #18-56 => currPicOrField is set equal to CurrPic , pic1 is set equal to RefPicList[ 1 ] [ 0 ] / 2 , and pic0 is set equal to RefPicList[ 0 ] [ refIdxL[ 0 ] ] / 2 .
+reads-at 8.4.1.2.3 51 50 #2-50 => IsFrameMarked( pic0 , 2 ) || DiffPicOrderCnt( pic1 , pic0 ) == 0 , the following applies :
+means 8.4.1.2.3 53
+  mvL[ 1 ][ 0 ] = 0
+  mvL[ 1 ][ 1 ] = 0
+reads-at 8.4.1.2.3 54 44 #3-44 => the following applies :
+means 8.4.1.2.3 57
+  for ( compIdx = 0; compIdx < 2; compIdx++ )
+    mvL[ 0 ][ compIdx ] = ( DistScaleFactor * mvCol[ compIdx ] + 128 ) >> 8
+means 8.4.1.2.3 58
+  for ( compIdx = 0; compIdx < 2; compIdx++ )
+    mvL[ 1 ][ compIdx ] = mvL[ 0 ][ compIdx ] - mvCol[ compIdx ]
+reads-at 8.4.1.2.3 63 20 #1-20 => predFlagL[ 0 ] is set equal to 1 and predFlagL[ 1 ] is set equal to 1 .
+remarks 8.4.1.2.3 64
+
 # A macroblock with its partitions (8.4): each of them, and each of its parts, has its motion, its samples and its place. What it leaves for others is kept by its number, and for the filter of
 # the edges by blocks of 4x4 samples: which picture of the buffer each of its lists names there, or -1, and how far off.
 everywhere predPart predPartL refPicL partWidth partHeight partWidthC partHeightC
@@ -2274,6 +2398,9 @@ means 8.4 65
   MotionOf[ CurrMbAddr ] = MvL
   IndicesOf[ CurrMbAddr ] = RefIdxL
   FlagsOf[ CurrMbAddr ] = PredFlagL
+  for ( X = 0; X < 2; X++ )
+    if ( predFlagL[ X ] )
+      NumbersOf[ CurrMbAddr ][ X ][ mbPartIdx ] = NumberOf[ RefPicList[ X ][ refIdxL[ X ] ] / 2 ]
   for ( X = 0; X < 2; X++ )
     for ( i = ( xP + xS ) / 4; i < ( xP + xS + partWidth ) / 4; i++ )
       for ( j = ( yP + yS ) / 4; j < ( yP + yS + partHeight ) / 4; j++ )
@@ -2433,7 +2560,19 @@ means 8.4.3 26
   }
 reads-at 8.4.3 29 67 #8-48 => == 0 || MarkOf[ pic1 ] [ 0 ] == 2 || MarkOf[ pic0 ] [ 0 ] == 2 || ( DistScaleFactor >> 2 ) < - 64 || ( DistScaleFactor >> 2 ) > 128 ,
 reads-at 8.4.3 32 66 #1-66 => Otherwise , the following applies :
-# A P slice has no weights for the second list, and nothing uses them there (8.4.2.3.2).
+# A list that a partition does not use has no weights there, and nothing asks for them (8.4.2.3.2).
+means 8.4.3 48
+  if ( predFlagL[ 0 ] )
+    w_C[ 0 ][ C ] = luma_weight_l[ 0 ][ refIdxLWP[ 0 ] ]
+means 8.4.3 50
+  if ( predFlagL[ 0 ] )
+    o_C[ 0 ][ C ] = luma_offset_l[ 0 ][ refIdxLWP[ 0 ] ] * ( 1 << ( BitDepth_Y - 8 ) )
+means 8.4.3 54
+  if ( predFlagL[ 0 ] )
+    w_C[ 0 ][ C ] = chroma_weight_l[ 0 ][ refIdxLWP[ 0 ] ][ iCbCr ]
+means 8.4.3 56
+  if ( predFlagL[ 0 ] )
+    o_C[ 0 ][ C ] = chroma_offset_l[ 0 ][ refIdxLWP[ 0 ] ][ iCbCr ] * ( 1 << ( BitDepth_C - 8 ) )
 means 8.4.3 49
   if ( predFlagL[ 1 ] )
     w_C[ 1 ][ C ] = luma_weight_l[ 1 ][ refIdxLWP[ 1 ] ]

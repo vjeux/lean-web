@@ -747,15 +747,17 @@ def process_8_2_5_3 : Function where
                   (.step (.after (.name "numShortTerm") true)) .skip,
                 .branch (.between .or (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 0)) (.num 2)) (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 1)) (.num 2)))
                   (.step (.after (.name "numLongTerm") true)) .skip])]],
-        .branch (.between .eq (.between .plus (.name "numShortTerm") (.name "numLongTerm")) (.call "Max" [.name "max_num_ref_frames", .num 1]))
-          (.block [
-            .require (.between .gt (.name "numShortTerm") (.num 0)),
-            .assign (.name "least") .is (.before .minus (.num 1)),
-            .forLoop (.assign (.name "s") .is (.num 0)) (.between .lt (.name "s") (.num 16)) (.step (.after (.name "s") true))
-              (.branch (.between .or (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 0)) (.num 1)) (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 1)) (.num 1)))
-                (.branch (.between .or (.between .lt (.name "least") (.num 0)) (.between .lt (.at (.name "FrameNumWrapOf") (.name "s")) (.at (.name "FrameNumWrapOf") (.name "least"))))
-                  (.assign (.name "least") .is (.name "s")) .skip) .skip),
-            .step (.call "mark_frame" [.name "least", .num 0])]) .skip])]
+        .block [
+          .block [
+            .assign (.name "isFull") .is (.between .eq (.between .plus (.name "numShortTerm") (.name "numLongTerm")) (.call "Max" [.name "max_num_ref_frames", .num 1])),
+            .branch (.name "isFull")
+              (.block [
+                .assign (.name "least") .is (.before .minus (.num 1)),
+                .forLoop (.assign (.name "s") .is (.num 0)) (.between .lt (.name "s") (.num 16)) (.step (.after (.name "s") true))
+                  (.branch (.between .or (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 0)) (.num 1)) (.between .eq (.at (.at (.name "MarkOf") (.name "s")) (.num 1)) (.num 1)))
+                    (.branch (.between .or (.between .lt (.name "least") (.num 0)) (.between .lt (.at (.name "FrameNumWrapOf") (.name "s")) (.at (.name "FrameNumWrapOf") (.name "least"))))
+                      (.assign (.name "least") .is (.name "s")) .skip) .skip),
+                .step (.call "mark_frame" [.name "least", .num 0])]) .skip]]])]
 
 /-- H264 8.2.5.4, from its words. -/
 def process_8_2_5_4 : Function where

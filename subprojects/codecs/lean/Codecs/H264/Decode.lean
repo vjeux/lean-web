@@ -82,8 +82,7 @@ def missing (l : Linked) (type : Nat) (s : Notation.State) : Option String :=
   let is (x : String) := (l.number x s).any (· != 0)
   -- A slice in three parts.
   if 2 ≤ type && type ≤ 4 then some "7.3.2.9"
-  -- What direct prediction takes from the second list, and SP and SI slices have transforms of their own.
-  else if (l.number "slice_type" s).any (· % 5 = 1) then some "8.4.1.2"
+  -- SP and SI slices have transforms of their own.
   else if (l.number "slice_type" s).any (· % 5 > 2) then some "8.6"
   -- A frame here has one depth for all of its planes.
   else if is "ChromaArrayType" && l.number "BitDepth_Y" s != l.number "BitDepth_C" s then some "7.4.2.1.1"

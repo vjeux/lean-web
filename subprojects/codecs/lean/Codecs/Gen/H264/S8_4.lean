@@ -49,6 +49,72 @@ def skipped_motion : Function where
     .step (.call "process_8_4_1_3" [.num 0, .num 0, .name "na", .num 0]),
     .assign (.at (.name "mvL") (.num 0)) .is (.at (.name "mvpL") (.num 0))]
 
+/-- H264 8.4.1.2.1, from its words. -/
+def keep_motion : Function where
+  name := "keep_motion"
+  «section» := "8.4.1.2.1"
+  parameters := ["at"]
+  body := [
+    .assign (.at (.name "TypesKept") (.name "at")) .is (.name "TypeOf"),
+    .assign (.at (.name "SubTypesKept") (.name "at")) .is (.name "SubTypesOf"),
+    .assign (.at (.name "MotionKept") (.name "at")) .is (.name "MotionOf"),
+    .assign (.at (.name "IndicesKept") (.name "at")) .is (.name "IndicesOf"),
+    .assign (.at (.name "FlagsKept") (.name "at")) .is (.name "FlagsOf"),
+    .assign (.at (.name "NumbersKept") (.name "at")) .is (.name "NumbersOf")]
+
+/-- H264 8.4.1.2.2, from its words. -/
+def IsStill : Function where
+  name := "IsStill"
+  «section» := "8.4.1.2.2"
+  parameters := ["mv"]
+  body := [
+    .give (some (.between .and (.between .le (.call "Abs" [.at (.name "mv") (.num 0)]) (.num 1)) (.between .le (.call "Abs" [.at (.name "mv") (.num 1)]) (.num 1))))]
+
+/-- H264 8.4.1.2.2, from its words. -/
+def IsShortTerm : Function where
+  name := "IsShortTerm"
+  «section» := "8.4.1.2.2"
+  parameters := ["entry"]
+  body := [
+    .give (some (.choice (.name "field_pic_flag") (.between .eq (.at (.at (.name "MarkOf") (.between .over (.name "entry") (.num 2))) (.between .mod (.name "entry") (.num 2))) (.num 1)) (.call "IsFrameMarked" [.between .over (.name "entry") (.num 2), .num 1])))]
+
+/-- H264 8.4.1.2.2, from its words. -/
+def spatial_motion : Function where
+  name := "spatial_motion"
+  «section» := "8.4.1.2.2"
+  parameters := ["X", "currSubMbType"]
+  body := [
+    .step (.call "process_8_4_1_3" [.num 0, .num 0, .name "currSubMbType", .name "X"]),
+    .assign (.at (.name "mvL") (.name "X")) .is (.at (.name "mvpL") (.name "X"))]
+
+/-- H264 8.4.1.2.2, from its words. -/
+def MinPositive : Function where
+  name := "MinPositive"
+  «section» := "8.4.1.2.2"
+  parameters := ["x", "y"]
+  body := [
+    .give (some (.choice (.between .and (.between .ge (.name "x") (.num 0)) (.between .ge (.name "y") (.num 0))) (.call "Min" [.name "x", .name "y"]) (.call "Max" [.name "x", .name "y"])))]
+
+/-- H264 8.4.1.2.3, from its words. -/
+def index_of_number : Function where
+  name := "index_of_number"
+  «section» := "8.4.1.2.3"
+  parameters := ["number"]
+  body := [
+    .forLoop (.assign (.name "n") .is (.num 0)) (.between .le (.name "n") (.at (.name "num_ref_idx_l_active_minus1") (.num 0))) (.step (.after (.name "n") true))
+      (.branch (.between .ge (.at (.at (.name "RefPicList") (.num 0)) (.name "n")) (.num 0))
+        (.branch (.between .eq (.at (.name "NumberOf") (.between .over (.at (.at (.name "RefPicList") (.num 0)) (.name "n")) (.num 2))) (.name "number"))
+          (.give (some (.name "n"))) .skip) .skip),
+    .give (some (.before .minus (.num 1)))]
+
+/-- H264 8.4.1.2.3, from its words. -/
+def MapColToList0 : Function where
+  name := "MapColToList0"
+  «section» := "8.4.1.2.3"
+  parameters := ["refIdxCol"]
+  body := [
+    .give (some (.choice (.between .or (.name "field_pic_flag") (.name "MbaffFrameFlag")) (.call "index_in_fields" [.name "refIdxCol"]) (.call "index_of_number" [.name "numberCol"])))]
+
 /-- H264 8.4.1.3.1, from its words. -/
 def ListedCount : Function where
   name := "ListedCount"
@@ -171,6 +237,9 @@ def process_8_4 : Function where
                 .assign (.at (.name "IndicesOf") (.name "CurrMbAddr")) .is (.name "RefIdxL"),
                 .assign (.at (.name "FlagsOf") (.name "CurrMbAddr")) .is (.name "PredFlagL"),
                 .forLoop (.assign (.name "X") .is (.num 0)) (.between .lt (.name "X") (.num 2)) (.step (.after (.name "X") true))
+                  (.branch (.at (.name "predFlagL") (.name "X"))
+                    (.assign (.at (.at (.at (.name "NumbersOf") (.name "CurrMbAddr")) (.name "X")) (.name "mbPartIdx")) .is (.at (.name "NumberOf") (.between .over (.at (.at (.name "RefPicList") (.name "X")) (.at (.name "refIdxL") (.name "X"))) (.num 2)))) .skip),
+                .forLoop (.assign (.name "X") .is (.num 0)) (.between .lt (.name "X") (.num 2)) (.step (.after (.name "X") true))
                   (.forLoop (.assign (.name "i") .is (.between .over (.paren (.between .plus (.name "xP") (.name "xS"))) (.num 4))) (.between .lt (.name "i") (.between .over (.paren (.between .plus (.between .plus (.name "xP") (.name "xS")) (.name "partWidth"))) (.num 4))) (.step (.after (.name "i") true))
                     (.forLoop (.assign (.name "j") .is (.between .over (.paren (.between .plus (.name "yP") (.name "yS"))) (.num 4))) (.between .lt (.name "j") (.between .over (.paren (.between .plus (.between .plus (.name "yP") (.name "yS")) (.name "partHeight"))) (.num 4))) (.step (.after (.name "j") true))
                       (.branch (.at (.name "predFlagL") (.name "X"))
@@ -253,116 +322,148 @@ def process_8_4_1_2 : Function where
   «section» := "8.4.1.2"
   parameters := ["mbPartIdx", "subMbPartIdx"]
   body := [
-    .step (.call "section 8.4.1.2, 5" []),
-    .step (.call "section 8.4.1.2, 6" []),
-    .step (.call "section 8.4.1.2, 7" []),
-    .step (.call "section 8.4.1.2, 9" []),
-    .step (.call "section 8.4.1.2, 10" [])]
+    .branch (.name "direct_spatial_mv_pred_flag")
+      (.step (.call "process_8_4_1_2_2" [.name "mbPartIdx", .name "subMbPartIdx"])) .skip,
+    .branch (.before .not (.name "direct_spatial_mv_pred_flag"))
+      (.block [
+        .step (.call "process_8_4_1_2_3" [.name "mbPartIdx", .name "subMbPartIdx"]),
+        .block [
+          .branch (.between .eq (.name "subMbPartIdx") (.num 0))
+            (.block [
+              .assign (.name "subMvCnt") .is (.num 2)])
+            (.block [
+              .assign (.name "subMvCnt") .is (.num 0)])]]) .skip]
 
 /-- H264 8.4.1.2.1, from its words. -/
 def process_8_4_1_2_1 : Function where
   name := "process_8_4_1_2_1"
   «section» := "8.4.1.2.1"
-  parameters := []
+  parameters := ["mbPartIdx", "subMbPartIdx"]
   body := [
-    .step (.call "section 8.4.1.2.1, 3" []),
-    .assign (.name "topAbsDiffPOC") .is (.call "Abs" [.call "DiffPicOrderCnt" [.name "firstRefPicL1Top", .name "CurrPic"]]),
-    .assign (.name "bottomAbsDiffPOC") .is (.call "Abs" [.call "DiffPicOrderCnt" [.name "firstRefPicL1Bottom", .name "CurrPic"]]),
-    .step (.call "section 8.4.1.2.1, 6" []),
-    .step (.call "section 8.4.1.2.1, table 7" []),
-    .step (.call "section 8.4.1.2.1, 9" []),
-    .step (.call "section 8.4.1.2.1, table 11" []),
+    .block [
+      .block [
+        .branch (.between .or (.name "field_pic_flag") (.name "MbaffFrameFlag"))
+          (.step (.call "place_in_fields" [])) .skip,
+        .require (.between .ge (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 0)),
+        .assign (.name "colPic") .is (.between .over (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 2)),
+        .assign (.name "mbAddrCol") .is (.name "CurrMbAddr"),
+        .assign (.name "vertMvScale") .is (.name "One_To_One")]],
+    .branch (.between .or (.name "field_pic_flag") (.name "MbaffFrameFlag"))
+      (.block [
+        .assign (.name "bottomAbsDiffPOC") .is (.call "Abs" [.call "DiffPicOrderCnt" [.name "firstRefPicL1Bottom", .name "CurrPic"]])]) .skip,
     .branch (.between .eq (.name "direct_8x8_inference_flag") (.num 0))
       (.block [
         .assign (.name "luma4x4BlkIdx") .is (.paren (.between .plus (.between .times (.num 4) (.name "mbPartIdx")) (.name "subMbPartIdx")))])
       (.block [
         .assign (.name "luma4x4BlkIdx") .is (.paren (.between .times (.num 5) (.name "mbPartIdx")))]),
-    .invoke "process_6_4_3" [.name "luma4x4BlkIdx"] [{ name := some "x", to := .name "x", merged := false }, { name := some "y", to := .name "y", merged := false }],
-    .step (.call "section 8.4.1.2.1, 17" []),
-    .step (.call "section 8.4.1.2.1, 22" []),
-    .step (.call "section 8.4.1.2.1, 23" []),
-    .step (.call "section 8.4.1.2.1, 25" []),
-    .assign (.name "mbAddrCol1") .is (.between .plus (.between .plus (.between .times (.between .times (.num 2) (.name "PicWidthInMbs")) (.paren (.between .over (.name "CurrMbAddr") (.name "PicWidthInMbs")))) (.paren (.between .mod (.name "CurrMbAddr") (.name "PicWidthInMbs")))) (.between .times (.name "PicWidthInMbs") (.paren (.between .over (.name "yCol") (.num 8))))),
-    .assign (.name "mbAddrCol2") .is (.between .plus (.between .times (.num 2) (.name "CurrMbAddr")) (.paren (.between .over (.name "yCol") (.num 8)))),
-    .assign (.name "mbAddrCol3") .is (.between .plus (.between .times (.num 2) (.name "CurrMbAddr")) (.name "bottom_field_flag")),
-    .assign (.name "mbAddrCol4") .is (.between .plus (.between .times (.name "PicWidthInMbs") (.paren (.between .over (.name "CurrMbAddr") (.paren (.between .times (.num 2) (.name "PicWidthInMbs")))))) (.paren (.between .mod (.name "CurrMbAddr") (.name "PicWidthInMbs")))),
-    .assign (.name "mbAddrCol5") .is (.between .over (.name "CurrMbAddr") (.num 2)),
-    .assign (.name "mbAddrCol6") .is (.between .plus (.between .times (.num 2) (.paren (.between .over (.name "CurrMbAddr") (.num 2)))) (.paren (.choice (.paren (.between .lt (.name "topAbsDiffPOC") (.name "bottomAbsDiffPOC"))) (.num 0) (.num 1)))),
-    .assign (.name "mbAddrCol7") .is (.between .plus (.between .times (.num 2) (.paren (.between .over (.name "CurrMbAddr") (.num 2)))) (.paren (.between .over (.name "yCol") (.num 8)))),
-    .step (.call "section 8.4.1.2.1, table 33" []),
-    .step (.call "section 8.4.1.2.1, 34" []),
-    .step (.call "section 8.4.1.2.1, 35" []),
-    .step (.call "section 8.4.1.2.1, 38" []),
-    .step (.call "section 8.4.1.2.1, 39" [])]
+    .invoke "process_6_4_3" [.name "luma4x4BlkIdx"] [{ name := some "x", to := .name "xCol", merged := false }, { name := some "y", to := .name "yCol", merged := false }],
+    .branch (.between .or (.name "field_pic_flag") (.name "MbaffFrameFlag"))
+      (.block [
+        .assign (.name "mbAddrCol2") .is (.between .plus (.between .times (.num 2) (.name "CurrMbAddr")) (.paren (.between .over (.name "yCol") (.num 8)))),
+        .assign (.name "mbAddrCol3") .is (.between .plus (.between .times (.num 2) (.name "CurrMbAddr")) (.name "bottom_field_flag")),
+        .assign (.name "mbAddrCol4") .is (.between .plus (.between .times (.name "PicWidthInMbs") (.paren (.between .over (.name "CurrMbAddr") (.paren (.between .times (.num 2) (.name "PicWidthInMbs")))))) (.paren (.between .mod (.name "CurrMbAddr") (.name "PicWidthInMbs")))),
+        .assign (.name "mbAddrCol5") .is (.between .over (.name "CurrMbAddr") (.num 2)),
+        .assign (.name "mbAddrCol6") .is (.between .plus (.between .times (.num 2) (.paren (.between .over (.name "CurrMbAddr") (.num 2)))) (.paren (.choice (.paren (.between .lt (.name "topAbsDiffPOC") (.name "bottomAbsDiffPOC"))) (.num 0) (.num 1)))),
+        .assign (.name "mbAddrCol7") .is (.between .plus (.between .times (.num 2) (.paren (.between .over (.name "CurrMbAddr") (.num 2)))) (.paren (.between .over (.name "yCol") (.num 8))))]) .skip,
+    .block [
+      .block [
+        .assign (.name "yM") .is (.name "yCol"),
+        .assign (.name "mbTypeCol") .is (.at (.at (.name "TypesKept") (.name "colPic")) (.name "mbAddrCol"))]],
+    .invoke "process_6_4_13_4" [.name "xCol", .name "yM", .name "mbTypeCol", .at (.at (.name "SubTypesKept") (.name "colPic")) (.name "mbAddrCol")] [{ name := some "mbPartIdx", to := .name "mbPartIdxCol", merged := false }, { name := some "subMbPartIdx", to := .name "subMbPartIdxCol", merged := false }],
+    .branch (.between .or (.between .lt (.name "mbTypeCol") (.num 100)) (.between .eq (.name "mbTypeCol") (.num 300)))
+      (.block [
+        .assign (.name "refIdxCol") .is (.before .minus (.num 1)),
+        .assign (.at (.name "mvCol") (.num 1)) .is (.num 0),
+        .assign (.at (.name "mvCol") (.num 0)) .is (.num 0)])
+      (.block [
+        .assign (.at (.name "predFlagLCol") (.num 0)) .is (.at (.at (.at (.at (.name "FlagsKept") (.name "colPic")) (.name "mbAddrCol")) (.num 0)) (.name "mbPartIdxCol")),
+        .assign (.at (.name "predFlagLCol") (.num 1)) .is (.at (.at (.at (.at (.name "FlagsKept") (.name "colPic")) (.name "mbAddrCol")) (.num 1)) (.name "mbPartIdxCol")),
+        .branch (.between .eq (.at (.name "predFlagLCol") (.num 0)) (.num 1))
+          (.block [
+            .assign (.name "mvCol") .is (.at (.at (.at (.at (.at (.name "MotionKept") (.name "colPic")) (.name "mbAddrCol")) (.num 0)) (.name "mbPartIdxCol")) (.name "subMbPartIdxCol")),
+            .assign (.name "refIdxCol") .is (.at (.at (.at (.at (.name "IndicesKept") (.name "colPic")) (.name "mbAddrCol")) (.num 0)) (.name "mbPartIdxCol")),
+            .assign (.name "numberCol") .is (.at (.at (.at (.at (.name "NumbersKept") (.name "colPic")) (.name "mbAddrCol")) (.num 0)) (.name "mbPartIdxCol"))])
+          (.block [
+            .assign (.name "mvCol") .is (.at (.at (.at (.at (.at (.name "MotionKept") (.name "colPic")) (.name "mbAddrCol")) (.num 1)) (.name "mbPartIdxCol")) (.name "subMbPartIdxCol")),
+            .assign (.name "refIdxCol") .is (.at (.at (.at (.at (.name "IndicesKept") (.name "colPic")) (.name "mbAddrCol")) (.num 1)) (.name "mbPartIdxCol")),
+            .assign (.name "numberCol") .is (.at (.at (.at (.at (.name "NumbersKept") (.name "colPic")) (.name "mbAddrCol")) (.num 1)) (.name "mbPartIdxCol"))])])]
 
 /-- H264 8.4.1.2.2, from its words. -/
 def process_8_4_1_2_2 : Function where
   name := "process_8_4_1_2_2"
   «section» := "8.4.1.2.2"
-  parameters := []
+  parameters := ["mbPartIdx", "subMbPartIdx"]
   body := [
-    .step (.call "section 8.4.1.2.2, 7" []),
-    .assign (.name "currSubMbType") .is (.at (.name "sub_mb_type") (.name "mbPartIdx")),
-    .step (.call "section 8.4.1.2.2, 10" []),
-    .step (.call "section 8.4.1.2.2, 12" []),
+    .assign (.name "currSubMbType") .is (.choice (.between .eq (.name "mb_type") (.name "B_8x8")) (.at (.name "sub_mb_type") (.name "mbPartIdx")) (.name "na")),
+    .step (.call "process_8_4_1_3_2" [.num 0, .num 0, .name "currSubMbType", .num 0, .name "mbAddrN"]),
+    .step (.call "process_8_4_1_3_2" [.num 0, .num 0, .name "currSubMbType", .num 1, .name "mbAddrN"]),
     .assign (.at (.name "refIdxL") (.num 0)) .is (.call "MinPositive" [.at (.at (.name "refIdxLN") (.num 0)) (.num 0), .call "MinPositive" [.at (.at (.name "refIdxLN") (.num 0)) (.num 1), .at (.at (.name "refIdxLN") (.num 0)) (.num 2)]]),
     .assign (.at (.name "refIdxL") (.num 1)) .is (.call "MinPositive" [.at (.at (.name "refIdxLN") (.num 1)) (.num 0), .call "MinPositive" [.at (.at (.name "refIdxLN") (.num 1)) (.num 1), .at (.at (.name "refIdxLN") (.num 1)) (.num 2)]]),
     .assign (.name "directZeroPredictionFlag") .is (.num 0),
-    .step (.call "section 8.4.1.2.2, piece 19" []),
-    .step (.call "section 8.4.1.2.2, 21" []),
-    .assign (.at (.name "refIdxL") (.num 0)) .is (.num 0),
-    .assign (.at (.name "refIdxL") (.num 1)) .is (.num 0),
-    .assign (.name "directZeroPredictionFlag") .is (.num 1),
-    .step (.call "section 8.4.1.2.2, 24" []),
-    .step (.call "section 8.4.1.2.2, 26" []),
-    .step (.call "section 8.4.1.2.2, 34" []),
+    .branch (.between .and (.paren (.between .lt (.at (.name "refIdxL") (.num 0)) (.num 0))) (.paren (.between .lt (.at (.name "refIdxL") (.num 1)) (.num 0))))
+      (.block [
+        .assign (.at (.name "refIdxL") (.num 0)) .is (.num 0),
+        .assign (.at (.name "refIdxL") (.num 1)) .is (.num 0),
+        .assign (.name "directZeroPredictionFlag") .is (.num 1)]) .skip,
+    .invoke "process_8_4_1_2_1" [.name "mbPartIdx", .name "subMbPartIdx"] [],
+    .assign (.name "colZeroFlag") .is (.between .and (.between .and (.between .eq (.name "refIdxCol") (.num 0)) (.call "IsShortTerm" [.at (.at (.name "RefPicList") (.num 1)) (.num 0)])) (.call "IsStill" [.name "mvCol"])),
     .forLoop (.assign (.name "X") .is (.num 0)) (.between .le (.name "X") (.num 1)) (.step (.after (.name "X") true))
       (.block [
         .branch (.between .or (.between .or (.between .eq (.name "directZeroPredictionFlag") (.num 1)) (.between .lt (.at (.name "refIdxL") (.name "X")) (.num 0))) (.paren (.between .and (.between .eq (.at (.name "refIdxL") (.name "X")) (.num 0)) (.between .eq (.name "colZeroFlag") (.num 1)))))
-          (.block [])
           (.block [
-            .invoke "process_8_4_1_3" [.num 0, .num 0, .name "currSubMbType", .at (.name "refIdxL") (.name "X")] []])]),
-    .step (.call "section 8.4.1.2.2, 42" []),
-    .step (.call "section 8.4.1.2.2, table 43" []),
+            .assign (.at (.at (.name "mvL") (.name "X")) (.num 0)) .is (.num 0),
+            .assign (.at (.at (.name "mvL") (.name "X")) (.num 1)) .is (.num 0)])
+          (.block [
+            .step (.call "spatial_motion" [.name "X", .name "currSubMbType"])])]),
+    .block [
+      .block [
+        .assign (.at (.name "predFlagL") (.num 0)) .is (.between .ge (.at (.name "refIdxL") (.num 0)) (.num 0)),
+        .assign (.at (.name "predFlagL") (.num 1)) .is (.between .ge (.at (.name "refIdxL") (.num 1)) (.num 0))]],
     .branch (.between .ne (.name "subMbPartIdx") (.num 0))
       (.block [
         .assign (.name "subMvCnt") .is (.num 0)])
       (.block [
-        .assign (.name "subMvCnt") .is (.between .plus (.at (.name "predFlagL") (.num 0)) (.name "predFLagL1"))])]
+        .assign (.name "subMvCnt") .is (.between .plus (.at (.name "predFlagL") (.num 0)) (.at (.name "predFlagL") (.num 1)))])]
 
 /-- H264 8.4.1.2.3, from its words. -/
 def process_8_4_1_2_3 : Function where
   name := "process_8_4_1_2_3"
   «section» := "8.4.1.2.3"
-  parameters := []
+  parameters := ["mbPartIdx", "subMbPartIdx"]
   body := [
-    .step (.call "section 8.4.1.2.3, 7" []),
+    .invoke "process_8_4_1_2_1" [.name "mbPartIdx", .name "subMbPartIdx"] [],
     .assign (.at (.name "refIdxL") (.num 0)) .is (.paren (.choice (.paren (.between .lt (.name "refIdxCol") (.num 0))) (.num 0) (.call "MapColToList0" [.name "refIdxCol"]))),
     .assign (.at (.name "refIdxL") (.num 1)) .is (.num 0),
-    .step (.call "section 8.4.1.2.3, 12" []),
     .branch (.between .eq (.name "vertMvScale") (.name "Frm_To_Fld"))
       (.block [
         .assign (.at (.name "mvCol") (.num 1)) .is (.between .over (.at (.name "mvCol") (.num 1)) (.num 2))])
       (.branch (.between .eq (.name "vertMvScale") (.name "Fld_To_Frm"))
         (.block [
           .assign (.at (.name "mvCol") (.num 1)) .is (.between .times (.at (.name "mvCol") (.num 1)) (.num 2))]) .skip),
-    .step (.call "section 8.4.1.2.3, 37" []),
-    .branch (.between .and (.between .eq (.name "field_pic_flag") (.num 0)) (.between .eq (.at (.name "MbIsField") (.name "CurrMbAddr")) (.num 1)))
+    .branch (.between .or (.name "field_pic_flag") (.name "MbaffFrameFlag"))
+      (.step (.call "pictures_in_fields" []))
       (.block [
-        .step (.call "section 8.4.1.2.3, 40" []),
-        .step (.call "section 8.4.1.2.3, 41" []),
-        .step (.call "section 8.4.1.2.3, 44" []),
-        .step (.call "section 8.4.1.2.3, 45" [])]) .skip,
-    .step (.call "section 8.4.1.2.3, 46" []),
-    .step (.call "section 8.4.1.2.3, 51" []),
-    .step (.call "section 8.4.1.2.3, 54" []),
-    .assign (.name "td") .is (.call "Clip3" [.before .minus (.num 128), .num 127, .call "DiffPicOrderCnt" [.name "pic1", .name "pic0"]]),
-    .assign (.name "tx") .is (.between .over (.paren (.between .plus (.num 16384) (.call "Abs" [.between .over (.name "td") (.num 2)]))) (.name "td")),
-    .assign (.name "tb") .is (.call "Clip3" [.before .minus (.num 128), .num 127, .call "DiffPicOrderCnt" [.name "currPicOrField", .name "pic0"]]),
-    .assign (.name "DistScaleFactor") .is (.call "Clip3" [.before .minus (.num 1024), .num 1023, .between .right (.paren (.between .plus (.between .times (.name "tb") (.name "tx")) (.num 32))) (.num 6)]),
-    .assign (.at (.name "mvL") (.num 0)) .is (.between .right (.paren (.between .plus (.between .times (.name "DistScaleFactor") (.name "mvCol")) (.num 128))) (.num 8)),
-    .assign (.at (.name "mvL") (.num 1)) .is (.between .minus (.at (.name "mvL") (.num 0)) (.name "mvCol")),
-    .step (.call "section 8.4.1.2.3, 63" [])]
+        .assign (.name "currPicOrField") .is (.name "CurrPic"),
+        .assign (.name "pic1") .is (.between .over (.at (.at (.name "RefPicList") (.num 1)) (.num 0)) (.num 2)),
+        .assign (.name "pic0") .is (.between .over (.at (.at (.name "RefPicList") (.num 0)) (.at (.name "refIdxL") (.num 0))) (.num 2))]),
+    .branch (.between .or (.call "IsFrameMarked" [.name "pic0", .num 2]) (.between .eq (.call "DiffPicOrderCnt" [.name "pic1", .name "pic0"]) (.num 0)))
+      (.block [
+        .assign (.at (.name "mvL") (.num 0)) .is (.name "mvCol"),
+        .block [
+          .block [
+            .assign (.at (.at (.name "mvL") (.num 1)) (.num 0)) .is (.num 0),
+            .assign (.at (.at (.name "mvL") (.num 1)) (.num 1)) .is (.num 0)]]])
+      (.block [
+        .assign (.name "td") .is (.call "Clip3" [.before .minus (.num 128), .num 127, .call "DiffPicOrderCnt" [.name "pic1", .name "pic0"]]),
+        .assign (.name "tx") .is (.between .over (.paren (.between .plus (.num 16384) (.call "Abs" [.between .over (.name "td") (.num 2)]))) (.name "td")),
+        .assign (.name "tb") .is (.call "Clip3" [.before .minus (.num 128), .num 127, .call "DiffPicOrderCnt" [.name "currPicOrField", .name "pic0"]]),
+        .assign (.name "DistScaleFactor") .is (.call "Clip3" [.before .minus (.num 1024), .num 1023, .between .right (.paren (.between .plus (.between .times (.name "tb") (.name "tx")) (.num 32))) (.num 6)]),
+        .forLoop (.assign (.name "compIdx") .is (.num 0)) (.between .lt (.name "compIdx") (.num 2)) (.step (.after (.name "compIdx") true))
+          (.assign (.at (.at (.name "mvL") (.num 0)) (.name "compIdx")) .is (.between .right (.paren (.between .plus (.between .times (.name "DistScaleFactor") (.at (.name "mvCol") (.name "compIdx"))) (.num 128))) (.num 8))),
+        .forLoop (.assign (.name "compIdx") .is (.num 0)) (.between .lt (.name "compIdx") (.num 2)) (.step (.after (.name "compIdx") true))
+          (.assign (.at (.at (.name "mvL") (.num 1)) (.name "compIdx")) .is (.between .minus (.at (.at (.name "mvL") (.num 0)) (.name "compIdx")) (.at (.name "mvCol") (.name "compIdx"))))]),
+    .assign (.at (.name "predFlagL") (.num 0)) .is (.num 1),
+    .assign (.at (.name "predFlagL") (.num 1)) .is (.num 1)]
 
 /-- H264 8.4.1.3, from its words. -/
 def process_8_4_1_3 : Function where
@@ -933,19 +1034,23 @@ def process_8_4_3 : Function where
               .branch (.between .eq (.name "C") (.num 0))
                 (.block [
                   .assign (.at (.name "logWD") (.name "C")) .is (.name "luma_log2_weight_denom"),
-                  .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.at (.at (.name "luma_weight_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))),
+                  .branch (.at (.name "predFlagL") (.num 0))
+                    (.assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.at (.at (.name "luma_weight_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0)))) .skip,
                   .branch (.at (.name "predFlagL") (.num 1))
                     (.assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.at (.at (.name "luma_weight_l") (.num 1)) (.at (.name "refIdxLWP") (.num 1)))) .skip,
-                  .assign (.at (.at (.name "o_C") (.num 0)) (.name "C")) .is (.between .times (.at (.at (.name "luma_offset_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_Y") (.num 8)))))),
+                  .branch (.at (.name "predFlagL") (.num 0))
+                    (.assign (.at (.at (.name "o_C") (.num 0)) (.name "C")) .is (.between .times (.at (.at (.name "luma_offset_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_Y") (.num 8))))))) .skip,
                   .branch (.at (.name "predFlagL") (.num 1))
                     (.assign (.at (.at (.name "o_C") (.num 1)) (.name "C")) .is (.between .times (.at (.at (.name "luma_offset_l") (.num 1)) (.at (.name "refIdxLWP") (.num 1))) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_Y") (.num 8))))))) .skip])
                 (.block [
                   .assign (.name "iCbCr") .is (.between .minus (.name "C") (.num 1)),
                   .assign (.at (.name "logWD") (.name "C")) .is (.name "chroma_log2_weight_denom"),
-                  .assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.at (.at (.at (.name "chroma_weight_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))) (.name "iCbCr")),
+                  .branch (.at (.name "predFlagL") (.num 0))
+                    (.assign (.at (.at (.name "w_C") (.num 0)) (.name "C")) .is (.at (.at (.at (.name "chroma_weight_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))) (.name "iCbCr"))) .skip,
                   .branch (.at (.name "predFlagL") (.num 1))
                     (.assign (.at (.at (.name "w_C") (.num 1)) (.name "C")) .is (.at (.at (.at (.name "chroma_weight_l") (.num 1)) (.at (.name "refIdxLWP") (.num 1))) (.name "iCbCr"))) .skip,
-                  .assign (.at (.at (.name "o_C") (.num 0)) (.name "C")) .is (.between .times (.at (.at (.at (.name "chroma_offset_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))) (.name "iCbCr")) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_C") (.num 8)))))),
+                  .branch (.at (.name "predFlagL") (.num 0))
+                    (.assign (.at (.at (.name "o_C") (.num 0)) (.name "C")) .is (.between .times (.at (.at (.at (.name "chroma_offset_l") (.num 0)) (.at (.name "refIdxLWP") (.num 0))) (.name "iCbCr")) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_C") (.num 8))))))) .skip,
                   .branch (.at (.name "predFlagL") (.num 1))
                     (.assign (.at (.at (.name "o_C") (.num 1)) (.name "C")) .is (.between .times (.at (.at (.at (.name "chroma_offset_l") (.num 1)) (.at (.name "refIdxLWP") (.num 1))) (.name "iCbCr")) (.paren (.between .left (.num 1) (.paren (.between .minus (.name "BitDepth_C") (.num 8))))))) .skip])]) .skip)])]
 

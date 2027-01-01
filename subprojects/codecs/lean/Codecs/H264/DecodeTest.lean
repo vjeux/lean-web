@@ -39,8 +39,6 @@ planes, a slice in three parts, and planes with other depths. -/
 def what_is_missing_is_said : Bool :=
   let is (hex «section» : String) := shown hex == ([], some (.unsupported «section»))
   is "0000012742000ada7900000128ee3c80000001258884affffc3d14fc" "9.3"
-    -- A B slice behind a first picture, which comes out before that.
-    && shown "0000012742000ada7900000128ce3c80000001258884affffc3d7f000001219e20a5" == ([[(16, 16), (8, 8), (8, 8)]], some (.unsupported "8.4.1.2"))
     && is "0000012742000ada7900000128ce3c80000001258a84d7fffe1e8a7e" "8.6"
     && is "0000012742000ada2e4000000128c5f1e4000001258884affffc3d14fc" "8.2.2.1"
     && is "0000012742000ada648000000128ce3c800000012588852bffff0f453f" "C.4.5.1"
@@ -204,5 +202,44 @@ def frames_that_stand_in_can_have_the_counts_of_others : Bool :=
     && order "0000012742000ad3447f2000000128ce3c8000000125888657fffe1ebf800000010188892bffff0f45fc00000121889d5ffff87a28fc" == ([125, 135, 118], some .done)
     && (order "0000012742000af6f200000128ce3c800000012588840affffc3d7f000000121888a2bffff0f45fc0000012188922bffff0f451f80").2 matches some (.error (.refused _))
 #guard frames_that_stand_in_can_have_the_counts_of_others
+
+/-- spec 068 FR9: a B slice has two lists. In the first one the pictures before it come first, from the nearest one on, and then those behind it; in the second one it is the other way around
+(H.264 §8.2.4.2.3). The pictures have the counts 0, 12 and 4 and the colors 125, 135 and 118, and the slice has the count 8. The last macroblock of the first stream takes the mean of both lists,
+(118 + 135 + 1) / 2. Where the two lists are the same, the first two of the second one change places. -/
+def second_lists_begin_at_the_other_side : Bool :=
+  let last (hex : String) : List Nat × Option (End Error) := match checkedLinked with
+    | .error _ => ([], none)
+    | .ok l =>
+      let (frames, own) := decode l (bytes hex)
+      -- The B picture of the first two streams comes out before the one with the count 12.
+      ((frames[2]?.bind (·.planes[0]?)).elim [] fun p => (List.range (p.width / 16)).map fun (m : Nat) => ((p.samples[16 * m]?).getD 0).toNat, some own)
+  last "0000012742000aec827200000128ce3c8000000125888402bffff0f5f939393c0000012188898affffc3d17e4e4e4f0000012188908affffc3d147c9c9c9e0000001019e646d955f4bd3f27f80" == ([118, 125, 135, 127], some .done)
+    && last "0000012742000aec827200000128ce3c8000000125888402bffff0f5f939393c0000012188898affffc3d17e4e4e4f0000012188908affffc3d147c9c9c9e0000001019e646d957f6bdbf7f0" == ([135, 118, 125, 135], some .done)
+    && last "0000012742000aec827200000128ce3c8000000125888402bffff0f5f939393c0000012188888affffc3d17e4e4e4f000001019e4469155f4f7f6f" == ([135, 125, 125, 135], some .done)
+#guard second_lists_begin_at_the_other_side
+
+/-- spec 068 FR9: direct prediction takes the motion of the block at the same place in the first picture of the second list, in parts by the distances in time (H.264 §8.4.1.2.3): that block moves by
+16 samples over 8 counts, and the B picture is 2 counts behind the first picture. So it takes the first picture 4 samples to the right, and the other one 12 to the left: 12 means of 130 and 127, and then
+127. Or it takes that of its neighbours (§8.4.1.2.2): the left one moves by 8 samples to the left, and the skipped one does so too, unless the block at the same place stands still, which one that moves by
+a quarter of a sample does. And where the picture that the block was predicted from is not in the list any more, the stream is refused. -/
+def direct_prediction_takes_motion_from_elsewhere : Bool :=
+  let second (hex : String) : List Nat × Option (End Error) := match checkedLinked with
+    | .error _ => ([], none)
+    | .ok l =>
+      let (frames, own) := decode l (bytes hex)
+      ((frames[1]?.bind (·.planes[0]?)).elim [] fun p => p.samples.toList.take 32 |>.map (·.toNat), some own)
+  second "0000012742000aed972000000128ce3c8000000125888402898a64c507000001219a240ac04078081e000001019e410575"
+      == (List.replicate 12 129 ++ List.replicate 20 127, some .done)
+    && second "0000012742000aed972000000128ce3c8000000125888402898a64c507000001219a240ac040781ff8000001019e4145501075"
+      == (List.replicate 16 130 ++ List.replicate 16 127, some .done)
+    && second "0000012742000aed972000000128ce3c8000000125888402898a64c507000001219a240ac040781f78000001019e4145501075"
+      == (List.replicate 24 130 ++ List.replicate 8 127, some .done)
+    && (order "0000012742000aed972000000128ce3c8000000125888402bffff0f5f93c0000012188888affffc3d17e4f000001219a46515bef000001019e64394e").2
+      == some (.error (.refused "8.4.1.2.3/22"))
+#guard direct_prediction_takes_motion_from_elsewhere
+
+/-- spec 068 FR9: weights by distance (H.264 §8.4.3): two counts behind the one picture and six before the other one, a sample is (125 * 48 + 135 * 16 + 32) / 64. -/
+def weights_go_by_distance : Bool := order "0000012742000aedbc8000000128cebc8000000125888402bffff0f5fc0000012188890affffc3d17f000001019e414549f8" == ([125, 128, 135], some .done)
+#guard weights_go_by_distance
 
 end Codecs.H264.DecodeTest

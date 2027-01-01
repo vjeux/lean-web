@@ -289,3 +289,28 @@ check 8.4.3 59 process_8_4_3 last
   if ( explicitModeFlag && predFlagL[ 0 ] && predFlagL[ 1 ] )
     for ( C = 0; C <= 2 * ( ChromaArrayType != 0 ); C++ )
       require( w_C[ 0 ][ C ] + w_C[ 1 ][ C ] >= -128 && w_C[ 0 ][ C ] + w_C[ 1 ][ C ] <= ( logWD[ C ] == 7 ? 127 : 128 ) )
+
+# What an operation names is there as it says, and an index is one that the sequence has (7.4.3.3, 8.2.5.4.3).
+check 7.4.3.3 27,52,54 process_8_2_5_4_1 behind picNumX
+  require( has_place( 1, picNumX ) )
+check 7.4.3.3 28,59,61 process_8_2_5_4_2 first
+  require( has_place( 2, long_term_pic_num ) )
+check 7.4.3.3 29 process_8_2_5_4_3 behind picNumX
+  require( has_place( 1, picNumX ) )
+check 7.4.3.3 30,66 process_8_2_5_4_3 first
+  require( long_term_frame_idx <= MaxLongTermFrameIdx )
+check 7.4.3.3 30,66 process_8_2_5_4_6 first
+  require( long_term_frame_idx <= MaxLongTermFrameIdx )
+
+# A short-term picture goes when the buffer's share for references is full, so there has to be one (8.2.5.3).
+check 8.2.5.3 9 process_8_2_5_3 behind isFull
+  require( !isFull || numShortTerm > 0 )
+
+# B slices: a list has something to begin with (8.2.4.2.3), the picture that direct prediction looks at was really there (8.2.5.2), and the one that its block was predicted from is still in the
+# first list (8.4.1.2.3).
+check 8.2.4.2.3 3 process_8_2_4_2_3 first
+  require( HasReference( ) )
+check 8.2.5.2 16 process_8_4_1_2_1 behind colPic
+  require( !IsMissing[ colPic ] )
+check 8.4.1.2.3 22 process_8_4_1_2_3 behind refIdxL
+  require( refIdxL[ 0 ] >= 0 )
