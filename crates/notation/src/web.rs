@@ -3531,11 +3531,13 @@ fn check(library: &Library, names: &[&str], what: Show) -> Result<bool> {
         }
     }
     // Then what several texts say together.
-    if what == Show::Lists && library.webs.iter().any(|web| web.name == grammars::TEXT) {
-        let (path, text) = grammars::file(library)?;
-        if !std::fs::read_to_string(&path).is_ok_and(|old| old == text) {
-            edition::write(&path, &text)?;
-            println!("wrote {}", path.display());
+    if what == Show::Lists {
+        for web in &library.webs {
+            let Some((path, text)) = grammars::beside_a_text(library, &web.name)? else { continue };
+            if !std::fs::read_to_string(&path).is_ok_and(|old| old == text) {
+                edition::write(&path, &text)?;
+                println!("wrote {}", path.display());
+            }
         }
     }
     // What needs nothing of each other goes beside each other. The operations that nobody calls need the words and the names.
@@ -3611,7 +3613,9 @@ impl Compared<'_> {
             for entry in &section.entries {
                 let is_data = entry.source == Source::Data;
                 ensure!(
-                    !is_data || section.name == tables::FILE || section.name == grammars::FILE,
+                    !is_data
+                        || [tables::FILE, grammars::FILE, grammars::PROPERTIES]
+                            .contains(&section.name.as_str()),
                     "{name}/{} has a table of the page",
                     section.name
                 );
@@ -3685,9 +3689,7 @@ impl Compared<'_> {
             wrong += passed.len();
             files.push((web.data.join("dictionary.txt"), back.dictionary.show()));
         }
-        if name == grammars::TEXT {
-            files.push(grammars::file(library)?);
-        }
+        files.extend(grammars::beside_a_text(library, name)?);
         if let Some(page) = page {
             let forms = tables::forms(web, page).with_context(|| format!("in {name}"))?;
             let (path, text) = tables::file(web, &forms);

@@ -1,0 +1,4 @@
+# The tables of the Compatibility Standard that steps of other texts look something up in, with their columns. Its own steps nobody has written yet.
+
+[tables]
+css-simple-aliases/table-1: 1 2

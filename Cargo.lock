@@ -234,6 +234,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "css-tests"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "conformance",
+ "serde_json",
+]
+
+[[package]]
 name = "curve-gen"
 version = "0.0.0"
 dependencies = [

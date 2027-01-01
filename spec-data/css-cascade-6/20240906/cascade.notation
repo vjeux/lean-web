@@ -1,0 +1,150 @@
+# The order of the cascade and scopes (CSS Cascade 6, 2.4 and 2.5). A declared value is what CSS Cascade 5 has (`spec-data/css-cascade-5/20220113/cascade.notation`).
+
+clause cascade-sort/1: Cascade Sorting Order
+
+  operation TheRankOfAnOrigin(declared)
+    if IsFromTheOrigin(declared, ~transition~, false) is true then return 7
+    if IsFromTheOrigin(declared, ~user agent~, true) is true then return 6
+    if IsFromTheOrigin(declared, ~user~, true) is true then return 5
+    if IsFromTheOrigin(declared, ~author~, true) is true then return 4
+    if IsFromTheOrigin(declared, ~animation~, false) is true then return 3
+    if IsFromTheOrigin(declared, ~author~, false) is true then return TheRankOfANormalAuthorDeclaration(declared)
+    if IsFromTheOrigin(declared, ~user~, false) is true then return 1
+    if IsFromTheOrigin(declared, ~user agent~, false) is true then return 0
+
+helper cascade-sort: whether a declared value is from an origin and as important. Presentational hints are “an independent origin” between the user's and the author's (CSS Cascade 5, 6.5), and no important ones
+
+  operation IsFromTheOrigin(declared, origin, important)
+    if declared.[[important]] is not important then return false
+    if declared.[[origin]] is ~author presentational hint~ and origin is ~author~ then return true
+    if declared.[[origin]] is origin then return true else return false
+
+helper cascade-sort: the rank of a normal declaration of the author, above that of a presentational hint
+
+  operation TheRankOfANormalAuthorDeclaration(declared)
+    if declared.[[origin]] is ~author presentational hint~ then return 1.5 else return 2
+
+prose cascade-sort: When comparing two declarations that are sourced from different encapsulation contexts, then for normal rules the declaration from the outer context wins, and for important rules the declaration from the inner context wins.
+
+  operation TheRankOfAContext(declared)
+    if declared.[[important]] is true then return declared.[[context]] else return 0 - declared.[[context]]
+
+prose cascade-sort: Separately for normal and important declarations, declarations that are attached directly to an element (such as the contents of a style attribute) rather than indirectly mapped by means of a style rule selector take precedence over declarations the same importance that are mapped via style rule.
+
+  operation TheRankOfAnAttachedStyle(declared)
+    if declared.[[attached]] is true then return 1 else return 0
+
+prose cascade-sort: When comparing declarations that belong to different layers, then for normal rules the declaration whose cascade layer is latest in the layer order wins, and for important rules the declaration whose cascade layer is earliest wins.
+
+  operation TheRankOfALayer(declared)
+    if declared.[[important]] is true then return 0 - declared.[[layer]] else return declared.[[layer]]
+
+helper cascade-sort: “the following criteria, in descending order of priority”, each as a number, of which the greater one has precedence
+
+  operation TheRanksOf(declared)
+    let ranks = « TheRankOfAnOrigin(declared), TheRankOfAContext(declared), TheRankOfAnAttachedStyle(declared), TheRankOfALayer(declared) »
+    return #listConcat(#listConcat(ranks, declared.[[specificity]]), « TheRankOfAScope(declared), declared.[[order]] »)
+
+prose cascade-sort: When comparing declarations that appear in style rules with different scoping roots, then the declaration with the fewest generational or sibling-element hops between the scoping root and the scoped style rule subject wins. For this purpose, style rules without a scoping root are considered to have infinite proximity hops.
+
+  operation TheRankOfAScope(declared)
+    if declared.[[hops]] is null then return -1000000000 else return 0 - declared.[[hops]]
+
+helper cascade-sort: whether one declared value has precedence over another one: the first criterion in which they differ says so
+
+  operation HasPrecedenceOver(a, b)
+    let ranksOfB = TheRanksOf(b)
+    let ranksOfA = TheRanksOf(a)
+    for each i in IndicesOf(ranksOfA)
+      if ranksOfA[i] > ranksOfB[i] then return true
+      if ranksOfA[i] < ranksOfB[i] then return false
+    return false
+
+prose output-of-the-cascade: The output of the cascade is a (potentially empty) sorted list of declared values for each property on each element.
+
+  operation TheOutputOfTheCascade(declaredValues)
+    return SortInAscendingOrder(declaredValues, steps(given a, b: if HasPrecedenceOver(a, b) is true then return true else return false))
+
+
+# Scopes (2.5). A scope is a Record `style scope` { [[root]], [[limits]] }: an element or a shadow host, and a List of elements.
+
+prose in-scope: An element is in scope if:
+
+  operation IsInScope(element, scope)
+    if IsAnInclusiveDescendantOf(element, scope.[[root]]) is false then return false
+    if some limit in scope.[[limits]] satisfies (IsAnInclusiveDescendantOf(element, limit) is true) then return false else return true
+
+helper in-scope: “It is an inclusive descendant of”, where a shadow host is also the root of what is in its tree
+
+  operation IsAnInclusiveDescendantOf(element, root)
+    if IsInclusiveDescendant(element, root) is true then return true
+    let tree = Root(element)
+    if tree is an Object with slot [[ShadowRoot]] and tree.[[host]] is root then return true else return false
+
+prose scope-limits: For each element matched by <scope-start>, create a scope using that element as the scoping root.
+
+  operation TheScopesOfARule(rule, scopes, root, styleSheet)
+    let (start, end) = TheSelectorsOfAScopeRule(rule)
+    let roots = « »
+    if start is null then #append(TheScopingRootWithoutAStart(root, styleSheet), roots)
+    else
+      for each element in TheElementsOfATree(root)
+        for each outer in scopes
+          if IsInTheOuterScope(element, outer) is true and DoesAScopedSelectorMatch(start, element, outer) is true and roots does not contain element then #append(element, roots)
+    let out = « »
+    for each one in roots do #append(AScope(one, end, root), out)
+    return out
+
+helper scope-limits: a rule that stands in no other scope has null for the one around it
+
+  operation IsInTheOuterScope(element, outer)
+    if outer is null then return true
+    return IsInScope(element, outer)
+
+prose scope-limits: For each scope created by a scoping root, its scoping limits are set to all elements that are in scope and that match <scope-end>, interpreting:scope and & exactly as in scoped style rules.
+
+  operation AScope(root, end, tree)
+    let whole = style scope { [[root]]: root, [[limits]]: « » }
+    if end is null then return whole
+    let limits = « »
+    for each element in TheElementsOfATree(tree)
+      if IsInScope(element, whole) is true and DoesAScopedSelectorMatch(end, element, whole) is true then #append(element, limits)
+    return style scope { [[root]]: root, [[limits]]: limits }
+
+prose scope-limits: If no <scope-start> is specified, the scoping root is the parent element of the owner node of the stylesheet where the @scope rule is defined. (If no such element exists and the containing node tree is a shadow tree, then the scoping root is the shadow host. Otherwise, the scoping root is the root of the containing node tree.)
+
+  operation TheScopingRootWithoutAStart(root, styleSheet)
+    let owner = TheOwnerNodeOf(styleSheet)
+    if owner is not null and owner.[[parent]] is not null and IsAnElement(owner.[[parent]]) is true then return owner.[[parent]]
+    if root is an Object with slot [[ShadowRoot]] then return root.[[host]]
+    return root
+
+prose scope-effects: The style rules in an @scope <rule-list> are scoped style rules.
+
+  operation CollectFromAScopeRule(walk, rule, layer)
+    let within = #copy(walk)
+    set within.[[scopes]] = TheScopesOfARule(rule, walk.[[scopes]], walk.[[sheet]].[[root]], walk.[[sheet]].[[style sheet]])
+    perform CollectFromTheRules(within, rule.[[child rules]], layer, null)
+    return ~unused~
+
+prose scope-effects: The cascade prioritizes declarations with a more proximate scoping root, regardless of specificity or order of appearance by applying scope proximity between the scoping root and the subject of each scoped style rule.
+
+  operation TheHopsFrom(root, element)
+    let hops = 0
+    let at = element
+    while at is not root and at is not null
+      set hops = hops + 1
+      set at = TheParentOrHostOf(at)
+    return hops
+
+helper scope-proximity: the parent of a node, or the host of a shadow root
+
+  operation TheParentOrHostOf(node)
+    if node is an Object with slot [[ShadowRoot]] then return node.[[host]]
+    return node.[[parent]]
+
+prose scoped-rules: Any selector in the <relative-selector-list> that does not start with a combinator but does contain the nesting selector or the:scope selector, is interpreted as a non-relative selector (but the subject must still be in scope to match).
+
+  operation IsRelativeToTheScope(selector)
+    if StartsWithACombinator(selector) is true then return true
+    if ContainsTheNestingSelector(selector) is true or ContainsTheScopeSelector(selector) is true then return false else return true

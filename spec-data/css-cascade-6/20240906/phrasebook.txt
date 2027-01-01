@@ -1,0 +1,19 @@
+# What the words of CSS Cascading and Inheritance 6 mean in the steps: the origins in their order, each with the rank that `cascade.notation` gives it.
+
+[line]
+if IsFromTheOrigin(declared, ~transition~, false) is true then return 7
+  Transition declarations.
+if IsFromTheOrigin(declared, ~user agent~, true) is true then return 6
+  Important user agent declarations.
+if IsFromTheOrigin(declared, ~user~, true) is true then return 5
+  Important user declarations.
+if IsFromTheOrigin(declared, ~author~, true) is true then return 4
+  Important author declarations.
+if IsFromTheOrigin(declared, ~animation~, false) is true then return 3
+  Animation declarations.
+if IsFromTheOrigin(declared, ~author~, false) is true then return TheRankOfANormalAuthorDeclaration(declared)
+  Normal author declarations.
+if IsFromTheOrigin(declared, ~user~, false) is true then return 1
+  Normal user declarations.
+if IsFromTheOrigin(declared, ~user agent~, false) is true then return 0
+  Normal user agent declarations.

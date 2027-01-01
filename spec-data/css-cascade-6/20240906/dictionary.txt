@@ -5,3 +5,21 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[line]
+if IsFromTheOrigin(declared, ~animation~, false) is true then return 3
+  Animation declarations
+if IsFromTheOrigin(declared, ~author~, false) is true then return TheRankOfANormalAuthorDeclaration(declared)
+  ⟦Normal⟧(#normal) ⟦author⟧(css-cascade-5#cascade-origin-author) declarations
+if IsFromTheOrigin(declared, ~author~, true) is true then return 4
+  ⟦Important⟧(#important) ⟦author⟧(css-cascade-5#cascade-origin-author) declarations
+if IsFromTheOrigin(declared, ~transition~, false) is true then return 7
+  Transition declarations
+if IsFromTheOrigin(declared, ~user agent~, false) is true then return 0
+  ⟦Normal⟧(#normal) ⟦user agent⟧(css-cascade-5#cascade-origin-ua) declarations
+if IsFromTheOrigin(declared, ~user agent~, true) is true then return 6
+  ⟦Important⟧(#important) ⟦user agent⟧(css-cascade-5#cascade-origin-ua) declarations
+if IsFromTheOrigin(declared, ~user~, false) is true then return 1
+  ⟦Normal⟧(#normal) ⟦user⟧(css-cascade-5#cascade-origin-user) declarations
+if IsFromTheOrigin(declared, ~user~, true) is true then return 5
+  ⟦Important⟧(#important) ⟦user⟧(css-cascade-5#cascade-origin-user) declarations

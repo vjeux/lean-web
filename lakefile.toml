@@ -332,6 +332,12 @@ name = "lean-web-operations"
 srcDir = "lean"
 root = "Run.OperationsMain"
 
+# What the browsers answered to the pages about CSS, asked of the steps of its texts (spec 022 FR5).
+[[lean_exe]]
+name = "lean-web-css"
+srcDir = "lean"
+root = "Web.CssMain"
+
 # Images in files of boxes. Its classes are made from texts that are sold, so nothing builds it by itself (spec 003 FR8).
 [[lean_exe]]
 name = "lean-web-heif"

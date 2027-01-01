@@ -7,3 +7,6 @@ InTheCanonicalUnit: that one is for dimensions of a property, with mathematical 
   if IsANumericValue($a) is true and CanThePercentageBeResolved($a, known) is true then return ThePercentageResolved($a, known)
   if TheNumericValueOfALeaf(root, known) is not null then return TheNumericValueOfALeaf(root, known)
   if TheProductOfTheChildren($a.[[children]], known) is not null then return TheProductOfTheChildren($a.[[children]], known)
+
+TheComputedStyleOf: the words say at which stage the value is written, and not that somebody asks for a computed style; `stage` has it
+  if $a is a numeric value and stage is not ~specified~ then return SerializeANumericValue(ClampedToTheRange($a, null, range))

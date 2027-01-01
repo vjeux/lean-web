@@ -1,0 +1,101 @@
+import Web.CssValuesRun
+import Web.Gen.CssCascade5.R20220113.Program
+import Web.Gen.CssCascade6.R20240906.Program
+import Web.Gen.Compat.R202612.Program
+
+/-!
+# Running the cascade of CSS Cascade 5 and 6
+
+`computed` gives the computed value of a property for one element, with the style sheets of the document and of a shadow tree that the element has, its `style` attribute and an animation. What other texts say
+of these is in the algorithms here, each as short as the cases allow: selectors are `#x`, `.x`, the element's name, two of them together, and `:host` with or without one of them; and a parent has the values that the
+cases begin with. `CssCascadeTest.lean` has a few cases, and the suite `css` those that browsers answered.
+-/
+
+namespace Web.CssCascade
+
+open Ecma Machine Notation Web.InfraTest Web.CssSyntax Web.CssValues
+
+private def v (x : Name) : Expr := .var x
+private def str (s : Utf16) : Expr := .lit (.string s)
+private def alg (name : Name) (params : List Name) (steps : List Step) : Alg :=
+  { id := name, clause := n%"case", params := params.map fun p => { name := p }, body := .steps steps }
+private def made (kind : Name) (fields : List (Name × Expr)) : Expr := .record kind (fields.map (·.1)) (fields.map (·.2))
+
+/-- What the cases have in the place of Selectors, CSSOM and the texts of these two properties. -/
+def stand : List Alg := [
+  alg n%"TheStyleSheetsThatApplyAround" [n%"element"] [.return_ 1 (.field (v n%"element") n%"sheets")],
+  alg n%"TheDeclarationsOfTheStyleAttributeOf" [n%"element"] [.return_ 1 (.field (v n%"element") n%"style")],
+  alg n%"TheDeclaredValuesOfAnimationsOf" [n%"element"] [.return_ 1 (.field (v n%"element") n%"animated")],
+  alg n%"ThePresentationalHintsOf" [n%"element"] [.return_ 1 (.list [])],
+  alg n%"TheNumberOfShadowTreesAround" [n%"element"] [.return_ 1 (.lit (.math 0 1))],
+  alg n%"TheSelectorsOfAStyleRuleWithin" [n%"rule", n%"around"] [.return_ 1 (.field (v n%"rule") n%"prelude")],
+  alg n%"IsAConditionalGroupRule" [n%"rule"] [.return_ 1 (.lit (.bool false))],
+  alg n%"TheSpecificityWithWhichTheSelectorsMatch" [n%"selectors", n%"element", n%"root", n%"scope"] [.return_ 1 (.call n%"SpecificityOf" [v n%"selectors"])],
+  alg n%"TheElementToInheritFrom" [n%"element"] [.return_ 1 (.lit .null)],
+  alg n%"TheInheritedValueOf" [n%"element", n%"name"] [
+    .if_ 1 (.is (v n%"name") (str u%"padding-left")) [.return_ 0x0100 (made n%"dimension" [(n%"value", .lit (.math 77 1)), (n%"unit", str u%"px")])] [], .return_ 2 (.lit (.enum n%"square"))],
+  alg n%"IsAShorthand" [n%"property"] [.return_ 1 (.lit (.bool false))],
+  alg n%"TheValueWithoutLegacyAliases" [n%"property", n%"value"] [.return_ 1 (v n%"value")],
+  -- The specificity of a selector with its tokens: `#x` has an id, `.x`, `:host` and what stands in its parentheses a class, and a name alone a type.
+  alg n%"SpecificityOf" [n%"tokens"] [
+    .let_ 1 n%"ids" (.lit (.math 0 1)), .let_ 2 n%"classes" (.lit (.math 0 1)), .let_ 3 n%"types" (.lit (.math 0 1)), .let_ 4 n%"behind" (.lit (.bool false)),
+    .forEach 5 n%"one" (v n%"tokens") [
+      .let_ 0x0501 n%"type" (.field (v n%"one") n%"type"),
+      .if_ 0x0502 (.is (v n%"type") (str u%"hash-token")) [.set 0x050201 (v n%"ids") (.prim .add [v n%"ids", .lit (.math 1 1)])] [],
+      .if_ 0x0503 (.is (v n%"type") (str u%"ident-token")) [.if_ 0x050301 (.is (v n%"behind") (.lit (.bool true)))
+        [.set 0x05030101 (v n%"classes") (.prim .add [v n%"classes", .lit (.math 1 1)])] [.set 0x05030102 (v n%"types") (.prim .add [v n%"types", .lit (.math 1 1)])]] [],
+      .if_ 0x0504 (.is (v n%"type") (str u%"CSS function")) [.set 0x050401 (v n%"classes") (.prim .add [v n%"classes", .lit (.math 1 1)]),
+        .let_ 0x050402 n%"inner" (.call n%"SpecificityOf" [.field (v n%"one") n%"value"]), .set 0x050403 (v n%"ids") (.prim .add [v n%"ids", .call n%"ItemAt" [v n%"inner", .lit (.math 0 1)]]),
+        .set 0x050404 (v n%"classes") (.prim .add [v n%"classes", .call n%"ItemAt" [v n%"inner", .lit (.math 1 1)]])] [],
+      .if_ 0x0505 (.or [.is (v n%"type") (str u%"delim-token"), .is (v n%"type") (str u%"colon-token")]) [.set 0x050501 (v n%"behind") (.lit (.bool true))] [.set 0x050502 (v n%"behind") (.lit (.bool false))]],
+    .return_ 6 (.list [v n%"ids", v n%"classes", v n%"types"])],
+  alg n%"DeclarationsOfARule" [n%"rules"] [.if_ 1 (.is (.call n%"SizeOf" [v n%"rules"]) (.lit (.math 0 1))) [.return_ 0x0100 (.list [])] [], .return_ 2 (.call n%"ItemAt" [v n%"rules", .lit (.math 0 1)])],
+  -- `sheets` has a List for each: the text, whether it is that of the shadow tree, and the origin.
+  alg n%"Appending" [n%"item", n%"items"] [.act 1 .append [v n%"item", v n%"items"], .return_ 2 (v n%"items")],
+  alg n%"Computed" [n%"property", n%"outer", n%"inner", n%"style", n%"animated"] [
+    .let_ 1 n%"sheets" (.list []), .let_ 2 n%"none" (.list []),
+    .perform 3 (.call n%"Appending" [made n%"cascading style sheet" [(n%"rules", .field (.call n%"ParseAStylesheet" [v n%"outer"]) n%"rules"), (n%"origin", .lit (.enum n%"author")), (n%"context", .lit (.math 0 1)),
+      (n%"root", .lit .null), (n%"layer", v n%"none"), (n%"style sheet", .lit .null)], v n%"sheets"]),
+    .perform 4 (.call n%"Appending" [made n%"cascading style sheet" [(n%"rules", .field (.call n%"ParseAStylesheet" [v n%"inner"]) n%"rules"), (n%"origin", .lit (.enum n%"author")), (n%"context", .lit (.math 1 1)),
+      (n%"root", .lit (.bool true)), (n%"layer", v n%"none"), (n%"style sheet", .lit .null)], v n%"sheets"]),
+    .let_ 5 n%"animations" (.list []),
+    .if_ 6 (.not (.is (v n%"animated") (str u%""))) [
+      .let_ 0x0601 n%"value" (.call n%"TheValueOfADeclaration" [v n%"property", .call n%"ParseAListOfComponentValues" [v n%"animated"]]),
+      .perform 0x0602 (.call n%"Appending" [made n%"declared value" [(n%"property", v n%"property"), (n%"value", v n%"value"), (n%"origin", .lit (.enum n%"animation")), (n%"important", .lit (.bool false)),
+        (n%"context", .lit (.math 0 1)), (n%"attached", .lit (.bool false)), (n%"layer", .lit (.math 0 1)), (n%"specificity", .list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)]), (n%"hops", .lit .null), (n%"order", .lit (.math 0 1)),
+        (n%"style sheet", .lit .null)], v n%"animations"])] [],
+    .let_ 7 n%"element" (made n%"case" [(n%"sheets", v n%"sheets"), (n%"style", .call n%"DeclarationsOfARule" [.call n%"ParseABlocksContents" [v n%"style"]]), (n%"animated", v n%"animations")]),
+    .return_ 8 (.call n%"TheSpecifiedValueFor" [v n%"element", v n%"property"])]]
+
+/-- The text with those below it and the algorithms above. -/
+def program : Machine.Program :=
+  let isStand (id : Name) : Bool := stand.any fun a => Nat.beq a.id id
+  let language := [Ecma.Gen.Es2026.«StringToCodePoints», Ecma.Gen.Es2026.«CodePointsToString», Ecma.Gen.Es2026.«CodePointAt», Ecma.Gen.Es2026.«UTF16EncodeCodePoint», Ecma.Gen.Es2026.«UTF16SurrogatePairToCodePoint»]
+  let text := Web.Gen.CssCascade5.R20220113.program
+  let others := [Web.Gen.CssCascade6.R20240906.program, Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, Web.Gen.CssSyntax3.R20261001.program, Web.Gen.CssValues4.R20240312.program, Web.Gen.CssColor.R20261217.program]
+  let real := Web.RealsRun.ofTheHost.map fun a => (a.id, a)
+  let isReal (a : Name × Alg) : Bool := real.any fun one => Nat.beq one.1 a.1
+  let below := others.flatMap fun p => p.algs.toList.filter (!isReal ·)
+  let tables := .ofEntries ((text :: others ++ [Web.Gen.Compat.R202612.program]).flatMap (·.tables.toList))
+  let algs := language.map (fun a => (a.id, a)) ++ below ++ real ++ text.algs.toList.filter (fun a => !isStand a.1) ++ stand.map (fun a => (a.id, a))
+  lower { text with tables := tables, algs := .ofEntries algs } { parse := fun _ _ _ _ => .error .limit }
+
+/-- The value of a property for the element of a case, as a browser writes it. -/
+def computed (args : List String) : String :=
+  match createAgent program M 0 none M.empty with
+  | (agent, σ) => match makeAll (args.map fun a => .s (.ofString a)) σ with
+    | (vs, σ) => match activate program n%"Computed" vs σ with
+      | .error why => s!"stops: {repr why}"
+      | .ok (frame, σ) => match Machine.run 100000000 program (Web.environment M Web.RealsRun.answered).toOps ⟨[frame], [], agent, σ, ({} : Web.State M), 0⟩ [] with
+        | .done v c _ => match show_ c.store 40 v with
+          | .e name => Name.toString name
+          -- The name of a counter style is a `<custom-ident>`, and so a String.
+          | .s u => Web.CssSyntax.text (V.s u)
+          | .r _ fs => match field fs n%"value", field fs n%"unit" with | .n i, .s u => s!"{i}{Web.CssSyntax.text (V.s u)}" | _, _ => "?"
+          | given => Web.CssSyntax.shown given
+        | .stop (.stuck name place why) _ _ => s!"stops: in {Name.toString name} at {place}: {Name.toString why}"
+        | .stop (.unsupported name) _ _ => s!"stops: nothing defines {Name.toString name}"
+        | .stop why _ _ => s!"stops: {repr why}"
+        | _ => "goes on"
+
+end Web.CssCascade

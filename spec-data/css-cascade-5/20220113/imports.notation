@@ -1,0 +1,85 @@
+# `@import` (CSS Cascade 5, 2): the address, the layer and the conditions of a rule. What it imports is the rule's [[style sheet]], null as long as nothing is loaded.
+
+prose at-import: the <url> or <string> gives the URL of the style sheet to be imported.
+
+  operation TheAddressOfAnImport(rule)
+    let given = WithoutWhitespaceAround(rule.[[prelude]])
+    if #isEmpty(given) then return ~failure~
+    if given[0].[[type]] is "string-token" then return AURLWithTheString(given[0].[[value]])
+    return MatchAgainstTheGrammar(« given[0] », "<url>")
+
+prose at-import: the optional layer keyword or layer() function assigns the contents of the style sheet into its own anonymous cascade layer or into the named cascade layer.
+
+  operation TheLayerNameOfAnImport(rule)
+    for each one in TheImportConditionsAndLayerIn(rule)
+      if one.[[type]] is "ident-token" and IsAnASCIICaseInsensitiveMatch(one.[[value]], "layer") is true then return « rule »
+      if one.[[type]] is "CSS function" and IsAnASCIICaseInsensitiveMatch(one.[[name]], "layer") is true then
+        let given = WithoutWhitespaceAround(one.[[value]])
+        if #isEmpty(given) then return « rule » else return TheLayerNameIn(given)
+      if one.[[type]] is not "whitespace-token" then return ~no layer~
+    return ~no layer~
+
+helper at-import: what stands behind the address
+
+  operation TheImportConditionsAndLayerIn(rule)
+    let given = WithoutWhitespaceAround(rule.[[prelude]])
+    if not #isEmpty(given) then #removeFirst(given)
+    return given
+
+prose import-conditions: the optional [<supports-condition>|<declaration>] and <media-query-list> (collectively, the import conditions) state the conditions under which it applies.
+
+  operation TheImportConditionsOf(rule)
+    let given = WithoutWhitespaceAround(TheImportConditionsAndLayerIn(rule))
+    if TheLayerNameOfAnImport(rule) is not ~no layer~ then
+      #removeFirst(given)
+      set given = WithoutWhitespaceAround(given)
+    let supports = null
+    if not #isEmpty(given) and given[0].[[type]] is "CSS function" and IsAnASCIICaseInsensitiveMatch(given[0].[[name]], "supports") is true then
+      set supports = given[0].[[value]]
+      #removeFirst(given)
+    return import conditions { [[supports]]: supports, [[media]]: WithoutWhitespaceAround(given) }
+
+prose conditional-import: If the import conditions do not match, the rules in the imported stylesheet do not apply, exactly as if the imported stylesheet were wrapped in @media and/or @supports blocks with the given conditions.
+
+  operation DoTheImportConditionsMatch(rule, document)
+    let conditions = TheImportConditionsOf(rule)
+    if conditions.[[supports]] is not null and IsTheSupportsConditionOfAnImportTrue(conditions.[[supports]]) is false then return false
+    if #isEmpty(conditions.[[media]]) then return true
+    return DoesAMediaQueryListMatch(ParseAMediaQueryList(conditions.[[media]]), document)
+
+prose conditional-import: If a <declaration> is given in place of a <supports-condition>, it must be interpreted as a <supports-decl> (i.e. the extra set of parentheses is implied) and treated as a <supports-condition>.
+
+  operation IsTheSupportsConditionOfAnImportTrue(values)
+    let declaration = ParseADeclaration(values)
+    if declaration is a declaration then return IsASupportedDeclaration(declaration)
+    return IsASupportsConditionTrue(values)
+
+prose at-import: Any @import rules must precede all other valid at-rules and style rules in a style sheet (ignoring @charset and empty @layer definitions) and must not have any other valid at-rules or style rules between it and previous @import rules, or else the @import rule is invalid.
+
+  operation MayAnImportStandBehind(rulesBefore)
+    if every rule in rulesBefore satisfies (rule is an at rule and MayStandBeforeAnImport(rule) is true) then return true else return false
+
+helper at-import: “ignoring @charset and empty @layer definitions”
+
+  operation MayStandBeforeAnImport(rule)
+    if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "import") is true or IsAnASCIICaseInsensitiveMatch(rule.[[name]], "charset") is true then return true
+    if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "layer") is true and rule.[[child rules]] is ~none~ then return true
+    return false
+
+# The type of what is linked (2.4).
+
+helper content-type: “the host document's origin is same origin with the linked resource response's URL's origin”
+
+  operation IsOfTheOriginOf(response, document)
+    let url = URLOfAResponse(response)
+    if url is null or url.[[scheme]] is not one of ("http", "https", "ftp") then return false
+    note "The origin of a URL with one of these schemes has its scheme, host and port (URL, 4.7); one of `file` is opaque here, and the ones of `data` and `blob` have no type but their own."
+    return SameOrigin(document.[[origin]], tuple origin { [[scheme]]: url.[[scheme]], [[host]]: url.[[host]], [[port]]: url.[[port]], [[domain]]: null })
+
+prose content-type: If the linked resource's type is `text/css`, it must be interpreted as a CSS style sheet. Otherwise, it must be interpreted as a network error.
+
+  operation IsALinkedResourceAStyleSheet(response, document)
+    let type = ExtractAMIMEType(response.[[header list]])
+    if type is ~failure~ then return true
+    if document.[[mode]] is "quirks" and IsOfTheOriginOf(response, document) is true then return true
+    if Essence(type) is "text/css" then return true else return false

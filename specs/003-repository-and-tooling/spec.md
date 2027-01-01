@@ -81,6 +81,7 @@ lean-web/
     json-tests/                  the public suites of JSON, for the parser of `JSON.parse` (spec 015 FR9)
     idl-tests/                   what the web's interfaces are to a script, beside three browsers (spec 020 FR2)
     operations-tests/            what the web's texts about drawings give, beside three browsers (spec 023 FR14)
+    css-tests/                   what the steps of CSS's texts give, beside three browsers (spec 022 FR5)
     report/                      reading checker and runner output for humans and agents (spec 041)
   xtask/                         `cargo xtask` (FR6), and what it reads: landing.toml, the landing map (spec 004
                                  FR10); public.toml (FR9); literals.toml (spec 002 FR17); coverage.toml (spec 004 FR25); readmes.toml

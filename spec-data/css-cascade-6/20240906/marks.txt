@@ -1,27 +1,81 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+cascade steps cascade-sort, helper:HasPrecedenceOver
+  #83eb4804acf30b3c
 cascade-sort/prose-1 head
   The cascade sorts declarations according to the following criteria, in
+cascade-sort/prose-3 steps cascade-sort/1
+  #312501cf8f3bfcea
+cascade-sort/prose-4 steps cascade-sort, helper:HasPrecedenceOver
+  #b6b0b6c66f91478a
 encapsulation-contexts reader
   A document language can provide for blending declarations sourced from
+cascade-sort/prose-10 text css-cascade-5#filtering
+  #13f10894378649c4
+cascade-sort/prose-13 text css-cascade-5#filtering
+  #c5e9a0b4b6a807b1
+scope-proximity steps cascade-sort, scope-effects
+  #97fceef85751e34e
+cascade-sort/prose-16 text css-cascade-5#filtering
+  #9a329c2d28930ad8
+cascade-sort/prose-17 text css-cascade-5#filtering
+  #cbaa8c7a41403e3e
+cascade-sort/prose-18 text css-cascade-5#filtering
+  #934ff5220efb70a4
+cascade-sort/prose-19 text css-cascade-5#filtering
+  #ba52b3426b66bc9a
+cascade-sort/prose-20 text css-cascade-5#filtering
+  #9927df95443c981b
 origin reader
   cascade origin
 important reader
   important normal
 normal reader
   important normal
+scope steps in-scope
+  #4f5c8427b5005479
+scoped-styles/prose-1 steps in-scope
+  #66ca0de0909ee1b0
+scoping-limit steps scope-limits
+  #f056ec5b333433e1
+scoped-styles/prose-2 steps in-scope
+  #af7db6a328ccf620
+scoped-styles/prose-3 steps in-scope
+  #eff040fe8dc38165
 at-ruledef-scope reader
   Scoped styles are described in CSS using the @scope block at-rule, which
 scope-effects/prose-1 head
   The @scope at-rule has three primary effects on the style rules it
+scope-effects/prose-3 text css-cascade-5#filtering
+  #82ee9a4bc6d1ae98
 scope-syntax/prose-1 head
   The syntax of the @scope rule is:
+scope-syntax/production-1 steps scope-effects, scope-limits
+  #a6bd9edcb1dde7d6
 scope-syntax/prose-2 head
   where:
+typedef-scope-start steps scope-limits
+  #9995df543cc2a6b0
+typedef-scope-end steps scope-limits
+  #0c6cb81c99940684
+scope-syntax/prose-3 steps scope-effects, scope-limits
+  #6bb9e140f09b85fd
+scope-syntax/prose-4 steps scope-effects, scope-limits
+  #b78c9986494219b7
 scoped-style-rules head
   Scoped style rules differ from non-scoped rules in the following ways:
+scoped-rules/prose-1 steps in-scope, scope-effects
+  #9dfc1563d5a783d8
+scoped-rules/prose-2 steps scoped-rules
+  #f7626915736bb0e9
 scope-limits/prose-1 head
   A @scope rule produces one or more scopes as follows:
+scope-scope/prose-1 steps in-scope, scope-effects
+  #c3cea8ef95756b80
+scope-scope/prose-2 steps in-scope, scope-effects
+  #7b583faeed80d857
+the-cssscoperule-interface/prose-1 reader
+  #640e774a827bb624
 privacy/prose-1 reader
   User preferences and UA defaults expressed via application of style rules
 security/prose-1 reader

@@ -1,0 +1,149 @@
+# Which declarations apply to an element (CSS Cascade 5, 6), from all style sheets of its tree and around it.
+#
+# A style sheet with what the cascade asks of it is a Record `cascading style sheet`: [[rules]] the rules as CSS Syntax 3 gives them, [[origin]], [[context]] the number of shadow trees around its tree,
+# [[root]] the document or the shadow root that has it, [[layer]] the name of the layer that an `@import` puts it in, « » for none, and [[style sheet]] the object.
+
+prose filtering: In order to find the declared values, implementations must first identify all declarations that apply to each element.
+
+  operation TheDeclarationsThatApplyTo(element)
+    let out = « »
+    for each sheet in TheStyleSheetsThatApplyAround(element)
+      let layers = TheLayerOrderOf(sheet, TheStyleSheetsThatApplyAround(element))
+      let walk = cascade walk { [[element]]: element, [[sheet]]: sheet, [[layers]]: layers, [[scopes]]: « null », [[out]]: out }
+      perform CollectFromTheRules(walk, sheet.[[rules]], sheet.[[layer]], null)
+    perform CollectThePresentationalHints(element, out)
+    perform CollectFromTheElement(element, out)
+    return out
+
+helper filtering: the declarations of some rules with those below them, where a condition is true and the selector matches
+
+  operation CollectFromTheRules(walk, rules, layer, around)
+    for each rule in rules
+      if rule is an at rule then
+        if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "import") is true then perform CollectFromAnImport(walk, rule, layer)
+        else if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "layer") is true and rule.[[child rules]] is not ~none~ then perform CollectFromTheRules(walk, rule.[[child rules]], TheLayerNameWithin(layer, TheLayerNameOfABlockRule(rule)), around)
+        else if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "scope") is true then perform CollectFromAScopeRule(walk, rule, layer)
+        else if IsAConditionalGroupRule(rule) is true and IsTheConditionOfARuleTrue(rule, walk.[[element]]) is true then perform CollectFromTheRules(walk, rule.[[child rules]], layer, around)
+      else perform CollectFromAStyleRule(walk, rule, layer, around)
+    return ~unused~
+
+prose filtering: It belongs to a style rule whose selector matches the element. (Taking scoping into account, if necessary.)
+
+  operation CollectFromAStyleRule(walk, rule, layer, around)
+    if rule is a nested declarations rule then
+      let selectors = around
+    else
+      let selectors = TheSelectorsOfAStyleRuleWithin(rule, around)
+    for each scope in walk.[[scopes]]
+      let specificity = TheSpecificityWithWhichTheSelectorsMatch(selectors, walk.[[element]], walk.[[sheet]].[[root]], scope)
+      if specificity is not null then
+        let hops = null
+        if scope is not null then set hops = TheHopsFrom(scope.[[root]], walk.[[element]])
+        for each declaration in rule.[[declarations]] do perform AddADeclaration(walk, declaration, layer, specificity, hops)
+    if rule is a qualified rule then perform CollectFromTheRules(walk, rule.[[child rules]], layer, selectors)
+    return ~unused~
+
+prose filtering: It is syntactically valid: the declaration's property is a known property name, and the declaration's value matches the syntax for that property.
+
+  operation AddADeclaration(walk, declaration, layer, specificity, hops)
+    let out = walk.[[out]]
+    let place = ThePlaceOfALayer(walk.[[layers]], layer)
+    for each one in TheLonghandDeclarationsOf(declaration)
+      #append(declared value { [[property]]: one.[[property]], [[value]]: one.[[value]], [[origin]]: walk.[[sheet]].[[origin]], [[important]]: one.[[important]], [[context]]: walk.[[sheet]].[[context]], [[attached]]: false, [[layer]]: place, [[specificity]]: specificity, [[hops]]: hops, [[order]]: #listLength(out), [[style sheet]]: walk.[[sheet]].[[style sheet]] }, out)
+    return ~unused~
+
+helper filtering: a declaration as those of its longhands, each with the value that its grammar gives
+
+  operation TheLonghandDeclarationsOf(declaration)
+    let property = ThePropertyWithTheName(declaration.[[name]])
+    let value = TheValueOfADeclaration(property, declaration.[[value]])
+    if value is ~failure~ then return « »
+    if IsAShorthand(property) is true then return TheDeclarationsOfAnExpansion(ExpandAShorthand(property, value), declaration.[[important]])
+    return « expanded declaration { [[property]]: property, [[value]]: value, [[important]]: declaration.[[important]] } »
+
+prose css-legacy-value-alias: Some property values have legacy value aliases: at parse time, the legacy syntax is converted into the new syntax, resulting in a declared value different from the parsed input.
+
+  operation TheValueOfADeclaration(property, values)
+    if StartsWith(property, "--") is true then return TheValueOfACustomPropertyDeclaration(values)
+    let word = TheCSSWideKeywordIn(values)
+    if word is not null then return word
+    return TheValueWithoutLegacyAliases(property, MatchAgainstTheGrammar(values, TheGrammarOfTheValueOf(property)))
+
+helper filtering: the declarations that no style rule has: those of the `style` attribute and of animations
+
+  operation CollectFromTheElement(element, out)
+    let context = TheNumberOfShadowTreesAround(element)
+    for each declaration in TheDeclarationsOfTheStyleAttributeOf(element)
+      for each one in TheLonghandDeclarationsOf(declaration)
+        #append(declared value { [[property]]: one.[[property]], [[value]]: one.[[value]], [[origin]]: ~author~, [[important]]: one.[[important]], [[context]]: context, [[attached]]: true, [[layer]]: 0, [[specificity]]: « 0, 0, 0 », [[hops]]: null, [[order]]: #listLength(out), [[style sheet]]: null }, out)
+    for each one in TheDeclaredValuesOfAnimationsOf(element)
+      set one.[[order]] = #listLength(out)
+      #append(one, out)
+    return ~unused~
+
+prose preshint: All document language-based styling must be translated to corresponding CSS rules and enter the cascade as rules in either the UA-origin or a special-purpose author presentational hint origin between the regular user origin and the author origin.
+
+  operation CollectThePresentationalHints(element, out)
+    for each declaration in ThePresentationalHintsOf(element)
+      for each one in TheLonghandDeclarationsOf(declaration)
+        #append(declared value { [[property]]: one.[[property]], [[value]]: one.[[value]], [[origin]]: ~author presentational hint~, [[important]]: false, [[context]]: 0, [[attached]]: false, [[layer]]: 0, [[specificity]]: « 0, 0, 0 », [[hops]]: null, [[order]]: #listLength(out), [[style sheet]]: null }, out)
+    return ~unused~
+
+prose import-processing: The cascade origin of an imported style sheet is the cascade origin of the style sheet that imported it.
+
+  operation CollectFromAnImport(walk, rule, layer)
+    let sheet = TheStyleSheetOfAnImport(rule)
+    if sheet is null or DoTheImportConditionsMatch(rule, walk.[[element]].[[node document]]) is false then return ~unused~
+    let name = TheLayerNameOfAnImport(rule)
+    if name is ~no layer~ then set name = « »
+    let imported = #copy(walk.[[sheet]])
+    set imported.[[style sheet]] = sheet
+    let within = cascade walk { [[element]]: walk.[[element]], [[sheet]]: imported, [[layers]]: walk.[[layers]], [[scopes]]: « null », [[out]]: walk.[[out]] }
+    perform CollectFromTheRules(within, TheRulesOfAStyleSheetObject(sheet), TheLayerNameWithin(layer, name), null)
+    return ~unused~
+
+# The order of the layers of an origin and a context.
+
+helper layer-ordering: the layer order of the origin and the context of a style sheet
+
+  operation TheLayerOrderOf(sheet, sheets)
+    let order = « »
+    for each other in sheets
+      if other.[[origin]] is sheet.[[origin]] and other.[[root]] is sheet.[[root]] then perform DeclareTheLayersOf(order, other.[[rules]], other.[[layer]], other.[[root]])
+    return order
+
+prose layer-ordering: Layers that are defined inside of a conditional group rule do not contribute to the layer order unless the condition is true or unless the conditional group rule can evaluate differently for different elements in the document.
+
+  operation DeclareTheLayersOf(order, rules, layer, root)
+    for each rule in rules
+      if rule is an at rule and IsAnASCIICaseInsensitiveMatch(rule.[[name]], "layer") is true then perform DeclareTheLayersOfARule(order, rule, layer, root)
+      else if rule is an at rule and IsAnASCIICaseInsensitiveMatch(rule.[[name]], "import") is true then perform DeclareTheLayersOfAnImport(order, rule, layer, root)
+      else if rule is an at rule and IsAConditionalGroupRule(rule) is true then
+        if IsAnElementSensitiveRule(rule) is true or IsTheConditionOfARuleTrue(rule, root) is true then perform DeclareTheLayersOf(order, rule.[[child rules]], layer, root)
+      else if rule is an at rule and IsAnASCIICaseInsensitiveMatch(rule.[[name]], "scope") is true then perform DeclareTheLayersOf(order, rule.[[child rules]], layer, root)
+      else if rule is a qualified rule then perform DeclareTheLayersOf(order, rule.[[child rules]], layer, root)
+    return ~unused~
+
+helper layer-ordering: the layers of an `@layer` rule, with those in its block
+
+  operation DeclareTheLayersOfARule(order, rule, layer, root)
+    if rule.[[child rules]] is ~none~ then
+      for each name in TheLayerNamesOfAStatementRule(rule) do perform DeclareALayer(order, TheLayerNameWithin(layer, name))
+      return ~unused~
+    let own = TheLayerNameWithin(layer, TheLayerNameOfABlockRule(rule))
+    perform DeclareALayer(order, own)
+    perform DeclareTheLayersOf(order, rule.[[child rules]], own, root)
+    return ~unused~
+
+prose at-import: The layer is added to the layer order even if the import fails to load the stylesheet, but is subject to any import conditions (just as if declared by an @layer rule wrapped in the appropriate conditional group rules).
+
+  operation DeclareTheLayersOfAnImport(order, rule, layer, root)
+    if DoTheImportConditionsMatch(rule, root.[[node document]]) is false then return ~unused~
+    let name = TheLayerNameOfAnImport(rule)
+    let own = layer
+    if name is not ~no layer~ then
+      set own = TheLayerNameWithin(layer, name)
+      perform DeclareALayer(order, own)
+    let sheet = TheStyleSheetOfAnImport(rule)
+    if sheet is not null then perform DeclareTheLayersOf(order, TheRulesOfAStyleSheetObject(sheet), own, root)
+    return ~unused~

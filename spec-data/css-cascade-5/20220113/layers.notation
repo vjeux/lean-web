@@ -1,0 +1,87 @@
+# Cascade layers (CSS Cascade 5, 6.4). The name of a layer is a List with a segment for each level: a String, or for an anonymous one the rule that declares it, which is no other rule's segment. The layer order of an
+# origin and context is a List of such names in the order in which they are first declared, where a layer stands behind all that are nested in it.
+
+prose layer-name: A cascade layer has a layer name, which is an ordered list representing each level of layer nesting, each segment of which can be named (as a CSS identifier) or anonymous.
+
+  operation TheLayerNameWithin(around, segments)
+    return #listConcat(around, segments)
+
+prose layer-names: Syntactically, an explicit layer name is represented by the <layer-name> in @layer and @import rules, which is a period-separated list of <ident> tokens with no intervening white space:
+
+  operation TheLayerNameIn(values)
+    let segments = « »
+    let isName = true
+    for each one in values
+      if isName is true then
+        if one.[[type]] is not "ident-token" or IsACSSWideKeyword(one.[[value]]) is true then return ~failure~
+        #append(one.[[value]], segments)
+      else if one.[[type]] is not "delim-token" or one.[[value]] is not <U+002E FULL STOP> then return ~failure~
+      if isName is true then set isName = false else set isName = true
+    if isName is true then return ~failure~
+    return segments
+
+prose layer-names: Layer names represent the same cascade layer if they contain the same segments in the same order; however anonymous segments have unique identities for each occurrence.
+
+  operation IsTheSameLayer(a, b)
+    if #listLength(a) is not #listLength(b) then return false
+    for each i in IndicesOf(a)
+      if a[i] is not b[i] then return false
+    return true
+
+prose layer-ordering: Cascade layers are sorted by the order in which they first are declared, with nested layers grouped within their parent layers before any unlayered rules.
+
+  operation DeclareALayer(order, name)
+    for each length in TheRange(1, #listLength(name))
+      let layer = #take(name, length)
+      if some one in order satisfies (IsTheSameLayer(one, layer) is true) then note "declared before"
+      else #insertAt(layer, order, ThePlaceForANewLayer(order, layer))
+    return ~unused~
+
+helper layer-ordering: where a new layer goes: behind all others, and in front of the layer that it is nested in
+
+  operation ThePlaceForANewLayer(order, layer)
+    let parent = #take(layer, #listLength(layer) - 1)
+    for each i in IndicesOf(order)
+      if IsTheSameLayer(order[i], parent) is true then return i
+    return #listLength(order)
+
+helper layer-ordering: the place of a layer in the layer order. What is in none is in “an implicit final layer” (CSS Cascade 6, 2.1)
+
+  operation ThePlaceOfALayer(order, name)
+    for each i in IndicesOf(order)
+      if IsTheSameLayer(order[i], name) is true then return i
+    return #listLength(order)
+
+# The rules (6.4.3, 6.4.4).
+
+prose layer-block: The @layer block at-rule assigns its child style rules to a particular named cascade layer. This block layer-assignment syntax is:
+
+  operation TheLayerNameOfABlockRule(rule)
+    let given = all one in rule.[[prelude]] satisfying (one.[[type]] is not "whitespace-token")
+    if #isEmpty(given) then return « rule »
+    return TheLayerNameIn(WithoutWhitespaceAround(rule.[[prelude]]))
+
+prose layer-empty: Unlike the block syntax, multiple comma-separated layer names can be provided in this syntax, declaring each of the layers in the order specified.
+
+  operation TheLayerNamesOfAStatementRule(rule)
+    let names = « »
+    for each part in TheArgumentsBetweenCommas(rule.[[prelude]])
+      let name = TheLayerNameIn(WithoutWhitespaceAround(part))
+      if name is ~failure~ then return ~failure~
+      #append(name, names)
+    return names
+
+helper layer-names: a list of component values without the whitespace around it: between the segments of a name there must be none
+
+  operation WithoutWhitespaceAround(values)
+    let out = #copy(values)
+    while not #isEmpty(out) and #first(out).[[type]] is "whitespace-token" do #removeFirst(out)
+    while not #isEmpty(out) and #last(out).[[type]] is "whitespace-token" do #removeLast(out)
+    return out
+
+prose layer-names: The CSS-wide keywords are reserved for future use, and cause the rule to be invalid at parse time if used as an <ident> in the <layer-name>.
+
+  operation IsAValidLayerRule(rule)
+    if rule.[[child rules]] is ~none~ then
+      if TheLayerNamesOfAStatementRule(rule) is ~failure~ then return false else return true
+    if TheLayerNameOfABlockRule(rule) is ~failure~ then return false else return true

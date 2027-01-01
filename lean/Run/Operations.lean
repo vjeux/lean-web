@@ -649,8 +649,9 @@ structure Ready where
 def ready : Except String Ready := do
   let reals := Web.RealsRun.ofTheHost
   /- CSS Syntax 3 and CSS Values 4 have the steps of “parse something according to a CSS grammar”. They give a keyword as an enum, where many of SVG 2's steps take a String for one of an attribute. Until
-  these take an enum too, the stand-in has the place of the whole. -/
-  let texts := Run.Interfaces.webs.map fun p => { p with algs := .ofEntries (p.algs.toList.filter fun (id, _) => id != n%"ParseSomethingAccordingToACSSGrammar") }
+  these take an enum too, the stand-in has the place of the whole. CSS Cascade 5 has the steps of the three others: they need Selectors and CSSOM, which say what style sheets there are and what matches. -/
+  let notYet : List Name := [n%"ParseSomethingAccordingToACSSGrammar", n%"TheComputedStyleOf", n%"TheDeclarationThatWinsFor", n%"TheInheritedValueOf"]
+  let texts := Run.Interfaces.webs.map fun p => { p with algs := .ofEntries (p.algs.toList.filter fun (id, _) => !notYet.contains id) }
   let isTheTexts (id : Name) : Bool := texts.any (·.algs.contains id)
   let stand := (ownSteps ++ ownAtoms).filter fun a => !isTheTexts a.id
   let shell := { Run.Interfaces.shell with

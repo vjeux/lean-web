@@ -16,40 +16,178 @@ placement/prose-2 reader
   This module replaces and extends the rules for assigning property values,
 placement/requirement-1 reader
   Other CSS modules may expand the definitions of some of the syntax and
+placement/prose-3 steps value-stages; text svg2#RenderingMarkers
+  #e952c042b6cf8ef4
+at-ruledef-import steps filtering, import-processing, helper:CollectFromTheRules
+  #c6a440fa0424190f
+at-import/prose-1 steps layer-ordering, import-processing, layer-names
+  #3903fb8580591972
+at-import/requirement-1 steps layer-ordering, import-processing, layer-names
+  #25077b0bc2be939b
+at-import/production-1 steps at-import, import-conditions, conditional-import
+  #b95e9c4ead94636b
 at-import/prose-2 head
   where:
+at-import/requirement-4 steps at-import
+  #d61a4597bce85a7c
+conditional-import/requirement-1 steps import-processing, conditional-import
+  #df12c69bc94e89f0
 conditional-import/prose-2 reader
   The evaluation and full syntax of the import conditions are defined by
+import-processing/requirement-1 steps import-processing, conditional-import
+  #bf1b8e040aec8f87
+import-processing/prose-2 text css-syntax-3#determine-the-fallback-encoding
+  #9b162ba599f68c46
 content-type/prose-1 head
   The processing of imported style sheets depends on the actual type of the
+content-type/prose-2 steps content-type
+  #bb1ffb67c37aca1f
+content-type/prose-3 steps content-type
+  #035aa4c197d3a61b
+content-type/prose-4 steps content-type
+  #ef1302e48f09dbe4
+shorthand/prose-2 steps shorthand-property, shorthand
+  #56a295a1a7508831
+reset-only-sub-property steps shorthand-property, shorthand
+  #9b479945009cc89f
 aliasing/prose-1 reader
   Properties sometimes change names after being supported for a while, such
+legacy-name-alias steps aliasing, helper:TheLegacyNameAliasOf
+  #f72155fe06804f51
+legacy-shorthand steps aliasing, helper:TheLegacyNameAliasOf
+  #311937eafeb8987a
+aliasing/prose-3 steps aliasing, helper:TheLegacyNameAliasOf
+  #11ed826375f285d0
+value-stages/requirement-1 steps filtering, cascaded-value, specified-value
+  #40514e4c311535b1
 value-stages/prose-1 head
   The final value of a CSS property for a given element or box is the
+value-stages/requirement-2 steps filtering, cascaded-value, specified-value
+  #9c38c548f6efbebb
+value-stages/prose-2 steps filtering, cascaded-value, specified-value
+  #d7424665e8ed9f9e
+value-stages/prose-3 steps filtering, cascaded-value, specified-value
+  #9dd5934ec08fa42c
+value-stages/prose-4 steps computed-value, helper:TheComputedValueOfASpecifiedValue
+  #cbc2a4882dad5d94
+value-stages/prose-5 steps apply
+  #937f0b555f071008
+value-stages/requirement-3 steps apply; text css-values-4#snap-a-length-as-a-border-width
+  #f74c16b77bd03290
 declared/prose-1 reader
   These values are then processed by the cascade to choose a single
+specified/requirement-1 steps filtering, cascaded-value, specified-value
+  #83007363dea9fe07
+computed/requirement-1 steps computed-value, helper:TheComputedValueOfASpecifiedValue
+  #e2998251c6be6671
+used-value steps apply
+  #badaba8d60ed944b
+used/prose-1 steps apply
+  #b73b28fb08a44341
+actual-value steps apply; text css-values-4#snap-a-length-as-a-border-width
+  #0d85056665bbc912
+fragments/prose-1 steps inherited-value
+  #43e2acde4e81f0f8
+fragments/requirement-1 steps inherited-value
+  #f6c303ff846c5201
+filtering/prose-1 steps filtering, helper:CollectFromTheRules
+  #f7fb00f8addfa269
+filtering/prose-2 steps filtering, helper:CollectFromTheRules
+  #0775b299bc97fefe
+filtering/prose-5 steps filtering, helper:CollectFromTheRules
+  #e311a64c659f9b69
+cascade text css-cascade-6#cascade-sort
+  #83eb4804acf30b3c
+origin text css-cascade-6#cascade-sort
+  #b57abc7af345e830
+cascade-origin-author steps helper:TheNormalLevelOf; text css-cascade-6#cascade-sort
+  #2175a90c6f7cde24
 cascading-origins/requirement-1 reader
   The author specifies style sheets for a source document according to the
+cascade-origin-user steps helper:TheNormalLevelOf; text css-cascade-6#cascade-sort
+  #534c57f98e106e80
 cascading-origins/requirement-2 reader
   The user may be able to specify style information for a particular
+cascade-origin-ua steps helper:TheNormalLevelOf; text css-cascade-6#cascade-sort
+  #6c59913de72b6a2c
+cascading-origins/requirement-3 text html#rendering
+  #196bdcb33c2637f1
 cascading-origins/prose-1 head
   Extensions to CSS define the following additional origins:
+cascade-origin-animation steps helper:TheNormalLevelOf; text css-cascade-6#cascade-sort
+  #707462923df3f3f9
+cascading-origins/prose-2 steps helper:TheNormalLevelOf; text css-cascade-6#cascade-sort
+  #effa4b8f5d85acd0
+cascade-origin-transition steps helper:TheNormalLevelOf; text css-cascade-6#cascade-sort
+  #4d29e3c806205250
+cascading-origins/prose-3 steps helper:TheNormalLevelOf; text css-cascade-6#cascade-sort
+  #95fc2d68972a02e8
 importance/prose-1 reader
   CSS attempts to create a balance of power between author and user style
+important text css-syntax-3#consume-a-declaration
+  #a8d21cf16c116696
+normal text css-syntax-3#consume-a-declaration
+  #a8d21cf16c116696
+importance/requirement-1 text css-cascade-6#cascade-sort
+  #be14850f0e7b2d32
+importance/prose-2 text css-cascade-6#cascade-sort
+  #d908be0475223920
+importance/requirement-2 text css-cascade-6#cascade-sort
+  #c705b0fb5c4e6c66
 cascade-layers reader
   In the same way that cascade origins provide a balance of power between
 layering/prose-1 reader
   Authors can create layers to represent element defaults, third-party
+layering/prose-2 steps layer-ordering
+  #17d6a0bb6c43f61b
 layer-declaration/prose-1 head
   Cascade layers can be declared:
+layer-declaration/prose-2 steps at-import, unnamed-layers, layer-block, layer-empty
+  #8091bc8f197fdfc7
+layer-declaration/prose-3 steps at-import, unnamed-layers, layer-block, layer-empty
+  #94d776827644f549
+layer-declaration/prose-4 steps at-import, unnamed-layers, layer-block, layer-empty
+  #fc6ff115a7fcf7b0
+unnamed-layers/prose-1 steps at-import, unnamed-layers, layer-block, layer-empty
+  #ebc09216d746d6fc
 at-ruledef-layer reader
   The @layer rule declares a cascade layer, with the option to assign style
+layer-block/production-1 steps layer-block
+  #0e6023434e3bce6a
+layer-block/prose-2 steps filtering, helper:CollectFromTheRules
+  #37b0d80bb7d90f03
+layer-empty/prose-1 steps layer-empty
+  #4a00947b803e9173
+layer-empty/production-1 steps layer-empty
+  #cb3dc140024c0641
+layer-empty/prose-2 steps helper:MayStandBeforeAnImport
+  #55a1b9001df8687c
+preshint/requirement-1 steps preshint
+  #fac73a770728c51b
+inheriting/prose-1 steps inherited-value
+  #be04140191684ef9
 inheriting/prose-2 reader
   A property can also be explicitly inherited. See the inherit keyword.
 defaulting-keywords/prose-1 head
   Several CSS-wide property values are defined below; declaring a property
+valdef-all-initial steps specified-value
+  #65f0dca5a9dd290b
+valdef-all-inherit steps specified-value
+  #6df5cb3cddb0b93c
+valdef-all-unset steps specified-value
+  #d1250e92fbbfde3f
+default/prose-2 steps valdef-all-revert, specified-value
+  #71656753200e116f
+default/prose-4 steps valdef-all-revert, specified-value
+  #320bbdf30d290b6a
+default/prose-6 steps valdef-all-revert, specified-value
+  #b7b9ed4ad01c79ce
 extensions-to-cssimportrule-interface/prose-1 head
   The `CSSImportRule` interface is extended as follows:
+the-csslayerblockrule-interface/prose-1 reader
+  #a25f37583b727d8c
+the-csslayerstatementrule-interface/prose-1 reader
+  #6ca325ba35a117ee
 priv-sec/prose-1 reader
   The cascade process does not distinguish between same-origin and
 priv-sec/prose-2 reader

@@ -4,5 +4,4 @@
 
 [operations]
 IsAProfileValid: TheSpaceOfAnImage
-TheInheritedValueOf: TheComputedValueOfColor
 TheUsedColorSchemeOf: TheColorOfASystemColorOn

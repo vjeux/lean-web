@@ -2,6 +2,8 @@
 //! it names. `web lists` writes it beside CSS Values, which says what a grammar matches, from the tables of each text (`tables.notation`), and `gen --check` compares it.
 //!
 //! A type is there as `<bg-size>`, and the value of a property as `'width'`. Where several texts say it, the newest one counts, and what a text says under “New values” is added to it.
+//!
+//! `css-properties` has the other cells of the properties, beside CSS Cascade: for each the newest text that fills them in, and not one that only says that other properties do.
 
 use units::scope::Scope;
 
@@ -22,6 +24,13 @@ const NOT: &[(&str, &str, &str)] = &[
     ("<paint>", "fill-stroke-3", "no engine paints with pictures, and SVG 2 says what each does"),
 ];
 
+/// The text that the table of all properties stands beside, and its name.
+const OF_PROPERTIES: &str = "css-cascade-5";
+pub const PROPERTIES: &str = "css-properties";
+
+/// The cells that a step looks up.
+const CELLS: [&str; 5] = ["Initial", "Inherited", "Computed value", "Percentages", "Animation type"];
+
 /// A text, its version, and a definition that it has.
 struct Said {
     text: String,
@@ -39,14 +48,21 @@ fn cells(row: &Term) -> Vec<String> {
     row.parts().iter().map(string).collect()
 }
 
+/// The entries with the tables of a text, and its version. None of a text that is left out.
+fn tables_of(web: &Web, scope: &Scope) -> Result<(Vec<Entry>, String)> {
+    let path = web.data.join(format!("{}.notation", tables::FILE));
+    let version = web.data.file_name().unwrap_or_default().to_string_lossy().to_string();
+    if scope.is_whole(&web.name) || !path.is_file() {
+        return Ok((Vec::new(), version));
+    }
+    let entries = parse(&edition::read(&path)?).with_context(|| format!("in {}", path.display()))?;
+    Ok((entries, version))
+}
+
 /// What the tables of a text say, by the name.
 fn of_text(web: &Web, scope: &Scope, out: &mut BTreeMap<String, Vec<Said>>) -> Result<()> {
-    let path = web.data.join(format!("{}.notation", tables::FILE));
-    if scope.is_whole(&web.name) || !path.is_file() {
-        return Ok(());
-    }
-    let version = web.data.file_name().unwrap_or_default().to_string_lossy().to_string();
-    for entry in parse(&edition::read(&path)?).with_context(|| format!("in {}", path.display()))? {
+    let (entries, version) = tables_of(web, scope)?;
+    for entry in entries {
         for table in entry.clause.items.iter().filter_map(Item::table) {
             let is_of_properties = table.id.ends_with("-properties");
             if !is_of_properties && !table.id.ends_with("-productions") {
@@ -100,33 +116,121 @@ fn the_newest(name: &str, all: &[Said]) -> Option<(String, String)> {
     Some((grammar, text))
 }
 
-/// The file with the table.
-pub fn file(library: &Library) -> Result<(PathBuf, String)> {
-    let web = library.webs.iter().find(|web| web.name == TEXT).context("CSS Values is not here")?;
-    let scope =
-        units::scope::of_a_tree(web.data.ancestors().nth(3).context("its directory is below `spec-data`")?)?;
+/// A property as a text has it.
+struct Property {
+    text: String,
+    version: String,
+    /// By `CELLS`.
+    cells: Vec<String>,
+}
+
+/// What the tables of a text say of its properties, by the name.
+fn properties_of(web: &Web, scope: &Scope, out: &mut BTreeMap<String, Vec<Property>>) -> Result<()> {
+    let (entries, version) = tables_of(web, scope)?;
+    for table in entries.iter().flat_map(|entry| &entry.clause.items).filter_map(Item::table) {
+        if !table.id.ends_with("-properties") {
+            continue;
+        }
+        for row in &table.rows {
+            let row = cells(row);
+            let of = |column: &str| {
+                table.columns.iter().position(|one| one == column).map(|i| row[i].clone()).unwrap_or_default()
+            };
+            if !of("For").is_empty() || of("Initial").is_empty() {
+                continue;
+            }
+            let (text, version) = (web.name.clone(), version.clone());
+            let own = Property { text, version, cells: CELLS.iter().map(|cell| of(cell)).collect() };
+            out.entry(of("Name")).or_default().push(own);
+        }
+    }
+    Ok(())
+}
+
+/// Whether a text only says of a cell that other properties have what stands there: “see individual properties”.
+fn is_elsewhere(cell: &str) -> bool {
+    let cell = cell.to_lowercase();
+    cell.contains("individual propert") || cell.starts_with("same as")
+}
+
+/// The text whose cells count: the newest one that fills them in, or the newest one.
+fn the_newest_property<'a>(name: &str, all: &'a [Property]) -> Option<&'a Property> {
+    let property = format!("'{name}'");
+    let is_out = |one: &&Property| NOT.iter().any(|(of, text, _)| *of == property && *text == one.text);
+    all.iter()
+        .filter(|one| !is_out(one))
+        .max_by_key(|one| (!is_elsewhere(&one.cells[0]), &one.version, &one.text))
+}
+
+/// A string of a table.
+fn string(text: &str) -> Term {
+    Term::node("string", vec![Term::word(text.replace('\\', "\\\\").replace('"', "\\\""))])
+}
+
+/// One of the texts, and what `scope.txt` leaves out of all.
+fn beside<'a>(library: &'a Library, name: &str) -> Result<(&'a Web, Scope)> {
+    let web =
+        library.webs.iter().find(|web| web.name == name).with_context(|| format!("{name} is not here"))?;
+    let root = web.data.ancestors().nth(3).context("its directory is below `spec-data`")?;
+    Ok((web, units::scope::of_a_tree(root)?))
+}
+
+/// The file with what all texts say together that stands beside a text, where there is one.
+pub fn beside_a_text(library: &Library, name: &str) -> Result<Option<(PathBuf, String)>> {
+    match name {
+        TEXT => file(library).map(Some),
+        OF_PROPERTIES => file_of_properties(library).map(Some),
+        _ => Ok(None),
+    }
+}
+
+/// The file with the table of all properties.
+fn file_of_properties(library: &Library) -> Result<(PathBuf, String)> {
+    let (web, scope) = beside(library, OF_PROPERTIES)?;
+    let mut all = BTreeMap::new();
+    for other in &library.webs {
+        properties_of(other, &scope, &mut all)?;
+    }
+    let rows = all.iter().filter_map(|(name, said)| {
+        let one = the_newest_property(name, said)?;
+        let cells = [name].into_iter().chain(&one.cells).chain([&one.text]);
+        Some(Term::Node("row", cells.map(|cell| string(cell)).collect()))
+    });
+    let columns = ["Name"].iter().chain(&CELLS).chain(&["Text"]).map(ToString::to_string).collect();
+    let table = file::Table { id: PROPERTIES.to_string(), columns, rows: rows.collect() };
+    let words = "what each property has in its definition table, by the newest text that fills it in";
+    Ok((web.data.join(format!("{PROPERTIES}.notation")), with_its_head(table, words)))
+}
+
+/// The file with the table of all grammars.
+fn file(library: &Library) -> Result<(PathBuf, String)> {
+    let (web, scope) = beside(library, TEXT)?;
     let mut all = BTreeMap::new();
     for other in &library.webs {
         of_text(other, &scope, &mut all)?;
     }
-    let string =
-        |text: &str| Term::node("string", vec![Term::word(text.replace('\\', "\\\\").replace('"', "\\\""))]);
     let rows = all.iter().filter_map(|(name, said)| {
         let (grammar, text) = the_newest(name, said)?;
         Some(Term::Node("row", vec![string(name), string(&grammar), string(&text)]))
     });
     let columns = ["Name", "Definition", "Texts"].map(str::to_string).to_vec();
     let table = file::Table { id: TABLE.to_string(), columns, rows: rows.collect() };
+    let words = "what matches each type and each property, by the newest text that says it";
+    Ok((web.data.join(format!("{FILE}.notation")), with_its_head(table, words)))
+}
+
+/// A file that has only this table.
+fn with_its_head(table: file::Table, words: &str) -> String {
     let entry = Entry {
         source: Source::Data,
-        clause: Clause { id: TABLE.to_string(), of: None, items: vec![Item::Table(table)] },
-        words: "what matches each type and each property, by the newest text that says it".to_string(),
+        clause: Clause { id: table.id.clone(), of: None, items: vec![Item::Table(table)] },
+        words: words.to_string(),
         ignores: vec![],
         why: String::new(),
         chosen: String::new(),
     };
-    let head = "# The grammars of all texts of CSS (`crates/notation/src/web/grammars.rs`). `notation web lists` writes them from the tables of these texts, and `gen --check` compares them.\n";
-    Ok((web.data.join(format!("{FILE}.notation")), format!("{head}\n{}", show(&[entry]))))
+    let head = "# What all texts of CSS say together (`crates/notation/src/web/grammars.rs`). `notation web lists` writes them from the tables of these texts, and `gen --check` compares them.\n";
+    format!("{head}\n{}", show(&[entry]))
 }
 
 #[cfg(test)]

@@ -7,7 +7,5 @@ CreateAPotentialCORSRequest: TheRequestForAFilter
 InterpolatedAsAnImage: InterpolateFilterImages
 IsSameOrigin: IsTheImagePrivate
 SerializeACSSValue: SerializeAFilterFunction
-TheComputedStyleOf: AnInstanceBelowAPrimitive
-TheDeclarationThatWinsFor: DoesAPropertyComputeToCurrentColor
 TheInkOverflowAreaOf: TheVisualContentBoxOf
 TheSumOfTwoLengths: TheSumOfTwoArguments

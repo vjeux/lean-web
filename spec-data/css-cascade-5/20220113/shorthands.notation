@@ -1,0 +1,93 @@
+# Shorthands (CSS Cascade 5, 3). A shorthand sets its longhands as if it were expanded in place. What a shorthand expands to is a List of Records `expanded declaration` { [[property]], [[value]] }, where a
+# value is ~initial~ for what was left out. Each text says it for its shorthands; what many have in common stands here, by their grammars.
+
+prose shorthand-property: Some properties are shorthand properties, meaning that they allow authors to specify the values of several properties with a single property. A shorthand property sets all of its longhand sub-properties, exactly as if expanded in place.
+
+  operation ExpandAShorthand(property, value)
+    if value is an Enum and IsACSSWideKeyword(TheNameOfAnEnum(value)) is true then return TheSameValueForAll(TheLonghandsOf(property), value)
+    return TheExpansionOfAShorthand(property, value)
+
+prose shorthand: If a shorthand is specified as one of the CSS-wide keywords, it sets all of its sub-properties to that keyword, including any that are reset-only sub-properties.
+
+  operation TheSameValueForAll(longhands, value)
+    let out = « »
+    for each name in longhands do #append(expanded declaration { [[property]]: name, [[value]]: value }, out)
+    return out
+
+prose shorthand: When values are omitted from a shorthand form, unless otherwise defined, each “missing” sub-property is assigned its initial value.
+
+  operation WithTheInitialValues(longhands, given)
+    let out = « »
+    for each name in longhands
+      let value = ~initial~
+      for each one in given
+        if one.[[property]] is name then set value = one.[[value]]
+      #append(expanded declaration { [[property]]: name, [[value]]: value }, out)
+    return out
+
+helper shorthand: four values for the sides of a box, where less than four are given: the second one stands for the fourth, and the first one for those that are missing
+
+  operation TheFourSidesOf(values)
+    let count = #listLength(values)
+    let top = values[0]
+    if count > 1 then let right = values[1] else let right = top
+    if count > 2 then let bottom = values[2] else let bottom = top
+    if count > 3 then let left = values[3] else let left = right
+    return « top, right, bottom, left »
+
+helper shorthand: two values, where the first one stands for both if it is alone
+
+  operation TheTwoValuesOf(values)
+    if #listLength(values) = 1 then return « values[0], values[0] » else return values
+
+prose shorthand: Declaring a shorthand property to be !important is equivalent to declaring all of its sub-properties to be !important.
+
+  operation TheDeclarationsOfAnExpansion(expansion, important)
+    let out = « »
+    for each one in expansion do #append(expanded declaration { [[property]]: one.[[property]], [[value]]: one.[[value]], [[important]]: important }, out)
+    return out
+
+# The all shorthand (3.2).
+
+prose all-shorthand: The all property is a shorthand that resets all CSS properties except direction and unicode-bidi. It only accepts the CSS-wide keywords. It does not reset custom properties.
+
+  operation TheLonghandsOfAll()
+    let out = « »
+    for each name in TheNamesOfAllProperties()
+      if name is not one of ("all", "direction", "unicode-bidi") and IsAShorthand(name) is false then #append(name, out)
+    return out
+
+# Other names and syntaxes (3.1).
+
+prose aliasing: When the old property's value syntax is identical to that of the new property, the two names are aliased with an operation on par with case-mapping: at parse time, the old property is converted into the new property.
+
+  operation ThePropertyWithTheName(name)
+    if StartsWith(name, "--") is true then return name
+    let property = AsciiLowercase(name)
+    let alias = TheLegacyNameAliasOf(property)
+    if alias is null then return property else return alias
+
+helper all-shorthand: the names of all properties
+
+  operation TheNamesOfAllProperties()
+    let out = « »
+    for each row in #tableRows(~css-properties~) do #append(row.[[Name]], out)
+    return out
+
+helper shorthand-property: whether a property is a shorthand: the table says of its value or its inheritance that the individual properties have it
+
+  operation IsAShorthand(property)
+    if not #isInTable(~css-properties~, "Name", property) then return false
+    if #isEmpty(TheLonghandsOf(property)) then return false else return true
+
+helper legacy-name-alias: the property that a legacy name stands for, by the texts that say so: Compatibility (3.4.1), CSS Flexible Box Layout 1 (Appendix B), CSS Fonts 4 (2.3.1), CSS Gap Decorations 1, CSS Text 3 (5.4) and CSS Basic User Interface 4 (7.2); null for any other name
+
+  operation TheLegacyNameAliasOf(name)
+    if #isInTable(~css-simple-aliases/table-1~, 1, name) then return #tableValue(~css-simple-aliases/table-1~, 1, name, 2)
+    if name is "font-stretch" then return "font-width"
+    if name is "word-wrap" then return "overflow-wrap"
+    if name is "grid-row-gap" then return "row-gap"
+    if name is "grid-column-gap" then return "column-gap"
+    if name is "grid-gap" then return "gap"
+    if name is "-webkit-appearance" then return "appearance"
+    return null

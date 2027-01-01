@@ -3,11 +3,9 @@
 # and much the rules can't see (docs/notation.md): a text without a list can stop too. `gen --check` refuses what isn't here (spec 020 FR1), and nobody writes a line in (`xtask/src/stops.rs`): `notation web lists` takes one
 # out when its step is repaired. `notation web stops <text>` says at which step each is, and what comes there.
 CorrespondsToATypographicCharacter: stops: nothing gives: [[global index]]
-DoesAStyleRuleApplyTo: stops: nothing gives: [[style sheet]]
 EvokesSpecialControls: stops: nothing gives: [[ctrlKey]]
 IsALaterCharacterOfATypographicCharacter: stops: nothing gives: [[global index]]
 IsAtTheBeginningOfALine: stops: nothing gives: [[starts a line]]
-ReachesTheHostOfAShadowTree: stops: nothing gives: [[style sheet]]
 SelectText: stops: nothing gives: [[clientX]]
 SelectText: stops: nothing gives: [[clientY]]
 TheAngleInDegreesOfTheAdvanceOf: stops: nothing gives: [[global index]]

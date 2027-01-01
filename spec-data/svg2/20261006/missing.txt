@@ -24,8 +24,6 @@ ShouldRequestBeBlockedByContentSecurityPolicy: IsAccessPrevented
 TheColorOfTheBackgroundAt: TheColorAt
 TheColorOfTheBordersAt: TheColorAt
 TheColorOfTheContentAt: TheColorAt
-TheComputedStyleOf: ACloneForAMarker, TheComputedValueOf, TheTextWithItsInlineElements
-TheDeclarationThatWinsFor: IsSetByAStyleSheet, TheBaseURLOfTheStyleSheetWith
 TheDefaultSizingAlgorithm: TheConcreteObjectOf, TheConcreteObjectSizeOf, TheSizeByTheDefaultSizingAlgorithm
 TheMediaDataOf: TheDecodedImageOf
 get NavigatorLanguage.languages: TheLanguagePreferencesOfTheUser

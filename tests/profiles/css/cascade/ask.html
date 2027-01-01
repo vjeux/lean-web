@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>Which declaration wins, and what it gives</title>
+<!-- Each case is a page of its own: rules in the document's sheet and in the one of a shadow tree that the element has, a `style` attribute and an animation. The answers have the case as their key. -->
+<body>
+<script>
+let state = 20270103;
+const random = (n) => { state = (Math.imul(state, 1103515245) + 12345) >>> 0; return (state >>> 16) % n; };
+const pick = (list) => list[random(list.length)];
+const words = ["lower-roman", "upper-roman", "decimal", "circle", "lower-alpha", "upper-alpha", "armenian", "georgian", "hebrew", "lower-greek"];
+const out = {};
+for (let n = 0; n < 420; n++) {
+  const property = pick(["padding-left", "list-style-type"]);
+  let next = random(10);
+  const fresh = () => { next++; return property === "padding-left" ? `${next}px` : words[next % 10]; };
+  const value = () => { const k = random(20); return k < 10 ? fresh() : k < 14 ? "revert-layer" : k < 16 ? "revert" : k < 17 ? "inherit" : k < 18 ? "initial" : k < 19 ? "unset" : "UNSET"; };
+  const important = () => random(3) === 0 ? " ! IMPORTANT" : "";
+  const rule = (selectors) => {
+    const own = `${pick(selectors)} { ${property}: ${value()}${important()} }`;
+    const k = random(8);
+    return k < 3 ? own : k === 3 ? `@layer a { ${own} }` : k === 4 ? `@layer b { ${own} }` : k === 5 ? `@layer a.c { ${own} }` : k === 6 ? `@layer b { @layer d { ${own} } }` : `@layer { ${own} }`;
+  };
+  const sheet = (count, selectors) => { const rules = []; if (random(5) === 0) rules.push("@layer b, a.c;"); for (let i = 0; i < count; i++) rules.push(rule(selectors)); return rules.join(" "); };
+  const outer = sheet(random(6), ["#x", ".x", "section", "section.x", "#x.x"]);
+  const inner = random(3) === 0 ? sheet(1 + random(3), [":host", ":host(.x)", ":host(#x)"]) : "";
+  const style = random(3) === 0 ? `${property}: ${value()}${important()}` : "";
+  const animation = random(6) === 0 ? fresh() : "";
+  const key = [property, outer, inner, style, animation].join(" ¦ ");
+  const parent = document.createElement("div");
+  parent.style.cssText = "padding-left: 77px; list-style-type: square";
+  const element = document.createElement("section");
+  element.id = element.className = "x";
+  element.style.cssText = style;
+  const css = document.createElement("style");
+  css.textContent = `${outer} ${animation && `@keyframes k { from, to { ${property}: ${animation} } } @layer z { #x { animation: k 1s -0.5s paused ! important } }`}`;
+  document.head.append(css);
+  parent.append(element);
+  document.body.append(parent);
+  if (inner) element.attachShadow({ mode: "open" }).innerHTML = `<style>${inner}</style><slot></slot>`;
+  out[key] = getComputedStyle(element)[property === "padding-left" ? "paddingLeft" : "listStyleType"];
+  parent.remove();
+  css.remove();
+}
+document.body.append(Object.assign(document.createElement("pre"), { id: "answers", textContent: JSON.stringify(out) }));
+</script>

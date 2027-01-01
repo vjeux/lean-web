@@ -1,0 +1,66 @@
+# Which declaration wins (CSS Cascade 5, 6 and 7.3): what is known of one, and what `revert` and `revert-layer` take away. The order of the cascade is that of CSS Cascade 6, which has scopes too
+# (`spec-data/css-cascade-6/`).
+#
+# A declared value is a Record `declared value`: [[property]] is the name of a longhand in small letters, [[value]] what its grammar gave, or the enum of a CSS-wide keyword; [[origin]] is ~user agent~, ~user~,
+# ~author presentational hint~, ~author~, ~animation~ or ~transition~; [[important]] whether it has `!important`; [[context]] how deep the tree is whose style sheet has it, 0 for that of the document;
+# [[attached]] whether it stands at the element and not in a style rule; [[layer]] the place of its cascade layer in the layer order, a greater one for a later layer; [[specificity]] a List of three numbers;
+# [[hops]] how many steps there are from the scoping root to the element, null without one; and [[order]] the place where it appears, a greater number for a later one. [[style sheet]] is the style sheet that has
+# it, or null.
+
+helper origin: what is known of a declaration in the cascade
+
+  fields declared value
+    [[property]]: String
+    [[value]]: anything
+    [[origin]]: (~user agent~ | ~user~ | ~author presentational hint~ | ~author~ | ~animation~ | ~transition~)
+    [[important]]: Boolean default false
+    [[context]]: integer default 0
+    [[attached]]: Boolean default false
+    [[layer]]: anything default ~no layer~
+    [[specificity]]: List of integers
+    [[hops]]: anything default null
+    [[order]]: integer
+    [[style sheet]]: anything default null
+
+prose cascaded-value: The cascaded value represents the result of the cascade: it is the declared value that wins the cascade (is sorted first in the output of the cascade). If the output of the cascade is an empty list, there is no cascaded value.
+
+  operation TheCascadedValueIn(output)
+    if #isEmpty(output) then return ~none~ else return output[0]
+
+# Defaulting (7).
+
+prose valdef-all-revert: If the cascaded value of a property is the revert keyword, the behavior depends on the cascade origin to which the declaration belongs:
+
+  operation TheOutputWithoutTheOriginOf(output, declared)
+    if declared.[[origin]] is ~user~ then return all one in output satisfying (one.[[origin]] is ~user agent~)
+    return all one in output satisfying (one.[[origin]] is one of (~user agent~, ~user~))
+
+prose valdef-all-revert-layer: If the cascaded value of a property is the revert-layer keyword, the cascaded value is rolled back to the layer below, so that the specified value is calculated as if no rules were specified in the current cascade layer—or between its normal and important levels in the cascade—for this property on this element.
+
+  operation TheOutputWithoutTheLayerOf(output, declared)
+    let below = « »
+    let normal = TheNormalLevelOf(declared)
+    for each one in output
+      if HasPrecedenceOver(declared, one) is true and IsInTheSameLayer(one, declared) is false then
+        if declared.[[important]] is false or IsBetweenItsLevels(one, declared, normal) is false then #append(one, below)
+    return below
+
+helper valdef-all-revert-layer: the same declared value as a normal one
+
+  operation TheNormalLevelOf(declared)
+    let normal = #copy(declared)
+    set normal.[[important]] = false
+    return normal
+
+helper valdef-all-revert-layer: whether two declared values are of one origin, context and layer, and both or none of them attached to the element
+
+  operation IsInTheSameLayer(a, b)
+    if a.[[origin]] is not b.[[origin]] or a.[[context]] is not b.[[context]] or a.[[attached]] is not b.[[attached]] then return false
+    if a.[[layer]] is b.[[layer]] then return true else return false
+
+prose valdef-all-revert-layer: For revert-layer in important element-attached styles, however, it only reverts the element-attached styles and the intervening animation origin, and not any of the intervening author-origin important rules.
+
+  operation IsBetweenItsLevels(one, declared, normal)
+    if declared.[[attached]] is true then
+      if one.[[origin]] is ~animation~ then return true else return false
+    return HasPrecedenceOver(one, normal)

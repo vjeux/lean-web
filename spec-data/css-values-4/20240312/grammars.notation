@@ -1,10 +1,14 @@
-# The grammars of all texts of CSS (`crates/notation/src/web/grammars.rs`). `notation web lists` writes them from the tables of these texts, and `gen --check` compares them.
+# What all texts of CSS say together (`crates/notation/src/web/grammars.rs`). `notation web lists` writes them from the tables of these texts, and `gen --check` compares them.
 
 data css-grammars: what matches each type and each property, by the newest text that says it
 
   table css-grammars ("Name", "Definition", "Texts")
     "'--*'" => "<declaration-value>?" => "css-variables-1"
     "'-webkit-line-clamp'" => "none | <integer [1,∞]>" => "css-overflow-4"
+    "'-webkit-text-fill-color'" => "<color>" => "compat"
+    "'-webkit-text-stroke'" => "<line-width> || <color>" => "compat"
+    "'-webkit-text-stroke-color'" => "<color>" => "compat"
+    "'-webkit-text-stroke-width'" => "<line-width>" => "compat"
     "'accent-color'" => "auto | <color>" => "css-ui-4"
     "'align-content'" => "normal | <baseline-position> | <content-distribution> | <overflow-position>? <content-position>" => "css-align-3"
     "'align-items'" => "normal | stretch | <baseline-position> | <overflow-position>? <self-position>" => "css-align-3"
@@ -657,6 +661,7 @@ data css-grammars: what matches each type and each property, by the newest text 
     "'timeline-trigger-range'" => "[ <'timeline-trigger-activation-range'> [ / <'timeline-trigger-active-range'> ]? ]#" => "animation-triggers-1"
     "'timeline-trigger-source'" => "[ none | auto | [ <dashed-ident> | <scroll()> | <view()> ]+ ]#" => "animation-triggers-1"
     "'top'" => "[ auto | <length-percentage> ] | [ <anchor()> ] | [ <anchor-size()> ]" => "css-position-3, css-anchor-position-1"
+    "'touch-action'" => "auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] || pinch-zoom ] | manipulation" => "compat"
     "'transform'" => "none | <transform-list>" => "css-transforms"
     "'transform-box'" => "content-box | border-box | fill-box | stroke-box | view-box" => "css-transforms"
     "'transform-origin'" => "[ left | center | right | top | bottom | <length-percentage> ] | [ left | center | right | <length-percentage> ] [ top | center | bottom | <length-percentage> ] <length>? | [[ center | left | right ] && [ center | top | bottom ]] <length>?" => "css-transforms"

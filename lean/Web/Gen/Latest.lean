@@ -18,6 +18,7 @@ import Web.Gen.Accname12.R20261216.Program
 import Web.Gen.AnimationTriggers1.R20261020.Program
 import Web.Gen.Av1Isobmff.R20231211.Program
 import Web.Gen.Avif.R120.Program
+import Web.Gen.Compat.R202612.Program
 import Web.Gen.Compositing.R20240321.Program
 import Web.Gen.CoreAam12.R20261216.Program
 import Web.Gen.CssAlign3.R20261008.Program
@@ -162,7 +163,9 @@ import Web.Gen.Fetch.R202612.Declared
 import Web.Gen.Url.R202608.Declared
 import Web.Gen.Encoding.R202612.Declared
 import Web.Gen.Streams.R202608.Declared
+import Web.Gen.CssCascade5.R20220113.Declared
 import Web.Gen.Geometry.R20251204.Declared
+import Web.Gen.CssCascade6.R20240906.Declared
 import Web.Gen.CssMasking.R20210805.Declared
 import Web.Gen.FilterEffects.R20181218.Declared
 import Web.Gen.MathmlCore.R20250624.Declared
@@ -202,6 +205,7 @@ def programs : List Program :=
     Web.Gen.AnimationTriggers1.R20261020.program,
     Web.Gen.Av1Isobmff.R20231211.program,
     Web.Gen.Avif.R120.program,
+    Web.Gen.Compat.R202612.program,
     Web.Gen.Compositing.R20240321.program,
     Web.Gen.CoreAam12.R20261216.program,
     Web.Gen.CssAlign3.R20261008.program,
@@ -350,7 +354,9 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.Url.R202608.Declared.declarations,
     Web.Gen.Encoding.R202612.Declared.declarations,
     Web.Gen.Streams.R202608.Declared.declarations,
+    Web.Gen.CssCascade5.R20220113.Declared.declarations,
     Web.Gen.Geometry.R20251204.Declared.declarations,
+    Web.Gen.CssCascade6.R20240906.Declared.declarations,
     Web.Gen.CssMasking.R20210805.Declared.declarations,
     Web.Gen.FilterEffects.R20181218.Declared.declarations,
     Web.Gen.MathmlCore.R20250624.Declared.declarations,
@@ -372,7 +378,9 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.Url.R202608.Declared.otherNames,
     Web.Gen.Encoding.R202612.Declared.otherNames,
     Web.Gen.Streams.R202608.Declared.otherNames,
+    Web.Gen.CssCascade5.R20220113.Declared.otherNames,
     Web.Gen.Geometry.R20251204.Declared.otherNames,
+    Web.Gen.CssCascade6.R20240906.Declared.otherNames,
     Web.Gen.CssMasking.R20210805.Declared.otherNames,
     Web.Gen.FilterEffects.R20181218.Declared.otherNames,
     Web.Gen.MathmlCore.R20250624.Declared.otherNames,
@@ -394,7 +402,9 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.Url.R202608.Declared.firstStates,
     Web.Gen.Encoding.R202612.Declared.firstStates,
     Web.Gen.Streams.R202608.Declared.firstStates,
+    Web.Gen.CssCascade5.R20220113.Declared.firstStates,
     Web.Gen.Geometry.R20251204.Declared.firstStates,
+    Web.Gen.CssCascade6.R20240906.Declared.firstStates,
     Web.Gen.CssMasking.R20210805.Declared.firstStates,
     Web.Gen.FilterEffects.R20181218.Declared.firstStates,
     Web.Gen.MathmlCore.R20250624.Declared.firstStates,

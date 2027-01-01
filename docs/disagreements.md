@@ -1273,6 +1273,14 @@ What the browsers do otherwise than the Working Draft of Mar 12 2024, in math fu
 | – | Interpolation between a length and an infinite one, which is computed as the largest one (between, `10px` to `calc(infinity * 1px)` at 0) | 0px | as the text says | as the text says | `chromium` |
 | – | A border of 2.999px is rounded down to 2px (§6.2; others) | as the text says | 3px | as the text says | `firefox` |
 
+## CSS Cascade 5 and 6
+
+What the browsers do otherwise than the Candidate Recommendation Snapshot of Jan 13 2022 and the Working Draft of Sep 6 2024. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 ran the page of `tests/profiles/css/cascade` on Jan 1 2027: 395 cases that it makes by itself, each with a style sheet, in some also one of a shadow tree, a `style` attribute and an animation. They agree on 389, and the steps give the same.
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | `revert-layer` in an important declaration of a shadow tree's `:host` takes away the declarations of its own layer (5, §7.3.5), and what wins behind it is another one of the shadow tree when it is important, and the document's else (the six cases of the suite `css`, `cascade/…`, with `:host` and `revert-layer ! IMPORTANT` in which its answer is another one) | as the text says | as the text says | takes the document's | `webkit` |
+
 ## CSS Color 4
 
 What the browsers do otherwise than the Candidate Recommendation Draft of Dec 17 2026. The same three ran `tests/profiles/svg/colors` and `colors-2` on Dec 31 2026.
