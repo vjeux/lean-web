@@ -157,7 +157,7 @@ clause prepare-the-script-element: To prepare the script element given a `script
             perform FetchAnExternalModuleScriptGraph(url, settingsObject, options, onComplete)
       in one step
         note "nothing"
-        perform TheLoadHasStarted(el)
+        note "nothing"
         note "nothing"
     if AttributeWith(el, null, "src") is null then
       let baseURL = DocumentBaseURL(el.[[node document]])
@@ -241,3 +241,38 @@ clause execute-the-script-element: To execute the script element given a `script
     if el.[[from an external file]] is true or el.[[type]] is "module" then set document.[[ignore-destructive-writes counter]] = document.[[ignore-destructive-writes counter]] - 1
     if el.[[from an external file]] is true then perform FireAnEvent("load", el, TheInterface("Event"), Record {  })
 
+
+# The members of a `script` element that do more than reflect an attribute (§4.12.1).
+
+clause dom-script-async: The `async` getter steps are:
+
+  operation get HTMLScriptElement.async(thisObject)
+    if thisObject.[[force async]] is true then return true
+    if HasContentAttribute(thisObject, "async") is true then return true
+    return false
+
+prose dom-script-text: The `text` getter steps are to return this's child text content.
+
+  operation get HTMLScriptElement.text(thisObject)
+    return ChildTextContent(thisObject)
+
+prose dom-script-text+1: The `text` setter steps are to string replace all with the given value within this.
+
+  operation set HTMLScriptElement.text(thisObject, givenValue)
+    perform StringReplaceAll(givenValue, thisObject)
+
+clause dom-script-supports: The static `supports`(_type_) method steps are:
+
+  operation static HTMLScriptElement.supports(type)
+    if type is "classic" then return true
+    if type is "module" then return true
+    if type is "importmap" then return true
+    if type is "speculationrules" then return true
+    return false
+
+clause the-script-element:dom-script-async-2: The `async` setter steps are:
+
+  operation set HTMLScriptElement.async(thisObject, givenValue)
+    set thisObject.[[force async]] = false
+    if givenValue is true then perform SetAnAttributeValue(thisObject, "async", "")
+    else perform RemoveAnAttributeByName("async", thisObject)

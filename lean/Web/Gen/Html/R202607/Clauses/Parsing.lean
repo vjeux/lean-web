@@ -24,10 +24,15 @@ def «NewHTMLParser» : Alg :=
         .set 0x02 (.field (.var n%"parser") n%"document") (.var n%"document"),
         .set 0x03 (.field (.var n%"parser") n%"script nesting level") (.lit (.math 0 1)),
         .set 0x03 (.field (.var n%"parser") n%"parser pause flag") (.lit (.bool false)),
+        .set 0x03 (.field (.var n%"parser") n%"is script-created") (.lit (.bool false)),
+        .set 0x03 (.field (.var n%"parser") n%"was made in a load event") (.lit (.bool false)),
+        .set 0x03 (.field (.var n%"parser") n%"last written is a carriage return")
+          (.lit (.bool false)),
         .set 0x04 (.field (.var n%"parser") n%"input stream") (.list []),
         .set 0x04 (.field (.var n%"parser") n%"consumed") (.lit (.math 0 1)),
         .set 0x04 (.field (.var n%"parser") n%"at the end") (.lit (.bool false)),
         .set 0x04 (.field (.var n%"parser") n%"insertion point") (.lit (.enum n%"undefined")),
+        .set 0x04 (.field (.var n%"parser") n%"places") (.list []),
         .set 0x05 (.field (.var n%"parser") n%"encoding") (.lit .null),
         .set 0x05 (.field (.var n%"parser") n%"confidence") (.lit (.enum n%"irrelevant")),
         .set 0x06 (.field (.var n%"parser") n%"state") (.lit (.enum n%"data state")),
@@ -1172,6 +1177,18 @@ def «ConsumeCharacters» : Alg :=
           (.prim .add [.field (.var n%"parser") n%"consumed", .var n%"count"]),
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
+def «APlaceInTheInputStream» : Alg :=
+  { id := n%"APlaceInTheInputStream",
+    clause := n%"insertion-point",
+    params := [{ name := n%"parser" }, { name := n%"index" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"place" (.prim .newRecord [.lit (.enum n%"place")]),
+        .set 0x02 (.field (.var n%"place") n%"index") (.var n%"index"),
+        .act 0x03 .append [.var n%"place", .field (.var n%"parser") n%"places"],
+        .return_ 0x04 (.var n%"place")] }
+
 def «JustBeforeTheNextInputCharacter» : Alg :=
   { id := n%"JustBeforeTheNextInputCharacter",
     clause := n%"insertion-point",
@@ -1180,9 +1197,14 @@ def «JustBeforeTheNextInputCharacter» : Alg :=
       [
         .let_ 0x01 n%"parser" (.call n%"TheParser" []),
         .if_ 0x02 (.is (.field (.var n%"parser") n%"reconsume") (.lit (.bool true)))
-          [.return_ 0x0200 (.prim .sub [.field (.var n%"parser") n%"consumed", .lit (.math 1 1)])]
-          [],
-        .return_ 0x03 (.field (.var n%"parser") n%"consumed")] }
+          [
+            .return_ 0x0200
+              (.call n%"APlaceInTheInputStream"
+                [
+                  .var n%"parser",
+                  .prim .sub [.field (.var n%"parser") n%"consumed", .lit (.math 1 1)]])] [],
+        .return_ 0x03
+          (.call n%"APlaceInTheInputStream" [.var n%"parser", .field (.var n%"parser") n%"consumed"])] }
 
 def «InsertIntoTheInputStream» : Alg :=
   { id := n%"InsertIntoTheInputStream",
@@ -1191,14 +1213,39 @@ def «InsertIntoTheInputStream» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"at" (.field (.var n%"parser") n%"insertion point"),
-        .forEach 0x02 n%"character" (.call n%"StringToCodePoints" [.var n%"string"])
+        .if_ 0x01 (.is (.var n%"string") (.lit (.string u%"")))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x02 n%"at" (.field (.field (.var n%"parser") n%"insertion point") n%"index"),
+        .let_ 0x03 n%"written" (.call n%"StringToCodePoints" [.var n%"string"]),
+        .let_ 0x04 n%"characters"
+          (.call n%"StringToCodePoints" [.call n%"NormalizeNewlines" [.var n%"string"]]),
+        .if_ 0x05
+          (.and
+            [
+              .is (.field (.var n%"parser") n%"last written is a carriage return")
+                (.lit (.bool true)),
+              .is (.prim .first [.var n%"written"]) (.lit (.codePoint 0x000A))])
+          [.act 0x0500 .removeFirst [.var n%"characters"]] [],
+        .if_ 0x06 (.is (.prim .last [.var n%"written"]) (.lit (.codePoint 0x000D)))
           [
-            .act 0x0201 .insertAt
-              [.field (.var n%"parser") n%"input stream", .var n%"at", .var n%"character"],
-            .set 0x0202 (.var n%"at") (.prim .add [.var n%"at", .lit (.math 1 1)])],
-        .set 0x03 (.field (.var n%"parser") n%"insertion point") (.var n%"at"),
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+            .set 0x0600 (.field (.var n%"parser") n%"last written is a carriage return")
+              (.lit (.bool true))]
+          [
+            .set 0x0600 (.field (.var n%"parser") n%"last written is a carriage return")
+              (.lit (.bool false))],
+        .forEach 0x07 n%"place" (.field (.var n%"parser") n%"places")
+          [
+            .if_ 0x0700 (.compare .ge (.field (.var n%"place") n%"index") (.var n%"at"))
+              [
+                .set 0x070000 (.field (.var n%"place") n%"index")
+                  (.prim .add
+                    [.field (.var n%"place") n%"index", .call n%"SizeOf" [.var n%"characters"]])] []],
+        .forEach 0x08 n%"character" (.var n%"characters")
+          [
+            .act 0x0801 .insertAt
+              [.var n%"character", .field (.var n%"parser") n%"input stream", .var n%"at"],
+            .set 0x0802 (.var n%"at") (.prim .add [.var n%"at", .lit (.math 1 1)])],
+        .return_ 0x09 (.lit (.enum n%"unused"))] }
 
 def «PlaceIntoTheInputStream» : Alg :=
   { id := n%"PlaceIntoTheInputStream",
@@ -1856,7 +1903,9 @@ def «CanTheTokenizerGoOn» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"parser") n%"reconsume") (.lit (.bool true)))
+        .if_ 0x01
+          (.is (.field (.var n%"parser") n%"state")
+            (.lit (.enum n%"numeric character reference end state")))
           [.return_ 0x0100 (.lit (.bool true))] [],
         .let_ 0x02 n%"end" (.call n%"SizeOf" [.field (.var n%"parser") n%"input stream"]),
         .if_ 0x03
@@ -1864,17 +1913,4571 @@ def «CanTheTokenizerGoOn» : Alg :=
             [
               .not (.is (.field (.var n%"parser") n%"insertion point") (.lit (.enum n%"undefined"))),
               .compare .gt (.field (.var n%"parser") n%"script nesting level") (.lit (.math 0 1))])
-          [.set 0x0300 (.var n%"end") (.field (.var n%"parser") n%"insertion point")] [],
-        .if_ 0x04 (.compare .lt (.field (.var n%"parser") n%"consumed") (.var n%"end"))
+          [
+            .set 0x0301 (.var n%"end")
+              (.field (.field (.var n%"parser") n%"insertion point") n%"index"),
+            .if_ 0x0302
+              (.is (.call n%"NeedsMoreCharacters" [.var n%"parser", .var n%"end"])
+                (.lit (.bool true))) [.return_ 0x030200 (.lit (.bool false))] [],
+            .if_ 0x0303
+              (.or
+                [
+                  .is (.field (.var n%"parser") n%"reconsume") (.lit (.bool true)),
+                  .compare .lt (.field (.var n%"parser") n%"consumed") (.var n%"end")])
+              [.return_ 0x030300 (.lit (.bool true))] [.return_ 0x030300 (.lit (.bool false))]] [],
+        .if_ 0x04 (.is (.field (.var n%"parser") n%"at the end") (.lit (.bool true)))
           [.return_ 0x0400 (.lit (.bool true))] [],
         .if_ 0x05
-          (.and
+          (.is (.call n%"NeedsMoreCharacters" [.var n%"parser", .var n%"end"]) (.lit (.bool true)))
+          [.return_ 0x0500 (.lit (.bool false))] [],
+        .if_ 0x06
+          (.or
             [
-              .is (.field (.var n%"parser") n%"at the end") (.lit (.bool true)),
-              .compare .ge (.field (.var n%"parser") n%"consumed")
-                (.call n%"SizeOf" [.field (.var n%"parser") n%"input stream"])])
-          [.return_ 0x0500 (.lit (.bool true))] [],
-        .return_ 0x06 (.lit (.bool false))] }
+              .is (.field (.var n%"parser") n%"reconsume") (.lit (.bool true)),
+              .compare .lt (.field (.var n%"parser") n%"consumed") (.var n%"end")])
+          [.return_ 0x0600 (.lit (.bool true))] [.return_ 0x0600 (.lit (.bool false))],
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
+
+set_option exponentiation.threshold 16777216 in
+set_option maxRecDepth 100000 in
+def «NeedsMoreCharacters» : Alg :=
+  { id := n%"NeedsMoreCharacters",
+    clause := n%"insertion-point",
+    params := [{ name := n%"parser" }, { name := n%"end" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.not
+            (.isOneOf (.field (.var n%"parser") n%"state")
+              [
+                .lit (.enum n%"markup declaration open state"),
+                .lit (.enum n%"after DOCTYPE name state"),
+                .lit (.enum n%"named character reference state")]))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .let_ 0x02 n%"start" (.field (.var n%"parser") n%"consumed"),
+        .if_ 0x03 (.is (.field (.var n%"parser") n%"reconsume") (.lit (.bool true)))
+          [.set 0x0300 (.var n%"start") (.prim .sub [.var n%"start", .lit (.math 1 1)])] [],
+        .if_ 0x04 (.compare .gt (.prim .sub [.var n%"end", .var n%"start"]) (.lit (.math 32 1)))
+          [.return_ 0x0400 (.lit (.bool false))] [],
+        .let_ 0x05 n%"found"
+          (.call n%"ConcatenationOf"
+            [
+              .prim .drop
+                [
+                  .prim .take [.field (.var n%"parser") n%"input stream", .var n%"end"],
+                  .var n%"start"]]),
+        .if_ 0x06
+          (.is (.field (.var n%"parser") n%"state") (.lit (.enum n%"markup declaration open state")))
+          [
+            .return_ 0x0600
+              (.call n%"CouldBecomeOneOf"
+                [
+                  .var n%"found",
+                  .list
+                    [.lit (.string u%"--"), .lit (.string u%"DOCTYPE"), .lit (.string u%"[CDATA[")]])]
+          [],
+        .if_ 0x07
+          (.is (.field (.var n%"parser") n%"state") (.lit (.enum n%"after DOCTYPE name state")))
+          [
+            .return_ 0x0700
+              (.call n%"CouldBecomeOneOf"
+                [.var n%"found", .list [.lit (.string u%"PUBLIC"), .lit (.string u%"SYSTEM")]])] [],
+        .if_ 0x08
+          (.exists_ n%"row"
+            (.list
+              [
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Aacute;"), .lit (.string u%"U+000C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Aacute"), .lit (.string u%"U+000C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"aacute;"), .lit (.string u%"U+000E1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"aacute"), .lit (.string u%"U+000E1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Abreve;"), .lit (.string u%"U+00102")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"abreve;"), .lit (.string u%"U+00103")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ac;"), .lit (.string u%"U+0223E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"acd;"), .lit (.string u%"U+0223F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"acE;"), .lit (.string u%"U+0223E U+00333")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Acirc;"), .lit (.string u%"U+000C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Acirc"), .lit (.string u%"U+000C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"acirc;"), .lit (.string u%"U+000E2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"acirc"), .lit (.string u%"U+000E2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"acute;"), .lit (.string u%"U+000B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"acute"), .lit (.string u%"U+000B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Acy;"), .lit (.string u%"U+00410")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"acy;"), .lit (.string u%"U+00430")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"AElig;"), .lit (.string u%"U+000C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"AElig"), .lit (.string u%"U+000C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"aelig;"), .lit (.string u%"U+000E6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"aelig"), .lit (.string u%"U+000E6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"af;"), .lit (.string u%"U+02061")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Afr;"), .lit (.string u%"U+1D504")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"afr;"), .lit (.string u%"U+1D51E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Agrave;"), .lit (.string u%"U+000C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Agrave"), .lit (.string u%"U+000C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"agrave;"), .lit (.string u%"U+000E0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"agrave"), .lit (.string u%"U+000E0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"alefsym;"), .lit (.string u%"U+02135")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"aleph;"), .lit (.string u%"U+02135")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Alpha;"), .lit (.string u%"U+00391")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"alpha;"), .lit (.string u%"U+003B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Amacr;"), .lit (.string u%"U+00100")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"amacr;"), .lit (.string u%"U+00101")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"amalg;"), .lit (.string u%"U+02A3F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"AMP;"), .lit (.string u%"U+00026")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"AMP"), .lit (.string u%"U+00026")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"amp;"), .lit (.string u%"U+00026")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"amp"), .lit (.string u%"U+00026")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"And;"), .lit (.string u%"U+02A53")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"and;"), .lit (.string u%"U+02227")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"andand;"), .lit (.string u%"U+02A55")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"andd;"), .lit (.string u%"U+02A5C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"andslope;"), .lit (.string u%"U+02A58")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"andv;"), .lit (.string u%"U+02A5A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ang;"), .lit (.string u%"U+02220")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ange;"), .lit (.string u%"U+029A4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angle;"), .lit (.string u%"U+02220")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angmsd;"), .lit (.string u%"U+02221")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angmsdaa;"), .lit (.string u%"U+029A8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angmsdab;"), .lit (.string u%"U+029A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angmsdac;"), .lit (.string u%"U+029AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angmsdad;"), .lit (.string u%"U+029AB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angmsdae;"), .lit (.string u%"U+029AC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angmsdaf;"), .lit (.string u%"U+029AD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angmsdag;"), .lit (.string u%"U+029AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angmsdah;"), .lit (.string u%"U+029AF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angrt;"), .lit (.string u%"U+0221F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angrtvb;"), .lit (.string u%"U+022BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angrtvbd;"), .lit (.string u%"U+0299D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angsph;"), .lit (.string u%"U+02222")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angst;"), .lit (.string u%"U+000C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"angzarr;"), .lit (.string u%"U+0237C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Aogon;"), .lit (.string u%"U+00104")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"aogon;"), .lit (.string u%"U+00105")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Aopf;"), .lit (.string u%"U+1D538")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"aopf;"), .lit (.string u%"U+1D552")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ap;"), .lit (.string u%"U+02248")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"apacir;"), .lit (.string u%"U+02A6F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"apE;"), .lit (.string u%"U+02A70")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ape;"), .lit (.string u%"U+0224A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"apid;"), .lit (.string u%"U+0224B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"apos;"), .lit (.string u%"U+00027")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ApplyFunction;"), .lit (.string u%"U+02061")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"approx;"), .lit (.string u%"U+02248")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"approxeq;"), .lit (.string u%"U+0224A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Aring;"), .lit (.string u%"U+000C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Aring"), .lit (.string u%"U+000C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"aring;"), .lit (.string u%"U+000E5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"aring"), .lit (.string u%"U+000E5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ascr;"), .lit (.string u%"U+1D49C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ascr;"), .lit (.string u%"U+1D4B6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Assign;"), .lit (.string u%"U+02254")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ast;"), .lit (.string u%"U+0002A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"asymp;"), .lit (.string u%"U+02248")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"asympeq;"), .lit (.string u%"U+0224D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Atilde;"), .lit (.string u%"U+000C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Atilde"), .lit (.string u%"U+000C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"atilde;"), .lit (.string u%"U+000E3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"atilde"), .lit (.string u%"U+000E3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Auml;"), .lit (.string u%"U+000C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Auml"), .lit (.string u%"U+000C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"auml;"), .lit (.string u%"U+000E4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"auml"), .lit (.string u%"U+000E4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"awconint;"), .lit (.string u%"U+02233")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"awint;"), .lit (.string u%"U+02A11")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"backcong;"), .lit (.string u%"U+0224C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"backepsilon;"), .lit (.string u%"U+003F6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"backprime;"), .lit (.string u%"U+02035")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"backsim;"), .lit (.string u%"U+0223D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"backsimeq;"), .lit (.string u%"U+022CD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Backslash;"), .lit (.string u%"U+02216")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Barv;"), .lit (.string u%"U+02AE7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"barvee;"), .lit (.string u%"U+022BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Barwed;"), .lit (.string u%"U+02306")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"barwed;"), .lit (.string u%"U+02305")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"barwedge;"), .lit (.string u%"U+02305")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bbrk;"), .lit (.string u%"U+023B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bbrktbrk;"), .lit (.string u%"U+023B6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bcong;"), .lit (.string u%"U+0224C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Bcy;"), .lit (.string u%"U+00411")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bcy;"), .lit (.string u%"U+00431")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bdquo;"), .lit (.string u%"U+0201E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"becaus;"), .lit (.string u%"U+02235")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Because;"), .lit (.string u%"U+02235")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"because;"), .lit (.string u%"U+02235")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bemptyv;"), .lit (.string u%"U+029B0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bepsi;"), .lit (.string u%"U+003F6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bernou;"), .lit (.string u%"U+0212C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Bernoullis;"), .lit (.string u%"U+0212C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Beta;"), .lit (.string u%"U+00392")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"beta;"), .lit (.string u%"U+003B2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"beth;"), .lit (.string u%"U+02136")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"between;"), .lit (.string u%"U+0226C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Bfr;"), .lit (.string u%"U+1D505")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bfr;"), .lit (.string u%"U+1D51F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigcap;"), .lit (.string u%"U+022C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigcirc;"), .lit (.string u%"U+025EF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigcup;"), .lit (.string u%"U+022C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigodot;"), .lit (.string u%"U+02A00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigoplus;"), .lit (.string u%"U+02A01")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigotimes;"), .lit (.string u%"U+02A02")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigsqcup;"), .lit (.string u%"U+02A06")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigstar;"), .lit (.string u%"U+02605")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigtriangledown;"), .lit (.string u%"U+025BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigtriangleup;"), .lit (.string u%"U+025B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"biguplus;"), .lit (.string u%"U+02A04")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigvee;"), .lit (.string u%"U+022C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bigwedge;"), .lit (.string u%"U+022C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bkarow;"), .lit (.string u%"U+0290D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blacklozenge;"), .lit (.string u%"U+029EB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blacksquare;"), .lit (.string u%"U+025AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blacktriangle;"), .lit (.string u%"U+025B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blacktriangledown;"), .lit (.string u%"U+025BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blacktriangleleft;"), .lit (.string u%"U+025C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blacktriangleright;"), .lit (.string u%"U+025B8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blank;"), .lit (.string u%"U+02423")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blk12;"), .lit (.string u%"U+02592")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blk14;"), .lit (.string u%"U+02591")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"blk34;"), .lit (.string u%"U+02593")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"block;"), .lit (.string u%"U+02588")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bne;"), .lit (.string u%"U+0003D U+020E5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bnequiv;"), .lit (.string u%"U+02261 U+020E5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bNot;"), .lit (.string u%"U+02AED")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bnot;"), .lit (.string u%"U+02310")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Bopf;"), .lit (.string u%"U+1D539")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bopf;"), .lit (.string u%"U+1D553")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bot;"), .lit (.string u%"U+022A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bottom;"), .lit (.string u%"U+022A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bowtie;"), .lit (.string u%"U+022C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxbox;"), .lit (.string u%"U+029C9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxDL;"), .lit (.string u%"U+02557")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxDl;"), .lit (.string u%"U+02556")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxdL;"), .lit (.string u%"U+02555")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxdl;"), .lit (.string u%"U+02510")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxDR;"), .lit (.string u%"U+02554")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxDr;"), .lit (.string u%"U+02553")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxdR;"), .lit (.string u%"U+02552")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxdr;"), .lit (.string u%"U+0250C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxH;"), .lit (.string u%"U+02550")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxh;"), .lit (.string u%"U+02500")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxHD;"), .lit (.string u%"U+02566")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxHd;"), .lit (.string u%"U+02564")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxhD;"), .lit (.string u%"U+02565")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxhd;"), .lit (.string u%"U+0252C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxHU;"), .lit (.string u%"U+02569")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxHu;"), .lit (.string u%"U+02567")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxhU;"), .lit (.string u%"U+02568")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxhu;"), .lit (.string u%"U+02534")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxminus;"), .lit (.string u%"U+0229F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxplus;"), .lit (.string u%"U+0229E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxtimes;"), .lit (.string u%"U+022A0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxUL;"), .lit (.string u%"U+0255D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxUl;"), .lit (.string u%"U+0255C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxuL;"), .lit (.string u%"U+0255B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxul;"), .lit (.string u%"U+02518")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxUR;"), .lit (.string u%"U+0255A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxUr;"), .lit (.string u%"U+02559")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxuR;"), .lit (.string u%"U+02558")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxur;"), .lit (.string u%"U+02514")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxV;"), .lit (.string u%"U+02551")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxv;"), .lit (.string u%"U+02502")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxVH;"), .lit (.string u%"U+0256C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxVh;"), .lit (.string u%"U+0256B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxvH;"), .lit (.string u%"U+0256A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxvh;"), .lit (.string u%"U+0253C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxVL;"), .lit (.string u%"U+02563")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxVl;"), .lit (.string u%"U+02562")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxvL;"), .lit (.string u%"U+02561")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxvl;"), .lit (.string u%"U+02524")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxVR;"), .lit (.string u%"U+02560")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxVr;"), .lit (.string u%"U+0255F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxvR;"), .lit (.string u%"U+0255E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"boxvr;"), .lit (.string u%"U+0251C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bprime;"), .lit (.string u%"U+02035")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Breve;"), .lit (.string u%"U+002D8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"breve;"), .lit (.string u%"U+002D8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"brvbar;"), .lit (.string u%"U+000A6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"brvbar"), .lit (.string u%"U+000A6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Bscr;"), .lit (.string u%"U+0212C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bscr;"), .lit (.string u%"U+1D4B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bsemi;"), .lit (.string u%"U+0204F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bsim;"), .lit (.string u%"U+0223D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bsime;"), .lit (.string u%"U+022CD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bsol;"), .lit (.string u%"U+0005C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bsolb;"), .lit (.string u%"U+029C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bsolhsub;"), .lit (.string u%"U+027C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bull;"), .lit (.string u%"U+02022")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bullet;"), .lit (.string u%"U+02022")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bump;"), .lit (.string u%"U+0224E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bumpE;"), .lit (.string u%"U+02AAE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bumpe;"), .lit (.string u%"U+0224F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Bumpeq;"), .lit (.string u%"U+0224E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"bumpeq;"), .lit (.string u%"U+0224F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cacute;"), .lit (.string u%"U+00106")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cacute;"), .lit (.string u%"U+00107")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cap;"), .lit (.string u%"U+022D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cap;"), .lit (.string u%"U+02229")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"capand;"), .lit (.string u%"U+02A44")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"capbrcup;"), .lit (.string u%"U+02A49")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"capcap;"), .lit (.string u%"U+02A4B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"capcup;"), .lit (.string u%"U+02A47")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"capdot;"), .lit (.string u%"U+02A40")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CapitalDifferentialD;"), .lit (.string u%"U+02145")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"caps;"), .lit (.string u%"U+02229 U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"caret;"), .lit (.string u%"U+02041")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"caron;"), .lit (.string u%"U+002C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cayleys;"), .lit (.string u%"U+0212D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ccaps;"), .lit (.string u%"U+02A4D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ccaron;"), .lit (.string u%"U+0010C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ccaron;"), .lit (.string u%"U+0010D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ccedil;"), .lit (.string u%"U+000C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ccedil"), .lit (.string u%"U+000C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ccedil;"), .lit (.string u%"U+000E7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ccedil"), .lit (.string u%"U+000E7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ccirc;"), .lit (.string u%"U+00108")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ccirc;"), .lit (.string u%"U+00109")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cconint;"), .lit (.string u%"U+02230")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ccups;"), .lit (.string u%"U+02A4C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ccupssm;"), .lit (.string u%"U+02A50")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cdot;"), .lit (.string u%"U+0010A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cdot;"), .lit (.string u%"U+0010B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cedil;"), .lit (.string u%"U+000B8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cedil"), .lit (.string u%"U+000B8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cedilla;"), .lit (.string u%"U+000B8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cemptyv;"), .lit (.string u%"U+029B2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cent;"), .lit (.string u%"U+000A2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cent"), .lit (.string u%"U+000A2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CenterDot;"), .lit (.string u%"U+000B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"centerdot;"), .lit (.string u%"U+000B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cfr;"), .lit (.string u%"U+0212D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cfr;"), .lit (.string u%"U+1D520")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CHcy;"), .lit (.string u%"U+00427")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"chcy;"), .lit (.string u%"U+00447")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"check;"), .lit (.string u%"U+02713")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"checkmark;"), .lit (.string u%"U+02713")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Chi;"), .lit (.string u%"U+003A7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"chi;"), .lit (.string u%"U+003C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cir;"), .lit (.string u%"U+025CB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"circ;"), .lit (.string u%"U+002C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"circeq;"), .lit (.string u%"U+02257")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"circlearrowleft;"), .lit (.string u%"U+021BA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"circlearrowright;"), .lit (.string u%"U+021BB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"circledast;"), .lit (.string u%"U+0229B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"circledcirc;"), .lit (.string u%"U+0229A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"circleddash;"), .lit (.string u%"U+0229D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CircleDot;"), .lit (.string u%"U+02299")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"circledR;"), .lit (.string u%"U+000AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"circledS;"), .lit (.string u%"U+024C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CircleMinus;"), .lit (.string u%"U+02296")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CirclePlus;"), .lit (.string u%"U+02295")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CircleTimes;"), .lit (.string u%"U+02297")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cirE;"), .lit (.string u%"U+029C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cire;"), .lit (.string u%"U+02257")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cirfnint;"), .lit (.string u%"U+02A10")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cirmid;"), .lit (.string u%"U+02AEF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cirscir;"), .lit (.string u%"U+029C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ClockwiseContourIntegral;"), .lit (.string u%"U+02232")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CloseCurlyDoubleQuote;"), .lit (.string u%"U+0201D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CloseCurlyQuote;"), .lit (.string u%"U+02019")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"clubs;"), .lit (.string u%"U+02663")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"clubsuit;"), .lit (.string u%"U+02663")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Colon;"), .lit (.string u%"U+02237")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"colon;"), .lit (.string u%"U+0003A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Colone;"), .lit (.string u%"U+02A74")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"colone;"), .lit (.string u%"U+02254")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"coloneq;"), .lit (.string u%"U+02254")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"comma;"), .lit (.string u%"U+0002C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"commat;"), .lit (.string u%"U+00040")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"comp;"), .lit (.string u%"U+02201")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"compfn;"), .lit (.string u%"U+02218")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"complement;"), .lit (.string u%"U+02201")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"complexes;"), .lit (.string u%"U+02102")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cong;"), .lit (.string u%"U+02245")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"congdot;"), .lit (.string u%"U+02A6D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Congruent;"), .lit (.string u%"U+02261")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Conint;"), .lit (.string u%"U+0222F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"conint;"), .lit (.string u%"U+0222E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ContourIntegral;"), .lit (.string u%"U+0222E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Copf;"), .lit (.string u%"U+02102")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"copf;"), .lit (.string u%"U+1D554")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"coprod;"), .lit (.string u%"U+02210")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Coproduct;"), .lit (.string u%"U+02210")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"COPY;"), .lit (.string u%"U+000A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"COPY"), .lit (.string u%"U+000A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"copy;"), .lit (.string u%"U+000A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"copy"), .lit (.string u%"U+000A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"copysr;"), .lit (.string u%"U+02117")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CounterClockwiseContourIntegral;"), .lit (.string u%"U+02233")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"crarr;"), .lit (.string u%"U+021B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cross;"), .lit (.string u%"U+02A2F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cross;"), .lit (.string u%"U+02717")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cscr;"), .lit (.string u%"U+1D49E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cscr;"), .lit (.string u%"U+1D4B8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"csub;"), .lit (.string u%"U+02ACF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"csube;"), .lit (.string u%"U+02AD1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"csup;"), .lit (.string u%"U+02AD0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"csupe;"), .lit (.string u%"U+02AD2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ctdot;"), .lit (.string u%"U+022EF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cudarrl;"), .lit (.string u%"U+02938")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cudarrr;"), .lit (.string u%"U+02935")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cuepr;"), .lit (.string u%"U+022DE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cuesc;"), .lit (.string u%"U+022DF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cularr;"), .lit (.string u%"U+021B6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cularrp;"), .lit (.string u%"U+0293D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Cup;"), .lit (.string u%"U+022D3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cup;"), .lit (.string u%"U+0222A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cupbrcap;"), .lit (.string u%"U+02A48")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"CupCap;"), .lit (.string u%"U+0224D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cupcap;"), .lit (.string u%"U+02A46")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cupcup;"), .lit (.string u%"U+02A4A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cupdot;"), .lit (.string u%"U+0228D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cupor;"), .lit (.string u%"U+02A45")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cups;"), .lit (.string u%"U+0222A U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curarr;"), .lit (.string u%"U+021B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curarrm;"), .lit (.string u%"U+0293C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curlyeqprec;"), .lit (.string u%"U+022DE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curlyeqsucc;"), .lit (.string u%"U+022DF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curlyvee;"), .lit (.string u%"U+022CE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curlywedge;"), .lit (.string u%"U+022CF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curren;"), .lit (.string u%"U+000A4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curren"), .lit (.string u%"U+000A4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curvearrowleft;"), .lit (.string u%"U+021B6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"curvearrowright;"), .lit (.string u%"U+021B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cuvee;"), .lit (.string u%"U+022CE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cuwed;"), .lit (.string u%"U+022CF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cwconint;"), .lit (.string u%"U+02232")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cwint;"), .lit (.string u%"U+02231")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"cylcty;"), .lit (.string u%"U+0232D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Dagger;"), .lit (.string u%"U+02021")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dagger;"), .lit (.string u%"U+02020")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"daleth;"), .lit (.string u%"U+02138")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Darr;"), .lit (.string u%"U+021A1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dArr;"), .lit (.string u%"U+021D3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"darr;"), .lit (.string u%"U+02193")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dash;"), .lit (.string u%"U+02010")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Dashv;"), .lit (.string u%"U+02AE4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dashv;"), .lit (.string u%"U+022A3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dbkarow;"), .lit (.string u%"U+0290F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dblac;"), .lit (.string u%"U+002DD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Dcaron;"), .lit (.string u%"U+0010E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dcaron;"), .lit (.string u%"U+0010F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Dcy;"), .lit (.string u%"U+00414")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dcy;"), .lit (.string u%"U+00434")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DD;"), .lit (.string u%"U+02145")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dd;"), .lit (.string u%"U+02146")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ddagger;"), .lit (.string u%"U+02021")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ddarr;"), .lit (.string u%"U+021CA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DDotrahd;"), .lit (.string u%"U+02911")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ddotseq;"), .lit (.string u%"U+02A77")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"deg;"), .lit (.string u%"U+000B0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"deg"), .lit (.string u%"U+000B0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Del;"), .lit (.string u%"U+02207")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Delta;"), .lit (.string u%"U+00394")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"delta;"), .lit (.string u%"U+003B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"demptyv;"), .lit (.string u%"U+029B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dfisht;"), .lit (.string u%"U+0297F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Dfr;"), .lit (.string u%"U+1D507")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dfr;"), .lit (.string u%"U+1D521")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dHar;"), .lit (.string u%"U+02965")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dharl;"), .lit (.string u%"U+021C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dharr;"), .lit (.string u%"U+021C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DiacriticalAcute;"), .lit (.string u%"U+000B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DiacriticalDot;"), .lit (.string u%"U+002D9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DiacriticalDoubleAcute;"), .lit (.string u%"U+002DD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DiacriticalGrave;"), .lit (.string u%"U+00060")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DiacriticalTilde;"), .lit (.string u%"U+002DC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"diam;"), .lit (.string u%"U+022C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Diamond;"), .lit (.string u%"U+022C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"diamond;"), .lit (.string u%"U+022C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"diamondsuit;"), .lit (.string u%"U+02666")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"diams;"), .lit (.string u%"U+02666")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"die;"), .lit (.string u%"U+000A8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DifferentialD;"), .lit (.string u%"U+02146")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"digamma;"), .lit (.string u%"U+003DD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"disin;"), .lit (.string u%"U+022F2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"div;"), .lit (.string u%"U+000F7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"divide;"), .lit (.string u%"U+000F7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"divide"), .lit (.string u%"U+000F7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"divideontimes;"), .lit (.string u%"U+022C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"divonx;"), .lit (.string u%"U+022C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DJcy;"), .lit (.string u%"U+00402")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"djcy;"), .lit (.string u%"U+00452")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dlcorn;"), .lit (.string u%"U+0231E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dlcrop;"), .lit (.string u%"U+0230D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dollar;"), .lit (.string u%"U+00024")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Dopf;"), .lit (.string u%"U+1D53B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dopf;"), .lit (.string u%"U+1D555")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Dot;"), .lit (.string u%"U+000A8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dot;"), .lit (.string u%"U+002D9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DotDot;"), .lit (.string u%"U+020DC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"doteq;"), .lit (.string u%"U+02250")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"doteqdot;"), .lit (.string u%"U+02251")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DotEqual;"), .lit (.string u%"U+02250")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dotminus;"), .lit (.string u%"U+02238")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dotplus;"), .lit (.string u%"U+02214")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dotsquare;"), .lit (.string u%"U+022A1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"doublebarwedge;"), .lit (.string u%"U+02306")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleContourIntegral;"), .lit (.string u%"U+0222F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleDot;"), .lit (.string u%"U+000A8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleDownArrow;"), .lit (.string u%"U+021D3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleLeftArrow;"), .lit (.string u%"U+021D0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleLeftRightArrow;"), .lit (.string u%"U+021D4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleLeftTee;"), .lit (.string u%"U+02AE4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleLongLeftArrow;"), .lit (.string u%"U+027F8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleLongLeftRightArrow;"), .lit (.string u%"U+027FA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleLongRightArrow;"), .lit (.string u%"U+027F9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleRightArrow;"), .lit (.string u%"U+021D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleRightTee;"), .lit (.string u%"U+022A8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleUpArrow;"), .lit (.string u%"U+021D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleUpDownArrow;"), .lit (.string u%"U+021D5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DoubleVerticalBar;"), .lit (.string u%"U+02225")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownArrow;"), .lit (.string u%"U+02193")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Downarrow;"), .lit (.string u%"U+021D3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"downarrow;"), .lit (.string u%"U+02193")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownArrowBar;"), .lit (.string u%"U+02913")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownArrowUpArrow;"), .lit (.string u%"U+021F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownBreve;"), .lit (.string u%"U+00311")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"downdownarrows;"), .lit (.string u%"U+021CA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"downharpoonleft;"), .lit (.string u%"U+021C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"downharpoonright;"), .lit (.string u%"U+021C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownLeftRightVector;"), .lit (.string u%"U+02950")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownLeftTeeVector;"), .lit (.string u%"U+0295E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownLeftVector;"), .lit (.string u%"U+021BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownLeftVectorBar;"), .lit (.string u%"U+02956")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownRightTeeVector;"), .lit (.string u%"U+0295F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownRightVector;"), .lit (.string u%"U+021C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownRightVectorBar;"), .lit (.string u%"U+02957")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownTee;"), .lit (.string u%"U+022A4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DownTeeArrow;"), .lit (.string u%"U+021A7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"drbkarow;"), .lit (.string u%"U+02910")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"drcorn;"), .lit (.string u%"U+0231F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"drcrop;"), .lit (.string u%"U+0230C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Dscr;"), .lit (.string u%"U+1D49F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dscr;"), .lit (.string u%"U+1D4B9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DScy;"), .lit (.string u%"U+00405")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dscy;"), .lit (.string u%"U+00455")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dsol;"), .lit (.string u%"U+029F6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Dstrok;"), .lit (.string u%"U+00110")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dstrok;"), .lit (.string u%"U+00111")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dtdot;"), .lit (.string u%"U+022F1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dtri;"), .lit (.string u%"U+025BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dtrif;"), .lit (.string u%"U+025BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"duarr;"), .lit (.string u%"U+021F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"duhar;"), .lit (.string u%"U+0296F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dwangle;"), .lit (.string u%"U+029A6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"DZcy;"), .lit (.string u%"U+0040F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dzcy;"), .lit (.string u%"U+0045F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"dzigrarr;"), .lit (.string u%"U+027FF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Eacute;"), .lit (.string u%"U+000C9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Eacute"), .lit (.string u%"U+000C9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eacute;"), .lit (.string u%"U+000E9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eacute"), .lit (.string u%"U+000E9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"easter;"), .lit (.string u%"U+02A6E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ecaron;"), .lit (.string u%"U+0011A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ecaron;"), .lit (.string u%"U+0011B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ecir;"), .lit (.string u%"U+02256")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ecirc;"), .lit (.string u%"U+000CA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ecirc"), .lit (.string u%"U+000CA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ecirc;"), .lit (.string u%"U+000EA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ecirc"), .lit (.string u%"U+000EA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ecolon;"), .lit (.string u%"U+02255")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ecy;"), .lit (.string u%"U+0042D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ecy;"), .lit (.string u%"U+0044D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eDDot;"), .lit (.string u%"U+02A77")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Edot;"), .lit (.string u%"U+00116")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eDot;"), .lit (.string u%"U+02251")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"edot;"), .lit (.string u%"U+00117")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ee;"), .lit (.string u%"U+02147")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"efDot;"), .lit (.string u%"U+02252")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Efr;"), .lit (.string u%"U+1D508")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"efr;"), .lit (.string u%"U+1D522")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eg;"), .lit (.string u%"U+02A9A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Egrave;"), .lit (.string u%"U+000C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Egrave"), .lit (.string u%"U+000C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"egrave;"), .lit (.string u%"U+000E8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"egrave"), .lit (.string u%"U+000E8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"egs;"), .lit (.string u%"U+02A96")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"egsdot;"), .lit (.string u%"U+02A98")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"el;"), .lit (.string u%"U+02A99")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Element;"), .lit (.string u%"U+02208")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"elinters;"), .lit (.string u%"U+023E7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ell;"), .lit (.string u%"U+02113")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"els;"), .lit (.string u%"U+02A95")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"elsdot;"), .lit (.string u%"U+02A97")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Emacr;"), .lit (.string u%"U+00112")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"emacr;"), .lit (.string u%"U+00113")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"empty;"), .lit (.string u%"U+02205")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"emptyset;"), .lit (.string u%"U+02205")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"EmptySmallSquare;"), .lit (.string u%"U+025FB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"emptyv;"), .lit (.string u%"U+02205")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"EmptyVerySmallSquare;"), .lit (.string u%"U+025AB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"emsp;"), .lit (.string u%"U+02003")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"emsp13;"), .lit (.string u%"U+02004")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"emsp14;"), .lit (.string u%"U+02005")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ENG;"), .lit (.string u%"U+0014A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eng;"), .lit (.string u%"U+0014B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ensp;"), .lit (.string u%"U+02002")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Eogon;"), .lit (.string u%"U+00118")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eogon;"), .lit (.string u%"U+00119")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Eopf;"), .lit (.string u%"U+1D53C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eopf;"), .lit (.string u%"U+1D556")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"epar;"), .lit (.string u%"U+022D5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eparsl;"), .lit (.string u%"U+029E3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eplus;"), .lit (.string u%"U+02A71")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"epsi;"), .lit (.string u%"U+003B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Epsilon;"), .lit (.string u%"U+00395")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"epsilon;"), .lit (.string u%"U+003B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"epsiv;"), .lit (.string u%"U+003F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eqcirc;"), .lit (.string u%"U+02256")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eqcolon;"), .lit (.string u%"U+02255")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eqsim;"), .lit (.string u%"U+02242")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eqslantgtr;"), .lit (.string u%"U+02A96")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eqslantless;"), .lit (.string u%"U+02A95")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Equal;"), .lit (.string u%"U+02A75")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"equals;"), .lit (.string u%"U+0003D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"EqualTilde;"), .lit (.string u%"U+02242")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"equest;"), .lit (.string u%"U+0225F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Equilibrium;"), .lit (.string u%"U+021CC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"equiv;"), .lit (.string u%"U+02261")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"equivDD;"), .lit (.string u%"U+02A78")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eqvparsl;"), .lit (.string u%"U+029E5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"erarr;"), .lit (.string u%"U+02971")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"erDot;"), .lit (.string u%"U+02253")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Escr;"), .lit (.string u%"U+02130")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"escr;"), .lit (.string u%"U+0212F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"esdot;"), .lit (.string u%"U+02250")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Esim;"), .lit (.string u%"U+02A73")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"esim;"), .lit (.string u%"U+02242")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Eta;"), .lit (.string u%"U+00397")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eta;"), .lit (.string u%"U+003B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ETH;"), .lit (.string u%"U+000D0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ETH"), .lit (.string u%"U+000D0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eth;"), .lit (.string u%"U+000F0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"eth"), .lit (.string u%"U+000F0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Euml;"), .lit (.string u%"U+000CB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Euml"), .lit (.string u%"U+000CB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"euml;"), .lit (.string u%"U+000EB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"euml"), .lit (.string u%"U+000EB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"euro;"), .lit (.string u%"U+020AC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"excl;"), .lit (.string u%"U+00021")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"exist;"), .lit (.string u%"U+02203")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Exists;"), .lit (.string u%"U+02203")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"expectation;"), .lit (.string u%"U+02130")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ExponentialE;"), .lit (.string u%"U+02147")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"exponentiale;"), .lit (.string u%"U+02147")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fallingdotseq;"), .lit (.string u%"U+02252")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Fcy;"), .lit (.string u%"U+00424")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fcy;"), .lit (.string u%"U+00444")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"female;"), .lit (.string u%"U+02640")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ffilig;"), .lit (.string u%"U+0FB03")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fflig;"), .lit (.string u%"U+0FB00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ffllig;"), .lit (.string u%"U+0FB04")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ffr;"), .lit (.string u%"U+1D509")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ffr;"), .lit (.string u%"U+1D523")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"filig;"), .lit (.string u%"U+0FB01")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"FilledSmallSquare;"), .lit (.string u%"U+025FC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"FilledVerySmallSquare;"), .lit (.string u%"U+025AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fjlig;"), .lit (.string u%"U+00066 U+0006A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"flat;"), .lit (.string u%"U+0266D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fllig;"), .lit (.string u%"U+0FB02")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fltns;"), .lit (.string u%"U+025B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fnof;"), .lit (.string u%"U+00192")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Fopf;"), .lit (.string u%"U+1D53D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fopf;"), .lit (.string u%"U+1D557")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ForAll;"), .lit (.string u%"U+02200")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"forall;"), .lit (.string u%"U+02200")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fork;"), .lit (.string u%"U+022D4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"forkv;"), .lit (.string u%"U+02AD9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Fouriertrf;"), .lit (.string u%"U+02131")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fpartint;"), .lit (.string u%"U+02A0D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac12;"), .lit (.string u%"U+000BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac12"), .lit (.string u%"U+000BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac13;"), .lit (.string u%"U+02153")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac14;"), .lit (.string u%"U+000BC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac14"), .lit (.string u%"U+000BC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac15;"), .lit (.string u%"U+02155")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac16;"), .lit (.string u%"U+02159")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac18;"), .lit (.string u%"U+0215B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac23;"), .lit (.string u%"U+02154")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac25;"), .lit (.string u%"U+02156")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac34;"), .lit (.string u%"U+000BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac34"), .lit (.string u%"U+000BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac35;"), .lit (.string u%"U+02157")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac38;"), .lit (.string u%"U+0215C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac45;"), .lit (.string u%"U+02158")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac56;"), .lit (.string u%"U+0215A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac58;"), .lit (.string u%"U+0215D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frac78;"), .lit (.string u%"U+0215E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frasl;"), .lit (.string u%"U+02044")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"frown;"), .lit (.string u%"U+02322")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Fscr;"), .lit (.string u%"U+02131")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"fscr;"), .lit (.string u%"U+1D4BB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gacute;"), .lit (.string u%"U+001F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gamma;"), .lit (.string u%"U+00393")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gamma;"), .lit (.string u%"U+003B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gammad;"), .lit (.string u%"U+003DC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gammad;"), .lit (.string u%"U+003DD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gap;"), .lit (.string u%"U+02A86")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gbreve;"), .lit (.string u%"U+0011E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gbreve;"), .lit (.string u%"U+0011F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gcedil;"), .lit (.string u%"U+00122")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gcirc;"), .lit (.string u%"U+0011C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gcirc;"), .lit (.string u%"U+0011D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gcy;"), .lit (.string u%"U+00413")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gcy;"), .lit (.string u%"U+00433")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gdot;"), .lit (.string u%"U+00120")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gdot;"), .lit (.string u%"U+00121")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gE;"), .lit (.string u%"U+02267")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ge;"), .lit (.string u%"U+02265")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gEl;"), .lit (.string u%"U+02A8C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gel;"), .lit (.string u%"U+022DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"geq;"), .lit (.string u%"U+02265")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"geqq;"), .lit (.string u%"U+02267")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"geqslant;"), .lit (.string u%"U+02A7E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ges;"), .lit (.string u%"U+02A7E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gescc;"), .lit (.string u%"U+02AA9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gesdot;"), .lit (.string u%"U+02A80")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gesdoto;"), .lit (.string u%"U+02A82")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gesdotol;"), .lit (.string u%"U+02A84")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gesl;"), .lit (.string u%"U+022DB U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gesles;"), .lit (.string u%"U+02A94")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gfr;"), .lit (.string u%"U+1D50A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gfr;"), .lit (.string u%"U+1D524")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gg;"), .lit (.string u%"U+022D9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gg;"), .lit (.string u%"U+0226B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ggg;"), .lit (.string u%"U+022D9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gimel;"), .lit (.string u%"U+02137")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GJcy;"), .lit (.string u%"U+00403")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gjcy;"), .lit (.string u%"U+00453")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gl;"), .lit (.string u%"U+02277")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gla;"), .lit (.string u%"U+02AA5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"glE;"), .lit (.string u%"U+02A92")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"glj;"), .lit (.string u%"U+02AA4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gnap;"), .lit (.string u%"U+02A8A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gnapprox;"), .lit (.string u%"U+02A8A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gnE;"), .lit (.string u%"U+02269")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gne;"), .lit (.string u%"U+02A88")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gneq;"), .lit (.string u%"U+02A88")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gneqq;"), .lit (.string u%"U+02269")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gnsim;"), .lit (.string u%"U+022E7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gopf;"), .lit (.string u%"U+1D53E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gopf;"), .lit (.string u%"U+1D558")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"grave;"), .lit (.string u%"U+00060")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GreaterEqual;"), .lit (.string u%"U+02265")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GreaterEqualLess;"), .lit (.string u%"U+022DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GreaterFullEqual;"), .lit (.string u%"U+02267")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GreaterGreater;"), .lit (.string u%"U+02AA2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GreaterLess;"), .lit (.string u%"U+02277")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GreaterSlantEqual;"), .lit (.string u%"U+02A7E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GreaterTilde;"), .lit (.string u%"U+02273")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gscr;"), .lit (.string u%"U+1D4A2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gscr;"), .lit (.string u%"U+0210A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gsim;"), .lit (.string u%"U+02273")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gsime;"), .lit (.string u%"U+02A8E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gsiml;"), .lit (.string u%"U+02A90")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GT;"), .lit (.string u%"U+0003E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"GT"), .lit (.string u%"U+0003E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Gt;"), .lit (.string u%"U+0226B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gt;"), .lit (.string u%"U+0003E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gt"), .lit (.string u%"U+0003E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtcc;"), .lit (.string u%"U+02AA7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtcir;"), .lit (.string u%"U+02A7A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtdot;"), .lit (.string u%"U+022D7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtlPar;"), .lit (.string u%"U+02995")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtquest;"), .lit (.string u%"U+02A7C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtrapprox;"), .lit (.string u%"U+02A86")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtrarr;"), .lit (.string u%"U+02978")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtrdot;"), .lit (.string u%"U+022D7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtreqless;"), .lit (.string u%"U+022DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtreqqless;"), .lit (.string u%"U+02A8C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtrless;"), .lit (.string u%"U+02277")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gtrsim;"), .lit (.string u%"U+02273")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gvertneqq;"), .lit (.string u%"U+02269 U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"gvnE;"), .lit (.string u%"U+02269 U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Hacek;"), .lit (.string u%"U+002C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hairsp;"), .lit (.string u%"U+0200A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"half;"), .lit (.string u%"U+000BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hamilt;"), .lit (.string u%"U+0210B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"HARDcy;"), .lit (.string u%"U+0042A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hardcy;"), .lit (.string u%"U+0044A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hArr;"), .lit (.string u%"U+021D4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"harr;"), .lit (.string u%"U+02194")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"harrcir;"), .lit (.string u%"U+02948")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"harrw;"), .lit (.string u%"U+021AD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Hat;"), .lit (.string u%"U+0005E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hbar;"), .lit (.string u%"U+0210F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Hcirc;"), .lit (.string u%"U+00124")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hcirc;"), .lit (.string u%"U+00125")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hearts;"), .lit (.string u%"U+02665")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"heartsuit;"), .lit (.string u%"U+02665")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hellip;"), .lit (.string u%"U+02026")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hercon;"), .lit (.string u%"U+022B9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Hfr;"), .lit (.string u%"U+0210C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hfr;"), .lit (.string u%"U+1D525")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"HilbertSpace;"), .lit (.string u%"U+0210B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hksearow;"), .lit (.string u%"U+02925")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hkswarow;"), .lit (.string u%"U+02926")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hoarr;"), .lit (.string u%"U+021FF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"homtht;"), .lit (.string u%"U+0223B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hookleftarrow;"), .lit (.string u%"U+021A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hookrightarrow;"), .lit (.string u%"U+021AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Hopf;"), .lit (.string u%"U+0210D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hopf;"), .lit (.string u%"U+1D559")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"horbar;"), .lit (.string u%"U+02015")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"HorizontalLine;"), .lit (.string u%"U+02500")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Hscr;"), .lit (.string u%"U+0210B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hscr;"), .lit (.string u%"U+1D4BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hslash;"), .lit (.string u%"U+0210F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Hstrok;"), .lit (.string u%"U+00126")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hstrok;"), .lit (.string u%"U+00127")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"HumpDownHump;"), .lit (.string u%"U+0224E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"HumpEqual;"), .lit (.string u%"U+0224F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hybull;"), .lit (.string u%"U+02043")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"hyphen;"), .lit (.string u%"U+02010")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Iacute;"), .lit (.string u%"U+000CD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Iacute"), .lit (.string u%"U+000CD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iacute;"), .lit (.string u%"U+000ED")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iacute"), .lit (.string u%"U+000ED")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ic;"), .lit (.string u%"U+02063")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Icirc;"), .lit (.string u%"U+000CE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Icirc"), .lit (.string u%"U+000CE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"icirc;"), .lit (.string u%"U+000EE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"icirc"), .lit (.string u%"U+000EE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Icy;"), .lit (.string u%"U+00418")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"icy;"), .lit (.string u%"U+00438")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Idot;"), .lit (.string u%"U+00130")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"IEcy;"), .lit (.string u%"U+00415")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iecy;"), .lit (.string u%"U+00435")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iexcl;"), .lit (.string u%"U+000A1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iexcl"), .lit (.string u%"U+000A1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iff;"), .lit (.string u%"U+021D4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ifr;"), .lit (.string u%"U+02111")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ifr;"), .lit (.string u%"U+1D526")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Igrave;"), .lit (.string u%"U+000CC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Igrave"), .lit (.string u%"U+000CC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"igrave;"), .lit (.string u%"U+000EC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"igrave"), .lit (.string u%"U+000EC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ii;"), .lit (.string u%"U+02148")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iiiint;"), .lit (.string u%"U+02A0C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iiint;"), .lit (.string u%"U+0222D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iinfin;"), .lit (.string u%"U+029DC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iiota;"), .lit (.string u%"U+02129")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"IJlig;"), .lit (.string u%"U+00132")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ijlig;"), .lit (.string u%"U+00133")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Im;"), .lit (.string u%"U+02111")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Imacr;"), .lit (.string u%"U+0012A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"imacr;"), .lit (.string u%"U+0012B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"image;"), .lit (.string u%"U+02111")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ImaginaryI;"), .lit (.string u%"U+02148")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"imagline;"), .lit (.string u%"U+02110")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"imagpart;"), .lit (.string u%"U+02111")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"imath;"), .lit (.string u%"U+00131")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"imof;"), .lit (.string u%"U+022B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"imped;"), .lit (.string u%"U+001B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Implies;"), .lit (.string u%"U+021D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"in;"), .lit (.string u%"U+02208")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"incare;"), .lit (.string u%"U+02105")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"infin;"), .lit (.string u%"U+0221E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"infintie;"), .lit (.string u%"U+029DD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"inodot;"), .lit (.string u%"U+00131")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Int;"), .lit (.string u%"U+0222C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"int;"), .lit (.string u%"U+0222B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"intcal;"), .lit (.string u%"U+022BA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"integers;"), .lit (.string u%"U+02124")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Integral;"), .lit (.string u%"U+0222B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"intercal;"), .lit (.string u%"U+022BA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Intersection;"), .lit (.string u%"U+022C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"intlarhk;"), .lit (.string u%"U+02A17")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"intprod;"), .lit (.string u%"U+02A3C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"InvisibleComma;"), .lit (.string u%"U+02063")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"InvisibleTimes;"), .lit (.string u%"U+02062")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"IOcy;"), .lit (.string u%"U+00401")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iocy;"), .lit (.string u%"U+00451")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Iogon;"), .lit (.string u%"U+0012E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iogon;"), .lit (.string u%"U+0012F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Iopf;"), .lit (.string u%"U+1D540")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iopf;"), .lit (.string u%"U+1D55A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Iota;"), .lit (.string u%"U+00399")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iota;"), .lit (.string u%"U+003B9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iprod;"), .lit (.string u%"U+02A3C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iquest;"), .lit (.string u%"U+000BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iquest"), .lit (.string u%"U+000BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Iscr;"), .lit (.string u%"U+02110")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iscr;"), .lit (.string u%"U+1D4BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"isin;"), .lit (.string u%"U+02208")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"isindot;"), .lit (.string u%"U+022F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"isinE;"), .lit (.string u%"U+022F9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"isins;"), .lit (.string u%"U+022F4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"isinsv;"), .lit (.string u%"U+022F3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"isinv;"), .lit (.string u%"U+02208")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"it;"), .lit (.string u%"U+02062")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Itilde;"), .lit (.string u%"U+00128")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"itilde;"), .lit (.string u%"U+00129")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Iukcy;"), .lit (.string u%"U+00406")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iukcy;"), .lit (.string u%"U+00456")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Iuml;"), .lit (.string u%"U+000CF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Iuml"), .lit (.string u%"U+000CF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iuml;"), .lit (.string u%"U+000EF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"iuml"), .lit (.string u%"U+000EF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Jcirc;"), .lit (.string u%"U+00134")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"jcirc;"), .lit (.string u%"U+00135")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Jcy;"), .lit (.string u%"U+00419")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"jcy;"), .lit (.string u%"U+00439")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Jfr;"), .lit (.string u%"U+1D50D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"jfr;"), .lit (.string u%"U+1D527")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"jmath;"), .lit (.string u%"U+00237")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Jopf;"), .lit (.string u%"U+1D541")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"jopf;"), .lit (.string u%"U+1D55B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Jscr;"), .lit (.string u%"U+1D4A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"jscr;"), .lit (.string u%"U+1D4BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Jsercy;"), .lit (.string u%"U+00408")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"jsercy;"), .lit (.string u%"U+00458")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Jukcy;"), .lit (.string u%"U+00404")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"jukcy;"), .lit (.string u%"U+00454")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Kappa;"), .lit (.string u%"U+0039A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"kappa;"), .lit (.string u%"U+003BA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"kappav;"), .lit (.string u%"U+003F0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Kcedil;"), .lit (.string u%"U+00136")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"kcedil;"), .lit (.string u%"U+00137")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Kcy;"), .lit (.string u%"U+0041A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"kcy;"), .lit (.string u%"U+0043A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Kfr;"), .lit (.string u%"U+1D50E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"kfr;"), .lit (.string u%"U+1D528")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"kgreen;"), .lit (.string u%"U+00138")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"KHcy;"), .lit (.string u%"U+00425")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"khcy;"), .lit (.string u%"U+00445")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"KJcy;"), .lit (.string u%"U+0040C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"kjcy;"), .lit (.string u%"U+0045C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Kopf;"), .lit (.string u%"U+1D542")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"kopf;"), .lit (.string u%"U+1D55C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Kscr;"), .lit (.string u%"U+1D4A6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"kscr;"), .lit (.string u%"U+1D4C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lAarr;"), .lit (.string u%"U+021DA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lacute;"), .lit (.string u%"U+00139")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lacute;"), .lit (.string u%"U+0013A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"laemptyv;"), .lit (.string u%"U+029B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lagran;"), .lit (.string u%"U+02112")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lambda;"), .lit (.string u%"U+0039B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lambda;"), .lit (.string u%"U+003BB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lang;"), .lit (.string u%"U+027EA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lang;"), .lit (.string u%"U+027E8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"langd;"), .lit (.string u%"U+02991")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"langle;"), .lit (.string u%"U+027E8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lap;"), .lit (.string u%"U+02A85")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Laplacetrf;"), .lit (.string u%"U+02112")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"laquo;"), .lit (.string u%"U+000AB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"laquo"), .lit (.string u%"U+000AB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Larr;"), .lit (.string u%"U+0219E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lArr;"), .lit (.string u%"U+021D0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"larr;"), .lit (.string u%"U+02190")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"larrb;"), .lit (.string u%"U+021E4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"larrbfs;"), .lit (.string u%"U+0291F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"larrfs;"), .lit (.string u%"U+0291D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"larrhk;"), .lit (.string u%"U+021A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"larrlp;"), .lit (.string u%"U+021AB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"larrpl;"), .lit (.string u%"U+02939")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"larrsim;"), .lit (.string u%"U+02973")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"larrtl;"), .lit (.string u%"U+021A2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lat;"), .lit (.string u%"U+02AAB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lAtail;"), .lit (.string u%"U+0291B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"latail;"), .lit (.string u%"U+02919")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"late;"), .lit (.string u%"U+02AAD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lates;"), .lit (.string u%"U+02AAD U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lBarr;"), .lit (.string u%"U+0290E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lbarr;"), .lit (.string u%"U+0290C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lbbrk;"), .lit (.string u%"U+02772")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lbrace;"), .lit (.string u%"U+0007B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lbrack;"), .lit (.string u%"U+0005B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lbrke;"), .lit (.string u%"U+0298B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lbrksld;"), .lit (.string u%"U+0298F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lbrkslu;"), .lit (.string u%"U+0298D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lcaron;"), .lit (.string u%"U+0013D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lcaron;"), .lit (.string u%"U+0013E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lcedil;"), .lit (.string u%"U+0013B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lcedil;"), .lit (.string u%"U+0013C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lceil;"), .lit (.string u%"U+02308")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lcub;"), .lit (.string u%"U+0007B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lcy;"), .lit (.string u%"U+0041B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lcy;"), .lit (.string u%"U+0043B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ldca;"), .lit (.string u%"U+02936")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ldquo;"), .lit (.string u%"U+0201C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ldquor;"), .lit (.string u%"U+0201E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ldrdhar;"), .lit (.string u%"U+02967")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ldrushar;"), .lit (.string u%"U+0294B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ldsh;"), .lit (.string u%"U+021B2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lE;"), .lit (.string u%"U+02266")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"le;"), .lit (.string u%"U+02264")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftAngleBracket;"), .lit (.string u%"U+027E8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftArrow;"), .lit (.string u%"U+02190")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Leftarrow;"), .lit (.string u%"U+021D0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftarrow;"), .lit (.string u%"U+02190")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftArrowBar;"), .lit (.string u%"U+021E4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftArrowRightArrow;"), .lit (.string u%"U+021C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftarrowtail;"), .lit (.string u%"U+021A2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftCeiling;"), .lit (.string u%"U+02308")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftDoubleBracket;"), .lit (.string u%"U+027E6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftDownTeeVector;"), .lit (.string u%"U+02961")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftDownVector;"), .lit (.string u%"U+021C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftDownVectorBar;"), .lit (.string u%"U+02959")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftFloor;"), .lit (.string u%"U+0230A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftharpoondown;"), .lit (.string u%"U+021BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftharpoonup;"), .lit (.string u%"U+021BC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftleftarrows;"), .lit (.string u%"U+021C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftRightArrow;"), .lit (.string u%"U+02194")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Leftrightarrow;"), .lit (.string u%"U+021D4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftrightarrow;"), .lit (.string u%"U+02194")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftrightarrows;"), .lit (.string u%"U+021C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftrightharpoons;"), .lit (.string u%"U+021CB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftrightsquigarrow;"), .lit (.string u%"U+021AD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftRightVector;"), .lit (.string u%"U+0294E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftTee;"), .lit (.string u%"U+022A3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftTeeArrow;"), .lit (.string u%"U+021A4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftTeeVector;"), .lit (.string u%"U+0295A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leftthreetimes;"), .lit (.string u%"U+022CB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftTriangle;"), .lit (.string u%"U+022B2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftTriangleBar;"), .lit (.string u%"U+029CF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftTriangleEqual;"), .lit (.string u%"U+022B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftUpDownVector;"), .lit (.string u%"U+02951")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftUpTeeVector;"), .lit (.string u%"U+02960")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftUpVector;"), .lit (.string u%"U+021BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftUpVectorBar;"), .lit (.string u%"U+02958")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftVector;"), .lit (.string u%"U+021BC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LeftVectorBar;"), .lit (.string u%"U+02952")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lEg;"), .lit (.string u%"U+02A8B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leg;"), .lit (.string u%"U+022DA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leq;"), .lit (.string u%"U+02264")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leqq;"), .lit (.string u%"U+02266")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"leqslant;"), .lit (.string u%"U+02A7D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"les;"), .lit (.string u%"U+02A7D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lescc;"), .lit (.string u%"U+02AA8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lesdot;"), .lit (.string u%"U+02A7F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lesdoto;"), .lit (.string u%"U+02A81")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lesdotor;"), .lit (.string u%"U+02A83")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lesg;"), .lit (.string u%"U+022DA U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lesges;"), .lit (.string u%"U+02A93")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lessapprox;"), .lit (.string u%"U+02A85")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lessdot;"), .lit (.string u%"U+022D6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lesseqgtr;"), .lit (.string u%"U+022DA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lesseqqgtr;"), .lit (.string u%"U+02A8B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LessEqualGreater;"), .lit (.string u%"U+022DA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LessFullEqual;"), .lit (.string u%"U+02266")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LessGreater;"), .lit (.string u%"U+02276")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lessgtr;"), .lit (.string u%"U+02276")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LessLess;"), .lit (.string u%"U+02AA1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lesssim;"), .lit (.string u%"U+02272")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LessSlantEqual;"), .lit (.string u%"U+02A7D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LessTilde;"), .lit (.string u%"U+02272")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lfisht;"), .lit (.string u%"U+0297C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lfloor;"), .lit (.string u%"U+0230A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lfr;"), .lit (.string u%"U+1D50F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lfr;"), .lit (.string u%"U+1D529")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lg;"), .lit (.string u%"U+02276")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lgE;"), .lit (.string u%"U+02A91")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lHar;"), .lit (.string u%"U+02962")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lhard;"), .lit (.string u%"U+021BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lharu;"), .lit (.string u%"U+021BC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lharul;"), .lit (.string u%"U+0296A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lhblk;"), .lit (.string u%"U+02584")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LJcy;"), .lit (.string u%"U+00409")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ljcy;"), .lit (.string u%"U+00459")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ll;"), .lit (.string u%"U+022D8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ll;"), .lit (.string u%"U+0226A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"llarr;"), .lit (.string u%"U+021C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"llcorner;"), .lit (.string u%"U+0231E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lleftarrow;"), .lit (.string u%"U+021DA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"llhard;"), .lit (.string u%"U+0296B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lltri;"), .lit (.string u%"U+025FA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lmidot;"), .lit (.string u%"U+0013F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lmidot;"), .lit (.string u%"U+00140")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lmoust;"), .lit (.string u%"U+023B0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lmoustache;"), .lit (.string u%"U+023B0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lnap;"), .lit (.string u%"U+02A89")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lnapprox;"), .lit (.string u%"U+02A89")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lnE;"), .lit (.string u%"U+02268")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lne;"), .lit (.string u%"U+02A87")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lneq;"), .lit (.string u%"U+02A87")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lneqq;"), .lit (.string u%"U+02268")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lnsim;"), .lit (.string u%"U+022E6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"loang;"), .lit (.string u%"U+027EC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"loarr;"), .lit (.string u%"U+021FD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lobrk;"), .lit (.string u%"U+027E6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LongLeftArrow;"), .lit (.string u%"U+027F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Longleftarrow;"), .lit (.string u%"U+027F8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"longleftarrow;"), .lit (.string u%"U+027F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LongLeftRightArrow;"), .lit (.string u%"U+027F7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Longleftrightarrow;"), .lit (.string u%"U+027FA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"longleftrightarrow;"), .lit (.string u%"U+027F7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"longmapsto;"), .lit (.string u%"U+027FC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LongRightArrow;"), .lit (.string u%"U+027F6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Longrightarrow;"), .lit (.string u%"U+027F9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"longrightarrow;"), .lit (.string u%"U+027F6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"looparrowleft;"), .lit (.string u%"U+021AB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"looparrowright;"), .lit (.string u%"U+021AC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lopar;"), .lit (.string u%"U+02985")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lopf;"), .lit (.string u%"U+1D543")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lopf;"), .lit (.string u%"U+1D55D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"loplus;"), .lit (.string u%"U+02A2D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lotimes;"), .lit (.string u%"U+02A34")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lowast;"), .lit (.string u%"U+02217")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lowbar;"), .lit (.string u%"U+0005F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LowerLeftArrow;"), .lit (.string u%"U+02199")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LowerRightArrow;"), .lit (.string u%"U+02198")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"loz;"), .lit (.string u%"U+025CA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lozenge;"), .lit (.string u%"U+025CA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lozf;"), .lit (.string u%"U+029EB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lpar;"), .lit (.string u%"U+00028")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lparlt;"), .lit (.string u%"U+02993")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lrarr;"), .lit (.string u%"U+021C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lrcorner;"), .lit (.string u%"U+0231F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lrhar;"), .lit (.string u%"U+021CB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lrhard;"), .lit (.string u%"U+0296D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lrm;"), .lit (.string u%"U+0200E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lrtri;"), .lit (.string u%"U+022BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lsaquo;"), .lit (.string u%"U+02039")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lscr;"), .lit (.string u%"U+02112")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lscr;"), .lit (.string u%"U+1D4C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lsh;"), .lit (.string u%"U+021B0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lsh;"), .lit (.string u%"U+021B0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lsim;"), .lit (.string u%"U+02272")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lsime;"), .lit (.string u%"U+02A8D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lsimg;"), .lit (.string u%"U+02A8F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lsqb;"), .lit (.string u%"U+0005B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lsquo;"), .lit (.string u%"U+02018")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lsquor;"), .lit (.string u%"U+0201A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lstrok;"), .lit (.string u%"U+00141")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lstrok;"), .lit (.string u%"U+00142")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LT;"), .lit (.string u%"U+0003C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"LT"), .lit (.string u%"U+0003C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Lt;"), .lit (.string u%"U+0226A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lt;"), .lit (.string u%"U+0003C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lt"), .lit (.string u%"U+0003C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltcc;"), .lit (.string u%"U+02AA6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltcir;"), .lit (.string u%"U+02A79")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltdot;"), .lit (.string u%"U+022D6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lthree;"), .lit (.string u%"U+022CB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltimes;"), .lit (.string u%"U+022C9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltlarr;"), .lit (.string u%"U+02976")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltquest;"), .lit (.string u%"U+02A7B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltri;"), .lit (.string u%"U+025C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltrie;"), .lit (.string u%"U+022B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltrif;"), .lit (.string u%"U+025C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ltrPar;"), .lit (.string u%"U+02996")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lurdshar;"), .lit (.string u%"U+0294A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"luruhar;"), .lit (.string u%"U+02966")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lvertneqq;"), .lit (.string u%"U+02268 U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"lvnE;"), .lit (.string u%"U+02268 U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"macr;"), .lit (.string u%"U+000AF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"macr"), .lit (.string u%"U+000AF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"male;"), .lit (.string u%"U+02642")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"malt;"), .lit (.string u%"U+02720")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"maltese;"), .lit (.string u%"U+02720")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Map;"), .lit (.string u%"U+02905")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"map;"), .lit (.string u%"U+021A6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mapsto;"), .lit (.string u%"U+021A6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mapstodown;"), .lit (.string u%"U+021A7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mapstoleft;"), .lit (.string u%"U+021A4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mapstoup;"), .lit (.string u%"U+021A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"marker;"), .lit (.string u%"U+025AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mcomma;"), .lit (.string u%"U+02A29")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Mcy;"), .lit (.string u%"U+0041C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mcy;"), .lit (.string u%"U+0043C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mdash;"), .lit (.string u%"U+02014")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mDDot;"), .lit (.string u%"U+0223A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"measuredangle;"), .lit (.string u%"U+02221")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"MediumSpace;"), .lit (.string u%"U+0205F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Mellintrf;"), .lit (.string u%"U+02133")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Mfr;"), .lit (.string u%"U+1D510")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mfr;"), .lit (.string u%"U+1D52A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mho;"), .lit (.string u%"U+02127")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"micro;"), .lit (.string u%"U+000B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"micro"), .lit (.string u%"U+000B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mid;"), .lit (.string u%"U+02223")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"midast;"), .lit (.string u%"U+0002A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"midcir;"), .lit (.string u%"U+02AF0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"middot;"), .lit (.string u%"U+000B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"middot"), .lit (.string u%"U+000B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"minus;"), .lit (.string u%"U+02212")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"minusb;"), .lit (.string u%"U+0229F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"minusd;"), .lit (.string u%"U+02238")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"minusdu;"), .lit (.string u%"U+02A2A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"MinusPlus;"), .lit (.string u%"U+02213")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mlcp;"), .lit (.string u%"U+02ADB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mldr;"), .lit (.string u%"U+02026")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mnplus;"), .lit (.string u%"U+02213")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"models;"), .lit (.string u%"U+022A7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Mopf;"), .lit (.string u%"U+1D544")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mopf;"), .lit (.string u%"U+1D55E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mp;"), .lit (.string u%"U+02213")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Mscr;"), .lit (.string u%"U+02133")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mscr;"), .lit (.string u%"U+1D4C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mstpos;"), .lit (.string u%"U+0223E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Mu;"), .lit (.string u%"U+0039C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mu;"), .lit (.string u%"U+003BC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"multimap;"), .lit (.string u%"U+022B8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"mumap;"), .lit (.string u%"U+022B8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nabla;"), .lit (.string u%"U+02207")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Nacute;"), .lit (.string u%"U+00143")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nacute;"), .lit (.string u%"U+00144")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nang;"), .lit (.string u%"U+02220 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nap;"), .lit (.string u%"U+02249")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"napE;"), .lit (.string u%"U+02A70 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"napid;"), .lit (.string u%"U+0224B U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"napos;"), .lit (.string u%"U+00149")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"napprox;"), .lit (.string u%"U+02249")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"natur;"), .lit (.string u%"U+0266E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"natural;"), .lit (.string u%"U+0266E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"naturals;"), .lit (.string u%"U+02115")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nbsp;"), .lit (.string u%"U+000A0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nbsp"), .lit (.string u%"U+000A0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nbump;"), .lit (.string u%"U+0224E U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nbumpe;"), .lit (.string u%"U+0224F U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ncap;"), .lit (.string u%"U+02A43")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ncaron;"), .lit (.string u%"U+00147")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ncaron;"), .lit (.string u%"U+00148")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ncedil;"), .lit (.string u%"U+00145")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ncedil;"), .lit (.string u%"U+00146")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ncong;"), .lit (.string u%"U+02247")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ncongdot;"), .lit (.string u%"U+02A6D U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ncup;"), .lit (.string u%"U+02A42")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ncy;"), .lit (.string u%"U+0041D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ncy;"), .lit (.string u%"U+0043D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ndash;"), .lit (.string u%"U+02013")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ne;"), .lit (.string u%"U+02260")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nearhk;"), .lit (.string u%"U+02924")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"neArr;"), .lit (.string u%"U+021D7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nearr;"), .lit (.string u%"U+02197")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nearrow;"), .lit (.string u%"U+02197")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nedot;"), .lit (.string u%"U+02250 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NegativeMediumSpace;"), .lit (.string u%"U+0200B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NegativeThickSpace;"), .lit (.string u%"U+0200B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NegativeThinSpace;"), .lit (.string u%"U+0200B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NegativeVeryThinSpace;"), .lit (.string u%"U+0200B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nequiv;"), .lit (.string u%"U+02262")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nesear;"), .lit (.string u%"U+02928")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nesim;"), .lit (.string u%"U+02242 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NestedGreaterGreater;"), .lit (.string u%"U+0226B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NestedLessLess;"), .lit (.string u%"U+0226A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NewLine;"), .lit (.string u%"U+0000A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nexist;"), .lit (.string u%"U+02204")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nexists;"), .lit (.string u%"U+02204")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Nfr;"), .lit (.string u%"U+1D511")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nfr;"), .lit (.string u%"U+1D52B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ngE;"), .lit (.string u%"U+02267 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nge;"), .lit (.string u%"U+02271")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ngeq;"), .lit (.string u%"U+02271")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ngeqq;"), .lit (.string u%"U+02267 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ngeqslant;"), .lit (.string u%"U+02A7E U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nges;"), .lit (.string u%"U+02A7E U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nGg;"), .lit (.string u%"U+022D9 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ngsim;"), .lit (.string u%"U+02275")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nGt;"), .lit (.string u%"U+0226B U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ngt;"), .lit (.string u%"U+0226F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ngtr;"), .lit (.string u%"U+0226F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nGtv;"), .lit (.string u%"U+0226B U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nhArr;"), .lit (.string u%"U+021CE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nharr;"), .lit (.string u%"U+021AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nhpar;"), .lit (.string u%"U+02AF2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ni;"), .lit (.string u%"U+0220B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nis;"), .lit (.string u%"U+022FC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nisd;"), .lit (.string u%"U+022FA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"niv;"), .lit (.string u%"U+0220B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NJcy;"), .lit (.string u%"U+0040A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"njcy;"), .lit (.string u%"U+0045A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nlArr;"), .lit (.string u%"U+021CD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nlarr;"), .lit (.string u%"U+0219A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nldr;"), .lit (.string u%"U+02025")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nlE;"), .lit (.string u%"U+02266 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nle;"), .lit (.string u%"U+02270")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nLeftarrow;"), .lit (.string u%"U+021CD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nleftarrow;"), .lit (.string u%"U+0219A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nLeftrightarrow;"), .lit (.string u%"U+021CE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nleftrightarrow;"), .lit (.string u%"U+021AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nleq;"), .lit (.string u%"U+02270")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nleqq;"), .lit (.string u%"U+02266 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nleqslant;"), .lit (.string u%"U+02A7D U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nles;"), .lit (.string u%"U+02A7D U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nless;"), .lit (.string u%"U+0226E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nLl;"), .lit (.string u%"U+022D8 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nlsim;"), .lit (.string u%"U+02274")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nLt;"), .lit (.string u%"U+0226A U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nlt;"), .lit (.string u%"U+0226E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nltri;"), .lit (.string u%"U+022EA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nltrie;"), .lit (.string u%"U+022EC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nLtv;"), .lit (.string u%"U+0226A U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nmid;"), .lit (.string u%"U+02224")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NoBreak;"), .lit (.string u%"U+02060")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NonBreakingSpace;"), .lit (.string u%"U+000A0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Nopf;"), .lit (.string u%"U+02115")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nopf;"), .lit (.string u%"U+1D55F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Not;"), .lit (.string u%"U+02AEC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"not;"), .lit (.string u%"U+000AC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"not"), .lit (.string u%"U+000AC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotCongruent;"), .lit (.string u%"U+02262")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotCupCap;"), .lit (.string u%"U+0226D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotDoubleVerticalBar;"), .lit (.string u%"U+02226")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotElement;"), .lit (.string u%"U+02209")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotEqual;"), .lit (.string u%"U+02260")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotEqualTilde;"), .lit (.string u%"U+02242 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotExists;"), .lit (.string u%"U+02204")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotGreater;"), .lit (.string u%"U+0226F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotGreaterEqual;"), .lit (.string u%"U+02271")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotGreaterFullEqual;"), .lit (.string u%"U+02267 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotGreaterGreater;"), .lit (.string u%"U+0226B U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotGreaterLess;"), .lit (.string u%"U+02279")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotGreaterSlantEqual;"), .lit (.string u%"U+02A7E U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotGreaterTilde;"), .lit (.string u%"U+02275")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotHumpDownHump;"), .lit (.string u%"U+0224E U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotHumpEqual;"), .lit (.string u%"U+0224F U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notin;"), .lit (.string u%"U+02209")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notindot;"), .lit (.string u%"U+022F5 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notinE;"), .lit (.string u%"U+022F9 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notinva;"), .lit (.string u%"U+02209")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notinvb;"), .lit (.string u%"U+022F7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notinvc;"), .lit (.string u%"U+022F6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotLeftTriangle;"), .lit (.string u%"U+022EA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotLeftTriangleBar;"), .lit (.string u%"U+029CF U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotLeftTriangleEqual;"), .lit (.string u%"U+022EC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotLess;"), .lit (.string u%"U+0226E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotLessEqual;"), .lit (.string u%"U+02270")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotLessGreater;"), .lit (.string u%"U+02278")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotLessLess;"), .lit (.string u%"U+0226A U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotLessSlantEqual;"), .lit (.string u%"U+02A7D U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotLessTilde;"), .lit (.string u%"U+02274")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotNestedGreaterGreater;"), .lit (.string u%"U+02AA2 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotNestedLessLess;"), .lit (.string u%"U+02AA1 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notni;"), .lit (.string u%"U+0220C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notniva;"), .lit (.string u%"U+0220C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notnivb;"), .lit (.string u%"U+022FE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"notnivc;"), .lit (.string u%"U+022FD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotPrecedes;"), .lit (.string u%"U+02280")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotPrecedesEqual;"), .lit (.string u%"U+02AAF U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotPrecedesSlantEqual;"), .lit (.string u%"U+022E0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotReverseElement;"), .lit (.string u%"U+0220C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotRightTriangle;"), .lit (.string u%"U+022EB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotRightTriangleBar;"), .lit (.string u%"U+029D0 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotRightTriangleEqual;"), .lit (.string u%"U+022ED")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSquareSubset;"), .lit (.string u%"U+0228F U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSquareSubsetEqual;"), .lit (.string u%"U+022E2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSquareSuperset;"), .lit (.string u%"U+02290 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSquareSupersetEqual;"), .lit (.string u%"U+022E3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSubset;"), .lit (.string u%"U+02282 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSubsetEqual;"), .lit (.string u%"U+02288")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSucceeds;"), .lit (.string u%"U+02281")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSucceedsEqual;"), .lit (.string u%"U+02AB0 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSucceedsSlantEqual;"), .lit (.string u%"U+022E1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSucceedsTilde;"), .lit (.string u%"U+0227F U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSuperset;"), .lit (.string u%"U+02283 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotSupersetEqual;"), .lit (.string u%"U+02289")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotTilde;"), .lit (.string u%"U+02241")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotTildeEqual;"), .lit (.string u%"U+02244")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotTildeFullEqual;"), .lit (.string u%"U+02247")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotTildeTilde;"), .lit (.string u%"U+02249")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"NotVerticalBar;"), .lit (.string u%"U+02224")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"npar;"), .lit (.string u%"U+02226")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nparallel;"), .lit (.string u%"U+02226")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nparsl;"), .lit (.string u%"U+02AFD U+020E5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"npart;"), .lit (.string u%"U+02202 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"npolint;"), .lit (.string u%"U+02A14")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"npr;"), .lit (.string u%"U+02280")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nprcue;"), .lit (.string u%"U+022E0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"npre;"), .lit (.string u%"U+02AAF U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nprec;"), .lit (.string u%"U+02280")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"npreceq;"), .lit (.string u%"U+02AAF U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nrArr;"), .lit (.string u%"U+021CF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nrarr;"), .lit (.string u%"U+0219B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nrarrc;"), .lit (.string u%"U+02933 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nrarrw;"), .lit (.string u%"U+0219D U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nRightarrow;"), .lit (.string u%"U+021CF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nrightarrow;"), .lit (.string u%"U+0219B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nrtri;"), .lit (.string u%"U+022EB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nrtrie;"), .lit (.string u%"U+022ED")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsc;"), .lit (.string u%"U+02281")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsccue;"), .lit (.string u%"U+022E1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsce;"), .lit (.string u%"U+02AB0 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Nscr;"), .lit (.string u%"U+1D4A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nscr;"), .lit (.string u%"U+1D4C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nshortmid;"), .lit (.string u%"U+02224")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nshortparallel;"), .lit (.string u%"U+02226")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsim;"), .lit (.string u%"U+02241")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsime;"), .lit (.string u%"U+02244")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsimeq;"), .lit (.string u%"U+02244")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsmid;"), .lit (.string u%"U+02224")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nspar;"), .lit (.string u%"U+02226")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsqsube;"), .lit (.string u%"U+022E2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsqsupe;"), .lit (.string u%"U+022E3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsub;"), .lit (.string u%"U+02284")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsubE;"), .lit (.string u%"U+02AC5 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsube;"), .lit (.string u%"U+02288")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsubset;"), .lit (.string u%"U+02282 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsubseteq;"), .lit (.string u%"U+02288")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsubseteqq;"), .lit (.string u%"U+02AC5 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsucc;"), .lit (.string u%"U+02281")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsucceq;"), .lit (.string u%"U+02AB0 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsup;"), .lit (.string u%"U+02285")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsupE;"), .lit (.string u%"U+02AC6 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsupe;"), .lit (.string u%"U+02289")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsupset;"), .lit (.string u%"U+02283 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsupseteq;"), .lit (.string u%"U+02289")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nsupseteqq;"), .lit (.string u%"U+02AC6 U+00338")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ntgl;"), .lit (.string u%"U+02279")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ntilde;"), .lit (.string u%"U+000D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ntilde"), .lit (.string u%"U+000D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ntilde;"), .lit (.string u%"U+000F1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ntilde"), .lit (.string u%"U+000F1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ntlg;"), .lit (.string u%"U+02278")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ntriangleleft;"), .lit (.string u%"U+022EA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ntrianglelefteq;"), .lit (.string u%"U+022EC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ntriangleright;"), .lit (.string u%"U+022EB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ntrianglerighteq;"), .lit (.string u%"U+022ED")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Nu;"), .lit (.string u%"U+0039D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nu;"), .lit (.string u%"U+003BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"num;"), .lit (.string u%"U+00023")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"numero;"), .lit (.string u%"U+02116")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"numsp;"), .lit (.string u%"U+02007")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvap;"), .lit (.string u%"U+0224D U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nVDash;"), .lit (.string u%"U+022AF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nVdash;"), .lit (.string u%"U+022AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvDash;"), .lit (.string u%"U+022AD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvdash;"), .lit (.string u%"U+022AC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvge;"), .lit (.string u%"U+02265 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvgt;"), .lit (.string u%"U+0003E U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvHarr;"), .lit (.string u%"U+02904")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvinfin;"), .lit (.string u%"U+029DE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvlArr;"), .lit (.string u%"U+02902")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvle;"), .lit (.string u%"U+02264 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvlt;"), .lit (.string u%"U+0003C U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvltrie;"), .lit (.string u%"U+022B4 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvrArr;"), .lit (.string u%"U+02903")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvrtrie;"), .lit (.string u%"U+022B5 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nvsim;"), .lit (.string u%"U+0223C U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nwarhk;"), .lit (.string u%"U+02923")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nwArr;"), .lit (.string u%"U+021D6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nwarr;"), .lit (.string u%"U+02196")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nwarrow;"), .lit (.string u%"U+02196")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"nwnear;"), .lit (.string u%"U+02927")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Oacute;"), .lit (.string u%"U+000D3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Oacute"), .lit (.string u%"U+000D3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oacute;"), .lit (.string u%"U+000F3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oacute"), .lit (.string u%"U+000F3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oast;"), .lit (.string u%"U+0229B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ocir;"), .lit (.string u%"U+0229A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ocirc;"), .lit (.string u%"U+000D4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ocirc"), .lit (.string u%"U+000D4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ocirc;"), .lit (.string u%"U+000F4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ocirc"), .lit (.string u%"U+000F4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ocy;"), .lit (.string u%"U+0041E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ocy;"), .lit (.string u%"U+0043E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"odash;"), .lit (.string u%"U+0229D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Odblac;"), .lit (.string u%"U+00150")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"odblac;"), .lit (.string u%"U+00151")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"odiv;"), .lit (.string u%"U+02A38")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"odot;"), .lit (.string u%"U+02299")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"odsold;"), .lit (.string u%"U+029BC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"OElig;"), .lit (.string u%"U+00152")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oelig;"), .lit (.string u%"U+00153")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ofcir;"), .lit (.string u%"U+029BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ofr;"), .lit (.string u%"U+1D512")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ofr;"), .lit (.string u%"U+1D52C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ogon;"), .lit (.string u%"U+002DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ograve;"), .lit (.string u%"U+000D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ograve"), .lit (.string u%"U+000D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ograve;"), .lit (.string u%"U+000F2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ograve"), .lit (.string u%"U+000F2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ogt;"), .lit (.string u%"U+029C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ohbar;"), .lit (.string u%"U+029B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ohm;"), .lit (.string u%"U+003A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oint;"), .lit (.string u%"U+0222E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"olarr;"), .lit (.string u%"U+021BA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"olcir;"), .lit (.string u%"U+029BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"olcross;"), .lit (.string u%"U+029BB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oline;"), .lit (.string u%"U+0203E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"olt;"), .lit (.string u%"U+029C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Omacr;"), .lit (.string u%"U+0014C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"omacr;"), .lit (.string u%"U+0014D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Omega;"), .lit (.string u%"U+003A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"omega;"), .lit (.string u%"U+003C9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Omicron;"), .lit (.string u%"U+0039F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"omicron;"), .lit (.string u%"U+003BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"omid;"), .lit (.string u%"U+029B6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ominus;"), .lit (.string u%"U+02296")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Oopf;"), .lit (.string u%"U+1D546")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oopf;"), .lit (.string u%"U+1D560")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"opar;"), .lit (.string u%"U+029B7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"OpenCurlyDoubleQuote;"), .lit (.string u%"U+0201C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"OpenCurlyQuote;"), .lit (.string u%"U+02018")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"operp;"), .lit (.string u%"U+029B9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oplus;"), .lit (.string u%"U+02295")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Or;"), .lit (.string u%"U+02A54")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"or;"), .lit (.string u%"U+02228")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"orarr;"), .lit (.string u%"U+021BB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ord;"), .lit (.string u%"U+02A5D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"order;"), .lit (.string u%"U+02134")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"orderof;"), .lit (.string u%"U+02134")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ordf;"), .lit (.string u%"U+000AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ordf"), .lit (.string u%"U+000AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ordm;"), .lit (.string u%"U+000BA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ordm"), .lit (.string u%"U+000BA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"origof;"), .lit (.string u%"U+022B6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oror;"), .lit (.string u%"U+02A56")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"orslope;"), .lit (.string u%"U+02A57")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"orv;"), .lit (.string u%"U+02A5B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oS;"), .lit (.string u%"U+024C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Oscr;"), .lit (.string u%"U+1D4AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oscr;"), .lit (.string u%"U+02134")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Oslash;"), .lit (.string u%"U+000D8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Oslash"), .lit (.string u%"U+000D8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oslash;"), .lit (.string u%"U+000F8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"oslash"), .lit (.string u%"U+000F8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"osol;"), .lit (.string u%"U+02298")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Otilde;"), .lit (.string u%"U+000D5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Otilde"), .lit (.string u%"U+000D5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"otilde;"), .lit (.string u%"U+000F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"otilde"), .lit (.string u%"U+000F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Otimes;"), .lit (.string u%"U+02A37")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"otimes;"), .lit (.string u%"U+02297")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"otimesas;"), .lit (.string u%"U+02A36")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ouml;"), .lit (.string u%"U+000D6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ouml"), .lit (.string u%"U+000D6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ouml;"), .lit (.string u%"U+000F6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ouml"), .lit (.string u%"U+000F6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ovbar;"), .lit (.string u%"U+0233D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"OverBar;"), .lit (.string u%"U+0203E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"OverBrace;"), .lit (.string u%"U+023DE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"OverBracket;"), .lit (.string u%"U+023B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"OverParenthesis;"), .lit (.string u%"U+023DC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"par;"), .lit (.string u%"U+02225")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"para;"), .lit (.string u%"U+000B6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"para"), .lit (.string u%"U+000B6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"parallel;"), .lit (.string u%"U+02225")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"parsim;"), .lit (.string u%"U+02AF3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"parsl;"), .lit (.string u%"U+02AFD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"part;"), .lit (.string u%"U+02202")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"PartialD;"), .lit (.string u%"U+02202")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Pcy;"), .lit (.string u%"U+0041F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pcy;"), .lit (.string u%"U+0043F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"percnt;"), .lit (.string u%"U+00025")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"period;"), .lit (.string u%"U+0002E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"permil;"), .lit (.string u%"U+02030")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"perp;"), .lit (.string u%"U+022A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pertenk;"), .lit (.string u%"U+02031")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Pfr;"), .lit (.string u%"U+1D513")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pfr;"), .lit (.string u%"U+1D52D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Phi;"), .lit (.string u%"U+003A6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"phi;"), .lit (.string u%"U+003C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"phiv;"), .lit (.string u%"U+003D5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"phmmat;"), .lit (.string u%"U+02133")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"phone;"), .lit (.string u%"U+0260E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Pi;"), .lit (.string u%"U+003A0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pi;"), .lit (.string u%"U+003C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pitchfork;"), .lit (.string u%"U+022D4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"piv;"), .lit (.string u%"U+003D6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"planck;"), .lit (.string u%"U+0210F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"planckh;"), .lit (.string u%"U+0210E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plankv;"), .lit (.string u%"U+0210F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plus;"), .lit (.string u%"U+0002B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plusacir;"), .lit (.string u%"U+02A23")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plusb;"), .lit (.string u%"U+0229E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pluscir;"), .lit (.string u%"U+02A22")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plusdo;"), .lit (.string u%"U+02214")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plusdu;"), .lit (.string u%"U+02A25")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pluse;"), .lit (.string u%"U+02A72")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"PlusMinus;"), .lit (.string u%"U+000B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plusmn;"), .lit (.string u%"U+000B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plusmn"), .lit (.string u%"U+000B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plussim;"), .lit (.string u%"U+02A26")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"plustwo;"), .lit (.string u%"U+02A27")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pm;"), .lit (.string u%"U+000B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Poincareplane;"), .lit (.string u%"U+0210C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pointint;"), .lit (.string u%"U+02A15")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Popf;"), .lit (.string u%"U+02119")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"popf;"), .lit (.string u%"U+1D561")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pound;"), .lit (.string u%"U+000A3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pound"), .lit (.string u%"U+000A3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Pr;"), .lit (.string u%"U+02ABB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pr;"), .lit (.string u%"U+0227A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prap;"), .lit (.string u%"U+02AB7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prcue;"), .lit (.string u%"U+0227C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prE;"), .lit (.string u%"U+02AB3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pre;"), .lit (.string u%"U+02AAF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prec;"), .lit (.string u%"U+0227A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"precapprox;"), .lit (.string u%"U+02AB7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"preccurlyeq;"), .lit (.string u%"U+0227C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Precedes;"), .lit (.string u%"U+0227A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"PrecedesEqual;"), .lit (.string u%"U+02AAF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"PrecedesSlantEqual;"), .lit (.string u%"U+0227C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"PrecedesTilde;"), .lit (.string u%"U+0227E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"preceq;"), .lit (.string u%"U+02AAF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"precnapprox;"), .lit (.string u%"U+02AB9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"precneqq;"), .lit (.string u%"U+02AB5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"precnsim;"), .lit (.string u%"U+022E8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"precsim;"), .lit (.string u%"U+0227E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Prime;"), .lit (.string u%"U+02033")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prime;"), .lit (.string u%"U+02032")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"primes;"), .lit (.string u%"U+02119")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prnap;"), .lit (.string u%"U+02AB9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prnE;"), .lit (.string u%"U+02AB5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prnsim;"), .lit (.string u%"U+022E8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prod;"), .lit (.string u%"U+0220F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Product;"), .lit (.string u%"U+0220F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"profalar;"), .lit (.string u%"U+0232E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"profline;"), .lit (.string u%"U+02312")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"profsurf;"), .lit (.string u%"U+02313")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prop;"), .lit (.string u%"U+0221D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Proportion;"), .lit (.string u%"U+02237")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Proportional;"), .lit (.string u%"U+0221D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"propto;"), .lit (.string u%"U+0221D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prsim;"), .lit (.string u%"U+0227E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"prurel;"), .lit (.string u%"U+022B0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Pscr;"), .lit (.string u%"U+1D4AB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"pscr;"), .lit (.string u%"U+1D4C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Psi;"), .lit (.string u%"U+003A8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"psi;"), .lit (.string u%"U+003C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"puncsp;"), .lit (.string u%"U+02008")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Qfr;"), .lit (.string u%"U+1D514")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"qfr;"), .lit (.string u%"U+1D52E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"qint;"), .lit (.string u%"U+02A0C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Qopf;"), .lit (.string u%"U+0211A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"qopf;"), .lit (.string u%"U+1D562")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"qprime;"), .lit (.string u%"U+02057")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Qscr;"), .lit (.string u%"U+1D4AC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"qscr;"), .lit (.string u%"U+1D4C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"quaternions;"), .lit (.string u%"U+0210D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"quatint;"), .lit (.string u%"U+02A16")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"quest;"), .lit (.string u%"U+0003F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"questeq;"), .lit (.string u%"U+0225F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"QUOT;"), .lit (.string u%"U+00022")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"QUOT"), .lit (.string u%"U+00022")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"quot;"), .lit (.string u%"U+00022")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"quot"), .lit (.string u%"U+00022")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rAarr;"), .lit (.string u%"U+021DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"race;"), .lit (.string u%"U+0223D U+00331")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Racute;"), .lit (.string u%"U+00154")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"racute;"), .lit (.string u%"U+00155")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"radic;"), .lit (.string u%"U+0221A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"raemptyv;"), .lit (.string u%"U+029B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rang;"), .lit (.string u%"U+027EB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rang;"), .lit (.string u%"U+027E9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rangd;"), .lit (.string u%"U+02992")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"range;"), .lit (.string u%"U+029A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rangle;"), .lit (.string u%"U+027E9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"raquo;"), .lit (.string u%"U+000BB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"raquo"), .lit (.string u%"U+000BB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rarr;"), .lit (.string u%"U+021A0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rArr;"), .lit (.string u%"U+021D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarr;"), .lit (.string u%"U+02192")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrap;"), .lit (.string u%"U+02975")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrb;"), .lit (.string u%"U+021E5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrbfs;"), .lit (.string u%"U+02920")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrc;"), .lit (.string u%"U+02933")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrfs;"), .lit (.string u%"U+0291E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrhk;"), .lit (.string u%"U+021AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrlp;"), .lit (.string u%"U+021AC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrpl;"), .lit (.string u%"U+02945")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrsim;"), .lit (.string u%"U+02974")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rarrtl;"), .lit (.string u%"U+02916")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrtl;"), .lit (.string u%"U+021A3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rarrw;"), .lit (.string u%"U+0219D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rAtail;"), .lit (.string u%"U+0291C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ratail;"), .lit (.string u%"U+0291A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ratio;"), .lit (.string u%"U+02236")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rationals;"), .lit (.string u%"U+0211A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RBarr;"), .lit (.string u%"U+02910")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rBarr;"), .lit (.string u%"U+0290F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rbarr;"), .lit (.string u%"U+0290D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rbbrk;"), .lit (.string u%"U+02773")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rbrace;"), .lit (.string u%"U+0007D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rbrack;"), .lit (.string u%"U+0005D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rbrke;"), .lit (.string u%"U+0298C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rbrksld;"), .lit (.string u%"U+0298E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rbrkslu;"), .lit (.string u%"U+02990")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rcaron;"), .lit (.string u%"U+00158")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rcaron;"), .lit (.string u%"U+00159")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rcedil;"), .lit (.string u%"U+00156")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rcedil;"), .lit (.string u%"U+00157")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rceil;"), .lit (.string u%"U+02309")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rcub;"), .lit (.string u%"U+0007D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rcy;"), .lit (.string u%"U+00420")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rcy;"), .lit (.string u%"U+00440")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rdca;"), .lit (.string u%"U+02937")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rdldhar;"), .lit (.string u%"U+02969")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rdquo;"), .lit (.string u%"U+0201D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rdquor;"), .lit (.string u%"U+0201D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rdsh;"), .lit (.string u%"U+021B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Re;"), .lit (.string u%"U+0211C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"real;"), .lit (.string u%"U+0211C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"realine;"), .lit (.string u%"U+0211B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"realpart;"), .lit (.string u%"U+0211C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"reals;"), .lit (.string u%"U+0211D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rect;"), .lit (.string u%"U+025AD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"REG;"), .lit (.string u%"U+000AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"REG"), .lit (.string u%"U+000AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"reg;"), .lit (.string u%"U+000AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"reg"), .lit (.string u%"U+000AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ReverseElement;"), .lit (.string u%"U+0220B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ReverseEquilibrium;"), .lit (.string u%"U+021CB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ReverseUpEquilibrium;"), .lit (.string u%"U+0296F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rfisht;"), .lit (.string u%"U+0297D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rfloor;"), .lit (.string u%"U+0230B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rfr;"), .lit (.string u%"U+0211C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rfr;"), .lit (.string u%"U+1D52F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rHar;"), .lit (.string u%"U+02964")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rhard;"), .lit (.string u%"U+021C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rharu;"), .lit (.string u%"U+021C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rharul;"), .lit (.string u%"U+0296C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rho;"), .lit (.string u%"U+003A1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rho;"), .lit (.string u%"U+003C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rhov;"), .lit (.string u%"U+003F1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightAngleBracket;"), .lit (.string u%"U+027E9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightArrow;"), .lit (.string u%"U+02192")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rightarrow;"), .lit (.string u%"U+021D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rightarrow;"), .lit (.string u%"U+02192")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightArrowBar;"), .lit (.string u%"U+021E5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightArrowLeftArrow;"), .lit (.string u%"U+021C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rightarrowtail;"), .lit (.string u%"U+021A3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightCeiling;"), .lit (.string u%"U+02309")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightDoubleBracket;"), .lit (.string u%"U+027E7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightDownTeeVector;"), .lit (.string u%"U+0295D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightDownVector;"), .lit (.string u%"U+021C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightDownVectorBar;"), .lit (.string u%"U+02955")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightFloor;"), .lit (.string u%"U+0230B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rightharpoondown;"), .lit (.string u%"U+021C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rightharpoonup;"), .lit (.string u%"U+021C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rightleftarrows;"), .lit (.string u%"U+021C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rightleftharpoons;"), .lit (.string u%"U+021CC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rightrightarrows;"), .lit (.string u%"U+021C9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rightsquigarrow;"), .lit (.string u%"U+0219D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightTee;"), .lit (.string u%"U+022A2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightTeeArrow;"), .lit (.string u%"U+021A6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightTeeVector;"), .lit (.string u%"U+0295B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rightthreetimes;"), .lit (.string u%"U+022CC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightTriangle;"), .lit (.string u%"U+022B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightTriangleBar;"), .lit (.string u%"U+029D0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightTriangleEqual;"), .lit (.string u%"U+022B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightUpDownVector;"), .lit (.string u%"U+0294F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightUpTeeVector;"), .lit (.string u%"U+0295C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightUpVector;"), .lit (.string u%"U+021BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightUpVectorBar;"), .lit (.string u%"U+02954")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightVector;"), .lit (.string u%"U+021C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RightVectorBar;"), .lit (.string u%"U+02953")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ring;"), .lit (.string u%"U+002DA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"risingdotseq;"), .lit (.string u%"U+02253")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rlarr;"), .lit (.string u%"U+021C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rlhar;"), .lit (.string u%"U+021CC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rlm;"), .lit (.string u%"U+0200F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rmoust;"), .lit (.string u%"U+023B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rmoustache;"), .lit (.string u%"U+023B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rnmid;"), .lit (.string u%"U+02AEE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"roang;"), .lit (.string u%"U+027ED")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"roarr;"), .lit (.string u%"U+021FE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"robrk;"), .lit (.string u%"U+027E7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ropar;"), .lit (.string u%"U+02986")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ropf;"), .lit (.string u%"U+0211D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ropf;"), .lit (.string u%"U+1D563")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"roplus;"), .lit (.string u%"U+02A2E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rotimes;"), .lit (.string u%"U+02A35")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RoundImplies;"), .lit (.string u%"U+02970")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rpar;"), .lit (.string u%"U+00029")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rpargt;"), .lit (.string u%"U+02994")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rppolint;"), .lit (.string u%"U+02A12")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rrarr;"), .lit (.string u%"U+021C9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rrightarrow;"), .lit (.string u%"U+021DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rsaquo;"), .lit (.string u%"U+0203A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rscr;"), .lit (.string u%"U+0211B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rscr;"), .lit (.string u%"U+1D4C7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Rsh;"), .lit (.string u%"U+021B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rsh;"), .lit (.string u%"U+021B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rsqb;"), .lit (.string u%"U+0005D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rsquo;"), .lit (.string u%"U+02019")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rsquor;"), .lit (.string u%"U+02019")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rthree;"), .lit (.string u%"U+022CC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rtimes;"), .lit (.string u%"U+022CA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rtri;"), .lit (.string u%"U+025B9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rtrie;"), .lit (.string u%"U+022B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rtrif;"), .lit (.string u%"U+025B8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rtriltri;"), .lit (.string u%"U+029CE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"RuleDelayed;"), .lit (.string u%"U+029F4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ruluhar;"), .lit (.string u%"U+02968")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"rx;"), .lit (.string u%"U+0211E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sacute;"), .lit (.string u%"U+0015A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sacute;"), .lit (.string u%"U+0015B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sbquo;"), .lit (.string u%"U+0201A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sc;"), .lit (.string u%"U+02ABC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sc;"), .lit (.string u%"U+0227B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scap;"), .lit (.string u%"U+02AB8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Scaron;"), .lit (.string u%"U+00160")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scaron;"), .lit (.string u%"U+00161")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sccue;"), .lit (.string u%"U+0227D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scE;"), .lit (.string u%"U+02AB4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sce;"), .lit (.string u%"U+02AB0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Scedil;"), .lit (.string u%"U+0015E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scedil;"), .lit (.string u%"U+0015F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Scirc;"), .lit (.string u%"U+0015C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scirc;"), .lit (.string u%"U+0015D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scnap;"), .lit (.string u%"U+02ABA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scnE;"), .lit (.string u%"U+02AB6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scnsim;"), .lit (.string u%"U+022E9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scpolint;"), .lit (.string u%"U+02A13")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scsim;"), .lit (.string u%"U+0227F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Scy;"), .lit (.string u%"U+00421")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"scy;"), .lit (.string u%"U+00441")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sdot;"), .lit (.string u%"U+022C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sdotb;"), .lit (.string u%"U+022A1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sdote;"), .lit (.string u%"U+02A66")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"searhk;"), .lit (.string u%"U+02925")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"seArr;"), .lit (.string u%"U+021D8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"searr;"), .lit (.string u%"U+02198")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"searrow;"), .lit (.string u%"U+02198")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sect;"), .lit (.string u%"U+000A7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sect"), .lit (.string u%"U+000A7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"semi;"), .lit (.string u%"U+0003B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"seswar;"), .lit (.string u%"U+02929")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"setminus;"), .lit (.string u%"U+02216")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"setmn;"), .lit (.string u%"U+02216")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sext;"), .lit (.string u%"U+02736")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sfr;"), .lit (.string u%"U+1D516")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sfr;"), .lit (.string u%"U+1D530")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sfrown;"), .lit (.string u%"U+02322")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sharp;"), .lit (.string u%"U+0266F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SHCHcy;"), .lit (.string u%"U+00429")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"shchcy;"), .lit (.string u%"U+00449")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SHcy;"), .lit (.string u%"U+00428")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"shcy;"), .lit (.string u%"U+00448")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ShortDownArrow;"), .lit (.string u%"U+02193")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ShortLeftArrow;"), .lit (.string u%"U+02190")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"shortmid;"), .lit (.string u%"U+02223")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"shortparallel;"), .lit (.string u%"U+02225")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ShortRightArrow;"), .lit (.string u%"U+02192")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ShortUpArrow;"), .lit (.string u%"U+02191")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"shy;"), .lit (.string u%"U+000AD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"shy"), .lit (.string u%"U+000AD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sigma;"), .lit (.string u%"U+003A3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sigma;"), .lit (.string u%"U+003C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sigmaf;"), .lit (.string u%"U+003C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sigmav;"), .lit (.string u%"U+003C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sim;"), .lit (.string u%"U+0223C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"simdot;"), .lit (.string u%"U+02A6A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sime;"), .lit (.string u%"U+02243")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"simeq;"), .lit (.string u%"U+02243")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"simg;"), .lit (.string u%"U+02A9E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"simgE;"), .lit (.string u%"U+02AA0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"siml;"), .lit (.string u%"U+02A9D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"simlE;"), .lit (.string u%"U+02A9F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"simne;"), .lit (.string u%"U+02246")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"simplus;"), .lit (.string u%"U+02A24")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"simrarr;"), .lit (.string u%"U+02972")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"slarr;"), .lit (.string u%"U+02190")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SmallCircle;"), .lit (.string u%"U+02218")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"smallsetminus;"), .lit (.string u%"U+02216")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"smashp;"), .lit (.string u%"U+02A33")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"smeparsl;"), .lit (.string u%"U+029E4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"smid;"), .lit (.string u%"U+02223")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"smile;"), .lit (.string u%"U+02323")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"smt;"), .lit (.string u%"U+02AAA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"smte;"), .lit (.string u%"U+02AAC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"smtes;"), .lit (.string u%"U+02AAC U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SOFTcy;"), .lit (.string u%"U+0042C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"softcy;"), .lit (.string u%"U+0044C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sol;"), .lit (.string u%"U+0002F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"solb;"), .lit (.string u%"U+029C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"solbar;"), .lit (.string u%"U+0233F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sopf;"), .lit (.string u%"U+1D54A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sopf;"), .lit (.string u%"U+1D564")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"spades;"), .lit (.string u%"U+02660")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"spadesuit;"), .lit (.string u%"U+02660")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"spar;"), .lit (.string u%"U+02225")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqcap;"), .lit (.string u%"U+02293")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqcaps;"), .lit (.string u%"U+02293 U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqcup;"), .lit (.string u%"U+02294")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqcups;"), .lit (.string u%"U+02294 U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sqrt;"), .lit (.string u%"U+0221A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqsub;"), .lit (.string u%"U+0228F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqsube;"), .lit (.string u%"U+02291")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqsubset;"), .lit (.string u%"U+0228F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqsubseteq;"), .lit (.string u%"U+02291")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqsup;"), .lit (.string u%"U+02290")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqsupe;"), .lit (.string u%"U+02292")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqsupset;"), .lit (.string u%"U+02290")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sqsupseteq;"), .lit (.string u%"U+02292")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"squ;"), .lit (.string u%"U+025A1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Square;"), .lit (.string u%"U+025A1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"square;"), .lit (.string u%"U+025A1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SquareIntersection;"), .lit (.string u%"U+02293")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SquareSubset;"), .lit (.string u%"U+0228F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SquareSubsetEqual;"), .lit (.string u%"U+02291")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SquareSuperset;"), .lit (.string u%"U+02290")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SquareSupersetEqual;"), .lit (.string u%"U+02292")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SquareUnion;"), .lit (.string u%"U+02294")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"squarf;"), .lit (.string u%"U+025AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"squf;"), .lit (.string u%"U+025AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"srarr;"), .lit (.string u%"U+02192")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sscr;"), .lit (.string u%"U+1D4AE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sscr;"), .lit (.string u%"U+1D4C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ssetmn;"), .lit (.string u%"U+02216")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ssmile;"), .lit (.string u%"U+02323")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sstarf;"), .lit (.string u%"U+022C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Star;"), .lit (.string u%"U+022C6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"star;"), .lit (.string u%"U+02606")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"starf;"), .lit (.string u%"U+02605")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"straightepsilon;"), .lit (.string u%"U+003F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"straightphi;"), .lit (.string u%"U+003D5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"strns;"), .lit (.string u%"U+000AF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sub;"), .lit (.string u%"U+022D0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sub;"), .lit (.string u%"U+02282")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subdot;"), .lit (.string u%"U+02ABD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subE;"), .lit (.string u%"U+02AC5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sube;"), .lit (.string u%"U+02286")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subedot;"), .lit (.string u%"U+02AC3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"submult;"), .lit (.string u%"U+02AC1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subnE;"), .lit (.string u%"U+02ACB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subne;"), .lit (.string u%"U+0228A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subplus;"), .lit (.string u%"U+02ABF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subrarr;"), .lit (.string u%"U+02979")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Subset;"), .lit (.string u%"U+022D0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subset;"), .lit (.string u%"U+02282")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subseteq;"), .lit (.string u%"U+02286")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subseteqq;"), .lit (.string u%"U+02AC5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SubsetEqual;"), .lit (.string u%"U+02286")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subsetneq;"), .lit (.string u%"U+0228A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subsetneqq;"), .lit (.string u%"U+02ACB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subsim;"), .lit (.string u%"U+02AC7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subsub;"), .lit (.string u%"U+02AD5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"subsup;"), .lit (.string u%"U+02AD3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"succ;"), .lit (.string u%"U+0227B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"succapprox;"), .lit (.string u%"U+02AB8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"succcurlyeq;"), .lit (.string u%"U+0227D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Succeeds;"), .lit (.string u%"U+0227B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SucceedsEqual;"), .lit (.string u%"U+02AB0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SucceedsSlantEqual;"), .lit (.string u%"U+0227D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SucceedsTilde;"), .lit (.string u%"U+0227F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"succeq;"), .lit (.string u%"U+02AB0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"succnapprox;"), .lit (.string u%"U+02ABA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"succneqq;"), .lit (.string u%"U+02AB6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"succnsim;"), .lit (.string u%"U+022E9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"succsim;"), .lit (.string u%"U+0227F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SuchThat;"), .lit (.string u%"U+0220B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sum;"), .lit (.string u%"U+02211")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sum;"), .lit (.string u%"U+02211")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sung;"), .lit (.string u%"U+0266A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Sup;"), .lit (.string u%"U+022D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sup;"), .lit (.string u%"U+02283")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sup1;"), .lit (.string u%"U+000B9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sup1"), .lit (.string u%"U+000B9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sup2;"), .lit (.string u%"U+000B2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sup2"), .lit (.string u%"U+000B2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sup3;"), .lit (.string u%"U+000B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"sup3"), .lit (.string u%"U+000B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supdot;"), .lit (.string u%"U+02ABE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supdsub;"), .lit (.string u%"U+02AD8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supE;"), .lit (.string u%"U+02AC6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supe;"), .lit (.string u%"U+02287")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supedot;"), .lit (.string u%"U+02AC4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Superset;"), .lit (.string u%"U+02283")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"SupersetEqual;"), .lit (.string u%"U+02287")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"suphsol;"), .lit (.string u%"U+027C9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"suphsub;"), .lit (.string u%"U+02AD7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"suplarr;"), .lit (.string u%"U+0297B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supmult;"), .lit (.string u%"U+02AC2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supnE;"), .lit (.string u%"U+02ACC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supne;"), .lit (.string u%"U+0228B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supplus;"), .lit (.string u%"U+02AC0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Supset;"), .lit (.string u%"U+022D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supset;"), .lit (.string u%"U+02283")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supseteq;"), .lit (.string u%"U+02287")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supseteqq;"), .lit (.string u%"U+02AC6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supsetneq;"), .lit (.string u%"U+0228B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supsetneqq;"), .lit (.string u%"U+02ACC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supsim;"), .lit (.string u%"U+02AC8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supsub;"), .lit (.string u%"U+02AD4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"supsup;"), .lit (.string u%"U+02AD6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"swarhk;"), .lit (.string u%"U+02926")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"swArr;"), .lit (.string u%"U+021D9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"swarr;"), .lit (.string u%"U+02199")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"swarrow;"), .lit (.string u%"U+02199")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"swnwar;"), .lit (.string u%"U+0292A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"szlig;"), .lit (.string u%"U+000DF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"szlig"), .lit (.string u%"U+000DF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Tab;"), .lit (.string u%"U+00009")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"target;"), .lit (.string u%"U+02316")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Tau;"), .lit (.string u%"U+003A4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tau;"), .lit (.string u%"U+003C4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tbrk;"), .lit (.string u%"U+023B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Tcaron;"), .lit (.string u%"U+00164")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tcaron;"), .lit (.string u%"U+00165")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Tcedil;"), .lit (.string u%"U+00162")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tcedil;"), .lit (.string u%"U+00163")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Tcy;"), .lit (.string u%"U+00422")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tcy;"), .lit (.string u%"U+00442")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tdot;"), .lit (.string u%"U+020DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"telrec;"), .lit (.string u%"U+02315")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Tfr;"), .lit (.string u%"U+1D517")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tfr;"), .lit (.string u%"U+1D531")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"there4;"), .lit (.string u%"U+02234")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Therefore;"), .lit (.string u%"U+02234")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"therefore;"), .lit (.string u%"U+02234")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Theta;"), .lit (.string u%"U+00398")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"theta;"), .lit (.string u%"U+003B8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"thetasym;"), .lit (.string u%"U+003D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"thetav;"), .lit (.string u%"U+003D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"thickapprox;"), .lit (.string u%"U+02248")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"thicksim;"), .lit (.string u%"U+0223C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ThickSpace;"), .lit (.string u%"U+0205F U+0200A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"thinsp;"), .lit (.string u%"U+02009")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ThinSpace;"), .lit (.string u%"U+02009")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"thkap;"), .lit (.string u%"U+02248")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"thksim;"), .lit (.string u%"U+0223C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"THORN;"), .lit (.string u%"U+000DE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"THORN"), .lit (.string u%"U+000DE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"thorn;"), .lit (.string u%"U+000FE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"thorn"), .lit (.string u%"U+000FE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Tilde;"), .lit (.string u%"U+0223C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tilde;"), .lit (.string u%"U+002DC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"TildeEqual;"), .lit (.string u%"U+02243")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"TildeFullEqual;"), .lit (.string u%"U+02245")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"TildeTilde;"), .lit (.string u%"U+02248")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"times;"), .lit (.string u%"U+000D7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"times"), .lit (.string u%"U+000D7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"timesb;"), .lit (.string u%"U+022A0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"timesbar;"), .lit (.string u%"U+02A31")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"timesd;"), .lit (.string u%"U+02A30")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tint;"), .lit (.string u%"U+0222D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"toea;"), .lit (.string u%"U+02928")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"top;"), .lit (.string u%"U+022A4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"topbot;"), .lit (.string u%"U+02336")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"topcir;"), .lit (.string u%"U+02AF1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Topf;"), .lit (.string u%"U+1D54B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"topf;"), .lit (.string u%"U+1D565")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"topfork;"), .lit (.string u%"U+02ADA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tosa;"), .lit (.string u%"U+02929")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tprime;"), .lit (.string u%"U+02034")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"TRADE;"), .lit (.string u%"U+02122")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"trade;"), .lit (.string u%"U+02122")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"triangle;"), .lit (.string u%"U+025B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"triangledown;"), .lit (.string u%"U+025BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"triangleleft;"), .lit (.string u%"U+025C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"trianglelefteq;"), .lit (.string u%"U+022B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"triangleq;"), .lit (.string u%"U+0225C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"triangleright;"), .lit (.string u%"U+025B9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"trianglerighteq;"), .lit (.string u%"U+022B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tridot;"), .lit (.string u%"U+025EC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"trie;"), .lit (.string u%"U+0225C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"triminus;"), .lit (.string u%"U+02A3A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"TripleDot;"), .lit (.string u%"U+020DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"triplus;"), .lit (.string u%"U+02A39")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"trisb;"), .lit (.string u%"U+029CD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tritime;"), .lit (.string u%"U+02A3B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"trpezium;"), .lit (.string u%"U+023E2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Tscr;"), .lit (.string u%"U+1D4AF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tscr;"), .lit (.string u%"U+1D4C9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"TScy;"), .lit (.string u%"U+00426")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tscy;"), .lit (.string u%"U+00446")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"TSHcy;"), .lit (.string u%"U+0040B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tshcy;"), .lit (.string u%"U+0045B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Tstrok;"), .lit (.string u%"U+00166")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"tstrok;"), .lit (.string u%"U+00167")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"twixt;"), .lit (.string u%"U+0226C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"twoheadleftarrow;"), .lit (.string u%"U+0219E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"twoheadrightarrow;"), .lit (.string u%"U+021A0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uacute;"), .lit (.string u%"U+000DA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uacute"), .lit (.string u%"U+000DA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uacute;"), .lit (.string u%"U+000FA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uacute"), .lit (.string u%"U+000FA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uarr;"), .lit (.string u%"U+0219F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uArr;"), .lit (.string u%"U+021D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uarr;"), .lit (.string u%"U+02191")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uarrocir;"), .lit (.string u%"U+02949")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ubrcy;"), .lit (.string u%"U+0040E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ubrcy;"), .lit (.string u%"U+0045E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ubreve;"), .lit (.string u%"U+0016C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ubreve;"), .lit (.string u%"U+0016D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ucirc;"), .lit (.string u%"U+000DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ucirc"), .lit (.string u%"U+000DB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ucirc;"), .lit (.string u%"U+000FB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ucirc"), .lit (.string u%"U+000FB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ucy;"), .lit (.string u%"U+00423")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ucy;"), .lit (.string u%"U+00443")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"udarr;"), .lit (.string u%"U+021C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Udblac;"), .lit (.string u%"U+00170")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"udblac;"), .lit (.string u%"U+00171")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"udhar;"), .lit (.string u%"U+0296E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ufisht;"), .lit (.string u%"U+0297E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ufr;"), .lit (.string u%"U+1D518")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ufr;"), .lit (.string u%"U+1D532")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ugrave;"), .lit (.string u%"U+000D9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ugrave"), .lit (.string u%"U+000D9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ugrave;"), .lit (.string u%"U+000F9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ugrave"), .lit (.string u%"U+000F9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uHar;"), .lit (.string u%"U+02963")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uharl;"), .lit (.string u%"U+021BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uharr;"), .lit (.string u%"U+021BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uhblk;"), .lit (.string u%"U+02580")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ulcorn;"), .lit (.string u%"U+0231C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ulcorner;"), .lit (.string u%"U+0231C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ulcrop;"), .lit (.string u%"U+0230F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ultri;"), .lit (.string u%"U+025F8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Umacr;"), .lit (.string u%"U+0016A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"umacr;"), .lit (.string u%"U+0016B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uml;"), .lit (.string u%"U+000A8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uml"), .lit (.string u%"U+000A8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UnderBar;"), .lit (.string u%"U+0005F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UnderBrace;"), .lit (.string u%"U+023DF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UnderBracket;"), .lit (.string u%"U+023B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UnderParenthesis;"), .lit (.string u%"U+023DD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Union;"), .lit (.string u%"U+022C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UnionPlus;"), .lit (.string u%"U+0228E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uogon;"), .lit (.string u%"U+00172")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uogon;"), .lit (.string u%"U+00173")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uopf;"), .lit (.string u%"U+1D54C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uopf;"), .lit (.string u%"U+1D566")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UpArrow;"), .lit (.string u%"U+02191")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uparrow;"), .lit (.string u%"U+021D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uparrow;"), .lit (.string u%"U+02191")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UpArrowBar;"), .lit (.string u%"U+02912")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UpArrowDownArrow;"), .lit (.string u%"U+021C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UpDownArrow;"), .lit (.string u%"U+02195")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Updownarrow;"), .lit (.string u%"U+021D5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"updownarrow;"), .lit (.string u%"U+02195")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UpEquilibrium;"), .lit (.string u%"U+0296E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"upharpoonleft;"), .lit (.string u%"U+021BF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"upharpoonright;"), .lit (.string u%"U+021BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uplus;"), .lit (.string u%"U+0228E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UpperLeftArrow;"), .lit (.string u%"U+02196")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UpperRightArrow;"), .lit (.string u%"U+02197")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Upsi;"), .lit (.string u%"U+003D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"upsi;"), .lit (.string u%"U+003C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"upsih;"), .lit (.string u%"U+003D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Upsilon;"), .lit (.string u%"U+003A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"upsilon;"), .lit (.string u%"U+003C5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UpTee;"), .lit (.string u%"U+022A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"UpTeeArrow;"), .lit (.string u%"U+021A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"upuparrows;"), .lit (.string u%"U+021C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"urcorn;"), .lit (.string u%"U+0231D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"urcorner;"), .lit (.string u%"U+0231D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"urcrop;"), .lit (.string u%"U+0230E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uring;"), .lit (.string u%"U+0016E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uring;"), .lit (.string u%"U+0016F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"urtri;"), .lit (.string u%"U+025F9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uscr;"), .lit (.string u%"U+1D4B0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uscr;"), .lit (.string u%"U+1D4CA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"utdot;"), .lit (.string u%"U+022F0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Utilde;"), .lit (.string u%"U+00168")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"utilde;"), .lit (.string u%"U+00169")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"utri;"), .lit (.string u%"U+025B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"utrif;"), .lit (.string u%"U+025B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uuarr;"), .lit (.string u%"U+021C8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uuml;"), .lit (.string u%"U+000DC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Uuml"), .lit (.string u%"U+000DC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uuml;"), .lit (.string u%"U+000FC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uuml"), .lit (.string u%"U+000FC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"uwangle;"), .lit (.string u%"U+029A7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vangrt;"), .lit (.string u%"U+0299C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varepsilon;"), .lit (.string u%"U+003F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varkappa;"), .lit (.string u%"U+003F0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varnothing;"), .lit (.string u%"U+02205")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varphi;"), .lit (.string u%"U+003D5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varpi;"), .lit (.string u%"U+003D6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varpropto;"), .lit (.string u%"U+0221D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vArr;"), .lit (.string u%"U+021D5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varr;"), .lit (.string u%"U+02195")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varrho;"), .lit (.string u%"U+003F1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varsigma;"), .lit (.string u%"U+003C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varsubsetneq;"), .lit (.string u%"U+0228A U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varsubsetneqq;"), .lit (.string u%"U+02ACB U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varsupsetneq;"), .lit (.string u%"U+0228B U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"varsupsetneqq;"), .lit (.string u%"U+02ACC U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vartheta;"), .lit (.string u%"U+003D1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vartriangleleft;"), .lit (.string u%"U+022B2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vartriangleright;"), .lit (.string u%"U+022B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vbar;"), .lit (.string u%"U+02AEB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vBar;"), .lit (.string u%"U+02AE8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vBarv;"), .lit (.string u%"U+02AE9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vcy;"), .lit (.string u%"U+00412")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vcy;"), .lit (.string u%"U+00432")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"VDash;"), .lit (.string u%"U+022AB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vdash;"), .lit (.string u%"U+022A9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vDash;"), .lit (.string u%"U+022A8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vdash;"), .lit (.string u%"U+022A2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vdashl;"), .lit (.string u%"U+02AE6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vee;"), .lit (.string u%"U+022C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vee;"), .lit (.string u%"U+02228")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"veebar;"), .lit (.string u%"U+022BB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"veeeq;"), .lit (.string u%"U+0225A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vellip;"), .lit (.string u%"U+022EE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Verbar;"), .lit (.string u%"U+02016")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"verbar;"), .lit (.string u%"U+0007C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vert;"), .lit (.string u%"U+02016")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vert;"), .lit (.string u%"U+0007C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"VerticalBar;"), .lit (.string u%"U+02223")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"VerticalLine;"), .lit (.string u%"U+0007C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"VerticalSeparator;"), .lit (.string u%"U+02758")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"VerticalTilde;"), .lit (.string u%"U+02240")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"VeryThinSpace;"), .lit (.string u%"U+0200A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vfr;"), .lit (.string u%"U+1D519")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vfr;"), .lit (.string u%"U+1D533")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vltri;"), .lit (.string u%"U+022B2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vnsub;"), .lit (.string u%"U+02282 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vnsup;"), .lit (.string u%"U+02283 U+020D2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vopf;"), .lit (.string u%"U+1D54D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vopf;"), .lit (.string u%"U+1D567")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vprop;"), .lit (.string u%"U+0221D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vrtri;"), .lit (.string u%"U+022B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vscr;"), .lit (.string u%"U+1D4B1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vscr;"), .lit (.string u%"U+1D4CB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vsubnE;"), .lit (.string u%"U+02ACB U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vsubne;"), .lit (.string u%"U+0228A U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vsupnE;"), .lit (.string u%"U+02ACC U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vsupne;"), .lit (.string u%"U+0228B U+0FE00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Vvdash;"), .lit (.string u%"U+022AA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"vzigzag;"), .lit (.string u%"U+0299A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Wcirc;"), .lit (.string u%"U+00174")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wcirc;"), .lit (.string u%"U+00175")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wedbar;"), .lit (.string u%"U+02A5F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Wedge;"), .lit (.string u%"U+022C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wedge;"), .lit (.string u%"U+02227")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wedgeq;"), .lit (.string u%"U+02259")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"weierp;"), .lit (.string u%"U+02118")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Wfr;"), .lit (.string u%"U+1D51A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wfr;"), .lit (.string u%"U+1D534")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Wopf;"), .lit (.string u%"U+1D54E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wopf;"), .lit (.string u%"U+1D568")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wp;"), .lit (.string u%"U+02118")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wr;"), .lit (.string u%"U+02240")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wreath;"), .lit (.string u%"U+02240")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Wscr;"), .lit (.string u%"U+1D4B2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"wscr;"), .lit (.string u%"U+1D4CC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xcap;"), .lit (.string u%"U+022C2")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xcirc;"), .lit (.string u%"U+025EF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xcup;"), .lit (.string u%"U+022C3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xdtri;"), .lit (.string u%"U+025BD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Xfr;"), .lit (.string u%"U+1D51B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xfr;"), .lit (.string u%"U+1D535")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xhArr;"), .lit (.string u%"U+027FA")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xharr;"), .lit (.string u%"U+027F7")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Xi;"), .lit (.string u%"U+0039E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xi;"), .lit (.string u%"U+003BE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xlArr;"), .lit (.string u%"U+027F8")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xlarr;"), .lit (.string u%"U+027F5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xmap;"), .lit (.string u%"U+027FC")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xnis;"), .lit (.string u%"U+022FB")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xodot;"), .lit (.string u%"U+02A00")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Xopf;"), .lit (.string u%"U+1D54F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xopf;"), .lit (.string u%"U+1D569")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xoplus;"), .lit (.string u%"U+02A01")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xotime;"), .lit (.string u%"U+02A02")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xrArr;"), .lit (.string u%"U+027F9")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xrarr;"), .lit (.string u%"U+027F6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Xscr;"), .lit (.string u%"U+1D4B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xscr;"), .lit (.string u%"U+1D4CD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xsqcup;"), .lit (.string u%"U+02A06")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xuplus;"), .lit (.string u%"U+02A04")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xutri;"), .lit (.string u%"U+025B3")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xvee;"), .lit (.string u%"U+022C1")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"xwedge;"), .lit (.string u%"U+022C0")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Yacute;"), .lit (.string u%"U+000DD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Yacute"), .lit (.string u%"U+000DD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yacute;"), .lit (.string u%"U+000FD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yacute"), .lit (.string u%"U+000FD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"YAcy;"), .lit (.string u%"U+0042F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yacy;"), .lit (.string u%"U+0044F")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ycirc;"), .lit (.string u%"U+00176")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ycirc;"), .lit (.string u%"U+00177")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Ycy;"), .lit (.string u%"U+0042B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ycy;"), .lit (.string u%"U+0044B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yen;"), .lit (.string u%"U+000A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yen"), .lit (.string u%"U+000A5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Yfr;"), .lit (.string u%"U+1D51C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yfr;"), .lit (.string u%"U+1D536")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"YIcy;"), .lit (.string u%"U+00407")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yicy;"), .lit (.string u%"U+00457")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Yopf;"), .lit (.string u%"U+1D550")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yopf;"), .lit (.string u%"U+1D56A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Yscr;"), .lit (.string u%"U+1D4B4")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yscr;"), .lit (.string u%"U+1D4CE")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"YUcy;"), .lit (.string u%"U+0042E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yucy;"), .lit (.string u%"U+0044E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Yuml;"), .lit (.string u%"U+00178")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yuml;"), .lit (.string u%"U+000FF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"yuml"), .lit (.string u%"U+000FF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Zacute;"), .lit (.string u%"U+00179")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zacute;"), .lit (.string u%"U+0017A")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Zcaron;"), .lit (.string u%"U+0017D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zcaron;"), .lit (.string u%"U+0017E")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Zcy;"), .lit (.string u%"U+00417")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zcy;"), .lit (.string u%"U+00437")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Zdot;"), .lit (.string u%"U+0017B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zdot;"), .lit (.string u%"U+0017C")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zeetrf;"), .lit (.string u%"U+02128")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ZeroWidthSpace;"), .lit (.string u%"U+0200B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Zeta;"), .lit (.string u%"U+00396")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zeta;"), .lit (.string u%"U+003B6")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Zfr;"), .lit (.string u%"U+02128")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zfr;"), .lit (.string u%"U+1D537")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"ZHcy;"), .lit (.string u%"U+00416")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zhcy;"), .lit (.string u%"U+00436")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zigrarr;"), .lit (.string u%"U+021DD")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Zopf;"), .lit (.string u%"U+02124")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zopf;"), .lit (.string u%"U+1D56B")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"Zscr;"), .lit (.string u%"U+1D4B5")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zscr;"), .lit (.string u%"U+1D4CF")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zwj;"), .lit (.string u%"U+0200D")],
+                .record n%"Record" [n%"Name", n%"Character(s)"]
+                  [.lit (.string u%"zwnj;"), .lit (.string u%"U+0200C")]])
+            (.and
+              [
+                .compare .lt (.prim .stringLength [.var n%"found"])
+                  (.prim .stringLength [.field (.var n%"row") n%"Name"]),
+                .is (.call n%"StartsWith" [.field (.var n%"row") n%"Name", .var n%"found"])
+                  (.lit (.bool true))])) [.return_ 0x0800 (.lit (.bool true))] [],
+        .return_ 0x09 (.lit (.bool false))] }
+
+def «CouldBecomeOneOf» : Alg :=
+  { id := n%"CouldBecomeOneOf",
+    clause := n%"insertion-point",
+    params := [{ name := n%"found" }, { name := n%"strings" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"string" (.var n%"strings")
+          [
+            .if_ 0x0101
+              (.and
+                [
+                  .compare .lt (.prim .stringLength [.var n%"found"])
+                    (.prim .stringLength [.var n%"string"]),
+                  .is
+                    (.call n%"StartsWith"
+                      [
+                        .call n%"AsciiLowercase" [.var n%"string"],
+                        .call n%"AsciiLowercase" [.var n%"found"]]) (.lit (.bool true))])
+              [.return_ 0x010100 (.lit (.bool true))] []],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «RunTheState» : Alg :=
   { id := n%"RunTheState",

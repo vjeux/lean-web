@@ -9,7 +9,9 @@ publish.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+browsers.workspace = true
 conformance.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 
 [lints]
@@ -18,6 +20,14 @@ workspace = true
 [package.metadata.suites.operations]
 subsystem = "Web platform"
 runner = "lean-web-operations"
+inputs = []
+seconds = 60
+megabytes = 4096
+together = 19000
+
+[package.metadata.suites.pages]
+subsystem = "Web platform"
+runner = "lean-web-page"
 inputs = []
 seconds = 60
 megabytes = 4096

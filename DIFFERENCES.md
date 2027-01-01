@@ -338,6 +338,24 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; WPT's tree tests, each of which parses in a script.
 
+### A document that a script opens anew shows its page already, and gets no `load` in `load` (HTML §13.2.7, steps 9.5 to 9.11; §8.4.1, the document open steps, step 16)
+
+- **The reference**: when a parser comes to its end, a task fires `load`, asserts that the page was not showing, and fires `pageshow`. `document.open()` gives a loaded document a new parser, and its page shows already.
+- **Here** ([page-showing-when-loaded-again](docs/spec-issues/page-showing-when-loaded-again.md)): `pageshow` is fired when the page was not showing. A parser that was made while the document's `load` event was being fired fires no `load` at its end. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, a page that writes itself anew behind its loading fails an assertion, and a listener of `load` that does so would be called without end.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit fire no second `load` there, run on Jan 1 2027. For a document that a timer opens anew all three fire one, Firefox and WebKit without `pageshow`, as here, and Chromium with it.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `tests/pages/writing.txt`, loaded again in load, loaded again later.
+
+### An element of any namespace gives its `id` to the window (HTML §7.2.2.3, the supported property names, and the named objects)
+
+- **The reference**: the `id` of “HTML elements” is a name of the window, and those are the elements in HTML's namespace.
+- **Here** ([names-of-elements-in-other-namespaces](docs/spec-issues/names-of-elements-in-other-namespaces.md)): that of every element, such as an `svg`. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: pages use it.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `tests/pages/scripts.txt`, names of elements in other namespaces.
+
 ### An `iframe` in a document without a window gets none (HTML §4.8.5, the post-connection steps)
 
 - **The reference**: the steps create a child navigable for every `iframe` that becomes connected, also in a document of `DOMParser` or `createHTMLDocument` and in a template's contents, where the element's document has no browsing context to take the group from.
@@ -410,12 +428,12 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/document`, the title of SVG.
 
-### A name of several elements, `anchors` and `applets` give the same collection each time (HTML §3.1.7, step 4; §16.3.3)
+### A name of several elements, `anchors` and `applets` give the same collection each time (HTML §3.1.7, step 4; §7.2.2.3, step 4; §16.3.3)
 
-- **The reference**: each of them returns an `HTMLCollection`, and nothing says that it is one from before.
+- **The reference**: each of them returns an `HTMLCollection`, and nothing says that it is one from before. A name of several elements is one of the document, and one of the window.
 - **Here** ([collections-of-a-document](docs/spec-issues/collections-of-a-document.md)): it is the one that was returned before. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
 - **Why**: a page can compare the two, and keep something in one of them.
-- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, return the same object.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, return the same object, but for a name of the window in Firefox, which gives the first element with the `id` in place of a collection.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/document`, each time the same object, and a name of several.
 
@@ -449,7 +467,7 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 ### The steps of a task and of a microtask have a realm (HTML §8.1.7.2, queue a global task, step 3, and queue a microtask, step 5; §8.1.4.4, clean up after running script, step 3)
 
 - **The reference**: such steps make exceptions "in the current realm" (Web IDL §3.14.3), and no execution context is on the stack while the event loop performs them, so there is none.
-- **Here** ([steps-without-a-realm](docs/spec-issues/steps-without-a-realm.md)): those of a global task run in the realm of its global object, and those of a microtask in the realm that was the current one when it was queued. The execution context for that does not keep a checkpoint away. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Here** ([steps-without-a-realm](docs/spec-issues/steps-without-a-realm.md)): those of a global task run in the realm of its global object, and those of a microtask in the realm that was the current one when it was queued. The execution context for that does not keep a checkpoint away. What is wrong in the source text of a script or of an import map is an error in the realm that the script is for (§8.1.4.3, creating a classic, a JavaScript module, a WebAssembly module and a JSON module script; §4.12.1.1, prepare the script element). The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
 - **Why**: read as written, a fetch that fails has no exception to reject its promise with.
 - **Browsers**: the exceptions of `fetch()` and of `AbortSignal.timeout()` of a frame are of the frame's realm in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, and so are the chunks that `tee()` copies in a microtask (Jan 1 2027).
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.

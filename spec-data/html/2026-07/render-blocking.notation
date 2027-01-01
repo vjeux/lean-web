@@ -30,7 +30,7 @@ prose the-body-element-2: The body element of a document is the first of the `ht
 prose potentially-render-blocking: An element is potentially render-blocking if its blocking tokens set contains *"render"*, or if it is implicitly potentially render-blocking, which will be defined at the individual elements.
 
   operation IsPotentiallyRenderBlocking(element)
-    if HasTheKeyword(AttributeValue(element, "blocking"), "render") is true then return true
+    if TheBlockingTokensSet(element) contains "render" then return true
     return IsImplicitlyPotentiallyRenderBlocking(element)
 
 helper implicitly-potentially-render-blocking: a `script` element that is a classic one and that the parser inserted without `async` or `defer` (§4.12.1), and a `style` element that was created by its node document's parser (§4.2.6)
@@ -40,6 +40,32 @@ helper implicitly-potentially-render-blocking: a `script` element that is a clas
     if IsAnHTMLElementNamed(element, "script") is false then return false
     if element.[[type]] is "classic" and element.[[parser document]] is not null and HasContentAttribute(element, "async") is false and HasContentAttribute(element, "defer") is false then return true
     return false
+
+prose render-blocking: An element _el_ is render-blocking if _el_'s node document _document_ is render-blocked, and _el_ is in _document_'s render-blocking element set.
+
+  operation IsRenderBlocking(el)
+    let document = el.[[node document]]
+    if IsRenderBlocked(document) is true and document.[[render-blocking element set]] contains el then return true else return false
+
+prose render-blocked: A `Document` _document_ is render-blocked if both of the following are true:
+
+  operation IsRenderBlocked(document)
+    if #isEmpty(document.[[render-blocking element set]]) and AllowsAddingRenderBlockingElements(document) is false then return false
+    if CurrentHighResolutionTime(document.[[Realm]].[[GlobalObject]]) <= TheTimeoutOfRenderBlocking() then return true else return false
+
+open render-blocking-mechanism: an implementation-defined timeout value
+  chosen: 30 seconds, as the three browsers have none that a page of these tests comes to
+
+  operation TheTimeoutOfRenderBlocking()
+    return 30000𝔽
+
+clause blocking-tokens-set: The blocking tokens set for an element _el_ are the result of the following steps:
+
+  operation TheBlockingTokensSet(el)
+    let value = TheAttributeOrTheEmptyString(el, "blocking")
+    set value = AsciiLowercase(value)
+    let rawTokens = SplitOnASCIIWhitespace(value)
+    return all token in rawTokens satisfying (token is "render")
 
 helper contributes-a-script-blocking-style-sheet: “_el_ was created by that `Document`'s parser”
 
@@ -58,6 +84,20 @@ clause update-a-style-block: The update a `style` block algorithm is as follows:
     perform CreateACSSStyleSheet(Record { [[type]]: "text/css", [[owner node]]: element, [[media]]: TheAttributeOrTheEmptyString(element, "media"), [[title]]: TheTitleOfAStyleSheet(element), [[alternate flag]]: false, [[origin-clean flag]]: true, [[location]]: null, [[parent CSS style sheet]]: null, [[owner CSS rule]]: null })
     if ContributesAScriptBlockingStyleSheet(element) is true then perform AddToSet(element, element.[[node document]].[[script-blocking style sheet set]])
     if MatchesTheEnvironment(AttributeValue(element, "media")) is true and IsPotentiallyRenderBlocking(element) is true then perform BlockRendering(element)
+
+clause the-style-element:critical-subresources: Once the attempts to obtain the style sheet's critical subresources, if any, are complete, or, if the style sheet has no critical subresources, once the style sheet has been parsed and processed, the user agent must run these steps:
+
+  operation TheStyleSheetIsProcessed(styleSheet, hasFailed)
+    let element = styleSheet.[[owner node]]
+    let success = true
+    if hasFailed is true then set success = false
+    perform QueueAnElementTask(~networking task source~, element, closure())
+      if success is true then perform FireAnEvent("load", element, TheInterface("Event"), Record {  })
+      else perform FireAnEvent("error", element, TheInterface("Event"), Record {  })
+      if ContributesAScriptBlockingStyleSheet(element) is true then
+        assert element.[[node document]].[[script-blocking style sheet set]] contains element
+        #remove(element, element.[[node document]].[[script-blocking style sheet set]])
+      perform UnblockRendering(element)
 
 helper update-a-style-block: “If _element_ has an associated CSS style sheet”: whoever makes a style sheet with an owner node (CSSOM §6.2) gives it to that one
 

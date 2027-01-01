@@ -1,8 +1,11 @@
-# Copyright and license of what is quoted from this text
+# Copyright and license of the files in this directory
 
-This directory is about the [MIME Sniffing Standard](https://mimesniff.spec.whatwg.org/), its [Review Draft of July 2026](https://mimesniff.spec.whatwg.org/review-drafts/2026-07/). Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
+This directory includes material copied from or derived from the [MIME Sniffing Standard](https://mimesniff.spec.whatwg.org/), its [Review Draft of July 2026](https://mimesniff.spec.whatwg.org/review-drafts/2026-07/). Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
 
-`phrasebook.txt` has the ids of definitions of this text and what steps of other texts call them; pages and comments of this repository quote sentences of it, each with its section. Nothing in them is changed.
+The changes are:
+
+- the `.notation` files say what the standard's algorithms do in the notation of this project ([docs/notation.md](../../../docs/notation.md)), under the words that introduce them;
+- `phrasebook.txt` lists the standard's wordings beside their notation.
 
 The material is under the notice and license below, and not under the MIT license of the rest of the repository.
 

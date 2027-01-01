@@ -124,6 +124,16 @@ helper concept-task-steps: “A series of steps specifying the work to be done b
     perform steps.()
     #removeContext(context)
 
+helper creating-a-classic-script: what steps give that run in a realm: “_settings_'s realm”, which the steps of ECMA-262 that make a *SyntaxError* don't ask for
+
+  operation WhatStepsGiveInARealm(realm, steps)
+    let context = AnExecutionContextOfAScript(realm, null)
+    set context.[[runs the steps of a task]] = true
+    #pushContext(context)
+    let result = steps.()
+    #removeContext(context)
+    return result
+
 helper clean-up-after-running-script: “If the JavaScript execution context stack is now empty”, or has only the context that the steps of a task run in
 
   operation OnlyStepsOfATaskRun()

@@ -1234,6 +1234,7 @@ def «CreateAClassicScript» : Alg :=
           [.set 0x0000 (.var n%"sourceURLForWindowScripts") (.lit .null)] [],
         .if_ 0x00 (.not (.isPresent (.var n%"bypassDisabledScripting")))
           [.set 0x0000 (.var n%"bypassDisabledScripting") (.lit (.bool false))] [],
+        .set 0x00 (.var n%"source") (.record n%"Record" [n%"value"] [.var n%"source"]),
         .if_ 0x01 (.is (.var n%"mutedErrors") (.lit (.bool true)))
           [.set 0x0100 (.var n%"baseURL") (.call n%"URLParser" [.lit (.string u%"about:blank")])] [],
         .if_ 0x02
@@ -1241,7 +1242,7 @@ def «CreateAClassicScript» : Alg :=
             [
               .is (.call n%"IsScriptingDisabled" [.var n%"settings"]) (.lit (.bool true)),
               .is (.var n%"bypassDisabledScripting") (.lit (.bool false))])
-          [.set 0x0200 (.var n%"source") (.lit (.string u%""))] [],
+          [.set 0x0200 (.field (.var n%"source") n%"value") (.lit (.string u%""))] [],
         .let_ 0x03 n%"script" (.call n%"a new classic script" [.record n%"classic script" [] []]),
         .set 0x04 (.field (.var n%"script") n%"settings object") (.var n%"settings"),
         .set 0x05 (.field (.var n%"script") n%"base URL") (.var n%"baseURL"),
@@ -1253,11 +1254,17 @@ def «CreateAClassicScript» : Alg :=
           (.call n%"RecordClassicScriptCreationTime"
             [.var n%"script", .var n%"sourceURLForWindowScripts"]),
         .let_ 0x0A n%"result"
-          (.call n%"ParseScript"
+          (.call n%"WhatStepsGiveInARealm"
             [
-              .call n%"StringToCodePoints" [.var n%"source"],
               .call n%"RealmOf" [.var n%"settings"],
-              .var n%"script"]),
+              .closure false [] [n%"script", n%"settings", n%"source"]
+                [
+                  .return_ 0x0A00
+                    (.call n%"ParseScript"
+                      [
+                        .call n%"StringToCodePoints" [.field (.var n%"source") n%"value"],
+                        .call n%"RealmOf" [.var n%"settings"],
+                        .var n%"script"])]]),
         .if_ 0x0B (.isA (.var n%"result") (.kind .list))
           [
             .set 0x0B01 (.field (.var n%"script") n%"parse error")
@@ -1279,8 +1286,9 @@ def «CreateAJavaScriptModuleScript» : Alg :=
     quantities := true,
     body := .steps
       [
+        .set 0x00 (.var n%"source") (.record n%"Record" [n%"value"] [.var n%"source"]),
         .if_ 0x01 (.is (.call n%"IsScriptingDisabled" [.var n%"settings"]) (.lit (.bool true)))
-          [.set 0x0100 (.var n%"source") (.lit (.string u%""))] [],
+          [.set 0x0100 (.field (.var n%"source") n%"value") (.lit (.string u%""))] [],
         .let_ 0x02 n%"script" (.call n%"a new module script" [.record n%"module script" [] []]),
         .set 0x03 (.field (.var n%"script") n%"settings object") (.var n%"settings"),
         .set 0x04 (.field (.var n%"script") n%"base URL") (.var n%"baseURL"),
@@ -1288,11 +1296,17 @@ def «CreateAJavaScriptModuleScript» : Alg :=
         .set 0x06 (.field (.var n%"script") n%"parse error") (.lit .null),
         .set 0x06 (.field (.var n%"script") n%"error to rethrow") (.lit .null),
         .let_ 0x07 n%"result"
-          (.call n%"ParseModule"
+          (.call n%"WhatStepsGiveInARealm"
             [
-              .call n%"StringToCodePoints" [.var n%"source"],
               .call n%"RealmOf" [.var n%"settings"],
-              .var n%"script"]),
+              .closure false [] [n%"script", n%"settings", n%"source"]
+                [
+                  .return_ 0x0700
+                    (.call n%"ParseModule"
+                      [
+                        .call n%"StringToCodePoints" [.field (.var n%"source") n%"value"],
+                        .call n%"RealmOf" [.var n%"settings"],
+                        .var n%"script"])]]),
         .if_ 0x08 (.isA (.var n%"result") (.kind .list))
           [
             .set 0x0801 (.field (.var n%"script") n%"parse error")
@@ -1312,9 +1326,10 @@ def «CreateAWebAssemblyModuleScript» : Alg :=
     quantities := true,
     body := .steps
       [
+        .set 0x00 (.var n%"bodyBytes") (.record n%"Record" [n%"value"] [.var n%"bodyBytes"]),
         .if_ 0x01 (.is (.call n%"IsScriptingDisabled" [.var n%"settings"]) (.lit (.bool true)))
           [
-            .set 0x0100 (.var n%"bodyBytes")
+            .set 0x0100 (.field (.var n%"bodyBytes") n%"value")
               (.list
                 [
                   .lit (.math 0x00 1),
@@ -1332,10 +1347,19 @@ def «CreateAWebAssemblyModuleScript» : Alg :=
         .set 0x06 (.field (.var n%"script") n%"parse error") (.lit .null),
         .set 0x06 (.field (.var n%"script") n%"error to rethrow") (.lit .null),
         .let_ 0x07 n%"parsed"
-          (.call n%"Completion"
+          (.call n%"WhatStepsGiveInARealm"
             [
-              .call n%"ParseAWebAssemblyModule"
-                [.var n%"bodyBytes", .call n%"RealmOf" [.var n%"settings"], .var n%"script"]]),
+              .call n%"RealmOf" [.var n%"settings"],
+              .closure false [] [n%"bodyBytes", n%"script", n%"settings"]
+                [
+                  .return_ 0x0700
+                    (.call n%"Completion"
+                      [
+                        .call n%"ParseAWebAssemblyModule"
+                          [
+                            .field (.var n%"bodyBytes") n%"value",
+                            .call n%"RealmOf" [.var n%"settings"],
+                            .var n%"script"]])]]),
         .if_ 0x07 (.isA (.var n%"parsed") (.completion .throw_ .any))
           [.let_ 0x0700 n%"error" (.field (.var n%"parsed") n%"Value")]
           [.let_ 0x0700 n%"result" (.field (.var n%"parsed") n%"Value")],
@@ -1387,7 +1411,14 @@ def «CreateAJSONModuleScript» : Alg :=
         .set 0x03 (.field (.var n%"script") n%"fetch options") (.lit .null),
         .set 0x04 (.field (.var n%"script") n%"parse error") (.lit .null),
         .set 0x04 (.field (.var n%"script") n%"error to rethrow") (.lit .null),
-        .let_ 0x05 n%"parsed" (.call n%"Completion" [.call n%"ParseJSONModule" [.var n%"source"]]),
+        .let_ 0x05 n%"parsed"
+          (.call n%"WhatStepsGiveInARealm"
+            [
+              .call n%"RealmOf" [.var n%"settings"],
+              .closure false [] [n%"source"]
+                [
+                  .return_ 0x0500
+                    (.call n%"Completion" [.call n%"ParseJSONModule" [.var n%"source"]])]]),
         .if_ 0x05 (.isA (.var n%"parsed") (.completion .throw_ .any))
           [
             .set 0x0500 (.field (.var n%"script") n%"parse error")

@@ -54,11 +54,16 @@ def origin : Expr := .record n%"tuple origin" [n%"scheme", n%"host", n%"port", n
 def gives (e : Expr) (captures : List Name := []) : Expr := .closure false [] captures [.return_ 1 e]
 
 /-- The environment settings object of a realm here, as far as steps ask for it (HTML §8.1.3.1, §8.1.3.4). It is that of a page of `http://localhost/`: a secure context without isolation, whose objects every realm of
-the shell may use, since all have this origin. Its realm execution context is the one in which the realm was made. What HTML gives as an algorithm is a closure here, and what an environment has by itself is a value. -/
+the shell may use, since all have this origin. Its realm execution context is the one in which the realm was made, and its module map that of the global object's document, or of the global object itself. What HTML gives as
+an algorithm is a closure here, and what an environment has by itself is a value. -/
 def newSettings : Expr :=
   .record n%"environment settings object"
-    [n%"realm execution context", n%"API base URL", n%"origin", n%"has cross-site ancestor", n%"policy container", n%"cross-origin isolated capability", n%"creation URL", n%"top-level creation URL", n%"top-level origin"]
-    [gives (var n%"context") [n%"context"], gives address, gives origin, gives (.lit (.bool false)), gives (var n%"policies") [n%"policies"], .lit (.algorithm n%"Idl.IsNotIsolated"), address, address, origin]
+    [n%"realm execution context", n%"module map", n%"API base URL", n%"origin", n%"has cross-site ancestor", n%"policy container", n%"cross-origin isolated capability", n%"creation URL", n%"top-level creation URL", n%"top-level origin"]
+    [gives (var n%"context") [n%"context"], .closure false [] [n%"realm"] [
+        .let_ 1 n%"global" (.field (var n%"realm") n%"GlobalObject"),
+        .if_ 2 (.hasSlot (var n%"global") n%"associated Document") [.return_ 0x0201 (.field (.field (var n%"global") n%"associated Document") n%"module map")] [],
+        .return_ 3 (.field (var n%"global") n%"module map")],
+      gives address, gives origin, gives (.lit (.bool false)), gives (var n%"policies") [n%"policies"], .lit (.algorithm n%"Idl.IsNotIsolated"), address, address, origin]
 
 def isNotIsolated : Alg := operation n%"Idl.IsNotIsolated" [] [.return_ 1 (.lit (.bool false))]
 
@@ -100,8 +105,8 @@ def giveANavigable : Alg := operation n%"Idl.GiveANavigable" [n%"document"] [
   .if_ 1 (.hasField Host.Test.agentRecord n%"navigables") [
     .set 0x0101 (.field (var n%"document") n%"browsing context")
       (.record n%"browsing context" [n%"WindowProxy", n%"opener browsing context"] [.field (.field (var n%"document") n%"Realm") n%"GlobalObject", .lit .null]),
-    .act 0x0102 .append [.record n%"navigable" [n%"parent", n%"container", n%"is closing", n%"is delaying load events", n%"active session history entry"]
-      [.lit .null, .lit .null, .lit (.bool false), .lit (.bool false), .record n%"session history entry" [n%"document state"]
+    .act 0x0102 .append [.record n%"navigable" [n%"parent", n%"container", n%"is closing", n%"is delaying load events", n%"ongoing navigation", n%"active session history entry"]
+      [.lit .null, .lit .null, .lit (.bool false), .lit (.bool false), .lit .null, .record n%"session history entry" [n%"document state"]
         [.record n%"document state" [n%"document", n%"navigable target name"] [var n%"document", text u%""]]], .field Host.Test.agentRecord n%"navigables"]] [],
   .return_ 2 unused]
 
@@ -200,6 +205,30 @@ def ofACheckpoint : List Alg := [
 
 /-- What Long Animation Frames (§3.2.2) is told when a script is made and when one begins to run. Nobody asks for its times here either. -/
 def ofAScript : List Alg := [nothing n%"RecordClassicScriptCreationTime" [n%"script", n%"originalSourceURL"], nothing n%"RecordClassicScriptExecutionStartTime" [n%"script"], nothing n%"RecordModuleScriptExecutionStartTime" [n%"script"]]
+
+/-- What a document that is opened anew asks of its navigable (HTML §8.4.1, steps 8 and 12.3), as far as somebody could see it here. “Set the URL given _document_ to _newURL_” is one of the steps to update the URL and the history (§7.4.4), and the
+entry that the new one takes the place of is the only one. No navigation is ever under way, so there is none to stop. -/
+def ofAnOpenedDocument : List Alg := [
+  operation n%"URLAndHistoryUpdateSteps" [n%"document", n%"newURL"] [.set 1 (.field (var n%"document") n%"URL") (var n%"newURL"), .perform 2 (.call n%"RespondToBaseURLChanges" [var n%"document"]), .return_ 3 unused],
+  nothing n%"StopLoading" [n%"navigable"]]
+
+/-- What HTML asks of CSS for a page that nobody lays out. CSSOM's “create a CSS style sheet” (§6.2) makes the style sheet and gives it to its owner node, here without the rules in it, and none of them has anything to wait for, so its `style`
+element gets its `load` event (HTML §4.2.6). A media query list stands for a window that nobody sees: `all` and `screen` hold, and for every other one the run stops. -/
+def ofAStyleSheet : List Alg := [
+  operation n%"CreateACSSStyleSheet" [n%"properties"] [
+    .let_ 1 n%"owner" (.field (var n%"properties") n%"owner node"),
+    -- “Unset by default”, and HTML leaves it at that.
+    .set 2 (.field (var n%"properties") n%"disabled flag") (.lit (.bool false)),
+    .set 3 (.field (var n%"owner") n%"associated CSS style sheet") (var n%"properties"),
+    .perform 4 (.call n%"TheStyleSheetIsProcessed" [var n%"properties", .lit (.bool false)]),
+    .return_ 5 unused],
+  operation n%"RemoveACSSStyleSheet" [n%"styleSheet"] [.set 1 (.field (.field (var n%"styleSheet") n%"owner node") n%"associated CSS style sheet") null, .return_ 2 unused],
+  operation n%"DoesTheMediaQueryListMatch" [n%"string"] [
+    .if_ 1 (.is (.call n%"IsAnASCIICaseInsensitiveMatch" [.call n%"StripLeadingAndTrailingASCIIWhitespace" [var n%"string"], text u%"screen"]) (.lit (.bool true))) [.return_ 0x0101 (.lit (.bool true))] [],
+    .return_ 2 (.call n%"MediaQueriesOfAPageWithoutLayout" [var n%"string"])]]
+
+/-- What the end of loading tells others (HTML §13.2.7, step 9.16 and the two behind it): Navigation Timing (§4) gets its entry when somebody asks for it, and nobody prints the page. -/
+def ofALoadedPage : List Alg := [nothing n%"QueueTheNavigationTimingEntry" [n%"document"], nothing n%"PrintingSteps" [n%"document"]]
 
 def ofHTMLForDOM : List Alg := [
   -- “Ensure that the CSS `:link`/`:visited`/etc. pseudo-classes are updated appropriately” when a base URL changes (HTML §2.4.3): whoever asks for one asks for the URLs of that moment.
@@ -304,7 +333,7 @@ def haveDocuments : Bool := webs.any (·.algs.contains n%"CreateADocument")
 def shell : Program where
   algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, goOnOnce, Host.Test.print] ++
     (if haveDocuments then [beginWindow, giveADocument, giveANavigable] else [nothing n%"Idl.GiveADocument" [n%"global"]]) ++ atoms ++
-    (ofACheckpoint ++ ofAScript ++ ofHTMLForDOM ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
+    (ofACheckpoint ++ ofAScript ++ ofAnOpenedDocument ++ ofAStyleSheet ++ ofALoadedPage ++ ofHTMLForDOM ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
   fills := [requiresGlobalObject, requiresGlobalThis, createGlobalObject, defineGlobalProperties]
 
 /-! ## What is declared -/

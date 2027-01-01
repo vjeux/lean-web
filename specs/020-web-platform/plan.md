@@ -16,6 +16,7 @@ The web environment, in two parts: the algorithms of the standards, which the ag
 | `lean/Web/Domains.lean`, `lean/Web/DomainsTest.lean` | ToASCII and ToUnicode of the sub-project `unicode` (spec 061 FR11) for the Strings of the URL Standard, and tests | check |
 | `lean/Web/Idl/` | the grammar and the requirements of Web IDL (`Fragment`, `Rules`, …), what the texts declare put together (`Constructs`), the Records of it that Web IDL's steps read (`Records`) and what the text leaves to the host (`Bindings`), with tests | check |
 | `lean/Run/Interfaces.lean`, `lean/Run/InterfacesMain.lean`, `crates/idl-tests/`, `tests/idl/` | a realm with the interfaces of all texts and nothing else of a page, the program `lean-web-idl`, and the suite `idl`, which compares it with three browsers | check |
+| `lean/Run/Page.lean`, `lean/Run/PageMain.lean`, `crates/operations-tests/src/pages.rs`, `tests/pages/` | a page that is opened from files, the program `lean-web-page`, and the suite `pages`, which compares whole pages with three browsers | parser |
 | `crates/idl-tests/src/trees.rs`, `tests/trees/` | the suite `trees`, which asks the same program for the trees that HTML's parser makes of the texts of WPT's tree construction tests | parser |
 | `crates/notation/src/indexes.rs`, `lean/Web/Indexes.lean`, `lean/Web/IndexesTest.lean`, `lean/Web/TextDecoderTest.lean` | the names, labels and indexes of the Encoding Standard, made from its page and from the files beside it, the operations that look them up, and their tests in the kernel, with the one of `TextDecoder.decode` on the bytes of a buffer. `Web.environment` gets them with the first text that a program runs | check |
 | `lean/Web/Laws.lean` | the environment as a `Host.Host`, with `Web.hostLaws` (spec 014 FR2) | check |
@@ -52,7 +53,7 @@ What the algorithms call and no standard gives steps for. A name with `#` is cal
 
 1. **The host** (FR5 to FR9): the state, the operations, their laws, the choices, the orders of tasks.
 2. **Its algorithms** in `spec-data/page/host.notation`, which no standard gives: the loop that asks `NextWork` and takes a turn of the event loop, and what the user's hand does (press, release, click).
-3. **Pages that run** (spec 004 FR18): a runner for one page, `lean-web-run --host web`, in `lean/Run/`; the check lane's 26 pages in `tests/020-web-platform/`, each with what it shows, compared with Chromium's document at the end. Then WPT's pages, by the tooling lane.
+3. **Pages that run** (spec 004 FR18): a program for one page, `lean-web-page <file>.html`, with the files of its folder for what the page asks the network for, and pages with what three browsers show of them (`tests/pages/`). Then WPT's pages, by the tooling lane.
 4. **The profiles** where the browsers differ from the texts (DIFFERENCES.md).
 
 ## Design

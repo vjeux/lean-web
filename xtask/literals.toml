@@ -294,6 +294,10 @@ why = "the name of a profile, for what test262 asserts (spec 002 FR1), and of th
 modules = ["lean/NodeProgram/Gen/Variables*.lean", "lean/Web/Gen/Svg11/R20110816/Clauses/Fonts.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Clauses.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Later/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Program.lean", "lean/Ecma/Gen/Es2026/Clauses/RegexpRegularExpressionObjects.lean", "lean/Ecma/Gen/Es2026/Program.lean", "lean/Intl/Gen/Next/Later/Program.lean", "lean/Intl/Gen/Program.lean", "lean/Web/Gen/Encoding/R202612/Indexes.lean"]
 why = "the name of a property of regular expressions, for their flag `u` (ECMA-262 §22.2.6.18), a label of UTF-16LE (Encoding §4.2), an attribute of `glyph` (SVG 1.1 §20.4), and a name in `process.versions`, by Node's `node_metadata.h`"
 
+[suites.wasm]
+modules = ["lean/Run/PageMain.lean"]
+why = "the end of the name of a file with a WebAssembly module, by which `lean-web-page` knows its type (`application/wasm`)"
+
 [suites.wuffs]
 modules = ["subprojects/compression/lean/Compression/Run/Main.lean"]
 why = "the name of the LZW rules that Wuffs' decoder has, in the same requests (spec 062 FR13)"

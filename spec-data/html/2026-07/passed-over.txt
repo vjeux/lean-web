@@ -167,3 +167,7 @@ RunAClassicScript: the sentence says when it usually is the running script
   let $a = TheScriptThatThrew()
 APromiseRejectedWith: nothing aborts a running script here (§8.1.4.5)
   set $a = ThePromiseOf($b.Evaluate())
+NewHTMLParser: the parser is the one that the document has, and it was made before
+  if $a.[[pending parsing-blocking script]] is null then perform ProcessWhatWasWritten(TheActiveParser($a))
+NewHTMLParser: the parser is the one that the script's parser document has, and it was made before
+  if $a.[[type]] is $b and $a.[[parser document]] is not null and HasAStyleSheetThatIsBlockingScripts($a.[[parser document]]) is true and IsAnXMLParserOrNotNestedMoreThanOnce($a.[[parser document]].[[parser]]) is true then

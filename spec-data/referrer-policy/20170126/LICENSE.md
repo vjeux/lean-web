@@ -1,8 +1,13 @@
-# Copyright and license of what is quoted from this text
+# Copyright and license of the files in this directory
 
-This software or document includes material copied from or derived from [Referrer Policy](https://www.w3.org/TR/2017/CR-referrer-policy-20170126/), a W3C Candidate Recommendation of January 26 2017. Copyright © 2017 W3C® (MIT, ERCIM, Keio, Beihang).
+These files support an implementation in software. This software or document includes material copied from or derived from [Referrer Policy](https://www.w3.org/TR/2017/CR-referrer-policy-20170126/), a W3C Candidate Recommendation of January 26 2017. Copyright © 2017 W3C® (MIT, ERCIM, Keio, Beihang).
 
-Sentences and wordings of this text are quoted in this repository: in comments, pages and tests, each with its section, and in the phrasebook of the Infra Standard (`spec-data/infra/`), which has what the texts of the web say in the same words. Nothing in them is changed but that a name in a quotation can stand for another one.
+The changes are:
+
+- the `.notation` files say what the document's algorithms do in the notation of this project ([docs/notation.md](../../../docs/notation.md)), under the words that introduce them;
+- `phrasebook.txt` and `dictionary.txt` list the document's sentences beside their notation.
+
+Sentences and wordings of this text are also quoted elsewhere in this repository: in comments, pages and tests, each with its section, and in the phrasebook of the Infra Standard (`spec-data/infra/`), which has what the texts of the web say in the same words. Nothing in them is changed but that a name in a quotation can stand for another one.
 
 The material is under the notice and license below, and not under the MIT license of the rest of the repository.
 

@@ -1,0 +1,200 @@
+# MIME types (§3, §4): what one has, how a string is one, and the groups that other texts ask for.
+#
+# A MIME type is a Record. What is parsed is a string, and a position variable of Infra goes over it.
+
+prose http-token-code-point: An HTTP token code point is U+0021 (!), U+0023 (#), U+0024 ($), U+0025 (%), U+0026 (&), U+0027 ('), U+002A (*), U+002B (+), U+002D (-), U+002E (.), U+005E (^), U+005F (_), U+0060 (`), U+007C (|), U+007E (~), or an ASCII alphanumeric.
+
+  operation IsAnHTTPTokenCodePoint(c)
+    if c is one of (<U+0021 (!)>, <U+0023 (#)>, <U+0024 ($)>, <U+0025 (%)>, <U+0026 (&)>, <U+0027 (')>, <U+002A (*)>, <U+002B (+)>, <U+002D (-)>, <U+002E (.)>, <U+005E (^)>, <U+005F (_)>, <U+0060 (`)>, <U+007C (|)>, <U+007E (~)>) then return true
+    return IsAnASCIIAlphanumeric(c)
+
+prose http-quoted-string-token-code-point: An HTTP quoted-string token code point is U+0009 TAB, a code point in the range U+0020 SPACE to U+007E (~), inclusive, or a code point in the range U+0080 through U+00FF (ÿ), inclusive.
+
+  operation IsAnHTTPQuotedStringTokenCodePoint(c)
+    if c is <U+0009 TAB> or c >= 0x20 and c <= 0x7E or c >= 0x80 and c <= 0xFF then return true else return false
+
+helper parse-a-mime-type: “solely contain HTTP token code points”
+
+  operation SolelyContains(string, condition)
+    if every c in StringToCodePoints(string) satisfies (condition.(c) is true) then return true else return false
+
+prose type: A MIME type's type is a non-empty ASCII string.
+
+  fields MIME type
+    [[type]]: String
+
+prose subtype: A MIME type's subtype is a non-empty ASCII string.
+
+  fields MIME type
+    [[subtype]]: String
+
+prose parameters: A MIME type's parameters is an ordered map whose keys are ASCII strings and values are strings limited to HTTP quoted-string token code points. It is initially empty.
+
+  fields MIME type
+    [[parameters]]: ordered map default MapOf()
+
+prose mime-type-essence: The essence of a MIME type _mimeType_ is _mimeType_'s type, followed by U+002F (/), followed by _mimeType_'s subtype.
+
+  operation Essence(mimeType)
+    return ConcatenationOf(« mimeType.[[type]], <U+002F (/)>, mimeType.[[subtype]] »)
+
+open supported-by-the-user-agent: if the user agent has the capability to interpret a resource of that MIME type and present it to the user
+  chosen: every type of an image, of sound, of video, of a font and of text, `application/ogg` and `application/pdf`; what browsers say for `contentType` of a resource (Resource Timing) has not been asked yet
+
+  operation IsAMIMETypeThatTheUserAgentSupports(mimeType)
+    if mimeType.[[type]] is one of ("audio", "font", "image", "text", "video") then return true
+    if Essence(mimeType) is one of ("application/ogg", "application/pdf") then return true else return false
+
+clause minimize-a-supported-mime-type: To minimize a supported MIME type given a MIME type _mimeType_, run these steps. They return an ASCII string.
+
+  operation MinimizeASupportedMIMEType(mimeType)
+    if IsAJavaScriptMIMEType(mimeType) is true then return "text/javascript"
+    if IsAJSONMIMEType(mimeType) is true then return "application/json"
+    if Essence(mimeType) is "image/svg+xml" then return "image/svg+xml"
+    if IsAnXMLMIMEType(mimeType) is true then return "application/xml"
+    if IsAMIMETypeThatTheUserAgentSupports(mimeType) is true then return Essence(mimeType)
+    return ""
+
+
+# Parsing one (§4.4), and serializing one (§4.5).
+
+clause parse-a-mime-type: To parse a MIME type, given a string _input_, run these steps:
+
+  operation ParseAMIMEType(input)
+    set input = WithoutHTTPWhitespace(input, true)
+    let position = NewPosition(input)
+    let type = CollectASequenceOfCodePoints(NoneOf(« <U+002F (/)> »), input, position)
+    if type is "" or SolelyContains(type, algorithm "IsAnHTTPTokenCodePoint") is false then return ~failure~
+    if IsPastTheEnd(position, input) is true then return ~failure~
+    perform AdvanceThePosition(position, 1)
+    let subtype = CollectASequenceOfCodePoints(NoneOf(« <U+003B (;)> »), input, position)
+    set subtype = WithoutHTTPWhitespace(subtype, false)
+    if subtype is "" or SolelyContains(subtype, algorithm "IsAnHTTPTokenCodePoint") is false then return ~failure~
+    let mimeType = new MIME type { [[type]]: AsciiLowercase(type), [[subtype]]: AsciiLowercase(subtype) }
+    while IsPastTheEnd(position, input) is false
+      perform AdvanceThePosition(position, 1)
+      perform CollectASequenceOfCodePoints(algorithm "IsHTTPWhitespace", input, position)
+      let parameterName = CollectASequenceOfCodePoints(NoneOf(« <U+003B (;)>, <U+003D (=)> »), input, position)
+      set parameterName = AsciiLowercase(parameterName)
+      if IsPastTheEnd(position, input) is false then
+        if CodePointAtPosition(position, input) is <U+003B (;)> then continue
+        perform AdvanceThePosition(position, 1)
+      if IsPastTheEnd(position, input) is true then break
+      let parameterValue = null
+      if CodePointAtPosition(position, input) is <U+0022 (")> then
+        set parameterValue = CollectAnHTTPQuotedString(input, position, true)
+        perform CollectASequenceOfCodePoints(NoneOf(« <U+003B (;)> »), input, position)
+      else
+        set parameterValue = CollectASequenceOfCodePoints(NoneOf(« <U+003B (;)> »), input, position)
+        set parameterValue = WithoutHTTPWhitespace(parameterValue, false)
+        if parameterValue is "" then continue
+      if parameterName is not "" and SolelyContains(parameterName, algorithm "IsAnHTTPTokenCodePoint") is true and SolelyContains(parameterValue, algorithm "IsAnHTTPQuotedStringTokenCodePoint") is true and Exists(mimeType.[[parameters]], parameterName) is false then set mimeType.[[parameters]][parameterName] = parameterValue
+    return mimeType
+
+helper parse-a-mime-type: “Remove any leading and trailing HTTP whitespace from _input_”, and “any trailing” alone
+
+  operation WithoutHTTPWhitespace(string, leadingToo)
+    let characters = StringToCodePoints(string)
+    let start = 0; let end = #listLength(characters)
+    while leadingToo is true and start < end and IsHTTPWhitespace(characters[start]) is true do set start = start + 1
+    while end > start and IsHTTPWhitespace(characters[end - 1]) is true do set end = end - 1
+    return CodePointsToString(#drop(#take(characters, end), start))
+
+clause parse-a-mime-type-from-bytes: To parse a MIME type from bytes, given a byte sequence _input_, run these steps:
+
+  operation ParseAMIMETypeFromBytes(input)
+    let string = IsomorphicDecode(input)
+    return ParseAMIMEType(string)
+
+clause serialize-a-mime-type: To serialize a MIME type, given a MIME type _mimeType_, run these steps:
+
+  operation SerializeAMIMEType(mimeType)
+    let serialization = ConcatenationOf(« mimeType.[[type]], <U+002F (/)>, mimeType.[[subtype]] »)
+    for each (name, value) in mimeType.[[parameters]]
+      set serialization = Appended(serialization, <U+003B (;)>)
+      set serialization = Appended(serialization, name)
+      set serialization = Appended(serialization, <U+003D (=)>)
+      if SolelyContains(value, algorithm "IsAnHTTPTokenCodePoint") is false or value is "" then
+        set value = WithABackslashBefore(« <U+0022 (")>, <U+005C (\)> », value)
+        set value = ConcatenationOf(« <U+0022 (")>, value »)
+        set value = Appended(value, <U+0022 (")>)
+      set serialization = Appended(serialization, value)
+    return serialization
+
+helper serialize-a-mime-type: “Precede each occurrence of U+0022 (") or U+005C (\) in _value_ with U+005C (\)”
+
+  operation WithABackslashBefore(codePoints, value)
+    let result = « »
+    for each c in StringToCodePoints(value)
+      if codePoints contains c then #append(<U+005C (\)>, result)
+      #append(c, result)
+    return CodePointsToString(result)
+
+clause serialize-a-mime-type-to-bytes: To serialize a MIME type to bytes, given a MIME type _mimeType_, run these steps:
+
+  operation SerializeAMIMETypeToBytes(mimeType)
+    let stringSerialization = SerializeAMIMEType(mimeType)
+    return IsomorphicEncode(stringSerialization)
+
+# The groups (§4.6).
+
+prose image-mime-type: An image MIME type is a MIME type whose type is *"image"*.
+
+  operation IsAnImageMIMEType(mimeType)
+    if mimeType.[[type]] is "image" then return true else return false
+
+prose audio-or-video-mime-type: An audio or video MIME type is any MIME type whose type is *"audio"* or *"video"*, or whose essence is *"application/ogg"*.
+
+  operation IsAnAudioOrVideoMIMEType(mimeType)
+    if mimeType.[[type]] is one of ("audio", "video") or Essence(mimeType) is "application/ogg" then return true else return false
+
+prose font-mime-type: A font MIME type is any MIME type whose type is *"font"*, or whose essence is one of the following:
+
+  operation IsAFontMIMEType(mimeType)
+    if mimeType.[[type]] is "font" then return true
+    if Essence(mimeType) is one of ("application/font-cff", "application/font-otf", "application/font-sfnt", "application/font-ttf", "application/font-woff", "application/vnd.ms-fontobject", "application/vnd.ms-opentype") then return true else return false
+
+prose zip-based-mime-type: A ZIP-based MIME type is any MIME type whose subtype ends in *"+zip"* or whose essence is one of the following:
+
+  operation IsAZIPBasedMIMEType(mimeType)
+    if EndsWith(mimeType.[[subtype]], "+zip") is true or Essence(mimeType) is "application/zip" then return true else return false
+
+prose archive-mime-type: An archive MIME type is any MIME type whose essence is one of the following:
+
+  operation IsAnArchiveMIMEType(mimeType)
+    if Essence(mimeType) is one of ("application/x-rar-compressed", "application/zip", "application/x-gzip") then return true else return false
+
+prose xml-mime-type: An XML MIME type is any MIME type whose subtype ends in *"+xml"* or whose essence is *"text/xml"* or *"application/xml"*.
+
+  operation IsAnXMLMIMEType(type)
+    if EndsWith(type.[[subtype]], "+xml") is true or Essence(type) is one of ("text/xml", "application/xml") then return true else return false
+
+prose html-mime-type: An HTML MIME type is any MIME type whose essence is *"text/html"*.
+
+  operation IsAnHTMLMIMEType(mimeType)
+    if Essence(mimeType) is "text/html" then return true else return false
+
+prose scriptable-mime-type: A scriptable MIME type is an XML MIME type, HTML MIME type, or any MIME type whose essence is *"application/pdf"*.
+
+  operation IsAScriptableMIMEType(mimeType)
+    if IsAnXMLMIMEType(mimeType) is true or IsAnHTMLMIMEType(mimeType) is true or Essence(mimeType) is "application/pdf" then return true else return false
+
+prose javascript-mime-type: A JavaScript MIME type is any MIME type whose essence is one of the following:
+
+  operation IsAJavaScriptMIMEType(mimeType)
+    return IsAJavaScriptMIMETypeEssenceString(Essence(mimeType))
+
+helper javascript-mime-type-essence-match: “one of the JavaScript MIME type essence strings”
+
+  operation IsAJavaScriptMIMETypeEssenceString(essence)
+    if essence is one of ("application/ecmascript", "application/javascript", "application/x-ecmascript", "application/x-javascript", "text/ecmascript", "text/javascript", "text/javascript1.0", "text/javascript1.1", "text/javascript1.2", "text/javascript1.3", "text/javascript1.4", "text/javascript1.5", "text/jscript", "text/livescript", "text/x-ecmascript", "text/x-javascript") then return true else return false
+
+prose javascript-mime-type-essence-match: A string is a JavaScript MIME type essence match if it is an ASCII case-insensitive match for one of the JavaScript MIME type essence strings.
+
+  operation IsAJavaScriptMIMETypeEssenceMatch(string)
+    return IsAJavaScriptMIMETypeEssenceString(AsciiLowercase(string))
+
+prose json-mime-type: A JSON MIME type is any MIME type whose subtype ends in *"+json"* or whose essence is *"application/json"* or *"text/json"*.
+
+  operation IsAJSONMIMEType(mimeType)
+    if EndsWith(mimeType.[[subtype]], "+json") is true or Essence(mimeType) is one of ("application/json", "text/json") then return true else return false

@@ -1,0 +1,114 @@
+Pages whose scripts write into them: `document.write`, `writeln`, `open` and `close` (HTML §8.4), while the page is parsed and after it.
+
+== an element behind the script
+<!DOCTYPE html><script>document.write('<b id=w>x</b>'); print(document.getElementById('w').textContent, document.body === null)</script><p>after
+== a script in what is written runs at once
+<!DOCTYPE html><script>document.write('<b>x</b><script>print(2, document.currentScript.textContent)</'+'script><i>'); print(1)</script><p>a
+== tokens that are split over calls
+<!DOCTYPE html><script>document.write('<scr'); document.write('ipt>print(1)</scr'); print(0); document.write('ipt>'); print(2)</script>x
+== half a tag at the end of a script
+<!DOCTYPE html><body><script>document.write('<i title="a')</script>b">c</i>d
+== a text that goes on behind the script
+<!DOCTYPE html><body>a<script>document.write('b')</script>c<script>document.write('d&am')</script>p;e
+== newlines over two calls
+<!DOCTYPE html><body><pre><script>document.write('\r'); document.write('\nb\r\nc\rd'); print(JSON.stringify(document.querySelector('pre').lastChild.data))</script></pre>
+== writeln, several arguments and other values
+<!DOCTYPE html><body><script>document.writeln('a', 1, null, undefined, {}); document.writeln(); document.write(); print(JSON.stringify(document.body.lastChild.data))</script>
+== no argument at all
+<!DOCTYPE html><body><script>print(document.write(), document.writeln(), document.write.length, document.writeln.length, JSON.stringify(document.body.lastChild.data))</script>
+== writing in writing
+<!DOCTYPE html><body><script>document.write('<p>1<script>document.write("<i>2</i><script>document.write(3)</scr"+"ipt>4")</'+'script>5'); document.write('6')</script>7
+== what is written is there behind each call
+<!DOCTYPE html><body><script>for (const part of ['<ul>', '<li>a', '<li>b', '</ul>', '<p>c']) { document.write(part); print(document.body.innerHTML.replace(/<script.*<.script>/, '')); }</script>
+== the end of the body and of the page
+<!DOCTYPE html><body><script>document.write('</body></html><p>a')</script>b
+== a script that moves itself away
+<!DOCTYPE html><body><div id=a></div><script>document.getElementById('a').append(document.currentScript); document.write('<b>x</b>')</script>c
+== a comment and a doctype
+<!DOCTYPE html><script>document.write('<!-'); document.write('- a --'); document.write('><!DOCTYPE b><title>t</title>'); print(document.title, document.head.innerHTML.length)</script>
+== a textarea and a title that go on
+<!DOCTYPE html><body><script>document.write('<textarea><b>')</script></b>a</textarea><script>document.write('<title>x')</script>y</title>z
+== writing into a table
+<!DOCTYPE html><body><table><tr><td><script>document.write('a<tr><td>b'); document.write('c</table>d')</script>e
+== a script with a file writes behind itself
+<!DOCTYPE html><body><script src=w.js></script><p>b
+-- w.js
+document.write('<b>a</b>'); print(document.currentScript.src.split('/').pop(), document.body.children.length);
+== a written script with a file
+<!DOCTYPE html><body><script>document.write('<script src=w.js></'+'script>c'); print(1, document.body.textContent.length)</script><script>print(3)</script>d
+-- w.js
+print(2, document.body.lastChild === document.currentScript); document.write('b');
+== two written scripts with files
+<!DOCTYPE html><body><script>document.write('<script src=a.js></'+'script>1<script src=b.js></'+'script>2<script>print("i")</'+'script>'); document.write('3'); print('o')</script>4
+-- a.js
+print('a', document.body.lastChild.src.split('/').pop()); document.write('5');
+-- b.js
+print('b'); document.write('6');
+== after the page is there
+<!DOCTYPE html><title>t</title><p>old<script>addEventListener('load', () => { document.write('<p>new'); print(document.readyState, document.documentElement.outerHTML); document.write('<b>x'); document.close(); print(document.readyState); })</script>
+== after the page is there, listeners are gone
+<!DOCTYPE html><p id=a>old<script>const old = a; let heard = 0; document.addEventListener('x', () => heard++); old.addEventListener('x', () => heard++); addEventListener('x', () => heard++); onfocus = () => 1; old.onclick = () => 1; addEventListener('load', () => { document.open(); document.dispatchEvent(new Event('x')); old.dispatchEvent(new Event('x')); dispatchEvent(new Event('x')); print(heard, onfocus, old.onclick, old.isConnected, document.childNodes.length); document.close(); })</script>
+== open gives the document
+<!DOCTYPE html><script>addEventListener('load', () => { const d = document.open('text/plain', 'x'); print(d === document, document.contentType, document.compatMode, document.readyState); document.write('<title>n</title><p>a'); document.close(); print(document.compatMode, document.title, document.readyState); setTimeout(() => print(document.readyState), 20); })</script>
+== open while a script of the page runs
+<!DOCTYPE html><body><p>a<script>print(document.open() === document); document.write('b'); document.close(); print(document.body.innerHTML.slice(0, 5))</script>c
+== close without a parser of a script
+<!DOCTYPE html><body>a<script>print(document.close(), document.readyState)</script>b
+== DOMContentLoaded and load of an opened document
+<!DOCTYPE html><script>addEventListener('load', () => { document.open(); document.addEventListener('DOMContentLoaded', () => print('DOMContentLoaded')); document.addEventListener('readystatechange', () => print(document.readyState)); addEventListener('load', () => print('load')); document.write('<p>a'); document.close(); print('closed'); }, { once: true })</script>
+== scripts in an opened document
+<!DOCTYPE html><script>var n = 1; addEventListener('load', () => { document.open(); document.write('<script>print(typeof n, n++, document.currentScript.parentNode.nodeName)</'+'script><p>a<script>print(n)</'+'script>'); print('between'); document.close(); })</script>
+== an opened document without an end
+<!DOCTYPE html><script>addEventListener('load', () => { document.write('<p>a<b'); setTimeout(() => { document.write('>c'); print(document.body.innerHTML, document.readyState); }, 10); })</script>
+== opened twice
+<!DOCTYPE html><script>addEventListener('load', () => { document.open(); document.write('a'); document.open(); document.write('b'); document.close(); print(document.body.innerHTML); })</script>
+== a frame that is written
+<!DOCTYPE html><iframe id=f></iframe><script>const d = f.contentDocument; d.open(); d.write('<!DOCTYPE html><p>a<script>parent.print(document.readyState, self !== parent)</'+'script>'); d.close(); print(d.body.textContent.length, d.compatMode, d.URL === document.URL)</script>
+== a document without a window
+<!DOCTYPE html><script>const d = document.implementation.createHTMLDocument('t'); d.open(); d.write('<p>a<script>print("never")</'+'script>'); print(d.readyState, d.body.innerHTML); d.close(); print(d.readyState, d.title, d.defaultView, d.URL)</script>
+== documents that are XML
+<!DOCTYPE html><script>const d = document.implementation.createDocument(null, 'a'); for (const name of ['open', 'close', 'write', 'writeln']) try { d[name]('x'); print('nothing'); } catch (e) { print(name, e.name, e instanceof DOMException); }</script>
+== innerHTML and write
+<!DOCTYPE html><body><div id=d></div><script>d.innerHTML = '<script>document.write("x")</'+'script>a'; document.write('b'); print(d.textContent.length)</script>
+== a deferred script does not write
+<!DOCTYPE html><p>a<script defer src=w.js></script><p>b
+-- w.js
+document.write('<b>x</b>'); print(document.readyState, document.body.children.length);
+== an async script does not write
+<!DOCTYPE html><p>a<script async src=w.js></script><p>b
+-- w.js
+document.write('<b>x</b>'); print(document.querySelectorAll('b').length);
+== a script that a script has made does not write
+<!DOCTYPE html><body><script>const s = document.createElement('script'); s.src = 'w.js'; document.body.append(s)</script>a
+-- w.js
+document.write('<b>x</b>'); print(document.querySelectorAll('b').length);
+== a made script without a file writes
+<!DOCTYPE html><body><script>const s = document.createElement('script'); s.text = 'document.write("<b>x</b>"); print(1)'; document.body.append(s); print(document.body.lastChild.nodeName)</script>a
+== a module does not write
+<!DOCTYPE html><p>a<script type=module>document.write('<b>x</b>'); print(document.querySelectorAll('b').length);</script><p>b
+== character references over two calls
+<!DOCTYPE html><body><script>const put = (...all) => { for (const one of all) { document.write(one); print(JSON.stringify(document.body.lastChild.data)); } document.write('<hr>'); }; put('&am', 'p;'); put('&not', 'in;'); put('&not', 'it;'); put('&#x4', '1;'); put('&#', 'x41;'); put('a&', 'b'); put('&', 'lt;'); put('&lt', 'x'); put('&nosuch', 'thing;');</script>
+== a reference in an attribute over two calls
+<!DOCTYPE html><body><script>document.write('<a title="&am'); document.write('p;&not'); document.write('a&lt'); document.write('=b">x</a>'); print(document.body.lastChild.title)</script>
+== a doctype over two calls
+<!DOCTYPE html><script>addEventListener('load', () => { document.open(); document.write('<!DOC'); document.write('TYPE ht'); document.write('ml PUB'); document.write('LIC "a" "b"'); document.write('><p>x'); document.close(); const d = document.doctype; print(d.name, d.publicId, d.systemId, document.compatMode); })</script>
+== CDATA over two calls
+<!DOCTYPE html><body><script>document.write('<svg><text><![CD'); document.write('ATA[a]'); document.write(']'); document.write('>b'); print(JSON.stringify(document.querySelector ? document.body.lastChild.textContent : ''))</script>
+== half a declaration at the end
+<!DOCTYPE html><script>addEventListener('load', () => { document.open(); document.write('a<!-'); print(document.documentElement.outerHTML, document.childNodes.length); document.close(); })</script>
+== half a reference at the end
+<!DOCTYPE html><script>addEventListener('load', () => { document.open(); document.write('a&no'); print(document.body.textContent); document.write('t'); print(document.body.textContent); document.close(); print(document.body.textContent); })</script>
+== half a tag at the end
+<!DOCTYPE html><script>addEventListener('load', () => { document.open(); document.write('a<b'); print(document.body.innerHTML); document.write(' c'); print(document.body.innerHTML); document.close(); print(document.body.innerHTML); })</script>
+== a processing instruction over two calls
+<!DOCTYPE html><body><script>document.write('<?a'); document.write(' b?'); document.write('>c'); print(document.body.childNodes[1].nodeType, document.body.childNodes[1].data, document.body.lastChild.data)</script>
+== loaded again in load
+<!DOCTYPE html><script>addEventListener('load', () => { document.open(); addEventListener('load', () => print('load')); addEventListener('pageshow', (e) => print('pageshow', e.persisted)); document.addEventListener('readystatechange', () => print(document.readyState)); document.write('a'); document.close(); print('closed'); }, { once: true })</script>
+== loaded again later
+<!DOCTYPE html><script>addEventListener('load', () => setTimeout(() => { document.open(); addEventListener('load', () => print('load')); addEventListener('pageshow', (e) => print('pageshow', e.persisted)); document.addEventListener('readystatechange', () => print(document.readyState)); document.write('a'); document.close(); print('closed'); }, 20), { once: true })</script>
+== loaded again in pageshow
+<!DOCTYPE html><script>addEventListener('pageshow', () => { document.open(); addEventListener('load', () => print('load')); document.addEventListener('readystatechange', () => print(document.readyState)); document.write('a'); document.close(); print('closed'); }, { once: true })</script>
+== opened in DOMContentLoaded
+<!DOCTYPE html><script>document.addEventListener('DOMContentLoaded', () => { document.open(); addEventListener('load', () => print('load')); addEventListener('pageshow', (e) => print('pageshow', e.persisted)); document.addEventListener('readystatechange', () => print(document.readyState)); document.write('a'); document.close(); print('closed'); }, { once: true })</script>
+== opened by a deferred script's task
+<!DOCTYPE html><p>a<script>setTimeout(() => { document.open(); document.addEventListener('readystatechange', () => print(document.readyState)); document.write('b'); document.close(); print('closed', document.body.innerHTML); }, 30)</script>

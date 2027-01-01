@@ -444,29 +444,6 @@ def «ParseASpeculationRule» : Alg :=
                   .var n%"requirements",
                   .var n%"noVarySearchHint"]])] }
 
-set_option exponentiation.threshold 16777216 in
-def «IsAReferrerPolicy» : Alg :=
-  { id := n%"IsAReferrerPolicy",
-    clause := n%"parse-a-speculation-rule",
-    params := [{ name := n%"value" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01
-          (.isOneOf (.var n%"value")
-            [
-              .lit (.string u%""),
-              .lit (.string u%"no-referrer"),
-              .lit (.string u%"no-referrer-when-downgrade"),
-              .lit (.string u%"same-origin"),
-              .lit (.string u%"origin"),
-              .lit (.string u%"strict-origin"),
-              .lit (.string u%"origin-when-cross-origin"),
-              .lit (.string u%"strict-origin-when-cross-origin"),
-              .lit (.string u%"unsafe-url")]) [.return_ 0x0100 (.lit (.bool true))]
-          [.return_ 0x0100 (.lit (.bool false))],
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
-
 def «HasAKeyOtherThan» : Alg :=
   { id := n%"HasAKeyOtherThan",
     clause := n%"parse-a-speculation-rule",

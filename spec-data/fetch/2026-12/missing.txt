@@ -24,7 +24,6 @@ DescendantNavigables: ReserveDeferredFetchQuota
 DetermineRequestSReferrer: MainFetch
 DoBytesMatchMetadataList: MainFetch
 EnqueueToAParallelQueue: QueueAFetchTask
-Essence: ExtractAMIMEType, IsCORSSafelistedRequestHeader, ShouldResponseToRequestBeBlockedDueToItsMIMEType, ShouldResponseToRequestBeBlockedDueToNosniff, TheFormDataOf
 FreshenAStoredResponse: HTTPNetworkOrCacheFetch
 FreshnessLifetime: IsAFreshResponse, IsAStaleWhileRevalidateResponse
 GarbageCollectCookies: ParseAndStoreResponseSetCookieHeaders
@@ -35,7 +34,6 @@ HandleFetch: HTTPFetch
 InParallel: ExtractABodyWithTypeFrom, HTTPNetworkFetch, HTTPNetworkOrCacheFetch, MainFetch, QueueADeferredFetch
 InclusiveDescendantNavigables: AvailableDeferredFetchQuota
 InvalidateStoredResponses: HTTPNetworkOrCacheFetch
-IsAJavaScriptMIMEType: ShouldResponseToRequestBeBlockedDueToNosniff
 IsAPotentiallyTrustworthyURL: Window.fetchLater
 IsAllowedToUse: AvailableDeferredFetchQuota
 IsAnOrigin: DetermineTheNetworkPartitionKey
@@ -43,14 +41,12 @@ IsSameSiteInHtml: DetermineTheSameSiteMode, RedirectTaint
 IsSchemelesslySameSite: CrossOriginResourcePolicyInternalCheck
 KnownHSTSHostDomainNameMatching: MainFetch
 MarkResourceTiming: FetchResponseHandover
-MinimizeASupportedMIMEType: FetchResponseHandover
 MultipartFormDataEncodingAlgorithm: ExtractABodyWithTypeFrom
 NewObjectWith: TheFormDataOf
 ObtainABlobObject: SchemeFetch
 ObtainASite: DetermineTheNetworkPartitionKey
 ObtainAWebSocketConnection: HTTPNetworkFetch
 ObtainAWebTransportConnection: HTTPNetworkFetch
-ParseAMIMEType: DataURLProcessor, ExtractAMIMEType, IsCORSSafelistedRequestHeader
 ParseAndStoreACookie: ParseAndStoreResponseSetCookieHeaders
 ParsingStructuredFields: GetAStructuredFieldValue
 ReceiveBytes: HasMoreOfTheMessageBody
@@ -64,8 +60,6 @@ SelectAStoredResponse: HTTPNetworkOrCacheFetch
 SendBytes: Transmit
 SendTheHeadOfARequest: MakeAnHTTPRequest
 SerializationOfAnOrigin: NavigationTAOCheck, SerializingARequestOrigin
-SerializeAMIMEType: Body.blob
-SerializeAMIMETypeToBytes: SchemeFetch
 SerializeCookies: AppendARequestCookieHeader
 SerializingStructuredFields: SetAStructuredFieldValue
 SetRequestSReferrerPolicyOnRedirect: HTTPRedirectFetch

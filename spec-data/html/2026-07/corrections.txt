@@ -278,6 +278,39 @@ correction end-of-parsing-in-a-script
   becomes
     perform DoInATaskOfItsPage(document, closure()) …
 
+# In all three browsers a document that a script opens anew in its `load` event gets no second one for what it is given then.
+correction page-showing-when-loaded-again
+  in document-open-steps DocumentOpenSteps
+  step 16
+    let parser = NewHTMLParser(document, null, document.[[allow declarative shadow roots]]); set parser.[[is script-created]] = true; set parser.[[confidence]] = ~irrelevant~
+  becomes
+    let parser = NewHTMLParser(document, null, document.[[allow declarative shadow roots]]); set parser.[[is script-created]] = true; set parser.[[confidence]] = ~irrelevant~
+    set parser.[[was made in a load event]] = document.[[gets its load event]]
+
+correction page-showing-when-loaded-again
+  in stop-parsing StopParsing
+  step 9.5
+    perform FireAnEvent("load", window, TheInterface("Event"), Record {  }, true)
+  becomes
+    set document.[[gets its load event]] = true
+    if parser.[[was made in a load event]] is false then perform FireAnEvent("load", window, TheInterface("Event"), Record {  }, true)
+    set document.[[gets its load event]] = false
+
+# A document that `document.open()` has opened anew is loaded a second time, and its page is showing since the first time.
+correction page-showing-when-loaded-again
+  in stop-parsing StopParsing
+  step 9.9
+    assert document.[[page showing]] is false
+  becomes
+    let isShowing = document.[[page showing]]
+
+correction page-showing-when-loaded-again
+  in stop-parsing StopParsing
+  step 9.11
+    perform FireAPageTransitionEvent("pageshow", window, false)
+  becomes
+    if isShowing is false then perform FireAPageTransitionEvent("pageshow", window, false)
+
 # The steps for `frame` ask the same: `frames:frame`, step 2.
 correction iframe-without-a-browsing-context
   in the-iframe-element:the-iframe-element-6 PostConnectionStepsOfAnIframeElement
@@ -353,6 +386,13 @@ correction collections-of-a-document
     else return TheNamedElementsAsACollection(document, name)
   becomes
     else return AnEarlierOrANewList(document, "named elements", « name », steps(return TheNamedElementsAsACollection(document, name)))
+
+correction collections-of-a-document
+  in dom-window-nameditem determine the value of a named property of Window
+  step 4
+    else return TheNamedElementsOfTheWindowAsACollection(window, name)
+  becomes
+    else return AnEarlierOrANewList(window.[[associated Document]], "named objects of the window", « name », steps(return TheNamedElementsOfTheWindowAsACollection(window, name)))
 
 # An event that can't be canceled isn't, whatever its handler returns (DOM §2.2, set the canceled flag).
 correction canceled-flag-by-a-handler
@@ -447,6 +487,42 @@ correction steps-without-a-realm
     if #contextStackEmpty() then perform PerformAMicrotaskCheckpoint()
   becomes
     if OnlyStepsOfATaskRun() is true then perform PerformAMicrotaskCheckpoint()
+
+# What is wrong in the source text of a script or of an import map is an error, which nothing says the realm of either: it is that of the settings object that the script is for.
+correction steps-without-a-realm
+  in creating-a-classic-script CreateAClassicScript
+  step 10
+    let result = ParseScript(StringToCodePoints(source), RealmOf(settings), script)
+  becomes
+    let result = WhatStepsGiveInARealm(RealmOf(settings), steps(return ParseScript(StringToCodePoints(source), RealmOf(settings), script)))
+
+correction steps-without-a-realm
+  in creating-a-javascript-module-script CreateAJavaScriptModuleScript
+  step 7
+    let result = ParseModule(StringToCodePoints(source), RealmOf(settings), script)
+  becomes
+    let result = WhatStepsGiveInARealm(RealmOf(settings), steps(return ParseModule(StringToCodePoints(source), RealmOf(settings), script)))
+
+correction steps-without-a-realm
+  in creating-a-webassembly-module-script CreateAWebAssemblyModuleScript
+  step 7
+    let parsed = Completion(ParseAWebAssemblyModule(bodyBytes, RealmOf(settings), script)); if parsed is a throw then let error = parsed.[[Value]] else let result = parsed.[[Value]]
+  becomes
+    let parsed = WhatStepsGiveInARealm(RealmOf(settings), steps(return Completion(ParseAWebAssemblyModule(bodyBytes, RealmOf(settings), script)))); if parsed is a throw then let error = parsed.[[Value]] else let result = parsed.[[Value]]
+
+correction steps-without-a-realm
+  in creating-a-json-module-script CreateAJSONModuleScript
+  step 5
+    let parsed = Completion(ParseJSONModule(source)); if parsed is a throw then set script.[[parse error]] = parsed.[[Value]]; return script else let result = parsed.[[Value]]
+  becomes
+    let parsed = WhatStepsGiveInARealm(RealmOf(settings), steps(return Completion(ParseJSONModule(source)))); if parsed is a throw then set script.[[parse error]] = parsed.[[Value]]; return script else let result = parsed.[[Value]]
+
+correction steps-without-a-realm
+  in prepare-the-script-element PrepareTheScriptElement
+  step 34.2.3.1
+    let result = CreateAnImportMapParseResult(sourceText, baseURL)
+  becomes
+    let result = WhatStepsGiveInARealm(RealmOf(settingsObject), steps(return CreateAnImportMapParseResult(sourceText, baseURL)))
 
 # OrdinaryGetOwnProperty returns a Property Descriptor or undefined, and no Completion Record (ECMA-262 §10.1.5.1).
 correction structured-clone-slips
@@ -580,3 +656,18 @@ correction import-maps-out-of-order
   becomes
     set oldImportMap.[[scopes]] = InDescendingOrderOfItsKeys(oldImportMap.[[scopes]])
     set oldImportMap.[[imports]] = MergeModuleSpecifierMaps(newImportMapImports, oldImportMap.[[imports]])
+
+# All three browsers give a window an element of any namespace by its `id`, such as one of SVG.
+correction names-of-elements-in-other-namespaces
+  in named-access-on-the-window-object:window-4 supported property names of Window
+  step 5.2
+    if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/1999/xhtml" and AttributeValue(node, "id") is not one of (null, "") then perform AddToSet(AttributeValue(node, "id"), names)
+  becomes
+    if node is an Object with slot [[Element]] and AttributeValue(node, "id") is not one of (null, "") then perform AddToSet(AttributeValue(node, "id"), names)
+
+correction names-of-elements-in-other-namespaces
+  in dom-window-nameditem-filter IsANamedElementOfTheWindow
+  step 2
+    if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/1999/xhtml" and AttributeValue(node, "id") is name then return true
+  becomes
+    if node is an Object with slot [[Element]] and AttributeValue(node, "id") is name then return true

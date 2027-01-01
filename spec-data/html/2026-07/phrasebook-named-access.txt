@@ -1,0 +1,21 @@
+# The words of named access on the `Window` object (§7.2.2.3).
+
+[definitions]
+dom-window-nameditem-filter: condition IsANamedElementOfTheWindow(node, name)
+document-tree-child-navigable-target-name-property-set: operation DocumentTreeChildNavigableTargetNamePropertySet(window)
+
+[line]
+let objects = NamedObjectsOfTheWindow(window, name)
+  Let _objects_ be the list of named objects of _window_ with the name _name_.
+if some object in objects satisfies (object is a navigable) then
+  If _objects_ contains a navigable:
+let container = the element in Descendants(window.[[associated Document]]) satisfying (IsANavigableContainer(element) is true and objects contains element.[[content navigable]])
+  Let _container_ be the first navigable container in _window_'s associated `Document`'s descendants whose content navigable is in _objects_.
+else if #listLength(objects) is 1 then return objects[0]
+  Otherwise, if _objects_ has only one element, return that element.
+if some other in firstNamedChildren satisfies (TargetNameOfANavigable(other) is name) then continue
+  If _firstNamedChildren_ contains a navigable whose target name is _name_, then continue.
+if SameOrigin(ActiveDocument(navigable).[[origin]], window.[[Realm]].[[HostDefined]].[[origin]].()) is true then perform AddToSet(name, names)
+  If _navigable_'s active document's origin is same origin with _window_'s relevant settings object's origin, then append _name_ to _names_.
+else return TheNamedElementsOfTheWindowAsACollection(window, name)
+  Otherwise, return an `HTMLCollection` rooted at _window_'s associated `Document`, whose filter matches only named objects of _window_ with the name _name_. (By definition, these will all be elements.)

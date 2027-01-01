@@ -1,0 +1,66 @@
+# Named access on the `Window` object (§7.2.2.3): which elements and frames give a window a property by their name, and what it gives.
+
+prose named-access-on-the-window-object:window-4: The `Window` object supports named properties. The supported property names of a `Window` object _window_ at any moment consist of the following, in tree order according to the element that contributed them, ignoring later duplicates:
+
+  operation supported property names of Window(window)
+    let document = window.[[associated Document]]
+    let names = « »
+    if document is null then return names
+    let ofNavigables = DocumentTreeChildNavigableTargetNamePropertySet(window)
+    for each node in Descendants(document)
+      if IsANavigableContainer(node) is true and node.[[content navigable]] is not null and ofNavigables contains TargetNameOfANavigable(node.[[content navigable]]) then perform AddToSet(TargetNameOfANavigable(node.[[content navigable]]), names)
+      if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/1999/xhtml" and AttributeValue(node, "id") is not one of (null, "") then perform AddToSet(AttributeValue(node, "id"), names)
+      if ContributesItsNameToTheWindow(node) is true and AttributeValue(node, "name") is not one of (null, "") then perform AddToSet(AttributeValue(node, "name"), names)
+    return names
+
+helper dom-window-nameditem-filter: “`embed`, `form`, `img`, or `object` elements that have a `name` content attribute”
+
+  operation ContributesItsNameToTheWindow(node)
+    return IsAnHTMLElementNamedOneOf(node, « "embed", "form", "img", "object" »)
+
+
+prose dom-window-nameditem-filter: Named objects of `Window` object _window_ with the name _name_, for the purposes of the above algorithm, consist of the following:
+
+  operation IsANamedElementOfTheWindow(node, name)
+    if ContributesItsNameToTheWindow(node) is true and AttributeValue(node, "name") is name then return true
+    if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/1999/xhtml" and AttributeValue(node, "id") is name then return true
+    return false
+
+clause dom-window-nameditem: To determine the value of a named property _name_ in a `Window` object _window_, the user agent must return the value obtained using the following steps:
+
+  operation determine the value of a named property of Window(window, name)
+    let objects = NamedObjectsOfTheWindow(window, name)
+    if some object in objects satisfies (object is a navigable) then
+      let container = the element in Descendants(window.[[associated Document]]) satisfying (IsANavigableContainer(element) is true and objects contains element.[[content navigable]])
+      return ActiveWindowProxy(container.[[content navigable]])
+    else if #listLength(objects) is 1 then return objects[0]
+    else return TheNamedElementsOfTheWindowAsACollection(window, name)
+
+helper dom-window-nameditem: “the list of named objects of _window_ with the name _name_”
+
+  operation NamedObjectsOfTheWindow(window, name)
+    let navigables = all navigable in DocumentTreeChildNavigables(window.[[associated Document]]) satisfying (TargetNameOfANavigable(navigable) is name)
+    let elements = all node in Descendants(window.[[associated Document]]) satisfying (IsANamedElementOfTheWindow(node, name) is true)
+    return #listConcat(navigables, elements)
+
+helper dom-window-nameditem: “an `HTMLCollection` rooted at _window_'s associated `Document`, whose filter matches only named objects of _window_ with the name _name_”
+
+  operation TheNamedElementsOfTheWindowAsACollection(window, name)
+    return NewCollection(TheInterface("HTMLCollection"), window.[[associated Document]], closure(node))
+      return IsANamedElementOfTheWindow(node, name)
+
+clause document-tree-child-navigable-target-name-property-set: The document-tree child navigable target name property set of a `Window` object _window_ is the return value of running these steps:
+
+  operation DocumentTreeChildNavigableTargetNamePropertySet(window)
+    let children = DocumentTreeChildNavigables(window.[[associated Document]])
+    let firstNamedChildren = « »
+    for each navigable in children
+      let name = TargetNameOfANavigable(navigable)
+      if name is "" then continue
+      if some other in firstNamedChildren satisfies (TargetNameOfANavigable(other) is name) then continue
+      #append(navigable, firstNamedChildren)
+    let names = « »
+    for each navigable in firstNamedChildren
+      let name = TargetNameOfANavigable(navigable)
+      if SameOrigin(ActiveDocument(navigable).[[origin]], window.[[Realm]].[[HostDefined]].[[origin]].()) is true then perform AddToSet(name, names)
+    return names

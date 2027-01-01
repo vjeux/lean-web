@@ -1,0 +1,11 @@
+# The words of Referrer Policy. The words every web standard uses are in the phrasebook of the Infra Standard.
+
+[definitions]
+referrer-policy: condition IsAReferrerPolicy(value)
+parse-referrer-policy-from-header: operation ParseAReferrerPolicyFromAReferrerPolicyHeader(response)
+
+[line]
+let policyTokens = TheTokensOfAReferrerPolicyHeader(response.[[header list]])
+  Let _policyTokens_ be the result of parsing ``Referrer-Policy`` in _response_'s header list.
+for each token in policyTokens do if IsAReferrerPolicy(token) is true and token is not "" then set policy = token
+  For each _token_ in _policyTokens_, if _token_ is a referrer policy and _token_ is not the empty string, then set _policy_ to _token_.

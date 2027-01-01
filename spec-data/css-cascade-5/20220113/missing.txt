@@ -5,7 +5,6 @@
 [operations]
 DoesAMediaQueryListMatch: DoTheImportConditionsMatch
 DoesAPropertyApplyTo: TheUsedValueFor
-Essence: IsALinkedResourceAStyleSheet
 IsAConditionalGroupRule: CollectFromTheRules, DeclareTheLayersOf
 IsASupportedDeclaration: IsTheSupportsConditionOfAnImportTrue
 IsASupportsConditionTrue: IsTheSupportsConditionOfAnImportTrue

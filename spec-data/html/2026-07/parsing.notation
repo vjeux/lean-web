@@ -10,8 +10,8 @@ helper html-parser: “Together, these rules define what is referred to as the H
   operation NewHTMLParser(document, optional scriptingMode, optional allowDeclarativeShadowRoots = false)
     let parser = #newRecord(~HTML parser~)
     set parser.[[document]] = document
-    set parser.[[script nesting level]] = 0; set parser.[[parser pause flag]] = false
-    set parser.[[input stream]] = « »; set parser.[[consumed]] = 0; set parser.[[at the end]] = false; set parser.[[insertion point]] = ~undefined~
+    set parser.[[script nesting level]] = 0; set parser.[[parser pause flag]] = false; set parser.[[is script-created]] = false; set parser.[[was made in a load event]] = false; set parser.[[last written is a carriage return]] = false
+    set parser.[[input stream]] = « »; set parser.[[consumed]] = 0; set parser.[[at the end]] = false; set parser.[[insertion point]] = ~undefined~; set parser.[[places]] = « »
     set parser.[[encoding]] = null; set parser.[[confidence]] = ~irrelevant~
     set parser.[[state]] = ~data state~; set parser.[[return state]] = ~data state~; set parser.[[reconsume]] = false
     set parser.[[current input character]] = null; set parser.[[temporary buffer]] = ""; set parser.[[character reference code]] = 0
@@ -446,21 +446,34 @@ helper markup-declaration-open-state: “Consume those characters”
     let parser = TheParser()
     set parser.[[consumed]] = parser.[[consumed]] + count
 
-helper insertion-point: “Let the insertion point be just before the next input character”: how many characters are in front of it
+helper insertion-point: “The insertion point is the position (just before a character or just before the end of the input stream) where content inserted using `document.write()` is actually inserted.” It stays before its character when something is inserted in front of it
+
+  operation APlaceInTheInputStream(parser, index)
+    let place = #newRecord(~place~)
+    set place.[[index]] = index
+    #append(place, parser.[[places]])
+    return place
+
+helper insertion-point: “Let the insertion point be just before the next input character”
 
   operation JustBeforeTheNextInputCharacter()
     let parser = TheParser()
-    if parser.[[reconsume]] is true then return parser.[[consumed]] - 1
-    return parser.[[consumed]]
+    if parser.[[reconsume]] is true then return APlaceInTheInputStream(parser, parser.[[consumed]] - 1)
+    return APlaceInTheInputStream(parser, parser.[[consumed]])
 
 helper insertion-point: “insert _string_ into the input stream just before the insertion point”
 
   operation InsertIntoTheInputStream(parser, string)
-    let at = parser.[[insertion point]]
-    for each character in StringToCodePoints(string)
-      #insertAt(parser.[[input stream]], at, character)
+    if string is "" then return ~unused~
+    let at = parser.[[insertion point]].[[index]]
+    let written = StringToCodePoints(string)
+    let characters = StringToCodePoints(NormalizeNewlines(string))
+    if parser.[[last written is a carriage return]] is true and #first(written) is <U+000A LINE FEED> then #removeFirst(characters)
+    if #last(written) is <U+000D CARRIAGE RETURN> then set parser.[[last written is a carriage return]] = true else set parser.[[last written is a carriage return]] = false
+    for each place in parser.[[places]] do if place.[[index]] >= at then set place.[[index]] = place.[[index]] + #listLength(characters)
+    for each character in characters
+      #insertAt(character, parser.[[input stream]], at)
       set at = at + 1
-    set parser.[[insertion point]] = at
 
 helper input-stream: Before the tokenization stage, the input stream must be preprocessed by normalizing newlines. Thus, newlines in HTML DOMs are represented by U+000A LF characters, and there are never any U+000D CR characters in the input to the tokenization stage.
 
@@ -708,14 +721,37 @@ helper tokenization: “the state machine must start in the data state”; it go
       perform RunTheState(parser.[[state]])
       if parser.[[consumed]] > #listLength(parser.[[input stream]]) and parser.[[reconsume]] is false then return ~unused~
 
-helper insertion-point: whether there is a character that the tokenizer can consume: one in front of the insertion point, where there is one, or any, or the end when the parser knows that nothing more comes
+helper insertion-point: whether there is a character that the tokenizer can consume: one in front of the insertion point while a script of the page runs, and then not the end, which is behind it; or any, or the end when the parser knows that nothing more comes. A state that looks at several characters waits until all that decide are there, and the one behind a number (§13.2.5.85) looks at none
 
   operation CanTheTokenizerGoOn(parser)
-    if parser.[[reconsume]] is true then return true
+    if parser.[[state]] is ~numeric character reference end state~ then return true
     let end = #listLength(parser.[[input stream]])
-    if parser.[[insertion point]] is not ~undefined~ and parser.[[script nesting level]] > 0 then set end = parser.[[insertion point]]
-    if parser.[[consumed]] < end then return true
-    if parser.[[at the end]] is true and parser.[[consumed]] >= #listLength(parser.[[input stream]]) then return true
+    if parser.[[insertion point]] is not ~undefined~ and parser.[[script nesting level]] > 0 then
+      set end = parser.[[insertion point]].[[index]]
+      if NeedsMoreCharacters(parser, end) is true then return false
+      if parser.[[reconsume]] is true or parser.[[consumed]] < end then return true else return false
+    if parser.[[at the end]] is true then return true
+    if NeedsMoreCharacters(parser, end) is true then return false
+    if parser.[[reconsume]] is true or parser.[[consumed]] < end then return true else return false
+
+helper insertion-point: “stopping when the tokenizer reaches the insertion point”: whether the state asks for the next few characters, and those in front of the insertion point can still become ones that it has a case for
+
+  operation NeedsMoreCharacters(parser, end)
+    if parser.[[state]] is not one of (~markup declaration open state~, ~after DOCTYPE name state~, ~named character reference state~) then return false
+    let start = parser.[[consumed]]
+    if parser.[[reconsume]] is true then set start = start - 1
+    if end - start > 32 then return false
+    let found = ConcatenationOf(#drop(#take(parser.[[input stream]], end), start))
+    if parser.[[state]] is ~markup declaration open state~ then return CouldBecomeOneOf(found, « "--", "DOCTYPE", "[CDATA[" »)
+    if parser.[[state]] is ~after DOCTYPE name state~ then return CouldBecomeOneOf(found, « "PUBLIC", "SYSTEM" »)
+    if some row in #tableRows(~named-character-references/table-1~) satisfies (#stringLength(found) < #stringLength(row.[[Name]]) and StartsWith(row.[[Name]], found) is true) then return true
+    return false
+
+helper insertion-point: whether a string is the beginning of one of these and not the whole, in any case
+
+  operation CouldBecomeOneOf(found, strings)
+    for each string in strings
+      if #stringLength(found) < #stringLength(string) and StartsWith(AsciiLowercase(string), AsciiLowercase(found)) is true then return true
     return false
 
 helper tokenization: “Consume the next input character:” and what the paragraphs in front of the cases of a state do, and then the case that fits

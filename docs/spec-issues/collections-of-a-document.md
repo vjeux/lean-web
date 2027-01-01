@@ -15,6 +15,8 @@ console.log(document.a === document.a, document.anchors === document.anchors, do
 
 **What browsers do.** Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 print `true true true`, run on Jan 1 2027. A property that a page gives the collection is still there the next time.
 
-**What the transcription does** (`spec-data/html/2026-07/corrections.txt`, `collections-of-a-document`, and `TheCollectionOfADocument` in `document-accessors.notation`). The object is the one that was returned before. [DIFFERENCES.md](../../DIFFERENCES.md) lists it.
+**The same for a name of the window** (§7.2.2.3, to determine the value of a named property in a `Window` object, step 4): with two elements `<i id=a>`, `window.a` is the same `HTMLCollection` each time in Chromium and WebKit, and Firefox gives the first element in its place, as long as one of them has the name by its `id`.
+
+**What the transcription does** (`spec-data/html/2026-07/corrections.txt`, `collections-of-a-document`, and `TheCollectionOfADocument` in `document-accessors.notation`). The object is the one that was returned before, for a name of the window, too. [DIFFERENCES.md](../../DIFFERENCES.md) lists it.
 
 **Known elsewhere.** Not reported. The living standard has the same words on Jan 1 2027.

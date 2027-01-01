@@ -4,13 +4,10 @@
 
 [operations]
 ContentDocument: TheDocumentReferencedBy
-Essence: ParseADocumentFrom
 FollowTheHyperlink: WhenALinkIsActivated
 GetTrustedTypeCompliantString: set SVGAnimatedString.baseVal
 HasDecodingErrors: TheDecodedImageOf
-IsAJavaScriptMIMETypeEssenceMatch: IsAScriptThatCanRun
 IsAScrollContainer: IsAFocusableElement
-IsAnXMLMIMEType: IsATypeWithADocumentObjectModel
 LayOutAsIfAbsolutelyPositioned: TheCSSLayoutOf
 NewXMLParser: ParseADocumentFrom
 ParseACSSDeclarationBlock: TheDeclarationsOfTheStyleAttribute

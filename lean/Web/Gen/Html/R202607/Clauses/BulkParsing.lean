@@ -13785,7 +13785,7 @@ def «StopParsing» : Alg :=
           (.call n%"DoInATaskOfItsPage"
             [
               .var n%"document",
-              .closure false [] [n%"document"]
+              .closure false [] [n%"document", n%"parser"]
                 [
                   .perform 0x0901
                     (.call n%"UpdateTheCurrentDocumentReadiness"
@@ -13798,14 +13798,22 @@ def «StopParsing» : Alg :=
                     (.field (.field (.var n%"document") n%"load timing info")
                       n%"load event start time")
                     (.call n%"CurrentHighResolutionTime" [.var n%"window"]),
-                  .perform 0x0905
-                    (.call n%"FireAnEvent"
-                      [
-                        .lit (.string u%"load"),
-                        .var n%"window",
-                        .call n%"TheInterface" [.lit (.string u%"Event")],
-                        .record n%"Record" [] [],
-                        .lit (.bool true)]),
+                  .set 0x0905 (.field (.var n%"document") n%"gets its load event")
+                    (.lit (.bool true)),
+                  .if_ 0x0905
+                    (.is (.field (.var n%"parser") n%"was made in a load event")
+                      (.lit (.bool false)))
+                    [
+                      .perform 0x090500
+                        (.call n%"FireAnEvent"
+                          [
+                            .lit (.string u%"load"),
+                            .var n%"window",
+                            .call n%"TheInterface" [.lit (.string u%"Event")],
+                            .record n%"Record" [] [],
+                            .lit (.bool true)])] [],
+                  .set 0x0905 (.field (.var n%"document") n%"gets its load event")
+                    (.lit (.bool false)),
                   .perform 0x0906
                     (.call n%"InvokeWebDriverBiDiLoadComplete"
                       [
@@ -13823,12 +13831,13 @@ def «StopParsing» : Alg :=
                     (.field (.field (.var n%"document") n%"load timing info")
                       n%"load event end time")
                     (.call n%"CurrentHighResolutionTime" [.var n%"window"]),
-                  .assert 0x0909
-                    (.is (.field (.var n%"document") n%"page showing") (.lit (.bool false))),
+                  .let_ 0x0909 n%"isShowing" (.field (.var n%"document") n%"page showing"),
                   .set 0x090A (.field (.var n%"document") n%"page showing") (.lit (.bool true)),
-                  .perform 0x090B
-                    (.call n%"FireAPageTransitionEvent"
-                      [.lit (.string u%"pageshow"), .var n%"window", .lit (.bool false)]),
+                  .if_ 0x090B (.is (.var n%"isShowing") (.lit (.bool false)))
+                    [
+                      .perform 0x090B00
+                        (.call n%"FireAPageTransitionEvent"
+                          [.lit (.string u%"pageshow"), .var n%"window", .lit (.bool false)])] [],
                   .perform 0x090C (.call n%"CompletelyFinishLoading" [.var n%"document"]),
                   .perform 0x090D (.call n%"QueueTheNavigationTimingEntry" [.var n%"document"]),
                   .return_ 0x090E (.lit (.enum n%"unused"))]]),

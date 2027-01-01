@@ -5,6 +5,7 @@
 //! page `tests/operations/page.html` has posted in each browser, `chromium.txt`, `firefox.txt` and `webkit.txt`, and writes the files of `tests/operations/answers/` anew.
 
 mod answers;
+mod pages;
 mod same;
 mod suite;
 
@@ -23,6 +24,13 @@ fn main() -> ExitCode {
                 }
             }
         }
-        _ => conformance::main(&[&suite::Operations]),
+        ["ask-pages", ref directories @ ..] => match pages::ask(Path::new("tests"), directories) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(why) => {
+                eprintln!("operations-tests: {why:#}");
+                ExitCode::FAILURE
+            }
+        },
+        _ => conformance::main(&[&suite::Operations, &pages::Pages]),
     }
 }

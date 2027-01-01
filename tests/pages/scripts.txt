@@ -1,0 +1,104 @@
+Pages whose scripts run in the order of HTML §4.12.1 and §13.2.7: in the page and from files, with `defer`, `async`, modules, and the events that come when the page is there.
+
+== the states of a page
+<!DOCTYPE html><script>document.addEventListener('readystatechange', () => print(document.readyState, document.querySelectorAll ? document.body.children.length : 0)); document.addEventListener('DOMContentLoaded', (e) => print(e.type, e.bubbles, e.cancelable, document.readyState)); addEventListener('load', (e) => print(e.type, e.target === document, e.bubbles, document.readyState)); addEventListener('pageshow', (e) => print(e.type, e.target === document, e.persisted, document.readyState)); print(document.readyState)</script><p>a<p>b
+== microtasks between two scripts
+<!DOCTYPE html><script>Promise.resolve().then(() => print('job 1')); queueMicrotask(() => print('job 2')); print(1)</script><script>print(2); Promise.resolve().then(() => print('job 3'))</script><p>a<script>print(3)</script>
+== an exception ends one script
+<!DOCTYPE html><script>print(1); throw new TypeError('a'); print(2)</script><script>print(3); undefinedName</script><script>throw 5</script><script>print(4)</script>
+== a syntax error ends one script
+<!DOCTYPE html><script>print(0)</script><script>print(1); let x; let x</script><script>}{</script><script>print(2)</script>
+== the error event
+<!DOCTYPE html><script>onerror = function (message, file, line, column, error) { print(typeof message, error.name, this === window, arguments.length); return true; }; addEventListener('error', (e) => print(e.type, e.error.name === 'SyntaxError' || e.error.message, e.cancelable, e.target === window))</script><script>throw new RangeError('r')</script><script>a b</script>
+== a rejection that nobody handles
+<!DOCTYPE html><script>addEventListener('unhandledrejection', (e) => { print(e.type, e.reason.message, e.promise instanceof Promise, e.cancelable); e.preventDefault(); }); Promise.reject(new Error('x')); const late = Promise.reject(new Error('y')); addEventListener('rejectionhandled', (e) => print(e.type, e.promise === late)); setTimeout(() => late.catch(() => {}), 30)</script><script>Promise.reject(new TypeError('z')).catch(() => print('caught'))</script>
+== a file, and what stands behind it
+<!DOCTYPE html><body><script src=a.js></script><p id=p>x<script>print('b', typeof fromA)</script>
+-- a.js
+var fromA = 1; print('a', document.getElementById('p') === null, document.currentScript.src.split('/').pop(), document.readyState);
+== defer, in order and behind the page
+<!DOCTYPE html><script defer src=a.js></script><script defer src=b.js></script><script>print('inline'); document.addEventListener('DOMContentLoaded', () => print('DOMContentLoaded'))</script><p id=p>x
+-- a.js
+print('a', document.readyState, document.getElementById('p').textContent);
+-- b.js
+print('b', document.readyState); Promise.resolve().then(() => print('job of b'));
+== defer without a file is nothing
+<!DOCTYPE html><script defer>print('now', document.readyState)</script><p>x
+== a script with a file and a text
+<!DOCTYPE html><script src=a.js>print('text')</script>
+-- a.js
+print('file', document.currentScript.textContent);
+== no such file
+<!DOCTYPE html><script src=none.js onerror="print('error', event.type, event.bubbles, this.localName)" onload="print('load')"></script><script>print('on')</script>
+== load events of scripts
+<!DOCTYPE html><script src=a.js onload="print('load of a', typeof x)"></script><script>print('between')</script><script onload="print('never')">print('inline')</script>
+-- a.js
+var x = 1; print('a');
+== a file with an error
+<!DOCTYPE html><script src=a.js onload="print('load')" onerror="print('error')"></script><script src=b.js onload="print('load')" onerror="print('error')"></script><script>print('on')</script>
+-- a.js
+print('a'); throw new Error('of a');
+-- b.js
+a b
+== an empty src
+<!DOCTYPE html><script src onerror="print('error', document.readyState)">print('text')</script><script src="http://[" onerror="print('error 2')"></script><script>print('on')</script>
+== types that are none
+<!DOCTYPE html><script type="text/plain">print('plain')</script><script type="">print('empty')</script><script type=" text/javascript ">print('spaces')</script><script type="TEXT/ecmascript">print('case')</script><script type="text/javascript; charset=utf-8">print('parameter')</script><script language="javascript1.5">print('language')</script><script language="vb">print('vb')</script><script type="module" nomodule>print('module and nomodule')</script><script nomodule>print('nomodule')</script>
+== modules come behind the page
+<!DOCTYPE html><script type=module>print('module', document.readyState, document.currentScript, this, document.getElementById('p').textContent)</script><script>print('classic'); document.addEventListener('DOMContentLoaded', () => print('DOMContentLoaded'))</script><p id=p>x
+== modules and defer are in one order
+<!DOCTYPE html><script type=module src=a.js></script><script defer src=b.js></script><script type=module>print('c')</script>
+-- a.js
+print('a');
+-- b.js
+print('b');
+== a module imports others once
+<!DOCTYPE html><script type=module>import { n } from './a.js'; import * as all from './b.js'; print('first', n, Object.keys(all).join()); export const here = 1;</script><script type=module>import { n, more } from './a.js'; print('second', n); more(); print(n)</script>
+-- a.js
+import './b.js'; export let n = 1; export function more() { n++; } print('a');
+-- b.js
+import { n } from './a.js'; export const b = 2, c = 3; print('b'); try { n } catch (e) { print(e.name); }
+== import() in a page
+<!DOCTYPE html><script>import('bare').catch((e) => print(e.name)); Promise.resolve().then(() => print('job')); import('./a.js').then((m) => { print('there', m.default); import('./a.js').then((again) => print(m === again)); import('./none.js').catch((e) => print('none', e.name)); }); print('on')</script>
+-- a.js
+export default 7; print('a', import.meta.url.split('/').pop());
+== a module that is missing
+<!DOCTYPE html><script type=module onerror="print('error')">import './none.js'; print('never')</script><script type=module src=none.js onerror="print('error 2')"></script><script type=module>print('on')</script>
+== a module that is no JavaScript
+<!DOCTYPE html><script type=module src=a.txt onerror="print('error')"></script><script src=a.txt></script>
+-- a.txt
+print('text');
+== an import map
+<!DOCTYPE html><script type=importmap>{ "imports": { "a": "./a.js", "lib/": "./sub/" } }</script><script type=module>import a from 'a'; import b from 'lib/b.js'; print(a, b, import.meta.resolve('lib/c').split('/').slice(-2).join('/'))</script>
+-- a.js
+export default 'a';
+-- sub/b.js
+export default 'b' + import.meta.url.split('/').slice(-2).join('/');
+== a module with JSON
+<!DOCTYPE html><script type=module>import data from './d.json' with { type: 'json' }; print(JSON.stringify(data)); import('./d.json').catch((e) => print(e.name))</script>
+-- d.json
+{ "a": [1, 2] }
+== await at the top of a module
+<!DOCTYPE html><script type=module>print(1); await null; print(2); await new Promise((done) => setTimeout(done, 20)); print(3, document.readyState)</script><script type=module>print('next')</script><script>addEventListener('load', () => print('load'))</script>
+== scripts that a script makes
+<!DOCTYPE html><body><script>for (const name of ['a', 'b']) { const s = document.createElement('script'); s.src = name + '.js'; s.async = false; s.onload = () => print('load of', name); document.body.append(s); } const t = document.createElement('script'); t.textContent = "print('inline', document.currentScript === window.t)"; window.t = t; document.body.append(t); print('end')</script>
+-- a.js
+print('a', document.currentScript.async);
+-- b.js
+print('b');
+== a script that is moved, copied and changed
+<!DOCTYPE html><body><script>const s = document.createElement('script'); s.text = "print('ran')"; const copy = s.cloneNode(true); document.body.append(s); s.remove(); document.body.append(s); s.text = "print('again')"; document.body.append(copy); document.body.append(copy.cloneNode(true)); const empty = document.createElement('script'); document.body.append(empty); empty.text = "print('filled')"; const f = document.createDocumentFragment(); for (const n of [1, 2]) { const one = document.createElement('script'); one.text = `print('f', ${n}, document.scripts.length)`; f.append(one); } document.body.append(f)</script>
+== innerHTML runs no script, and a range's fragment does
+<!DOCTYPE html><body><div id=d></div><script>d.innerHTML = "<script>print('inner')</"+"script>"; const r = document.createRange(); r.selectNode(d); document.body.append(r.createContextualFragment("<script>print('fragment')</"+"script>")); d.insertAdjacentHTML('afterend', "<script>print('adjacent')</"+"script>"); print('end')</script>
+== a script in a template and in an XML document
+<!DOCTYPE html><body><template id=t><script>print('of the template', document.URL === location.href)</script></template><script>const n = t.content.cloneNode(true); print(n.firstChild.ownerDocument === document); document.body.append(n); const x = new DOMParser().parseFromString("<script>print('parsed')</"+"script>", 'text/html'); document.body.append(x.querySelector ? document.adoptNode(x.head.firstChild) : ''); print('end')</script>
+== handlers in attributes of the body
+<!DOCTYPE html><body onload="print('load', this === window, event.type)" onerror="print(event, arguments.length)"><p>a<script>throw new Error('x')</script>
+== names of elements
+<!DOCTYPE html><p id=a>x</p><form name=f><input name=i></form><script>print(a.textContent, f.nodeName, typeof b, window.a === a, 'a' in window, document.f === f); var c = 1; print(c, typeof d)</script><i id=c></i><i id=d></i><script>print(c, d.nodeName)</script>
+== timers and the page
+<!DOCTYPE html><script>setTimeout(() => print('timer'), 0); requestAnimationFrame && print('frames'); addEventListener('load', () => { print('load'); setTimeout(() => print('behind load')); })</script><script>print('script')</script>
+== names of elements in other namespaces
+<!DOCTYPE html><svg id=s><g id=g name=n></g></svg><math id=m><mi id=i></mi></math><script>print(s.nodeName, g.nodeName, typeof n, m.nodeName, 'i' in window); const e = document.createElementNS('urn:a', 'e'); e.setAttribute('id', 'own'); document.body.append(e); print(own === e)</script>
+== names that several elements have, and names of frames
+<!DOCTYPE html><img name=a id=b><form name=a></form><b id=a></b><script>print(a.length, Object.prototype.toString.call(a), a[2].nodeName, b.nodeName, a === a); const proto = Object.getPrototypeOf(Window.prototype); print(Object.prototype.toString.call(proto), 'a' in proto, Object.keys(window).includes('a'), window.hasOwnProperty('a')); window.b = 1; print(b); delete window.b; print(b.nodeName); try { 'use strict'; missing } catch (e) { print(e.name) }</script>

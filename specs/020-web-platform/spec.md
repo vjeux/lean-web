@@ -93,7 +93,7 @@ Each text at the version a version set pins (spec 003 FR7, FR12): for a WHATWG s
 | FR10 | `Web.DomainsTest.domains_are_strings`, `Web.DomainsTest.strict_and_lenient_domains`, `Web.DomainsTest.toAscii_of_ascii`, `Web.IndexesTest.code_points`, `Web.IndexesTest.pointers`, `Web.IndexesTest.labels`, `Web.TextDecoderTest.bytes_of_a_buffer_are_decoded`, `Web.UrlSettersTest.search_sets_what_the_query_says`, `Web.UrlSettersTest.search_is_taken_away`; `TODO suite wpt/url`, `TODO suite wpt/encoding`, `TODO suite wpt/webstorage`, `TODO suite wpt/console` | unit, conformance |
 | FR11 | `TODO xtask conformance wpt` (phase 1's directories) | conformance |
 | FR12 | `TODO layout_values_are_choices` | unit |
-| FR13 | `suite operations/markup`; `TODO serializer_matches_chromium` | conformance, differential |
+| FR13 | `suite operations/markup`, `suite pages`; `TODO serializer_matches_chromium` | conformance, differential |
 | FR14 | `TODO xtask differential chromium`, `TODO xtask differential firefox` | differential |
 | FR15 | `TODO layout_read_after_write_logs_forced_layout`; `TODO checked_state_makes_layout_stale`; `TODO read_after_frame_logs_nothing` | unit |
 | FR16 | `TODO xtask web-apis --inventory` (spec 024 FR14) | integration |
@@ -104,7 +104,7 @@ Each text at the version a version set pins (spec 003 FR7, FR12): for a WHATWG s
 | FR21 | `TODO suite wpt/html/semantics` | conformance |
 | FR22 | `TODO suite wpt/html/interaction`, `TODO suite wpt/html/user-activation`, `TODO suite wpt/close-watcher`; `TODO theorem Web.activation_gated` | conformance, proof |
 | FR23 | `TODO suite wpt/html/browsers`, `TODO suite wpt/navigation-api` | conformance |
-| FR24 | `suite operations/scripts`; `TODO suite wpt/html/webappapis/scripting`, `TODO suite wpt/import-maps` | conformance |
+| FR24 | `suite operations/scripts`, `suite pages/scripts`, `suite pages/writing`, `pages_are_read_with_their_files`, `a_page_is_held_to_the_browsers`; `TODO suite wpt/html/webappapis/scripting`, `TODO suite wpt/import-maps` | conformance |
 | FR25 | `TODO suite wpt/xhr`, `TODO suite wpt/fetch/http-cache`, `TODO suite wpt/cors` | conformance |
 | FR26 | `TODO suite wpt/performance-timeline`, `TODO suite wpt/resource-timing`, `TODO suite wpt/scheduler` | conformance |
 | FR27 | `TODO suite wpt/fullscreen`, `TODO suite wpt/pointerlock`, `TODO suite wpt/web-locks`, `TODO suite wpt/urlpattern` | conformance |

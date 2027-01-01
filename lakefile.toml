@@ -343,6 +343,12 @@ name = "lean-web-idl"
 srcDir = "lean"
 root = "Run.InterfacesMain"
 
+# A page from a file, with the scripts that it has and the files beside it (spec 020 FR24).
+[[lean_exe]]
+name = "lean-web-page"
+srcDir = "lean"
+root = "Run.PageMain"
+
 # Which operations of the web's texts run, asked by scripts, and where one stops (spec 020 FR1).
 [[lean_exe]]
 name = "lean-web-operations"

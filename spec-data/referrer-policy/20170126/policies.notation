@@ -1,0 +1,21 @@
+# Referrer policies (§3), and the one that a response names (§8.1).
+
+prose referrer-policy: 
+
+  operation IsAReferrerPolicy(value)
+    if value is one of ("", "no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url") then return true else return false
+
+clause parse-referrer-policy-from-header: Given a `Response` _response_, the following steps return a referrer policy according to _response_'s ``Referrer-Policy`` header:
+
+  operation ParseAReferrerPolicyFromAReferrerPolicyHeader(response)
+    let policyTokens = TheTokensOfAReferrerPolicyHeader(response.[[header list]])
+    let policy = ""
+    for each token in policyTokens do if IsAReferrerPolicy(token) is true and token is not "" then set policy = token
+    return policy
+
+helper parse-referrer-policy-from-header: “the result of parsing ``Referrer-Policy`` in _response_'s header list”, by the grammar of §4.1: tokens with commas between them. Without the header, and with one that is none of these, there is none
+
+  operation TheTokensOfAReferrerPolicyHeader(headers)
+    let values = GetDecodeAndSplit(`Referrer-Policy`, headers)
+    if values is null then return « »
+    return values

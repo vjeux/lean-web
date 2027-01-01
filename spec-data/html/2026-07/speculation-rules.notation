@@ -254,11 +254,6 @@ clause parse-a-speculation-rule: To parse a speculation rule given a map _input_
       set noVarySearchHint = ParseAURLSearchVariance(input["expects_no_vary_search"])
     return new speculation rule { [[URLs]]: urls, [[predicate]]: predicate, [[eagerness]]: eagerness, [[referrer policy]]: referrerPolicy, [[tags]]: tags, [[requirements]]: requirements, [[no-Vary-Search hint]]: noVarySearchHint }
 
-helper parse-a-speculation-rule: “a referrer policy”: one of the strings that the Referrer Policy standard has in its section 3, which are the states of a `referrerpolicy` attribute, too
-
-  operation IsAReferrerPolicy(value)
-    if value is one of ("", "no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url") then return true else return false
-
 helper parse-a-speculation-rule: “has any key other than …”
 
   operation HasAKeyOtherThan(map, keys)

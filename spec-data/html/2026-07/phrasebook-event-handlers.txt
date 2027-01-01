@@ -32,9 +32,6 @@ event-handler-map: field event handler map
 event-handler-idl-attributes: no steps
 window-reflecting-body-element-event-handler-set: operation TheWindowReflectingBodyElementEventHandlerSet()
 
-[callers]
-EraseAllEventListenersAndHandlers: html#document-open-steps
-
 [step]
 perform ReportAnException($v, $g)
   report an exception with $v for $g {with-for}

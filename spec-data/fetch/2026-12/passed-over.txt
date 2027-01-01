@@ -32,3 +32,5 @@ StructuredSerialize: a type says that the slot holds what `StructuredSerialize` 
   (null | Record) default null
 TheCORSPreflightCache: the words ask whether the user agent has one, and the steps after them use it
   if TheUserAgentProvidesForACORSPreflightCache() is false then return $a
+Essence: the cases under it compare the essence, each with its own
+  if $a then

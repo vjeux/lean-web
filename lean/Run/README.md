@@ -92,6 +92,55 @@ show(new DOMParser().parseFromString('<table><b>one<tr><td>two', 'text/html'), 0
 --       "two"
 ```
 
+**A page** with its own scripts is `Run.Page`: HTML's parser makes its tree, a script runs where the parser comes to it, and what the page asks the network for comes from the routes that it is given. The event loop turns until nothing waits any more. `Run.Page.ready` is the program of a
+page, `openAt` opens one, `treeOf` writes its tree and `errorsOf` has what nobody caught.
+
+```lean
+import Run.Page
+
+open Run Run.Interfaces
+
+/-- A page with a script of its own and one from a file, which writes into it. -/
+def page := "<!DOCTYPE html><title>Tea</title><p id=a>green</p><script>a.append(' tea'); addEventListener('load', () => print('load', document.readyState));</script><script src=b.js></script><p>end"
+
+def route (url type body : String) : Web.Route :=
+  { method := .ofString "GET", url := .ofString url, responses := [.response { status := 200, headers := [("Content-Type".toUTF8, type.toUTF8)], body := body.toUTF8 }] }
+
+#eval match Page.ready with
+  | .error why => IO.println why
+  | .ok R => match Page.openAt R "http://localhost/tea.html" page [route "http://localhost/b.js" "text/javascript" "document.write('<b>black</b>')"] with
+    | .error over => IO.println over.why
+    | .ok opened => do
+      opened.live.state.printed.reverse.forM IO.println
+      match Page.treeOf R opened.live with
+      | .ok tree => IO.println (tree.replace "<" "\n<")
+      | .error over => IO.println over.why
+-- load complete
+--
+-- <!DOCTYPE html>
+-- <html>
+-- <head>
+-- <title>Tea
+-- </title>
+-- </head>
+-- <body>
+-- <p id="a">green tea
+-- </p>
+-- <script>a.append(' tea'); addEventListener('load', () => print('load', document.readyState));
+-- </script>
+-- <script src="b.js">
+-- </script>
+-- <b>black
+-- </b>
+-- <p>end
+-- </p>
+-- </body>
+-- </html>
+```
+
+From the command line `lake build lean-web-page`, and then `.lake/build/bin/lean-web-page page.html` opens a page from a file, with the other files of its folder beside it, and prints what its scripts print and its tree. `--eval "document.title"` prints what an expression gives at the end in place of the tree, and
+`--throws` names the steps that throw an error.
+
 **What a name has by the texts:** `namesUnder` gives the members that the IDL declares under a name, those of mixins and partial interfaces among them.
 
 ```lean
@@ -111,4 +160,4 @@ def members (name : String) : List String := match ready with
 **From the command line:** `lake build lean-web-idl`, and then `.lake/build/bin/lean-web-idl Window script.js` runs a script file; `shell` in place of `Window` is a global object of our own, with the interfaces that are
 exposed everywhere (`[Exposed=*]`). The suite `idl` asks the same program (`cargo xtask conformance idl`), and [tests/idl](../../tests/idl/README.md) has what three browsers answer.
 
-**Not there yet:** a page, whose realm HTML's algorithms make, and every interface that no text here declares yet. A step that needs something of these stops the run with its name.
+**Not there yet:** a window whose realm HTML's algorithms make, frames, style sheets and their rules in a page, and every interface that no text here declares yet. A step that needs something of these stops the run with its name.

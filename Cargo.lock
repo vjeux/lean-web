@@ -635,7 +635,9 @@ name = "operations-tests"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "browsers",
  "conformance",
+ "serde",
  "serde_json",
 ]
 

@@ -1,5 +1,57 @@
-# What the definitions of MIME Sniffing are called that steps of other texts name. Its own steps nobody has written yet.
+# The words of the MIME Sniffing Standard. The words every web standard uses are in the phrasebook of the Infra Standard.
+#
+# A MIME type is a Record with a field for each part. HTTP's whitespace and quoted strings are Fetch's (§2.2).
+
+[slots]
+type
+subtype
+parameters
 
 [definitions]
+http-token-code-point: condition IsAnHTTPTokenCodePoint(c)
+http-quoted-string-token-code-point: condition IsAnHTTPQuotedStringTokenCodePoint(c)
+mime-type-essence: operation Essence(mimeType)
+supported-by-the-user-agent: condition IsAMIMETypeThatTheUserAgentSupports(mimeType)
+image-mime-type: condition IsAnImageMIMEType(mimeType)
+audio-or-video-mime-type: condition IsAnAudioOrVideoMIMEType(mimeType)
+font-mime-type: condition IsAFontMIMEType(mimeType)
+zip-based-mime-type: condition IsAZIPBasedMIMEType(mimeType)
+archive-mime-type: condition IsAnArchiveMIMEType(mimeType)
 xml-mime-type: condition IsAnXMLMIMEType(type)
+html-mime-type: condition IsAnHTMLMIMEType(mimeType)
+scriptable-mime-type: condition IsAScriptableMIMEType(mimeType)
+javascript-mime-type: condition IsAJavaScriptMIMEType(mimeType)
 javascript-mime-type-essence-match: condition IsAJavaScriptMIMETypeEssenceMatch(string)
+json-mime-type: condition IsAJSONMIMEType(mimeType)
+
+[line]
+set input = WithoutHTTPWhitespace(input, true)
+  Remove any leading and trailing HTTP whitespace from _input_.
+if type is "" or SolelyContains(type, algorithm "IsAnHTTPTokenCodePoint") is false then return ~failure~
+  If _type_ is the empty string or does not solely contain HTTP token code points, then return failure.
+set subtype = WithoutHTTPWhitespace(subtype, false)
+  Remove any trailing HTTP whitespace from _subtype_.
+if subtype is "" or SolelyContains(subtype, algorithm "IsAnHTTPTokenCodePoint") is false then return ~failure~
+  If _subtype_ is the empty string or does not solely contain HTTP token code points, then return failure.
+let mimeType = new MIME type { [[type]]: AsciiLowercase(type), [[subtype]]: AsciiLowercase(subtype) }
+  Let _mimeType_ be a new MIME type record whose type is _type_, in ASCII lowercase, and subtype is _subtype_, in ASCII lowercase.
+perform CollectASequenceOfCodePoints(algorithm "IsHTTPWhitespace", input, position)
+  Collect a sequence of code points that are HTTP whitespace from _input_ given _position_.
+set parameterName = AsciiLowercase(parameterName)
+  Set _parameterName_ to _parameterName_, in ASCII lowercase.
+set parameterValue = WithoutHTTPWhitespace(parameterValue, false)
+  Remove any trailing HTTP whitespace from _parameterValue_.
+if parameterName is not "" and SolelyContains(parameterName, algorithm "IsAnHTTPTokenCodePoint") is true and SolelyContains(parameterValue, algorithm "IsAnHTTPQuotedStringTokenCodePoint") is true and Exists(mimeType.[[parameters]], parameterName) is false then set mimeType.[[parameters]][parameterName] = parameterValue
+  If all of the following are true • _parameterName_ is not the empty string • _parameterName_ solely contains HTTP token code points • _parameterValue_ solely contains HTTP quoted-string token code points • _mimeType_'s parameters[_parameterName_] does not exist then set _mimeType_'s parameters[_parameterName_] to _parameterValue_.
+let serialization = ConcatenationOf(« mimeType.[[type]], <U+002F (/)>, mimeType.[[subtype]] »)
+  Let _serialization_ be the concatenation of _mimeType_'s type, U+002F (/), and _mimeType_'s subtype.
+if SolelyContains(value, algorithm "IsAnHTTPTokenCodePoint") is false or value is "" then
+  If _value_ does not solely contain HTTP token code points or _value_ is the empty string, then:
+set value = WithABackslashBefore(« <U+0022 (")>, <U+005C (\)> », value)
+  Precede each occurrence of U+0022 (") or U+005C (\) in _value_ with U+005C (\).
+set value = ConcatenationOf(« <U+0022 (")>, value »)
+  Prepend U+0022 (") to _value_.
+perform AdvanceThePosition(position, 1)
+  Advance _position_ by 1. (This skips past U+002F (/).)
+  Advance _position_ by 1. (This skips past U+003B (;).)
+  Advance _position_ by 1. (This skips past U+003D (=).)

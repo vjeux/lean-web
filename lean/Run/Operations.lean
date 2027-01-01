@@ -84,11 +84,6 @@ def ownSteps : List Alg := [
   /- There is no network here: what an element refers to in another file is asked for, and never arrives. -/
   step n%"CreateAPotentialCORSRequest" [n%"url", n%"destination", n%"corsAttributeState"] [.return_ 1 (.record n%"request" [n%"URL", n%"destination", n%"client", n%"origin"] [var n%"url", var n%"destination", null, null])],
   step n%"ShouldRequestBeBlockedByContentSecurityPolicy" [n%"request"] [.return_ 1 (.lit (.enum n%"allowed"))],
-  /- The object that CSSOM makes for a `style`, which its node has then, and that it takes away again. Nothing here asks for its rules. -/
-  step n%"CreateACSSStyleSheet" [n%"properties"] [
-    .let_ 1 n%"node" (at_ n%"properties" n%"owner node"),
-    .set 2 (at_ n%"node" n%"associated CSS style sheet") (.record n%"CSS style sheet" [n%"owner node", n%"disabled flag"] [var n%"node", no])],
-  step n%"RemoveACSSStyleSheet" [n%"sheet"] [.set 1 (.field (at_ n%"sheet" n%"owner node") n%"associated CSS style sheet") null],
   step n%"Operations.Fetch" [n%"request", n%"processRequestBodyChunkLength", n%"processRequestEndOfBody", n%"processEarlyHintsResponse", n%"processResponse", n%"processResponseEndOfBody", n%"processResponseConsumeBody"] [.return_ 1 unused],
   /- What `navigator.languages` gives in the browsers that answer. -/
   step n%"Operations.TheLanguagePreferencesOfTheUser" [n%"document"] [.return_ 1 (.list [.lit (.string u%"en-US"), .lit (.string u%"en")])],

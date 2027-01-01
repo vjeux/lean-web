@@ -1,0 +1,193 @@
+# Dynamic markup insertion (§8.4): `document.open()`, `document.close()`, `document.write()` and `document.writeln()`.
+#
+# The parser that a document has is a field of it, and whether a script made it a field of the parser. What `write` inserts stands in the input stream at the insertion point, so a script that the written text has runs, and
+# writes more, while the call that wrote it is at work (§13.2.6.4.8).
+
+prose active-parser: A `Document` is said to have an active parser if it is associated with an HTML parser or an XML parser that has not yet been stopped or aborted.
+
+  operation TheActiveParser(document)
+    let parser = document.[[parser]]
+    if parser is null or parser.[[stopped]] is true or parser.[[aborted]] is true then return null
+    return parser
+
+prose active-parser-was-aborted: It is initially false.
+
+  fields Document
+    [[active parser was aborted]]: Boolean default false
+
+helper stop-parsing: whether the document's `load` event is being fired, which a correction of `document.open()` asks for (`page-showing-when-loaded-again`)
+
+  fields Document
+    [[gets its load event]]: Boolean default false
+
+prose unload-counter: Initially, the counter must be set to zero.
+
+  fields Document
+    [[unload counter]]: integer default 0
+
+prose is-initial-about:blank: Each `Document` has an is initial `about:blank`, which is a boolean, initially false.
+
+  fields Document
+    [[is initial about blank]]: Boolean default false
+
+prose iframe-load-in-progress: When a `Document` is created, these flags must be unset for that `Document`.
+
+  fields Document
+    [[iframe load in progress]]: Boolean default false
+
+prose mute-iframe-load: When a `Document` is created, these flags must be unset for that `Document`.
+
+  fields Document
+    [[mute iframe load]]: Boolean default false
+
+prose ongoing-navigation: Each navigable has an ongoing navigation, which is a navigation ID, *"traversal"*, or null, initially null.
+
+  fields navigable
+    [[ongoing navigation]]: (null | String) default null
+
+prose navigation-id: A navigation ID is a UUID string generated during navigation.
+
+  operation IsANavigationID(value)
+    if value is a String and value is not "traversal" then return true else return false
+
+helper script-created-parser: “This is a script-created parser (meaning that it can be closed by the `document.open()` and `document.close()` methods, and that the tokenizer will wait for an explicit call to `document.close()` before emitting an end-of-file token).”
+
+  operation TheScriptCreatedParser(document)
+    let parser = TheActiveParser(document)
+    if parser is null or parser.[[is script-created]] is false then return null
+    return parser
+
+# The entry global object (§8.1.3.3.1). Only “prepare to run script” pushes a realm execution context: so the one of the script that began it all stands below those of the functions that it has called, whatever realms these have.
+
+prose entry-execution-context: With this in hand, we define the entry execution context to be the most recently pushed item in the JavaScript execution context stack that is a realm execution context.
+
+  operation TheEntryExecutionContext()
+    for each context in #executionContexts()
+      let settings = #component(context, ~Realm~).[[HostDefined]]
+      if settings is an environment settings object and settings.[[realm execution context]].() is context then return context
+    return null
+
+prose concept-entry-realm: The entry realm is the entry execution context's Realm component.
+
+  operation TheEntryRealm()
+    return #component(TheEntryExecutionContext(), ~Realm~)
+
+prose entry-settings-object: Then, the entry settings object is the environment settings object of the entry realm.
+
+  operation TheEntrySettingsObject()
+    return TheEntryRealm().[[HostDefined]]
+
+prose entry-global-object: Similarly, the entry global object is the global object of the entry realm.
+
+  operation TheEntryGlobalObject()
+    return TheEntryRealm().[[GlobalObject]]
+
+# Opening (§8.4.1).
+
+clause document-open-steps: The document open steps, given a _document_, are as follows:
+
+  operation DocumentOpenSteps(document): normal(Object with slot [[Document]]) | throw
+    if IsAnXMLDocument(document) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if document.[[throw-on-dynamic-markup-insertion counter]] > 0 then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    let entryDocument = TheEntryGlobalObject().[[associated Document]]
+    if SameOrigin(document.[[origin]], entryDocument.[[origin]]) is false then return ThrowCompletion(NewDOMException("SecurityError"))
+    if TheActiveParser(document) is not null and TheActiveParser(document).[[script nesting level]] > 0 then return document
+    if document.[[unload counter]] > 0 then return document
+    if document.[[active parser was aborted]] is true then return document
+    if NodeNavigable(document) is not null and IsANavigationID(NodeNavigable(document).[[ongoing navigation]]) is true then perform StopLoading(NodeNavigable(document))
+    for each node in ShadowIncludingInclusiveDescendants(document) do perform EraseAllEventListenersAndHandlers(node)
+    if document is document.[[Realm]].[[GlobalObject]].[[associated Document]] then perform EraseAllEventListenersAndHandlers(document.[[Realm]].[[GlobalObject]])
+    perform ReplaceAll(null, document)
+    if IsFullyActive(document) is true then
+      let newURL = #copy(entryDocument.[[URL]])
+      if entryDocument is not document then set newURL.[[fragment]] = null
+      perform URLAndHistoryUpdateSteps(document, newURL)
+    set document.[[is initial about blank]] = false
+    if document.[[iframe load in progress]] is true then set document.[[mute iframe load]] = true
+    set document.[[mode]] = "no-quirks"
+    let parser = NewHTMLParser(document, null, document.[[allow declarative shadow roots]]); set parser.[[is script-created]] = true; set parser.[[confidence]] = ~irrelevant~
+    set parser.[[insertion point]] = APlaceInTheInputStream(parser, #listLength(parser.[[input stream]]))
+    perform UpdateTheCurrentDocumentReadiness(document, "loading")
+    return document
+
+prose dom-document-open: The `open`(_unused1_, _unused2_) method must return the result of running the document open steps with this.
+
+  operation Document.open(thisObject): normal(Object with slot [[Document]]) | throw
+    return ? DocumentOpenSteps(thisObject)
+
+clause dom-document-open-window: The `open`(_url_, _name_, _features_) method must run these steps:
+
+  operation Document.open#2(thisObject, url, name, features): normal(anything) | throw
+    if IsFullyActive(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidAccessError"))
+    return ? WindowOpenSteps(url, name, features)
+
+# Closing (§8.4.2).
+
+clause dom-document-close: The `close()` method must run the following steps:
+
+  operation Document.close(thisObject): normal(~unused~) | throw
+    if IsAnXMLDocument(thisObject) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if thisObject.[[throw-on-dynamic-markup-insertion counter]] > 0 then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if TheScriptCreatedParser(thisObject) is null then return ~unused~
+    set TheScriptCreatedParser(thisObject).[[at the end]] = true
+    if thisObject.[[pending parsing-blocking script]] is not null then return ~unused~
+    perform RunTheParser(TheScriptCreatedParser(thisObject))
+
+# Writing (§8.4.3).
+
+clause document-write-steps: The document write steps, given a `Document` object _document_, a list _text_, a boolean _lineFeed_, and a string _sink_, are as follows:
+
+  operation DocumentWriteSteps(document, text, lineFeed, sink): normal(~unused~) | throw
+    let string = ""
+    if some value in text satisfies (value is a String) then let isTrusted = false else let isTrusted = true
+    for each value in text
+      if value is an Object with slot [[TrustedHTML]] then set string = Appended(string, value.[[data]])
+      else set string = Appended(string, value)
+    if isTrusted is false then set string = ? GetTrustedTypeCompliantString("TrustedHTML", document.[[Realm]].[[GlobalObject]], string, sink, "script")
+    if lineFeed is true then set string = Appended(string, <U+000A LINE FEED>)
+    if IsAnXMLDocument(document) is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if document.[[throw-on-dynamic-markup-insertion counter]] > 0 then return ThrowCompletion(NewDOMException("InvalidStateError"))
+    if document.[[active parser was aborted]] is true then return ~unused~
+    if TheInsertionPointOf(document) is ~undefined~ then
+      if document.[[unload counter]] > 0 or document.[[ignore-destructive-writes counter]] > 0 then return ~unused~
+      perform ? DocumentOpenSteps(document)
+    perform InsertIntoTheInputStream(TheActiveParser(document), string)
+    if document.[[pending parsing-blocking script]] is null then perform ProcessWhatWasWritten(TheActiveParser(document))
+
+helper document-write-steps#10: “have the HTML parser process _string_”, a parser that “was invoked via the `document.write()` or `document.writeln()` methods” (§13.2.6.4.4)
+
+  operation ProcessWhatWasWritten(parser)
+    let before = parser.[[invoked by document.write()]]
+    set parser.[[invoked by document.write()]] = true
+    perform RunTheParser(parser)
+    set parser.[[invoked by document.write()]] = before
+
+helper insertion-point: “the insertion point” of a document's parser, and “undefined” for a document that has none
+
+  operation TheInsertionPointOf(document)
+    if TheActiveParser(document) is null then return ~undefined~
+    return TheActiveParser(document).[[insertion point]]
+
+prose dom-document-write: The `document.write(..._text_)` method steps are to run the document write steps with this, _text_, false, and *"Document write"*.
+
+  operation Document.write(thisObject, text): normal(~unused~) | throw
+    return ? DocumentWriteSteps(thisObject, text, false, "Document write")
+
+prose dom-document-writeln: The `document.writeln(..._text_)` method steps are to run the document write steps with this, _text_, true, and *"Document writeln"*.
+
+  operation Document.writeln(thisObject, text): normal(~unused~) | throw
+    return ? DocumentWriteSteps(thisObject, text, true, "Document writeln")
+
+# What a page asks of its parser besides (§13.2.6.4.8, §13.2.8).
+
+open start-the-speculative-html-parser#1: Optionally, return.
+  chosen: it returns, and nothing that the parser meets later is fetched before
+  ignores parser: no page has such a parser
+
+  operation DoesTheUserAgentParseSpeculatively(parser)
+    return false
+
+helper prepare-the-script-element#34: “either the parser that created _el_ is an XML parser, or it's an HTML parser whose script nesting level is not greater than one”; an XML parser is none of this record's
+
+  operation IsAnXMLParserOrNotNestedMoreThanOnce(parser)
+    if parser.[[script nesting level]] <= 1 then return true else return false

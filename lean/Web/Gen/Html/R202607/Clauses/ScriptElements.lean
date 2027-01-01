@@ -409,7 +409,7 @@ def «PrepareTheScriptElement» : Alg :=
                           .var n%"options",
                           .var n%"onComplete"])] []],
             .note 0x210C,
-            .perform 0x210C (.call n%"TheLoadHasStarted" [.var n%"el"]),
+            .note 0x210C,
             .note 0x210C] [],
         .if_ 0x22
           (.is (.call n%"AttributeWith" [.var n%"el", .lit .null, .lit (.string u%"src")])
@@ -463,8 +463,14 @@ def «PrepareTheScriptElement» : Alg :=
                       (.is (.field (.var n%"el") n%"type") (.lit (.string u%"importmap")))
                       [
                         .let_ 0x22020301 n%"result"
-                          (.call n%"CreateAnImportMapParseResult"
-                            [.var n%"sourceText", .var n%"baseURL"]),
+                          (.call n%"WhatStepsGiveInARealm"
+                            [
+                              .call n%"RealmOf" [.var n%"settingsObject"],
+                              .closure false [] [n%"baseURL", n%"sourceText"]
+                                [
+                                  .return_ 0x2202030100
+                                    (.call n%"CreateAnImportMapParseResult"
+                                      [.var n%"sourceText", .var n%"baseURL"])]]),
                         .perform 0x22020302 (.call n%"MarkAsReady" [.var n%"el", .var n%"result"])]
                       [
                         .if_ 0x220204
@@ -682,5 +688,81 @@ def «ExecuteTheScriptElement» : Alg :=
                   .call n%"TheInterface" [.lit (.string u%"Event")],
                   .record n%"Record" [] []])] [],
         .return_ 0x09 (.lit (.enum n%"unused"))] }
+
+def «get HTMLScriptElement.async» : Alg :=
+  { id := n%"get HTMLScriptElement.async",
+    clause := n%"dom-script-async",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"thisObject") n%"force async") (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02
+          (.is (.call n%"HasContentAttribute" [.var n%"thisObject", .lit (.string u%"async")])
+            (.lit (.bool true))) [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.lit (.bool false))] }
+
+def «get HTMLScriptElement.text» : Alg :=
+  { id := n%"get HTMLScriptElement.text",
+    clause := n%"dom-script-text",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"ChildTextContent" [.var n%"thisObject"])] }
+
+def «set HTMLScriptElement.text» : Alg :=
+  { id := n%"set HTMLScriptElement.text",
+    clause := n%"dom-script-text+1",
+    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01 (.call n%"StringReplaceAll" [.var n%"givenValue", .var n%"thisObject"]),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «static HTMLScriptElement.supports» : Alg :=
+  { id := n%"static HTMLScriptElement.supports",
+    clause := n%"dom-script-supports",
+    params := [{ name := n%"type" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"type") (.lit (.string u%"classic")))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02 (.is (.var n%"type") (.lit (.string u%"module")))
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03 (.is (.var n%"type") (.lit (.string u%"importmap")))
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .if_ 0x04 (.is (.var n%"type") (.lit (.string u%"speculationrules")))
+          [.return_ 0x0400 (.lit (.bool true))] [],
+        .return_ 0x05 (.lit (.bool false))] }
+
+def «set HTMLScriptElement.async» : Alg :=
+  { id := n%"set HTMLScriptElement.async",
+    clause := n%"the-script-element:dom-script-async-2",
+    params := [{ name := n%"thisObject" }, { name := n%"givenValue" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"thisObject") n%"force async") (.lit (.bool false)),
+        .if_ 0x02 (.is (.var n%"givenValue") (.lit (.bool true)))
+          [
+            .perform 0x0200
+              (.call n%"SetAnAttributeValue"
+                [.var n%"thisObject", .lit (.string u%"async"), .lit (.string u%"")])]
+          [
+            .perform 0x0300
+              (.call n%"RemoveAnAttributeByName" [.lit (.string u%"async"), .var n%"thisObject"])],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.Html.R202607

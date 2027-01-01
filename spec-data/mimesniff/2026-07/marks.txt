@@ -1,0 +1,82 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+introduction/prose-1 reader
+  The HTTP `Content-Type` header field is intended to indicate the MIME
+introduction/prose-2 reader
+  Without a clear specification for how to *"sniff"* the MIME type, each
+introduction/prose-3 reader
+  These security issues are most severe when an *"honest"* server allows
+introduction/prose-4 reader
+  This document describes a content sniffing algorithm that carefully
+conformance-requirements/requirement-1 reader
+  The keywords *"MUST"*, *"MUST NOT"*, *"REQUIRED"*, *"SHALL"*, *"SHALL
+conformance-requirements/prose-1 reader
+  Requirements phrased in the imperative as part of algorithms (such as
+conformance-requirements/prose-2 reader
+  Conformance requirements phrased as algorithms or specific steps can be
+terminology/prose-1 reader
+  This specification depends on the Infra Standard.
+terminology/prose-2 reader
+  Equations are using the mathematical operators as defined in. In
+mime-type steps parse-a-mime-type
+  A MIME type represents an internet media type as defined by Multipurpose
+mime-type-miscellaneous/prose-1 reader
+  Ideally this would be more precise. See w3c/preload #113.
+valid-mime-type out it asks something of authors, and nothing of who reads what they make
+  A valid MIME type string is a string that matches the media-type token
+valid-mime-type-with-no-parameters out it asks something of authors, and nothing of who reads what they make
+  A valid MIME type string with no parameters is a valid MIME type string
+mime-type-groups/prose-1 steps font-mime-type
+  `application/font-cff`
+mime-type-groups/prose-2 steps font-mime-type
+  `application/font-otf`
+mime-type-groups/prose-3 steps font-mime-type
+  `application/font-sfnt`
+mime-type-groups/prose-4 steps font-mime-type
+  `application/font-ttf`
+mime-type-groups/prose-5 steps font-mime-type
+  `application/font-woff`
+mime-type-groups/prose-6 steps font-mime-type
+  `application/vnd.ms-fontobject`
+mime-type-groups/prose-7 steps font-mime-type
+  `application/vnd.ms-opentype`
+mime-type-groups/prose-8 steps zip-based-mime-type
+  `application/zip`
+mime-type-groups/prose-9 steps archive-mime-type
+  `application/x-rar-compressed`
+mime-type-groups/prose-10 steps archive-mime-type
+  `application/zip`
+mime-type-groups/prose-11 steps archive-mime-type
+  `application/x-gzip`
+mime-type-groups/prose-12 steps javascript-mime-type-essence-match
+  `application/ecmascript`
+mime-type-groups/prose-13 steps javascript-mime-type-essence-match
+  `application/javascript`
+mime-type-groups/prose-14 steps javascript-mime-type-essence-match
+  `application/x-ecmascript`
+mime-type-groups/prose-15 steps javascript-mime-type-essence-match
+  `application/x-javascript`
+mime-type-groups/prose-16 steps javascript-mime-type-essence-match
+  `text/ecmascript`
+mime-type-groups/prose-17 steps javascript-mime-type-essence-match
+  `text/javascript`
+mime-type-groups/prose-18 steps javascript-mime-type-essence-match
+  `text/javascript1.0`
+mime-type-groups/prose-19 steps javascript-mime-type-essence-match
+  `text/javascript1.1`
+mime-type-groups/prose-20 steps javascript-mime-type-essence-match
+  `text/javascript1.2`
+mime-type-groups/prose-21 steps javascript-mime-type-essence-match
+  `text/javascript1.3`
+mime-type-groups/prose-22 steps javascript-mime-type-essence-match
+  `text/javascript1.4`
+mime-type-groups/prose-23 steps javascript-mime-type-essence-match
+  `text/javascript1.5`
+mime-type-groups/prose-24 steps javascript-mime-type-essence-match
+  `text/jscript`
+mime-type-groups/prose-25 steps javascript-mime-type-essence-match
+  `text/livescript`
+mime-type-groups/prose-26 steps javascript-mime-type-essence-match
+  `text/x-ecmascript`
+mime-type-groups/prose-27 steps javascript-mime-type-essence-match
+  `text/x-javascript`

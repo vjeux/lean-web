@@ -510,7 +510,6 @@ if AttributeValue(el, "integrity") is not null then let integrityMetadata = Attr
 note "nothing"
   For performance reasons, user agents may start fetching the classic script or module graph (as defined above) as soon as the `src` attribute is set, instead, in the hope that _el_ will become connected (and that the `crossorigin` attribute won't change value in the meantime).
   If the UA performs such prefetching, but _el_ never becomes connected, or the `src` attribute is dynamically changed, or the `crossorigin` attribute is dynamically changed, then the user agent will not execute the script so obtained, and the fetching process will have been effectively wasted.
-perform TheLoadHasStarted(el)
   Either way, once _el_ becomes connected, the load must have started as described in this step.
 set el.[[steps to run when the result is ready]] = steps(set el.[[ready to be parser-executed]] = true)
   Set _el_'s steps to run when the result is ready to the following: set _el_'s ready to be parser-executed to true.
@@ -561,3 +560,9 @@ perform ! AppendNode(lastNode, node)
   Append _lastNode_ to _node_.
 perform CreateACSSStyleSheet(Record { [[type]]: "text/css", [[owner node]]: element, [[media]]: TheAttributeOrTheEmptyString(element, "media"), [[title]]: TheTitleOfAStyleSheet(element), [[alternate flag]]: false, [[origin-clean flag]]: true, [[location]]: null, [[parent CSS style sheet]]: null, [[owner CSS rule]]: null })
   Create a CSS style sheet, with { type → `text/css` ⁏ owner node → _element_ ⁏ media → The `media` attribute of _element_ ⁏ title → The `title` attribute of _element_, if _element_ is in a document tree, or the empty string otherwise ⁏ alternate flag → Unset ⁏ origin-clean flag → Set ⁏ location and parent CSS style sheet and owner CSS rule → null ⁏ disabled flag → Left at its default value ⁏ CSS rules → Left uninitialized }.
+
+[line]
+let value = TheAttributeOrTheEmptyString(el, "blocking")
+  Let _value_ be the value of _el_'s blocking attribute, or the empty string if no such attribute exists.
+return all token in rawTokens satisfying (token is "render")
+  Return a set containing the elements of _rawTokens_ that are possible blocking tokens.

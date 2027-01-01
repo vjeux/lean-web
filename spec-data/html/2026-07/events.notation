@@ -1,0 +1,191 @@
+# What the events of HTML say beside what every event does (§4.8.11.17, §4.10.22.10, §6.6.6, §6.11.4, §6.12.4, §7.2.7). Each value is the one that the event was made with (DOM §2.5, inner event creation steps).
+
+prose dom-trackevent-track: The `track` attribute must return the value it was initialized to. It represents the context information for the event.
+
+  fields TrackEvent
+    [[track]]: (null | Object) default null
+
+helper dom-trackevent-track: “must return the value it was initialized to”
+
+  operation get TrackEvent.track(thisObject)
+    return thisObject.[[track]]
+
+prose dom-submitevent-submitter: The `submitter` attribute must return the value it was initialized to.
+
+  fields SubmitEvent
+    [[submitter]]: (null | Object with slot [[HTMLElement]]) default null
+
+helper dom-submitevent-submitter: “must return the value it was initialized to”
+
+  operation get SubmitEvent.submitter(thisObject)
+    return thisObject.[[submitter]]
+
+prose dom-formdataevent-formdata: The `formData` attribute must return the value it was initialized to. It represents a `FormData` object associated to the entry list that is constructed when the `form` is submitted.
+
+  fields FormDataEvent
+    [[formData]]: Object with slot [[FormData]]
+
+helper dom-formdataevent-formdata: “must return the value it was initialized to”
+
+  operation get FormDataEvent.formData(thisObject)
+    return thisObject.[[formData]]
+
+prose dom-dragevent-datatransfer: The `dataTransfer` attribute of the `DragEvent` interface must return the value it was initialized to. It represents the context information for the event.
+
+  fields DragEvent
+    [[dataTransfer]]: (null | Object with slot [[DataTransfer]]) default null
+
+helper dom-dragevent-datatransfer: “must return the value it was initialized to”
+
+  operation get DragEvent.dataTransfer(thisObject)
+    return thisObject.[[dataTransfer]]
+
+prose dom-popstateevent-state: The `state` attribute must return the value it was initialized to. It represents the context information for the event, or null, if the state represented is the initial state of the `Document`.
+
+  fields PopStateEvent
+    [[state]]: language value default null
+
+helper dom-popstateevent-state: “must return the value it was initialized to”
+
+  operation get PopStateEvent.state(thisObject)
+    return thisObject.[[state]]
+
+prose dom-popstateevent-hasuavisualtransition: The ` hasUAVisualTransition` attribute must return the value it was initialized to.
+
+  fields PopStateEvent
+    [[hasUAVisualTransition]]: Boolean default false
+
+helper dom-popstateevent-hasuavisualtransition: “must return the value it was initialized to”
+
+  operation get PopStateEvent.hasUAVisualTransition(thisObject)
+    return thisObject.[[hasUAVisualTransition]]
+
+prose dom-hashchangeevent-oldurl: The `oldURL` attribute must return the value it was initialized to. It represents context information for the event, specifically the URL of the session history entry that was traversed from.
+
+  fields HashChangeEvent
+    [[oldURL]]: String default ""
+
+helper dom-hashchangeevent-oldurl: “must return the value it was initialized to”
+
+  operation get HashChangeEvent.oldURL(thisObject)
+    return thisObject.[[oldURL]]
+
+prose dom-hashchangeevent-newurl: The `newURL` attribute must return the value it was initialized to. It represents context information for the event, specifically the URL of the session history entry that was traversed to.
+
+  fields HashChangeEvent
+    [[newURL]]: String default ""
+
+helper dom-hashchangeevent-newurl: “must return the value it was initialized to”
+
+  operation get HashChangeEvent.newURL(thisObject)
+    return thisObject.[[newURL]]
+
+prose dom-pagetransitionevent-persisted: The `persisted` attribute must return the value it was initialized to. It represents the context information for the event.
+
+  fields PageTransitionEvent
+    [[persisted]]: Boolean default false
+
+helper dom-pagetransitionevent-persisted: “must return the value it was initialized to”
+
+  operation get PageTransitionEvent.persisted(thisObject)
+    return thisObject.[[persisted]]
+
+prose dom-pagerevealevent-viewtransition: The `viewTransition` attribute must return the value it was initialized to.
+
+  fields PageRevealEvent
+    [[viewTransition]]: (null | Object) default null
+
+helper dom-pagerevealevent-viewtransition: “must return the value it was initialized to”
+
+  operation get PageRevealEvent.viewTransition(thisObject)
+    return thisObject.[[viewTransition]]
+
+prose dom-pageswapevent-activation: The `activation` and `viewTransition` attributes must return the values they were initialized to.
+
+  fields PageSwapEvent
+    [[activation]]: (null | Object) default null
+
+helper dom-pageswapevent-activation: “must return the values they were initialized to”
+
+  operation get PageSwapEvent.activation(thisObject)
+    return thisObject.[[activation]]
+
+prose dom-pageswapevent-viewtransition: The `activation` and `viewTransition` attributes must return the values they were initialized to.
+
+  fields PageSwapEvent
+    [[viewTransition]]: (null | Object) default null
+
+helper dom-pageswapevent-viewtransition: “must return the values they were initialized to”
+
+  operation get PageSwapEvent.viewTransition(thisObject)
+    return thisObject.[[viewTransition]]
+
+prose dom-navigationcurrententrychangeevent-navigationtype: The `navigationType` and `from` attributes must return the values they were initialized to.
+
+  fields NavigationCurrentEntryChangeEvent
+    [[navigationType]]: (null | String) default null
+
+helper dom-navigationcurrententrychangeevent-navigationtype: “must return the values they were initialized to”
+
+  operation get NavigationCurrentEntryChangeEvent.navigationType(thisObject)
+    return thisObject.[[navigationType]]
+
+prose dom-navigationcurrententrychangeevent-from: The `navigationType` and `from` attributes must return the values they were initialized to.
+
+  fields NavigationCurrentEntryChangeEvent
+    [[from]]: Object with slot [[NavigationHistoryEntry]]
+
+helper dom-navigationcurrententrychangeevent-from: “must return the values they were initialized to”
+
+  operation get NavigationCurrentEntryChangeEvent.from(thisObject)
+    return thisObject.[[from]]
+
+prose dom-toggleevent-oldstate: The `oldState` and `newState` attributes must return the values they are initialized to.
+
+  fields ToggleEvent
+    [[oldState]]: String default ""
+
+helper dom-toggleevent-oldstate: “must return the values they are initialized to”
+
+  operation get ToggleEvent.oldState(thisObject)
+    return thisObject.[[oldState]]
+
+prose dom-toggleevent-newstate: The `oldState` and `newState` attributes must return the values they are initialized to.
+
+  fields ToggleEvent
+    [[newState]]: String default ""
+
+helper dom-toggleevent-newstate: “must return the values they are initialized to”
+
+  operation get ToggleEvent.newState(thisObject)
+    return thisObject.[[newState]]
+
+prose dom-commandevent-command: The `command` attribute must return the value it was initialized to.
+
+  fields CommandEvent
+    [[command]]: String default ""
+
+helper dom-commandevent-command: “must return the value it was initialized to”
+
+  operation get CommandEvent.command(thisObject)
+    return thisObject.[[command]]
+
+helper dom-toggleevent-source: “retargeting `source`”: the element that the event was made with
+
+  fields ToggleEvent
+    [[source]]: (null | Object with slot [[Element]]) default null
+
+prose dom-toggleevent-source: The `source` getter steps are to return the result of retargeting `source` against this's `currentTarget`.
+
+  operation get ToggleEvent.source(thisObject)
+    return Retarget(thisObject.[[source]], thisObject.[[currentTarget]])
+
+helper dom-commandevent-source: “retargeting `source`”: the element that the event was made with
+
+  fields CommandEvent
+    [[source]]: (null | Object with slot [[Element]]) default null
+
+prose dom-commandevent-source: The `source` getter steps are to return the result of retargeting `source` against this's `currentTarget`.
+
+  operation get CommandEvent.source(thisObject)
+    return Retarget(thisObject.[[source]], thisObject.[[currentTarget]])

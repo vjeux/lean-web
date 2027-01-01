@@ -332,6 +332,20 @@ def «RunStepsInARealm» : Alg :=
         .act 0x06 .removeContext [.var n%"context"],
         .return_ 0x07 (.lit (.enum n%"unused"))] }
 
+def «WhatStepsGiveInARealm» : Alg :=
+  { id := n%"WhatStepsGiveInARealm",
+    clause := n%"creating-a-classic-script",
+    params := [{ name := n%"realm" }, { name := n%"steps" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"context" (.call n%"AnExecutionContextOfAScript" [.var n%"realm", .lit .null]),
+        .set 0x02 (.field (.var n%"context") n%"runs the steps of a task") (.lit (.bool true)),
+        .act 0x03 .pushContext [.var n%"context"],
+        .let_ 0x04 n%"result" (.apply (.var n%"steps") []),
+        .act 0x05 .removeContext [.var n%"context"],
+        .return_ 0x06 (.var n%"result")] }
+
 def «OnlyStepsOfATaskRun» : Alg :=
   { id := n%"OnlyStepsOfATaskRun",
     clause := n%"clean-up-after-running-script",

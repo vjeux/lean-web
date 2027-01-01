@@ -1,0 +1,108 @@
+[an element behind the script]
+= x false ⏎ <!DOCTYPE html><html><head><script>document.write('<b id=w>x</b>'); print(document.getElementById('w').textContent, document.body === null)</script></head><body><b id="w">x</b><p>after</p></body></html>
+[a script in what is written runs at once]
+= 2 print(2, document.currentScript.textContent) ⏎ 1 ⏎ <!DOCTYPE html><html><head><script>document.write('<b>x</b><script>print(2, document.currentScript.textContent)</'+'script><i>'); print(1)</script></head><body><b>x</b><script>print(2, document.currentScript.textContent)</script><i><p>a</p></i></body></html>
+[tokens that are split over calls]
+= 0 ⏎ 1 ⏎ 2 ⏎ <!DOCTYPE html><html><head><script>document.write('<scr'); document.write('ipt>print(1)</scr'); print(0); document.write('ipt>'); print(2)</script><script>print(1)</script></head><body>x</body></html>
+[half a tag at the end of a script]
+= <!DOCTYPE html><html><head></head><body><script>document.write('<i title="a')</script><i title="ab">c</i>d</body></html>
+[a text that goes on behind the script]
+= <!DOCTYPE html><html><head></head><body>a<script>document.write('b')</script>bc<script>document.write('d&am')</script>d&amp;e</body></html>
+[newlines over two calls]
+= "\nb\nc\nd" ⏎ <!DOCTYPE html><html><head></head><body><pre><script>document.write('\r'); document.write('\nb\r\nc\rd'); print(JSON.stringify(document.querySelector('pre').lastChild.data))</script>↵b↵c↵d</pre></body></html>
+[writeln, several arguments and other values]
+= "a1nullundefined[object Object]\n\n" ⏎ <!DOCTYPE html><html><head></head><body><script>document.writeln('a', 1, null, undefined, {}); document.writeln(); document.write(); print(JSON.stringify(document.body.lastChild.data))</script>a1nullundefined[object Object]↵↵</body></html>
+[no argument at all]
+= undefined*2 0*2 "\n" ⏎ <!DOCTYPE html><html><head></head><body><script>print(document.write(), document.writeln(), document.write.length, document.writeln.length, JSON.stringify(document.body.lastChild.data))</script>↵</body></html>
+[writing in writing]
+= <!DOCTYPE html><html><head></head><body><script>document.write('<p>1<script>document.write("<i>2</i><script>document.write(3)</scr"+"ipt>4")</'+'script>5'); document.write('6')</script><p>1<script>document.write("<i>2</i><script>document.write(3)</scr"+"ipt>4")</script><i>2</i><script>document.write(3)</script>34567</p></body></html>
+[what is written is there behind each call]
+= <ul></ul> ⏎ <ul><li>a</li></ul> ⏎ <ul><li>a</li><li>b</li></ul> ⏎ <ul><li>a</li><li>b</li></ul> ⏎ <ul><li>a</li><li>b</li></ul><p>c</p> ⏎ <!DOCTYPE html><html><head></head><body><script>for (const part of ['<ul>', '<li>a', '<li>b', '</ul>', '<p>c']) { document.write(part); print(document.body.innerHTML.replace(/<script.*<.script>/, '')); }</script><ul><li>a</li><li>b</li></ul><p>c</p></body></html>
+[the end of the body and of the page]
+= <!DOCTYPE html><html><head></head><body><script>document.write('</body></html><p>a')</script><p>ab</p></body></html>
+[a script that moves itself away]
+= <!DOCTYPE html><html><head></head><body><div id="a"><script>document.getElementById('a').append(document.currentScript); document.write('<b>x</b>')</script></div><b>x</b>c</body></html>
+[a comment and a doctype]
+= t 194 ⏎ <!DOCTYPE html><html><head><script>document.write('<!-'); document.write('- a --'); document.write('><!DOCTYPE b><title>t</title>'); print(document.title, document.head.innerHTML.length)</script><!-- a --><title>t</title></head><body></body></html>
+[a textarea and a title that go on]
+= <!DOCTYPE html><html><head></head><body><script>document.write('<textarea><b>')</script><textarea>&lt;b&gt;&lt;/b&gt;a</textarea><script>document.write('<title>x')</script><title>xy</title>z</body></html>
+[writing into a table]
+= <!DOCTYPE html><html><head></head><body><table><tbody><tr><td><script>document.write('a<tr><td>b'); document.write('c</table>d')</script>a</td></tr><tr><td>bc</td></tr></tbody></table>de</body></html>
+[a script with a file writes behind itself]
+= w.js 2 ⏎ <!DOCTYPE html><html><head></head><body><script src="w.js"></script><b>a</b><p>b</p></body></html>
+[a written script with a file]
+= 1 92 ⏎ 2 true ⏎ 3 ⏎ <!DOCTYPE html><html><head></head><body><script>document.write('<script src=w.js></'+'script>c'); print(1, document.body.textContent.length)</script><script src="w.js"></script>bc<script>print(3)</script>d</body></html>
+[two written scripts with files]
+= o ⏎ a a.js ⏎ b ⏎ i ⏎ <!DOCTYPE html><html><head></head><body><script>document.write('<script src=a.js></'+'script>1<script src=b.js></'+'script>2<script>print("i")</'+'script>'); document.write('3'); print('o')</script><script src="a.js"></script>51<script src="b.js"></script>62<script>print("i")</script>34</body></html>
+[after the page is there]
+= loading <html><head></head><body><p>new</p></body></html> ⏎ complete ⏎ <html><head></head><body><p>new<b>x</b></p></body></html>  (chromium, webkit)
+= loading <html><head></head><body><p>new</p></body></html> ⏎ interactive ⏎ <html><head></head><body><p>new<b>x</b></p></body></html>  (firefox)
+[after the page is there, listeners are gone]
+= 0 null*2 false 0 ⏎ <html><head></head><body></body></html>
+[open gives the document]
+= true text/html CSS1Compat loading ⏎ BackCompat n complete ⏎ complete ⏎ <html><head><title>n</title></head><body><p>a</p></body></html>  (chromium, webkit)
+= true text/html CSS1Compat loading ⏎ BackCompat n interactive ⏎ complete ⏎ <html><head><title>n</title></head><body><p>a</p></body></html>  (firefox)
+[open while a script of the page runs]
+= true ⏎ <p>a< ⏎ <!DOCTYPE html><html><head></head><body><p>a<script>print(document.open() === document); document.write('b'); document.close(); print(document.body.innerHTML.slice(0, 5))</script>bc</p></body></html>
+[close without a parser of a script]
+= undefined loading ⏎ <!DOCTYPE html><html><head></head><body>a<script>print(document.close(), document.readyState)</script>b</body></html>
+[DOMContentLoaded and load of an opened document]
+= interactive ⏎ DOMContentLoaded ⏎ complete ⏎ closed ⏎ <html><head></head><body><p>a</p></body></html>  (chromium, webkit)
+= interactive ⏎ DOMContentLoaded ⏎ closed ⏎ complete ⏎ <html><head></head><body><p>a</p></body></html>  (firefox)
+[scripts in an opened document]
+= number 1 HEAD ⏎ 2 ⏎ between ⏎ <html><head><script>print(typeof n, n++, document.currentScript.parentNode.nodeName)</script></head><body><p>a<script>print(n)</script></p></body></html>
+[an opened document without an end]
+= <p>a<b>c</b></p> loading ⏎ <html><head></head><body><p>a<b>c</b></p></body></html>
+[opened twice]
+= b ⏎ <html><head></head><body>b</body></html>
+[a frame that is written]
+= loading true ⏎ 51 CSS1Compat true ⏎ <!DOCTYPE html><html><head></head><body><iframe id="f"></iframe><script>const d = f.contentDocument; d.open(); d.write('<!DOCTYPE html><p>a<script>parent.print(document.readyState, self !== parent)</'+'script>'); d.close(); print(d.body.textContent.length, d.compatMode, d.URL === document.URL)</script></body></html>
+[a document without a window]
+= loading <p>a<script>print("never")</script></p> ⏎ complete  null about:blank ⏎ <!DOCTYPE html><html><head><script>const d = document.implementation.createHTMLDocument('t'); d.open(); d.write('<p>a<script>print("never")</'+'script>'); print(d.readyState, d.body.innerHTML); d.close(); print(d.readyState, d.title, d.defaultView, d.URL)</script></head><body></body></html>
+[documents that are XML]
+= open InvalidStateError true ⏎ close InvalidStateError true ⏎ write InvalidStateError true ⏎ writeln InvalidStateError true ⏎ <!DOCTYPE html><html><head><script>const d = document.implementation.createDocument(null, 'a'); for (const name of ['open', 'close', 'write', 'writeln']) try { d[name]('x'); print('nothing'); } catch (e) { print(name, e.name, e instanceof DOMException); }</script></head><body></body></html>
+[innerHTML and write]
+= 20 ⏎ <!DOCTYPE html><html><head></head><body><div id="d"><script>document.write("x")</script>a</div><script>d.innerHTML = '<script>document.write("x")</'+'script>a'; document.write('b'); print(d.textContent.length)</script>b</body></html>
+[a deferred script does not write]
+= interactive 2 ⏎ <!DOCTYPE html><html><head></head><body><p>a<script defer="" src="w.js"></script></p><p>b</p></body></html>
+[an async script does not write]
+= 0 ⏎ <!DOCTYPE html><html><head></head><body><p>a<script async="" src="w.js"></script></p><p>b</p></body></html>
+[a script that a script has made does not write]
+= 0 ⏎ <!DOCTYPE html><html><head></head><body><script>const s = document.createElement('script'); s.src = 'w.js'; document.body.append(s)</script><script src="w.js"></script>a</body></html>
+[a made script without a file writes]
+= 1 ⏎ B ⏎ <!DOCTYPE html><html><head></head><body><script>const s = document.createElement('script'); s.text = 'document.write("<b>x</b>"); print(1)'; document.body.append(s); print(document.body.lastChild.nodeName)</script><script>document.write("<b>x</b>"); print(1)</script><b>x</b>a</body></html>
+[a module does not write]
+= 0 ⏎ <!DOCTYPE html><html><head></head><body><p>a<script type="module">document.write('<b>x</b>'); print(document.querySelectorAll('b').length);</script></p><p>b</p></body></html>
+[character references over two calls]
+= undefined ⏎ "&" ⏎ undefined ⏎ "∉" ⏎ undefined ⏎ "¬it;" ⏎ undefined ⏎ "A" ⏎ undefined ⏎ "A" ⏎ "a" ⏎ "a" ⏎ undefined ⏎ "<" ⏎ undefined ⏎ "<x" ⏎ "&nosuch" ⏎ "&nosuchthing;" ⏎ <!DOCTYPE html><html><head></head><body><script>const put = (...all) => { for (const one of all) { document.write(one); print(JSON.stringify(document.body.lastChild.data)); } document.write('<hr>'); }; put('&am', 'p;'); put('&not', 'in;'); put('&not', 'it;'); put('&#x4', '1;'); put('&#', 'x41;'); put('a&', 'b'); put('&', 'lt;'); put('&lt', 'x'); put('&nosuch', 'thing;');</script>&amp;<hr>∉<hr>¬it;<hr>A<hr>A<hr>a&amp;b<hr>&lt;<hr>&lt;x<hr>&amp;nosuchthing;<hr></body></html>
+[a reference in an attribute over two calls]
+= &&nota&lt=b ⏎ <!DOCTYPE html><html><head></head><body><script>document.write('<a title="&am'); document.write('p;&not'); document.write('a&lt'); document.write('=b">x</a>'); print(document.body.lastChild.title)</script><a title="&amp;&amp;nota&amp;lt=b">x</a></body></html>
+[a doctype over two calls]
+= html a b CSS1Compat ⏎ <!DOCTYPE html><html><head></head><body><p>x</p></body></html>
+[CDATA over two calls]
+= "ab" ⏎ <!DOCTYPE html><html><head></head><body><script>document.write('<svg><text><![CD'); document.write('ATA[a]'); document.write(']'); document.write('>b'); print(JSON.stringify(document.querySelector ? document.body.lastChild.textContent : ''))</script><svg><text>ab</text></svg></body></html>
+[half a declaration at the end]
+= <html><head></head><body>a</body></html> 1 ⏎ <html><head></head><body>a<!-----></body></html>
+[half a reference at the end]
+= a ⏎ a ⏎ a¬ ⏎ <html><head></head><body>a¬</body></html>
+[half a tag at the end]
+= a ⏎ a ⏎ a ⏎ <html><head></head><body>a</body></html>
+[a processing instruction over two calls]
+= 7 b c ⏎ <!DOCTYPE html><html><head></head><body><script>document.write('<?a'); document.write(' b?'); document.write('>c'); print(document.body.childNodes[1].nodeType, document.body.childNodes[1].data, document.body.lastChild.data)</script><?a b?>c</body></html>  (chromium)
+= 8 ?a b? c ⏎ <!DOCTYPE html><html><head></head><body><script>document.write('<?a'); document.write(' b?'); document.write('>c'); print(document.body.childNodes[1].nodeType, document.body.childNodes[1].data, document.body.lastChild.data)</script><!--?a b?-->c</body></html>  (firefox, webkit)
+[loaded again in load]
+= interactive ⏎ complete ⏎ closed ⏎ pageshow false ⏎ <html><head></head><body>a</body></html>  (chromium, webkit)
+= interactive ⏎ closed ⏎ pageshow false ⏎ complete ⏎ <html><head></head><body>a</body></html>  (firefox)
+[loaded again later]
+= interactive ⏎ complete ⏎ load ⏎ pageshow false ⏎ closed ⏎ <html><head></head><body>a</body></html>  (chromium)
+= interactive ⏎ closed ⏎ complete ⏎ load ⏎ <html><head></head><body>a</body></html>  (firefox)
+= interactive ⏎ complete ⏎ load ⏎ closed ⏎ <html><head></head><body>a</body></html>  (webkit)
+[loaded again in pageshow]
+= interactive ⏎ complete ⏎ closed ⏎ <html><head></head><body>a</body></html>  (chromium, webkit)
+= interactive ⏎ closed ⏎ complete ⏎ load ⏎ <html><head></head><body>a</body></html>  (firefox)
+[opened in DOMContentLoaded]
+= interactive ⏎ complete ⏎ load ⏎ pageshow false ⏎ closed ⏎ <html><head></head><body>a</body></html>  (chromium, webkit)
+= interactive ⏎ closed ⏎ complete ⏎ load ⏎ <html><head></head><body>a</body></html>  (firefox)
+[opened by a deferred script's task]
+= interactive ⏎ complete ⏎ closed b ⏎ <html><head></head><body>b</body></html>  (chromium, webkit)
+= interactive ⏎ closed b ⏎ complete ⏎ <html><head></head><body>b</body></html>  (firefox)

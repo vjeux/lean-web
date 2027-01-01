@@ -258,14 +258,16 @@ def «a new module script» : Alg :=
 
 def «a new navigable» : Alg :=
   { id := n%"a new navigable",
-    clause := n%"is-closing",
+    clause := n%"ongoing-navigation",
     params := [{ name := n%"given" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.not (.hasField (.var n%"given") n%"is closing"))
-          [.set 0x0100 (.field (.var n%"given") n%"is closing") (.lit (.bool false))] [],
-        .return_ 0x02 (.var n%"given")] }
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"ongoing navigation"))
+          [.set 0x0100 (.field (.var n%"given") n%"ongoing navigation") (.lit .null)] [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"is closing"))
+          [.set 0x0200 (.field (.var n%"given") n%"is closing") (.lit (.bool false))] [],
+        .return_ 0x03 (.var n%"given")] }
 
 def «a new prefetch candidate» : Alg :=
   { id := n%"a new prefetch candidate",

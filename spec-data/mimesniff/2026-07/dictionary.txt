@@ -1,0 +1,129 @@
+# What the words of this text's steps mean here: under each meaning the wordings that say it, with a place for each part ($a) and
+# with the links of the words. The steps are printed back with them, and what is printed is the published text (docs/notation.md,
+# "The dictionary of a text"). `notation web lists` writes this file, and `gen --check` compares it.
+#
+# In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
+# SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
+# RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+""
+  the empty string
+$a.[[parameters]]
+  $a's ⟦parameters⟧(#parameters)
+<U+0022 (")>
+  U+0022 (")
+<U+003B (;)>
+  U+003B (;)
+<U+003D (=)>
+  U+003D (=)
+CodePointAtPosition($a, $b)
+  the ⟦code point⟧(infra#code-point) at $a within $b
+CollectASequenceOfCodePoints($a, $b, $c)
+  the result of ⟦collecting a sequence of code points⟧(infra#collect-a-sequence-of-code-points) $a from $b, given $c
+CollectAnHTTPQuotedString($a, $b, $c)
+  the result of ⟦collecting an HTTP quoted string⟧(fetch#collect-an-http-quoted-string) from $a, given $b and $c
+Essence($a)
+  $a's ⟦essence⟧(#mime-type-essence)
+IsomorphicDecode($a)
+  $a, ⟦isomorphic decoded⟧(infra#isomorphic-decode)
+IsomorphicEncode($a)
+  $a, ⟦isomorphic encoded⟧(infra#isomorphic-encode)
+NewPosition($a)
+  a ⟦position variable⟧(infra#string-position-variable) for $a, initially pointing at the start of $a
+NoneOf(« $a »)
+  that are not $a
+NoneOf(« $a, $b »)
+  that are not $a or $b
+ParseAMIMEType($a)
+  the result of ⟦parse a MIME type⟧(#parse-a-mime-type) with $a
+SerializeAMIMEType($a)
+  the result of ⟦serialize a MIME type⟧(#serialize-a-mime-type) with $a
+null
+  null
+true
+  true
+
+[cond]
+$a is ""
+  $a is the empty string
+$a is $b
+  $a is $b
+IsAJSONMIMEType($a) is true
+  $a is a ⟦JSON MIME type⟧(#json-mime-type)
+IsAJavaScriptMIMEType($a) is true
+  $a is a ⟦JavaScript MIME type⟧(#javascript-mime-type)
+IsAMIMETypeThatTheUserAgentSupports($a) is true
+  $a is ⟦supported by the user agent⟧(#supported-by-the-user-agent)
+IsAnXMLMIMEType($a) is true
+  $a is an ⟦XML MIME type⟧(#xml-mime-type)
+IsPastTheEnd($a, $b) is false
+  $a is not past the end of $b
+IsPastTheEnd($a, $b) is true
+  $a is past the end of $b
+
+[step]
+break
+  ⟦break⟧(infra#iteration-break)
+continue
+  ⟦continue⟧(infra#iteration-continue)
+return $a
+  return $a
+return ~failure~
+  return failure
+
+[line]
+else
+  Otherwise:
+for each ($b, $c) in $a
+  ⟦For each⟧(infra#map-iterate) _$b_ → _$c_ of $a:
+if $a is "" or SolelyContains($a, algorithm "IsAnHTTPTokenCodePoint") is false then return ~failure~
+  If $a is the empty string or does not solely contain ⟦HTTP token code points⟧(#http-token-code-point), then return failure.
+if $a is not "" and SolelyContains($a, algorithm "IsAnHTTPTokenCodePoint") is true and SolelyContains($b, algorithm "IsAnHTTPQuotedStringTokenCodePoint") is true and Exists($c.[[parameters]], $a) is false then set $c.[[parameters]][$a] = $b
+  If all of the following are true • $a is not the empty string • $a solely contains ⟦HTTP token code points⟧(#http-token-code-point) • $b solely contains ⟦HTTP quoted-string token code points⟧(#http-quoted-string-token-code-point) • $c's ⟦parameters⟧(#parameters)[$a] ⟦does not exist⟧(infra#map-exists) then ⟦set⟧(infra#map-set) $c's ⟦parameters⟧(#parameters)[$a] to $b.
+if $a then
+  If $a, then:
+if $a then $b
+  If $a, then $b.
+if SolelyContains($a, algorithm "IsAnHTTPTokenCodePoint") is false or $a is "" then
+  If $a does not solely contain ⟦HTTP token code points⟧(#http-token-code-point) or $a is the empty string, then:
+let $b = $a
+  Let _$b_ be $a.
+let $b = ConcatenationOf(« $a.[[type]], <U+002F (/)>, $a.[[subtype]] »)
+  Let _$b_ be the concatenation of $a's ⟦type⟧(#type), U+002F (/), and $a's ⟦subtype⟧(#subtype).
+let $c = new MIME type { [[type]]: AsciiLowercase($a), [[subtype]]: AsciiLowercase($b) }
+  Let _$c_ be a new ⟦MIME type record⟧(#mime-type) whose ⟦type⟧(#type) is $a, in ⟦ASCII lowercase⟧(infra#ascii-lowercase), and ⟦subtype⟧(#subtype) is $b, in ⟦ASCII lowercase⟧(infra#ascii-lowercase).
+perform AdvanceThePosition($a, 1)
+  Advance $a by 1. (This skips past U+002F (/).)
+  Advance $a by 1. (This skips past U+003B (;).)
+  Advance $a by 1. (This skips past U+003D (=).)
+perform CollectASequenceOfCodePoints($a, $b, $c)
+  ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) $a from $b, given $c.
+perform CollectASequenceOfCodePoints(algorithm "IsHTTPWhitespace", $a, $b)
+  ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) that are ⟦HTTP whitespace⟧(fetch#http-whitespace) from $a given $b.
+return $a
+  Return $a.
+set $a = $b
+  Set $a to $b.
+set $a = AsciiLowercase($a)
+  Set $a to $a, in ⟦ASCII lowercase⟧(infra#ascii-lowercase).
+set $a = ConcatenationOf(« <U+0022 (")>, $a »)
+  Prepend U+0022 (") to $a.
+set $a = WithABackslashBefore(« <U+0022 (")>, <U+005C (\)> », $a)
+  Precede each occurrence of U+0022 (") or U+005C (\) in $a with U+005C (\).
+set $a = WithoutHTTPWhitespace($a, false)
+  Remove any trailing ⟦HTTP whitespace⟧(fetch#http-whitespace) from $a.
+set $a = WithoutHTTPWhitespace($a, true)
+  Remove any leading and trailing ⟦HTTP whitespace⟧(fetch#http-whitespace) from $a.
+set $b = Appended($b, $a)
+  Append $a to $b.
+while $a
+  While $a:
+
+[plural]
+<U+002F (/)>
+  U+002F (/)
+<U+003B (;)>
+  U+003B (;)
+<U+003D (=)>
+  U+003D (=)

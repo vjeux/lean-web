@@ -84,11 +84,9 @@ def «IsPotentiallyRenderBlocking» : Alg :=
       [
         .if_ 0x01
           (.is
-            (.call n%"HasTheKeyword"
-              [
-                .call n%"AttributeValue" [.var n%"element", .lit (.string u%"blocking")],
-                .lit (.string u%"render")]) (.lit (.bool true)))
-          [.return_ 0x0100 (.lit (.bool true))] [],
+            (.call n%"IsAnItemOf"
+              [.lit (.string u%"render"), .call n%"TheBlockingTokensSet" [.var n%"element"]])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.call n%"IsImplicitlyPotentiallyRenderBlocking" [.var n%"element"])] }
 
 def «IsImplicitlyPotentiallyRenderBlocking» : Alg :=
@@ -118,6 +116,77 @@ def «IsImplicitlyPotentiallyRenderBlocking» : Alg :=
               .is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"defer")])
                 (.lit (.bool false))]) [.return_ 0x0300 (.lit (.bool true))] [],
         .return_ 0x04 (.lit (.bool false))] }
+
+def «IsRenderBlocking» : Alg :=
+  { id := n%"IsRenderBlocking",
+    clause := n%"render-blocking",
+    params := [{ name := n%"el" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"document" (.field (.var n%"el") n%"node document"),
+        .if_ 0x02
+          (.and
+            [
+              .is (.call n%"IsRenderBlocked" [.var n%"document"]) (.lit (.bool true)),
+              .is
+                (.call n%"IsAnItemOf"
+                  [.var n%"el", .field (.var n%"document") n%"render-blocking element set"])
+                (.lit (.bool true))]) [.return_ 0x0200 (.lit (.bool true))]
+          [.return_ 0x0200 (.lit (.bool false))],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «IsRenderBlocked» : Alg :=
+  { id := n%"IsRenderBlocked",
+    clause := n%"render-blocked",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is
+                (.call n%"HasNoItems" [.field (.var n%"document") n%"render-blocking element set"])
+                (.lit (.bool true)),
+              .is (.call n%"AllowsAddingRenderBlockingElements" [.var n%"document"])
+                (.lit (.bool false))]) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.compare .le
+            (.call n%"CurrentHighResolutionTime"
+              [.field (.field (.var n%"document") n%"Realm") n%"GlobalObject"])
+            (.call n%"TheTimeoutOfRenderBlocking" [])) [.return_ 0x0200 (.lit (.bool true))]
+          [.return_ 0x0200 (.lit (.bool false))],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «TheTimeoutOfRenderBlocking» : Alg :=
+  { id := n%"TheTimeoutOfRenderBlocking",
+    clause := n%"render-blocking-mechanism",
+    quantities := true,
+    body := .steps [.return_ 0x01 (.lit (.number (.rational 30000 1)))] }
+
+def «TheBlockingTokensSet» : Alg :=
+  { id := n%"TheBlockingTokensSet",
+    clause := n%"blocking-tokens-set",
+    params := [{ name := n%"el" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"value"
+          (.call n%"TheAttributeOrTheEmptyString" [.var n%"el", .lit (.string u%"blocking")]),
+        .set 0x02 (.var n%"value") (.call n%"AsciiLowercase" [.var n%"value"]),
+        .let_ 0x03 n%"rawTokens" (.call n%"SplitOnASCIIWhitespace" [.var n%"value"]),
+        .return_ 0x04
+          (.mustBeNormal
+            (.apply
+              (.closure true [] [n%"rawTokens"]
+                [
+                  .let_ 0x00 n%"the token there are" (.list []),
+                  .forEach 0x00 n%"token" (.var n%"rawTokens")
+                    [
+                      .if_ 0x00 (.is (.var n%"token") (.lit (.string u%"render")))
+                        [.act 0x00 .append [.var n%"token", .var n%"the token there are"]] []],
+                  .return_ 0x00 (.var n%"the token there are")]) []))] }
 
 def «WasCreatedByTheParserOf» : Alg :=
   { id := n%"WasCreatedByTheParserOf",
@@ -212,6 +281,62 @@ def «UpdateAStyleBlock» : Alg :=
               .is (.call n%"IsPotentiallyRenderBlocking" [.var n%"element"]) (.lit (.bool true))])
           [.perform 0x0800 (.call n%"BlockRendering" [.var n%"element"])] [],
         .return_ 0x09 (.lit (.enum n%"unused"))] }
+
+def «TheStyleSheetIsProcessed» : Alg :=
+  { id := n%"TheStyleSheetIsProcessed",
+    clause := n%"the-style-element:critical-subresources",
+    params := [{ name := n%"styleSheet" }, { name := n%"hasFailed" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"element" (.field (.var n%"styleSheet") n%"owner node"),
+        .let_ 0x02 n%"success" (.record n%"Record" [n%"value"] [.lit (.bool true)]),
+        .if_ 0x03 (.is (.var n%"hasFailed") (.lit (.bool true)))
+          [.set 0x0300 (.field (.var n%"success") n%"value") (.lit (.bool false))] [],
+        .perform 0x04
+          (.call n%"QueueAnElementTask"
+            [
+              .lit (.enum n%"networking task source"),
+              .var n%"element",
+              .closure false [] [n%"element", n%"success"]
+                [
+                  .if_ 0x0401 (.is (.field (.var n%"success") n%"value") (.lit (.bool true)))
+                    [
+                      .perform 0x040100
+                        (.call n%"FireAnEvent"
+                          [
+                            .lit (.string u%"load"),
+                            .var n%"element",
+                            .call n%"TheInterface" [.lit (.string u%"Event")],
+                            .record n%"Record" [] []])]
+                    [
+                      .perform 0x040200
+                        (.call n%"FireAnEvent"
+                          [
+                            .lit (.string u%"error"),
+                            .var n%"element",
+                            .call n%"TheInterface" [.lit (.string u%"Event")],
+                            .record n%"Record" [] []])],
+                  .if_ 0x0403
+                    (.is (.call n%"ContributesAScriptBlockingStyleSheet" [.var n%"element"])
+                      (.lit (.bool true)))
+                    [
+                      .assert 0x040301
+                        (.is
+                          (.call n%"IsAnItemOf"
+                            [
+                              .var n%"element",
+                              .field (.field (.var n%"element") n%"node document")
+                                n%"script-blocking style sheet set"]) (.lit (.bool true))),
+                      .perform 0x040302
+                        (.call n%"RemoveItem"
+                          [
+                            .var n%"element",
+                            .field (.field (.var n%"element") n%"node document")
+                              n%"script-blocking style sheet set"])] [],
+                  .perform 0x0404 (.call n%"UnblockRendering" [.var n%"element"]),
+                  .return_ 0x0405 (.lit (.enum n%"unused"))]]),
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «TheAttributeOrTheEmptyString» : Alg :=
   { id := n%"TheAttributeOrTheEmptyString",
