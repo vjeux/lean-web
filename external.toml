@@ -1443,8 +1443,9 @@ commit = "66e15b9aa6c1b32b58fcc693237ea83a25262b27"
 paths = [
   "LICENSE.md", "common", "interfaces", "resources", "html/resources",
   "dom", "console", "domparsing", "encoding", "fetch", "html/dom", "html/syntax/parsing",
-  "html/webappapis/microtask-queuing", "html/webappapis/scripting/event-loops",
-  "html/webappapis/structured-clone", "html/webappapis/timers", "streams", "uievents",
+  "html/webappapis/microtask-queuing", "html/webappapis/scripting",
+  "html/webappapis/structured-clone", "html/webappapis/timers", "html/infrastructure/safe-passing-of-structured-data",
+  "html/browsers/browsing-the-web/unloading-documents", "streams", "uievents",
   "url", "webidl", "webmessaging", "webstorage", "wasm", "content-security-policy/wasm-unsafe-eval", "IndexedDB/resources",
   "service-workers/service-worker/resources", "css/geometry", "html/canvas", "html/semantics/embedded-content/the-canvas-element",
   "imagebitmap-renderingcontext", "svg", "css/filter-effects", "css/css-masking", "webgl", "webgpu",
@@ -1452,7 +1453,7 @@ paths = [
   "resource-timing", "navigation-timing", "server-timing", "requestidlecallback", "fullscreen", "pointerevents", "pointerlock",
   "selection", "input-events", "quirks", "storage",
 ]
-hash = "sha256:4218364409c13e9a5b1c7c0bbb7d338725cb95805f330bf631b63acc5726d20a"
+hash = "sha256:bd5beead78d74b07368c286f4a669c997357c302bc89b4bd8a9a5573913d0b8a"
 license = "BSD-3-Clause (LICENSE.md)"
 
 [wpt-css]
