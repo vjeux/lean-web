@@ -3,7 +3,7 @@
 //! and what is wrong in the words of the browser.
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
@@ -145,8 +145,8 @@ pub struct Page {
 }
 
 impl Page {
-    /// The browser in the directory of its input. Node, whose input is the other one, stands in front of its page where that has to come over TLS.
-    pub fn new(kind: Kind, directory: &Path, node: &Path) -> Result<Page> {
+    /// The browser in the directory of its input. Node, whose input is the other one, stands in front of its page where that has to come over TLS. `libraries` are in front of the system's.
+    pub fn new(kind: Kind, directory: &Path, node: &Path, libraries: Option<PathBuf>) -> Result<Page> {
         let there = Arc::new(Mutex::new(There::default()));
         let asked = Arc::clone(&there);
         // Isolated, so that it can make a `SharedArrayBuffer` and write it to a stream.
@@ -154,6 +154,9 @@ impl Page {
             .with(move |request| asked.lock().unwrap_or_else(PoisonError::into_inner).answer(request))
             .isolated();
         let mut browser = Browser::new(kind, directory, site, FOR_A_BROWSER);
+        if let Some(libraries) = libraries {
+            browser = browser.with_libraries(libraries);
+        }
         if kind == Kind::Firefox {
             // It keeps dictionaries only for a page that comes over TLS. The certificate is one of the tests of Node.
             let Program { path: program, .. } = node::program(node)?;

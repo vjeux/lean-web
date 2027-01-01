@@ -82,7 +82,7 @@ refuses = "what_a_page_sees_otherwise_is_refused"
 
 [package.metadata.comparisons.webkit]
 runner = "lean-web-compression"
-inputs = ["webkit", "node"]
+inputs = ["webkit", "node", "ubuntu-zlib"]
 refuses = "what_a_page_sees_otherwise_is_refused"
 
 [dependencies]

@@ -45,6 +45,15 @@ const FIREFOX_WITH_WEBGPU: &str = r#"user_pref("dom.webgpu.enabled", true);
 user_pref("gfx.webgpu.ignore-blocklist", true);
 "#;
 
+/// What a browser is given beside what it has.
+#[derive(Clone, Debug, Default)]
+pub struct With {
+    /// The directory that has SwiftShader's driver: a page has WebGPU then, which computes on the processor.
+    pub swiftshader: Option<PathBuf>,
+    /// Where WebKit's build for Linux looks first for the libraries that it takes from the system.
+    pub libraries: Vec<PathBuf>,
+}
+
 /// What says where SwiftShader's driver is, in the directory of the pinned Chromium that has it.
 const DRIVER: &str = "vk_swiftshader_icd.json";
 
@@ -84,15 +93,9 @@ impl Kind {
         Ok(missing.filter_map(|line| line.split_whitespace().next()).map(str::to_string).collect())
     }
 
-    /// The command that opens a page, with a directory for its profile, which is there and empty. With `swiftshader`, the directory that has the driver of that name, a page has
-    /// WebGPU, which computes on the processor. A browser that can't start here is an error that says why.
-    pub fn command(
-        self,
-        directory: &Path,
-        profile: &Path,
-        address: &str,
-        swiftshader: Option<&Path>,
-    ) -> Result<Command> {
+    /// The command that opens a page, with a directory for its profile, which is there and empty. A browser that can't start here is an error that says why.
+    pub fn command(self, directory: &Path, profile: &Path, address: &str, with: &With) -> Result<Command> {
+        let swiftshader = with.swiftshader.as_deref();
         let program = self.program(directory)?;
         if let Some(driver) = swiftshader.map(|own| own.join(DRIVER)) {
             ensure!(self != Kind::Webkit, "WebKit's build for Linux has no WebGPU");
@@ -153,7 +156,9 @@ impl Kind {
             Kind::Webkit => {
                 // What `minibrowser-wpe/MiniBrowser` sets, and no sandbox, which a container may not allow.
                 let own = program.ancestors().nth(2).context("a program without a directory")?;
-                let mut libraries = [own.join("lib"), own.join("sys/lib")].map(OsString::from).to_vec();
+                let of_its_own = [own.join("lib"), own.join("sys/lib")];
+                let mut libraries: Vec<OsString> =
+                    with.libraries.iter().cloned().chain(of_its_own).map(OsString::from).collect();
                 libraries.extend(std::env::var_os("LD_LIBRARY_PATH"));
                 command
                     .env("WEBKIT_EXEC_PATH", own.join("bin"))

@@ -117,12 +117,13 @@ fn options(arguments: impl Iterator<Item = String>) -> Result<Options> {
 }
 
 /// What an input is that a comparison reads: each of them is a program that is compared with, or one that only writes for it.
-const PROGRAMS: [(&str, &str); 8] = [
+const PROGRAMS: [(&str, &str); 9] = [
     ("chromium", "Chromium"),
     ("firefox", "Firefox"),
     ("webkit", "WebKit"),
     ("node", "Node"),
     ("zlib-source", "zlib"),
+    ("ubuntu-zlib", "the zlib that WebKit has"),
     ("xxhash-source", "xxHash"),
     ("brotli-source", "Brotli"),
     ("mbrotli", "mbrotli"),

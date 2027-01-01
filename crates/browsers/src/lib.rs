@@ -44,6 +44,7 @@ use crate::group::Group;
 use crate::server::Server;
 pub use crate::server::{Answers, Request, Response};
 pub use crate::start::Kind;
+use crate::start::With;
 
 /// What the page does with its questions.
 const PAGE: &str = include_str!("page.js");
@@ -86,8 +87,8 @@ impl Site {
     }
 }
 
-/// The command that opens an address, with an empty directory for a profile, and the driver of its GPU if it has one.
-type Start = dyn Fn(&Path, &str, Option<&Path>) -> Result<Command> + Send;
+/// The command that opens an address, with an empty directory for a profile, and with what else the browser is given.
+type Start = dyn Fn(&Path, &str, &With) -> Result<Command> + Send;
 
 /// One browser at a time, started when it is needed.
 pub struct Browser {
@@ -96,8 +97,7 @@ pub struct Browser {
     limits: Limits,
     /// With what the page comes over TLS, if it does.
     certificate: Option<Certificate>,
-    /// Where SwiftShader's driver is, if the page has WebGPU.
-    swiftshader: Option<PathBuf>,
+    with: With,
     open: Option<Open>,
 }
 
@@ -116,23 +116,30 @@ impl Browser {
     /// The browser in this directory of an input. The limits are for one question; the time is also for the browser to start.
     pub fn new(kind: Kind, directory: &Path, site: Site, limits: Limits) -> Browser {
         let directory = directory.to_path_buf();
-        let start = move |profile: &Path, address: &str, swiftshader: Option<&Path>| {
-            kind.command(&directory, profile, address, swiftshader)
+        let start = move |profile: &Path, address: &str, with: &With| {
+            kind.command(&directory, profile, address, with)
         };
         Browser::by(start, site, limits)
     }
 
     fn by(
-        start: impl Fn(&Path, &str, Option<&Path>) -> Result<Command> + Send + 'static,
+        start: impl Fn(&Path, &str, &With) -> Result<Command> + Send + 'static,
         site: Site,
         limits: Limits,
     ) -> Browser {
-        Browser { start: Box::new(start), site, limits, certificate: None, swiftshader: None, open: None }
+        Browser { start: Box::new(start), site, limits, certificate: None, with: With::default(), open: None }
     }
 
     /// The same with WebGPU on a machine without a GPU: SwiftShader computes on the processor. Its driver comes with Chromium, whose input is in this directory, for Firefox too.
-    pub fn with_webgpu(self, chromium: &Path) -> Browser {
-        Browser { swiftshader: Some(chromium.join("shell/chrome-headless-shell-linux64")), ..self }
+    pub fn with_webgpu(mut self, chromium: &Path) -> Browser {
+        self.with.swiftshader = Some(chromium.join("shell/chrome-headless-shell-linux64"));
+        self
+    }
+
+    /// The same with the libraries of a directory in front of the system's. WebKit's build for Linux takes some from there that a page can see, such as zlib, so they are pinned beside it (spec 062 FR14).
+    pub fn with_libraries(mut self, directory: PathBuf) -> Browser {
+        self.with.libraries.push(directory);
+        self
     }
 
     /// The same with a page that comes over TLS, which Firefox wants for dictionaries (RFC 9842). Its profile takes this one certificate for the address.
@@ -191,7 +198,7 @@ impl Browser {
             None => None,
         };
         let address = front.as_ref().map_or_else(|| server.address(), Front::address);
-        let mut command = (self.start)(&profile.0, &format!("{address}/"), self.swiftshader.as_deref())?;
+        let mut command = (self.start)(&profile.0, &format!("{address}/"), &self.with)?;
         let group = Group::start(&mut command, &profile.0)?;
         Ok(Open { group, questions, answers, _front: front, _server: server, _profile: profile })
     }

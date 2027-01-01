@@ -50,7 +50,7 @@ fn stand_in() {
 }
 
 fn browser(milliseconds: u64) -> Browser {
-    let start = |profile: &Path, address: &str, _: Option<&Path>| {
+    let start = |profile: &Path, address: &str, _: &With| {
         assert!(std::fs::read_dir(profile)?.next().is_none(), "the profile is not empty");
         std::fs::write(profile.join("history"), "")?;
         let mut command = Command::new(std::env::current_exe()?);
@@ -104,8 +104,12 @@ fn missing_libraries_are_named() {
     if ls.is_file() && Command::new("ldd").arg(ls).output().is_ok_and(|output| output.status.success()) {
         assert_eq!(Kind::missing_libraries(ls, &[]).unwrap(), Vec::<String>::new());
     }
-    let page =
-        Kind::Webkit.command(Path::new("/nothing/here"), Path::new("/tmp"), "http://127.0.0.1:1/", None);
+    let page = Kind::Webkit.command(
+        Path::new("/nothing/here"),
+        Path::new("/tmp"),
+        "http://127.0.0.1:1/",
+        &With::default(),
+    );
     assert!(page.is_err_and(|why| why.to_string().starts_with("no /nothing/here/webkit")));
 }
 
@@ -123,7 +127,8 @@ fn webgpu_computes_on_the_processor() {
     put("firefox/firefox/firefox");
     let swiftshader = root.0.join(shell);
     let of = |kind: Kind, swiftshader: Option<&Path>| {
-        kind.command(&root.0, &root.0, "http://127.0.0.1:1/", swiftshader)
+        let with = With { swiftshader: swiftshader.map(Path::to_path_buf), ..With::default() };
+        kind.command(&root.0, &root.0, "http://127.0.0.1:1/", &with)
     };
     assert!(of(Kind::Chromium, Some(&swiftshader)).unwrap_err().to_string().contains("vk_swiftshader"));
     put(&format!("{shell}/vk_swiftshader_icd.json"));
@@ -136,6 +141,21 @@ fn webgpu_computes_on_the_processor() {
     let driver = |command: &Command| command.get_envs().any(|(name, _)| name == "VK_ICD_FILENAMES");
     assert!(driver(&of(Kind::Firefox, Some(&swiftshader)).unwrap()) && settings().contains("webgpu"));
     assert!(!driver(&of(Kind::Firefox, None).unwrap()) && !settings().contains("webgpu"));
+}
+
+/// spec 062 FR14: WebKit looks for a library first where a comparison has put a pinned one, then beside itself, and then where the system has its own.
+#[test]
+fn libraries_that_are_pinned_come_first() {
+    let root = Profile::new().unwrap();
+    let own = root.0.join("webkit/minibrowser-wpe");
+    std::fs::create_dir_all(own.join("bin")).unwrap();
+    // A program that needs nothing that could be missing.
+    std::fs::write(own.join("bin/MiniBrowser"), "").unwrap();
+    let with = With { libraries: vec!["/pinned/zlib".into()], ..With::default() };
+    let command = Kind::Webkit.command(&root.0, &root.0, "http://127.0.0.1:1/", &with).unwrap();
+    let paths = command.get_envs().find(|(name, _)| *name == "LD_LIBRARY_PATH").and_then(|(_, own)| own);
+    let paths: Vec<PathBuf> = std::env::split_paths(paths.unwrap()).collect();
+    assert_eq!(paths[..3], ["/pinned/zlib".into(), own.join("lib"), own.join("sys/lib")]);
 }
 
 /// spec 003 FR7: the browsers have the names of their inputs, and one that is not there is an error.

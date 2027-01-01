@@ -34,13 +34,54 @@ pub const BROTLI: Reference = Reference {
     defines: &["-DBROTLI_EXPERIMENTAL"],
 };
 
+/// The zlib that WebKit's build for Linux takes from the system, as the pinned Ubuntu has it, in a directory of its own. Another system has another one, which writes other bytes: of zlib-ng's streams not one in 49 was Ubuntu's. None of the patches of the
+/// package changes what this compiles to on x86-64 but for lengths below 0 in `crc32_combine64` and a write of `gzwrite` that fails, and WebKit calls neither.
+pub fn zlib_of_the_system(source: &Path) -> Result<PathBuf> {
+    let source = source.join("original/zlib-1.3.dfsg");
+    let source = source.canonicalize().with_context(|| format!("no sources in {}", source.display()))?;
+    let compiler = std::env::var("CC").unwrap_or_else(|_| "cc".to_string());
+    // What `debian/rules` has for this processor, and what `configure` finds on any Linux.
+    let defines = [
+        "-D_REENTRANT",
+        "-DUNALIGNED_OK",
+        "-DHAVE_UNISTD_H",
+        "-DHAVE_STDARG_H",
+        "-DHAVE_HIDDEN",
+        "-D_LARGEFILE64_SOURCE=1",
+    ];
+    let flags = [&["-O3", "-w", "-fPIC", "-shared", "-Wl,-soname,libz.so.1"], &defines[..]].concat();
+    let library = once("ubuntu-zlib", "libz.so.1", &(&compiler, &source, &flags), |own| {
+        let library = own.join("libz.so.1");
+        let map = format!("-Wl,--version-script,{}", source.join("zlib.map").display());
+        run(Command::new(&compiler)
+            .args(&flags)
+            .arg(map)
+            .args(sources_in(&source)?)
+            .arg("-o")
+            .arg(&library))?;
+        Ok(library)
+    })?;
+    Ok(library.parent().context("a library is in a directory")?.to_path_buf())
+}
+
+/// The files in C of a directory, in the order of their names.
+fn sources_in(directory: &Path) -> Result<Vec<PathBuf>> {
+    let entries = std::fs::read_dir(directory).with_context(|| format!("reading {}", directory.display()))?;
+    let mut files: Vec<PathBuf> = entries.map(|entry| Ok(entry?.path())).collect::<Result<_>>()?;
+    files.retain(|file| file.extension().is_some_and(|ending| ending == "c"));
+    files.sort();
+    Ok(files)
+}
+
 impl Reference {
     /// The driver with the sources in a directory. It is compiled once, beside this program.
     pub fn build(&self, source: &Path) -> Result<Program> {
         let source = source.canonicalize().with_context(|| format!("no sources in {}", source.display()))?;
         let compiler = std::env::var("CC").unwrap_or_else(|_| "cc".to_string());
         let made_of = (&compiler, &source, self.name, self.defines, DRIVER);
-        once(&self.name.to_lowercase(), &made_of, |own| self.compile(&compiler, &source, own))
+        let path =
+            once(&self.name.to_lowercase(), "driver", &made_of, |own| self.compile(&compiler, &source, own))?;
+        Ok(Program { path, args: Vec::new() })
     }
 
     /// Compile every file in a directory, as many at a time as there are processors, and link them.
@@ -49,13 +90,8 @@ impl Reference {
         std::fs::write(&driver, DRIVER)?;
         let mut files = vec![driver];
         for sources in self.sources {
-            for entry in
-                std::fs::read_dir(source.join(sources)).with_context(|| format!("reading {sources}"))?
-            {
-                files.push(entry?.path());
-            }
+            files.extend(sources_in(&source.join(sources))?);
         }
-        files.retain(|file| file.extension().is_some_and(|ending| ending == "c"));
         let next = AtomicUsize::new(0);
         let object = |i: usize| own.join(format!("{i}.o"));
         let one = || -> Result<()> {
@@ -80,15 +116,20 @@ impl Reference {
     }
 }
 
-/// A program that is made once and kept beside this one, in a directory with the number of what it is made of. `make` makes it in another one, and says
+/// A program or a library that is made once and kept beside this program, as `file` in a directory with the number of what it is made of. `make` makes it in another one, and says
 /// where it is then: it gets its name when all of it is there.
-fn once(name: &str, made_of: &impl Hash, make: impl FnOnce(&Path) -> Result<PathBuf>) -> Result<Program> {
+fn once(
+    name: &str,
+    file: &str,
+    made_of: &impl Hash,
+    make: impl FnOnce(&Path) -> Result<PathBuf>,
+) -> Result<PathBuf> {
     let mut key = DefaultHasher::new();
     made_of.hash(&mut key);
     let here = std::env::current_exe().context("where this program is")?;
     let here = here.parent().context("a program is in a directory")?;
     let directory = here.join(format!("{name}-{:016x}", key.finish()));
-    let program = directory.join("driver");
+    let program = directory.join(file);
     if !program.is_file() {
         eprintln!("compiling {name} in {}", directory.display());
         // Several of these programs may be started at once, and each compiles for itself then.
@@ -99,7 +140,7 @@ fn once(name: &str, made_of: &impl Hash, make: impl FnOnce(&Path) -> Result<Path
         std::fs::rename(&made, &program).with_context(|| format!("creating {}", program.display()))?;
         std::fs::remove_dir_all(&own).with_context(|| format!("removing {}", own.display()))?;
     }
-    Ok(Program { path: program, args: Vec::new() })
+    Ok(program)
 }
 
 /// mbrotli, the only one that reads the framing format of RFC 9841 (§8), with its driver. The directory of its input has it and every crate that it
@@ -127,7 +168,7 @@ pub fn mbrotli(source: &Path) -> Result<Program> {
     let manifest = format!(
         "[package]\nname = \"driver\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[workspace]\n\n[dependencies]\n{own}\n[patch.crates-io]\n{others}"
     );
-    once("mbrotli", &(&manifest, MBROTLI), |own| {
+    let path = once("mbrotli", "driver", &(&manifest, MBROTLI), |own| {
         std::fs::create_dir_all(own.join("src"))?;
         std::fs::write(own.join("Cargo.toml"), &manifest)?;
         std::fs::write(own.join("src/main.rs"), MBROTLI)?;
@@ -136,7 +177,8 @@ pub fn mbrotli(source: &Path) -> Result<Program> {
         command.args(["build", "--release", "--offline", "--quiet"]).current_dir(own);
         run(command.env("CARGO_TARGET_DIR", own.join("target")))?;
         Ok(own.join("target/release/driver"))
-    })
+    })?;
+    Ok(Program { path, args: Vec::new() })
 }
 
 pub fn run(command: &mut Command) -> Result<()> {

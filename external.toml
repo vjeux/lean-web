@@ -2118,7 +2118,7 @@ license = "BSD-2-Clause (in the files)"
 # Of its nine patches none changes how zlib compresses, but on z/Architecture.
 [ubuntu-zlib]
 title = "zlib 1.3 as Ubuntu 24.04 has it, which the WebKit above calls there: the original and the patches"
-read-by = "people"
+used-by = ["differential compression/webkit"]
 latest = { fixed = "the newest package of Ubuntu 24.04 on Dec 31 2026" }
 
 [ubuntu-zlib.versions."1.3-3.1ubuntu2.3"]

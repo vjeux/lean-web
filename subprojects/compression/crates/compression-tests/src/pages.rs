@@ -12,7 +12,7 @@ use crate::compare::{self, Compared, Difference, Options};
 use crate::page::{Case, Page, Seen};
 use crate::random::{Random, damage, text};
 use crate::shared::Known;
-use crate::{brotli, decoders, node, profiles, zstd};
+use crate::{brotli, decoders, driver, node, profiles, zstd};
 
 /// The names of `DecompressionStream` for its formats, and which browsers have them.
 const STREAMS: [(&str, Format, &[Kind]); 4] = [
@@ -127,7 +127,12 @@ pub fn run(options: &Options) -> Result<bool> {
     let node = options.input("node")?;
     let program = node::program(node)?;
     let directory = options.input(&options.name)?;
-    let page = || Page::new(kind, directory, node);
+    // Its streams are zlib's, and zlib is the system's (spec 062 FR14).
+    let libraries = match kind {
+        Kind::Webkit => Some(driver::zlib_of_the_system(options.input("ubuntu-zlib")?)?),
+        _ => None,
+    };
+    let page = || Page::new(kind, directory, node, libraries.clone());
     if options.cases.is_empty() {
         let held = profiles::held(&options.name, &mut page()?)
             .with_context(|| format!("{} does not do what a case says of it", options.name))?;
@@ -136,10 +141,35 @@ pub fn run(options: &Options) -> Result<bool> {
             told(kind, &options.name, &mut page()?, &mut decoders::Sides::new(&options.runner(), &program))?;
         println!("{told} names of formats and chunks of each kind are told what the library says");
     }
-    compare::run(options, || {
+    let sides = || {
         let decoders = decoders::Sides::new(&options.runner(), &program);
         Ok(Sides { rules: options.name.clone(), decoders, page: page()?, own: None })
-    })
+    };
+    let is_same = !options.cases.is_empty() || in_one_chunk(&mut sides()?)?;
+    Ok(compare::run(options, sides)? && is_same)
+}
+
+/// So many bytes, when there is hardly anything to copy, are more than two of Brotli's meta-blocks, which end at 2²⁰ literals and where a block of 2¹⁸ bytes does.
+const LONG: usize = 2_700_000;
+
+/// Hold the encoders to a browser's for one chunk that is longer than any text of the search, where a call ends several meta-blocks (spec 062 FR17).
+fn in_one_chunk(sides: &mut Sides) -> Result<bool> {
+    let mut random = Random(1);
+    let data: Vec<u8> = (0..LONG).map(|_| b'0' + random.byte() % 64).collect();
+    let kind = sides.page.kind;
+    let formats = ENCODERS.iter().find(|(own, _)| *own == kind).map_or(&[][..], |(_, formats)| formats);
+    let mut is_same = true;
+    for format in formats {
+        let case = Case { to: Some(format.to_string()), data: Hex(data.clone()), ..Case::default() };
+        match compare::Sides::compare(sides, &case)? {
+            Compared::Different(own) => {
+                println!("{LONG} bytes in one chunk come to another {} in {format}", own.what);
+                is_same = false;
+            }
+            _ => println!("{LONG} bytes in one chunk come to the same pieces in {format}"),
+        }
+    }
+    Ok(is_same)
 }
 
 impl Sides {
