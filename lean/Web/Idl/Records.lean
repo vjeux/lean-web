@@ -516,8 +516,17 @@ def aliasesOf (D : Declared) (extended : List Extended) : List Text := match (at
   | some form => (Rules.identifiersOf form).filter fun one => (D.place one).isNone
   | none => []
 
-/-- Gives the Record of an interface, a callback interface or a namespace its fields. -/
-def fillConstruct (D : Declared) (all r : Ref) (states : Text → FirstState M) (c : Construct) : Make M Unit := do
+/-- What the interfaces with [`Global`] inherit from. -/
+def aboveTheGlobals (D : Declared) : List Text := (D.named.filter fun one => Rules.isGlobal D.all one.1).flatMap fun one => inheritedBy D.all one.1
+
+/-- spec 020 FR2 (Web IDL §3.7.3, create an interface prototype object, “in the set of inherited interfaces of an interface that is declared with the [`Global`] extended attribute”): an interface is among them exactly when one with [`Global`] inherits from it. So the few that are global are looked up once, and not for
+each of all interfaces again, which took five seconds of every start. -/
+theorem mem_aboveTheGlobals (D : Declared) (name : Text) :
+    name.among (aboveTheGlobals D) = D.named.any fun one => Rules.isGlobal D.all one.1 && name.among (inheritedBy D.all one.1) := by
+  simp [aboveTheGlobals, Text.among, List.any_flatMap, List.any_filter]
+
+/-- Gives the Record of an interface, a callback interface or a namespace its fields. `above` is what the interfaces with [`Global`] inherit from. -/
+def fillConstruct (D : Declared) (above : List Text) (all r : Ref) (states : Text → FirstState M) (c : Construct) : Make M Unit := do
   let own : Value M := .record r
   let parts ← partRecords D.all own c
   let members ← memberRecords D all own parts [] c.members
@@ -533,7 +542,7 @@ def fillConstruct (D : Declared) (all r : Ref) (states : Text → FirstState M) 
     | none => pure none
   let aliases := aliasesOf D extended
   let inNamespace : Option (Value M) := match (attributesNamed t%"LegacyNamespace" extended).head?.map Extended.form with | some (.identifier one) => some (str one) | _ => none
-  let isInheritedByAGlobal := D.named.any fun (name, _) => Rules.isGlobal D.all name && c.identifier.among (inheritedBy D.all name)
+  let isInheritedByAGlobal := c.identifier.among above
   let functions ← factories D all extended
   let aliases ← if aliases.isEmpty then pure [] else do pure [(n%"LegacyWindowAlias", ← list (aliases.map str))]
   let first ← firstState (states c.identifier)
@@ -554,8 +563,8 @@ def fillConstruct (D : Declared) (all r : Ref) (states : Text → FirstState M) 
     fill r [(n%"type", ← record ([(n%"kind", .enum n%"callback interface type"), (n%"interface", own)] ++ field n%"return type" returns))]
 
 /-- Gives the Record of anything that has one its fields. -/
-def fillOne (D : Declared) (all r : Ref) (states : Text → FirstState M) (name : Text) : Named → Make M Unit
-  | .construct c => fillConstruct D all r states c
+def fillOne (D : Declared) (above : List Text) (all r : Ref) (states : Text → FirstState M) (name : Text) : Named → Make M Unit
+  | .construct c => fillConstruct D above all r states c
   | .dictionary _ => do
     let parent ← match parentOfDictionary D.all name with
       | some up => recordOf D all up
@@ -587,12 +596,13 @@ def declare (D : Declared) (states : Text → FirstState M) : Make M (Value M) :
   let of (kind : Holder) : Make M (Value M) := list ((D.named.zip records).filterMap fun ((_, what), r) => match what with
     | .construct c => if c.kind == kind then some r else none
     | _ => none)
+  let above := aboveTheGlobals D
   if let .list ref := all then
     -- The type of a callback or an enumeration is asked for by its Record, so those are filled first.
     for ((name, what), r) in D.named.zip records do
-      if let (true, .record r) := (comesFirst what, r) then fillOne D ref r states name what
+      if let (true, .record r) := (comesFirst what, r) then fillOne D above ref r states name what
     for ((name, what), r) in D.named.zip records do
-      if let (false, .record r) := (comesFirst what, r) then fillOne D ref r states name what
+      if let (false, .record r) := (comesFirst what, r) then fillOne D above ref r states name what
   record [(n%"all", all), (n%"interfaces", ← of .interface), (n%"callback interfaces", ← of .callbackInterface), (n%"namespaces", ← of .namespace)]
 
 end Web.Bindings
