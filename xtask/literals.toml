@@ -118,7 +118,6 @@
 "FeatureTableSubstitutionRecord" = "a structure on OpenType's page about the formats that tables for layout share"
 "FeatureVariationRecord" = "a structure on OpenType's page about the formats that tables for layout share"
 "FontMatrix" = "an operator of a Top DICT, by Adobe's Technical Note #5176, Table 9"
-"FreeType" = "the name of the library whose choice among the metrics of lines a request of `lean-web-fonts` can ask for"
 "GlyphClassDef" = "a field and its numbers, on OpenType's page about `GDEF`"
 "ItemVariationStore" = "a structure on OpenType's page about the formats for variations"
 "JstfLangSysRecord" = "a structure on OpenType's page about `JSTF`"
