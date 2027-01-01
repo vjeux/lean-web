@@ -5528,13 +5528,13 @@ RBNF_Syntax/prose-3 head
   #241dd4981823dac1
 RBNF_Syntax/data-3 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.World.body
   #0e4aafac6d428c14
-RBNF_Syntax/prose-4 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?
+RBNF_Syntax/prose-4 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?; Intl.Numbers.Rbnf.World.body
   #20246646909b7901
 RBNF_Syntax/prose-5 head
   #9e06466a89c0b54d
 RBNF_Syntax/data-4 Intl.Numbers.Rbnf.divisorOf; Intl.Numbers.Rbnf.World.body
   #2256664131671c47
-RBNF_Syntax/prose-6 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?
+RBNF_Syntax/prose-6 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?; Intl.Numbers.Rbnf.World.body
   #ccfc6ad71fe45ae3
 RBNF_Syntax/prose-7 head
   #010935fb19c8dbb2
@@ -5558,7 +5558,7 @@ RBNF_Syntax/prose-12 Intl.Numbers.Rbnf.World.format
   #a7b68baee6ccb4fe
 RBNF_Syntax/prose-13 Intl.Numbers.Rbnf.World.format
   #743afddc656bebef
-RBNF_Syntax/data-8 Intl.Numbers.Rbnf.RuleSet.ruleForFraction?; Intl.Numbers.Rbnf.World.format
+RBNF_Syntax/data-8 Intl.Numbers.Rbnf.readDescriptor; Intl.Numbers.Rbnf.World.format; Intl.Numbers.Rbnf.World.body
   #ed45b83646c4c13e
 RBNF_Syntax/prose-14 Intl.Numbers.Rbnf.World.format
   #8d50e760071e6762
@@ -7106,15 +7106,15 @@ fractionalucatxt/prose-12 Unicode.Collation.RootData.ideographs; Unicode.Collati
   #6ad9282695a0dd84
 fractionalucatxt/data-4 reader
   #9232608443b4da15
-fractionalucatxt/requirement-2 Unicode.Collation.RootData.variants; Unicode.Collation.Tailored.joined
+fractionalucatxt/requirement-2 Unicode.Collation.Tailored.joined; Unicode.Collation.Tailored.caseOf; Unicode.Collation.TailoredCollator.keyLevels
   #d7a64c5929361715
 fractionalucatxt/prose-13 reader
   #0b0b50d901c4eafb
-fractionalucatxt/prose-14 reader
+fractionalucatxt/prose-14 Unicode.Collation.RootData.behind?
   #3ce8f3498178bb4f
 fractionalucatxt/data-5 reader
   #60c0563f061fdf4b
-fractionalucatxt/prose-15 reader
+fractionalucatxt/prose-15 Unicode.Collation.RootData.behind?
   #6ec0d350d066bd2e
 fractionalucatxt/data-6 reader
   #97c4071e711a8d81
@@ -7150,7 +7150,7 @@ fractionalucatxt/requirement-6 reader
   #faf7b337c70b5c3a
 fractionalucatxt/data-12 reader
   #37b7aa7cf998e5b8
-fractionalucatxt/requirement-7 reader
+fractionalucatxt/requirement-7 Unicode.Collation.Tailored.finished
   #bacc5e3c915246be
 fractionalucatxt/data-13 reader
   #b8c35de559888153
@@ -7398,7 +7398,7 @@ Logical_Reset_Positions/prose-7 reader
   #eea851d6619ab168
 Logical_Reset_Positions/prose-8 Unicode.Collation.Tailored.positionElement
   #e912b11a0d3c9f48
-Logical_Reset_Positions/requirement-1 Unicode.Collation.Tailored.firstOfGroup
+Logical_Reset_Positions/requirement-1 Unicode.Collation.Tailored.firstOfGroup; Unicode.Collation.Tailored.positionElement
   #3ede16ba0c1ac10a
 Logical_Reset_Positions/prose-9 Unicode.Collation.Tailored.positionElement
   #b6bb6772f3ad0cad

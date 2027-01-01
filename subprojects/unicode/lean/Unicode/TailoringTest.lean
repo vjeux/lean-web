@@ -150,14 +150,25 @@ def asIcuHasThem : List (String × String × String × Option (Nat × Ordering))
   ("&[before 2]a<<x2<<<y2", "y2", "a", some (2, .lt)),
   ("&[before 3]a<<<x2<<<<y2", "y2", "a", some (3, .lt))]
 
+/-- Whether two strings compare here as such a line says. -/
+def isSoHere : String × String × String × Option (Nat × Ordering) → Bool
+  | (rules, a, b, relation) => match collator s!"{rules}[strength 4]", relation with
+    | .error _, none => true
+    | .ok c, some (level, sign) =>
+      let keys (s : String) : List (List Nat) := c.keyLevels (((Rules.unescape (pointsOfText s)).toOption).getD [])
+      let (a, b) := (keys a, keys b)
+      (((List.range a.length).zip (a.zip b)).findSome? fun (n, a, b) => if a == b then none else some (n + 1, Ord.compare a b)).getD (0, .eq) == (level, sign)
+    | _, _ => false
+
 /-- spec 061 FR5 (UTS #35 Part 5, `#Context_Sensitive_Mappings`, `#Logical_Reset_Positions`, `#tailored_noncharacter_weights`, `#Script_Reordering`, `#Special_Purpose_Commands`): the same relations here. -/
-def likeIcu : Bool := asIcuHasThem.all fun (rules, a, b, relation) => match collator s!"{rules}[strength 4]", relation with
-  | .error _, none => true
-  | .ok c, some (level, sign) =>
-    let keys (s : String) : List (List Nat) := c.keyLevels (((Rules.unescape (pointsOfText s)).toOption).getD [])
-    let (a, b) := (keys a, keys b)
-    (((List.range a.length).zip (a.zip b)).findSome? fun (n, a, b) => if a == b then none else some (n + 1, Ord.compare a b)).getD (0, .eq) == (level, sign)
-  | _, _ => false
+def likeIcu : Bool := asIcuHasThem.all isSoHere
+
+/-- spec 061 FR5 (UTS #35 Part 5, `#Logical_Reset_Positions`): a position goes with the rules before it, also `[first implicit]`: what stands in front of the first ideograph at a weaker level is the first one for the next reset. At the first level it is not, for its
+weight is none that is made from a code point. ICU 78.3 says the same of each line. -/
+def positionsGoWithTheRules : Bool := [
+  ("&[before 2][first implicit]<<x2 &[first implicit]<<y2", "x2", "y2", some (2, Ordering.lt)), ("&[before 2][first implicit]<<x2 &[first implicit]<<y2", "y2", "\\u4E00", some (2, .lt)),
+  ("&[before 2][first implicit]<<x2 &[first implicit]<y2", "y2", "\\u4E00", some (1, .gt)), ("&[before 3][first implicit]<<<x2 &[first implicit]<<<y2", "y2", "\\u4E00", some (3, .lt)),
+  ("&[before 1][first implicit]<x2 &[first implicit]<<y2", "\\u4E00", "y2", some (2, .lt))].all isSoHere
 
 /-- spec 061 FR5 (`#Rules`, which goes to ICU's `UnicodeString::unescape()`): every kind of escape, and those that are none. -/
 def escapes : Bool :=
@@ -216,6 +227,7 @@ def variantsOfLetters : Bool :=
 #guard codesOfScripts
 #guard ideographsStay
 #guard likeIcu
+#guard positionsGoWithTheRules
 #guard escapes
 #guard eachOperator
 #guard listsAndStrings

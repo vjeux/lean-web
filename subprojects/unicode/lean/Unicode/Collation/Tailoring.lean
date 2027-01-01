@@ -242,8 +242,8 @@ def positionElement (t : Tailored) (isLast : Bool) (position : Position) : Excep
   | .regular, false => t.firstOfGroup <$> beginningOf 0x263A
   -- The edge in front of the ideographs, where long lists of them are put.
   | .regular, true => do primary (2 * (← beginningOf 0x5B57) - 1)
-  -- The first ideograph as the root has it, wherever rules have put it. What rules put in front of it has no weight that is made from a code point, so the position stays.
-  | .implicit, false => .ok (((t.root.table t.db t.isByRadical).elements [0x4E00]).map doubled)
+  -- The first ideograph as the root has it, wherever rules have put it. What rules put in front of it has a weight that is made from a code point only where a weaker level makes the difference: so that is the first one then.
+  | .implicit, false => .ok (t.adjusted false .secondary (((t.root.table t.db t.isByRadical).elements [0x4E00]).map doubled))
   -- Behind the weights of the last code point that is not assigned, U+10FFFF (UTS #10 §10.1.3).
   | .implicit, true => primary (2 * (0xFBC0 + 0x10FFFF / 0x8000) + 1)
   | .trailing, false => primary (2 * 0xFFFD)
