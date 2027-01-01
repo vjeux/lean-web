@@ -34,24 +34,31 @@ theorem Solid.none_ (h : Solid i) : value? i = none := by
 
 theorem solid_wrap (o : Around) (l : List Instr) : Solid (o.wrap l) := by cases o <;> rfl
 
-theorem stays_solid (solid : Solid i) (halts : ∀ d, ¬ Spec.Step H P ⟨z, valueCode us ++ i :: is⟩ d) (quiet : Quiet (valueCode us ++ i :: is)) : Stays H P z (valueCode us ++ i :: is) := by
-  refine ⟨halts, quiet, fun o => ?_, fun n out h => ?_, ?_⟩
-  · simp only [exitOf, front_at solid.none_]
-    cases i <;> first | rfl | cases solid
-  · generalize e : valueCode us ++ i :: is = m at h
-    have other {j : Instr} {vs : List Val} {js : List Instr} (none_ : value? j = none) (no : ¬ Solid j) (e : valueCode us ++ i :: is = valueCode vs ++ j :: js) : False :=
-      no ((first_unique solid.none_ none_ e).2.1 ▸ solid)
-    cases h with
-    | values => exact values_ne solid.none_ e.symm
-    | return_ => exact other rfl (by simp [Solid]) e
-    | call => exact other rfl (by simp [Solid]) e
-    | null => exact other rfl (by simp [Solid]) e
-    | trap => exact other (vs := []) (js := []) (j := .TRAP) rfl (by simp [Solid]) e
-    | exception => exact other (vs := [.REF_EXN_ADDR _]) (js := []) (j := .THROW_REF) rfl (by simp [Solid]) e
-  · rintro (⟨vs, e⟩ | e | ⟨a, e⟩)
-    · exact values_ne solid.none_ e.symm
-    · have := (first_unique (vs := []) (js := []) (j := .TRAP) solid.none_ rfl e).2.1; subst this; cases solid
-    · have := (first_unique (vs := [.REF_EXN_ADDR a]) (js := []) (j := .THROW_REF) solid.none_ rfl e).2.1; subst this; cases solid
+theorem solid_no_exit (solid : Solid i) (o : Around) : exitOf z o (valueCode us ++ i :: is) = none := by
+  simp only [exitOf, front_at solid.none_]
+  cases i <;> first | rfl | cases solid
+
+theorem solid_no_leave (solid : Solid i) (n : Nat) (out : List Instr) : ¬ Leave s n (valueCode us ++ i :: is) out := by
+  intro h
+  generalize e : valueCode us ++ i :: is = m at h
+  have other {j : Instr} {vs : List Val} {js : List Instr} (none_ : value? j = none) (no : ¬ Solid j) (e : valueCode us ++ i :: is = valueCode vs ++ j :: js) : False :=
+    no ((first_unique solid.none_ none_ e).2.1 ▸ solid)
+  cases h with
+  | values => exact values_ne solid.none_ e.symm
+  | return_ => exact other rfl (by simp [Solid]) e
+  | call => exact other rfl (by simp [Solid]) e
+  | null => exact other rfl (by simp [Solid]) e
+  | trap => exact other (vs := []) (js := []) (j := .TRAP) rfl (by simp [Solid]) e
+  | exception => exact other (vs := [.REF_EXN_ADDR _]) (js := []) (j := .THROW_REF) rfl (by simp [Solid]) e
+
+theorem solid_no_result (solid : Solid i) : ¬ IsResult (valueCode us ++ i :: is) := by
+  rintro (⟨vs, e⟩ | e | ⟨a, e⟩)
+  · exact values_ne solid.none_ e.symm
+  · have := (first_unique (vs := []) (js := []) (j := .TRAP) solid.none_ rfl e).2.1; subst this; cases solid
+  · have := (first_unique (vs := [.REF_EXN_ADDR a]) (js := []) (j := .THROW_REF) solid.none_ rfl e).2.1; subst this; cases solid
+
+theorem stays_solid (solid : Solid i) (halts : ∀ d, ¬ Spec.Step H P ⟨z, valueCode us ++ i :: is⟩ d) (quiet : Quiet (valueCode us ++ i :: is)) : Stays H P z (valueCode us ++ i :: is) :=
+  ⟨halts, quiet, solid_no_exit solid, solid_no_leave solid, solid_no_result solid⟩
 
 /-- A block that nothing leaves. -/
 theorem stays_wrap (o : Around) (halts : ∀ d, ¬ Spec.Step H P ⟨z, l⟩ d) (quiet : Quiet l) (h : exitOf z o l = none) (us : List Val) (is : List Instr) : Stays H P z (valueCode us ++ o.wrap l :: is) :=

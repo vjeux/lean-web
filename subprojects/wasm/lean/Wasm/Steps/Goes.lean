@@ -168,9 +168,9 @@ theorem fieldsOf_eq {z : State} {a : ExnAddr} {x : TagIdx} {vs : List Val} (h : 
   · cases h
 
 /-- spec 016 FR16: the rules about a block whose instructions have no step say what leaves it. -/
-theorem exit_of_rule (b : Around) (no : ∀ d, ¬ Spec.Step H P ⟨z, L⟩ d) (quiet : Quiet L) (h : Redex H P z vs (b.wrap L) z' out) : vs = [] ∧ z' = z ∧ exitOf z b L = some out := by
+theorem exit_of_rule (b : Around) (no : ∀ d, ¬ Spec.Step H P ⟨z, L⟩ d) (own : ∀ n a l', b = .caught n a → ¬ Spec.Rethrow a 0 L l') (h : Redex H P z vs (b.wrap L) z' out) : vs = [] ∧ z' = z ∧ exitOf z b L = some out := by
   cases b <;> cases h
-  case caught.rethrow r => exact (quiet _ _ _ r).elim
+  case caught.rethrow r => exact (own _ _ _ rfl r).elim
   case label.br_label_zero n again ws vs l is l0 e =>
     refine ⟨rfl, rfl, ?_⟩
     simp only [exitOf, front_append, front, value?, List.append_assoc, List.cons_append, List.nil_append, List.append_nil, l0, ite_true]
@@ -318,19 +318,21 @@ theorem goes_out (b : Around) (halts : ∀ d, ¬ Spec.Step H P ⟨z, L⟩ d) (qu
   refine .one (quiet_wrap b quiet) ((step_at (b.no_value L)).mpr (.rule (vs := []) (by simp) (rule_of_exit b h))) fun ⟨z', o⟩ s => ?_
   cases (step_at (b.no_value L)).mp s with
   | rule e r =>
-    obtain ⟨rfl, rfl, h'⟩ := exit_of_rule b halts quiet r
+    obtain ⟨rfl, rfl, h'⟩ := exit_of_rule b halts (fun _ a l' _ => quiet a 0 l') r
     rw [h] at h'; cases h'
     simp [e]
   | trap e => cases b <;> cases e
   | exception e => cases b <;> simp [Around.wrap] at e
 
-/-- Where nothing leaves it, a block has no step either. -/
-theorem wrap_halts (b : Around) (halts : ∀ d, ¬ Spec.Step H P ⟨z, L⟩ d) (quiet : Quiet L) (h : exitOf z b L = none) : ∀ d, ¬ Spec.Step H P ⟨z, valueCode us ++ b.wrap L :: is⟩ d := by
+/-- Where nothing leaves it, a block has no step either, as long as no exception of it goes out again. -/
+theorem wrap_waits (b : Around) (halts : ∀ d, ¬ Spec.Step H P ⟨z, L⟩ d) (own : ∀ n a l', b = .caught n a → ¬ Spec.Rethrow a 0 L l') (h : exitOf z b L = none) : ∀ d, ¬ Spec.Step H P ⟨z, valueCode us ++ b.wrap L :: is⟩ d := by
   rintro ⟨z', o⟩ s
   cases (step_at (b.no_value L)).mp s with
-  | rule e r => rw [(exit_of_rule b halts quiet r).2.2] at h; cases h
+  | rule e r => rw [(exit_of_rule b halts own r).2.2] at h; cases h
   | trap e => cases b <;> cases e
   | exception e => cases b <;> simp [Around.wrap] at e
+
+theorem wrap_halts (b : Around) (halts : ∀ d, ¬ Spec.Step H P ⟨z, L⟩ d) (quiet : Quiet L) (h : exitOf z b L = none) : ∀ d, ¬ Spec.Step H P ⟨z, valueCode us ++ b.wrap L :: is⟩ d := wrap_waits b halts (fun _ a l' _ => quiet a 0 l') h
 
 /-! ## Out of a function -/
 

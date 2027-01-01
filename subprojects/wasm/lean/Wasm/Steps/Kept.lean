@@ -1,0 +1,856 @@
+import Wasm.Steps.Step
+
+/-!
+# What every step keeps
+
+`step_spec` asks something of a configuration. It is so for every step that the machine takes from one where it is so (spec 016 FR16).
+-/
+
+namespace Wasm.Machine
+
+open Steps Types Validation
+
+variable {P : Profile} {c : Config}
+
+/-! ## Instructions without a fence -/
+
+mutual
+/-- No `atomic.fence` is in the instruction: its rule is one for threads only. -/
+def NoFence : Instr → Prop
+  | .ATOMIC_FENCE => False
+  | .BLOCK _ is | .LOOP _ is | .TRY_TABLE _ _ is | .TRY_DELEGATE _ is _ => NoFences is
+  | .IF_ELSE _ is is' => NoFences is ∧ NoFences is'
+  | .TRY _ is cs => NoFences is ∧ NoFenceClauses cs
+  | _ => True
+termination_by structural i => i
+def NoFences : List Instr → Prop
+  | [] => True
+  | i :: is => NoFence i ∧ NoFences is
+termination_by structural is => is
+def NoFenceClauses : List Clause → Prop
+  | [] => True
+  | c :: cs => NoFenceClause c ∧ NoFenceClauses cs
+termination_by structural cs => cs
+def NoFenceClause : Clause → Prop
+  | .CATCH _ is | .CATCH_ALL is => NoFences is
+termination_by structural c => c
+end
+
+theorem noFences_iff : {is : List Instr} → NoFences is ↔ ∀ i ∈ is, NoFence i
+  | [] => by simp [NoFences]
+  | i :: is => by simp [NoFences, noFences_iff (is := is)]
+
+/-! ## The invariant -/
+
+/-- An instruction in the code of a function as it runs. -/
+def Runs (i : Instr) : Prop := InCode i ∧ NoFence i
+
+/-- All of these may stand in the code. -/
+abbrev Code (is : List Instr) : Prop := ∀ i ∈ is, Runs i
+
+theorem code_written {is : List Instr} (w : AllWritten is) (n : NoFences is) : Code is := fun i m => ⟨.written (allWritten_iff.mp w i m), noFences_iff.mp n i m⟩
+
+theorem runs_value (v : Val) : Runs v.toInstr := ⟨.value v, by cases v <;> trivial⟩
+
+theorem runs_written {i : Instr} (w : Written i) (n : NoFence i) : Runs i := ⟨.written w, n⟩
+
+theorem code_nil : Code [] := fun _ m => by cases m
+theorem code_append {is js : List Instr} (h : Code is) (h' : Code js) : Code (is ++ js) := fun i m => (List.mem_append.mp m).elim (h i) (h' i)
+theorem code_cons {i : Instr} {is : List Instr} (h : Runs i) (h' : Code is) : Code (i :: is) := fun j m => (List.mem_cons.mp m).elim (fun e => e ▸ h) (h' j)
+
+/-- The clauses of a legacy `try`. -/
+def ClausesRun (cs : List Clause) : Prop := ClausesWritten cs ∧ NoFenceClauses cs
+
+structure BlockKept (b : Block) : Prop where
+  good : b.Good
+  again : Code b.again
+  rest : Code b.rest
+  clauses : ∀ cs, b.handler = .legacy cs → ClausesRun cs
+
+structure FrameKept (f : Frame) : Prop where
+  home : TypesOf f.home
+  blocks : ∀ b ∈ f.blocks, BlockKept b
+  code : Code f.code
+
+structure StoreKept (s : Store) : Prop where
+  functions : FunctionsIn s
+  types : TypesIn s
+  alone : Alone s
+  instances : ∀ (a : Nat) (i : Instance), s.instances[a]? = some i → TypesOf i
+  bodies : ∀ (a : Nat) (f : Function) (x : TypeIdx) (ls : List Local) (body : List Instr), s.funcs[a]? = some f → f.code = .FUNC x ls body → Code body
+
+/-- What `step_spec` asks of a configuration, and of all that can come next. -/
+structure Kept (c : Config) : Prop where
+  store : StoreKept c.store
+  frame : FrameKept c.frame
+  callers : ∀ f ∈ c.callers, FrameKept f
+  deep : c.depth = c.callers.length
+
+theorem Kept.sound (k : Kept c) : Sound c := ⟨k.store.functions, k.store.types, k.store.alone, k.frame.home, fun b m => (k.frame.blocks b m).good, k.deep⟩
+
+/-- All configurations that an answer names are as they were before, and so is a store where the run ends. -/
+def Keeps : Option Next → Prop
+  | some (.step c) => Kept c
+  | some (.ask cs) => ∀ c, cs.Has c → Kept c
+  | some (.host _ _ c) | some (.wait _ _ _ _ _ c) | some (.notify _ _ _ c) => Kept c
+  | some (.done s _) => StoreKept s
+  | _ => True
+
+theorem keeps_bind {α : Type} {o : Option α} {f : α → Option Next} (h : ∀ a, o = some a → Keeps (f a)) : Keeps (o.bind f) := by
+  cases o with
+  | none => trivial
+  | some a => exact h a rfl
+
+/-- Only the values on the stack are others. -/
+theorem Kept.put (k : Kept c) (vs : List Val) : Kept (c.put vs) := ⟨k.store, ⟨k.frame.home, k.frame.blocks, k.frame.code⟩, k.callers, k.deep⟩
+
+theorem Kept.trap (k : Kept c) (why : Trap) : Keeps (c.trap why) := k.store
+
+theorem Kept.go (k : Kept c) (vs : List Val) {is : List Instr} (h : Code is) : Kept (c.go vs is) :=
+  ⟨k.store, ⟨k.frame.home, k.frame.blocks, fun i m => (List.mem_append.mp m).elim (h i) (k.frame.code i)⟩, k.callers, k.deep⟩
+
+/-- Only the store is another. -/
+theorem Kept.withStore (k : Kept c) {s : Store} (h : StoreKept s) : Kept { c with store := s } := ⟨h, k.frame, k.callers, k.deep⟩
+
+/-! ## Operators -/
+
+theorem keeps_compute (k : Kept c) (i : Instr) : Keeps (compute P i c) := by
+  rw [compute_eq]
+  refine keeps_bind fun p _ => ?_
+  cases p.1 with
+  | error why => exact k.store
+  | ok r =>
+    simp only
+    split
+    · cases r.get 0 with
+      | none => trivial
+      | some v => exact k.put _
+    · intro c' has
+      obtain ⟨v, _, rfl⟩ := Results.has_map.mp has
+      exact k.put _
+
+/-! ## The store with something else in it -/
+
+/-- What the theorems ask of a store is about its functions, the types of what it has and whether a memory is shared, so a store with the same functions and instances, and types as good, is as good. -/
+theorem StoreKept.change {s s' : Store} (k : StoreKept s) (funcs : s'.funcs = s.funcs) (instances : s'.instances = s.instances)
+    (structs : ∀ (a : Nat) (i : Struct), s'.structs[a]? = some i → ClosedHeap i.type.toHeapType ∧ ∃ fts, expand i.type = some (.STRUCT fts))
+    (arrays : ∀ (a : Nat) (i : Arr), s'.arrays[a]? = some i → ClosedHeap i.type.toHeapType ∧ ∃ ft, expand i.type = some (.ARRAY ft))
+    (mems : ∀ (a : Nat) (m : Memory), s'.mems[a]? = some m → m.type.share? = none) : StoreKept s' := by
+  refine ⟨⟨?_, ?_⟩, ⟨?_, structs, arrays⟩, mems, ?_, ?_⟩
+  · rw [funcs]; exact k.functions.shape
+  · rw [funcs, instances]; exact k.functions.home
+  · rw [funcs]; exact k.types.funcs
+  · rw [instances]; exact k.instances
+  · rw [funcs]; exact k.bodies
+
+/-- Nothing of it is looked at in globals, tables, segments, tags and exceptions. -/
+theorem StoreKept.rest {s : Store} (k : StoreKept s) (tags : Array DefType) (globals : Array GlobalInst) (tables : Array Table) (datas : Array ByteArray) (elems : Array Elem) (exns : Array Exn) :
+    StoreKept { s with tags := tags, globals := globals, tables := tables, datas := datas, elems := elems, exns := exns } := k.change rfl rfl k.types.structs k.types.arrays k.alone
+
+theorem get_modify {α : Type} {xs : Array α} {a b : Nat} {f : α → α} {y : α} (h : (xs.modify a f)[b]? = some y) : ∃ x, xs[b]? = some x ∧ (y = x ∨ y = f x) := by
+  rw [Array.getElem?_modify] at h
+  split at h
+  · obtain ⟨x, e, rfl⟩ := Option.map_eq_some_iff.mp h; exact ⟨x, e, .inr rfl⟩
+  · exact ⟨y, h, .inl rfl⟩
+
+theorem Kept.withMem (k : Kept c) (a : Nat) (f : ByteArray → ByteArray) : Kept (c.withMem a f) := by
+  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
+  refine ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays fun b m h => ?_, k.frame, k.callers, k.deep⟩
+  obtain ⟨m', e, same⟩ := get_modify (xs := mems) h
+  have := k.store.alone b m' e
+  rcases same with rfl | rfl <;> exact this
+
+theorem Kept.withTable (k : Kept c) (a : Nat) (f : Array Ref → Array Ref) : Kept (c.withTable a f) := by
+  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
+  exact ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩
+
+theorem Kept.mapTables (k : Kept c) (f : Array Table → Array Table) : Kept (c.mapTables f) := by
+  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
+  exact ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩
+
+theorem Kept.mapGlobals (k : Kept c) (f : Array GlobalInst → Array GlobalInst) : Kept (c.mapGlobals f) := by
+  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
+  exact ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩
+
+/-! ## Memories and tables -/
+
+theorem code_of {is : List Instr} (h : ∀ i ∈ is, (∃ v : Val, i = v.toInstr) ∨ (Written i ∧ NoFence i)) : Code is := fun i m => by
+  rcases h i m with ⟨v, rfl⟩ | ⟨w, n⟩
+  · exact runs_value v
+  · exact ⟨.written w, n⟩
+
+/-- Values, and instructions without blocks and types. -/
+macro "simple_code" : tactic => `(tactic| repeat first | exact code_nil | refine code_cons (runs_value _) ?_ | refine code_cons (runs_written trivial trivial) ?_)
+
+theorem keeps_growth (k : Kept c) {at_ : AddrType} {old : Nat} {fits : Bool} {vs : List Val} {grown : Config → Config} (h : Kept (grown c)) : Keeps (growth at_ old fits c vs grown) := by
+  unfold growth
+  simp only
+  split
+  · intro c' has
+    obtain ⟨j, _, e⟩ := has
+    simp only [Option.some.injEq] at e
+    subst e
+    split
+    · exact h.put _
+    · exact k.put _
+  · exact k.put _
+
+/-- Into what an answer is asked from, one layer. -/
+macro "into" : tactic => `(tactic| first
+  | exact trivial
+  | exact Kept.trap (by assumption) _
+  | exact Kept.put (by assumption) _
+  | exact Kept.withMem (Kept.put (by assumption) _) _ _
+  | exact Kept.withTable (Kept.put (by assumption) _) _ _
+  | exact Kept.go (by assumption) _ (by simple_code)
+  | (refine keeps_bind fun _ _ => ?_)
+  | split
+  | dsimp only)
+
+theorem keeps_fillOne (k : Kept c) (x : Idx) (vals : List Val) : Keeps (fillOne c x vals) := by unfold fillOne; repeat into
+theorem keeps_copyOne (k : Kept c) (x_1 x_2 : Idx) (vals : List Val) : Keeps (copyOne c x_1 x_2 vals) := by unfold copyOne; repeat into
+theorem keeps_initOne (k : Kept c) (x y : Idx) (vals : List Val) : Keeps (initOne c x y vals) := by unfold initOne; repeat into
+theorem keeps_fillTableOne (k : Kept c) (x : Idx) (vals : List Val) : Keeps (fillTableOne c x vals) := by unfold fillTableOne; repeat into
+theorem keeps_copyTableOne (k : Kept c) (x_1 x_2 : Idx) (vals : List Val) : Keeps (copyTableOne c x_1 x_2 vals) := by unfold copyTableOne; repeat into
+theorem keeps_initTableOne (k : Kept c) (x y : Idx) (vals : List Val) : Keeps (initTableOne c x y vals) := by unfold initTableOne; repeat into
+
+/-- Of the memory `a`, only what it is shared as is looked at. -/
+theorem Kept.grownMem (k : Kept c) (a : Nat) (m : Memory) (e : c.store.mems[a]? = some m) (f : Memory → Memory) (h : ∀ m', (f m').type.share? = m.type.share?) : Kept (c.mapMems (·.modify a f)) := by
+  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
+  refine ⟨k.store.change rfl rfl k.store.types.structs k.store.types.arrays fun b m' h' => ?_, k.frame, k.callers, k.deep⟩
+  obtain ⟨m'', e', same⟩ := get_modify (xs := mems) h'
+  rcases same with rfl | rfl
+  · exact k.store.alone b _ e'
+  · rw [h]; exact k.store.alone a m e
+
+theorem Kept.mapStore (k : Kept c) (tables : Array Table) (datas : Array ByteArray) (elems : Array Elem) : Kept { c with store := { c.store with tables := tables, datas := datas, elems := elems } } :=
+  k.withStore (k.store.rest _ _ _ _ _ _)
+
+theorem keeps_memory (k : Kept c) (i : Instr) : Keeps (memory P i c) := by
+  cases i with
+  | MEMORY_GROW x =>
+    unfold memory
+    split <;> first | trivial | skip
+    rename_i e _
+    cases e
+    refine keeps_bind fun ⟨at', n⟩ _ => ?_
+    simp only
+    split
+    · exact k.put _
+    · refine keeps_bind fun m e => ?_
+      obtain ⟨⟨at_, lim, share?⟩, bytes⟩ := m
+      exact keeps_growth k (k.grownMem _ _ e _ fun _ => rfl)
+  | MEMORY_FILL x =>
+    have : memory P (.MEMORY_FILL x) c = match fillAll c x c.frame.vals with
+      | some (a, i, b, n, vs) => some (.step ((c.put vs).withMem a fun bytes => n.fold (init := bytes) fun k _ bytes => putByte bytes (i + k) b))
+      | none => fillOne c x c.frame.vals := by unfold memory; cases c.frame.vals <;> rfl
+    rw [this]
+    split
+    · exact (k.put _).withMem _ _
+    · exact keeps_fillOne k _ _
+  | MEMORY_COPY x_1 x_2 =>
+    have : memory P (.MEMORY_COPY x_1 x_2) c = match copyAll c x_1 x_2 c.frame.vals with
+      | some (a_1, a_2, i_1, i_2, n, vs) => (c.store.mems[a_2]?).bind fun m => some (.step ((c.put vs).withMem a_1 fun bytes => (m.bytes.extract i_2 (i_2 + n)).copySlice 0 bytes i_1 n))
+      | none => copyOne c x_1 x_2 c.frame.vals := by unfold memory; cases c.frame.vals <;> rfl
+    rw [this]
+    split
+    · exact keeps_bind fun _ _ => (k.put _).withMem _ _
+    · exact keeps_copyOne k _ _ _
+  | MEMORY_INIT x y =>
+    have : memory P (.MEMORY_INIT x y) c = match initAll c x y c.frame.vals with
+      | some (a, b, i, j, n, vs) => (c.store.datas[b]?).bind fun d => some (.step ((c.put vs).withMem a fun bytes => (d.extract j (j + n)).copySlice 0 bytes i n))
+      | none => initOne c x y c.frame.vals := by unfold memory; cases c.frame.vals <;> rfl
+    rw [this]
+    split
+    · exact keeps_bind fun _ _ => (k.put _).withMem _ _
+    · exact keeps_initOne k _ _ _
+  | DATA_DROP y =>
+    have : memory P (.DATA_DROP y) c = (c.frame.home.datas[y.toNat]?).bind fun a => if a < c.store.datas.size then some (.step { c with store := { c.store with datas := c.store.datas.set! a ByteArray.empty } }) else none := by
+      unfold memory; cases c.frame.vals <;> rfl
+    rw [this]
+    refine keeps_bind fun a _ => ?_
+    split
+    · exact k.mapStore _ _ _
+    · trivial
+  | _ => unfold memory; split <;> first | trivial | (repeat into)
+
+theorem keeps_tables (k : Kept c) (i : Instr) : Keeps (tables P i c) := by
+  cases i with
+  | TABLE_GROW x =>
+    unfold tables
+    split <;> first | trivial | skip
+    rename_i e _
+    cases e
+    refine keeps_bind fun r _ => keeps_bind fun ⟨at', n⟩ _ => ?_
+    simp only
+    split
+    · exact k.put _
+    · refine keeps_bind fun m e => ?_
+      obtain ⟨⟨at_, lim, rt⟩, refs⟩ := m
+      exact keeps_growth k (k.mapTables _)
+  | TABLE_FILL x =>
+    have : tables P (.TABLE_FILL x) c = match fillTable c x c.frame.vals with
+      | some (a, i, r, n, vs) => some (.step ((c.put vs).withTable a fun refs => n.fold (init := refs) fun k _ refs => refs.set! (i + k) r))
+      | none => fillTableOne c x c.frame.vals := by unfold tables; cases c.frame.vals <;> rfl
+    rw [this]
+    split
+    · exact (k.put _).withTable _ _
+    · exact keeps_fillTableOne k _ _
+  | TABLE_COPY x_1 x_2 =>
+    have : tables P (.TABLE_COPY x_1 x_2) c = match copyTable c x_1 x_2 c.frame.vals with
+      | some (a_1, a_2, i_1, i_2, n, vs) => (c.store.tables[a_2]?).bind fun t => some (.step ((c.put vs).withTable a_1 (putEach · i_1 (t.refs.extract i_2 (i_2 + n)))))
+      | none => copyTableOne c x_1 x_2 c.frame.vals := by unfold tables; cases c.frame.vals <;> rfl
+    rw [this]
+    split
+    · exact keeps_bind fun _ _ => (k.put _).withTable _ _
+    · exact keeps_copyTableOne k _ _ _
+  | TABLE_INIT x y =>
+    have : tables P (.TABLE_INIT x y) c = match initTable c x y c.frame.vals with
+      | some (a, b, i, j, n, vs) => (c.store.elems[b]?).bind fun e => some (.step ((c.put vs).withTable a (putEach · i (e.refs.extract j (j + n)))))
+      | none => initTableOne c x y c.frame.vals := by unfold tables; cases c.frame.vals <;> rfl
+    rw [this]
+    split
+    · exact keeps_bind fun _ _ => (k.put _).withTable _ _
+    · exact keeps_initTableOne k _ _ _
+  | ELEM_DROP y =>
+    have : tables P (.ELEM_DROP y) c = (c.frame.home.elems[y.toNat]?).bind fun a => (c.store.elems[a]?).bind fun e => some (.step { c with store := { c.store with elems := c.store.elems.set! a ⟨e.type, #[]⟩ } }) := by
+      unfold tables; cases c.frame.vals <;> rfl
+    rw [this]
+    exact keeps_bind fun a _ => keeps_bind fun e _ => k.mapStore _ _ _
+  | _ => unfold tables; split <;> first | trivial | (repeat into)
+
+theorem keeps_atomics (k : Kept c) (i : Instr) : Keeps (atomics i c) := by
+  have access_ {α : Type} {x : Idx} {ao : MemArg} {bits : Nat} {operands : Option α} {v : Val} {at_ : α → MemAddr → Nat → Option Next} (h : ∀ w a i, Keeps (at_ w a i)) : Keeps (access c x ao bits operands v at_) := by
+    unfold access
+    refine keeps_bind fun w _ => keeps_bind fun place _ => ?_
+    split
+    · exact k.trap _
+    · exact h _ _ _
+  unfold atomics
+  split
+  case h_5 =>
+    refine access_ fun most a i => ?_
+    split
+    · exact k.put _
+    · exact k.put _
+  case h_6 =>
+    refine keeps_bind fun time _ => keeps_bind fun expected _ => keeps_bind fun place _ => ?_
+    split
+    · exact k.trap _
+    · refine keeps_bind fun m _ => ?_
+      dsimp only
+      split
+      · exact k.trap _
+      · split
+        · exact k.trap _
+        · exact k.put _
+  all_goals first
+    | trivial
+    | exact k
+    | (refine access_ fun w a i => ?_; repeat into)
+
+/-! ## Structures and arrays -/
+
+theorem Kept.newStruct (k : Kept c) {x : Idx} (fields : Array FieldVal) (vs : List Val) (shape : ∃ fts, c.fields? x = some fts) : Keeps (c.newStruct x fields vs) := by
+  unfold Config.newStruct
+  refine keeps_bind fun dt e => ?_
+  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
+  refine Kept.put (c := Config.mapStructs ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ (·.push ⟨dt, fields⟩)) ⟨k.store.change rfl rfl (fun a i h => ?_) k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩ _
+  have h : (structs.push ⟨dt, fields⟩)[a]? = some i := h
+  rw [Array.getElem?_push] at h
+  split at h
+  · cases h
+    obtain ⟨fts, shape⟩ := shape
+    unfold Config.fields? at shape
+    split at shape
+    · next fts' s =>
+      have := k.frame.home.shapes x.toNat
+      rw [s, e] at this
+      exact ⟨k.frame.home.closed _ _ e, _, this.symm⟩
+    · cases shape
+  · exact k.store.types.structs a i h
+
+theorem Kept.newArray (k : Kept c) {x : Idx} (fields : Array FieldVal) (vs : List Val) (shape : ∃ zt, c.element? x = some zt) : Keeps (c.newArray x fields vs) := by
+  unfold Config.newArray
+  refine keeps_bind fun dt e => ?_
+  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
+  refine Kept.put (c := Config.mapArrays ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ (·.push ⟨dt, fields⟩)) ⟨k.store.change rfl rfl k.store.types.structs (fun a i h => ?_) k.store.alone, k.frame, k.callers, k.deep⟩ _
+  have h : (arrays.push ⟨dt, fields⟩)[a]? = some i := h
+  rw [Array.getElem?_push] at h
+  split at h
+  · cases h
+    obtain ⟨zt, shape⟩ := shape
+    unfold Config.element? at shape
+    split at shape
+    · next m zt' s =>
+      have := k.frame.home.shapes x.toNat
+      rw [s, e] at this
+      exact ⟨k.frame.home.closed _ _ e, _, this.symm⟩
+    · cases shape
+  · exact k.store.types.arrays a i h
+
+theorem Kept.changeStruct (k : Kept c) (a : Nat) (f : Struct → Struct) (h : ∀ s, (f s).type = s.type) : Kept (c.mapStructs (·.modify a f)) := by
+  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
+  refine ⟨k.store.change rfl rfl (fun b i h' => ?_) k.store.types.arrays k.store.alone, k.frame, k.callers, k.deep⟩
+  obtain ⟨s, e, same⟩ := get_modify (xs := structs) h'
+  have := k.store.types.structs b s e
+  rcases same with rfl | rfl
+  · exact this
+  · rw [h]; exact this
+
+theorem Kept.changeArray (k : Kept c) (a : Nat) (f : Arr → Arr) (h : ∀ s, (f s).type = s.type) : Kept (c.mapArrays (·.modify a f)) := by
+  obtain ⟨⟨tags, globals, mems, tables, funcs, datas, elems, structs, arrays, exns, instances⟩, frame, callers, depth⟩ := c
+  refine ⟨k.store.change rfl rfl k.store.types.structs (fun b i h' => ?_) k.store.alone, k.frame, k.callers, k.deep⟩
+  obtain ⟨s, e, same⟩ := get_modify (xs := arrays) h'
+  have := k.store.types.arrays b s e
+  rcases same with rfl | rfl
+  · exact this
+  · rw [h]; exact this
+
+theorem Kept.withField (k : Kept c) (a i : Nat) (f : FieldVal) : Kept (c.withField a i f) := k.changeArray a _ fun _ => rfl
+theorem Kept.withFields (k : Kept c) (a i : Nat) (part : Array FieldVal) : Kept (c.withFields a i part) := k.changeArray a _ fun _ => rfl
+
+theorem keeps_structNew (k : Kept c) (x : Idx) (vals : List Val) : Keeps (structNew c x vals) := by
+  unfold structNew
+  exact keeps_bind fun fts e => keeps_bind fun _ _ => keeps_bind fun _ _ => k.newStruct _ _ ⟨fts, e⟩
+
+theorem keeps_structNewDefault (k : Kept c) (x : Idx) (vals : List Val) : Keeps (structNewDefault c x vals) := by
+  unfold structNewDefault
+  exact keeps_bind fun fts e => keeps_bind fun _ _ => k.newStruct _ _ ⟨fts, e⟩
+
+theorem keeps_structGet (k : Kept c) (sx? : Option Sx) (x : Idx) (i : Nat) (vals : List Val) : Keeps (structGet c sx? x i vals) := by unfold structGet; repeat into
+
+theorem keeps_structSet (k : Kept c) (x : Idx) (i : Nat) (vals : List Val) : Keeps (structSet c x i vals) := by
+  unfold structSet
+  repeat first | into | exact (k.put _).changeStruct _ _ fun _ => rfl
+
+theorem keeps_arrayNewFixed (k : Kept c) (x : Idx) (n : Nat) (vals : List Val) : Keeps (arrayNewFixed c x n vals) := by
+  unfold arrayNewFixed
+  exact keeps_bind fun _ _ => keeps_bind fun zt e => keeps_bind fun _ _ => k.newArray _ _ ⟨zt, e⟩
+
+theorem keeps_arrayNew (k : Kept c) (x : Idx) (vals : List Val) : Keeps (arrayNew c x vals) := by
+  unfold arrayNew
+  split
+  · exact keeps_bind fun _ _ => keeps_bind fun zt e => keeps_bind fun _ _ => k.newArray _ _ ⟨zt, e⟩
+  · trivial
+
+theorem keeps_arrayNewDefault (k : Kept c) (x : Idx) (vals : List Val) : Keeps (arrayNewDefault c x vals) := by
+  unfold arrayNewDefault
+  split
+  · exact keeps_bind fun _ _ => keeps_bind fun zt e => keeps_bind fun _ _ => k.newArray _ _ ⟨zt, e⟩
+  · trivial
+
+theorem keeps_arrayNewData (k : Kept c) (x y : Idx) (vals : List Val) : Keeps (arrayNewData c x y vals) := by
+  unfold arrayNewData
+  split
+  · refine keeps_bind fun _ _ => keeps_bind fun _ _ => keeps_bind fun _ _ => keeps_bind fun _ _ => keeps_bind fun zt e => keeps_bind fun _ _ => ?_
+    dsimp only
+    split
+    · exact k.trap _
+    · exact keeps_bind fun _ _ => k.newArray _ _ ⟨zt, e⟩
+  · trivial
+
+theorem keeps_arrayNewElem (k : Kept c) (x y : Idx) (vals : List Val) : Keeps (arrayNewElem c x y vals) := by
+  unfold arrayNewElem
+  split
+  · refine keeps_bind fun _ _ => keeps_bind fun _ _ => keeps_bind fun _ _ => keeps_bind fun _ _ => ?_
+    dsimp only
+    split
+    · exact k.trap _
+    · refine keeps_bind fun zt e => ?_
+      split
+      · trivial
+      · exact k.newArray _ _ ⟨zt, e⟩
+  · trivial
+
+theorem keeps_arrayGet (k : Kept c) (sx? : Option Sx) (x : Idx) (vals : List Val) : Keeps (arrayGet c sx? x vals) := by unfold arrayGet; repeat into
+theorem keeps_arraySet (k : Kept c) (x : Idx) (vals : List Val) : Keeps (arraySet c x vals) := by unfold arraySet; repeat first | into | exact (k.put _).withField _ _ _
+theorem keeps_arrayLen (k : Kept c) (vals : List Val) : Keeps (arrayLen c vals) := by unfold arrayLen; repeat into
+theorem keeps_fillFieldsOne (k : Kept c) (x : Idx) (vals : List Val) : Keeps (fillFieldsOne c x vals) := by unfold fillFieldsOne; repeat into
+theorem keeps_copyFieldsOne (k : Kept c) (x_1 x_2 : Idx) (vals : List Val) : Keeps (copyFieldsOne c x_1 x_2 vals) := by unfold copyFieldsOne; repeat into
+theorem keeps_initElemOne (k : Kept c) (x y : Idx) (vals : List Val) : Keeps (initElemOne c x y vals) := by unfold initElemOne; repeat into
+theorem keeps_initDataOne (k : Kept c) (x y : Idx) (vals : List Val) : Keeps (initDataOne c x y vals) := by unfold initDataOne; repeat into
+theorem keeps_writeFields (k : Kept c) (all : Nat × Nat × Array FieldVal × List Val) : Keeps (writeFields c all) := (k.put _).withFields _ _ _
+
+theorem keeps_heap (k : Kept c) (i : Instr) : Keeps (heap i c) := by
+  cases i with
+  | STRUCT_NEW x => exact keeps_structNew k x _
+  | STRUCT_NEW_DEFAULT x => exact keeps_structNewDefault k x _
+  | STRUCT_GET sx? x i => exact keeps_structGet k sx? x _ _
+  | STRUCT_SET x i => exact keeps_structSet k x _ _
+  | ARRAY_NEW x => exact keeps_arrayNew k x _
+  | ARRAY_NEW_DEFAULT x => exact keeps_arrayNewDefault k x _
+  | ARRAY_NEW_FIXED x n => exact keeps_arrayNewFixed k x _ _
+  | ARRAY_NEW_DATA x y => exact keeps_arrayNewData k x y _
+  | ARRAY_NEW_ELEM x y => exact keeps_arrayNewElem k x y _
+  | ARRAY_GET sx? x => exact keeps_arrayGet k sx? x _
+  | ARRAY_SET x => exact keeps_arraySet k x _
+  | ARRAY_LEN => exact keeps_arrayLen k _
+  | ARRAY_FILL x =>
+    show Keeps (match fillFields c x c.frame.vals with | some (a, i, f, n, vs) => writeFields c (a, i, Array.replicate n f, vs) | none => fillFieldsOne c x c.frame.vals)
+    split
+    · exact keeps_writeFields k _
+    · exact keeps_fillFieldsOne k _ _
+  | ARRAY_COPY x_1 x_2 =>
+    show Keeps (match copyFields c x_1 x_2 c.frame.vals with | some all => writeFields c all | none => copyFieldsOne c x_1 x_2 c.frame.vals)
+    split
+    · exact keeps_writeFields k _
+    · exact keeps_copyFieldsOne k _ _ _
+  | ARRAY_INIT_DATA x y =>
+    show Keeps (match initData c x y c.frame.vals with | some all => writeFields c all | none => initDataOne c x y c.frame.vals)
+    split
+    · exact keeps_writeFields k _
+    · exact keeps_initDataOne k _ _ _
+  | ARRAY_INIT_ELEM x y =>
+    show Keeps (match initElem c x y c.frame.vals with | some all => writeFields c all | none => initElemOne c x y c.frame.vals)
+    split
+    · exact keeps_writeFields k _
+    · exact keeps_initElemOne k _ _ _
+  | _ => unfold heap; dsimp only; repeat first | contradiction | into | exact k
+
+/-! ## Blocks, branches and calls -/
+
+theorem keeps_enter (k : Kept c) {m n : Nat} {again body : List Instr} {handler : Handler} (b : BlockKept ⟨n, again, [], [], handler⟩) (h : Code body) : Keeps (enter c m n again body handler) := by
+  show Keeps ((split m c.frame.vals).bind fun q => some (.step { c with frame := { c.frame with blocks := ⟨n, again, q.2, c.frame.code, handler⟩ :: c.frame.blocks, vals := q.1, code := body } }))
+  refine keeps_bind fun q _ => ⟨k.store, ⟨k.frame.home, fun b' m' => ?_, h⟩, k.callers, k.deep⟩
+  rcases List.mem_cons.mp m' with rfl | m'
+  · exact ⟨b.good, b.again, k.frame.code, b.clauses⟩
+  · exact k.frame.blocks b' m'
+
+/-- In fewer blocks, with the instructions behind them. -/
+theorem Kept.out (k : Kept c) {blocks : List Block} (sub : ∀ b ∈ blocks, BlockKept b) (vals : List Val) {code : List Instr} (h : Code code) : Kept { c with frame := { c.frame with blocks := blocks, vals := vals, code := code } } :=
+  ⟨k.store, ⟨k.frame.home, sub, h⟩, k.callers, k.deep⟩
+
+/-- Back in the function that called, with its instructions or with others. -/
+theorem Kept.back (k : Kept c) {g : Frame} {gs : List Frame} (e : c.callers = g :: gs) (vals : List Val) : Kept { c with frame := { g with vals := vals }, callers := gs, depth := c.depth - 1 } := by
+  have kg := k.callers g (by rw [e]; exact List.mem_cons_self)
+  refine ⟨k.store, ⟨kg.home, kg.blocks, kg.code⟩, fun f m => k.callers f (by rw [e]; exact List.mem_cons_of_mem _ m), ?_⟩
+  show c.depth - 1 = gs.length
+  rw [k.deep, e]; rfl
+
+theorem keeps_leave (k : Kept c) (vals : List Val) : Keeps (leave c vals) := by
+  unfold leave
+  split
+  · trivial
+  · next g gs e => exact k.back e _
+
+theorem keeps_branch (k : Kept c) (l : Nat) : Keeps (branch c l) := by
+  unfold branch
+  dsimp only
+  split
+  · next b bs e =>
+    have sub : ∀ b' ∈ b :: bs, BlockKept b' := fun b' m => k.frame.blocks b' (List.mem_of_mem_drop (e ▸ m))
+    have kb := sub b List.mem_cons_self
+    refine keeps_bind fun q _ => ?_
+    exact k.out (fun b' m => sub b' (List.mem_cons_of_mem _ m)) _ (code_append kb.again kb.rest)
+  · split
+    · exact keeps_bind fun q _ => keeps_leave k _
+    · trivial
+
+theorem keeps_call (k : Kept c) (a : FuncAddr) (vals : List Val) (tail : Bool) : Keeps (call P c a vals tail) := by
+  unfold call
+  refine keeps_bind fun f e => ?_
+  -- What happens with the arguments, wherever they come from.
+  have given_ (q : List Val × List Val) : Keeps (match f.code with
+      | .HOSTFUNC name => if tail then (match c.callers with | [] => none | g :: callers => some (.host name q.1.reverse { c with frame := g, callers := callers, depth := c.depth - 1 })) else some (.host name q.1.reverse (c.put q.2))
+      | .FUNC _ ls body => (c.store.instances[f.home]?).bind fun home => (ls.mapM fun l => Spec.default_ l.valtype).bind fun more =>
+          if tail then if c.callers.isEmpty then none else some (.step { c with frame := { arity := f.results, locals := q.1.reverse.toArray.map some ++ more.toArray, home := home, code := body } })
+          else if exceeds (c.depth + 1) P.frames then some (.done c.store .exhausted)
+          else some (.step { c with frame := { arity := f.results, locals := q.1.reverse.toArray.map some ++ more.toArray, home := home, code := body }, callers := { c.frame with vals := q.2 } :: c.callers, depth := c.depth + 1 })) := by
+    split
+    · split
+      · split
+        · trivial
+        · next g gs cs => exact k.back (vals := g.vals) cs
+      · exact k.put _
+    · next x ls body code =>
+      refine keeps_bind fun home there => keeps_bind fun more _ => ?_
+      have frame : FrameKept { arity := f.results, locals := q.1.reverse.toArray.map some ++ more.toArray, home := home, code := body } := ⟨k.store.instances _ _ there, fun _ m => (by cases m), k.store.bodies a f x ls body e code⟩
+      split
+      · split
+        · trivial
+        · exact ⟨k.store, frame, k.callers, k.deep⟩
+      · split
+        · exact k.store
+        · refine ⟨k.store, frame, fun g m => ?_, ?_⟩
+          · rcases List.mem_cons.mp m with rfl | m
+            · exact ⟨k.frame.home, k.frame.blocks, k.frame.code⟩
+            · exact k.callers g m
+          · show c.depth + 1 = c.callers.length + 1
+            rw [k.deep]
+  cases tail with
+  | true => exact keeps_bind fun q _ => given_ q
+  | false => exact keeps_bind fun q _ => given_ q
+
+theorem keeps_tailCall (k : Kept c) (vals : List Val) : Keeps (tailCall P c vals) := by
+  unfold tailCall
+  split
+  · split
+    · trivial
+    · exact k.trap _
+  · exact keeps_call k _ _ _
+  · trivial
+
+/-! ## Exceptions -/
+
+theorem code_throw (a : ExnAddr) : Code [.REF_EXN_ADDR a, .THROW_REF] := code_cons (runs_value (.REF_EXN_ADDR a)) (code_cons (runs_written trivial trivial) code_nil)
+
+theorem keeps_on (k : Kept c) (a : ExnAddr) {blocks : List Block} (sub : ∀ b ∈ blocks, BlockKept b) : Keeps (throwing.on c a blocks) := k.out sub _ (code_throw a)
+
+theorem keeps_caught (k : Kept c) (a : ExnAddr) (cs : List Catch) {b : Block} (kb : BlockKept b) {blocks : List Block} (sub : ∀ b ∈ blocks, BlockKept b) : Keeps (throwing.caughtBy c a cs b blocks) := by
+  unfold throwing.caughtBy
+  split
+  · exact keeps_branch (k.out sub _ kb.rest) _
+  · exact keeps_on k a sub
+
+theorem keeps_out (k : Kept c) (a : ExnAddr) : Keeps (throwing.out c a) := by
+  unfold throwing.out
+  split
+  · trivial
+  · next g gs e =>
+    have back := k.back e []
+    exact ⟨back.store, ⟨back.frame.home, back.frame.blocks, code_throw a⟩, back.callers, back.deep⟩
+
+/-- The clause that takes an exception is one of the block. -/
+theorem legacyFor_runs {tags : Array TagAddr} {e : Option Exn} : ∀ {cs : List Clause} {vals : List Val} {body : List Instr}, ClausesRun cs → legacyFor tags e cs = some (vals, body) → Code body
+  | [], _, _, _, h => by cases h
+  | .CATCH x is :: cs, vals, body, run, h => by
+    obtain ⟨⟨w, ws⟩, n, ns⟩ := run
+    unfold legacyFor at h
+    split at h
+    · cases h; exact code_written w n
+    · exact legacyFor_runs ⟨ws, ns⟩ h
+  | .CATCH_ALL is :: cs, vals, body, run, h => by
+    obtain ⟨⟨w, _⟩, n, _⟩ := run
+    cases h; exact code_written w n
+
+theorem keeps_throwing (k : Kept c) (a : ExnAddr) : Keeps (throwing c a) := by
+  unfold throwing
+  dsimp only
+  split
+  · next b blocks e =>
+    have kb : BlockKept b := k.frame.blocks b (by rw [e]; exact List.mem_cons_self)
+    have sub : ∀ b' ∈ blocks, BlockKept b' := fun b' m => k.frame.blocks b' (by rw [e]; exact List.mem_cons_of_mem _ m)
+    split
+    · exact keeps_on k a sub
+    · exact keeps_on k a sub
+    · exact keeps_caught k a _ kb sub
+    · next cs h =>
+      split
+      · next vals body took =>
+        refine k.out (fun b' m => ?_) _ (legacyFor_runs (kb.clauses cs h) took)
+        rcases List.mem_cons.mp m with rfl | m
+        · exact ⟨fun _ e => (by cases e), kb.again, kb.rest, fun _ e => (by cases e)⟩
+        · exact sub b' m
+      · exact keeps_on k a sub
+    · next l h =>
+      split
+      · exact keeps_on k a sub
+      · split
+        · next b' blocks' d =>
+          have sub' : ∀ b'' ∈ b' :: blocks', BlockKept b'' := fun b'' m => sub b'' (List.mem_of_mem_drop (d ▸ m))
+          split
+          · exact keeps_caught k a _ (sub' b' List.mem_cons_self) fun b'' m => sub' b'' (List.mem_cons_of_mem _ m)
+          · exact keeps_on k a fun b'' m => sub' b'' (List.mem_cons_of_mem _ m)
+        · split
+          · exact keeps_out k a
+          · trivial
+  · split
+    · exact k.store
+    · exact keeps_out k a
+
+/-! ## Every instruction -/
+
+theorem block_plain {n : Nat} {again : List Instr} {handler : Handler} (good : ∀ cs, handler = .table cs → again = []) (h : Code again) (clauses : ∀ cs, handler = .legacy cs → ClausesRun cs) : BlockKept ⟨n, again, [], [], handler⟩ := ⟨good, h, code_nil, clauses⟩
+
+/-- An instruction that has its rules in another function. -/
+theorem keeps_family (k : Kept c) (i : Instr) (h : exec P i c = match family i with | .memory => memory P i c | .table => tables P i c | .heap => heap i c | .atomic => atomics i c | .other => compute P i c) : Keeps (exec P i c) := by
+  rw [h]
+  split
+  · exact keeps_memory k i
+  · exact keeps_tables k i
+  · exact keeps_heap k i
+  · exact keeps_atomics k i
+  · exact keeps_compute k i
+
+theorem keeps_exec (k : Kept c) {i : Instr} (r : Runs i) : Keeps (exec P i c) := by
+  obtain ⟨inside, no⟩ := r
+  cases inside with
+  | value v => cases v <;> exact k.put _
+  | written w =>
+    cases i with
+    | NOP => exact k
+    | UNREACHABLE => exact k.trap _
+    | BLOCK bt body => unfold exec; dsimp only; exact keeps_bind fun q _ => keeps_enter k (block_plain (by simp) code_nil (by simp)) (code_written w.2 no)
+    | LOOP bt body => unfold exec; dsimp only; exact keeps_bind fun q _ => keeps_enter k (block_plain (by simp) (code_cons (runs_written w no) code_nil) (by simp)) (code_written w.2 no)
+    | IF_ELSE bt one two =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      rename_i e _
+      cases e
+      refine keeps_bind fun q _ => keeps_enter (k.put _) (block_plain (by simp) code_nil (by simp)) ?_
+      split
+      · exact code_written w.2.1 no.1
+      · exact code_written w.2.2 no.2
+    | TRY_TABLE bt cs body => unfold exec; dsimp only; exact keeps_bind fun q _ => keeps_enter k (block_plain (fun _ _ => rfl) code_nil (by simp)) (code_written w.2 no)
+    | TRY bt body cs => unfold exec; dsimp only; exact keeps_bind fun q _ => keeps_enter k (block_plain (by simp) code_nil fun cs' e => by cases e; exact ⟨w.2.2, no.2⟩) (code_written w.2.1 no.1)
+    | TRY_DELEGATE bt body l => unfold exec; dsimp only; exact keeps_bind fun q _ => keeps_enter k (block_plain (by simp) code_nil (by simp)) (code_written w.2 no)
+    | BR l => exact keeps_branch k _
+    | BR_IF l =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      split
+      · exact keeps_branch (k.put _) _
+      · exact k.put _
+    | BR_TABLE ls l =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      exact keeps_branch (k.put _) _
+    | BR_ON_NULL l =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      split
+      · exact keeps_branch (k.put _) _
+      · exact k
+    | BR_ON_NON_NULL l =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      split
+      · exact k.put _
+      · exact keeps_branch k _
+    | BR_ON_CAST l a b =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      refine keeps_bind fun r _ => ?_
+      split
+      · exact keeps_branch k _
+      · exact k
+    | BR_ON_CAST_FAIL l a b =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      refine keeps_bind fun r _ => ?_
+      split
+      · exact k
+      · exact keeps_branch k _
+    | RETURN => exact keeps_bind fun q _ => keeps_leave k _
+    | CALL x => exact keeps_bind fun a _ => keeps_call k _ _ _
+    | RETURN_CALL x => exact keeps_bind fun a _ => keeps_call k _ _ _
+    | CALL_REF tu =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      · exact k.trap _
+      · exact keeps_call k _ _ _
+    | RETURN_CALL_REF tu =>
+      have empty : Kept { c with frame := { c.frame with blocks := [] } } := ⟨k.store, ⟨k.frame.home, fun _ m => (by cases m), k.frame.code⟩, k.callers, k.deep⟩
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      · exact keeps_tailCall empty _
+      · exact keeps_tailCall k _
+    | CALL_INDIRECT x tu =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      refine keeps_bind fun r _ => ?_
+      split
+      · exact keeps_call k _ _ _
+      · exact k.trap _
+    | RETURN_CALL_INDIRECT x tu =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      refine keeps_bind fun r _ => ?_
+      split
+      · exact keeps_call k _ _ _
+      · split
+        · trivial
+        · exact k.trap _
+      · exact k.trap _
+    | THROW x =>
+      refine keeps_bind fun q _ => keeps_bind fun r _ => keeps_throwing ?_ _
+      exact k.withStore (k.store.rest _ _ _ _ _ _)
+    | THROW_REF =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      · exact k.trap _
+      · exact keeps_throwing k _
+    | RETHROW l =>
+      refine keeps_bind fun b _ => ?_
+      split
+      · exact keeps_throwing k _
+      · trivial
+    | LOCAL_GET x => exact keeps_bind fun v _ => keeps_bind fun w _ => k.put _
+    | LOCAL_SET x =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      split
+      · exact ⟨k.store, ⟨k.frame.home, k.frame.blocks, k.frame.code⟩, k.callers, k.deep⟩
+      · trivial
+    | LOCAL_TEE x =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      split
+      · exact ⟨k.store, ⟨k.frame.home, k.frame.blocks, k.frame.code⟩, k.callers, k.deep⟩
+      · trivial
+    | GLOBAL_GET x => exact keeps_bind fun v _ => keeps_bind fun w _ => k.put _
+    | GLOBAL_SET x =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      refine keeps_bind fun a _ => ?_
+      split
+      · exact (k.put _).mapGlobals _
+      · trivial
+    | ATOMIC_FENCE => exact no.elim
+    | DROP | SELECT =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | exact k.put _
+    | WIDEOP | EXTWIDEOP =>
+      unfold exec
+      dsimp only
+      split <;> first | contradiction | trivial | skip
+      repeat into
+    | CONST nt n => exact k.put _
+    | VCONST vt n => exact k.put _
+    | REF_I31_NUM | REF_NULL_ADDR | REF_STRUCT_ADDR | REF_ARRAY_ADDR | REF_FUNC_ADDR | REF_EXN_ADDR | REF_HOST_ADDR | REF_EXTERN => exact w.elim
+    | LABEL | FRAME | HANDLER | LEGACY | DELEGATE | CAUGHT | DELEGATING | WAITX | PERFORM | HOSTE | TRAP => exact w.elim
+    | _ => exact keeps_family k _ rfl
+
+/-- spec 016 FR16: **every step keeps what `step_spec` asks for**, whatever the machine answers. -/
+theorem next_keeps (k : Kept c) : Keeps (some (next P c)) := by
+  unfold next
+  dsimp only
+  split
+  · next i is code =>
+    have kept : Kept { c with frame := { c.frame with code := is } } := ⟨k.store, ⟨k.frame.home, k.frame.blocks, fun j m => k.frame.code j (by rw [code]; exact List.mem_cons_of_mem _ m)⟩, k.callers, k.deep⟩
+    have := keeps_exec (P := P) kept (k.frame.code i (by rw [code]; exact List.mem_cons_self))
+    split
+    · next n e => rw [e] at this; exact this
+    · trivial
+  · next code =>
+    split
+    · next b bs e =>
+      have kb := k.frame.blocks b (by rw [e]; exact List.mem_cons_self)
+      exact ⟨k.store, ⟨k.frame.home, fun b' m => k.frame.blocks b' (by rw [e]; exact List.mem_cons_of_mem _ m), kb.rest⟩, k.callers, k.deep⟩
+    · split
+      · exact k.store
+      · split
+        · have := keeps_leave k c.frame.vals
+          cases e : leave c c.frame.vals with
+          | none => trivial
+          | some n => rw [e] at this; exact this
+        · trivial
+
+end Wasm.Machine

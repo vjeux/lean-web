@@ -62,6 +62,12 @@ def call (P : Profile) (c : Config) (a : FuncAddr) (vals : List Val) (tail : Boo
     else if exceeds (c.depth + 1) P.frames then some (.done c.store .exhausted)
     else some (.step { c with frame := frame, callers := { c.frame with vals := below } :: c.callers, depth := c.depth + 1 })
 
+/-- A call in the place of the function that makes it, of the function on top of these values. It is one out of a function, also of null. -/
+def tailCall (P : Profile) (c : Config) : List Val → Option Next
+  | .REF_NULL_ADDR :: _ => if c.callers.isEmpty then none else c.trap .nullFunction
+  | .REF_FUNC_ADDR a :: vs => call P c a vs true
+  | _ => none
+
 /-- The fields of an exception that has the tag `x`. -/
 def fieldsIf (tags : Array TagAddr) (e : Option Exn) (x : TagIdx) : Option (List Val) := do
   let e ← e
@@ -120,6 +126,16 @@ where
   out : Option Next := match c.callers with
     | [] => none
     | g :: callers => some (.step { c with frame := { g with vals := [], code := [.REF_EXN_ADDR a, .THROW_REF] }, callers := callers, depth := c.depth - 1 })
+
+/-- The address of a tag, and how many fields an exception with it has. -/
+def tagShape (c : Config) (x : Idx) : Option (TagAddr × Nat) := do
+  let a ← c.frame.home.tags[x.toNat]?
+  match Types.expand (← c.store.tags[a]?) with
+  | some (.FUNC ts []) => some (a, ts.length)
+  | _ => none
+
+/-- With one exception more. -/
+def Config.withExn (c : Config) (e : Exn) : Config := { c with store := { c.store with exns := c.store.exns.push e } }
 
 /-- What an instruction does that only computes. -/
 def compute (P : Profile) (i : Instr) (c : Config) : Option Next := do
@@ -182,10 +198,10 @@ def exec (P : Profile) (i : Instr) (c : Config) : Option Next := do
   | .CALL x, vs => do call P c (← f.home.funcs[x.toNat]?) vs false
   | .RETURN_CALL x, vs => do call P c (← f.home.funcs[x.toNat]?) vs true
   | .CALL_REF _, .REF_NULL_ADDR :: _ => c.trap .nullFunction
-  -- A tail call is one out of a function, also of null.
-  | .RETURN_CALL_REF _, .REF_NULL_ADDR :: _ => if c.callers.isEmpty then none else c.trap .nullFunction
   | .CALL_REF _, .REF_FUNC_ADDR a :: vs => call P c a vs false
-  | .RETURN_CALL_REF _, .REF_FUNC_ADDR a :: vs => call P c a vs true
+  -- It leaves every block with all their values, so where the innermost one has none, the function is one of those below.
+  | .RETURN_CALL_REF _, [] => tailCall P { c with frame := { f with blocks := [] } } (f.blocks.flatMap (·.below))
+  | .RETURN_CALL_REF _, vs => tailCall P c vs
   | .CALL_INDIRECT x tu, v :: vs => do match ← callee c x tu v with
     | .ok a => call P c a vs false
     | .error why => c.trap why
@@ -194,13 +210,9 @@ def exec (P : Profile) (i : Instr) (c : Config) : Option Next := do
     | .error (.uninitializedElement i) => if c.callers.isEmpty && nullIs c tu then none else c.trap (.uninitializedElement i)
     | .error why => c.trap why
   | .THROW x, vs => do
-    let tag ← f.home.tags[x.toNat]?
-    let n ← match Types.expand (← c.store.tags[tag]?) with
-      | some (.FUNC ts []) => some ts.length
-      | _ => none
+    let (tag, n) ← tagShape c x
     let (fields, _) ← split n vs
-    let c' := { c with store := { c.store with exns := c.store.exns.push ⟨tag, fields.reverse⟩ } }
-    throwing c' c.store.exns.size
+    throwing (c.withExn ⟨tag, fields.reverse⟩) c.store.exns.size
   | .THROW_REF, .REF_NULL_ADDR :: _ => c.trap .nullException
   | .THROW_REF, .REF_EXN_ADDR a :: _ => throwing c a
   | .RETHROW l, _ => do match (← f.blocks[l.toNat]?).handler with

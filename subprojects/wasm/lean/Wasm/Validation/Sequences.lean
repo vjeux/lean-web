@@ -21,7 +21,7 @@ def BlockWritten : BlockType → Prop
   | .IDX _ => True
 
 mutual
-/-- An instruction as a module has it: its heap types are abstract or indices, and none is `BOT`; its type uses are indices. -/
+/-- An instruction as a module has it: its heap types are abstract or indices, and none is `BOT`; its type uses are indices. Addresses, and the instructions that only a run has, are in no module. -/
 def Written : Instr → Prop
   | .BLOCK bt is | .LOOP bt is | .TRY_TABLE bt _ is | .TRY_DELEGATE bt is _ => BlockWritten bt ∧ AllWritten is
   | .IF_ELSE bt is is' => BlockWritten bt ∧ AllWritten is ∧ AllWritten is'
@@ -31,6 +31,8 @@ def Written : Instr → Prop
   | .CALL_REF tu | .RETURN_CALL_REF tu | .CALL_INDIRECT _ tu | .RETURN_CALL_INDIRECT _ tu => ∃ x, tu = .IDX x
   | .REF_NULL ht => WrittenHeap ht
   | .REF_TEST rt | .REF_CAST rt => WrittenHeap rt.heaptype
+  | .REF_I31_NUM _ | .REF_NULL_ADDR | .REF_STRUCT_ADDR _ | .REF_ARRAY_ADDR _ | .REF_FUNC_ADDR _ | .REF_EXN_ADDR _ | .REF_HOST_ADDR _ | .REF_EXTERN _ => False
+  | .LABEL .. | .FRAME .. | .HANDLER .. | .LEGACY .. | .DELEGATE .. | .CAUGHT .. | .DELEGATING _ | .WAITX .. | .PERFORM _ | .HOSTE _ | .TRAP => False
   | _ => True
 termination_by structural i => i
 def AllWritten : List Instr → Prop
