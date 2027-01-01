@@ -1,0 +1,9 @@
+# `false || false` is a const-expression (§8.1.1), and so is the division around it, which is an error (§8.8). In a function Firefox takes `&&` and `||` for runtime expressions, but where a const-expression has to be.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f() -> i32 { return 1 / i32(false || false); }
+
+standard, chromium:
+an error
+firefox:
+a module

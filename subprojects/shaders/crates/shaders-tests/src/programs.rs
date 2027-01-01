@@ -550,6 +550,16 @@ impl Writer<'_> {
         })
     }
 
+    /// A scalar or a vector whose numbers all come out of the buffers.
+    fn read_all(&mut self, of: &Type) -> String {
+        let Type::Vector(width, kind) = *of else { return self.plain(of) };
+        let parts: Vec<String> = (0..width).filter_map(|_| self.read(kind)).collect();
+        match &parts[..] {
+            [only] => only.clone(),
+            _ => format!("{}({})", self.written(of), parts.join(", ")),
+        }
+    }
+
     /// The type that a letter stands for beside others.
     fn of_pattern(&mut self, text: &str, bound: &mut Bound) -> Option<Type> {
         let (width, letter) = pattern(text);
@@ -625,6 +635,16 @@ impl Writer<'_> {
             } else if self.is_for_firefox && self.is_constant && name == "select" {
                 // Of vectors that are made of vectors: `wgsl/vectors-inside-of-a-select`.
                 takes.iter().map(|of| self.plain(of)).collect()
+            } else if is_apart && name == "select" {
+                // And in a function nobody works one out whose condition comes out of a buffer.
+                let mut all = self.operands(&takes, depth);
+                all[2] = self.read_all(&takes[2]);
+                all
+            } else if is_apart && name == "%" && matches!(takes[1], Type::Vector(_, Int | Uint)) {
+                // The rest by a 1 that is known is a 0 that is known: `wgsl/parts-of-zeros`.
+                let mut all = self.operands(&takes, depth);
+                all[1] = self.read_all(&takes[1]);
+                all
             } else {
                 self.operands(&takes, depth)
             };
@@ -823,8 +843,8 @@ impl Writer<'_> {
         self.line(&format!("{place} {operator}= {own};"));
     }
 
-    /// A value that has gone through the memory of the workgroup, where no optimizer looks for what is known. SwiftShader's makes other numbers of a vector that begins with such a 0 (docs/disagreements.md,
-    /// `wgsl/zeros-in-a-vector`), and then a run would say nothing of the browser.
+    /// A value that has gone through the memory of the workgroup, where no optimizer looks for what is known. SwiftShader's makes other numbers of a vector or a structure that begins with such a 0
+    /// (docs/disagreements.md, `wgsl/zeros-in-a-vector`), and then a run would say nothing of the browser.
     fn passed(&mut self, of: &Type, value: &str) -> String {
         let name = match self.passages.iter().find(|(_, own)| own == of) {
             Some((name, _)) => name.clone(),
@@ -844,7 +864,11 @@ impl Writer<'_> {
         let is_simple = matches!(of, Type::Vector(..));
         match self.below(5) {
             0 | 1 => {
-                let (own, name) = (self.expression(&of, 3), self.name('a'));
+                let (mut own, name) = (self.expression(&of, 3), self.name('a'));
+                // One whose parts somebody may know: what is made of such a 0 is another number (`wgsl/zeros-in-a-vector`).
+                if !matches!(of, Type::Vector(1, _)) {
+                    own = self.passed(&of, &own);
+                }
                 self.line(&format!("let {name}{typed} = {own};"));
                 self.declare(name, of, How::Value);
             }

@@ -1,0 +1,9 @@
+# Of `workgroup_size`: “Must only be applied to a compute shader entry point function.” (§12.15). Firefox passes over it on any other function, and over what it says.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+@workgroup_size(0) fn f() {}
+
+standard, chromium:
+an error
+firefox:
+a module

@@ -1,0 +1,9 @@
+# `c` stays a const-expression whoever has used it (§8.1.1), so this divides by 0 (§8.8). Firefox takes a constant of a function for the same expression as a `let` that has it for its value, and nothing that is made of it is a const-expression from there on.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f() -> u32 { const c = 0u; let a = c; return 1u / (c + 0u); }
+
+standard, chromium:
+an error
+firefox:
+a module

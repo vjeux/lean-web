@@ -1,0 +1,9 @@
+# The behavior of a loop without a `break` whose body returns is {Return}, as that of a function with a result has to be (§9.7). Firefox only looks at how the last statement of each block ends, and never into a loop.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f() -> i32 { loop { return 1; } }
+
+standard, chromium:
+a module
+firefox:
+an error

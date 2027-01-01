@@ -5298,7 +5298,7 @@ private theorem scannerFeeds_of_lexes {profile : Profile} {stack : Stack Token N
             | some (u, n) =>
               let word := String.ofList ((c :: chars).take n)
               let isWord := u = Token.ident_pattern_token && (Gen.keywords.contains word || Gen.reservedWords.contains word)
-              if isWord && !(profile.takesWordsForRules && isRuleNext (top st)) then Except.error (SyntaxError.reserved (place + gap.length) word)
+              if isWord && !(profile.takesWordsForNames || (profile.takesWordsForRules && isRuleNext (top st))) then Except.error (SyntaxError.reserved (place + gap.length) word)
               else Except.ok (some (u, word, place + gap.length), Rest.mk (place + gap.length + n) ((c :: chars).drop n) (marks.dropWhile (·.1 < place + gap.length)))) =
           Except.ok (some (t, text, place + gap.length), Rest.mk (place + gap.length + text.length) tail (marks.dropWhile (·.1 < place + gap.length))) := by
         rintro _ rfl
@@ -5846,7 +5846,7 @@ theorem parse_complete_contextual_keyword :
     checkDerives_sound rfl
   have hunder : underscored .standard contextualKeywordTree = none := by
     unfold contextualKeywordTree
-    simp [underscored, underscoredIn, Tree.leavesOfAll, Tree.leaves]
+    simp [underscored, underscoredIn, Tree.leavesOfAll, Tree.leaves, show Profile.standard.takesWordsForNames = false from rfl]
   have hact_sh : ∀ {s : Nat} {t : Token} {to : Nat},
       fastAction s (some t) = .shift to → actionOf s (some t) = .shift to := fun h => by
     rwa [actionOf_eq_fastAction]

@@ -1,0 +1,9 @@
+# The behavior of this loop is empty, and “Behavior analysis must be able to determine a non-empty behavior for each statement, and function” (§9.7). Firefox analyzes no behaviors.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f() { loop { let x = 1; } }
+
+standard, chromium:
+an error
+firefox:
+a module

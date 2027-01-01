@@ -1,0 +1,9 @@
+# The division is an error in the module (§8.8). Firefox lets it in (`constants-behind-a-let`), and refuses the pipeline of a stage that uses an override, but where a stage uses none, as here, nobody looks again, and the shader runs.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+run override one = 1u; @compute @workgroup_size(1) fn main() { const c = 0u; let a = c; ru[0] = 7u / (c + 0u); }
+
+standard, chromium:
+an error
+firefox:
+00000007 00000000 00000000 00000000

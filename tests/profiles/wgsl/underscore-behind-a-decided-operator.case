@@ -1,0 +1,10 @@
+# not yet: firefox
+# “An identifier must not be _ (a single underscore, U+005F).” (§3.7) Firefox takes it for a name, at which nobody looks here, as in `reserved-words-behind-a-decided-operator`.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const c = true || _;
+
+standard, chromium:
+an error
+firefox:
+a module

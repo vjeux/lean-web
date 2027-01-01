@@ -88,12 +88,14 @@ def targetsWith : (fuel : Nat) → Ty → List Fit
 
 def targets (source : Ty) : List Fit := targetsWith (source.arrays + 2) source
 
+/-- The concrete types that a type converts to and that are neither references nor swizzle views. -/
+def concreteTargets (Γ : Types) (source : Ty) : List Fit := (targets source).filter fun t => !(Γ.traits t.type).abstract && match t.type with
+  | .ref _ _ _ | .swizzle _ _ _ _ | .allTypes | .enumeration _ => false
+  | _ => true
+
 /-- §6.1.2, the concretization of a type: the concrete one with the least rank that is neither a reference nor a swizzle view. -/
 def concretization (Γ : Types) (source : Ty) : Option Ty :=
-  let all := (targets source).filter fun t => !(Γ.traits t.type).abstract && match t.type with
-    | .ref _ _ _ | .swizzle _ _ _ _ | .allTypes | .enumeration _ => false
-    | _ => true
-  (all.foldl (fun best t => match best with
+  ((concreteTargets Γ source).foldl (fun best t => match best with
     | some b => if t.rank < b.rank then some t else some b
     | none => some t) none).map (·.type)
 

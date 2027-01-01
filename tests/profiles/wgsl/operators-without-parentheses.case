@@ -1,0 +1,10 @@
+# not yet: firefox
+# Operators that don't bind one another “require parentheses to set the relationship explicitly” (§8.20), and the text has `x + y << z` among its invalid examples. Firefox gives all operators the
+# precedence of C, and the assertion holds there. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const_assert ((1u | 6u & 3u << 1u) == 7u);
+
+standard, chromium:
+an error
+firefox:
+a module

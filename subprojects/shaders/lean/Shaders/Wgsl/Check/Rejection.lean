@@ -251,6 +251,27 @@ structure Rejected where
   isChoice : Bool := false
 deriving DecidableEq, Repr
 
+/-- Which constant one is, for a profile that hides constants behind a `let` (docs/disagreements.md, `wgsl/constants-behind-a-let`): its number, and which ones its parts are. -/
+inductive Origin where
+  /-- A new one. Its parts are told by their way in it. -/
+  | new (number : Nat) (way : List Nat)
+  /-- A zero value, or a constant of the module in a function. Who asks for a part of it gets a new one. -/
+  | whole (number : Nat)
+  /-- One that is made of others, whose parts they are. -/
+  | made (number : Nat) (parts : List Origin)
+deriving Repr, Inhabited
+
+/-- What tells it from all others. -/
+def Origin.key : Origin → Nat × List Nat
+  | .new n way => (n, way)
+  | .whole n | .made n _ => (n, [])
+
+/-- A part, if it is always the same one. -/
+def Origin.part? (i : Nat) : Origin → Option Origin
+  | .new n way => some (.new n (way ++ [i]))
+  | .whole _ => none
+  | .made _ parts => parts[i]?
+
 /-- What is noted while a module is checked. -/
 structure Notes where
   /-- The next number of a parameter, a value or a variable of a function. -/
@@ -260,6 +281,9 @@ structure Notes where
   unsure : List Place := []
   /-- The names of rules in filters that nobody knows, with their places. -/
   unknownRules : List (Place × String) := []
+  /-- How many constants a number has been given to, and which of them are hidden. -/
+  origins : Nat := 0
+  hidden : List (Nat × List Nat) := []
 
 /-- Checking something. -/
 abbrev Check := StateT Notes (Except Rejected)

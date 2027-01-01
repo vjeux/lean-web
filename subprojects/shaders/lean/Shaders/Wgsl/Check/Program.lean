@@ -28,7 +28,7 @@ structure Checked where
 /-- What a module has to be as a whole. -/
 def checkProgram (p : Program) : Except Rejected (List Uniformity.Diagnostic) := do
   for f in p.functions do
-    if !f.hasValidBehavior then throw { place := f.place, why := .behavior f.name }
+    if !f.hasValidBehavior p.types.features.profile then throw { place := f.place, why := .behavior f.name }
   if let some (site, name) := (accessesOf p.functions).2 then throw { place := site.place, why := .aliased name }
   if !p.types.features.supported.contains .unrestricted_pointer_parameters then
     if let some site := partPassed p.functions then throw { place := site.place, why := .languageFeature .unrestricted_pointer_parameters }

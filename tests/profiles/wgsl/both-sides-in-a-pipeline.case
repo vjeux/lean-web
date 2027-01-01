@@ -1,0 +1,9 @@
+# `&&` “evaluates e2 only if e1 is true” (§8.15), so the division in the right side is no pipeline-creation error (§8.1.2). Firefox looks at both sides.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+run override zero = 0u; @compute @workgroup_size(1) fn main() { ru[0] = u32(false && 1u / zero == 1u); }
+
+standard, chromium:
+00000000 00000000 00000000 00000000
+firefox:
+an error

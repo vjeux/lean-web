@@ -87,6 +87,23 @@ where
     let i := if isSRGB then ⟨(fromSRGB i.low).low, (fromSRGB i.high).high⟩ else i
     .float (roundNearest binary32 i.middle) (roundedRange binary32 i) none
 
+/-- The linear numbers of the 256 bytes of sRGB. -/
+def linearBytes : Array Approx := .ofFn fun (n : Fin 256) => ofComponent true (.over n.val 255)
+
+/-- `ofComponent`, which takes the number of a byte of sRGB from the table: nearly every texel of such a format has some of these, and each takes a power between bounds (`bytes_are_known`). -/
+def ofKnownComponent (isSRGB : Bool) (x : DataFormat.Component) : Approx := match isSRGB, x with
+  | true, .over (.ofNat n) 255 => if h : n < linearBytes.size then linearBytes[n] else ofComponent true (.over (.ofNat n) 255)
+  | isSRGB, x => ofComponent isSRGB x
+
+/-- spec 067 FR8: a number from the table is the one that the formulae give. -/
+theorem bytes_are_known (isSRGB : Bool) (x : DataFormat.Component) : ofKnownComponent isSRGB x = ofComponent isSRGB x := by
+  unfold ofKnownComponent
+  split
+  · split
+    · simp [linearBytes]
+    · rfl
+  · rfl
+
 /-- Whether an `f32` with these bits is what a decoded number can be in a shader. Where the text leaves a choice it is one of the two and nothing between them, and “no number” is a choice of its own: the error color
 of ASTC is magenta or a NaN, and no other color. -/
 def allows (isSRGB : Bool) : DataFormat.Component → (bits : Nat) → Bool
@@ -100,7 +117,7 @@ def allows (isSRGB : Bool) : DataFormat.Component → (bits : Nat) → Bool
 
 /-- The texels of a block as they are here. The alpha is no number of sRGB. -/
 def Blocks.texels (b : Blocks) (block : Nat) : Array Texel :=
-  (b.decode block).map fun all => .numbers (all.zipIdx.map fun (x, i) => ofComponent (b.isSRGB ∧ i < 3) x)
+  (b.decode block).map fun all => .numbers (all.zipIdx.map fun (x, i) => ofKnownComponent (b.isSRGB ∧ i < 3) x)
 
 /-- The layout of such a format has no channels of its own: “f32” with four components. -/
 def Blocks.layout : TexelFormatLayout := { channels := [], value := (.f32, [.channel 'r', .channel 'g', .channel 'b', .channel 'a']), bits := 0 }

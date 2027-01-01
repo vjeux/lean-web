@@ -148,7 +148,7 @@ fn broken(outcome: &Outcome<Value>) -> String {
     }
 }
 
-/// Run a case, and print what it asks, each answer, and what the suite says at the end in its own words: at the root of the repository, as `cargo xtask` starts a suite.
+/// Run a case, and print what it asks, each answer with how long it took, and what the suite says at the end in its own words: at the root of the repository, as `cargo xtask` starts a suite.
 pub fn show(case: &str) -> Result<()> {
     let root = Path::new(".");
     let versions = versions::Versions::load(root)?;
@@ -169,11 +169,12 @@ pub fn show(case: &str) -> Result<()> {
         if let Some(code) = code.as_ref().and_then(Value::as_str) {
             code.lines().for_each(|line| println!("   | {line}"));
         }
+        let begin = std::time::Instant::now();
         let answer = match lean.ask::<Value>(question)? {
             Outcome::Answer(answer) => answer,
             other => json!({ "over": broken(&other) }),
         };
-        println!("<- {answer}");
+        println!("<- {answer} after {:.3} s", begin.elapsed().as_secs_f64());
         said = node.ask(&answer)?;
     }
     match said {

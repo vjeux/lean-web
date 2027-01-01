@@ -110,6 +110,7 @@ const FEATURES = {
   "texture-compression-bc": null,
   "texture-compression-bc-sliced-3d": null,
   "texture-compression-etc2": null,
+  "texture-compression-unaligned": null,
   "texture-formats-tier1": null,
   "texture-formats-tier2": null,
 };
@@ -247,6 +248,9 @@ export class GPUDevice extends EventTarget {
   }
   createSampler(descriptor = {}) {
     return new GPUSampler(descriptor);
+  }
+  importExternalTexture(descriptor) {
+    return new GPUExternalTexture(this, descriptor);
   }
   createQuerySet({ count }) {
     return new GPUQuerySet(count);
@@ -485,15 +489,59 @@ export class GPUPipelineLayout {
   }
 }
 
-/** A frame of a video or a picture for a shader (WebGPU §6.4). There are none here: what asks for one stops. */
-export class GPUExternalTexture {}
+// ## Pictures
+
+/** The pixels of a picture (HTML §4.12.5.1.16), red, green, blue and alpha, which is not in the colors. */
+export class ImageData {
+  constructor(width, height) {
+    Object.assign(this, { width, height, data: new Uint8ClampedArray(4 * width * height) });
+  }
+}
+
+/** A canvas without an element (HTML §4.12.5.3). It can get pixels, and nothing draws on it here. */
+export class OffscreenCanvas {
+  constructor(width, height) {
+    Object.assign(this, { width, height, pixels: new Uint8ClampedArray(4 * width * height) });
+  }
+  getContext(kind) {
+    if (kind !== "2d") throw new Error(`a canvas has no context ${kind} here`);
+    return {
+      putImageData: (image, left, top) => {
+        const width = image.width;
+        for (let y = 0; y < image.height; y++) this.pixels.set(image.data.subarray(4 * width * y, 4 * width * (y + 1)), 4 * (this.width * (top + y) + left));
+      },
+    };
+  }
+}
+
+/** A frame of a video (WebCodecs §9.4): here always the picture that a canvas has. */
+export class VideoFrame {
+  constructor(canvas) {
+    const { width, height, pixels } = canvas;
+    Object.assign(this, { width, height, pixels: pixels.slice() });
+  }
+  close() {}
+}
+
+/** The colors of some pixels multiplied by their alpha, as the bytes of `rgba8unorm`. */
+const premultiplied = (pixels) => pixels.map((value, i) => (i % 4 === 3 ? value : (value * pixels[i | 3]) / 255));
+
+/** A frame for a shader (WebGPU §6.4.1): “converting the current image contents of source into the color space descriptor.colorSpace with unpremultiplied alpha”. */
+export class GPUExternalTexture {
+  constructor(device, { source: { width, height, pixels }, label = "" }) {
+    this.label = label;
+    const texture = new GPUTexture(device, { size: [width, height], format: "rgba8unorm", usage: GPUTextureUsage.TEXTURE_BINDING });
+    texture.write({ texture }, Buffer.from(pixels), {}, [width, height]);
+    this.said = texture.createView().said;
+  }
+}
 
 export class GPUBindGroup {
   #entries;
   constructor(layout, entries) {
     this.#entries = entries.map(({ binding, resource }) => {
       if (resource instanceof GPUTexture) return { binding, view: resource.createView().said };
-      if (resource instanceof GPUTextureView) return { binding, view: resource.said };
+      if (resource instanceof GPUTextureView || resource instanceof GPUExternalTexture) return { binding, view: resource.said };
       if (resource instanceof GPUSampler) return { binding, sampler: resource.id };
       const { buffer, offset = 0, size = buffer?.size - offset } = resource instanceof GPUBuffer ? { buffer: resource } : resource;
       return { binding, buffer: buffer.id, offset, size };
@@ -724,6 +772,12 @@ export class GPUQueue {
   async onSubmittedWorkDone() {}
   writeTexture(to, data, layout, size) {
     to.texture.write(to, bytesOf(data), layout, size);
+  }
+  /** All of a picture, to a texture that has its bytes for its texels (WebGPU §19.2). */
+  copyExternalImageToTexture({ source: { width, height, pixels }, origin, flipY = false }, to, size) {
+    const [w, h] = extent(size);
+    if (origin !== undefined || flipY || to.texture.format !== "rgba8unorm" || w !== width || h !== height) throw new Error("a part of a picture, and another format, are not here");
+    to.texture.write(to, Buffer.from(to.premultipliedAlpha ? premultiplied(pixels) : pixels), {}, size);
   }
   writeBuffer(buffer, offset, data, dataOffset = 0, size) {
     const width = ArrayBuffer.isView(data) ? (data.BYTES_PER_ELEMENT ?? 1) : 1;

@@ -1,0 +1,9 @@
+# A name must not be a keyword or a reserved word (§3.7), wherever it stands. Firefox only looks at a name when it asks what it stands for, and on the right of an operator in a const-expression nobody does if the left side decides.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+const c = true || continuing;
+
+standard, chromium:
+an error
+firefox:
+a module

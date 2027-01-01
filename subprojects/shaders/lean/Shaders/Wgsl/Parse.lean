@@ -120,7 +120,7 @@ def isRuleNext (state : Nat) : Bool :=
 /-- The token at the beginning of `chars`, which `c` begins. §3.1: “A token candidate is any WGSL token formed from the non-empty prefix of the
 remaining unconsumed code points. The token returned is the longest token candidate that is also a valid lookahead token for the current
 parser state.” §3.7: “An identifier must not have the same spelling as a keyword or as a reserved word.” §3.8 says the same of the names that
-mean something only where they stand; the profile `firefox` takes such words for the rules of diagnostics. -/
+mean something only where they stand; the profile `firefox` takes such words for the rules of diagnostics, and for names that stand for something (`underscored` refuses the others). -/
 def candidate (profile : Profile) (stack : Stack Token Nonterminal Production) (place : Nat) (chars : List Char) (c : Char)
     (marks : List (Nat × Bool)) : Except SyntaxError (Option (Token × String × Nat) × Rest) :=
   let all := match tokensFromAscii[c.toNat]? with
@@ -131,7 +131,7 @@ def candidate (profile : Profile) (stack : Stack Token Nonterminal Production) (
   | some (t, n) =>
     let word := String.ofList (chars.take n)
     let isWord := t = .ident_pattern_token && (Gen.keywords.contains word || Gen.reservedWords.contains word)
-    if isWord && !(profile.takesWordsForRules && isRuleNext (top stack)) then .error (.reserved place word)
+    if isWord && !(profile.takesWordsForNames || (profile.takesWordsForRules && isRuleNext (top stack))) then .error (.reserved place word)
     else .ok (some (t, word, place), ⟨place + n, chars.drop n, marks⟩)
 
 /-- How much blankspace a text begins with, and semicolons too if so. -/
@@ -171,21 +171,33 @@ def parser (profile : Profile) : Driver Token Nonterminal Production Rest Syntax
     | none => .unfinished
   broken := .broken
 
+/-- §3.7: “An identifier must not have the same spelling as a keyword or as a reserved word.” -/
+def isReserved (word : String) : Bool := Gen.keywords.contains word || Gen.reservedWords.contains word
+
 mutual
 /-- The first name of a tree that starts with two underscores and must not. §3.7: “An identifier must not start with __ (two underscores, U+005F
 followed by U+005F).” An identifier is an `ident` or a `member_ident`. A name that means something only where it stands (§3.8) is none, and
-nothing is said about it; the profile of a browser refuses it too. -/
+nothing is said about it; the profile of a browser refuses it too. Where a profile takes reserved words for names, all but those of rules for diagnostics are refused here, and but for the names in
+expressions and of types, which are refused where somebody looks for what they stand for. -/
 def underscored (profile : Profile) : SyntaxTree → Option (String × Nat)
   | .token t text place =>
-    if profile.refusesEveryUnderscore ∧ t = .ident_pattern_token ∧ text.startsWith "__" then some (text, place) else none
+    if t = .ident_pattern_token ∧ (profile.refusesEveryUnderscore ∧ text.startsWith "__" ∨ profile.takesWordsForNames ∧ isReserved text) then some (text, place) else none
   | .node p parts =>
-    if p = .ident ∨ p = .member_ident then ((Tree.leavesOfAll parts).find? (·.2.1.startsWith "__")).map (·.2) else underscoredIn profile parts
+    if p = .ident ∨ p = .member_ident then ((Tree.leavesOfAll parts).find? fun (_, text, _) => text.startsWith "__" || (profile.takesWordsForNames && isReserved text)).map (·.2)
+    else if profile.takesWordsForNames ∧ p = .diagnostic_name_token then ((Tree.leavesOfAll parts).find? (·.2.1.startsWith "__")).map (·.2)
+    else if profile.takesWordsForNames ∧ p = .template_elaborated_ident then underscoredBehind profile parts
+    else underscoredIn profile parts
 
 def underscoredIn (profile : Profile) : List SyntaxTree → Option (String × Nat)
   | [] => none
   | tree :: trees => match underscored profile tree with
     | some found => some found
     | none => underscoredIn profile trees
+
+/-- The same behind the first of some trees. -/
+def underscoredBehind (profile : Profile) : List SyntaxTree → Option (String × Nat)
+  | [] => none
+  | _ :: trees => underscoredIn profile trees
 end
 
 /-- The tree of a text that has no comments. -/
@@ -204,7 +216,7 @@ def parse (source : String) (profile : Profile := .standard) : Except SyntaxErro
     | .ok chars => match treeOf profile chars with
       | .error why => .error why
       | .ok tree => match underscored profile tree with
-        | some (word, place) => .error (.underscores place word)
+        | some (word, place) => .error (if word.startsWith "__" then .underscores place word else .reserved place word)
         | none => .ok tree
 
 /-! ## What a module is read as -/

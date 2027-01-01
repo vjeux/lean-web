@@ -185,7 +185,10 @@ def isParameterType (Γ : Types) (t : Ty) : Bool :=
 def checkRoutine (env : Env) (f : FunctionDeclaration) : Check (Header × Routine) := do
   let Γ := env.types
   let place := f.name.place
-  let a ← checkAttributes env [.must_use, .vertex, .fragment, .compute, .workgroup_size, .subgroup_size, .diagnostic, .const] f.attributes
+  -- docs/disagreements.md, `wgsl/sizes-without-an-entry-point`.
+  let isPassedOver (a : Attribute) : Bool := Γ.features.profile.passesOverSizes ∧ a.name = some .workgroup_size ∧ !f.attributes.any fun a => a.name = some .vertex ∨ a.name = some .fragment ∨ a.name = some .compute
+  let attributes := f.attributes.map fun a => if isPassedOver a then { a with arguments := [] } else a
+  let a ← checkAttributes env [.must_use, .vertex, .fragment, .compute, .workgroup_size, .subgroup_size, .diagnostic, .const] attributes
   if a.mustUse ∧ f.returns.isNone then reject place (.functionAttribute .must_use)
   if !a.workgroupSize.isEmpty ∧ a.stage ≠ some .compute then reject place (.functionAttribute .workgroup_size)
   if a.subgroupSize.isSome ∧ a.stage ≠ some .compute then reject place (.functionAttribute .subgroup_size)

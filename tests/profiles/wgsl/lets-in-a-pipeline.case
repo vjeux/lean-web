@@ -1,0 +1,9 @@
+# The name of a `let` is a runtime expression (§8.1.1, §8.1.2), so that nobody knows before the shader runs that it is 0. Firefox puts its value in where a stage uses an override, and refuses the pipeline.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+run override one = 1u; @compute @workgroup_size(1) fn main() { let zero = one - 1u; ru[0] = 7u / zero; }
+
+standard, chromium:
+00000007 00000000 00000000 00000000
+firefox:
+an error

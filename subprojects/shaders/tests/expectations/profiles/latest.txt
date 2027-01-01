@@ -13,10 +13,13 @@
 # run says the same.
 
 run bits-of-a-negative-number
+run both-sides-in-a-pipeline
 run clamped-signed-bytes
 run comment-in-its-own-end
 run comment-without-an-end
+run constants-behind-a-let
 run constants-behind-names
+run constants-hidden-by-a-let
 run decided-constants
 run decided-operators
 run distances-of-great-numbers
@@ -32,19 +35,30 @@ run khronos/colors-of-srgb
 run khronos/division-by-255
 run large-workgroups
 run ldexp-of-an-abstract-number
+run lets-in-a-pipeline
 run list-behind-an-assignment
 run long-hexadecimal-numbers
+run loops-without-an-end
 run name-in-a-continuing-block
 run nothing-behind-a-decided-operator
+run operators-without-parentheses
+run or-in-a-function
 run parentheses-behind-const-assert
+run parts-of-zeros
+run pipelines-without-constants
 run power-of-zero
+run reserved-words-behind-a-decided-operator
+run returns-in-a-loop
 run root-of-nothing
 run rule-with-a-reserved-word
 run rule-with-two-underscores
 run semicolon-behind-break-if
 run shifts-by-32-and-more
+run sizes-without-an-entry-point
 run small-hexadecimal-numbers
 run two-minus-signs
+run types-of-great-integers
+run underscore-behind-a-decided-operator
 run unused-aliases
 run vectors-inside-of-a-matrix
 run vectors-inside-of-a-select

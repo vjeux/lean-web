@@ -1,0 +1,9 @@
+# The same the other way round: `c` is a const-expression, so that another constant can be made of it (§7.2.1). Firefox finds a runtime expression there.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f() { const c = 1u; let a = c; const d = c + 1u; }
+
+standard, chromium:
+a module
+firefox:
+an error

@@ -23,8 +23,8 @@ inductive Object where
   | type (is : Ty)
   | generator
   | enumerant (is : Enumerant)
-  /-- What a const-declaration declares, with its value, which it does not have where it is not evaluated. -/
-  | constant (type : Ty) (value : Option Value)
+  /-- What a const-declaration declares, with its value, which it does not have where it is not evaluated, and which constant that is, if the declaration is one of a function. -/
+  | constant (type : Ty) (value : Option Value) (origin : Option Origin := none)
   | override (type : Ty)
   | variable (is : VariableId) (space : AddressSpace) (store : Ty) (access : AccessMode)
   /-- What a let-declaration declares, or a formal parameter. -/

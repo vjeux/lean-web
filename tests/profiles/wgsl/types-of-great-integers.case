@@ -1,0 +1,9 @@
+# A variable without a written type gets the concretization of that of its initializer (§7), which is `i32` for an abstract integer (§6.1.2), and no `i32` is this number. Firefox takes the first of `i32`, `u32` and `f32` that has it.
+# Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+fn f() { var v = 4294967296; let w: f32 = v; }
+
+standard, chromium:
+an error
+firefox:
+a module

@@ -71,13 +71,15 @@ def checkBinding (env : Env) (b : Binding) : Check (Env × List Command) := do
     let some e := e | reject place .initializerMissing
     if e.kind ≠ .constant then reject e.place .initializerNotConst
     if !isDeclarable env.types .const t then reject place .declaredType
-    return (← declareLocal env b.name (.constant t (e.value.map Value.settled)), [])
+    return (← declareLocal env b.name (.constant t (e.value.map Value.settled) e.origin), [])
   | .«let» =>
     let (t, e) ← checkInitializer env b.name b.type b.initializer false
     let some e := e | reject place .initializerMissing
-    if !isDeclarable env.types .«let» t then reject place .declaredType
+    let isHandle : Bool := env.types.isIn t .texture || env.types.isIn t .sampler
+    if !isDeclarable env.types .«let» t ∧ !(env.types.features.profile.namesHandles ∧ isHandle) then reject place .declaredType
     let n ← fresh
     let lets := if env.types.features.profile.seesConstants then (n, e.term.seen env.lets) :: env.lets else []
+    if env.types.features.profile.hidesConstants ∧ e.kind = .constant then modify fun notes => { notes with hidden := e.origin.key :: notes.hidden }
     return (← declareLocal { env with lets } b.name (.value n t), [.bind n e.term])
   | .var template =>
     -- “Specifying the function address space is optional.”

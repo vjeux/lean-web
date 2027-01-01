@@ -1,0 +1,10 @@
+# not yet: chromium, firefox
+# 7 / 0 is 7 while a shader runs (§8.9), and so it is for each component. On SwiftShader, which computes for both browsers here, 0 comes out where the divisor is made of a part of a vector of which
+# the compiler knows that it is 0, as with `zeros-in-a-vector`. Chromium 159.0.8154.112 and Firefox 162.0.2 were run with WebGPU on SwiftShader (Jan 1 2027); WebKit was not looked at.
+
+run @compute @workgroup_size(1) fn main() { let zeros = vec2<u32>(); ru[0] = (vec2(7u) / zeros.xx).x; ru[1] = 7u / zeros.x; }
+
+standard:
+00000007 00000007 00000000 00000000
+chromium, firefox:
+00000000 00000007 00000000 00000000

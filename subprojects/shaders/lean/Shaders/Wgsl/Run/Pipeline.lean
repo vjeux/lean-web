@@ -165,6 +165,8 @@ structure Specialization where
   /-- The values of the overrides, in the types that they are declared with. -/
   values : List (String × Value) := []
   counts : List (String × Nat) := []
+  /-- The names of `let` in front of this place whose values are known, for a profile that puts these in too. -/
+  lets : List (Nat × Value) := []
 
 namespace Specialization
 
@@ -208,7 +210,9 @@ def fold (s : Specialization) : Term → Evaluated Term
     | some v => .ok (.constant t v)
     | none => .error (.unsupported s!"the override {name}")
   | .variable v t => .ok (.variable v (t.withCounts s.counts))
-  | .value n t => .ok (.value n (t.withCounts s.counts))
+  | .value n t => match s.lets.lookup n with
+    | some v => .ok (.constant t v)
+    | none => .ok (.value n (t.withCounts s.counts))
   | .load e t => do return .load (← fold s e) (t.withCounts s.counts)
   | .convert e t => do match ← fold s e with
     | .constant _ v => return .constant t (← v.convert true t)
@@ -220,14 +224,16 @@ def fold (s : Specialization) : Term → Evaluated Term
     let a ← fold s a
     -- “E is a subexpression of an expression OuterE, and OuterE will be evaluated, and evaluation of OuterE requires E to be evaluated”.
     let isDecided := match op, a with
-      | "&&", .constant _ (.scalar _ (.bool false _)) | "||", .constant _ (.scalar _ (.bool true _)) => true
+      | "&&", .constant _ (.scalar _ (.bool false _)) | "||", .constant _ (.scalar _ (.bool true _)) => !s.types.features.profile.putsInWhole
       | _, _ => false
     -- With a variable on the right the whole is a runtime expression, so nothing around it is refused for its value.
     if isDecided then return if isEarly s.types.features.profile b then a else .binary op a b t
     let b ← fold s b
     check s op [a, b]
     match a, b with
-    | .constant _ x, .constant _ y => return .constant t (← evaluate { isEarly := true, profile := s.types.features.profile } op [x, y])
+    | .constant _ x, .constant _ y =>
+      if s.types.features.profile.putsInWhole ∧ (op = "&&" ∨ op = "||") then return .binary op a b t
+      return .constant t (← evaluate { isEarly := true, profile := s.types.features.profile } op [x, y])
     | a, b => return .binary op a b t
   | .component e i t => do match ← fold s e with
     | .constant _ v => return .constant t (← v.at i)
@@ -296,7 +302,12 @@ def command (s : Specialization) : Command → Evaluated Command
 
 def commands (s : Specialization) : List Command → Evaluated (List Command)
   | [] => .ok []
-  | c :: rest => do return (← command s c) :: (← commands s rest)
+  | c :: rest => do
+    let c ← command s c
+    let s := match c with
+      | .bind n (.constant _ v) => if s.types.features.profile.putsInWhole then { s with lets := (n, v) :: s.lets } else s
+      | _ => s
+    return c :: (← commands s rest)
 
 def cases (s : Specialization) : List Case → Evaluated (List Case)
   | [] => .ok []
@@ -406,7 +417,9 @@ def createStage (p : Program) (name : String) (constants : List (String × Value
       | .error (.unsupported _) => throw (.noValue key)
       | .error f => throw (.fault f)
   let s : Specialization := { types := p.types, values, counts }
-  let functions ← early (functions.mapM s.routine)
+  -- docs/disagreements.md, `wgsl/pipelines-without-constants`.
+  let isUntouched := p.types.features.profile.putsInWhole ∧ own.isEmpty ∧ counts.isEmpty
+  let functions ← if isUntouched then pure functions else early (functions.mapM s.routine)
   if let some (_, why) := refuseViews p.types functions then throw (.fault why)
   let some entry := functions.find? (·.name = name) | throw (.noEntryPoint name)
   let variables ← early (variables.mapM fun v => do

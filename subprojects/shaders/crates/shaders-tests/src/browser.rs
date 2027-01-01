@@ -160,6 +160,12 @@ fn line_of(text: &str, place: usize) -> usize {
     text.bytes().take(place).filter(|byte| *byte == b'\n').count()
 }
 
+/// The operators with two sides, as they stand in the words of an error.
+const OPERATORS: [&str; 18] = [
+    "\"+\"", "\"-\"", "\"*\"", "\"/\"", "\"%\"", "\"<<\"", "\">>\"", "\"<\"", "\">\"", "\"<=\"", "\">=\"",
+    "\"==\"", "\"!=\"", "\"&\"", "\"|\"", "\"^\"", "\"&&\"", "\"||\"",
+];
+
 /// Whether a difference is one that somebody has written down, by what the two say of a module, and by what stands in the line that one of them refuses.
 fn known(browser: &str, text: &str, ours: &Ours, theirs: Option<&Refused>) -> Option<&'static str> {
     let (is_chromium, is_firefox) = (browser == "chromium", browser == "firefox");
@@ -192,6 +198,20 @@ fn known(browser: &str, text: &str, ours: &Ours, theirs: Option<&Refused>) -> Op
         // docs/disagreements.md, `wgsl/vectors-inside-of-a-matrix`.
         (Ours::Taken { .. }, Some(theirs)) if is_firefox && theirs.why.contains("Constructor expects") => {
             Some("wgsl/vectors-inside-of-a-matrix")
+        }
+        // docs/disagreements.md, `wgsl/underscore-behind-a-decided-operator`.
+        (Ours::Refused { is, .. }, None)
+            if is_firefox && is.why.starts_with("SyntaxError.unexpected") && is.why.ends_with("\"_\"") =>
+        {
+            Some("wgsl/underscore-behind-a-decided-operator")
+        }
+        // docs/disagreements.md, `wgsl/operators-without-parentheses`.
+        (Ours::Refused { is, .. }, None)
+            if is_firefox
+                && is.why.starts_with("SyntaxError.unexpected")
+                && OPERATORS.iter().any(|operator| is.why.ends_with(operator)) =>
+        {
+            Some("wgsl/operators-without-parentheses")
         }
         // docs/disagreements.md, `wgsl/unused-aliases`.
         (Ours::Refused { is, .. }, None) if is.why.contains("aliased") => Some("wgsl/unused-aliases"),
@@ -356,7 +376,8 @@ fn said(browser: &mut Browser, input: &Input) -> Result<Vec<String>> {
     let width = usize::try_from(question["width"].as_u64().unwrap_or(1))?;
     let seen = asked(browser, &[question])?.pop().context("one question has one answer")?;
     let seen = seen.map_err(anyhow::Error::msg)?;
-    if seen.refused.is_some() {
+    // Of a shader that is run, a pipeline that is none counts as well.
+    if seen.refused.is_some() || matches!(input, Input::Run(_)) && seen.stopped.is_some() {
         return Ok(vec!["an error".into()]);
     }
     ensure!(seen.stopped.is_none(), "it stops: {}", seen.stopped.unwrap_or_default());
@@ -469,15 +490,17 @@ fn reduced(case: &Case, what: &str, browser: &mut Browser, program: &mut Worker)
     (small, last)
 }
 
-/// The numbers of the buffers that a module reads: `gf[3] = 0.5`.
+/// The numbers of the buffers that a module reads: `gf[3] = 0.5`. One that is only checked reads none.
 fn read(code: &str, buffers: Option<&[String; 3]>) -> Result<String> {
+    let Some(buffers) = buffers else { return Ok(String::new()) };
     let mut out = String::new();
     for (i, name) in ["gf[", "gi[", "gu["].iter().enumerate() {
         let places =
             code.split(name).skip(1).filter_map(|rest| rest.split(']').next()?.parse::<usize>().ok());
         for place in places.collect::<BTreeSet<_>>() {
-            let digits = buffers.and_then(|all| all[i].get(8 * place..8 * place + 8));
-            let bits = u32::from_str_radix(digits.context("a place that is not there")?, 16)?.swap_bytes();
+            // A module that was made smaller can have a place behind the end, which is none of the buffer.
+            let Some(digits) = buffers[i].get(8 * place..8 * place + 8) else { continue };
+            let bits = u32::from_str_radix(digits, 16)?.swap_bytes();
             writeln!(out, "  {name}{place}] = {}", shown(i, bits))?;
         }
     }

@@ -1,4 +1,5 @@
 import Shaders.Wgsl.Gen.Analyses
+import Shaders.Wgsl.Profile
 import Shaders.Wgsl.Term
 
 /-!
@@ -93,10 +94,45 @@ def behaviorsOfCases : List Case → Option (List (List Behavior))
   | .mk _ body :: rest => do return (← behaviorOfAll body) :: (← behaviorsOfCases rest)
 end
 
+/-! ## What Firefox asks instead (docs/disagreements.md, `wgsl/loops-without-an-end`) -/
+
+/-- Whether something is worked out for a value where it stands. A number, a name, the place of a variable, and a texture or a sampler need nothing. -/
+def Term.isWorkedOut : Term → Bool
+  | .constant _ (.scalar ..) | .value .. | .variable .. | .override .. => false
+  | .address of _ | .content of _ => of.isWorkedOut
+  | .load (.variable _ (.ref (.is .handle) _ _)) _ => false
+  | _ => true
+
+/-- Whether a command does something. A variable gets a constant at the start of its function. -/
+def Command.doesSomething : Command → Bool
+  | .declare _ _ e => e.any fun e => !(e matches .constant _ (.scalar ..))
+  | .bind _ e | .phony e => e.isWorkedOut
+  | _ => true
+
+mutual
+/-- Whether the last command that does something goes elsewhere, in each block at the end. A loop is not looked at, and one that never ends doesn't count for that. -/
+def Command.goesElsewhere : Command → Bool
+  | .«if» _ yes no => goElsewhere false yes && goElsewhere false no
+  | .switch _ cases => casesGoElsewhere cases
+  | .block body => goElsewhere false body
+  | .«break» | .«continue» | .«return» _ | .discard => true
+  | _ => false
+
+def goElsewhere (before : Bool) : List Command → Bool
+  | [] => before
+  | c :: rest => goElsewhere (if c.doesSomething then c.goesElsewhere else before) rest
+
+def casesGoElsewhere : List Case → Bool
+  | [] => true
+  | .mk _ body :: rest => goElsewhere false body && casesGoElsewhere rest
+end
+
 /-- “Its body must be a valid statement by these rules. If the function has a return type, the behavior of its body must be {Return}. Otherwise, the behavior
-of its body must be a subset of {Next, Return}.” -/
-def Routine.hasValidBehavior (f : Routine) : Bool := match behaviorOfAll f.body with
-  | none => false
-  | some all => if f.returns.isSome then all.all (· = .«return») else all.all fun b => b = .next || b = .«return»
+of its body must be a subset of {Next, Return}.” A profile can look at the ends of the blocks alone. -/
+def Routine.hasValidBehavior (profile : Profile) (f : Routine) : Bool :=
+  if profile.looksAtEnds then f.returns.isNone || goElsewhere false f.body
+  else match behaviorOfAll f.body with
+    | none => false
+    | some all => if f.returns.isSome then all.all (· = .«return») else all.all fun b => b = .next || b = .«return»
 
 end Shaders.Wgsl

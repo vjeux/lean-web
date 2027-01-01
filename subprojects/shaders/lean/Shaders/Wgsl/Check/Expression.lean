@@ -21,6 +21,8 @@ structure Typed where
   kind : ExpressionKind
   /-- Its value, if it is a const-expression that is evaluated. -/
   value : Option Value
+  /-- Which constant it is, which only a profile asks for that hides some. -/
+  origin : Origin := .whole 0
 deriving Repr
 
 /-- §8.1: “An expression is a const-expression if all its identifiers resolve to” constant things, “An expression is an override-expression if” they
@@ -31,6 +33,24 @@ def ExpressionKind.join : ExpressionKind → ExpressionKind → ExpressionKind
   | .constant, .constant => .constant
 
 def Typed.fact (e : Typed) : Fact := ⟨e.type, e.kind = .constant⟩
+
+/-- The number of a new constant. -/
+def newNumber : Check Nat := modifyGet fun notes => (notes.origins + 1, { notes with origins := notes.origins + 1 })
+
+/-- A part of a constant, or a new one. -/
+def Typed.partOrigin (e : Typed) (i : Nat) : Check Origin := do match e.origin.part? i with
+  | some part => return part
+  | none => return .new (← newNumber) []
+
+/-- An operand. If it is a hidden constant, what is made of it is no const-expression, and nobody works out its value. -/
+def Typed.operand (env : Env) (e : Typed) : Check Typed := do
+  if env.types.features.profile.hidesConstants ∧ e.kind = .constant ∧ (← get).hidden.contains e.origin.key then return { e with kind := .runtime, value := none }
+  return e
+
+/-- The same constant as another one, or one that is made of these parts. -/
+def Typed.madeOf (env : Env) (e : Typed) (parts : Check (List Origin)) : Check Typed := do
+  if !env.types.features.profile.hidesConstants ∨ e.kind ≠ .constant then return e
+  return { e with origin := .made (← newNumber) (← parts) }
 
 /-- The context in which a const-expression is evaluated. -/
 def early (env : Env) : Context := { isEarly := true, profile := env.types.features.profile }
@@ -52,7 +72,7 @@ def known (env : Env) (place : Place) (term : Term) (type : Ty) (kind : Expressi
   if kind = .constant ∧ env.isEvaluated then
     let v ← value.orReject place (isChoice := operands.any fun v => v.any (!·.isSure))
     if hasNoBounds v then noteChoice place
-    return { place, term := .constant type v, type, kind, value := some v }
+    return { place, term := .constant type v, type, kind, value := some v, origin := .new (← newNumber) [] }
   else return { place, term, type, kind, value := none }
 
 /-- Do what a rule needs of an expression: read it from memory, and convert it. -/
@@ -66,17 +86,34 @@ def Typed.to (env : Env) (e : Typed) (t : Fit) : Check Typed := do
       | _ => pure e
     else pure e
   if e.type = t.type then return e
-  else match e.value with
+  let e ← e.operand env
+  match e.value with
     | some v => known env e.place (.convert e.term t.type) t.type e.kind (v.convert true t.type) [v]
     | none => return { e with term := .convert e.term t.type, type := t.type }
 
 /-- An expression in the concretization of its type (§6.1.2). -/
 def Typed.concrete (env : Env) (e : Typed) : Check Typed := do
-  match concretization env.types e.type with
+  -- docs/disagreements.md, `wgsl/types-of-great-integers`.
+  let fits (v : Value) (t : Fit) : Bool := match v.convert true t.type with | .ok _ => true | .error _ => false
+  let other := if env.types.features.profile.fitsIntegers then e.value.bind fun v => ((concreteTargets env.types e.type).mergeSort fun a b => a.rank ≤ b.rank).find? (fits v) else none
+  match other.or ((concretization env.types e.type).bind fun t => (targets e.type).find? (·.type = t)) with
+  | some target => e.to env target
   | none => reject e.place .noRule
-  | some t => match (targets e.type).find? (·.type = t) with
-    | some target => e.to env target
-    | none => reject e.place .noRule
+
+/-- The same for one without a type, if the profile gives it one where the other operand is no const-expression. -/
+def Typed.fitted (env : Env) (e other : Typed) : Check Typed :=
+  if env.types.features.profile.fitsIntegers ∧ (env.types.traits e.type).abstract ∧ other.kind ≠ .constant then e.concrete env else pure e
+
+/-- A number without a type as an `f32`, or as an `i32` for the exponent of `ldexp`, for a function that takes none without one (`Profile.floatsOnly`). -/
+def Typed.asFloat (env : Env) (e : Typed) (isExponent : Bool) : Check Typed :=
+  let s : Scalar := if isExponent then .i32 else .f32
+  let type : Option Ty := match e.type with
+    | .scalar .abstractInt | .scalar .abstractFloat => some (.scalar s)
+    | .vec n (.is .abstractInt) | .vec n (.is .abstractFloat) => some (.vec n (.is s))
+    | _ => none
+  match type.bind fun t => (targets e.type).find? (·.type = t) with
+  | some t => e.to env t
+  | none => pure e
 
 /-- An expression that has to be of a type, by a feasible automatic conversion. -/
 def Typed.as (env : Env) (e : Typed) (t : Ty) (why : Rejection) : Check Typed := do
@@ -140,9 +177,11 @@ def checkName (env : Env) (name : Name) : Check Typed := do
   let place := name.place
   match env.resolve name.text with
   | none => reject place (.unresolved name.text)
-  | some (.constant t v) => match v with
-    | some v => return { place, term := .constant t v, type := t, kind := .constant, value := v }
-    | none => return { place, term := .constant t (.struct []), type := t, kind := .constant, value := none }
+  | some (.constant t v origin) =>
+    let origin := origin.getD (.whole (← newNumber))
+    match v with
+    | some v => return { place, term := .constant t v, type := t, kind := .constant, value := v, origin }
+    | none => return { place, term := .constant t (.struct []), type := t, kind := .constant, value := none, origin }
   | some (.override t) => return { place, term := .override name.text t, type := t, kind := .override, value := none }
   -- “If a variable has store type T, address space AS, and access mode AM, then its reference type is ref<AS,T,AM>.”
   | some (.variable is space store access) =>
@@ -179,6 +218,7 @@ def languageOf (name : String) : Option LanguageExtension :=
 
 /-- `e.x` -/
 def checkDot (env : Env) (base : Typed) (name : Name) : Check Typed := do
+  let base ← base.operand env
   if let .ptr _ _ _ := base.type then needsLanguage env name.place .pointer_composite_access
   let c ← choose env name.place (.dot base.fact name.text)
   let some target := c.choices.head? | reject name.place .noRule
@@ -189,21 +229,27 @@ def checkDot (env : Env) (base : Typed) (name : Name) : Check Typed := do
       | .ref _ store _, .vec _ _ | .ptr _ store _, .vec _ _ => { base with term := Term.load base.term store, type := store }
       | _, _ => base
     match indices, c.result with
-    | [i], _ => known env base.place (.component base.term i c.result) c.result base.kind (base.value.elim (.error .outOfBounds) (·.at i))
-    | _, _ => known env base.place (.swizzle base.term indices c.result) c.result base.kind (base.value.elim (.error .outOfBounds) (·.select indices))
+    | [i], _ => return { ← known env base.place (.component base.term i c.result) c.result base.kind (base.value.elim (.error .outOfBounds) (·.at i)) with origin := ← base.partOrigin i }
+    | _, _ =>
+      (← known env base.place (.swizzle base.term indices c.result) c.result base.kind (base.value.elim (.error .outOfBounds) (·.select indices))).madeOf env (indices.mapM base.partOrigin)
   match base.type with
   | .vec .. | .swizzle .. | .ref _ (.vec ..) _ | .ptr _ (.vec ..) _ => match swizzleIndices name.text with
     -- “Letter z is valid only when N is 3 or 4.” “Letter w is valid only when N is 4.” “Letter b is valid only when N is 3 or 4.” “Letter a is valid only when N
     -- is 4.”
     | some indices => if base.type.partCount?.any fun n => indices.any (n ≤ ·) then reject name.place .noRule else part indices
     | none => reject name.place .noRule
-  | _ => known env base.place (.member base.term name.text c.result) c.result base.kind (base.value.elim (.error .outOfBounds) (·.member name.text))
+  | _ =>
+    let i := match base.value with | some (.struct members) => members.findIdx (·.1 = name.text) | _ => 0
+    return { ← known env base.place (.member base.term name.text c.result) c.result base.kind (base.value.elim (.error .outOfBounds) (·.member name.text)) with origin := ← base.partOrigin i }
 
 /-- `e[i]` -/
 def checkIndex (env : Env) (place : Place) (base index : Typed) : Check Typed := do
+  let base ← base.operand env
+  let isHidden := (← index.operand env).kind ≠ index.kind
   if let .ptr _ _ _ := base.type then needsLanguage env place .pointer_composite_access
   -- “When an abstract vector value e is indexed by an expression that is not a const-expression, then the vector is concretized before the index is
   -- applied.”
+  let base ← base.fitted env index
   let c ← choose env place (.index base.fact index.fact)
   let [first, second] := c.choices | reject place .noRule
   let base ← base.to env first
@@ -217,15 +263,16 @@ def checkIndex (env : Env) (place : Place) (base index : Typed) : Check Typed :=
       if env.types.features.profile.seesConstants then
         if let [some i] := index.term.seen env.lets false then
           if base.type.partCount?.any fun n => i < 0 ∨ (n : Int) ≤ i then reject index.place (.fault .outOfBounds)
-  let kind := base.kind.join index.kind
-  let value : Evaluated Value := match base.value, index.value with
-    | some v, some (.scalar _ (.int i _ _)) => v.at i.toNat
-    | _, _ => .error .outOfBounds
-  known env base.place (.index base.term index.term c.result) c.result kind value
+  let kind := if isHidden then .runtime else base.kind.join index.kind
+  let (i, value) : Nat × Evaluated Value := match base.value, index.value with
+    | some v, some (.scalar _ (.int i _ _)) => (i.toNat, v.at i.toNat)
+    | _, _ => (0, .error .outOfBounds)
+  return { ← known env base.place (.index base.term index.term c.result) c.result kind value with origin := ← base.partOrigin i }
 
 /-! ## Operators (§8.7 to §8.10, §8.14, §8.15) -/
 
 def checkUnary (env : Env) (place : Place) (operator : String) (operand : Typed) : Check Typed := do
+  let operand ← operand.operand env
   let c ← choose env place (.unary operator operand.fact)
   let some target := c.choices.head? | reject place .noRule
   let operand ← operand.to env target
@@ -242,6 +289,9 @@ def checkUnary (env : Env) (place : Place) (operator : String) (operand : Typed)
 
 /-- A binary operator, whose right operand is not looked at yet: “evaluates e2 only if e1 is false”, “evaluates e2 only if e1 is true”. -/
 def checkBinary (env : Env) (place : Place) (operator : String) (left right : Typed) : Check Typed := do
+  let left ← left.operand env
+  let right ← right.operand env
+  let left ← if operator = "<<" ∨ operator = ">>" then left.fitted env right else pure left
   let c ← choose env place (.binary operator left.fact right.fact)
   let [first, second] := c.choices | reject place .noRule
   let left ← left.to env first
@@ -252,7 +302,8 @@ def checkBinary (env : Env) (place : Place) (operator : String) (left right : Ty
     | "&&", some (.scalar _ (.bool false _)) | "||", some (.scalar _ (.bool true _)) => if profile.evaluatesBothSides then none else left.value
     | _, _ => none
   -- docs/disagreements.md, `wgsl/decided-operators`.
-  let kind := if decided.isSome ∧ profile.decidedIsConst then left.kind else left.kind.join right.kind
+  let isLate := profile.decidesLate ∧ env.isInFunction ∧ !env.isConst ∧ (operator = "&&" ∨ operator = "||")
+  let kind := if isLate then .runtime else if decided.isSome ∧ profile.decidedIsConst then left.kind else left.kind.join right.kind
   let value : Evaluated Value := match decided, left.value, right.value with
     | some v, _, _ => .ok v
     | none, some a, some b => evaluate (early env) operator [a, b]
@@ -278,10 +329,37 @@ structure Called where
   kind : ExpressionKind
   value : Option Value
   mustUse : Bool
+  origin : Origin := .whole 0
 deriving Repr
 
 /-- “The use of subgroup and quad built-in functions requires the subgroups extension to be enabled.” -/
 def needsSubgroups (name : String) : Bool := name.startsWith "subgroup" ∨ name.startsWith "quad"
+
+/-- Which constant a call gives: a value constructor makes it of its arguments, or gives its only one, and `select` gives one of its two. Whatever else is called, and a constructor whose type is written and
+that converts a vector or a matrix, makes a new one. -/
+def ofArguments (env : Env) (name : String) (isWritten : Bool) (result : Ty) (arguments : List Typed) (e : Typed) : Check Typed := do
+  let scalarsOf (e : Typed) : Check (List Origin) := match e.type with
+    | .vec (.is n) _ => (List.range n).mapM e.partOrigin
+    | _ => return [e.origin]
+  let isScalar (e : Typed) : Bool := match e.type with | .scalar _ => true | _ => false
+  match name, result, arguments with
+  | "select", _, [no, yes, condition] => match condition.value with
+    | some (.scalar _ (.bool holds _)) => return { e with origin := if holds then yes.origin else no.origin }
+    | some (.vec _ all) => e.madeOf env (all.zipIdx.mapM fun (x, i) => (if x matches .bool true _ then yes else no).partOrigin i)
+    | _ => return e
+  | _, _, [one] =>
+    if !(name.startsWith "vec" ∨ name.startsWith "mat" ∨ name = "array") then return e
+    else if one.type = result ∧ name ≠ "array" then return if isWritten then e else { e with origin := one.origin }
+    else match result with
+      | .vec (.is n) _ => if isScalar one then e.madeOf env (pure (List.replicate n one.origin)) else return e
+      | .array .. => e.madeOf env (pure [one.origin])
+      | _ => return e
+  | _, .mat (.is columns) (.is rows) _, all =>
+    if all.all isScalar then e.madeOf env ((List.range columns).mapM fun i => return .made (← newNumber) ((all.drop (i * rows)).take rows |>.map (·.origin)))
+    else e.madeOf env (pure (all.map (·.origin)))
+  | _, .vec _ _, all => if name.startsWith "vec" then e.madeOf env (return (← all.mapM scalarsOf).flatten) else return e
+  | "array", _, all => e.madeOf env (pure (all.map (·.origin)))
+  | _, _, _ => return e
 
 /-- A call of a built-in function, or of a value constructor that is one. -/
 def checkBuiltin (env : Env) (callee : Name) (name : String) (template : List TemplateArgument) (arguments : List Typed) : Check Called := do
@@ -290,8 +368,9 @@ def checkBuiltin (env : Env) (callee : Name) (name : String) (template : List Te
   if let some is := languageOf name then needsLanguage env place is
   -- docs/disagreements.md, `wgsl/functions-that-only-run` and `wgsl/distances-of-great-numbers`.
   let profile := env.types.features.profile
+  let arguments ← arguments.mapM (·.operand env)
   let late := profile.runtimeOnly.lookup name
-  let arguments ← if late = some true ∨ profile.floatsOnly.contains name then arguments.mapM fun e => if (concretization env.types e.type).any (· ≠ e.type) then e.concrete env else pure e else pure arguments
+  let arguments ← if late = some true ∨ profile.floatsOnly.contains name then arguments.zipIdx.mapM fun (e, i) => e.asFloat env (name = "ldexp" ∧ i = 1) else pure arguments
   let facts := arguments.map Typed.fact
   let all := functionCandidates env.types name template facts
   let c ← match resolve env.types facts (all.map (·.1)) with
@@ -323,8 +402,8 @@ def checkBuiltin (env : Env) (callee : Name) (name : String) (template : List Te
     let value : Evaluated Value := match arguments.mapM (·.value) with
       | some values => callBuiltin (early env) name t values
       | none => .error .outOfBounds
-    let e ← known env place term t kind value (arguments.map (·.value))
-    return { place, name := callee.text, term := e.term, type := some t, kind, value := e.value, mustUse := signature.attributes.mustUse }
+    let e ← ofArguments env name (!template.isEmpty) t arguments (← known env place term t kind value (arguments.map (·.value)))
+    return { place, name := callee.text, term := e.term, type := some t, kind, value := e.value, mustUse := signature.attributes.mustUse, origin := e.origin }
 
 /-- The zero value of a type: “a corresponding built-in function written in WGSL as the type followed by an empty pair of parentheses”. -/
 def checkZero (env : Env) (callee : Name) (t : Ty) : Check Called := do
@@ -335,7 +414,7 @@ def checkZero (env : Env) (callee : Name) (t : Ty) : Check Called := do
     | some v => .ok v
     | none => .error (.unsupported "a zero value")
   let e ← known env place (.call { place, filters := env.filters } (.zero t) [] (some t)) t .constant value
-  return { place, name := callee.text, term := e.term, type := some t, kind := .constant, value := e.value, mustUse := true }
+  return { place, name := callee.text, term := e.term, type := some t, kind := .constant, value := e.value, mustUse := true, origin := .whole (← newNumber) }
 
 /-- A call of a type: a value constructor. -/
 def checkConstructor (env : Env) (callee : Name) (t : Ty) (arguments : List Typed) : Check Called := do
@@ -348,13 +427,13 @@ def checkConstructor (env : Env) (callee : Name) (t : Ty) (arguments : List Type
     | some s =>
       if !s.traits.constructible then reject place (.arguments callee.text)
       let some choices := fitsParameters (s.members.map (·.type)) (arguments.map Typed.fact) | reject place (.arguments callee.text)
-      let arguments ← (arguments.zip choices).mapM fun (e, t) => e.to env t
+      let arguments ← (arguments.zip choices).mapM fun (e, t) => do (← e.to env t).operand env
       let kind := arguments.foldl (fun k e => k.join e.kind) .constant
       let value : Evaluated Value := match arguments.mapM (·.value) with
         | some values => .ok (.struct ((s.members.map (·.name)).zip values))
         | none => .error .outOfBounds
-      let e ← known env place (.call { place, filters := env.filters } (.struct name) (arguments.map (·.term)) (some t)) t kind value
-      return { place, name := callee.text, term := e.term, type := some t, kind, value := e.value, mustUse := true }
+      let e ← (← known env place (.call { place, filters := env.filters } (.struct name) (arguments.map (·.term)) (some t)) t kind value).madeOf env (pure (arguments.map (·.origin)))
+      return { place, name := callee.text, term := e.term, type := some t, kind, value := e.value, mustUse := true, origin := e.origin }
   | _, _ => match t.constructor? with
     | some (name, template) => checkBuiltin env callee name template arguments
     | none => reject place (.arguments callee.text)
@@ -490,7 +569,7 @@ def checkCall (env : Env) (callee : Name) (own : Option (List TemplateArgument))
 
 /-- A call where a value has to be. -/
 def Called.typed (c : Called) : Check Typed := match c.type with
-  | some type => return { place := c.place, term := c.term, type, kind := c.kind, value := c.value }
+  | some type => return { place := c.place, term := c.term, type, kind := c.kind, value := c.value, origin := c.origin }
   | none => reject c.place (.noValue c.name)
 
 mutual
@@ -500,7 +579,7 @@ def checkExpr (env : Env) : Expr → Check Typed
     let (s, x) ← (literalValue token text env.types.features.profile).orReject place
     if s = .f16 ∧ !env.types.features.enabled.contains .f16 then reject place .f16NotEnabled
     let v := Value.scalar s x
-    return { place, term := .constant (.scalar s) v, type := .scalar s, kind := .constant, value := v }
+    return { place, term := .constant (.scalar s) v, type := .scalar s, kind := .constant, value := v, origin := .new (← newNumber) [] }
   | .name is none => checkName env is
   | .name is (some _) => reject is.place (.notAValue is.text)
   | .paren _ inside => checkExpr env inside

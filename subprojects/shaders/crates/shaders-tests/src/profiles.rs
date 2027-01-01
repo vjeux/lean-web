@@ -1,7 +1,8 @@
 //! The cases of `tests/profiles/wgsl/` and `tests/profiles/khronos/` (spec 004 FR20, spec 067 FR8, FR11): what a browser, or WebGPU's conformance suite, does otherwise than a text. The input is a line:
 //!
 //! - a module of WGSL, for which a profile gives `a module` or `an error`;
-//! - `run <module>`: a compute shader behind the declarations of `programs::BUFFERS`, whose buffers are all 0 before. A profile gives the first four numbers of `ru`, in hexadecimal digits;
+//! - `run <module>`: a compute shader behind the declarations of `programs::BUFFERS`, whose buffers are all 0 before. A profile gives the first four numbers of `ru`, in hexadecimal digits, or `an error` if that is no
+//!   module or no pipeline;
 //! - `texels <format> <bytes>`: a block of a compressed texture. A profile gives the first component of each texel as the bits of an `f32`, the texels of a row on a line.
 //!
 //! Browsers were asked for these when the cases were written, and the comments of each say which and when. The suite `shaders/profiles` holds our Lean to the files, and the comparisons with browsers
