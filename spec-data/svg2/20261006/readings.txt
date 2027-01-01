@@ -54,6 +54,7 @@ RectElement/prose-25 aab5142343d2fe81 machine
 RectElement/requirement-2 28622865938e39f6 machine
 RectElement/requirement-3 6431eea6a76d4f5d machine
 ReflectedControlPoints/prose-2 e0d646a9a8f384cf machine
+RenderingMarkers/prose-3 0310321fc4b59aca machine
 StrokeShape 422901d3249eea4a machine
 StrokeShape/prose-1 d461d0e08530825f machine
 StrokeShape/prose-2 38c5052539d783d5 machine
@@ -175,9 +176,10 @@ helper:TheRectangleAtTheEndOf 55243fee83abfd70 machine
 helper:TheRectangleAtTheStartOf 32c52cd91f15e4ac machine
 helper:TheRectangleBeside cb68713a4c83ad8f machine
 helper:TheSegmentAfter dde38872a2a7af63 machine
-helper:TheSegmentAfterAVertex f41a3c6feb4b6b35 machine
+helper:TheSegmentAfterAVertex 662f7d5a974cd8ac machine
 helper:TheSegmentBefore b6c3b9b5c9175ddc machine
-helper:TheSegmentBeforeAVertex dfec4ac18ca96a66 machine
+helper:TheSegmentBeforeAVertex 38fa003a8f72cfae machine
+helper:TheSegmentBehindTheClosepathOf 3ee50d5c417305e7 machine
 helper:TheSegmentNumbered f041dcc11f5ae8a0 machine
 helper:TheSegmentsWithALengthOf c05b501f81de47c4 machine
 helper:TheSemicircleAtTheEndOf 547cdaec93e7e928 machine
