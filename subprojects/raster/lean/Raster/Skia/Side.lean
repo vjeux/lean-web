@@ -7,6 +7,11 @@ import Raster.Skia.Pen
 A pen that goes along a curve leaves two sides, at half of its width from the curve. They are no curves of its kind. Skia puts
 quadratic curves there, each of which is near enough to the side at its middle, and halves the range where one is not
 (`SkPathStroker` in `src/core/SkStroke.cpp`).
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkStroke.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkStroke.h>
 -/
 
 namespace Raster.Skia

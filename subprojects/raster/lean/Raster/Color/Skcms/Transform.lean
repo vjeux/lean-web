@@ -10,6 +10,12 @@ What has its own rules:
 * for PQ and HLG, by the numbers of H.273, the curves and the tables of a profile don't count;
 * ink goes the other way round: 255 is none, as Photoshop writes it;
 * a profile has to have formulas, tables that go back, or PQ or HLG, for colors to go to its device.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/modules/skcms/skcms.cc>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/modules/skcms/src/Transform_inl.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/modules/skcms/src/skcms_Transform.h>
 -/
 
 namespace Raster.Skcms

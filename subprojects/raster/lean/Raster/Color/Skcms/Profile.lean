@@ -9,6 +9,11 @@ they look for is there and can't be read. They look for curves with a matrix, fo
 header, no tag with `float32Number`s, and no white of a medium.
 
 `Profile.read?` says where the two differ.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/modules/skcms/skcms.cc>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/rust/icc/icc_parse.rs>
 -/
 
 namespace Raster.Skcms

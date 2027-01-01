@@ -10,6 +10,11 @@ what a device makes of it.
 
 Before that, coverage from parts of a row is added up (`src/core/SkScan_AAAPath.cpp`): for small shapes in a mask of the whole
 shape, for others row by row. This file has both, and the coverage of one row of a trapezoid.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_AAAPath.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkBlitter.cpp>
 -/
 
 namespace Raster.Skia

@@ -42,6 +42,9 @@ const OF_THE_SYSTEM: [&str; 16] = [
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ports {
+    /// Directories in which every module has its links: a module there that follows a file without one is refused.
+    #[serde(default)]
+    pub linked: Vec<String>,
     #[serde(default, rename = "port")]
     pub ports: Vec<Port>,
     /// Modules that name a source file of a program and follow nothing of it, each with those files and why: a file that a text names as an example, or where a program keeps what the module
@@ -179,6 +182,13 @@ pub fn check(tree: &Tree, names: bool) -> Result<(Vec<Finding>, Vec<String>)> {
                 Some(text) => {
                     let left = without_links(text, files, &port.version);
                     if !left.is_empty() {
+                        if ports.linked.iter().any(|place| module.starts_with(place.as_str())) {
+                            let message = format!(
+                                "it follows {} of {what} without a link to it at a commit or a tag, and `linked` in {FILE} says that every module there has its links (spec 003 FR14)",
+                                left.join(", ")
+                            );
+                            found.push(Finding::new(module, 0, message));
+                        }
                         let name = module.split_once("lean/").map_or(&module[..], |(_, name)| name);
                         let of = all_without.entry(&port.program).or_default();
                         of.push(format!("{name} ({})", left.join(", ")));
@@ -337,6 +347,31 @@ mod tests {
         assert_eq!(of(&[module, (FILE, &mention)]).0, [""; 0]);
         let (found, _) = of(&[module, (FILE, &mention.replace("as an example", ""))]);
         assert!(found.len() == 1 && found[0].contains("says why"), "{found:?}");
+    }
+
+    /// spec 003 FR14: in a directory where every module has its links, one that follows a file without a link is refused, also when it links to another file; elsewhere it is only said.
+    #[test]
+    fn where_modules_have_their_links_one_without_is_refused() {
+        let to = "https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/";
+        let text = format!("/-! Strokes. {to}src/core/SkStroke.cpp -/\n");
+        let notice = ("subprojects/raster/spec-data/skia/m159/LICENSE.md", "# Skia\n");
+        let refused = |linked: &str, text: &str, files: &str| {
+            let list = format!(
+                "{linked}[[port]]\nprogram = \"skia\"\nversion = \"m159\"\nlicense = \"BSD-3-Clause\"\nnotice = \"{}\"\n[port.modules]\n\"lib/Raster/Side.lean\" = [{files}]\n",
+                notice.0
+            );
+            let tree = Tree::of(&[("lib/Raster/Side.lean", text), notice, (FILE, &list)]);
+            check(&tree, false).unwrap().0.iter().map(ToString::to_string).collect::<Vec<_>>()
+        };
+        let (one, two) = ("\"src/core/SkStroke.cpp\"", "\"src/core/SkStroke.cpp\", \"src/core/SkStroke.h\"");
+        let here = "linked = [\"lib/Raster/\"]\n";
+        assert_eq!(refused(here, &text, one), [""; 0]);
+        for (text, files) in [(&text[..], two), ("/-! Strokes. -/\n", one)] {
+            let found = refused(here, text, files);
+            assert!(found.len() == 1 && found[0].contains("without a link"), "{found:?}");
+            assert_eq!(refused("linked = [\"lib/Images/\"]\n", text, files), [""; 0]);
+            assert_eq!(refused("", text, files), [""; 0]);
+        }
     }
 
     /// spec 003 FR14: a link leads to the file at a commit, or at a tag that has the entry's version in its name; a branch goes on, and what it has tomorrow nobody has converted.

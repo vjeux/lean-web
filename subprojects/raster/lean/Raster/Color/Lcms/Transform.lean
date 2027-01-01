@@ -5,6 +5,15 @@ import Raster.Color.Lcms.Profile
 
 WebKit has one call for the ICC profiles of pictures: `cmsCreateTransform` from the profile to the sRGB that Little CMS makes by itself, for 8-bit colors on both sides, with the relative colorimetric intent and no flags. Little CMS doesn't send colors through the stages then: it
 first looks for something faster that gives nearly the same (`cmsopt.c`), and that is what a page shows. There are four such ways: a table for each color, tables around a matrix of integers, and two kinds of grids with 33 places on each axis.
+
+Converted from Little CMS 2.16, from these files:
+
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmscnvrt.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmsopt.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmsxform.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmspack.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmsvirt.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmswtpnt.c>
 -/
 
 namespace Raster.Lcms

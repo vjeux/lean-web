@@ -18,6 +18,24 @@ itself (`sysdeps/x86_64/fpu/multiarch/s_sinf-fma.c`). That changes what comes ou
 2,139,095,040 angles from 0 up. `isFused` says which variant it is.
 
 `powf` comes from the same place, `math/powf.c`, since glibc 2.28, and has the same two variants.
+
+Converted from Arm's Optimized Routines v26.07, from these files:
+
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/sinf.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/cosf.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/sincosf.h>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/sincosf_data.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/powf.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/powf_common.h>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/powf_log2_data.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/exp2f_data.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/log2f.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/log2f_data.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/exp2f.c>
+
+The arccosine is converted from Sun's fdlibm, as NetBSD has it, from this file:
+
+* <https://github.com/NetBSD/src/blob/b5abee9b3caaa8861ed118253a22fa4d1f8ef171/lib/libm/src/e_acosf.c>
 -/
 
 namespace Raster.Libm

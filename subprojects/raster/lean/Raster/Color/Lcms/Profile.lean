@@ -6,6 +6,12 @@ import Raster.Color.Lcms.Stage
 
 This follows `cmsio0.c`, `cmsio1.c` and `cmstypes.c` of version 2.16, for profiles of devices with red, green and blue, which are the only ones that WebKit has it use. A tag is read from where it begins: its size in the table of tags only says whether it is there, and a number that is behind the end
 of the profile makes the whole tag unreadable.
+
+Converted from Little CMS 2.16, from these files:
+
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmsio0.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmsio1.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmstypes.c>
 -/
 
 namespace Raster.Lcms

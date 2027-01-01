@@ -7,6 +7,12 @@ import Raster.Skia.Edge
 Every segment that goes up or down becomes an edge (`src/core/SkEdgeBuilder.cpp`), and the edges are put in order of where they
 begin (`src/core/SkTSort.h`). The sort does not keep equal edges in their order when there are more than 32, so it is Skia's
 own that decides which of them comes first.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkEdgeBuilder.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkTSort.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_AAAPath.cpp>
 -/
 
 namespace Raster.Skia

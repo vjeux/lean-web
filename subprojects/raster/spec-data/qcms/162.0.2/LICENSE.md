@@ -1,6 +1,6 @@
 # Copyright and license of what is taken from qcms
 
-These parts of the repository are ported from [qcms](https://github.com/mozilla-firefox/firefox/tree/main/gfx/qcms), the color module of Firefox, as it is in Firefox 162.0.2:
+These parts of the repository are ported from [qcms](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_162_0_2_RELEASE/gfx/qcms), the color module of Firefox, as it is in Firefox 162.0.2:
 
 - `lean/Raster/Color/Qcms/Curve.lean`, from `src/transform_util.rs`;
 - `lean/Raster/Color/Qcms/Profile.lean`, from `src/iccread.rs`, `src/matrix.rs` and `src/transform.rs`;

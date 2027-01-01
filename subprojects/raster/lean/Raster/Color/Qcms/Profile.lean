@@ -6,6 +6,12 @@ import Raster.Color.Qcms.Curve
 
 This follows `iccread.rs` and `matrix.rs`, and of `transform.rs` what makes a matrix of primaries, in the source of Firefox 162.0.2. qcms looks for the tables of the perceptual intent only, `A2B0` and `B2A0`. A tag is read from where it begins: its size in the
 table of tags counts for nothing, but every byte has to be in the profile, and if one isn't, the profile is refused as a whole.
+
+Converted from qcms in Firefox 162.0.2, from these files:
+
+* <https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/iccread.rs>
+* <https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/matrix.rs>
+* <https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/transform.rs>
 -/
 
 namespace Raster.Qcms

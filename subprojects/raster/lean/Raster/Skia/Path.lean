@@ -7,6 +7,11 @@ import Raster.Winding
 A path is a list of steps, and Skia decides from their shape how to draw it: a convex one is walked along two edges, a
 rectangle is not walked along at all (`src/core/SkPathPriv.cpp`). Both decisions are made here, for the ways differ in their
 last bits.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathPriv.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathPriv.cpp>
 -/
 
 namespace Raster.Skia

@@ -8,6 +8,13 @@ import Raster.Skia.Analytic
 software rasterizer asks the device to draw for a path. `Raster.Skia.Device` says what a device makes of it.
 
 A path is in the device's coordinates here, where the pixel (i, j) goes from i to i + 1 and from j to j + 1.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_AntiPath.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_AAAPath.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkDraw.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathPriv.h>
 -/
 
 namespace Raster.Skia

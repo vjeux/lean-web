@@ -8,6 +8,11 @@ place at the current height, its slope, and the heights between which it runs. H
 
 A curve is a row of such sides, made one after the other by forward differences in fixed point: `Edge.update` takes the next
 one. So a curve's edge holds the state of its differences.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkAnalyticEdge.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkAnalyticEdge.cpp>
 -/
 
 namespace Raster.Skia

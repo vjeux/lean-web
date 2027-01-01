@@ -7,6 +7,10 @@ Colors can only go to a device whose curves are functions that have an inverse. 
 Newton on the inverse of the table. This follows `skcms.cc` in the revision of Chromium 159.0.8154.112.
 
 The browser itself never asks for it. The values that skcms publishes beside its test profiles do, and so they are held to all that it says of a profile.
+
+Converted from Skia at milestone 159, from this file:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/modules/skcms/skcms.cc>
 -/
 
 namespace Raster.Skcms

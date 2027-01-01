@@ -10,6 +10,11 @@ Firefox changes the colors of pictures with its own library, `gfx/qcms` in the s
 `transform_util.rs`, and the curves that `iccread.rs` makes by itself.
 
 Powers of binary32 numbers are those of the C library of Linux (`Raster.Libm.pow`), and those of binary64 numbers are the nearest ones, which a C library gives but for its last bit.
+
+Converted from qcms in Firefox 162.0.2, from these files:
+
+* <https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/transform_util.rs>
+* <https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/iccread.rs>
 -/
 
 namespace Raster.Qcms

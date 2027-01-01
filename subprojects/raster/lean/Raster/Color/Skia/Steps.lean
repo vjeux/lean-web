@@ -7,6 +7,11 @@ import Raster.Color.Skia.Space
 are only near the right ones, like those of skcms, but they aren't the same: these stages are built for processors that multiply and add with one rounding, and they round where skcms cuts.
 
 Colors can be outside of 0 to 1 on the way, and a light below 0 keeps its sign.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkColorSpaceXformSteps.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/opts/SkRasterPipeline_opts.h>
 -/
 
 namespace Raster.Skia

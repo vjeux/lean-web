@@ -7,6 +7,12 @@ import Raster.Skia.Stroker
 `SkDashPath` (`src/utils/SkDashPath.cpp`) with `SkContourMeasure` (`src/core/SkContourMeasure.cpp`): the parts of a path that the
 dashes of a pen leave, each of which is stroked by itself. The length of a curve is that of lines along it, as many as a scale
 asks for, and a place at some length is found between the ends of the line where it is.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkContourMeasure.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/utils/SkDashPath.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/effects/SkDashPathEffect.cpp>
 -/
 
 namespace Raster.Skia

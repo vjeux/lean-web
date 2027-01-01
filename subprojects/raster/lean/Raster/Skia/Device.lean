@@ -5,6 +5,12 @@ import Raster.Skia.Draw
 
 What a device keeps of the pieces that the scan converter gives it, when black shapes are drawn on nothing: their coverage. A
 pixel that two pieces touch has one drawn over the other, and each kind of device rounds that in its own way.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkBlitter_ARGB32.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkBlitter_A8.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScalerContext.cpp>
 -/
 
 namespace Raster.Skia

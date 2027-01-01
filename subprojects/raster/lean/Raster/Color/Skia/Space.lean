@@ -6,6 +6,13 @@ import Raster.Color.Skcms.Transform
 Skia says the colors of a picture with one transfer function for red, green and blue and a matrix to X, Y and Z under D50. This follows `src/core/SkColorSpace.cpp`, `src/core/SkColorSpacePriv.h` and `include/core/SkColorSpace.h` in the revision of Chromium 159.0.8154.112.
 
 A space that is nearly one that has a name becomes that one (`ColorSpace.make?`), and a profile whose colors are nearly those of sRGB is sRGB (`ColorSpace.ofProfile?`): so many pictures are not changed at all.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkColorSpace.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkColorSpacePriv.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/include/core/SkColorSpace.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/modules/skcms/skcms.cc>
 -/
 
 namespace Raster.Skia

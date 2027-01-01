@@ -6,6 +6,13 @@ import Raster.Skia.Path
 
 `SkMatrix` (`src/core/SkMatrix.cpp`) without perspective. It moves points in one of four ways, by what is in it, for the fewest
 operations round the least.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkMatrix.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/include/core/SkMatrix.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathData.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathPriv.cpp>
 -/
 
 namespace Raster.Skia

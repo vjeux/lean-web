@@ -9,6 +9,14 @@ Skia draws on a bitmap of some size for a path, a rectangle or a line, filled or
 
 The coordinates of the scan converter end at 8191, so a larger bitmap is drawn in tiles, each with the shape moved to where the
 tile begins.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkBitmapDevice.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkCanvas.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkDraw.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkStrokeRec.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkM44.cpp>
 -/
 
 namespace Raster.Skia

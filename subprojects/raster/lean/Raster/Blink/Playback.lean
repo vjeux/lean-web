@@ -8,6 +8,15 @@ Chromium records what a page draws, and plays it back on Skia (`cc/paint/paint_o
 stroke that is thinner than a pixel and is not antialiased, for Skia might not draw it at all (`cc/paint/scoped_raster_flags.cc`).
 A canvas always draws with antialiasing, so this is for the shapes of SVG that turn it off. Before that a page leaves out what it
 thinks nobody can see (`third_party/blink/renderer/platform/graphics/compositing/paint_chunks_to_cc_layer.cc`).
+
+Converted from Chromium 159.0.8154.112, from these files:
+
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/paint_op_buffer.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/scoped_raster_flags.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/scoped_raster_flags.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/paint_op.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/graphics/compositing/paint_chunks_to_cc_layer.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/graphics/compositing/chunk_to_layer_mapper.cc>
 -/
 
 namespace Raster.Blink

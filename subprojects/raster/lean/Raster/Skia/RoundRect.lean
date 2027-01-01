@@ -6,6 +6,13 @@ import Raster.Skia.PathBuilder
 `SkRRect` (`src/core/SkRRect.cpp`, `src/core/SkScaleToSides.h`): a rectangle whose corners are quarters of ellipses. Radii that do
 not fit beside each other are all made smaller by one factor, as CSS wants it, and then until their sum is no longer than the
 side in floating point too.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkRRect.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScaleToSides.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathRawShapes.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathMakers.h>
 -/
 
 namespace Raster.Skia

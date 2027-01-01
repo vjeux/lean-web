@@ -2,6 +2,9 @@
 # each module follows (spec 003 FR14). `cargo xtask files` refuses a module that names such a file and is here in no entry, a license that FR14 does not allow, and a notice that is not there;
 # an entry that says `open` is said and fails nothing.
 
+# Where every module has a link to each file that it follows: one without is refused there.
+linked = ["subprojects/raster/"]
+
 [[port]]
 program = "boringssl"
 version = "159.0.8154.112"
@@ -41,11 +44,11 @@ version = "159.0.8154.112"
 license = "BSD-3-Clause"
 notice = "subprojects/raster/spec-data/chromium/159.0.8154.112/LICENSE.md"
 [port.modules]
-"subprojects/raster/lean/Raster/Blink/Canvas.lean" = ["third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.cc"]
-"subprojects/raster/lean/Raster/Blink/CanvasPath.lean" = ["third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.cc"]
-"subprojects/raster/lean/Raster/Blink/Colors.lean" = ["cc/paint/paint_op.cc", "cc/tiles/software_image_decode_cache_utils.cc", "decoding_image_generator.cc", "skia/ext/cicp.cc", "skia/ext/color_profile.cc", "skia/ext/skcolorspace_ext.cc", "ui/gfx/color_space.cc", "ui/gfx/tone_map_util.cc"]
-"subprojects/raster/lean/Raster/Blink/Geometry.lean" = ["base/numerics/safe_conversions.h", "third_party/blink/renderer/platform/transforms/affine_transform.cc", "third_party/blink/renderer/platform/wtf/math_extras.h", "ui/gfx/geometry/rect_f.cc"]
-"subprojects/raster/lean/Raster/Blink/Playback.lean" = ["cc/paint/paint_op_buffer.cc", "cc/paint/scoped_raster_flags.cc", "third_party/blink/renderer/platform/graphics/compositing/paint_chunks_to_cc_layer.cc"]
+"subprojects/raster/lean/Raster/Blink/Canvas.lean" = ["cc/paint/paint_op.cc", "cc/paint/paint_op_buffer.h", "cc/paint/path_effect.cc", "cc/paint/record_paint_canvas.cc", "cc/paint/record_paint_canvas.h", "third_party/blink/renderer/core/html/canvas/canvas_rendering_context.h", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.cc", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.h", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_rendering_context_2d_state.cc", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_rendering_context_2d_state.h"]
+"subprojects/raster/lean/Raster/Blink/CanvasPath.lean" = ["base/numerics/angle_conversions.h", "cc/paint/paint_op.cc", "cc/paint/paint_op_buffer.h", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.cc", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.h", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.cc", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.h", "third_party/blink/renderer/platform/geometry/float_rounded_rect.h", "third_party/blink/renderer/platform/geometry/path_builder.cc", "third_party/blink/renderer/platform/geometry/skia_geometry_utils.h"]
+"subprojects/raster/lean/Raster/Blink/Colors.lean" = ["cc/paint/paint_image.cc", "cc/paint/paint_op.cc", "cc/tiles/software_image_decode_cache.cc", "cc/tiles/software_image_decode_cache_utils.cc", "skia/ext/cicp.cc", "skia/ext/color_profile.cc", "skia/ext/skcolorspace_ext.cc", "skia/ext/skcolorspace_primaries.h", "skia/ext/skcolorspace_trfn.h", "third_party/blink/renderer/platform/graphics/decoding_image_generator.cc", "ui/gfx/color_space.cc", "ui/gfx/tone_map_util.cc"]
+"subprojects/raster/lean/Raster/Blink/Geometry.lean" = ["base/numerics/safe_conversions.h", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.cc", "third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.h", "third_party/blink/renderer/platform/transforms/affine_transform.cc", "third_party/blink/renderer/platform/wtf/math_extras.h", "ui/gfx/geometry/quad_f.cc", "ui/gfx/geometry/quad_f.h", "ui/gfx/geometry/rect_f.cc", "ui/gfx/geometry/size_f.h", "ui/gfx/geometry/skia_conversions.cc", "ui/gfx/geometry/triangle_f.cc"]
+"subprojects/raster/lean/Raster/Blink/Playback.lean" = ["cc/paint/paint_op.cc", "cc/paint/paint_op_buffer.cc", "cc/paint/scoped_raster_flags.cc", "cc/paint/scoped_raster_flags.h", "third_party/blink/renderer/platform/graphics/compositing/chunk_to_layer_mapper.cc", "third_party/blink/renderer/platform/graphics/compositing/paint_chunks_to_cc_layer.cc"]
 
 [[port]]
 program = "chromium"
@@ -95,7 +98,7 @@ version = "netbsd-b5abee9b"
 license = "BSD-2-Clause"
 notice = "subprojects/raster/spec-data/fdlibm/netbsd-b5abee9b/LICENSE.md"
 [port.modules]
-"subprojects/raster/lean/Raster/Libm.lean" = ["e_acosf.c", "s_cosf.c"]
+"subprojects/raster/lean/Raster/Libm.lean" = ["lib/libm/src/e_acosf.c"]
 
 # Numbers and choices, no steps: which signature algorithms Firefox takes in a certificate, and its shortest keys.
 
@@ -218,10 +221,10 @@ version = "2.16"
 license = "MIT"
 notice = "subprojects/raster/spec-data/lcms2/2.16/LICENSE.md"
 [port.modules]
-"subprojects/raster/lean/Raster/Color/Lcms/Curve.lean" = ["cmsgamma.c", "cmsintrp.c", "lcms2_internal.h"]
-"subprojects/raster/lean/Raster/Color/Lcms/Profile.lean" = ["cmsio0.c", "cmsio1.c", "cmstypes.c"]
-"subprojects/raster/lean/Raster/Color/Lcms/Stage.lean" = ["cmslut.c", "cmspcs.c"]
-"subprojects/raster/lean/Raster/Color/Lcms/Transform.lean" = ["cmsopt.c"]
+"subprojects/raster/lean/Raster/Color/Lcms/Curve.lean" = ["src/cmsgamma.c", "src/cmsintrp.c", "src/lcms2_internal.h"]
+"subprojects/raster/lean/Raster/Color/Lcms/Profile.lean" = ["src/cmsio0.c", "src/cmsio1.c", "src/cmstypes.c"]
+"subprojects/raster/lean/Raster/Color/Lcms/Stage.lean" = ["src/cmsintrp.c", "src/cmslut.c", "src/cmsmtrx.c", "src/cmspcs.c"]
+"subprojects/raster/lean/Raster/Color/Lcms/Transform.lean" = ["src/cmscnvrt.c", "src/cmsopt.c", "src/cmspack.c", "src/cmsvirt.c", "src/cmswtpnt.c", "src/cmsxform.c"]
 
 [[port]]
 program = "libjpeg-turbo"
@@ -333,7 +336,7 @@ license = "MIT"
 notice = "subprojects/raster/spec-data/optimized-routines/v26.07/LICENSE.md"
 [port.modules]
 "lean/EcmaEngine/V8/Libm.lean" = ["math/pow.c"]
-"subprojects/raster/lean/Raster/Libm.lean" = ["math/cosf.c", "math/powf.c", "math/sincosf.h", "math/sincosf_data.c", "math/sinf.c", "sysdeps/ieee754/flt-32/s_sinf.c", "sysdeps/x86_64/fpu/multiarch/s_sinf-fma.c"]
+"subprojects/raster/lean/Raster/Libm.lean" = ["math/cosf.c", "math/exp2f.c", "math/exp2f_data.c", "math/log2f.c", "math/log2f_data.c", "math/powf.c", "math/powf_common.h", "math/powf_log2_data.c", "math/sincosf.h", "math/sincosf_data.c", "math/sinf.c"]
 "subprojects/raster/lean/Raster/LibmWide.lean" = ["math/exp_data.c", "math/pow.c", "math/pow_log_data.c"]
 
 [[port]]
@@ -351,9 +354,9 @@ version = "162.0.2"
 license = "MIT"
 notice = "subprojects/raster/spec-data/qcms/162.0.2/LICENSE.md"
 [port.modules]
-"subprojects/raster/lean/Raster/Color/Qcms/Curve.lean" = ["iccread.rs", "transform_util.rs"]
-"subprojects/raster/lean/Raster/Color/Qcms/Profile.lean" = ["iccread.rs", "matrix.rs", "transform.rs"]
-"subprojects/raster/lean/Raster/Color/Qcms/Transform.lean" = ["chain.rs", "transform.rs"]
+"subprojects/raster/lean/Raster/Color/Qcms/Curve.lean" = ["src/iccread.rs", "src/transform_util.rs"]
+"subprojects/raster/lean/Raster/Color/Qcms/Profile.lean" = ["src/iccread.rs", "src/matrix.rs", "src/transform.rs"]
+"subprojects/raster/lean/Raster/Color/Qcms/Transform.lean" = ["src/chain.rs", "src/transform.rs", "src/transform_avx.rs", "src/transform_sse2.rs"]
 
 [[port]]
 program = "skia"
@@ -361,34 +364,37 @@ version = "m159"
 license = "BSD-3-Clause"
 notice = "subprojects/raster/spec-data/skia/m159/LICENSE.md"
 [port.modules]
-"subprojects/raster/lean/Raster/Color/Skcms/Fit.lean" = ["skcms.cc"]
+"subprojects/raster/lean/Raster/Color/Skcms/Fit.lean" = ["modules/skcms/skcms.cc"]
 "subprojects/raster/lean/Raster/Color/Skcms/Profile.lean" = ["modules/skcms/skcms.cc", "rust/icc/icc_parse.rs"]
-"subprojects/raster/lean/Raster/Color/Skcms/Transfer.lean" = ["skcms.cc", "src/Transform_inl.h"]
-"subprojects/raster/lean/Raster/Color/Skcms/Transform.lean" = ["src/Transform_inl.h"]
-"subprojects/raster/lean/Raster/Color/Skia/Space.lean" = ["include/core/SkColorSpace.h", "src/core/SkColorSpace.cpp", "src/core/SkColorSpacePriv.h"]
+"subprojects/raster/lean/Raster/Color/Skcms/Transfer.lean" = ["modules/skcms/skcms.cc", "modules/skcms/src/Transform_inl.h"]
+"subprojects/raster/lean/Raster/Color/Skcms/Transform.lean" = ["modules/skcms/skcms.cc", "modules/skcms/src/Transform_inl.h", "modules/skcms/src/skcms_Transform.h"]
+"subprojects/raster/lean/Raster/Color/Skia/Space.lean" = ["include/core/SkColorSpace.h", "modules/skcms/skcms.cc", "src/core/SkColorSpace.cpp", "src/core/SkColorSpacePriv.h"]
 "subprojects/raster/lean/Raster/Color/Skia/Steps.lean" = ["src/core/SkColorSpaceXformSteps.cpp", "src/opts/SkRasterPipeline_opts.h"]
 "subprojects/raster/lean/Raster/Color/Skia/ToneMap.lean" = ["src/codec/SkHdrAgtm.cpp", "src/codec/SkHdrAgtmParse.cpp"]
 "subprojects/raster/lean/Raster/Run/Skcms.lean" = ["test_only.c"]
-"subprojects/raster/lean/Raster/Skia/Aliased.lean" = ["src/core/SkScan_Path.cpp"]
+"subprojects/raster/lean/Raster/Skia/Aliased.lean" = ["src/core/SkEdge.cpp", "src/core/SkEdge.h", "src/core/SkEdgeBuilder.cpp", "src/core/SkScan_Path.cpp"]
 "subprojects/raster/lean/Raster/Skia/Analytic.lean" = ["src/core/SkScan_AAAPath.cpp"]
-"subprojects/raster/lean/Raster/Skia/Blit.lean" = ["src/core/SkScan_AAAPath.cpp"]
-"subprojects/raster/lean/Raster/Skia/Builder.lean" = ["src/core/SkEdgeBuilder.cpp", "src/core/SkTSort.h"]
+"subprojects/raster/lean/Raster/Skia/Blit.lean" = ["src/core/SkBlitter.cpp", "src/core/SkScan_AAAPath.cpp"]
+"subprojects/raster/lean/Raster/Skia/Builder.lean" = ["src/core/SkEdgeBuilder.cpp", "src/core/SkScan_AAAPath.cpp", "src/core/SkTSort.h"]
 "subprojects/raster/lean/Raster/Skia/Clip.lean" = ["src/core/SkEdgeClipper.cpp", "src/core/SkLineClipper.cpp"]
-"subprojects/raster/lean/Raster/Skia/Cubics.lean" = ["src/core/SkCubics.cpp", "src/core/SkQuads.cpp"]
+"subprojects/raster/lean/Raster/Skia/Cubics.lean" = ["src/core/SkBezierCurves.cpp", "src/core/SkCubics.cpp", "src/core/SkEdgeClipper.cpp", "src/core/SkFloatingPoint.cpp", "src/core/SkGeometry.cpp", "src/core/SkQuads.cpp"]
 "subprojects/raster/lean/Raster/Skia/Curves.lean" = ["src/core/SkGeometry.cpp"]
-"subprojects/raster/lean/Raster/Skia/Dash.lean" = ["src/core/SkContourMeasure.cpp", "src/utils/SkDashPath.cpp"]
-"subprojects/raster/lean/Raster/Skia/Draw.lean" = ["src/core/SkBitmapDevice.cpp", "src/core/SkCanvas.cpp", "src/core/SkDraw.cpp"]
-"subprojects/raster/lean/Raster/Skia/Fixed.lean" = ["include/private/SkFixed.h", "src/core/SkAnalyticEdge.cpp", "src/core/SkFDot6.h"]
+"subprojects/raster/lean/Raster/Skia/Dash.lean" = ["src/core/SkContourMeasure.cpp", "src/effects/SkDashPathEffect.cpp", "src/utils/SkDashPath.cpp"]
+"subprojects/raster/lean/Raster/Skia/Device.lean" = ["src/core/SkBlitter_A8.cpp", "src/core/SkBlitter_ARGB32.cpp", "src/core/SkScalerContext.cpp"]
+"subprojects/raster/lean/Raster/Skia/Draw.lean" = ["src/core/SkBitmapDevice.cpp", "src/core/SkCanvas.cpp", "src/core/SkDraw.cpp", "src/core/SkM44.cpp", "src/core/SkStrokeRec.cpp"]
+"subprojects/raster/lean/Raster/Skia/Edge.lean" = ["src/core/SkAnalyticEdge.cpp", "src/core/SkAnalyticEdge.h"]
+"subprojects/raster/lean/Raster/Skia/Fixed.lean" = ["include/private/SkFixed.h", "include/private/SkSafe32.h", "src/core/SkAnalyticEdge.cpp", "src/core/SkFDot6.h"]
 "subprojects/raster/lean/Raster/Skia/Geometry.lean" = ["src/core/SkGeometry.cpp"]
-"subprojects/raster/lean/Raster/Skia/Hairline.lean" = ["src/core/SkScan_Antihair.cpp", "src/core/SkScan_Hairline.cpp"]
-"subprojects/raster/lean/Raster/Skia/Matrix.lean" = ["src/core/SkMatrix.cpp"]
-"subprojects/raster/lean/Raster/Skia/Path.lean" = ["src/core/SkPathPriv.cpp"]
-"subprojects/raster/lean/Raster/Skia/PathBuilder.lean" = ["src/core/SkGeometry.cpp", "src/core/SkPathBuilder.cpp"]
+"subprojects/raster/lean/Raster/Skia/Hairline.lean" = ["src/core/SkLineClipper.cpp", "src/core/SkScan_Antihair.cpp", "src/core/SkScan_Hairline.cpp"]
+"subprojects/raster/lean/Raster/Skia/Matrix.lean" = ["include/core/SkMatrix.h", "src/core/SkMatrix.cpp", "src/core/SkPathData.cpp", "src/core/SkPathPriv.cpp"]
+"subprojects/raster/lean/Raster/Skia/Path.lean" = ["src/core/SkPathPriv.cpp", "src/core/SkPathPriv.h"]
+"subprojects/raster/lean/Raster/Skia/PathBuilder.lean" = ["include/core/SkScalar.h", "src/core/SkGeometry.cpp", "src/core/SkPathBuilder.cpp", "src/core/SkPathMakers.h", "src/core/SkPathRawShapes.cpp", "src/core/SkPoint.cpp"]
+"subprojects/raster/lean/Raster/Skia/Pen.lean" = ["include/core/SkPaint.h", "include/core/SkStrokeRec.h"]
 "subprojects/raster/lean/Raster/Skia/Rectangle.lean" = ["src/core/SkScan.cpp", "src/core/SkScan_Antihair.cpp", "src/core/SkScan_Hairline.cpp"]
-"subprojects/raster/lean/Raster/Skia/RoundRect.lean" = ["src/core/SkRRect.cpp", "src/core/SkScaleToSides.h"]
-"subprojects/raster/lean/Raster/Skia/Scan.lean" = ["src/core/SkScan_AAAPath.cpp", "src/core/SkScan_AntiPath.cpp"]
-"subprojects/raster/lean/Raster/Skia/Side.lean" = ["src/core/SkStroke.cpp"]
-"subprojects/raster/lean/Raster/Skia/Stroker.lean" = ["src/core/SkStroke.cpp", "src/core/SkStrokerPriv.cpp"]
+"subprojects/raster/lean/Raster/Skia/RoundRect.lean" = ["src/core/SkPathMakers.h", "src/core/SkPathRawShapes.cpp", "src/core/SkRRect.cpp", "src/core/SkScaleToSides.h"]
+"subprojects/raster/lean/Raster/Skia/Scan.lean" = ["src/core/SkDraw.cpp", "src/core/SkPathPriv.h", "src/core/SkScan_AAAPath.cpp", "src/core/SkScan_AntiPath.cpp"]
+"subprojects/raster/lean/Raster/Skia/Side.lean" = ["src/core/SkStroke.cpp", "src/core/SkStroke.h"]
+"subprojects/raster/lean/Raster/Skia/Stroker.lean" = ["src/core/SkPathBuilder.cpp", "src/core/SkPathPriv.cpp", "src/core/SkStroke.cpp", "src/core/SkStroke.h", "src/core/SkStrokerPriv.cpp"]
 
 [[port]]
 program = "skia"
@@ -530,6 +536,9 @@ why = "choices, no steps: RFC 8032 leaves four to whoever verifies, and Chromium
 [mentions."subprojects/crypto/lean/Crypto/Pkix/Search.lean"]
 files = ["cert_verify_proc_builtin.cc", "simple_path_builder_delegate.cc"]
 why = "numbers and choices, no steps: which signature algorithms Chromium takes in a certificate, and its shortest key; the steps are RFC 5280's"
+[mentions."subprojects/raster/lean/Raster/Libm.lean"]
+files = ["s_cosf.c", "sysdeps/ieee754/flt-32/s_sinf.c", "sysdeps/x86_64/fpu/multiarch/s_sinf-fma.c"]
+why = "it says where glibc has the same code of Arm, and which of its builds the loader takes; what the module does is in the files of Arm that it links to"
 [mentions."subprojects/rust/lean/Rust/Names/Expand.lean"]
 files = ["mod.rs"]
 why = "the name of a file that the Rust Reference's rules for modules are about"

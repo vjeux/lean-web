@@ -6,6 +6,15 @@ import Raster.Skia.Matrix
 
 `SkPathBuilder` (`src/core/SkPathBuilder.cpp`): the calls that make a path, step by step or by whole shapes. An arc of an ellipse
 becomes conics, a quarter of the ellipse each, which are exact (`SkConic::BuildUnitArc` in `src/core/SkGeometry.cpp`).
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathBuilder.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathRawShapes.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathMakers.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkGeometry.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPoint.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/include/core/SkScalar.h>
 -/
 
 namespace Raster.Skia

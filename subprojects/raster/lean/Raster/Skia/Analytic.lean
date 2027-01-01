@@ -11,6 +11,10 @@ simpler way.
 
 All heights are quarters of a pixel, so a row of pixels takes four steps at most. A walk says so when it takes more, and draws
 nothing then; none ever did.
+
+Converted from Skia at milestone 159, from this file:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_AAAPath.cpp>
 -/
 
 namespace Raster.Skia

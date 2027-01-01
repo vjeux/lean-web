@@ -6,6 +6,11 @@ import Raster.Conversion
 Chromium goes from one color space to another with skcms, which computes with binary32 numbers and has powers, logarithms and exponentials that are only near the right ones. So what it makes of a color is a few steps of 255 away from what the texts say, and
 always by the same ones. This follows `modules/skcms` in the revision of Skia that Chromium 159.0.8154.112 has: `skcms.cc`, which computes with single numbers, and `src/Transform_inl.h`, which has the pixels. The two agree but for numbers that are not
 finite, or far too large.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/modules/skcms/skcms.cc>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/modules/skcms/src/Transform_inl.h>
 -/
 
 namespace Raster.Skcms

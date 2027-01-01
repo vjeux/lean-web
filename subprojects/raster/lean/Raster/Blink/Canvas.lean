@@ -12,6 +12,19 @@ A canvas does not draw at once: it records what to draw, and draws all of it whe
 recorded before has an effect on some decisions: a path is asked whether it is convex only while less than six slow ones are
 recorded, and after some paths a line is drawn as a path, too. Chromium draws also when a recording takes more than 2 MB, which is
 some ten thousand calls; that is not here.
+
+Converted from Chromium 159.0.8154.112, from these files:
+
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_rendering_context_2d_state.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_rendering_context_2d_state.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/core/html/canvas/canvas_rendering_context.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/record_paint_canvas.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/record_paint_canvas.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/paint_op_buffer.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/paint_op.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/path_effect.cc>
 -/
 
 namespace Raster.Blink

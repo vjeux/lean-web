@@ -10,6 +10,13 @@ There are three ways (`transform_create` in `transform.rs` of Firefox 162.0.2):
 * one for gray goes through its curve and the same steps.
 
 The intent that a file asks for counts for nothing. Everything goes to sRGB here (`Profile.srgb`), which is what Firefox takes where a screen has no profile, and what a canvas is in.
+
+Converted from qcms in Firefox 162.0.2, from these files:
+
+* <https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/chain.rs>
+* <https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/transform.rs>
+* <https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/transform_avx.rs>
+* <https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_2_RELEASE/gfx/qcms/src/transform_sse2.rs>
 -/
 
 namespace Raster.Qcms

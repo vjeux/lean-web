@@ -6,6 +6,10 @@ import Raster.Skia.PathBuilder
 What Skia's stroker and its dashes ask of a curve (`src/core/SkGeometry.cpp`): where it is at a part of the way, in which
 direction it goes there, where it bends most, and its part between two places. All of it is in binary32, in Skia's order of
 operations.
+
+Converted from Skia at milestone 159, from this file:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkGeometry.cpp>
 -/
 
 namespace Raster.Skia

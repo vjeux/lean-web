@@ -10,6 +10,12 @@ Curves are cut into lines first.
 
 Without antialiasing one pixel in each column of a flat line is drawn, or one in each row of a steep one. With it two are, which
 share the coverage.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_Antihair.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_Hairline.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkLineClipper.cpp>
 -/
 
 namespace Raster.Skia

@@ -5,6 +5,13 @@ import Raster.Color.Lcms.Curve
 
 A way from one device to another is a row of stages (`cmslut.c`): sets of curves, matrices, tables with colors at the corners of a grid, and the way between X, Y, Z and Lab. Between them colors are binary32 numbers from 0 to 1, where X, Y and Z stand for 1 + 32767/32768 times as much, and Lab as in
 version 4 of ICC.1.
+
+Converted from Little CMS 2.16, from these files:
+
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmslut.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmsintrp.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmsmtrx.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmspcs.c>
 -/
 
 namespace Raster.Lcms

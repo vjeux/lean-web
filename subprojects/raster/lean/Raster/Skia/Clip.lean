@@ -7,6 +7,11 @@ import Raster.Skia.Path
 A path that leaves the area to draw is cut at its edges first (`src/core/SkLineClipper.cpp`, `src/core/SkEdgeClipper.cpp`).
 What is above and below is left out. What is to the left becomes vertical lines along the left edge, for it still counts for
 what is inside to the right of it; so does what is to the right, unless nothing needs it there.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkLineClipper.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkEdgeClipper.cpp>
 -/
 
 namespace Raster.Skia

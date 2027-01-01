@@ -11,6 +11,19 @@ that a script gives.
 A path of one line or of one arc is kept as that, for Skia draws those by themselves. Any other call makes it a path like the
 others. The steps of HTML that the calls follow are in the standard's section on building paths; where Chromium leaves them, the
 functions say so.
+
+Converted from Chromium 159.0.8154.112, from these files:
+
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/geometry/path_builder.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/geometry/float_rounded_rect.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/geometry/skia_geometry_utils.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/base/numerics/angle_conversions.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/paint_op.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/paint_op_buffer.h>
 -/
 
 namespace Raster.Blink

@@ -7,6 +7,20 @@ import Raster.Skia.Draw
 What Blink and Chromium's `gfx` compute between a script and Skia: `base/numerics/safe_conversions.h`,
 `third_party/blink/renderer/platform/wtf/math_extras.h`, `ui/gfx/geometry/rect_f.cc` and
 `third_party/blink/renderer/platform/transforms/affine_transform.cc`.
+
+Converted from Chromium 159.0.8154.112, from these files:
+
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/base/numerics/safe_conversions.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/wtf/math_extras.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/transforms/affine_transform.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/ui/gfx/geometry/rect_f.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/ui/gfx/geometry/size_f.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/ui/gfx/geometry/quad_f.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/ui/gfx/geometry/quad_f.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/ui/gfx/geometry/triangle_f.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/ui/gfx/geometry/skia_conversions.cc>
 -/
 
 namespace Raster.Blink

@@ -10,6 +10,12 @@ WebKit on Linux has the colors of pictures changed by the Little CMS of the syst
 product that is added to something is not rounded by itself, but for those of `EvaluateMatrix`.
 
 A curve has a table of 16-bit numbers, and can have formulas besides; with binary32 numbers the formulas count where there are any, and with 16-bit numbers the table.
+
+Converted from Little CMS 2.16, from these files:
+
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmsgamma.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/cmsintrp.c>
+* <https://github.com/mm2/Little-CMS/blob/lcms2.16/src/lcms2_internal.h>
 -/
 
 namespace Raster.Lcms

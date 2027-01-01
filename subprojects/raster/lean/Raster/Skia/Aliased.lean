@@ -9,6 +9,13 @@ inside of the path. An edge has one place in each row, at the row's middle, and 
 
 Skia fills this way when it is asked to, for `shape-rendering: crispEdges` or for a mask of one bit, and by itself where a path
 reaches beyond 8191 pixels.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkEdge.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkEdge.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkEdgeBuilder.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_Path.cpp>
 -/
 
 namespace Raster.Skia

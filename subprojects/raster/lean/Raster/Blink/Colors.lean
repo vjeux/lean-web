@@ -6,6 +6,21 @@ import Raster.Color.Skia.ToneMap
 What a file says of its colors becomes a color space of Skia's, which a picture keeps until it is drawn. Not every profile has one: then Chromium changes the pixels when it decodes the picture, with skcms, into a space that it can keep. This follows
 `skia/ext/color_profile.cc`, `skia/ext/cicp.cc` and `skia/ext/skcolorspace_ext.cc` of Chromium 159.0.8154.112, and for what a page sees `decoding_image_generator.cc` of Blink, `cc/tiles/software_image_decode_cache_utils.cc`, `cc/paint/paint_op.cc`, `ui/gfx/color_space.cc` and
 `ui/gfx/tone_map_util.cc`.
+
+Converted from Chromium 159.0.8154.112, from these files:
+
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/skia/ext/color_profile.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/skia/ext/cicp.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/skia/ext/skcolorspace_ext.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/skia/ext/skcolorspace_primaries.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/skia/ext/skcolorspace_trfn.h>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/ui/gfx/color_space.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/ui/gfx/tone_map_util.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/paint_image.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/paint/paint_op.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/tiles/software_image_decode_cache.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/cc/tiles/software_image_decode_cache_utils.cc>
+* <https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/graphics/decoding_image_generator.cc>
 -/
 
 namespace Raster.Blink

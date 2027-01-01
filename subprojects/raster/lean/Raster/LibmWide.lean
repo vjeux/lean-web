@@ -5,6 +5,12 @@ import Raster.Libm
 
 `pow` as glibc has it from 2.28 on, for a processor with FMA: it comes from Arm's Optimized Routines (`math/pow.c`, `math/pow_log_data.c` and `math/exp_data.c`), like the functions of `Raster.Libm`. What it answers is the nearest number nearly always, and never further off than
 0.54 of the last place. Little CMS computes its curves with it.
+
+Converted from Arm's Optimized Routines v26.07, from these files:
+
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/pow.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/pow_log_data.c>
+* <https://github.com/ARM-software/optimized-routines/blob/v26.07/math/exp_data.c>
 -/
 
 namespace Raster.Libm

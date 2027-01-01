@@ -12,6 +12,11 @@ A curve has points, which are kept in binary16, and gives the exponent of a powe
 curve gets one from the luminances of its white and of its brightest light.
 
 The metadata can have curves for several screens. The darkest screen has white as its brightest light, which is what every picture is shown on here, so only the first curve is ever asked, and only where the picture itself is for a brighter one.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkHdrAgtm.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkHdrAgtmParse.cpp>
 -/
 
 namespace Raster.Skia

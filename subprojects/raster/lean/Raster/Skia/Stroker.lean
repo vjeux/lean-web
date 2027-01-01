@@ -8,6 +8,14 @@ import Raster.Skia.Side
 with a pen. Two paths run beside the given one, at half of the pen's width: `outer` on its left and `inner` on its right. Where
 the path turns, one of them goes around the corner as the pen's join says, and the other one through the corner itself. In the
 end `inner` is put behind `outer`, backwards.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkStroke.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkStroke.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkStrokerPriv.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathPriv.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkPathBuilder.cpp>
 -/
 
 namespace Raster.Skia

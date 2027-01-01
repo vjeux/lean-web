@@ -8,6 +8,10 @@ keeps paths in: it cuts them where they turn, so that every part only goes up or
 the place of conics. Each part starts at the very point where the one before it ends.
 
 Everything is rounded, and in which order the sums are made matters for the last bit. So the functions keep Skia's order.
+
+Converted from Skia at milestone 159, from this file:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkGeometry.cpp>
 -/
 
 namespace Raster.Skia

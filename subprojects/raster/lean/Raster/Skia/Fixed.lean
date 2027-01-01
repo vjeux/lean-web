@@ -8,6 +8,13 @@ in `include/private/SkFixed.h`), `Dot6` has 6 (`SkFDot6` in `src/core/SkFDot6.h`
 wraps around and whose `>>>` keeps the sign, as Skia's does on every machine it is built for.
 
 A number that goes from one format to another is cut off, not rounded, unless a function says so.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/include/private/SkFixed.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/include/private/SkSafe32.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkFDot6.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkAnalyticEdge.cpp>
 -/
 
 namespace Raster.Skia

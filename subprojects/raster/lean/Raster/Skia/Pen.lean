@@ -4,6 +4,11 @@ import Init
 # Pens
 
 What a path is stroked with: how wide it is, what is at the ends of an open path, and what is at its corners.
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/include/core/SkPaint.h>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/include/core/SkStrokeRec.h>
 -/
 
 namespace Raster.Skia

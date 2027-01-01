@@ -7,6 +7,10 @@ import Raster.Color.Skia.Space
 
 `{"skcms": "<path>"}` asks for everything that skcms's own tool prints of a profile, `dump_profile` in `test_only.c`, and gets `"read"`, and where this is true the numbers of all its lines: those of binary32 by their bits, in the order in which they are printed. Which
 words stand around them is up to whoever asks. `"rust": true` asks for the profile as Chromium reads it.
+
+Converted from skcms at the revision that Skia has at milestone 159, from this file:
+
+* <https://skia.googlesource.com/skcms/+/28c6804147982fedb8e07c411531e7ef75cae864/test_only.c>
 -/
 
 namespace Raster.Run

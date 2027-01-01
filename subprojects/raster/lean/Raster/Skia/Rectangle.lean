@@ -6,6 +6,12 @@ import Raster.Skia.Hairline
 A rectangle whose sides stay horizontal and vertical is not a path for Skia: it fills it and strokes it by its edges, in numbers
 with 8 bits after the point (`src/core/SkScan_Antihair.cpp`), and without antialiasing in whole pixels (`src/core/SkScan.cpp`,
 `src/core/SkScan_Hairline.cpp`).
+
+Converted from Skia at milestone 159, from these files:
+
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_Antihair.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan.cpp>
+* <https://skia.googlesource.com/skia/+/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/core/SkScan_Hairline.cpp>
 -/
 
 namespace Raster.Skia
