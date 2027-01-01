@@ -732,7 +732,7 @@ Figure_12 Pdf.Machine.renderingMatrix, Pdf.Matrix.concatenated, Pdf.Context.pain
 8.4.3.5/1 8112d6a3 Pdf.Stroke.hasMiter
 8.4.3.5/3 e641264d Pdf.Stroke.hasMiter
 8.4.3.5/4 6691eadd Pdf.Stroke.hasMiter
-8.4.3.5/5 f92533e8 Pdf.Stroke.hasMiter
+8.4.3.5/5 f92533e8 Pdf.Pen.hairline
 8.4.3.6/9 3a5cb6d0 head
 8.4.3.6/15 78912824 reader
 8.4.4 Pdf.Gen.graphicsStateOperators, Pdf.Gen.colorOperators, Pdf.Gen.textStateOperators
