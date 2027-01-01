@@ -237,6 +237,12 @@ def ref? : Val → Option Ref
   | .REF_EXTERN r => some (.REF_EXTERN r)
   | _ => none
 
+/-- An address or a length, with its type. -/
+def addr? : Val → Option (AddrType × Nat)
+  | .CONST .I32 c => some (.I32, c.toNat)
+  | .CONST .I64 c => some (.I64, c.toNat)
+  | _ => none
+
 /-- So many values from the top of the stack, and those below them. Without as many there is no rule that takes them. -/
 def split : Nat → List Val → Option (List Val × List Val)
   | 0, vs => some ([], vs)
@@ -314,8 +320,8 @@ where
 def numAt (bytes : ByteArray) (i : Nat) : (nt : NumType) → Option (Num_ nt)
   | .I32 => some (BitVec.ofNat 32 (natAt bytes i 4))
   | .I64 => some (BitVec.ofNat 64 (natAt bytes i 8))
-  | .F32 => Spec.inv_fbytes_ 32 (bytes.extract i (i + 4)).toList
-  | .F64 => Spec.inv_fbytes_ 64 (bytes.extract i (i + 8)).toList
+  | .F32 => Spec.inv_fbytes_ 32 (bytes.extract i (i + 4)).data.toList
+  | .F64 => Spec.inv_fbytes_ 64 (bytes.extract i (i + 8)).data.toList
 
 /-- The bits of a number, as a natural number. -/
 def bitsOf : (nt : NumType) → Num_ nt → Option Nat

@@ -212,9 +212,15 @@ def exec (P : Profile) (i : Instr) (c : Config) : Option Next := do
   | .EXTWIDEOP nt op, v_2 :: v_1 :: vs => do
     let (low, high) ← Spec.extwideop__ nt op (← num? nt v_1) (← num? nt v_2)
     some (.step (c.put (.CONST nt high :: .CONST nt low :: vs)))
-  -- An address is a value, which an exception on its way and the call of a function from outside have in the code.
+  -- An address is a value. An exception on its way, the call of a function from outside and a rule that goes on with the next field have some in the code.
   | .REF_EXN_ADDR a, vs => some (.step (c.put (.REF_EXN_ADDR a :: vs)))
   | .REF_FUNC_ADDR a, vs => some (.step (c.put (.REF_FUNC_ADDR a :: vs)))
+  | .REF_NULL_ADDR, vs => some (.step (c.put (.REF_NULL_ADDR :: vs)))
+  | .REF_I31_NUM n, vs => some (.step (c.put (.REF_I31_NUM n :: vs)))
+  | .REF_STRUCT_ADDR a, vs => some (.step (c.put (.REF_STRUCT_ADDR a :: vs)))
+  | .REF_ARRAY_ADDR a, vs => some (.step (c.put (.REF_ARRAY_ADDR a :: vs)))
+  | .REF_HOST_ADDR a, vs => some (.step (c.put (.REF_HOST_ADDR a :: vs)))
+  | .REF_EXTERN r, vs => some (.step (c.put (.REF_EXTERN r :: vs)))
   | .LOCAL_GET x, vs => do some (.step (c.put ((← (← f.locals[x.toNat]?)) :: vs)))
   | .LOCAL_SET x, v :: vs => if x.toNat < f.locals.size then some (.step { c with frame := { f with vals := vs, locals := f.locals.set! x.toNat (some v) } }) else none
   | .LOCAL_TEE x, v :: vs => if x.toNat < f.locals.size then some (.step { c with frame := { f with vals := v :: vs, locals := f.locals.set! x.toNat (some v) } }) else none

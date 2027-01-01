@@ -42,15 +42,14 @@ theorem plain_step {z z' : State} {us : List Val} {i : Instr} {is out : List Ins
 /-- Where the rules leave the values `ws` on the stack, go to the state `z'` and give `o`, the machine goes to this configuration. -/
 structure After (c : Config) (ws : List Val) (z' : State) (o : List Instr) (c' : Config) : Prop where
   state : c'.state = z'
-  vals : ∃ rs, o = valueCode rs ∧ c'.frame.vals = rs.reverse ++ ws
-  code : c'.frame.code = c.frame.code
+  vals : ∃ rs is, o = valueCode rs ++ is ∧ c'.frame.vals = rs.reverse ++ ws ∧ c'.frame.code = is ++ c.frame.code
   arity : c'.frame.arity = c.frame.arity
   blocks : c'.frame.blocks = c.frame.blocks
   callers : c'.callers = c.callers
 
 theorem After.spec {c c' : Config} {ws : List Val} {z' : State} {o : List Instr} (h : After c ws z' o c') :
     c'.spec = inCallers z'.store c.frame.arity z'.frame c.callers (inBlocks c.frame.blocks (valueCode ws.reverse ++ (o ++ c.frame.code))) := by
-  obtain ⟨rfl, ⟨rs, rfl, e⟩, code, arity, blocks, callers⟩ := h
+  obtain ⟨rfl, ⟨rs, is, rfl, e, code⟩, arity, blocks, callers⟩ := h
   simp [Config.spec, Config.at_, Config.state, Frame.here, e, code, arity, blocks, callers]
 
 /-- What the machine answers, beside what a rule gives. -/

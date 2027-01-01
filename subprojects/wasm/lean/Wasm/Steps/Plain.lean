@@ -13,7 +13,10 @@ open Steps
 variable {H : Host} {P : Profile} {c : Config} {ws vs : List Val} {z' : State} {o : List Instr}
 
 /-- With other values on the stack. -/
-theorem same_put {vals rs : List Val} (h : o = valueCode rs) (e : vals = rs.reverse ++ ws) : After c ws c.state o (c.put vals) := ⟨rfl, ⟨rs, h, e⟩, rfl, rfl, rfl, rfl⟩
+theorem same_put {vals rs : List Val} (h : o = valueCode rs) (e : vals = rs.reverse ++ ws) : After c ws c.state o (c.put vals) := ⟨rfl, ⟨rs, [], by rw [h, List.append_nil], e, rfl⟩, rfl, rfl, rfl⟩
+
+/-- With other values on the stack, and with instructions in front of the others. -/
+theorem same_go {vals rs : List Val} {is : List Instr} (h : o = valueCode rs ++ is) (e : vals = rs.reverse ++ ws) : After c ws c.state o (c.go vals is) := ⟨rfl, ⟨rs, is, h, e, rfl⟩, rfl, rfl, rfl⟩
 
 /-- A step of the machine that puts values on the stack, for the only thing that the rules give. -/
 theorem right_one {i : Instr} {answer : Option Next} {ws vs rs : List Val} {vals : List Val} (e : c.frame.vals = vs.reverse ++ ws) (r : Redex H P.choices c.state vs i c.state (valueCode rs))

@@ -108,21 +108,23 @@ def Follows (H : Host) (P : Choices) (C : Wasm.Config) : Next → Prop
   | .wait .. | .notify .. => False
   | .stuck _ => Ends H P C
 
-theorem Follows.after {C D : Wasm.Config} {n : Next} (g : Goes H P C D) (h : Follows H P D n) (no_ask : ∀ cs, n ≠ .ask cs) (no_values : ∀ s vs, n ≠ .done s (.values vs)) : Follows H P C n := by
+theorem Follows.after {C D : Wasm.Config} {n : Next} (g : Must H P C D) (h : Follows H P D n) (no_ask : ∀ cs, n ≠ .ask cs) (no_values : ∀ s vs, n ≠ .done s (.values vs)) : Follows H P C n := by
   cases n with
-  | step c => exact g.must.trans h
+  | step c => exact g.trans h
   | ask cs => exact (no_ask cs rfl).elim
-  | host name arguments c => obtain ⟨a, yy, m, steps⟩ := h; exact ⟨a, yy, g.must.trans m, steps⟩
+  | host name arguments c => obtain ⟨a, yy, m, steps⟩ := h; exact ⟨a, yy, g.trans m, steps⟩
   | wait => exact h
   | notify => exact h
-  | stuck => obtain ⟨d, m, e⟩ := h; exact ⟨d, g.must.trans m, e⟩
+  | stuck => obtain ⟨d, m, e⟩ := h; exact ⟨d, g.trans m, e⟩
   | done s o => cases o with
     | values vs => exact (no_values s vs rfl).elim
-    | trap w => obtain ⟨f, m⟩ := h; exact ⟨f, g.must.trans m⟩
-    | exception a => obtain ⟨f, m⟩ := h; exact ⟨f, g.must.trans m⟩
+    | trap w => obtain ⟨f, m⟩ := h; exact ⟨f, g.trans m⟩
+    | exception a => obtain ⟨f, m⟩ := h; exact ⟨f, g.trans m⟩
     | exhausted => trivial
 
-theorem Ends.after {C D : Wasm.Config} (g : Goes H P C D) (h : Ends H P D) : Ends H P C := by obtain ⟨d, m, e⟩ := h; exact ⟨d, g.must.trans m, e⟩
+theorem Ends.behind {C D : Wasm.Config} (g : Must H P C D) (h : Ends H P D) : Ends H P C := by obtain ⟨d, m, e⟩ := h; exact ⟨d, g.trans m, e⟩
+
+theorem Ends.after {C D : Wasm.Config} (g : Goes H P C D) (h : Ends H P D) : Ends H P C := h.behind g.must
 
 /-- A trap, wherever the machine is. -/
 theorem follows_trap (c : Config) (why : Trap) : Follows H P (c.at_ [.TRAP]) (.done c.store (.trap why)) := by
@@ -140,10 +142,12 @@ def Later : Option Next → Prop
   | some (.ask _) | some (.done _ (.values _)) => False
   | _ => True
 
-theorem Does.after {C D : Wasm.Config} {o : Option Next} (g : Goes H P C D) (h : Does H P D o) (later : Later o) : Does H P C o := by
+theorem Does.behind {C D : Wasm.Config} {o : Option Next} (g : Must H P C D) (h : Does H P D o) (later : Later o) : Does H P C o := by
   cases o with
-  | none => exact Ends.after g h
+  | none => exact Ends.behind g h
   | some n => exact Follows.after g h (fun cs e => by subst e; exact later) fun s vs e => by subst e; exact later
+
+theorem Does.after {C D : Wasm.Config} {o : Option Next} (g : Goes H P C D) (h : Does H P D o) (later : Later o) : Does H P C o := h.behind g.must later
 
 theorem does_step {C : Wasm.Config} {c : Config} (g : Goes H P C c.spec) : Does H P C (some (.step c)) := g.must
 
