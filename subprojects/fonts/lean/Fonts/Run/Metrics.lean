@@ -12,7 +12,7 @@ of its table directory, by names of ours (`DirectoryRule`); and the tables that 
 
 `{"metrics": "all", "of": "<path>", "axes": [["wght", 1301, 2], …], "size": <twentieths of a point>, "like": "<path of another font>"}`: its lines, the scripts above and below them, its strokes
 and its classes at a place on its axes, here at a weight of 650.5. A number that need not be whole is a fraction, `[1301, 2]`. Its named instances have the numbers of their names, and values in
-1/65536 as `fvar` has them. `"choice"` says whose choice among the metrics of lines counts (`Metrics.LineChoice`): `"OpenType"`, `"CSS"`, `"FreeType"` or `"skrifa"`.
+1/65536 as `fvar` has them. `"choice"` says whose choice among the metrics of lines counts (`Metrics.LineChoice`): `"OpenType"`, `"CSS"`, `"FreeType"`, `"skrifa"` or `"HarfBuzz"`.
 -/
 
 namespace Fonts.Run
@@ -126,7 +126,8 @@ def metrics (f : Font) (other? : Option Font) (request : Json) : Except String J
     | some (.str "CSS") => pure .css
     | some (.str "FreeType") => pure .freeType
     | some (.str "skrifa") => pure .skrifa
-    | some _ => throw "lines are chosen as by OpenType, CSS, FreeType or skrifa"
+    | some (.str "HarfBuzz") => pure .harfBuzz
+    | some _ => throw "lines are chosen as by OpenType, CSS, FreeType, skrifa or HarfBuzz"
   match metricsOf f user (((request.field? "size").bind Json.nat?).getD 0) other? choice with
   | .ok all => return all
   | .error fault => return .obj [("fault", .str (words fault))]

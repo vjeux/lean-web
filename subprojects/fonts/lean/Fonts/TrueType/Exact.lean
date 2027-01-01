@@ -141,7 +141,10 @@ def phantoms (s : Source) (glyph : Nat) (xMin yMax : Int) : Read (Array (Int × 
       let v ← m.get glyph
       let y := yMax + v.bearing
       pure #[(middle, y), (middle, y - v.advance)]
-    | none => pure #[(middle, s.line.1), (middle, s.line.2)]
+    | none =>
+      -- FreeType has 16 bits for how far the top is from the box of the glyph
+      let more := if s.rounding = .freeType then wrap16 (s.line.1 - yMax) - (s.line.1 - yMax) else 0
+      pure #[(middle, s.line.1 + more), (middle, s.line.2 + more)]
   return #[(x, 0), (x + h.advance, 0)] ++ vertical
 
 /-- Points of a glyph and its phantom points, at the instance, and what is left of `work`. -/

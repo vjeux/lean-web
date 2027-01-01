@@ -1,3 +1,4 @@
+import Fonts.Gen.Bitmap
 import Fonts.Table.Os2
 import Fonts.Table.Head
 import Fonts.Variations.Metrics
@@ -24,6 +25,12 @@ def valueAt (v? : Option ValueVariations) (instance_ : Array Int) (tag : String)
   | some v => return stored + (← v.delta (.of tag) instance_)
   | none => return stored
 
+/-- The same as a library has it that adds a whole number: what the deltas come to is rounded, halves up. -/
+def wholeAt (v? : Option ValueVariations) (instance_ : Array Int) (tag : String) (rounding : Rounding) (stored : Int) : Read Int := do
+  match v? with
+  | some v => return stored + ((← v.delta (.of tag) instance_ mostBits rounding) + 1 / 2).floor
+  | none => return stored
+
 /-- How far a line reaches: above its baseline, below it (below 0), and the space to the next one. -/
 structure LineMetrics where
   ascender : Rat
@@ -45,21 +52,43 @@ inductive LineChoice where
   /-- CSS Inline Layout 3, §3.2.1 and §3.2.2: the typographic metrics, or those of `hhea` in a font without them, and a gap of at least 0. The flag says nothing. -/
   | css
   /-- FreeType 2.15.0, which Firefox and WebKit read fonts with: the typographic metrics by the flag, in a table of any version, else those of `hhea`; where these are 0 the typographic ones, and last
-  those for Windows. -/
+  those for Windows; all in 16 bits (`linesOfFreeType`), and none for a font of bitmaps alone. -/
   | freeType
   /-- skrifa 0.49.0, which Chromium reads fonts with: the same as FreeType, but an ascender is above the baseline and a descender below it, whatever their signs are. -/
   | skrifa
+  /-- HarfBuzz 15.2.0: the typographic metrics by the flag, in a table of any version, or else those of `hhea`, also where they are 0, and those for Windows never. An ascender is above the baseline and a
+  descender below it. A font without `hhea` has lines of an em, four fifths of it above the baseline. -/
+  | harfBuzz
 deriving Repr, DecidableEq, Inhabited
 
-def LineChoice.isLibrary (choice : LineChoice) : Bool := choice matches .freeType | .skrifa
+def LineChoice.isLibrary (choice : LineChoice) : Bool := choice matches .freeType | .skrifa | .harfBuzz
+
+/-- The lines that FreeType keeps for a font: it has 16 bits for the ascender, the descender and how far two lines are apart, and the last one is made a number above 0. The gap is what is left of that.
+`moves` are what an instance adds to the ascender, the descender and the gap, in whole units: it counts the gap anew then, and that number can be below 0. -/
+def linesOfFreeType (ascender descender gap : Int) (moves? : Option (Int × Int × Int)) : LineMetrics :=
+  let (ascender, descender) := (wrap16 ascender, wrap16 descender)
+  let height := wrap16 (ascender - descender + gap)
+  let height := if height < 0 then wrap16 (-height) else height
+  match moves? with
+  | none => ⟨ascender, descender, height - ascender + descender⟩
+  | some (up, down, apart) =>
+    let gap := wrap16 (height - ascender + descender)
+    let (ascender, descender) := (wrap16 (ascender + up), wrap16 (descender + down))
+    ⟨ascender, descender, wrap16 (ascender - descender + gap + apart) - ascender + descender⟩
 
 /-- The lines of a font by a choice. `hasc`, `hdsc` and `hlgp` are the tags of the typographic metrics, and `hcla` and `hcld` those of the ones for Windows (`mvar#value-tags`): nothing changes what
-`hhea` says. The libraries add the first three to whatever they took. `flag` is bit 7 of `fsSelection`, and `version` that of the table: before version 4 the bit says nothing (`os2#fsselection:14`),
-but the libraries look at it all the same. -/
-def lines (choice : LineChoice) (hhea? : Option (Int × Int × Int)) (typo? : Option (Int × Int × Int)) (win? : Option (Nat × Nat)) (version : Nat) (flag : Bool)
+`hhea` says. The libraries add the first three to whatever they took, FreeType and skrifa as whole numbers. `flag` is bit 7 of `fsSelection`, and `version` that of the table: before version 4 the bit says
+nothing (`os2#fsselection:14`), but the libraries look at it all the same. -/
+def lines (choice : LineChoice) (unitsPerEm : Nat) (hhea? : Option (Int × Int × Int)) (typo? : Option (Int × Int × Int)) (win? : Option (Nat × Nat)) (version : Nat) (flag : Bool)
     (v? : Option ValueVariations) (instance_ : Array Int) : Read LineMetrics := do
+  let at_ (tag : String) (stored : Int) : Read Rat := match choice with
+    | .skrifa => wholeAt v? instance_ tag .skrifa stored
+    | _ => valueAt v? instance_ tag stored
   let varied (m : Int × Int × Int) : Read LineMetrics := do
-    return { ascender := ← valueAt v? instance_ "hasc" m.1, descender := ← valueAt v? instance_ "hdsc" m.2.1, gap := ← valueAt v? instance_ "hlgp" m.2.2 }
+    if choice = .freeType then
+      let moves? ← v?.mapM fun v => return (← wholeAt (some v) instance_ "hasc" .freeType 0, ← wholeAt (some v) instance_ "hdsc" .freeType 0, ← wholeAt (some v) instance_ "hlgp" .freeType 0)
+      return linesOfFreeType m.1 m.2.1 m.2.2 moves?
+    return { ascender := ← at_ "hasc" m.1, descender := ← at_ "hdsc" m.2.1, gap := ← at_ "hlgp" m.2.2 }
   let windows (above below : Nat) : Read LineMetrics := do
     if choice.isLibrary then varied (above, -below, 0)
     else return { ascender := ← valueAt v? instance_ "hcla" above, descender := -(← valueAt v? instance_ "hcld" below), gap := 0 }
@@ -78,13 +107,19 @@ def lines (choice : LineChoice) (hhea? : Option (Int × Int × Int)) (typo? : Op
       | none, some h => ofHhea h
       | none, none => pure ⟨0, 0, 0⟩
     return { m with gap := max 0 m.gap }
+  | .harfBuzz =>
+    let m ← match typo?.filter (fun _ => flag), hhea? with
+      | some typo, _ => varied typo
+      | none, some h => ofHhea h
+      | none, none => let above : Int := unitsPerEm * 4 / 5; pure ⟨above, above - unitsPerEm, 0⟩
+    return { m with ascender := m.ascender.abs, descender := -m.descender.abs }
   | .freeType | .skrifa =>
     let m ← match typo?.filter fun typo => flag || (!hhea?.any isThere && isThere typo), hhea?.filter isThere, win? with
       | some typo, _, _ => varied typo
       | none, some h, _ => ofHhea h
       | none, none, some (above, below) => windows above below
       | none, none, none => pure ⟨0, 0, 0⟩
-    return if choice = .skrifa then { m with ascender := m.ascender.abs, descender := -m.descender.abs } else m
+    return if choice = .freeType then m else { m with ascender := m.ascender.abs, descender := -m.descender.abs }
 
 /-- The box to which a line of glyphs is cut where something has to be (`os2#uswinascent:1`, `os2#uswindescent:1`): from this far above the
 baseline to this far below it. -/
@@ -206,12 +241,33 @@ def isThereInPclt (complement : List Int) (bit : Nat) : Bool :=
 
 end Metrics
 
+/-- Whether FreeType takes a font for one of bitmaps alone, for which it has no lines: one without outlines, or with `CBLC` or `CBDT`, whose outlines it ignores, and with a strike that has a size across and up. It
+looks for strikes in `CBLC`, or else in `EBLC`, or else in `sbix`, as many as the table has room for; those of the first two are none without a table of images. A table without a byte is none for it. -/
+def Font.hasBitmapsAlone (f : Font) : Read Bool := do
+  let own? (tag : String) : Read (Option Bytes) := return (← f.table? (.of tag)).filter (·.size ≠ 0)
+  let isThere (tags : List String) : Read Bool := tags.anyM fun tag => return (← own? tag).isSome
+  if (← isThere ["glyf", "CFF ", "CFF2"]) && !(← isThere ["CBLC", "CBDT"]) then return false
+  let sized (b : Bytes) (length : Nat) (sizeOf : Nat → Read (Nat × Nat)) : Read Bool := do
+    if b.size < 8 then return false
+    let count ← b.u32 4
+    if count ≥ 0x10000 then return false
+    (List.range (min count ((b.size - 8) / length))).anyM fun k => do let (x, y) ← sizeOf k; return x ≠ 0 && y ≠ 0
+  match (← own? "CBLC") <|> (← own? "EBLC"), ← own? "sbix" with
+  | some b, _ => return (← isThere ["CBDT", "EBDT"]) && (← sized b 48 fun k => return (← b.u8 (52 + 48 * k), ← b.u8 (53 + 48 * k)))
+  | none, some b => sized b 4 fun k => do
+    let at_ ← b.u32 (8 + 4 * k)
+    if at_ + 4 > b.size then return (0, 0)
+    let ppem ← b.u16 at_
+    return (ppem, ppem)
+  | none, none => return false
+
 /-- The lines of a font at an instance, as the pages choose among its metrics or as somebody else does. -/
 def Font.lineMetrics (f : Font) (instance_ : Array Int := #[]) (choice : Metrics.LineChoice := .openType) : Read Metrics.LineMetrics := do
+  if choice = .freeType then if ← f.hasBitmapsAlone then return ⟨0, 0, 0⟩
   let os2? ← f.os2?
   let hhea? ← if Rules.has f "hhea" then some <$> f.hhea else pure none
   let typo? := os2?.bind (·.typo?)
-  Metrics.lines choice (hhea?.map fun h => (h.ascender, h.descender, h.lineGap)) (typo?.map fun t => (t.sTypoAscender, t.sTypoDescender, t.sTypoLineGap))
+  Metrics.lines choice (← f.head).unitsPerEm (hhea?.map fun h => (h.ascender, h.descender, h.lineGap)) (typo?.map fun t => (t.sTypoAscender, t.sTypoDescender, t.sTypoLineGap))
     (typo?.map fun t => (t.usWinAscent, t.usWinDescent)) ((os2?.map (·.base.version)).getD 0) (os2?.any (·.base.fsSelection.testBit SelectionBit.USE_TYPO_METRICS))
     (← f.mvar?) instance_
 

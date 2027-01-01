@@ -29,7 +29,12 @@ def lines_of_a_font : Bool :=
   lines (file (threefold 0x40 (hhea := [0, 0, 0]))) == [windows, typo, typo] && lines (file (threefold 0x40 (hhea := [0, 0, 0]) (typo := [0, 0, 5]))) == [windows, some (0, 0, 5), windows] &&
   lines (file ((threefold 0x40).without "hhea")) == [windows, typo, typo] && lines (file ((threefold 0x40).without "OS/2")) == [hhea, hhea, hhea] &&
   lines (file (((threefold 0x40).without "OS/2").without "hhea")) == [some (0, 0, 0), some (0, 0, 0), some (0, 0, 0)] &&
-  lines (file (threefold 0x40 (hhea := [-810, 210, 90]))) (choices := [.freeType, .skrifa]) == [some (-810, 210, 90), hhea] &&
+  -- with the signs the other way round FreeType has -930 from line to line, which it makes 930
+  lines (file (threefold 0x40 (hhea := [-810, 210, 90]))) (choices := [.freeType, .skrifa, .harfBuzz]) == [some (-810, 210, 1950), hhea, hhea] &&
+  -- HarfBuzz takes what `hhea` says also where that is nothing, and the typographic ones by the bit or without `hhea` alone
+  (let of (own : Tables) := lines (file own) (choices := [.harfBuzz])
+   [of (threefold 0x40 (hhea := [0, 0, 7])), of (threefold 0xC0 (version := -1) (hhea := [0, 0, 7])), of ((threefold 0xC0).without "hhea"), of ((threefold 0x40).without "hhea"), of ((threefold 0x40).without "OS/2")] ==
+     [[some (0, 0, 7)], [typo], [typo], [some (800, -200, 0)], [hhea]]) &&
   -- a gap below 0 is one of 0 in CSS alone
   lines (file (threefold 0xC0 (typo := [750, -250, -20]))) == [some (750, -250, -20), some (750, -250, 0), some (750, -250, -20)] && (⟨750, -250, 100⟩ : Metrics.LineMetrics).spacing == 1100
 
@@ -46,6 +51,36 @@ def values_that_vary : Bool :=
   (do let f ← Font.ofFile (varyingWith "MVAR" (mvar ["hcla"])); Metrics.clipping 900 300 (← f.mvar?) #[0x4000] : Read _).toOption == some (910, 300)
 
 #guard values_that_vary
+
+/-- spec 064 FR14: the libraries add whole numbers for an instance, FreeType in 16 bits: 32,760 and 10 are -32,766, and then the gap is counted from what it had before. An eighth of the way to the end `MVAR` adds 1.25. -/
+def lines_of_libraries : Bool :=
+  let font (ascender : Int) : ByteArray := file ((((varying.put "OS/2" (os2 (selection := 0x40) (typo := [750, -250, 100, 900, 300]))).put "hhea" (line (lines := [ascender, -100, 50])))).put "MVAR" (mvar ["hasc"]))
+  let of (ascender place : Int) := lines (font ascender) #[place] [.freeType, .skrifa, .harfBuzz]
+  of 32760 0x4000 == [some (-32766, -100, 65302), some (32770, -100, 50), some (32770, -100, 50)] && of 32760 0 == [some (32760, -100, -234), some (32760, -100, 50), some (32760, -100, 50)] &&
+  of 700 0x800 == [some (701, -100, 50), some (701, -100, 50), some (2805 / 4, -100, 50)] && of 700 (-0x4000) == [some (700, -100, 50), some (700, -100, 50), some (700, -100, 50)] &&
+  Metrics.linesOfFreeType 700 (-100) 50 none == ⟨700, -100, 50⟩ && Metrics.linesOfFreeType 700 (-100) 50 (some (1, 2, 3)) == ⟨701, -98, 53⟩ &&
+  -- what is below 0 is made a number above 0 once, and not for an instance
+  Metrics.linesOfFreeType (-700) 100 50 none == ⟨-700, 100, 1550⟩ && Metrics.linesOfFreeType (-700) 100 50 (some (-1000, 0, 0)) == ⟨-1700, 100, 1550⟩ && Metrics.linesOfFreeType 0 0 (-50) none == ⟨0, 0, 50⟩
+
+/-- spec 064 FR14: FreeType has no lines for a font of bitmaps alone: one without outlines, or with those of color, whose outlines it does not look at. A strike without a size is none, one that the table has no room for is not
+there, and neither is a table without a byte. -/
+def fonts_of_bitmaps_alone : Bool :=
+  let strike (ppem : UInt8) : List UInt8 := List.replicate 44 0 ++ [ppem, ppem, 1, 1]
+  let places (version : Int) (strikes : List (List UInt8)) : List UInt8 := words [version, 0] ++ long strikes.length ++ strikes.flatten
+  let bare := (plain.without "glyf").without "loca"
+  let of (own : Tables) : Option Bool := (do (← Font.ofFile (file own)).hasBitmapsAlone : Read _).toOption
+  of (bare ++ [("EBLC", places 2 [strike 10]), ("EBDT", words [2, 0])]) == some true && of (plain ++ [("EBLC", places 2 [strike 10]), ("EBDT", words [2, 0])]) == some false &&
+  of (plain ++ [("CBLC", places 3 [strike 10]), ("CBDT", words [3, 0])]) == some true && of (plain ++ [("CBLC", places 3 [strike 0]), ("CBDT", words [3, 0])]) == some false && of (plain ++ [("CBLC", places 3 [strike 0, strike 9]), ("CBDT", words [3, 0])]) == some true &&
+  of (bare ++ [("EBLC", places 2 [strike 10])]) == some false && of bare == some false && of plain == some false && of (plain ++ [("CBLC", []), ("EBLC", places 2 [strike 10]), ("EBDT", words [2, 0])]) == some false &&
+  of (bare ++ [("glyf", []), ("EBLC", (places 2 [strike 10]).take 55), ("EBDT", words [2, 0])]) == some false && of (bare ++ [("glyf", []), ("EBLC", words [2, 0, 0, 9] ++ strike 10), ("EBDT", words [2, 0])]) == some true &&
+  (let pictures (sizes : List Int) (flags : Int := 1) : List UInt8 := words [1, flags] ++ long sizes.length ++ (List.range sizes.length).flatMap (fun k => long (8 + 4 * sizes.length + 4 * k)) ++ sizes.flatMap fun n => words [n, 72]
+   of (bare ++ [("sbix", pictures [20])]) == some true && of (plain ++ [("sbix", pictures [20])]) == some false && of (bare ++ [("sbix", pictures [0])]) == some false && of (bare ++ [("sbix", (pictures [20]).take 14)]) == some false &&
+   -- a strike of `EBLC` comes before those of `sbix`
+   of (bare ++ [("EBLC", places 2 [strike 0]), ("EBDT", words [2, 0]), ("sbix", pictures [20])]) == some false) &&
+  lines (file (bare ++ [("EBLC", places 2 [strike 10]), ("EBDT", words [2, 0])])) == [some (800, -200, 90), some (800, -200, 90), some (0, 0, 0)]
+
+#guard lines_of_libraries
+#guard fonts_of_bitmaps_alone
 
 /-- spec 064 FR3: the default place is a named instance also where no record has it, with the names of the font itself, and one name for PostScript can be missing. Its style is the typographic
 subfamily, name 17, and name 2 only in a font without that (`name/Name IDs`, 17). -/

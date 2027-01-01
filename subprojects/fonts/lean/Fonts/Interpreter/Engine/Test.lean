@@ -1,5 +1,6 @@
 import Fonts.Interpreter.Engine.Fit
 import Fonts.Interpreter.Test
+import Fonts.Rules.Test
 
 /-!
 # Tests of the instructions as engines do them
@@ -15,11 +16,11 @@ def byEngine (numbers : Fonts.Rounding) (env : Env) (code : List UInt8) : Option
   | (none, m) => some (behind m)
   | (some _, _) => none
 
-set_option maxRecDepth 20000 in
 /-- spec 064 FR4: both engines do what the pages say in the cases of `Fonts.TrueType.Test`, but for `SDPVTL`, whose vector can be a step beside, `SHZ`, and `DEBUG` in FreeType. -/
-theorem cases_of_the_pages :
-    cases.all (fun (i, env, code, left) => [.SDPVTL, .SHZ].contains i || (i = .DEBUG || byEngine .freeType env code = some left) && byEngine .skrifa env code = some left) = true := by
-  decide +kernel
+def cases_of_the_pages : Bool :=
+  cases.all fun (i, env, code, left) => [.SDPVTL, .SHZ].contains i || (i = .DEBUG || byEngine .freeType env code = some left) && byEngine .skrifa env code = some left
+
+#guard cases_of_the_pages
 
 /-- spec 064 FR4: what skrifa counts besides for one program, each instruction that it goes over in a test, with the `ELSE` or `EIF` at the end of them and not with the numbers behind one. -/
 def instructions_that_are_passed_over : Bool :=
@@ -105,25 +106,27 @@ theorem font_programs_of_engines :
   decide +kernel
 
 /-- spec 064 FR4: a glyph whose program cannot go on keeps what it has done by then, while one of the pages is a fault; a control value program that cannot go on leaves no glyph. -/
-theorem broken_programs_of_engines :
-    -- MDAP[1] of point 1, then a code that no instruction has
-    let broken := fontOf [] [] [0xB0, 1, 0x2F, 0x28]
-    let options : FitOptions := { ppemX := 21, ppemY := 21 }
-    let places (numbers : Fonts.Rounding) := (fitted numbers broken options).map (·.1.zone.current.toList.take 3)
-    places .freeType = some [(0, 0), (704, 0), (0, 1344)] ∧ places .skrifa = places .freeType ∧ ((hinted broken options).toOption.bind fun h => (h.fit 1).toOption).isNone = true ∧
-    [Fonts.Rounding.freeType, .skrifa].all (fun numbers => (fitted numbers (fontOf [] [0x28] []) options).isNone) = true := by
-  decide +kernel
+def broken_programs_of_engines : Bool :=
+  -- MDAP[1] of point 1, then a code that no instruction has
+  let broken := fontOf [] [] [0xB0, 1, 0x2F, 0x28]
+  let options : FitOptions := { ppemX := 21, ppemY := 21 }
+  let places (numbers : Fonts.Rounding) := (fitted numbers broken options).map (·.1.zone.current.toList.take 3)
+  places .freeType == some [(0, 0), (704, 0), (0, 1344)] && places .skrifa == places .freeType && ((hinted broken options).toOption.bind fun h => (h.fit 1).toOption).isNone &&
+  [Fonts.Rounding.freeType, .skrifa].all fun numbers => (fitted numbers (fontOf [] [0x28] []) options).isNone
+
+#guard broken_programs_of_engines
 
 /-- spec 064 FR4: an advance has whole pixels before the program of a glyph and behind it; what the program does with it counts for nothing in an old font with ClearType. -/
-theorem advances_of_engines :
-    -- 40 units are 13 1/8 pixels; the glyph moves the point of its advance by 70/64
-    let move : List UInt8 := [0xB1, 4, 70, 0x38]
-    let width (numbers : Fonts.Rounding) (control glyph : List UInt8) (rendering : Rendering) : Option Rat :=
-      (fitted numbers (fontOf [] control glyph) { ppemX := 21, ppemY := 21, rendering }).map (·.1.advances.1)
-    let grays : Rendering := { version := 40, isClearType := true, isGrayClearType := true }
-    [Fonts.Rounding.freeType, .skrifa].all (fun numbers =>
-      width numbers [] [] {} = some 13 ∧ width numbers [] move {} = some 14 ∧ width numbers [] move grays = some 13 ∧ width numbers [0xB1, 4, 3, 0x8E] move grays = some 14) = true := by
-  decide +kernel
+def advances_of_engines : Bool :=
+  -- 40 units are 13 1/8 pixels; the glyph moves the point of its advance by 70/64
+  let move : List UInt8 := [0xB1, 4, 70, 0x38]
+  let width (numbers : Fonts.Rounding) (control glyph : List UInt8) (rendering : Rendering) : Option Rat :=
+    (fitted numbers (fontOf [] control glyph) { ppemX := 21, ppemY := 21, rendering }).map (·.1.advances.1)
+  let grays : Rendering := { version := 40, isClearType := true, isGrayClearType := true }
+  [Fonts.Rounding.freeType, .skrifa].all fun numbers =>
+    [width numbers [] [] {}, width numbers [] move {}, width numbers [] move grays, width numbers [0xB1, 4, 3, 0x8E] move grays] == [some 13, some 14, some 13, some 14]
+
+#guard advances_of_engines
 
 /-- spec 064 FR4: a glyph begins at its left side, which both engines take from the place of each point: with 64 bits in FreeType, and in skrifa with 32, so that a point that is too far from it comes out on the other side. -/
 def far_sides_of_engines : Bool :=
@@ -156,6 +159,25 @@ def tables_of_a_size : Bool :=
     without 5 == some [(false, true), (true, true)] && without 0 == some [(true, false), (true, false)]
 
 #guard tables_of_a_size
+
+/-- spec 064 FR3, FR4: where the top of a glyph is in a font without vertical metrics, which its program puts point 0 at: at the typographic ascender in both engines. FreeType has 16 bits for how far that is from the box of the
+glyph, and for the ascender of an instance, to which `MVAR` adds 10 at the end of the axis and 1.25, as a whole number, an eighth of the way there. -/
+def tops_of_engines : Bool :=
+  open FileTest in
+  let program : List UInt8 := [0x00, 0xB1, 0, 5, 0x46, 0x48]
+  let glyph (yMax : Int) : List UInt8 := words [1, 0, yMax - 64, 32, yMax, 2, program.length] ++ program ++ [1, 0x11, 1] ++ words [0, 32, -32] ++ words [yMax - 64, 0, 64]
+  let font (ascender yMax : Int) : ByteArray :=
+    let glyph := glyph yMax ++ [0]
+    fontFile 0x00010000 [("MVAR", Rules.Test.mvar ["hasc"]), ("OS/2", Rules.Test.os2 (typo := [ascender, -200, 90, 800, 200])), ("fvar", Rules.Test.fvar), ("glyf", glyph), ("head", headTable 64 100), ("hhea", metricsHeader 1),
+      ("hmtx", words [40, 0, 0]), ("loca", words [0, 0, glyph.length / 2]), ("maxp", words [1, 0, 2, 20, 4, 20, 4, 2, 4, 4, 4, 0, 16, 0, 2, 2])]
+  let top (numbers : Fonts.Rounding) (ascender yMax place : Int) : Option Int := (do
+    let some h ← Fitter.of? (← Font.ofFile (font ascender yMax)) #[place] numbers { ppemX := 64, ppemY := 64 } | throw "no outlines"
+    return ((← h.fit 1).1.zone.current[0]!).2 : Read _).toOption
+  let of (ascender yMax place : Int) := [top .freeType ascender yMax place, top .skrifa ascender yMax place]
+  of 800 64 0 == [some 51200, some 51200] && of 800 64 0x4000 == [some 51840, some 51200] && of 800 64 0x800 == [some 51264, some 51200] &&
+    of 32000 (-2000) 0 == [some (-2146304), some 2048000] && of (-32000) 2000 0 == [some 2146304, some (-2048000)] && of 32760 64 0x4000 == [some 2097280, some 2096640]
+
+#guard tops_of_engines
 
 /-- spec 064 FR4: the points of the twilight zone stay from one glyph to the next in FreeType, and begin again in skrifa. -/
 theorem twilight_points_of_engines :

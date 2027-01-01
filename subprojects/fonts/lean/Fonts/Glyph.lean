@@ -51,8 +51,9 @@ def Font.lineOfEngine (f : Font) (instance_ : Coordinates) (rounding : Rounding)
   let isFreeType : Bool := rounding = .freeType
   let typo? := (f.os2?).toOption.join.bind (·.typo?)
   let moves? : Option ValueVariations := if isFreeType then (f.mvar?).toOption.join else none
+  -- a field of 16 bits, and a whole number that is added to it
   let moved (tag : String) (value : Int) : Read Int := match moves? with
-    | some v => return value + ((← v.delta (.of tag) instance_) + 1 / 2).floor
+    | some v => return wrap16 (value + ((← v.delta (.of tag) instance_ mostBits rounding) + 1 / 2).floor)
     | none => return value
   let (top, bottom) ← match typo? with
     | some t => pure (← moved "hasc" t.sTypoAscender, ← moved "hdsc" t.sTypoDescender)

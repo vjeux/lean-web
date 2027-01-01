@@ -86,8 +86,7 @@ def run (i : Instruction) (flags : Nat) : Run Unit := do
   | .SPVFS | .SFVFS =>
     let y ← pop
     let x ← pop
-    let low (v : Int) : Int := (v + 0x8000) % 0x10000 - 0x8000
-    let v := (low x, low y)
+    let v := (wrap16 x, wrap16 y)
     -- one without a length leaves the vector
     if i = .SPVFS then setVectors (some (if v = (0, 0) then g.projection else unit v)) none else setVectors none (some (if v = (0, 0) then g.freedom else unit v))
   -- reference points and zones

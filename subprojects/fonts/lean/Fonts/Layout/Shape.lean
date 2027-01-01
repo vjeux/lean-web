@@ -370,7 +370,7 @@ def verticalOriginOf (f : Font) (outlines? : Option Outlines) (instance_ : Coord
       | none => pure 0
     return verticalOrigin false (some (t.defaultVertOriginY, own)) glyph 0 0 + changed
   | none =>
-    let lines ← f.lineMetrics instance_ .freeType
+    let lines ← f.lineMetrics instance_ .harfBuzz
     match boxOf? outlines? glyph, vertical?, outlines? with
     -- in an instance the origin is the phantom point above the glyph, which varies with its outline
     | some _, some _, some (.trueType s) => return ((← s.glyph Fonts.mostNesting [] glyph Fonts.mostWork).1.phantoms[2]!).2
@@ -611,7 +611,7 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
   let vertical? ← if isVertical then f.verticalMetrics? else pure none
   let metrics ← f.horizontalMetrics
   -- a font without heights has one for all glyphs: that of its lines
-  let height ← if isVertical && vertical?.isNone then (do let l ← f.lineMetrics instance_ .freeType; pure (l.ascender - l.descender)) else pure 0
+  let height ← if isVertical && vertical?.isNone then (do let l ← f.lineMetrics instance_ .harfBuzz; pure (l.ascender - l.descender)) else pure 0
   let variations? ← if isVertical then f.vvar? else f.hvar?
   let outlines? := (f.outlines instance_).toOption
   let widthOf (glyph : Nat) : Read Rat :=

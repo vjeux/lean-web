@@ -82,8 +82,8 @@ def metrics_of_a_font : Bool :=
   let unmarked := file (plain.put "OS/2" (os2 (selection := 0x40) (typo := [750, -250, 100, 900, 300])))
   let lined (choice : List (String × Json)) (lines : String) : Bool := ((of unmarked choice).splitOn s!"\"lines\":{lines}").length = 2
   lined [] "[[900,1],[-300,1],[0,1],[1200,1]]" && lined [("choice", .str "OpenType")] "[[900,1],[-300,1],[0,1],[1200,1]]" && lined [("choice", .str "CSS")] "[[750,1],[-250,1],[100,1],[1100,1]]" &&
-  lined [("choice", .str "FreeType")] "[[800,1],[-200,1],[90,1],[1090,1]]" && lined [("choice", .str "skrifa")] "[[800,1],[-200,1],[90,1],[1090,1]]" &&
-  of unmarked [("choice", .str "nobody")] == "lines are chosen as by OpenType, CSS, FreeType or skrifa"
+  ["FreeType", "skrifa", "HarfBuzz"].all (fun who => lined [("choice", .str who)] "[[800,1],[-200,1],[90,1],[1090,1]]") &&
+  of unmarked [("choice", .str "nobody")] == "lines are chosen as by OpenType, CSS, FreeType, skrifa or HarfBuzz"
 
 #guard metrics_of_a_font
 
