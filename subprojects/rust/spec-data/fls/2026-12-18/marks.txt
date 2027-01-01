@@ -1,0 +1,374 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+lexical-elements.fls_pqwpf87b84tr/1 Rust.Syntax.readFile
+  The text of a Rust program consists of modules organized into source
+lexical-elements.fls_pqwpf87b84tr/2 Rust.Lexer.charactersOf, Rust.Lexer.pieces
+  The text of a source file is a sequence of lexical elements, each
+lexical-elements.fls_itcth8292ud6/1 Rust.Lexer.charactersOf
+  The program text of a Rust program is written using the Unicode character
+lexical-elements.fls_vfx8byq5zo8t/1 reader
+  A character is defined by this document for each cell in the coding space
+lexical-elements.fls_pvslhm3chtlb/1 head
+  A whitespace character is one of the following characters:
+lexical-elements.fls_a5ec9cpn4sc8/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x09 (horizontal tabulation)
+lexical-elements.fls_dgyrj49y3c7c/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x0A (new line)
+lexical-elements.fls_5ocmngyur7by/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x0B (vertical tabulation)
+lexical-elements.fls_1aj0rgi9kpib/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x0C (form feed)
+lexical-elements.fls_bfzdxsbq2c2q/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x0D (carriage return)
+lexical-elements.fls_vw0kq2y1o63m/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x20 (space)
+lexical-elements.fls_ao296bmamwzh/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x85 (next line)
+lexical-elements.fls_6kymhq7embdh/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x200E (left-to-right mark)
+lexical-elements.fls_8mxmrxvhn3by/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x200F (right-to-left mark)
+lexical-elements.fls_bc6D1ATvmJJr/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x2028 (line separator)
+lexical-elements.fls_zfs15iel08y0/1 Rust.Grammar.Reference.Name.WHITESPACE
+  * 0x2029 (paragraph separator)
+lexical-elements.fls_7eifv4ksunu1/1 Rust.Lexer.piece
+  A whitespace string is a string that consists of one or more whitespace
+lexical-elements.fls_PIDKEm8GiLNL/1 Rust.Grammar.Reference.Name.ASCII
+  An `AsciiCharacter` is any Unicode character in the range 0x00 - 0x7F,
+lexical-elements.fls_2brw13n9ldgy/1 Rust.Lexer.charactersOf
+  The coded representation of a character is tool-defined.
+lexical-elements.fls_d4nvxsvxj537/1 Rust.Lexer.pieces
+  The text of a source file is a sequence of separate lexical elements.
+lexical-elements.fls_d4nvxsvxj537/2 Rust.Lexer.tokensOf, Rust.Lexer.tokenOf
+  The meaning of a program depends only on the particular sequence of
+lexical-elements.fls_a1zylpqha73x/1 reader
+  A lexical element is the most basic syntactic element in program text.
+lexical-elements.fls_jy6wifn5r2bu/1 Rust.Lexer.normalized
+  The text of a source file is divided into lines.
+lexical-elements.fls_efdfq9nhpmp5/1 reader
+  A line is a sequence of zero or more characters followed by an end of
+lexical-elements.fls_go25sisi5fdp/1 Rust.Lexer.normalized
+  The representation of an end of line is tool-defined.
+lexical-elements.fls_a6t53o8h1vdk/1 Rust.Lexer.piece
+  A separator is a character or a string that separates adjacent lexical
+lexical-elements.fls_a6t53o8h1vdk/2 Rust.Lexer.piece
+  A whitespace string is a separator.
+lexical-elements.fls_8fv63w6f4udl/1 Rust.Grammar.Reference.Name.PUNCTUATION
+  A simple punctuator is one of the following special characters:
+lexical-elements.fls_es0tz1q9cmoo/1 Rust.Grammar.Reference.Name.PUNCTUATION
+  A compound punctuator is one of the following two or more adjacent
+lexical-elements.fls_vm86olkeecer/1 Rust.Syntax.broken; issue rust-two-signs-in-one
+  The following compound punctuators are flexible compound punctuators.
+lexical-elements.fls_5zxdgxy8tjrq/1 Rust.Syntax.broken; issue rust-two-signs-in-one
+  A flexible compound punctuator may be treated as a single compound
+lexical-elements.fls_x89vkq9rwlyt/1 Rust.Grammar.Reference.Name.PUNCTUATION
+  Each of the special characters listed for single character punctuator is
+lexical-elements.fls_bo3xh8r60ji1/1 head
+  The following names are used when referring to punctuators:
+lexical-elements.fls_sslkjuxjnteu/1 reader
+  punctuator | name
+lexical-elements.fls_9g1godm0jp0z/1 reader
+  `+` | Plus
+lexical-elements.fls_6oith9q0soot/1 reader
+  `-` | Minus
+lexical-elements.fls_1dledwdc8fa6/1 reader
+  `*` | Star
+lexical-elements.fls_lunw7ucj5ius/1 reader
+  `/` | Slash
+lexical-elements.fls_a4oiuhz95uiv/1 reader
+  `%` | Percent
+lexical-elements.fls_137x9s6guj6h/1 reader
+  `^` | Caret
+lexical-elements.fls_y0wdb09cpp1w/1 reader
+  `!` | Not
+lexical-elements.fls_48b7mepiuupz/1 reader
+  `&` | And
+lexical-elements.fls_g9h9bsvrsmk1/1 reader
+  `|` | Or
+lexical-elements.fls_fxne2xd0zzzo/1 reader
+  `&&` | And and, lazy boolean and
+lexical-elements.fls_il7zv5x3aw0q/1 reader
+  `||` | Or or, lazy boolean or
+lexical-elements.fls_ovcs1qm86ss9/1 reader
+  `<<` | Shift left
+lexical-elements.fls_wmhlvjm0b0j9/1 reader
+  `>>` | Shift right
+lexical-elements.fls_gg42klb2gn9v/1 reader
+  `+=` | Plus equals
+lexical-elements.fls_icahptg5enj4/1 reader
+  `-=` | Minus equals
+lexical-elements.fls_baawlxoi7yd4/1 reader
+  `*=` | Star equals
+lexical-elements.fls_m7gt3wfbtm81/1 reader
+  `/=` | Slash equals
+lexical-elements.fls_6ewl7gn3sjm2/1 reader
+  `%=` | Percent equals
+lexical-elements.fls_nb8q6oq8txv3/1 reader
+  `^=` | Caret equals
+lexical-elements.fls_4nnky9ansr9j/1 reader
+  `&=` | And equals
+lexical-elements.fls_h1gvudehmnn9/1 reader
+  `|=` | Or equals
+lexical-elements.fls_6yj1c3lh691s/1 reader
+  `<<=` | Shift left equals
+lexical-elements.fls_2d3oo9nou9vv/1 reader
+  `>>=` | Shift right equals
+lexical-elements.fls_st2vhcy14ud9/1 reader
+  `=` | Equals
+lexical-elements.fls_9gdyw71dl25/1 reader
+  `==` | Equals equals, logical equality
+lexical-elements.fls_sp8ufz28l9w3/1 reader
+  `!=` | Not equals
+lexical-elements.fls_7kdr8biodxvz/1 reader
+  `>` | Greater than
+lexical-elements.fls_pf92l9bkte2u/1 reader
+  `<` | Less than
+lexical-elements.fls_ui40thspgyav/1 reader
+  `>=` | Greater than equals, greater than or equal to
+lexical-elements.fls_h33qzachmimc/1 reader
+  `<=` | Less than equals, less than or equal to
+lexical-elements.fls_13ud1clgdnyv/1 reader
+  `@` | At
+lexical-elements.fls_7fosi8l2ktz2/1 reader
+  `_` | Underscore
+lexical-elements.fls_9qitp6r75ia6/1 reader
+  `.` | Dot
+lexical-elements.fls_g0umao9roi2l/1 reader
+  `..` | Dot dot, exclusive range
+lexical-elements.fls_lamrpdpko48/1 reader
+  `...` | Dot dot dot, ellipsis
+lexical-elements.fls_s4lte9onbmqb/1 reader
+  `..=` | Dot dot equals, inclusive range
+lexical-elements.fls_ywc297y8s0dt/1 reader
+  `,` | Comma
+lexical-elements.fls_ijb0fws4gshu/1 reader
+  `;` | Semicolon
+lexical-elements.fls_c25ur4xwbpk0/1 reader
+  `:` | Colon
+lexical-elements.fls_9dd9479zzq30/1 reader
+  `::` | Colon colon, path separator
+lexical-elements.fls_kwsu9d3ppv3f/1 reader
+  `->` | Right arrow
+lexical-elements.fls_oh62j9unw4mg/1 reader
+  `=>` | Fat arrow, Hashrocket
+lexical-elements.fls_g0tltt8qmbum/1 reader
+  `#` | Pound
+lexical-elements.fls_ounkw8b8tk4f/1 reader
+  `$` | Dollar sign
+lexical-elements.fls_8ywv8gftsfr1/1 reader
+  `?` | Question mark
+lexical-elements.fls_2NsO0ukGQ8Zx/1 reader
+  `~` | Tilde
+lexical-elements.fls_hsn6zc29ifyx/1 reader
+  `{` | Left curly brace
+lexical-elements.fls_o3amqe3ca82d/1 reader
+  `}` | Right curly brace
+lexical-elements.fls_lkevfpj7sqd3/1 reader
+  `[` | Left square bracket
+lexical-elements.fls_ff05ge2189z/1 reader
+  `]` | Right square bracket
+lexical-elements.fls_nplkudde6oxf/1 reader
+  `(` | Left parenthesis
+lexical-elements.fls_qwnrklmbz0b/1 reader
+  `)` | Right parenthesis
+lexical-elements.fls_ls7ymvgd5kfa/1 Rust.Lexer.ruleOfReserved, Rust.Grammar.Reference.Name.RAW_IDENTIFIER
+  A `RawIdentifierKeyword` is any keyword in category `Keyword`, except
+lexical-elements.fls_aqj9aguczgqs/1 Rust.Lexer.characters
+  `XID_Start` and `XID_Continue` are defined in Unicode Standard Annex #31.
+lexical-elements.fls_xsdmun5uqy4c/1 reader
+  An identifier is a lexical element that refers to a name.
+lexical-elements.fls_ktnf6zkrdy45/1 Rust.Syntax.namesOfText
+  A pure identifier is an identifier that does not include weak keywords.
+lexical-elements.fls_jpecw46eh061/1 Rust.Lexer.identifiers, Rust.Lexer.characters
+  A pure identifier shall follow the specification in Unicode Standard
+lexical-elements.fls_lwcflgezgs5z/1 Rust.Grammar.Reference.Name.IDENTIFIER_OR_KEYWORD
+  * `Start` = `XID_Start`, plus character 0x5F (low line).
+lexical-elements.fls_uts0hywaw1rq/1 Rust.Lexer.characters
+  * `Continue` = `XID_Continue`
+lexical-elements.fls_lju1avcn0pfd/1 Rust.Grammar.Reference.Name.IDENTIFIER_OR_KEYWORD
+  * `Medial` = empty
+lexical-elements.fls_cs6cbw625np1/1 Rust.Lexer.characters; issue rust-lexical-differences
+  Characters 0x200C (zero width non-joiner) and 0x200D (zero width joiner)
+lexical-elements.fls_vde7gev5rz4q/1 Rust.Lexer.Token.name
+  Identifiers are normalized using Normalization Form C as defined in
+lexical-elements.fls_j9yh8j8jgdeu/1 Rust.Lexer.Token.name
+  Two identifiers are considered the same if they consist of the same
+lexical-elements.fls_s76un78zyd0j/1 Rust.Syntax.literalOf
+  A literal is a fixed value in program text.
+lexical-elements.fls_3hpzf12h60u4/1 Rust.Grammar.Reference.Name.ASCII_FOR_CHAR
+  A `ByteCharacter` is any character in category `AsciiCharacter` except
+lexical-elements.fls_q0qwr83frszx/1 Rust.Syntax.literalOf
+  A byte literal is a literal that denotes a fixed byte value.
+lexical-elements.fls_fggytrv5jvw0/1 Rust.Syntax.literalOf
+  The type of a byte literal is `u8`.
+lexical-elements.fls_t63zfv5JdUhj/1 Rust.Grammar.Reference.Name.BYTE_STRING_LITERAL
+  A byte string literal is a literal that consists of multiple
+lexical-elements.fls_Xd6LnfzMb7t7/1 Rust.Lexer.normalized
+  The character sequence 0x0D 0x0A (carriage return, new line) is replaced
+lexical-elements.fls_3dcqhuosqb84/1 Rust.Grammar.Reference.Name.ASCII_FOR_STRING
+  A `SimpleByteStringCharacter` is any character in category
+lexical-elements.fls_moe3zfx39ox2/1 Rust.Grammar.Reference.Name.BYTE_STRING_LITERAL
+  A simple byte string literal is a byte string literal that consists of
+lexical-elements.fls_vffxb6arj9jf/1 Rust.Syntax.literalOf, Rust.Syntax.LiteralType
+  The type of a simple byte string literal of size `N` is `&'static [u8;
+lexical-elements.fls_yyw7nv651580/1 Rust.Lexer.Token.literal?
+  A raw byte string literal is a simple byte string literal that does not
+lexical-elements.fls_5ybq0euwya42/1 Rust.Syntax.literalOf, Rust.Syntax.LiteralType
+  The type of a raw byte string literal of size `N` is `&'static [u8; N]`.
+lexical-elements.fls_VKCW830CzhhN/1 Rust.Syntax.literalOf
+  A c string literal is a literal that consists of multiple characters with
+lexical-elements.fls_XJprzaEn82Xs/1 Rust.Lexer.normalized
+  The character sequence 0x0D 0x0A (carriage return, new line) is replaced
+lexical-elements.fls_fnwQHo7twAom/1 Rust.Grammar.Reference.Name.C_STRING_LITERAL
+  A simple c string literal is any Unicode character except characters 0x0D
+lexical-elements.fls_nPI7j0siGP8G/1 Rust.Grammar.Reference.Name.C_STRING_LITERAL
+  A simple c string literal is a c string literal where the characters are
+lexical-elements.fls_Ae7LM4Wg0NA7/1 Rust.Syntax.LiteralType
+  The type of a simple string literal is `&'static core::ffi::CStr`.
+lexical-elements.fls_gLrei65i8Uzq/1 Rust.Lexer.Token.literal?
+  A raw c string literal is a simple c string literal that does not
+lexical-elements.fls_9nJHsg9dCi66/1 Rust.Syntax.LiteralType
+  The type of a simple string literal is `&'static core::ffi::CStr`.
+lexical-elements.fls_fqpqnku27v99/1 Rust.Syntax.literalOf
+  A numeric literal is a literal that denotes a number.
+lexical-elements.fls_vkk2krfn93ry/1 Rust.Syntax.literalOf
+  An integer literal is a numeric literal that denotes a whole number.
+lexical-elements.fls_nxqncu5yq4eu/1 Rust.Lexer.radixOf
+  A binary literal is an integer literal in base 2.
+lexical-elements.fls_rn8xfd66yvst/1 Rust.Lexer.radixOf
+  A decimal literal is an integer literal in base 10.
+lexical-elements.fls_2268lchxkzjp/1 Rust.Lexer.radixOf
+  A hexadecimal literal is an integer literal in base 16.
+lexical-elements.fls_4v7awnutbpoe/1 Rust.Lexer.radixOf
+  An octal literal is an integer literal in base 8.
+lexical-elements.fls_f1e29aj0sqvl/1 Rust.Syntax.integerKinds
+  An integer suffix is a component of an integer literal that specifies an
+lexical-elements.fls_u83mffscqm6/1 Rust.Syntax.literalOf
+  A suffixed integer is an integer literal with an integer suffix.
+lexical-elements.fls_g10nuv14q4jn/1 Rust.Syntax.literalOf
+  An unsuffixed integer is an integer literal without an integer suffix.
+lexical-elements.fls_hpkkvuj1z1ez/1 head
+  The type of a suffixed integer is determined by its integer suffix as
+lexical-elements.fls_7yq2fep848ky/1 Rust.Syntax.integerKinds
+  * Suffix `i8` specifies type `i8`.
+lexical-elements.fls_bzm8lwq3qlat/1 Rust.Syntax.integerKinds
+  * Suffix `i16` specifies type `i16`.
+lexical-elements.fls_l4cx36brc1r5/1 Rust.Syntax.integerKinds
+  * Suffix `i32` specifies type `i32`.
+lexical-elements.fls_wthchinwx996/1 Rust.Syntax.integerKinds
+  * Suffix `i64` specifies type `i64`.
+lexical-elements.fls_7uoaet2pm3am/1 Rust.Syntax.integerKinds
+  * Suffix `i128` specifies type `i128`.
+lexical-elements.fls_p4rw583o2qbi/1 Rust.Syntax.integerKinds
+  * Suffix `isize` specifies type `isize`.
+lexical-elements.fls_xrv4q56lmoo3/1 Rust.Syntax.integerKinds
+  * Suffix `u8` specifies type `u8`.
+lexical-elements.fls_66e3q5um6cwc/1 Rust.Syntax.integerKinds
+  * Suffix `u16` specifies type `u16`.
+lexical-elements.fls_5asyk66y7c9d/1 Rust.Syntax.integerKinds
+  * Suffix `u32` specifies type `u32`.
+lexical-elements.fls_76fifqjka0lx/1 Rust.Syntax.integerKinds
+  * Suffix `u64` specifies type `u64`.
+lexical-elements.fls_fsaimo419gf0/1 Rust.Syntax.integerKinds
+  * Suffix `u128` specifies type `u128`.
+lexical-elements.fls_hvzacbu7yiwc/1 Rust.Syntax.integerKinds
+  * Suffix `usize` specifies type `usize`.
+lexical-elements.fls_rzi7oeqokd6e/1 Rust.Syntax.literalOf
+  A float literal is a numeric literal that denotes a fractional number.
+lexical-elements.fls_2ru1zyrykd37/1 Rust.Syntax.floatKinds
+  A float suffix is a component of a float literal that specifies an
+lexical-elements.fls_21mhnhplzam7/1 Rust.Syntax.literalOf
+  A suffixed float is a float literal with a float suffix.
+lexical-elements.fls_drqh80k0sfkb/1 Rust.Syntax.literalOf
+  An unsuffixed float is a float literal without a float suffix.
+lexical-elements.fls_cbs7j9pjpusw/1 head
+  The type of a suffixed float is determined by the float suffix as
+lexical-elements.fls_b9w7teaw1f8f/1 Rust.Syntax.floatKinds
+  * Suffix `f32` specifies type `f32`.
+lexical-elements.fls_eawxng4ndhv0/1 Rust.Syntax.floatKinds
+  * Suffix `f64` specifies type `f64`.
+lexical-elements.fls_j9q9ton57rvl/1 Rust.Grammar.Reference.Name.CHAR_LITERAL
+  A `CharacterLiteralCharacter` is any Unicode character except characters
+lexical-elements.fls_5v9gx22g5wPm/1 Rust.Grammar.Reference.Name.UNICODE_ESCAPE
+  A `UnicodeEscape` starts with a `\u{` literal, followed by 1 to 6
+lexical-elements.fls_5v9gx22g5wPm/2 Rust.Lexer.isScalarValue
+  It can represent any Unicode codepoint between U+00000 and U+10FFFF,
+lexical-elements.fls_vag2oy4q7d4n/1 Rust.Syntax.literalOf
+  A character literal is a literal that denotes a fixed Unicode character.
+lexical-elements.fls_n8z6p6g564r2/1 Rust.Syntax.literalOf
+  The type of a character literal is `char`.
+lexical-elements.fls_7fuctvtvdi7x/1 Rust.Syntax.literalOf
+  A string literal is a literal that consists of multiple characters.
+lexical-elements.fls_NyiCpU2tzJlQ/1 Rust.Lexer.normalized
+  The character sequence 0x0D 0x0A (carriage return, new line) is replaced
+lexical-elements.fls_1pdzwkt5txfj/1 Rust.Grammar.Reference.Name.STRING_LITERAL
+  A `SimpleStringCharacter` is any Unicode character except characters 0x0D
+lexical-elements.fls_wawtu6j3fiqn/1 Rust.Lexer.itemsOf, Rust.Lexer.isSkipped
+  `StringContinuation` is the character sequence 0x5C 0x0A (reverse
+lexical-elements.fls_ycy5ee6orjx/1 Rust.Grammar.Reference.Name.STRING_LITERAL
+  A simple string literal is a string literal where the characters are
+lexical-elements.fls_6nt5kls21xes/1 Rust.Syntax.LiteralType
+  The type of a simple string literal is `&'static str`.
+lexical-elements.fls_36suwhbwmq1t/1 Rust.Lexer.Token.literal?
+  A raw string literal is a simple string literal that does not recognize
+lexical-elements.fls_ms43w1towz40/1 Rust.Syntax.LiteralType
+  The type of a raw string literal is `&'static str`.
+lexical-elements.fls_1lll64ftupjd/1 Rust.Syntax.literalOf
+  A boolean literal is a literal that denotes the truth values of logic and
+lexical-elements.fls_pgngble3ilyx/1 Rust.Syntax.literalOf
+  The type of a boolean literal is `bool`.
+lexical-elements.fls_8obn3dtzpe5f/1 reader
+  A comment is a lexical element that acts as an annotation or an
+lexical-elements.fls_qsbnl11be35s/1 Rust.Grammar.Reference.Name.BLOCK_COMMENT
+  A block comment is a comment that spans one or more lines.
+lexical-elements.fls_nayisy85kyq2/1 Rust.Grammar.Reference.Name.LINE_COMMENT
+  A line comment is a comment that spans exactly one line.
+lexical-elements.fls_k3hj30hjkdhw/1 Rust.Syntax.undocumented
+  An inner block doc is a block comment that applies to an enclosing
+lexical-elements.fls_tspijl68lduc/1 Rust.Syntax.undocumented
+  An inner line doc is a line comment that applies to an enclosing
+lexical-elements.fls_KZp0yiFLTqxb/1 Rust.Lexer.Token.doc?
+  An inner doc comment is either an inner block doc or an inner line doc.
+lexical-elements.fls_63gzofa9ktic/1 Rust.Syntax.undocumented
+  An outer block doc is a block comment that applies to a subsequent
+lexical-elements.fls_scko7crha0um/1 Rust.Syntax.undocumented
+  An outer line doc is a line comment that applies to a subsequent
+lexical-elements.fls_RYVL9KgaxKvl/1 Rust.Lexer.Token.doc?
+  An outer doc comment is either an outer block doc or an outer line doc.
+lexical-elements.fls_7n6d3jx61ose/1 Rust.Lexer.Token.doc?
+  A doc comment is a comment class that includes inner block docs, inner
+lexical-elements.fls_6fxcs17n4kw/1 Rust.Grammar.Reference.Name.LINE_DOC_COMMENT_CONTENT; issue rust-lexical-differences
+  Character 0x0D (carriage return) shall not appear in a comment.
+lexical-elements.fls_uze7l7cxonk1/1 Rust.Grammar.Reference.Name.BLOCK_COMMENT
+  Block comments, inner block docs, and outer block docs shall extend one
+lexical-elements.fls_gy23lwlqw2mc/1 Rust.Grammar.Reference.Name.LINE_COMMENT
+  Line comments, inner line docs, and outer line docs shall extend exactly
+lexical-elements.fls_w7d0skpov1is/1 Rust.Syntax.undocumented, Rust.Syntax.read
+  Outer block docs and outer line docs shall apply to a subsequent
+lexical-elements.fls_32ncjvj2kn7z/1 Rust.Syntax.undocumented, Rust.Syntax.read
+  Inner block docs and inner line docs shall apply to an enclosing
+lexical-elements.fls_ok0zvo9vcmzo/1 Rust.Syntax.undocumented
+  Inner block docs and inner line docs are equivalent to attribute `doc` of
+lexical-elements.fls_nWtKuPi8Fw6v/1 Rust.Syntax.undocumented
+  Outer block docs and outer line docs are equivalent to attribute `doc` of
+lexical-elements.fls_dti0uu7rz81w/1 reader
+  A keyword is a word in program text that has special meaning.
+lexical-elements.fls_sxg1o4oxql51/1 Rust.Lexer.keywords
+  Keywords are case sensitive.
+lexical-elements.fls_bsh7qsyvox21/1 Rust.Lexer.keywords
+  A strict keyword is a keyword that always holds its special meaning.
+lexical-elements.fls_w4b97ewwnql/1 Rust.Lexer.keywords
+  A reserved keyword is a keyword that is not yet in use.
+lexical-elements.fls_bv87t1gvj7bz/1 Rust.Syntax.texts
+  A weak keyword is a keyword whose special meaning depends on the context.
+lexical-elements.fls_bl55g03jmayf/1 Rust.Grammar.Reference.Name.MacroRulesDefinition
+  Word `macro_rules` acts as a keyword only when used in the context of a
+lexical-elements.fls_lJbhMZvQcuQh/1 Rust.Grammar.Reference.Name.BorrowExpression
+  Word `raw` acts as a keyword only when used in the context of a
+lexical-elements.fls_c354oryv513p/1 Rust.Grammar.Reference.Name.Lifetime
+  Word `'static` acts as a keyword only when used in the context of a
+lexical-elements.fls_r9fhuiq1ys1p/1 Rust.Grammar.Reference.Name.Union
+  Word `union` acts as a keyword only when used in the context of a
+lexical-elements.fls_g0JEluWqBpNc/1 Rust.Grammar.Reference.Name.ItemSafety
+  Word `safe` acts as a keyword only when used as a qualifier of

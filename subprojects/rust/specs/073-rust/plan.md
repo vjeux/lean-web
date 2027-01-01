@@ -6,9 +6,9 @@ Lane: rust. Each piece names the requirements that it serves, and is handed over
 
 | | Piece | Serves | State |
 |---|---|---|---|
-| 1 | **The two readers**, with the count of everything by its form; both grammars, the lists of undefined behavior and the tables as Lean | FR1, FR2, FR5 | |
-| 2 | **Lexical structure**: the grammar of the lexer as it stands, with identifiers, literals and their escapes | FR6, FR7 | |
-| 3 | **Syntax**: the grammar over tokens, precedence, and trees with types | FR7 | |
+| 1 | **The two readers**, with the count of everything by its form; both grammars, the lists of undefined behavior and the tables as Lean | FR1, FR2, FR5 | done, but for the tables that nothing reads yet |
+| 2 | **Lexical structure**: the grammar of the lexer as it stands, with identifiers, literals and their escapes | FR6, FR7 | done for the Reference; the grammar of the FLS is to run on the same files |
+| 3 | **Syntax**: the grammar over tokens, precedence, and trees with types | FR7 | the grammar of the Reference runs over tokens; it reads 846 of the 1,045 files of `core`, `alloc` and `std`, and stops in the others at syntax that is not stable |
 | 4 | **Macros, `cfg` and attributes** | FR8 | |
 | 5 | **Names**: namespaces, scopes, preludes, paths, `use`, visibility | FR9 | |
 | 6 | **Types and traits**: items, generics, implementations, bounds, coercions, methods, closures, layout | FR10, FR15 | |

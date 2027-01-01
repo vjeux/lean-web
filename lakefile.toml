@@ -355,3 +355,9 @@ root = "Heif.Run.Main"
 name = "lean-web-jxl"
 srcDir = "subprojects/images/lean"
 root = "JpegXl.Run.Main"
+
+# Rust programs, read, checked and run, for the suites (spec 073 FR22).
+[[lean_exe]]
+name = "lean-web-rust"
+srcDir = "subprojects/rust/lean"
+root = "Rust.Run.Main"

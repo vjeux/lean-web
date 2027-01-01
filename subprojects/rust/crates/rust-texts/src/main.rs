@@ -21,6 +21,7 @@ mod lean;
 mod markdown;
 mod notation;
 mod open;
+mod pairs;
 mod phrases;
 mod reference;
 mod rst;
@@ -64,6 +65,32 @@ fn run(arguments: &[String]) -> Result<bool> {
     match words[..] {
         ["gen"] => return write(false),
         ["gen", "--check"] => return write(true),
+        ["pairs", ref pages @ ..] => {
+            let versions = Versions::load(Path::new("."))?;
+            let set = versions.set(DEFAULT_SET)?;
+            let of = |name: &str| read(name, &set.directory(name)?);
+            let left_out = ["background.", "changelog.", "dev-guide.", "licenses.", "undefined-behavior."];
+            let is_asked = |name: &str| match pages {
+                [] => !left_out.iter().any(|page| name.starts_with(page)),
+                _ => pages.iter().any(|page| name.starts_with(&format!("{page}."))),
+            };
+            let all = pairs::pairs(&of(reference::NAME)?, &of(fls::NAME)?, is_asked);
+            if !pages.is_empty() {
+                all.iter().for_each(|pair| {
+                    println!(
+                        "{:.2} {}: {}\n     {}: {}",
+                        pair.share, pair.own.0, pair.own.1, pair.other.0, pair.other.1
+                    )
+                });
+            }
+            for least in [1.0, 0.8, 0.6, 0.5, 0.4, 0.3] {
+                println!(
+                    "{:>6} of {} sentences share {least} of their words with one of the Reference",
+                    all.iter().filter(|pair| pair.share >= least).count(),
+                    all.len()
+                );
+            }
+        }
         ["counts"] => {
             let versions = Versions::load(Path::new("."))?;
             let set = versions.set(DEFAULT_SET)?;

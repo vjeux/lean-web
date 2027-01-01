@@ -11,7 +11,7 @@ use anyhow::{Context as _, Result, bail, ensure};
 use crate::grammar;
 use crate::inline::{self, Inline, To};
 use crate::markdown::{self, Block, Line};
-use crate::text::{self, Example, Is, Part, Text, Unit, files, loaded, slug};
+use crate::text::{self, Example, Is, Part, Row, Text, Unit, files, loaded, slug};
 
 /// The name of the text in `external.toml`.
 pub const NAME: &str = "rust-reference";
@@ -27,6 +27,9 @@ const NOTATION: &str = "dev-guide/src/grammar.md";
 
 /// The links that are wrong in the text, by their pages: `../items/enumerations.mdr` is no page.
 const SLIPS: [(&str, &str); 1] = [("names/scopes", "[enum]")];
+
+/// The rule whose table has the precedence of operators.
+const PRECEDENCE: &str = "expr.precedence";
 
 /// The marks of an example that are no edition and no number of an error.
 const MARKS: [&str; 4] = ["compile_fail", "ignore", "no_run", "should_panic"];
@@ -74,11 +77,19 @@ pub fn of(files: &[(String, String)]) -> Result<Text> {
     let mut text =
         Text { name: NAME, files: read.iter().map(|page| page.file.clone()).collect(), ..Text::default() };
     for page in &read {
-        let mut reader =
-            Reader { page, names: &names, units: vec![], productions: vec![], why: None, notes: 0 };
+        let mut reader = Reader {
+            page,
+            names: &names,
+            units: vec![],
+            productions: vec![],
+            precedence: vec![],
+            why: None,
+            notes: 0,
+        };
         reader.read().with_context(|| page.file.clone())?;
         text.units.append(&mut reader.units);
         text.productions.append(&mut reader.productions);
+        text.precedence.append(&mut reader.precedence);
     }
     text.check()?;
     Ok(text)
@@ -210,6 +221,7 @@ struct Reader<'a> {
     names: &'a Names,
     units: Vec<Unit>,
     productions: Vec<(String, crate::notation::Production, String)>,
+    precedence: Vec<Row>,
     /// What the comment in front of an example says.
     why: Option<String>,
     /// How many notes there were.
@@ -283,6 +295,10 @@ impl Reader<'_> {
             }
             Block::Code { says, lines, .. } => self.code(says, &joined(lines), around)?,
             Block::Table { rows, .. } => {
+                if self.units.last().is_some_and(|unit| unit.name == PRECEDENCE) {
+                    self.precedence =
+                        rows[2..].iter().map(|row| row_of_precedence(row)).collect::<Result<_>>()?;
+                }
                 let mut uses = Vec::new();
                 let mut lines = Vec::new();
                 for (i, row) in rows.iter().enumerate().filter(|(i, _)| *i != 1) {
@@ -479,6 +495,23 @@ impl Reader<'_> {
             None => Leads::Nowhere,
         }
     }
+}
+
+/// A row of the table of precedence: what it is about, and how it associates.
+fn row_of_precedence(row: &[String]) -> Result<Row> {
+    let [about, how] = row else { bail!("a row of the table of precedence has {} cells", row.len()) };
+    let mut found = Vec::new();
+    for own in inline::read(about.trim())? {
+        let Inline::Link(shown, To::Name(rule)) = own else { continue };
+        let sign = match &shown[..] {
+            [Inline::Code(_, sign)] => sign.clone(),
+            [Inline::Tag(_), ..] => inline::plain(&shown, &|_| false),
+            _ => String::new(),
+        };
+        found.push((sign, rule));
+    }
+    ensure!(!found.is_empty(), "a row of the table of precedence is about nothing: `{about}`");
+    Ok((found, how.trim().to_string()))
 }
 
 /// The page that a path leads to from another one: `../types` from `items/functions` is `types`.

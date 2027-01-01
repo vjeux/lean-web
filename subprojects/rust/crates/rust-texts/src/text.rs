@@ -72,7 +72,12 @@ pub struct Text {
     pub productions: Vec<(String, Production, String)>,
     /// The names of a grammar that are defined in words, each with the unit and these words.
     pub in_words: Vec<(String, String, String)>,
+    /// The table of precedence, from strong to weak: each row with the signs that it shows, the names that they lead to, and how it associates.
+    pub precedence: Vec<Row>,
 }
+
+/// A row of the table of precedence.
+pub type Row = (Vec<(String, String)>, String);
 
 impl Text {
     /// That no two units have one name, and no two productions.

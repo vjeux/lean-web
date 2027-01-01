@@ -1,0 +1,4 @@
+# What a later text or a theorem still to be proved uses (spec 006 FR17): `<definition>: a caller: <text>#<unit>`, or `<relation>: a theorem: spec NNN FRn`.
+
+# Names are looked up in the stage behind the parser, which compares them as they are normalized and without `r#`.
+Rust.Lexer.Token.name: a caller: rust-reference#names.resolution.intro/1

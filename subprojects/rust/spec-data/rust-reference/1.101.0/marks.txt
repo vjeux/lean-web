@@ -1,0 +1,1482 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+attributes.syntax/1 Rust.Grammar.Reference.Name.InnerAttribute, Rust.Syntax.read
+  InnerAttribute -> `#` `!` `[` Attr `]`
+attributes.syntax/2 Rust.Grammar.Reference.Name.OuterAttribute, Rust.Syntax.read
+  OuterAttribute -> `#` `[` Attr `]`
+attributes.syntax/3 Rust.Grammar.Reference.Name.Attr, Rust.Syntax.read
+  Attr -> SimplePath AttrInput? | `unsafe` `(` SimplePath AttrInput? `)`
+attributes.syntax/4 Rust.Grammar.Reference.Name.AttrInput, Rust.Syntax.read
+  AttrInput -> DelimTokenTree | `=` Expression
+comments.syntax/1 Rust.Grammar.Reference.Name.COMMENT, Rust.Lexer.pieces
+  @root COMMENT -> LINE_COMMENT | INNER_LINE_DOC | OUTER_LINE_DOC |
+comments.syntax/2 Rust.Grammar.Reference.Name.LINE_COMMENT, Rust.Lexer.pieces
+  LINE_COMMENT -> `//` (~[`/` `!` LF] | `//`) ~LF* | `//` EOF | `//`
+comments.syntax/3 Rust.Grammar.Reference.Name.BLOCK_COMMENT, Rust.Lexer.pieces
+  BLOCK_COMMENT -> `/*` ^ ( BLOCK_COMMENT | BLOCK_CHAR )* `*/`
+comments.syntax/4 Rust.Grammar.Reference.Name.INNER_LINE_DOC, Rust.Lexer.pieces
+  INNER_LINE_DOC -> `//!` ^ LINE_DOC_COMMENT_CONTENT (LF | EOF)
+comments.syntax/5 Rust.Grammar.Reference.Name.LINE_DOC_COMMENT_CONTENT, Rust.Lexer.pieces
+  LINE_DOC_COMMENT_CONTENT -> (!CR ~LF)*
+comments.syntax/6 Rust.Grammar.Reference.Name.INNER_BLOCK_DOC, Rust.Lexer.pieces
+  INNER_BLOCK_DOC -> `/*!` ^ ( NESTED_BLOCK_DOC_COMMENT | DOC_BLOCK_CHAR )*
+comments.syntax/7 Rust.Grammar.Reference.Name.OUTER_LINE_DOC, Rust.Lexer.pieces
+  OUTER_LINE_DOC -> `///` ^ LINE_DOC_COMMENT_CONTENT (LF | EOF)
+comments.syntax/8 Rust.Grammar.Reference.Name.OUTER_BLOCK_DOC, Rust.Lexer.pieces
+  OUTER_BLOCK_DOC -> `/**` ![`*` `/`] ^ ~[`*` CR] (
+comments.syntax/9 Rust.Grammar.Reference.Name.BLOCK_CHAR, Rust.Lexer.pieces
+  BLOCK_CHAR -> !`*/` CHAR
+comments.syntax/10 Rust.Grammar.Reference.Name.DOC_BLOCK_CHAR, Rust.Lexer.pieces
+  DOC_BLOCK_CHAR -> (!(`*/` | CR) CHAR)
+comments.syntax/11 Rust.Grammar.Reference.Name.NESTED_BLOCK_DOC_COMMENT, Rust.Lexer.pieces
+  NESTED_BLOCK_DOC_COMMENT -> `/*` ( NESTED_BLOCK_DOC_COMMENT |
+comments.normal.intro/1 Rust.Grammar.Reference.Name.COMMENT
+  Comments follow the general C++ style of line (`//`) and block (`/* ...
+comments.normal.intro/2 Rust.Grammar.Reference.Name.COMMENT
+  */`) comment forms.
+comments.normal.intro/3 Rust.Grammar.Reference.Name.BLOCK_COMMENT
+  Nested block comments are supported.
+comments.normal.tokenization/1 Rust.Lexer.tokenOf
+  Non-doc comments are interpreted as a form of whitespace.
+comments.doc.syntax/1 Rust.Syntax.undocumented, Rust.Lexer.Token.doc?
+  Line doc comments beginning with exactly three slashes (`///`), and block
+comments.doc.syntax/2 Rust.Syntax.undocumented, Rust.Lexer.Token.doc?
+  */`), both outer doc comments, are interpreted as a special syntax for
+comments.doc.attributes/1 Rust.Syntax.undocumented, Rust.Lexer.Token.doc?
+  That is, they are equivalent to writing `#[doc="..."]` around the body of
+comments.doc.attributes/2 Rust.Syntax.undocumented, Rust.Syntax.read
+  They must therefore appear before something that accepts an outer
+comments.doc.inner-syntax/1 Rust.Syntax.undocumented, Rust.Lexer.Token.doc?
+  Line comments beginning with `//!` and block comments `/*!
+comments.doc.inner-syntax/2 Rust.Syntax.undocumented, Rust.Lexer.Token.doc?
+  ...
+comments.doc.inner-syntax/3 Rust.Syntax.undocumented, Rust.Lexer.Token.doc?
+  */` are doc comments that apply to the parent of the comment, rather than
+comments.doc.inner-attributes/1 Rust.Syntax.undocumented
+  That is, they are equivalent to writing `#![doc="..."]` around the body
+comments.doc.inner-attributes/2 reader
+  `//!` comments are usually used to document modules that occupy a source
+comments.doc.bare-crs/1 Rust.Grammar.Reference.Name.LINE_DOC_COMMENT_CONTENT, Rust.Lexer.ruleOfBroken
+  The character `U+000D` (CR) is not allowed in doc comments.
+comments.doc.bare-crs/2 reader
+  Note: It is conventional for doc comments to contain Markdown, as
+comments.doc.bare-crs/3 reader
+  However, the comment syntax does not respect any internal Markdown.
+comments.doc.bare-crs/4 reader
+  ``/** `glob = "*/*.rs";` */`` terminates the comment at the first `*/`,
+comments.doc.bare-crs/5 reader
+  This slightly limits the content of block doc comments compared to line
+comments.doc.bare-crs/6 Rust.Lexer.normalized
+  Note: The sequence `U+000D` (CR) immediately followed by `U+000A` (LF)
+crate.syntax/1 Rust.Grammar.Reference.Name.Crate, Rust.Syntax.read
+  @root Crate -> InnerAttribute* Item*
+expr.syntax/1 Rust.Grammar.Reference.Name.Expression, Rust.Syntax.read
+  Expression -> ExpressionWithoutBlock | ExpressionWithBlock
+expr.syntax/2 Rust.Grammar.Reference.Name.ExpressionWithoutBlock, Rust.Syntax.read
+  ExpressionWithoutBlock -> OuterAttribute* ExpressionWithoutBlockNoAttrs
+expr.syntax/3 Rust.Grammar.Reference.Name.ExpressionWithoutBlockNoAttrs, Rust.Syntax.read
+  ExpressionWithoutBlockNoAttrs -> LiteralExpression | PathExpression |
+expr.syntax/4 Rust.Grammar.Reference.Name.ExpressionWithBlock, Rust.Syntax.read
+  ExpressionWithBlock -> OuterAttribute* ExpressionWithBlockNoAttrs
+expr.syntax/5 Rust.Grammar.Reference.Name.ExpressionWithBlockNoAttrs, Rust.Syntax.read
+  ExpressionWithBlockNoAttrs -> BlockExpression | ConstBlockExpression |
+expr.precedence/1 Rust.Grammar.Reference.precedence, Rust.Syntax.Form.allows
+  The precedence of Rust operators and expressions is ordered as follows,
+expr.precedence/2 Rust.Grammar.Reference.precedence, Rust.Syntax.Form.allows
+  Binary Operators at the same precedence level are grouped in the order
+expr.precedence/3 Rust.Grammar.Reference.precedence
+  Operator/Expression | Associativity Paths | Method calls | Field
+expr.attr.never-before/1 Rust.Syntax.noAttributes
+  They are never allowed before:
+expr.attr.never-before/2 Rust.Syntax.noAttributes
+  * Range expressions.
+expr.attr.never-before/3 Rust.Syntax.noAttributes
+  * Binary operator expressions (ArithmeticOrLogicalExpression,
+expr.array.syntax/1 Rust.Grammar.Reference.Name.ArrayExpression, Rust.Syntax.read
+  ArrayExpression -> `[` ArrayElements? `]`
+expr.array.syntax/2 Rust.Grammar.Reference.Name.ArrayElements, Rust.Syntax.read
+  ArrayElements -> Expression ( `,` Expression )* `,`? | Expression `;`
+expr.array.index.syntax/1 Rust.Grammar.Reference.Name.IndexExpression, Rust.Syntax.read
+  IndexExpression -> Expression `[` Expression `]`
+expr.await.syntax/1 Rust.Grammar.Reference.Name.AwaitExpression, Rust.Syntax.read
+  AwaitExpression -> Expression `.` `await`
+expr.block.syntax/1 Rust.Grammar.Reference.Name.BlockExpression, Rust.Syntax.read
+  BlockExpression -> `{` InnerAttribute* Statements? `}`
+expr.block.syntax/2 Rust.Grammar.Reference.Name.BlockExpressionNoInnerAttributes, Rust.Syntax.read
+  BlockExpressionNoInnerAttributes -> `{` Statements? `}`
+expr.block.syntax/3 Rust.Grammar.Reference.Name.Statements, Rust.Syntax.read
+  Statements -> Statement+ | Statement+ ExpressionWithoutBlock |
+expr.block.async.syntax/1 Rust.Grammar.Reference.Name.AsyncBlockExpression, Rust.Syntax.read
+  AsyncBlockExpression -> `async` `move`? BlockExpression
+expr.block.const.syntax/1 Rust.Grammar.Reference.Name.ConstBlockExpression, Rust.Syntax.read
+  ConstBlockExpression -> `const` BlockExpression
+expr.block.unsafe.syntax/1 Rust.Grammar.Reference.Name.UnsafeBlockExpression, Rust.Syntax.read
+  UnsafeBlockExpression -> `unsafe` BlockExpression
+expr.call.syntax/1 Rust.Grammar.Reference.Name.CallExpression, Rust.Syntax.read
+  CallExpression -> Expression `(` CallParams? `)`
+expr.call.syntax/2 Rust.Grammar.Reference.Name.CallParams, Rust.Syntax.read
+  CallParams -> Expression ( `,` Expression )* `,`?
+expr.closure.syntax/1 Rust.Grammar.Reference.Name.ClosureExpression, Rust.Syntax.read
+  ClosureExpression -> `async`?[^cl-async-edition] `move`? ( `||` | `|`
+expr.closure.syntax/2 Rust.Grammar.Reference.Name.ClosureParameters, Rust.Syntax.read
+  ClosureParameters -> ClosureParam (`,` ClosureParam)* `,`?
+expr.closure.syntax/3 Rust.Grammar.Reference.Name.ClosureParam, Rust.Syntax.read
+  ClosureParam -> OuterAttribute* PatternNoTopAlt ( `:` Type )?
+expr.field.syntax/1 Rust.Grammar.Reference.Name.FieldExpression, Rust.Syntax.read
+  FieldExpression -> Expression `.` IDENTIFIER
+expr.paren.syntax/1 Rust.Grammar.Reference.Name.GroupedExpression, Rust.Syntax.read
+  GroupedExpression -> `(` Expression `)`
+expr.if.syntax/1 Rust.Grammar.Reference.Name.IfExpression, Rust.Syntax.read
+  IfExpression -> `if` Conditions BlockExpressionNoInnerAttributes (`else`
+expr.if.syntax/2 Rust.Grammar.Reference.Name.Conditions, Rust.Syntax.read
+  Conditions -> Expression _except [StructExpression]_ | LetChain
+expr.if.syntax/3 Rust.Grammar.Reference.Name.LetChain, Rust.Syntax.read
+  LetChain -> LetChainCondition ( `&&` LetChainCondition )*
+expr.if.syntax/4 Rust.Grammar.Reference.Name.LetChainCondition, Rust.Syntax.read
+  LetChainCondition -> Expression _except [ExcludedConditions]_ |
+expr.if.syntax/5 Rust.Grammar.Reference.Name.ExcludedConditions, Rust.Syntax.read
+  @root ExcludedConditions -> StructExpression | LazyBooleanExpression |
+expr.literal.syntax/1 Rust.Grammar.Reference.Name.LiteralExpression, Rust.Syntax.read
+  LiteralExpression -> CHAR_LITERAL | STRING_LITERAL | RAW_STRING_LITERAL |
+expr.literal.intro/1 Rust.Syntax.literalOf
+  A literal expression is an expression consisting of a single token,
+expr.literal.literal-token/1 Rust.Syntax.literalOf
+  Each of the lexical literal forms described earlier can make up a literal
+expr.literal.string-representation/1 Rust.Lexer.Token
+  In the descriptions below, the string representation of a token is the
+expr.literal.string-representation/2 Rust.Lexer.normalized
+  Note: This string representation never includes a character `U+000D` (CR)
+expr.literal.escape.intro/1 head
+  The descriptions of textual literal expressions below make use of several
+expr.literal.escape.sequence/1 head
+  Each form of escape is characterised by:
+expr.literal.escape.sequence/2 Rust.Lexer.itemsOf
+  * an escape sequence: a sequence of characters, which always begins with
+expr.literal.escape.sequence/3 Rust.Lexer.Item
+  * an escaped value: either a single character or an empty sequence of
+expr.literal.escape.sequence/4 head
+  In the definitions of escapes below:
+expr.literal.escape.sequence/5 Rust.Grammar.Reference.Name.OCT_DIGIT
+  * An octal digit is any of the characters in the range [`0`-`7`].
+expr.literal.escape.sequence/6 Rust.Grammar.Reference.Name.HEX_DIGIT
+  * A hexadecimal digit is any of the characters in the ranges [`0`-`9`],
+expr.literal.escape.simple/1 Rust.Lexer.simpleEscapes
+  Each sequence of characters occurring in the first column of the
+expr.literal.escape.simple/2 Rust.Lexer.simpleEscapes
+  In each case, the escaped value is the character given in the
+expr.literal.escape.simple/3 Rust.Lexer.simpleEscapes
+  Escape sequence | Escaped value `\0` | U+0000 (NUL) `\t` | U+0009 (HT)
+expr.literal.escape.hex-octet/1 Rust.Lexer.itemsOf
+  The escape sequence consists of `\x` followed by two hexadecimal digits.
+expr.literal.escape.hex-octet/2 Rust.Lexer.itemsOf, Rust.Lexer.Item.char?
+  The escaped value is the character whose Unicode scalar value is the
+expr.literal.escape.hex-octet/3 reader
+  Note: The escaped value therefore has a Unicode scalar value in the range
+expr.literal.escape.hex-ascii/1 Rust.Lexer.itemsOf
+  The escape sequence consists of `\x` followed by an octal digit then a
+expr.literal.escape.hex-ascii/2 Rust.Lexer.itemsOf, Rust.Lexer.Item.char?
+  The escaped value is the character whose Unicode scalar value is the
+expr.literal.escape.unicode/1 Rust.Lexer.itemsOf
+  The escape sequence consists of `\u{`, followed by a sequence of
+expr.literal.escape.unicode/2 Rust.Lexer.itemsOf, Rust.Lexer.Item.char?
+  The escaped value is the character whose Unicode scalar value is the
+expr.literal.escape.unicode/3 reader
+  Note: The permitted forms of a CHAR_LITERAL or STRING_LITERAL token
+expr.literal.continuation/1 Rust.Lexer.itemsOf
+  The escape sequence consists of `\` followed immediately by `U+000A`
+expr.literal.continuation/2 Rust.Lexer.isSkipped
+  For this purpose, the whitespace characters are `U+0009` (HT), `U+000A`
+expr.literal.continuation/3 Rust.Lexer.Item.char?
+  The escaped value is an empty sequence of characters.
+expr.literal.continuation/4 Rust.Lexer.itemsOf
+  Note: The effect of this form of escape is that a string continuation
+expr.literal.continuation/5 head
+  Thus `a`, `b` and `c` are equal:
+expr.literal.continuation/7 reader
+  Skipping additional newlines (as in example c) is potentially confusing
+expr.literal.continuation/8 reader
+  This behavior may be adjusted in the future.
+expr.literal.continuation/9 reader
+  Until a decision is made, it is recommended to avoid relying on skipping
+expr.literal.continuation/10 reader
+  See this issue for more information.
+expr.literal.char.intro/1 Rust.Syntax.literalOf
+  A character literal expression consists of a single CHAR_LITERAL token.
+expr.literal.char.type/1 Rust.Syntax.literalOf
+  The expression's type is the primitive `char` type.
+expr.literal.char.no-suffix/1 Rust.Syntax.literalOf
+  The token must not have a suffix.
+expr.literal.char.literal-content/1 Rust.Lexer.between
+  The token's literal content is the sequence of characters following the
+expr.literal.char.represented/1 head
+  The literal expression's represented character is derived from the
+expr.literal.char.escape/1 Rust.Lexer.Token.literal?
+  * If the literal content is one of the following forms of escape
+expr.literal.char.escape/2 Rust.Lexer.itemsOf
+  * Simple escapes
+expr.literal.char.escape/3 Rust.Lexer.itemsOf
+  * 7-bit escapes
+expr.literal.char.escape/4 Rust.Lexer.itemsOf
+  * Unicode escapes
+expr.literal.char.single/1 Rust.Lexer.itemsOf
+  * Otherwise the represented character is the single character that makes
+expr.literal.char.result/1 Rust.Syntax.literalOf
+  The expression's value is the `char` corresponding to the represented
+expr.literal.char.result/2 reader
+  Note: The permitted forms of a CHAR_LITERAL token ensure that these rules
+expr.literal.char.result/3 head
+  Examples of character literal expressions:
+expr.literal.string.intro/1 Rust.Syntax.literalOf
+  A string literal expression consists of a single STRING_LITERAL or
+expr.literal.string.type/1 Rust.Syntax.LiteralType
+  The expression's type is a shared reference (with `static` lifetime) to
+expr.literal.string.type/2 Rust.Syntax.LiteralType
+  That is, the type is `&'static str`.
+expr.literal.string.no-suffix/1 Rust.Syntax.literalOf
+  The token must not have a suffix.
+expr.literal.string.literal-content/1 Rust.Lexer.between
+  The token's literal content is the sequence of characters following the
+expr.literal.string.represented/1 head
+  The literal expression's represented string is a sequence of characters
+expr.literal.string.escape/1 Rust.Lexer.Token.literal?
+  * If the token is a STRING_LITERAL, each escape sequence of any of the
+expr.literal.string.escape/2 Rust.Lexer.itemsOf
+  * Simple escapes
+expr.literal.string.escape/3 Rust.Lexer.itemsOf
+  * 7-bit escapes
+expr.literal.string.escape/4 Rust.Lexer.itemsOf
+  * Unicode escapes
+expr.literal.string.escape/5 Rust.Lexer.itemsOf
+  * String continuation escapes
+expr.literal.string.escape/6 Rust.Lexer.itemsOf
+  These replacements take place in left-to-right order.
+expr.literal.string.escape/7 reader
+  For example, the token `"\\x41"` is converted to the characters `\` `x`
+expr.literal.string.raw/1 Rust.Lexer.Token.literal?
+  * If the token is a RAW_STRING_LITERAL, the represented string is
+expr.literal.string.result/2 head
+  Examples of string literal expressions:
+expr.literal.byte-char.intro/1 Rust.Syntax.literalOf
+  A byte literal expression consists of a single BYTE_LITERAL token.
+expr.literal.byte-char.literal/1 Rust.Syntax.literalOf
+  The expression's type is the primitive `u8` type.
+expr.literal.byte-char.no-suffix/1 Rust.Syntax.literalOf
+  The token must not have a suffix.
+expr.literal.byte-char.literal-content/1 Rust.Lexer.between
+  The token's literal content is the sequence of characters following the
+expr.literal.byte-char.represented/1 head
+  The literal expression's represented character is derived from the
+expr.literal.byte-char.escape/1 Rust.Lexer.Token.literal?
+  * If the literal content is one of the following forms of escape
+expr.literal.byte-char.escape/2 Rust.Lexer.itemsOf
+  * Simple escapes
+expr.literal.byte-char.escape/3 Rust.Lexer.itemsOf
+  * 8-bit escapes
+expr.literal.byte-char.single/1 Rust.Lexer.itemsOf
+  * Otherwise the represented character is the single character that makes
+expr.literal.byte-char.result/1 Rust.Lexer.Token.literal?, Rust.Syntax.literalOf
+  The expression's value is the represented character's Unicode scalar
+expr.literal.byte-char.result/2 reader
+  Note: The permitted forms of a BYTE_LITERAL token ensure that these rules
+expr.literal.byte-char.result/3 head
+  Examples of byte literal expressions:
+expr.literal.byte-string.intro/1 Rust.Syntax.literalOf
+  A byte string literal expression consists of a single BYTE_STRING_LITERAL
+expr.literal.byte-string.type/1 Rust.Syntax.LiteralType
+  The expression's type is a shared reference (with `static` lifetime) to
+expr.literal.byte-string.type/2 Rust.Syntax.LiteralType, Rust.Syntax.literalOf
+  That is, the type is `&'static [u8; N]`, where `N` is the number of bytes
+expr.literal.byte-string.no-suffix/1 Rust.Syntax.literalOf
+  The token must not have a suffix.
+expr.literal.byte-string.literal-content/1 Rust.Lexer.between
+  The token's literal content is the sequence of characters following the
+expr.literal.byte-string.represented/1 head
+  The literal expression's represented string is a sequence of characters
+expr.literal.byte-string.escape/1 Rust.Lexer.Token.literal?
+  * If the token is a BYTE_STRING_LITERAL, each escape sequence of any of
+expr.literal.byte-string.escape/2 Rust.Lexer.itemsOf
+  * Simple escapes
+expr.literal.byte-string.escape/3 Rust.Lexer.itemsOf
+  * 8-bit escapes
+expr.literal.byte-string.escape/4 Rust.Lexer.itemsOf
+  * String continuation escapes
+expr.literal.byte-string.escape/5 Rust.Lexer.itemsOf
+  These replacements take place in left-to-right order.
+expr.literal.byte-string.escape/6 reader
+  For example, the token `b"\\x41"` is converted to the characters `\` `x`
+expr.literal.byte-string.raw/1 Rust.Lexer.Token.literal?
+  * If the token is a RAW_BYTE_STRING_LITERAL, the represented string is
+expr.literal.byte-string.result/2 reader
+  Note: The permitted forms of BYTE_STRING_LITERAL and
+expr.literal.byte-string.result/3 head
+  Examples of byte string literal expressions:
+expr.literal.c-string.intro/1 Rust.Syntax.literalOf
+  A C string literal expression consists of a single C_STRING_LITERAL or
+expr.literal.c-string.type/1 Rust.Syntax.LiteralType
+  The expression's type is a shared reference (with `static` lifetime) to
+expr.literal.c-string.type/2 Rust.Syntax.LiteralType
+  That is, the type is `&'static core::ffi::CStr`.
+expr.literal.c-string.no-suffix/1 Rust.Syntax.literalOf
+  The token must not have a suffix.
+expr.literal.c-string.literal-content/1 Rust.Lexer.between
+  The token's literal content is the sequence of characters following the
+expr.literal.c-string.represented/1 head
+  The literal expression's represented bytes are a sequence of bytes
+expr.literal.c-string.escape/1 Rust.Lexer.items
+  * If the token is a C_STRING_LITERAL, the literal content is treated as a
+expr.literal.c-string.escape/2 head
+  The sequence of items is converted to a sequence of bytes as follows:
+expr.literal.c-string.escape/3 Rust.Lexer.Item.bytes
+  * Each single Unicode character contributes its UTF-8 representation.
+expr.literal.c-string.escape/4 Rust.Lexer.Item.bytes
+  * Each simple escape contributes the Unicode scalar value of its escaped
+expr.literal.c-string.escape/5 Rust.Lexer.Item.bytes
+  * Each 8-bit escape contributes a single byte containing the Unicode
+expr.literal.c-string.escape/6 Rust.Lexer.Item.bytes
+  * Each unicode escape contributes the UTF-8 representation of its escaped
+expr.literal.c-string.escape/7 Rust.Lexer.Item.bytes
+  * Each string continuation escape contributes no bytes.
+expr.literal.c-string.raw/1 Rust.Lexer.Token.literal?
+  * If the token is a RAW_C_STRING_LITERAL, the represented bytes are the
+expr.literal.c-string.raw/2 reader
+  Note: The permitted forms of C_STRING_LITERAL and RAW_C_STRING_LITERAL
+expr.literal.c-string.result/2 head
+  Examples of C string literal expressions:
+expr.literal.int.intro/1 Rust.Syntax.literalOf
+  An integer literal expression consists of a single INTEGER_LITERAL token.
+expr.literal.int.suffix/1 Rust.Syntax.integerKinds, Rust.Syntax.literalOf
+  If the token has a suffix, the suffix must be the name of one of the
+expr.literal.int.inference-error/2 head
+  Examples of integer literal expressions:
+expr.literal.int.representation/1 head
+  The value of the expression is determined from the string representation
+expr.literal.int.radix/1 Rust.Lexer.radixOf
+  * An integer radix is chosen by inspecting the first two characters of
+expr.literal.int.radix/2 Rust.Lexer.radixOf
+  * `0b` indicates radix 2
+expr.literal.int.radix/3 Rust.Lexer.radixOf
+  * `0o` indicates radix 8
+expr.literal.int.radix/4 Rust.Lexer.radixOf
+  * `0x` indicates radix 16
+expr.literal.int.radix/5 Rust.Lexer.radixOf
+  * otherwise the radix is 10.
+expr.literal.int.radix-prefix-stripped/1 Rust.Lexer.integerOf
+  * If the radix is not 10, the first two characters are removed from the
+expr.literal.int.type-suffix-stripped/1 Rust.Lexer.divided
+  * Any suffix is removed from the string.
+expr.literal.int.separators-stripped/1 Rust.Lexer.integerOf
+  * Any underscores are removed from the string.
+expr.literal.int.u128-value/1 Rust.Lexer.integerOf
+  * The string is converted to a `u128` value as if by
+expr.literal.int.u128-value/2 Rust.Lexer.Token.literal?
+  If the value does not fit in `u128`, it is a compiler error.
+expr.literal.int.cast/2 reader
+  Note: The final cast will truncate the value of the literal if it does
+expr.literal.int.cast/3 reader
+  `rustc` includes a lint check named `overflowing_literals`, defaulting to
+expr.literal.int.cast/4 reader
+  Note: `-1i8`, for example, is an application of the negation operator to
+expr.literal.int.cast/5 reader
+  See Overflow for notes on representing the most negative value for a
+expr.literal.float.intro/1 head
+  A floating-point literal expression has one of two forms:
+expr.literal.float.intro/2 Rust.Syntax.literalOf
+  * a single FLOAT_LITERAL token
+expr.literal.float.intro/3 Rust.Syntax.literalOf
+  * a single INTEGER_LITERAL token which has a suffix and no radix
+expr.literal.float.suffix/1 Rust.Syntax.floatKinds, Rust.Syntax.literalOf
+  If the token has a suffix, the suffix must be the name of one of the
+expr.literal.float.inference-error/2 head
+  Examples of floating-point literal expressions:
+expr.literal.float.result/1 head
+  The value of the expression is determined from the string representation
+expr.literal.float.type-suffix-stripped/1 Rust.Lexer.divided
+  * Any suffix is removed from the string.
+expr.literal.float.separators-stripped/1 Rust.Lexer.floatOf
+  * Any underscores are removed from the string.
+expr.literal.float.value/2 reader
+  Note: `-1.0`, for example, is an application of the negation operator to
+expr.literal.float.value/3 reader
+  Note: `inf` and `NaN` are not literal tokens.
+expr.literal.float.value/4 reader
+  The `f32::INFINITY`, `f64::INFINITY`, `f32::NAN`, and `f64::NAN`
+expr.literal.float.value/5 reader
+  In `rustc`, a literal large enough to be evaluated as infinite will
+expr.literal.bool.intro/1 Rust.Syntax.literalOf
+  A boolean literal expression consists of one of the keywords `true` or
+expr.literal.bool.result/1 Rust.Syntax.literalOf
+  The expression's type is the primitive boolean type, and its value is:
+expr.literal.bool.result/2 Rust.Syntax.literalOf
+  * true if the keyword is `true`
+expr.literal.bool.result/3 Rust.Syntax.literalOf
+  * false if the keyword is `false`
+expr.loop.syntax/1 Rust.Grammar.Reference.Name.LoopExpression, Rust.Syntax.read
+  LoopExpression -> LoopLabel? ( InfiniteLoopExpression |
+expr.loop.infinite.syntax/1 Rust.Grammar.Reference.Name.InfiniteLoopExpression, Rust.Syntax.read
+  InfiniteLoopExpression -> `loop` BlockExpression
+expr.loop.while.syntax/1 Rust.Grammar.Reference.Name.PredicateLoopExpression, Rust.Syntax.read
+  PredicateLoopExpression -> `while` Conditions BlockExpression
+expr.loop.for.syntax/1 Rust.Grammar.Reference.Name.IteratorLoopExpression, Rust.Syntax.read
+  IteratorLoopExpression -> `for` Pattern `in` Expression _except
+expr.loop.label.syntax/1 Rust.Grammar.Reference.Name.LoopLabel, Rust.Syntax.read
+  LoopLabel -> LIFETIME_OR_LABEL `:`
+expr.loop.break.syntax/1 Rust.Grammar.Reference.Name.BreakExpression, Rust.Syntax.read
+  BreakExpression -> `break` LIFETIME_OR_LABEL? Expression?
+expr.loop.block-labels.syntax/1 Rust.Grammar.Reference.Name.LabelBlockExpression, Rust.Syntax.read
+  LabelBlockExpression -> BlockExpression
+expr.loop.continue.syntax/1 Rust.Grammar.Reference.Name.ContinueExpression, Rust.Syntax.read
+  ContinueExpression -> `continue` LIFETIME_OR_LABEL?
+expr.match.syntax/1 Rust.Grammar.Reference.Name.MatchExpression, Rust.Syntax.read
+  MatchExpression -> `match` Scrutinee `{` InnerAttribute* MatchArms? `}`
+expr.match.syntax/2 Rust.Grammar.Reference.Name.Scrutinee, Rust.Syntax.read
+  Scrutinee -> Expression _except [StructExpression]_
+expr.match.syntax/3 Rust.Grammar.Reference.Name.MatchArms, Rust.Syntax.read
+  MatchArms -> ( MatchArm `=>` ( ExpressionWithoutBlock `,` |
+expr.match.syntax/4 Rust.Grammar.Reference.Name.MatchArm, Rust.Syntax.read
+  MatchArm -> OuterAttribute* Pattern MatchArmGuard?
+expr.match.syntax/5 Rust.Grammar.Reference.Name.MatchArmGuard, Rust.Syntax.read
+  MatchArmGuard -> `if` MatchConditions
+expr.match.syntax/6 Rust.Grammar.Reference.Name.MatchConditions, Rust.Syntax.read
+  MatchConditions -> MatchGuardChain | Expression
+expr.match.syntax/7 Rust.Grammar.Reference.Name.MatchGuardChain, Rust.Syntax.read
+  MatchGuardChain -> MatchGuardCondition ( `&&` MatchGuardCondition )*
+expr.match.syntax/8 Rust.Grammar.Reference.Name.MatchGuardCondition, Rust.Syntax.read
+  MatchGuardCondition -> Expression _except [ExcludedMatchConditions]_ |
+expr.match.syntax/9 Rust.Grammar.Reference.Name.MatchGuardScrutinee, Rust.Syntax.read
+  MatchGuardScrutinee -> Expression _except [ExcludedMatchConditions]_
+expr.match.syntax/10 Rust.Grammar.Reference.Name.ExcludedMatchConditions, Rust.Syntax.read
+  @root ExcludedMatchConditions -> LazyBooleanExpression | RangeExpr |
+expr.method.syntax/1 Rust.Grammar.Reference.Name.MethodCallExpression, Rust.Syntax.read
+  MethodCallExpression -> Expression `.` PathExprSegment `(`CallParams? `)`
+expr.operator.syntax/1 Rust.Grammar.Reference.Name.OperatorExpression, Rust.Syntax.read
+  OperatorExpression -> BorrowExpression | DereferenceExpression |
+expr.operator.borrow.syntax/1 Rust.Grammar.Reference.Name.BorrowExpression, Rust.Syntax.read
+  BorrowExpression -> (`&`|`&&`) Expression | (`&`|`&&`) `mut` Expression |
+expr.deref.syntax/1 Rust.Grammar.Reference.Name.DereferenceExpression, Rust.Syntax.read
+  DereferenceExpression -> `*` Expression
+expr.try.syntax/1 Rust.Grammar.Reference.Name.TryPropagationExpression, Rust.Syntax.read
+  TryPropagationExpression -> Expression `?`
+expr.negate.syntax/1 Rust.Grammar.Reference.Name.NegationExpression, Rust.Syntax.read
+  NegationExpression -> `-` Expression | `!` Expression
+expr.arith-logic.syntax/1 Rust.Grammar.Reference.Name.ArithmeticOrLogicalExpression, Rust.Syntax.read
+  ArithmeticOrLogicalExpression -> Expression `+` Expression | Expression
+expr.cmp.syntax/1 Rust.Grammar.Reference.Name.ComparisonExpression, Rust.Syntax.read
+  ComparisonExpression -> Expression `==` Expression | Expression `!=`
+expr.cmp.paren-chaining/1 Rust.Syntax.Form.allows, Rust.Grammar.Reference.precedence
+  Parentheses are required when chaining comparison operators.
+expr.cmp.paren-chaining/2 Rust.Syntax.Form.allows, Rust.Grammar.Reference.precedence
+  For example, the expression `a == b == c` is invalid and may be written
+expr.bool-logic.syntax/1 Rust.Grammar.Reference.Name.LazyBooleanExpression, Rust.Syntax.read
+  LazyBooleanExpression -> Expression `||` Expression | Expression `&&`
+expr.as.syntax/1 Rust.Grammar.Reference.Name.TypeCastExpression, Rust.Syntax.read
+  TypeCastExpression -> Expression `as` TypeNoBounds
+expr.assign.syntax/1 Rust.Grammar.Reference.Name.AssignmentExpression, Rust.Syntax.read
+  AssignmentExpression -> Expression `=` Expression
+expr.compound-assign.syntax/1 Rust.Grammar.Reference.Name.CompoundAssignmentExpression, Rust.Syntax.read
+  CompoundAssignmentExpression -> Expression `+=` Expression | Expression
+expr.path.syntax/1 Rust.Grammar.Reference.Name.PathExpression, Rust.Syntax.read
+  PathExpression -> PathInExpression | QualifiedPathInExpression
+expr.range.syntax/1 Rust.Grammar.Reference.Name.RangeExpression, Rust.Syntax.read
+  RangeExpression -> RangeExpr | RangeFromExpr | RangeToExpr |
+expr.range.syntax/2 Rust.Grammar.Reference.Name.RangeExpr, Rust.Syntax.read
+  RangeExpr -> Expression `..` Expression
+expr.range.syntax/3 Rust.Grammar.Reference.Name.RangeFromExpr, Rust.Syntax.read
+  RangeFromExpr -> Expression `..`
+expr.range.syntax/4 Rust.Grammar.Reference.Name.RangeToExpr, Rust.Syntax.read
+  RangeToExpr -> `..` Expression
+expr.range.syntax/5 Rust.Grammar.Reference.Name.RangeFullExpr, Rust.Syntax.read
+  RangeFullExpr -> `..`
+expr.range.syntax/6 Rust.Grammar.Reference.Name.RangeInclusiveExpr, Rust.Syntax.read
+  RangeInclusiveExpr -> Expression `..=` Expression
+expr.range.syntax/7 Rust.Grammar.Reference.Name.RangeToInclusiveExpr, Rust.Syntax.read
+  RangeToInclusiveExpr -> `..=` Expression
+expr.return.syntax/1 Rust.Grammar.Reference.Name.ReturnExpression, Rust.Syntax.read
+  ReturnExpression -> `return` Expression?
+expr.struct.syntax/1 Rust.Grammar.Reference.Name.StructExpression, Rust.Syntax.read
+  StructExpression -> PathInExpression `{` (StructExprFields | StructBase)?
+expr.struct.syntax/2 Rust.Grammar.Reference.Name.StructExprFields, Rust.Syntax.read
+  StructExprFields -> StructExprField (`,` StructExprField)* (`,`
+expr.struct.syntax/3 Rust.Grammar.Reference.Name.StructExprField, Rust.Syntax.read
+  StructExprField -> OuterAttribute* ( IDENTIFIER | (IDENTIFIER |
+expr.struct.syntax/4 Rust.Grammar.Reference.Name.StructBase, Rust.Syntax.read
+  StructBase -> `..` Expression
+expr.struct.brace-restricted-positions/1 Rust.Syntax.Mode; issue rust-braces-in-heads
+  Struct expressions can't be used directly in a loop or if expression's
+expr.struct.brace-restricted-positions/2 Rust.Syntax.Mode; issue rust-braces-in-heads
+  However, struct expressions can be used in these situations if they are
+expr.tuple.syntax/1 Rust.Grammar.Reference.Name.TupleExpression, Rust.Syntax.read
+  TupleExpression -> `(` TupleElements? `)`
+expr.tuple.syntax/2 Rust.Grammar.Reference.Name.TupleElements, Rust.Syntax.read
+  TupleElements -> ( Expression `,` )+ Expression?
+expr.tuple-index.syntax/1 Rust.Grammar.Reference.Name.TupleIndexingExpression, Rust.Syntax.read
+  TupleIndexingExpression -> Expression `.` TUPLE_INDEX
+expr.placeholder.syntax/1 Rust.Grammar.Reference.Name.UnderscoreExpression, Rust.Syntax.read
+  UnderscoreExpression -> `_`
+ident.syntax/1 Rust.Grammar.Reference.Name.IDENTIFIER_OR_KEYWORD, Rust.Lexer.pieces
+  IDENTIFIER_OR_KEYWORD -> ( XID_Start | `_` ) XID_Continue*
+ident.syntax/2 Rust.Grammar.Reference.Name.XID_Start, Rust.Lexer.pieces
+  XID_Start -> <`XID_Start` defined by Unicode>
+ident.syntax/3 Rust.Grammar.Reference.Name.XID_Continue, Rust.Lexer.pieces
+  XID_Continue -> <`XID_Continue` defined by Unicode>
+ident.syntax/4 Rust.Grammar.Reference.Name.RAW_IDENTIFIER, Rust.Lexer.pieces
+  RAW_IDENTIFIER -> `r#` IDENTIFIER_OR_KEYWORD
+ident.syntax/5 Rust.Grammar.Reference.Name.NON_KEYWORD_IDENTIFIER, Rust.Lexer.pieces
+  NON_KEYWORD_IDENTIFIER -> IDENTIFIER_OR_KEYWORD _except a
+ident.syntax/6 Rust.Grammar.Reference.Name.IDENTIFIER, Rust.Lexer.pieces
+  IDENTIFIER -> NON_KEYWORD_IDENTIFIER | RAW_IDENTIFIER
+ident.syntax/7 Rust.Grammar.Reference.Name.RESERVED_RAW_IDENTIFIER, Rust.Lexer.pieces
+  RESERVED_RAW_IDENTIFIER -> `r#` (`_` | `crate` | `self` | `Self` |
+ident.unicode/1 Rust.Lexer.identifiers, Rust.Lexer.characters
+  Identifiers follow the specification in Unicode Standard Annex #31 for
+ident.unicode/2 head
+  Some examples of identifiers:
+ident.unicode/3 Rust.Lexer.characters
+  * `foo`
+ident.unicode/4 Rust.Lexer.characters
+  * `_identifier`
+ident.unicode/5 Rust.Lexer.characters
+  * `r#true`
+ident.unicode/6 Rust.Lexer.characters
+  * `Москва`
+ident.unicode/7 Rust.Lexer.characters
+  * `東京`
+ident.profile/1 head
+  The profile used from UAX #31 is:
+ident.profile/2 Rust.Grammar.Reference.Name.IDENTIFIER_OR_KEYWORD
+  * Start := `XID_Start`, plus the underscore character (U+005F)
+ident.profile/3 Rust.Lexer.characters
+  * Continue := `XID_Continue`
+ident.profile/4 Rust.Grammar.Reference.Name.IDENTIFIER_OR_KEYWORD
+  * Medial := empty
+ident.profile/5 reader
+  Note: Identifiers starting with an underscore are typically used to
+ident.keyword/1 Rust.Grammar.Reference.Name.NON_KEYWORD_IDENTIFIER, Rust.Lexer.keywords
+  Identifiers may not be a strict or reserved keyword without the `r#`
+ident.zero-width-chars/1 Rust.Lexer.characters; issue rust-lexical-differences
+  Zero width non-joiner (ZWNJ U+200C) and zero width joiner (ZWJ U+200D)
+ident.normalization/1 Rust.Lexer.Token.name
+  Identifiers are normalized using Normalization Form C (NFC) as defined in
+ident.normalization/2 Rust.Lexer.Token.name
+  Two identifiers are equal if their NFC forms are equal.
+ident.raw.intro/1 Rust.Grammar.Reference.Name.RAW_IDENTIFIER
+  A raw identifier is like a normal identifier, but prefixed by `r#`.
+ident.raw.intro/2 Rust.Lexer.Token.name
+  (Note that the `r#` prefix is not included as part of the actual
+ident.raw.allowed/1 Rust.Grammar.Reference.Name.RAW_IDENTIFIER, Rust.Lexer.ruleOfReserved
+  Unlike a normal identifier, a raw identifier may be any strict or
+ident.raw.reserved/1 Rust.Lexer.ruleOfReserved, Rust.Lexer.tokenOf
+  It is an error to use the RESERVED_RAW_IDENTIFIER token.
+input.syntax/1 Rust.Grammar.Reference.Name.CHAR, Rust.Lexer.pieces
+  CHAR -> [U+0000-U+D7FF U+E000-U+10FFFF] // a Unicode scalar value
+input.syntax/2 Rust.Grammar.Reference.Name.ASCII, Rust.Lexer.pieces
+  ASCII -> [U+0000-U+007F]
+input.syntax/3 Rust.Grammar.Reference.Name.NUL, Rust.Lexer.pieces
+  NUL -> U+0000
+input.syntax/4 Rust.Grammar.Reference.Name.EOF, Rust.Lexer.pieces
+  EOF -> !CHAR // End of file or input
+input.intro/1 reader
+  This chapter describes how a source file is interpreted as a sequence of
+input.intro/2 reader
+  See Crates and source files for a description of how programs are
+input.encoding.utf8/1 Rust.Lexer.charactersOf
+  Each source file is interpreted as a sequence of Unicode characters
+input.encoding.invalid/1 Rust.Lexer.charactersOf
+  It is an error if the file is not valid UTF-8.
+input.byte-order-mark/1 Rust.Lexer.withoutMark
+  If the first character in the sequence is `U+FEFF` (BYTE ORDER MARK), it
+input.crlf/1 Rust.Lexer.normalized
+  Each pair of characters `U+000D` (CR) immediately followed by `U+000A`
+input.crlf/2 Rust.Lexer.normalized
+  This happens once, not repeatedly, so after the normalization, there can
+input.crlf/3 Rust.Lexer.normalized
+  Other occurrences of the character `U+000D` (CR) are left in place (they
+input.shebang.removal/1 Rust.Lexer.withoutShebang
+  If a shebang is present, it is removed from the input sequence (and is
+input.tokenization/1 Rust.Lexer.pieces, Rust.Lexer.tokens, Rust.Lexer.tokens_are_the_file
+  The resulting sequence of characters is then converted into tokens as
+items.syntax/1 Rust.Grammar.Reference.Name.Item, Rust.Syntax.read
+  Item -> OuterAttribute* ( VisItem | MacroItem )
+items.syntax/2 Rust.Grammar.Reference.Name.VisItem, Rust.Syntax.read
+  VisItem -> Visibility? ( Module | ExternCrate | UseDeclaration | Function
+items.syntax/3 Rust.Grammar.Reference.Name.MacroItem, Rust.Syntax.read
+  MacroItem -> MacroInvocationSemi | MacroRulesDefinition
+items.associated.syntax/1 Rust.Grammar.Reference.Name.AssociatedItem, Rust.Syntax.read
+  AssociatedItem -> OuterAttribute* ( MacroInvocationSemi | ( Visibility? (
+items.const.syntax/1 Rust.Grammar.Reference.Name.ConstantItem, Rust.Syntax.read
+  ConstantItem -> `const` ( IDENTIFIER | `_` ) `:` Type ( `=` Expression )?
+items.enum.syntax/1 Rust.Grammar.Reference.Name.Enumeration, Rust.Syntax.read
+  Enumeration -> `enum` IDENTIFIER GenericParams? WhereClause? `{`
+items.enum.syntax/2 Rust.Grammar.Reference.Name.EnumVariants, Rust.Syntax.read
+  EnumVariants -> EnumVariant ( `,` EnumVariant )* `,`?
+items.enum.syntax/3 Rust.Grammar.Reference.Name.EnumVariant, Rust.Syntax.read
+  EnumVariant -> OuterAttribute* Visibility? IDENTIFIER ( EnumVariantTuple
+items.enum.syntax/4 Rust.Grammar.Reference.Name.EnumVariantTuple, Rust.Syntax.read
+  EnumVariantTuple -> `(` TupleFields? `)`
+items.enum.syntax/5 Rust.Grammar.Reference.Name.EnumVariantStruct, Rust.Syntax.read
+  EnumVariantStruct -> `{` StructFields? `}`
+items.enum.syntax/6 Rust.Grammar.Reference.Name.EnumVariantDiscriminant, Rust.Syntax.read
+  EnumVariantDiscriminant -> `=` Expression
+items.extern-crate.syntax/1 Rust.Grammar.Reference.Name.ExternCrate, Rust.Syntax.read
+  ExternCrate -> `extern` `crate` CrateRef AsClause? `;`
+items.extern-crate.syntax/2 Rust.Grammar.Reference.Name.CrateRef, Rust.Syntax.read
+  CrateRef -> IDENTIFIER | `self`
+items.extern-crate.syntax/3 Rust.Grammar.Reference.Name.AsClause, Rust.Syntax.read
+  AsClause -> `as` ( IDENTIFIER | `_` )
+items.extern.syntax/1 Rust.Grammar.Reference.Name.ExternBlock, Rust.Syntax.read
+  ExternBlock -> `unsafe`?[^unsafe-2024] `extern` Abi? `{` InnerAttribute*
+items.extern.syntax/2 Rust.Grammar.Reference.Name.ExternalItem, Rust.Syntax.read
+  ExternalItem -> OuterAttribute* ( MacroInvocationSemi | Visibility?
+items.fn.syntax/1 Rust.Grammar.Reference.Name.Function, Rust.Syntax.read
+  Function -> FunctionQualifiers `fn` IDENTIFIER GenericParams? `(`
+items.fn.syntax/2 Rust.Grammar.Reference.Name.FunctionQualifiers, Rust.Syntax.read
+  FunctionQualifiers -> `const`? `async`?[^async-edition]
+items.fn.syntax/3 Rust.Grammar.Reference.Name.ItemSafety, Rust.Syntax.read
+  ItemSafety -> `safe`[^extern-safe] | `unsafe`
+items.fn.syntax/4 Rust.Grammar.Reference.Name.Abi, Rust.Syntax.read
+  Abi -> STRING_LITERAL | RAW_STRING_LITERAL
+items.fn.syntax/5 Rust.Grammar.Reference.Name.FunctionParameters, Rust.Syntax.read
+  FunctionParameters -> SelfParam `,`? | (SelfParam `,`)? FunctionParam
+items.fn.syntax/6 Rust.Grammar.Reference.Name.SelfParam, Rust.Syntax.read
+  SelfParam -> OuterAttribute* ( ShorthandSelf | TypedSelf )
+items.fn.syntax/7 Rust.Grammar.Reference.Name.ShorthandSelf, Rust.Syntax.read
+  ShorthandSelf -> (`&` | `&` Lifetime)? `mut`? `self`
+items.fn.syntax/8 Rust.Grammar.Reference.Name.TypedSelf, Rust.Syntax.read
+  TypedSelf -> `mut`? `self` `:` Type
+items.fn.syntax/9 Rust.Grammar.Reference.Name.FunctionParam, Rust.Syntax.read
+  FunctionParam -> OuterAttribute* ( FunctionParamPattern | `...` |
+items.fn.syntax/10 Rust.Grammar.Reference.Name.FunctionParamPattern, Rust.Syntax.read
+  FunctionParamPattern -> PatternNoTopAlt `:` ( Type | `...` )
+items.fn.syntax/11 Rust.Grammar.Reference.Name.FunctionReturnType, Rust.Syntax.read
+  FunctionReturnType -> `->` Type
+items.generics.syntax/1 Rust.Grammar.Reference.Name.GenericParams, Rust.Syntax.read
+  GenericParams -> `<` ( GenericParam (`,` GenericParam)* `,`? )? `>`
+items.generics.syntax/2 Rust.Grammar.Reference.Name.GenericParam, Rust.Syntax.read
+  GenericParam -> OuterAttribute* ( LifetimeParam | TypeParam | ConstParam
+items.generics.syntax/3 Rust.Grammar.Reference.Name.LifetimeParam, Rust.Syntax.read
+  LifetimeParam -> Lifetime ( `:` LifetimeBounds? )?
+items.generics.syntax/4 Rust.Grammar.Reference.Name.TypeParam, Rust.Syntax.read
+  TypeParam -> IDENTIFIER ( `:` Bounds? )? ( `=` Type )?
+items.generics.syntax/5 Rust.Grammar.Reference.Name.ConstParam, Rust.Syntax.read
+  ConstParam -> `const` IDENTIFIER `:` Type ( `=` ( BlockExpression |
+items.generics.where.syntax/1 Rust.Grammar.Reference.Name.WhereClause, Rust.Syntax.read
+  WhereClause -> `where` ( WhereClauseItem `,` )* WhereClauseItem?
+items.generics.where.syntax/2 Rust.Grammar.Reference.Name.WhereClauseItem, Rust.Syntax.read
+  WhereClauseItem -> LifetimeWhereClauseItem | TypeBoundWhereClauseItem
+items.generics.where.syntax/3 Rust.Grammar.Reference.Name.LifetimeWhereClauseItem, Rust.Syntax.read
+  LifetimeWhereClauseItem -> Lifetime `:` LifetimeBounds?
+items.generics.where.syntax/4 Rust.Grammar.Reference.Name.TypeBoundWhereClauseItem, Rust.Syntax.read
+  TypeBoundWhereClauseItem -> ForLifetimes? Type `:` Bounds?
+items.impl.syntax/1 Rust.Grammar.Reference.Name.Implementation, Rust.Syntax.read
+  Implementation -> InherentImpl | TraitImpl
+items.impl.syntax/2 Rust.Grammar.Reference.Name.InherentImpl, Rust.Syntax.read
+  InherentImpl -> `impl` GenericParams? Type WhereClause? `{`
+items.impl.syntax/3 Rust.Grammar.Reference.Name.TraitImpl, Rust.Syntax.read
+  TraitImpl -> `unsafe`? `impl` GenericParams? `!`? TypePath `for` Type
+items.mod.syntax/1 Rust.Grammar.Reference.Name.Module, Rust.Syntax.read
+  Module -> `unsafe`? `mod` IDENTIFIER `;` | `unsafe`? `mod` IDENTIFIER `{`
+items.static.syntax/1 Rust.Grammar.Reference.Name.StaticItem, Rust.Syntax.read
+  StaticItem -> ItemSafety?[^extern-safety] `static` `mut`? IDENTIFIER `:`
+items.struct.syntax/1 Rust.Grammar.Reference.Name.Struct, Rust.Syntax.read
+  Struct -> StructStruct | TupleStruct
+items.struct.syntax/2 Rust.Grammar.Reference.Name.StructStruct, Rust.Syntax.read
+  StructStruct -> `struct` IDENTIFIER GenericParams? WhereClause? ( `{`
+items.struct.syntax/3 Rust.Grammar.Reference.Name.TupleStruct, Rust.Syntax.read
+  TupleStruct -> `struct` IDENTIFIER GenericParams? `(` TupleFields? `)`
+items.struct.syntax/4 Rust.Grammar.Reference.Name.StructFields, Rust.Syntax.read
+  StructFields -> StructField (`,` StructField)* `,`?
+items.struct.syntax/5 Rust.Grammar.Reference.Name.StructField, Rust.Syntax.read
+  StructField -> OuterAttribute* Visibility? IDENTIFIER `:` Type
+items.struct.syntax/6 Rust.Grammar.Reference.Name.TupleFields, Rust.Syntax.read
+  TupleFields -> TupleField (`,` TupleField)* `,`?
+items.struct.syntax/7 Rust.Grammar.Reference.Name.TupleField, Rust.Syntax.read
+  TupleField -> OuterAttribute* Visibility? Type
+items.traits.syntax/1 Rust.Grammar.Reference.Name.Trait, Rust.Syntax.read
+  Trait -> `unsafe`? `trait` IDENTIFIER GenericParams? ( `:` Bounds? )?
+items.type.syntax/1 Rust.Grammar.Reference.Name.TypeAlias, Rust.Syntax.read
+  TypeAlias -> `type` IDENTIFIER GenericParams? ( `:` Bounds? )?
+items.union.syntax/1 Rust.Grammar.Reference.Name.Union, Rust.Syntax.read
+  Union -> `union` IDENTIFIER GenericParams? WhereClause? `{` StructFields?
+items.use.syntax/1 Rust.Grammar.Reference.Name.UseDeclaration, Rust.Syntax.read
+  UseDeclaration -> `use` UseTree `;`
+items.use.syntax/2 Rust.Grammar.Reference.Name.UseTree, Rust.Syntax.read
+  UseTree -> (SimplePath? `::`)? `*` | (SimplePath? `::`)? `{` (UseTree (
+lex.keywords.intro/1 head
+  Rust divides keywords into three categories:
+lex.keywords.intro/2 Rust.Grammar.Reference.Name.STRICT_KEYWORDS
+  * strict
+lex.keywords.intro/3 Rust.Grammar.Reference.Name.RESERVED_KEYWORDS
+  * reserved
+lex.keywords.intro/4 Rust.Syntax.texts
+  * weak
+lex.keywords.strict.intro/1 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  Strict keywords can only be used in their correct contexts.
+lex.keywords.strict.intro/2 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  They cannot be used as the names of:
+lex.keywords.strict.intro/3 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  * Items
+lex.keywords.strict.intro/4 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  * Variables and function parameters
+lex.keywords.strict.intro/5 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  * Fields and variants
+lex.keywords.strict.intro/6 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  * Type parameters
+lex.keywords.strict.intro/7 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  * Lifetime parameters or loop labels
+lex.keywords.strict.intro/8 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  * Macros or attributes
+lex.keywords.strict.intro/9 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  * Macro placeholders
+lex.keywords.strict.intro/10 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+  * Crates
+lex.keywords.strict.syntax/1 Rust.Grammar.Reference.Name.STRICT_KEYWORDS, Rust.Lexer.pieces
+  @root STRICT_KEYWORDS -> `_` | `as` | `async` | `await` | `break` |
+lex.keywords.strict.edition2018/1 Rust.Lexer.keywords
+  Edition 2018: The following keywords were added in the 2018 edition:
+lex.keywords.strict.edition2018/2 Rust.Lexer.keywords
+  - `async`
+lex.keywords.strict.edition2018/3 Rust.Lexer.keywords
+  - `await`
+lex.keywords.strict.edition2018/4 Rust.Lexer.keywords
+  - `dyn`
+lex.keywords.reserved.intro/1 reader
+  Reserved keywords aren't used yet, but they are reserved for future use.
+lex.keywords.reserved.intro/2 Rust.Lexer.keywords
+  They have the same restrictions as strict keywords.
+lex.keywords.reserved.intro/3 reader
+  The reasoning behind this is to make current programs forward compatible
+lex.keywords.reserved.syntax/1 Rust.Grammar.Reference.Name.RESERVED_KEYWORDS, Rust.Lexer.pieces
+  @root RESERVED_KEYWORDS -> `abstract` | `become` | `box` | `do` | `final`
+lex.keywords.reserved.edition2018/1 Rust.Lexer.keywords
+  Edition 2018: The `try` keyword was added as a reserved keyword in the
+lex.keywords.reserved.edition2024/1 Rust.Lexer.keywords
+  Edition 2024: The `gen` keyword was added as a reserved keyword in the
+lex.keywords.weak.intro/1 Rust.Syntax.texts, Rust.Syntax.Classes.clsOf
+  Weak keywords have special meaning only in certain contexts.
+lex.keywords.weak.intro/2 Rust.Syntax.namesOfText
+  For example, it is possible to declare a variable or method with the name
+lex.keywords.weak.macro_rules/1 Rust.Grammar.Reference.Name.MacroRulesDefinition
+  * `macro_rules` is used to create custom macros.
+lex.keywords.weak.union/1 Rust.Grammar.Reference.Name.Union
+  * `union` is used to declare a union and is only a keyword when used in a
+lex.keywords.weak.lifetime-static/1 Rust.Grammar.Reference.Name.Lifetime, Rust.Syntax.kindOf
+  * `'static` is used for the static lifetime and cannot be used as a
+lex.keywords.weak.safe/1 Rust.Grammar.Reference.Name.ItemSafety
+  * `safe` is used for functions and statics, which has meaning in external
+lex.keywords.weak.raw/1 Rust.Grammar.Reference.Name.BorrowExpression
+  * `raw` is used for raw borrow operators, and is only a keyword when
+lex.keywords.weak.dyn.edition2018/2 Rust.Lexer.keywords
+  Beginning in the 2018 edition, `dyn` has been promoted to a strict
+macro.decl.syntax/1 Rust.Grammar.Reference.Name.MacroRulesDefinition, Rust.Syntax.read
+  MacroRulesDefinition -> `macro_rules` `!` IDENTIFIER MacroRulesDef
+macro.decl.syntax/2 Rust.Grammar.Reference.Name.MacroRulesDef, Rust.Syntax.read
+  MacroRulesDef -> `(` MacroRules `)` `;` | `[` MacroRules `]` `;` | `{`
+macro.decl.syntax/3 Rust.Grammar.Reference.Name.MacroRules, Rust.Syntax.read
+  MacroRules -> MacroRule ( `;` MacroRule )* `;`?
+macro.decl.syntax/4 Rust.Grammar.Reference.Name.MacroRule, Rust.Syntax.read
+  MacroRule -> MacroMatcher `=>` MacroTranscriber
+macro.decl.syntax/5 Rust.Grammar.Reference.Name.MacroMatcher, Rust.Syntax.read
+  MacroMatcher -> `(` MacroMatch* `)` | `[` MacroMatch* `]` | `{`
+macro.decl.syntax/6 Rust.Grammar.Reference.Name.MacroMatch, Rust.Syntax.read
+  MacroMatch -> Token _except `$` and [delimiters][lex.token.delim]_ |
+macro.decl.syntax/7 Rust.Grammar.Reference.Name.MacroFragSpec, Rust.Syntax.read
+  MacroFragSpec -> `block` | `expr` | `expr_2021` | `ident` | `item` |
+macro.decl.syntax/8 Rust.Grammar.Reference.Name.MacroRepSep, Rust.Syntax.read
+  MacroRepSep -> Token _except [delimiters][lex.token.delim] and
+macro.decl.syntax/9 Rust.Grammar.Reference.Name.MacroRepOp, Rust.Syntax.read
+  MacroRepOp -> `*` | `+` | `?`
+macro.decl.syntax/10 Rust.Grammar.Reference.Name.MacroTranscriber, Rust.Syntax.read
+  MacroTranscriber -> DelimTokenTree
+macro.invocation.syntax/1 Rust.Grammar.Reference.Name.MacroInvocation, Rust.Syntax.read
+  MacroInvocation -> SimplePath `!` DelimTokenTree
+macro.invocation.syntax/2 Rust.Grammar.Reference.Name.DelimTokenTree, Rust.Syntax.read
+  DelimTokenTree -> `(` TokenTree* `)` | `[` TokenTree* `]` | `{`
+macro.invocation.syntax/3 Rust.Grammar.Reference.Name.TokenTree, Rust.Syntax.read
+  TokenTree -> Token _except [delimiters][lex.token.delim]_ |
+macro.invocation.syntax/4 Rust.Grammar.Reference.Name.MacroInvocationSemi, Rust.Syntax.read
+  MacroInvocationSemi -> SimplePath `!` `(` TokenTree* `)` `;` | SimplePath
+macro.invocation.item-statement/1 Rust.Grammar.Reference.Name.MacroInvocationSemi
+  When used as an item or a statement, the MacroInvocationSemi form is used
+macro.invocation.item-statement/2 Rust.Grammar.Reference.Name.Item
+  Visibility qualifiers are never allowed before a macro invocation or
+notation.grammar.syntax/1 head
+  The following notations are used by the Lexer and Syntax grammar
+notation.grammar.syntax/2 Rust.Grammar.Expr, Rust.Syntax.Matches
+  Notation | Examples | Meaning CAPITAL | KW_IF, INTEGER_LITERAL | A token
+notation.grammar.syntax/3 reader
+  Sequences have a higher precedence than `|` alternation.
+notation.grammar.cut/1 Rust.Grammar.run, Rust.Syntax.run
+  The grammar uses ordered alternation: the parser tries alternatives left
+notation.grammar.cut/2 Rust.Grammar.run, Rust.Syntax.run
+  If an alternative fails partway through a sequence, the parser normally
+notation.grammar.cut/3 Rust.Grammar.run
+  The cut operator (`^`) prevents this.
+notation.grammar.cut/4 Rust.Grammar.run
+  Once every expression to the left of `^` in a sequence has matched, the
+notation.grammar.cut/5 reader
+  Mizushima et al. introduced cut operators to parsing expression grammars.
+notation.grammar.cut/6 reader
+  In the PEG literature, a soft cut prevents backtracking only within the
+notation.grammar.cut/7 Rust.Grammar.run
+  A hard cut prevents all backtracking past the cut point; failure is
+notation.grammar.cut/8 Rust.Grammar.run
+  The `^` used in this grammar is a hard cut.
+notation.grammar.cut/9 reader
+  The hard cut operator is necessary because some tokens in Rust begin with
+notation.grammar.cut/10 reader
+  For example, `c"` begins a C string literal, but `c` alone is a valid
+notation.grammar.cut/11 reader
+  Without the cut, if `c"\0"` failed to lex as a C string literal (because
+notation.grammar.cut/12 Rust.Grammar.run
+  The cut after `c"` prevents this — once the opening delimiter is
+notation.grammar.cut/13 reader
+  The same reasoning applies to byte literals, byte string literals, raw
+notation.grammar.string-tables/1 reader
+  Some rules in the grammar — notably unary operators, binary operators,
+notation.grammar.string-tables/2 Rust.Syntax.texts, Rust.Syntax.Classes.clsOf
+  These cases form a subset of the rules regarding the token rule, and are
+notation.grammar.string-tables/3 Rust.Syntax.Word.hasText
+  When such a string in `monospace` font occurs inside the grammar, it is
+notation.grammar.string-tables/4 reader
+  See tokens for more information.
+notation.grammar.visualizations/1 reader
+  Below each grammar block is a button to toggle the display of a syntax
+notation.grammar.visualizations/2 reader
+  A square element is a non-terminal rule, and a rounded rectangle is a
+paths.simple.syntax/1 Rust.Grammar.Reference.Name.SimplePath, Rust.Syntax.read
+  SimplePath -> `::`? SimplePathSegment (`::` SimplePathSegment)*
+paths.simple.syntax/2 Rust.Grammar.Reference.Name.SimplePathSegment, Rust.Syntax.read
+  SimplePathSegment -> IDENTIFIER | `super` | `self` | `crate` | `$crate`
+paths.expr.syntax/1 Rust.Grammar.Reference.Name.PathInExpression, Rust.Syntax.read
+  PathInExpression -> `::`? PathExprSegment (`::` PathExprSegment)*
+paths.expr.syntax/2 Rust.Grammar.Reference.Name.PathExprSegment, Rust.Syntax.read
+  PathExprSegment -> PathIdentSegment (`::` GenericArgs)?
+paths.expr.syntax/3 Rust.Grammar.Reference.Name.PathIdentSegment, Rust.Syntax.read
+  PathIdentSegment -> IDENTIFIER | `super` | `self` | `Self` | `crate` |
+paths.expr.syntax/4 Rust.Grammar.Reference.Name.GenericArgs, Rust.Syntax.read
+  GenericArgs -> `<` GenericArgList? `>` | `(` TypeList? `)` (`->`
+paths.expr.syntax/5 Rust.Grammar.Reference.Name.GenericArgList, Rust.Syntax.read
+  GenericArgList -> ( GenericArg `,` )* GenericArg `,`?
+paths.expr.syntax/6 Rust.Grammar.Reference.Name.TypeList, Rust.Syntax.read
+  TypeList -> ( Type `,` )* Type `,`?
+paths.expr.syntax/7 Rust.Grammar.Reference.Name.GenericArg, Rust.Syntax.read
+  GenericArg -> Lifetime | Type | GenericArgsConst | GenericArgsBinding |
+paths.expr.syntax/8 Rust.Grammar.Reference.Name.GenericArgsConst, Rust.Syntax.read
+  GenericArgsConst -> BlockExpression | LiteralExpression | `-`
+paths.expr.syntax/9 Rust.Grammar.Reference.Name.GenericArgsBinding, Rust.Syntax.read
+  GenericArgsBinding -> TypePathSegment `=` Type
+paths.expr.syntax/10 Rust.Grammar.Reference.Name.GenericArgsBounds, Rust.Syntax.read
+  GenericArgsBounds -> TypePathSegment `:` Bounds?
+paths.expr.turbofish/1 Rust.Grammar.Reference.Name.PathExprSegment
+  The `::` token is required before the opening `<` for generic arguments
+paths.expr.turbofish/2 reader
+  This is colloquially known as "turbofish" syntax.
+paths.qualified.syntax/1 Rust.Grammar.Reference.Name.QualifiedPathInExpression, Rust.Syntax.read
+  QualifiedPathInExpression -> QualifiedPathType (`::` PathExprSegment)+
+paths.qualified.syntax/2 Rust.Grammar.Reference.Name.QualifiedPathType, Rust.Syntax.read
+  QualifiedPathType -> `<` Type (`as` TypePath)? `>`
+paths.qualified.syntax/3 Rust.Grammar.Reference.Name.QualifiedPathInType, Rust.Syntax.read
+  QualifiedPathInType -> QualifiedPathType (`::` TypePathSegment)+
+paths.type.syntax/1 Rust.Grammar.Reference.Name.TypePath, Rust.Syntax.read
+  TypePath -> `::`? TypePathSegment (`::` TypePathSegment)*
+paths.type.syntax/2 Rust.Grammar.Reference.Name.TypePathSegment, Rust.Syntax.read
+  TypePathSegment -> PathIdentSegment (`::`? GenericArgs)?
+patterns.syntax/1 Rust.Grammar.Reference.Name.Pattern, Rust.Syntax.read
+  Pattern -> `|`? PatternNoTopAlt ( `|` PatternNoTopAlt )*
+patterns.syntax/2 Rust.Grammar.Reference.Name.PatternNoTopAlt, Rust.Syntax.read
+  PatternNoTopAlt -> PatternWithoutModernRange | ModernRangePattern
+patterns.syntax/3 Rust.Grammar.Reference.Name.PatternWithoutModernRange, Rust.Syntax.read
+  PatternWithoutModernRange -> LiteralPattern | IdentifierPattern |
+patterns.literal.syntax/1 Rust.Grammar.Reference.Name.LiteralPattern, Rust.Syntax.read
+  LiteralPattern -> `-`? LiteralExpression
+patterns.ident.syntax/1 Rust.Grammar.Reference.Name.IdentifierPattern, Rust.Syntax.read
+  IdentifierPattern -> `ref`? `mut`? IDENTIFIER ( `@` PatternNoTopAlt )?
+patterns.wildcard.syntax/1 Rust.Grammar.Reference.Name.WildcardPattern, Rust.Syntax.read
+  WildcardPattern -> `_`
+patterns.rest.syntax/1 Rust.Grammar.Reference.Name.RestPattern, Rust.Syntax.read
+  RestPattern -> `..`
+patterns.range.syntax/1 Rust.Grammar.Reference.Name.ModernRangePattern, Rust.Syntax.read
+  ModernRangePattern -> RangeExclusivePattern | RangeInclusivePattern |
+patterns.range.syntax/2 Rust.Grammar.Reference.Name.RangeExclusivePattern, Rust.Syntax.read
+  RangeExclusivePattern -> RangePatternBound `..` RangePatternBound
+patterns.range.syntax/3 Rust.Grammar.Reference.Name.RangeInclusivePattern, Rust.Syntax.read
+  RangeInclusivePattern -> RangePatternBound `..=` RangePatternBound
+patterns.range.syntax/4 Rust.Grammar.Reference.Name.RangeFromPattern, Rust.Syntax.read
+  RangeFromPattern -> RangePatternBound `..`
+patterns.range.syntax/5 Rust.Grammar.Reference.Name.RangeToExclusivePattern, Rust.Syntax.read
+  RangeToExclusivePattern -> `..` RangePatternBound
+patterns.range.syntax/6 Rust.Grammar.Reference.Name.RangeToInclusivePattern, Rust.Syntax.read
+  RangeToInclusivePattern -> `..=` RangePatternBound
+patterns.range.syntax/7 Rust.Grammar.Reference.Name.ObsoleteRangePattern, Rust.Syntax.read
+  ObsoleteRangePattern -> RangePatternBound `...` RangePatternBound
+patterns.range.syntax/8 Rust.Grammar.Reference.Name.RangePatternBound, Rust.Syntax.read
+  RangePatternBound -> LiteralPattern | PathExpression
+patterns.range.edition2021/1 Rust.Syntax.ruleOf
+  Edition 2021: Before the 2021 edition, range patterns with both a lower
+patterns.ref.syntax/1 Rust.Grammar.Reference.Name.ReferencePattern, Rust.Syntax.read
+  ReferencePattern -> (`&`|`&&`) `mut`? PatternWithoutModernRange
+patterns.struct.syntax/1 Rust.Grammar.Reference.Name.StructPattern, Rust.Syntax.read
+  StructPattern -> PathInExpression `{` StructPatternElements? `}`
+patterns.struct.syntax/2 Rust.Grammar.Reference.Name.StructPatternElements, Rust.Syntax.read
+  StructPatternElements -> StructPatternFields (`,` | `,`
+patterns.struct.syntax/3 Rust.Grammar.Reference.Name.StructPatternFields, Rust.Syntax.read
+  StructPatternFields -> StructPatternField (`,` StructPatternField)*
+patterns.struct.syntax/4 Rust.Grammar.Reference.Name.StructPatternField, Rust.Syntax.read
+  StructPatternField -> OuterAttribute* ( TUPLE_INDEX `:` Pattern |
+patterns.struct.syntax/5 Rust.Grammar.Reference.Name.StructPatternEtCetera, Rust.Syntax.read
+  StructPatternEtCetera -> `..`
+patterns.tuple-struct.syntax/1 Rust.Grammar.Reference.Name.TupleStructPattern, Rust.Syntax.read
+  TupleStructPattern -> PathInExpression `(` TupleStructItems? `)`
+patterns.tuple-struct.syntax/2 Rust.Grammar.Reference.Name.TupleStructItems, Rust.Syntax.read
+  TupleStructItems -> Pattern ( `,` Pattern )* `,`?
+patterns.tuple.syntax/1 Rust.Grammar.Reference.Name.TuplePattern, Rust.Syntax.read
+  TuplePattern -> `(` TuplePatternItems? `)`
+patterns.tuple.syntax/2 Rust.Grammar.Reference.Name.TuplePatternItems, Rust.Syntax.read
+  TuplePatternItems -> Pattern `,` | RestPattern | Pattern (`,` Pattern)+
+patterns.paren.syntax/1 Rust.Grammar.Reference.Name.GroupedPattern, Rust.Syntax.read
+  GroupedPattern -> `(` Pattern `)`
+patterns.slice.syntax/1 Rust.Grammar.Reference.Name.SlicePattern, Rust.Syntax.read
+  SlicePattern -> `[` SlicePatternItems? `]`
+patterns.slice.syntax/2 Rust.Grammar.Reference.Name.SlicePatternItems, Rust.Syntax.read
+  SlicePatternItems -> Pattern (`,` Pattern)* `,`?
+patterns.path.syntax/1 Rust.Grammar.Reference.Name.PathPattern, Rust.Syntax.read
+  PathPattern -> PathExpression
+shebang.intro/1 reader
+  A shebang is an optional line that is typically used in Unix-like systems
+shebang.syntax/1 Rust.Grammar.Reference.Name.SHEBANG, Rust.Lexer.pieces
+  @root SHEBANG -> `#!` !((WHITESPACE | LINE_COMMENT |
+shebang.syntax/2 Rust.Grammar.Reference.Name.SHEBANG_BLOCK_COMMENT, Rust.Lexer.pieces
+  SHEBANG_BLOCK_COMMENT -> `/*` !(`!` | `*` ![`*` `/`]) (
+shebang.syntax/3 Rust.Grammar.Reference.Name.SHEBANG_NESTED_BLOCK_COMMENT, Rust.Lexer.pieces
+  SHEBANG_NESTED_BLOCK_COMMENT -> `/*` ( SHEBANG_NESTED_BLOCK_COMMENT |
+shebang.syntax-description/1 Rust.Grammar.Reference.Name.SHEBANG, Rust.Lexer.withoutShebang
+  The shebang starts with the characters `#!` and extends through the first
+shebang.syntax-description/2 Rust.Grammar.Reference.Name.SHEBANG, Rust.Lexer.withoutShebang
+  If the `#!` characters are followed by `[` (ignoring any intervening
+shebang.syntax-description/3 Rust.Grammar.Reference.Name.SHEBANG_BLOCK_COMMENT
+  Note: Doc comments are not ignored when determining whether `[` follows
+shebang.syntax-description/4 reader
+  For example, `#!
+shebang.syntax-description/5 reader
+  /*!
+shebang.syntax-description/6 reader
+  */ [allow(unused)]` at the start of a file is a shebang, not an inner
+shebang.syntax-description/7 reader
+  */` is a doc comment.
+shebang.syntax-description/8 Rust.Grammar.Reference.Name.SHEBANG
+  Likewise, text following `#!` that resembles an unterminated block
+shebang.position/1 Rust.Lexer.charactersOf
+  The shebang may appear immediately at the start of the file or after the
+statement.syntax/1 Rust.Grammar.Reference.Name.Statement, Rust.Syntax.read
+  Statement -> `;` | Item | LetStatement | ExpressionStatement |
+statement.let.syntax/1 Rust.Grammar.Reference.Name.LetStatement, Rust.Syntax.read
+  LetStatement -> OuterAttribute* `let` PatternNoTopAlt ( `:` Type )? ( `=`
+statement.expr.syntax/1 Rust.Grammar.Reference.Name.ExpressionStatement, Rust.Syntax.read
+  ExpressionStatement -> ExpressionWithoutBlock `;` | ExpressionWithBlock
+statement.expr.restriction-semicolon/1 Rust.Grammar.Reference.Name.ExpressionStatement
+  An expression that consists of only a block expression or control flow
+statement.expr.restriction-semicolon/2 Rust.Syntax.beginsStatement, Rust.Syntax.grow; issue rust-blocks-that-end-statements
+  This can cause an ambiguity between it being parsed as a standalone
+lex.token.syntax/1 Rust.Grammar.Reference.Name.Token, Rust.Lexer.pieces
+  Token -> RESERVED_TOKEN | RAW_IDENTIFIER | CHAR_LITERAL | STRING_LITERAL
+lex.token.intro/1 Rust.Grammar.Reference.Name.Token
+  Tokens are primitive productions in the grammar defined by regular
+lex.token.intro/2 head
+  Rust source input can be broken down into the following kinds of tokens:
+lex.token.intro/3 Rust.Syntax.kindOf
+  * Keywords
+lex.token.intro/4 Rust.Syntax.kindOf
+  * Identifiers
+lex.token.intro/5 Rust.Syntax.kindOf
+  * Literals
+lex.token.intro/6 Rust.Syntax.kindOf
+  * Lifetimes
+lex.token.intro/7 Rust.Syntax.kindOf
+  * Punctuation
+lex.token.intro/8 Rust.Syntax.kindOf
+  * Delimiters
+lex.token.intro/9 Rust.Syntax.texts
+  Within this documentation's grammar, "simple" tokens are given in string
+lex.token.literal.intro/1 Rust.Syntax.literalOf
+  Literals are tokens used in literal expressions.
+lex.token.literal.literal.suffix.intro/1 Rust.Lexer.divided, Rust.Grammar.Reference.Name.SUFFIX
+  A suffix is a sequence of characters following (without intervening
+lex.token.literal.suffix.syntax/1 Rust.Grammar.Reference.Name.SUFFIX, Rust.Lexer.pieces
+  SUFFIX -> `_` ^ XID_Continue+ | XID_Start XID_Continue*
+lex.token.literal.suffix.validity/1 Rust.Grammar.Reference.Name.Token
+  Any kind of literal (string, integer, etc.) with any suffix is valid as a
+lex.token.literal.suffix.validity/2 Rust.Lexer.tokens
+  A literal token with any suffix can be passed to a macro without
+lex.token.literal.suffix.validity/3 reader
+  The macro itself will decide how to interpret such a token and whether to
+lex.token.literal.suffix.parse/1 Rust.Syntax.literalOf
+  However, suffixes on literal tokens which are interpreted as literal
+lex.token.literal.suffix.parse/2 Rust.Syntax.literalOf
+  Any suffixes are rejected on non-numeric literal tokens, and numeric
+lex.token.literal.suffix.parse/3 Rust.Syntax.integerKinds, Rust.Syntax.floatKinds
+  Integer | Floating-point `u8`, `i8`, `u16`, `i16`, `u32`, `i32`, `u64`,
+lex.token.literal.char.syntax/1 Rust.Grammar.Reference.Name.CHAR_LITERAL, Rust.Lexer.pieces
+  CHAR_LITERAL -> `'` ( ~[`'` `\` LF CR TAB] | QUOTE_ESCAPE | ASCII_ESCAPE
+lex.token.literal.char.syntax/2 Rust.Grammar.Reference.Name.QUOTE_ESCAPE, Rust.Lexer.pieces
+  QUOTE_ESCAPE -> `\'` | `\"`
+lex.token.literal.char.syntax/3 Rust.Grammar.Reference.Name.ASCII_ESCAPE, Rust.Lexer.pieces
+  ASCII_ESCAPE -> `\x` OCT_DIGIT HEX_DIGIT | `\n` | `\r` | `\t` | `\\` |
+lex.token.literal.char.syntax/4 Rust.Grammar.Reference.Name.UNICODE_ESCAPE, Rust.Lexer.pieces
+  UNICODE_ESCAPE -> `\u{` ( HEX_DIGIT `_`* ){1..=6} _valid hex char value_
+lex.token.literal.char.syntax/5 reader
+  Footnote: See lex.token.literal.char-escape.unicode.
+lex.token.literal.char.intro/1 Rust.Grammar.Reference.Name.CHAR_LITERAL
+  A character literal is a single Unicode character enclosed within two
+lex.token.literal.str.syntax/1 Rust.Grammar.Reference.Name.STRING_LITERAL, Rust.Lexer.pieces
+  STRING_LITERAL -> `"` ( ~[`"` `\` CR] | QUOTE_ESCAPE | ASCII_ESCAPE |
+lex.token.literal.str.syntax/2 Rust.Grammar.Reference.Name.STRING_CONTINUE, Rust.Lexer.pieces
+  STRING_CONTINUE -> `\` LF [TAB LF CR SP]*
+lex.token.literal.str.intro/1 Rust.Grammar.Reference.Name.STRING_LITERAL
+  A string literal is a sequence of any Unicode characters enclosed within
+lex.token.literal.str.linefeed/1 Rust.Grammar.Reference.Name.STRING_LITERAL
+  Line-breaks, represented by the character `U+000A` (LF), are allowed in
+lex.token.literal.str.linefeed/2 Rust.Grammar.Reference.Name.STRING_LITERAL
+  The character `U+000D` (CR) may not appear in a string literal.
+lex.token.literal.str.linefeed/3 Rust.Lexer.itemsOf
+  When an unescaped `U+005C` character (`\`) occurs immediately before a
+lex.token.literal.str.linefeed/4 reader
+  See String continuation escapes for details.
+lex.token.literal.char-escape.intro/1 head
+  Some additional escapes are available in either character or non-raw
+lex.token.literal.char-escape.intro/2 Rust.Lexer.itemsOf
+  An escape starts with a `U+005C` (`\`) and continues with one of the
+lex.token.literal.char-escape.ascii/1 Rust.Grammar.Reference.Name.ASCII_ESCAPE
+  * A 7-bit code point escape starts with `U+0078` (`x`) and is followed by
+lex.token.literal.char-escape.ascii/2 Rust.Lexer.itemsOf, Rust.Lexer.Item.char?
+  It denotes the ASCII character with value equal to the provided hex
+lex.token.literal.char-escape.ascii/3 reader
+  Higher values are not permitted because it is ambiguous whether they mean
+lex.token.literal.char-escape.unicode/1 Rust.Grammar.Reference.Name.UNICODE_ESCAPE
+  * A 24-bit code point escape starts with `U+0075` (`u`) and is followed
+lex.token.literal.char-escape.unicode/2 Rust.Lexer.itemsOf, Rust.Lexer.Item.char?
+  It denotes the Unicode code point equal to the provided hex value.
+lex.token.literal.char-escape.unicode/3 Rust.Lexer.isScalarValue
+  The value must be a valid Unicode scalar value.
+lex.token.literal.char-escape.whitespace/1 Rust.Lexer.simpleEscapes
+  * A whitespace escape is one of the characters `U+006E` (`n`), `U+0072`
+lex.token.literal.char-escape.null/1 Rust.Lexer.simpleEscapes
+  * The null escape is the character `U+0030` (`0`) and denotes the Unicode
+lex.token.literal.char-escape.slash/1 Rust.Lexer.simpleEscapes
+  * The backslash escape is the character `U+005C` (`\`) which must be
+lex.token.literal.str-raw.syntax/1 Rust.Grammar.Reference.Name.RAW_STRING_LITERAL, Rust.Lexer.pieces
+  RAW_STRING_LITERAL -> `r` `"` ^ RAW_STRING_CONTENT `"` SUFFIX? | `r`
+lex.token.literal.str-raw.syntax/2 Rust.Grammar.Reference.Name.RAW_STRING_CONTENT, Rust.Lexer.pieces
+  RAW_STRING_CONTENT -> (!`"` ~CR )*
+lex.token.literal.str-raw.syntax/3 Rust.Grammar.Reference.Name.RAW_STRING_CONTENT_HASHED, Rust.Lexer.pieces
+  RAW_STRING_CONTENT_HASHED -> (!(`"` `#`{n}) ~CR )*
+lex.token.literal.str-raw.intro/1 Rust.Lexer.Token.literal?
+  Raw string literals do not process any escapes.
+lex.token.literal.str-raw.intro/2 Rust.Grammar.Reference.Name.RAW_STRING_LITERAL
+  They start with the character `U+0072` (`r`), followed by fewer than 256
+lex.token.literal.str-raw.body/1 Rust.Grammar.Reference.Name.RAW_STRING_CONTENT
+  The raw string body can contain any sequence of Unicode characters other
+lex.token.literal.str-raw.body/2 Rust.Grammar.Reference.Name.RAW_STRING_LITERAL
+  It is terminated only by another `U+0022` (double-quote) character,
+lex.token.literal.str-raw.content/1 Rust.Lexer.Token.literal?
+  All Unicode characters contained in the raw string body represent
+lex.token.literal.str-raw.content/2 head
+  Examples for string literals:
+lex.token.byte.syntax/1 Rust.Grammar.Reference.Name.BYTE_LITERAL, Rust.Lexer.pieces
+  BYTE_LITERAL -> `b'` ^ ( ASCII_FOR_CHAR | BYTE_ESCAPE ) `'` SUFFIX?
+lex.token.byte.syntax/2 Rust.Grammar.Reference.Name.ASCII_FOR_CHAR, Rust.Lexer.pieces
+  ASCII_FOR_CHAR -> ![`'` `\` LF CR TAB] ASCII
+lex.token.byte.syntax/3 Rust.Grammar.Reference.Name.BYTE_ESCAPE, Rust.Lexer.pieces
+  BYTE_ESCAPE -> `\x` HEX_DIGIT HEX_DIGIT | `\n` | `\r` | `\t` | `\\` |
+lex.token.byte.intro/1 Rust.Grammar.Reference.Name.BYTE_LITERAL
+  A byte literal is a single ASCII character (in the `U+0000` to `U+007F`
+lex.token.byte.intro/2 Rust.Grammar.Reference.Name.ASCII_FOR_CHAR
+  If the character `U+0027` is present within the literal, it must be
+lex.token.byte.intro/3 Rust.Syntax.literalOf
+  It is equivalent to a `u8` unsigned 8-bit integer number literal.
+lex.token.str-byte.syntax/1 Rust.Grammar.Reference.Name.BYTE_STRING_LITERAL, Rust.Lexer.pieces
+  BYTE_STRING_LITERAL -> `b"` ^ ( ASCII_FOR_STRING | BYTE_ESCAPE |
+lex.token.str-byte.syntax/2 Rust.Grammar.Reference.Name.ASCII_FOR_STRING, Rust.Lexer.pieces
+  ASCII_FOR_STRING -> ![`"` `\` CR] ASCII
+lex.token.str-byte.intro/1 Rust.Grammar.Reference.Name.BYTE_STRING_LITERAL
+  A non-raw byte string literal is a sequence of ASCII characters and
+lex.token.str-byte.intro/2 Rust.Grammar.Reference.Name.ASCII_FOR_STRING
+  If the character `U+0022` is present within the literal, it must be
+lex.token.str-byte.intro/3 reader
+  Alternatively, a byte string literal can be a raw byte string literal,
+lex.token.str-byte.linefeed/1 Rust.Grammar.Reference.Name.ASCII_FOR_STRING
+  Line-breaks, represented by the character `U+000A` (LF), are allowed in
+lex.token.str-byte.linefeed/2 Rust.Grammar.Reference.Name.ASCII_FOR_STRING
+  The character `U+000D` (CR) may not appear in a byte string literal.
+lex.token.str-byte.linefeed/3 Rust.Lexer.itemsOf
+  When an unescaped `U+005C` character (`\`) occurs immediately before a
+lex.token.str-byte.linefeed/4 reader
+  See String continuation escapes for details.
+lex.token.str-byte.escape/1 head
+  Some additional escapes are available in either byte or non-raw byte
+lex.token.str-byte.escape/2 Rust.Lexer.itemsOf
+  An escape starts with a `U+005C` (`\`) and continues with one of the
+lex.token.str-byte.escape-byte/1 Rust.Grammar.Reference.Name.BYTE_ESCAPE
+  * A byte escape escape starts with `U+0078` (`x`) and is followed by
+lex.token.str-byte.escape-byte/2 Rust.Lexer.itemsOf, Rust.Lexer.Item.char?
+  It denotes the byte equal to the provided hex value.
+lex.token.str-byte.escape-whitespace/1 Rust.Lexer.simpleEscapes
+  * A whitespace escape is one of the characters `U+006E` (`n`), `U+0072`
+lex.token.str-byte.escape-null/1 Rust.Lexer.simpleEscapes
+  * The null escape is the character `U+0030` (`0`) and denotes the byte
+lex.token.str-byte.escape-slash/1 Rust.Lexer.simpleEscapes
+  * The backslash escape is the character `U+005C` (`\`) which must be
+lex.token.str-byte-raw.syntax/1 Rust.Grammar.Reference.Name.RAW_BYTE_STRING_LITERAL, Rust.Lexer.pieces
+  RAW_BYTE_STRING_LITERAL -> `br` `"` ^ RAW_BYTE_STRING_CONTENT `"` SUFFIX?
+lex.token.str-byte-raw.syntax/2 Rust.Grammar.Reference.Name.RAW_BYTE_STRING_CONTENT, Rust.Lexer.pieces
+  RAW_BYTE_STRING_CONTENT -> (!`"` ASCII_FOR_RAW )*
+lex.token.str-byte-raw.syntax/3 Rust.Grammar.Reference.Name.RAW_BYTE_STRING_CONTENT_HASHED, Rust.Lexer.pieces
+  RAW_BYTE_STRING_CONTENT_HASHED -> (!(`"` `#`{n}) ASCII_FOR_RAW )*
+lex.token.str-byte-raw.syntax/4 Rust.Grammar.Reference.Name.ASCII_FOR_RAW, Rust.Lexer.pieces
+  ASCII_FOR_RAW -> !CR ASCII
+lex.token.str-byte-raw.intro/1 Rust.Lexer.Token.literal?
+  Raw byte string literals do not process any escapes.
+lex.token.str-byte-raw.intro/2 Rust.Grammar.Reference.Name.RAW_BYTE_STRING_LITERAL
+  They start with the character `U+0062` (`b`), followed by `U+0072` (`r`),
+lex.token.str-byte-raw.body/1 Rust.Grammar.Reference.Name.ASCII_FOR_RAW
+  The raw string body can contain any sequence of ASCII characters other
+lex.token.str-byte-raw.body/2 Rust.Grammar.Reference.Name.RAW_BYTE_STRING_LITERAL
+  It is terminated only by another `U+0022` (double-quote) character,
+lex.token.str-byte-raw.body/3 Rust.Grammar.Reference.Name.ASCII_FOR_RAW
+  A raw byte string literal can not contain any non-ASCII byte.
+lex.token.literal.str-byte-raw.content/1 Rust.Lexer.Token.literal?
+  All characters contained in the raw string body represent their ASCII
+lex.token.literal.str-byte-raw.content/2 head
+  Examples for byte string literals:
+lex.token.str-c.syntax/1 Rust.Grammar.Reference.Name.C_STRING_LITERAL, Rust.Lexer.pieces
+  C_STRING_LITERAL -> `c"` ^ ( ~[`"` `\` CR NUL] | !(`\0` | `\x00`)
+lex.token.str-c.intro/1 Rust.Grammar.Reference.Name.C_STRING_LITERAL
+  A C string literal is a sequence of Unicode characters and escapes,
+lex.token.str-c.intro/2 Rust.Grammar.Reference.Name.C_STRING_LITERAL
+  If the character `U+0022` is present within the literal, it must be
+lex.token.str-c.intro/3 reader
+  Alternatively, a C string literal can be a raw C string literal, defined
+lex.token.str-c.null/1 Rust.Syntax.literalOf
+  C strings are implicitly terminated by byte `0x00`, so the C string
+lex.token.str-c.null/2 Rust.Grammar.Reference.Name.C_STRING_LITERAL
+  Other than the implicit terminator, byte `0x00` is not permitted within a
+lex.token.str-c.linefeed/1 Rust.Grammar.Reference.Name.C_STRING_LITERAL
+  Line-breaks, represented by the character `U+000A` (LF), are allowed in C
+lex.token.str-c.linefeed/2 Rust.Grammar.Reference.Name.C_STRING_LITERAL
+  The character `U+000D` (CR) may not appear in a C string literal.
+lex.token.str-c.linefeed/3 Rust.Lexer.itemsOf
+  When an unescaped `U+005C` character (`\`) occurs immediately before a
+lex.token.str-c.linefeed/4 reader
+  See String continuation escapes for details.
+lex.token.str-c.escape/1 head
+  Some additional escapes are available in non-raw C string literals.
+lex.token.str-c.escape/2 Rust.Lexer.itemsOf
+  An escape starts with a `U+005C` (`\`) and continues with one of the
+lex.token.str-c.escape-byte/1 Rust.Grammar.Reference.Name.BYTE_ESCAPE
+  * A byte escape escape starts with `U+0078` (`x`) and is followed by
+lex.token.str-c.escape-byte/2 Rust.Lexer.itemsOf, Rust.Lexer.Item.bytes
+  It denotes the byte equal to the provided hex value.
+lex.token.str-c.escape-unicode/1 Rust.Grammar.Reference.Name.UNICODE_ESCAPE
+  * A 24-bit code point escape starts with `U+0075` (`u`) and is followed
+lex.token.str-c.escape-unicode/2 Rust.Lexer.itemsOf, Rust.Lexer.Item.bytes
+  It denotes the Unicode code point equal to the provided hex value,
+lex.token.str-c.escape-whitespace/1 Rust.Lexer.simpleEscapes
+  * A whitespace escape is one of the characters `U+006E` (`n`), `U+0072`
+lex.token.str-c.escape-slash/1 Rust.Lexer.simpleEscapes
+  * The backslash escape is the character `U+005C` (`\`) which must be
+lex.token.str-c.char-unicode/1 reader
+  A C string represents bytes with no defined encoding, but a C string
+lex.token.str-c.char-unicode/2 Rust.Lexer.Item.bytes
+  Such characters will be replaced with the bytes of that character's UTF-8
+lex.token.str-c.char-unicode/3 head
+  The following C string literals are equivalent:
+lex.token.str-c.edition2021/1 Rust.Lexer.isThere
+  Edition 2021: C string literals are accepted in the 2021 edition or
+lex.token.str-c.edition2021/2 Rust.Lexer.isThere
+  In earlier editions the token `c""` is lexed as `c ""`.
+lex.token.str-c-raw.syntax/1 Rust.Grammar.Reference.Name.RAW_C_STRING_LITERAL, Rust.Lexer.pieces
+  RAW_C_STRING_LITERAL -> `cr` `"` ^ RAW_C_STRING_CONTENT `"` SUFFIX? |
+lex.token.str-c-raw.syntax/2 Rust.Grammar.Reference.Name.RAW_C_STRING_CONTENT, Rust.Lexer.pieces
+  RAW_C_STRING_CONTENT -> (!`"` ~[CR NUL] )*
+lex.token.str-c-raw.syntax/3 Rust.Grammar.Reference.Name.RAW_C_STRING_CONTENT_HASHED, Rust.Lexer.pieces
+  RAW_C_STRING_CONTENT_HASHED -> (!(`"` `#`{n}) ~[CR NUL] )*
+lex.token.str-c-raw.intro/1 Rust.Lexer.Token.literal?
+  Raw C string literals do not process any escapes.
+lex.token.str-c-raw.intro/2 Rust.Grammar.Reference.Name.RAW_C_STRING_LITERAL
+  They start with the character `U+0063` (`c`), followed by `U+0072` (`r`),
+lex.token.str-c-raw.body/1 Rust.Grammar.Reference.Name.RAW_C_STRING_CONTENT
+  The raw C string body can contain any sequence of Unicode characters
+lex.token.str-c-raw.body/2 Rust.Grammar.Reference.Name.RAW_C_STRING_LITERAL
+  It is terminated only by another `U+0022` (double-quote) character,
+lex.token.str-c-raw.content/1 Rust.Lexer.Token.literal?
+  All characters contained in the raw C string body represent themselves in
+lex.token.str-c-raw.content/2 Rust.Lexer.Token.literal?
+  The characters `U+0022` (double-quote) (except when followed by at least
+lex.token.str-c-raw.edition2021/1 Rust.Lexer.isThere
+  Edition 2021: Raw C string literals are accepted in the 2021 edition or
+lex.token.str-c-raw.edition2021/2 Rust.Lexer.isThere
+  In earlier editions the token `cr""` is lexed as `cr ""`, and `cr#""#` is
+lex.token.literal.num/1 Rust.Grammar.Reference.Name.INTEGER_LITERAL, Rust.Grammar.Reference.Name.FLOAT_LITERAL
+  A number literal is either an integer literal or a floating-point
+lex.token.literal.num/2 reader
+  The grammar for recognizing the two kinds of literals is mixed.
+lex.token.literal.int.syntax/1 Rust.Grammar.Reference.Name.INTEGER_LITERAL, Rust.Lexer.pieces
+  INTEGER_LITERAL -> ( BIN_LITERAL | OCT_LITERAL | HEX_LITERAL |
+lex.token.literal.int.syntax/2 Rust.Grammar.Reference.Name.DEC_LITERAL, Rust.Lexer.pieces
+  DEC_LITERAL -> DEC_DIGIT (DEC_DIGIT|`_`)*
+lex.token.literal.int.syntax/3 Rust.Grammar.Reference.Name.BIN_LITERAL, Rust.Lexer.pieces
+  BIN_LITERAL -> `0b` ^ `_`* BIN_DIGIT (BIN_DIGIT|`_`)* ![`e` `E` `2`-`9`]
+lex.token.literal.int.syntax/4 Rust.Grammar.Reference.Name.OCT_LITERAL, Rust.Lexer.pieces
+  OCT_LITERAL -> `0o` ^ `_`* OCT_DIGIT (OCT_DIGIT|`_`)* ![`e` `E` `8`-`9`]
+lex.token.literal.int.syntax/5 Rust.Grammar.Reference.Name.HEX_LITERAL, Rust.Lexer.pieces
+  HEX_LITERAL -> `0x` ^ `_`* HEX_DIGIT (HEX_DIGIT|`_`)*
+lex.token.literal.int.syntax/6 Rust.Grammar.Reference.Name.BIN_DIGIT, Rust.Lexer.pieces
+  BIN_DIGIT -> [`0`-`1`]
+lex.token.literal.int.syntax/7 Rust.Grammar.Reference.Name.OCT_DIGIT, Rust.Lexer.pieces
+  OCT_DIGIT -> [`0`-`7`]
+lex.token.literal.int.syntax/8 Rust.Grammar.Reference.Name.DEC_DIGIT, Rust.Lexer.pieces
+  DEC_DIGIT -> [`0`-`9`]
+lex.token.literal.int.syntax/9 Rust.Grammar.Reference.Name.HEX_DIGIT, Rust.Lexer.pieces
+  HEX_DIGIT -> [`0`-`9` `a`-`f` `A`-`F`]
+lex.token.literal.int.syntax/10 Rust.Grammar.Reference.Name.RESERVED_FLOAT, Rust.Lexer.pieces
+  RESERVED_FLOAT -> `.` !(`.` | `_` | XID_Start)
+lex.token.literal.int.kind/1 head
+  An integer literal has one of four forms:
+lex.token.literal.int.kind-dec/1 Rust.Grammar.Reference.Name.DEC_LITERAL
+  * A decimal literal starts with a decimal digit and continues with any
+lex.token.literal.int.kind-hex/1 Rust.Grammar.Reference.Name.HEX_LITERAL
+  * A hex literal starts with the character sequence `U+0030` `U+0078`
+lex.token.literal.int.kind-oct/1 Rust.Grammar.Reference.Name.OCT_LITERAL
+  * An octal literal starts with the character sequence `U+0030` `U+006F`
+lex.token.literal.int.kind-bin/1 Rust.Grammar.Reference.Name.BIN_LITERAL
+  * A binary literal starts with the character sequence `U+0030` `U+0062`
+lex.token.literal.int.suffix/1 Rust.Grammar.Reference.Name.INTEGER_LITERAL
+  Like any literal, an integer literal may be followed (immediately,
+lex.token.literal.int.suffix/2 Rust.Grammar.Reference.Name.FLOAT_EXPONENT, Rust.Lexer.ruleOfBroken
+  The suffix may not begin with `e` or `E`, as that would be interpreted as
+lex.token.literal.int.suffix/3 reader
+  See Integer literal expressions for the effect of these suffixes.
+lex.token.literal.int.suffix/4 head
+  Examples of integer literals which are accepted as literal expressions:
+lex.token.literal.int.suffix/6 reader
+  Note that `-1i8`, for example, is analyzed as two tokens: `-` followed by
+lex.token.literal.int.suffix/7 head
+  Examples of integer literals which are not accepted as literal
+lex.token.literal.int.invalid.intro/1 head
+  Certain integer literal forms are invalid.
+lex.token.literal.int.invalid.intro/2 Rust.Lexer.ruleOfBroken
+  To avoid ambiguity, the tokenizer rejects them rather than splitting them
+lex.token.literal.int.out-of-range/1 Rust.Grammar.Reference.Name.BIN_LITERAL, Rust.Lexer.ruleOfBroken
+  It is an error to have an unsuffixed binary or octal literal followed
+lex.token.literal.int.period/1 Rust.Grammar.Reference.Name.RESERVED_FLOAT, Rust.Lexer.ruleOfBroken
+  It is an error to have an unsuffixed binary, octal, or hexadecimal
+lex.token.literal.int.exp/1 Rust.Grammar.Reference.Name.BIN_LITERAL, Rust.Lexer.ruleOfBroken
+  It is an error to have an unsuffixed binary or octal literal followed
+lex.token.literal.int.empty-with-radix/1 Rust.Grammar.Reference.Name.BIN_LITERAL, Rust.Lexer.ruleOfBroken
+  It is an error for a radix prefix to not be followed, after any optional
+lex.token.literal.int.tuple-field.syntax/1 Rust.Grammar.Reference.Name.TUPLE_INDEX, Rust.Lexer.pieces
+  TUPLE_INDEX -> DEC_LITERAL | BIN_LITERAL | OCT_LITERAL | HEX_LITERAL
+lex.token.literal.int.tuple-field.intro/1 Rust.Grammar.Reference.Name.TupleIndexingExpression
+  A tuple index is used to refer to the fields of tuples, tuple structs,
+lex.token.literal.int.tuple-field.eq/4 Rust.Syntax.kindOf
+  Tuple indices may not include any suffixes (such as `usize`).
+lex.token.literal.float.syntax/1 Rust.Grammar.Reference.Name.FLOAT_LITERAL, Rust.Lexer.pieces
+  FLOAT_LITERAL -> DEC_LITERAL (`.` DEC_LITERAL)? FLOAT_EXPONENT SUFFIX? |
+lex.token.literal.float.syntax/2 Rust.Grammar.Reference.Name.FLOAT_EXPONENT, Rust.Lexer.pieces
+  FLOAT_EXPONENT -> (`e`|`E`) ^ (`+`|`-`)? `_`* DEC_DIGIT (DEC_DIGIT|`_`)*
+lex.token.literal.float.form/1 head
+  A floating-point literal has one of two forms:
+lex.token.literal.float.form/2 Rust.Grammar.Reference.Name.FLOAT_LITERAL
+  * A decimal literal followed by a period character `U+002E` (`.`).
+lex.token.literal.float.form/3 Rust.Grammar.Reference.Name.FLOAT_LITERAL
+  This is optionally followed by another decimal literal, with an optional
+lex.token.literal.float.form/4 Rust.Grammar.Reference.Name.FLOAT_LITERAL
+  * A single decimal literal followed by an exponent.
+lex.token.literal.float.suffix/1 Rust.Grammar.Reference.Name.FLOAT_LITERAL
+  Like integer literals, a floating-point literal may be followed by a
+lex.token.literal.float.suffix/2 Rust.Grammar.Reference.Name.FLOAT_EXPONENT, Rust.Lexer.ruleOfBroken
+  The suffix may not begin with `e` or `E` if the literal does not include
+lex.token.literal.float.suffix/3 reader
+  See Floating-point literal expressions for the effect of these suffixes.
+lex.token.literal.float.suffix/4 head
+  Examples of floating-point literals which are accepted as literal
+lex.token.literal.float.suffix/6 reader
+  This last example is different because it is not possible to use the
+lex.token.literal.float.suffix/7 reader
+  `2.f64` would attempt to call a method named `f64` on `2`.
+lex.token.literal.float.suffix/8 reader
+  Note that `-1.0`, for example, is analyzed as two tokens: `-` followed by
+lex.token.literal.float.suffix/9 head
+  Examples of floating-point literals which are not accepted as literal
+lex.token.literal.float.invalid-exponent/1 Rust.Grammar.Reference.Name.FLOAT_EXPONENT, Rust.Lexer.ruleOfBroken
+  It is an error for a floating-point literal to have an exponent with no
+lex.token.life.syntax/1 Rust.Grammar.Reference.Name.LIFETIME_TOKEN, Rust.Lexer.pieces
+  LIFETIME_TOKEN -> RAW_LIFETIME | `'` IDENTIFIER_OR_KEYWORD !`'`
+lex.token.life.syntax/2 Rust.Grammar.Reference.Name.LIFETIME_OR_LABEL, Rust.Lexer.pieces
+  LIFETIME_OR_LABEL -> RAW_LIFETIME | `'` NON_KEYWORD_IDENTIFIER !`'`
+lex.token.life.syntax/3 Rust.Grammar.Reference.Name.RAW_LIFETIME, Rust.Lexer.pieces
+  RAW_LIFETIME -> `'r#` ^ IDENTIFIER_OR_KEYWORD !`'`
+lex.token.life.syntax/4 Rust.Grammar.Reference.Name.RESERVED_RAW_LIFETIME, Rust.Lexer.pieces
+  RESERVED_RAW_LIFETIME -> `'r#` (`_` | `crate` | `self` | `Self` |
+lex.token.life.intro/1 Rust.Grammar.Reference.Name.Lifetime, Rust.Grammar.Reference.Name.LoopLabel
+  Lifetime parameters and loop labels use LIFETIME_OR_LABEL tokens.
+lex.token.life.intro/2 Rust.Grammar.Reference.Name.LIFETIME_TOKEN
+  Any LIFETIME_TOKEN will be accepted by the lexer, and for example, can be
+lex.token.life.raw.intro/1 Rust.Grammar.Reference.Name.RAW_LIFETIME
+  A raw lifetime is like a normal lifetime, but its identifier is prefixed
+lex.token.life.raw.intro/2 Rust.Lexer.Token.name
+  (Note that the `r#` prefix is not included as part of the actual
+lex.token.life.raw.allowed/1 Rust.Syntax.kindOf
+  Unlike a normal lifetime, a raw lifetime may be any strict or reserved
+lex.token.life.raw.reserved/1 Rust.Lexer.ruleOfReserved, Rust.Lexer.tokenOf
+  It is an error to use the RESERVED_RAW_LIFETIME token.
+lex.token.life.raw.edition2021/1 Rust.Lexer.isThere
+  Edition 2021: Raw lifetimes are accepted in the 2021 edition or later.
+lex.token.life.raw.edition2021/2 Rust.Lexer.isThere
+  In earlier editions the token `'r#lt` is lexed as `'r # lt`.
+lex.token.punct.intro/1 reader
+  Punctuation tokens are used as operators, separators, and other parts of
+lex.token.punct.syntax/1 Rust.Grammar.Reference.Name.PUNCTUATION, Rust.Lexer.pieces
+  PUNCTUATION -> `...` | `..=` | `<<=` | `>>=` | `!=` | `%=` | `&&` | `&=`
+lex.token.punct.syntax/2 reader
+  Note: See the syntax index for links to how punctuation characters are
+lex.token.delim/1 reader
+  Bracket punctuation is used in various parts of the grammar.
+lex.token.delim/2 Rust.Syntax.paired
+  An open bracket must always be paired with a close bracket.
+lex.token.delim/3 Rust.Grammar.Reference.Name.TokenTree
+  Brackets and the tokens within them are referred to as "token trees" in
+lex.token.delim/4 head
+  The three types of brackets are:
+lex.token.delim/5 Rust.Syntax.closing
+  Bracket | Type `{` `}` | Curly braces `[` `]` | Square brackets `(` `)` |
+lex.token.reserved.intro/1 reader
+  Several token forms are reserved for future use or to avoid confusion.
+lex.token.reserved.intro/2 Rust.Lexer.tokenOf, Rust.Lexer.ruleOfReserved
+  It is an error for the source input to match one of these forms.
+lex.token.reserved.syntax/1 Rust.Grammar.Reference.Name.RESERVED_TOKEN, Rust.Lexer.pieces
+  RESERVED_TOKEN -> RESERVED_GUARDED_STRING_LITERAL | RESERVED_POUNDS |
+lex.token.reserved-prefix.syntax/1 Rust.Grammar.Reference.Name.RESERVED_TOKEN_DOUBLE_QUOTE, Rust.Lexer.pieces
+  RESERVED_TOKEN_DOUBLE_QUOTE -> IDENTIFIER_OR_KEYWORD _except `b` or `c`
+lex.token.reserved-prefix.syntax/2 Rust.Grammar.Reference.Name.RESERVED_TOKEN_SINGLE_QUOTE, Rust.Lexer.pieces
+  RESERVED_TOKEN_SINGLE_QUOTE -> IDENTIFIER_OR_KEYWORD _except `b`_ `'`
+lex.token.reserved-prefix.syntax/3 Rust.Grammar.Reference.Name.RESERVED_TOKEN_POUND, Rust.Lexer.pieces
+  RESERVED_TOKEN_POUND -> IDENTIFIER_OR_KEYWORD _except `r` or `br` or
+lex.token.reserved-prefix.syntax/4 Rust.Grammar.Reference.Name.RESERVED_TOKEN_LIFETIME, Rust.Lexer.pieces
+  RESERVED_TOKEN_LIFETIME -> `'` IDENTIFIER_OR_KEYWORD _except `r`_ `#`
+lex.token.reserved-prefix.intro/1 reader
+  Some lexical forms known as reserved prefixes are reserved for future
+lex.token.reserved-prefix.id/1 Rust.Grammar.Reference.Name.RESERVED_TOKEN_POUND, Rust.Lexer.ruleOfReserved
+  Source input which would otherwise be lexically interpreted as a non-raw
+lex.token.reserved-prefix.raw-token/1 Rust.Grammar.Reference.Name.Token
+  Note that raw identifiers, raw string literals, and raw byte string
+lex.token.reserved-prefix.strings/1 Rust.Grammar.Reference.Name.RESERVED_TOKEN_DOUBLE_QUOTE
+  Similarly the `r`, `b`, `br`, `c`, and `cr` prefixes used in raw string
+lex.token.reserved-prefix.life/1 Rust.Grammar.Reference.Name.RESERVED_TOKEN_LIFETIME, Rust.Lexer.ruleOfReserved
+  Source input which would otherwise be lexically interpreted as a non-raw
+lex.token.reserved-prefix.edition2021/1 Rust.Lexer.isThere, Rust.Lexer.tokenOf
+  Edition 2021: Starting with the 2021 edition, reserved prefixes are
+lex.token.reserved-prefix.edition2021/2 Rust.Lexer.isThere
+  Before the 2021 edition, reserved prefixes are accepted by the lexer and
+lex.token.reserved-prefix.edition2021/3 head
+  Examples accepted in all editions:
+lex.token.reserved-prefix.edition2021/5 head
+  Examples accepted before the 2021 edition but rejected later:
+lex.token.reserved-guards.syntax/1 Rust.Grammar.Reference.Name.RESERVED_GUARDED_STRING_LITERAL, Rust.Lexer.pieces
+  RESERVED_GUARDED_STRING_LITERAL -> `#`+ STRING_LITERAL
+lex.token.reserved-guards.syntax/2 Rust.Grammar.Reference.Name.RESERVED_POUNDS, Rust.Lexer.pieces
+  RESERVED_POUNDS -> `#`{2..}
+lex.token.reserved-guards.intro/1 Rust.Lexer.tokenOf
+  The reserved guards are syntax reserved for future use, and will generate
+lex.token.reserved-guards.string-literal/1 Rust.Grammar.Reference.Name.RESERVED_GUARDED_STRING_LITERAL
+  The reserved guarded string literal is a token of one or more `U+0023`
+lex.token.reserved-guards.pounds/1 Rust.Grammar.Reference.Name.RESERVED_POUNDS
+  The reserved pounds is a token of two or more `U+0023` (`#`).
+lex.token.reserved-guards.edition2024/1 Rust.Lexer.isThere
+  Edition 2024: Before the 2024 edition, reserved guards are accepted by
+lex.token.reserved-guards.edition2024/2 Rust.Lexer.isThere
+  For example, the `#"foo"#` form is interpreted as three tokens.
+lex.token.reserved-guards.edition2024/3 Rust.Lexer.isThere
+  `##` is interpreted as two tokens.
+bound.syntax/1 Rust.Grammar.Reference.Name.Bounds, Rust.Syntax.read
+  Bounds -> Bound ( `+` Bound )* `+`?
+bound.syntax/2 Rust.Grammar.Reference.Name.Bound, Rust.Syntax.read
+  Bound -> Lifetime | TraitBound | UseBound
+bound.syntax/3 Rust.Grammar.Reference.Name.TraitBound, Rust.Syntax.read
+  TraitBound -> ( `?` | ForLifetimes )? TypePath | `(` ( `?` | ForLifetimes
+bound.syntax/4 Rust.Grammar.Reference.Name.LifetimeBounds, Rust.Syntax.read
+  LifetimeBounds -> ( Lifetime `+` )* Lifetime?
+bound.syntax/5 Rust.Grammar.Reference.Name.Lifetime, Rust.Syntax.read
+  Lifetime -> LIFETIME_OR_LABEL | `'static` | `'_`
+bound.syntax/6 Rust.Grammar.Reference.Name.UseBound, Rust.Syntax.read
+  UseBound -> `use` UseBoundGenericArgs
+bound.syntax/7 Rust.Grammar.Reference.Name.UseBoundGenericArgs, Rust.Syntax.read
+  UseBoundGenericArgs -> `<` `>` | `<` ( UseBoundGenericArg `,`)*
+bound.syntax/8 Rust.Grammar.Reference.Name.UseBoundGenericArg, Rust.Syntax.read
+  UseBoundGenericArg -> Lifetime | IDENTIFIER | `Self`
+bound.higher-ranked.syntax/1 Rust.Grammar.Reference.Name.ForLifetimes, Rust.Syntax.read
+  ForLifetimes -> `for` GenericParams
+type.name.syntax/1 Rust.Grammar.Reference.rule, Rust.Syntax.read
+  Type -> TypeNoBounds | ImplTraitType | TraitObjectType
+type.name.syntax/2 Rust.Grammar.Reference.Name.TypeNoBounds, Rust.Syntax.read
+  TypeNoBounds -> ParenthesizedType | ImplTraitTypeOneBound |
+type.name.parenthesized.syntax/1 Rust.Grammar.Reference.Name.ParenthesizedType, Rust.Syntax.read
+  ParenthesizedType -> `(` Type `)`
+type.name.parenthesized.intro/1 reader
+  In some situations the combination of types may be ambiguous.
+type.name.parenthesized.intro/2 Rust.Grammar.Reference.Name.ParenthesizedType
+  Use parentheses around a type to avoid ambiguity.
+type.name.parenthesized.intro/3 Rust.Grammar.Reference.Name.ParenthesizedType
+  For example, the `+` operator for type boundaries within a reference type
+type.name.parenthesized.intro/4 reader
+  Grammar rules that require this disambiguation use the TypeNoBounds rule
+type.array.syntax/1 Rust.Grammar.Reference.Name.ArrayType, Rust.Syntax.read
+  ArrayType -> `[` Type `;` Expression `]`
+type.fn-pointer.syntax/1 Rust.Grammar.Reference.Name.BareFunctionType, Rust.Syntax.read
+  BareFunctionType -> ForLifetimes? FunctionTypeQualifiers `fn` `(`
+type.fn-pointer.syntax/2 Rust.Grammar.Reference.Name.FunctionTypeQualifiers, Rust.Syntax.read
+  FunctionTypeQualifiers -> `unsafe`? (`extern` Abi?)?
+type.fn-pointer.syntax/3 Rust.Grammar.Reference.Name.BareFunctionReturnType, Rust.Syntax.read
+  BareFunctionReturnType -> `->` TypeNoBounds
+type.fn-pointer.syntax/4 Rust.Grammar.Reference.Name.FunctionParametersMaybeNamedVariadic, Rust.Syntax.read
+  FunctionParametersMaybeNamedVariadic -> MaybeNamedFunctionParameters |
+type.fn-pointer.syntax/5 Rust.Grammar.Reference.Name.MaybeNamedFunctionParameters, Rust.Syntax.read
+  MaybeNamedFunctionParameters -> MaybeNamedParam ( `,` MaybeNamedParam )*
+type.fn-pointer.syntax/6 Rust.Grammar.Reference.Name.MaybeNamedParam, Rust.Syntax.read
+  MaybeNamedParam -> OuterAttribute* ( ( IDENTIFIER | `_` ) `:` )? Type
+type.fn-pointer.syntax/7 Rust.Grammar.Reference.Name.MaybeNamedFunctionParametersVariadic, Rust.Syntax.read
+  MaybeNamedFunctionParametersVariadic -> ( MaybeNamedParam `,` )*
+type.impl-trait.syntax/1 Rust.Grammar.Reference.Name.ImplTraitType, Rust.Syntax.read
+  ImplTraitType -> `impl` Bounds?
+type.impl-trait.syntax/2 Rust.Grammar.Reference.Name.ImplTraitTypeOneBound, Rust.Syntax.read
+  ImplTraitTypeOneBound -> `impl` TraitBound?
+type.inferred.syntax/1 Rust.Grammar.Reference.Name.InferredType, Rust.Syntax.read
+  InferredType -> `_`
+type.never.syntax/1 Rust.Grammar.Reference.Name.NeverType, Rust.Syntax.read
+  NeverType -> `!`
+type.pointer.reference.syntax/1 Rust.Grammar.Reference.Name.ReferenceType, Rust.Syntax.read
+  ReferenceType -> `&` Lifetime? `mut`? TypeNoBounds
+type.pointer.raw.syntax/1 Rust.Grammar.Reference.Name.RawPointerType, Rust.Syntax.read
+  RawPointerType -> `*` ( `mut` | `const` ) TypeNoBounds
+type.slice.syntax/1 Rust.Grammar.Reference.Name.SliceType, Rust.Syntax.read
+  SliceType -> `[` Type `]`
+type.trait-object.syntax/1 Rust.Grammar.Reference.Name.TraitObjectType, Rust.Syntax.read
+  TraitObjectType -> Bounds[^bare-2021] | `dyn`[^dyn-2018] Bounds?
+type.trait-object.syntax/2 Rust.Grammar.Reference.Name.TraitObjectTypeOneBound, Rust.Syntax.read
+  TraitObjectTypeOneBound -> TraitBound[^bare-2021] | `dyn`[^dyn-2018]
+type.trait-object.syntax-edition2021/1 Rust.Syntax.ruleOf
+  Edition 2021: Before the 2021 edition, the `dyn` keyword may be omitted.
+type.trait-object.syntax-edition2021/2 Rust.Syntax.ruleOf
+  In the 2021 edition and beyond, the `dyn` keyword is required
+type.tuple.syntax/1 Rust.Grammar.Reference.Name.TupleType, Rust.Syntax.read
+  TupleType -> `(` `)` | `(` ( Type `,` )+ Type? `)`
+vis.syntax/1 Rust.Grammar.Reference.Name.Visibility, Rust.Syntax.read
+  Visibility -> `pub` | `pub` `(` `crate` `)` | `pub` `(` `self` `)` |
+whitespace.syntax/1 Rust.Grammar.Reference.Name.WHITESPACE, Rust.Lexer.pieces
+  WHITESPACE -> U+0009 // Horizontal tab, `'\t'` | U+000A // Line feed,
+whitespace.syntax/2 Rust.Grammar.Reference.Name.TAB, Rust.Lexer.pieces
+  TAB -> U+0009 // Horizontal tab, `'\t'`
+whitespace.syntax/3 Rust.Grammar.Reference.Name.LF, Rust.Lexer.pieces
+  LF -> U+000A // Line feed, `'\n'`
+whitespace.syntax/4 Rust.Grammar.Reference.Name.CR, Rust.Lexer.pieces
+  CR -> U+000D // Carriage return, `'\r'`
+whitespace.syntax/5 Rust.Grammar.Reference.Name.SP, Rust.Lexer.pieces
+  SP -> U+0020 // Space, `' '`

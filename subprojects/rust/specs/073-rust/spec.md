@@ -97,8 +97,8 @@ Nothing about the language comes from anywhere else: not from a compiler's code,
 | FR3 | `TODO five_kinds_are_apart` (a function out of each result has to say which of them it means); `TODO theorem Rust.choices_are_allowed` | unit, proof |
 | FR4 | `undecided_points_have_rows` | unit |
 | FR5 | `undefined_behavior_is_the_texts`; `xtask callers` | unit, integration |
-| FR6 | `TODO suite rust/examples`; `TODO tokens_of_every_kind` | conformance, unit |
-| FR7 | `productions_have_their_meaning`, `signs_of_the_fls_have_their_meaning`; `TODO both_grammars_take_the_same`; `TODO suite rust/examples` | unit, conformance |
+| FR6 | `theorem Rust.Lexer.tokens_are_the_file`; `TODO suite rust/examples` | proof, conformance |
+| FR7 | `theorem Rust.Syntax.read_sound`; `productions_have_their_meaning`, `signs_of_the_fls_have_their_meaning`; `TODO both_grammars_take_the_same`; `TODO suite rust/examples` | proof, unit, conformance |
 | FR8 | `TODO suite rust/ui/macros`; `TODO suite rust/examples` | conformance |
 | FR9 | `TODO suite rust/ui/resolve`; `TODO suite rust/examples` | conformance |
 | FR10 | `TODO suite rust/ui/traits`; `TODO suite rust/examples` | conformance |
@@ -111,7 +111,7 @@ Nothing about the language comes from anywhere else: not from a compiler's code,
 | FR17 | `TODO profile_is_what_rustc_says` | differential |
 | FR18 | `TODO the_library_is_as_pinned`; `TODO suite rust/library` | unit, conformance |
 | FR19 | `TODO questions_have_their_bytes` | unit |
-| FR20 | `TODO theorem Rust.Lexer.tokens_are_the_file`, `TODO theorem Rust.Memory.load_store`, `TODO theorem Rust.Machine.drops_once`, `TODO theorem Rust.safe_programs_have_no_undefined_behavior` | proof |
+| FR20 | `theorem Rust.Lexer.tokens_are_the_file`, `theorem Rust.Syntax.read_sound`, `TODO theorem Rust.Memory.load_store`, `TODO theorem Rust.Machine.drops_once`, `TODO theorem Rust.safe_programs_have_no_undefined_behavior` | proof |
 | FR21 | `TODO suite rust/examples`, `TODO suite rust/ui`, `TODO suite rust/miri`, `TODO xtask differential rust/rustc` | conformance, differential |
 | FR22 | `TODO the_runner_offers_all_three` | unit |
 
@@ -144,6 +144,8 @@ The library says that its atomics "follow the same rules as C++20 atomics, speci
 ### DEC-7 — A parser that runs the grammar
 
 The Reference says what its productions mean when more than one fits: "the parser tries alternatives left to right and takes the first that matches", with a cut behind which nothing is tried again. That is a program already. So the productions are data, generated from the text, and one interpreter runs them, for tokens and for syntax. It gives a tree of names of productions, and typed trees are read from that. A production that refers to itself at its beginning, as those of binary operators do, is read with the table of precedence, which the text has beside it. The alternative, an LALR table as for WGSL (spec 067 DEC-5), has no cut and no order. Decided by the lane, Jan 1 2027.
+
+"If an alternative fails partway through a sequence, the parser normally backtracks and tries the next alternative." Over tokens that matters: `MatchArms` has its last arm behind any number of others, and a field of a struct expression can be a name alone. So there a part of a production gives all places that it can end at, in the order of the parser, and what it gives at a place is kept, which makes the time grow with the file. The parser doesn't have to be trusted: before anybody gets a tree, `isValid` goes over it, whose meaning is stated without a parser (`Matches`, `Valid`), and `read_sound` is about what that takes. Where the text leaves it open how something is read, the pinned `rustc` was asked, and the answers are in `docs/spec-issues/rust-*.md`.
 
 ## Open questions
 

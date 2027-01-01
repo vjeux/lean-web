@@ -4,7 +4,7 @@ The language Rust, whole: what a program means, what a compiler has to refuse, a
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md)). The plan is in [spec 073](specs/073-rust/spec.md).
 
-**What is there:** both grammars of the language as data, that of the [Rust Reference](https://doc.rust-lang.org/1.101.0/reference/) and that of the [FLS](https://rust-lang.github.io/fls/), and a list of everything that these two texts leave open. **What is not there yet:** everything that runs. Nothing reads a program yet, and none is checked or run.
+**What is there:** the lexer and the parser of the language, which are the grammar of the [Rust Reference](https://doc.rust-lang.org/1.101.0/reference/) itself, run as it stands; the grammar of the [FLS](https://rust-lang.github.io/fls/) as data; and a list of everything that these two texts leave open. **What is not there yet:** macros, names, types, and everything that runs. A program is read, and none is checked or run.
 
 ## Use it from Lean
 
@@ -24,6 +24,27 @@ import Rust.Gen.Open
 #eval Rust.ByTarget.overflowPanics.rules
 -- ["behavior-not-considered-unsafe.integer-overflow"]
 ```
+
+**A file is read in two steps**, by the edition that it is written for. `tokens` makes its tokens, and `readFile` its tree, whose nodes have the names of the Reference's productions. What no production reads is refused, with the rule and the place. That the tokens are the file, character by character, is `tokens_are_the_file`, and that a tree is one of the grammar over just these tokens is `read_sound`.
+
+```lean
+import Rust.Syntax.Input
+
+open Rust Rust.Lexer Rust.Syntax
+
+def text := "let r#fn = 0xff_u8 >>= 1.; // nothing"
+
+#eval (tokens .e2024 identifiers text.toList).toOption.map (·.map Token.text)
+-- some ["let", "r#fn", "=", "0xff_u8", ">>=", "1.", ";"]
+#eval (readFile (ready .e2024) "fn main() { let x: Vec<Vec<u8>> = a * b + c; }".toUTF8).rule?
+-- none
+#eval (readFile (ready .e2024) "fn main() { let x = a == b == c; }".toUTF8).rule?
+-- some "crate.syntax"
+#eval (readFile (ready .e2024) "fn main() { b'é'; }".toUTF8).rule?
+-- some "lex.token.byte.syntax"
+```
+
+`lake exe lean-web-rust read <file> …` reads files and says of each that it refuses where and why.
 
 **A grammar is a function** from the names of its productions to what they say. The terms are those of `Rust.Grammar.Expr`, which has every form of both notations: a choice takes the first way that matches, and behind a cut no other way is tried.
 

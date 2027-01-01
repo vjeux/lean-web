@@ -26,6 +26,7 @@ enum Of {
 pub fn modules(reference: &Text, fls: &Text, open: &Names) -> Result<Files> {
     generated::files([
         ("Reference/Grammar.lean".to_string(), of_grammar(reference, Of::Reference)?),
+        ("Reference/Precedence.lean".to_string(), of_precedence(reference)),
         ("Fls/Grammar.lean".to_string(), of_grammar(fls, Of::Fls)?),
         ("Open.lean".to_string(), of_open(reference, fls, open)?),
     ])
@@ -91,8 +92,57 @@ fn of_grammar(text: &Text, of: Of) -> Result<String> {
         let term = if term == phrases::FEATURES { features(text)? } else { term.to_string() };
         let _ = writeln!(out, "  -- {unit}:\n  -- {words}\n  | .{} =>\n    {term}", name(own));
     }
+    out += &about_names(text);
     let _ = write!(out, "\nend Rust.Grammar.{space}\n");
     Ok(out)
+}
+
+/// Of which part of the language each production is, and where it stands.
+fn about_names(text: &Text) -> String {
+    let in_words = text.in_words.iter().map(|(own, unit, _)| (own.as_str(), unit.as_str()));
+    let of_text = text.productions.iter().map(|(_, own, unit)| (own.name.as_str(), unit.as_str()));
+    let all: Vec<(&str, &str)> = of_text.chain(in_words).collect();
+    let mut out =
+        "\n/-- All productions, in the order of the text. -/\ndef names : Array Name := #[\n".to_string();
+    let shown: Vec<String> = all.iter().map(|(own, _)| format!(".{}", name(own))).collect();
+    out += &shown.chunks(10).map(|row| format!("  {}", row.join(", "))).collect::<Vec<_>>().join(",\n");
+    out += "]\n\n/-- The part of the language that a production is of. -/\ndef part : Name → String\n";
+    let mut parts: Vec<(&str, Vec<String>)> = Vec::new();
+    for (own, production, _) in &text.productions {
+        let shown = format!(".{}", name(&production.name));
+        match parts.iter_mut().find(|(part, _)| part == own) {
+            Some((_, names)) => names.push(shown),
+            None => parts.push((own, vec![shown])),
+        }
+    }
+    for (part, names) in parts {
+        let _ = writeln!(out, "  | {} => {}", names.join(" | "), string(part));
+    }
+    for (own, unit, _) in &text.in_words {
+        let _ = writeln!(out, "  | .{} => {}", name(own), string(unit.split('.').next().unwrap_or_default()));
+    }
+    out += "\n/-- The rule or the section that a production stands in. -/\ndef unit : Name → String\n";
+    for (own, unit) in &all {
+        let _ = writeln!(out, "  | .{} => {}", name(own), string(unit));
+    }
+    out
+}
+
+/// The table of precedence.
+fn of_precedence(text: &Text) -> String {
+    let mut out = format!(
+        "{HEAD}\n/-!\n# The precedence of expressions (expr.precedence)\n-/\n\nnamespace Rust.Grammar.Reference\n\n"
+    );
+    out += "/-- \"The precedence of Rust operators and expressions is ordered as follows, going from strong to weak. Binary Operators at the same precedence level are grouped in the order\n";
+    out += "given by their associativity.\" Each row has the operators and expressions that it is about, by their signs where the table shows one and by the rules that it names, and how they\n";
+    out += "associate. -/\ndef precedence : List (List (String × String) × String) := [\n";
+    let row = |(about, how): &crate::text::Row| {
+        let about: Vec<String> =
+            about.iter().map(|(sign, rule)| format!("({}, {})", string(sign), string(rule))).collect();
+        format!("  ({}, {})", list(&about), string(how))
+    };
+    out += &text.precedence.iter().map(row).collect::<Vec<_>>().join(",\n");
+    out + "]\n\nend Rust.Grammar.Reference\n"
 }
 
 /// What stands in the column "Feature" of the tables under `target_feature`: names of what a processor can do.
