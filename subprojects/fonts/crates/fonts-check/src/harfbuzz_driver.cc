@@ -5,7 +5,11 @@
  * the corners, and for both directions its variants and parts; or null for a font without the table.
  *
  * `"paint|<path>|<glyph>|<places on the axes in 1/16384, with commas>"`: what the glyph's paints are, one behind the other, with the transform that each is under put together from all around it; or null
- * for a glyph without colors. */
+ * for a glyph without colors.
+ *
+ * `"outlines|<path>|<the first glyph>|<how many>|<places on the axes in 65536ths, with commas>|<the normalized place in 1/16384>"`: the normalized place that HarfBuzz has, and at the one that was given
+ * for each glyph its advance and its path in units of the font: for
+ * each contour its first point and the points of each line and curve. Null for a glyph that it doesn't draw. */
 
 #include "hb-ot.h"
 #include "hb.h"
@@ -190,8 +194,61 @@ static std::string paint(const std::vector<std::string> &asked, hb_paint_funcs_t
   return "[" + painting.out + "]";
 }
 
+/* The contours of a path, each as a list whose first element is its first point. */
+struct Contours {
+  std::string out;
+  void add(const std::vector<double> &numbers, bool begins) {
+    if (begins) out += out.empty() ? "[" : "],[";
+    else out += ",";
+    out += floats(numbers).substr(1);
+  }
+};
+
+static Contours *path_of(void *data) { return static_cast<Contours *>(data); }
+
+static hb_draw_funcs_t *draw_funcs() {
+  hb_draw_funcs_t *f = hb_draw_funcs_create();
+  hb_draw_funcs_set_move_to_func(
+      f, [](hb_draw_funcs_t *, void *data, hb_draw_state_t *, float x, float y, void *) { path_of(data)->add({x, y}, true); }, nullptr, nullptr);
+  hb_draw_funcs_set_line_to_func(
+      f, [](hb_draw_funcs_t *, void *data, hb_draw_state_t *, float x, float y, void *) { path_of(data)->add({x, y}, false); }, nullptr, nullptr);
+  hb_draw_funcs_set_quadratic_to_func(
+      f, [](hb_draw_funcs_t *, void *data, hb_draw_state_t *, float a, float b, float x, float y, void *) { path_of(data)->add({a, b, x, y}, false); }, nullptr, nullptr);
+  hb_draw_funcs_set_cubic_to_func(
+      f, [](hb_draw_funcs_t *, void *data, hb_draw_state_t *, float a, float b, float c, float d, float x, float y, void *) { path_of(data)->add({a, b, c, d, x, y}, false); },
+      nullptr, nullptr);
+  return f;
+}
+
+static std::string outlines(const std::vector<std::string> &asked, hb_draw_funcs_t *funcs) {
+  Font f(asked[1]);
+  std::vector<float> places;
+  if (!asked[4].empty())
+    for (const std::string &p : split(asked[4], ',')) places.push_back((float)(atof(p.c_str()) / 65536));
+  if (!places.empty()) hb_font_set_var_coords_design(f.font, places.data(), (unsigned)places.size());
+  unsigned first = (unsigned)atoi(asked[2].c_str()), count = (unsigned)atoi(asked[3].c_str());
+  unsigned axes = 0;
+  const int *own = hb_font_get_var_coords_normalized(f.font, &axes);
+  std::string out = "{\"place\":" + numbers(std::vector<long>(own, own + axes)) + ",\"glyphs\":[";
+  std::vector<int> normalized;
+  if (!asked[5].empty())
+    for (const std::string &p : split(asked[5], ',')) normalized.push_back(atoi(p.c_str()));
+  if (!normalized.empty()) hb_font_set_var_coords_normalized(f.font, normalized.data(), (unsigned)normalized.size());
+  for (unsigned g = first; g < first + count; g++) {
+    Contours contours;
+    if (g > first) out += ",";
+    if (!hb_font_draw_glyph_or_fail(f.font, g, funcs, &contours)) {
+      out += "null";
+      continue;
+    }
+    out += "{\"advance\":" + std::to_string(hb_font_get_glyph_h_advance(f.font, g)) + ",\"path\":[" + contours.out + (contours.out.empty() ? "" : "]") + "]}";
+  }
+  return out + "]}";
+}
+
 int main() {
   hb_paint_funcs_t *funcs = paint_funcs();
+  hb_draw_funcs_t *drawn = draw_funcs();
   std::string line;
   for (int c; (c = getchar()) != EOF;) {
     if (c != '\n') {
@@ -203,6 +260,7 @@ int main() {
     std::string answer;
     if (asked[0] == "math" && asked.size() == 5) answer = math(asked);
     else if (asked[0] == "paint" && asked.size() == 4) answer = paint(asked, funcs);
+    else if (asked[0] == "outlines" && asked.size() == 6) answer = outlines(asked, drawn);
     else return 2;
     puts(answer.c_str());
     fflush(stdout);

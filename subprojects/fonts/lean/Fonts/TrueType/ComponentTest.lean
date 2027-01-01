@@ -30,6 +30,18 @@ theorem offsets_of_components :
       some [(3, 4), (8, 4), (3, 14)] := by
   decide +kernel
 
+/-- spec 064 FR2: what FreeType and skrifa make of an offset that is scaled: whole units, a half away from 0, and with a matrix that turns they scale it by how long its rows are, which skrifa only guesses.
+FreeType scales it with both flags too. -/
+theorem offsets_of_engines :
+    let at_ (rounding : Rounding) (flags : Nat) (all : List Int) := (points (made [(offsets + flags, 0, all)] 1 { rounding })).bind (·.head?)
+    at_ .freeType (oneScale + scaledOffset) [3, -5, 0x2000] = some (2, -3) ∧ at_ .skrifa (oneScale + scaledOffset) [3, -5, 0x2000] = some (2, -3) ∧
+    at_ .freeType (oneScale + scaledOffset + unscaledOffset) [3, 4, 0x2000] = some (2, 2) ∧ at_ .skrifa (oneScale + scaledOffset + unscaledOffset) [3, 4, 0x2000] = some (3, 4) ∧
+    at_ .freeType (oneScale + unscaledOffset) [3, 4, 0x2000] = some (3, 4) ∧ at_ .freeType scaledOffset [3, 4] = some (3, 4) ∧
+    at_ .freeType (twoScales + scaledOffset) [10, 10, 0x2000, -0x4000] = some (5, 10) ∧ at_ .freeType (oneScale + scaledOffset) [32000, 0, 0x7FFF] = some (63998, 0) ∧
+    at_ .freeType (fourScales + scaledOffset) [100, 200, 0x2666, 0x3333, -0x3333, 0x2666] = some (100, 200) ∧
+    at_ .skrifa (fourScales + scaledOffset) [100, 200, 0x2666, 0x3333, -0x3333, 0x2666] = some (102, 205) := by
+  decide +kernel
+
 /-- spec 064 FR2: a component can be placed by two points that come to lie on each other: one of the glyph so far and one of its
 own. The four phantom points have the numbers after the others in both. -/
 theorem components_by_points :

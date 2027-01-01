@@ -42,6 +42,8 @@ def points (data : ByteArray) (values : List (Tag × Int)) (glyph : Nat) : Read 
 
 An outline has exact coordinates: rational numbers in the font's own units, y upwards, as the standard says, before any engine rounds them. `outline.ends` has the last point of each contour, and `p.kind` says whether a point is on the curve or controls it.
 
+Engines do round on their way, and a browser shows it: `font.outline place glyph { rounding := .freeType }` has the numbers of FreeType, and `.skrifa` those of skrifa, Chromium's engine (`Fonts.Rounding`). `cargo xtask differential fonts/outlines` asks both, and HarfBuzz, about every glyph of the font corpus at any place on its axes, and about random fonts.
+
 **Draw a glyph.** `font.path` gives a glyph as a path at a size, in pixels and y downwards, and the library [`Raster`](../raster/README.md) says how much of each pixel that covers:
 
 ```lean

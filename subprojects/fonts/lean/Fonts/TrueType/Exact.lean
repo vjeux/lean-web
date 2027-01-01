@@ -23,10 +23,22 @@ def inferredDelta (before after : Int × Int) (coord : Int) : Rat :=
     else if coord ≥ high.1 then high.2
     else low.2 + ((coord - low.1 : Int) : Rat) / (high.1 - low.1 : Int) * (high.2 - low.2 : Int)
 
+/-- The same in FreeType and skrifa, for deltas that are scaled already: how steep it goes from the one point to the other has 16 bits behind the point, and so has the way from the first one. -/
+def inferredDelta16 (before after : Int × Rat) (coord : Int) : Rat :=
+  if before.1 = after.1 then if before.2 = after.2 then before.2 else 0
+  else
+    let (low, high) := if before.1 < after.1 then (before, after) else (after, before)
+    if coord ≤ low.1 then low.2
+    else if coord ≥ high.1 then high.2
+    else
+      let steep := nearest16 ((high.1 + high.2 - (low.1 + low.2)) / (high.1 - low.1 : Int))
+      low.1 + low.2 + nearest16 ((coord - low.1 : Int) * steep) - coord
+
 /-- The deltas of all points in one direction: `explicit` for those that have one, and what follows from them for the
-others of their contour. `ends` are the last points of the contours. -/
-def inferDeltas (ends : Array Nat) (coords : Array Int) (explicit : Array (Option Int)) : Array Rat := Id.run do
-  let mut deltas : Array Rat := explicit.map fun d => (d.getD 0 : Int)
+others of their contour, by `infer`. `ends` are the last points of the contours. -/
+def inferDeltasBy {α : Type} [Inhabited α] (infer : Int × α → Int × α → Int → Rat) (value : Option α → Rat) (ends : Array Nat) (coords : Array Int) (explicit : Array (Option α)) :
+    Array Rat := Id.run do
+  let mut deltas : Array Rat := explicit.map value
   let mut first := 0
   for last in ends do
     let touched := (Array.range (last + 1 - first)).filterMap fun k =>
@@ -39,36 +51,40 @@ def inferDeltas (ends : Array Nat) (coords : Array Int) (explicit : Array (Optio
         else
           let before := if passed = 0 then highest else touched[passed - 1]!
           let after := (touched[passed]?).getD lowest
-          deltas := deltas.set! p (inferredDelta before.2 after.2 coords[p]!)
+          deltas := deltas.set! p (infer before.2 after.2 coords[p]!)
     first := last + 1
   return deltas
+
+def inferDeltas (ends : Array Nat) (coords : Array Int) (explicit : Array (Option Int)) : Array Rat := inferDeltasBy inferredDelta (fun d => (d.getD 0 : Int)) ends coords explicit
 
 /-- What the variations of a glyph move its points by at an instance: `xs` and `ys` are the coordinates of the points,
 the phantom points last. Points without deltas follow the others of their contour in a simple glyph, whose contours
 end at `ends`; the components of a composite glyph do not, which has no such ends. It takes some `work`, and gives what is left of
 it: each region is looked at for each axis, and has something for each point. -/
 def glyphDeltas (variations : Array TupleVariation) (instance_ : Array Int) (ends : Array Nat) (xs ys : Array Int) (work : Nat)
-    (mostBits : Nat := mostBits) : Read (Array (Rat × Rat) × Nat) := do
+    (mostBits : Nat := mostBits) (rounding : Rounding := .exact) : Read (Array (Rat × Rat) × Nat) := do
   let mut work := work
   let mut sum : Array (Rat × Rat) := xs.map fun _ => (0, 0)
   for v in variations do
     let region ← v.region
     work ← spend work (region.size + xs.size)
-    let scalar ← readScalar region.toList instance_.toList mostBits
+    let scalar ← rounding.readScalar region.toList instance_.toList mostBits
     if scalar = 0 then continue
     let (points, deltas) ← v.deltas xs.size 2
     work ← spend work (2 * deltas[0]!.size)
     let all (coords deltas : Array Int) : Array Rat := match points with
-      | none => deltas.map fun (d : Int) => (d : Rat)
+      | none => deltas.map fun (d : Int) => scalar * d
       | some points => Id.run do
         let mut explicit : Array (Option Int) := coords.map fun _ => none
         for p in points, d in deltas do
           if p < explicit.size then explicit := explicit.set! p (some (explicit[p]!.getD 0 + d))
-        return inferDeltas ends coords explicit
+        return match rounding with
+          | .exact => (inferDeltas ends coords explicit).map (scalar * ·)
+          | .freeType | .skrifa => inferDeltasBy inferredDelta16 (·.getD 0) ends coords (explicit.map (·.map fun d => scalar * d))
     let dx := all xs deltas[0]!
     let dy := all ys deltas[1]!
     sum ← sum.mapIdxM fun k (x, y) => do
-      return (← bounded mostBits (x + scalar * dx[k]!), ← bounded mostBits (y + scalar * dy[k]!))
+      return (← bounded mostBits (x + dx[k]!), ← bounded mostBits (y + dy[k]!))
   return (sum, work)
 
 /-! ## Glyphs -/
@@ -83,6 +99,9 @@ structure Source where
   instance_ : Array Int
   /-- How long a number can get. -/
   mostBits : Nat := mostBits
+  rounding : Rounding := .exact
+  /-- Whether `HVAR` and `VVAR` have the advances of an instance. -/
+  hasAdvances : Bool × Bool := (false, false)
 deriving Inhabited
 
 /-- A glyph in units of the font. -/
@@ -90,6 +109,8 @@ structure ExactGlyph where
   outline : Outline Rat := {}
   /-- The phantom points: where the glyph starts and where the next one does, horizontally and then vertically. -/
   phantoms : Array (Rat × Rat)
+  /-- The same as the deltas move them, before an engine rounds them. -/
+  moved : Array (Rat × Rat) := phantoms
 deriving Inhabited
 
 /-- A point of a glyph by its number: the phantom points come after the others. -/
@@ -121,19 +142,43 @@ def vary (s : Source) (glyph : Nat) (ends : Array Nat) (points : Array (Int × I
   if s.instance_.all (· = 0) then return (plain, work)
   let b ← v.data glyph
   let work ← spend work b.size
-  let (deltas, work) ← glyphDeltas (← v.read b) s.instance_ ends (points.map (·.1)) (points.map (·.2)) work s.mostBits
+  let (deltas, work) ← glyphDeltas (← v.read b) s.instance_ ends (points.map (·.1)) (points.map (·.2)) work s.mostBits s.rounding
   return (plain.mapIdx fun k (x, y) => (x + deltas[k]!.1, y + deltas[k]!.2), work)
+
+/-- The phantom points of an instance. `own` are those of the default, and FreeType leaves them there where `HVAR` or `VVAR` has the advances. Without these tables both engines round those of a glyph that
+has no points of its own, or other glyphs; skrifa rounds them with `HVAR` for every glyph. -/
+def sides (s : Source) (isSimple : Bool) (own : Array (Int × Int)) (moved : Array (Rat × Rat)) : Array (Rat × Rat) := moved.mapIdx fun k p =>
+  let (isHere, isAcross) := (if k < 2 then s.hasAdvances.1 else s.hasAdvances.2, s.hasAdvances.1)
+  match s.rounding with
+  | .exact => p
+  | .freeType => if isHere then ((own[k]!.1 : Rat), (own[k]!.2 : Rat)) else if isSimple then p else s.rounding.place p
+  | .skrifa => if isSimple && !isAcross then p else s.rounding.place p
+
+/-- An offset that is scaled in FreeType and skrifa: across by how long the first row of the matrix is, and up by the second one, in whole units. FreeType does that for a component that has the flag not to
+scale it as well, and with the deltas of an instance; skrifa adds these behind it, and has its own way to tell how long a row is. `own` is the offset of the font. -/
+def scaledOffset16 (c : Component) (rounding : Rounding) (own : Int × Int) (offset : Rat × Rat) : Rat × Rat :=
+  let long (a b : Int) : Int :=
+    let (most, least) := (4 * max a.natAbs b.natAbs, 4 * min a.natAbs b.natAbs)
+    if rounding = .skrifa then most + 3 * least / 8 else ((most * most + least * least : Nat) : Int).toNat.sqrt
+  let scaled (x : Rat) (a b : Int) : Rat := nearest16 (x * long a b / 0x10000 / 0x10000) * 0x10000
+  if !c.scaledComponentOffset ∨ !c.hasTransform then offset
+  else if rounding = .skrifa then
+    if c.unscaledComponentOffset then offset
+    else (scaled own.1 c.xscale c.scale10 + (offset.1 - own.1), scaled own.2 c.yscale c.scale01 + (offset.2 - own.2))
+  else (scaled offset.1 c.xscale c.scale10, scaled offset.2 c.yscale c.scale01)
 
 /-- A component where the composite glyph wants it: `whole` is that glyph so far, and `offset` is where the instance has the
 component, if the font gives an offset. -/
-def place (c : Component) (offset : Rat × Rat) (whole part : ExactGlyph) (mostBits : Nat := Fonts.mostBits) : Read (Outline Rat) := do
+def place (c : Component) (offset : Rat × Rat) (whole part : ExactGlyph) (mostBits : Nat := Fonts.mostBits) (rounding : Rounding := .exact) : Read (Outline Rat) := do
   let unit (x : Int) : Rat := mkRat x 0x4000
   let turn (x y : Rat) : Rat × Rat :=
     (unit c.xscale * x + unit c.scale10 * y, unit c.scale01 * x + unit c.yscale * y)
   let (dx, dy) ← match c.placement with
-    | .offset .. =>
-      -- with both flags it is as with none, which is not to scale (`glyf#composite-glyph-description:7`)
-      pure (if c.scaledComponentOffset ∧ !c.unscaledComponentOffset then turn offset.1 offset.2 else offset)
+    | .offset x y =>
+      -- with both flags it is as with none, which is not to scale (`glyf#composite-glyph-description:6`)
+      pure (match rounding with
+        | .exact => if c.scaledComponentOffset ∧ !c.unscaledComponentOffset then turn offset.1 offset.2 else offset
+        | .freeType | .skrifa => scaledOffset16 c rounding (x, y) offset)
     | .points inParent inChild =>
       match whole.point? inParent, part.point? inChild with
       | some p, some q =>
@@ -158,8 +203,9 @@ def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph wor
     if parents.contains glyph then throw "a composite glyph inside of itself"
     match ← s.glyphs.get glyph with
     | none =>
-      let (phantoms, work) ← s.vary glyph #[] (← s.phantoms glyph 0 0) work
-      return ({ phantoms }, work)
+      let own ← s.phantoms glyph 0 0
+      let (phantoms, work) ← s.vary glyph #[] own work
+      return ({ phantoms := s.sides false own phantoms, moved := phantoms }, work)
     | some ⟨header, shape, _⟩ =>
       let own ← s.phantoms glyph header.xMin header.yMax
       match shape with
@@ -172,7 +218,7 @@ def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph wor
             points := g.points.mapIdx fun k p =>
               { x := points[k]!.1, y := points[k]!.2, kind := if p.onCurve then .on else .quadratic }
             ends := g.endPtsOfContours }
-          phantoms := points.extract n (n + 4) }, work)
+          phantoms := s.sides true own (points.extract n (n + 4)), moved := points.extract n (n + 4) }, work)
       | .composite g =>
         -- the numbers of points are those of the components (`gvar#point-numbers-and-processing-for-composite-glyphs`)
         let offsets := g.components.map fun c => match c.placement with
@@ -183,7 +229,7 @@ def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph wor
         -- the first two phantom points move across only, and the other two up and down only
         -- (`gvar#point-numbers-and-processing-for-composite-glyphs`)
         let phantoms := own.mapIdx fun k (x, y) => if k < 2 then (moved[n + k]!.1, (y : Rat)) else ((x : Rat), moved[n + k]!.2)
-        let mut whole : ExactGlyph := { phantoms }
+        let mut whole : ExactGlyph := { phantoms := s.sides false own phantoms, moved := phantoms }
         let mut work := work
         for h : k in [0:g.components.size] do
           let c := g.components[k]
@@ -191,10 +237,10 @@ def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph wor
           if c.useMyMetrics ∧ isTurned c then throw "the metrics of a component that is turned"
           let (part, left) ← s.glyph nesting (glyph :: parents) c.glyph work
           work ← spend left (8 * part.outline.points.size)
-          let placed ← place c moved[k]! whole part s.mostBits
+          let placed ← place c (s.rounding.place moved[k]!) whole part s.mostBits s.rounding
           -- apart, so that nothing else holds the arrays while they grow
-          let { outline, phantoms } := whole
-          whole := { outline := outline.append placed, phantoms := if c.useMyMetrics then part.phantoms else phantoms }
+          let { outline, phantoms, moved } := whole
+          whole := { outline := outline.append placed, phantoms := if c.useMyMetrics then part.phantoms else phantoms, moved := if c.useMyMetrics then part.moved else moved }
         return (whole, work)
 
 /-- The same font without the variations of its glyphs. -/

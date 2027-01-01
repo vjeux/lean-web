@@ -15,8 +15,9 @@ const FREETYPE_DRIVER: &str = include_str!("freetype_driver.c");
 const HARFBUZZ_DRIVER: &str = include_str!("harfbuzz_driver.cc");
 const SKRIFA_DRIVER: &str = include_str!("skrifa_driver.rs");
 
-/// The modules of FreeType that the driver needs: TrueType's, and the tables of an sfnt with the names of glyphs.
-const MODULES: &str = "FT_USE_MODULE( FT_Driver_ClassRec, tt_driver_class )\nFT_USE_MODULE( FT_Module_Class, sfnt_module_class )\nFT_USE_MODULE( FT_Module_Class, psnames_module_class )\n";
+/// The modules of FreeType that the driver needs: TrueType's, those of CFF, and the tables of an sfnt with the names of glyphs.
+const MODULES: &str = "FT_USE_MODULE( FT_Driver_ClassRec, tt_driver_class )\nFT_USE_MODULE( FT_Driver_ClassRec, cff_driver_class )\nFT_USE_MODULE( FT_Module_Class, psaux_module_class )\n\
+FT_USE_MODULE( FT_Module_Class, psnames_module_class )\nFT_USE_MODULE( FT_Module_Class, pshinter_module_class )\nFT_USE_MODULE( FT_Module_Class, sfnt_module_class )\n";
 
 /// Its files in C, of which each includes the others of its module.
 const FREETYPE_SOURCES: &[&str] = &[
@@ -29,6 +30,9 @@ const FREETYPE_SOURCES: &[&str] = &[
     "src/base/ftmm.c",
     "src/sfnt/sfnt.c",
     "src/truetype/truetype.c",
+    "src/cff/cff.c",
+    "src/psaux/psaux.c",
+    "src/pshinter/pshinter.c",
     "src/psnames/psnames.c",
     "src/gzip/ftgzip.c",
 ];

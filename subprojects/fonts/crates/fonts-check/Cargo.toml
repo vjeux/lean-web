@@ -32,6 +32,13 @@ inputs = ["harfbuzz", "font-corpus"]
 seconds = 60
 refuses = "wrong_mathematics_are_refused"
 
+# The outlines of glyphs in FreeType, skrifa and HarfBuzz, of all fonts of the corpus at any place on their axes.
+[package.metadata.comparisons.outlines]
+runner = "lean-web-fonts"
+inputs = ["freetype", "skrifa", "harfbuzz", "font-corpus"]
+seconds = 120
+refuses = "wrong_outlines_are_refused"
+
 # What HarfBuzz and skrifa paint for color glyphs, of fonts that nobody made and of some of HarfBuzz's tests.
 [package.metadata.comparisons.colors]
 runner = "lean-web-fonts"

@@ -46,12 +46,12 @@ def region (v : ItemVariations) (k : Nat) : Read (Array RegionAxisCoordinates) :
 
 /-- What an item changes by at an instance: the sum of its deltas, each by the scalar of its region. A row can name a region many
 times, so its deltas are added up first, and each region is looked at once. -/
-def delta (v : ItemVariations) (outer inner : Nat) (instance_ : Array Int) (mostBits : Nat := mostBits) : Read Rat := do
+def delta (v : ItemVariations) (outer inner : Nat) (instance_ : Array Int) (mostBits : Nat := mostBits) (rounding : Rounding := .exact) : Read Rat := do
   let sums ← (← v.row outer inner).foldlM (init := Array.replicate v.regions.regionCount (0 : Int)) fun sums (k, d) =>
     if k < sums.size then .ok (sums.modify k (· + d)) else throw "no such region in an item variation store"
   (List.range sums.size).foldlM (init := 0) fun sum k => do
     if sums[k]! = 0 then return sum
-    bounded mostBits (sum + (← readScalar (← v.region k).toList instance_.toList mostBits) * sums[k]!)
+    bounded mostBits (sum + (← rounding.readScalar (← v.region k).toList instance_.toList mostBits) * sums[k]!)
 
 /-- What a store adds to a value at the default: nothing, if it can be read. -/
 def AddsNothingAtDefault (delta : ItemVariations → Nat → Nat → Array Int → Read Rat) : Prop :=

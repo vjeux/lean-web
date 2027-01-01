@@ -23,6 +23,13 @@ theorem vertical_phantom_points :
     (get 5).map (·.drop 3) = some [(0, 27), (10, 27), (0, 47)] ∧ (get 6).map (·.drop 3) = some [(0, -273), (10, -273), (0, -253)] := by
   decide +kernel
 
+/-- spec 064 FR2, FR14: a component that is placed by where the glyph below it would begin, and by the top of a glyph without points, which is 7 above 0. -/
+theorem vertical_phantom_points_of_components :
+    (points (get (font [triangle, composite [(offsets, 0, [0, 0]), (0, 0, [0, 6])]] vertical) 1)).map (·.drop 3) = some [(0, 273), (10, 273), (0, 293)] ∧
+    points (get (font [triangle, [], composite [(offsets + 0x0200, 1, [0, 0]), (0, 0, [2, 0])]] [("vhea", metricsHeader 2), ("vmtx", words [300, 7, 300, 7, 7])]) 2) =
+      some [(0, 7), (10, 7), (0, 27)] := by
+  decide +kernel
+
 /-- spec 064 FR2: what the vertical phantom points of a font without vertical metrics are, the standard leaves open: they are at 0. -/
 theorem phantom_points_without_vertical_metrics :
     ∀ point ∈ [5, 6], points (made [(offsets, 0, [0, 0]), (0, 0, [point, 2])]) =

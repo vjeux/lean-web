@@ -89,6 +89,13 @@ theorem inferred_deltas :
     inferredDelta (10, 7) (10, 7) 30 = 7 ∧ inferredDelta (10, 7) (10, 8) 30 = 0 := by
   decide +kernel
 
+/-- spec 064 FR3: the same in FreeType and skrifa, where the way between the two points is -10/60 as steep as the distance and that is -10923/65536. -/
+theorem inferred_deltas_of_engines :
+    inferredDelta16 (245, 28) (305, -42) 260 = 688123 / 65536 ∧ inferredDelta16 (305, -42) (245, 28) 260 = 688123 / 65536 ∧
+    inferredDelta16 (10, -62) (20, -57) 30 = -57 ∧ inferredDelta16 (20, -57) (10, -62) 5 = -62 ∧
+    inferredDelta16 (10, 7) (10, 7) 30 = 7 ∧ inferredDelta16 (10, 7) (10, 8) 30 = 0 := by
+  decide +kernel
+
 /-- spec 064 FR3: which points a point without a delta follows: the nearest ones before and after it in its own contour, also around
 its end. One point with a delta moves its whole contour, and none leaves it where it is. -/
 theorem inferred_deltas_of_contours :

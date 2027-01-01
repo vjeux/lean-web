@@ -480,7 +480,7 @@ def glyphSteps (t : Table) (glyph : Nat) (mostOperators : Nat) (random? : Option
     (mostBits : Nat := mostBits) : Read GlyphSteps := do
   -- OpenType has charstrings of type 2 only (`cff#:3`)
   if !t.cff2 ∧ (← t.top.natural? TopDict.CharstringType).getD 2 ≠ 2 then throw "charstrings of a type other than 2"
-  let scalars := (scalars t.variations? t.instance_ · mostBits)
+  let scalars := (scalars t.variations? t.instance_ · mostBits t.rounding)
   let run1 (glyph : Nat) (x y : Rat) (drawn : Nat) : Read State := do
     let f ← t.font glyph
     let seed ← match f.privateDict.get? PrivateDict.initialRandomSeed with
@@ -601,6 +601,7 @@ def exactOutline (t : Table) (unitsPerEm glyph mostOperators : Nat) (size? : Opt
       let toPixels : FontMatrix := ⟨width / unitsPerEm, 0, 0, height / unitsPerEm, 0, 0⟩
       pure (some (toPixels.after (matrix?.getD ⟨1, 0, 0, 1, 0, 0⟩)))
   let o := g.parts.foldl (fun o steps => o.append (outlineOf device? steps)) {}
+  let o := if t.rounding = .exact then o else o.map fun x y => (t.rounding.coordinate x, t.rounding.coordinate y)
   return match matrix? with
     | none => o
     | some m => o.map m.apply

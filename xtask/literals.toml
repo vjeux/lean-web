@@ -117,8 +117,6 @@
 "FeatureRecord" = "a structure on OpenType's page about the formats that tables for layout share"
 "FeatureTableSubstitutionRecord" = "a structure on OpenType's page about the formats that tables for layout share"
 "FeatureVariationRecord" = "a structure on OpenType's page about the formats that tables for layout share"
-"FeatureVariations" = "a structure on OpenType's page about the formats that tables for layout share"
-"FontDICTSelect" = "a structure on OpenType's page about `CFF2`"
 "FontMatrix" = "an operator of a Top DICT, by Adobe's Technical Note #5176, Table 9"
 "FreeType" = "the name of the library whose choice among the metrics of lines a request of `lean-web-fonts` can ask for"
 "GlyphClassDef" = "a field and its numbers, on OpenType's page about `GDEF`"

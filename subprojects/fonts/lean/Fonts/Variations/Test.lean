@@ -91,6 +91,14 @@ theorem maps_to_rows :
 count in hundredths here. -/
 theorem scalar_of_the_standard : regionScalar [⟨30, 70, 100⟩, ⟨15, 50, 100⟩] [50, 35] = 1 / 2 * (4 / 7) := by decide +kernel
 
+/-- spec 064 FR3: the same with 16 bits behind the point after each axis, as FreeType and skrifa have it: 2/7 is 18724.57 of 65536. The default has no deltas there either. -/
+theorem scalar_of_engines :
+    scalarOf16Bits [⟨30, 70, 100⟩, ⟨15, 50, 100⟩] [50, 35] = 18725 / 65536 ∧
+    (∀ rounding ∈ [Rounding.freeType, .skrifa], (rounding.readScalar [⟨30, 70, 100⟩] [50]).toOption = some (1 / 2) ∧ (rounding.readScalar [⟨0, 0, 0⟩] [0]).toOption = some 0) ∧
+    (Rounding.exact.readScalar [⟨0, 30, 30⟩] [10]).toOption = some (1 / 3) ∧
+    nearest16 (1 / 3) = 21845 / 65536 ∧ nearest16 (3 / 131072) = 2 / 65536 ∧ nearest16 (-3 / 131072) = -2 / 65536 ∧ nearest16 (-1 / 3) = -21845 / 65536 := by
+  decide +kernel
+
 /-- A number of 16.16 as bytes, from a number of halves. -/
 def halves (n : Nat) : List UInt8 := long (n * 0x8000)
 

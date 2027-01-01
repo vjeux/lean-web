@@ -5,6 +5,10 @@
 //! `"<path>|<pixels per em>|<glyphs>|<1 for colors>"`: a line with a value for each glyph from 0 on: null where skrifa has no bitmap, or the size of the strike that it takes, the size of the
 //! image, where it is for text across, and its pixels from the top as they are stored: of one bit, of 2, 4 or 8, or red, green, blue and alpha in one number; a file in PNG is its length.
 //!
+//! `"outlines|<path>|<the first glyph>|<how many>|<places on the axes in 65536ths, with commas>|<the normalized place in 1/16384>"`: the normalized place that skrifa has, and at the one that was
+//! given for each glyph its advance and its path in units of the font: for
+//! each contour its first point and the points of each line and curve. Null for a glyph that it doesn't draw.
+//!
 //! `"paint|<path>|<glyph>|<places on the axes in 1/16384, with commas>"`: what it paints, in the form of `harfbuzz_driver.cc`, but for gradients, whose stops go from 0 to 1 here: a linear one is between
 //! two points, and a sweep has its angles in degrees with the clock. It is null for a glyph without colors, and the last one is an error if there was one.
 
@@ -13,6 +17,7 @@ use std::io::{BufRead as _, Write as _};
 use skrifa::bitmap::{BitmapData, BitmapGlyph};
 use skrifa::color::{Brush, ColorPainter, ColorStop, CompositeMode, Extend, Transform};
 use skrifa::instance::{LocationRef, NormalizedCoord};
+use skrifa::outline::{DrawSettings, OutlinePen};
 use skrifa::metrics::BoundingBox;
 use skrifa::prelude::{GlyphId, Size};
 use skrifa::raw::TableProvider as _;
@@ -113,6 +118,65 @@ impl ColorPainter for Paints {
     }
 }
 
+/// The contours of a path, as far as they have come.
+#[derive(Default)]
+struct Contours(Vec<String>);
+
+impl Contours {
+    fn add(&mut self, numbers: &[f32]) {
+        let now = self.0.last_mut().expect("a path begins with a place");
+        now.push(',');
+        now.push_str(&list(numbers));
+    }
+}
+
+impl OutlinePen for Contours {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.0.push(list(&[x, y]));
+    }
+
+    fn line_to(&mut self, x: f32, y: f32) {
+        self.add(&[x, y]);
+    }
+
+    fn quad_to(&mut self, cx0: f32, cy0: f32, x: f32, y: f32) {
+        self.add(&[cx0, cy0, x, y]);
+    }
+
+    fn curve_to(&mut self, cx0: f32, cy0: f32, cx1: f32, cy1: f32, x: f32, y: f32) {
+        self.add(&[cx0, cy0, cx1, cy1, x, y]);
+    }
+
+    fn close(&mut self) {}
+}
+
+fn outlines(path: &str, first: u32, count: u32, places: &str, normalized: &str) -> String {
+    let data = std::fs::read(path).expect("the font");
+    let Ok(font) = FontRef::new(&data) else { return format!("{{\"place\":[],\"glyphs\":[{}]}}", vec!["null"; count as usize].join(",")) };
+    let values = places.split(',').filter(|place| !place.is_empty()).map(|place| place.parse::<f32>().expect("a place") / 65536.0);
+    let own = font.axes().location(font.axes().iter().map(|axis| axis.tag()).zip(values));
+    let normalized: Vec<NormalizedCoord> = normalized
+        .split(',')
+        .filter(|place| !place.is_empty())
+        .map(|place| NormalizedCoord::from_bits(place.parse().expect("a place")))
+        .collect();
+    let location = LocationRef::new(&normalized);
+    // as many pixels per em as the font has units: without a size all numbers are whole
+    let size = Size::new(font.head().map_or(1000.0, |head| f32::from(head.units_per_em())));
+    let (all, metrics) = (font.outline_glyphs(), font.glyph_metrics(size, location));
+    let one = |glyph: u32| {
+        let mut contours = Contours::default();
+        let drawn = all.get(GlyphId::new(glyph))?.draw(DrawSettings::unhinted(size, location), &mut contours);
+        drawn.ok()?;
+        let contours: Vec<String> = contours.0.iter().map(|contour| format!("[{contour}]")).collect();
+        let advance = metrics.advance_width(GlyphId::new(glyph)).map_or("null".to_string(), |a| format!("{a:?}"));
+        Some(format!("{{\"advance\":{advance},\"path\":[{}]}}", contours.join(",")))
+    };
+    let glyphs: Vec<String> = (first..first + count).map(|glyph| one(glyph).unwrap_or_else(|| "null".to_string())).collect();
+    let place: Vec<String> = own.coords().iter().map(|place| place.to_bits().to_string()).collect();
+    format!("{{\"place\":[{}],\"glyphs\":[{}]}}", place.join(","), glyphs.join(","))
+}
+
 fn paints(path: &str, glyph: u32, places: &str) -> String {
     let data = std::fs::read(path).expect("the font");
     let Ok(font) = FontRef::new(&data) else { return "null".to_string() };
@@ -173,8 +237,15 @@ fn main() {
         let line = line.expect("a line");
         let asked = line.trim().trim_matches('"');
         let parts: Vec<&str> = asked.split('|').collect();
-        if let ["paint", path, glyph, places] = parts[..] {
-            writeln!(output, "{}", paints(path, glyph.parse().expect("a glyph"), places)).expect("writing");
+        let asked = match parts[..] {
+            ["paint", path, glyph, places] => Some(paints(path, glyph.parse().expect("a glyph"), places)),
+            ["outlines", path, first, count, places, normalized] => {
+                Some(outlines(path, first.parse().expect("a glyph"), count.parse().expect("a count"), places, normalized))
+            }
+            _ => None,
+        };
+        if let Some(answer) = asked {
+            writeln!(output, "{answer}").expect("writing");
             output.flush().expect("writing");
             continue;
         }

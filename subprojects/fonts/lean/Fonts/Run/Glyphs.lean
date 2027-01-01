@@ -13,7 +13,8 @@ and its language. A second number is a variation selector behind a character.
 `{"merged": [3, 4, 9], "of": "<path>", "isRightToLeft": true}`: which glyphs of a run are handled as one, by `MERG`: how many, whether they are merged before they are smoothed, and their class.
 
 `{"glyphs": [68, 79], "of": "<path>", "axes": [["wght", 650, 1]], "size": [20, 1]}`: for each glyph its name, its advance and its outline at a place on the axes, exact and in units of the font, or why
-it has none; with a size its path, too, in pixels and y downwards. Each number is a fraction of two.
+it has none; with a size its path, too, in pixels and y downwards. Each number is a fraction of two. `"rounding": "FreeType"` or `"skrifa"` asks for the numbers
+that these engines have (`Fonts.Rounding`). `place` in the answer is where the instance is, each axis in 1/16384.
 -/
 
 namespace Fonts.Run
@@ -88,32 +89,39 @@ private def paintingJson : Cff.Table.Painting → Json
   | .stroked width => .arr [.str "stroked", fraction width]
 
 /-- The advance of a glyph at an instance: that of `hmtx` with what `HVAR` adds to it, or in a font with TrueType outlines and no `HVAR` the way between its phantom points, which vary with the
-outline (`hvar#:1`). A font without `hmtx` has none. -/
-private def advance? (f : Font) (outlines : Outlines) (instance_ : Coordinates) (glyph : Nat) : Read (Option Rat) := do
+outline (`hvar#:1`). A font without `hmtx` has none. Engines have whole units. Below 0 skrifa has 0, and FreeType with `HVAR` a number that is 65,536 more. -/
+private def advance? (f : Font) (outlines : Outlines) (instance_ : Coordinates) (rounding : Rounding) (glyph : Nat) : Read (Option Rat) := do
   if !Rules.has f "hmtx" then return none
   let stored : Rat := (← (← f.horizontalMetrics).get glyph).advance
   if instance_.all (· = 0) then return some stored
+  let whole (isUnsigned : Bool) (x : Rat) : Rat := match rounding with
+    | .exact => x
+    | .freeType => if isUnsigned then ((x + 1 / 2).floor % 0x10000 : Int) else (x + 1 / 2).floor
+    | .skrifa => max (x + 1 / 2).floor 0
   match ← f.hvar?, outlines with
   | some v, _ =>
     let (outer, inner) ← v.advanceRow glyph
-    return some (stored + (← v.store.delta outer inner instance_))
+    return some (whole true (stored + (← v.store.delta outer inner instance_ (rounding := rounding))))
   | none, .trueType s =>
     let options : OutlineOptions := {}
     let (g, _) ← s.glyph options.mostNesting [] glyph options.mostWork
-    return some (g.phantoms[1]!.1 - g.phantoms[0]!.1)
+    -- FreeType has the two points in 64ths before it takes the one from the other
+    let part (x : Rat) : Rat := if rounding = .freeType then (x * 64 + 1 / 2).floor / 64 else x
+    return some (whole false (part g.moved[1]!.1 - part g.moved[0]!.1))
   | none, _ => return some stored
 
 /-- What a font says of one glyph. -/
-private def glyphJson (f : Font) (outlines : Outlines) (name? : Nat → Option String) (instance_ : Coordinates) (size? : Option Rat) (glyph : Nat) : Read Json := do
-  let outline ← f.outline instance_ glyph { size? := size?.map fun size => (size, size) }
+private def glyphJson (f : Font) (outlines : Outlines) (name? : Nat → Option String) (instance_ : Coordinates) (size? : Option Rat) (rounding : Rounding) (glyph : Nat) : Read Json := do
+  let outline ← f.outline instance_ glyph { size? := size?.map fun size => (size, size), rounding }
   let painting ← outlines.painting glyph
   let path ← match size?, painting with
     | some size, .filled => do
-      let path ← f.path instance_ glyph size
+      let path ← f.path instance_ glyph size { rounding }
       pure (.arr (path.map fun c => .arr (pointJson c.start :: c.segments.map segmentJson)))
     | _, _ => pure .null
   return .obj [
-    ("glyph", .num (glyph : Int)), ("name", ((name? glyph).map .str).getD .null), ("advance", ((← advance? f outlines instance_ glyph).map fraction).getD .null), ("painting", paintingJson painting),
+    ("glyph", .num (glyph : Int)), ("name", ((name? glyph).map .str).getD .null), ("advance", ((← advance? f outlines instance_ rounding glyph).map fraction).getD .null),
+    ("painting", paintingJson painting),
     ("points", .arr (outline.points.toList.map fun p => .arr [fraction p.x, fraction p.y, .str (kindName p.kind)])), ("ends", numbers outline.ends.toList), ("path", path)]
 
 def glyphsOf (f : Font) (request : Json) : Except String Json := do
@@ -125,11 +133,16 @@ def glyphsOf (f : Font) (request : Json) : Except String Json := do
       | some (n + 1) => pure (some (mkRat numerator (n + 1)))
       | _ => throw "a fraction has a denominator above 0"
     | some _ => throw "a size is a fraction"
+  let rounding ← match request.field? "rounding" with
+    | none => pure .exact
+    | some (.str "FreeType") => pure .freeType
+    | some (.str "skrifa") => pure .skrifa
+    | some _ => throw "numbers are rounded as in FreeType or skrifa"
   let answer : Read Json := do
     let instance_ ← f.instance (user.map fun (tag, value) => (.of tag, ofDouble value))
-    let outlines ← f.outlines instance_
+    let outlines ← f.outlines instance_ (rounding := rounding)
     let names ← f.names
-    return .obj [("glyphs", .arr (all.map fun glyph => match glyphJson f outlines names instance_ size? glyph with
+    return .obj [("place", .arr (instance_.toList.map .num)), ("glyphs", .arr (all.map fun glyph => match glyphJson f outlines names instance_ size? rounding glyph with
       | .ok own => own
       | .error fault => .obj [("glyph", .num (glyph : Int)), ("fault", .str (words fault))]))]
   match answer with

@@ -36,9 +36,9 @@ that one alone. -/
 def glyphs_of_a_font : Bool :=
   let heavy : Json := .arr [.arr [.str "wght", .num 900, .num 1]]
   answered (file varying) glyphsOf [("glyphs", ints [1, 7]), ("axes", heavy)] ==
-    "{\"glyphs\":[{\"glyph\":1,\"name\":null,\"advance\":[250,1],\"painting\":\"filled\",\"points\":[],\"ends\":[],\"path\":null},{\"glyph\":7,\"fault\":\"an index beyond the end of an array\"}]}" &&
+    "{\"place\":[16384],\"glyphs\":[{\"glyph\":1,\"name\":null,\"advance\":[250,1],\"painting\":\"filled\",\"points\":[],\"ends\":[],\"path\":null},{\"glyph\":7,\"fault\":\"an index beyond the end of an array\"}]}" &&
   answered (file varying) glyphsOf [("glyphs", ints [0]), ("axes", heavy), ("size", ints [10, 1])] ==
-    "{\"glyphs\":[{\"glyph\":0,\"name\":null,\"advance\":[610,1],\"painting\":\"filled\",\"points\":[[[0,1],[0,1],\"on\"],[[500,1],[0,1],\"on\"],[[500,1],[700,1],\"on\"],[[0,1],[700,1],\"on\"]],\"ends\":[3],\"path\":[[[[0,1],[0,1]],[[[5,1],[0,1]]],[[[5,1],[-7,1]]],[[[0,1],[-7,1]]]]]}]}" &&
+    "{\"place\":[16384],\"glyphs\":[{\"glyph\":0,\"name\":null,\"advance\":[610,1],\"painting\":\"filled\",\"points\":[[[0,1],[0,1],\"on\"],[[500,1],[0,1],\"on\"],[[500,1],[700,1],\"on\"],[[0,1],[700,1],\"on\"]],\"ends\":[3],\"path\":[[[[0,1],[0,1]],[[[5,1],[0,1]]],[[[5,1],[-7,1]]],[[[0,1],[-7,1]]]]]}]}" &&
   answered (file plain) glyphsOf [("glyphs", ints [0]), ("size", ints [1, 0])] == "a fraction has a denominator above 0" &&
   -- without `HVAR` the advance is the way between the phantom points: the point 2 of the last glyph is the right one, and moves by 9; with `HVAR` its own row counts
   let advance (tables : Tables) (weight : Int) : Bool :=

@@ -1,4 +1,5 @@
 import Fonts.Gen.Store
+import Fonts.Outline
 import Fonts.Sfnt
 
 /-!
@@ -183,6 +184,64 @@ theorem regionScalar_mem : IsPart regionScalar := by
         ≤ 1 * regionScalar region c.tail := Rat.mul_le_mul_of_nonneg_right h₁.2 h₂.1
       _ = regionScalar region c.tail := Rat.one_mul _
       _ ≤ 1 := h₂.2
+
+/-! ## The scalar with 16 bits behind the point
+
+FreeType and skrifa multiply by what one axis after the other gives, and have a number of 16 bits behind the point after each. What they add up with it is exact. -/
+
+/-- The nearest number with 16 bits behind the point, of two the one that is farther from 0. -/
+def nearest16 (x : Rat) : Rat := if x < 0 then -((-x * 0x10000 + 1 / 2).floor : Rat) / 0x10000 else ((x * 0x10000 + 1 / 2).floor : Rat) / 0x10000
+
+def scalarOf16Bits (region : List RegionAxisCoordinates) (instance_ : List Int) : Rat :=
+  (regionFactors region instance_).foldl (fun all factor => nearest16 (all * factor)) 1
+
+/-- The scalar of whoever is asked for. -/
+def Rounding.readScalar (r : Rounding) (region : List RegionAxisCoordinates) (instance_ : List Int) (mostBits : Nat := mostBits) : Read Rat := match r with
+  | .exact => Fonts.readScalar region instance_ mostBits
+  | .freeType | .skrifa => .ok (if instance_.all (· = 0) then 0 else scalarOf16Bits region instance_)
+
+theorem Rounding.readScalar_default (r : Rounding) {region : List RegionAxisCoordinates} {c : List Int} {most : Nat} {s : Rat}
+    (h : c.all (· = 0) = true) (hs : r.readScalar region c most = .ok s) : s = 0 := by
+  cases r with
+  | exact => exact Fonts.readScalar_default h hs
+  | freeType | skrifa => simp only [Rounding.readScalar, h, ite_true, Except.ok.injEq] at hs; exact hs.symm
+
+theorem nearest16_near (x : Rat) : x - 1 / 0x20000 ≤ nearest16 x ∧ nearest16 x ≤ x + 1 / 0x20000 := by
+  have all (y : Rat) : y - 1 / 0x20000 ≤ ((y * 0x10000 + 1 / 2).floor : Rat) / 0x10000 ∧ ((y * 0x10000 + 1 / 2).floor : Rat) / 0x10000 ≤ y + 1 / 0x20000 := by
+    have low := Rat.floor_le (y * 0x10000 + 1 / 2)
+    have high := Rat.lt_floor (x := y * 0x10000 + 1 / 2)
+    generalize ((y * 0x10000 + 1 / 2).floor : Rat) = n at low high ⊢
+    grind
+  have above := all x
+  have below := all (-x)
+  unfold nearest16
+  split <;> grind
+
+/-- spec 064 FR3: the scalar of these engines is as near to the exact one as half a step for each axis, so that a delta of 1,000 units in a region on two axes is a 65th of a unit away at most. -/
+theorem scalarOf16Bits_near (region : List RegionAxisCoordinates) (instance_ : List Int) :
+    regionScalar region instance_ - region.length / 0x20000 ≤ scalarOf16Bits region instance_ ∧
+      scalarOf16Bits region instance_ ≤ regionScalar region instance_ + region.length / 0x20000 := by
+  have all (region : List RegionAxisCoordinates) : ∀ (c : List Int) (a p e : Rat), p - e ≤ a → a ≤ p + e → 0 ≤ e →
+      p * regionScalar region c - (e + region.length / 0x20000) ≤ (regionFactors region c).foldl (fun all factor => nearest16 (all * factor)) a ∧
+        (regionFactors region c).foldl (fun all factor => nearest16 (all * factor)) a ≤ p * regionScalar region c + (e + region.length / 0x20000) := by
+    induction region with
+    | nil => intro c a p e low high _; simp only [regionFactors, regionScalar, List.foldl_nil, List.length_nil]; grind
+    | cons r region own =>
+      intro c a p e low high he
+      have ⟨least, most⟩ := r.scalar_mem (c.headD 0)
+      simp only [regionFactors, regionScalar, List.foldl_cons, List.length_cons]
+      generalize r.scalar (c.headD 0) = f at least most ⊢
+      have ⟨near, far⟩ := nearest16_near (a * f)
+      have one := Rat.mul_le_mul_of_nonneg_right low least
+      have two := Rat.mul_le_mul_of_nonneg_right high least
+      have three := Rat.mul_le_mul_of_nonneg_left most he
+      have rest := own c.tail (nearest16 (a * f)) (p * f) (e + 1 / 0x20000) (by grind) (by grind) (by grind)
+      rw [Rat.mul_assoc] at rest
+      push_cast
+      grind
+  have := all region instance_ 1 1 0 (by grind) (by grind) (by grind)
+  unfold scalarOf16Bits
+  grind
 
 theorem RegionAxisCoordinates.ofPeak_isOrdered (p : Int) : (RegionAxisCoordinates.ofPeak p).IsOrdered := by
   unfold RegionAxisCoordinates.IsOrdered RegionAxisCoordinates.ofPeak

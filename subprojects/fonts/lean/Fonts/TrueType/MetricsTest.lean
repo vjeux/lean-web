@@ -38,6 +38,8 @@ theorem left_bearings :
 been turned. -/
 theorem metrics_of_a_turned_component :
     points (made [(offsets + useMyMetrics + twoScales, 0, [0, 0, -0x4000, 0x4000])]) = some [(0, 0), (-10, 0), (0, 20)] ∧
+    -- with nothing left of one direction it isn't turned
+    (∀ scales ∈ [[0, -0x4000], [-0x4000, 0], [0, 0], [-0x4000, 1]], (points (made [(offsets + useMyMetrics + twoScales, 0, [0, 0] ++ scales)])).isSome) ∧
     ∀ scale ∈ [[0, 0x4000, -0x4000, 0], [-0x4000, 0, 0, -0x4000], [0x4000, 1, 0, 0x4000]],
       fault (made [(offsets + useMyMetrics + fourScales, 0, [0, 0] ++ scale)]) =
         some (.broken "the metrics of a component that is turned") := by

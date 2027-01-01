@@ -332,18 +332,20 @@ structure Table where
   instance_ : Array Int := #[]
   /-- How long the numbers of its DICTs can be. -/
   mostBits : Nat := mostBits
+  /-- Whose numbers its outlines have. -/
+  rounding : Rounding := .exact
 deriving Inhabited
 
 /-! ## Variations -/
 
 /-- The scalars of the regions that a part of the store has, at an instance. Of more than 512 regions one `blend` cannot have a delta
 for each, whatever they count: the stack has 513 numbers. So the first 513 are enough to see that. -/
-def scalars (variations? : Option ItemVariations) (instance_ : Array Int) (vsindex : Nat) (mostBits : Nat := mostBits) :
+def scalars (variations? : Option ItemVariations) (instance_ : Array Int) (vsindex : Nat) (mostBits : Nat := mostBits) (rounding : Rounding := .exact) :
     Read (Array Rat) := do
   let some v := variations? | throw "a blend without variations"
   let regions ← v.regionsOf vsindex
   let scalars ← (List.range (min regions.count 513)).mapM fun k => do
-    readScalar (← v.region (← regions.get k)).toList instance_.toList mostBits
+    rounding.readScalar (← v.region (← regions.get k)).toList instance_.toList mostBits
   addable mostBits scalars.toArray
 
 /-- What holds of everything that a reader gives holds of all that it gives for a list. -/

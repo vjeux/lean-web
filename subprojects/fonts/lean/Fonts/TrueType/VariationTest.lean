@@ -32,6 +32,66 @@ theorem vertical_phantom_points_of_composites :
     (points (get data 1 #[0x4000])).map (·.drop 3) = some [(0, 34), (10, 34), (0, 54)] := by
   decide +kernel
 
+/-- spec 064 FR3: a component that an instance moves by 20½ across and 3¾ up is there, and for FreeType and skrifa at the nearest whole units, a half upwards (`Fonts.Rounding`). -/
+theorem places_of_components :
+    -- the point 0 of the glyph 1 is the place of its one component
+    let deltas : List UInt8 := words [1, 10, 9, 0xA000 - 0x10000, 0x4000] ++ [1, 0, 0, 0x40, 0, 41, 0x40, 0, 7, 0]
+    let data := font [triangle, composite [(offsets, 0, [3, 0])]] [
+      ("fvar", axes 1),
+      ("gvar", words [1, 0, 1, 0, 0, 26, 2, 0, 0, 26, 0, 0, 10] ++ deltas)]
+    let at_ (rounding : Rounding) := points (get data 1 #[0x2000] { rounding })
+    at_ .exact = some [(23 + 1 / 2, 3 + 1 / 2), (33 + 1 / 2, 3 + 1 / 2), (23 + 1 / 2, 23 + 1 / 2)] ∧
+    at_ .freeType = some [(24, 4), (34, 4), (24, 24)] ∧ at_ .skrifa = at_ .freeType ∧
+    points (get data 1 #[0x1000] { rounding := .skrifa }) = some [(13, 2), (23, 2), (13, 22)] := by
+  decide +kernel
+
+/-- spec 064 FR3: an offset that is scaled by a half and moves by 20½ across and 3½ up: FreeType has it in whole units with that and scales it then, and skrifa scales it before. -/
+theorem scaled_places_of_components :
+    let deltas : List UInt8 := words [1, 10, 9, 0xA000 - 0x10000, 0x4000] ++ [1, 0, 0, 0x40, 0, 41, 0x40, 0, 7, 0]
+    let data := font [triangle, composite [(offsets + oneScale + 0x0800, 0, [3, 0, 0x2000])]] [
+      ("fvar", axes 1),
+      ("gvar", words [1, 0, 1, 0, 0, 26, 2, 0, 0, 26, 0, 0, 10] ++ deltas)]
+    let at_ (rounding : Rounding) := (points (get data 1 #[0x2000] { rounding })).bind (·.head?)
+    at_ .exact = some (47 / 4, 7 / 4) ∧ at_ .freeType = some (12, 2) ∧ at_ .skrifa = some (23, 4) := by
+  decide +kernel
+
+/-- spec 064 FR3: where a glyph starts in an instance, which is where its outline is measured from. FreeType leaves it where the default has it when the font has `HVAR`, and not without it. -/
+theorem sides_of_instances :
+    let source (rounding : Rounding) (hasAdvances : Bool × Bool) : Source := { (default : Source) with rounding, hasAdvances }
+    let own : Array (Int × Int) := #[(1, 0), (2, 0), (0, 5), (0, 4)]
+    let moved : Array (Rat × Rat) := #[(5 / 4, 0), (7 / 2, 0), (0, 13 / 4), (0, -9 / 2)]
+    let rounded : Array (Rat × Rat) := #[(1, 0), (4, 0), (0, 3), (0, -4)]
+    (∀ isSimple, (source .exact (true, true)).sides isSimple own moved = moved) ∧
+    (source .skrifa (true, false)).sides true own moved = rounded ∧ (source .skrifa (false, true)).sides true own moved = moved ∧ (source .skrifa (false, false)).sides false own moved = rounded ∧
+    (source .freeType (false, false)).sides false own moved = rounded ∧ (source .freeType (false, false)).sides true own moved = moved ∧
+    (∀ isSimple, (source .freeType (true, true)).sides isSimple own moved = #[(1, 0), (2, 0), (0, 5), (0, 4)]) ∧
+    (source .freeType (true, false)).sides false own moved = #[(1, 0), (2, 0), (0, 3), (0, -4)] ∧
+    (source .freeType (false, true)).sides false own moved = #[(1, 0), (4, 0), (0, 5), (0, 4)] := by
+  decide +kernel
+
+/-- spec 064 FR3: a glyph that starts 2½ further on in an instance: a triangle, a glyph of it, one without points, and a glyph that has the metrics of the last one. FreeType and skrifa round that for all but the
+triangle, whose advance and that of a glyph with its metrics are measured before. -/
+def starts_of_instances : Bool :=
+  let deltas (point : UInt8) : List UInt8 := words [1, 10, 6, 0xA000 - 0x10000, 0x4000] ++ [1, 0, point, 0, 5, 0x80]
+  let data := font [triangle, composite [(offsets, 0, [0, 0])], [], composite [(offsets, 0, [0, 0]), (offsets + 0x0200, 2, [0, 0])]] [
+    ("fvar", axes 1),
+    ("gvar", words [1, 0, 1, 0, 0, 30, 4, 0, 0, 30, 0, 8, 16, 24, 24] ++ deltas 3 ++ deltas 1 ++ deltas 0)]
+  let at_ (rounding : Rounding) := [0, 1, 3].map fun glyph => (points (get data glyph #[0x2000] { rounding })).bind (·.head?)
+  let moved (glyph : Nat) := (do
+    let .trueType s ← (← Font.ofFile data).outlines #[0x2000] (rounding := .freeType) | throw "no TrueType outlines"
+    return ((← s.glyph 100 [] glyph 1000).1.moved.map (·.1)).toList : Read (List Rat)).toOption
+  at_ .exact = [some (-5 / 2, 0), some (-5 / 2, 0), some (-5 / 2, 0)] && at_ .freeType = [some (-5 / 2, 0), some (-3, 0), some (-3, 0)] && at_ .skrifa = at_ .freeType &&
+  moved 0 = some [5 / 2, 100, 0, 0] && moved 1 = some [5 / 2, 101, 0, 0] && moved 3 = some [5 / 2, 102, 0, 0]
+
+#guard starts_of_instances
+
+/-- spec 064 FR3: what a point without a delta gets across goes by where the points are across, and up by where they are up: a quarter of 30 here, and not the half. -/
+theorem inferred_deltas_of_both_axes :
+    let v : TupleVariation := { peak := tuple [10], data := window [2, 1, 0, 2, 3, 0, 8, 0, 30], shared := none }
+    let all (rounding : Rounding) := (glyphDeltas #[v] #[10] #[2] #[0, 10, 20] #[0, 5, 20] 100 (rounding := rounding)).toOption.map (·.1)
+    all .exact = some #[(0, 0), (4, 15 / 2), (8, 30)] ∧ all .freeType = some #[(0, 0), (65535 / 16384, 15 / 2), (8, 30)] := by
+  decide +kernel
+
 /-- spec 064 FR3: deltas that have no points of their own, when there are none that several share, are for all points. -/
 theorem deltas_without_points :
     let data (index : Int) (deltas : List UInt8) : List (String × List UInt8) := [("fvar", axes 1),
@@ -41,6 +101,12 @@ theorem deltas_without_points :
     get (0x8000 - 0x10000) [2, 5, 5, 5, 0x83, 0x86, 0, 0, 0, 0, 0, 0] = some [(5, 0), (15, 0), (5, 20)] ∧
     -- the same with a list of its own, for the point 1
     get (0xA000 - 0x10000) [1, 0, 1, 0, 5, 0x80, 0, 0, 0, 0, 0, 0] = some [(5, 0), (15, 0), (5, 20)] := by
+  decide +kernel
+
+/-- spec 064 FR3: the same in a font. The point 1 is as high as the point 0 and goes up with it, though the other two are in one place across and have other deltas. -/
+theorem inferred_deltas_of_a_font :
+    let deltas : List UInt8 := words [1, 10, 8, 0xA000 - 0x10000, 0x4000] ++ [2, 1, 0, 2, 0x81, 1, 5, 9]
+    points (get (font [triangle] [("fvar", axes 1), ("gvar", words [1, 0, 1, 0, 0, 24, 1, 0, 0, 24, 0, 9] ++ deltas)]) 0 #[0x4000]) = some [(0, 5), (10, 5), (0, 29)] := by
   decide +kernel
 
 /-- spec 064 FR3: a point that is named twice gets both of its deltas (`otvarcommonformats#packed-point-numbers:1`). -/

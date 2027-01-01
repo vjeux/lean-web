@@ -31,6 +31,15 @@ def alone (cff2 : Bool) (charString : List UInt8) : Table := {
   charStrings := {
     bytes := window (words [1, charString.length + 1] ++ charString), count := 1, offsetSize := 2, offsets := 0, base := 3 } }
 
+/-- spec 064 FR2: the points of a charstring whose numbers have fractions. FreeType and skrifa cut each to a whole unit: 20¼ to 20, -20¼ to -21, and 30.9999 to 31, since a 64th of it is rounded before. -/
+theorem whole_points_of_charstrings :
+    let charString : List UInt8 := [255, 0, 20, 0x40, 0, 255, 0xFF, 0xEB, 0xC0, 0, 21, 255, 0, 10, 0xBF, 0xFA, n 3, 5]
+    let at_ (rounding : Rounding) := (exactOutline { alone true charString with rounding } 1000 0 100).toOption.map fun o => o.points.toList.map fun p => (p.x, p.y)
+    at_ .exact = some [(81 / 4, -81 / 4), (81 / 4 + 10 + 0xBFFA / 65536, -69 / 4)] ∧
+    at_ .freeType = some [(20, -21), (31, -18)] ∧ at_ .skrifa = at_ .freeType ∧ Rounding.skrifa.coordinate (4093 / 4096) = 0 ∧
+    Rounding.freeType.coordinate (-2049 / 2048) = -2 ∧ Rounding.freeType.coordinate (-4097 / 4096) = -1 ∧ Rounding.freeType.coordinate (-1) = -1 ∧ Rounding.freeType.coordinate (2047 / 2048) = 1 := by
+  decide +kernel
+
 /-- spec 064 FR10: how many digits a decimal number has, its exponent and its value have the same limit: `1E1000000000` has 7 bytes. -/
 theorem lengths_of_decimals :
     let limit := some (Fault.limit "digits of a number")

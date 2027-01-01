@@ -7,6 +7,28 @@ The outline of a glyph: closed contours of points. A point is on the curve, or a
 
 namespace Fonts
 
+/-- Whose numbers an outline has. Engines round some of them on the way to a point, in units of the font and so long before there are pixels; no page asks for that, and for an instance no number is to be
+rounded before the last one (`otvaroverview#algorithm-for-interpolation-of-instance-values`). HarfBuzz has every number as it comes, but for its floats. -/
+inductive Rounding where
+  | exact
+  /-- The places of the components of a glyph and its phantom points are whole in an instance, and each number of a point of a charstring, without hints, is cut to a whole one. -/
+  | freeType
+  /-- The same. -/
+  | skrifa
+deriving Repr, BEq, DecidableEq, Inhabited
+
+/-- A place that deltas moved. -/
+def Rounding.place (r : Rounding) (p : Rat × Rat) : Rat × Rat := match r with
+  | .exact => p
+  | .freeType | .skrifa => ((p.1 + 1 / 2).floor, (p.2 + 1 / 2).floor)
+
+/-- A number of a point of a charstring: a 64th of it is rounded to a number of 16 bits behind the point, halves away from 0, and then cut. -/
+def Rounding.coordinate (r : Rounding) (x : Rat) : Rat := match r with
+  | .exact => x
+  | .freeType | .skrifa =>
+    let near : Int := if x < 0 then -(-x * 1024 + 1 / 2).floor else (x * 1024 + 1 / 2).floor
+    ((near / 1024 : Int) : Rat)
+
 /-- What a point is to the curve. -/
 inductive PointKind where
   /-- On the curve. -/

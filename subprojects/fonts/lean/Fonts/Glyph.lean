@@ -46,19 +46,22 @@ def Font.hasImages (f : Font) : Read Bool := do
   return ["sbix", "SVG "].any fun tag => f.tables.any (·.tableTag = .of tag)
 
 /-- The outlines of a font at an instance. A font can have several kinds; its version says which one counts: 'OTTO' is that of fonts with
-`CFF ` or `CFF2` (`otff#table-directory:2`), and one that has only the other kind is read, too. `mostBits` is how long its numbers can be.
+`CFF ` or `CFF2` (`otff#table-directory:2`), and one that has only the other kind is read, too. `mostBits` is how long its numbers can be,
+and `rounding` whose numbers they are.
 -/
-def Font.outlines (f : Font) (instance_ : Coordinates := #[]) (mostBits : Nat := Fonts.mostBits) : Read Outlines := do
+def Font.outlines (f : Font) (instance_ : Coordinates := #[]) (mostBits : Nat := Fonts.mostBits) (rounding : Rounding := .exact) : Read Outlines := do
   if let some (tag, page) := notYet.find? fun (tag, _) => f.tables.any (·.tableTag = .of tag) then
     unsupported s!"the table {tag} (boring-expansion-spec, {page})"
   let isCff ← if f.sfntVersion = (Tag.of "OTTO").code then f.hasCff else pure false
   unless isCff do
     if let some glyphs ← f.glyphs? then
+      -- a table that cannot be read is one that the font has not, for these engines
+      let is (table : Read (Option MetricsVariations)) : Bool := rounding ≠ .exact && table.toOption.join.isSome
       return .trueType {
         glyphs, horizontal := ← f.horizontalMetrics, vertical? := ← f.verticalMetrics?
-        variations? := ← f.glyphVariations?, instance_, mostBits }
+        variations? := ← f.glyphVariations?, instance_, mostBits, rounding, hasAdvances := (is f.hvar?, is f.vvar?) }
   match ← f.cff? instance_ mostBits with
-  | some table => return .cff table (← f.head).unitsPerEm
+  | some table => return .cff { table with rounding } (← f.head).unitsPerEm
   | none =>
     if ← f.hasImages then return .none (← f.numGlyphs)
     else throw "a font without outlines and bitmaps"
@@ -80,6 +83,8 @@ structure OutlineOptions where
   mostNesting : Nat := 100
   /-- How many bits a number can have, its numerator and its denominator together. -/
   mostBits : Nat := Fonts.mostBits
+  /-- Whose numbers the outline has. -/
+  rounding : Rounding := .exact
 
 /-- The outline of a glyph. Nothing here fits it to a grid: neither its instructions nor ROUND_XY_TO_GRID do anything. -/
 def Outlines.get (o : Outlines) (glyph : Nat) (options : OutlineOptions := {}) : Read (Outline Rat) := do
@@ -93,7 +98,7 @@ def Outlines.get (o : Outlines) (glyph : Nat) (options : OutlineOptions := {}) :
 
 /-- The outline of a glyph at an instance. -/
 def Font.outline (f : Font) (instance_ : Coordinates) (glyph : Nat) (options : OutlineOptions := {}) : Read (Outline Rat) := do
-  (← f.outlines instance_ options.mostBits).get glyph options
+  (← f.outlines instance_ options.mostBits options.rounding).get glyph options
 
 /-! ## The path -/
 
@@ -107,7 +112,7 @@ rule says what is inside of it, for every kind of outline (`docs/open-points.md`
 one point, and a size below 0 turns it over. There is none for a glyph whose outline is stroked: `Font.outline` has that, and `Outlines.painting` how wide the line is. -/
 def Font.path (f : Font) (instance_ : Coordinates) (glyph : Nat) (pixelsPerEm : Rat) (options : OutlineOptions := {}) : Read Raster.Path := do
   let options := { options with size? := some (options.size?.getD (pixelsPerEm, pixelsPerEm)) }
-  let outlines ← f.outlines instance_ options.mostBits
+  let outlines ← f.outlines instance_ options.mostBits options.rounding
   let .filled ← outlines.painting glyph | unsupported "a path to fill for a glyph that is stroked (Adobe #5176, Table 9, PaintType)"
   let path ← (← outlines.get glyph options).path
   let scale := pixelsPerEm / (← f.head).unitsPerEm

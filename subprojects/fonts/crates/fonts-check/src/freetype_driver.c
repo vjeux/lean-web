@@ -1,10 +1,18 @@
-/* What FreeType makes of the embedded bitmaps of a font (spec 064 FR21), for `fonts-check compare bitmaps`: compiled with the pinned sources of FreeType by `bitmaps.rs`,
- * with the modules of `modules.h`. Each line that it reads is a string of JSON, `"<path>|<pixels per em>|<glyphs>|<1 for colors>"`, and each answer a line with a value for each
- * glyph from 0 on: null where FreeType has no bitmap, or its size, where it is for text across and down, and its pixels from the top, each as the strike has it: 0 or 1, of 4 or of
- * 16 grays, of 256, or red, green, blue and alpha in one number. FreeType's own way of choosing a strike is what it is compared as: the size of the strike itself. */
+/* What FreeType makes of the embedded bitmaps and of the outlines of a font (spec 064 FR2, FR3, FR21), for `fonts-check compare bitmaps` and `compare outlines`: compiled with the pinned sources of
+ * FreeType by `engines.rs`, with the modules of `modules.h`. Each line that it reads is a string of JSON:
+ *
+ * `"<path>|<pixels per em>|<glyphs>|<1 for colors>"`: a line with a value for each glyph from 0 on: null where FreeType has no bitmap, or its size, where it is for text across and down, and its pixels
+ * from the top, each as the strike has it: 0 or 1, of 4 or of 16 grays, of 256, or red, green, blue and alpha in one number. FreeType's own way of choosing a strike is what it is compared as: the size of
+ * the strike itself.
+ *
+ * `"outlines|<path>|<the first glyph>|<how many>|<places on the axes in 65536ths, with commas>|<the normalized place in 1/16384>"`: what FreeType has for the normalized place, and at the one that was given
+ * for each glyph its advance, its points, each with what it is, 1 on the
+ * curve, 0 for a curve of three points and 2 for one of four, and the last point of each contour; in 64ths of a pixel, at as many pixels per em as the font has units, and not fitted to the grid. Null for
+ * a glyph that it doesn't load. FreeType has 16 bits behind the point for a normalized number, and here 14, as the page asks for. */
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
+#include FT_MULTIPLE_MASTERS_H
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,6 +32,47 @@ static unsigned long pixel(const FT_Bitmap *b, unsigned row, unsigned column) {
   }
 }
 
+static unsigned numbers(char *text, FT_Fixed *all) {
+  unsigned count = 0;
+  for (char *p = text ? strtok(text, ",") : NULL; p && count < 64; p = strtok(NULL, ",")) all[count++] = atol(p);
+  return count;
+}
+
+static void outlines(FT_Library library, const char *path, unsigned first, unsigned count, char *places, char *normalized) {
+  FT_Face face;
+  FT_Fixed all[64], own[64];
+  unsigned axes = numbers(places, all);
+  numbers(normalized, own);
+  int is_there = FT_New_Face(library, path, 0, &face) == 0;
+  int is_ready = is_there && !FT_Set_Pixel_Sizes(face, face->units_per_EM, face->units_per_EM);
+  printf("{\"place\":[");
+  if (is_ready && axes) {
+    is_ready = !FT_Set_Var_Design_Coordinates(face, axes, all) && !FT_Get_Var_Blend_Coordinates(face, axes, all);
+    for (unsigned i = 0; i < axes; i++) {
+      printf("%s%ld", i ? "," : "", (all[i] + 2) >> 2);
+      own[i] *= 4;
+    }
+    is_ready = is_ready && !FT_Set_Var_Blend_Coordinates(face, axes, own);
+  }
+  printf("],\"glyphs\":[");
+  for (unsigned g = first; g < first + count; g++) {
+    if (g > first) putchar(',');
+    if (!is_ready || FT_Load_Glyph(face, g, FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP) || face->glyph->format != FT_GLYPH_FORMAT_OUTLINE) {
+      printf("null");
+      continue;
+    }
+    const FT_Outline *o = &face->glyph->outline;
+    printf("{\"advance\":%.4f,\"points\":[", (double)face->glyph->linearHoriAdvance / 65536);
+    for (int i = 0; i < o->n_points; i++) printf("%s[%ld,%ld,%d]", i ? "," : "", o->points[i].x, o->points[i].y, o->tags[i] & 3);
+    printf("],\"ends\":[");
+    for (int i = 0; i < o->n_contours; i++) printf("%s%d", i ? "," : "", (int)o->contours[i]);
+    printf("]}");
+  }
+  printf("]}\n");
+  fflush(stdout);
+  if (is_there) FT_Done_Face(face);
+}
+
 int main(void) {
   FT_Library library;
   if (FT_Init_FreeType(&library)) return 2;
@@ -33,6 +82,12 @@ int main(void) {
     if (!start || end == start) return 2;
     *end = 0;
     char *path = strtok(start + 1, "|");
+    if (path && !strcmp(path, "outlines")) {
+      char *of = strtok(NULL, "|"), *first = strtok(NULL, "|"), *many = strtok(NULL, "|"), *places = strtok(NULL, "|"), *normalized = strtok(NULL, "|");
+      if (!of || !first || !many) return 2;
+      outlines(library, of, (unsigned)atoi(first), (unsigned)atoi(many), places, normalized);
+      continue;
+    }
     char *size = strtok(NULL, "|"), *count = strtok(NULL, "|"), *color = strtok(NULL, "|");
     if (!path || !size || !count || !color) return 2;
     unsigned glyphs = (unsigned)atoi(count);
