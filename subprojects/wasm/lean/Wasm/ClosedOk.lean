@@ -1,3 +1,4 @@
+import Wasm.Closed
 import Wasm.ModuleTypes
 
 /-!
@@ -327,5 +328,71 @@ theorem heaptype_closed_ok {E : Context} {es : List DefType} (v : ValidTypes E) 
 
 theorem valtype_closed_ok {E : Context} {es : List DefType} (v : ValidTypes E) (k : Closures E es) (alone : E.RECS = []) {t : ValType} (h : Spec.Valtype_ok E t) : Spec.Valtype_ok E (t.subst (closing es)) :=
   valtype_of_every (ValType.Every.of_subst ((valtype_every h).imp fun _ => heaptype_closed_ok v k alone))
+
+/-! ## Closures are closed
+
+"A type of any form is *closed* when it does not contain a heap type that is a type index or a recursive type index without a surrounding recursive type" (`valid/conventions.rst`). -/
+
+/-- Something else for every index, and no index. -/
+def noIndex : Subst
+  | .IDX _ => .DEF (.REC []) 0
+  | .REC j => .REC j
+
+theorem noIndex_inner : noIndex.inner = noIndex := by funext tv; cases tv <;> rfl
+
+mutual
+/-- What does not change when every index is something else has none. -/
+theorem use_closed : (t : TypeUse) → t.subst noIndex = t → t.ClosedIn true
+  | .IDX _, h => by cases h
+  | .REC _, _ => rfl
+  | .DEF t _, h => rec_closed t (by simpa only [TypeUse.subst, noIndex_inner, TypeUse.DEF.injEq, and_true] using h)
+theorem heap_closed : (t : HeapType) → t.subst noIndex = t → t.ClosedIn true
+  | .IDX _, h => by cases h
+  | .REC _, _ => rfl
+  | .DEF t _, h => rec_closed t (by simpa only [HeapType.subst, noIndex_inner, HeapType.DEF.injEq, and_true] using h)
+  | .ANY, _ | .EQ, _ | .I31, _ | .STRUCT, _ | .ARRAY, _ | .NONE, _ | .FUNC, _ | .NOFUNC, _ | .EXN, _ | .NOEXN, _ | .EXTERN, _ | .NOEXTERN, _ | .BOT, _ => trivial
+theorem val_closed' : (t : ValType) → t.subst noIndex = t → t.ClosedIn true
+  | .REF _ t, h => heap_closed t (by simpa only [ValType.subst, ValType.REF.injEq, true_and] using h)
+  | .I32, _ | .I64, _ | .F32, _ | .F64, _ | .V128, _ | .BOT, _ => trivial
+theorem storage_closed : (t : StorageType) → t.subst noIndex = t → t.ClosedIn true
+  | .REF _ t, h => heap_closed t (by simpa only [StorageType.subst, StorageType.REF.injEq, true_and] using h)
+  | .I32, _ | .I64, _ | .F32, _ | .F64, _ | .V128, _ | .BOT, _ | .I8, _ | .I16, _ => trivial
+theorem field_closed : (t : FieldType) → t.subst noIndex = t → t.ClosedIn true
+  | .mk _ t, h => storage_closed t (by simpa only [FieldType.subst, FieldType.mk.injEq, true_and] using h)
+theorem comp_closed : (t : CompType) → t.subst noIndex = t → t.ClosedIn true
+  | .STRUCT ts, h => fields_closed ts (by simpa only [CompType.subst, CompType.STRUCT.injEq] using h)
+  | .ARRAY t, h => field_closed t (by simpa only [CompType.subst, CompType.ARRAY.injEq] using h)
+  | .FUNC ts us, h => have h : valuesSubst ts noIndex = ts ∧ valuesSubst us noIndex = us := by simpa only [CompType.subst, CompType.FUNC.injEq] using h
+    ⟨values_closed ts h.1, values_closed us h.2⟩
+theorem sub_closed' : (t : SubType) → t.subst noIndex = t → t.ClosedIn true
+  | .SUB _ us t, h => have h : usesSubst us noIndex = us ∧ t.subst noIndex = t := by simpa only [SubType.subst, SubType.SUB.injEq, true_and] using h
+    ⟨uses_closed us h.1, comp_closed t h.2⟩
+theorem rec_closed : (t : RecType) → t.subst noIndex = t → t.Closed
+  | .REC ts, h => subs_closed ts (by simpa only [RecType.subst, noIndex_inner, RecType.REC.injEq] using h)
+theorem fields_closed : (ts : List FieldType) → fieldsSubst ts noIndex = ts → fieldsClosed true ts
+  | [], _ => trivial
+  | t :: ts, h => have h : t.subst noIndex = t ∧ fieldsSubst ts noIndex = ts := by simpa only [fieldsSubst, List.cons.injEq] using h
+    ⟨field_closed t h.1, fields_closed ts h.2⟩
+theorem values_closed : (ts : List ValType) → valuesSubst ts noIndex = ts → valuesClosed true ts
+  | [], _ => trivial
+  | t :: ts, h => have h : t.subst noIndex = t ∧ valuesSubst ts noIndex = ts := by simpa only [valuesSubst, List.cons.injEq] using h
+    ⟨val_closed' t h.1, values_closed ts h.2⟩
+theorem uses_closed : (ts : List TypeUse) → usesSubst ts noIndex = ts → usesClosed true ts
+  | [], _ => trivial
+  | t :: ts, h => have h : t.subst noIndex = t ∧ usesSubst ts noIndex = ts := by simpa only [usesSubst, List.cons.injEq] using h
+    ⟨use_closed t h.1, uses_closed ts h.2⟩
+theorem subs_closed : (ts : List SubType) → subtypesSubst ts noIndex = ts → subtypesClosed ts
+  | [], _ => trivial
+  | t :: ts, h => have h : t.subst noIndex = t ∧ subtypesSubst ts noIndex = ts := by simpa only [subtypesSubst, List.cons.injEq] using h
+    ⟨sub_closed' t h.1, subs_closed ts h.2⟩
+end
+
+/-- spec 016 FR16: the closure of each type of a module, which is what validation and execution have of it, is closed as the document says. -/
+theorem closures_closed {C : Context} {cs : List DefType} (v : ValidTypes C) (k : Closures C cs) : ∀ d ∈ cs, d.Closed := by
+  intro d m
+  obtain ⟨x, e⟩ := List.getElem?_of_mem m
+  obtain ⟨⟨ts⟩, i⟩ := d
+  have h := closure_stays v k (τ := noIndex) (fun _ => rfl) x _ e
+  exact rec_closed (.REC ts) (congrArg DefType.rectype h)
 
 end Wasm.Types

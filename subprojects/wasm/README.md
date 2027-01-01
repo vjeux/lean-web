@@ -8,7 +8,7 @@ This is a sub-project of lean-web: it uses nothing of JavaScript, and everything
 
 **You can read a module from its text or its bytes, check it, and run it.** The definitions of the WebAssembly standard are here too, generated from its own formal source: its types and modules, its grammars, its validation and execution rules, and its arithmetic. So you can also prove things about them.
 
-Reading from bytes and the arithmetic are proved to be what the standard says, and so is whether one type of a valid module matches another. The parser of the text, the check and the machine are not yet: they give the answer of the standard's own test suite for each of its 65,535 commands, and the right one for the 1,132 commands of the scripts on annotations, the legacy exceptions and the proposals. Thirteen commands of the threads proposal on shared memories don't run yet.
+Reading from bytes, the check of a module and the arithmetic are proved to be what the standard says: `validate` accepts a module exactly if the standard's rules derive a type for it, and answers that type. The parser of the text and the machine are not yet: they give the answer of the standard's own test suite for each of its 65,535 commands, and the right one for the 1,132 commands of the scripts on annotations, the legacy exceptions and the proposals. Thirteen commands of the threads proposal on shared memories don't run yet.
 
 How to add lean-web to your project is in the [main README](../../README.md#use-it-from-lean); build this library with `lake build Wasm`.
 

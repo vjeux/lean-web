@@ -109,33 +109,9 @@ Wasm.Spec.Ttypeuse_: a theorem: spec 016 FR2
 Wasm.Spec.Ttypeuse_.*: a theorem: spec 016 FR2
 Wasm.Spec.TuN: a theorem: spec 016 FR2
 
-# Validation: a module is accepted exactly when the rules derive its type (`Wasm.validate_spec`).
+# The document's own sketch of a validation algorithm: it accepts what the rules do, of the instructions that it shows (`Wasm.Algorithm.is_the_rules`).
 Wasm.Algorithm.Checks: a theorem: spec 016 FR16
 Wasm.Algorithm.Checks.*: a theorem: spec 016 FR16
-Wasm.DefType.Closed: a theorem: spec 016 FR16
-Wasm.Spec.Data_ok: a theorem: spec 016 FR16
-Wasm.Spec.Datamode_ok: a theorem: spec 016 FR16
-Wasm.Spec.Elem_ok: a theorem: spec 016 FR16
-Wasm.Spec.Elemmode_ok: a theorem: spec 016 FR16
-Wasm.Spec.Expand_use: a theorem: spec 016 FR16
-Wasm.Spec.Export_ok: a theorem: spec 016 FR16
-Wasm.Spec.Externtype_ok.*: a theorem: spec 016 FR16
-Wasm.Spec.Func_ok: a theorem: spec 016 FR16
-Wasm.Spec.Global_ok: a theorem: spec 016 FR16
-Wasm.Spec.Globals_ok: a theorem: spec 016 FR16
-Wasm.Spec.Import_ok: a theorem: spec 016 FR16
-Wasm.Spec.Local_ok: a theorem: spec 016 FR16
-Wasm.Spec.Local_ok.*: a theorem: spec 016 FR16
-Wasm.Spec.Mem_ok: a theorem: spec 016 FR16
-Wasm.Spec.Module_ok: a theorem: spec 016 FR16
-Wasm.Spec.Rethrow: a theorem: spec 016 FR16
-Wasm.Spec.Rethrow.*: a theorem: spec 016 FR16
-Wasm.Spec.Table_ok: a theorem: spec 016 FR16
-Wasm.Spec.Tag_ok: a theorem: spec 016 FR16
-Wasm.Spec.Tagtype_ok: a theorem: spec 016 FR16
-Wasm.Spec.blocktype_: a theorem: spec 016 FR16
-Wasm.Test.Notes.*: a theorem: spec 016 FR16
-Wasm.Test.empty_module_is_valid: a theorem: spec 016 FR16
 # What the theorems about principal types are about, which come at the very end (spec 001 DEC-12).
 Wasm.Principal.*: a theorem: spec 016 FR16
 
@@ -189,6 +165,8 @@ Wasm.Spec.NotImmutReachable: a theorem: spec 016 FR16
 Wasm.Spec.Packval_ok: a theorem: spec 016 FR16
 Wasm.Spec.Ref_ok: a theorem: spec 016 FR16
 Wasm.Spec.Ref_ok.*: a theorem: spec 016 FR16
+Wasm.Spec.Rethrow: a theorem: spec 016 FR16
+Wasm.Spec.Rethrow.*: a theorem: spec 016 FR16
 Wasm.Spec.State_ok: a theorem: spec 016 FR16
 Wasm.Spec.Step: a theorem: spec 016 FR16
 Wasm.Spec.Step.*: a theorem: spec 016 FR16
@@ -218,6 +196,7 @@ Wasm.Spec.alloctables: a theorem: spec 016 FR16
 Wasm.Spec.alloctag: a theorem: spec 016 FR16
 Wasm.Spec.alloctags: a theorem: spec 016 FR16
 Wasm.Spec.alloctypes: a theorem: spec 016 FR16
+Wasm.Spec.blocktype_: a theorem: spec 016 FR16
 Wasm.Spec.evalexprs: a theorem: spec 016 FR16
 Wasm.Spec.evalglobals: a theorem: spec 016 FR16
 Wasm.Spec.funcsxa: a theorem: spec 016 FR16
@@ -237,6 +216,8 @@ Wasm.Spec.with_local: a theorem: spec 016 FR16
 Wasm.Spec.with_mem: a theorem: spec 016 FR16
 Wasm.Spec.with_table: a theorem: spec 016 FR16
 Wasm.Spec.zbytes_: a theorem: spec 016 FR16
+# The examples that the document explains its rules with.
+Wasm.Test.Notes.*: a theorem: spec 016 FR16
 # The document's own functions on numbers: theorems say that they are the source's, and only the steps ask for these.
 Wasm.Document.vcvtop__: a theorem: spec 016 FR16
 Wasm.Document.vextternop__: a theorem: spec 016 FR16

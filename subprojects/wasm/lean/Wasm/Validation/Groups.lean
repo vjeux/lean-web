@@ -382,9 +382,6 @@ theorem addTypes_ok {C : Wasm.Context} {cs : List DefType} {K : Context} {sts : 
 
 /-! ## All types of a module -/
 
-/-- What `validate` does with the types. -/
-def addAllTypes (K : Context) (types : List TypeDef) : V Context := types.foldlM (fun C t => addTypes C t.rectype) K
-
 def TypesWritten (types : List TypeDef) : Prop := ∀ sts, TypeDef.TYPE (.REC sts) ∈ types → ∀ st ∈ sts, SubWritten st
 
 /-- `Types_ok`: the types of a module, group by group. -/

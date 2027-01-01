@@ -63,30 +63,57 @@ def repeated : (seen : Std.HashSet String) → List Export → Option Name
   | _, [] => none
   | seen, e :: es => let name := String.ofList e.name; if seen.contains name then some e.name else repeated (seen.insert name) es
 
-/-- The type of a module, or the condition that it does not meet (spec 016 FR12, FR16). -/
-def validate (m : Module) : V ModuleType := do
-  let C ← m.types.foldlM (fun C t => addTypes C t.rectype) ({} : Context)
-  let (C, imports) ← m.imports.foldlM (init := (C, #[])) fun (C, xts) i => do let (C, xt) ← addExtern C i.externtype; pure (C, xts.push xt)
-  let imported : Array DefType := imports.filterMap fun
-    | .TAG tu => Spec.as_deftype tu
-    | _ => none
-  -- The functions come first, since every expression can name them.
-  let funcs ← m.funcs.mapM fun f => do let (ts, us) ← functype C f.typeidx; pure (← look "type" C.types f.typeidx, ts, us)
-  let refs := (Spec.funcidx_nonfuncs (.mk m.globals m.mems m.tables m.elems m.exports)).getD []
-  let C := { C with funcs := C.funcs ++ funcs.toArray, refs := Std.HashSet.ofList (refs.map (·.toNat)) }
-  let tags ← m.tags.mapM fun t => tagtype C t.tagtype
-  let all ← m.globals.foldlM addGlobal C
+/-- The types, group by group. -/
+def addAllTypes (C : Context) (types : List TypeDef) : V Context := types.foldlM (fun C t => addTypes C t.rectype) C
+
+/-- The imports, and their external types behind `xts`. -/
+def addImports (C : Context) (xts : Array ExternType) (is : List Import) : V (Context × Array ExternType) :=
+  is.foldlM (init := (C, xts)) fun (C, xts) i => do let (C, xt) ← addExtern C i.externtype; pure (C, xts.push xt)
+
+/-- The types of the functions that a module defines, with what they take and give. -/
+def funcTypes (C : Context) (fs : List Func) : V (List (DefType × List ValType × List ValType)) :=
+  fs.mapM fun f => do let (ts, us) ← functype C f.typeidx; pure (← look "type" C.types f.typeidx, ts, us)
+
+/-- The functions that a module names outside of its functions: `ref.func` can name them. -/
+def refsOf (m : Module) : List FuncIdx := (Spec.funcidx_nonfuncs (.mk m.globals m.mems m.tables m.elems m.exports)).getD []
+
+/-- The context with what a module defines, `C` of `Module_ok`, from that of its constant expressions, `C'`, and that of its imports. Beside it are the types of its own tags. -/
+def define (C' imported : Context) (m : Module) : V (Context × List DefType) := do
+  let tags ← m.tags.mapM fun t => tagtype C' t.tagtype
+  let all ← m.globals.foldlM addGlobal C'
   let mems ← m.mems.mapM fun mem => memtype mem.memtype
-  let tables ← m.tables.mapM (table C)
-  let elems ← m.elems.mapM fun e => reftype C e.reftype
-  let C := { all with tags := C.tags ++ (tags.map (·.2)).toArray, mems := C.mems ++ mems.toArray, tables := C.tables ++ tables.toArray, datas := m.datas.length, elems := elems.toArray }
+  let tables ← m.tables.mapM (table C')
+  let elems ← m.elems.mapM fun e => reftype C' e.reftype
+  pure ({ all with
+    tags := imported.tags ++ (tags.map (·.2)).toArray, mems := imported.mems ++ mems.toArray, tables := imported.tables ++ tables.toArray, datas := m.datas.length, elems := elems.toArray }, tags.map (·.1))
+
+/-- What can name everything: functions, segments and the start function. -/
+def bodies (C : Context) (m : Module) : V Unit := do
   m.funcs.forM (function C)
   m.datas.forM (dataSegment C)
   m.elems.forM (elemSegment C)
   match m.start? with
   | some s => startFunction C s
   | none => pure ()
-  let exports ← m.exports.mapM fun e => exportType C (imported ++ (tags.map (·.1)).toArray) e.externidx
+
+/-- The defined type of a tag. -/
+def tagOf : ExternType → Option DefType
+  | .TAG tu => Spec.as_deftype tu
+  | _ => none
+
+/-- The defined types of the tags that are imported. -/
+def importedTags (xts : Array ExternType) : Array DefType := xts.filterMap tagOf
+
+/-- The type of a module, or the condition that it does not meet (spec 016 FR12, FR16). -/
+def validate (m : Module) : V ModuleType := do
+  let types ← addAllTypes {} m.types
+  let (imported, imports) ← addImports types #[] m.imports
+  let funcs ← funcTypes types m.funcs
+  -- Constant expressions see the types, the imported globals and every function.
+  let C' := { types with globals := imported.globals, funcs := imported.funcs ++ funcs.toArray, refs := Std.HashSet.ofList ((refsOf m).map (·.toNat)) }
+  let (C, tags) ← define C' imported m
+  bodies C m
+  let exports ← m.exports.mapM fun e => exportType C (importedTags imports ++ tags.toArray) e.externidx
   match repeated {} m.exports with
   | some name => throw (.exported name)
   | none => pure (.mk imports.toList exports)
