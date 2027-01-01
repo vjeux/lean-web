@@ -77,8 +77,8 @@ def isNonempty (visibility : Option Node) : Bool := visibility.any fun own => ow
   | .fragment _ inside => !inside.leaves.isEmpty
   | _ => true
 
-/-- What is wrong with a tree by its form, as far as its own production says. `isThere` says which of its parts are compiled. -/
-def wrongAt (isThere : Node → Bool) (tree : Node) : List Wrong :=
+/-- What is wrong with a tree by its form, as far as its own production says. -/
+def wrongAt (tree : Node) : List Wrong :=
   match tree with
   | .node .GenericParams _ => wrongInParams tree
   /- "The `unsafe` keyword is syntactically allowed to appear before the `mod` keyword, but it is rejected at a semantic level." (items.mod.unsafe) -/
@@ -88,25 +88,21 @@ def wrongAt (isThere : Node → Bool) (tree : Node) : List Wrong :=
     if ((part? .CrateRef tree).map (hasSign "self")).getD false && (part? .AsClause tree).isNone then [("items.extern-crate.self", offsetOf tree)] else []
   /- "The name of a record struct field shall be unique within the related `RecordStructDeclaration`.", and the same of a union field: the Reference has no rule for it. -/
   | .node .StructFields parts =>
-    (repeatedNames ((parts.filter fun part => isA .StructField part && isThere part).filterMap ident?)).map fun place => ("types-and-traits.fls_r885av95eivp", place)
+    (repeatedNames ((parts.filter (isA .StructField)).filterMap ident?)).map fun place => ("types-and-traits.fls_r885av95eivp", place)
   | _ => []
-
-section
-variable (isThere : Node → Bool)
 
 mutual
 /-- What is wrong in an item by its form, without the items and the bodies inside of it, which are looked at on their own. -/
 def wrongIn : Node → List Wrong
   | .leaf (.fragment _ tree) => wrongIn tree
   | .leaf _ => []
-  | .node n parts => wrongAt isThere (.node n parts) ++ wrongInAll parts
+  | .node n parts => wrongAt (.node n parts) ++ wrongInAll parts
 
 def wrongInAll : List Node → List Wrong
   | [] => []
   | part :: parts =>
-    let own := if [.Item, .AssociatedItem, .ExternalItem, .BlockExpression].any (isA · part) || !isThere part then [] else wrongIn part
+    let own := if [.Item, .AssociatedItem, .ExternalItem, .BlockExpression].any (isA · part) then [] else wrongIn part
     own ++ wrongInAll parts
-end
 end
 
 end Rust.Syntax

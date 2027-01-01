@@ -223,6 +223,25 @@ def active (all : List Attribute) : Checked (Option (List Attribute)) := do
       else go rest (own :: kept)
   go all.flatten []
 
+/-- The heads of items: parameters, generic parameters and fields, which are gone before anybody looks at them when a `cfg` is false. The attributes of those that are left stay. -/
+def isOfHead (tree : Node) : Bool := [Name.FunctionParam, .SelfParam, .GenericParam, .StructField, .TupleField, .EnumVariant].any (isA · tree)
+
+mutual
+/-- An item without the parts of its head that aren't compiled: "if any predicate is false, the form is removed from the source code" (cfg.attr.effect). The items and bodies in it are looked at on their
+own. -/
+def pruned : Node → Checked Node
+  | .leaf word => .ok (.leaf word)
+  | .node n parts => do return .node n (← prunedAll parts)
+
+def prunedAll : List Node → Checked (List Node)
+  | [] => .ok []
+  | part :: parts => do
+    let rest ← prunedAll parts
+    if isOfHead part && !(attributesOf part).isEmpty && (← active grammar options (attributesOf part)).isNone then return rest
+    if [Name.Item, .AssociatedItem, .ExternalItem, .BlockExpression, .OuterAttribute, .InnerAttribute].any (isA · part) then return part :: rest
+    return (← pruned part) :: rest
+end
+
 /-- The attributes of a crate, and whether its contents are compiled. "When a crate-level `cfg` has a false predicate, the crate itself still exists. Any crate attributes preceding the `cfg` are kept,
 and any crate attributes following the `cfg` are removed as well as removing all of the following crate contents." (cfg.attr.crate-level-attrs) -/
 def activeInCrate (all : List Attribute) : Checked (List Attribute × Bool) := do

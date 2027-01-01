@@ -674,8 +674,6 @@ cfg.cfg_select.wildcard/1 Rust.Names.select
   The configuration predicate `_` always evaluates to true.
 cfg.cfg_select.fallthrough/1 Rust.Names.select
   It is a compile error if none of the predicates evaluate to true.
-cfg.cfg_select.well-formed/1 Rust.Names.readAt
-  Each right-hand side must be a syntactically valid expansion for the
 crate.syntax/1 Rust.Grammar.Reference.Name.Crate, Rust.Syntax.read
   @root Crate -> InnerAttribute* Item*
 crate.syntax/2 reader

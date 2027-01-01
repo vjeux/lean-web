@@ -480,11 +480,8 @@ def collectOne (go : Collect) (module : ModId) (place : Place') (scope : ScopeId
   let some attributes ← ofChecked (active grammar crate.options (attributesOf tree)) | return scope
   /- What a test harness has is not compiled without it (cfg.test, attributes.testing.test). -/
   if ["test", "bench", "test_case"].any (hasAttribute · attributes) then return scope
-  if !crate.isLibrary then
-    let isThere (part : Node) : Bool := match active grammar crate.options (attributesOf part) with
-      | .ok none => false
-      | _ => true
-    modify fun world => world.complain (wrongIn isThere tree)
+  let tree ← ofChecked (pruned grammar crate.options tree)
+  if !crate.isLibrary then modify fun world => world.complain (wrongIn tree)
   let plain := (partsOf tree).filter fun part => !isA .OuterAttribute part
   match plain with
   | [.node .VisItem parts] =>

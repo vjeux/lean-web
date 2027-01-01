@@ -69,8 +69,9 @@ def abiIn (qualifiers : Node) : String :=
 def bindersOf (env : Env) (tree : Option Node) : L (List String) := do
   let some tree := tree | return []
   let some params := part? .GenericParams tree | return []
-  for (rule, place) in wrongInParams params do wrong rule place
-  (partsNamed .GenericParam params).mapM fun param => do
+  let all ← those env (partsNamed .GenericParam params)
+  for (rule, place) in wrongInParams (.node .GenericParams all) do wrong rule place
+  all.mapM fun param => do
     match part? .LifetimeParam param with
     | some own =>
       let name := ((own.leaves.head?).bind Word.ident?).elim "" (·.name)
@@ -293,7 +294,7 @@ def functionType (env : Env) (tree : Node) : L Ty := do
     | some own => go.type env (innerOf own)
     | none => pure (.tuple [])
   let abi := abiIn qualifiers
-  let isVariadic := isA .MaybeNamedFunctionParametersVariadic params
+  let isVariadic ← if isA .MaybeNamedFunctionParametersVariadic params then (·.isSome) <$> attributesAt env params else pure false
   if let some rule := wrongAbi? abi then wrong rule (env.at tree)
   if isVariadic && !variadicAbis.contains abi then wrong "items.extern.variadic.conventions" (env.at tree)
   let isUnit := (part? .BareFunctionReturnType tree).all fun own => (below? .TupleType (innerOf own)).any fun type => (inner type).isEmpty

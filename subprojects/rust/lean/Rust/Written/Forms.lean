@@ -72,7 +72,7 @@ def wrongFunction : List (String × Nat) :=
           ++ when (safety.isSome && !item.attributes.any (·.is "unsafe block")) "items.extern.edition2024"
           ++ when (params.any isVariadic && !variadicAbis.contains abi) "items.extern.variadic.conventions"
           /- "An external block function shall not specify a `GenericParameterList` containing constant parameters or type parameters." -/
-          ++ when ((((part? .GenericParams tree).map (partsNamed .GenericParam)).getD []).any fun param => !(param.leaves.head?).any fun word => word.text.startsWith "'") "ffi.fls_m7tu4w4lk8v"
+          ++ when ((((part? .GenericParams tree).map (partsNamed .GenericParam)).getD []).any fun param => (part? .LifetimeParam param).isNone) "ffi.fls_m7tu4w4lk8v"
       else
         /- "The `safe` function is semantically only allowed when used in an `extern` block." -/
         when isSafe "items.fn.safety-qualifiers"

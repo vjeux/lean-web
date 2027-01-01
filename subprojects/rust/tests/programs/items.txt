@@ -337,3 +337,53 @@ gen-default-method-const | 2024 | error | items.generics.syntax | struct S; impl
 gen-default-fn-order | 2024 | error | items.generics.syntax | fn f<T = u8, U>(x: T, y: U) {}
 gen-default-trait-method | 2024 | lint | ok | trait A { fn f<T = u8>(x: T); }
 gen-default-gat-impl | 2024 | error | items.generics.syntax | trait A { type B<T>; } impl A for u8 { type B<T = u8> = T; }
+head-cfg-self | 2024 | ok | ok | struct S; impl S { fn f(#[cfg(windows)] &self, a: u8) {} } fn g() { S::f(1) }
+head-cfg-self-body | 2024 | E0424 | names.scopes.intro | struct S; impl S { fn f(#[cfg(windows)] &self) { self; } }
+head-cfg-self-free | 2024 | ok | ok | fn f(#[cfg(windows)] &self) {}
+head-cfg-self-true | 2024 | ok | ok | struct S; impl S { fn f(#[cfg(unix)] &self) { self; } }
+head-cfg-pattern | 2024 | ok | ok | trait T { fn f(#[cfg(windows)] (a, b): (u8, u8)); }
+head-cfg-pattern-true | 2024 | E0642 | items.traits.params.patterns-no-body | trait T { fn f(#[cfg(unix)] (a, b): (u8, u8)); }
+head-cfg-foreign-pattern | 2024 | ok | ok | unsafe extern "C" { fn f(#[cfg(windows)] (a, b): (u8, u8)); }
+head-cfg-variadic-last | 2024 | ok | ok | unsafe extern "C" { fn f(a: u8, #[cfg(windows)] ...); fn g(a: u8); }
+head-cfg-variadic-definition | 2024 | ok | ok | fn f(a: u8, #[cfg(windows)] b: ...) {}
+head-cfg-custom | 2024 | ok | ok | #[unsafe(naked)] unsafe extern "custom" fn f(#[cfg(windows)] a: u8) { core::arch::naked_asm!("ret") }
+head-cfg-naked | 2024 | ok | ok | #[unsafe(naked)] extern "C" fn f(#[cfg(windows)] (a, b): (u8, u8)) { core::arch::naked_asm!("ret") }
+head-foreign-life | 2024 | ok | ok | unsafe extern "C" { fn f<#[allow(unused)] 'a>(a: &'a u8); }
+head-foreign-type | 2024 | E0044 | ffi.fls_m7tu4w4lk8v | unsafe extern "C" { fn f<#[allow(unused)] T>(a: T); }
+head-cfg-foreign-type | 2024 | ok | ok | unsafe extern "C" { fn f<#[cfg(windows)] T>(a: u8); }
+head-cfg-generic-order | 2024 | ok | ok | struct S<#[cfg(windows)] T = u8, U>(U);
+head-cfg-generic-shadow | 2024 | ok | ok | trait T<A> { fn f<#[cfg(windows)] A>(); }
+head-cfg-generic-twice | 2024 | ok | ok | fn f<#[cfg(windows)] T, #[cfg(unix)] T>(a: T) {}
+head-cfg-generic-unused | 2024 | ok | ok | struct S<#[cfg(windows)] T>(u8);
+head-cfg-union | 2024 | error | items.union.fieldless | union U { #[cfg(windows)] a: u8 }
+head-cfg-union-two | 2024 | ok | ok | union U { #[cfg(windows)] a: u8, b: u8 }
+head-cfg-variant-field | 2024 | ok | ok | enum E { A { #[cfg(windows)] pub a: u8 } }
+head-cfg-variant-field-true | 2024 | E0449 | items.enum.variant-visibility | enum E { A { #[cfg(unix)] pub a: u8 } }
+head-cfg-variant-tuple | 2024 | ok | ok | enum E { A(#[cfg(windows)] pub u8) }
+head-cfg-field-type | 2024 | ok | ok | struct S { #[cfg(windows)] a: Nothing, a: u8 }
+head-cfg-tuple-field | 2024 | ok | ok | struct S(#[cfg(windows)] Nothing, u8); fn f() { S(1).0; }
+head-cfg-derive-tuple | 2024 | ok | ok | #[derive(Clone, PartialEq)] struct S(#[cfg(windows)] Nothing, u8);
+head-cfg-derive-generic | 2024 | ok | ok | #[derive(Clone)] struct S<#[cfg(windows)] T, #[cfg(unix)] T: Copy>(T);
+head-cfg-derive-none | 2024 | ok | ok | #[derive(Clone)] struct S { #[cfg(windows)] a: Nothing }
+head-cfg-constructor-private | 2024 | ok | ok | mod m { pub struct S(#[cfg(windows)] u8, pub u8); } fn f() { m::S(1); }
+head-cfg-param-malformed | 2024 | E0539 | cfg.attr.syntax | fn f(#[cfg] a: u8) {}
+head-cfg-field-malformed | 2024 | E0539 | cfg.attr.syntax | struct S { #[cfg] a: u8 }
+head-cfg-param-in-false | 2024 | ok | ok | #[cfg(windows)] fn f(#[cfg] a: u8) {}
+head-cfg-param-in-impl-false | 2024 | ok | ok | #[cfg(windows)] impl Nothing { fn f(#[cfg] a: u8) {} }
+head-cfg-param-in-method-false | 2024 | ok | ok | struct S; impl S { #[cfg(windows)] fn f(#[cfg] a: u8) {} }
+head-cfg-attr-param | 2024 | ok | ok | fn f(#[cfg_attr(unix, cfg(windows))] a: Nothing) {}
+prune-binder | 2024 | E0261 | names.scopes.lifetimes.intro | fn f(x: for<#[cfg(windows)] 'a> fn(&'a u8)) {}
+prune-binder-true | 2024 | ok | ok | fn f(x: for<#[cfg(unix)] 'a> fn(&'a u8)) {}
+prune-binder-two | 2024 | ok | ok | fn f(x: for<#[cfg(windows)] 'a, 'a> fn(&'a u8)) {}
+prune-binder-bound | 2024 | ok | ok | fn f<T>() where for<#[cfg(windows)] 'a, 'a> T: Tr<'a> {} trait Tr<'a> {}
+prune-test-param | 2024 | ok | ok | #[test] fn f(#[cfg] a: u8) {}
+prune-nothing-param | 2024 | E0539 | cfg.attr.syntax | #[nothing] fn f(#[cfg] a: u8) {}
+prune-closure-param | 2024 | ok | ok | fn f() { let g = |#[cfg(windows)] a: u8, a: u8| a; }
+prune-variant-nested | 2024 | ok | ok | enum E { #[cfg(windows)] A { #[cfg] a: u8 }, B }
+prune-trait-generic | 2024 | ok | ok | trait T<#[cfg(windows)] A, A> {} impl T<u8> for u8 {}
+prune-impl-generic | 2024 | ok | ok | struct S<T>(T); impl<#[cfg(windows)] T, T> S<T> {}
+prune-alias-generic | 2024 | ok | ok | type A<#[cfg(windows)] T, T> = Vec<T>; fn f(x: A<u8>) {}
+prune-assoc-generic | 2024 | ok | ok | trait T { type A<#[cfg(windows)] B, B>; }
+prune-statement-item | 2024 | ok | ok | fn f() { struct S { #[cfg(windows)] a: u8, a: u8 } S { a: 1 }; }
+prune-macro-written | 2024 | ok | ok | macro_rules! m { ($($t:tt)*) => { struct S { $($t)* } } } m!(#[cfg(windows)] a: u8, a: u8); fn f() { S { a: 1 }; }
+prune-item-fragment | 2024 | ok | ok | macro_rules! m { ($i:item) => { #[derive(Clone)] $i } } m!(struct S { #[cfg(windows)] a: u8, a: u8 }); fn f() { S { a: 1 }.clone(); }

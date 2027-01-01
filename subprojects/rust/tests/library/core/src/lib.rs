@@ -65,6 +65,7 @@ pub mod marker {
     pub auto trait Send {}
     pub auto trait Sync {}
     pub trait Copy: super::clone::Clone {}
+    pub trait StructuralPartialEq {}
     #[rustc_builtin_macro]
     pub macro Copy($item:item) {}
 }
