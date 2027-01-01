@@ -260,7 +260,30 @@ def styleAt (data : ByteArray) (values : List (Tag × Int)) : Read (List String 
 -- Except.ok (["Regular"], [], ["Regular"])
 ```
 
-**Not there yet:** colors, the instructions as FreeType and skrifa run them, and the pixels that a browser draws, which has its own way to compute them.
+**Paint a color glyph.** `Colr.glyph?` gives what `COLR` paints for a glyph, of version 0 or 1, at an instance and with a palette of `CPAL`, and `color` the color of a point of the design grid, as light with its alpha multiplied into it, which is how colors are mixed there; `toSrgb` gives what a client that draws in sRGB wants:
+
+```lean
+import Fonts.Color.Paint
+
+open Fonts
+
+/-- The colors of a glyph at some points of the design grid, with the first palette of the font, in 255ths of sRGB and alpha. -/
+def colorsAt (data : ByteArray) (glyph : Nat) (points : List (Rat × Rat)) : Read (Option (List (List Int))) := do
+  let font ← Font.ofFile data
+  let some (source, table) ← Colr.source? font #[] | return none
+  let some colored ← Colr.glyph? source table glyph | return none
+  return some (points.map fun (x, y) =>
+    let (red, green, blue, alpha) := (colored.color 4 ⟨x, y⟩).toSrgb
+    [red, green, blue, alpha].map fun c => (c * 255 + 1 / 2).floor)
+
+-- a font of HarfBuzz's tests whose glyph 1 is a square of one color
+#eval return colorsAt (← IO.FS.readBinFile "ColrCheck.ttf") 1 [(100, 100), (5000, 100)]
+-- Except.ok (some [[200, 0, 0, 255], [0, 0, 0, 0]])
+```
+
+A color glyph is drawn as the glyph itself: it has its advance. Bold or italic that a client makes of a font are for glyphs of one color (`colr#overview:1`). `Fonts.Color.Svg` has what the page `SVG ` says around a document, which the web's SVG draws.
+
+**Not there yet:** the instructions as FreeType and skrifa run them, and the pixels that a browser draws, which has its own way to compute them.
 
 ## What is in this folder
 
@@ -287,9 +310,10 @@ def styleAt (data : ByteArray) (values : List (Tag × Int)) : Read (List String 
 | What a font says of its lines, its strokes, its classes and where it can be used | `Fonts.Metrics` |
 | What it says of its styles, its languages, its ideographs, its sizes and its signatures, and its glyphs as pictures and bitmaps: `STAT`, `name`, `meta`, `BASE`, `VDMX`, `gasp`, `DSIG`, `sbix`, `EBDT`, `CBDT` and `EBSC` | `Fonts.Said`, `Fonts.Style`, `Fonts.Table.Bitmap` |
 | Where the edges and stems of a `CFF ` glyph go at a size, by the zones of its font | `Fonts.Cff.Zones` |
+| Color glyphs: the layers of `COLR` version 0 and its graph of paints of version 1, with gradients, transforms, compositing and variations, the palettes of `CPAL`, and what the page `SVG ` says around a document | `Fonts.Color.*` |
 | What the pages ask of whoever makes a font, by their sentences | `Fonts.Rules.*` |
 
-What the tables of vector colors and of mathematics mean is still to come, step by step in [the plan](specs/064-fonts/plan.md): so far they are read, and nothing is done with them.
+What the table of mathematics means is still to come, step by step in [the plan](specs/064-fonts/plan.md): so far it is read, and nothing is done with it.
 
 An outline is what the standard says, on rational numbers, and no engine's roundings are in it. What an engine makes of the same font will be a second answer in a namespace of its own, compared bit for bit with the engine; neither falls back on the other.
 

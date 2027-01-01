@@ -330,54 +330,146 @@ cmap#format-8-mixed-16-bit-and-32-bit-coverage:4 ee0eb0d9 out it asks something 
 cmap#format-12-segmented-coverage:1 61cef94b out it asks something of authors, and nothing of who reads what they make
 cmap#non-default-uvs-table:1 61cef94b out it asks something of authors, and nothing of who reads what they make
 cmap#example 95604fff reader
+colr#overview af66f1a5 Fonts.Colr.source?, Fonts.Colr.glyph?
 colr#overview:1 c48b3d63 out it is about a user interface, which no program can see
 colr#introduction-2d-graphic-concepts 6b919f72 reader
+colr#colors-and-solid-color-fills 0a9cd81c Fonts.Colr.Palette.color?, Fonts.Colr.Color.of
+colr#colors-and-solid-color-fills:1 f0e565cd Fonts.Colr.Palette.color?
 colr#gradients 3c88f933 head
+colr#color-lines c2469f52 Fonts.Colr.Line.color, Fonts.Colr.Line.inside, Fonts.Colr.Line.sorted, Fonts.Colr.Line.isWellFormed
+colr#color-lines:1 afcacdd8 Fonts.Colr.Line.sorted
+colr#color-lines:2 5d0f77c0 Fonts.Colr.Line.sorted, Fonts.Colr.Source.varLine
+colr#color-lines:3 83be1bb0 Fonts.Colr.Line.color
+colr#color-lines:4 ac5ff9d7 Fonts.Colr.Line.color
+colr#color-lines:5 72194546 Fonts.Colr.Line.sorted, Fonts.Colr.Line.color
+colr#color-lines:6 ac13bbd3 Fonts.Colr.Line.isWellFormed
 colr#color-lines:7 ff585f87 reader
+colr#linear-gradients 2a1ce834 Fonts.Colr.linear?
+colr#linear-gradients:1 8c336fbd Fonts.Colr.linear?
+colr#linear-gradients:2 b722c048 Fonts.Colr.linear?
+colr#radial-gradients aac5a4ef Fonts.Colr.radial?
+colr#radial-gradients:1 a2b01eef Fonts.Colr.radial?
+colr#radial-gradients:2 0a3fc7b1 Fonts.Colr.Painting.color
 colr#radial-gradients:3 0d412908 out it asks something of authors, and nothing of who reads what they make
+colr#sweep-gradients f7c81af2 Fonts.Colr.sweep?, Fonts.Colr.Line.swept
+colr#sweep-gradients:1 27fb9dc4 Fonts.Colr.sweep?
+colr#filling-shapes bb05cee6 Fonts.Colr.Painting.color, Fonts.Colr.contains
+colr#layering d072ff23 Fonts.Colr.Painting.color, Fonts.Colr.glyph?
+colr#transformations 8496c2aa Fonts.Colr.around, Fonts.Colr.rotation, Fonts.Colr.skew?
 colr#transformations:1 a989054f reader
+colr#transformations:2 fb083c50 Fonts.Colr.rotation, Fonts.Colr.skew?, Fonts.Colr.Painting.color
+colr#compositing-and-blending 5ea5d114 Fonts.Colr.composite, Fonts.Colr.over
+colr#compositing-and-blending:1 20e86b6f Fonts.Colr.over
 colr#overview-1 480810fa reader
 colr#re-use-by-referencing-shared-subtables 154f6506 reader
 colr#re-use-using-paintcolrlayers 1a40d5f2 reader
+colr#re-use-using-paintcolrglyph 3dea38a9 Fonts.Colr.build
+colr#metrics-for-color-glyphs-using-version-0-formats d9ca74a6 Fonts.Colr.glyph?
 colr#metrics-for-color-glyphs-using-version-0-formats:1 ab128c8c out it asks something of authors, and nothing of who reads what they make
 colr#metrics-for-color-glyphs-using-version-0-formats:2 386d27e7 out it asks something of authors, and nothing of who reads what they make
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats 11e0493a Fonts.Colr.Painting.isBounded, Fonts.Colr.glyph?
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:1 dbe78534 Fonts.Colr.glyph?
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:2 0afa2f9c Fonts.Colr.glyph?
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:3 3e5ecb41 Fonts.Colr.glyph?
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:4 2f01865d Fonts.Colr.Painting.isBounded, Fonts.Colr.glyph?
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:5 4891e9d8 Fonts.Colr.glyph?
+colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:6 aa7f8124 Fonts.Colr.glyph?
 colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:7 85e72808 reader
 colr#metrics-and-boundedness-of-color-glyphs-using-version-1-formats:8 efaa4511 out it asks something of authors, and nothing of who reads what they make
+colr#color-glyphs-as-a-directed-acyclic-graph 80822328 Fonts.Colr.build
+colr#color-glyphs-as-a-directed-acyclic-graph:1 5285bdb8 Fonts.Colr.build
+colr#color-glyphs-as-a-directed-acyclic-graph:2 26c52c6c Fonts.Colr.build
+colr#color-glyphs-as-a-directed-acyclic-graph:3 a4bb37d9 Fonts.Colr.build
+colr#color-glyphs-as-a-directed-acyclic-graph:4 784d4703 Fonts.Colr.glyph?
+colr#color-glyphs-as-a-directed-acyclic-graph:5 076497bd Fonts.Colr.build
+colr#color-glyphs-as-a-directed-acyclic-graph:6 80f6c47f Fonts.Colr.build
+colr#color-glyphs-as-a-directed-acyclic-graph:7 e1437be7 Fonts.Colr.build
+colr#overview-2 6914e1fc Fonts.Colr.build
+colr#overview-2:1 5925a2e2 Fonts.Colr.build
+colr#colr-header 1035ef4c Fonts.Colr.source?
+colr#colr-header:1 c2dd54d3 out it asks something of authors, and nothing of who reads what they make
+colr#mixing-version-0-and-version-1-formats 432b34ef Fonts.Colr.glyph?
 colr#mixing-version-0-and-version-1-formats:1 0fb34c2e out it asks something of authors, and nothing of who reads what they make
+colr#mixing-version-0-and-version-1-formats:2 51f47c5a Fonts.Colr.glyph?
+colr#mixing-version-0-and-version-1-formats:3 4de1d359 Fonts.Colr.glyph?
+colr#baseglyph-and-layer-records 34552cfd Fonts.Colr.glyph?
+colr#baseglyph-and-layer-records:1 3f373d85 out it asks something of authors, and nothing of who reads what they make
 colr#baseglyph-and-layer-records:2 d5b1fd42 out it asks something of authors, and nothing of who reads what they make
 colr#baseglyph-and-layer-records:3 72ddb6ff out it asks something of authors, and nothing of who reads what they make
 colr#baseglyph-and-layer-records:4 34b551ac out it asks something of authors, and nothing of who reads what they make
 colr#baseglyph-and-layer-records:5 e6e0ee35 out it asks something of authors, and nothing of who reads what they make
 colr#baseglyph-and-layer-records:6 e5c789d3 out it asks something of authors, and nothing of who reads what they make
+colr#baseglyphlist-layerlist-and-cliplist 71631324 Fonts.Colr.glyph?, Fonts.Colr.Source.clipBox?
 colr#baseglyphlist-layerlist-and-cliplist:1 4a736ba5 out it asks something of authors, and nothing of who reads what they make
 colr#baseglyphlist-layerlist-and-cliplist:2 1f041260 out it asks something of authors, and nothing of who reads what they make
 colr#baseglyphlist-layerlist-and-cliplist:3 ecabd111 reader
 colr#baseglyphlist-layerlist-and-cliplist:4 1653bada out it asks something of authors, and nothing of who reads what they make
+colr#baseglyphlist-layerlist-and-cliplist:5 e9b238bf out it asks something of authors, and nothing of who reads what they make
+colr#baseglyphlist-layerlist-and-cliplist:6 81fd1bbb Fonts.Colr.ColorGlyph.color, Fonts.Colr.Painting.color
 colr#baseglyphlist-layerlist-and-cliplist:7 0dc48fe2 out it asks something of authors, and nothing of who reads what they make
 colr#baseglyphlist-layerlist-and-cliplist:8 efd9c07c out it asks something of authors, and nothing of who reads what they make
+colr#color-references-colorstop-and-colorline f6de5356 Fonts.Colr.Source.line, Fonts.Colr.Source.varLine, Fonts.Colr.Line.color
+colr#color-references-colorstop-and-colorline:1 ba5cdf2f Fonts.Colr.Color.of, Fonts.Colr.Palette.color?
+colr#color-references-colorstop-and-colorline:2 bdfde0dd Fonts.Colr.Line.sorted
+colr#color-references-colorstop-and-colorline:3 bf2bc3ea Fonts.Colr.Line.sorted
 colr#paint-tables 58355182 Fonts.Colr.Paint
+colr#format-1-paintcolrlayers eb7fd704 Fonts.Colr.build
+colr#formats-2-and-3-paintsolid-paintvarsolid 11a1ba02 Fonts.Colr.build
 colr#formats-2-and-3-paintsolid-paintvarsolid:1 bb4d0350 reader
+colr#formats-2-and-3-paintsolid-paintvarsolid:2 57bd209d out it asks something of authors, and nothing of who reads what they make
+colr#formats-4-and-5-paintlineargradient-paintvarlineargradient cfc0eeef Fonts.Colr.build, Fonts.Colr.linear?
 colr#formats-4-and-5-paintlineargradient-paintvarlineargradient:1 53ea588b reader
+colr#formats-4-and-5-paintlineargradient-paintvarlineargradient:2 0ea28e77 out it asks something of authors, and nothing of who reads what they make
+colr#formats-6-and-7-paintradialgradient-paintvarradialgradient 62000be1 Fonts.Colr.build, Fonts.Colr.radial?
 colr#formats-6-and-7-paintradialgradient-paintvarradialgradient:1 19150fe7 reader
+colr#formats-6-and-7-paintradialgradient-paintvarradialgradient:2 21db6d99 out it asks something of authors, and nothing of who reads what they make
+colr#formats-8-and-9-paintsweepgradient-paintvarsweepgradient 53eca5a1 Fonts.Colr.build, Fonts.Colr.sweepAngle
 colr#formats-8-and-9-paintsweepgradient-paintvarsweepgradient:1 eec679bb reader
+colr#formats-8-and-9-paintsweepgradient-paintvarsweepgradient:2 74c9c5b3 out it asks something of authors, and nothing of who reads what they make
+colr#format-10-paintglyph 68a1732e Fonts.Colr.build
+colr#format-10-paintglyph:1 4a736ba5 out it asks something of authors, and nothing of who reads what they make
+colr#format-10-paintglyph:2 e6e0ee35 out it asks something of authors, and nothing of who reads what they make
+colr#format-11-paintcolrglyph c2ea0025 Fonts.Colr.build
+colr#format-11-paintcolrglyph:1 2cf0cb1f out it asks something of authors, and nothing of who reads what they make
+colr#formats-12-and-13-painttransform-paintvartransform 95583926 Fonts.Colr.build, Fonts.Colr.Painting.color
 colr#formats-12-and-13-painttransform-paintvartransform:1 f32e5f98 reader
+colr#formats-12-and-13-painttransform-paintvartransform:2 dd73f6c8 out it asks something of authors, and nothing of who reads what they make
+colr#formats-14-and-15-painttranslate-paintvartranslate 8b790acf Fonts.Colr.build
 colr#formats-14-and-15-painttranslate-paintvartranslate:1 43042b1a reader
+colr#formats-14-and-15-painttranslate-paintvartranslate:2 9f3c652e out it asks something of authors, and nothing of who reads what they make
 colr#formats-14-and-15-painttranslate-paintvartranslate:3 8cc2cabb reader
 colr#formats-14-and-15-painttranslate-paintvartranslate:4 4a24e0fc reader
+colr#formats-16-to-23-paintscale-and-variant-scaling-formats b8819101 Fonts.Colr.build, Fonts.Colr.around
 colr#formats-16-to-23-paintscale-and-variant-scaling-formats:1 02d3cac7 reader
 colr#formats-16-to-23-paintscale-and-variant-scaling-formats:2 651da71f reader
 colr#formats-16-to-23-paintscale-and-variant-scaling-formats:3 9f7708ca reader
 colr#formats-16-to-23-paintscale-and-variant-scaling-formats:4 4bfbd41e reader
+colr#formats-16-to-23-paintscale-and-variant-scaling-formats:5 f2f1ae28 out it asks something of authors, and nothing of who reads what they make
 colr#formats-16-to-23-paintscale-and-variant-scaling-formats:6 8cc2cabb reader
 colr#formats-16-to-23-paintscale-and-variant-scaling-formats:7 a6a1e251 reader
+colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter 76474865 Fonts.Colr.build, Fonts.Colr.rotation
 colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter:1 0dd782ff reader
 colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter:2 936d2987 reader
+colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter:3 393f10ce out it asks something of authors, and nothing of who reads what they make
 colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter:4 8cc2cabb reader
 colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter:5 f64a52db reader
+colr#formats-24-to-27-paintrotate-paintvarrotate-paintrotatearoundcenter-paintvarrotatearoundcenter:6 f92617f7 Fonts.Colr.rotation, Fonts.Colr.Painting.color
+colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter 84248688 Fonts.Colr.build, Fonts.Colr.skew?
 colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter:1 8d1becbf reader
 colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter:2 f357334b reader
+colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter:3 f094ed19 out it asks something of authors, and nothing of who reads what they make
 colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter:4 8cc2cabb reader
 colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter:5 4d8b55ab reader
+colr#formats-28-to-31-paintskew-paintvarskew-paintskewaroundcenter-paintvarskewaroundcenter:6 9c1af6d8 Fonts.Colr.skew?, Fonts.Colr.Painting.color
+colr#format-32-paintcomposite b0a086f5 Fonts.Colr.composite, Fonts.Colr.porterDuff?, Fonts.Colr.separable?, Fonts.Colr.nonseparable?, Fonts.Colr.Painting.isBounded
+colr#format-32-paintcomposite:2 06031007 Fonts.Colr.composite
+colr#format-32-paintcomposite:3 10353d59 Fonts.Colr.Painting.isBounded
+colr#colr-version-1-rendering-algorithm a0630865 Fonts.Colr.Painting.color
+colr#colr-version-1-rendering-algorithm:1 d2a6fd9f Fonts.Colr.Painting.color
+colr#colr-table-and-opentype-font-variations 104e10f2 Fonts.Colr.Source.delta, Fonts.Colr.Source.value
+colr#colr-table-and-opentype-font-variations:1 68e4a012 Fonts.DeltaSetIndexMap.get, Fonts.Colr.Source.delta
+colr#colr-table-and-opentype-font-variations:2 47492f4e Fonts.Colr.Source.delta
+colr#colr-table-and-opentype-font-variations:3 f3951770 Fonts.Colr.Source.delta
 cpal# 0f0deb17 Fonts.Rules.ofOthers, Fonts.Rules.broken
 cpal#:1 bdc6d4dc Fonts.Rules.ofOthers, Fonts.Rules.broken
 cpal#:2 48d63846 Fonts.Rules.ofOthers, Fonts.Rules.broken
@@ -386,6 +478,7 @@ cpal#:4 fc679672 Fonts.Rules.ofOthers, Fonts.Rules.broken
 cpal#palette-table-header 9ba6d59e head
 cpal#cpal-version-0 9010cf7e Fonts.Cpal.Header, Fonts.Cpal.ColorRecords
 cpal#cpal-version-1 e4586486 Fonts.Cpal.Header, Fonts.Cpal.PaletteTypes, Fonts.Cpal.PaletteLabels, Fonts.Cpal.PaletteEntryLabels
+cpal#palette-entries-and-color-records 90128045 Fonts.Cpal.Header.palette?
 cpal#palette-entries-and-color-records:1 2c88b079 out it asks something of authors, and nothing of who reads what they make
 cpal#palette-types-array 8129cfc9 Fonts.Cpal.PaletteTypes, Fonts.Cpal.PaletteType
 cpal#palette-labels-array 2b70f440 Fonts.Cpal.PaletteLabels
@@ -395,6 +488,9 @@ cpal#colr-and-cpal 1d7fa13b Fonts.Rules.ofOthers, Fonts.Rules.broken
 cpal#colr-and-cpal:1 feb91728 Fonts.Rules.ofOthers, Fonts.Rules.broken
 cpal#svg-and-cpal ca85d4b2 reader
 cpal#svg-and-cpal:1 3fb3f6cb out it asks something of authors, and nothing of who reads what they make
+cpal#interpolation-of-colors ee03459a Fonts.Colr.light, Fonts.Colr.mix, Fonts.Colr.Color.of, Fonts.Colr.Color.toSrgb
+cpal#interpolation-of-colors:1 713790b7 Fonts.Colr.light, Fonts.Colr.mix
+cpal#interpolation-of-colors:2 8a0969e2 Fonts.Colr.Color.of, Fonts.Colr.mix
 cvar# 11a688a9 Fonts.Rules.together, Fonts.Rules.broken
 cvar#:1 77a08f50 Fonts.Rules.together, Fonts.Rules.broken
 cvar#table-format 215832bb reader
@@ -2773,39 +2869,68 @@ svg# 438e901c reader
 svg#introduction d378c850 reader
 svg#introduction:1 8961aba6 reader
 svg#introduction:2 d959afd9 out it asks something of authors, and nothing of who reads what they make
+svg#svg-table-formats fce35bc2 Fonts.Svg.SVGDocumentList.find
 svg#svg-table-formats:1 0421bc0d out it asks something of authors, and nothing of who reads what they make
+svg#svg-table-formats:2 5be6c7c3 out it asks something of authors, and nothing of who reads what they make
 svg#svg-specification 05de0f76 reader
 svg#svg-specification:1 5698c8a3 out it says what others may consider
+svg#document-encoding-and-format bae9d798 Fonts.Svg.isCompressed, Fonts.Svg.text
+svg#document-encoding-and-format:1 0440686d Fonts.Svg.text
+svg#document-encoding-and-format:2 665d5c02 Fonts.Svg.text
+svg#document-encoding-and-format:3 76332f1d Fonts.Svg.isCompressed
+svg#document-encoding-and-format:4 7d0595ae Fonts.Svg.text
 svg#document-encoding-and-format:5 9a5fe3ef text svg#
 svg#document-encoding-and-format:6 be3b4154 out it asks something of authors, and nothing of who reads what they make
 svg#document-encoding-and-format:7 e80b1e72 text svg#
 svg#document-encoding-and-format:8 7dbcae7b out it asks something of authors, and nothing of who reads what they make
 svg#document-encoding-and-format:9 3dd88cf5 out it asks something of authors, and nothing of who reads what they make
 svg#document-encoding-and-format:10 3b326113 out it asks something of authors, and nothing of who reads what they make
+svg#svg-capability-requirements-and-restrictions 48349c8b Fonts.Svg.ignoredElements, Fonts.Svg.isSupportedColor
 svg#svg-capability-requirements-and-restrictions:1 1eab507c text svg#
+svg#svg-capability-requirements-and-restrictions:2 7d158a9f reader
+svg#svg-capability-requirements-and-restrictions:3 2cb9baca out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions:4 38adf716 out it asks something of authors, and nothing of who reads what they make
+svg#svg-capability-requirements-and-restrictions:5 0a0b91fe Fonts.Svg.ignoredElements
 svg#svg-capability-requirements-and-restrictions:6 98633807 reader
 svg#svg-capability-requirements-and-restrictions:7 530874c1 out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions:8 1e136177 out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions:9 a8e5e352 out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions:10 de889de3 out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions:11 09a9c60b out it asks something of authors, and nothing of who reads what they make
+svg#svg-capability-requirements-and-restrictions:12 0dd2fb29 Fonts.Svg.customProperties
 svg#svg-capability-requirements-and-restrictions:13 83da6a2d out it asks something of authors, and nothing of who reads what they make
 svg#svg-capability-requirements-and-restrictions:14 a56b213a text svg#
 svg#svg-capability-requirements-and-restrictions:15 cdf2f9b0 text svg#
 svg#color-and-color-palettes 56e2039e head
+svg#colors 1026d8f4 Fonts.Svg.isSupportedColor, Fonts.Svg.systemColors
 svg#colors:1 66021c81 text svg#
 svg#colors:2 a837cf6a text svg#
+svg#colors:3 cfd3dc90 Fonts.Svg.isSupportedColor, Fonts.Svg.systemColors
 svg#colors:4 38097850 out it asks something of authors, and nothing of who reads what they make
 svg#colors:5 9f057946 text svg#
+svg#colors:6 6f45d0ff Fonts.Svg.properties
+svg#colors:7 5349479e Fonts.Svg.properties
 svg#colors:8 718c1415 out it asks something of authors, and nothing of who reads what they make
+svg#color-palettes ec35dc84 Fonts.Svg.colorNames, Fonts.Svg.customProperties, Fonts.Svg.defaultPalette
+svg#color-palettes:1 971c9392 Fonts.Svg.customProperties
+svg#color-palettes:2 eacce74e Fonts.Svg.properties
 svg#color-palettes:3 b69ca854 out it asks something of authors, and nothing of who reads what they make
 svg#color-palettes:4 84d3cb72 out it asks something of authors, and nothing of who reads what they make
 svg#color-palettes:5 c3dc8946 out it asks something of authors, and nothing of who reads what they make
 svg#color-palettes:6 83d3685e text css-variables#using-variables
+svg#color-palettes:7 fcc93be4 Fonts.Svg.customProperties
+svg#color-palettes:8 b9cb1d2e Fonts.Svg.customProperties
+svg#color-palettes:9 0fc5afb0 Fonts.Svg.defaultPalette
+svg#color-palettes:10 71dd54c4 Fonts.Svg.colorNames, Fonts.Svg.properties
+svg#color-palettes:11 7f67dca2 Fonts.Svg.colorNames
 svg#color-palettes:12 2107f4a8 text css-variables#using-variables
 svg#color-palettes:13 418e4484 out it asks something of authors, and nothing of who reads what they make
+svg#color-palettes:14 a0a14233 Fonts.Svg.customProperties
+svg#glyph-identifiers bbee8ec6 Fonts.Svg.idOf
+svg#glyph-identifiers:1 f91b01c3 out it asks something of authors, and nothing of who reads what they make
+svg#glyph-semantics-and-text-layout-processing 0acc12c5 Fonts.Svg.isUsed
 svg#glyph-semantics-and-text-layout-processing:1 1df2e23e out it asks something of authors, and nothing of who reads what they make
+svg#coordinate-systems-and-glyph-metrics da251c4c Fonts.Svg.toDesign, Fonts.Svg.viewport
 svg#coordinate-systems-and-glyph-metrics:2 34676012 out it asks something of authors, and nothing of who reads what they make
 svg#animations bb7b4213 reader
 svg#animations:1 9be5f071 out it asks something of authors, and nothing of who reads what they make

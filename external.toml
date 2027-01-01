@@ -9580,7 +9580,7 @@ source-sans-variable = "https://github.com/adobe-fonts/source-sans/releases/down
 
 [harfbuzz]
 title = "HarfBuzz, the shaping engine of browsers: its sources, and its tests with their fonts"
-used-by = ["conformance fonts/shaping", "conformance fonts/tables"]
+used-by = ["conformance fonts/shaping", "conformance fonts/tables", "readmes fonts"]
 latest = { tags = "https://github.com/harfbuzz/harfbuzz", pattern = "refs/tags/{version}\n" }
 
 [harfbuzz.versions."15.2.0"]
@@ -9993,6 +9993,47 @@ commit = "1fd8cd583645618f4df36c65a297479840ad5510"
 paths = ["AuthoringTool", "Decoder", "Format", "README.md"]
 hash = "sha256:ac6f83d5634c0f1647e12441519f6b501b146540ec8a2cd5dcdef0629fb11c63"
 license = "W3C Software and Document License (that of w3c/woff, which its README names)"
+
+[skrifa]
+title = "skrifa, the font engine of Chromium, with the crates that it is built from"
+used-by = ["differential fonts/bitmaps"]
+latest = { fixed = "the version of the Chromium above" }
+
+[skrifa.versions."0.49.0"]
+hash = "sha256:e7b383ff1d1955068ca68f22173f7b80df6514c211071d658599a5964baa1b8b"
+license = "MIT OR Apache-2.0 (LICENSE-MIT and LICENSE-APACHE of each crate); Zlib for foldhash; Unicode-3.0 for yoke and zerofrom"
+
+[skrifa.versions."0.49.0".archives]
+skrifa = "https://static.crates.io/crates/skrifa/skrifa-0.49.0.crate"
+read-fonts = "https://static.crates.io/crates/read-fonts/read-fonts-0.46.0.crate"
+font-types = "https://static.crates.io/crates/font-types/font-types-0.12.7.crate"
+bytemuck = "https://static.crates.io/crates/bytemuck/bytemuck-1.25.2.crate"
+bytemuck_derive = "https://static.crates.io/crates/bytemuck_derive/bytemuck_derive-1.12.1.crate"
+foldhash = "https://static.crates.io/crates/foldhash/foldhash-0.2.0.crate"
+once_cell = "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate"
+proc-macro2 = "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.113.crate"
+quote = "https://static.crates.io/crates/quote/quote-1.0.47.crate"
+smallvec = "https://static.crates.io/crates/smallvec/smallvec-1.16.7.crate"
+stable_deref_trait = "https://static.crates.io/crates/stable_deref_trait/stable_deref_trait-1.2.1.crate"
+syn = "https://static.crates.io/crates/syn/syn-3.0.12.crate"
+synstructure = "https://static.crates.io/crates/synstructure/synstructure-0.14.0.crate"
+unicode-ident = "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.27.crate"
+yoke = "https://static.crates.io/crates/yoke/yoke-0.8.4.crate"
+yoke-derive = "https://static.crates.io/crates/yoke-derive/yoke-derive-0.8.4.crate"
+zerofrom = "https://static.crates.io/crates/zerofrom/zerofrom-0.1.8.crate"
+zerofrom-derive = "https://static.crates.io/crates/zerofrom-derive/zerofrom-derive-0.1.8.crate"
+
+[freetype]
+title = "FreeType, the font engine of Firefox and WebKit on Linux: compiled, and compared with"
+used-by = ["differential fonts/bitmaps"]
+latest = { tags = "https://github.com/freetype/freetype", pattern = "refs/tags/VER-{version}\n" }
+
+[freetype.versions."2-15-0"]
+git = "https://github.com/freetype/freetype"
+commit = "37515cf56ba3349656049edbed89ffc6f6466f2d"
+paths = ["LICENSE.TXT", "docs/FTL.TXT", "include", "src"]
+hash = "sha256:b4317b3c9bfc13936025b89766c3d8017a4578632eabaad21b4d6addad777053"
+license = "FTL or GPL-2.0-or-later (LICENSE.TXT)"
 
 [fontations-ift]
 title = "Fontations' client for Incremental Font Transfer, with the crates that it needs, in the versions that Chromium has"

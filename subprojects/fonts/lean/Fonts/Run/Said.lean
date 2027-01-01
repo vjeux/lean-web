@@ -1,4 +1,5 @@
 import Fonts.Cff.Zones
+import Fonts.Color.Svg
 import Fonts.Run.Metrics
 import Fonts.Said
 
@@ -6,7 +7,8 @@ import Fonts.Said
 # What a font says of itself beyond its metrics, for whoever asks
 
 `{"said": "all", "of": "<path>", "axes": [["wght", 700, 1]], "size": 12, "glyph": 5, "ppi": 72, "down": true}`: the name of its style at a place on its axes, with the texts that the font has for it, its languages, the boxes of its ideographs, how high its glyphs reach at a size and
-what it wants done there, the picture and the bitmaps of a glyph, for text that goes down or across, where its stems go by the zones of `CFF ` and `CFF2`, and what its signatures are about. What cannot be read says why in its own place, and nothing of the others. Of a collection the signature is
+what it wants done there, the picture and the bitmaps of a glyph, for text that goes down or across, its colors of `COLR` with a palette at the points of the design grid that `points`
+has, the document of `SVG ` that has it with the properties that it is drawn with on a light or a `dark` background, where its stems go by the zones of `CFF ` and `CFF2`, and what its signatures are about. What cannot be read says why in its own place, and nothing of the others. Of a collection the signature is
 that of the whole file.
 -/
 
@@ -26,11 +28,35 @@ private def stemJson (s : Cff.AlignedStem) : Json :=
   let edge (at_ : Rat × Rat) : Json := .arr [fraction at_.1, fraction at_.2]
   .obj [("direction", .str (if s.isHorizontal then "lies" else "stands")), ("low", optional s.low? edge), ("high", optional s.high? edge), ("width", optional s.width? fraction)]
 
+/-- A color as a client that draws in sRGB wants it, in 255ths, rounded. -/
+private def srgbJson (c : Colr.Color) : Json :=
+  let (red, green, blue, alpha) := c.toSrgb
+  numbers ([red, green, blue, alpha].map fun x => (x * 255 + 1 / 2).floor.toNat)
+
+/-- The color glyph of `COLR` at an instance with a palette: whether it has a box, and its colors at some points of the design grid. -/
+private def painted? (f : Font) (place : Coordinates) (palette glyph : Nat) (points : List (Rat × Rat)) : Read (Option Json) := do
+  let some (s, h) ← Colr.source? f place palette | return none
+  let some g ← Colr.glyph? s h glyph | return none
+  return some (.obj [("box", optional g.box? fun (xMin, yMin, xMax, yMax) => .arr ([xMin, yMin, xMax, yMax].map fraction)),
+    ("colors", .arr (points.map fun (x, y) => srgbJson (g.color 4 ⟨x, y⟩)))])
+
+/-- The document of `SVG ` that has a glyph, as text, and the element that is the glyph (`svg#glyph-identifiers`); the properties that it is drawn with, for black text and the palette that is for
+the background (`svg#color-palettes`); what is ignored in it; and which of some colors it can have (`svg#colors`). -/
+private def document? (f : Font) (glyph : Nat) (isDark? : Option Bool) (colors : List String) : Read (Option Json) := do
+  let some (_, h) ← f.known? (.of "SVG ") Svg.Header.read | return none
+  let some b ← (← h.svgDocumentListOffset.get).find glyph | return none
+  let entries ← match ← f.known? (.of "CPAL") Cpal.Header.read with
+    | some (_, c) => c.palette? (Svg.defaultPalette (← c.types) isDark?)
+    | none => pure none
+  return some (.obj [("text", .str (← Svg.text b)), ("element", .str (Svg.idOf glyph)),
+    ("properties", .arr ((Svg.properties ((0, 0, 0), 1) (entries.getD #[])).map fun (name, (red, green, blue), alpha) => .arr [.str name, numbers [red, green, blue], fraction alpha])),
+    ("ignored", .arr (Svg.ignoredElements.map .str)), ("colors", .arr (colors.map fun c => .bool (Svg.isSupportedColor c)))])
+
 private def said? {α : Type} (x : Read (Option α)) (json : α → Json) : Json := match x with
   | .ok x? => optional x? json
   | .error why => .obj [("fault", .str (words why))]
 
-def saidBy (f : Font) (ofFile? : Read (Option Signatures)) (user : List (Tag × Int)) (size ppi glyph : Nat) (isVertical : Bool) : Json :=
+def saidBy (f : Font) (ofFile? : Read (Option Signatures)) (user : List (Tag × Int)) (size ppi glyph : Nat) (isVertical : Bool) (palette : Nat := 0) (points : List (Rat × Rat) := []) (isDark? : Option Bool := none) (colors : List String := []) : Json :=
   let languages (all? : Option (List Meta.ScriptLangTag)) : Json := optional all? fun all => .arr (all.map languageJson)
   let at_ {α : Type} (ask : Coordinates → Read (Option α)) : Read (Option α) := do ask (← f.instance user)
   let signatures : Read (Option Signatures) := do match ← ofFile? with | some s => return some s | none => f.signatures?
@@ -45,6 +71,8 @@ def saidBy (f : Font) (ofFile? : Read (Option Signatures)) (user : List (Tag × 
     ("picture", said? (at_ fun place => f.pictureOf? glyph size ppi place) fun p =>
       .obj [("form", .str p.form.toString), ("ppem", .num (p.ppem : Nat)), ("place", .arr [fraction p.place.1, fraction p.place.2]), ("hasOutline", .bool p.hasOutline), ("data", Json.ofHex p.data.toByteArray)]),
     ("bitmap", said? (f.bitmapOf? false glyph size size isVertical) pixelsJson), ("colors", said? (f.bitmapOf? true glyph size size isVertical) pixelsJson),
+    ("painted", said? (at_ fun place => painted? f place palette glyph points) id),
+    ("svg", said? (document? f glyph isDark? colors) id),
     ("stems", said? (at_ fun place => do (← f.cff? place).mapM fun t => do t.stemsAt glyph (mkRat size (← f.head).unitsPerEm)) fun all => .arr (all.map stemJson)),
     ("signatures", said? signatures fun s => .obj [("canBeSigned", .bool s.canBeSigned), ("signatures", .arr (s.signatures.map numbers)), ("content", Json.ofHex s.content)])]
 
@@ -53,6 +81,11 @@ def said (data : ByteArray) (f : Font) (request : Json) : Except String Json := 
     | none => pure default
     | some own => match own.nat? with | some n => pure n | none => throw s!"`{name}` is a number"
   let user := (← axesOf request).map fun (tag, value) => (Tag.of tag, ofDouble value)
-  return saidBy f (signaturesOfCollection? data) user (← number "size" 12) (← number "ppi" 72) (← number "glyph" 0) (request.field? "down" == some (.bool true))
+  let points := ((request.field? "points").bind Json.arr?).getD [] |>.filterMap fun p => match p.arr? with
+    | some [x, y] => do some ((← x.int?), (← y.int?))
+    | _ => none
+  return saidBy f (signaturesOfCollection? data) user (← number "size" 12) (← number "ppi" 72) (← number "glyph" 0) (request.field? "down" == some (.bool true)) (← number "palette" 0)
+    (points.map fun (x, y) => ((x : Rat), (y : Rat))) (match request.field? "dark" with | some (.bool isDark) => some isDark | _ => none)
+    ((((request.field? "names").bind Json.arr?).getD []).filterMap Json.str?)
 
 end Fonts.Run

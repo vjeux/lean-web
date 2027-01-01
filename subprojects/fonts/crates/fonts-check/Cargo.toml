@@ -18,6 +18,13 @@ runner = "lean-web-fonts"
 inputs = ["fontations-ift"]
 refuses = "wrong_answers_about_fonts_are_refused"
 
+# Fonts with every format of embedded bitmaps that nobody made, in FreeType and in skrifa, which the browsers take them with.
+[package.metadata.comparisons.bitmaps]
+runner = "lean-web-fonts"
+inputs = ["freetype", "skrifa"]
+seconds = 60
+refuses = "wrong_bitmaps_are_refused"
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true

@@ -12,6 +12,7 @@
 //!
 //! `units` prints what units say for people, with what ties them to the library, and `mark` puts marks into `marks.txt` (`marks.rs`). `shape` prints tests of `fonts/shaping` with what the library makes of them.
 
+mod bitmaps;
 mod corpus;
 mod coverage;
 mod examples;
@@ -48,8 +49,12 @@ fn main() -> ExitCode {
 fn compare(arguments: &[String]) -> ExitCode {
     match arguments.split_first().map(|(name, rest)| (name.as_str(), rest)) {
         Some(("ift", rest)) => ift::main(rest.iter().cloned()),
+        Some(("bitmaps", rest)) => bitmaps::main(rest),
         other => {
-            eprintln!("no comparison `{}`: there is `ift`", other.map_or("", |(name, _)| name));
+            eprintln!(
+                "no comparison `{}`: there are `ift` and `bitmaps`",
+                other.map_or("", |(name, _)| name)
+            );
             ExitCode::from(2)
         }
     }
