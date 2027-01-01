@@ -25,7 +25,7 @@ shows one case, and says of each operation of a text whether a case entered it, 
 
 ## Ask a browser again
 
-`page.html?files=shapes,strokes` posts an answer for each case, a line each with the script, the case and what it shows. With what each of the three has posted in one folder as `chromium.txt`, `firefox.txt` and `webkit.txt`,
+`page.html?files=shapes,strokes` posts an answer for each case, a line each with the script, the case and what it shows. `text.js` writes in Ahem, so it needs that font beside the page: `resources/fonts/ahem.ttf` of Skia, as `ahem.ttf`. With what each of the three has posted in one folder as `chromium.txt`, `firefox.txt` and `webkit.txt`,
 
 ```sh
 cargo run -p operations-tests -- answers <the folder>

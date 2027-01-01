@@ -25,7 +25,7 @@ The text: `true true true true`.
 
 ## What browsers do
 
-`false true false true` in Chromium 159 and Firefox 162; WebKit 27.2 is asked by `tests/operations/strokes.js` (points on a line, points on "…" by nonzero and by evenodd), as the others were on Dec 31 2026. What fits all of the 21 paths that were tried:
+`false true false true` in Chromium 159, Firefox 162 and WebKit (Playwright's build 2413), which also agree in every one of the 21 paths that were tried on Dec 31 2026 (`tests/operations/strokes.js`, points on a line, points on "…" by nonzero and by evenodd). What fits all of them:
 
 1. Count the lines of the path that go through the point and don't end there. An odd number: yes.
 2. Otherwise count how often the path goes around the point by the lines to its left. For `evenodd` an odd number is yes, and an even one no.

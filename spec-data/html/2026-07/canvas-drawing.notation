@@ -54,6 +54,19 @@ helper drawing-model: “Render the shape or image onto an infinite transparent 
     if shapeOrImage has field [[path]] then return TheShapeOnABitmap(context, shapeOrImage)
     return TheImageOnABitmap(context, shapeOrImage)
 
+helper drawing-model: several images, each over the one before it
+
+  operation TheImagesOverEachOther(context, images)
+    let bitmap = AnInfiniteBitmap(context.[[color space]], steps(given x, y: return « 0, 0, 0, 0 »))
+    for each image in images do set bitmap = TheBitmapOver(image, bitmap)
+    return bitmap
+
+helper drawing-model: one infinite bitmap over another one
+
+  operation TheBitmapOver(upper, lower)
+    let (above, below) = « upper.[[color at]], lower.[[color at]] »
+    return AnInfiniteBitmap(lower.[[color space]], steps(given x, y: return CompositedBy("source-over", above.(x, y), below.(x, y))))
+
 helper drawing-model: a shape has the color of its style at each point, as much of it as its pixel has inside of the path
 
   operation TheShapeOnABitmap(context, one)

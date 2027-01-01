@@ -192,7 +192,8 @@ def ownAtoms : List Alg := ([
   (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]), (n%"EstablishesAStackingContextInCSS", [n%"element"]),
   (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInheritedValueOf", [n%"element", n%"name"]), (n%"IsAScrollContainer", [n%"element"]), (n%"TheRectangleOfABox", [n%"element", n%"box"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
   (n%"TheColorOfTheBackgroundAt", [n%"element", n%"place"]), (n%"TheColorOfTheBordersAt", [n%"element", n%"place"]), (n%"TheColorOfTheContentAt", [n%"element", n%"block", n%"place"]),
-  (n%"TheFontWithExplicitValues", [n%"font", n%"size", n%"weight"]), (n%"TheFontSerializedWithoutLineHeight", [n%"font"]), (n%"TheSerializedFormOf", [n%"value"]), (n%"ThePathOfABasicShape", [n%"shape", n%"referenceBox", n%"element"]), (n%"TheFillRuleOfABasicShape", [n%"shape"]), (n%"MatchASelectorAgainstAnElement", [n%"selector", n%"element"])] : List (Name × List Name)).map fun (id, params) => atomic id params
+  (n%"TheFontWithExplicitValues", [n%"font", n%"size", n%"weight"]), (n%"TheFontSerializedWithoutLineHeight", [n%"font"]), (n%"TheSerializedFormOf", [n%"value"]), (n%"ThePathOfABasicShape", [n%"shape", n%"referenceBox", n%"element"]), (n%"TheFillRuleOfABasicShape", [n%"shape"]), (n%"MatchASelectorAgainstAnElement", [n%"selector", n%"element"]),
+  (n%"TheInlineBoxInAnInfinitelyWideLineBox", [n%"text", n%"language", n%"properties", n%"faces"]), (n%"TheFontFaceSetOf", [n%"source"]), (n%"Language", [n%"node"]), (n%"Directionality", [n%"element"])] : List (Name × List Name)).map fun (id, params) => atomic id params
 
 
 /-! ## The host -/
@@ -419,6 +420,51 @@ def defaultSize (σ : M.Store) (specified natural default : Value M) : Rat × Ra
       | some r => if dw / r ≤ dh then (dw, dw / r) else (dh * r, dh)
       | none => (dw, dh)
 
+/-! ### Text
+
+CSS makes the inline box that HTML's canvas measures and paints. Here it is one of characters in a row, in Ahem: the units of its em are 1000, its ascent is 800 and its descent 200, and every character is a square as large as the em but
+the few below, each with what its glyph has of the square. -/
+
+/-- What a character has in Ahem: its advance, and its shape by its left, lower, right and upper edge, in the units of the em. -/
+def glyphOfAhem (c : Char) : Rat × Option (Rat × Rat × Rat × Rat) := match c with
+  | ' ' | '\u00A0' | '\u2003' | '\u3000' => (1000, none)
+  | 'p' => (1000, some (0, -200, 1000, 0))
+  | 'É' => (1000, some (0, 0, 1000, 800))
+  | '\u2002' => (500, none)
+  | '\u200B' | '\u200C' | '\u200D' | '\uFEFF' => (0, none)
+  | _ => (1000, some (0, -200, 1000, 800))
+
+/-- The size in `20px Ahem`, and the values of `letter-spacing` and `word-spacing`, in pixels: `em` is of that size. -/
+def sizeOfFont (font : String) : Rat := ((tokensOf font).findSome? fun | .dim q u => if u.toLower == "px" then some q else none | _ => none).getD 10
+def spacing (size : Rat) (v : Value M) (σ : M.Store) : Rat := match ratOf v, ratOf (field σ n%"value" v) with
+  | some q, _ => q
+  | none, some q => if (stringOf (field σ n%"unit" v)).toLower == "em" then q * size else q
+  | none, none => 0
+
+/-- “A hypothetical infinitely-wide CSS line box containing a single inline box containing the text”: the letters' spacing is behind each of them (CSS Text 4, `letter-spacing`), and that of words behind each space.
+The top of the box is its ascent, and the em box is from there to its descent, since these are 1 em apart (CSS Inline 3, A.1). Ahem has no baselines but these, so the hanging one is .6 em above the alphabetic one, as A.2 there says. -/
+def inlineBoxOf (text : String) (properties : Value M) (σ : M.Store) : Value M × M.Store :=
+  let property (name : String) : Value M := ((entryOf σ properties name).map fun e => M.field σ e n%"value").getD .null
+  let size := sizeOfFont (stringOf (property "font"))
+  let (letters, words) := (spacing size (property "letter-spacing") σ, spacing size (property "word-spacing") σ)
+  let chars := if stringOf (property "direction") == "rtl" && text.toList.all (fun c => !c.isAlphanum) then text.toList.reverse else text.toList
+  let unit := size / 1000
+  let point (x y : Rat) : CV := .l [.n x, .n y]
+  let (glyphs, width) := chars.foldl (fun (done, x) c =>
+    let (advance, shape) := glyphOfAhem c
+    let corners := match shape with
+      | some (left, lower, right, upper) => [(left, upper), (right, upper), (right, lower), (left, lower)].map fun (a, b) => point (x + a * unit) (800 * unit - b * unit)
+      | none => []
+    let segments : List CV := corners.zipIdx.map fun (p, i) => .r "segment" [("kind", .e (if i == 0 then "point" else "line")), ("end", p)]
+    let path : CV := .r "path" [("subpaths", .l (if segments.isEmpty then [] else [.r "subpath" [("segments", .l segments), ("closed", .b true)]])), ("need new subpath", .b true)]
+    (.r "glyph shape" [("path", path), ("origin", point x (800 * unit)), ("narrowing", .n 1)] :: done, x + advance * unit + letters + (if c == ' ' || c == '\u00A0' then words else 0))) (([] : List CV), (0 : Rat))
+  let baselines : List (String × Rat) := [("em-over", 0), ("hanging", size / 5), ("alphabetic", size * 4 / 5), ("ideographic-under", size), ("em-under", size)]
+  let (baselines, σ) := mapOf (baselines.map fun (name, y) => (.str (M.strLit (.ofString name)), .math (.ofRat y))) σ
+  let (made, σ) := make (.r "inline box" [("left", .n 0), ("width", .n width), ("ascent", .n 0), ("descent", .n size), ("glyphs", .l glyphs.reverse)]) σ
+  match refOf made with
+  | some box => let (box, σ) := M.alloc σ n%"inline box" ([n%"left", n%"width", n%"ascent", n%"descent", n%"glyphs"].map (fun f => (f, M.field σ box f)) ++ [(n%"baselines", baselines)]); (.record box, σ)
+  | none => (made, σ)
+
 /-! ### The operations -/
 
 /-- “The path of a basic shape” (CSS Shapes 1 §3.1), whose reference box has a size: a rectangle, an ellipse of 256 lines, or a polygon. Lengths are in pixels, and a percentage is of the width or the height. -/
@@ -549,7 +595,14 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   | n%"TheRectangleOfABox", [_, _] | n%"TheInkOverflowAreaOf", [_] => made (make (.r "Record" [("x", .n 0), ("y", .n 0), ("width", .n 8), ("height", .n 8)]) σ)
   | n%"TheFontWithExplicitValues", [font, _, _] => value font
   | n%"TheFontSerializedWithoutLineHeight", [font] => value font
-  | n%"TheSerializedFormOf", [v] => goOnAs n%"SerializeACSSValue" [v] σ s
+  | n%"TheSerializedFormOf", [v] => match ratOf v, ratOf (field σ n%"value" v) with
+    | some q, _ => value (.str (M.strLit (.ofString (decimal q ++ "px"))))
+    | _, some q => value (.str (M.strLit (.ofString (decimal q ++ stringOf (field σ n%"unit" v)))))
+    | none, none => halt (.unsupported alg)
+  | n%"TheInlineBoxInAnInfinitelyWideLineBox", [text, _, properties, _] => made (inlineBoxOf (stringOf text) properties σ)
+  | n%"TheFontFaceSetOf", [_] => made (make (.r "Record" [("set entries", .l [])]) σ)
+  | n%"Language", [_] => value (.str (M.strLit u%""))
+  | n%"Directionality", [_] => value (.str (M.strLit u%"ltr"))
   | n%"ThePathOfABasicShape", [shape, box, _] => made (pathOfABasicShape shape box σ)
   | n%"TheFillRuleOfABasicShape", [shape] => value (.enum (match field σ n%"is evenodd" shape with | .bool true => n%"evenodd" | _ => n%"nonzero"))
   | n%"TheColorOfTheBackgroundAt", [_, _] | n%"TheColorOfTheBordersAt", [_, _] | n%"TheColorOfTheContentAt", [_, _, _] => made (make (.l [.n 0, .n 0, .n 0, .n 0]) σ)

@@ -30,6 +30,7 @@ run reflecting
 run shapes
 run smil
 run strokes
+run text
 
 fail: “SVGFEDropShadowElement.setStdDeviation” shows 3 and not null at 0 (chromium), 3 and not 3, at 0 (firefox), 3 and not null at 0 (webkit)
   filters/110
@@ -99,6 +100,15 @@ fail: “feSpecularLighting with 200” shows 255,255,255,0 and not 255,255,255,
 
 fail: “feSpotLight with 0.5” shows 0,0,0,255 and not 93,93,93,255 at 0 (chromium), 0,0,0,255 and not 84,84,84,255 at 0 (firefox), 82,82,82,255 and not 72,72,72,255 at 4 (webkit)
   effects/20
+
+fail: “fillText between two pixels of a column” shows 0,0,0,128 and not 0,0,0,0 at 1 (chromium), 0,0,0,128 and not 0,0,0,0 at 1 (firefox), 0,0,0,128 and not 0,0,0,0 at 1 (webkit)
+  text/67
+
+fail: “fillText in a gradient that is made half as wide” shows 255,0,0,255 and not 0,0,255,255 at 7 (chromium), 255,0,0,255 and not 0,0,255,255 at 8 (firefox), 0,0,255,255 and not 255,0,0,255 at 10 (webkit)
+  text/124
+
+fail: “fillText of a glyph that is no whole pixels high” shows 0,0,0,51 and not 0,0,0,0 at 0 (chromium), 0,0,0,51 and not 0,0,0,0 at 0 (firefox), 0,0,0,51 and not 0,0,0,0 at 0 (webkit)
+  text/68
 
 fail: “red and blue in a98-rgb” shows 0.429296 and not 0.426364 at 1 (chromium), 0 and not -0.000184958 at 2 (firefox), 0 and not -0.000185 at 2 (webkit)
   colors/32

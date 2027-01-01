@@ -2200,6 +2200,15 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `Run.StrokesTest.strokes_are_those_of_the_engines` (the suite `operations`).
 
+### The line around a text that is made less wide is made less wide, too (HTML §4.12.5.1.5, step 9; §4.12.5.1.12)
+
+- **The reference**: `strokeText` with a width that is too small takes a narrower font, whose shapes it traces with lines as wide as `lineWidth` says.
+- **Here** ([canvas-stroke-of-a-text-with-a-width](docs/spec-issues/canvas-stroke-of-a-text-with-a-width.md)): a glyph is traced as wide as it was, and the outcome is made less wide: a line of 4 pixels around a glyph that is made half as wide has 2 at its sides and 4 above and below. It is in `TracedShapes`, and holds in every profile.
+- **Why**: vjeux's rule for what all browsers do against a text. Web-platform-tests have no such case.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit (Playwright's build 2413), on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/text`, strokeText that is made half as wide, strokeText with dashes that is made half as wide.
+
 ### Dashes of length 0 only are none (HTML §4.12.5.1.4, trace a path, step 6)
 
 - **The reference**: a dash list with zeros only is not empty, and the substeps for the dashes never end.

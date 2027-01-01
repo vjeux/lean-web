@@ -129,6 +129,49 @@ def «RenderedOnAnInfiniteTransparentBlackBitmap» : Alg :=
           [],
         .return_ 0x02 (.call n%"TheImageOnABitmap" [.var n%"context", .var n%"shapeOrImage"])] }
 
+def «TheImagesOverEachOther» : Alg :=
+  { id := n%"TheImagesOverEachOther",
+    clause := n%"drawing-model",
+    params := [{ name := n%"context" }, { name := n%"images" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"bitmap"
+          (.call n%"AnInfiniteBitmap"
+            [
+              .field (.var n%"context") n%"color space",
+              .closure false [{ name := n%"x" }, { name := n%"y" }] []
+                [
+                  .return_ 0x0100
+                    (.list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)])]]),
+        .forEach 0x02 n%"image" (.var n%"images")
+          [
+            .set 0x0200 (.var n%"bitmap")
+              (.call n%"TheBitmapOver" [.var n%"image", .var n%"bitmap"])],
+        .return_ 0x03 (.var n%"bitmap")] }
+
+def «TheBitmapOver» : Alg :=
+  { id := n%"TheBitmapOver",
+    clause := n%"drawing-model",
+    params := [{ name := n%"upper" }, { name := n%"lower" }],
+    quantities := true,
+    body := .steps
+      [
+        .lets 0x01 [n%"above", n%"below"]
+          (.list [.field (.var n%"upper") n%"color at", .field (.var n%"lower") n%"color at"]),
+        .return_ 0x02
+          (.call n%"AnInfiniteBitmap"
+            [
+              .field (.var n%"lower") n%"color space",
+              .closure false [{ name := n%"x" }, { name := n%"y" }] [n%"above", n%"below"]
+                [
+                  .return_ 0x0200
+                    (.call n%"CompositedBy"
+                      [
+                        .lit (.string u%"source-over"),
+                        .apply (.var n%"above") [.var n%"x", .var n%"y"],
+                        .apply (.var n%"below") [.var n%"x", .var n%"y"]])]])] }
+
 def «TheShapeOnABitmap» : Alg :=
   { id := n%"TheShapeOnABitmap",
     clause := n%"drawing-model",

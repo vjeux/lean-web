@@ -17,8 +17,6 @@ TheFontStyleSourceObjectOf: the case before this one asks which object it is, an
   else
 TraceAPath: the paragraph is for two methods, and `fillText` ignores the stroke style and what is traced
   perform PaintTheShapesOfGlyphs(thisObject, $a, thisObject.[[fill style]])
-TraceAPath: an operation of ours traces the shape of each glyph
-  perform PaintTheShapesOfGlyphs(thisObject, TracedShapes($a, thisObject), thisObject.[[stroke style]])
 OpaqueBlack: a pixel is the List of its red, green, blue and alpha here, and `OpaqueBlack` is a color as CSS has it
   else perform FillTheBitmap(context.[[output bitmap]], « 0, 0, 0, 1 »)
   set thisObject.[[bitmap]] = NewBlankBitmapLike(thisObject)

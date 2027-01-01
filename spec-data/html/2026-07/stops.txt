@@ -2,18 +2,6 @@
 # `stops`: every run that comes to this step stops there, but one can go another way in the same algorithm. `may stop`: it stops only what those behind `from` give. What hangs on a condition in front of a step isn't here,
 # and much the rules can't see (docs/notation.md): a text without a list can stop too. `gen --check` refuses what isn't here (spec 020 FR1), and nobody writes a line in (`xtask/src/stops.rs`): `notation web lists` takes one
 # out when its step is repaired. `notation web stops <text>` says at which step each is, and what comes there.
-CanvasText.measureText: stops: nothing gives: [[actualBoundingBoxAscent]]
-CanvasText.measureText: stops: nothing gives: [[actualBoundingBoxDescent]]
-CanvasText.measureText: stops: nothing gives: [[actualBoundingBoxLeft]]
-CanvasText.measureText: stops: nothing gives: [[actualBoundingBoxRight]]
-CanvasText.measureText: stops: nothing gives: [[alphabeticBaseline]]
-CanvasText.measureText: stops: nothing gives: [[emHeightAscent]]
-CanvasText.measureText: stops: nothing gives: [[emHeightDescent]]
-CanvasText.measureText: stops: nothing gives: [[fontBoundingBoxAscent]]
-CanvasText.measureText: stops: nothing gives: [[fontBoundingBoxDescent]]
-CanvasText.measureText: stops: nothing gives: [[hangingBaseline]]
-CanvasText.measureText: stops: nothing gives: [[ideographicBaseline]]
-CanvasText.measureText: stops: nothing gives: [[width]]
 CheckTheUsabilityOfTheImageArgument: stops: nothing gives: [[current request]]
 CheckTheUsabilityOfTheImageArgument: stops: nothing gives: [[readyState]]
 CreateAnImageBitmap: stops: nothing gives: [[networkState]]

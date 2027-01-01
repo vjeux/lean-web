@@ -2252,21 +2252,26 @@ def «CanvasText.measureText» : Alg :=
         .let_ 0x03 n%"baseline"
           (.call n%"TheLineOfTheTextBaseline"
             [.var n%"inlineBox", .field (.var n%"thisObject") n%"textBaseline"]),
-        .let_ 0x04 n%"box" (.call n%"TheBoundingRectangleOf" [.var n%"glyphs"]),
+        .let_ 0x04 n%"box"
+          (.call n%"TheBoundingRectangleOf"
+            [
+              .var n%"glyphs",
+              .call n%"TheStartOfTheText"
+                [.var n%"inlineBox", .var n%"physicalAlignment", .var n%"baseline"]]),
         .note 0x05,
         .set 0x06 (.field (.var n%"metrics") n%"width") (.call n%"TheWidthOf" [.var n%"inlineBox"]),
         .set 0x07 (.field (.var n%"metrics") n%"actualBoundingBoxLeft")
-          (.prim .sub [.lit (.math 0 1), .field (.var n%"box") n%"left"]),
+          (.prim .sub [.lit (.math 0 1), .field (.var n%"box") n%"x"]),
         .set 0x08 (.field (.var n%"metrics") n%"actualBoundingBoxRight")
-          (.field (.var n%"box") n%"right"),
+          (.prim .add [.field (.var n%"box") n%"x", .field (.var n%"box") n%"width"]),
         .set 0x09 (.field (.var n%"metrics") n%"fontBoundingBoxAscent")
           (.prim .sub [.var n%"baseline", .call n%"TheAscentMetricOf" [.var n%"inlineBox"]]),
         .set 0x0A (.field (.var n%"metrics") n%"fontBoundingBoxDescent")
           (.prim .sub [.call n%"TheDescentMetricOf" [.var n%"inlineBox"], .var n%"baseline"]),
         .set 0x0B (.field (.var n%"metrics") n%"actualBoundingBoxAscent")
-          (.prim .sub [.lit (.math 0 1), .field (.var n%"box") n%"top"]),
+          (.prim .sub [.lit (.math 0 1), .field (.var n%"box") n%"y"]),
         .set 0x0C (.field (.var n%"metrics") n%"actualBoundingBoxDescent")
-          (.field (.var n%"box") n%"bottom"),
+          (.prim .add [.field (.var n%"box") n%"y", .field (.var n%"box") n%"height"]),
         .set 0x0D (.field (.var n%"metrics") n%"emHeightAscent")
           (.prim .sub
             [
@@ -2293,6 +2298,114 @@ def «CanvasText.measureText» : Alg :=
               .var n%"baseline",
               .call n%"TheBaselineOf" [.var n%"inlineBox", .lit (.string u%"ideographic-under")]]),
         .return_ 0x12 (.var n%"metrics")] }
+
+def «get TextMetrics.width» : Alg :=
+  { id := n%"get TextMetrics.width",
+    clause := n%"dom-textmetrics-width",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"width")] }
+
+def «get TextMetrics.actualBoundingBoxLeft» : Alg :=
+  { id := n%"get TextMetrics.actualBoundingBoxLeft",
+    clause := n%"dom-textmetrics-actualboundingboxleft",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"actualBoundingBoxLeft")] }
+
+def «get TextMetrics.actualBoundingBoxRight» : Alg :=
+  { id := n%"get TextMetrics.actualBoundingBoxRight",
+    clause := n%"dom-textmetrics-actualboundingboxright",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"actualBoundingBoxRight")] }
+
+def «get TextMetrics.fontBoundingBoxAscent» : Alg :=
+  { id := n%"get TextMetrics.fontBoundingBoxAscent",
+    clause := n%"dom-textmetrics-fontboundingboxascent",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"fontBoundingBoxAscent")] }
+
+def «get TextMetrics.fontBoundingBoxDescent» : Alg :=
+  { id := n%"get TextMetrics.fontBoundingBoxDescent",
+    clause := n%"dom-textmetrics-fontboundingboxdescent",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"fontBoundingBoxDescent")] }
+
+def «get TextMetrics.actualBoundingBoxAscent» : Alg :=
+  { id := n%"get TextMetrics.actualBoundingBoxAscent",
+    clause := n%"dom-textmetrics-actualboundingboxascent",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"actualBoundingBoxAscent")] }
+
+def «get TextMetrics.actualBoundingBoxDescent» : Alg :=
+  { id := n%"get TextMetrics.actualBoundingBoxDescent",
+    clause := n%"dom-textmetrics-actualboundingboxdescent",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"actualBoundingBoxDescent")] }
+
+def «get TextMetrics.emHeightAscent» : Alg :=
+  { id := n%"get TextMetrics.emHeightAscent",
+    clause := n%"dom-textmetrics-emheightascent",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"emHeightAscent")] }
+
+def «get TextMetrics.emHeightDescent» : Alg :=
+  { id := n%"get TextMetrics.emHeightDescent",
+    clause := n%"dom-textmetrics-emheightdescent",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"emHeightDescent")] }
+
+def «get TextMetrics.hangingBaseline» : Alg :=
+  { id := n%"get TextMetrics.hangingBaseline",
+    clause := n%"dom-textmetrics-hangingbaseline",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"hangingBaseline")] }
+
+def «get TextMetrics.alphabeticBaseline» : Alg :=
+  { id := n%"get TextMetrics.alphabeticBaseline",
+    clause := n%"dom-textmetrics-alphabeticbaseline",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"alphabeticBaseline")] }
+
+def «get TextMetrics.ideographicBaseline» : Alg :=
+  { id := n%"get TextMetrics.ideographicBaseline",
+    clause := n%"dom-textmetrics-ideographicbaseline",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"thisObject") n%"ideographicBaseline")] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheLineOfTheTextBaseline» : Alg :=
@@ -2330,6 +2443,356 @@ def «TheLineOfTheTextBaseline» : Alg :=
               (.call n%"TheBaselineOf" [.var n%"inlineBox", .lit (.string u%"ideographic-under")])]
           [],
         .return_ 0x06 (.call n%"TheBaselineOf" [.var n%"inlineBox", .lit (.string u%"em-under")])] }
+
+def «TheWidthOf» : Alg :=
+  { id := n%"TheWidthOf",
+    clause := n%"text-preparation-algorithm",
+    params := [{ name := n%"inlineBox" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"inlineBox") n%"width")] }
+
+def «TheLeftEdgeOf» : Alg :=
+  { id := n%"TheLeftEdgeOf",
+    clause := n%"text-preparation-algorithm",
+    params := [{ name := n%"inlineBox" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"inlineBox") n%"left")] }
+
+def «TheRightEdgeOf» : Alg :=
+  { id := n%"TheRightEdgeOf",
+    clause := n%"text-preparation-algorithm",
+    params := [{ name := n%"inlineBox" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.prim .add [.field (.var n%"inlineBox") n%"left", .field (.var n%"inlineBox") n%"width"])] }
+
+def «TheBaselineOf» : Alg :=
+  { id := n%"TheBaselineOf",
+    clause := n%"text-preparation-algorithm",
+    params := [{ name := n%"inlineBox" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [.return_ 0x01 (.call n%"ItemAt" [.field (.var n%"inlineBox") n%"baselines", .var n%"name"])] }
+
+def «TheAscentMetricOf» : Alg :=
+  { id := n%"TheAscentMetricOf",
+    clause := n%"drawing-text-to-the-bitmap",
+    params := [{ name := n%"inlineBox" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"inlineBox") n%"ascent")] }
+
+def «TheDescentMetricOf» : Alg :=
+  { id := n%"TheDescentMetricOf",
+    clause := n%"drawing-text-to-the-bitmap",
+    params := [{ name := n%"inlineBox" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.var n%"inlineBox") n%"descent")] }
+
+def «TheGlyphShapesOf» : Alg :=
+  { id := n%"TheGlyphShapesOf",
+    clause := n%"text-preparation-algorithm",
+    params := [{ name := n%"inlineBox" }, { name := n%"anchorPoint" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"MovedShapes"
+            [
+              .field (.var n%"inlineBox") n%"glyphs",
+              .prim .sub [.lit (.math 0 1), .field (.var n%"anchorPoint") n%"x"],
+              .prim .sub [.lit (.math 0 1), .field (.var n%"anchorPoint") n%"y"]])] }
+
+def «MovedShapes» : Alg :=
+  { id := n%"MovedShapes",
+    clause := n%"dom-context-2d-filltext",
+    params := [{ name := n%"glyphs" }, { name := n%"x" }, { name := n%"y" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"TransformedGlyphs"
+            [
+              .var n%"glyphs",
+              .call n%"Matrix2D"
+                [
+                  .lit (.math 1 1),
+                  .lit (.math 0 1),
+                  .lit (.math 0 1),
+                  .lit (.math 1 1),
+                  .var n%"x",
+                  .var n%"y"]])] }
+
+def «TransformedGlyphs» : Alg :=
+  { id := n%"TransformedGlyphs",
+    clause := n%"dom-context-2d-filltext",
+    params := [{ name := n%"glyphs" }, { name := n%"matrix" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"transformed" (.list []),
+        .forEach 0x02 n%"glyph" (.var n%"glyphs")
+          [
+            .act 0x0200 .append
+              [
+                .record n%"glyph shape" [n%"path", n%"origin", n%"narrowing"]
+                  [
+                    .call n%"TransformedPath" [.field (.var n%"glyph") n%"path", .var n%"matrix"],
+                    .call n%"TransformedPoint"
+                      [
+                        .call n%"ItemAt" [.field (.var n%"glyph") n%"origin", .lit (.math 0 1)],
+                        .call n%"ItemAt" [.field (.var n%"glyph") n%"origin", .lit (.math 1 1)],
+                        .var n%"matrix"],
+                    .field (.var n%"glyph") n%"narrowing"],
+                .var n%"transformed"]],
+        .return_ 0x03 (.var n%"transformed")] }
+
+def «TracedShapes» : Alg :=
+  { id := n%"TracedShapes",
+    clause := n%"dom-context-2d-stroketext",
+    params := [{ name := n%"glyphs" }, { name := n%"context" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"traced" (.list []),
+        .forEach 0x02 n%"glyph" (.var n%"glyphs")
+          [
+            .let_ 0x0201 n%"wide"
+              (.call n%"TransformedPath"
+                [
+                  .field (.var n%"glyph") n%"path",
+                  .call n%"Matrix2D"
+                    [
+                      .prim .div [.lit (.math 1 1), .field (.var n%"glyph") n%"narrowing"],
+                      .lit (.math 0 1),
+                      .lit (.math 0 1),
+                      .lit (.math 1 1),
+                      .lit (.math 0 1),
+                      .lit (.math 0 1)]]),
+            .let_ 0x0202 n%"path"
+              (.call n%"TransformedPath"
+                [
+                  .call n%"TraceAPath" [.var n%"wide", .var n%"context"],
+                  .call n%"Matrix2D"
+                    [
+                      .field (.var n%"glyph") n%"narrowing",
+                      .lit (.math 0 1),
+                      .lit (.math 0 1),
+                      .lit (.math 1 1),
+                      .lit (.math 0 1),
+                      .lit (.math 0 1)]]),
+            .act 0x0203 .append
+              [
+                .record n%"glyph shape" [n%"path", n%"origin", n%"narrowing"]
+                  [
+                    .var n%"path",
+                    .field (.var n%"glyph") n%"origin",
+                    .field (.var n%"glyph") n%"narrowing"],
+                .var n%"traced"]],
+        .return_ 0x03 (.var n%"traced")] }
+
+def «PaintTheShapesOfGlyphs» : Alg :=
+  { id := n%"PaintTheShapesOfGlyphs",
+    clause := n%"dom-context-2d-filltext",
+    params := [{ name := n%"context" }, { name := n%"glyphs" }, { name := n%"style" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"HasNoItems" [.var n%"glyphs"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x02 n%"painted" (.call n%"TheStyleToPaintWith" [.var n%"context", .var n%"style"]),
+        .let_ 0x03 n%"transformed"
+          (.call n%"TransformedGlyphs"
+            [.var n%"glyphs", .field (.var n%"context") n%"current transformation matrix"]),
+        .let_ 0x04 n%"isFiltered" (.lit (.bool false)),
+        .if_ 0x05
+          (.and
+            [
+              .not (.is (.field (.var n%"context") n%"current filter") (.lit (.string u%"none"))),
+              .is
+                (.call n%"AreTheExternalFiltersLoaded"
+                  [
+                    .field (.var n%"context") n%"current filter",
+                    .call n%"TheFontStyleSourceObjectOf" [.var n%"context"]]) (.lit (.bool true))])
+          [.set 0x0500 (.var n%"isFiltered") (.lit (.bool true))] [],
+        .note 0x06,
+        .if_ 0x07
+          (.and
+            [
+              .is (.var n%"isFiltered") (.lit (.bool false)),
+              .is
+                (.call n%"LeavesAloneWhatIsOutsideOfAShape"
+                  [.field (.var n%"context") n%"current compositing and blending operator"])
+                (.lit (.bool false))])
+          [
+            .perform 0x0701
+              (.call n%"PaintAShapeOrImage"
+                [
+                  .var n%"context",
+                  .record n%"shape" [n%"path", n%"fill rule", n%"style"]
+                    [
+                      .call n%"TheGlyphsAsOnePath" [.var n%"transformed"],
+                      .lit (.string u%"nonzero"),
+                      .var n%"painted"]]),
+            .return_ 0x0702 (.lit (.enum n%"unused"))] [],
+        .let_ 0x08 n%"images" (.list []),
+        .forEach 0x09 n%"glyph" (.var n%"transformed")
+          [
+            .act 0x0900 .append
+              [
+                .call n%"TheImageOfAShape"
+                  [
+                    .var n%"context",
+                    .record n%"shape" [n%"path", n%"fill rule", n%"style"]
+                      [
+                        .field (.var n%"glyph") n%"path",
+                        .lit (.string u%"nonzero"),
+                        .var n%"painted"]],
+                .var n%"images"]],
+        .if_ 0x0A (.is (.var n%"isFiltered") (.lit (.bool true)))
+          [
+            .set 0x0A00 (.var n%"images")
+              (.list
+                [
+                  .call n%"TheResultOfTheFilter"
+                    [
+                      .var n%"context",
+                      .call n%"TheImagesOverEachOther" [.var n%"context", .var n%"images"]]])] [],
+        .if_ 0x0B (.is (.call n%"AreShadowsDrawn" [.var n%"context"]) (.lit (.bool true)))
+          [
+            .forEach 0x0B01 n%"image" (.var n%"images")
+              [
+                .perform 0x0B0100
+                  (.call n%"CompositeWithinTheClippingRegion"
+                    [
+                      .call n%"TheShadowOf"
+                        [
+                          .var n%"image",
+                          .field (.var n%"context") n%"shadow color",
+                          .field (.var n%"context") n%"shadowOffsetX",
+                          .field (.var n%"context") n%"shadowOffsetY",
+                          .field (.var n%"context") n%"shadowBlur"],
+                      .var n%"context"])]] [],
+        .forEach 0x0C n%"image" (.var n%"images")
+          [
+            .perform 0x0C00
+              (.call n%"CompositeWithinTheClippingRegion" [.var n%"image", .var n%"context"])],
+        .return_ 0x0D (.lit (.enum n%"unused"))] }
+
+def «TheImageOfAShape» : Alg :=
+  { id := n%"TheImageOfAShape",
+    clause := n%"dom-context-2d-filltext",
+    params := [{ name := n%"context" }, { name := n%"shape" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"image" (.call n%"TheShapeOnABitmap" [.var n%"context", .var n%"shape"]),
+        .perform 0x02
+          (.call n%"MultiplyTheAlphaComponent"
+            [.var n%"image", .field (.var n%"context") n%"global alpha"]),
+        .return_ 0x03 (.var n%"image")] }
+
+def «TheGlyphsAsOnePath» : Alg :=
+  { id := n%"TheGlyphsAsOnePath",
+    clause := n%"dom-context-2d-filltext",
+    params := [{ name := n%"glyphs" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"path" (.call n%"NewPath" []),
+        .forEach 0x02 n%"glyph" (.var n%"glyphs")
+          [
+            .forEach 0x0201 n%"subpath" (.field (.field (.var n%"glyph") n%"path") n%"subpaths")
+              [.act 0x020100 .append [.var n%"subpath", .field (.var n%"path") n%"subpaths"]]],
+        .return_ 0x03 (.var n%"path")] }
+
+def «LeavesAloneWhatIsOutsideOfAShape» : Alg :=
+  { id := n%"LeavesAloneWhatIsOutsideOfAShape",
+    clause := n%"dom-context-2d-filltext",
+    params := [{ name := n%"operator" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"operator")
+            [
+              .lit (.string u%"source-in"),
+              .lit (.string u%"source-out"),
+              .lit (.string u%"destination-in"),
+              .lit (.string u%"destination-atop"),
+              .lit (.string u%"copy"),
+              .lit (.string u%"clear")]) [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02 (.lit (.bool true))] }
+
+def «TheStartOfTheText» : Alg :=
+  { id := n%"TheStartOfTheText",
+    clause := n%"drawing-text-to-the-bitmap",
+    params := [{ name := n%"inlineBox" }, { name := n%"physicalAlignment" }, { name := n%"baseline" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"x" (.lit (.math 0 1)),
+        .if_ 0x02 (.is (.var n%"physicalAlignment") (.lit (.enum n%"right")))
+          [
+            .set 0x0200 (.var n%"x")
+              (.prim .sub [.lit (.math 0 1), .field (.var n%"inlineBox") n%"width"])] [],
+        .if_ 0x03 (.is (.var n%"physicalAlignment") (.lit (.enum n%"center")))
+          [
+            .set 0x0300 (.var n%"x")
+              (.prim .sub
+                [
+                  .lit (.math 0 1),
+                  .prim .div [.field (.var n%"inlineBox") n%"width", .lit (.math 2 1)]])] [],
+        .return_ 0x04
+          (.list
+            [
+              .var n%"x",
+              .prim .sub
+                [
+                  .call n%"TheBaselineOf" [.var n%"inlineBox", .lit (.string u%"alphabetic")],
+                  .var n%"baseline"]])] }
+
+def «TheBoundingRectangleOf» : Alg :=
+  { id := n%"TheBoundingRectangleOf",
+    clause := n%"drawing-text-to-the-bitmap",
+    params := [{ name := n%"glyphs" }, { name := n%"start" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"points" (.list []),
+        .forEach 0x02 n%"glyph" (.var n%"glyphs")
+          [
+            .set 0x0200 (.var n%"points")
+              (.prim .listConcat
+                [.var n%"points", .call n%"ThePointsOfAPath" [.field (.var n%"glyph") n%"path"]])],
+        .note 0x03,
+        .if_ 0x04
+          (.and
+            [
+              .is (.call n%"HasNoItems" [.var n%"points"]) (.lit (.bool true)),
+              .is (.call n%"HasNoItems" [.var n%"glyphs"]) (.lit (.bool true))])
+          [.set 0x0400 (.var n%"points") (.list [.var n%"start"])] [],
+        .if_ 0x05 (.is (.call n%"HasNoItems" [.var n%"points"]) (.lit (.bool true)))
+          [
+            .set 0x0500 (.var n%"points")
+              (.list [.field (.prim .last [.var n%"glyphs"]) n%"origin"])] [],
+        .return_ 0x06 (.call n%"TheBoxAroundPoints" [.var n%"points"])] }
+
+def «WithSpacesForASCIIWhitespace» : Alg :=
+  { id := n%"WithSpacesForASCIIWhitespace",
+    clause := n%"text-preparation-algorithm",
+    params := [{ name := n%"text" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"points" (.list []),
+        .forEach 0x02 n%"c" (.call n%"StringToCodePoints" [.var n%"text"])
+          [
+            .if_ 0x0201 (.is (.call n%"IsASCIIWhitespace" [.var n%"c"]) (.lit (.bool true)))
+              [.act 0x020100 .append [.lit (.codePoint 0x0020), .var n%"points"]]
+              [.act 0x020100 .append [.var n%"c", .var n%"points"]]],
+        .return_ 0x03 (.call n%"CodePointsToString" [.var n%"points"])] }
 
 def «TheTopOfTheEmBoxOf» : Alg :=
   { id := n%"TheTopOfTheEmBoxOf",
@@ -3689,6 +4152,42 @@ def «TheInlineBoxOf» : Alg :=
               .var n%"language",
               .var n%"properties",
               .call n%"TheFontFacesToDrawWith" [.var n%"target"]])] }
+
+def «TheInlineBoxNoWiderThan» : Alg :=
+  { id := n%"TheInlineBoxNoWiderThan",
+    clause := n%"text-preparation-algorithm",
+    params := [
+      { name := n%"maxWidth" },
+      { name := n%"text" },
+      { name := n%"language" },
+      { name := n%"direction" },
+      { name := n%"font" },
+      { name := n%"target" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .let_ 0x02 n%"box"
+          (.call n%"TheInlineBoxOf"
+            [.var n%"text", .var n%"language", .var n%"direction", .var n%"font", .var n%"target"]),
+        .let_ 0x03 n%"scale" (.prim .div [.var n%"maxWidth", .field (.var n%"box") n%"width"]),
+        .set 0x04 (.field (.var n%"box") n%"glyphs")
+          (.call n%"TransformedGlyphs"
+            [
+              .field (.var n%"box") n%"glyphs",
+              .call n%"Matrix2D"
+                [
+                  .var n%"scale",
+                  .lit (.math 0 1),
+                  .lit (.math 0 1),
+                  .lit (.math 1 1),
+                  .prim .mul
+                    [.field (.var n%"box") n%"left", .prim .sub [.lit (.math 1 1), .var n%"scale"]],
+                  .lit (.math 0 1)]]),
+        .forEach 0x05 n%"glyph" (.field (.var n%"box") n%"glyphs")
+          [.set 0x0500 (.field (.var n%"glyph") n%"narrowing") (.var n%"scale")],
+        .set 0x06 (.field (.var n%"box") n%"width") (.var n%"maxWidth"),
+        .return_ 0x07 (.var n%"box")] }
 
 def «TheDefaultImageOf» : Alg :=
   { id := n%"TheDefaultImageOf",

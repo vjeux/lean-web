@@ -189,7 +189,7 @@ correction svg-remove-item
     if thisObject.[[reflected attribute]] is present then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
     return item
 
-# No engine has a point on a path without one, rendered or not (docs/open-points.md).
+# No engine has a point on a path without data, rendered or not: all three throw, and the text throws only for an element that isn't rendered (docs/spec-issues/svg-point-of-an-empty-path.md).
 correction svg-point-of-an-empty-path
   in __svg__SVGGeometryElement__getPointAtLength SVGGeometryElement.getPointAtLength
   step 1

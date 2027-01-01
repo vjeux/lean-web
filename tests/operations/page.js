@@ -1,6 +1,6 @@
 // What a browser runs the scripts with: the same functions as `lean-web-operations` gives them, and one answer for all cases, a line each: script, name, what it shows. A case that only our steps are asked
 // has its name there, and no answer.
-const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,animation").split(",");
+const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil").split(",");
 let cases = [];
 globalThis.test = (name, body) => cases.push([name, body]);
 globalThis.internal = (name) => cases.push([name, null]);
@@ -62,6 +62,8 @@ globalThis.later = async (steps, read) => { const said = []; for (const step of 
 globalThis.style = (element, name) => getComputedStyle(element).getPropertyValue(name);
 (async () => {
   const lines = [];
+  // What is written in Ahem needs it beside this page: it is `resources/fonts/ahem.ttf` of Skia.
+  if (files.includes("text")) document.fonts.add(await new FontFace("Ahem", "url(ahem.ttf)").load());
   for (const file of files) {
     cases = [];
     const source = await (await fetch(`${file}.js`)).text();

@@ -1,0 +1,372 @@
+[measure X]
+= 20 0 20 16 4 16 4  (chromium, firefox)
+= 19.999984741210938 0 19.999984741210938 16 4 16 4  (webkit)
+[measure the em box of X]
+=    (chromium)
+= 16 4  (firefox, webkit)
+[measure the baselines of X]
+= 12.800000190734863 0 -4  (chromium)
+= 12 0 -4  (firefox)
+= 16 0 -4  (webkit)
+[measure XX]
+= 40 0 40 16 4 16 4  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875 16 4 16 4  (webkit)
+[measure the em box of XX]
+=    (chromium)
+= 16 4  (firefox, webkit)
+[measure the baselines of XX]
+= 12.800000190734863 0 -4  (chromium)
+= 12 0 -4  (firefox)
+= 16 0 -4  (webkit)
+[measure p]
+= 20 0 20 0 4 16 4  (chromium, firefox)
+= 19.999984741210938 0 19.999984741210938 0 4 16 4  (webkit)
+[measure the em box of p]
+=    (chromium)
+= 16 4  (firefox, webkit)
+[measure the baselines of p]
+= 12.800000190734863 0 -4  (chromium)
+= 12 0 -4  (firefox)
+= 16 0 -4  (webkit)
+[measure É]
+= 20 0 20 16 0 16 4  (chromium, firefox)
+= 19.999984741210938 0 19.999984741210938 16 0 16 4  (webkit)
+[measure the em box of É]
+=    (chromium)
+= 16 4  (firefox, webkit)
+[measure the baselines of É]
+= 12.800000190734863 0 -4  (chromium)
+= 12 0 -4  (firefox)
+= 16 0 -4  (webkit)
+[measure Xp]
+= 40 0 40 16 4 16 4  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875 16 4 16 4  (webkit)
+[measure the em box of Xp]
+=    (chromium)
+= 16 4  (firefox, webkit)
+[measure the baselines of Xp]
+= 12.800000190734863 0 -4  (chromium)
+= 12 0 -4  (firefox)
+= 16 0 -4  (webkit)
+[measure Ép]
+= 40 0 40 16 4 16 4  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875 16 4 16 4  (webkit)
+[measure the em box of Ép]
+=    (chromium)
+= 16 4  (firefox, webkit)
+[measure the baselines of Ép]
+= 12.800000190734863 0 -4  (chromium)
+= 12 0 -4  (firefox)
+= 16 0 -4  (webkit)
+[measure nothing]
+= 0*3
+[measure a space]
+= 20 0*2  (chromium, firefox)
+= 19.999984741210938 0 19.999984741210938  (webkit)
+[measure two spaces]
+= 40 -20 20  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875  (webkit)
+[measure a space in front]
+= 40 -20 40  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875  (webkit)
+[measure a space behind]
+= 40 0 20  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875  (webkit)
+[measure spaces between]
+= 80 0 80  (chromium, firefox)
+= 79.99993896484375 0 79.99993896484375  (webkit)
+[measure a tab, a line feed, a form feed and a return]
+= 180 0 180  (chromium, firefox)
+= 179.99986267089844 0 179.99986267089844  (webkit)
+[measure with textAlign left and direction ltr]
+= 40 0 40  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875  (webkit)
+[measure with textAlign right and direction ltr]
+= 40*2 0  (chromium, firefox)
+= 39.999969482421875*2 0  (webkit)
+[measure with textAlign center and direction ltr]
+= 40 20*2  (chromium, firefox)
+= 39.999969482421875 19.999984741210938*2  (webkit)
+[measure with textAlign start and direction ltr]
+= 40 0 40  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875  (webkit)
+[measure with textAlign end and direction ltr]
+= 40*2 0  (chromium, firefox)
+= 39.999969482421875*2 0  (webkit)
+[measure with textAlign left and direction rtl]
+= 40 0 40  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875  (webkit)
+[measure with textAlign right and direction rtl]
+= 40*2 0  (chromium, firefox)
+= 39.999969482421875*2 0  (webkit)
+[measure with textAlign center and direction rtl]
+= 40 20*2  (chromium, firefox)
+= 39.999969482421875 19.999984741210938*2  (webkit)
+[measure with textAlign start and direction rtl]
+= 40*2 0  (chromium, firefox)
+= 39.999969482421875*2 0  (webkit)
+[measure with textAlign end and direction rtl]
+= 40 0 40  (chromium, firefox)
+= 39.999969482421875 0 39.999969482421875  (webkit)
+[measure a space with textAlign left]
+= 20 0*4 16 4  (chromium, firefox)
+= 19.999984741210938 0 19.999984741210938 0*2 16 4  (webkit)
+[measure a space with textAlign right]
+= 20*2 -20 0*2 16 4  (chromium, firefox)
+= 19.999984741210938*2 0*3 16 4  (webkit)
+[measure a space with textAlign center]
+= 20 10 -10 0*2 16 4  (chromium, firefox)
+= 19.999984741210938 9.999992370605469*2 0*2 16 4  (webkit)
+[measure the text with textBaseline top]
+= 0 20 0 20
+[measure the em box with textBaseline top]
+=    (chromium)
+= 0 20  (firefox, webkit)
+[measure the baselines with textBaseline top]
+= -3.1999998092651367 -16 -20  (chromium)
+= -4 -16 -20  (firefox)
+= 0 -16 -20  (webkit)
+[measure the text with textBaseline hanging]
+= 3.1999998092651367 16.799999237060547 3.1999998092651367 16.799999237060547  (chromium)
+= 4 16 4 16  (firefox)
+= 0 20 0 20  (webkit)
+[measure the em box with textBaseline hanging]
+=    (chromium)
+= 4 16  (firefox)
+= 0 20  (webkit)
+[measure the baselines with textBaseline hanging]
+= 0 -12.800000190734863 -16.799999237060547  (chromium)
+= 0 -12 -16  (firefox)
+= 0 -16 -20  (webkit)
+[measure the text with textBaseline middle]
+= 10*4
+[measure the em box with textBaseline middle]
+=    (chromium)
+= 10*2  (firefox, webkit)
+[measure the baselines with textBaseline middle]
+= 6.800000190734863 -6 -10  (chromium)
+= 6 -6 -10  (firefox)
+= 10 -6 -10  (webkit)
+[measure the text with textBaseline alphabetic]
+= 16 4 16 4
+[measure the em box with textBaseline alphabetic]
+=    (chromium)
+= 16 4  (firefox, webkit)
+[measure the baselines with textBaseline alphabetic]
+= 12.800000190734863 0 -4  (chromium)
+= 12 0 -4  (firefox)
+= 16 0 -4  (webkit)
+[measure the text with textBaseline ideographic]
+= 20 0 20 0
+[measure the em box with textBaseline ideographic]
+=    (chromium)
+= 20 0  (firefox, webkit)
+[measure the baselines with textBaseline ideographic]
+= 16.799999237060547 4 0  (chromium)
+= 16 4 0  (firefox)
+= 20 4 0  (webkit)
+[measure the text with textBaseline bottom]
+= 20 0 20 0
+[measure the em box with textBaseline bottom]
+=    (chromium)
+= 20 0  (firefox, webkit)
+[measure the baselines with textBaseline bottom]
+= 16.799999237060547 4 0  (chromium)
+= 16 4 0  (firefox)
+= 20 4 0  (webkit)
+[measure with letterSpacing]
+= 69  (chromium, firefox)
+= 68.99995422363281  (webkit)
+[measure with a letterSpacing below 0]
+= 45  (chromium, firefox)
+= 44.99995422363281  (webkit)
+[measure with wordSpacing]
+= 67  (chromium, firefox)
+= 66.99995422363281  (webkit)
+[measure with both spacings]
+= 70  (chromium, firefox)
+= 69.99995422363281  (webkit)
+[measure with letterSpacing in em]
+= 90  (chromium, firefox)
+= 89.99995422363281  (webkit)
+[a matrix doesn't change what is measured]
+= 20 0 20 16 4 16 4  (chromium, firefox)
+= 19.999984741210938 0 19.999984741210938 16 4 16 4  (webkit)
+[TextMetrics is no constructor, and its members only say]
+= TypeError [object TextMetrics] true false  (chromium)
+= TypeError [object TextMetrics] true*2  (firefox, webkit)
+[fillText]
+= - 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255*5 -*8
+[fillText of characters that are half]
+= 0,0,0,255*5 -*6 0,0,0,255*5 -*6 0,0,0,255*5 -*6 0,0,0,255*5 -*11 0,0,0,255*5 -
+[fillText between two pixels of a row]
+= -*2 0,0,0,255*5  (chromium)
+= - 0,0,0,128 0,0,0,255*4 0,0,0,128  (firefox)
+= - 0,0,0,255*6  (webkit)
+[fillText between two pixels of a column]
+= -*2 0,0,0,255*5
+[fillText of a glyph that is no whole pixels high]
+= -*5 0,0,0,255*4 - 0,0,0,255*4 - 0,0,0,255*4 - 0,0,0,255*4 -*6
+[fillText of a large glyph between two pixels]
+= - 0,0,0,128 0,0,0,255  (chromium, firefox)
+= -*2 0,0,0,255  (webkit)
+[fillText with textAlign left]
+= -*6 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -
+[fillText with textAlign right]
+= - 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*6
+[fillText with textAlign center]
+= -*3 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*4
+[fillText with textAlign start]
+= -*6 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -
+[fillText with textAlign end]
+= - 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*7 0,0,0,255*5 -*6
+[fillText from right to left]
+= 0,0,0,255*5 - 255,0,0,255*5 0,0,0,255*5 - 255,0,0,255*5 0,0,0,255*5 - 255,0,0,255*5 0,0,0,255*5 - 255,0,0,255*5 0,0,0,255*5 - 255,0,0,255*5
+[fillText with textBaseline top]
+= -*30 0,0,0,255*25 -*5
+[fillText with textBaseline middle]
+= -*15 0,0,0,255*25 -*20
+[fillText with textBaseline alphabetic]
+= -*10 0,0,0,255*25 -*25
+[fillText with textBaseline bottom]
+= -*5 0,0,0,255*25 -*30
+[fillText with a space]
+= 0,0,0,255*5 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*5
+[fillText with letterSpacing]
+= 0,0,0,255*5 -*2 0,0,0,255*5 -*3 0,0,0,255*5 -*2 0,0,0,255*5 -*3 0,0,0,255*5 -*2 0,0,0,255*5 -*3 0,0,0,255*5 -*2 0,0,0,255*5 -*3 0,0,0,255*5 -*2 0,0,0,255*5 -*3
+[fillText with letterSpacing from the right]
+= - 0,0,0,255*5 -*2 0,0,0,255*5 -*3 0,0,0,255*5 -*2 0,0,0,255*5 -*3 0,0,0,255*5 -*2 0,0,0,255*5 -*3 0,0,0,255*5 -*2 0,0,0,255*5 -*3 0,0,0,255*5 -*2 0,0,0,255*5 -*2
+[fillText of 10 pixels, no wider than 6]
+= 0,0,0,255*6 -*7 0,0,0,255*6 -*7 0,0,0,255*6 -*7 0,0,0,255*6 -*7 0,0,0,255*6 -*7
+[fillText of 10 pixels, no wider than 10]
+= 0,0,0,255*10 -*3 0,0,0,255*10 -*3 0,0,0,255*10 -*3 0,0,0,255*10 -*3 0,0,0,255*10 -*3
+[fillText of 10 pixels, no wider than 12]
+= 0,0,0,255*10 -*3 0,0,0,255*10 -*3 0,0,0,255*10 -*3 0,0,0,255*10 -*3 0,0,0,255*10 -*3
+[fillText with letterSpacing, half as wide]
+= 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*5 - 0,0,0,255*5 -*4 0,0,0,255*5 - 0,0,0,255*5 -*4
+[fillText with much letterSpacing, half as wide]
+= 0,0,0,255*5 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*10 -*5 0,0,0,255*5
+[fillText that is centered and too wide]
+= -*4 0,0,0,255*4 -*8 0,0,0,255*4 -*8 0,0,0,255*4 -*8 0,0,0,255*4 -*8 0,0,0,255*4 -*4
+[fillText no wider than 0]
+= -*30
+[fillText no wider than -1]
+= -*30
+[fillText no wider than NaN]
+= -*30
+[fillText no wider than Infinity]
+= -*30
+[fillText at no number]
+= -*25
+[fillText in a matrix]
+= -*18 0,0,0,255*5 -*5 0,0,0,255*5 -*2 0,0,0,255*5 -*5 0,0,0,255*5 -*2 0,0,0,255*5 -*5 0,0,0,255*5 -*2 0,0,0,255*5 -*5 0,0,0,255*5 -*2 0,0,0,255*5 -*5 0,0,0,255*5 -*2 0,0,0,255*5 -*5 0,0,0,255*5 -*2 0,0,0,255*5 -*5 0,0,0,255*5 -*2 0,0,0,255*5 -*5 0,0,0,255*5 -*2 0,0,0,255*5 -*5 0,0,0,255*5 -*2 0,0,0,255*5 -*5 0,0,0,255*5 -*18
+[fillText turned by a right angle]
+= -*8 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255 -*6 0,0,0,255 -*6 0,0,0,255 -*6 0,0,0,255 -*6 0,0,0,255 -*12
+[fillText in red, half as strong]
+= 255,0,0,128*25
+[fillText leaves the path alone]
+= 255,0,0,255 - 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255*5 -*2 0,0,0,255*5
+[fillText in a clip]
+= -*6 0,0,0,255*2 -*3 0,0,0,255*2 -*3 0,0,0,255*2 -*3 0,0,0,255*2 -*2
+[fillText with a shadow]
+= 0,0,0,255*5 -*3 0,0,0,255*5 0,255,0,255*2 - 0,0,0,255*5 0,255,0,255*2 - 0,0,0,255*5 0,255,0,255*2 - 0,0,0,255*5 0,255,0,255*2 -*3 0,255,0,255*5 -*9
+[fillText over itself]
+= 0,0,0,128*3 0,0,0,192*2 0,0,0,128*6 0,0,0,192*2 0,0,0,128*6 0,0,0,192*2 0,0,0,128*6 0,0,0,192*2 0,0,0,128*6 0,0,0,192*2 0,0,0,128*3
+[fillText whose shadow is to the left]
+= 0,255,0,255*2 0,0,0,255*10 - 0,255,0,255*2 0,0,0,255*10 - 0,255,0,255*2 0,0,0,255*10 - 0,255,0,255*2 0,0,0,255*10 - 0,255,0,255*2 0,0,0,255*10 -*14
+[fillText over itself with lighter]
+= 100,114,128,255*3 200,164,128,255*2 100,114,128,255*3 0,128,255,128
+[fillText over itself with xor]
+= 100,114,129,127*3 149,106,64,128*2 100,114,129,127*3 0,128,255,128  (chromium)
+= 100,114,129,127*3 149,108,64,128*2 100,114,129,127*3 0,128,255,128  (firefox, webkit)
+[fillText over itself with multiply]
+= 66,92,85,192*3 79,68,36,224*2 66,92,85,192*3 0,128,255,128  (chromium)
+= 67,93,85,191*3 80,70,37,223*2 67,93,85,191*3 0,128,255,128  (firefox, webkit)
+[fillText over itself with destination-over]
+= 66,118,170,192*3 85,115,146,224*2 66,118,170,192*3 0,128,255,128
+[fillText over itself with destination-out]
+= 0,128,255,64*3 0,128,255,32*2 0,128,255,64*3 0,128,255,128
+[fillText over itself with source-atop]
+= 100,114,128,128*3 149,106,64,128*2 100,114,128,128*3 0,128,255,128  (chromium)
+= 100,114,128,128*3 149,108,64,128*2 100,114,128,128*3 0,128,255,128  (firefox, webkit)
+[fillText over itself with source-in]
+= 199,100,0,64*3 199,101,0,96*2 199,100,0,64*3 -  (chromium)
+= 199,100,0,64*8 -  (firefox, webkit)
+[fillText over itself with source-out]
+= 199,100,0,64*3 199,98,0,96*2 199,100,0,64*3 -  (chromium)
+= 199,100,0,64*8 -  (firefox, webkit)
+[fillText over itself with destination-in]
+= 0,128,255,64*3 0,128,255,96*2 0,128,255,64*3 -  (chromium)
+= 0,128,255,64*8 -  (firefox, webkit)
+[fillText over itself with destination-atop]
+= 100,114,128,128*3 100,114,128,192*2 100,114,128,128*3 -  (chromium)
+= 100,114,128,128*8 -  (firefox, webkit)
+[fillText over itself with copy]
+= 199,100,0,128*8 -
+[fillText over itself with a shadow]
+= - 0,255,0,128*3 0,109,0,224*2 0,85,0,192 0,36,0,224*2 0,0,0,128*3 -
+[fillText over itself with a filter]
+= 255,255,255,128*3 255,255,255,192*2 255,255,255,128*3 -  (chromium, firefox)
+= 0,0,0,128*3 0,0,0,192*2 0,0,0,128*3 -  (webkit)
+[fillText in a gradient and a pattern]
+= - 255,0,0,255*5 0,0,255,255*5 -*2 255,0,0,255*5 0,0,255,255*5 -*2 255,0,0,255 0,0,0,255*5 0,0,255,255*4 -*2 255,0,0,255*5 0,0,255,255*5 -*2 255,0,0,255 0,0,0,255*5 0,0,255,255*4 -*13
+[fillText with copy]
+= 0,0,255,255*5 -*5 0,0,255,255*8 -*5 0,0,255,255*8 -*5 0,0,255,255*8 -*5 0,0,255,255*8 -*5 0,0,255,255*3
+[strokeText over itself]
+= -*15 0,0,0,128*5 0,0,0,192*2 0,0,0,128*5 -*2 0,0,0,128*5 0,0,0,192*2 0,0,0,128*5 -*2 0,0,0,128*2 -*3 0,0,0,192*2 -*3 0,0,0,128*2 -*2 0,0,0,128*2 -*3 0,0,0,192*2 -*3 0,0,0,128*2 -*2 0,0,0,128*2 -*3 0,0,0,192*2 -*3 0,0,0,128*2 -*2 0,0,0,128*5 0,0,0,192*2 0,0,0,128*5 -*2 0,0,0,128*5 0,0,0,192*2 0,0,0,128*5 -*15
+[strokeText]
+= -*10 0,0,0,255*7 -*2 0,0,0,255*7 -*2 0,0,0,255*2 -*3 0,0,0,255*2 -*2 0,0,0,255*2 -*3 0,0,0,255*2 -*2 0,0,0,255*2 -*3 0,0,0,255*2 -*2 0,0,0,255*7 -*2 0,0,0,255*7 -*10
+[strokeText in blue, with a wide line]
+= -*28 0,0,255,255*9 -*4 0,0,255,255*9 -*4 0,0,255,255*9 -*4 0,0,255,255*9 -*4 0,0,255,255*4 - 0,0,255,255*4 -*4 0,0,255,255*9 -*4 0,0,255,255*9 -*4 0,0,255,255*9 -*4 0,0,255,255*9 -*28
+[strokeText of two characters]
+= -*15 0,0,0,255*12 -*2 0,0,0,255*12 -*2 0,0,0,255*2 -*3 0,0,0,255*2 -*3 0,0,0,255*2 -*2 0,0,0,255*2 -*3 0,0,0,255*2 -*3 0,0,0,255*2 -*2 0,0,0,255*7 -*3 0,0,0,255*2 -*2 0,0,0,255*12 -*7 0,0,0,255*7 -*15
+[strokeText that is made half as wide]
+= -*2 0,0,0,255*7 -*7 0,0,0,255*7 -*7 0,0,0,255*7 -*7 0,0,0,255*7 -*7 0,0,0,255*2 -*3 0,0,0,255*2 -*7 0,0,0,255*2 -*3 0,0,0,255*2 -*7 0,0,0,255*2 -*3 0,0,0,255*2 -*7 0,0,0,255*2 -*3 0,0,0,255*2 -*7 0,0,0,255*2 -*3 0,0,0,255*2 -*7 0,0,0,255*2 -*3 0,0,0,255*2 -*7 0,0,0,255*7 -*7 0,0,0,255*7 -*7 0,0,0,255*7 -*7 0,0,0,255*7 -*5
+[strokeText with dashes]
+= -*11 0,0,0,255*5 -*4 0,0,0,255*5 -*31 0,0,0,255*5 -*4 0,0,0,255*5 -*11
+[strokeText with dashes that is made half as wide]
+= -*3 0,0,0,255*3 -*11 0,0,0,255*3 -*11 0,0,0,255*3 - 0,0,0,255*2 -*8 0,0,0,255*3 - 0,0,0,255*2 -*12 0,0,0,255*2 -*12 0,0,0,255*2 -*7 0,0,0,255*2 -*3 0,0,0,255*2 -*7 0,0,0,255*2 -*3 0,0,0,255*2 -*7 0,0,0,255*2 -*12 0,0,0,255*2 -*12 0,0,0,255*2 - 0,0,0,255*3 -*8 0,0,0,255*2 - 0,0,0,255*3 -*11 0,0,0,255*3 -*11 0,0,0,255*3 -*6
+[fillText in a gradient that is made half as wide]
+= -*7 0,0,255,255*10 -*3  (chromium)
+= -*7 255,0,0,255 0,0,255,255*9 -*3  (firefox)
+= -*7 255,0,0,255*5 0,0,255,255*5 -*3  (webkit)
+[fillText of nothing with source-in]
+= -*4  (chromium, webkit)
+= 0,0,255,255*4  (firefox)
+[fillText of nothing with copy]
+= -*4  (chromium, webkit)
+= 0,0,255,255*4  (firefox)
+[fillText of a space with source-in]
+= -*4
+[fillText of a space with copy]
+= -*4
+[fillText of nothing that may be seen with source-in]
+= 0,0,255,255*4
+[fillText of nothing that may be seen with copy]
+= 0,0,255,255*4
+[fillText that is made half as wide, with a shadow]
+= 0,0,0,255*10 -*4 0,255,0,255*10 -*6
+[textAlign]
+= start | end | end | end | center
+[textBaseline]
+= alphabetic | top | top | top | ideographic
+[direction]
+= inherit | rtl | rtl | inherit | ltr
+[fontKerning]
+= auto | none | none | normal
+[fontStretch]
+= normal | condensed | condensed | ultra-expanded
+[fontVariantCaps]
+= normal | small-caps | small-caps | unicase
+[textRendering]
+= auto | optimizeSpeed | optimizeSpeed | geometricPrecision
+[letterSpacing]
+= 0px | 3px | 3px | 3px | -2px | -2px  (chromium)
+= 0px | 3px | 3px | 3px | -2px | 0  (firefox)
+= 0px | 3px | 3px | 3px | -2px | 0px  (webkit)
+[wordSpacing]
+= 0px | 3px | 3px | 1.5px
+[lang]
+= inherit | en |  | not a language | inherit
+[the attributes of text are kept with the state]
+= right | 0px | 10px sans-serif | start | 10px sans-serif

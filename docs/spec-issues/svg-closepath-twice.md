@@ -26,7 +26,7 @@ No square for the second `z` in Chromium 159, Firefox 162 and WebKit 27.2, on De
 
 ## What the transcription does
 
-A stroke leaves out a subpath that is nothing but a second `z`: `TheSubpathsToStroke` in `spec-data/svg2/20261006/shapes.notation`. The path keeps it.
+A stroke leaves out a subpath that is nothing but a second `z`: `WithoutSecondClosepaths` in `spec-data/svg2/20261006/shapes.notation`. The path keeps it.
 
 ## Known elsewhere
 

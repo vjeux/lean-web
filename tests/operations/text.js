@@ -1,0 +1,72 @@
+// The text of HTML's canvas, in Ahem: every character is a square as large as the font, 4/5 of it above the baseline. `p` has only what is below it, `É` what is above it, and a space nothing.
+const pixels = (context, width, height) => { const data = context.getImageData(0, 0, width, height).data; const out = []; for (let i = 0; i < data.length; i += 4) out.push([data[i], data[i + 1], data[i + 2], data[i + 3]].join(",")); return out.join(" "); };
+const canvas = (width, height, body) => () => { const context = new OffscreenCanvas(width, height).getContext("2d"); context.font = "5px Ahem"; const said = body(context); return (said === undefined ? "" : `${said} `) + pixels(context, width, height); };
+const throwing = (body) => { try { return String(body()); } catch (e) { return e.name; } };
+const names = ["width", "actualBoundingBoxLeft", "actualBoundingBoxRight", "actualBoundingBoxAscent", "actualBoundingBoxDescent", "fontBoundingBoxAscent", "fontBoundingBoxDescent", "emHeightAscent", "emHeightDescent", "hangingBaseline", "alphabeticBaseline", "ideographicBaseline"];
+const measured = (text, set = () => {}, of = names) => () => { const context = new OffscreenCanvas(1, 1).getContext("2d"); context.font = "20px Ahem"; set(context); const metrics = context.measureText(text); return of.map((name) => metrics[name]).join(" "); };
+const [across, ink, font, em, lines] = [names.slice(0, 3), names.slice(3, 5), names.slice(5, 7), names.slice(7, 9), names.slice(9)];
+
+for (const text of ["X", "XX", "p", "É", "Xp", "Ép"]) { test(`measure ${text}`, measured(text, undefined, [...across, ...ink, ...font])); test(`measure the em box of ${text}`, measured(text, undefined, em)); test(`measure the baselines of ${text}`, measured(text, undefined, lines)); }
+for (const [name, text] of [["nothing", ""], ["a space", " "], ["two spaces", "  "], ["a space in front", " X"], ["a space behind", "X "], ["spaces between", "X  X"], ["a tab, a line feed, a form feed and a return", "X\tX\nX\fX\rX"]]) test(`measure ${name}`, measured(text, undefined, across));
+for (const direction of ["ltr", "rtl"]) for (const align of ["left", "right", "center", "start", "end"]) test(`measure with textAlign ${align} and direction ${direction}`, measured("Xp", (c) => { c.textAlign = align; c.direction = direction; }, across));
+for (const align of ["left", "right", "center"]) test(`measure a space with textAlign ${align}`, measured(" ", (c) => { c.textAlign = align; }, [...across, ...ink, ...font]));
+for (const baseline of ["top", "hanging", "middle", "alphabetic", "ideographic", "bottom"]) for (const [name, of] of [["the text", [...ink, ...font]], ["the em box", em], ["the baselines", lines]]) test(`measure ${name} with textBaseline ${baseline}`, measured("X", (c) => { c.textBaseline = baseline; }, of));
+for (const [name, set] of [["letterSpacing", (c) => { c.letterSpacing = "3px"; }], ["a letterSpacing below 0", (c) => { c.letterSpacing = "-5px"; }], ["wordSpacing", (c) => { c.wordSpacing = "7px"; }], ["both spacings", (c) => { c.letterSpacing = "2px"; c.wordSpacing = "4px"; }], ["letterSpacing in em", (c) => { c.letterSpacing = ".5em"; }]]) test(`measure with ${name}`, measured("X X", set, ["width"]));
+test("a matrix doesn't change what is measured", measured("X", (c) => { c.scale(3, 2); }, [...across, ...ink, ...font]));
+test("TextMetrics is no constructor, and its members only say", () => { const metrics = new OffscreenCanvas(1, 1).getContext("2d").measureText(""); const before = metrics.width; metrics.width = 7; return [throwing(() => new TextMetrics()), Object.prototype.toString.call(metrics), metrics.width === before, names.every((name) => name in metrics)].join(" "); });
+
+test("fillText", canvas(7, 6, (c) => { c.fillText("X", 1, 4); }));
+test("fillText of characters that are half", canvas(11, 5, (c) => { c.fillText("Ép", 0, 4); }));
+test("fillText between two pixels of a row", canvas(7, 1, (c) => { c.fillText("X", 1.5, 1); }));
+test("fillText between two pixels of a column", canvas(1, 7, (c) => { c.fillText("X", 0, 5.5); }));
+test("fillText of a glyph that is no whole pixels high", canvas(5, 6, (c) => { c.font = "4px Ahem"; c.fillText("X", 0, 4); }));
+test("fillText of a large glyph between two pixels", canvas(3, 1, (c) => { c.font = "400px Ahem"; c.fillText("X", 1.5, 1); }));
+for (const align of ["left", "right", "center", "start", "end"]) test(`fillText with textAlign ${align}`, canvas(12, 5, (c) => { c.textAlign = align; c.fillText("X", align === "center" ? 5.5 : 6, 4); }));
+test("fillText from right to left", canvas(11, 5, (c) => { c.direction = "rtl"; c.fillText("X", 5, 4); c.textAlign = "left"; c.fillStyle = "red"; c.fillText("X", 6, 4); }));
+for (const baseline of ["top", "middle", "alphabetic", "bottom"]) test(`fillText with textBaseline ${baseline}`, canvas(5, 12, (c) => { c.textBaseline = baseline; c.fillText("X", 0, baseline === "middle" ? 5.5 : 6); }));
+test("fillText with a space", canvas(15, 5, (c) => { c.fillText("X X", 0, 4); }));
+test("fillText with letterSpacing", canvas(15, 5, (c) => { c.letterSpacing = "2px"; c.fillText("XX", 0, 4); }));
+test("fillText with letterSpacing from the right", canvas(15, 5, (c) => { c.letterSpacing = "2px"; c.textAlign = "right"; c.fillText("XX", 15, 4); }));
+for (const width of [6, 10, 12]) test(`fillText of 10 pixels, no wider than ${width}`, canvas(13, 5, (c) => { c.fillText("XX", 0, 4, width); }));
+test("fillText with letterSpacing, half as wide", canvas(15, 10, (c) => { c.font = "10px Ahem"; c.letterSpacing = "2px"; c.fillText("XX", 0, 8, 12); }));
+test("fillText with much letterSpacing, half as wide", canvas(15, 10, (c) => { c.font = "10px Ahem"; c.letterSpacing = "10px"; c.fillText("XX", 0, 8, 20); }));
+test("fillText that is centered and too wide", canvas(12, 5, (c) => { c.textAlign = "center"; c.fillText("XX", 6, 4, 4); }));
+for (const width of [0, -1, NaN, Infinity]) test(`fillText no wider than ${width}`, canvas(6, 5, (c) => { c.fillText("X", 0, 4, width); }));
+test("fillText at no number", canvas(5, 5, (c) => { c.fillText("X", NaN, 4); c.fillText("X", 0, Infinity); c.fillText("X", -Infinity, 4); }));
+test("fillText in a matrix", canvas(17, 12, (c) => { c.translate(1, 1); c.scale(1, 2); c.fillText("X X", 0, 4); }));
+test("fillText turned by a right angle", canvas(7, 12, (c) => { c.translate(1, 1); c.rotate(Math.PI / 2); c.fillText("Xp", 0, -1); }));
+test("fillText in red, half as strong", canvas(5, 5, (c) => { c.fillStyle = "red"; c.globalAlpha = .5; c.fillText("X", 0, 4); }));
+test("fillText leaves the path alone", canvas(7, 5, (c) => { c.rect(0, 0, 1, 1); c.fillText("X", 2, 4); c.fillStyle = "red"; c.fill(); }));
+test("fillText in a clip", canvas(5, 5, (c) => { c.rect(1, 1, 2, 9); c.clip(); c.fillText("X", 0, 4); }));
+test("fillText with a shadow", canvas(8, 7, (c) => { c.shadowColor = "lime"; c.shadowOffsetX = 2; c.shadowOffsetY = 1; c.fillText("X", 0, 4); }));
+test("fillText over itself", canvas(8, 5, (c) => { c.letterSpacing = "-2px"; c.globalAlpha = .5; c.fillText("XX", 0, 4); }));
+test("fillText whose shadow is to the left", canvas(13, 6, (c) => { c.shadowColor = "lime"; c.shadowOffsetX = -2; c.fillText("XX", 2, 4); }));
+for (const how of ["lighter", "xor", "multiply", "destination-over", "destination-out", "source-atop", "source-in", "source-out", "destination-in", "destination-atop", "copy"]) test(`fillText over itself with ${how}`, canvas(9, 1, (c) => { c.fillStyle = "rgb(0 128 255 / .5)"; c.fillRect(0, 0, 9, 1); c.fillStyle = "rgb(200 100 0)"; c.letterSpacing = "-2px"; c.globalAlpha = .5; c.globalCompositeOperation = how; c.fillText("XX", 0, 1); }));
+test("fillText over itself with a shadow", canvas(13, 1, (c) => { c.globalAlpha = .5; c.letterSpacing = "-2px"; c.shadowColor = "lime"; c.shadowOffsetX = -3; c.fillText("XX", 4, 1); }));
+test("fillText over itself with a filter", canvas(9, 1, (c) => { c.globalAlpha = .5; c.letterSpacing = "-2px"; c.filter = "invert(1)"; c.fillText("XX", 0, 1); }));
+test("fillText in a gradient and a pattern", canvas(12, 6, (c) => { const g = c.createLinearGradient(0, 0, 12, 0); g.addColorStop(.5, "red"); g.addColorStop(.5, "blue"); c.fillStyle = g; c.fillText("XX", 1, 4); const o = new OffscreenCanvas(1, 2); o.getContext("2d").fillRect(0, 0, 1, 1); c.fillStyle = c.createPattern(o, "repeat"); c.fillText("X", 2, 5); }));
+test("fillText with copy", canvas(13, 5, (c) => { c.fillStyle = "red"; c.fillRect(0, 0, 13, 5); c.globalCompositeOperation = "copy"; c.fillStyle = "blue"; c.fillText("X X", 0, 4); }));
+test("strokeText over itself", canvas(14, 9, (c) => { c.globalAlpha = .5; c.lineWidth = 2; c.strokeText("XX", 2, 6); }));
+test("strokeText", canvas(9, 9, (c) => { c.lineWidth = 2; c.strokeText("X", 2, 6); }));
+test("strokeText in blue, with a wide line", canvas(13, 13, (c) => { c.strokeStyle = "blue"; c.lineWidth = 4; c.strokeText("X", 4, 8); }));
+test("strokeText of two characters", canvas(14, 9, (c) => { c.lineWidth = 2; c.strokeText("ÉX", 2, 6); }));
+test("strokeText that is made half as wide", canvas(14, 14, (c) => { c.font = "10px Ahem"; c.lineWidth = 4; c.strokeText("X", 3, 10, 5); }));
+test("strokeText with dashes", canvas(9, 9, (c) => { c.lineWidth = 2; c.setLineDash([5]); c.strokeText("X", 2, 6); }));
+test("strokeText with dashes that is made half as wide", canvas(14, 14, (c) => { c.font = "10px Ahem"; c.lineWidth = 4; c.setLineDash([6, 4]); c.strokeText("X", 3, 10, 5); }));
+test("fillText in a gradient that is made half as wide", canvas(20, 1, (c) => { c.font = "10px Ahem"; const g = c.createLinearGradient(0, 0, 20, 0); g.addColorStop(.5, "red"); g.addColorStop(.5, "blue"); c.fillStyle = g; c.fillText("XX", 7, 1, 10); }));
+for (const [name, text, width] of [["nothing", ""], ["a space", " "], ["nothing that may be seen", "X", 0]]) for (const how of ["source-in", "copy"]) test(`fillText of ${name} with ${how}`, canvas(4, 1, (c) => { c.fillStyle = "blue"; c.fillRect(0, 0, 4, 1); c.globalCompositeOperation = how; if (width === undefined) c.fillText(text, 0, 1); else c.fillText(text, 0, 1, width); }));
+test("fillText that is made half as wide, with a shadow", canvas(30, 1, (c) => { c.font = "10px Ahem"; c.shadowColor = "lime"; c.shadowOffsetX = 14; c.fillText("XX", 0, 1, 10); }));
+
+// The attributes that say how text is made.
+const kept = (name, values) => () => { const context = new OffscreenCanvas(1, 1).getContext("2d"); const out = [context[name]]; for (const value of values) { context[name] = value; out.push(context[name]); } return out.join(" | "); };
+test("textAlign", kept("textAlign", ["end", "END", "middle", "center"]));
+test("textBaseline", kept("textBaseline", ["top", "Top", "baseline", "ideographic"]));
+test("direction", kept("direction", ["rtl", "auto", "inherit", "ltr"]));
+test("fontKerning", kept("fontKerning", ["none", "sometimes", "normal"]));
+test("fontStretch", kept("fontStretch", ["condensed", "110%", "ultra-expanded"]));
+test("fontVariantCaps", kept("fontVariantCaps", ["small-caps", "caps", "unicase"]));
+test("textRendering", kept("textRendering", ["optimizeSpeed", "optimizespeed", "geometricPrecision"]));
+test("letterSpacing", kept("letterSpacing", ["3px", "4", "x", "-2px", "0"]));
+test("wordSpacing", kept("wordSpacing", ["3px", "10%", "1.5px"]));
+test("lang", kept("lang", ["en", "", "not a language", "inherit"]));
+test("the attributes of text are kept with the state", () => { const c = new OffscreenCanvas(1, 1).getContext("2d"); c.textAlign = "right"; c.save(); c.textAlign = "left"; c.letterSpacing = "2px"; c.font = "7px Ahem"; c.restore(); const said = [c.textAlign, c.letterSpacing, c.font]; c.reset(); return [...said, c.textAlign, c.font].join(" | "); });

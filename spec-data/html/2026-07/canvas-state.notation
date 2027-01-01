@@ -892,27 +892,103 @@ helper drawing-rectangles-to-the-bitmap: “Paint the specified rectangular area
 
 # Measuring text.
 
+helper dom-textmetrics-width: the numbers of a `TextMetrics`, which `measureText` gives it
+
+  fields TextMetrics
+    [[width]]: mathematical value default 0
+    [[actualBoundingBoxLeft]]: mathematical value default 0
+    [[actualBoundingBoxRight]]: mathematical value default 0
+    [[fontBoundingBoxAscent]]: mathematical value default 0
+    [[fontBoundingBoxDescent]]: mathematical value default 0
+    [[actualBoundingBoxAscent]]: mathematical value default 0
+    [[actualBoundingBoxDescent]]: mathematical value default 0
+    [[emHeightAscent]]: mathematical value default 0
+    [[emHeightDescent]]: mathematical value default 0
+    [[hangingBaseline]]: mathematical value default 0
+    [[alphabeticBaseline]]: mathematical value default 0
+    [[ideographicBaseline]]: mathematical value default 0
+
 prose dom-context-2d-measuretext: The `measureText`(_text_) method steps are to run the text preparation algorithm, passing it _text_ and the object implementing the `CanvasText` interface, and then using the returned inline box return a new `TextMetrics` object with members behaving as described in the following list:
 
   operation CanvasText.measureText(thisObject, text)
     let (glyphs, physicalAlignment, inlineBox) = TheTextPreparationAlgorithm(text, thisObject)
     let metrics = NewObject(TheInterface("TextMetrics"))
     let baseline = TheLineOfTheTextBaseline(inlineBox, thisObject.[[textBaseline]])
-    let box = TheBoundingRectangleOf(glyphs)
+    let box = TheBoundingRectangleOf(glyphs, TheStartOfTheText(inlineBox, physicalAlignment, baseline))
     note "The origin of the glyphs is the anchor point: the alignment point on the baseline."
     set metrics.[[width]] = TheWidthOf(inlineBox)
-    set metrics.[[actualBoundingBoxLeft]] = 0 - box.[[left]]
-    set metrics.[[actualBoundingBoxRight]] = box.[[right]]
+    set metrics.[[actualBoundingBoxLeft]] = 0 - box.[[x]]
+    set metrics.[[actualBoundingBoxRight]] = box.[[x]] + box.[[width]]
     set metrics.[[fontBoundingBoxAscent]] = baseline - TheAscentMetricOf(inlineBox)
     set metrics.[[fontBoundingBoxDescent]] = TheDescentMetricOf(inlineBox) - baseline
-    set metrics.[[actualBoundingBoxAscent]] = 0 - box.[[top]]
-    set metrics.[[actualBoundingBoxDescent]] = box.[[bottom]]
+    set metrics.[[actualBoundingBoxAscent]] = 0 - box.[[y]]
+    set metrics.[[actualBoundingBoxDescent]] = box.[[y]] + box.[[height]]
     set metrics.[[emHeightAscent]] = baseline - TheBaselineOf(inlineBox, "em-over")
     set metrics.[[emHeightDescent]] = TheBaselineOf(inlineBox, "em-under") - baseline
     set metrics.[[hangingBaseline]] = baseline - TheBaselineOf(inlineBox, "hanging")
     set metrics.[[alphabeticBaseline]] = baseline - TheBaselineOf(inlineBox, "alphabetic")
     set metrics.[[ideographicBaseline]] = baseline - TheBaselineOf(inlineBox, "ideographic-under")
     return metrics
+
+prose dom-textmetrics-width: `width` attribute
+
+  operation get TextMetrics.width(thisObject)
+    return thisObject.[[width]]
+
+prose dom-textmetrics-actualboundingboxleft: `actualBoundingBoxLeft` attribute
+
+  operation get TextMetrics.actualBoundingBoxLeft(thisObject)
+    return thisObject.[[actualBoundingBoxLeft]]
+
+prose dom-textmetrics-actualboundingboxright: `actualBoundingBoxRight` attribute
+
+  operation get TextMetrics.actualBoundingBoxRight(thisObject)
+    return thisObject.[[actualBoundingBoxRight]]
+
+prose dom-textmetrics-fontboundingboxascent: `fontBoundingBoxAscent` attribute
+
+  operation get TextMetrics.fontBoundingBoxAscent(thisObject)
+    return thisObject.[[fontBoundingBoxAscent]]
+
+prose dom-textmetrics-fontboundingboxdescent: `fontBoundingBoxDescent` attribute
+
+  operation get TextMetrics.fontBoundingBoxDescent(thisObject)
+    return thisObject.[[fontBoundingBoxDescent]]
+
+prose dom-textmetrics-actualboundingboxascent: `actualBoundingBoxAscent` attribute
+
+  operation get TextMetrics.actualBoundingBoxAscent(thisObject)
+    return thisObject.[[actualBoundingBoxAscent]]
+
+prose dom-textmetrics-actualboundingboxdescent: `actualBoundingBoxDescent` attribute
+
+  operation get TextMetrics.actualBoundingBoxDescent(thisObject)
+    return thisObject.[[actualBoundingBoxDescent]]
+
+prose dom-textmetrics-emheightascent: `emHeightAscent` attribute
+
+  operation get TextMetrics.emHeightAscent(thisObject)
+    return thisObject.[[emHeightAscent]]
+
+prose dom-textmetrics-emheightdescent: `emHeightDescent` attribute
+
+  operation get TextMetrics.emHeightDescent(thisObject)
+    return thisObject.[[emHeightDescent]]
+
+prose dom-textmetrics-hangingbaseline: `hangingBaseline` attribute
+
+  operation get TextMetrics.hangingBaseline(thisObject)
+    return thisObject.[[hangingBaseline]]
+
+prose dom-textmetrics-alphabeticbaseline: `alphabeticBaseline` attribute
+
+  operation get TextMetrics.alphabeticBaseline(thisObject)
+    return thisObject.[[alphabeticBaseline]]
+
+prose dom-textmetrics-ideographicbaseline: `ideographicBaseline` attribute
+
+  operation get TextMetrics.ideographicBaseline(thisObject)
+    return thisObject.[[ideographicBaseline]]
 
 helper text-styles: “The keywords map to these alignment points as follows”: the line of a value of `textBaseline`, as a height in the inline box, which grows downwards
 
@@ -923,6 +999,134 @@ helper text-styles: “The keywords map to these alignment points as follows”:
     if value is "alphabetic" then return TheBaselineOf(inlineBox, "alphabetic")
     if value is "ideographic" then return TheBaselineOf(inlineBox, "ideographic-under")
     return TheBaselineOf(inlineBox, "em-under")
+
+# An inline box, which CSS makes, is inline box { [[left]], [[width]], [[ascent]], [[descent]], [[baselines]], [[glyphs]] }: its left edge and its width, the ascent and the descent of its first available font, as heights in the
+# line, its baselines by their names, and its glyphs from left to right. A glyph shape is glyph shape { [[path]], [[origin]], [[narrowing]] }: a path, the point on the alphabetic baseline where the glyph begins, and the factor by
+# which it was made less wide, 1 for most. Lengths are CSS pixels, heights grow downwards, and all of them are in the coordinates of the line.
+
+helper text-preparation-algorithm: “the hypothetical width of the inline box”
+
+  operation TheWidthOf(inlineBox)
+    return inlineBox.[[width]]
+
+helper text-preparation-algorithm: “the left edge of the inline box”
+
+  operation TheLeftEdgeOf(inlineBox)
+    return inlineBox.[[left]]
+
+helper text-preparation-algorithm: “the right edge of the inline box”
+
+  operation TheRightEdgeOf(inlineBox)
+    return inlineBox.[[left]] + inlineBox.[[width]]
+
+helper text-preparation-algorithm: “the … baseline of the first available font of the inline box”, by its name in CSS Inline Layout
+
+  operation TheBaselineOf(inlineBox, name)
+    return inlineBox.[[baselines]][name]
+
+helper drawing-text-to-the-bitmap: “the ascent metric of the first available font”
+
+  operation TheAscentMetricOf(inlineBox)
+    return inlineBox.[[ascent]]
+
+helper drawing-text-to-the-bitmap: “the descent metric of the first available font”
+
+  operation TheDescentMetricOf(inlineBox)
+    return inlineBox.[[descent]]
+
+helper text-preparation-algorithm: “an array constructed by iterating over each glyph in the inline box from left to right (if any), adding to the array, for each glyph, the shape of the glyph as it is in the inline box, positioned on a coordinate space using CSS pixels with its origin at the _anchorPoint_”
+
+  operation TheGlyphShapesOf(inlineBox, anchorPoint)
+    return MovedShapes(inlineBox.[[glyphs]], 0 - anchorPoint.[[x]], 0 - anchorPoint.[[y]])
+
+helper dom-context-2d-filltext: “Move all the shapes in _glyphs_ to the right by _x_ CSS pixels and down by _y_ CSS pixels.”
+
+  operation MovedShapes(glyphs, x, y)
+    return TransformedGlyphs(glyphs, Matrix2D(1, 0, 0, 1, x, y))
+
+helper dom-context-2d-filltext: the shapes of glyphs “as transformed by” a matrix
+
+  operation TransformedGlyphs(glyphs, matrix)
+    let transformed = « »
+    for each glyph in glyphs do #append(glyph shape { [[path]]: TransformedPath(glyph.[[path]], matrix), [[origin]]: TransformedPoint(glyph.[[origin]][0], glyph.[[origin]][1], matrix), [[narrowing]]: glyph.[[narrowing]] }, transformed)
+    return transformed
+
+helper dom-context-2d-stroketext: “the result of tracing the shapes using the object implementing the `CanvasText` interface for the line styles”
+
+  operation TracedShapes(glyphs, context)
+    let traced = « »
+    for each glyph in glyphs
+      note "The line of a glyph that was made less wide is made less wide with it: docs/spec-issues/canvas-stroke-of-a-text-with-a-width.md."
+      let wide = TransformedPath(glyph.[[path]], Matrix2D(1 / glyph.[[narrowing]], 0, 0, 1, 0, 0))
+      let path = TransformedPath(TraceAPath(wide, context), Matrix2D(glyph.[[narrowing]], 0, 0, 1, 0, 0))
+      #append(glyph shape { [[path]]: path, [[origin]]: glyph.[[origin]], [[narrowing]]: glyph.[[narrowing]] }, traced)
+    return traced
+
+helper dom-context-2d-filltext: “Paint the shapes given in _glyphs_, as transformed by the current transformation matrix, with each CSS pixel in the coordinate space of _glyphs_ mapped to one coordinate space unit.”
+
+  operation PaintTheShapesOfGlyphs(context, glyphs, style)
+    if #isEmpty(glyphs) then return ~unused~
+    let painted = TheStyleToPaintWith(context, style)
+    let transformed = TransformedGlyphs(glyphs, context.[[current transformation matrix]])
+    let isFiltered = false
+    if context.[[current filter]] is not "none" and AreTheExternalFiltersLoaded(context.[[current filter]], TheFontStyleSourceObjectOf(context)) is true then set isFiltered = true
+    note "The text does not say whether the glyphs are one shape or several: docs/open-points.md."
+    if isFiltered is false and LeavesAloneWhatIsOutsideOfAShape(context.[[current compositing and blending operator]]) is false then
+      perform PaintAShapeOrImage(context, shape { [[path]]: TheGlyphsAsOnePath(transformed), [[fill rule]]: "nonzero", [[style]]: painted })
+      return ~unused~
+    let images = « »
+    for each glyph in transformed do #append(TheImageOfAShape(context, shape { [[path]]: glyph.[[path]], [[fill rule]]: "nonzero", [[style]]: painted }), images)
+    if isFiltered is true then set images = « TheResultOfTheFilter(context, TheImagesOverEachOther(context, images)) »
+    if AreShadowsDrawn(context) is true then
+      for each image in images do perform CompositeWithinTheClippingRegion(TheShadowOf(image, context.[[shadow color]], context.[[shadowOffsetX]], context.[[shadowOffsetY]], context.[[shadowBlur]]), context)
+    for each image in images do perform CompositeWithinTheClippingRegion(image, context)
+
+helper dom-context-2d-filltext: the image _A_ of the drawing model for a shape, with “global alpha” in it
+
+  operation TheImageOfAShape(context, shape)
+    let image = TheShapeOnABitmap(context, shape)
+    perform MultiplyTheAlphaComponent(image, context.[[global alpha]])
+    return image
+
+helper dom-context-2d-filltext: the shapes of several glyphs in one path
+
+  operation TheGlyphsAsOnePath(glyphs)
+    let path = NewPath()
+    for each glyph in glyphs
+      for each subpath in glyph.[[path]].[[subpaths]] do #append(subpath, path.[[subpaths]])
+    return path
+
+helper dom-context-2d-filltext: whether an operator changes only the pixels that a shape covers
+
+  operation LeavesAloneWhatIsOutsideOfAShape(operator)
+    if operator is one of ("source-in", "source-out", "destination-in", "destination-atop", "copy", "clear") then return false
+    return true
+
+helper drawing-text-to-the-bitmap: where the alphabetic baseline of a text begins, from its alignment point
+
+  operation TheStartOfTheText(inlineBox, physicalAlignment, baseline)
+    let x = 0
+    if physicalAlignment is ~right~ then set x = 0 - inlineBox.[[width]]
+    if physicalAlignment is ~center~ then set x = 0 - inlineBox.[[width]] / 2
+    return « x, TheBaselineOf(inlineBox, "alphabetic") - baseline »
+
+helper drawing-text-to-the-bitmap: “the bounding rectangle of the given text”: of all its shapes
+
+  operation TheBoundingRectangleOf(glyphs, start)
+    let points = « »
+    for each glyph in glyphs do set points = #listConcat(points, ThePointsOfAPath(glyph.[[path]]))
+    note "A text without any shape has a rectangle without a size where its last character begins: docs/open-points.md."
+    if #isEmpty(points) and #isEmpty(glyphs) then set points = « start »
+    if #isEmpty(points) then set points = « #last(glyphs).[[origin]] »
+    return TheBoxAroundPoints(points)
+
+helper text-preparation-algorithm: “Replace all ASCII whitespace in _text_ with U+0020 SPACE characters.”
+
+  operation WithSpacesForASCIIWhitespace(text)
+    let points = « »
+    for each c in StringToCodePoints(text)
+      if IsASCIIWhitespace(c) is true then #append(<U+0020 SPACE>, points) else #append(c, points)
+    return CodePointsToString(points)
 
 helper text-preparation-algorithm: “the top of the em box of the first available font of the inline box”
 
@@ -1443,6 +1647,17 @@ helper text-preparation-algorithm: “a hypothetical infinitely-wide CSS line bo
   operation TheInlineBoxOf(text, language, direction, font, target)
     let properties = MapOf(« "direction", direction », « "font", font », « "font-kerning", target.[[fontKerning]] », « "font-stretch", target.[[fontStretch]] », « "font-variant-caps", target.[[fontVariantCaps]] », « "letter-spacing", target.[[letter spacing]] », « "text-rendering", target.[[textRendering]] », « "white-space", "pre" », « "word-spacing", target.[[word spacing]] »)
     return TheInlineBoxInAnInfinitelyWideLineBox(text, language, properties, TheFontFacesToDrawWith(target))
+
+helper text-preparation-algorithm: “change _font_ to have a more condensed font (if one is available or if a reasonably readable one can be synthesized by applying a horizontal scale factor to the font) or a smaller font, and return to the previous step”
+
+  operation TheInlineBoxNoWiderThan(maxWidth, text, language, direction, font, target)
+    note "The factor is for all that the box has, its spaces too: docs/open-points.md."
+    let box = TheInlineBoxOf(text, language, direction, font, target)
+    let scale = maxWidth / box.[[width]]
+    set box.[[glyphs]] = TransformedGlyphs(box.[[glyphs]], Matrix2D(scale, 0, 0, 1, box.[[left]] * (1 - scale), 0))
+    for each glyph in box.[[glyphs]] do set glyph.[[narrowing]] = scale
+    set box.[[width]] = maxWidth
+    return box
 
 prose image-sources-for-2d-rendering-contexts: Specifically, when a `CanvasImageSource` object represents an animated image in an `HTMLOrSVGImageElement`, the user agent must use the default image of the animation (the one that the format defines is to be used when animation is not supported or is disabled), or, if there is no such image, the first frame of the animation, when rendering the image for `CanvasRenderingContext2D` APIs.
 
