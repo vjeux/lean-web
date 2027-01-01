@@ -106,7 +106,8 @@ def ofRenditions (place : Place) (system : System) (monitors : List Monitor) (ti
     let clip ← (one.clip.mapM (clip? place ·) : Except Fault _)
     let clip := clip.join
     let span := (clip.map (·.span timeline)).getD {}
-    return .obj [("plays", .str one.name), ("clip", orNull (ofClip place · timeline document) clip),
+    let called ← ((one.clip.mapM (clipName? place ·)).map Option.join : Except Fault _)
+    return .obj [("plays", .str one.name), ("clip", orNull (ofClip place · timeline document) clip), ("called", orNull .str called),
       ("how", orNull (ofPlayback · span times size area) (Playback.read? place one.parameters)),
       ("screen", orNull (ofScreen · area monitors) (Screen.read? place one.screen system.language))]
 
@@ -134,10 +135,8 @@ def ofAction (file : File) (place : Place) (system : System) (monitors : List Mo
     (size : Rat × Rat) (area : Rectangle) : Action → Option Json
   | .sound sound .. => some (.obj [("sound", ofSound place sound)])
   | .movie (.inl identifier) _ entries =>
-    let annotation := (place.follow (.reference identifier.1 identifier.2)).entries
-    let part (key : String) : Dictionary := (((place.find? annotation key).map place.follow).map Object.entries).getD []
-    -- What the action says comes before the annotation's own activation (12.6.4.10).
-    some (.obj [("movie", ofMovie place (part "Movie") (entries ++ part "A") scale)])
+    let (movie, activation) := movieParts place (place.follow (.reference identifier.1 identifier.2)).entries entries
+    some (.obj [("movie", ofMovie place movie activation scale)])
   | .rendition (some rendition) _ _ _ =>
     some (.obj [("rendition", orStop id (ofRenditions place system monitors timeline file.baseUri? times size area [rendition]))])
   | _ => none

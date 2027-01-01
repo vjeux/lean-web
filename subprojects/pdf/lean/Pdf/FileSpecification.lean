@@ -159,6 +159,12 @@ def mediaType? (file : EmbeddedFile) (place : Place) : Option String :=
   | some (.name name) => some name
   | _ => none
 
+/-- What a file system of Mac OS has of it beside its bytes (table 45, 0xe5d0d59e; table 45a): its type, who made it, and its resource fork,
+each as it stands there. -/
+def macOs (file : EmbeddedFile) (place : Place) : Dictionary :=
+  let parameters := ((Gen.EmbeddedFile.get place file.entries Gen.EmbeddedFile.Params).map Object.entries).getD []
+  ((Gen.EmbeddedFileParameters.get place parameters Gen.EmbeddedFileParameters.Mac).map Object.entries).getD []
+
 /-- Whether its content is the one that its checksum was made of (table 45, 0xc3add28d; table 44, 0xca5f4ab9); nothing where it has none. -/
 def isWhole? (file : EmbeddedFile) (place : Place) (contents : ByteArray) : Option Bool := do
   let parameters := ((Gen.EmbeddedFile.get place file.entries Gen.EmbeddedFile.Params).map Object.entries).getD []
@@ -199,6 +205,8 @@ structure Extension where
   level : Int
   /-- Where one can read about it (7.12.6: 0x4e6fcaa1; table 49, 0x4cea79b6). -/
   url : Option String := none
+  /-- What else the developer says of this level (table 49, 0xb56a1b65). -/
+  revision : Option String := none
 deriving DecidableEq, Repr
 
 /-- The extensions that the catalog says (0xdb35e80a, 0x3d2b44f6): of each developer one, or an array of them (7.5.2, 0x44ccd9e6; table 29,
@@ -213,9 +221,10 @@ def File.extensions (file : File) : List Extension :=
     each.filterMap fun entries => do
       let version ← (Gen.DeveloperExtensions.get place entries Gen.DeveloperExtensions.BaseVersion).bind File.place.later?
       let .integer level ← Gen.DeveloperExtensions.get place entries Gen.DeveloperExtensions.ExtensionLevel | none
-      let url := match Gen.DeveloperExtensions.get place entries Gen.DeveloperExtensions.URL with
+      let text (entry : Entry) : Option String := match Gen.DeveloperExtensions.get place entries entry with
         | some (.string bytes) => some (textOf bytes)
         | _ => none
-      return { developer, version, level, url }
+      return { developer, version, level, url := text Gen.DeveloperExtensions.URL
+               revision := text Gen.DeveloperExtensions.ExtensionRevision }
 
 end Pdf

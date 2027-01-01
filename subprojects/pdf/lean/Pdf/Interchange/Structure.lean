@@ -199,6 +199,16 @@ def Tree.spaceOf (tree : Tree) (identifier : Option (Nat × Nat)) : Space := mat
     | some "http://www.w3.org/1998/Math/MathML" => .math
     | name => .other (name.getD "")
 
+/-- The file that says what is in a namespace, if it names one (table 356, 0xc2ea9e42): a schema, for whoever checks elements of a type that
+is none of the standard ones. -/
+def Tree.schema? (tree : Tree) (identifier : Nat × Nat) : Option FileSpecification :=
+  (Gen.Namespace.get tree.place ((tree.place.objects[identifier]?.map Object.entries).getD []) Gen.Namespace.Schema).bind
+    tree.place.fileSpecification?
+
+/-- What an element is called, for people (table 355, 0xc1408298). -/
+def Tree.title? (tree : Tree) (element : Element) : Option String :=
+  textOf? (Gen.StructureElement.get tree.place element.entries Gen.StructureElement.T)
+
 /-- `H` with a number from 1 on, without zeros before it (table 366, 0xa8ba6079). -/
 def headingLevel? (type : String) : Option Nat := match type.toList with
   | 'H' :: first :: rest =>
@@ -323,6 +333,16 @@ def kidProblems (type : String) (kids : List String) : List String :=
     ++ (if kids.count "Title" > 1 then ["Title"] else [])
     ++ (if type == "LI" && kids.contains "L" then ["L"] else [])
 
+/-- Whether a link leads to one goal only, as it has to where several annotations are in it (issue #133: 0x7524c46c, 0x06a31037,
+0xf7c9f069; 14.8.4.7.2): all of them have the same action, destination and action of Web Capture. No other link is in it. -/
+def Tree.isOneLink (tree : Tree) (link : Element) : Bool :=
+  let goal (entries : Dictionary) : List (Option Object) :=
+    ["A", "Dest", "PA"].map fun key => (tree.place.find? entries key).map tree.place.follow
+  let goals := link.items.filterMap fun
+    | (.object _ identifier, _) => (tree.place.objects[identifier]?).map (goal ·.entries)
+    | _ => none
+  !link.kids.any (fun | .inl kid => (tree.role kid).1 == "Link" | .inr _ => false) && goals.all fun own => some own == goals.head?
+
 /-- All elements of a tree that are not where they can be, or whose namespace is none of those that the root lists (table 354, 0x96a22134),
 each with what is wrong. -/
 def Tree.problems (tree : Tree) : List (Element × List String) :=
@@ -338,7 +358,8 @@ def Tree.problems (tree : Tree) : List (Element × List String) :=
     let wrong := kids.eraseDups.filter fun kid => (tree.role element).2 == .newer && !canHave own outer kid (kids.count kid) isGrouping
     let unknown := if tree.isTagged && !isStandard (tree.role element).2 own then [own] else []
     let space := if element.namespace'.all listed.contains then [] else ["NS"]
-    let all := unknown ++ wrong ++ kidProblems own plain ++ space
+    let link := if own != "Link" || tree.isOneLink element then [] else ["Link"]
+    let all := (unknown ++ wrong ++ kidProblems own plain ++ space ++ link).eraseDups
     if all.isEmpty then none else some (element, all)
 
 /-! ## Attributes (14.7.6) -/

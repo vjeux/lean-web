@@ -51,7 +51,8 @@ def ofChange : Change → Json
 
 /-- What was used once to verify a signature, by how many there are of each kind. -/
 def ofData (data : ValidationData) : Json :=
-  .arr ([data.certificates, data.lists, data.answers].map fun all => .num all.length)
+  .arr (([data.certificates, data.lists, data.answers].map fun all => .num all.length) ++ [orNull ofDate data.made,
+    orNull (fun bytes => .num bytes.size) data.stamp])
 
 def ofWish {α : Type} (of : α → Json) : Option (Wish α) → Json := orNull fun wish => .arr [of wish.value, .bool wish.isRequired]
 
@@ -111,6 +112,8 @@ def signatures (request : Json) (file : File) : Json := orStop id do
         orNull (fun n => .num n) most, ofVersion since])),
       ("covers", .bool (signature.coversRevision file.bytes)), ("end", .num signature.revisionEnd),
       ("sum", orNull (fun bytes => .str (digits bytes)) (signature.digest? file.bytes .sha256)),
+      ("handler", .str said.handler), ("terms", orNull (fun (text, isStrict) => .arr [orNull .str text, .bool isStrict])
+        (signature.usageTerms? place)),
       ("name", orNull .str said.name), ("time", orNull ofDate said.time), ("location", orNull .str said.location),
       ("reason", orNull .str said.reason),
       ("contact", orNull .str said.contact), ("rules", .arr ((signature.rules place).map fun rule => .str (nameOf rule))),
@@ -153,6 +156,7 @@ def form (request : Json) (file : File) : Json := match file.form? limits with
     .obj [("signed", .bool hasSignatures), ("appendOnly", .bool isAppended), ("fields", .arr (form.fields.map fun field => .obj ([
       ("name", .str field.name), ("type", .str (field.type place)), ("exported", .str (field.mappingName place)),
       ("value", orNull ofObject (field.value? place)), ("shown", .str (field.shownName place)),
+      ("rich", orStop (orNull fun (text, style) => .arr [.str text, .str style]) (field.richValue? place limits)),
       ("options", .arr ((field.options place).map fun (value, text) => .arr [.str value, .str text])),
       ("selected", .arr ((field.selected place).map fun (i : Nat) => .num i)),
       ("widgets", .num field.widgets.length)] ++ ofSigning place form field known certificates))),

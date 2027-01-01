@@ -1760,6 +1760,8 @@ Figure_64 reader
 10.6.4/11 957e606e Pdf.Halftone.isWhiteBy
 10.6.4/15 ef1e1fb0 Pdf.Halftone.level
 10.6.5.1/1 1cef4f76 Pdf.GraphicsState.apply
+10.6.5.1/2 e0b866ee choice
+10.6.5.1/3 4bb3a9a9 choice
 10.6.5.1/4 2c64a2d6 Pdf.GraphicsState.apply
 10.6.5.1/5 c206180c Pdf.Halftone.read
 10.6.5.1/6 28323536 Pdf.Halftone.read
@@ -1770,6 +1772,9 @@ Figure_64 reader
 10.6.5.1/12 4d6d2027 reader
 10.6.5.1/14 357da09c Pdf.Halftone.read
 10.6.5.1/15 78fe53e0 Pdf.Halftone.read
+10.6.5.1/16 ab4f4fef choice
+10.6.5.1/17 0ba9d6d3 choice
+10.6.5.1/18 aa76bee3 choice
 10.6.5.2/1 c32e51b5 head
 10.6.5.3/1 5ab8f6c7 Pdf.Halftone.thresholdAt?
 10.6.5.3/3 87dfd308 head
@@ -1802,7 +1807,12 @@ Figure_65 Pdf.Halftone.thresholdAt?
 10.7.2/2 4483713b Pdf.GraphicsState.apply
 10.7.2/4 74d7e94a Pdf.tolerance
 Figure_69 choice
+10.7.3/1 59f5a274 choice
+10.7.3/2 564b6a27 choice
+10.7.3/5 696dac03 choice
 10.7.3/6 4fa9bfef Pdf.GraphicsState.apply
+10.7.3/7 104d88f1 choice
+10.7.3/8 375af801 choice
 10.7.4/1 e48da91c reader
 10.7.4/2 f741111d reader
 10.7.4/3 2e3b71b7 Pdf.Render.fillTouches, Pdf.Render.pixelAround
@@ -1812,6 +1822,7 @@ Figure_69 choice
 10.7.4/9 cdb6e1ad Pdf.Render.fillTouches, Pdf.Render.pixelAround
 10.7.4/10 e14b780c Pdf.Render.fillTouches, Pdf.Render.pixelAround
 10.7.4/11 6430c188 Pdf.Render.fillTouches, Pdf.Render.pixelAround
+10.7.4/17 e6be99d9 choice
 10.7.4/18 57d9dc4f Pdf.Image.sampleAt?
 10.7.4/19 d3c44140 Pdf.Image.sampleAt?
 10.7.4/23 32510d11 Pdf.Image.at?
@@ -2011,6 +2022,7 @@ Figure_74 Pdf.composite, Pdf.Pile.add
 11.4.6/19 b7c2b97a Pdf.Element.onto
 11.4.7/2 5f9ec174 Pdf.Render.pageAt, Pdf.onMedium
 11.4.7/6 1727e263 Pdf.Render.pageAt, Pdf.onMedium
+11.4.7/7 31f17c8f choice
 11.4.7/8 342a02d7 Pdf.Machine.paintForm
 11.4.7/10 2f88786c reader
 11.4.7/12 7018cced head
@@ -2018,6 +2030,7 @@ Figure_74 Pdf.composite, Pdf.Pile.add
 11.4.7/14 3b0ffc24 Pdf.Render.pageAt, Pdf.onMedium
 11.4.7/15 471851e7 Pdf.Page.context
 11.4.7/18 f0636049 out it is for whoever writes a file, and a reader takes any
+11.4.7/21 51bdc31a choice
 11.4.8 Pdf.composite, Pdf.Pile.add, Pdf.Pile.result, Pdf.add_is_basic
 11.5.1 head
 11.5.2/2 997d7396 Pdf.maskValue
@@ -3294,6 +3307,7 @@ Figure_104 Pdf.Model.commentState
 14.3.3/7 92a4b3ad Pdf.File.information
 14.3.4/1 10648dd5 reader
 14.3.4/5 cf7aec8c reader
+14.3.4/7 075558cb choice
 14.4/6 478605db Pdf.matching
 14.4/7 36414ddf Pdf.matching
 14.4/9 39bb962b reader
@@ -4256,10 +4270,19 @@ issue_#376/7 c91a5646 head
 issue_#410 Pdf.Gen.CertificateSeedValue
 issue_#156 Pdf.Gen.node3DSubtypes
 issue_#334 Pdf.Gen.markedContentTags
+issue_#133/1 9db52b9a head
+issue_#133/2 8f91bba7 head
+issue_#133/3 a1ab80b9 reader
 issue_#133/7 454509f8 out it is for whoever writes a file, and a reader takes any
 issue_#133/8 1ade3a20 out it is for whoever writes a file, and a reader takes any
+issue_#133/9 dcf9a24f reader
+issue_#133/10 e79c0949 reader
+issue_#133/11 e30a7fdb head
+issue_#133/13 18b67fb0 reader
+issue_#223_and_issue_#226/1 c97d35dc head
 issue_#223_and_issue_#226/2 c7270f64 reader
 issue_#223_and_issue_#226/3 86358d03 reader
+issue_#223_and_issue_#226/4 db80d11f reader
 issue_#374 Pdf.Gen.AssociatedFiles
 issue_#419 reader
 issue_#415 reader
@@ -4658,6 +4681,7 @@ table_77/10 c528e048 Pdf.Shading.read
 table_77/11 ca62427a head
 table_77/12 53135f40 Pdf.Shading.read
 table_77/15 1740157b Pdf.Shading.read
+table_77/18 ddb4f127 choice
 table_78/1 032dd0d3 Pdf.Shading.read
 table_78/2 dfa4376a Pdf.Shading.read
 table_78/3 3bf3aed6 Pdf.Shading.read
@@ -4963,6 +4987,7 @@ table_127/6 4872f159 Pdf.Halftone.read
 table_128/1 6f24d531 Pdf.Halftone.read
 table_128/2 2dd1da53 Pdf.Halftone.read
 table_128/3 3013cdcd Pdf.Halftone.read
+table_128/8 c397a457 choice
 table_128/9 ed3ecd91 Pdf.Halftone.read
 table_128/11 e9bf389d Pdf.Halftone.read
 table_128/12 1afc7450 out it is for whoever writes a file, and a reader takes any
@@ -5091,6 +5116,7 @@ table_147/12 c19e469a Pdf.File.opened, Pdf.File.preferences
 table_147/13 93b08341 Pdf.File.opened, Pdf.File.preferences
 table_147/14 3c5a796a Pdf.File.opened, Pdf.File.preferences
 table_147/16 9c4704fb Pdf.File.preferences
+table_147/17 7484d4e7 Pdf.Transition.behind, Pdf.File.preferences
 table_147/18 ff339fe1 Pdf.File.preferences
 table_147/19 89069264 Pdf.File.preferences
 table_147/23 b7d3e709 reader
@@ -5209,6 +5235,7 @@ table_164/21 10080127 Pdf.Transition.read
 table_164/22 395e67d4 Pdf.Transition.read
 table_164/23 d5335680 Pdf.Transition.read
 table_164/25 59193bc5 reader
+table_164/27 7484d4e7 Pdf.Transition.behind, Pdf.File.preferences
 table_165/3 02bc5592 Pdf.NavigationNode.read
 table_165/4 be307bb3 Pdf.NavigationNode.read
 table_166/1 56fe9d2f Pdf.Page.annotations, Pdf.Annotation.isKnown
@@ -5234,6 +5261,8 @@ table_166/34 026dfe30 Pdf.Annotation.isShown
 table_166/37 e8356210 head
 table_166/38 e4cbd750 Pdf.Place.associatedFiles
 table_166/39 0eb24d71 head
+table_166/42 d8c3488a choice
+table_166/46 d8c3488a choice
 table_166/50 dd36a00a Pdf.Structure.languageOf
 table_167 Pdf.Annotation.has
 table_167/1 cbcf6ffa Pdf.Annotation.isShown
@@ -6085,6 +6114,7 @@ table_311/11 46d91bc9 reader
 table_311/15 99ab4757 Pdf.Model.Model.read?
 table_311/16 9bfea849 Pdf.Model.Model.read?
 table_311/17 cf13aed9 Pdf.Model.Model.read?
+table_311/19 275f95fe choice
 table_312/2 3ae0cf2f Pdf.Model.Motion.read
 table_312/4 691199ea Pdf.Model.Motion.read
 table_312/9 9d95c809 Pdf.Model.Motion.read

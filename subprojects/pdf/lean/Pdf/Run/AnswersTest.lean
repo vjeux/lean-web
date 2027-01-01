@@ -563,4 +563,198 @@ def documents_have_their_parts : Bool :=
 
 #guard documents_have_their_parts
 
+/-! ## What few files say -/
+
+/-- spec 070 FR16: what a file, a folder and a level of an extension say of themselves beside their names (tables 43, 45a, 49 and 159): a small
+picture of each, a date, what a folder has in the columns of its files, and the type that Mac OS has for a file. -/
+def files_and_folders_say_what_they_are : Bool :=
+  let picture : Object := .stream [("Width", .integer 3), ("Height", .integer 1), ("ColorSpace", name "DeviceGray"),
+    ("BitsPerComponent", .integer 8)] ⟨#[0, 128, 255]⟩
+  let file := file? [("Names", dict [("EmbeddedFiles", dict [("Names", .array [str "a", .reference 11 0])]),
+        ("AP", dict [("Names", .array [str "seal", .reference 13 0, str "gone", .integer 1])])]),
+      ("Extensions", dict [("ACME", dict [("ExtensionRevision", str "b"), ("BaseVersion", name "1.7"), ("ExtensionLevel", .integer 3)])]),
+      ("Collection", dict [("Schema", dict [("place", dict [("N", str "Place"), ("Subtype", name "S")])]),
+        ("Folders", dict [("ID", .integer 0), ("Name", str "r"), ("Desc", str "all of it"), ("CreationDate", str "D:20260102"),
+          ("Thumb", .reference 13 0), ("CI", dict [("place", dict [("P", str "in "), ("D", str "Paris")])])])])] []
+    [.null, dict [("Type", name "Filespec"), ("UF", str "a"), ("F", str "a"), ("Thumb", .reference 13 0), ("EF", dict [("F", .reference 12 0)])],
+      .stream [("Type", name "EmbeddedFile"), ("Params", dict [("Mac", dict [("Subtype", str "TEXT"), ("Creator", str "ttxt")])])] "x".toUTF8,
+      picture]
+  says (about file (Attached.files (.obj []))) [("attached.0.1.thumbnail", nats [3, 1]), ("attached.0.1.macOs", texts ["Subtype", "Creator"]),
+      ("collection.folders.description", .str "all of it"), ("collection.folders.created", .str "2026-1-2 0:0:0 0"),
+      ("collection.folders.modified", .null), ("collection.folders.thumbnail", nats [3, 1]),
+      ("collection.folders.cells", .arr [.arr [.str "in ", .str "Paris"]])]
+    && says (about file (Documents.information (.obj []))) [("extensions.0.revision", .str "b"), ("appearances", texts ["seal"])]
+
+#guard files_and_folders_say_what_they_are
+
+/-- spec 070 FR5, FR16: a stream whose data are in another file has other filters for these than for its own (table 5), and whoever has the
+file by its name gets what they make of it. -/
+def data_stand_in_other_files : Bool :=
+  let file := file? [] [] [.stream [("F", str "b/data"), ("FFilter", name "ASCIIHexDecode"), ("Filter", name "ASCII85Decode")] "!".toUTF8,
+    .stream [("F", str "none")] .empty, .stream [] "own".toUTF8]
+  says (about file (Written.bytes (.obj []) (others := [("b/data", "01 02 03>".toUTF8)]))) [
+    ("elsewhere", .arr [.arr [.num 10, .num 3], .arr [.num 11, .null]])]
+
+#guard data_stand_in_other_files
+
+/-- spec 070 FR16: a text with a style of its own beside the plain one, for an annotation and for a field that says so (tables 172, 177 and
+228), the title of what plays in an annotation (table 190), and the measurement that a remark is about (table 332). -/
+def texts_can_have_a_style : Bool :=
+  let file := file? [("AcroForm", dict [("Fields", .array [.reference 12 0, .reference 13 0])])]
+    [("Annots", .array [.reference 10 0, .reference 11 0, .reference 14 0])]
+    [dict [("Type", name "Annot"), ("Subtype", name "FreeText"), ("Rect", integers [0, 0, 9, 9]), ("DA", str "/F 5 Tf"),
+        ("RC", str "<body>a</body>"), ("DS", str "color: red")],
+      dict [("Type", name "Annot"), ("Subtype", name "Screen"), ("Rect", integers [0, 0, 9, 9]), ("T", str "a film")],
+      dict [("T", str "t"), ("FT", name "Tx"), ("Ff", .integer (2 ^ 25)), ("V", str "a"), ("RV", .reference 16 0)],
+      dict [("T", str "u"), ("FT", name "Tx"), ("V", str "a"), ("RV", str "<body>a</body>")],
+      dict [("Type", name "Annot"), ("Subtype", name "Projection"), ("Rect", integers [0, 0, 9, 9]),
+        ("ExData", dict [("Type", name "ExData"), ("Subtype", name "3DM"), ("M3DREF", .reference 15 0)])], dict [("Type", name "3DMeasure")],
+      .stream [] "<body>a</body>".toUTF8]
+  says (aboutPage file OnPages.annotations) [("all.0.rich", texts ["<body>a</body>", "color: red"]), ("all.0.title", .null),
+      ("all.1.rich", .null), ("all.1.title", .str "a film"), ("all.1.author", .str ""), ("all.2.about", .num 15)]
+    && says (about file (Signed.form (.obj []))) [("fields.0.rich", texts ["<body>a</body>", ""]), ("fields.1.rich", .null)]
+
+#guard texts_can_have_a_style
+
+/-- spec 070 FR16: what a signature says beside its rules: its handler, and the terms of rights that it gives (tables 255 and 258); a rule of
+another version is one that nobody knows (table 257), so that nobody can say that the signature holds; the time at which the data of a
+signature were put together (table 262); and a signature that a document asks for before it is used (table 274). -/
+def signatures_say_what_they_ask_for : Bool :=
+  let signature (reference : Dictionary) (version : Int) : Object := dict [("Type", name "Sig"), ("Filter", name "Adobe.PPKLite"),
+    ("SubFilter", name "ETSI.CAdES.detached"), ("Contents", str "x"), ("ByteRange", integers [0, 1, 2, 3]), ("V", .integer version),
+    ("Reference", .array [dict reference])]
+  let file (reference : Dictionary) (version : Int := 1) : Option File := file? [
+      ("AcroForm", dict [("Fields", .array [.reference 10 0]), ("SigFlags", .integer 1)]),
+      ("Requirements", .array [dict [("Type", name "Requirement"), ("S", name "DigSigValidation"), ("RH", .array []),
+        ("DigSig", signature [] 1)], dict [("Type", name "Requirement"), ("S", name "Encryption"),
+          ("Encrypt", dict [("Filter", name "Standard")])]]),
+      ("DSS", dict [("VRI", dict [("11F6AD8EC52A2984ABAAFD7C3B516503785C2072", dict [("TU", str "D:20260102")])])])] []
+    [dict [("FT", name "Sig"), ("T", str "s"), ("V", .reference 11 0)], signature reference version]
+  let answer (reference : Dictionary) (version : Int := 1) := about (file reference version) (Signed.signatures (.obj []))
+  let rule (method : String) (parameters : Dictionary) : Dictionary := [("TransformMethod", name method), ("TransformParams", dict parameters)]
+  says (answer (rule "UR3" [("Msg", str "for a school"), ("P", .boolean true)])) [("all.0.handler", .str "Adobe.PPKLite"),
+      ("all.0.terms", .arr [.str "for a school", .bool true]), ("all.0.unknownRule", .bool false),
+      ("all.0.data.0.3", .str "2026-1-2 0:0:0 0"), ("all.0.data.0.4", .null)]
+    && says (answer (rule "DocMDP" [("V", name "1.2")])) [("all.0.unknownRule", .bool false), ("all.0.terms", .null)]
+    && says (answer (rule "DocMDP" [("V", name "1.3")])) [("all.0.unknownRule", .bool true), ("all.0.rules", .arr [])]
+    && says (answer (rule "FieldMDP" [("V", name "1.3")]) 0) [("all.0.unknownRule", .bool false)]
+    && says (about (file []) (Documents.information (.obj []))) [("requirements.signature.0.0", .str "Adobe.PPKLite"),
+      ("requirements.encryption.0", .str "<</Filter /Standard >>")]
+
+#guard signatures_say_what_they_ask_for
+
+/-- spec 070 FR16: which program has made a group of optional content or a configuration, and what a group is (tables 99 and 100): the
+watermark of a page by one program, and its heading by another. -/
+def groups_say_who_made_them : Bool :=
+  let file := file? [("OCProperties", dict [("OCGs", .array [.reference 10 0, .reference 11 0]),
+      ("D", dict [("Creator", str "a viewer")]), ("Configs", .array [dict [("Name", str "few")]])])] []
+    [dict [("Type", name "OCG"), ("Name", str "mark"), ("Usage", dict [("CreatorInfo", dict [("Creator", str "a press"),
+        ("Subtype", name "Artwork"), ("Level", .integer 2)]), ("PageElement", dict [("Subtype", name "BG")])])],
+      dict [("Type", name "OCG"), ("Name", str "head"), ("Usage", dict [("PageElement", dict [("Subtype", name "HF")])])]]
+  says (about file Documents.optional) [("creators", .arr [.str "a viewer", .null]),
+    ("facts.0", .arr [.str "a press", .str "Artwork", .str "BG", texts ["Level"]]), ("facts.1", .arr [.null, .str "", .str "HF", .arr []])]
+
+#guard groups_say_who_made_them
+
+/-- spec 070 FR16: half way, a page that wipes the old one away to the right has the left half of the window, one that pushes it lies half
+outside, and one that splits it from its middle has the middle half (table 164). -/
+def transitions_have_frames : Bool :=
+  let page (style : String) (more : Dictionary) : List (String × Object) := [("Trans", dict ([("Type", name "Trans"), ("S", name style)] ++ more))]
+  let middle (style : String) (more : Dictionary := []) : Json := about (file? [] (page style more)) fun file =>
+    found (orStop id (Documents.presented file [])) [.inr 0, .inl "frames", .inr 1]
+  says (middle "Wipe") [("seen", texts ["0 0 0.5 1"]), ("share", .str "1"), ("oldOnTop", .bool false)]
+    && says (middle "Push" [("Di", .integer 270)]) [("seen", texts ["0 0 1 1"]), ("old", .str "0 -0.5"), ("new", .str "0 0.5")]
+    && says (middle "Split" [("Dm", name "V"), ("M", name "O")]) [("seen", texts ["0.25 0 0.75 1"])]
+    && says (middle "Uncover") [("seen", .arr []), ("old", .str "0.5 0"), ("oldOnTop", .bool true)]
+    && says (middle "Dissolve") [("dots", .bool true), ("share", .str "0.5")]
+
+#guard transitions_have_frames
+
+/-- spec 070 FR10: what a descriptor says for whoever looks for another font (table 120): its family, how wide it is beside others of that,
+the heights of its letters and the thickness of its stems; the classes of glyphs that its collection has (table 123); and the descriptor of a
+font of type 3 (table 110). -/
+def fonts_are_told_from_others : Bool :=
+  let descriptor (more : Dictionary) : Object := dict ([("Type", name "FontDescriptor"), ("FontName", name "Mincho"), ("Flags", .integer 4),
+    ("FontFamily", str "Min"), ("FontStretch", name "Condensed")] ++ more)
+  let file := file? [] [("Resources", dict [("Font", dict [("G", .reference 10 0), ("T", .reference 12 0)])])]
+    [dict [("Type", name "Font"), ("Subtype", name "Type0"), ("BaseFont", name "Mincho"), ("Encoding", name "Identity-H"),
+        ("DescendantFonts", .array [.reference 11 0])],
+      dict [("Type", name "Font"), ("Subtype", name "CIDFontType2"), ("BaseFont", name "Mincho"),
+        ("FontDescriptor", descriptor [("CapHeight", .integer 700), ("XHeight", .integer 500), ("StemV", .integer 80), ("StemH", .integer 40),
+          ("AvgWidth", .integer 600), ("MaxWidth", .integer 1000), ("FD", dict [("Kana", dict []), ("Hangul", dict [])])]),
+        ("CIDSystemInfo", dict [("Registry", str "Adobe"), ("Ordering", str "Japan1"), ("Supplement", .integer 2)])],
+      dict [("Type", name "Font"), ("Subtype", name "Type3"), ("FontBBox", integers [0, 0, 1, 1]), ("FontMatrix", integers [1, 0, 0, 1, 0, 0]),
+        ("CharProcs", dict []), ("Encoding", dict [("Differences", .array [])]), ("FirstChar", .integer 0), ("LastChar", .integer 0),
+        ("Widths", integers [1]), ("FontDescriptor", descriptor [])]]
+  says (aboutPage file (Fonts.fonts (.obj []))) [("0.descriptor.family", .str "Min"), ("0.descriptor.stretch", .str "Condensed"),
+    ("0.descriptor.heights", .str "700 500"), ("0.descriptor.stems", texts ["80", "40"]), ("0.descriptor.widths", .str "600 1000"),
+    ("0.collection", texts ["Adobe", "Japan1"]), ("0.classes.Kana.2", .bool true), ("0.classes.Hangul.2", .bool false),
+    ("1.descriptor.family", .str "Min")]
+
+#guard fonts_are_told_from_others
+
+/-- spec 070 FR24: what each mode draws of a model, and with whose colors (table 319); where the model is on the earth (table 309); and a
+configuration of rich media by its name (table 343). -/
+def models_say_how_they_are_drawn : Bool :=
+  let places : Object := dict [("Type", name "Measure"), ("Subtype", name "GEO"), ("GCS", dict [("Type", name "PROJCS"), ("EPSG", .integer 3857)]),
+    ("GPTS", integers [1, 2, 3]), ("LPTS", integers [0, 0, 1])]
+  let file := file? [] [("Annots", .array [.reference 10 0, .reference 13 0])]
+    [dict [("Type", name "Annot"), ("Subtype", name "3D"), ("Rect", integers [0, 0, 9, 9]), ("3DD", .reference 11 0), ("GEO", places)],
+      .stream [("Type", name "3D"), ("Subtype", name "PRC"), ("VA", .array [.reference 12 0])] "m".toUTF8,
+      dict [("XN", str "v"), ("IN", str "v"), ("MS", name "M"), ("C2W", integers [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5]),
+        ("RM", dict [("Type", name "3DRenderMode"), ("Subtype", name "Illustration")])],
+      dict [("Type", name "Annot"), ("Subtype", name "RichMedia"), ("Rect", integers [0, 0, 9, 9]), ("RichMediaContent", dict [
+        ("Configurations", .array [dict [("Type", name "RichMediaConfiguration"), ("Name", str "one"), ("Subtype", name "3D"),
+          ("Instances", .array [])]])])]]
+  says (aboutPage file (Models.models (.obj []))) [("0.earth.system", .arr [.bool true, .num 3857]), ("0.earth.earth", texts ["1 2 3"]),
+    ("0.earth.points", texts ["0 0 1"]), ("0.views.0.mode.draws", .arr [.str "plain", .str "outlines", .bool false]),
+    ("0.views.0.mode.own", .arr [.bool true, .bool true]), ("1.configurations", texts ["one"]), ("1.configuration", .str "one"),
+    ("1.earth", .null)]
+
+#guard models_say_how_they_are_drawn
+
+/-- spec 070 FR25: a link whose annotations lead to two goals is none (issue #133), what an element is called and where its namespace is
+described (tables 355 and 356), a table in short (table 384), the fonts that others stood for when a page got its traps (table 403), and a
+form of another type than 1 (table 93). -/
+def links_have_one_goal : Bool :=
+  let link (number : Nat) : Object := dict [("Type", name "Annot"), ("Subtype", name "Link"), ("Rect", integers [0, 0, 1, 1]),
+    ("Dest", integers [number])]
+  let of (number : Nat) : Object := dict [("Type", name "OBJR"), ("Obj", .reference number 0)]
+  let file := file? [("StructTreeRoot", .reference 10 0)] [("Annots", .array [.reference 20 0]),
+      ("Resources", dict [("XObject", dict [("X", .reference 21 0), ("Y", .reference 22 0)])])]
+    [dict [("Type", name "StructTreeRoot"), ("Namespaces", .array [.reference 14 0]), ("K", .array [.reference 11 0, .reference 12 0, .reference 13 0])],
+      dict [("Type", name "StructElem"), ("S", name "Link"), ("P", .reference 10 0), ("NS", .reference 14 0), ("T", str "here"),
+        ("K", .array [of 15, of 16])],
+      dict [("Type", name "StructElem"), ("S", name "Link"), ("P", .reference 10 0), ("NS", .reference 14 0), ("K", .array [of 15, of 17])],
+      dict [("Type", name "StructElem"), ("S", name "Table"), ("P", .reference 10 0), ("K", .array [.reference 18 0]),
+        ("A", dict [("O", name "Table"), ("Summary", str "all in one")])],
+      dict [("Type", name "Namespace"), ("NS", str "http://iso.org/pdf2/ssn"), ("Schema", str "a.rng")],
+      link 1, link 1, link 2, dict [("Type", name "StructElem"), ("S", name "TR"), ("P", .reference 13 0), ("K", .array [.reference 19 0])],
+      dict [("Type", name "StructElem"), ("S", name "TD"), ("P", .reference 18 0)],
+      dict [("Type", name "Annot"), ("Subtype", name "TrapNet"), ("Rect", integers [0, 0, 1, 1]), ("FontFauxing", .array [.reference 23 0]),
+        ("LastModified", str "D:20260102"), ("AP", dict [("N", .reference 21 0)])],
+      .stream [("Type", name "XObject"), ("Subtype", name "Form"), ("BBox", integers [0, 0, 1, 1]), ("PCM", name "DeviceCMYK")] .empty,
+      .stream [("Type", name "XObject"), ("Subtype", name "Form"), ("BBox", integers [0, 0, 1, 1]), ("FormType", .integer 2)] .empty]
+  says (about file (Structured.structure' (.obj []))) [("elements.0.title", .str "here"), ("elements.0.schema.target", .str "a.rng"),
+      ("elements.1.title", .null), ("elements.2.summary", .str "all in one"),
+      ("problems", .arr [.obj [("type", .str "Link"), ("wrong", texts ["Link"])]])]
+    && says (aboutPage file Printed.production) [("traps.0.replaced", nats [23]), ("traps.0.inks", texts ["Cyan", "Magenta", "Yellow", "Black"])]
+    && says (aboutPage file Documents.beside) [("unknownForms", .num 1)]
+
+#guard links_have_one_goal
+
+/-- spec 070 FR24: a clip has the name that it has itself, or the one of the clip that it is a part of (table 284). -/
+def clips_have_a_name : Bool :=
+  let data (more : Dictionary) : Object := dict ([("Type", name "MediaClip"), ("S", name "MCD"), ("CT", str "video/mp4"),
+    ("D", dict [("Type", name "Filespec"), ("F", str "a.mp4")])] ++ more)
+  let part (more : Dictionary) (whole : Object) : Object := dict ([("Type", name "MediaClip"), ("S", name "MCS"), ("D", whole)] ++ more)
+  let rendition (clip : Object) : Object := dict [("Type", name "Rendition"), ("S", name "MR"), ("C", clip)]
+  let file := file? [("Names", dict [("Renditions", dict [("Names", .array [str "a", rendition (part [("N", str "its own")] (data [("N", str "whole")])),
+    str "b", rendition (part [] (data [("N", str "whole")])), str "c", rendition (data [])])])])] [] []
+  let request : Json := .obj [("system", .obj [("players", .arr [.obj [("name", .str "p"), ("plays", texts ["video/mp4"])]])])]
+  says (about file (Playing.media request)) [("named.0.rendition.called", .str "its own"), ("named.1.rendition.called", .str "whole"),
+    ("named.2.rendition.called", .null)]
+
+#guard clips_have_a_name
+
 end Pdf.Run.AnswersTest

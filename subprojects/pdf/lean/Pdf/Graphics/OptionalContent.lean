@@ -210,6 +210,30 @@ def switchedByUser (place : Place) (properties configuration : Dictionary) (grou
     : GroupStates :=
   if (locked place properties configuration).contains group then before else switched place properties configuration group isOn before
 
+/-- What is known of a group beside its state (table 100): who made it and what kind of thing it has, with all else that they have left
+there (`CreatorInfo`: 0xa1c1baa8, 0xe8255f5f, 0x6e4ee6a0, 0x2b889ef1), and which part of every page it is, such as `HF` for a line at the
+head or the foot (0x64c638e9, 0x2ef7c4ca). None of it has to do with what is seen. -/
+structure GroupFacts where
+  creator : Option String
+  subtype : String
+  others : Dictionary
+  pagePart : String
+
+def factsOf (place : Place) (group : Group) : GroupFacts :=
+  let entries := (place.objects.getD group .null).entries
+  let usage := ((Gen.OptionalContentGroup.get place entries Gen.OptionalContentGroup.Usage).map Object.entries).getD []
+  let part (entry : Pdf.Entry) : Dictionary := ((Gen.OptionalContentUsage.get place usage entry).map Object.entries).getD []
+  let (info, element) := (part Gen.OptionalContentUsage.CreatorInfo, part Gen.OptionalContentUsage.PageElement)
+  let name (own : Dictionary) : String := (names place (place.find? own "Subtype")).headD ""
+  { creator := match (place.find? info "Creator").map place.follow with | some (.string bytes) => some (textOf bytes) | _ => none
+    subtype := name info, others := info.filter fun (key, _) => !["Creator", "Subtype"].contains key, pagePart := name element }
+
+/-- Which program has made a configuration (table 99, 0xf1664251). -/
+def creatorOf? (place : Place) (configuration : Dictionary) : Option String :=
+  match Gen.OptionalContentConfiguration.get place configuration Gen.OptionalContentConfiguration.Creator with
+  | some (.string bytes) => some (textOf bytes)
+  | _ => none
+
 /-- All configurations of a document, each with its name (table 98: 0xab44d2cc, 0x544aebde; table 99, 0x089c9ddc): the one that it opens
 with, and others that a user can choose. -/
 def configurations (place : Place) (properties : Dictionary) : List (String × Dictionary) :=

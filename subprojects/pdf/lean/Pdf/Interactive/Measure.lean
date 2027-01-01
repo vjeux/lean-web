@@ -213,6 +213,11 @@ def Page.viewports (page : Page) (file : File) : List Viewport :=
 point (0xcb222816). -/
 def viewportAt? (viewports : List Viewport) (p : Raster.Point) : Option Viewport := viewports.reverse.find? (·.box.has p)
 
+/-- Whether a measure is one of the earth, and not one of lengths along two axes, which it is where nothing is said (table 266: 0xb39e3ac1,
+0x8928dea8, 0x831cfec6). -/
+def isOfEarth (place : Place) (measure : Dictionary) : Bool :=
+  nameIn (Gen.Measure.get place measure Gen.Measure.Subtype) == "GEO"
+
 /-! ## Places on the earth (12.10) -/
 
 /-- A system of coordinates, by its number in the list of EPSG or as well-known text (tables 270 and 271). -/
@@ -279,6 +284,26 @@ def GeospatialMeasure.at? (measure : GeospatialMeasure) (u v : Rat) : Option (Ra
         some (a.1 + s * (b.1 - a.1) + t * (c.1 - a.1), a.2 + s * (b.2 - a.2) + t * (c.2 - a.2))
     | _ => none
 
+/-- The same for a model or rich media (tables 309 and 333: 0xcda512c7, 0xec4a1c49): points of its own space with where they are on the earth
+and how high, three numbers each (0xe0eccc5f; table 269: 0xb6f91947, 0x73da8ee5). -/
+structure ModelPlaces where
+  system : Option CoordinateSystem
+  earth : List (Rat × Rat × Rat)
+  points : List (Rat × Rat × Rat)
+deriving Repr, DecidableEq
+
+def triplesOf : List Rat → List (Rat × Rat × Rat)
+  | x :: y :: z :: rest => (x, y, z) :: triplesOf rest
+  | _ => []
+
+/-- Those of an annotation, in the entry `GEO`, whose measure is one of the earth. -/
+def modelPlaces? (place : Place) (annotation : Dictionary) : Option ModelPlaces := do
+  let entries := (← (place.find? annotation "GEO").map place.follow).entries
+  guard (isOfEarth place entries)
+  let numbers (entry : Entry) : List Rat := ((Gen.GeospatialMeasure.get place entries entry).bind (Function.numbers? place)).getD []
+  return { system := CoordinateSystem.read? place (Gen.GeospatialMeasure.get place entries Gen.GeospatialMeasure.GCS)
+           earth := triplesOf (numbers Gen.GeospatialMeasure.GPTS), points := triplesOf (numbers Gen.GeospatialMeasure.LPTS) }
+
 /-- Points with values, such as `LAT`, `LON` and `ALT` (12.10.5, 0x7c36f9bf; table 272): the names of the values, and one list of them for
 each point. -/
 def pointData (place : Place) (object : Object) : List String × List (List Object) :=
@@ -302,6 +327,10 @@ structure Requirement where
   tables 273 and 276: 0x8c118a5c, 0x1cd6f5de, 0x54b572dd). -/
   scripts : List String
   entries : Dictionary
+  /-- What is needed for a signature or to decrypt the document, as a signature or an encryption dictionary that stands for it (table 274:
+  0xe6632681, 0x4a705b93). -/
+  signature : Option Dictionary := none
+  encryption : Option Dictionary := none
 
 def File.requirements (file : File) : List Requirement :=
   let place := file.place
@@ -313,7 +342,9 @@ def File.requirements (file : File) : List Requirement :=
       | some (.array items) => items.map fun item => (place.follow item).entries
       | some one => [one.entries]
       | none => []
-    { type := nameIn (get Gen.Requirement.S), entries
+    let specific (entry : Entry) : Option Dictionary := (Gen.SpecificRequirement.get place entries entry).map Object.entries
+    { type := nameIn (get Gen.Requirement.S), entries, signature := specific Gen.SpecificRequirement.DigSig
+      encryption := specific Gen.SpecificRequirement.Encrypt
       version := match get Gen.Requirement.V with
         | some (.name name) => some (.inl name)
         | some (.dictionary own) => some (.inr own)

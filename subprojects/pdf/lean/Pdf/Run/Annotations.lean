@@ -1,5 +1,6 @@
 import Pdf.Interactive.Comment
 import Pdf.Interactive.Document
+import Pdf.Interactive.Model
 import Pdf.Run.Files
 
 /-!
@@ -51,7 +52,7 @@ def ofAnnotation (place : Place) (all : List Annotation) (one : Annotation) : Js
     let get := Gen.FormXObject.get place form
     Annotation.appearanceMatrix? (← (get Gen.FormXObject.Matrix).bind place.matrix?)
       (← (get Gen.FormXObject.BBox).bind place.rectangle?) one.area
-  let file := (Gen.FileAttachmentAnnotation.get place one.entries Gen.FileAttachmentAnnotation.FS).bind place.fileSpecification?
+  let file := one.attachment? place
   let whole : List (String × Json) := [("type", .str one.type), ("known", .bool one.isKnown), ("markup", .bool one.isMarkup),
     ("area", ofRectangle one.area), ("contents", .str (one.contents place)), ("author", .str (one.author place)),
     ("intent", .str (one.intent place)),
@@ -59,7 +60,10 @@ def ofAnnotation (place : Place) (all : List Annotation) (one : Annotation) : Js
     ("answers", .bool (one.answers? place).isSome), ("group", .num (Annotation.groupOf place all one).length),
     ("number", ofIdentifier one.identifier),
     ("appearance", orNull ofTransform lies), ("window", orNull ofWindow (one.window? place all)), ("icon", orNull .str (one.icon? place)),
-    ("external", orNull (fun (type, _) => .str type) (one.externalData? place))]
+    ("external", orNull (fun (type, _) => .str type) (one.externalData? place)),
+    ("rich", orStop (orNull fun (text, style) => .arr [.str text, .str style]) (one.richText? place limits)),
+    ("about", ofIdentifier ((one.externalData? place).bind fun (_, data) => Model.commentedMeasurement? place data)),
+    ("title", if one.type == "Screen" then orNull .str (one.title? place) else .null)]
   let link : List (String × Json) := if ["Link", "Widget"].contains one.type then [("pressed", ofHighlight (highlightOf place one))] else []
   let attached : List (String × Json) := match file with
     | some file => [("file", ofFile place file), ("fileText", .str (one.fileText place file))]

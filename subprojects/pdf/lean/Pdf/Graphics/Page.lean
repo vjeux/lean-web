@@ -118,6 +118,11 @@ structure Reading where
   hasImages : Bool := true
   limits : Limits := {}
 
+/-- The type of a form XObject (table 93, 0xe7367f0b): there is only one, 1, whose entries are those of the table. Nobody knows here what one
+of another type has. -/
+def _root_.Pdf.Place.isKnownForm (place : Place) (form : Dictionary) : Bool :=
+  Gen.FormXObject.get place form Gen.FormXObject.FormType == some (.integer 1)
+
 /-- The states of the optional content when a document is shown (8.11.4.5; 8.11.4.1, 0xd1b2aa2e): those of the default configuration, and
 then what the usage of the groups says for looking at it. When that changes, as the size does, they are asked again (0x32fcda3e), and a
 group that was switched by hand stays as it was (0x2644f3c4). For printing and for another format it is the same on top of these states, for

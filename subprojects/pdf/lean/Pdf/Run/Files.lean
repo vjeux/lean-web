@@ -17,13 +17,19 @@ def limits : Limits := {}
 def ofDate (date : Date) : Json :=
   .str s!"{date.year}-{date.month}-{date.day} {date.hour}:{date.minute}:{date.second} {date.offset}"
 
+/-- A small picture by its size, if there is one that can be shown. -/
+def ofThumbnail : Except Stop (Option Image) → Json :=
+  orStop (orNull fun image => .arr [.num image.samples.width, .num image.samples.height])
+
 def ofFile (place : Place) (file : FileSpecification) : Json :=
   let target := match file.target with | .name name => name.url | .url text => text | .other system => s!"{system}:"
   let contents := file.embedded.map fun own => (own, own.contents place limits)
   .obj [("target", .str target), ("embedded", .bool file.embedded.isSome), ("pdf", orNull .bool (file.isPdf? place)),
     ("type", orNull .str (file.embedded.bind (·.mediaType? place))), ("keeps", .bool (file.canBeKept place)),
     -- Whether it is what its checksum was made of, where it has one.
-    ("whole", orNull .bool (contents.bind fun (own, contents) => contents.toOption.bind (own.isWhole? place)))]
+    ("whole", orNull .bool (contents.bind fun (own, contents) => contents.toOption.bind (own.isWhole? place))),
+    ("thumbnail", ofThumbnail (place.thumbnail? (Gen.FileSpecification.get place file.entries Gen.FileSpecification.Thumb) limits)),
+    ("macOs", orNull (fun own => words ((own.macOs place).map (·.1))) file.embedded)]
 
 namespace Attached
 
@@ -40,14 +46,21 @@ def ofView : CollectionView → Json
   | .hidden => .str "hidden"
   | .layout name => .arr [.str name]
 
+def ofCell (cell : Cell) : Json := .arr [.str cell.before, ofValue cell.value]
+
 /-- A folder with those in it, and a new number for one more in the root. -/
-def ofFolder : Folder → Json
-  | .mk id name _ kids => .obj [("id", .num id), ("name", .str name), ("fit", .bool (Collection.isFileName name)),
-    ("kids", .arr (ofFolders kids))]
+def ofFolder (place : Place) (columns : List Column) : Folder → Json
+  | .mk id name entries kids =>
+    let facts := (Folder.mk id name entries []).facts place
+    .obj [("id", .num id), ("name", .str name), ("fit", .bool (Collection.isFileName name)),
+      ("description", orNull .str facts.description), ("created", orNull ofDate facts.created), ("modified", orNull ofDate facts.modified),
+      ("thumbnail", ofThumbnail (place.thumbnail? facts.thumbnail limits)),
+      ("cells", .arr (columns.map fun column => orNull ofCell (Collection.itemCell? place column facts.item))),
+      ("kids", .arr (ofFolders place columns kids))]
 where
-  ofFolders : List Folder → List Json
+  ofFolders (place : Place) (columns : List Column) : List Folder → List Json
     | [] => []
-    | one :: rest => ofFolder one :: ofFolders rest
+    | one :: rest => ofFolder place columns one :: ofFolders place columns rest
 
 /-- The files of a collection in the order that it says, each with its folder and what it has in the columns. -/
 def collection (file : File) : Json := orStop id do
@@ -64,12 +77,12 @@ def collection (file : File) : Json := orStop id do
     ("split", .arr [.str own.split.1, orNull (fun part => .str (near part)) own.split.2]),
     ("colors", .arr ([own.colors.background, own.colors.card, own.colors.border, own.colors.primary,
       own.colors.secondary].map (orNull numbers))),
-    ("folders", orNull ofFolder own.root), ("free", orNull (fun (id, _) => .num id) (Collection.newId? own.free)),
+    ("folders", orNull (ofFolder place own.columns) own.root), ("free", orNull (fun (id, _) => .num id) (Collection.newId? own.free)),
     ("first", orNull (fun (name, _) => .str (textOf name)) (own.firstShown files)),
     ("files", .arr (listed.map fun (folder, name, one) => .obj [("folder", .num folder), ("name", .str name),
     ("fit", .bool (Collection.isFileName name)),
       ("twice", .bool (isTwice folder name)), ("cells", .arr (own.columns.map fun column =>
-        orNull (fun (cell : Cell) => .arr [.str cell.before, ofValue cell.value]) (Collection.cell? place column one)))]))]
+        orNull ofCell (Collection.cell? place column one)))]))]
 
 /-! ## All of them -/
 

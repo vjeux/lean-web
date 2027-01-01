@@ -53,6 +53,22 @@ deriving Repr, DecidableEq, Inhabited
 inductive Folder where
   | mk (id : Int) (name : String) (entries : Dictionary) (kids : List Folder)
 
+/-- What a folder says of itself beside its name (table 159): a text about it, when it was made and when something in it was changed last
+(0xe717a47a, 0x64808c99, 0x5ed28169), a small picture (0x99d992ba), and what it has in the columns of the files (0x0d3afaaf, 0x766bda9d). -/
+structure FolderFacts where
+  description : Option String
+  created : Option Date
+  modified : Option Date
+  thumbnail : Option Object
+  item : Dictionary
+
+def Folder.facts (place : Place) : Folder → FolderFacts
+  | .mk _ _ entries _ =>
+    let get := Gen.Folder.get place entries
+    let date (entry : Entry) : Option Date := (textOf? (get entry)).bind date?
+    { description := textOf? (get Gen.Folder.Desc), created := date Gen.Folder.CreationDate, modified := date Gen.Folder.ModDate
+      thumbnail := get Gen.Folder.Thumb, item := ((get Gen.Folder.CI).map Object.entries).getD [] }
+
 /-- The colors of a list of files, each as red, green and blue (table 157: 0x664e660e, 0xdfc0c12f, 0x3cd7ff0e, 0x6ff4dd42, 0x91699ee5):
 behind all of it, behind the card of a file and around that, and those of its first text and of all others. -/
 structure CollectionColors where
@@ -171,6 +187,19 @@ def dateValue? (text : String) : Option FieldValue := (date? text).map fun d =>
   let minutes : Int := (d.hour : Int) * 60 + d.minute - d.offset
   FieldValue.date [day * 1440 + minutes, d.second]
 
+/-- What an item has under the key of a column, if it is of the type that the column says: a text, a date or a number, or one of these with
+what stands before it (tables 46 and 47). Files have such items, and folders do (table 159, 0x124cd15f). -/
+def itemCell? (place : Place) (column : Column) (item : Dictionary) : Option Cell :=
+  let (object, before) := match (place.find? item column.key).map place.follow with
+    | some (.dictionary sub) => ((place.find? sub "D").map place.follow, (textOf? ((place.find? sub "P").map place.follow)).getD "")
+    | object => (object, "")
+  let own : Option FieldValue := match column.type with
+    | "S" => (textOf? object).map .text
+    | "D" => (textOf? object).bind dateValue?
+    | "N" => (object.bind Object.number?).map .number
+    | _ => none
+  own.map fun value => { value, before }
+
 /-- The cell of a file (table 155: 0x1faba0d7, 0x35294633, 0xc7576044, 0xdff03a1a, 0x9f66b50e, 0xf82d1a34, 0x364c396e, 0x67c549c2,
 0xa5e8dfaa; tables 46 and 47: 0xc60b0ccd, 0xc0669025, 0x1404465a; 7.11.6, 0x124cd15f; table 43, 0xaf947a45): one of the file itself, or one
 that its item has under the same key. -/
@@ -189,17 +218,7 @@ def cell? (place : Place) (column : Column) (file : FileSpecification) : Option 
   | "CreationDate" => date (ofFile Gen.EmbeddedFileParameters.CreationDate)
   | "Size" => number (ofFile Gen.EmbeddedFileParameters.Size)
   | "CompressedSize" => number (Gen.Stream.get place embedded Gen.Stream.Length)
-  | type =>
-    let item := ((Gen.FileSpecification.get place file.entries Gen.FileSpecification.CI).map Object.entries).getD []
-    let (object, before) := match (place.find? item column.key).map place.follow with
-      | some (.dictionary sub) => ((place.find? sub "D").map place.follow, (textOf? ((place.find? sub "P").map place.follow)).getD "")
-      | object => (object, "")
-    let own : Option Cell := match type with
-      | "S" => (textOf? object).map plain
-      | "D" => date object
-      | "N" => number object
-      | _ => none
-    own.map fun (cell : Cell) => { cell with before }
+  | _ => itemCell? place column (((Gen.FileSpecification.get place file.entries Gen.FileSpecification.CI).map Object.entries).getD [])
 
 /-! ## The order (12.3.5.1, 0x92ac0545, 0xbdcfaeac, 0x78c44b34) -/
 

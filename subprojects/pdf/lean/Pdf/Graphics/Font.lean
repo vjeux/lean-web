@@ -61,6 +61,19 @@ structure Descriptor where
   ascent : Rat := 0
   descent : Rat := 0
   leading : Rat := 0
+  /-- The family that it belongs to, and how wide it is among its kind, such as `Condensed` (table 120: 0x3dfd6234, 0x3107f6ac). -/
+  family : Option String := none
+  stretch : Option String := none
+  /-- How high its capital letters are, and its small ones without a stem such as an x (table 120: 0xcbd4209c, 0x85358ed6). -/
+  capHeight : Rat := 0
+  xHeight : Rat := 0
+  /-- How thick its upright stems are and those that lie, or nothing where the file says 0 (table 120: 0x43ceeb77, 0xd0a480be,
+  0x813631b4). -/
+  stemV : Option Rat := none
+  stemH : Option Rat := none
+  /-- How wide its glyphs are, on average and at most (table 120: 0xb34dae31, 0xab12c12d). -/
+  averageWidth : Rat := 0
+  greatestWidth : Rat := 0
 deriving Repr, Inhabited
 
 /-- Whether a flag is set, by its place in table 121. -/
@@ -367,8 +380,15 @@ def descriptorOf (place : Place) (object : Option Object) (limits : Limits) : Ex
       | _ => throw wrong
     | none, none, none => pure none
     | _, _, _ => throw wrong
+  let own (entry : Entry) : Rat := number place Gen.FontDescriptor entries entry
+  let stem (entry : Entry) : Option Rat := let thick := own entry; if thick = 0 then none else some thick
   return ({
     name, flags := ((get Gen.FontDescriptor.Flags).bind Object.flags?).getD 0
+    family := match get Gen.FontDescriptor.FontFamily with | some (.string bytes) => some (textOf bytes) | _ => none
+    stretch := match get Gen.FontDescriptor.FontStretch with | some (.name name) => some name | _ => none
+    capHeight := own Gen.FontDescriptor.CapHeight, xHeight := own Gen.FontDescriptor.XHeight
+    stemV := stem Gen.FontDescriptor.StemV, stemH := stem Gen.FontDescriptor.StemH
+    averageWidth := own Gen.FontDescriptor.AvgWidth, greatestWidth := own Gen.FontDescriptor.MaxWidth
     box := (get Gen.FontDescriptor.FontBBox).bind place.rectangle?
     italicAngle := number place Gen.FontDescriptor entries Gen.FontDescriptor.ItalicAngle
     weight := (get Gen.FontDescriptor.FontWeight).bind Object.number?
@@ -443,6 +463,15 @@ def descriptorFor (place : Place) (descriptor : Dictionary) (glyphClass : String
         fun object => (place.follow object).entries
   let others := ["FontFile", "FontFile2", "FontFile3", "Style", "Lang", "FD", "CIDSet"]
   (own.getD []).filter (fun (key, _) => !others.contains key) ++ descriptor
+
+/-- The classes that a collection of characters has (table 123), by its registry and its ordering, such as `Adobe-Japan1`: whoever looks for
+another font takes one for each that the file says something of. The list says what the names mean: letters that take a whole square
+(0x232b8f17, 0xe71d831e) or half of one (0x7ff20d72), or that are as wide as they are (0x421473b2); signs (0x7612da84) and lines
+(0x0fc8d101); Chinese characters (0xdc278279, 0x8f97bfff, 0x48655a02, 0x7ed09169), kana (0x309ab7b4, 0x01a83651, 0x20adb67d), hangul
+(0x67c29c03) and the small ones beside others (0x643bd9c0). `Rot` is the same turned for a vertical line (0x9a0de58b, 0x1ae4c4b2,
+0x6b5f66af, 0xc9858500, 0x3c820fd8). Two collections are only for old files, and one came with 2.0 (0x1baed47a, 0xc4a9c672, 0xbb592daa). -/
+def classesOf (collection : String × String) : List String :=
+  ((Gen.characterCollections.find? (·.names.contains s!"{collection.1}-{collection.2}")).map (·.classes)).getD []
 
 /-- The classification of a font in `OS/2` (9.8.3.2, 0xcd6c0fb7): two bytes with its family, and ten that PANOSE has. -/
 def panose? (place : Place) (descriptor : Dictionary) : Option (ByteArray × ByteArray) := do

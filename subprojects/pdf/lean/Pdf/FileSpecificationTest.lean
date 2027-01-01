@@ -75,7 +75,8 @@ def specifications_name_a_system : Bool :=
 /-- spec 070 FR2: the extensions of developers that a file says it uses, one or several of each (7.12). -/
 def extensions_are_read : Bool :=
   (FileTest.file? withFiles).any fun file =>
-    file.extensions = [⟨"ADBE", ⟨1, 7⟩, 5, some "http://a.example/5"⟩, ⟨"ISO_", ⟨2, 0⟩, 24064, none⟩, ⟨"ISO_", ⟨2, 0⟩, 24654, none⟩]
+    file.extensions = [{ developer := "ADBE", version := ⟨1, 7⟩, level := 5, url := some "http://a.example/5" },
+      { developer := "ISO_", version := ⟨2, 0⟩, level := 24064 }, { developer := "ISO_", version := ⟨2, 0⟩, level := 24654 }]
 #guard extensions_are_read
 
 end Pdf.FileSpecificationTest

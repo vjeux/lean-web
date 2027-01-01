@@ -17,10 +17,11 @@ namespace Annotation
 
 def value? (annotation : Annotation) (place : Place) (key : String) : Option Object := (place.find? annotation.entries key).map place.follow
 
-/-- What an annotation says, and who wrote it (table 172: 0x9a32a00b, 0x5af951ab, 0x76b71fda). A text with a form of its own is in `RC`
-(Annex K). -/
+/-- What an annotation says (table 172: 0x9a32a00b, 0x5af951ab, 0x76b71fda). A text with a style of its own is in `RC` (`richText?`). -/
 def contents (annotation : Annotation) (place : Place) : String := (textOf? (annotation.value? place "Contents")).getD ""
-def author (annotation : Annotation) (place : Place) : String := (textOf? (annotation.value? place "T")).getD ""
+/-- Who wrote it, which only a markup annotation says: `T` of others is the name of a field, a title, or nothing. -/
+def author (annotation : Annotation) (place : Place) : String :=
+  if annotation.isMarkup then (textOf? (Gen.MarkupAnnotation.get place annotation.entries Gen.MarkupAnnotation.T)).getD "" else ""
 
 /-- When it was changed last: a date, or any other text, which is shown as it is (table 166, 0x841b8fcd). -/
 def modified (annotation : Annotation) (place : Place) : Option (Date ⊕ String) := (textOf? (annotation.value? place "M")).map fun text =>
@@ -30,8 +31,8 @@ def modified (annotation : Annotation) (place : Place) : Option (Date ⊕ String
 
 /-! ## Answers and groups -/
 
-/-- The annotation that this one is about, and whether it is an answer to it or a part of the same thing (table 172: 0x54505363, 0xeb5b95ec,
-0x5564b103). -/
+/-- The annotation that this one is about, and whether it is an answer to it, as it is where nothing else is said, or a part of the same
+thing (table 172: 0x54505363, 0x5af6fc4c, 0xccbd0023, 0xeb5b95ec, 0x5564b103). -/
 def answers? (annotation : Annotation) (place : Place) : Option ((Nat × Nat) × Bool) := do
   let to' ← (place.find? annotation.entries "IRT").bind place.identifier?
   return (to', nameIn (annotation.value? place "RT") "R" == "Group")
@@ -208,6 +209,20 @@ def freeText? (annotation : Annotation) (place : Place) (limits : Limits := {}) 
   let some (.string appearance) := annotation.value? place "DA" | return none
   let quadding := match annotation.value? place "Q" with | some (.integer n) => n.toNat | _ => 0
   return some (← TextAppearance.read appearance quadding limits, annotation.contents place, annotation.inside place)
+
+/-- The file that an annotation is a sign for (table 187, 0x50c0ef6c). -/
+def attachment? (annotation : Annotation) (place : Place) : Option FileSpecification :=
+  (Gen.FileAttachmentAnnotation.get place annotation.entries Gen.FileAttachmentAnnotation.FS).bind place.fileSpecification?
+
+/-- The title of what plays in an annotation (table 190, 0xa660d57a). -/
+def title? (annotation : Annotation) (place : Place) : Option String :=
+  textOf? (Gen.ScreenAnnotation.get place annotation.entries Gen.ScreenAnnotation.T)
+
+/-- A text with a style of its own, as XHTML (table 172, `RC`), and the style that holds where it says nothing (table 177, 0x51495324). What
+they mean is in the specification of XFA 3.3, and nobody reads that here: a viewer shows the plain text beside it. -/
+def richText? (annotation : Annotation) (place : Place) (limits : Limits := {}) : Except Stop (Option (String × String)) := do
+  let some text ← Action.longText? place (place.find? annotation.entries "RC") limits | return none
+  return some (text, (textOf? (Gen.FreeTextAnnotation.get place annotation.entries Gen.FreeTextAnnotation.DS)).getD "")
 
 /-- Where the caption of a line begins and in which direction it goes, for one so many units wide (table 178: 0xff54b9d9, 0x5ef4b1d5,
 0x77c1957f, 0x4da20142, 0x2c401518, 0x8fea5694; Figure 81 and Figure 82): in the middle of the line or above it, moved by `CO` along the

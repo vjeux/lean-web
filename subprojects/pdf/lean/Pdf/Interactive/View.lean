@@ -319,16 +319,20 @@ def File.outline (file : File) (limits : Limits := {}) : Except Stop (List Outli
   | some (.dictionary entries) => OutlineItem.readFrom file.place limits (file.place.find? entries "First")
   | _ => .ok []
 
-/-- The small picture of a page (12.3.4: 0xacb42f8f, 0x6c33dac5, 0x41a18ac6, 0x45ab7eca; table 31, 0x08716d9e): an image of which only five
-entries count. -/
-def Page.thumbnail? (page : Page) (file : File) (limits : Limits := {}) : Except Stop (Option Image) := do
-  let some (.stream entries data) := page.get file Gen.Page.Thumb | return none
+/-- A small picture (12.3.4: 0xacb42f8f, 0x6c33dac5, 0x41a18ac6, 0x45ab7eca): an image of which only five entries count. A file (table 43,
+0x64b8270d) and a folder (table 159, 0x99d992ba) can have one as well as a page. -/
+def Place.thumbnail? (place : Place) (object : Option Object) (limits : Limits := {}) : Except Stop (Option Image) := do
+  let some (.stream entries data) := object.map place.follow | return none
   let own := entries.filter fun (key, _) =>
     ["Width", "Height", "ColorSpace", "BitsPerComponent", "Decode", "Filter", "DecodeParms", "Length"].contains key
-  let image ← Image.readImage (page.place file) [] own data limits
+  let image ← Image.readImage place [] own data limits
   match image.space with
   | .gray | .rgb | .indexed .gray .. | .indexed .rgb .. => return some image
   | _ => throw (.wrong ⟨0, .image⟩)
+
+/-- That of a page (table 31, 0x08716d9e). -/
+def Page.thumbnail? (page : Page) (file : File) (limits : Limits := {}) : Except Stop (Option Image) :=
+  (page.place file).thumbnail? (page.get file Gen.Page.Thumb) limits
 
 /-! ## Page labels (12.4.2) -/
 
@@ -430,6 +434,106 @@ def Transition.read (place : Place) (entries : Dictionary) : Transition :=
     -- It is 0 where nothing is said, and says nothing for a style that has none.
     direction := (get Gen.Transition.Di).bind Object.number?
     scale := ((get Gen.Transition.SS).bind Object.number?).getD 1, isOpaque := flagOf (get Gen.Transition.B) }
+
+/-- A part of the window, from 0 to 1 along both axes, with y upwards. -/
+structure Transition.Area where
+  left : Rat
+  bottom : Rat
+  right : Rat
+  top : Rat
+deriving Repr, DecidableEq
+
+/-- How much of the window the new page has after a part of the time from 0 to 1 (table 164), and where both pages lie then: a page is moved
+by so much of the width and the height of the window. What moves on lies on top of the other one. How long a window takes to change, and
+what a page that flies looks like besides, is for whoever shows it. -/
+structure Transition.Frame where
+  /-- Where the new page is seen. Elsewhere the old one is. -/
+  seen : List Transition.Area
+  old : Rat × Rat := (0, 0)
+  new : Rat × Rat := (0, 0)
+  /-- The old one lies on the new one, and is seen wherever it is. -/
+  isOldOnTop : Bool := false
+  /-- How much of the new page shines through the old one, or, where dots change one by one, how many of them have changed. -/
+  share : Rat := 1
+  /-- Each dot of the seen part is either of one page or of the other, chosen by chance. -/
+  isByDots : Bool := false
+deriving Repr, DecidableEq
+
+/-- How many lines `Blinds` has, which the text leaves open (`docs/open-points.md`). -/
+def Transition.blinds : Nat := 8
+
+/-- How broad the band of `Glitter` is, as a part of its way (`docs/open-points.md`). -/
+def Transition.band : Rat := 1 / 4
+
+/-- What lies behind a line that goes across the window in a direction, in degrees against the clock from the way to the right, which is 0
+(table 164: 0xe4a7c5b9, 0x3327766a, 0x03414300), from one part of its way to another. -/
+def Transition.behind (degrees from' to' : Rat) : Transition.Area :=
+  if degrees = 90 then ⟨0, from', 1, to'⟩
+  else if degrees = 180 then ⟨1 - to', 0, 1 - from', 1⟩
+  else if degrees = 270 then ⟨0, 1 - to', 1, 1 - from'⟩
+  else ⟨from', 0, to', 1⟩
+
+/-- The frame after a part of the time from 0 to 1, in each style of table 164. For a diagonal (0x5bac7e21) the band is said along it, from
+the upper left corner. -/
+def Transition.frameAt (transition : Transition) (part : Rat) : Transition.Frame :=
+  let whole : List Transition.Area := [⟨0, 0, 1, 1⟩]
+  let (near, far) := (part / 2, 1 - part / 2)
+  let degrees := transition.direction.getD 0
+  -- How far a page is moved that comes from outside or goes there.
+  let way (t : Rat) : Rat × Rat := if degrees = 90 then (0, t) else if degrees = 180 then (-t, 0) else if degrees = 270 then (0,
+    -t) else (t, 0)
+  match transition.style with
+  -- Two lines: from the sides inward, or from the middle outward (0xd397f220, 0x35caedb1; table 164: 0x395e67d4, 0xd5335680, 0xadbe06fb,
+  -- 0x35ab1fd2).
+  | "Split" =>
+    let parts := if transition.isOutward then [(1 / 2 - near, 1 / 2 + near)] else [(0, near), (far, 1)]
+    { seen := parts.map fun (a, b) => if transition.isVertical then ⟨a, 0, b, 1⟩ else ⟨0, a, 1, b⟩ }
+  -- Many lines, all in one direction: those that lie go down, and those that stand go to the right (0xe12ea122, 0x78c01aa3, 0xdf263728).
+  | "Blinds" =>
+    { seen := (List.range blinds).map fun (i : Nat) =>
+        let (a, b) : Rat × Rat := ((i : Rat) / blinds, ((i : Rat) + part) / blinds)
+        if transition.isVertical then ⟨a, 0, b, 1⟩ else ⟨0, 1 - b, 1, 1 - a⟩ }
+  -- A rectangle (0xc8f7a7d7). Inward, the new page is around it.
+  | "Box" =>
+    { seen := if transition.isOutward then [⟨1 / 2 - near, 1 / 2 - near, 1 / 2 + near, 1 / 2 + near⟩]
+        else [⟨0, 0, near, 1⟩, ⟨far, 0, 1, 1⟩, ⟨near, 0, far, near⟩, ⟨near, far, far, 1⟩] }
+  -- One line (0x7eb502ed).
+  | "Wipe" => { seen := [behind degrees 0 part] }
+  -- 0xca867b08
+  | "Dissolve" => { seen := whole, share := part, isByDots := true }
+  -- The same in a band that goes across the page (0x29e0c493): behind it the new page is whole.
+  | "Glitter" =>
+    let (front, back) := (part * (1 + band), part * (1 + band) - band)
+    { seen := [behind degrees 0 (max 0 back), behind degrees (max 0 back) (min 1 front)], share := 1 / 2, isByDots := true }
+  -- What is new or what is old comes or goes, and the other page stays (0x078bd801).
+  | "Fly" => match transition.direction with
+    | none => { seen := whole }
+    | some _ => if transition.isOutward then { seen := [], old := way part, isOldOnTop := true } else { seen := whole, new := way (part - 1) }
+  -- Both move (0x5f78005f), only the new one (0x5af5141b), or only the old one (0x86215511).
+  | "Push" => { seen := whole, old := way part, new := way (part - 1) }
+  | "Cover" => { seen := whole, new := way (part - 1) }
+  | "Uncover" => { seen := [], old := way part, isOldOnTop := true }
+  -- 0x85005dc6
+  | "Fade" => { seen := whole, share := part }
+  | _ => { seen := whole }
+
+/-- spec 070 FR16: each style begins with the old page alone and ends with the new one alone, whatever its direction is, but for `R`,
+which has no way between them, and for `Glitter`, whose band goes beyond the page. -/
+def transitions_begin_and_end : Bool :=
+  let all : List Transition := ["Split", "Blinds", "Box", "Wipe", "Push", "Cover", "Uncover", "Fade", "Dissolve", "Fly"].flatMap fun style =>
+    [(false, false, some 0), (true, false, some 90), (false, true, some 180), (true, true, some 270)].map fun (isVertical, isOutward,
+      direction) =>
+      { style, seconds := 1, isVertical, isOutward, direction, scale := 1, isOpaque := false }
+  let size (areas : List Transition.Area) : Rat := (areas.map fun one => (one.right - one.left) * (one.top - one.bottom)).sum
+  -- How much of the window the new page has.
+  let has (frame : Transition.Frame) : Rat :=
+    if frame.isOldOnTop then let (x, y) := frame.old; if x = 0 && y = 0 then 0 else if x = 1 || x = -1 || y = 1 || y = -1 then 1 else 1 / 2
+    else
+      let (x, y) := frame.new
+      if x = 1 || x = -1 || y = 1 || y = -1 then 0 else size frame.seen * frame.share
+  all.all fun one => has (one.frameAt 0) = 0 && has (one.frameAt 1) = 1
+
+#guard transitions_begin_and_end
 
 /-- How long it takes: `R` has no effect, whatever `D` says (table 164, 0x3d60e95b). -/
 def Transition.duration (transition : Transition) : Rat := if transition.style == "R" then 0 else transition.seconds

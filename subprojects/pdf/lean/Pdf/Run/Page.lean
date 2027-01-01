@@ -35,6 +35,13 @@ def fileOf (request : Json) : Except String (IO (Except Stop File)) := do
 
 def has (request : Json) (name : String) : Bool := request.field? name == some (.bool true)
 
+/-- Other files of a request, `"others": {"<name>": "<path>"}`, by the names that the file has for them, each as its bytes. -/
+def othersOf (request : Json) : IO (List (String × ByteArray)) := match request.field? "others" with
+  | some (.obj fields) => fields.filterMapM fun (name, path) => match path with
+    | .str path => return some (name, ← IO.FS.readBinFile path)
+    | _ => return none
+  | _ => return []
+
 namespace Pages
 
 def occasionOf : Option Json → Except String OptionalContent.Occasion

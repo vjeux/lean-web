@@ -62,6 +62,10 @@ def Tree.ownHeaders (tree : Tree) (cell : Cell) : List ByteArray := match tree.a
   | some (.array items) => items.filterMap fun item => match tree.place.follow item with | .string name => some name | _ => none
   | _ => []
 
+/-- What a table is for and how it is made, in a text for whoever has it read aloud (table 384, 0x1df673cb). -/
+def Tree.summary? (tree : Tree) (forFormat : List String) (above : List Element) (table : Element) : Option String :=
+  textOf? (tree.attribute? forFormat "Table" "Summary" above table)
+
 /-- What a header is called in short, for whoever says it again before each of its cells (table 384: 0xa1120786, 0x618ce2c4). -/
 def Tree.short? (tree : Tree) (cell : Cell) : Option String :=
   if cell.isHeader then textOf? (tree.attribute? [] "Table" "Short" [] cell.element) else none

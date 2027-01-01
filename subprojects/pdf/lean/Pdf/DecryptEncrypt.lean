@@ -895,7 +895,7 @@ private theorem mapM_filterStep_strip (place : Place) (len : Nat) (p1 p2 : Objec
 private theorem stripEntries_ownFilter? (place : Place) (xs ys : Dictionary)
     (h : stripEntries xs = stripEntries ys) :
     Security.ownFilter? place xs = Security.ownFilter? place ys := by
-  unfold Security.ownFilter? Filter.named
+  unfold Security.ownFilter? Filter.named Filter.namedBy
   have hflt := stripObj_table_get Gen.Stream place xs ys h Gen.Stream.Filter (fun _ => rfl)
   have hpar := stripObj_table_get Gen.Stream place xs ys h Gen.Stream.DecodeParms (fun _ => rfl)
   have hp : stripObj ((Gen.Stream.get place xs Gen.Stream.DecodeParms).getD .null) =

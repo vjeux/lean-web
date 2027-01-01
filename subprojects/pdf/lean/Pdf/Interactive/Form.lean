@@ -203,6 +203,14 @@ def exportValue (field : Field) (place : Place) : String :=
     | none => state
   | _ => state
 
+/-- The value of a field for text with a style of its own, and the style that holds where it says nothing (table 228: 0x8cc9acf5,
+0x51495324; table 231, 0x03739d5f): XHTML by the specification of XFA 3.3, which nobody reads here (0x2b943236). The text of `V` is the same
+without any style. -/
+def richValue? (field : Field) (place : Place) (limits : Limits := {}) : Except Stop (Option (String × String)) := do
+  if !field.has place "RichText" then return none
+  let some text ← Action.longText? place (field.get place Gen.VariableTextField Gen.VariableTextField.RV) limits | return none
+  return some (text, (textOf? (field.get place Gen.VariableTextField Gen.VariableTextField.DS)).getD "")
+
 /-- The states of all widgets of a field after a click on one of them, and the value that the field has then. A push button keeps none. A
 check box is the other one, with all that have the same name (0xdf544764); a radio button turns the others off (0x5dc94ac5), but for those
 with its name where `RadiosInUnison` is set, and stays on if one of them has to be (0x52eb9a6a). That none of them is turned off but by
@@ -426,8 +434,8 @@ two flags. What it looks like says nothing about whether it holds (0xa3f32917). 
 def isSignatureShown (place : Place) (annotation : Annotation) : Bool :=
   !(annotation.area.width = 0 && annotation.area.height = 0) && !annotation.has place .hidden && !annotation.has place .noView
 
-/-- What a signature field asks for: the fields that it locks, and what its author wishes of a signer (12.7.5.5; table 235, `Lock` and
-`SV`). -/
+/-- What a signature field asks for: the fields that it locks, and what its author wishes of a signer (12.7.5.5; table 235: 0x9c036cf7,
+0xbe8fd690). -/
 def Field.signing (field : Field) (place : Place) : Option Dictionary × Option Dictionary :=
   let get (entry : Entry) := (field.get place Gen.SignatureField entry).map Object.entries
   (get Gen.SignatureField.Lock, get Gen.SignatureField.SV)

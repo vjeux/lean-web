@@ -343,6 +343,10 @@ def Clip.span (clip : Clip) (timeline : Timeline) : Span :=
     let end' := match at' stop, span.stop with | some t, some last => some (min t last) | some t, none => some t | none, last => last
     { start := begin', stop := end'.map (max begin') }
 
+/-- What a viewer calls a clip to its user (table 284, 0xae1e441d): that of the nearest section with a name, or of its data. -/
+def clipName? (place : Place) (object : Object) : Except Fault (Option String) := do
+  return (← clipRow place object).findSome? fun one => textOf? (Gen.MediaClip.get place (place.follow one).entries Gen.MediaClip.N)
+
 /-- The data of a clip (13.2.4.2: 0x2f79f9a4, 0x8c8348ef, 0x508760b3, 0x86ea2014, 0x5916e41e, 0x4817d3f8): another file or a form, which the
 viewer paints itself, with a type that the clip says and no other. -/
 inductive ClipData where
@@ -627,6 +631,12 @@ def length (sound : SoundData) : Nat := match sound.data with
   | .inr _ => 0
 
 end SoundData
+
+/-- The two parts of a movie in its annotation: what it is, and how it is played. What an action says of the latter comes before what the
+annotation itself says (0x8626c68b, 0xdaebabe3). -/
+def movieParts (place : Place) (annotation action : Dictionary) : Dictionary × Dictionary :=
+  let part (key : String) : Dictionary := (((place.find? annotation key).map place.follow).map Object.entries).getD []
+  (part "Movie", action ++ part "A")
 
 /-- A movie as it is, and how it is played (0x0a0ae2f2; tables 306 and 307: 0xafa85050, 0x5bf08ac7, 0xf1ce9063, 0xbe1acd71, 0xf90fc87d). -/
 structure MovieData where

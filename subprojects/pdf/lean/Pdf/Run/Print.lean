@@ -65,6 +65,7 @@ def production (file : File) (page : Page) : Json :=
   let ofTraps (one : TrapNetwork) : Json := .obj [("process", .str one.process), ("inks", words one.inks),
     ("regions", .num one.regions.length),
     ("description", .str one.description), ("modified", orNull ofDate one.modified),
+    ("replaced", .arr (one.replaced.map fun own => ofIdentifier (some own))),
     ("current", .bool (one.isCurrent place page.entries modified (page.annotations file)))]
   let ofMark (one : PrinterMark) : Json := .obj [("name", .str one.name), ("style", .str one.style), ("inks", words (one.inks.map (·.1)))]
   let xobjects := (place.allResources (.dictionary resources)).filterMap fun (category, object) =>
@@ -173,13 +174,11 @@ def answer (request : Json) : Except String (IO Json) := do
   let file ← fileOf request
   let own := (request.field? "device").getD (.obj [])
   let index := ((request.field? "index").bind Json.nat?).getD 0
-  let paths : List (String × String) := match request.field? "others" with
-    | some (.obj fields) => fields.filterMap fun (name, path) => path.str?.map (name, ·)
-    | _ => []
+
   -- What is wrong with the device is said before anything is read.
   let _ ← deviceOf own
   return do
-    let others ← paths.filterMapM fun (name, path) => do return ((File.read (← IO.FS.readBinFile (path : String))).toOption).map (name, ·)
+    let others := (← othersOf request).filterMap fun (name, bytes) => ((File.read bytes).toOption).map (name, ·)
     let file ← file
     return orStop id do
       let file ← file

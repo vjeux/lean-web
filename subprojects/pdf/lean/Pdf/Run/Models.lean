@@ -25,7 +25,9 @@ def turn (angle : Rat) : Rat × Rat := (((Function.cosine angle).toOption).getD 
 /-! ## A view (13.6.4) -/
 
 def ofMode (mode : RenderMode) : Json :=
-  .obj [("type", .str mode.type), ("lines", numbers mode.lines), ("faces", orNull numbers mode.faces), ("opacity", .str (near mode.opacity)),
+  let drawn := mode.drawn
+  .obj [("type", .str mode.type), ("draws", .arr [.str (wordOf drawn.faces), .str (wordOf drawn.marks), .bool drawn.isTransparent]),
+    ("own", .arr [.bool drawn.usesLineColor, .bool drawn.usesFaceColor]), ("lines", numbers mode.lines), ("faces", orNull numbers mode.faces), ("opacity", .str (near mode.opacity)),
     ("crease", .str (near mode.crease)),
     -- Whether an edge between two faces is an outline: one turned to the camera and one away from it, and two that stand across each other.
     ("outlines", .arr ([((⟨0, 0, 1⟩ : Vector), (⟨0, 0, -1⟩ : Vector)), (⟨0, 1, 1⟩, ⟨0, -1, 1⟩), (⟨0, 0, 1⟩, ⟨0, 0, 1⟩)].map fun (a, b) =>
@@ -38,12 +40,22 @@ def ofSection (section' : CrossSection) (points : List Vector) : Json :=
     ("closed", .bool section'.isClosed), ("plane", .bool section'.showsPlane),
     ("cuts", .arr (points.map fun p => .bool (section'.cuts turn p)))]
 
+def ofSystem : CoordinateSystem → Json
+  | .epsg isProjected code => .arr [.bool isProjected, .num code]
+  | .text isProjected text => .arr [.bool isProjected, .str text]
+
 def ofMeasurement (one : Measurement) : Json :=
   .obj [("type", .str one.type), ("text", .str one.text), ("color", numbers one.color), ("points", .arr (one.points.map ofVector)),
     ("lines", .arr (one.lines.map fun (p, q) => .arr [ofVector p, ofVector q])),
     ("arcs", .arr (one.arcs.map fun (center, p, q) => .arr [ofVector center, ofVector p, ofVector q])),
     ("at", ofVector one.textAt), ("right", ofVector one.textRight), ("up", ofVector one.textUp), ("size", .str (near one.textSize)),
-    ("box", orNull (fun (n, m) => .arr [.num n, .num m]) one.textBox), ("nodes", words one.nodes)]
+    ("box", orNull (fun (n, m) => .arr [.num n, .num m]) one.textBox), ("nodes", words one.nodes), ("name", orNull .str one.name),
+    ("comment", ofIdentifier one.comment)]
+
+/-- Where a model is on the earth (12.10.2). -/
+def ofPlaces (places : ModelPlaces) : Json :=
+  let triples (all : List (Rat × Rat × Rat)) : Json := .arr (all.map fun (x, y, z) => numbers [x, y, z])
+  .obj [("system", orNull ofSystem places.system), ("earth", triples places.earth), ("points", triples places.points)]
 
 /-- Where points of the model are on the page: by the camera, and then by how it sees, for what is seen between a near and a far end of
 them. -/
@@ -132,6 +144,7 @@ def models (request : Json) (file : File) (page : Page) : Json :=
         ("life", .str (wordOf (lifeOf (sharing.map (·.activation))))),
         ("motion", ofMotion model.motion times), ("box", ofRectangle scene.box),
         ("units", let (name, factor) := unitsOf place scene.units; .arr [.str name, .str (near factor)]),
+        ("earth", orNull ofPlaces (modelPlaces? place annotation.entries)),
         ("comments", comments annotation view model.data)]
     | "RichMedia" => some <| orStop id do
       let media ← RichMedia.read place limits annotation
@@ -142,6 +155,8 @@ def models (request : Json) (file : File) (page : Page) : Json :=
         .arr [.str name, .bool (isAssetName name), ofFile place file])),
         ("views", .arr (media.views.map (ofView place annotation.area points []))),
         ("first", orNull (ofView place annotation.area points []) media.view),
+        ("configuration", orNull .str media.configuration), ("configurations", words media.configurations),
+        ("earth", orNull ofPlaces (modelPlaces? place annotation.entries)),
         ("starts", .str media.starts), ("stops", .str media.stops), ("motion", ofMotion media.motion times),
         ("window", if media.isWindowed then
           ofRectangle (richWindow place presentation ⟨0, 0, 1000, 1000⟩ file.preferences.isRightToLeft) else .null),
@@ -151,10 +166,6 @@ def models (request : Json) (file : File) (page : Page) : Json :=
     | _ => none)
 
 /-! ## Measures (12.9, 12.10) -/
-
-def ofSystem : CoordinateSystem → Json
-  | .epsg isProjected code => .arr [.bool isProjected, .num code]
-  | .text isProjected text => .arr [.bool isProjected, .str text]
 
 def ofGeospatial (measure : GeospatialMeasure) (u v : Rat) : Json :=
   let pairs (all : List (Rat × Rat)) : Json := numbers (all.flatMap fun (x, y) => [x, y])
@@ -174,9 +185,8 @@ def measures (request : Json) (file : File) (page : Page) : Json :=
   let ofData (objects : List Object) : Json := .arr (objects.map fun object => let (names, rows) := pointData place object
     .arr [words names, .arr (rows.map fun row => .arr (row.map ofObject))])
   let ofPort (port : Viewport) : Json :=
-    let isOfEarth := nameIn ((place.find? port.measure "Subtype").map place.follow) == "GEO"
     let start := asked.getD ⟨port.box.left, port.box.bottom⟩
-    let own : List (String × Json) := if isOfEarth then
+    let own : List (String × Json) := if isOfEarth place port.measure then
         let unit (x low size : Rat) : Rat := if size = 0 then 0 else (x - low) / size
         [("earth", ofGeospatial (.read place port.measure) (unit start.x port.box.left port.box.width)
           (unit start.y port.box.bottom port.box.height))]
@@ -196,7 +206,7 @@ def measures (request : Json) (file : File) (page : Page) : Json :=
   let ofXobjects := (place.allResources (.dictionary (page.resources file))).filterMap fun (category, object) =>
     let (measure, points) := place.measureOf (place.follow object).entries
     if category != "XObject" || measure.isEmpty && points.isEmpty then none
-    else some (Json.obj [("subtype", .str (nameIn ((place.find? measure "Subtype").map place.follow))), ("data", ofData points)])
+    else some (Json.obj [("earth", .bool (isOfEarth place measure)), ("data", ofData points)])
   .obj [("ports", .arr (ports.map ofPort)), ("xobjects", .arr ofXobjects)]
 
 end Pdf.Run.Models

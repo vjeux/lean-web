@@ -19,7 +19,7 @@ use crate::Text;
 use crate::coverage::{By, Cited, Part, Placed, clauses, counted, is_below, name_of, parts, placed};
 use crate::entries::{Entry, of_a_cell, said};
 use crate::lean;
-use crate::marks::{Marked, Whole, begins_with};
+use crate::marks::{Marked, Whole};
 use crate::rows::{Row, Term};
 use crate::text::{Cell, Section, Table};
 use crate::words::{Word, number, print, words};
@@ -126,7 +126,7 @@ impl<'a> Shown<'a> {
             is_below(&clause, name)
                 || is_below(&unit, name)
                 || sentence == Some(name)
-                || !is_clause && !name.starts_with("0x") && begins_with(&unit, name)
+                || !is_clause && !name.starts_with("0x") && unit.starts_with(name.as_str())
         };
         let own: Vec<String> = self.names.iter().filter(is_meant).map(|(name, _)| name.clone()).collect();
         let is_one = !own.is_empty();

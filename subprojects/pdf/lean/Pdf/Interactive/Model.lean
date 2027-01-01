@@ -188,6 +188,73 @@ def RenderMode.read? (place : Place) (entries : Dictionary) : Option RenderMode 
     opacity := ColorSpace.unit.clip (((get Gen.RenderMode3D.O).bind Object.number?).getD (1 / 2))
     crease := ((get Gen.RenderMode3D.CV).bind Object.number?).getD 45 }
 
+/-- Which faces of a model are drawn, and how (table 319). -/
+inductive Faces where
+  | none
+  /-- With the colors and pictures of the model, in the light of the scene (0xda10be13, 0xd3f767ef). -/
+  | lit
+  /-- The same with light that they give themselves, so that no part of the model is dark (0x01dde934). -/
+  | glowing
+  /-- In one color, without any light (0x6fa6a60f). -/
+  | plain
+  /-- In their place those of a box around each node, along the axes of its own space (0x8679ad4a, 0xc4bb7585). -/
+  | boxes
+deriving Repr, DecidableEq, Inhabited
+
+/-- Which lines or points of a model are drawn, and with what color (table 319). -/
+inductive Marks where
+  | none
+  /-- All edges, in the color of the mode (0xa74d3a31, 0xd4984894). -/
+  | edges
+  /-- The same without those that faces hide, and those of faces that are turned away (0x464cce7a). -/
+  | seenEdges
+  /-- All edges, in the colors of their ends and what lies between these, and in the light of the scene (0x954eeb92). -/
+  | shadedEdges
+  /-- Those of a box around each node (0x03183bb2, 0xc4bb7585). -/
+  | boxes
+  /-- The outlines that `isOutline` finds, where no face hides them (0x6fa6a60f, 0xd3f767ef, 0x01dde934). -/
+  | outlines
+  /-- The corners of the faces, in the color of the mode (0x016fc214) or in their own and in the light of the scene (0xa6065b08). -/
+  | points
+  | shadedPoints
+deriving Repr, DecidableEq, Inhabited
+
+/-- What a mode draws (table 319). Where faces let light through (0x3780ba86, 0x949f7583, 0x8679ad4a, 0xc4bb7585), they do it by the opacity
+of the mode, and lines on them never do. -/
+structure Drawn where
+  faces : Faces
+  marks : Marks
+  isTransparent : Bool := false
+deriving Repr, DecidableEq, Inhabited
+
+def RenderMode.drawn (mode : RenderMode) : Drawn := match mode.type with
+  | "SolidWireframe" => ⟨.lit, .edges, false⟩
+  | "Transparent" => ⟨.lit, .none, true⟩
+  | "TransparentWireframe" => ⟨.lit, .edges, true⟩
+  | "BoundingBox" => ⟨.none, .boxes, false⟩
+  | "TransparentBoundingBox" => ⟨.boxes, .none, true⟩
+  | "TransparentBoundingBoxOutline" => ⟨.boxes, .boxes, true⟩
+  | "Wireframe" => ⟨.none, .edges, false⟩
+  | "ShadedWireframe" => ⟨.none, .shadedEdges, false⟩
+  | "HiddenWireframe" => ⟨.none, .seenEdges, false⟩
+  | "Vertices" => ⟨.none, .points, false⟩
+  | "ShadedVertices" => ⟨.none, .shadedPoints, false⟩
+  | "Illustration" => ⟨.plain, .outlines, false⟩
+  | "SolidOutline" => ⟨.lit, .outlines, false⟩
+  | "ShadedIllustration" => ⟨.glowing, .outlines, false⟩
+  | _ => ⟨.lit, .none, false⟩
+
+/-- Whether the lines of a mode have its own color (`AC`), and its faces the other one (`FC`), or else those of the model. -/
+def Drawn.usesLineColor (drawn : Drawn) : Bool := [Marks.edges, .seenEdges, .boxes, .outlines, .points].contains drawn.marks
+def Drawn.usesFaceColor (drawn : Drawn) : Bool := [Faces.plain, .boxes].contains drawn.faces
+
+/-- spec 070 FR24: what each mode of table 319 draws uses `AC` and `FC` just where its sentence in the table says that they count: 0x158ccad4
+says that `AC` doesn't, and 0xf34953bb, 0x3a20f4b7 and 0xe0403b88 are about `FC`. -/
+theorem modes_use_the_colors_that_the_table_says : ∀ mode ∈ Gen.renderModes,
+    let drawn := RenderMode.drawn { type := mode.name }
+    drawn.usesFaceColor = mode.prose.any [0xf34953bb, 0x3a20f4b7, 0xe0403b88].contains
+      ∧ drawn.usesLineColor = (!mode.prose.contains 0x158ccad4 && !mode.prose.contains 0xf34953bb) := by decide +kernel
+
 /-- Whether an edge between two faces is an outline (13.6.4.4): one of them is turned to the camera and the other away from it, or both to
 it and by the angle of the mode from each other. `cosine` is that of the angle. -/
 def isOutline (cosine : Rat) (toCamera a b : Vector) : Bool :=
@@ -368,7 +435,10 @@ def View.read (place : Place) (limits : Limits) (object : Object) : Except Stop 
     orbit := (get Gen.View3D.CO).bind Object.number?, projection := ((part Gen.View3D.P).map (Projection.read place)).getD {}
     -- It counts only beside a camera and a projection (table 315, `O`).
     overlay := if (get Gen.View3D.O).isSome then place.find? entries "O" else none
-    background := ((Gen.Background3D.get place background Gen.Background3D.C).bind (Function.numbers? place)).getD [1, 1, 1]
+    -- One color for all of it, in red, green and blue: there is no other type and no other space (table 317: 0x65398ecf, 0x6350b845).
+    background := if nameIn (Gen.Background3D.get place background Gen.Background3D.Subtype) != "SC"
+        || nameIn (Gen.Background3D.get place background Gen.Background3D.CS) != "DeviceRGB" then [1, 1, 1]
+      else ((Gen.Background3D.get place background Gen.Background3D.C).bind (Function.numbers? place)).getD [1, 1, 1]
     isBackgroundWhole := flagOf (Gen.Background3D.get place background Gen.Background3D.EA)
     mode := (part Gen.View3D.RM).bind (RenderMode.read? place), lights := (part Gen.View3D.LS).bind (lights? place)
     sections := (list Gen.View3D.SA).map (CrossSection.read place)
@@ -621,6 +691,16 @@ structure Measurement where
   textBox : Option (Nat × Nat) := none
   /-- The nodes that have to be there and seen. -/
   nodes : List String
+  /-- What a viewer that lists measurements calls it, or nothing where it has to find a name (table 326: 0x1809120c, 0x16e2d975). -/
+  name : Option String := none
+  /-- The comment about it, which is an annotation of its own (tables 327 to 331, 0x8f4f55ab). -/
+  comment : Option (Nat × Nat) := none
+
+/-- The measurement that an annotation is a comment on, by the data that it has from elsewhere (table 332, 0x0e0a6014). -/
+def commentedMeasurement? (place : Place) (data : Dictionary) : Option (Nat × Nat) :=
+  if nameIn (Gen.ProjectionExternalData.get place data Gen.ProjectionExternalData.Subtype) == "3DM" then
+    (Gen.ProjectionExternalData.M3DREF.own? place data).bind fun _ => (place.find? data "M3DREF").bind place.identifier?
+  else none
 
 /-- The direction up for a text: across its own direction in the plane, on the side that `TY` says (13.6.7.3.2: 0xbf765d32, 0xd73e0de3,
 0x22594d2b). -/
@@ -658,7 +738,8 @@ def Measurement.read? (place : Place) (entries : Dictionary) : Option Measuremen
   let nodes := ["N1", "N2"].filterMap fun key => let name := text key; if name == "" then none else some name
   let base : Measurement := { type, color, points := [], lines := [], arcs := [], text := said (text "U"), textAt := at'
                               textRight := (vector "TX").getD ⟨1, 0, 0⟩, textUp := up ((vector "TX").getD ⟨1, 0, 0⟩)
-                              textSize := (number "TS").getD 0, nodes }
+                              textSize := (number "TS").getD 0, nodes, name := textOf? (get "TRL")
+                              comment := (place.find? entries "S").bind place.identifier? }
   -- An extra line where the text is beyond one of two points.
   let beyond (p q : Vector) : List (Vector × Vector) :=
     let way := q.minus p
@@ -742,6 +823,9 @@ structure RichMedia where
   hasToolbar : Bool
   /-- A click for a menu is for what plays, and not for the viewer. -/
   givesClicks : Bool
+  /-- The configuration that it begins with, and all that there are, by their names (table 342, 0x863af99a). -/
+  configuration : Option String
+  configurations : List String
 
 /-- What the media type of a file is called here. -/
 def typeOf (mediaType : String) : String :=
@@ -782,7 +866,12 @@ def RichMedia.read (place : Place) (limits : Limits) (annotation : Annotation) :
     isTransparent := flagOf (get Gen.RichMediaPresentation.Transparent)
     hasNavigation := flagOf (get Gen.RichMediaPresentation.NavigationPane)
     hasToolbar := match (place.find? presentation "Toolbar").map place.follow with | some (.boolean b) => b | _ => type == "3D"
-    givesClicks := flagOf (get Gen.RichMediaPresentation.PassContextClick) }
+    givesClicks := flagOf (get Gen.RichMediaPresentation.PassContextClick)
+    configuration := nameOf configuration
+    configurations := (list content "Configurations").filterMap fun object => nameOf (place.follow object).entries }
+where
+  nameOf (configuration : Dictionary) : Option String :=
+    textOf? (Gen.RichMediaConfiguration.get place configuration Gen.RichMediaConfiguration.Name)
 
 /-- The window of rich media (13.7.2.2.6: 0x0ecd18c6, 0x8d1bc857, 0xd7adf10c, 0xf1f526f5; table 339: 0x23d7da53, 0xbd8a4983; table 340:
 0x784ef0db, 0x6d91f75c, 0x23232591, 0xb396f71b): a rectangle in a part of the screen with y downwards, in units of the page that never grow

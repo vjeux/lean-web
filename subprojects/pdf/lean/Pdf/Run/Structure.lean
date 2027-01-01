@@ -109,13 +109,14 @@ def ofElement (file : File) (tree : Tree) (formats : List String) (pages : List 
   let cells := if role == "Table" then tree.cells above element else []
   let get := Gen.StructureElement.get place element.entries
   let own : List (String × Json) := [("type", .str element.type), ("role", .str role), ("depth", .num above.length),
-    ("title", orNull .str (textOf? (get Gen.StructureElement.T))), ("name", match get Gen.StructureElement.ID with
+    ("title", orNull .str (tree.title? element)),
+    ("schema", orNull (ofFile place) (element.namespace'.bind tree.schema?)), ("name", match get Gen.StructureElement.ID with
       | some (.string name) => orFault ofIdentifier (tree.named? name)
       | _ => .null),
     ("outdated", .num (tree.outdated element).length), ("refers", .arr ((tree.references element).map fun (number, _) => .num number))]
   let table : List (String × Json) := if cells.isEmpty then [] else [("cells", .arr (cells.map (ofCell tree cells))),
     ("tracks", ofTracks tree formats above element cells),
-    ("summary", orNull .str (textOf? (tree.attribute? formats "Table" "Summary" above element)))]
+    ("summary", orNull .str (tree.summary? formats above element))]
   let list : List (String × Json) := if role == "L" then
     let numbering := tree.numbering above element
     let items := (element.kids.filter fun | .inl kid => (tree.role kid).1 == "LI" | .inr _ => false).length

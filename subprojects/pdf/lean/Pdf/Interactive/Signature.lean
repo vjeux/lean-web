@@ -206,9 +206,17 @@ def references (place : Place) (signature : Signature) : List Reference :=
         | _ => if (compare place.version ⟨2, 0⟩).isLT then some "MD5" else none }
   | _, _ => []
 
-/-- The rules in `Reference` (12.8.1: 0x03107584, 0xe462dfb3; table 263: 0x8ed6a5be, 0x4852a16a). Table 259, 0x55d72327. -/
+/-- Whether it is known here what a reference says: its method, and the version of its parameters (tables 257 and 259: 0x494fc0b1,
+0xfc21fdb3). Rights of another version are none (table 258, 0xe7bb9caf), which is known. -/
+def Reference.isKnown (place : Place) (reference : Reference) : Bool := match reference.method with
+  | "DocMDP" => nameIn (Gen.DocMdpParameters.get place reference.parameters Gen.DocMdpParameters.V) == "1.2"
+  | "FieldMDP" => nameIn (Gen.FieldMdpParameters.get place reference.parameters Gen.FieldMdpParameters.V) == "1.2"
+  | "UR" | "UR3" => true
+  | _ => false
+
+/-- The rules in `Reference` that are known (12.8.1: 0x03107584, 0xe462dfb3; table 263: 0x8ed6a5be, 0x4852a16a). Table 259, 0x55d72327. -/
 def rules (place : Place) (signature : Signature) : List ChangeRule :=
-  (signature.references place).filterMap fun reference =>
+  ((signature.references place).filter (Reference.isKnown place)).filterMap fun reference =>
     let parameters := reference.parameters
     let names (object : Option Object) : List String := match object with
       | some (.array items) => items.filterMap fun item => match place.follow item with
@@ -221,11 +229,10 @@ def rules (place : Place) (signature : Signature) : List ChangeRule :=
       -- Another number says nothing (`docs/open-points.md`), and then the value without one counts.
       | some (.integer n) => some (.document (if 1 ≤ n && n ≤ 3 then n.toNat else 2))
       | _ => some (.document 2)
-    | "FieldMDP" =>
-      some (.fields (nameIn (Gen.FieldMdpParameters.get place parameters Gen.FieldMdpParameters.Action))
+    | "FieldMDP" => some (.fields (nameIn (Gen.FieldMdpParameters.get place parameters Gen.FieldMdpParameters.Action))
           (names (Gen.FieldMdpParameters.get place parameters Gen.FieldMdpParameters.Fields)))
     | "UR" | "UR3" =>
-      -- Table 258: 0xe7bb9caf, 0x92efba81, 0x879385e8, 0xb8fc00dd, 0x7ad3416b, 0x1e61f8e9, 0x2ad53747, 0x5e3f1a1b, 0x5d0d187e.
+      -- Table 258: 0x02e77f2e, 0xe7bb9caf, 0x92efba81, 0x879385e8, 0xb8fc00dd, 0x7ad3416b, 0x1e61f8e9, 0x2ad53747, 0x5e3f1a1b, 0x5d0d187e.
       let get := Gen.UsageRightsParameters.get place parameters
       if nameIn (get Gen.UsageRightsParameters.V) "2.2" != "2.2" then some (.rights [])
       else
@@ -329,11 +336,18 @@ def changes (before after : File) (limits : Limits := {}) : Except Stop (List Ch
       | _, _ => if isNew && ofForm then none else some .other
   return (changed.filterMap one).eraseDups ++ if isGone then [.other] else []
 
-/-- Whether a rule stands there that nobody knows, and that has to be known for a verdict: with 1 for `V` (table 255: 0x480abd2a,
-0x19b8ecd4). -/
+/-- Whether a rule stands there that nobody knows, by its method or its version, and that has to be known for a verdict: with 1 for `V`
+(table 255: 0x480abd2a, 0x19b8ecd4). -/
 def hasUnknownRule (signature : Signature) (place : Place) : Bool :=
   Gen.Signature.get place signature.entries Gen.Signature.V == some (.integer 1)
-    && (signature.references place).any fun one => !["DocMDP", "FieldMDP", "UR", "UR3"].contains one.method
+    && (signature.references place).any fun one => !one.isKnown place
+
+/-- What goes with rights that a signature gives: a text, such as why it does so, and whether nothing but these rights may be done with the
+document, whatever else allows more (table 258: 0x46620a31, 0x568a35aa). -/
+def usageTerms? (signature : Signature) (place : Place) : Option (Option String × Bool) :=
+  ((signature.references place).find? fun one => ["UR", "UR3"].contains one.method).map fun one =>
+    let get := Gen.UsageRightsParameters.get place one.parameters
+    (textOf? (get Gen.UsageRightsParameters.Msg), flagOf (get Gen.UsageRightsParameters.P))
 
 /-- What whoever signed says beside the signature (table 255: 0x1e4b10d9, 0x3c5aa086, 0xb7d5207c, 0x06da6b05, 0x768ea517, 0x0199b505,
 0xee9858d8, 0xe7132dbb, 0xe4819f39). Nobody has verified it, and a name or a time in the signature itself comes before these. A time stamp
@@ -351,14 +365,18 @@ structure Statement where
   secondsSince : Option Int := none
   /-- What the program that signed says of itself (0x8ea8d16d). -/
   program : Dictionary := []
+  /-- The handler that whoever signed would like to have for it, and that has made it where nothing else says so (table 255: 0x80c5294d,
+  0x3bf683a7, 0x6c84dff9). Any other one that knows the format can verify it as well (0x362089dd). -/
+  handler : String := ""
 
 def statement (signature : Signature) (place : Place) : Statement :=
   let get := Gen.Signature.get place signature.entries
   let text (entry : Entry) : Option String := textOf? (get entry)
   let program := ((get Gen.Signature.Prop_Build).map Object.entries).getD []
-  if signature.format = some .timestamp then { program }
+  let handler := nameIn (get Gen.Signature.Filter)
+  if signature.format = some .timestamp then { program, handler }
   else {
-    program, name := text Gen.Signature.Name, time := (text Gen.Signature.M).bind date?, location := text Gen.Signature.Location
+    program, handler, name := text Gen.Signature.Name, time := (text Gen.Signature.M).bind date?, location := text Gen.Signature.Location
     reason := text Gen.Signature.Reason, contact := text Gen.Signature.ContactInfo
     changes := match get Gen.Signature.Changes with
       | some (.array items) => items.filterMap fun item => match place.follow item with | .integer n => some n | _ => none
@@ -399,6 +417,10 @@ structure ValidationData where
   certificates : List ByteArray
   lists : List ByteArray
   answers : List ByteArray
+  /-- When the data of one signature were put together: by a date, or by a time stamp of RFC 3161, which somebody has signed (table 262:
+  0x902e6a68, 0x3ba3cdd5). -/
+  made : Option Date := none
+  stamp : Option ByteArray := none
 deriving Inhabited
 
 def ValidationData.read (place : Place) (entries : Dictionary) (certificates lists answers : String) (limits : Limits)
@@ -408,7 +430,11 @@ def ValidationData.read (place : Place) (entries : Dictionary) (certificates lis
       | .stream entries data => (decoded place entries data limits).map some
       | _ => .ok none
     | _ => .ok []
-  return { certificates := ← streams certificates, lists := ← streams lists, answers := ← streams answers }
+  let stamp ← match (place.find? entries "TS").map place.follow with
+    | some (.stream own data) => (decoded place own data limits).map some
+    | _ => .ok none
+  return { certificates := ← streams certificates, lists := ← streams lists, answers := ← streams answers, stamp
+           made := (textOf? ((place.find? entries "TU").map place.follow)).bind date? }
 
 /-- The key of a signature in `VRI`: the SHA-1 digest of its `Contents` in capital hexadecimal digits. -/
 def validationKey (signature : Signature) : String :=

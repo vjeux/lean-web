@@ -125,6 +125,8 @@ structure TrapNetwork where
   inks : List String
   regions : List Object
   description : String
+  /-- The fonts that others stood for when it was made (table 403, 0xc03ff6c5), by their objects: with the right ones it is another page. -/
+  replaced : List (Nat × Nat)
 
 def TrapNetwork.read? (place : Place) (annotation : Annotation) (form : Dictionary) : Option TrapNetwork :=
   if annotation.type != "TrapNet" then none
@@ -149,6 +151,7 @@ def TrapNetwork.read? (place : Place) (annotation : Annotation) (form : Dictiona
         | [] => implied
         | names => names
       regions := list (get Gen.TrapNetworkAppearance.TrapRegions)
+      replaced := (list (of Gen.TrapNetworkAnnotation.FontFauxing)).filterMap place.identifier?
       description := (textOf? (get Gen.TrapNetworkAppearance.TrapStyles)).getD "" }
 
 /-- The objects of a page that a trap network depends on (table 403, 0xee01425d): its contents, all resources but the procedure sets, those

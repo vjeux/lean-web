@@ -70,7 +70,23 @@ def copies (file : File) : Json := orStop id do
       | none => (seen ++ [(key, object)], same)
   return .arr same.reverse
 
-def bytes (request : Json) (file : File) : Json :=
+/-- The streams whose data are in another file (7.3.8.1), each with the length of what its own filters make of that, where somebody has the
+file by its name or its address. -/
+def elsewhere (file : File) (others : List (String × ByteArray)) : Json := .arr (file.objects.toList.filterMap fun ((number, _), object) =>
+  match object with
+  | .stream entries _ =>
+    if !Filter.isElsewhere file.place entries then none
+    else
+      let target := ((Gen.Stream.get file.place entries Gen.Stream.F).bind file.place.fileSpecification?).map (·.target)
+      let contents := match target with
+        | some (.name name) => others.lookup name.url
+        | some (.url url) => others.lookup url
+        | _ => none
+      some (.arr [.num number, orNull (fun contents => orStop (fun (data : ByteArray) => .num data.size)
+        (decodedElsewhere file.place entries contents limits)) contents])
+  | _ => none)
+
+def bytes (request : Json) (file : File) (others : List (String × ByteArray) := []) : Json :=
   let changed := (((request.field? "changed").bind Json.arr?).getD []).filterMap Json.nat?
   let classes := ((file.catalog.map (·.1)).filterMap fun name => match classOf name with
     | .first => none
@@ -79,7 +95,7 @@ def bytes (request : Json) (file : File) : Json :=
   let isSame := has request "same"
   .obj [("identifiers", orNull (fun (first, second) => .arr [.str (digits first), .str (digits second)]) file.identifiers?),
     ("linearized", linearized file changed),
-    ("private", .arr classes), ("copies", if isSame then copies file else .null)]
+    ("private", .arr classes), ("copies", if isSame then copies file else .null), ("elsewhere", elsewhere file others)]
 
 /-- Whether another file is this one, another state of it, or none of both (14.4). -/
 def matchOf (file other : File) : Json := match file.identifiers?, other.identifiers? with

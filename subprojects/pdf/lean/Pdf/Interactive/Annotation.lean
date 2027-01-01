@@ -104,6 +104,11 @@ def appearance? (annotation : Annotation) (place : Place) (touch : Touch) : Opti
     | _ => none
   | _ => none
 
+/-- The appearances that a document has by names, for whoever uses one several times (12.5.5, 0xdb1e6ad2; table 32, 0xa8443a59): what a
+program that makes such files has there to take. An annotation has its own, which can be the same object. -/
+def _root_.Pdf.File.namedAppearances (file : File) : Except Fault (List (ByteArray × Object)) := do
+  return (← file.namesOf "AP").filter fun (_, object) => file.place.follow object matches .stream ..
+
 /-- The least upright rectangle around a rectangle that is turned (step 1, 0x719b931d). -/
 def turned (box : Rectangle) (matrix : Transform) : Option Rectangle := Rectangle.around (box.corners.map matrix.apply)
 

@@ -83,12 +83,12 @@ def undoOther (place : Place) (limits : Limits) (name : String) (parameters : Di
   | "Crypt" => return data
   | _ => throw (.wrong ⟨0, .filter name⟩)
 
-/-- The filters that a stream names, each with its parameters: a name, or an array of them, with a dictionary for each, where null and
-nothing are one without any (table 5, 0xfab57620, 0xdbcea1d8, 0xfeda8e05, 0x5974b5c2; 7.4.1: 0xbf2d7cc3). -/
-def named (place : Place) (entries : Dictionary) : Except Fault (List (String × Dictionary)) :=
-  let parameters := (Gen.Stream.get place entries Gen.Stream.DecodeParms).getD .null
+/-- Filters, each with its parameters: a name, or an array of them, with a dictionary for each, where null and nothing are one without any
+(table 5, 0xfab57620, 0xdbcea1d8, 0xfeda8e05, 0x5974b5c2; 7.4.1: 0xbf2d7cc3). -/
+def namedBy (place : Place) (filter parameters : Option Object) : Except Fault (List (String × Dictionary)) :=
+  let parameters := parameters.getD .null
   let dictionary (object : Object) := (place.follow object).entries
-  match Gen.Stream.get place entries Gen.Stream.Filter with
+  match filter with
   | none => .ok []
   | some (.name name) =>
     let own := match parameters with
@@ -106,11 +106,18 @@ def named (place : Place) (entries : Dictionary) : Except Fault (List (String ×
     | _ => .error ⟨0, .object⟩
   | some _ => .error ⟨0, .object⟩
 
-/-- The filters of the data that a stream has (0xfbbb5b45). Where the dictionary names another file, they are there, and what the stream
-itself has is ignored (7.3.8.1: 0x1ab1f158; table 5: 0x4ef09b59, 0x88182138). Filters of their own are for them (0x5261277b). Whether a
-viewer reads another file at all is its own. These are not encrypted with the file (7.6.2, 0x07d617f2). -/
+/-- The filters that a stream names for its own data. -/
+def named (place : Place) (entries : Dictionary) : Except Fault (List (String × Dictionary)) :=
+  namedBy place (Gen.Stream.get place entries Gen.Stream.Filter) (Gen.Stream.get place entries Gen.Stream.DecodeParms)
+
+/-- Whether the data of a stream are in another file, which its dictionary names. What the stream itself has is ignored then (7.3.8.1:
+0x1ab1f158; table 5: 0x4ef09b59, 0x88182138). -/
+def isElsewhere (place : Place) (entries : Dictionary) : Bool := (Gen.Stream.get place entries Gen.Stream.F).isSome
+
+/-- The filters of the data that a stream has (0xfbbb5b45). Whether a viewer reads another file at all is its own, and whoever does takes
+`decodedElsewhere` for it. -/
 def ofStream (place : Place) (entries : Dictionary) : Except Stop (List (String × Dictionary)) := do
-  if (Gen.Stream.get place entries Gen.Stream.F).isSome then throw (.unsupported "the data of a stream in another file (7.3.8.1)")
+  if isElsewhere place entries then throw (.unsupported "the data of a stream in another file (7.3.8.1)")
   named place entries
 
 /-- The segments that several pictures can share, which are on no page and stand in a stream of their own (7.4.7, 0xea2af555; table 12,
@@ -154,5 +161,12 @@ def Filter.undoAll (place : Place) (limits : Limits) (filters : List (String × 
 /-- The data of a stream as they were before its filters. 3, 0x4c28be60. -/
 def decoded (place : Place) (entries : Dictionary) (data : ByteArray) (limits : Limits := {}) : Except Stop ByteArray := do
   Filter.undoAll place limits (← Filter.ofStream place entries) data
+
+/-- The same for a stream whose data are in another file, by what that one has in it. Two entries of their own are for the filters of these,
+and say the same of them (0x5261277b; table 5: 0x1884607f, 0x9ff41c53, 0xa902e759, 0x85377a32). The data are not encrypted with the file
+that names them (7.6.2, 0x07d617f2). -/
+def decodedElsewhere (place : Place) (entries : Dictionary) (contents : ByteArray) (limits : Limits := {}) : Except Stop ByteArray := do
+  let get := Gen.Stream.get place entries
+  Filter.undoAll place limits (← Filter.namedBy place (get Gen.Stream.FFilter) (get Gen.Stream.FDecodeParms)) contents
 
 end Pdf
