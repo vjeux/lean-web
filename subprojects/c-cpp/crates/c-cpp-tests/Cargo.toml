@@ -1,0 +1,19 @@
+[package]
+name = "c-cpp-tests"
+description = "The suites of C and C++: programs, each with every way in which it can end (spec 072 FR20)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[package.metadata.suites.programs]
+runner = "lean-web-c"
+
+[dependencies]
+anyhow.workspace = true
+conformance.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -74,7 +74,7 @@ Beside them, to compare and never to decide (DEC-2), stand the drafts next to th
   - memory: that a write changes nothing outside of its bytes, and that what was allocated is apart from everything else;
   - threads: that a program without a data race and with `memory_order_seq_cst` alone has only the results of some order of its steps;
   - functions of the library that programs rest on: copying and comparing memory, strings, sorting, conversion of numbers to text and back.
-- **FR20 — Measured at the end.** When no unit of a text is left, these MUST run, and none of them before: Clang's tests and libc++'s, GCC's from a pinned copy and with nothing of them in the repository (their license is the GPL), the examples of both texts from the pinned copy, and programs made by chance, run by both compilers beside ours (`cargo xtask differential c-cpp/gcc`, `c-cpp/clang`). A difference is ours until a paragraph shows that it is not.
+- **FR20 — Measured at the end.** What runs MUST have small programs of our own, each with every way in which it can end (the suite `c-cpp/programs`), so that whoever changes something sees what it was. When no unit of a text is left, these MUST run, and none of them before: Clang's tests and libc++'s, GCC's from a pinned copy and with nothing of them in the repository (their license is the GPL), the examples of both texts from the pinned copy, and programs made by chance, run by both compilers beside ours (`cargo xtask differential c-cpp/gcc`, `c-cpp/clang`). A difference is ours until a paragraph shows that it is not.
 
 ### What uses it
 
@@ -91,22 +91,22 @@ Beside them, to compare and never to decide (DEC-2), stand the drafts next to th
 | FR4 | `TODO theorem IsoC.noUndefined_iff`; `review: no definition takes a choice without asking` | proof, review |
 | FR5 | `every_entry_has_its_paragraph` (each entry of Annex J); `TODO every_entry_is_joined` (each has its field, its question or what stops there) | unit |
 | FR6 | `TODO xtask differential c-cpp/gcc`; `TODO xtask differential c-cpp/clang` | differential |
-| FR7 | `TODO theorem IsoC.Translate.tokens_print`; `TODO suite c-cpp/clang-preprocessor` | proof, conformance |
-| FR8 | `TODO theorem IsoC.Parse.derives` | proof |
-| FR9 | `TODO every_constraint_has_its_check` | unit |
-| FR10 | `TODO theorem IsoC.Machine.orders_agree` | proof |
-| FR11 | `TODO theorem IsoC.Memory.read_write` | proof |
-| FR12 | `TODO litmus_programs_have_the_results_of_the_text`; `TODO theorem IsoC.Threads.one_thread` | unit, proof |
-| FR13 | `TODO every_function_of_clause_7_is_there` | unit |
-| FR14 | `TODO annexes_are_there_by_their_macros` | unit |
+| FR7 | `suite c-cpp/programs` (its chapter on the preprocessor); `TODO theorem IsoC.Translate.tokens_print`; `TODO suite c-cpp/clang-preprocessor` | conformance, proof |
+| FR8 | `suite c-cpp/programs` (its chapter on the grammar); `TODO theorem IsoC.Parse.derives` | conformance, proof |
+| FR9 | `suite c-cpp/programs` (a program for nearly every paragraph of constraints); `TODO every_constraint_has_its_check` | conformance, unit |
+| FR10 | `suite c-cpp/programs` (its chapters on the language and on what is undefined); `TODO theorem IsoC.Machine.orders_agree` | conformance, proof |
+| FR11 | `suite c-cpp/programs` (its chapter on memory); `TODO theorem IsoC.Memory.read_write` | conformance, proof |
+| FR12 | `suite c-cpp/programs` (litmus programs, with exactly the results that the text allows); `TODO theorem IsoC.Threads.one_thread` | conformance, proof |
+| FR13 | `suite c-cpp/programs` (its chapter on the library, and the larger programs); `TODO every_function_of_clause_7_is_there` | conformance, unit |
+| FR14 | `suite c-cpp/programs` (the larger programs); `TODO annexes_are_there_by_their_macros` | conformance, unit |
 | FR15 | `TODO suite c-cpp/clang-cxx` | conformance |
 | FR16 | `TODO the_declarations_translate` (each synopsis of clauses 16 to 33); `TODO suite c-cpp/libcxx` | unit, conformance |
 | FR17 | `TODO differences_from_c17_are_listed` | unit |
-| FR18 | `TODO what_is_open_stops_with_its_place` | unit |
+| FR18 | `suite c-cpp/programs` (a program that stops for what nobody has written counts as skipped); `TODO what_is_open_stops_with_its_place` | conformance, unit |
 | FR19 | `TODO` the theorems of its list, each by its name here when it is there | proof |
 | FR20 | `TODO suite c-cpp/clang`; `TODO suite c-cpp/libcxx`; `TODO suite c-cpp/gcc`; `TODO xtask differential c-cpp/gcc`; `TODO xtask differential c-cpp/clang` | conformance, differential |
 | FR21 | `TODO forms_have_their_place_in_the_core` | unit |
-| FR22 | `TODO xtask readmes c-cpp` | integration |
+| FR22 | `xtask readmes` | integration |
 
 ## Decision log
 

@@ -63,7 +63,7 @@ To try a file without a project, clone this repository, run `lake build Compress
 | [PDF](subprojects/pdf/README.md) | `Pdf` | reads and writes PDF files, encrypted ones too; says the color of a page at any point, with its images, transparency and forms, and the text of a document in its order. It draws no whole page yet, and brings no fonts |
 | [Shaders](subprojects/shaders/README.md) | `Shaders` | parses and checks WGSL modules and GLSL ES programs, runs compute shaders and render pipelines, and decodes compressed textures |
 | [Rust](subprojects/rust/README.md) | `Rust` | both grammars of the language as data, and everything that its texts call undefined behavior, by names; no program runs yet |
-| [C and C++](subprojects/c-cpp/README.md) | `IsoC`, `IsoCpp` | the grammars of C23 and C++23, and the lists of what both standards leave open, as data; no program runs yet |
+| [C and C++](subprojects/c-cpp/README.md) | `IsoC`, `IsoCpp`, `Atomics` | translates programs in C23 and runs them, with its library, threads and atomic operations, on every run that the standard allows, and says by which paragraph one is refused or undefined; nothing of it is proved yet. Of C++23 only the grammar and the lists of what it leaves open, as data |
 
 Media elements have no code yet.
 

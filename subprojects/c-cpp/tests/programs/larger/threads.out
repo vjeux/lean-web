@@ -1,0 +1,14 @@
+exits 0: once
+destroyed 1
+destroyed 2
+destroyed 3
+result 81
+result 92
+result 103
+600 150 7 0
+42
+0 4
+1 4 9
+0 1 0
+4 4 255
+f

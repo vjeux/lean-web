@@ -1,0 +1,10 @@
+exits 0: float double long double double complex double
+double long d64 d64
+float double float d64
+1.41421 0.841471 7.38906 5
+1.414214 0.666667
+31 7 10 4
+512 1024 1
+1 -2147483648
+0 1000000
+1 254

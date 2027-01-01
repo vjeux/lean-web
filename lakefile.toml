@@ -277,6 +277,12 @@ name = "lean-web-libraries"
 srcDir = "lean"
 root = "Run.Libraries"
 
+# Programs in C, run as the standard says (spec 072).
+[[lean_exe]]
+name = "lean-web-c"
+srcDir = "subprojects/c-cpp/lean"
+root = "IsoC.Run.Main"
+
 # The Character Database and the algorithms on it, for Unicode's own files (spec 061 FR17).
 [[lean_exe]]
 name = "lean-web-unicode"

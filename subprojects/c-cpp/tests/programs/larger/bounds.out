@@ -1,0 +1,1 @@
+exits 134: main.c: a runtime constraint is broken: strcpy_s: s1 is a null pointer
