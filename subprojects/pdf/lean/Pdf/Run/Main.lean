@@ -1,4 +1,5 @@
 import Compression.Crc32
+import Pdf.Run.Collections
 import Pdf.Run.Document
 import Pdf.Run.Jpx
 import Pdf.Run.Streams
@@ -10,9 +11,10 @@ import Pdf.Run.Tables
 `lean-web-pdf` answers a line of JSON for a line of JSON: `{"file": "<path>"}` asks what is read of a file, and how many of its streams can
 be decoded. `"password"` has a password for it. `{"page": …}` shows a page (`Pdf.Run.Page`), `{"document": …}` says what a viewer has beside
 the pages (`Pdf.Run.Document`), and `{"entry": …}` what the tables of entries say (`Pdf.Run.Tables`). `{"jbig2": …}` and `{"jpx": …}` are
-for the suites and the comparisons of these filters (`Pdf.Run.Streams`, `Pdf.Run.Jpx`). `{"print": …}` makes a page for a device that is no
-screen (`Pdf.Run.Print`), `{"bytes": …}` is about how a file lies in its bytes, `{"write": …}` writes it again, `{"send": …}` says what a
-form of it sends, and `{"data": …}` reads the data of a form (`Pdf.Run.Written`).
+for the suites and the comparisons of these filters (`Pdf.Run.Streams`, `Pdf.Run.Jpx`), and `{"collections": …}` is for the codes of Chinese,
+Japanese and Korean (`Pdf.Run.Collections`). `{"print": …}` makes a page for a device that is no screen (`Pdf.Run.Print`), `{"bytes": …}` is
+about how a file lies in its bytes, `{"write": …}` writes it again, `{"send": …}` says what a form of it sends, and `{"data": …}` reads the
+data of a form (`Pdf.Run.Written`).
 -/
 
 namespace Pdf.Run
@@ -142,6 +144,7 @@ def answer (request : Json) : Except String (IO Json) := do
   if let some own := request.field? "jbig2" then return pure (← Streams.answer own)
   if let some own := request.field? "jpx" then return ← Jpx.answer own
   if let some own := request.field? "entry" then return pure (← Tables.answer own)
+  if let some own := request.field? "collections" then return pure (← Coded.answer own)
   if let some own := request.field? "page" then return ← Pages.answer own
   if let some own := request.field? "document" then return ← Documents.answer own
   if let some own := request.field? "print" then return ← Printed.answer own

@@ -2,6 +2,7 @@ import Pdf.Gen.Data.Fonts
 import Pdf.Gen.Text
 import Pdf.Definition
 import Pdf.Filter.Decode
+import Pdf.Graphics.CodeTable
 import Pdf.TextString
 
 /-!
@@ -40,6 +41,11 @@ structure CMap where
   codespace : List CodeRange := []
   /-- The mappings of characters, those of the map that this one goes on from at the end. -/
   characters : List CMapEntry := []
+  /-- Those of a predefined map, behind the others: how many bytes their codes have, and the runs of these, the map that one goes on from at
+  the end, too. -/
+  tables : List (Nat × CodeTable) := []
+  /-- The collection whose characters the numbers are, by its registry and its ordering. `Identity` says none (9.7.3). -/
+  collection : Option (String × String) := none
   /-- What stands for characters that a font does not have (9.7.6.3). -/
   undefined : List CMapEntry := []
   texts : List TextEntry := []
@@ -95,10 +101,15 @@ def lookup (entries : List CMapEntry) (code : List UInt8) : Option Nat :=
   (entries.find? (·.range.contains code)).map fun entry => if entry.isSame then entry.first
     else entry.first + (codeNumber code - codeNumber entry.range.low)
 
+/-- The same in the tables of a predefined map: only those for codes of its length have it. -/
+def lookupIn (tables : List (Nat × CodeTable)) (code : List UInt8) : Option Nat :=
+  tables.findSome? fun (length, table) => if length = code.length then table.find? (codeNumber code) else none
+
 /-- The character of a code: that of its mapping, or of one for what is not defined, or 0 (9.7.6.2: 0xa74ae3a4, 0xf299dd7e, 0x2e8743e1;
 9.7.6.3: 0x0dc64008, 0x7998e5cb). -/
 def character (map : CMap) (code : List UInt8) (isKnown : Bool) : Nat :=
-  if isKnown then (lookup map.characters code <|> lookup map.undefined code).getD 0 else (lookup map.undefined code).getD 0
+  if isKnown then (lookup map.characters code <|> lookupIn map.tables code <|> lookup map.undefined code).getD 0
+  else (lookup map.undefined code).getD 0
 
 /-- The character to show where the font has none for a code (9.7.6.2, 0x52d2bf81; 9.7.6.3: 0x8f4f81ea, 0xe9dc2077, 0x4f60939d; 9.7.5.4,
 0xc9e38a21). -/
@@ -107,17 +118,21 @@ def substitute (map : CMap) (code : List UInt8) (isThere : Nat → Bool) : Nat :
   | some character => if isThere character then character else 0
   | none => 0
 
+/-- Bytes with a number added to the last one. What goes beyond that byte goes to the one before it. By 9.10.3 (0xfe4d25ca, 0xea44b44b) no
+range says so much, and what one that does means is undefined; Adobe's own lists of characters have such ranges, and mean this
+(`docs/open-points.md`). -/
+def raised (bytes : List UInt8) (more : Nat) : List UInt8 :=
+  (bytes.foldr (init := (([] : List UInt8), more)) fun byte (done, more) =>
+    let sum := byte.toNat + more
+    (UInt8.ofNat sum :: done, sum / 256)).1
+
 /-- The text of a code, as bytes of UTF-16 (9.10.3: 0xa486fe67, 0x49c20b04, 0x9b912f7d): the last byte goes up with the code, or each code
 has its own. The codes are those of the font, one byte each for a simple one (9.10.3: 0xfe49379a, 0x8ed2f66e, 0xd661f3bf; 9.10.1,
 0xe9331f62), and the high byte of a unit comes first (9.7.5.2, 0x2357f99a). -/
 def text? (map : CMap) (code : List UInt8) : Option String := do
   let entry ← map.texts.find? (·.range.contains code)
   let place := codeNumber code - codeNumber entry.range.low
-  let bytes ← if entry.counts then do
-      let first ← entry.texts.head?
-      let last ← first.getLast?
-      pure (first.dropLast ++ [UInt8.ofNat (last.toNat + place)])
-    else entry.texts[place]?
+  let bytes ← if entry.counts then entry.texts.head?.map (raised · place) else entry.texts[place]?
   return String.ofList (utf16 (units bytes))
 
 /-- The map where a code of two bytes is the number itself (table 116; 9.7.5.2, 0x42ca7fe4). -/
@@ -134,6 +149,63 @@ theorem identity_is_the_number (a b : UInt8) (rest : List UInt8) :
   · simp [next, identity, CodeRange.has, List.find?, ha, hb, h₀]
   · have hle : 256 * a.toNat + b.toNat ≤ 65535 := by have := a.toNat_lt; have := b.toNat_lt; omega
     simp [character, lookup, identity, CodeRange.contains, codeNumber, hle]
+
+/-- A map with all of the one that it goes on from, behind what it says itself (`usecmap`; table 118, 0x81515590). Which way its lines go it
+says itself. -/
+def goingOn (map other : CMap) : CMap :=
+  { map with
+    codespace := other.codespace ++ map.codespace, characters := map.characters ++ other.characters, tables := map.tables ++ other.tables
+    undefined := map.undefined ++ other.undefined, texts := map.texts ++ other.texts, collection := map.collection <|> other.collection }
+
+end CMap
+
+/-! ## Predefined maps (9.7.5.2) -/
+
+/-- One of the maps of table 116 as Adobe has it. Its codes are runs in texts for `CodeTable.read`. -/
+structure PredefinedMap where
+  name : String
+  /-- The collection whose characters it gives. -/
+  ordering : String
+  isVertical : Bool := false
+  /-- The map that it goes on from, with other characters for some codes: a vertical one from that for lines from left to right, for
+  instance. -/
+  base : Option String := none
+  codespace : List CodeRange := []
+  undefined : List CMapEntry := []
+  tables : List (Nat × String) := []
+deriving Inhabited
+
+/-- A collection of characters with its maps, and what its characters are in Unicode. -/
+structure CharacterSet where
+  ordering : String
+  maps : List PredefinedMap
+  /-- Runs of characters, each with a code point, or from 110000 (hexadecimal) on with one of `several`. -/
+  characters : String
+  /-- Texts of several code points, each with a 0 behind it, in letters as the runs are. -/
+  several : String
+deriving Inhabited
+
+namespace PredefinedMap
+
+def own (map : PredefinedMap) : CMap :=
+  { codespace := map.codespace, undefined := map.undefined, isVertical := map.isVertical, collection := some ("Adobe", map.ordering)
+    tables := map.tables.map fun (length, text) => (length, .read text) }
+
+/-- A map among others, by its name, with those that it goes on from. None of them goes on from more than all others. -/
+def find? (maps : List PredefinedMap) (name : String) : Option CMap :=
+  go maps.length name
+where
+  go : Nat → String → Option CMap
+    | 0, _ => none
+    | more + 1, name => do
+      let map ← maps.find? (·.name == name)
+      match map.base with
+      | some base => return map.own.goingOn (← go more base)
+      | none => return map.own
+
+end PredefinedMap
+
+namespace CMap
 
 /-! ## Reading -/
 
@@ -188,10 +260,7 @@ def step (map : CMap) (operands : List Object) (operator : String) (use : String
   | "endbfrange" => return { map with texts := (← of (ranges textEntry? operands)) ++ map.texts }
   | "endbfchar" => return { map with texts := (← of (singles textEntry? operands)) ++ map.texts }
   | "usecmap" => match operands.getLast? with
-    | some (.name name) =>
-      let other ← use name
-      return { map with codespace := other.codespace ++ map.codespace, characters := map.characters ++ other.characters
-                        undefined := map.undefined ++ other.undefined, texts := map.texts ++ other.texts }
+    | some (.name name) => return map.goingOn (← use name)
     | _ => throw wrong
   | "usefont" => if operands.getLast? == some (.integer 0) then return map else throw wrong
   | "beginrearrangedfont" | "endrearrangedfont" | "beginusematrix" | "endusematrix" => throw wrong
@@ -226,6 +295,14 @@ def operandsAt (bytes : ByteArray) (atMost : Nat) : (fuel pos : Nat) → (items 
       | none => operator (text characters) next
     | (.dataEnd, next) => if above.isEmpty then .ok ((items.reverse, .dataEnd), next) else .error (.wrong ⟨pos, .openArray⟩)
 
+/-- The collection that a dictionary `CIDSystemInfo` names, by its registry and its ordering (9.7.3: 0xe2db369a, 0xa76159b2; table 114:
+0x4c3b2e7c, 0x066ad1e7). Its supplement makes no other one of it (0x05c28fb0). -/
+def collectionOf (place : Place) (info : Object) : String × String :=
+  let string (entry : Entry) : String := match Gen.CidSystemInfo.get place (place.follow info).entries entry with
+    | some (.string bytes) => textOf bytes
+    | _ => ""
+  (string Gen.CidSystemInfo.Registry, string Gen.CidSystemInfo.Ordering)
+
 /-- The operators of a CMap file, one after the other. -/
 def fold (bytes : ByteArray) (limits : Limits) (use : String → Except Stop CMap) : (fuel pos : Nat) → CMap → Except Stop CMap
   | 0, _, _ => .error wrong
@@ -237,7 +314,8 @@ def fold (bytes : ByteArray) (limits : Limits) (use : String → Except Stop CMa
 
 /-- The CMap in a stream (table 118: 0x397e35c8, 0x57c86010, 0xa1b85beb; 9.7.5.1, 0xdff609a8; 9.7.5.3, 0x8abfb7e6; 9.7.5.4, 0x8b95ac44;
 9.7.2, 0xf874b405), or one that a name means, which `predefined` has (0x63a895f1, 0x41bd3939; 9.7.5.2: 0xb6335dfe, 0x4b81454b). With
-`UseCMap` it has all of that other one but for what it says itself, whether or not its data name that one, too (0x81515590). -/
+`UseCMap` it has all of that other one but for what it says itself, whether or not its data name that one, too (0x81515590). Its
+dictionary says whose characters its numbers are (table 118, 0xa5a6f471; 9.7.3, 0x97213c61), as its data do (0x57c86010). -/
 def read (place : Place) (predefined : String → Option CMap) (limits : Limits) : (depth : Nat) → Object → Except Stop CMap
   | 0, _ => .error (.limit "CMaps that use each other")
   | depth + 1, object => do
@@ -246,14 +324,17 @@ def read (place : Place) (predefined : String → Option CMap) (limits : Limits)
       | "Identity-V" => .ok (identity true)
       | name => match predefined name with
         | some map => .ok map
-        | none => .error (.unsupported s!"the CMap {name} (9.7.5.2)")
+        -- A name that table 116 hasn't is none of a map. One that it has is, and whoever reads the file has to have that.
+        | none => .error (if Gen.predefinedCmaps.any (·.name == name) then .unsupported s!"the CMap {name} (9.7.5.2)" else wrong)
     match place.follow object with
     | .name name => named name
     | .stream entries data =>
       let base ← (Gen.CMapStream.get place entries Gen.CMapStream.UseCMap).mapM (read place predefined limits depth ·)
       let data ← decoded place entries data limits
       let use (name : String) : Except Stop CMap := match base with | some _ => .ok {} | none => named name
-      let map ← fold data limits use (data.size + 1) 0 { base.getD {} with isVertical := false }
+      let collection := ((Gen.CMapStream.get place entries Gen.CMapStream.CIDSystemInfo).map (collectionOf place))
+        <|> base.bind (·.collection)
+      let map ← fold data limits use (data.size + 1) 0 { base.getD {} with isVertical := false, collection }
       return match Gen.CMapStream.get place entries Gen.CMapStream.WMode with
         | some (.integer 1) => { map with isVertical := true }
         | _ => map

@@ -1,8 +1,11 @@
 #![forbid(unsafe_code)]
-//! The data of Adobe that ISO 32000-2 refers to, as Lean (spec 070 FR10, FR11): the Adobe Glyph List and that of ITC Zapf Dingbats, by which the name of a glyph is a
+//! The data of Adobe that ISO 32000-2 refers to, as Lean (spec 070 FR10, FR11): the predefined CMaps with the characters of their collections (`cmaps.rs`), the
+//! Adobe Glyph List and that of ITC Zapf Dingbats, by which the name of a glyph is a
 //! character (9.10.2), and how wide the glyphs of the 14 standard fonts are, which a viewer has to have (9.6.2.2).
 //!
 //! `adobe-data gen [--check]` writes `Pdf.Adobe.Gen`, or says what of it is another one.
+
+mod cmaps;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -16,6 +19,8 @@ const OUT: &str = "subprojects/pdf/lean/Pdf/Adobe/Gen";
 
 const GLYPHS: &str = "adobe-glyph-list";
 const METRICS: &str = "adobe-core14-metrics";
+const MAPS: &str = "cmap-resources";
+const UNICODE: &str = "mapping-resources-pdf";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -58,10 +63,10 @@ fn made() -> Result<generated::Files> {
     fonts.sort_by(|a, b| a.name.cmp(&b.name));
     ensure!(fonts.len() == 14, "{} fonts, and not 14", fonts.len());
     let notice = notice_of(&read(&set.directory(METRICS)?.join("MustRead.html"))?)?;
-    generated::files([
-        ("Glyphs.lean".to_string(), lists),
-        ("Metrics.lean".to_string(), metrics(&fonts, &notice)?),
-    ])
+    let mut modules = cmaps::modules(&set.directory(MAPS)?, &set.directory(UNICODE)?)?;
+    modules.push(("Glyphs.lean".to_string(), lists));
+    modules.push(("Metrics.lean".to_string(), metrics(&fonts, &notice)?));
+    generated::files(modules)
 }
 
 /// What the page that comes with the metrics says of them: it is the only sentence in it.

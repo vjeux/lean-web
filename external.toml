@@ -843,7 +843,7 @@ license = "W3C Software and Document License for document/; Apache-2.0 for test/
 
 [unicode]
 title = "The Unicode Character Database, and the data of UTS #10 (collation), UTS #46 (domains) and UTS #51 (emoji)"
-used-by = ["gen", "conformance unicode/database", "conformance unicode/normalization", "conformance unicode/casing", "conformance unicode/collation", "conformance unicode/idna"]
+used-by = ["gen", "conformance unicode/database", "conformance unicode/normalization", "conformance unicode/casing", "conformance unicode/collation", "conformance unicode/idna", "conformance pdf/collections"]
 latest = { page = "https://www.unicode.org/Public/UCD/latest/ReadMe.txt", pattern = "for version {version} of the" }
 
 # What the engines have today, and test262 with them: the version of the profiles (versions.toml).
@@ -9739,7 +9739,7 @@ license = "Adobe's, only to read"
 # The predefined CMaps of ISO 32000-2, table 116: from the codes of a string to the characters of a collection.
 [cmap-resources]
 title = "Adobe's CMap resources, for the character collections of Chinese, Japanese and Korean"
-read-by = "people"
+used-by = ["gen", "conformance pdf/collections"]
 latest = { tags = "https://github.com/adobe-type-tools/cmap-resources", pattern = "refs/tags/{version}\n" }
 
 [cmap-resources.versions.20231115]
@@ -9752,7 +9752,7 @@ license = "BSD-3-Clause (LICENSE.md)"
 # From the characters of these collections to Unicode (9.10.2 there).
 [mapping-resources-pdf]
 title = "Adobe's mapping resources for PDF, from the character collections to Unicode"
-read-by = "people"
+used-by = ["gen"]
 latest = { tags = "https://github.com/adobe-type-tools/mapping-resources-pdf", pattern = "refs/tags/{version}\n" }
 
 [mapping-resources-pdf.versions.20230118]

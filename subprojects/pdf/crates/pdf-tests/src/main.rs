@@ -2,6 +2,7 @@
 //! The suites of PDF (spec 070 FR21): `cargo xtask conformance pdf/<suite>`, and `pdf-tests compare <name> …`, as `cargo xtask differential pdf/<name>`
 //! calls it.
 
+mod collections;
 mod compare;
 mod encryption;
 mod files;
@@ -27,5 +28,12 @@ fn main() -> ExitCode {
             }
         };
     }
-    conformance::main(&[&encryption::Encryption, &files::Files, &itu::Itu, &jpx::Jpx, &pages::Pages])
+    conformance::main(&[
+        &collections::Collections,
+        &encryption::Encryption,
+        &files::Files,
+        &itu::Itu,
+        &jpx::Jpx,
+        &pages::Pages,
+    ])
 }

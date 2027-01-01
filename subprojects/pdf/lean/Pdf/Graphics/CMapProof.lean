@@ -314,10 +314,11 @@ theorem CMap.character_unknown (map : CMap) (code : List UInt8) :
     map.character code false = (CMap.lookup map.undefined code).getD 0 := by
   simp [CMap.character]
 
-/-- spec 070 FR10, FR22: a known code takes the character of its mapping, then of an undefined mapping, or 0. -/
+/-- spec 070 FR10, FR22: a known code takes the character of its mapping, then that of the tables of a predefined map, then of an undefined
+mapping, or 0. -/
 theorem CMap.character_known (map : CMap) (code : List UInt8) :
     map.character code true =
-      (CMap.lookup map.characters code <|> CMap.lookup map.undefined code).getD 0 := by
+      (CMap.lookup map.characters code <|> CMap.lookupIn map.tables code <|> CMap.lookup map.undefined code).getD 0 := by
   simp [CMap.character]
 
 /-- spec 070 FR10, FR22: a known code with a mapping takes that mapping. -/
@@ -327,9 +328,34 @@ theorem CMap.character_known_of_lookup (map : CMap) (code : List UInt8) {n : Nat
 
 /-- spec 070 FR10, FR22: a known code with no mapping and no undefined mapping is 0. -/
 theorem CMap.character_known_of_none (map : CMap) (code : List UInt8)
-    (h₁ : CMap.lookup map.characters code = none) (h₂ : CMap.lookup map.undefined code = none) :
-    map.character code true = 0 := by
-  simp [CMap.character, h₁, h₂]
+    (h₁ : CMap.lookup map.characters code = none) (h₂ : CMap.lookup map.undefined code = none)
+    (h₃ : CMap.lookupIn map.tables code = none) : map.character code true = 0 := by
+  simp [CMap.character, h₁, h₂, h₃]
+
+/-! ## Predefined maps -/
+
+/-- spec 070 FR10: in a predefined map a code has the character of the run that it is in, among those for codes as long as it is, whichever
+way these are searched: `CodeTable.find_iff` says it of each table, and here it is said of the first one for codes of that length. -/
+theorem CMap.lookupIn_iff {length : Nat} {text : String} {rest : List (Nat × CodeTable)} {code : List UInt8} (value : Nat)
+    (isLong : length = code.length) (others : ∀ one ∈ rest, one.1 ≠ code.length) :
+    CMap.lookupIn ((length, .read text) :: rest) code = some value ↔
+      ∃ run ∈ (CodeTable.read text).runs, run.has (codeNumber code) = true ∧ run.valueOf (codeNumber code) = value := by
+  have none_else : CMap.lookupIn rest code = none := by
+    simp only [CMap.lookupIn, List.findSome?_eq_none_iff]
+    intro one there
+    simp [others one there]
+  rw [← CodeTable.find_iff (CodeTable.read_isOrdered text)]
+  rw [CMap.lookupIn] at none_else
+  simp only [CMap.lookupIn, List.findSome?_cons, isLong, ↓reduceIte]
+  cases (CodeTable.read text).find? (codeNumber code) with
+  | none => rw [none_else]
+  | some own => simp
+
+/-- spec 070 FR10: a map that goes on from another one has all of that but for what it says itself (table 118). -/
+theorem CMap.lookupIn_append (own others : List (Nat × CodeTable)) (code : List UInt8) :
+    CMap.lookupIn (own ++ others) code = (CMap.lookupIn own code <|> CMap.lookupIn others code) := by
+  simp only [CMap.lookupIn, List.findSome?_append]
+  cases List.findSome? _ own <;> rfl
 
 /-- spec 070 FR10, FR22: with no undefined mapping, the substitute is 0. -/
 theorem CMap.substitute_none (map : CMap) (code : List UInt8) (isThere : Nat → Bool)

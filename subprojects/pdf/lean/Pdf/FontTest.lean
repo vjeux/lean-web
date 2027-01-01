@@ -64,6 +64,23 @@ def codes_find_their_glyphs : Bool :=
 
 #guard codes_find_their_glyphs
 
+/-- spec 070 FR10: a TrueType font with characters by numbers that is not in the file has its glyphs by what these are in Unicode (9.7.4.2): the first
+code point of a character that has a sign for its form behind it, and in the subtable for all of Unicode what is above FFFF. -/
+def fonts_elsewhere_have_glyphs_by_characters : Bool :=
+  let font (file : Option ProgramFile) (ordering : String) : Font :=
+    .composite (.identity false) "Mincho" {} file true none 1000 [] (880, -1000) [] ("Adobe", ordering) none
+  let own := program [((3, 1), [(0x3042, 5), (0x559D, 6)]), ((3, 10), [(0x3042, 7), (0x2000B, 8)])]
+  let unicode : GlyphList := { unicode with ofCollection? := fun registry ordering character =>
+    if registry == "Adobe" && ordering == "Japan1" then [(843, "あ"), (7651, "\u559D\uFE00"), (13839, "𠀋")].lookup character else none }
+  let glyphs (font : Font) : Option (List (Option (Nat ⊕ Object))) :=
+    ((font.glyphsOf own unicode ⟨#[3, 75, 29, 227, 54, 15, 0, 9]⟩).toOption).map (·.map (·.glyph))
+  glyphs (font none "Japan1") == some [some (.inl 5), some (.inl 6), some (.inl 8), none]
+    && glyphs (font none "GB1") == some [none, none, none, none]
+    -- In the file the number is that of the glyph. This one has 1,000, and for all others that of the character 0 stands (9.7.6.3).
+    && glyphs (font (some (.trueType .empty)) "Japan1") == some [some (.inl 843), some (.inl 0), some (.inl 0), some (.inl 9)]
+
+#guard fonts_elsewhere_have_glyphs_by_characters
+
 /-! ## CMaps (9.7.5) -/
 
 /-- A CMap in a stream. -/
@@ -97,5 +114,19 @@ def cmap_mapping_ranges_are_contiguous : Bool :=
   | none => false
 
 #guard cmap_mapping_ranges_are_contiguous
+
+/-- spec 070 FR10: in a range for text the last byte goes up with the codes, and from FF on the one before it goes up, too, as in Adobe's list of
+the characters of GB1, where 5873 to 58FF (hexadecimal) are 3474 to 3500. A text of several characters has its last one go up. -/
+def ranges_of_text_go_on : Bool :=
+  let text (range : String) (code : List UInt8) : Option String :=
+    match CMap.read { version := ⟨2, 0⟩ } (fun _ => none) {} 10 (cmap ("1 begincodespacerange <0000> <FFFF> endcodespacerange 1 beginbfrange "
+      ++ range ++ " endbfrange")) with
+    | .ok map => map.text? code
+    | .error _ => none
+  text "<5873> <58FF> <3474>" [0x58, 0x73] == some "\u3474" && text "<5873> <58FF> <3474>" [0x58, 0xFE] == some "\u34FF"
+    && text "<5873> <58FF> <3474>" [0x58, 0xFF] == some "\u3500" && text "<0005> <0006> <00660069>" [0, 6] == some "fj"
+    && text "<0005> <0006> <D83CDDFF>" [0, 6] == some (String.singleton (Char.ofNat 0x1F200)) && text "<0005> <0006> <0041>" [0, 7] == none
+
+#guard ranges_of_text_go_on
 
 end Pdf.FontTest

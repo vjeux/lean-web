@@ -25,6 +25,7 @@
 "--module" = "an option of `lean-web-run` (spec 004 FR18)"
 "$0123456789abcdefghijklmnopqrstu" = "a part of the order in which V8 sorts the characters of ASCII; Node gives the whole of it"
 "1010000110" = "T.800, B.10.7.1: the bits of a length, as the text prints them; `itu-tables` reads them from it"
+"2020,2020,2020,2020,2020" = "RFC 9846, 4.5.2: the 64 spaces in front of what a signature of TLS is about, two by two in hexadecimal; Adobe's tables have U+2020, a dagger, in several columns"
 "42774,42784,42785,42889,42890" = "UAX #29, table 3: U+A716 to U+A78A, characters that are ALetter by name"
 "4194,4196,4199,4205,4227" = "UAX #29, table 2: U+1062 to U+1083, characters that are no SpacingMark"
 "64975,65008,65533,65536" = "XML §2.3, NameStartChar: from U+FDCF, U+FDF0 to U+FFFD, and from U+10000"

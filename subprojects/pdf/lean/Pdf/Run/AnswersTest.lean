@@ -757,4 +757,35 @@ def clips_have_a_name : Bool :=
 
 #guard clips_have_a_name
 
+/-- spec 070 FR10: what a page says in a font that is not in the file, whose strings have codes of an encoding with a name, and whose characters
+have only numbers in a collection: `日本` in shifted codes of JIS X 0208 and `A` in one byte. Each is as wide as the font says, and lines go from top
+to bottom by a map whose name ends with `V` (9.7.4.3, 9.7.5.2, 9.10.2). A name that is in no table stops the page. Whose characters the numbers
+are, the map says, whatever the font does, be it one with a name or one in the file, and the font says it where the map is `Identity`. -/
+def strings_have_codes_of_east_asia : Bool :=
+  let system (ordering : String) : Object := dict [("Registry", str "Adobe"), ("Ordering", str ordering), ("Supplement", .integer 2)]
+  let page (map : String) (ordering := "Japan1") (string := "93FA967B41") (own : List (String × Object) := []) : Json :=
+    about (file? [] [("Resources", dict [("Font", dict [("F", .reference 10 0)])])]
+    [dict [("Type", name "Font"), ("Subtype", name "Type0"), ("BaseFont", name "Mincho"),
+        ("Encoding", if own.isEmpty then name map else .reference 13 0),
+        ("DescendantFonts", .array [.reference 11 0])],
+      dict [("Type", name "Font"), ("Subtype", name "CIDFontType0"), ("BaseFont", name "Mincho"), ("FontDescriptor", .reference 12 0),
+        ("CIDSystemInfo", system ordering), ("W", integers [231, 389, 500])],
+      dict [("Type", name "FontDescriptor"), ("FontName", name "Mincho"), ("Flags", .integer 4)],
+      .stream ([("Type", name "CMap"), ("CMapName", name map)] ++ own)
+        "1 begincodespacerange <00> <FF> endcodespacerange 1 begincidrange <41> <42> 843 endcidrange".toUTF8]
+    s!"BT /F 10 Tf 20 50 Td <{string}> Tj ET") fun file =>
+    orStop id (Pages.answerFor file 0 (.obj [("textOnly", .bool true)]) .view)
+  says (page "90ms-RKSJ-H") [("texts", .arr [texts ["日", "20 50 30 50"], texts ["本", "30 50 40 50"], texts ["A", "40 50 45 50"]])]
+    && says (page "90ms-RKSJ-V") [("texts", .arr [texts ["日", "20 50 20 40"], texts ["本", "20 40 20 30"], texts ["A", "20 30 20 20"]])]
+    && says (page "90ms-RKSJ") [("wrong", .str "font")]
+    && says (page "90ms-RKSJ-H" (ordering := "GB1")) [("texts.0.0", .str "日"), ("texts.1.0", .str "本")]
+    && says (page "Identity-H" (string := "034B")) [("texts", .arr [texts ["あ", "20 50 30 50"]])]
+    && says (page "Identity-H" (ordering := "Identity") (string := "034B")) [("texts.0.0", .null)]
+    && says (page "Own" (ordering := "GB1") (string := "41") (own := [("CIDSystemInfo", system "Japan1")])) [("texts.0.0", .str "あ")]
+    && says (page "Own" (string := "41") (own := [("CIDSystemInfo", system "Identity")])) [("texts.0.0", .str "あ")]
+    -- In GB1 the narrow `!` is 814, and so 843 is `>`.
+    && says (page "Own" (string := "41") (own := [("UseCMap", name "UniGB-UTF16-H")])) [("texts.0.0", .str ">")]
+
+#guard strings_have_codes_of_east_asia
+
 end Pdf.Run.AnswersTest

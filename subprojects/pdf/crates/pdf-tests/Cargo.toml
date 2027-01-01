@@ -32,6 +32,11 @@ inputs = [
 ]
 seconds = 60
 
+# The predefined CMaps and the characters of their collections, by Adobe's tables from characters to codes.
+[package.metadata.suites.collections]
+runner = "lean-web-pdf"
+inputs = ["cmap-resources", "unicode"]
+
 # Files that another program has encrypted.
 [package.metadata.suites.encryption]
 runner = "lean-web-pdf"

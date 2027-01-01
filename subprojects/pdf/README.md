@@ -12,7 +12,7 @@ This is a sub-project of lean-web: it uses nothing of JavaScript, and everything
 
 - [Spec 070](specs/070-pdf/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Pdf/` is its library, `Pdf`. It may import `Unicode`, `Compression`, `Crypto`, `Fonts`, `Raster` and `Images`, and Lean's own library.
-- `crates/` has its Rust tools: `pdf-tables` reads the standard's tables, `itu-tables` those of the ITU's texts for the decoders, `adobe-data` the names and widths of glyphs that Adobe gives out, and `pdf-tests` has the suites. `tests/` has files for them and what they are expected to do.
+- `crates/` has its Rust tools: `pdf-tables` reads the standard's tables, `itu-tables` those of the ITU's texts for the decoders, and `adobe-data` what Adobe gives out: the names and widths of glyphs, and the codes of Chinese, Japanese and Korean with their characters. `pdf-tests` has the suites. `tests/` has files for them and what they are expected to do.
 
 ## Build it
 

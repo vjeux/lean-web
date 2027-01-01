@@ -57,6 +57,18 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
     ("brotli-source", &["java/"], &[]),
     // The suite `locales` holds the data itself to ECMA-402. Unicode's own tests of them are in these places.
     ("cldr", &["data/common/testData/", "data/common/uca/CollationTest_CLDR_"], &[""]),
+    // A suite reads each collection's table from characters to codes. What the library has is made from the maps beside it.
+    (
+        "cmap-resources",
+        &[
+            "Adobe-CNS1-7/cid2code.txt",
+            "Adobe-GB1-6/cid2code.txt",
+            "Adobe-Japan1-7/cid2code.txt",
+            "Adobe-KR-9/cid2code.txt",
+            "Adobe-Korea1-2/cid2code.txt",
+        ],
+        &[""],
+    ),
     ("encoding", &[], &[""]),
     ("h264", &[], &[""]),
     ("vp9-bitstream", &[], &[""]),

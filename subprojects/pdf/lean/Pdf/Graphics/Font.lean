@@ -199,7 +199,8 @@ structure GlyphList where
   named? : String → Option Nat
   /-- A name can stand for several characters: such a glyph has a text, and no place among characters. -/
   textOf? : String → Option String := fun name => (named? name).map fun n => String.singleton (Char.ofNat n)
-  ofCollection? : (registry ordering : String) → Nat → Option Nat := fun _ _ _ => none
+  /-- A character of a collection can be several code points in Unicode, too. -/
+  ofCollection? : (registry ordering : String) → Nat → Option String := fun _ _ _ => none
 
 /-- The code of a name in the encoding of Mac OS (9.6.5.4, 0x5af8e351): that of `MacRomanEncoding`, but with the entries of table 113, of
 which the Euro stands where the other one has the sign for any currency. -/
@@ -300,7 +301,11 @@ def glyphsOf (font : Font) (program : Program) (unicode : GlyphList) (string : B
       text := textOf? toUnicode unicode [c] name, advance := width * matrix.a }
   | composite map _ _ file isTrueType toGlyph defaultWidth widths vertical verticals collection toUnicode =>
     (map.codes string.size string.toList).mapM fun (code, isKnown) => do
-    let characterOf? := unicode.ofCollection? collection.1 collection.2
+    -- 9.10.2, 0x45beffb8: whose characters the numbers are, the font's CMap says. Those of `Identity` are whatever the font says (9.7.3,
+    -- 0xb1d9bf1b), also where the map is in the file. Else both have to name the same collection (0x27a4ef2c, 0x85986432), so this makes a
+    -- difference only in a file that is wrong.
+    let (registry, ordering) := (map.collection.filter (·.2 != "Identity")).getD collection
+    let characterOf? := unicode.ofCollection? registry ordering
     -- 9.7.4.2: 0x9f12f889, 0x26edf098, 0xee2d3263, 0xb344fe95, 0xdcb360ee; 9.7.5.2, 0x1c8125a8; table 115: 0x84984048, 0x33686a9c; 9.9.1:
     -- 0x7122f0a4, 0x611af2d8
     let glyphFor? (character : Nat) : Except Stop (Option Nat) := do
@@ -312,9 +317,11 @@ def glyphsOf (font : Font) (program : Program) (unicode : GlyphList) (string : B
           | none, some _ => pure (some character)
           -- A TrueType font that is not in the file: the number has no meaning there, but the character that it stands for has (9.7.4.2:
           -- 0x5afd8b69, 0x39bcd804).
-          | _, none => match characterOf? character with
-            | some code => program.mapped? 3 1 code
-            | none => pure none
+          | _, none => match (characterOf? character).map String.toList with
+            -- With a sign behind it that says which of its forms is meant, a character has its usual form here. Those above FFFF are only in
+            -- the subtable for all of Unicode.
+            | some (code :: _) => program.mapped? 3 (if code.toNat < 0x10000 then 1 else 10) code.toNat
+            | _ => pure none
       return glyph.filter (· < program.glyphs)
     let first := map.character code isKnown
     -- 9.7.6.2, 0x8e2d6ee1; 9.7.6.3, 0x4d113040; 9.7.4.2, 0x0474a32e
@@ -327,8 +334,9 @@ def glyphsOf (font : Font) (program : Program) (unicode : GlyphList) (string : B
     let width := (inGroups? widths first).getD defaultWidth
     let hangs : VerticalMetrics := (inGroups? verticals first).getD ⟨vertical.2, width / 2, vertical.1⟩
     return { code, glyph := glyph.map .inl, isSpace := code == [32]
-             -- 9.10.2: `ToUnicode`, and then what the collection says of the character.
-             text := (toUnicode.bind (·.text? code)) <|> (characterOf? first).map fun n => String.singleton (Char.ofNat n)
+             -- 9.10.2: `ToUnicode`, and then what the collection says of the character, whose number the font's CMap has given (0x9179d072,
+             -- 0x587f439b, 0x454f1862).
+             text := (toUnicode.bind (·.text? code)) <|> characterOf? first
              advance := (if map.isVertical then hangs.advance else width) / 1000
              position := if map.isVertical then (hangs.x / 1000, hangs.y / 1000) else (0, 0) }
 
@@ -443,14 +451,11 @@ def read (place : Place) (predefined : String → Option CMap) (object : Object)
     let verticals ← groups place 3 (array Gen.CidFont.W2).length (array Gen.CidFont.W2)
     -- 9.7.4.3: 0x0f7e5223, 0x14c590ef, 0xb8286a6f, 0x361d860c
     let vertical := match numbers (get Gen.CidFont.DW2) with | [y, advance] => (y, advance) | _ => (880, -1000)
-    -- 9.7.2: 0x4191a699, 0xf70b18d7; 9.7.3: 0x97213c61, 0xe2db369a, 0x27a4ef2c, 0x609e170c, 0xa76159b2, 0x85986432; table 114: 0x4c3b2e7c,
-    -- 0x05c28fb0
-    let info := (((get Gen.CidFont.CIDSystemInfo).map place.follow).map Object.entries).getD []
-    let string (entry : Entry) := match Gen.CidSystemInfo.get place info entry with | some (.string bytes) => textOf bytes | _ => ""
     return .composite map name descriptor file isTrueType toGlyph (number place Gen.CidFont own Gen.CidFont.DW)
       (widths.map fun (a, b, values) => (a, b, values.flatten)) vertical
       (verticals.map fun (a, b, values) => (a, b, values.map fun one => match one with | [advance, x, y] => ⟨advance, x, y⟩ | _ => default))
-      (string Gen.CidSystemInfo.Registry, string Gen.CidSystemInfo.Ordering) toUnicode
+      -- 9.7.2: 0x4191a699, 0xf70b18d7; 9.7.3: 0x97213c61, 0x609e170c
+      (((get Gen.CidFont.CIDSystemInfo).map (CMap.collectionOf place)).getD ("", "")) toUnicode
   | _ => throw wrong
 
 /-! ## Classes of glyphs (9.8.3) -/

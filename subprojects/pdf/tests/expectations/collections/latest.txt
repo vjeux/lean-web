@@ -1,0 +1,46 @@
+# pdf/collections with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance pdf/collections --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run Adobe-CNS1-7
+run Adobe-GB1-6
+run Adobe-Japan1-7
+run Adobe-KR-9
+run Adobe-Korea1-2
+
+fail (subprojects/pdf/tests/characters-of-collections.md): 10013: 2025 for FE30
+  Adobe-GB1-6/Unicode/10000
+
+fail (subprojects/pdf/tests/characters-of-collections.md): 113: 223C for FF5E; 176: 226A for AB; 177: 226B for BB; 227: 2299 for 25C9
+  Adobe-Korea1-2/Unicode/0
+
+fail (subprojects/pdf/tests/characters-of-collections.md): 11704 to 11730: nothing
+  Adobe-KR-9/Unicode/11000
+
+fail (subprojects/pdf/tests/characters-of-collections.md): 12167: FF5C for 239C or 239F or 23A2 or 23A5 or 23AA; 12168: 2015 for 239C or 239F or 23A2 or 23A5 or 23AA; 12180: 3012 for 2B97; 12232: 25A1 for 29C8; 12244: 25C7 for 1F79C
+  Adobe-Japan1-7/Unicode/12000
+
+fail (subprojects/pdf/tests/characters-of-collections.md): 151: 2212 for AD
+  Adobe-Japan1-7/Unicode/0
+
+fail (subprojects/pdf/tests/characters-of-collections.md): 30284 to 30571: nothing
+  Adobe-GB1-6/Unicode/30000
+
+fail (subprojects/pdf/tests/characters-of-collections.md): 7889: 203E for FFE3; 7957: 301E for 301F
+  Adobe-Japan1-7/Unicode/7000
+
+fail (subprojects/pdf/tests/characters-of-collections.md): 8059: AD for 2013; 8060: 2015 for 2014; 8061: 2225 for 2016; 8093: FF5E for FFE3; 8239: 2D6 for 207A; 8240: 2D7 for 207B; 8248: 3D for 207C; 8275: 27 for 2BC; 8320: 22EF for 22EE; 8475: 22CF for 227A; 8476: 22CE for 227B; 8477: 22CF for 22CE; 8478: 22CE for 22CF; 8594: 23 for 266F; 8604: 2A for 273D; 8612: 3008 for 2039; and 15 more
+  Adobe-Korea1-2/Unicode/8000
+
+fail (subprojects/pdf/tests/characters-of-collections.md): 9191: 21E1 for 21E2; 9192: 21E2 for 21E1; 9322: 22 for 301E; 9324: 301D for 2036; 9326: 60 for 2035; 9330: 3021 for 30FC
+  Adobe-Korea1-2/Unicode/9000

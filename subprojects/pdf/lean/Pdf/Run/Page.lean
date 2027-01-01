@@ -1,3 +1,4 @@
+import Pdf.Adobe.Collections
 import Pdf.Adobe.Names
 import Pdf.Graphics.Picture
 import Pdf.Graphics.Program
@@ -20,11 +21,13 @@ namespace Pdf.Run
 
 open Protocol (Json)
 
-/-- What everything here is shown with: the program of each font, Adobe's names of glyphs, pairs of operators that cross each other as
-Chromium's and Firefox's viewers take them, and a map of a font that is shorter than it says as FreeType and pdf.js do. -/
+/-- What everything here is shown with: the program of each font, Adobe's names of glyphs and collections of characters, pairs of operators
+that cross each other as Chromium's and Firefox's viewers take them, and a map of a font that is shorter than it says as FreeType and pdf.js
+do. -/
 def reading : Page.Reading where
   program := (Program.of · (cutsMaps := true))
-  unicode := Adobe.glyphList
+  unicode := { Adobe.glyphList with ofCollection? := Adobe.textOfCollection? }
+  predefined := Adobe.predefined?
   pairing := .apart
 
 /-- A file that is asked for, with its password. -/

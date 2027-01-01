@@ -1,6 +1,6 @@
 [package]
 name = "adobe-data"
-description = "The data of Adobe that a PDF needs beside its standard, as Lean: characters of glyphs by their names, and the widths of the 14 standard fonts (spec 070 FR10, FR11)"
+description = "The data of Adobe that a PDF needs beside its standard, as Lean: its predefined CMaps with the characters of their collections, characters of glyphs by their names, and the widths of the 14 standard fonts (spec 070 FR10, FR11)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ publish.workspace = true
 
 [package.metadata.gen]
 writes = "lean/Pdf/Adobe/Gen/"
-reads = ["adobe-core14-metrics", "adobe-glyph-list"]
+reads = ["adobe-core14-metrics", "adobe-glyph-list", "cmap-resources", "mapping-resources-pdf"]
 
 [dependencies]
 anyhow.workspace = true
