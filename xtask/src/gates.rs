@@ -520,7 +520,7 @@ impl Jobs<'_> {
         if has(Check::TestKnowledge) {
             let knowledge = ["test-knowledge", "--versions", set, "--base", base];
             let knowledge = self.xtask(&[&knowledge, here].concat())?;
-            // 25 s with 32 processors, and no quicker with all of them; with 8 it takes 42 (Jan 1 2027, 174 processors).
+            // 25 s with 24 processors, of them 14 for the two readings of 8 GB (Jan 1 2027, 160 processors).
             jobs.push(job("test-knowledge", knowledge, &[PROGRAMS], 24, takes::KNOWLEDGE));
         }
         jobs.push(job("deps --external", self.xtask(&["deps", "--external"])?, &[], 1, takes::LITTLE));

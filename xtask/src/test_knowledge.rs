@@ -1581,6 +1581,9 @@ impl<'a> Index<'a> {
         let mut found = HashSet::new();
         self.in_bytes(name.as_bytes(), &mut found);
         self.in_bytes(text, &mut found);
+        if is_binary(text) {
+            return found;
+        }
         if text.contains(&b'\\') {
             self.in_bytes(&without_escapes(text, false), &mut found);
             if text.windows(2).any(|two| two == b"\\x") {
@@ -1651,14 +1654,24 @@ fn with_strings_joined(name: &str, text: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// Whether a file is no text: it has a zero among its first bytes, as git tells it, and is not in UTF-8 either, which a test of JavaScript with U+0000 in it is. A stream of H.264 or a font has the bytes that it has, and what looks like a list, a word or
+/// something between quotes is there by chance. (On Jan 1 2027 the streams of H.264's own tests were 4.2 of the 6.9 GB of all tests, and more than half of the time went into reading them as texts.)
+fn is_binary(text: &[u8]) -> bool {
+    text[..text.len().min(8_000)].contains(&0) && std::str::from_utf8(text).is_err()
+}
+
 /// What is in these files, each with the first file that has it.
 fn look(sources: &[Source], index: &Index) -> Result<HashMap<Key, String>> {
+    // The largest first: one of 264 MB that somebody begins when all others are done keeps everybody waiting.
+    let sizes = in_parallel(sources, |(_, path)| std::fs::metadata(path).map_or(0, |own| own.len()));
+    let mut order: Vec<usize> = (0..sources.len()).collect();
+    order.sort_by_key(|i| std::cmp::Reverse(sizes[*i]));
     let next = AtomicUsize::new(0);
     let found: Mutex<HashMap<Key, usize>> = Mutex::default();
     let work = || -> Result<()> {
         loop {
-            let i = next.fetch_add(1, Ordering::Relaxed);
-            let Some((name, path)) = sources.get(i) else { return Ok(()) };
+            let Some(&i) = order.get(next.fetch_add(1, Ordering::Relaxed)) else { return Ok(()) };
+            let (name, path) = &sources[i];
             let text = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
             let here = index.in_file(name, &text);
             let mut found = found.lock().expect("no thread panicked");
@@ -1749,6 +1762,23 @@ mod tests {
         let text = b"Debug(\"%s the cache was not \"\n      \"initialized, and so on\\n\", a);";
         assert_eq!(index.in_file("src/a.cc", text).len(), 1);
         assert!(index.in_file("src/a.js", text).is_empty());
+    }
+
+    /// spec 002 FR17: what is no text has its bytes, and no list, no word and nothing between quotes: a library that has the bytes of a stream is found, and one that has a number which stands there by chance is not.
+    #[test]
+    fn a_binary_file_has_only_its_bytes() {
+        let keys =
+            [Key::Bytes(vec![0, 0, 1, 0x67, 0x42, 0, 0x1e, 0xab]), Key::Bytes(b"a whole sentence".to_vec())];
+        let list = Key::Bytes(vec![11, 12, 13, 14, 15, 16, 17, 18]);
+        let index = Index::of(keys.iter().chain([&list]));
+        let stream =
+            [&[0, 0, 1, 0x67, 0x42, 0, 0x1e, 0xab][..], b"a whole sentence, 11, 12, 13, 14, 15, 16, 17, 18,"]
+                .concat();
+        assert_eq!(index.in_file("h264/a.bits", &stream), keys.clone().into());
+        // A zero alone makes no stream of a text: a test of JavaScript can have U+0000 in it.
+        for text in [&stream[8..], &[b"\0 ", &stream[8..]].concat()] {
+            assert_eq!(index.in_file("h264/a.txt", text), [keys[1].clone(), list.clone()].into());
+        }
     }
 
     /// spec 002 FR17: a library knows no suite by its name, but it may say the name of a text that has no test and that a suite reads.
