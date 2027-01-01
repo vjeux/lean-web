@@ -3056,7 +3056,7 @@ tt_instructions#set-loop-variable 75d7b0ba Fonts.TrueType.Instruction.SLOOP, Fon
 tt_instructions#set-minimum_distance 9c9c2536 Fonts.TrueType.Instruction.SMD, Fonts.TrueType.Instruction.run
 tt_instructions#instruction-execution-control 96224345 Fonts.TrueType.Instruction.INSTCTRL, Fonts.TrueType.Instruction.run, Fonts.TrueType.Graphics.forGlyph
 tt_instructions#scan-conversion-control 96eb2bc3 Fonts.TrueType.Instruction.SCANCTRL, Fonts.TrueType.Instruction.run, Fonts.TrueType.Scan.isDropoutOn
-tt_instructions#scantype c7e9f487 Fonts.TrueType.Instruction.SCANTYPE, Fonts.TrueType.Instruction.run, Fonts.TrueType.Scan.dropout?, Fonts.TrueType.Scan.convert
+tt_instructions#scantype c7e9f487 Fonts.TrueType.Instruction.SCANTYPE, Fonts.TrueType.Instruction.run, Fonts.TrueType.Scan.dropout?, Fonts.TrueType.Scan.isDropout, Fonts.TrueType.Scan.convert
 tt_instructions#set-control-value-table-cut-in 73e3bcff Fonts.TrueType.Instruction.SCVTCI, Fonts.TrueType.Instruction.run
 tt_instructions#set-single_width_cut_in b04699ee Fonts.TrueType.Instruction.SSWCI, Fonts.TrueType.Instruction.run
 tt_instructions#set-single-width 1cc45433 Fonts.TrueType.Instruction.SSW, Fonts.TrueType.Instruction.run
@@ -3198,9 +3198,9 @@ ttch01#the-storage-area 6e70aafb Fonts.TrueType.Machine, Fonts.TrueType.Hinting.
 ttch01#the-graphics-state 013eb485 Fonts.TrueType.Graphics, Fonts.TrueType.Hinting.instruct
 ttch01#glyph-programs-and-persistence d21d1ca3 Fonts.TrueType.Hinting.fit, Fonts.TrueType.Hinting.instruct, Fonts.TrueType.Hinting.glyph
 ttch01#glyph-programs-and-persistence:1 2bbd55c0 out it asks something of authors, and nothing of who reads what they make
-ttch01#the-scan-converter 0601a16b Fonts.TrueType.Scan.isOn, Fonts.TrueType.Scan.convert
-ttch01#what-is-a-dropout 86e4c2e3 Fonts.TrueType.Scan.between
-ttch01#preventing-dropouts c68520fa Fonts.TrueType.Scan.added, Fonts.TrueType.Scan.goesOn
+ttch01#the-scan-converter 0601a16b Fonts.TrueType.Scan.parts, Fonts.TrueType.Scan.isOn, Fonts.TrueType.Scan.convert
+ttch01#what-is-a-dropout 86e4c2e3 Fonts.TrueType.Scan.parts, Fonts.TrueType.Scan.isDropout
+ttch01#preventing-dropouts c68520fa Fonts.TrueType.Scan.isDropout, Fonts.TrueType.Scan.goesOn
 ttochap1# dc445fd1 reader
 ttochap1#opentype-layout-at-a-glance 49a705e6 reader
 ttochap1#opentype-layout-terminology 832a97b1 reader

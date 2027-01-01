@@ -56,12 +56,12 @@ def stepBeside : Run Unit := fun env m =>
   let of (r : EStateM.Result Fault Machine Unit) : Except Fault Machine := match r with | .ok _ m => .ok m | .error fault _ => .error fault
   let found := differences (of own) (of pages)
   let name := if found.isEmpty then "" else nameOfNext m
-  let notes := found.foldl (init := m.notes) fun notes (part, distance?) =>
+  let notes := found.foldl (init := m.kept.notes) fun notes (part, distance?) =>
     let distance := distance?.getD 0
     match notes.findIdx? fun n => n.instruction = name ∧ n.part = part with
     | some k => notes.modify k fun n => { n with most := max n.most distance, count := n.count + 1 }
     | none => notes.push { instruction := name, part, most := distance, count := 1 }
-  let noted (m : Machine) : Machine := { m with notes, steps := m.steps + 1 }
+  let noted (m : Machine) : Machine := { m with kept.notes := notes, kept.steps := m.kept.steps + 1 }
   match own with
   | .ok a m => .ok a (noted m)
   | .error fault m => .error fault (noted m)

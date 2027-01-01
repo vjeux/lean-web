@@ -23,8 +23,8 @@ def jumpBy (offset : Int) : Run Unit := do
   if offset = 0 && (!isFreeType || m.height = 0) then stop "a jump to itself"
   if isFreeType && (target < 0 || m.calls.head?.any fun c => (c.own.last : Int) < target) then stop "a jump out of the program"
   if offset < 0 then
-    if m.returns ≥ env.mostLoops then throw (.limit "jumps back in a program")
-    modify fun m => { m with returns := m.returns + 1 }
+    if m.kept.returns ≥ env.allowed.loops then throw (.limit "jumps back in a program")
+    modify fun m => { m with kept.returns := m.kept.returns + 1 }
   setCursor (if target < 0 then m.cursor.code.size else target.toNat)
 where setCursor (offset : Nat) : Run Unit := modify fun m => { m with cursor := { m.cursor with offset } }
 
@@ -127,8 +127,8 @@ def run (i : Instruction) (flags : Nat) : Run Unit := do
     | .glyph _ =>
       if selector ≠ 3 then return
       -- for FreeType the interpolations have not run then, and its older version knows nothing of this
-      if isFreeType && env.rendering.version ≥ 40 then modify fun m => { m with isBackward := value = 0, interpolated := (false, false) }
-      if !isFreeType && !env.rendering.isLinear then modify fun m => { m with isBackward := value = 0 }
+      if isFreeType && env.rendering.version ≥ 40 then modify fun m => { m with kept.isBackward := value = 0, interpolated := (false, false) }
+      if !isFreeType && !env.rendering.isLinear then modify fun m => { m with kept.isBackward := value = 0 }
   | .SCANCTRL =>
     -- a word whose conditions are not met leaves what was there
     let n := ((← pop) % 0x10000).toNat
@@ -203,7 +203,7 @@ def run (i : Instruction) (flags : Nat) : Run Unit := do
     let amount ← pop
     let all ← popPoints 32
     -- with the twilight zone for any of the three nothing is kept back
-    let isKept := (← get).isBackward && g.zp0 ≠ 0 && g.zp1 ≠ 0 && g.zp2 ≠ 0
+    let isKept := (← get).kept.isBackward && g.zp0 ≠ 0 && g.zp1 ≠ 0 && g.zp2 ≠ 0
     let by_ := (times r amount g.freedom.1 0x4000, times r amount g.freedom.2 0x4000)
     for p in all do
       if isKept && (← frozen).2 then pure ()
@@ -312,7 +312,7 @@ def run (i : Instruction) (flags : Nat) : Run Unit := do
   | .IUP =>
     if (← frozen).2 then return
     let isX := flags = 1
-    modify fun m => { m with interpolated := (m.interpolated.1 || m.isBackward && isX, m.interpolated.2 || m.isBackward && !isX) }
+    modify fun m => { m with interpolated := (m.interpolated.1 || m.kept.isBackward && isX, m.interpolated.2 || m.kept.isBackward && !isX) }
     let z ← zone 1
     let of (all : Array Vector) : Array Int := all.map fun v => if isX then v.1 else v.2
     let (before, now, units) := (of z.original, of z.current, of z.units)
@@ -348,7 +348,7 @@ def run (i : Instruction) (flags : Nat) : Run Unit := do
   | .JROF => let e ← pop; let offset ← pop; if e = 0 then jumpBy offset
   | .IF | .ELSE =>
     i.run flags
-    if !isFreeType && (← get).skips > 1000000 then throw (.limit "instructions that a program goes over")
+    if !isFreeType && (← get).kept.skips > 1000000 then throw (.limit "instructions that a program goes over")
   -- numbers
   | .DIV =>
     let n₁ ← pop
@@ -368,7 +368,7 @@ def run (i : Instruction) (flags : Nat) : Run Unit := do
     mustDefine
     let code ← popNat
     let others := (← get).definitions.filter (·.1 ≠ code)
-    if others.length ≥ env.numInstructions ∨ isFreeType ∧ code > 0xFF then stop "more instructions than a font says"
+    if others.length ≥ env.allowed.instructions ∨ isFreeType ∧ code > 0xFF then stop "more instructions than a font says"
     let own ← define
     modify fun m => { m with definitions := (code, own) :: others }
   | .CALL => let f ← popNat; call (some f) (← function f) 1
@@ -377,8 +377,8 @@ def run (i : Instruction) (flags : Nat) : Run Unit := do
     let count ← pop
     if count ≤ 0 && !isFreeType then return
     let own ← function f
-    modify fun m => { m with loops := m.loops + count.toNat }
-    if (← get).loops > env.mostLoops then throw (.limit "calls of a function in a program")
+    modify fun m => { m with kept.loops := m.kept.loops + count.toNat }
+    if (← get).kept.loops > env.allowed.loops then throw (.limit "calls of a function in a program")
     call (some f) own count.toNat
   | .DEBUG =>
     if isFreeType then stop "an instruction for finding mistakes"
@@ -395,7 +395,7 @@ where
   movesAt (range : Nat) : Run Unit := do
     let k := (← graphics).zp0
     forExceptions range true fun p distance => do
-      if (← hasPoint k p) && (!(← get).isBackward || (← isDeltaKept k p)) then move k p distance
+      if (← hasPoint k p) && (!(← get).kept.isBackward || (← isDeltaKept k p)) then move k p distance
   /-- An exception adds to a control value as it is kept, and not as it is along the projection vector. -/
   changesAt (range : Nat) : Run Unit := forExceptions range false fun n distance => do
     if n ≥ (← get).controlValues.size then return ← lacks
@@ -440,16 +440,17 @@ def runAll (step : Run Unit) : (fuel : Nat) → Run Unit
 def runProgram (code : Bytes) (keepsStack : Bool := false) (step : Run Unit := step) : Run Unit := do
   let work := if ← isFreeType then 1000000 else 1000001
   modify fun m => { m with
-    stack := if keepsStack then m.stack else [], height := if keepsStack then m.height else 0, cursor := { code }, calls := [], interpolated := (false, false), loops := 0, returns := 0, skips := 0, work }
+    stack := if keepsStack then m.stack else [], height := if keepsStack then m.height else 0, cursor := { code }, calls := [], interpolated := (false, false), work
+    kept := { m.kept with loops := 0, returns := 0, skips := 0 } }
   runAll step (work + 1)
 
 /-- What a program makes of a machine, and why it ended if that was not its end. FreeType lets it see no more points of the twilight zone than twice as many as there are points and control values, but always 30, and no
 more than the program before it in the same glyph. -/
 def execute (code : Bytes) (env : Env) (m : Machine) (keepsStack : Bool := false) (step : Run Unit := step) : Option Fault × Machine :=
   let z := m.twilight
-  let most := if env.numbers = .freeType then min m.mostTwilight (max 30 (2 * (m.glyph.current.size + m.controlValues.size))) else z.current.size
+  let most := if env.numbers = .freeType then min m.kept.mostTwilight (max 30 (2 * (m.glyph.current.size + m.controlValues.size))) else z.current.size
   let seen : Zone := if most ≥ z.current.size then z else { original := z.original.extract 0 most, current := z.current.extract 0 most, touched := z.touched.extract 0 most, isOn := z.isOn.extract 0 most }
-  let (fault?, after) := match ((runProgram code keepsStack step).run env).run { m with twilight := seen, mostTwilight := most } with
+  let (fault?, after) := match ((runProgram code keepsStack step).run env).run { m with twilight := seen, kept.mostTwilight := most } with
     | .ok _ m => (none, m)
     | .error fault m => (some fault, m)
   let rest {α : Type} (part whole : Array α) : Array α := part ++ whole.extract part.size whole.size

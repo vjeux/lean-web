@@ -40,19 +40,20 @@ def skipData (opcode : Nat) : Run Unit := do
   | _ => pure ()
 where jump (n : Nat) : Run Unit := modify fun m => { m with cursor := { m.cursor with offset := m.cursor.offset + n } }
 
-/-- Behind the next instruction that ends a part, over whole tests inside of it. The fuel is the length of the program: each step takes a byte. -/
-def skipTo (ends : List Instruction) : (fuel depth : Nat) → Run Unit
+/-- Behind the `EIF` of this test, or behind its `ELSE` if there is one before, over whole tests inside of it. The fuel is the length of the program: each step takes a byte. -/
+def skipTo (stopsAtElse : Bool) : (fuel depth : Nat) → Run Unit
   | 0, _ => stop "a part of a program without its end"
   | fuel + 1, depth => do
     pay 1
-    modify fun m => { m with skips := m.skips + 1 }
+    modify fun m => { m with kept.skips := m.kept.skips + 1 }
     let opcode ← nextByte
     skipData opcode
-    match Instruction.of? opcode with
-    | some (.IF, _) => skipTo ends fuel (depth + 1)
-    | some (.EIF, _) => if depth = 0 then (if ends.contains .EIF then pure () else skipTo ends fuel 0) else skipTo ends fuel (depth - 1)
-    | some (i, _) => if depth = 0 && ends.contains i then pure () else skipTo ends fuel depth
-    | none => skipTo ends fuel depth
+    match Instruction.of? opcode, depth with
+    | some (.EIF, _), 0 => pure ()
+    | some (.EIF, _), depth + 1 => skipTo stopsAtElse fuel depth
+    | some (.IF, _), _ => skipTo stopsAtElse fuel (depth + 1)
+    | some (.ELSE, _), 0 => if stopsAtElse then pure () else skipTo stopsAtElse fuel 0
+    | _, _ => skipTo stopsAtElse fuel depth
 
 /-- Behind the next `ENDF` (`tt_instructions#end-function-definition`): it ends a definition wherever it stands, also inside of a test that is still open there. -/
 def skipDefinition : (fuel : Nat) → Run Unit
@@ -76,7 +77,7 @@ def mustDefine : Run Unit := do
 
 def call (number? : Option Nat) (own : Definition) (times : Nat) : Run Unit := do
   if times = 0 then return
-  if (← get).calls.length ≥ 100 then throw (.limit "functions inside of each other")
+  if (← get).calls.length ≥ mostNesting then throw (.limit "functions inside of each other")
   -- functions that ClearType knows get what they need in old fonts
   let m ← get
   let known? := (if ← isOldClearType then number?.bind (known? · own.body) else none).filter fun k => k ≠ .vacuform || m.interpolated = (true, true)
@@ -101,10 +102,10 @@ def setVectors (projection? freedom? : Option Vector) : Run Unit := do
   modify fun m => { m with isLineProjection := if projection?.isSome then false else m.isLineProjection }
   setGraphics fun g => { g with projection := projection?.getD g.projection, freedom := freedom?.getD g.freedom, dual? := if projection?.isSome then none else g.dual? }
 
-/-- The vector from one point to another, or at a right angle to it, turned against the clock. Points at one place give the direction of x. -/
+/-- The vector from one point to another, or at a right angle to it, turned against the clock. Points at one place give the direction of x, as `unit` has it. -/
 def lineOf (p q : Vector) (isPerpendicular : Bool) : Vector :=
   let v := minus q p
-  if v = (0, 0) then (0x4000, 0) else unit (if isPerpendicular then (-v.2, v.1) else v)
+  unit (if isPerpendicular then (-v.2, v.1) else v)
 
 /-- The vector of a line from two points on the stack: the first in the zone of `zp2`, the second in that of `zp1`. -/
 def popLine (isPerpendicular : Bool) (at_ : Nat → Nat → Run Vector) (p₁ p₂ : Nat) : Run Vector := do
@@ -116,8 +117,7 @@ def popLine (isPerpendicular : Bool) (at_ : Nat → Nat → Run Vector) (p₁ p�
 def popVector : Run Vector := do
   let y ← pop
   let x ← pop
-  let low (v : Int) : Int := (v + 0x8000) % 0x10000 - 0x8000
-  return unit (low x, low y)
+  return unit ((Int16.ofInt x).toInt, (Int16.ofInt y).toInt)
 
 /-! ## Moves -/
 
@@ -166,7 +166,7 @@ def isDeltaKept (k p : Nat) : Run Bool := do
 
 /-- What the byte of an exception says for the size: the number of steps, each 1/2^`deltaShift` of a pixel, or nothing for another size
 (`tt_instructions#managing-exceptions`, `tt_instructing_glyphs#the-delta_base`, `tt_instructing_glyphs#the-delta_shift`). There are eight steps down and eight up,
-and none is 0 (`tt_instructions#managing-exceptions:1`). -/
+and none is 0 (`tt_instructions#managing-exceptions:1`). The result is the nearest 64th of a pixel. -/
 def exception? (range : Nat) (argument : Int) : Run (Option Int) := do
   let g ← graphics
   let n := (argument % 0x100).toNat
@@ -174,8 +174,7 @@ def exception? (range : Nat) (argument : Int) : Run (Option Int) := do
   if ppem ≠ g.deltaBase + 16 * range + n / 0x10 then return none
   let steps : Int := (n % 0x10 : Nat) - 8
   let steps := if steps ≥ 0 then steps + 1 else steps
-  -- eight steps of 1/2^11 of a pixel or less are none
-  return some (if g.deltaShift > 10 then 0 else nearestOf ((steps * 64 : Int) / ((2 ^ g.deltaShift : Nat) : Rat)))
+  return some (steps.sign * (((steps.natAbs * 128) >>> g.deltaShift + 1) / 2 : Nat))
 
 /-- The pairs of an instruction for exceptions: each a point or an entry, and under it the byte. -/
 def forExceptions (range : Nat) (f : Nat → Int → Run Unit) : Run Unit := do
@@ -393,7 +392,7 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
     if g.zp1 = 0 then beginAt p (← original g.zp0 g.rp0) value
     let (before, now) ← distances p
     -- the sign of the measured distance, if signs do not count (`tt_instructing_glyphs#managing-the-direction-of-distances`)
-    let value := if g.autoFlip && ((before < 0 && value > 0) || (before > 0 && value < 0)) then -value else value
+    let value := if g.autoFlip && before * value < 0 then -value else value
     -- the cut-in counts with the flag, and for an old font with ClearType always (`cleartype#unrounded-mirp-and-cvt-cut-in`)
     let isCut := flags.testBit 2 || ((← isOldClearType) && (← isAlongClearType g.projection))
     -- the value for one width is used rather than both others
@@ -417,7 +416,7 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
       else
         let t : Rat := ((b₀.1 - a₀.1) * b.2 - (b₀.2 - a₀.2) * b.1 : Int) / (cross : Rat)
         (a₀.1 + nearestOf (t * a.1), a₀.2 + nearestOf (t * a.2))
-    put g.zp2 p own false
+    put g.zp2 p own
     touchBoth g.zp2 p
   | .ALIGNPTS =>
     let p₁ ← popNat
@@ -445,13 +444,13 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
     setZone g.zp0 { z with touched := z.touched.set! p (x && g.freedom.1 = 0, y && g.freedom.2 = 0) }
   | .IUP =>
     if g.zp2 = 0 then stop "an interpolation of the twilight zone"
-    let z ← zone 1
+    let z ← zone g.zp2
     pay z.current.size
     let isX := flags = 1
     let of (all : Array Vector) : Array Int := all.map fun v => if isX then v.1 else v.2
     let (before, after) := (of z.original, of z.current)
     let new := interpolate z.ends after (z.touched.map fun t => if isX then t.1 else t.2) fun one other p => between (before[one]!, after[one]!) (before[other]!, after[other]!) before[p]!
-    setZone 1 { z with current := z.current.mapIdx fun k v => if isX then (new[k]!, v.2) else (v.1, new[k]!) }
+    setZone g.zp2 { z with current := z.current.mapIdx fun k v => if isX then (new[k]!, v.2) else (v.1, new[k]!) }
     modify fun m => { m with interpolated := (m.interpolated.1 || isX, m.interpolated.2 || !isX) }
   -- exceptions
   | .DELTAP1 => movesAt 0
@@ -475,8 +474,8 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
     push (stack[k - 1]!)
   | .ROLL => let a ← pop; let b ← pop; let c ← pop; push b; push a; push c
   -- the order (`tt_instructions#managing-the-flow-of-control`)
-  | .IF => if !isTrue (← pop) then skipTo [.ELSE, .EIF] (← get).cursor.code.size 0
-  | .ELSE => skipTo [.EIF] (← get).cursor.code.size 0
+  | .IF => if !isTrue (← pop) then skipTo true (← get).cursor.code.size 0
+  | .ELSE => skipTo false (← get).cursor.code.size 0
   | .EIF => pure ()
   | .JROT => let e ← pop; let offset ← pop; if isTrue e then jumpBy offset
   | .JMPR => jumpBy (← pop)
@@ -523,7 +522,8 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
   | .LOOPCALL =>
     let f ← popNat
     let count ← pop
-    call (some f) (← function f) (if count < 0 then 0 else count.toNat)
+    -- a number below 0 is none
+    call (some f) (← function f) count.toNat
   | .IDEF =>
     mustDefine
     let opcode := ((← pop) % 0x100).toNat
@@ -531,18 +531,16 @@ def Instruction.run (i : Instruction) (flags : Nat) : Run Unit := do
     -- only a code that no instruction has can get one
     if (Instruction.of? opcode).isNone || opcode = 0x91 then modify fun m => { m with definitions := (opcode, own) :: m.definitions.filter (·.1 ≠ opcode) }
   | .DEBUG => let _ ← pop
-  | .GETINFO => push (← information ((← pop) % 0x100000000).toNat)
+  | .GETINFO => push (← information (UInt32.ofInt (← pop)).toNat)
   | .GETVARIATION => for x in (← read).axes do push x
 where
-  setOriginal (p : Nat) (v : Vector) : Run Unit := do
-    if p ≥ (← get).twilight.original.size then stop "a point that is not there"
-    modify fun m => { m with twilight := { m.twilight with original := m.twilight.original.set! p (wrap v.1, wrap v.2) } }
-  keepOriginal (p : Nat) : Run Unit := do setOriginal p (← current 0 p)
+  /-- The place of a point of the twilight zone is its original one. -/
+  keepOriginal (p : Nat) : Run Unit := modify fun m => { m with twilight := { m.twilight with original := m.twilight.original.modify p fun _ => m.twilight.current[p]! } }
   /-- A point of the twilight zone has no original place of its own. It begins where the instruction says, before that is rounded or compared with anything: as far
   from another place as its number, on the projection vector (`docs/open-points.md`). -/
   beginAt (p : Nat) (start : Vector) (distance : Int) : Run Unit := do
-    setOriginal p (← movedBy start distance)
-    put 0 p (← original 0 p) false
+    put 0 p (← movedBy start distance)
+    keepOriginal p
   flip (k p : Nat) (to? : Option Bool) : Run Unit := do
     let z ← zone k
     let some own := z.isOn[p]? | stop "a point that is not there"
@@ -555,20 +553,20 @@ where
     if ← isDeltaKept k p then move k p distance
   changesAt (range : Nat) : Run Unit := forExceptions range fun n distance => do setControlValue n ((← controlValue n) + distance)
 
-/-- Whether there is an instruction for a code. `GETVARIATION` came with version 42, and it is none for a font without axes: one that was made of an instance of
+/-- Whether a scaler knows an instruction. `GETVARIATION` came with version 42, and it is none for a font without axes: one that was made of an instance of
 another font says with a definition of its own which place it had (`tt_instructions#get-variation:3,4`). -/
-def isKnown (opcode : Nat) : Run Bool := do
+def isKnown (i : Instruction) : Run Bool := do
   let env ← read
-  return (Instruction.of? opcode).any fun (i, _) => i ≠ .GETVARIATION || (env.rendering.version ≥ 42 && !env.axes.isEmpty)
+  return i ≠ .GETVARIATION || (env.rendering.version ≥ 42 && !env.axes.isEmpty)
 
 /-- One step: the next instruction, or the last definition that a font has for its code (`tt_instructions#instruction-definition`). A code that nobody knows
 stops the program. -/
 def step : Run Unit := do
   pay 1
   let opcode ← nextByte
-  match Instruction.of? opcode, ← isKnown opcode with
-  | some (i, flags), true => i.run flags
-  | _, _ => match (← get).definitions.find? (·.1 = opcode) with
+  match ← (Instruction.of? opcode).filterM fun (i, _) => isKnown i with
+  | some (i, flags) => i.run flags
+  | none => match (← get).definitions.find? (·.1 = opcode) with
     | some (_, own) => call none own 1
     | none => stop "an instruction that is not there"
 
@@ -586,6 +584,6 @@ def runAll : (fuel : Nat) → Run Unit
 /-- A program with an empty stack (`ttch01#using-instructions`). -/
 def runProgram (code : Bytes) : Run Unit := do
   modify fun m => { m with stack := [], height := 0, cursor := { code }, calls := [], interpolated := (false, false), isLineProjection := false }
-  runAll ((← get).work + 1)
+  runAll (← get).work.succ
 
 end Fonts.TrueType

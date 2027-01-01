@@ -22,7 +22,7 @@ def unit (v : Vector) : Vector :=
   let square := (v.1 * v.1 + v.2 * v.2).toNat
   if square = 0 then (0x4000, 0)
   else
-    let part (x : Int) : Int := let n := x.natAbs * 0x4000; let k : Nat := (Nat.sqrt (4 * n * n / square) + 1) / 2; if x < 0 then -k else k
+    let part (x : Int) : Int := let n := x.natAbs * 0x4000; x.sign * ((Nat.sqrt (4 * n * n / square) + 1) / 2 : Nat)
     (part v.1, part v.2)
 
 /-- How far a point is along a vector (`tt_instructing_glyphs#determining-distances:3`). -/
@@ -69,7 +69,7 @@ def upToGrid : RoundState := ⟨64, 0, 63⟩
 /-- What the byte of `SROUND` and `S45ROUND` says (`tt_instructions/period`, `tt_instructions/phase`, `tt_instructions/threshold`): two bits for the period,
 two for the phase and four for the threshold. The period 3 is reserved, and is none. -/
 def ofByte? (grid : Rat) (n : Nat) : Option RoundState := do
-  let period ← match n / 0x40 % 4 with
+  let period ← match n / 0x40 with
     | 0 => some (grid / 2)
     | 1 => some grid
     | 2 => some (grid * 2)
@@ -87,13 +87,13 @@ def ofByte? (grid : Rat) (n : Nat) : Option RoundState := do
 /-- A value rounded after it was changed by `compensation` for the device (`tt_instructions#super-round`): the steps of the page in their order. A value
 below 0 is rounded like the one above 0 at the same distance, and no value goes to the other side of 0: one that would gets the round value that is nearest
 to 0, which a phase above the period is not. The last two steps say that, and the example on the page has it otherwise
-(`docs/spec-issues/opentype-rounding.md`). `fine` divides the grid. -/
+(`docs/spec-issues/opentype-rounding.md`). `fine` divides the grid. Round values are `phase` and all that are some periods from it, so the larger one of two is right. -/
 def apply (r : RoundState) (compensation : Int) (value : Int) (fine : Nat := 1) : Int :=
   let own : Rat := value.natAbs + compensation
   let (period, phase, threshold) := (r.period / fine, r.phase / fine, r.threshold / fine)
   let steps := ((own - phase + threshold) / period).floor
-  let rounded := steps * period + phase
-  let up := nearestOf (if rounded < 0 then phase - (phase / period).floor * period else rounded)
+  let least := phase - (phase / period).floor * period
+  let up := nearestOf (max least (steps * period + phase))
   if value ≥ 0 then up else -up
 
 end RoundState
@@ -159,7 +159,7 @@ deriving Repr, DecidableEq, Inhabited
 /-- What a font defines, a function or an instruction: where it begins, and where its `ENDF` stands. -/
 structure Definition where
   body : Cursor
-  last : Nat := 0
+  last : Nat
 deriving Inhabited
 
 /-- A function that runs: where the program goes on after it, its number, what it is, and how often it still runs. -/
@@ -205,14 +205,21 @@ def Rendering.knows (r : Rendering) (first : Nat) : Bool := first ≤ r.version 
 /-- Whether glyphs stand between pixels, too (`tt_instructions#get-information`, bit 10): then the point of the advance stays where it is. -/
 def Rendering.isSubpixelText (r : Rendering) : Bool := r.isSubpixelPositioned && r.knows 39
 
+/-- What an engine allows a program, where the pages say nothing: how many numbers there are on the stack, how many instructions a font defines, and how often `LOOPCALL` calls a function and a program goes back. -/
+structure Allowed where
+  stack : Nat
+  instructions : Nat
+  loops : Nat
+deriving Inhabited
+
 /-- What programs run in. -/
 structure Env where
-  program : Program := .font
+  program : Program
   /-- Pixels for an em in both directions, and the size in points. All are 0 for the font program, which knows no size. -/
-  ppemX : Rat := 12
-  ppemY : Rat := 12
-  pointSize : Rat := 12
-  unitsPerEm : Nat := 1000
+  ppemX : Rat
+  ppemY : Rat
+  pointSize : Rat
+  unitsPerEm : Nat
   isRotated : Bool := false
   rendering : Rendering := {}
   /-- How much the device makes black distances shorter and white ones longer, in 1/64 of a pixel (`tt_instructing_glyphs#determining-distances`). -/
@@ -220,14 +227,10 @@ structure Env where
   /-- The place of the instance on each axis, in 1/16384. -/
   axes : Array Int := #[]
   /-- How many functions there can be. -/
-  numFunctions : Nat := 0
+  numFunctions : Nat
   /-- Whose programs these are: those of the pages, or those of an engine (`Interpreter.Engine.Run`). -/
   numbers : Fonts.Rounding := .exact
-  /-- What an engine allows a program, where the pages say nothing: how many numbers there are on the stack, how many instructions a font defines, how often `LOOPCALL` calls a function, and how often a program
-  goes back. -/
-  mostStack : Nat := 0
-  numInstructions : Nat := 0
-  mostLoops : Nat := 0
+  allowed : Allowed := default
 deriving Inhabited
 
 /-- How many bits a number has: 64 in FreeType. -/
@@ -241,40 +244,49 @@ structure Note where
   count : Nat
 deriving Repr, Inhabited
 
+/-- What an engine keeps besides what the pages have. -/
+structure Kept where
+  /-- Whether it holds on to what old fonts were made for, so that nothing goes across (`Interpreter.Engine.Points`). -/
+  isBackward : Bool
+  /-- How often `LOOPCALL` has called a function in this program, how often it went back, and how many instructions it went over. -/
+  loops : Nat
+  returns : Nat
+  skips : Nat
+  /-- In FreeType, for each place in the list of all points of a glyph, whether the last point there was touched, and how many points of the twilight zone are to be seen (`Interpreter.Engine.Fit`). -/
+  marks : Array (Bool × Bool)
+  mostTwilight : Nat
+  /-- What was noted when each instruction was held against that of the pages, and how many that were. -/
+  notes : Array Note
+  steps : Nat
+deriving Inhabited
+
 /-- What programs change. -/
 structure Machine where
   /-- The top is the first, and `height` is how many there are. -/
-  stack : List Int := []
-  height : Nat := 0
-  storage : Array (Option Int) := #[]
-  controlValues : Array Int := #[]
-  functions : List (Nat × Definition) := []
+  stack : List Int
+  height : Nat
+  storage : Array (Option Int)
+  controlValues : Array Int
+  functions : List (Nat × Definition)
   /-- Instructions that a font defines. -/
-  definitions : List (Nat × Definition) := []
-  twilight : Zone := {}
-  glyph : Zone := {}
-  graphics : Graphics := {}
-  cursor : Cursor := {}
-  calls : List Call := []
+  definitions : List (Nat × Definition)
+  twilight : Zone
+  glyph : Zone
+  graphics : Graphics
+  cursor : Cursor
+  calls : List Call
   /-- In which directions `IUP` has run, and whether the last vector came from a line of the grid-fitted outline: old fonts are read with that
   (`cleartype#deltap-and-shpix`, `cleartype#rdtg`). -/
-  interpolated : Bool × Bool := (false, false)
-  isLineProjection : Bool := false
+  interpolated : Bool × Bool
+  isLineProjection : Bool
   /-- How much work is left: instructions, points and stack elements. An engine counts the instructions of one program alone. -/
-  work : Nat := 1000000
-  /-- What an engine keeps besides: whether it holds on to what old fonts were made for, so that nothing goes across (`Interpreter.Engine.Points`), how often `LOOPCALL` has called a function in this program, how
-  often it went back, and how many instructions it went over. -/
-  isBackward : Bool := false
-  loops : Nat := 0
-  returns : Nat := 0
-  skips : Nat := 0
-  /-- In FreeType, for each place in the list of all points of a glyph, whether the last point there was touched, and how many points of the twilight zone are to be seen (`Interpreter.Engine.Fit`). -/
-  marks : Array (Bool × Bool) := #[]
-  mostTwilight : Nat := 0
-  /-- What was noted when each instruction was held against that of the pages, and how many that were. -/
-  notes : Array Note := #[]
-  steps : Nat := 0
+  work : Nat
+  kept : Kept
 deriving Inhabited
+
+/-- A machine before the first program of a font: with nothing but so much storage, these control values, and so many points in the twilight zone. -/
+def Machine.new (storage : Nat) (controlValues : Array Int) (twilight work : Nat) : Machine :=
+  { (default : Machine) with storage := .replicate storage none, controlValues, twilight := .twilight twilight, graphics := {}, work }
 
 /-- What an instruction does. -/
 abbrev Run := ReaderT Env (EStateM Fault Machine)

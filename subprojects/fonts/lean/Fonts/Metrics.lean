@@ -275,7 +275,7 @@ def ofRecom : List Rule :=
    .about (fun f => do
       if let some g ← f.glyphs? then return some (← g.get 0).isSome
       let some t ← f.cff? | return none
-      return some (!(← Cff.exactOutline t (← f.head).unitsPerEm 0 1000000).points.isEmpty)) "recom#glyph-0-the-notdef-glyph:2" (fun _ hasOutline => return hasOutline) .should,
+      return some (!(← Cff.exactOutline t (← f.head).unitsPerEm 0 mostOperators).points.isEmpty)) "recom#glyph-0-the-notdef-glyph:2" (fun _ hasOutline => return hasOutline) .should,
    .about (fun f => return if has f "glyf" then some (has f "CFF " || has f "CFF2") else none) "recom#mixing-outline-formats:1" (fun _ both => return !both) .should,
    .about (fun f => if has f "hdmx" then head? f else return none) "recom#hdmx-table:1" (fun _ h => return h.flags.testBit 2 || h.flags.testBit 4) .should,
    .about (fun f => if hasTrueType f then head? f else return none) "recom#hdmx-table:2" (fun f h => return has f "hdmx" || !(h.flags.testBit 2 || h.flags.testBit 4)) .should,

@@ -154,7 +154,7 @@ def advance (f : Font) (instance_ : Coordinates) (metrics : Metrics) (variations
     return own + (← v.store.delta outer inner instance_)
   | none => match outlines? with
     | some (.trueType s) =>
-      let (g, _) ← s.glyph 100 [] glyph 10000000
+      let (g, _) ← s.glyph Fonts.mostNesting [] glyph Fonts.mostWork
       let (a, b) := if isVertical then (g.phantoms[2]!, g.phantoms[3]!) else (g.phantoms[0]!, g.phantoms[1]!)
       return if isVertical then a.2 - b.2 else b.1 - a.1
     | _ => let _ := f; return own
@@ -373,7 +373,7 @@ def verticalOriginOf (f : Font) (outlines? : Option Outlines) (instance_ : Coord
     let lines ← f.lineMetrics instance_ .freeType
     match boxOf? outlines? glyph, vertical?, outlines? with
     -- in an instance the origin is the phantom point above the glyph, which varies with its outline
-    | some _, some _, some (.trueType s) => return ((← s.glyph 100 [] glyph 10000000).1.phantoms[2]!).2
+    | some _, some _, some (.trueType s) => return ((← s.glyph Fonts.mostNesting [] glyph Fonts.mostWork).1.phantoms[2]!).2
     | some box, some m, _ => return verticalOrigin true none glyph box.top (← m.get glyph).bearing
     | some box, none, _ => return box.top + ((lines.ascender - lines.descender - (box.top - box.bottom)) / 2).floor
     -- in the middle of the line for an empty glyph, and at its upper end in a font without outlines

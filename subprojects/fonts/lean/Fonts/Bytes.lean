@@ -50,6 +50,14 @@ Fonts multiply numbers, and one of a hundred bytes can ask for a number that no 
 Annex G). -/
 def mostBits : Nat := 1024
 
+/-- How many glyphs can be inside of each other, functions of instructions and paints too, and how much work one glyph can be: the numbers that are read and computed for it, and what its instructions go over (Annex G). No text
+has a number for either. -/
+def mostNesting : Nat := 100
+def mostWork : Nat := 10000000
+
+/-- How many operators and numbers a charstring can have, with those of its subroutines (Annex G). The standard has no such limit. -/
+def mostOperators : Nat := 1000000
+
 def tooLong {α : Type} : Read α := .error (.limit "digits of a number")
 
 /-- A number that is not too long. -/

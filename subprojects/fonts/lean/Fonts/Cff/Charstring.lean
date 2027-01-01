@@ -93,7 +93,7 @@ structure Env where
   rounding : Rounding := .exact
   /-- How long a number can get, and how many bytes all masks can have. -/
   mostBits : Nat := mostBits
-  mostMasks : Nat := 1000000
+  mostMasks : Nat := mostOperators
 
 /-- The parts of a charstring, in their order (§3.1; CFF2, "CharString organization"): horizontal stems, vertical ones,
 counters, masks, and the path, in which there can be more masks. -/
@@ -529,7 +529,7 @@ def glyphSteps (t : Table) (glyph : Nat) (mostOperators : Nat) (random? : Option
 
 /-- The width of a glyph, in the units of its charstring (#5176 §15): `defaultWidthX` where the charstring says nothing, and else what it says beside `nominalWidthX`. In a font of
 OpenType `hmtx` has the widths, and `CFF2` has none. -/
-def Table.width (t : Table) (glyph : Nat) (mostOperators : Nat := 1000000) : Read Rat := do
+def Table.width (t : Table) (glyph : Nat) (mostOperators : Nat := Fonts.mostOperators) : Read Rat := do
   let own := (← t.font glyph).privateDict
   let number (operator : Nat) : Read Rat := return (← own.number? privateDefaults operator).getD 0
   match (← glyphSteps t glyph mostOperators).width? with

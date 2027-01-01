@@ -11,7 +11,7 @@ namespace Fonts.TrueType.Engine.Test
 
 open Fonts.TrueType.Test
 
-def byEngine (numbers : Fonts.Rounding) (env : Env) (code : List UInt8) : Option Behind := match execute (.ofFile ⟨code.toArray⟩) { env with numbers } { ready with isBackward := env.rendering.isClearType } with
+def byEngine (numbers : Fonts.Rounding) (env : Env) (code : List UInt8) : Option Behind := match execute (.ofFile ⟨code.toArray⟩) { env with numbers } { ready with kept.isBackward := env.rendering.isClearType } with
   | (none, m) => some (behind m)
   | (some _, _) => none
 
@@ -20,6 +20,21 @@ set_option maxRecDepth 20000 in
 theorem cases_of_the_pages :
     cases.all (fun (i, env, code, left) => [.SDPVTL, .SHZ].contains i || (i = .DEBUG || byEngine .freeType env code = some left) && byEngine .skrifa env code = some left) = true := by
   decide +kernel
+
+/-- spec 064 FR4: what skrifa counts besides for one program, each instruction that it goes over in a test, with the `ELSE` or `EIF` at the end of them and not with the numbers behind one. -/
+def instructions_that_are_passed_over : Bool :=
+  let passed (code : List UInt8) := (execute (.ofFile ⟨code.toArray⟩) { at16 with numbers := .skrifa } ready).2.kept.skips
+  passed [0xB0, 0, 0x58, 0x21, 0xB0, 0x59, 0x59] == 3 && passed [0xB0, 1, 0x58, 0x1B, 0x21, 0x59, 0xB0, 0, 0x58, 0x59] == 3 && passed [0xB0, 1, 0x58, 0x59] == 0
+
+#guard instructions_that_are_passed_over
+
+/-- spec 064 FR4: an engine has place for so many numbers on the stack, here for 100, and one more stops the program; on the pages it has no end. -/
+def places_of_the_stack : Bool :=
+  let pushed (count : UInt8) : List UInt8 := [0x40, count] ++ List.replicate count.toNat 7
+  let height (numbers : Fonts.Rounding) (count : UInt8) := (byEngine numbers at16 (pushed count)).map (·.stack.length)
+  [height .freeType 100, height .freeType 101, height .skrifa 100, height .skrifa 101] == [some 100, none, some 100, none] && (byPages at16 (pushed 101)).map (·.stack.length) == some 101
+
+#guard places_of_the_stack
 
 def old : Env := { at16 with rendering := { version := 35 } }
 def variedOld : Env := { varied with rendering := { version := 35 } }
@@ -109,6 +124,16 @@ theorem advances_of_engines :
     [Fonts.Rounding.freeType, .skrifa].all (fun numbers =>
       width numbers [] [] {} = some 13 ∧ width numbers [] move {} = some 14 ∧ width numbers [] move grays = some 13 ∧ width numbers [0xB1, 4, 3, 0x8E] move grays = some 14) = true := by
   decide +kernel
+
+/-- spec 064 FR4: a glyph begins at its left side, which both engines take from the place of each point: with 64 bits in FreeType, and in skrifa with 32, so that a point that is too far from it comes out on the other side. -/
+def far_sides_of_engines : Bool :=
+  -- 32767 · 32767 / 64 · 8192 / 64 are 2^31 - 2^17: point 1 goes there, and the point of the left side as far in the other direction
+  let far : List UInt8 := [0xB9, 0x7F, 0xFF, 0x7F, 0xFF, 0x63, 0xB8, 0x20, 0x00, 0x63]
+  let program := [0xB0, 1] ++ far ++ [0x48, 0xB0, 3] ++ far ++ [0x65, 0x48]
+  let places (numbers : Fonts.Rounding) := (fitted numbers (fontOf [] [] program) { ppemX := 16, ppemY := 16 }).map fun (g, _) => g.points.toList.map (·.1)
+  places .freeType == some [2147352576, 4294705152, 2147352576] && places .skrifa == some [2147352576, -262144, 2147352576]
+
+#guard far_sides_of_engines
 
 /-- spec 064 FR4: the points of the twilight zone stay from one glyph to the next in FreeType, and begin again in skrifa. -/
 theorem twilight_points_of_engines :

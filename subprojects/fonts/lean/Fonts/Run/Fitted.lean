@@ -36,7 +36,7 @@ private def fittedJson (glyph : Nat) (g : FittedGlyph) (options : FitOptions) (p
       let all ← g.bitmap options left bottom width height
       pure [("rows", .arr (all.toList.map fun row => .str (String.ofList (row.toList.map fun isOn => if isOn then '1' else '0'))))]
     | none => pure []
-  let start := (g.zone.current[g.size]?.getD (0, 0)).1
+  let start := g.phantoms[0]!.1
   let points := (List.range g.size).map fun k =>
     let (x, y) := g.zone.current[k]?.getD (0, 0)
     .arr [.num (x - start), .num y, .num (if g.zone.isOn[k]?.getD true then 1 else 0)]
@@ -70,7 +70,7 @@ def fittedOf (f : Font) (request : Json) : Except String Json := do
       | .error fault => out := out.push (.obj [("glyph", .num (glyph : Int)), ("fault", .str (words fault))])
     return (out.toList, font)
   let noted (m : Machine) : List (String × Json) := if !isBeside then [] else
-    [("steps", .num (m.steps : Int)), ("notes", .arr (m.notes.toList.map fun n => .arr [.str n.instruction, .str n.part, .num (n.most : Int), .num (n.count : Int)]))]
+    [("steps", .num (m.kept.steps : Int)), ("notes", .arr (m.kept.notes.toList.map fun n => .arr [.str n.instruction, .str n.part, .num (n.most : Int), .num (n.count : Int)]))]
   let answer : Read Json := do
     let instance_ ← f.instance (user.map fun (tag, value) => (.of tag, ofDouble value))
     let own : Read (List (String × Json)) := match numbers with

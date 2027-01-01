@@ -81,6 +81,11 @@ structure CompositeGlyph where
   instructions : Bytes
 deriving Inhabited
 
+/-- Where the font has each component, as the points of a glyph that is made of others (`gvar#point-numbers-and-processing-for-composite-glyphs`). One that is placed by points has no place of its own, and nobody asks for it. -/
+def CompositeGlyph.offsets (g : CompositeGlyph) : Array (Int × Int) := g.components.map fun c => match c.placement with
+  | .offset x y => (x, y)
+  | .points .. => default
+
 /-- What a description says. -/
 inductive GlyphShape where
   | simple (g : SimpleGlyph)

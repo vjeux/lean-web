@@ -84,7 +84,7 @@ def Alignment.stem (a : Alignment) (scale : Rat) (isHorizontal : Bool) (s : Stem
 /-- The stems of a glyph at a size, `scale` pixels for a unit: those that lie, and then those that stand. -/
 def Table.stemsAt (t : Table) (glyph : Nat) (scale : Rat) : Read (List AlignedStem) := do
   let a ← Alignment.of (← t.font glyph).privateDict
-  let steps := (← glyphSteps t glyph 1000000).parts[0]?.getD #[]
+  let steps := (← glyphSteps t glyph mostOperators).parts[0]?.getD #[]
   return [true, false].flatMap fun isHorizontal => (stemsOf steps isHorizontal).map (a.stem scale isHorizontal)
 
 end Fonts.Cff

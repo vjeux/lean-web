@@ -8,6 +8,9 @@ Which pixels a grid-fitted outline turns on (`ttch01#the-scan-converter`, `tt_in
 The others turn on one of two neighbors when a part of the glyph goes through between their centers: that is a dropout
 (`ttch01#what-is-a-dropout`, `ttch01#preventing-dropouts`).
 
+A glyph has its contours, by rule 2. So all rules ask the same thing of a line through centers: which closed parts of it belong to the glyph, be they inside of it or on a contour. What only touches such a line is on it, from above and
+from below (`docs/open-points.md`), and the order of contours does not matter. Everything here is about rows; a column is a row of the outline with x and y exchanged.
+
 Curves are halved `halvings` times and then stand for their chords, as everywhere in this library.
 -/
 
@@ -15,38 +18,47 @@ namespace Fonts.TrueType.Scan
 
 open Raster
 
-/-- Where edges cross a line, and in which direction: up counts 1 and down -1. The line is that of all points with this y, or for `isColumn` with this x.
-An edge has its lower end and not its upper one, so that a corner counts once. -/
-def crossings (edges : List Edge) (isColumn : Bool) (at_ : Rat) : List (Rat × Int) :=
-  let turn (p : Point) : Rat × Rat := if isColumn then (p.y, p.x) else (p.x, p.y)
-  let all := edges.filterMap fun e =>
-    let ((ax, ay), (bx, by_)) := (turn e.a, turn e.b)
-    if ay ≤ at_ ∧ at_ < by_ then some (ax + (bx - ax) * (at_ - ay) / (by_ - ay), 1)
-    else if by_ ≤ at_ ∧ at_ < ay then some (ax + (bx - ax) * (at_ - ay) / (by_ - ay), -1)
-    else none
+/-- The edges with x and y exchanged. -/
+def turned (edges : List Edge) : List Edge := edges.map fun ⟨a, b⟩ => ⟨⟨a.y, a.x⟩, ⟨b.y, b.x⟩⟩
+
+/-- Where edges cross a line, and in which direction: up counts 1 and down -1. The line is that of all points with this y. An edge has its lower end and not its upper one, so that a corner counts once: what the line goes through is what
+is just above it. -/
+def crossings (edges : List Edge) (at_ : Rat) : List (Rat × Int) :=
+  let all := edges.filterMap fun ⟨a, b⟩ =>
+    let x := a.x + (b.x - a.x) * (at_ - a.y) / (b.y - a.y)
+    if a.y ≤ at_ ∧ at_ < b.y then some (x, 1) else if b.y ≤ at_ ∧ at_ < a.y then some (x, -1) else none
   all.mergeSort fun a b => a.1 ≤ b.1
 
 /-- The parts of a line that are inside, by the number of times that the outline goes around them: each from where that number stops to be 0 to where it is
 0 again. -/
-def spans (all : List (Rat × Int)) : List (Rat × Rat) := go 0 0 all
-where go (winding : Int) (start : Rat) : List (Rat × Int) → List (Rat × Rat)
+def inside (all : List (Rat × Int)) : List (Rat × Rat) := go 0 none all
+where go (winding : Int) (start? : Option Rat) : List (Rat × Int) → List (Rat × Rat)
   | [] => []
   | (x, d) :: rest =>
-    let next := winding + d
-    if winding = 0 then go next x rest
-    else if next = 0 then (start, x) :: go 0 x rest
-    else go next start rest
+    let start := start?.getD x
+    if winding + d = 0 then (start, x) :: go 0 none rest else go (winding + d) (some start) rest
+
+/-- Parts that have a place in common as one, from the first to the last. -/
+def joined (all : List (Rat × Rat)) : List (Rat × Rat) :=
+  let sorted := all.mergeSort fun a b => a.1 ≤ b.1
+  (sorted.foldl (init := []) fun done (a, b) => match done with
+    | (from_, to) :: rest => if a ≤ to then (from_, max to b) :: rest else (a, b) :: done
+    | [] => [(a, b)]).reverse
+
+/-- The closed parts of a line that belong to the glyph. What is inside above the line or on both sides of it is between `crossings`, and what is only below ends at the line with corners, each of them the beginning of an edge, or with edges
+that lie on it. -/
+def parts (edges : List Edge) (at_ : Rat) : List (Rat × Rat) :=
+  let ends := edges.filterMap fun ⟨a, b⟩ => if a.y = at_ then some (if b.y = at_ then (min a.x b.x, max a.x b.x) else (a.x, a.x)) else none
+  joined (inside (crossings edges at_) ++ ends)
+
+/-- Whether some of these parts have a place between two others, these included. -/
+def touches (all : List (Rat × Rat)) (from_ to : Rat) : Bool := all.any fun (a, b) => a ≤ to && from_ ≤ b
 
 /-- The center of a pixel by its number. -/
 def center (k : Int) : Rat := (k : Rat) + 1 / 2
 
-/-- Rules 1 and 2: whether the center of a pixel is inside of the outline or on it. -/
-def isOn (edges : List Edge) (i j : Int) : Bool :=
-  let (x, y) := (center i, center j)
-  (spans (crossings edges false y)).any (fun (a, b) => a ≤ x && x ≤ b) || edges.any fun e =>
-    -- on an edge itself: a level one is not crossed by the line of its own height
-    let cross := (e.b.x - e.a.x) * (y - e.a.y) - (e.b.y - e.a.y) * (x - e.a.x)
-    cross = 0 && min e.a.x e.b.x ≤ x && x ≤ max e.a.x e.b.x && min e.a.y e.b.y ≤ y && y ≤ max e.a.y e.b.y
+/-- Rules 1 and 2: whether the center of a pixel is inside of the outline or on it, by the parts of its line. -/
+def isOn (all : List (Rat × Rat)) (k : Int) : Bool := touches all (center k) (center k)
 
 /-- How dropouts are treated: not at all (rules 1 and 2), by rule 3 or 5, and in both cases also for stubs or not (rules 4 and 6). -/
 structure Dropout where
@@ -74,48 +86,27 @@ def isDropoutOn (scanControl : Nat) (ppem : Rat) (isRotated isStretched : Bool) 
   else ((bit 8 && isSmall) || (bit 9 && isRotated) || (bit 10 && isStretched)) &&
     !((bit 11 && !isSmall) || (bit 12 && !isRotated) || (bit 13 && !isStretched))
 
-/-- The number of a pixel whose center is the last one before a place, or at it. -/
-def before (x : Rat) : Int := (x - 1 / 2).floor
+/-- Whether what goes through between the centers of the pixels `k` and `k + 1` of a row goes on to both sides (`tt_instructions#scantype`, rules 4 and 6). On each side the line between them makes a square with a part of two columns and
+of the next row. Both centers are outside, so these three are crossed twice, or more often, when a part of them belongs to the glyph. If the two contours meet before, that is a stub. -/
+def goesOn (edges : List Edge) (row k : Int) : Bool :=
+  let side (next from_ to : Int) : Bool := touches (parts edges (center next)) (center k) (center (k + 1)) ||
+    [k, k + 1].any fun column => touches (parts (turned edges) (center column)) (center from_) (center to)
+  side (row - 1) (row - 1) row && side (row + 1) row (row + 1)
 
-/-- The part of a line between two centers that are neighbors: whether something inside of the outline begins and ends there. -/
-def between (edges : List Edge) (isColumn : Bool) (line : Rat) (k : Int) : List (Rat × Rat) :=
-  (spans (crossings edges isColumn line)).filter fun (a, b) => center k < a && b < center (k + 1)
-
-/-- Whether what goes through between two centers goes on to both sides: the three other lines of the square on each side are crossed twice in all. If the
-two parts of the outline meet there, that is a stub (`tt_instructions#scantype`, rules 4 and 6). -/
-def goesOn (edges : List Edge) (isColumn : Bool) (row k : Int) : Bool :=
-  let side (next : Int) : Bool :=
-    let all := (crossings edges isColumn (center next)).filter fun (a, _) => center k ≤ a && a ≤ center (k + 1)
-    -- the lines across, between the row and the next one
-    let across := fun (at_ : Int) => (crossings edges (!isColumn) (center at_)).filter fun (a, _) =>
-      min (center row) (center next) ≤ a && a ≤ max (center row) (center next)
-    all.length + (across k).length + (across (k + 1)).length ≥ 2
-  side (row - 1) && side (row + 1)
-
-/-- The pixels that dropouts add, of those with these numbers: for each two neighbors that are both off, the left or the lower one by rule 3, and by rule 5 the
-one that is nearer to the middle of what goes through. -/
-def added (d : Dropout) (edges : List Edge) (isColumn : Bool) (row k : Int) : List Int :=
-  let on (at_ : Int) : Bool := if isColumn then isOn edges row at_ else isOn edges at_ row
-  match between edges isColumn (center row) k with
-  | [] => []
-  | parts =>
-    if on k || on (k + 1) || (!d.hasStubs && !goesOn edges isColumn row k) then []
-    else parts.map fun (a, b) => if d.isSmart && (a + b) / 2 > center k + 1 / 2 then k + 1 else k
+/-- Whether a dropout turns on the pixel `i` of a row whose parts are `all`: something goes through between its center and the one before it or behind it, and both are off. Of the two it is the left one by rule 3, which is the lower one in
+a column, and by rule 5 the one that is nearer to the middle of what goes through, or the left one if both are as near (`docs/open-points.md`). -/
+def isDropout (d : Dropout) (edges : List Edge) (all : List (Rat × Rat)) (row i : Int) : Bool := [i - 1, i].any fun k =>
+  let own := if isOn all k || isOn all (k + 1) then [] else all.filter fun part => touches [part] (center k) (center (k + 1))
+  own.any (fun (a, b) => i = if d.isSmart && (a + b) / 2 > center k + 1 / 2 then k + 1 else k) && (d.hasStubs || goesOn edges row k)
 
 /-- The pixels of an outline from (left, bottom) on, `width` across and `height` up: row by row from the bottom, whether each is on. Coordinates are in pixels
 and y goes up. -/
-def convert (outline : Path) (dropout? : Option Dropout) (left bottom : Int) (width height : Nat) (halvings : Nat := 6) : Array (Array Bool) := Id.run do
+def convert (outline : Path) (dropout? : Option Dropout) (left bottom : Int) (width height : Nat) (halvings : Nat := 6) : Array (Array Bool) :=
   let edges := outline.flatten halvings
-  let mut rows := (Array.range height).map fun (j : Nat) => (Array.range width).map fun (i : Nat) => isOn edges (left + i) (bottom + j)
-  if let some d := dropout? then
-    let set := fun (rows : Array (Array Bool)) (i j : Int) =>
-      if left ≤ i ∧ i < left + width ∧ bottom ≤ j ∧ j < bottom + height then rows.modify (j - bottom).toNat (·.set! (i - left).toNat true) else rows
-    for j in [0:height] do
-      for i in [0:width + 1] do
-        for k in added d edges false (bottom + j) (left - 1 + i) do rows := set rows k (bottom + j)
-    for i in [0:width] do
-      for j in [0:height + 1] do
-        for k in added d edges true (left + i) (bottom - 1 + j) do rows := set rows (left + i) k
-  return rows
+  let columns := (Array.range width).map fun (i : Nat) => parts (turned edges) (center (left + i))
+  (Array.range height).map fun (j : Nat) =>
+    let row := parts edges (center (bottom + j))
+    columns.mapIdx fun i column => isOn row (left + i) ||
+      dropout?.any fun d => isDropout d edges row (bottom + j) (left + i) || isDropout d (turned edges) column (left + i) (bottom + j)
 
 end Fonts.TrueType.Scan

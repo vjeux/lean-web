@@ -241,11 +241,8 @@ def glyph (s : Source) : (nesting : Nat) → (parents : List Nat) → (glyph wor
           phantoms := ← s.sides glyph true own (points.extract n (n + 4)), moved := points.extract n (n + 4) }, work)
       | .composite g =>
         -- the numbers of points are those of the components (`gvar#point-numbers-and-processing-for-composite-glyphs`)
-        let offsets := g.components.map fun c => match c.placement with
-          | .offset x y => (x, y)
-          | .points .. => (0, 0)
-        let (moved, work) ← s.vary glyph #[] (offsets ++ own) work
-        let n := offsets.size
+        let (moved, work) ← s.vary glyph #[] (g.offsets ++ own) work
+        let n := g.components.size
         -- the first two phantom points move across only, and the other two up and down only
         -- (`gvar#point-numbers-and-processing-for-composite-glyphs`)
         let phantoms := own.mapIdx fun k (x, y) => if k < 2 then (moved[n + k]!.1, (y : Rat)) else ((x : Rat), moved[n + k]!.2)

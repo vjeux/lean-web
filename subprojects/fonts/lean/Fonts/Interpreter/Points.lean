@@ -28,7 +28,7 @@ def pay (cost : Nat) : Run Unit := do
 def isEngine : Run Bool := return (← read).numbers ≠ .exact
 
 def push (x : Int) : Run Unit := do
-  if (← isEngine) && (← get).height ≥ (← read).mostStack then stop "more on the stack than there is place for"
+  if (← isEngine) && (← get).height ≥ (← read).allowed.stack then stop "more on the stack than there is place for"
   let x := wrap x (← read).bits
   modify fun m => { m with stack := x :: m.stack, height := m.height + 1 }
 
@@ -43,7 +43,7 @@ def pop : Run Int := do
 def popNat : Run Nat := do
   let x ← pop
   if x ≥ 0 then return x.toNat
-  if ← isEngine then return (x % 2 ^ 64).toNat else stop "a number below 0 for a point, an entry or a count"
+  if ← isEngine then return (UInt64.ofInt x).toNat else stop "a number below 0 for a point, an entry or a count"
 
 /-! ## The grid -/
 
@@ -119,8 +119,7 @@ def controlValue (n : Nat) : Run Int := do
 
 def setControlValue (n : Nat) (x : Int) : Run Unit := do
   if n ≥ (← get).controlValues.size then stop "a control value that is not there"
-  let ratio ← stretch
-  let own := if ratio = 0 then 0 else nearestOf (x / ratio)
+  let own := nearestOf (x / (← stretch))
   modify fun m => { m with controlValues := m.controlValues.set! n own }
 
 /-! ## Points -/
@@ -153,14 +152,12 @@ def projectedOriginal (v : Vector) : Run Int := do
 /-- A point put somewhere, touched in the directions of the freedom vector (`tt_instructing_glyphs#interpolating-points`). In text that stands between pixels
 nothing moves the point of the advance, the second of the four behind the outline: "any hints on the right side-bearing point are ignored"
 (`tt_instructions#get-information`). -/
-def put (k p : Nat) (v : Vector) (isTouched : Bool := true) : Run Unit := do
+def put (k p : Nat) (v : Vector) : Run Unit := do
   let z ← zone k
   if p ≥ z.current.size then stop "a point that is not there"
   if k = 1 && p + 3 = z.current.size && (← read).rendering.isSubpixelText then return
   let f := (← graphics).freedom
-  let (x, y) := z.touched[p]!
-  let touched := if isTouched then z.touched.set! p (x || f.1 ≠ 0, y || f.2 ≠ 0) else z.touched
-  setZone k { z with current := z.current.set! p (wrap v.1, wrap v.2), touched }
+  setZone k { z with current := z.current.set! p (wrap v.1, wrap v.2), touched := z.touched.modify p fun (x, y) => (x || f.1 ≠ 0, y || f.2 ≠ 0) }
 
 /-- A place moved along the freedom vector so that it goes on by a distance on the projection vector (`tt_instructing_glyphs#determining-distances`). When both
 vectors are at a right angle nothing can do that, which the page calls not valid (`tt_instructing_glyphs#moving-points`); it moves by the distance itself then. -/
@@ -199,7 +196,7 @@ def interpolate (ends : Array Nat) (after : Array Int) (touched : Array Bool) (p
   let mut result := after
   let mut first := 0
   for last in ends do
-    let own := (List.range' first (last + 1 - first)).filter fun p => touched[p]?.getD false
+    let own := (List.range' first (last + 1 - first)).filter (touched[·]!)
     if let (some lowest, some highest) := (own.head?, own.getLast?) then
       let mut passed := highest
       let mut left := own

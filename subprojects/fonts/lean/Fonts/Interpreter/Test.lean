@@ -46,8 +46,14 @@ theorem examples_of_dropout_control :
     on 0x0200 12 true false = false ∧ on 0x0600 12 true true = false ∧ on 0x00FF 300 false false = true ∧ on 0x38FF 300 false false = true := by
   decide +kernel
 
+/-- The font program at 12 pixels for an em of 1000 units. -/
+def at12 : Env := { program := .font, ppemX := 12, ppemY := 12, pointSize := 12, unitsPerEm := 1000, numFunctions := 0 }
+
+/-- A machine for a font that has nothing of its own. -/
+def bare : Machine := .new 0 #[] 0 mostWork
+
 /-- What a program leaves on the stack, its top first. -/
-def leaves (code : List UInt8) (env : Env := {}) (m : Machine := {}) : Option (List Int) :=
+def leaves (code : List UInt8) (env : Env := at12) (m : Machine := bare) : Option (List Int) :=
   match ((runProgram (.ofFile ⟨code.toArray⟩)).run env).run m with
   | .ok _ m => some m.stack
   | .error _ _ => none
@@ -65,7 +71,7 @@ theorem examples_of_numbers :
 (`tt_instructions#if-test`) and a jump (`tt_instructions#jump-relative-on-true`). -/
 theorem examples_of_control :
     -- PUSHB 1 1, FDEF 17 { DUP ADD } ENDF, then LOOPCALL five times: 1 doubled five times
-    leaves [0xB0, 1, 0xB0, 17, 0x2C, 0x20, 0x60, 0x2D, 0xB1, 5, 17, 0x2A] { numFunctions := 18 } = some [32] ∧
+    leaves [0xB0, 1, 0xB0, 17, 0x2C, 0x20, 0x60, 0x2D, 0xB1, 5, 17, 0x2A] { at12 with numFunctions := 18 } = some [32] ∧
     [0, 1].map (fun (e : UInt8) => leaves [0xB0, e, 0x58, 0xB0, 7, 0x1B, 0xB0, 9, 0x59]) = [some [9], some [7]] ∧
     -- the offset counts from the jump itself: over the POP behind it
     [0, 1].map (fun (e : UInt8) => leaves [0xB2, 8, 2, e, 0x78, 0x21]) = [some [], some [8]] := by
@@ -75,7 +81,7 @@ theorem examples_of_control :
 at no other size. -/
 theorem example_of_an_exception :
     let z : Zone := { original := .replicate 16 (0, 0), current := .replicate 16 (0, 0), touched := .replicate 16 (false, false), isOn := .replicate 16 true }
-    let moved (ppem : Rat) : Option Vector := match ((runProgram (.ofFile ⟨#[0xB2, 56, 15, 1, 0x5D]⟩)).run { program := .glyph false, ppemX := ppem, ppemY := ppem }).run { glyph := z } with
+    let moved (ppem : Rat) : Option Vector := match ((runProgram (.ofFile ⟨#[0xB2, 56, 15, 1, 0x5D]⟩)).run { at12 with program := .glyph false, ppemX := ppem, ppemY := ppem }).run { bare with glyph := z } with
       | .ok _ m => m.glyph.current[15]?
       | .error _ _ => none
     moved 12 = some (8, 0) ∧ moved 11 = some (0, 0) := by
@@ -84,7 +90,7 @@ theorem example_of_an_exception :
 /-! ## Definitions and points -/
 
 /-- What is left after a program: its machine. -/
-def after (code : List UInt8) (env : Env := {}) (m : Machine := {}) : Option Machine :=
+def after (code : List UInt8) (env : Env := at12) (m : Machine := bare) : Option Machine :=
   match ((runProgram (.ofFile ⟨code.toArray⟩)).run env).run m with
   | .ok _ m => some m
   | .error _ _ => none
@@ -96,20 +102,20 @@ def pointsAt (places : List Vector) : Zone :=
 /-- spec 064 FR4: `ENDF` ends a definition wherever it stands, also inside of a test that is still open there (`tt_instructions#end-function-definition`), and
 not where it is a number of the stream. The function 0 is `DUP IF DUP` here, and the function 1 pushes the code of `ENDF`. -/
 theorem the_end_of_a_definition :
-    leaves [0xB0, 0, 0x2C, 0x20, 0x58, 0x20, 0x2D, 0xB1, 7, 0, 0x2B] { numFunctions := 1 } = some [7, 7] ∧
-    leaves [0xB1, 0, 1, 0x2C, 0xB0, 0x2D, 0x2D, 0x2B] { numFunctions := 2 } = none ∧
-    leaves [0xB0, 1, 0x2C, 0xB0, 0x2D, 0x2D, 0xB0, 1, 0x2B] { numFunctions := 2 } = some [0x2D] := by
+    leaves [0xB0, 0, 0x2C, 0x20, 0x58, 0x20, 0x2D, 0xB1, 7, 0, 0x2B] { at12 with numFunctions := 1 } = some [7, 7] ∧
+    leaves [0xB1, 0, 1, 0x2C, 0xB0, 0x2D, 0x2D, 0x2B] { at12 with numFunctions := 2 } = none ∧
+    leaves [0xB0, 1, 0x2C, 0xB0, 0x2D, 0x2D, 0xB0, 1, 0x2B] { at12 with numFunctions := 2 } = some [0x2D] := by
   decide +kernel
 
 /-- spec 064 FR4: a control value that is near to the value for one width gives way to that, whatever the outline has, also where both are the same
 (`tt_instructions#move-indirect-relative-point`): with a width of 100, and a cut-in of 10 for it, a point that is 300 away goes to 100 for the values 99, 100
 and 101. A value of 150 is not near, and too far from the 300 of the outline. -/
 theorem one_width_for_all :
-    let env : Env := { program := .glyph false, unitsPerEm := 64, ppemX := 1, ppemY := 1 }
+    let env : Env := { at12 with program := .glyph false, unitsPerEm := 64, ppemX := 1, ppemY := 1 }
     let graphics : Graphics := { singleWidthCutIn := 10, singleWidthValue := 100, rounding? := none }
     let place (value : Int) : Option Int := do
       -- MIRP[00100] of point 1 with the control value 0
-      let m ← after [0xB1, 1, 0, 0xE4] env { glyph := pointsAt [(0, 0), (300, 0)], controlValues := #[value], graphics }
+      let m ← after [0xB1, 1, 0, 0xE4] env { bare with glyph := pointsAt [(0, 0), (300, 0)], controlValues := #[value], graphics }
       return (← m.glyph.current[1]?).1
     [99, 100, 101].map place = [some 100, some 100, some 100] ∧ place 150 = some 300 := by
   decide +kernel
@@ -120,19 +126,19 @@ def slanted : Vector := (0x2D41, 0x2D41)
 /-- spec 064 FR4: a point of the twilight zone begins as far from the reference point as the number says, on the projection vector, also when it moves along
 another one. For `MSIRP` with 128 both measures of its distance say 128 then, and `MIAP` puts one at its control value: the cut-in compares that with itself. -/
 theorem points_of_the_twilight_zone :
-    let env : Env := { program := .glyph false }
+    let env : Env := { at12 with program := .glyph false }
     let graphics : Graphics := { freedom := (0x4000, 0), projection := slanted, zp0 := 0, zp1 := 0 }
     let zone := Zone.twilight 2
     -- MSIRP[0] of point 1 with 128, then MD[0] and MD[1] from point 1 to point 0
-    (after [0xB1, 1, 128, 0x3A, 0xB1, 0, 1, 0x49, 0xB1, 0, 1, 0x4A] env { twilight := zone, graphics }).map (·.stack) = some [-128, -128] ∧
+    (after [0xB1, 1, 128, 0x3A, 0xB1, 0, 1, 0x49, 0xB1, 0, 1, 0x4A] env { bare with twilight := zone, graphics }).map (·.stack) = some [-128, -128] ∧
     -- MIAP[1] of point 0 with the control value 640, then GC[0]
-    (after [0xB1, 0, 0, 0x3F, 0xB0, 0, 0x46] env { twilight := zone, graphics := { graphics with zp2 := 0 }, controlValues := #[640] }).map (·.stack) = some [640] := by
+    (after [0xB1, 0, 0, 0x3F, 0xB0, 0, 0x46] env { bare with twilight := zone, graphics := { graphics with zp2 := 0 }, controlValues := #[640] }).map (·.stack) = some [640] := by
   decide +kernel
 
 /-- spec 064 FR4, FR10: a range of points that the zone does not have ends at the first number without a point, whatever its end is
 (`tt_instructions#flip-range-off`). -/
 theorem a_range_without_an_end :
-    let flipped (code : List UInt8) := (after code { program := .glyph false } { glyph := pointsAt [(0, 0), (1, 0), (2, 0)] }).map (·.glyph.isOn)
+    let flipped (code : List UInt8) := (after code { at12 with program := .glyph false } { bare with glyph := pointsAt [(0, 0), (1, 0), (2, 0)] }).map (·.glyph.isOn)
     flipped [0xB1, 1, 2, 0x82] = some #[true, false, false] ∧
     -- the highest number that there is, 2147483647: 0x7FFF * 65536 + 65535
     flipped [0xB9, 0, 0, 0x7F, 0xFF, 0x82] = none := by
@@ -141,9 +147,9 @@ theorem a_range_without_an_end :
 /-- spec 064 FR4: with ClearType an old font has another cut-in while its function of diagonal strokes runs, and its own again behind that
 (`cleartype#diagonal-stroke-function`). -/
 theorem the_cut_in_of_diagonals :
-    let env : Env := { program := .glyph false, rendering := { isClearType := true } }
+    let env : Env := { at12 with program := .glyph false, rendering := { isClearType := true } }
     let own (known? : Option Known) : Option Int :=
-      match ((controlValueCutIn).run env).run { calls := [{ back := {}, number? := some 58, own := { body := {} }, times := 1, known? }], graphics := { projection := (0, 0x4000) } } with
+      match ((controlValueCutIn).run env).run { bare with calls := [{ back := {}, number? := some 58, own := { body := {}, last := 0 }, times := 1, known? }], graphics := { projection := (0, 0x4000) } } with
       | .ok x _ => some x
       | .error _ _ => none
     own none = some 68 ∧ own (some .diagonal) = some 0 := by
@@ -244,10 +250,10 @@ theorem advances_with_cleartype :
 def twoContours : Zone :=
   let points : Array Vector := #[(0, 0), (100, 0), (100, 200), (10, 90), (50, 70), (30, 40), (0, 0), (128, 0), (0, 300), (0, -20)]
   { original := points, current := points, touched := .replicate 10 (false, false), isOn := .replicate 10 true, ends := #[2, 5], units := points.map fun (x, y) => (x / 2, y / 2) }
-def ready : Machine := { glyph := twoContours, twilight := .twilight 4, storage := .replicate 3 none, controlValues := #[64, 100, -64, 40], mostTwilight := 4 }
+def ready : Machine := { Machine.new 3 #[64, 100, -64, 40] 4 mostWork with glyph := twoContours, kept := { (default : Kept) with mostTwilight := 4 } }
 
 def at16 : Env := {
-  program := .glyph false, ppemX := 16, ppemY := 16, pointSize := 12, unitsPerEm := 512, numFunctions := 4, numInstructions := 2, mostStack := 100, mostLoops := 100, rendering := { version := 40 } }
+  program := .glyph false, ppemX := 16, ppemY := 16, pointSize := 12, unitsPerEm := 512, numFunctions := 4, allowed := { stack := 100, instructions := 2, loops := 100 }, rendering := { version := 40 } }
 def at48 : Env := { at16 with ppemX := 48, ppemY := 48, unitsPerEm := 1536 }
 def before : Env := { at16 with program := .controlValue }
 def varied : Env := { at16 with axes := #[0x4000, -0x2000], rendering := { version := 42 } }

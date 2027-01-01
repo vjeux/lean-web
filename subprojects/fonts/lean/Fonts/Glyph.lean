@@ -98,11 +98,11 @@ structure OutlineOptions where
   random? : Option (Nat → Cff.Fraction) := none
   /-- Limits, for fonts that ask for more than anybody waits for (spec 064, Annex G). First, how many operators and numbers a
   charstring can have, with those of its subroutines, and how many bytes its masks: the standard has no such limit. -/
-  mostOperators : Nat := 1000000
+  mostOperators : Nat := Fonts.mostOperators
   /-- How much work a TrueType glyph can be (`Source.glyph` says what counts). -/
-  mostWork : Nat := 10000000
+  mostWork : Nat := Fonts.mostWork
   /-- How many glyphs can be inside of each other. The standard asks for no number (`glyf#composite-glyph-description:3`). -/
-  mostNesting : Nat := 100
+  mostNesting : Nat := Fonts.mostNesting
   /-- How many bits a number can have, its numerator and its denominator together. -/
   mostBits : Nat := Fonts.mostBits
   /-- Whose numbers the outline has. -/

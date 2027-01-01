@@ -17,7 +17,7 @@ open Raster
 /-! ## Before glyphs -/
 
 /-- The control values of a font at an instance (`cvar#`, `ttch01#the-control-value-program`): the numbers of `cvt ` with the deltas of `cvar`, which has one
-for each value that a region names, in the way of `gvar`. -/
+for each value that a region names, in the way of `gvar`. Each region of `cvar` has its own peak, for the table has no list of them. A delta for a value that is not there does nothing. -/
 def controlValues (f : Font) (instance_ : Array Int) (rounding : Rounding := .exact) : Read (Array Rat) := do
   let some b ← f.table? (.of "cvt ") | return #[]
   let own ← (Array.range (b.size / 2)).mapM fun k => b.i16 (2 * k)
@@ -31,25 +31,23 @@ def controlValues (f : Font) (instance_ : Array Int) (rounding : Rounding := .ex
     let scalar ← rounding.readScalar (← v.region).toList instance_.toList mostBits
     if scalar = 0 then continue
     let (points?, deltas) ← v.deltas all.size 1
-    let points := points?.getD (Array.range all.size)
-    for p in points, d in deltas[0]! do
-      if p < all.size then all := all.set! p (all[p]! + scalar * d)
+    for p in points?.getD (Array.range all.size), d in deltas[0]! do all := all.modify p (· + scalar * d)
   return all
 
 /-- What a font gives to its programs, and the machine after the font program, or after that and the one for control values. -/
 structure Hinting where
   source : Source
-  env : Env := {}
-  machine : Machine := {}
+  env : Env
+  machine : Machine
   /-- The control values of the font, in its units, and the program that sets them for a size. -/
-  values : Array Rat := #[]
-  program : Bytes := default
+  values : Array Rat
+  program : Bytes
   /-- Whether an em has a whole number of pixels: bit 3 of `flags` in `head`. -/
-  isWhole : Bool := false
+  isWhole : Bool
   /-- How many points there are in the twilight zone. -/
-  numTwilight : Nat := 0
-  /-- Work for the program of one glyph. -/
-  work : Nat := 1000000
+  numTwilight : Nat
+  /-- Work for one glyph with all of its parts. -/
+  work : Nat
 deriving Inhabited
 
 /-- How large glyphs are, and how they are drawn. -/
@@ -61,7 +59,8 @@ structure FitOptions where
   isRotated : Bool := false
   rendering : Rendering := {}
   compensation : Int := 0
-  work : Nat := 1000000
+  /-- How much work one glyph can be, and each of the two other programs: numbers that are read and computed, instructions, and the points and elements of the stack that these go over (spec 064, Annex G). -/
+  work : Nat := mostWork
 
 def outcome {α : Type} (r : EStateM.Result Fault Machine α) : Read (α × Machine) := match r with
   | .ok a m => .ok (a, m)
@@ -70,7 +69,7 @@ def outcome {α : Type} (r : EStateM.Result Fault Machine α) : Read (α × Mach
 /-- A font after its own program, which runs once, "the first time a font is accessed" (`ttch01#the-font-program`): there is no size yet, so an em has no pixels and
 every control value is 0. `maxp` says how much storage there is, how many functions and how many points in the twilight zone; a version of it without
 these has none of them. A program that cannot go on is a fault, whatever an engine draws then. -/
-def Hinting.start? (f : Font) (instance_ : Array Int) (rendering : Rendering := {}) (work : Nat := 1000000) : Read (Option Hinting) := do
+def Hinting.start? (f : Font) (instance_ : Array Int) (rendering : Rendering := {}) (work : Nat := mostWork) : Read (Option Hinting) := do
   let .trueType source ← f.outlines instance_ | return none
   let (_, profile?) ← f.maxp
   let of (field : MaxpTrueType → Nat) : Nat := (profile?.map field).getD 0
@@ -79,8 +78,7 @@ def Hinting.start? (f : Font) (instance_ : Array Int) (rendering : Rendering := 
   let program (name : String) : Read Bytes := return (← f.table? (.of name)).getD default
   let values ← controlValues f instance_
   let numTwilight := of (·.maxTwilightPoints)
-  let start : Machine := { storage := .replicate (of (·.maxStorage)) none, controlValues := values.map fun _ => 0, twilight := .twilight numTwilight, work }
-  let (_, machine) ← outcome ((runProgram (← program "fpgm") env).run start)
+  let (_, machine) ← outcome ((runProgram (← program "fpgm") env).run (.new (of (·.maxStorage)) (values.map fun _ => 0) numTwilight work))
   return some { source, env, machine, values, program := ← program "prep", isWhole := head.flags.testBit 3, numTwilight, work }
 
 /-- A font at a size (`ttch01#converting-funits-to-pixels`, `ttch01#display-device-characteristics`): the program for control values, over these in pixels, with the
@@ -88,7 +86,7 @@ twilight zone and the graphics state as they are at the beginning (`ttch01#the-c
 instructions that this run defines no more are those of the run before (`ttch01#the-control-value-program`), and the storage keeps what it had, as it
 "may" (`ttch01#glyph-programs-and-persistence`). -/
 def Hinting.atSize (h : Hinting) (options : FitOptions) : Read Hinting := do
-  let size (x : Rat) : Rat := if h.isWhole then ((x + 1 / 2).floor : Rat) else x
+  let size (x : Rat) : Rat := if h.isWhole then nearestOf x else x
   let (ppemX, ppemY) := (size options.ppemX, size options.ppemY)
   let env : Env := { h.env with
     program := .controlValue, ppemX, ppemY, pointSize := options.pointSize?.getD options.ppemY, isRotated := options.isRotated, rendering := options.rendering, compensation := options.compensation }
@@ -106,110 +104,91 @@ def Hinting.of? (f : Font) (instance_ : Array Int) (options : FitOptions) : Read
 
 /-- A glyph in 1/64 of a pixel, with its four phantom points at the end. -/
 structure FittedGlyph where
-  zone : Zone := {}
+  zone : Zone
   /-- The words of `SCANCTRL` and `SCANTYPE` after its program. -/
-  scanControl : Nat := 0
-  scanType : Nat := 0
+  scanControl : Nat
+  scanType : Nat
 deriving Inhabited
 
 /-- How many points of a zone belong to its outline. -/
 def FittedGlyph.size (g : FittedGlyph) : Nat := g.zone.current.size - 4
 
+/-- The points of its outline, and the four behind them (`tt_instructing_glyphs#phantom-points`): on the left and on the right, above and below. -/
+def FittedGlyph.points (g : FittedGlyph) : Array Vector := g.zone.current.extract 0 g.size
+def FittedGlyph.phantoms (g : FittedGlyph) : Array Vector := g.zone.current.extract g.size
+
 /-- The program of a glyph over its points (`ttch01#the-graphics-state`): the graphics state begins again, also for a glyph without a program, the original outline
 is that before the program, and nothing is touched. The storage and the control values go on to the glyph that this one is a part of
-(`ttch01#glyph-programs-and-persistence:3,4`). -/
-def Hinting.instruct (h : Hinting) (m : Machine) (code : Bytes) (isComposite : Bool) (z : Zone) : Read (FittedGlyph × Machine) := do
-  let z := { z with original := z.current, touched := .replicate z.current.size (false, false) }
-  let g := h.machine.graphics.forGlyph
-  if code.size = 0 ∨ g.inhibitsGlyphs then return ({ zone := z, scanControl := g.scanControl, scanType := g.scanType }, m)
-  let (_, m) ← outcome ((runProgram code { h.env with program := .glyph isComposite }).run { m with glyph := z, graphics := g })
+(`ttch01#glyph-programs-and-persistence:3,4`). `points` has the phantom points, and `isOn` is about the outline alone. -/
+def Hinting.instruct (h : Hinting) (m : Machine) (code : Bytes) (isComposite : Bool) (points : Array Vector) (isOn : Array Bool) (ends : Array Nat) : Read (FittedGlyph × Machine) := do
+  let zone : Zone := { original := points, current := points, touched := .replicate points.size (false, false), isOn := isOn ++ .replicate 4 true, ends }
+  let graphics := h.machine.graphics.forGlyph
+  let m := { m with glyph := zone, graphics }
+  let m ← if graphics.inhibitsGlyphs then pure m else (·.2) <$> outcome ((runProgram code { h.env with program := .glyph isComposite }).run m)
   return ({ zone := m.glyph, scanControl := m.graphics.scanControl, scanType := m.graphics.scanType }, m)
 
 /-- The points of a glyph in pixels. -/
 def Hinting.scale (h : Hinting) (points : Array (Rat × Rat)) : Array Vector :=
   points.map fun (x, y) => (nearestOf (x * h.env.ppemX * 64 / h.env.unitsPerEm), nearestOf (y * h.env.ppemY * 64 / h.env.unitsPerEm))
 
-/-- A glyph, fitted (`glyf#composite-glyph-description`): a simple one is scaled and its program runs. Of a composite one each component is fitted by itself,
-turned and put to its place, which goes to whole pixels with ROUND_XY_TO_GRID; then its own program runs over all points. -/
+/-- A glyph, fitted (`glyf#composite-glyph-description`): a simple one is scaled and its program runs, and so does one without a description, as one without points. Of a composite one each component is fitted by itself,
+turned and put to its place, which goes to whole pixels with ROUND_XY_TO_GRID; then its own program runs over all points. Each glyph and each of its points is some work, as are the numbers of its variations. -/
 def Hinting.glyph (h : Hinting) : (nesting : Nat) → (parents : List Nat) → (glyph : Nat) → Machine → Read (FittedGlyph × Machine)
   | 0, _, _, _ => .error (.limit "composite glyphs inside of each other")
   | nesting + 1, parents, glyph, m => do
     if parents.contains glyph then throw "a composite glyph inside of itself"
+    let work ← spend m.work 1
     let s := h.source
-    match ← s.glyphs.get glyph with
-    | none =>
-      let (points, _) ← s.vary glyph #[] (← s.phantoms glyph 0 0) h.work
-      let own := h.scale points
-      h.instruct m default false { original := own, current := own, isOn := .replicate 4 true }
-    | some ⟨header, shape, _⟩ =>
-      let own ← s.phantoms glyph header.xMin header.yMax
-      match shape with
-      | .simple g =>
-        let (points, _) ← s.vary glyph g.endPtsOfContours (g.points.map (fun p => (p.x, p.y)) ++ own) (h.work + 10 * g.points.size)
-        let points := h.scale points
-        h.instruct m g.instructions false { original := points, current := points, isOn := g.points.map (·.onCurve) ++ .replicate 4 true, ends := g.endPtsOfContours }
-      | .composite g =>
-        let offsets := g.components.map fun c => match c.placement with
-          | .offset x y => (x, y)
-          | .points .. => (0, 0)
-        let (moved, _) ← s.vary glyph #[] (offsets ++ own) h.work
-        let n := offsets.size
-        let mut phantoms := h.scale (moved.extract n (n + 4))
-        let mut whole : Zone := {}
-        let mut m := m
-        for k in [0:n] do
-          let c := g.components[k]!
-          let (part, after) ← h.glyph nesting (glyph :: parents) c.glyph m
-          m := after
-          let size := part.size
-          let turn (v : Vector) : Vector :=
-            (nearest (c.xscale * v.1 + c.scale10 * v.2) 0x4000, nearest (c.scale01 * v.1 + c.yscale * v.2) 0x4000)
-          let points := (part.zone.current.extract 0 size).map turn
-          let offset : Vector ← match c.placement with
-            | .points inParent inChild =>
-              match (whole.current ++ phantoms)[inParent]?, (points ++ part.zone.current.extract size (size + 4))[inChild]? with
-              | some p, some q => pure (minus p q)
-              | _, _ => throw "a component is placed by a point that is not there"
-            | .offset .. =>
-              let (x, y) := moved[k]!
-              let unit (v : Int) : Rat := mkRat v 0x4000
-              let (x, y) := if c.scaledComponentOffset ∧ !c.unscaledComponentOffset then (unit c.xscale * x + unit c.scale10 * y, unit c.scale01 * x + unit c.yscale * y) else (x, y)
-              let v := (h.scale #[(x, y)])[0]!
-              pure (if c.roundXYToGrid then (nearest v.1 64 * 64, nearest v.2 64 * 64) else v)
-          let points := points.map fun v => (v.1 + offset.1, v.2 + offset.2)
-          let start := whole.current.size
-          whole := { whole with original := whole.original ++ points, current := whole.current ++ points, isOn := whole.isOn ++ part.zone.isOn.extract 0 size
-                                ends := whole.ends ++ part.zone.ends.map (· + start) }
-          -- the metrics of a component are its phantom points after its program
-          if c.useMyMetrics then phantoms := part.zone.current.extract size (size + 4)
-        let all := whole.current ++ phantoms
-        h.instruct m g.instructions true { whole with original := all, current := all, isOn := whole.isOn ++ .replicate 4 true }
+    let (left, top, shape) := match ← s.glyphs.get glyph with
+      | some ⟨header, shape, _⟩ => (header.xMin, header.yMax, shape)
+      | none => (0, 0, .simple default)
+    let own ← s.phantoms glyph left top
+    match shape with
+    | .simple g =>
+      let (points, work) ← s.vary glyph g.endPtsOfContours (g.points.map (fun p => (p.x, p.y)) ++ own) (← spend work g.points.size)
+      h.instruct { m with work } g.instructions false (h.scale points) (g.points.map (·.onCurve)) g.endPtsOfContours
+    | .composite g =>
+      let (moved, work) ← s.vary glyph #[] (g.offsets ++ own) work
+      let mut (m, phantoms) := ({ m with work }, h.scale (moved.extract g.components.size))
+      let mut (points, isOn, ends) : Array Vector × Array Bool × Array Nat := (#[], #[], #[])
+      for c in g.components, offset in moved do
+        let (part, after) ← h.glyph nesting (glyph :: parents) c.glyph m
+        m := { after with work := ← spend after.work part.size }
+        let turned := part.points.map fun v => let (x, y) := Source.turn c (v.1, v.2); (nearestOf x, nearestOf y)
+        let offset : Vector ← match c.placement with
+          | .points inParent inChild => match (points ++ phantoms)[inParent]?, (turned ++ part.phantoms)[inChild]? with
+            | some p, some q => pure (minus p q)
+            | _, _ => throw "a component is placed by a point that is not there"
+          | .offset x y =>
+            let v := (h.scale #[Source.offsetOf c .exact (x, y) offset])[0]!
+            pure (if c.roundXYToGrid then (nearest v.1 64 * 64, nearest v.2 64 * 64) else v)
+        ends := ends ++ part.zone.ends.map (· + points.size)
+        points := points ++ turned.map fun v => (v.1 + offset.1, v.2 + offset.2)
+        isOn := isOn ++ part.zone.isOn.extract 0 part.size
+        -- the metrics of a component are its phantom points after its program
+        if c.useMyMetrics then phantoms := part.phantoms
+      h.instruct m g.instructions true (points ++ phantoms) isOn ends
 
 /-- A glyph, and the font for the next one. Each glyph has its own work, and begins with the storage and the control values of the control value program, whatever
 the one before did with them, as an implementation "may" have it; the points of the twilight zone stay as that one left them until there is another size
 (`ttch01#glyph-programs-and-persistence:2`). -/
-def Hinting.fit (h : Hinting) (glyph : Nat) (nesting : Nat := 100) : Read (FittedGlyph × Hinting) := do
+def Hinting.fit (h : Hinting) (glyph : Nat) (nesting : Nat := mostNesting) : Read (FittedGlyph × Hinting) := do
   let (g, m) ← h.glyph nesting [] glyph { h.machine with work := h.work }
   return (g, { h with machine := { h.machine with twilight := m.twilight } })
 
 /-- The outline of a fitted glyph in pixels, from its left phantom point on (`tt_instructing_glyphs#phantom-points`). -/
 def FittedGlyph.outline (g : FittedGlyph) : Outline Rat :=
-  let origin := (g.zone.current[g.size]?.getD (0, 0)).1
-  { points := (Array.range g.size).map fun k =>
-      let (x, y) := g.zone.current[k]!
-      { x := mkRat (x - origin) 64, y := mkRat y 64, kind := if g.zone.isOn[k]! then .on else .quadratic }
+  let origin := g.phantoms[0]!.1
+  { points := g.points.zipWith (fun (x, y) isOn => { x := mkRat (x - origin) 64, y := mkRat y 64, kind := if isOn then .on else .quadratic }) g.zone.isOn
     ends := g.zone.ends }
 
 /-- Its advances in pixels, across and down: from the first phantom point to the second, and from the third to the fourth. These are the widths of the
 device. -/
-def FittedGlyph.advances (g : FittedGlyph) : Rat × Rat :=
-  let at_ (k : Nat) : Vector := g.zone.current[g.size + k]?.getD (0, 0)
-  (mkRat ((at_ 1).1 - (at_ 0).1) 64, mkRat ((at_ 2).2 - (at_ 3).2) 64)
+def FittedGlyph.advances (g : FittedGlyph) : Rat × Rat := (mkRat (g.phantoms[1]!.1 - g.phantoms[0]!.1) 64, mkRat (g.phantoms[2]!.2 - g.phantoms[3]!.2) 64)
 
 /-- A glyph whose advance width is another one, in 1/64 of a pixel. -/
 def FittedGlyph.withWidth (g : FittedGlyph) (width : Int) : FittedGlyph :=
-  let start := (g.zone.current[g.size]?.getD (0, 0)).1
-  { g with zone := { g.zone with current := g.zone.current.modify (g.size + 1) fun v => (start + width, v.2) } }
+  { g with zone := { g.zone with current := g.zone.current.modify (g.size + 1) fun v => (g.phantoms[0]!.1 + width, v.2) } }
 
 /-! ## Advances with ClearType -/
 
@@ -263,7 +242,7 @@ of the glyph has chosen. `left` and `bottom` are the first column and row. -/
 def TrueType.FittedGlyph.bitmap (g : FittedGlyph) (options : FitOptions) (left bottom : Int) (width height : Nat) : Read (Array (Array Bool)) := do
   let isOn := Scan.isDropoutOn g.scanControl options.ppemY options.isRotated (options.ppemX ≠ options.ppemY)
   -- a path has y down, and the rules of the scan converter speak of the bottom
-  let up ← g.outline.pathBy { middle := fun a b => (a + b) / 2, place := fun x y => ⟨x, y⟩ }
+  let up ← g.outline.pathBy { Outline.exact with place := fun x y => ⟨x, y⟩ }
   return Scan.convert up (if isOn then Scan.dropout? g.scanType else none) left bottom width height
 
 end Fonts

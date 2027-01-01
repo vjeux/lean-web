@@ -126,7 +126,7 @@ private def everyPrivate (source : String) (holds : Dict → Read Bool) (strengt
 private def everyGlyph (source : String) (holds : Cff.Table → Nat → Read Bool) (strength : Strength := .must) : Rule :=
   .about cff2? source (fun _ t => (List.range t.charStrings.count).allM (holds t)) strength
 
-private def steps (t : Cff.Table) (glyph : Nat) : Read (Array Step) := return (← glyphSteps t glyph 1000000).parts[0]?.getD #[]
+private def steps (t : Cff.Table) (glyph : Nat) : Read (Array Step) := return (← glyphSteps t glyph mostOperators).parts[0]?.getD #[]
 
 /-- Whether offsets have no more bytes than the last one of them needs (`cff2#index-data:3,4`). -/
 private def isSmallest (i : Index) : Read Bool := do
@@ -195,7 +195,7 @@ def ofCff2 : List Rule := [
     return [true, false].all fun h => isChain (fun a b => a.place ≤ b.place) (stemsOf s h),
   everyGlyph "cff2#charstring-hint-operators:1" fun t g => do
     -- a stem of an operator without masks is over no other one, and there is no mask
-    let all ← glyphSteps t g 1000000
+    let all ← glyphSteps t g mostOperators
     let isPlain (operator : Nat) : Bool := [CharString.hstem, CharString.vstem].contains operator
     if !all.stemOperators.any isPlain then return true
     let steps := all.parts[0]?.getD #[]
@@ -229,7 +229,7 @@ private def everyFontDict (source : String) (holds : FontDict → Bool) : Rule :
 
 /-- A rule about what each charstring does. -/
 private def everyCharstring (source : String) (holds : GlyphSteps → Bool) : Rule :=
-  .about cff1? source fun _ t => (List.range t.charStrings.count).allM fun glyph => return holds (← glyphSteps t glyph 1000000)
+  .about cff1? source fun _ t => (List.range t.charStrings.count).allM fun glyph => return holds (← glyphSteps t glyph mostOperators)
 
 /-- Whether an operator of a DICT stands behind another one, if it is there. -/
 private def isBehind (d : Dict) (late early : Nat) : Bool := ((d.takeWhile (·.1 ≠ late)).any (·.1 = early)) || (d.get? late).isNone
@@ -270,7 +270,7 @@ def ofCff : List Rule := [
     let some (left, bottom, right, top) ← t.box? | return true
     if t.isCid then return true
     (List.range t.charStrings.count).allM fun glyph =>
-      return (pointsOn (← glyphSteps t glyph 1000000)).all fun (x, y) => left ≤ x && x ≤ right && bottom ≤ y && y ≤ top,
+      return (pointsOn (← glyphSteps t glyph mostOperators)).all fun (x, y) => left ≤ x && x ≤ right && bottom ≤ y && y ≤ top,
   .about fontSet? "5176#5:16" fun f s => do
     let own ← match ← cff1? f with
       | none => pure []
@@ -307,7 +307,7 @@ def ofCff : List Rule := [
   .about cff1? "5177#4.2:5" (fun _ t => (List.range t.charStrings.count).allM fun glyph => do
     -- a width that is the default is not said
     let own := (← t.font glyph).privateDict
-    return (← glyphSteps t glyph 1000000).width?.all fun more =>
+    return (← glyphSteps t glyph mostOperators).width?.all fun more =>
       some (more + ((own.value privateDefaults PrivateDict.nominalWidthX)[0]?.getD 0)) ≠ (own.value privateDefaults PrivateDict.defaultWidthX)[0]?) .should,
   everyCharstring "5177#4.3:5" fun g => g.parts.all fun s => [true, false].all fun h => isChain (fun a b => a.place ≤ b.place) (stemsOf s h),
   everyCharstring "5177#4.3:18" fun g => g.parts.all fun s => !hasOverlap s,

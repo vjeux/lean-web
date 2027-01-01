@@ -121,7 +121,7 @@ const KNOWN: &[(&str, &[&str], &str)] = &[
         "stack",
         &[
             "MUL", "DIV", "ADD", "SUB", "ABS", "NEG", "MAX", "MIN", "FLOOR", "CEILING", "NROUND", "DUP",
-            "SWAP", "ROLL",
+            "SWAP", "ROLL", "RS",
         ],
         "Numbers have 64 bits",
     ),
@@ -246,7 +246,9 @@ fn difference(ours: &Value, theirs: &Value) -> Option<String> {
         (None, true) => return Some("no glyph there".into()),
         (None, false) => {}
     }
-    let advance = ours["advance"][0].as_f64();
+    // skrifa gives numbers with 24 bits, and so does a path of ours for it
+    let is_path = theirs["path"].is_array();
+    let advance = ours["advance"][0].as_f64().map(|x| if is_path { f64::from(x as f32) } else { x });
     let none = Vec::new();
     let a = ours["points"].as_array().unwrap_or(&none);
     let (theirs_advance, how) = if let Some(path) = theirs["path"].as_array() {
@@ -551,6 +553,10 @@ mod tests {
         for other in [path(1.015625, 2.0), path(1.0, 1.0)] {
             assert!(difference(&of(64, 1, 128), &other).is_some(), "{other}");
         }
+        // a number of skrifa has 24 bits: 2^30 + 1 is 2^30 there, and 2^30 + 128 is itself
+        let far = (1_i64 << 30) as f64 / 64.0;
+        assert_eq!(difference(&of((1 << 30) + 1, 1, (1 << 30) + 1), &path(far, far)), None);
+        assert!(difference(&of(1 << 30, 1, (1 << 30) + 128), &path(far, far)).is_some());
         assert_eq!(difference(&json!({"fault": "a program"}), &Value::Null), None);
         assert!(difference(&json!({"fault": "a program"}), &their(64, 1, 128)).is_some());
     }

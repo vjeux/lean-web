@@ -37,13 +37,16 @@ def widthsOf (f : Font) (r : Fonts.Rounding) : Int → Nat → Option Nat :=
     return (← h.records.toArray).toList.map fun r => (r.pixelSize, fun glyph => (r.widths.get glyph).toOption) : Read (List (Nat × (Nat → Option Nat)))).toOption).getD []
   fun ppem glyph => (records.find? fun (size, _) => (size : Int) = ppem).bind fun (_, widths) => widths glyph
 
+/-- A machine with the notes that another one has made since. -/
+def noted (m after : Machine) : Machine := { m with kept.notes := after.kept.notes, kept.steps := after.kept.steps }
+
 /-- A font for its programs, at one size. -/
 structure Fitter where
   source : Source
   env : Env
   /-- The machine before the font program, and behind the one for control values. -/
   start : Machine
-  machine : Machine := {}
+  machine : Machine := start
   fontProgram : Bytes
   program : Bytes
   /-- The control values of the font in its units. -/
@@ -80,11 +83,11 @@ def Fitter.atSize (h : Fitter) (options : FitOptions) : Read Fitter := do
   if isFreeType && drawn.isClearType && !drawn.isGrayClearType && !drawn.isVertical && !isToFit then
     return { h with env := asked, machine := { h.start with graphics := { inhibitsGlyphs := true } } }
   let first : Rendering := if isFreeType then { version := drawn.version, isClearType := drawn.version ≥ 40, isGrayClearType := drawn.version ≥ 40, isSymmetric } else rendering
-  let (fault?, m) := execute h.fontProgram { env with program := .font, rendering := first } (if isFreeType then h.start else { h.start with controlValues, isBackward := true }) (step := h.step)
+  let (fault?, m) := execute h.fontProgram { env with program := .font, rendering := first } (if isFreeType then h.start else { h.start with controlValues, kept.isBackward := true }) (step := h.step)
   if let some fault := fault? then .error fault
   let m := if isFreeType then
-      { h.start with controlValues, functions := m.functions, definitions := m.definitions, twilight := { h.start.twilight with touched := m.twilight.touched }, notes := m.notes, steps := m.steps }
-    else { m with graphics := { m.graphics.forGlyph with rounding? := some .toGrid }, isBackward := false }
+      { noted h.start m with controlValues, functions := m.functions, definitions := m.definitions, twilight := { h.start.twilight with touched := m.twilight.touched } }
+    else { m with graphics := { m.graphics.forGlyph with rounding? := some .toGrid }, kept.isBackward := false }
   let (fault?, m) := execute h.program env m (keepsStack := !isFreeType) (step := h.step)
   if let some fault := fault? then .error fault
   return { h with env := if !isFreeType && m.graphics.inhibitsGlyphs then asked else env, machine := m }
@@ -99,12 +102,13 @@ def Fitter.of? (f : Font) (instance_ : Array Int) (r : Fonts.Rounding) (options 
   let numGlyphs ← f.numGlyphs
   let values ← controlValues f instance_ r
   let (stack, functions) := (of (·.maxStackElements), of (·.maxFunctionDefs))
-  let env : Env := {
-    unitsPerEm := head.unitsPerEm, axes := instance_, numbers := r, numInstructions := of (·.maxInstructionDefs), mostLoops := mostLoops r 0 values.size numGlyphs
-    numFunctions := if r = .freeType ∧ profile?.isSome then max 64 functions else functions, mostStack := stack + if r = .freeType then max (stack / 2) 128 else 32 }
+  let env : Env := { (default : Env) with
+    unitsPerEm := head.unitsPerEm, axes := instance_, numbers := r, numFunctions := if r = .freeType ∧ profile?.isSome then max 64 functions else functions
+    allowed := { stack := stack + if r = .freeType then max (stack / 2) 128 else 32, instructions := of (·.maxInstructionDefs), loops := mostLoops r 0 values.size numGlyphs } }
   let program (name : String) : Read Bytes := return (← f.table? (.of name)).getD default
   let mostTwilight := min (of (·.maxTwilightPoints)) 0xFFFB + 4
-  let start : Machine := { storage := .replicate (of (·.maxStorage)) none, controlValues := values.map fun _ => 0, twilight := .twilight mostTwilight, mostTwilight }
+  let new := Machine.new (of (·.maxStorage)) (values.map fun _ => 0) mostTwilight 0
+  let start := { new with kept.mostTwilight := mostTwilight }
   let h : Fitter := {
     source, env, start, values, numGlyphs, fontProgram := ← program "fpgm", program := ← program "prep", isWhole := head.flags.testBit 3
     wanted := wantedOf f (of (·.maxSizeOfInstructions)), widths? := widthsOf f r, step }
@@ -129,8 +133,8 @@ def Fitter.instruct (h : Fitter) (m : Machine) (code : Bytes) (isComposite : Boo
   let (n, r, drawn) := (z.current.size, h.env.numbers, h.env.rendering)
   let isFreeType := r = .freeType
   let g := { h.machine.graphics.forGlyph with rounding? := some .toGrid }
-  let m := if !isFreeType then { h.machine with isBackward := isOld drawn g, notes := m.notes, steps := m.steps }
-    else if isComposite then m else { m with marks := marked m.marks start (.replicate (n - 4) (false, false)) }
+  let m := if !isFreeType then { noted h.machine m with kept.isBackward := isOld drawn g }
+    else if isComposite then m else { m with kept.marks := marked m.kept.marks start (.replicate (n - 4) (false, false)) }
   let answer (z : Zone) (own : Graphics) (phantoms : Array Vector) : FittedGlyph :=
     { zone := { z with current := z.current.extract 0 (n - 4) ++ phantoms }, scanControl := own.scanControl, scanType := own.scanType }
   let phantoms := z.current.extract (n - 4) n
@@ -141,14 +145,14 @@ def Fitter.instruct (h : Fitter) (m : Machine) (code : Bytes) (isComposite : Boo
   let kept := (kept?.map (· ++ phantoms.extract 2 4)).getD phantoms
   if code.size = 0 then
     -- skrifa goes by what the font said here, whether its own values count or not
-    let isBackward := if isFreeType then m.isBackward else isOld drawn h.machine.graphics
+    let isBackward := if isFreeType then m.kept.isBackward else isOld drawn h.machine.graphics
     return (answer z g (if isBackward then kept else onGrid), m)
-  let touched := .replicate (n - 4) (false, false) ++ (Array.range 4).map fun k => m.marks[start + n - 4 + k]?.getD (false, false)
+  let touched := .replicate (n - 4) (false, false) ++ (Array.range 4).map fun k => m.kept.marks[start + n - 4 + k]?.getD (false, false)
   let z := { z with original := z.current, current := z.current.extract 0 (n - 4) ++ onGrid, touched }
-  let env := { h.env with program := .glyph isComposite, mostLoops := mostLoops r n h.values.size h.numGlyphs }
+  let env := { h.env with program := .glyph isComposite, allowed.loops := mostLoops r n h.values.size h.numGlyphs }
   let (_, m) := execute code env { m with glyph := z, graphics := g } (step := h.step)
-  let m := if isFreeType then { m with marks := marked m.marks start m.glyph.touched } else m
-  return (answer m.glyph m.graphics (if m.isBackward then kept else m.glyph.current.extract (n - 4) n), m)
+  let m := if isFreeType then { m with kept.marks := marked m.kept.marks start m.glyph.touched } else m
+  return (answer m.glyph m.graphics (if m.kept.isBackward then kept else m.glyph.current.extract (n - 4) n), m)
 
 /-- Whether an engine takes the font for one of its instances, which changes how it scales (`place`). -/
 def Fitter.isVaried (h : Fitter) : Bool := h.env.axes.any (· ≠ 0) && (h.env.numbers = .freeType || h.source.variations?.isSome)
@@ -192,12 +196,9 @@ def Fitter.glyph (h : Fitter) : (nesting : Nat) → (parents : List Nat) → (st
         h.instruct m g.instructions false (start := start) (kept? := kept?) {
           current := h.scale points, isOn := g.points.map (·.onCurve) ++ .replicate 4 true, ends := g.endPtsOfContours, units := points.map fun (x, y) => ((x + 1 / 2).floor, (y + 1 / 2).floor) }
       | .composite g =>
-        let offsets := g.components.map fun c => match c.placement with
-          | .offset x y => (x, y)
-          | .points .. => (0, 0)
-        let (moved, _) ← s.vary glyph #[] (offsets ++ own) work
-        let n := offsets.size
-        let mut phantoms := h.scaleSides (← s.sides glyph false own (moved.extract n (n + 4)))
+        let (moved, _) ← s.vary glyph #[] (g.offsets ++ own) work
+        let n := g.components.size
+        let mut phantoms := h.scaleSides (← s.sides glyph false own (moved.extract n))
         let mut all : Zone := {}
         let mut m := m
         for k in [0:n] do
@@ -209,11 +210,10 @@ def Fitter.glyph (h : Fitter) : (nesting : Nat) → (parents : List Nat) → (st
           let turn (v : Vector) : Vector :=
             let sum (a b : Int) : Int := cut r (times r v.1 (4 * a) + times r v.2 (4 * b))
             (sum c.xscale c.scale10, sum c.scale01 c.yscale)
-          let points := part.zone.current.extract 0 size
-          let points := if c.hasTransform then points.map turn else points
+          let points := if c.hasTransform then part.points.map turn else part.points
           let offset : Vector ← match c.placement with
             | .points inParent inChild =>
-              match (all.current ++ phantoms)[inParent]?, (points ++ part.zone.current.extract size (size + 4))[inChild]? with
+              match (all.current ++ phantoms)[inParent]?, (points ++ part.phantoms)[inChild]? with
               | some p, some q => pure (minus r p q)
               | _, _ => throw "a component is placed by a point that is not there"
             | .offset x y =>
@@ -225,25 +225,28 @@ def Fitter.glyph (h : Fitter) : (nesting : Nat) → (parents : List Nat) → (st
           all := { all with current := all.current ++ points.map fun v => (cut r (v.1 + offset.1), cut r (v.2 + offset.2)), isOn := all.isOn ++ part.zone.isOn.extract 0 size
                             ends := all.ends ++ part.zone.ends.map (· + before) }
           -- the metrics of a component are its phantom points after its program
-          if c.useMyMetrics then phantoms := part.zone.current.extract size (size + 4)
+          if c.useMyMetrics then phantoms := part.phantoms
         let current := all.current ++ phantoms
         h.instruct m g.instructions true { all with current, units := current, isOn := all.isOn ++ .replicate 4 true } start
 
 /-- A glyph, and the font for the next one. In FreeType the points of the twilight zone stay as a glyph left them, and the marks of all points, and a font whose values are not to count has said nothing of ClearType,
 or of glyphs that are not to be fitted, from the second glyph on. Advances have whole pixels, and are those of `hdmx` if a font has any, unless it is an old one for ClearType. -/
-def Fitter.fit (h : Fitter) (glyph : Nat) (nesting : Nat := 100) : Read (FittedGlyph × Fitter) := do
+def Fitter.fit (h : Fitter) (glyph : Nat) (nesting : Nat := mostNesting) : Read (FittedGlyph × Fitter) := do
   let (drawn, g) := (h.env.rendering, h.machine.graphics)
   let isFreeType := h.env.numbers = .freeType
   -- FreeType goes by the values that count, and skrifa by what the font said
   let isBackward := isOld drawn (if isFreeType then g.forGlyph else g)
-  let (own, m) ← h.glyph nesting [] 0 glyph { h.machine with isBackward, mostTwilight := h.start.mostTwilight }
+  let (own, m) ← h.glyph nesting [] 0 glyph { h.machine with kept.isBackward := isBackward, kept.mostTwilight := h.start.kept.mostTwilight }
+  -- a glyph begins at its left side, by numbers of the engine
+  let left := own.phantoms[0]!.1
+  let own := { own with zone := { own.zone with current := own.zone.current.map fun (x, y) => (cut h.env.numbers (x - left), y) } }
   let width := (own.advances.1 * 64).num
   let width? := if isBackward ∨ g.inhibitsGlyphs then none else h.width? glyph
   -- one in the middle between two goes up, and for a glyph that is not fitted away from 0 in skrifa
   let whole := if isFreeType ∨ !g.inhibitsGlyphs then (width + 32) / 64 else nearest width 64
   let own := own.withWidth (((width?.map fun (w : Nat) => (w : Int)).getD whole) * 64)
-  let next := { h.machine with notes := m.notes, steps := m.steps }
+  let next := noted h.machine m
   if !isFreeType then return (own, { h with machine := next })
-  return (own, { h with machine := { next with twilight := m.twilight, marks := m.marks, graphics := if g.ignoresControlValueProgram then {} else g } })
+  return (own, { h with machine := { next with twilight := m.twilight, kept.marks := m.kept.marks, graphics := if g.ignoresControlValueProgram then {} else g } })
 
 end Fonts.TrueType.Engine

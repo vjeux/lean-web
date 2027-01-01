@@ -36,7 +36,7 @@ def popPoints (bits : Nat := 16) : Run (Array Nat) := do
 /-- Whether nothing goes across, and whether nothing goes up either. -/
 def frozen : Run (Bool × Bool) := do
   let m ← get
-  return (m.isBackward, m.isBackward && m.interpolated = (true, true))
+  return (m.kept.isBackward, m.kept.isBackward && m.interpolated = (true, true))
 
 /-- Whether exceptions and `SHPIX` move a point of an old font: before both interpolations, one that was touched up or down, and any of a glyph that is made of others for a freedom vector that goes up. -/
 def isDeltaKept (k p : Nat) : Run Bool := do
@@ -47,7 +47,7 @@ def isDeltaKept (k p : Nat) : Run Bool := do
 def isNativeAcross : Run Bool := do
   let (env, g) := (← read, ← graphics)
   let isGlyph := env.program matches .glyph _
-  return env.numbers = .freeType && isGlyph && env.rendering.isClearType && !(← get).isBackward && g.projection.2 = 0 && g.freedom.2 = 0
+  return env.numbers = .freeType && isGlyph && env.rendering.isClearType && !(← get).kept.isBackward && g.projection.2 = 0 && g.freedom.2 = 0
 
 /-! ## Distances -/
 
