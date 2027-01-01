@@ -69,7 +69,8 @@ def writeMetaBlock (input : ByteArray) (pos : Nat) (isLast isText : Bool) (saved
     | some (e, fields) =>
       let out := storeCommands input isText plan commands.toList pos e (sendAll b (kindFields isLast size ++ fields))
       let out := if isLast then out.windup else out
-      if size + 4 < out.bytes.size then plainly else (out, c.last)
+      -- `storage_ix` counts from this meta-block on, and not what waits from the ones before it in the same call.
+      if size + 4 < out.bytes.size - b.bytes.size then plainly else (out, c.last)
 
 /-- `WrapPosition`: "Wraps 64-bit input position to 32-bit ring-buffer position preserving "not-a-first-lap" feature." -/
 def wrapped (pos : Nat) : Nat := if 3 * 2 ^ 30 ≤ pos then (1 + (pos / 2 ^ 30 - 1) % 2) * 2 ^ 30 + pos % 2 ^ 30 else pos

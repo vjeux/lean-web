@@ -34,6 +34,15 @@ def pieces_come_at_the_end : Bool :=
 
 #guard pieces_come_at_the_end
 
+/-- spec 062 FR17: what waits from the meta-blocks before makes no difference to one: a chunk of more than 2²⁰ literals ends several, and all but the first were stored, since everything that waited was held against the size of one. -/
+def meta_blocks_are_measured_by_themselves : Bool :=
+  let text := "hello hello hello hello".toUTF8
+  let after (out : Zlib.Bits) := ((({ out } : Brotli.Stream).feed Firefox.dictionary.get text (text.size + 1) 0).finish Firefox.dictionary.get)
+  let before := noise.extract 0 1000
+  after (.send { bytes := before } 11 4) == before ++ after (.send {} 11 4) && (after (.send {} 11 4)).size < text.size
+
+#guard meta_blocks_are_measured_by_themselves
+
 /-- A text of some thousand bytes, in which nearly everything comes again and the rest changes its kind: words, numbers, and bytes that count up. -/
 def mixed : ByteArray :=
   let words := ["the ", "government ", "International", " of the ", "world", "Language", " information", ", and ", "http://www.", "\n"]
