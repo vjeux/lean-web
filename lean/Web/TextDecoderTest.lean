@@ -33,7 +33,7 @@ def main : Alg :=
 /-- Encoding, Web IDL and Infra, with what they call here of ES2026: an ordinary object, and the bytes of a buffer. -/
 def program : Machine.Program :=
   let es := Ecma.Gen.Es2026.program
-  let used := [n%"MakeBasicObject", n%"CreateByteDataBlock", n%"SetValueInBuffer", n%"GetValueFromBuffer", n%"NumericToRawBytes", n%"RawBytesToNumeric", n%"IsDetachedBuffer",
+  let used := [n%"MakeBasicObject", n%"CreateByteDataBlock", n%"SetValueInBuffer", n%"GetValueFromBuffer", n%"NumericToRawBytes", n%"RawBytesToNumeric", n%"IsDetachedBuffer", n%"ArrayBufferByteLength", n%"IsGrowableSharedArrayBuffer",
     n%"IsSharedArrayBuffer", n%"IsBigIntElementType", n%"IsUnsignedElementType", n%"ToUint8", n%"ToNumber", n%"StringToCodePoints", n%"CodePointsToString", n%"CodePointAt",
     n%"UTF16EncodeCodePoint", n%"UTF16SurrogatePairToCodePoint", n%"Completion"]
   let texts := [Gen.Encoding.R202612.program, Gen.Webidl.R202609.program, Gen.Infra.R202607.program]

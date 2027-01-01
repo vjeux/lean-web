@@ -107,6 +107,8 @@ def «JSStringTest» : Alg :=
   { id := n%"JSStringTest",
     clause := n%"js-string-test",
     params := [{ name := n%"v" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
@@ -176,6 +178,8 @@ def «JSStringFromCharCode» : Alg :=
   { id := n%"JSStringFromCharCode",
     clause := n%"js-string-fromCharCode",
     params := [{ name := n%"v" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [

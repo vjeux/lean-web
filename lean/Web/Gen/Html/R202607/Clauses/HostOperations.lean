@@ -122,6 +122,13 @@ def «StartATimer» : Alg :=
     quantities := true,
     body := .hostDefined }
 
+def «RunInParallel» : Alg :=
+  { id := n%"RunInParallel",
+    clause := n%"in-parallel",
+    params := [{ name := n%"steps" }],
+    quantities := true,
+    body := .hostDefined }
+
 def «WaitUntilItHasBeenActiveFor» : Alg :=
   { id := n%"WaitUntilItHasBeenActiveFor",
     clause := n%"run-steps-after-a-timeout",

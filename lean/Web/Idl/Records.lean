@@ -571,8 +571,13 @@ def fillOne (D : Declared) (above : List Text) (all r : Ref) (states : Text → 
       | none => pure none
     let members ← (membersOfDictionary D.all name).mapM fun one => do
       let default ← one.default.mapM defaultRecord
-      record ([(n%"identifier", str one.identifier), (n%"type", ← typeOf D all one.type one.extended), (n%"required", .bool one.required)] ++ field n%"default value" default)
-    fill r [(n%"construct", .enum n%"dictionary"), (n%"identifier", str name), (n%"inherited dictionary", parent.getD .null), (n%"members", ← list members)]
+      -- An algorithm that a text describes for the member: what is done with its value before the next member is read (`docs/spec-issues/wasm-js-order-of-a-descriptor.md`).
+      let conversion := D.names.of (nameOf (t%"conversion of " ++ name ++ [0x2E] ++ one.identifier))
+      record ([(n%"identifier", str one.identifier), (n%"type", ← typeOf D all one.type one.extended), (n%"required", .bool one.required)] ++ field n%"default value" default ++
+        when (D.names.isDefined conversion) n%"conversion" (.alg conversion))
+    let order := D.names.of (nameOf (t%"order of " ++ name))
+    fill r ([(n%"construct", .enum n%"dictionary"), (n%"identifier", str name), (n%"inherited dictionary", parent.getD .null), (n%"members", ← list members)] ++
+      when (D.names.isDefined order) n%"order" (.alg order))
   | .enumeration values => do
     fill r [(n%"construct", .enum n%"enumeration"), (n%"identifier", str name),
       (n%"type", ← record [(n%"kind", .enum n%"enumeration type"), (n%"name", str name), (n%"values", ← list (values.map str))])]

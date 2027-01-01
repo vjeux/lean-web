@@ -554,8 +554,7 @@ def «ConvertToDictionaryType» : Alg :=
         .let_ 0x03 n%"dictionaries" (.call n%"InclusiveInheritedDictionaries" [.var n%"D"]),
         .forEach 0x04 n%"dictionary" (.var n%"dictionaries")
           [
-            .forEach 0x0401 n%"member"
-              (.call n%"InLexicographicalOrder" [.field (.var n%"dictionary") n%"members"])
+            .forEach 0x0401 n%"member" (.call n%"InTheOrderOfReading" [.var n%"dictionary"])
               [
                 .let_ 0x040101 n%"key" (.field (.var n%"member") n%"identifier"),
                 .if_ 0x040102 (.isOneOf (.var n%"jsDict") [.lit .undefined, .lit .null])
@@ -569,6 +568,12 @@ def «ConvertToDictionaryType» : Alg :=
                       (.returnIfAbrupt
                         (.call n%"ConvertToIDL"
                           [.var n%"jsMemberValue", .field (.var n%"member") n%"type"])),
+                    .if_ 0x04010401 (.hasField (.var n%"member") n%"conversion")
+                      [
+                        .set 0x0401040100 (.var n%"idlMemberValue")
+                          (.returnIfAbrupt
+                            (.apply (.field (.var n%"member") n%"conversion")
+                              [.var n%"idlMemberValue", .var n%"idlDict"]))] [],
                     .perform 0x04010402
                       (.call n%"SetItemAt" [.var n%"idlDict", .var n%"key", .var n%"idlMemberValue"])]
                   [
@@ -1824,11 +1829,10 @@ def «GetACopyOfTheBytesHeldByTheBufferSource» : Alg :=
             .set 0x0501 (.var n%"jsArrayBuffer")
               (.field (.var n%"jsBufferSource") n%"ViewedArrayBuffer"),
             .set 0x0502 (.var n%"offset") (.field (.var n%"jsBufferSource") n%"ByteOffset"),
-            .set 0x0503 (.var n%"length") (.field (.var n%"jsBufferSource") n%"ByteLength")]
+            .set 0x0503 (.var n%"length") (.call n%"TheNumberOfBytesOf" [.var n%"jsBufferSource"])]
           [
             .assert 0x0601 (.hasSlot (.var n%"jsBufferSource") n%"ArrayBufferData"),
-            .set 0x0602 (.var n%"length")
-              (.field (.var n%"jsBufferSource") n%"ArrayBufferByteLength")],
+            .set 0x0602 (.var n%"length") (.call n%"TheNumberOfBytesOf" [.var n%"jsBufferSource"])],
         .if_ 0x07 (.is (.call n%"IsDetachedBuffer" [.var n%"jsArrayBuffer"]) (.lit (.bool true)))
           [.return_ 0x0700 (.call n%"ByteSequenceOf" [.list []])] [],
         .let_ 0x08 n%"bytes"
@@ -1849,8 +1853,7 @@ def «ByteLength» : Alg :=
       [
         .let_ 0x01 n%"jsBufferSource"
           (.mustBeNormal (.call n%"ConvertAnyToJavaScript" [.var n%"bufferSource"])),
-        .if_ 0x02 (.hasSlot (.var n%"jsBufferSource") n%"ViewedArrayBuffer")
-          [.return_ 0x0200 (.field (.var n%"jsBufferSource") n%"ByteLength")] [],
+        .return_ 0x02 (.call n%"TheNumberOfBytesOf" [.var n%"jsBufferSource"]),
         .return_ 0x03 (.field (.var n%"jsBufferSource") n%"ArrayBufferByteLength")] }
 
 set_option exponentiation.threshold 16777216 in
@@ -1898,7 +1901,7 @@ def «WriteAByteSequence» : Alg :=
         .assert 0x02
           (.compare .le (.call n%"ByteSequenceLength" [.var n%"bytes"])
             (.prim .sub
-              [.field (.var n%"jsArrayBuffer") n%"ArrayBufferByteLength", .var n%"startingOffset"])),
+              [.call n%"TheNumberOfBytesOf" [.var n%"jsArrayBuffer"], .var n%"startingOffset"])),
         .forEach 0x03 n%"i"
           (.call n%"TheExclusiveRange"
             [
@@ -1933,7 +1936,7 @@ def «WriteAByteSequenceInWebidl» : Alg :=
         .let_ 0x01 n%"jsView" (.mustBeNormal (.call n%"ConvertAnyToJavaScript" [.var n%"view"])),
         .assert 0x02
           (.compare .le (.call n%"ByteSequenceLength" [.var n%"bytes"])
-            (.prim .sub [.field (.var n%"jsView") n%"ByteLength", .var n%"startingOffset"])),
+            (.prim .sub [.call n%"TheNumberOfBytesOf" [.var n%"jsView"], .var n%"startingOffset"])),
         .assert 0x03
           (.or
             [

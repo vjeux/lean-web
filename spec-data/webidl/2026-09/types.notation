@@ -387,6 +387,12 @@ helper es-to-dictionary: “each dictionary member _member_ declared on _diction
   operation InLexicographicalOrder(members)
     return SortInAscendingOrder(members, steps(given a, b: return IsCodeUnitLessThan(a.[[identifier]], b.[[identifier]])))
 
+helper es-to-dictionary: the members of a dictionary as they are read: a text can describe another order for one of its own, where no engine has the lexicographical one (`wasm-js-order-of-a-descriptor`)
+
+  operation InTheOrderOfReading(dictionary)
+    if dictionary has field [[order]] then return ! dictionary.[[order]].(dictionary.[[members]])
+    return InLexicographicalOrder(dictionary.[[members]])
+
 # A default value (§2.5.3, §2.7) is a Record with the [[token]] that the IDL has: a value, ~[]~ or ~{}~, or a String with the token.
 
 prose dfn-dictionary-member-default-value: If the identifier for an optional dictionary member is followed by a U+003D (=) and a value (matching |DefaultValue|), then that gives the dictionary member its default value

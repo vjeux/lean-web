@@ -63,22 +63,14 @@ def «new Table» : Alg :=
               (.call n%"ToValueType"
                 [.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"address")]])]
           [.let_ 0x0300 n%"addrtype" (.lit (.enum n%"i32"))],
-        .let_ 0x04 n%"initial"
-          (.returnIfAbrupt
-            (.call n%"AddressValueToU64"
-              [
-                .call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"initial")],
-                .var n%"addrtype"])),
+        .let_ 0x04 n%"initial" (.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"initial")]),
         .if_ 0x05
           (.is (.call n%"Exists" [.var n%"descriptor", .lit (.string u%"maximum")])
             (.lit (.bool true)))
           [
             .let_ 0x0500 n%"maximum"
-              (.returnIfAbrupt
-                (.call n%"AddressValueToU64"
-                  [
-                    .call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"maximum")],
-                    .var n%"addrtype"]))] [.let_ 0x0500 n%"maximum" (.lit (.enum n%"empty"))],
+              (.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"maximum")])]
+          [.let_ 0x0500 n%"maximum" (.lit (.enum n%"empty"))],
         .let_ 0x06 n%"type"
           (.list
             [.var n%"addrtype", .list [.var n%"initial", .var n%"maximum"], .var n%"elementtype"]),

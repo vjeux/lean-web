@@ -118,22 +118,14 @@ def «new Memory» : Alg :=
               (.call n%"ToValueType"
                 [.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"address")]])]
           [.let_ 0x0100 n%"addrtype" (.lit (.enum n%"i32"))],
-        .let_ 0x02 n%"initial"
-          (.returnIfAbrupt
-            (.call n%"AddressValueToU64"
-              [
-                .call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"initial")],
-                .var n%"addrtype"])),
+        .let_ 0x02 n%"initial" (.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"initial")]),
         .if_ 0x03
           (.is (.call n%"Exists" [.var n%"descriptor", .lit (.string u%"maximum")])
             (.lit (.bool true)))
           [
             .let_ 0x0300 n%"maximum"
-              (.returnIfAbrupt
-                (.call n%"AddressValueToU64"
-                  [
-                    .call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"maximum")],
-                    .var n%"addrtype"]))] [.let_ 0x0300 n%"maximum" (.lit (.enum n%"empty"))],
+              (.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"maximum")])]
+          [.let_ 0x0300 n%"maximum" (.lit (.enum n%"empty"))],
         .let_ 0x04 n%"memtype"
           (.list [.var n%"addrtype", .list [.var n%"initial", .var n%"maximum"]]),
         .if_ 0x04
@@ -317,7 +309,7 @@ def «Memory.toResizableBuffer» : Alg :=
             (.call n%"ItemAt"
               [.call n%"ItemAt" [.var n%"memtype", .lit (.math 1 1)], .lit (.math 1 1)])
             (.lit (.enum n%"empty"))) [.throw_ 0x0401 n%"TypeError"] [],
-        .let_ 0x05 n%"buffer" (.field (.var n%"thisObject") n%"BufferObject"),
+        .let_ 0x05 n%"buffer" (.call n%"TheBufferOfTheMemoryObject" [.var n%"thisObject"]),
         .if_ 0x06 (.is (.call n%"IsFixedLengthArrayBuffer" [.var n%"buffer"]) (.lit (.bool false)))
           [.return_ 0x0600 (.var n%"buffer")] [],
         .assert 0x07

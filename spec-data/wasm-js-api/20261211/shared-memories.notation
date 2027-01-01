@@ -52,6 +52,8 @@ helper HostResizeArrayBuffer: its companion for shared memories (Memories, 17). 
 helper dom-memory-buffer: the buffer of a `Memory` as it is now (the proposal's Memories, 19, and its overview, WebAssembly.Memory.prototype.buffer). A shared memory grows through every object that is over it, also in another agent, and then a buffer of fixed length is too short and another one takes its place
 
   operation TheBufferOfTheMemoryObject(memory)
+    note "The host copies the bytes between a memory and its Data Block only from here on, for nobody could look into the block before."
+    perform ShowTheMemory(memory.[[Memory]])
     let buffer = memory.[[BufferObject]]
     if IsSharedArrayBuffer(buffer) is false or IsFixedLengthArrayBuffer(buffer) is false then return buffer
     if buffer.[[ArrayBufferByteLength]] is #byteCount(buffer.[[ArrayBufferData]]) then return buffer

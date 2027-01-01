@@ -9,6 +9,7 @@ import Host.Test.State
 import Web.Gen.Latest
 import Web.Idl.Bindings
 import Web.Indexes
+import Run.LettingGo
 import Std.Data.HashSet
 
 /-!
@@ -28,7 +29,11 @@ open Ecma Ecma.Notation
 open Ecma.Machine (activate createAgent)
 open Host.Test (var undef unused running realm operation)
 
-abbrev M : Model := EcmaEngine.model .v8
+/-- The implementation: V8, but that it has the sources of modules, as Node has (`import source`, TC39's Source Phase Imports), for the steps of WebAssembly's modules in a graph ask for them. ES2026 alone knows nothing of them, and the
+correction that takes them away is one of the text that brings them. -/
+def implementation : EcmaEngine.Profile := { EcmaEngine.Profile.v8 with corrections := EcmaEngine.Profile.v8.corrections.filter (· != n%"no-source-phase-imports") }
+
+abbrev M : Model := EcmaEngine.model implementation
 
 /-! ## The shell's algorithms -/
 
@@ -202,7 +207,12 @@ def isAnHTMLElement (e : Expr) (name : Utf16) : Cond :=
 /-- What the end of a microtask checkpoint asks for (HTML §8.1.7.3, steps 4 to 7): the settings objects whose responsible event loop is the agent's, which are those of all realms of the shell. There are no databases, and
 nobody asks for its times. -/
 def ofACheckpoint : List Alg := [
-  operation n%"TheSettingsObjectsOf" [n%"eventLoop"] [.return_ 1 settingsObjects],
+  -- The global object of the shell itself is no event target, so nobody could be told of a promise there (`unhandledrejection`), and the event loop asks these objects for nothing else that it has.
+  operation n%"TheSettingsObjectsOf" [n%"eventLoop"] [
+    .let_ 1 n%"found" (.list []),
+    .forEach 2 n%"one" settingsObjects [
+      .if_ 0x0201 (.hasSlot (.call n%"GlobalObjectOf" [var n%"one"]) n%"event listener list") [.act 0x020101 .append [var n%"one", var n%"found"]] []],
+    .return_ 3 (var n%"found")],
   nothing n%"CleanupIndexedDatabaseTransactions" [], nothing n%"RecordTimingInfoForMicrotaskCheckpoint" []]
 
 /-- What Long Animation Frames (§3.2.2) is told when a script is made and when one begins to run. Nobody asks for its times here either. -/
@@ -482,23 +492,24 @@ abbrev Answers := Web.Need → Web.State M → Option Host.Choice
 /-- The clock stands still while a task runs, and goes on from one timer's time to the next: one of the bounds of these runs (spec 014 FR14). Nothing else is answered. -/
 def still : Answers := fun need s => need.still s
 
-/-- `Machine.run` of at most `budget` steps in all, where what the choices don't answer is asked of `answers`. `pieces` bounds how often that can be, and each time takes a step. -/
-def runAnswering (budget : Nat) (P : Machine.Program) (H : HostOps M) (page : H.State → Web.State M) (choice : Host.Choice → H.Choice) (answers : Answers) :
+/-- `Machine.run` of at most `budget` steps in all, where what the choices don't answer is asked of `answers`. `pieces` bounds how often that can be, and each time takes a step. `held` are the values of the program that the
+runner has itself: what neither they nor the page nor the run refers to is let go of on the way, which changes nothing (`Run.LettingGo.runLettingGo_eq`). -/
+def runAnswering (budget : Nat) (P : Machine.Program) (H : HostOps M) (page : H.State → Web.State M) (choice : Host.Choice → H.Choice) (answers : Answers) (held : List (Value M) := []) :
     (pieces : Nat) → Machine.Config M H → List H.Choice → Machine.RunResult M H
   | 0, c, cs => .outOfSteps c cs
-  | n + 1, c, cs => match Machine.run (budget - c.steps) P H c cs with
+  | n + 1, c, cs => match LettingGo.runLettingGo (budget - c.steps) P (fun s => Web.State.values (page s)) held c cs with
     | .needsChoice c => match (Machine.nextCall P c).bind fun (alg, args) => answers (Web.need alg args c.store) (page c.host) with
-      | some x => runAnswering budget P H page choice answers n c [choice x]
+      | some x => runAnswering budget P H page choice answers held n c [choice x]
       | none => .needsChoice c
     | ended => ended
 
 /-- Run an algorithm of the shell to its end. A run that needs a choice takes the one that is given, and then what `answers` says. The machine takes none that the page doesn't offer then (`Web.need_exact`), so the run is
 one that the texts allow; without one it is over there. -/
-def call (R : Ready) (agent : Ref) (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) (choice : Option Host.Choice := none) (answers : Answers := still) :
+def call (R : Ready) (agent : Ref) (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) (choice : Option Host.Choice := none) (answers : Answers := still) (steps : Nat := budget) (held : List (Value M) := []) :
     Except Over (Value M × M.Store × State) :=
   match activate R.program alg args σ with
   | .error why => .error { why := shown why, stop := some why, printed := s.printed.reverse }
-  | .ok (frame, σ) => match runAnswering budget R.program (host R.source agent) (·.page) id answers budget ⟨[frame], [], agent, σ, s, 0⟩ choice.toList with
+  | .ok (frame, σ) => match runAnswering steps R.program (host R.source agent) (·.page) id answers held steps ⟨[frame], [], agent, σ, s, 0⟩ choice.toList with
     | .done v c _ => .ok (v, c.store, c.host)
     | .stop why c _ => .error { why := shown why ++ whereItWas c.frames, stop := some why, printed := c.host.printed.reverse }
     | .outOfSteps c _ => .error { why := "out of steps" ++ whereItWas c.frames, stop := some (.limit n%"steps"), printed := c.host.printed.reverse }
@@ -514,8 +525,8 @@ structure Live where
 def sourceText (source : String) : Value M := .text (M.strOfUnits (Utf16.unitsOfString source))
 
 /-- How a script ends: the completion's type and value, with the realm as it is then. -/
-def Live.run (R : Ready) (r : Live) (source : String) (answers : Answers := still) : Except Over (Name × Value M × Live) := do
-  match ← call R r.agent n%"Idl.RunScript" [r.context, sourceText source] r.store r.state (answers := answers) with
+def Live.run (R : Ready) (r : Live) (source : String) (answers : Answers := still) (steps : Nat := budget) : Except Over (Name × Value M × Live) := do
+  match ← call R r.agent n%"Idl.RunScript" [r.context, sourceText source] r.store r.state (answers := answers) (steps := steps) (held := [r.context]) with
   | (.list _, _, s) => .error { why := "a script has a syntax error", printed := s.printed.reverse }
   | (.completion t v _, store, state) => .ok (t, v, { r with store, state })
   | (v, store, state) => .ok (n%"normal", v, { r with store, state })
@@ -526,10 +537,10 @@ def ofAnAgent : List Name :=
   let isFirst (name : String) := name.startsWith "a new agent of " || name.startsWith "a new similar-origin window agent of "
   webs.flatMap fun p => p.algs.toList.filterMap fun (id, _) => if isFirst (Name.toString id) then some id else none
 
-/-- A new realm with a global object of an interface, in an agent of its own. -/
-def Live.new (R : Ready) (global : String) : Except Over Live := do
+/-- A new realm with a global object of an interface, in an agent of its own, where WebAssembly has these proposals. -/
+def Live.new (R : Ready) (global : String) (features : Wasm.Features := {}) : Except Over Live := do
   let (agent, σ) := createAgent R.program M 0 none M.empty
-  let start : State := { global := .ofString global, page := { page := {}, events := [], server := [] } }
+  let start : State := { global := .ofString global, page := { page := {}, events := [], server := [], assembly := { features } } }
   let (σ, state) ← ofAnAgent.foldlM (fun (σ, state) first => (·.2) <$> call R agent first [.record agent] σ state) (σ, start)
   match ← call R agent n%"Idl.NewRealm" [] σ state with
   | (.completion t context _, store, state) => if Nat.beq t n%"normal" then .ok { agent, context, store, state } else .error { why := "no realm: an error" }
@@ -554,13 +565,13 @@ def theNext (s : Web.State M) : Option Host.Choice :=
 def turns : Nat := 10000
 
 /-- The page goes on, one turn of the event loop after the other, until nothing waits any more. -/
-def Live.goOn (R : Ready) (r : Live) (take : Web.State M → Option Host.Choice := theNext) (turns : Nat) (answers : Answers := still) : Except Over Live := match turns with
+def Live.goOn (R : Ready) (r : Live) (take : Web.State M → Option Host.Choice := theNext) (turns : Nat) (answers : Answers := still) (steps : Nat := budget) : Except Over Live := match turns with
   | 0 => .error { why := "out of turns", stop := some (.limit n%"turns"), printed := r.state.printed.reverse }
   | n + 1 => match take r.state.page with
     | none => .ok r
     | some choice => do
-      let (_, store, state) ← call R r.agent n%"Idl.GoOnOnce" [] r.store r.state (some choice) answers
-      goOn R { r with store, state } take n answers
+      let (_, store, state) ← call R r.agent n%"Idl.GoOnOnce" [] r.store r.state (some choice) answers steps [r.context]
+      goOn R { r with store, state } take n answers steps
 
 /-- Run scripts in one new realm, one after the other, each with the tasks that come of it: what they print, and why the last one ended, if it did not end normally. -/
 def runScripts (R : Ready) (global : String) (sources : List String) : List String × Option String := match Live.new R global with

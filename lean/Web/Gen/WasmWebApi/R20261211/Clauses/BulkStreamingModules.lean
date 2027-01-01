@@ -25,7 +25,9 @@ def «WebAssembly.instantiateStreaming» : Alg :=
           (.returnIfAbrupt
             (.call n%"CompileAPotentialWebAssemblyResponse" [.var n%"source", .var n%"options"])),
         .return_ 0x02
-          (.call n%"InstantiateAPromiseOfAModule" [.var n%"promiseOfModule", .var n%"importObject"])] }
+          (.returnIfAbrupt
+            (.call n%"InstantiateAPromiseOfAModule"
+              [.var n%"promiseOfModule", .var n%"importObject"]))] }
 
 def «CompileAPotentialWebAssemblyResponse» : Alg :=
   { id := n%"CompileAPotentialWebAssemblyResponse",

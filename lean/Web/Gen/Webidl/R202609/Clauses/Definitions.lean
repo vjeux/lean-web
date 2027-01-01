@@ -182,6 +182,38 @@ def «TheBytesOfTheBuffer» : Alg :=
                 .var n%"found"]],
         .return_ 0x03 (.call n%"ByteSequenceOf" [.var n%"found"])] }
 
+def «TheNumberOfBytesOf» : Alg :=
+  { id := n%"TheNumberOfBytesOf",
+    clause := n%"dfn-get-buffer-source-copy",
+    params := [{ name := n%"source" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.hasSlot (.var n%"source") n%"DataView")
+          [
+            .let_ 0x0101 n%"viewRecord"
+              (.call n%"MakeDataViewWithBufferWitnessRecord"
+                [.var n%"source", .lit (.enum n%"seq-cst")]),
+            .if_ 0x0102
+              (.is (.call n%"IsViewOutOfBounds" [.var n%"viewRecord"]) (.lit (.bool true)))
+              [.return_ 0x010200 (.lit (.math 0 1))]
+              [.return_ 0x010200 (.call n%"GetViewByteLength" [.var n%"viewRecord"])]] [],
+        .if_ 0x02 (.hasSlot (.var n%"source") n%"ViewedArrayBuffer")
+          [
+            .let_ 0x0201 n%"taRecord"
+              (.call n%"MakeTypedArrayWithBufferWitnessRecord"
+                [.var n%"source", .lit (.enum n%"seq-cst")]),
+            .if_ 0x0202
+              (.is (.call n%"IsTypedArrayOutOfBounds" [.var n%"taRecord"]) (.lit (.bool true)))
+              [.return_ 0x020200 (.lit (.math 0 1))]
+              [.return_ 0x020200 (.call n%"TypedArrayByteLength" [.var n%"taRecord"])]] [],
+        .if_ 0x03 (.is (.call n%"IsDetachedBuffer" [.var n%"source"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.lit (.math 0 1))]
+          [
+            .return_ 0x0300
+              (.call n%"ArrayBufferByteLength" [.var n%"source", .lit (.enum n%"seq-cst")])],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
 def «InAscendingNumericalOrder» : Alg :=
   { id := n%"InAscendingNumericalOrder",
     clause := n%"legacy-platform-object-ownpropertykeys",

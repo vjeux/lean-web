@@ -1,41 +1,41 @@
 clause getprototypeof-internal-method-of-an-exported-gc-object: The [[GetPrototypeOf]] internal method of an Exported GC Object _O_ takes no arguments and returns null. It performs the following steps when called:
 
-  operation GetPrototypeOfInternalMethodOfAnExportedGCObject(O)
+  operation GetPrototypeOfInternalMethodOfAnExportedGCObject(O): normal | throw
     return null
 
 clause setprototypeof-internal-method-of-an-exported-gc-object: The [[SetPrototypeOf]] internal method of an Exported GC Object _O_ takes argument _V_ (an Object or null) and returns a boolean. It performs the following steps when called:
 
-  operation SetPrototypeOfInternalMethodOfAnExportedGCObject(O, V)
+  operation SetPrototypeOfInternalMethodOfAnExportedGCObject(O, V): normal | throw
     return false
 
 clause isextensible-internal-method-of-an-exported-gc-object: The [[IsExtensible]] internal method of an Exported GC Object _O_ takes no arguments and returns a boolean. It performs the following steps when called:
 
-  operation IsExtensibleInternalMethodOfAnExportedGCObject(O)
+  operation IsExtensibleInternalMethodOfAnExportedGCObject(O): normal | throw
     return false
 
 clause preventextensions-internal-method-of-an-exported-gc-object: The [[PreventExtensions]] internal method of an Exported GC Object _O_ takes no arguments and returns a boolean. It performs the following steps when called:
 
-  operation PreventExtensionsInternalMethodOfAnExportedGCObject(O)
+  operation PreventExtensionsInternalMethodOfAnExportedGCObject(O): normal | throw
     return false
 
 clause getownproperty-internal-method-of-an-exported-gc-object: The [[GetOwnProperty]] internal method of an Exported GC Object _O_ takes argument _P_ (a property key) and returns undefined. It performs the following steps when called:
 
-  operation GetOwnPropertyInternalMethodOfAnExportedGCObject(O, P)
+  operation GetOwnPropertyInternalMethodOfAnExportedGCObject(O, P): normal | throw
     return undefined
 
 clause defineownproperty-internal-method-of-an-exported-gc-object: The [[DefineOwnProperty]] internal method of an Exported GC Object _O_ takes arguments _P_ (a property key) and _Desc_ (a property descriptor) and returns a boolean. It performs the following steps when called:
 
-  operation DefineOwnPropertyInternalMethodOfAnExportedGCObject(O, P, Desc)
+  operation DefineOwnPropertyInternalMethodOfAnExportedGCObject(O, P, Desc): normal | throw
     return false
 
 clause hasproperty-internal-method-of-an-exported-gc-object: The [[HasProperty]] internal method of an Exported GC Object _O_ takes argument _P_ (a property key) and returns a boolean. It performs the following steps when called:
 
-  operation HasPropertyInternalMethodOfAnExportedGCObject(O, P)
+  operation HasPropertyInternalMethodOfAnExportedGCObject(O, P): normal | throw
     return false
 
 clause get-internal-method-of-an-exported-gc-object: The [[Get]] internal method of an Exported GC Object _O_ takes arguments _P_ (a property key) and _Receiver_ (an ECMAScript language value) and returns undefined. It performs the following steps when called:
 
-  operation GetInternalMethodOfAnExportedGCObject(O, P, Receiver)
+  operation GetInternalMethodOfAnExportedGCObject(O, P, Receiver): normal | throw
     return undefined
 
 clause set-internal-method-of-an-exported-gc-object: The [[Set]] internal method of an Exported GC Object _O_ takes arguments _P_ (a property key), _V_ (an ECMAScript language value), and _Receiver_ (an ECMAScript language value) and throws an exception. It performs the following steps when called:
@@ -50,7 +50,7 @@ clause delete-internal-method-of-an-exported-gc-object: The [[Delete]] internal 
 
 clause ownpropertykeys-internal-method-of-an-exported-gc-object: The [[OwnPropertyKeys]] internal method of an Exported GC Object _O_ takes no arguments and returns a list. It performs the following steps when called:
 
-  operation OwnPropertyKeysInternalMethodOfAnExportedGCObject(O)
+  operation OwnPropertyKeysInternalMethodOfAnExportedGCObject(O): normal | throw
     return « »
 
 clause a-new-exported-gc-object: To create a new Exported GC Object from a WebAssembly object address _objectaddr_ and a string _objectkind_, perform the following steps:

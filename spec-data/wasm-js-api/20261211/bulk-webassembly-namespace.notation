@@ -183,7 +183,7 @@ clause create-an-exports-object: To create an exports object from a WebAssembly 
 
 clause initialize-an-instance-object: To initialize an instance object _instanceObject_ from a WebAssembly module _module_ and instance _instance_, perform the following steps:
 
-  operation InitializeAnInstanceObject(instanceObject, module, instance)
+  operation InitializeAnInstanceObject(instanceObject, module, instance): normal | throw
     let exportsObject = CreateAnExportsObject(module, instance)
     set instanceObject.[[Instance]] = instance
     set instanceObject.[[Exports]] = exportsObject
@@ -199,7 +199,7 @@ clause instantiate-the-core-of-a-webassembly-module: To instantiate the core of 
 
 clause asynchronously-instantiate-a-webassembly-module: To asynchronously instantiate a WebAssembly module from a `Module` _moduleObject_ and imports _importObject_, perform the following steps:
 
-  operation AsynchronouslyInstantiateAWebAssemblyModule(moduleObject, importObject)
+  operation AsynchronouslyInstantiateAWebAssemblyModule(moduleObject, importObject): normal | throw
     let promise = ? ANewPromise(#currentRealm())
     let module = moduleObject.[[Module]]
     let builtinSetNames = moduleObject.[[BuiltinSets]]
@@ -214,18 +214,18 @@ clause asynchronously-instantiate-a-webassembly-module: To asynchronously instan
           if #threw(e) then perform Reject(promise, e); return ~unused~
         let instanceObject = NewObjectImplementing(TheInterface("Instance"), #currentRealm())
         in one step
-          perform InitializeAnInstanceObject(instanceObject, module, instance)
+          perform ? InitializeAnInstanceObject(instanceObject, module, instance)
           if #threw(e) then perform Reject(promise, e); return ~unused~
         perform Resolve(promise, instanceObject)
     return promise
 
 clause instantiate-a-promise-of-a-module: To instantiate a promise of a module _promiseOfModule_ with imports _importObject_, perform the following steps:
 
-  operation InstantiateAPromiseOfAModule(promiseOfModule, importObject)
+  operation InstantiateAPromiseOfAModule(promiseOfModule, importObject): normal | throw
     let promise = ? ANewPromise(#currentRealm())
     perform ? ReactInEitherCase(promiseOfModule, closure())
       if WasFulfilled(promiseOfModule) is true then let module = ? ValueOfTheFulfilledPromise(promiseOfModule) and then
-        let innerPromise = AsynchronouslyInstantiateAWebAssemblyModule(module, importObject)
+        let innerPromise = ? AsynchronouslyInstantiateAWebAssemblyModule(module, importObject)
         perform ? ReactInEitherCase(innerPromise, closure())
           if WasFulfilled(innerPromise) is true then let instance = ? ValueOfTheFulfilledPromise(innerPromise) and then
             let result = NewDictionary("WebAssemblyInstantiatedSource", MapOf(« "module", module », « "instance", instance »))
@@ -241,7 +241,7 @@ clause dom-webassembly-instantiate: The `instantiate`(_bytes_, _importObject_, _
   operation WebAssembly.instantiate(thisObject, bytes, optional importObject, options)
     let stableBytes = ? GetACopyOfTheBytesHeldByTheBufferSource(bytes)
     let promiseOfModule = ? AsynchronouslyCompileAWebAssemblyModule(stableBytes, options)
-    return InstantiateAPromiseOfAModule(promiseOfModule, importObject)
+    return ? InstantiateAPromiseOfAModule(promiseOfModule, importObject)
 
 clause dom-webassembly-jstag: The getter of the `JSTag` attribute of the `WebAssembly` Namespace, when invoked, performs the following steps:
 

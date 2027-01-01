@@ -1,0 +1,31 @@
+# What is wrong in the IDL of the WebAssembly JavaScript Interface. The page of each correction is `docs/spec-issues/<name>.md`.
+
+# A third argument beside a module object, which every engine leaves alone.
+correction wasm-js-options-beside-a-module
+[Exposed=*]
+namespace WebAssembly {
+    boolean validate([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});
+    Promise<Module> compile([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});
+
+    Promise<WebAssemblyInstantiatedSource> instantiate(
+        [AllowResizable] AllowSharedBufferSource bytes, optional object importObject, optional WebAssemblyCompileOptions options = {});
+
+    Promise<Instance> instantiate(
+        Module moduleObject, optional object importObject);
+
+    readonly attribute Tag JSTag;
+};
+becomes
+[Exposed=*]
+namespace WebAssembly {
+    boolean validate([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});
+    Promise<Module> compile([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});
+
+    Promise<WebAssemblyInstantiatedSource> instantiate(
+        [AllowResizable] AllowSharedBufferSource bytes, optional object importObject, optional WebAssemblyCompileOptions options = {});
+
+    Promise<Instance> instantiate(
+        Module moduleObject, optional object importObject, optional any options);
+
+    readonly attribute Tag JSTag;
+};

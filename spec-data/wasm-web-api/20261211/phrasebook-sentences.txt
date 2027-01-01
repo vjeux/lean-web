@@ -1,7 +1,7 @@
 # What sentences of `wasm-web-api` say, one by one.
 
 [line]
-return InstantiateAPromiseOfAModule(promiseOfModule, importObject)
+return ? InstantiateAPromiseOfAModule(promiseOfModule, importObject)
   Return the result of instantiating the promise of a module _promiseOfModule_ with imports _importObject_.
 set mimeType = WithoutLeadingAndTrailingBytes(mimeType, « 0x09, 0x20 »)
   Remove all HTTP tab or space byte from the start and end of _mimeType_.

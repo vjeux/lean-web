@@ -632,7 +632,7 @@ license = "W3C Software and Document License"
 # of the core specification that was built from that commit.
 [wasm]
 title = "The WebAssembly specification: its source, its documents, its suites, and the tests of its tool"
-used-by = ["gen", "conformance wasm/core", "conformance wasm/custom", "conformance wasm/legacy"]
+used-by = ["gen", "conformance wasm/core", "conformance wasm/custom", "conformance wasm/js-api", "conformance wasm/legacy"]
 latest = { page = "https://www.w3.org/standards/history/wasm-core-2/", pattern = "-wasm-core-2-{version}/" }
 
 [wasm.versions.20261211]
@@ -697,7 +697,7 @@ license = "W3C Software and Document License for document/; Apache-2.0 for test/
 
 [wasm-js-promise-integration]
 title = "WebAssembly's JS Promise Integration proposal"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance wasm/js-promise-integration"]
 latest = { head = "https://github.com/WebAssembly/js-promise-integration" }
 
 [wasm-js-promise-integration.versions.2026-06-23]
@@ -721,7 +721,7 @@ license = "W3C Software and Document License for document/; Apache-2.0 for test/
 
 [wasm-esm-integration]
 title = "WebAssembly's ES module integration proposal"
-used-by = ["coverage"]
+used-by = ["coverage", "conformance wasm/esm-integration"]
 latest = { head = "https://github.com/WebAssembly/esm-integration" }
 
 [wasm-esm-integration.versions.2026-12-16]
@@ -1432,7 +1432,7 @@ license = "Public domain (LICENSE)"
 
 [wpt]
 title = "web-platform-tests"
-used-by = ["conformance wpt", "conformance trees"]
+used-by = ["conformance wpt", "conformance trees", "conformance wasm/esm-integration", "conformance wasm/js-api", "conformance wasm/js-promise-integration"]
 latest = { head = "https://github.com/web-platform-tests/wpt" }
 
 # No releases, like test262. The directories of spec 020 FR11's first phase, and what their tests

@@ -570,6 +570,8 @@ if MatchesV128OrExnref($a[1]) is true then throw TypeError
   If $a is of the form _mut_ _valuetype_ where _valuetype_ ⟦matches⟧(https://webassembly.github.io/spec/core/valid/matching.html#match-valtype) ⟦v128⟧(https://webassembly.github.io/spec/core/syntax/types.html#vector-types) or ⟦exnref⟧(https://webassembly.github.io/spec/core/syntax/types.html#syntax-reftype), throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror).
 if RefersToABuiltinSet($a) is false then continue
   If $a does not refer to a builtin set, then ⟦continue⟧(infra#iteration-continue).
+if TheHostAddressWithTheValue($a, $b) is not ~none~ then let $c = TheHostAddressWithTheValue($a, $b) and then
+  If a ⟦host address⟧(https://webassembly.github.io/spec/core/exec/runtime.html#syntax-hostaddr) _$c_ exists such that $a[_$c_] is the same as $b,
 if ValidateBuiltinsAndImportedStringForAWebAssemblyModule($a, $b, $c) is false then perform Reject($d, #newError(~CompileError~))
   If ⟦validating builtins and imported strings⟧(#validate-builtins-and-imported-string-for-a-webassembly-module) for $a with $b and $c is false, ⟦reject⟧(webidl#reject) $d with a ⟦`CompileError`⟧(#exceptiondef-compileerror) exception.
 if ValidateBuiltinsAndImportedStringForAWebAssemblyModule($a, $b, $c) is false then return false
@@ -583,8 +585,6 @@ if WasRejected($a) is true then let $b = ReasonOfTheRejectedPromise($a) and then
   If $a was rejected with reason _$b_:
 if match_valtype($a, « ~ref~, ~null~, ~exn~ ») is true then
   If $a ⟦matches⟧(https://webassembly.github.io/spec/core/valid/matching.html#match-reftype) ⟦exnref⟧(https://webassembly.github.io/spec/core/syntax/types.html#syntax-reftype),
-if some hostaddr in MapKeys($b) satisfies ($b[$a] is $c) then
-  If a ⟦host address⟧(https://webassembly.github.io/spec/core/exec/runtime.html#syntax-hostaddr) $a exists such that $b[$a] is the same as $c,
 if some one in #listConcat($a, $b) satisfies (MatchesV128OrExnref(one) is true) then throw TypeError
   If any type in $a or $b ⟦matches⟧(https://webassembly.github.io/spec/core/valid/matching.html#match-valtype) ⟦v128⟧(https://webassembly.github.io/spec/core/syntax/types.html#vector-types) or ⟦exnref⟧(https://webassembly.github.io/spec/core/syntax/types.html#syntax-reftype), throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror).
 let $a = ! OrdinaryCreateFromConstructor(%ArrayBuffer%, "%ArrayBuffer.prototype%", « [[$b]], [[$c]], [[$d]] »)
@@ -733,14 +733,14 @@ let $c = #stringConcat($b, $a)
   Let _$c_ be $a prefixed with $b.
 let $c = $a.[[module]].[[mems]][$b]
   Let _$c_ be the ⟦memory address⟧(https://webassembly.github.io/spec/core/exec/runtime.html#syntax-memaddr) $a.⟦module⟧(https://webassembly.github.io/spec/core/exec/runtime.html#syntax-frame).⟦mems⟧(https://webassembly.github.io/spec/core/exec/runtime.html#syntax-moduleinst)[$b].
+let $c = ? AsynchronouslyInstantiateAWebAssemblyModule($a, $b)
+  ⟦Instantiate the WebAssembly module⟧(#asynchronously-instantiate-a-webassembly-module) $a importing $b, and let _$c_ be the result.
 let $c = ? ConvertToInt($a, 32, $b, Record { [[annotations]]: « "EnforceRange" » })
   Let _$c_ be ⟦?⟧(ecma262#sec-returnifabrupt-shorthands) ⟦ConvertToInt⟧(webidl#abstract-opdef-converttoint)($a, 32, $b), where the destination type is associated with ⟦[EnforceRange]⟧(webidl#EnforceRange).
 let $c = ? GrowTheMemoryBuffer($a, $b)
   Let _$c_ be the result of ⟦growing the memory buffer⟧(#grow-the-memory-buffer) associated with $a by $b.
 let $c = ? ToWebAssemblyValue($a, $b)
   Let _$c_ be ⟦ToWebAssemblyValue⟧(#towebassemblyvalue)($a, $b).
-let $c = AsynchronouslyInstantiateAWebAssemblyModule($a, $b)
-  ⟦Instantiate the WebAssembly module⟧(#asynchronously-instantiate-a-webassembly-module) $a importing $b, and let _$c_ be the result.
 let $c = Completion(PerformTheStepsOfABuiltin($a, $b))
   Let _$c_ be the result of performing $a given $b.
 let $c = NewDictionary("WebAssemblyInstantiatedSource", MapOf(« "module", $a », « "instance", $b »))
@@ -782,6 +782,8 @@ perform $a
   Perform $a.
 perform ? GrowTheMemoryBuffer($a, $b)
   ⟦Grow the memory buffer⟧(#grow-the-memory-buffer) associated with $a by $b.
+perform ? InitializeAnInstanceObject($a, $b, $c)
+  ⟦Initialize⟧(#initialize-an-instance-object) $a from $b and $c.
 perform ? ReactInEitherCase($a, closure())
   ⟦React⟧(webidl#dfn-perform-steps-once-promise-is-settled) to $a:
 perform CleanUpAfterRunningACallback($a)
@@ -800,8 +802,6 @@ perform InitializeATagObject($a, $b)
   ⟦Initialize⟧(#initialize-a-tag-object) $a from $b.
 perform InitializeAnExceptionObject($a, $b)
   ⟦Initialize⟧(#initialize-an-exception-object) $a from $b.
-perform InitializeAnInstanceObject($a, $b, $c)
-  ⟦Initialize⟧(#initialize-an-instance-object) $a from $b and $c.
 perform KeepTheIndexOfTheHostFunction($b, $a)
   This value $a is known as the ⟦index of the host function⟧(=index-of-the-host-function) $b.
 perform PrepareToRunACallback($a)
@@ -857,10 +857,10 @@ return - 1𝔽
   Return -1<sub>𝔽</sub>.
 return 1𝔽
   Return 1<sub>𝔽</sub>.
+return ? InstantiateAPromiseOfAModule($a, $b)
+  ⟦Instantiate⟧(#instantiate-a-promise-of-a-module) $a with imports $b and return the result.
 return FromCharCode(#toNumber($a))
   Return ⟦FromCharCode⟧(#abstract-opdef-fromcharcode)(⟦𝔽⟧(ecma262#𝔽)($a)).
-return InstantiateAPromiseOfAModule($a, $b)
-  ⟦Instantiate⟧(#instantiate-a-promise-of-a-module) $a with imports $b and return the result.
 return TheBuiltinsOfTheSet($a)
   Return a list of (_name_, _funcType_, _steps_) for the set with name $a defined within this section.
 return TheNumberOfFieldsOfTheArray($a, $b)

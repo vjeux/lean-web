@@ -1251,6 +1251,21 @@ def «InLexicographicalOrder» : Alg :=
                     (.call n%"IsCodeUnitLessThan"
                       [.field (.var n%"a") n%"identifier", .field (.var n%"b") n%"identifier"])]])] }
 
+def «InTheOrderOfReading» : Alg :=
+  { id := n%"InTheOrderOfReading",
+    clause := n%"es-to-dictionary",
+    params := [{ name := n%"dictionary" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.hasField (.var n%"dictionary") n%"order")
+          [
+            .return_ 0x0100
+              (.mustBeNormal
+                (.apply (.field (.var n%"dictionary") n%"order")
+                  [.field (.var n%"dictionary") n%"members"]))] [],
+        .return_ 0x02 (.call n%"InLexicographicalOrder" [.field (.var n%"dictionary") n%"members"])] }
+
 def «DefaultMemberValue» : Alg :=
   { id := n%"DefaultMemberValue",
     clause := n%"dfn-dictionary-member-default-value",

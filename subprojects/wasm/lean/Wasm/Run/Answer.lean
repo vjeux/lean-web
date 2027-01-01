@@ -47,13 +47,9 @@ def answer : Said → Json
 /-- The proposals that a request turns on. -/
 def featuresOf (request : Json) : Except String Features := do
   if (request.field? "features").isNone then return {}
-  ((← request.get "features" Json.str?).splitOn " ").foldlM (init := {}) fun f word => match word with
-    | "" => pure f
-    | "threads" => pure { f with threads := true }
-    | "legacy-exceptions" => pure { f with legacyExceptions := true }
-    | "wide-arithmetic" => pure { f with wideArithmetic := true }
-    | "compact-imports" => pure { f with compactImports := true }
-    | _ => throw s!"there is no proposal {word}"
+  let words ← request.get "features" Json.str?
+  let some f := Features.ofWords? words | throw s!"one of `{words}` is no proposal"
+  return f
 
 /-- What is wrong with bytes that are no module, and where. -/
 def answerBytes : Binary.Error → Json

@@ -69,6 +69,14 @@ def isTrueInAWindow (R : Ready) (source : String) : Except String Bool := do
   let (value, _) ← gives R r source
   return value matches .bool true
 
+/-- What an expression gives when a script has run in a new realm and nothing waits any more, when that is *true*. -/
+def isTrueAfterwards (R : Ready) (global script source : String) : Except String Bool := do
+  let r ← (Live.new R global).mapError (·.why)
+  let (_, r) ← gives R r script
+  let r ← (r.goOn R (turns := turns)).mapError (·.why)
+  let (value, _) ← gives R r source
+  return value matches .bool true
+
 /-- spec 020 FR1, spec 002 FR1 (DOM §4.13, `setAttribute`, step 1, as web-platform-tests asserts it): the name of an attribute of a processing instruction matches XML's `Name`, and its value is made of XML's `Char`. The other names and
 values are an *"InvalidCharacterError"*, and leave the node's data as it was; an element takes the same names. -/
 def names_of_attributes_in_a_processing_instruction (R : Ready) : Bool := isTrueInAWindow R "
@@ -127,7 +135,7 @@ def after (R : Ready) (r : Live) (steps : AlgId) (args : List (Value M)) : Excep
   let σ := M.setField σ eventLoop n%"currently running task" (.record task)
   match activate R.program steps args σ with
   | .error why => .error (shown why)
-  | .ok (frame, σ) => match runAnswering budget R.program (host R.source r.agent) (·.page) id still budget ⟨[frame], [context], r.agent, σ, r.state, 0⟩ [] with
+  | .ok (frame, σ) => match runAnswering budget R.program (host R.source r.agent) (·.page) id still [] budget ⟨[frame], [context], r.agent, σ, r.state, 0⟩ [] with
     | .done v c _ => return (v, { r with store := M.setField c.store eventLoop n%"currently running task" .null, state := c.host })
     | .stop why c _ => .error (shown why ++ whereItWas c.frames)
     | _ => .error "the steps don't end"
@@ -236,6 +244,62 @@ def a_module_is_a_source (R : Ready) : Bool :=
 def an_instance_is_of_a_namespace (R : Ready) : Bool := isTrueInAShell R "
   [{}, null, undefined, 42, 'not a namespace', [], function () {}].every((value) => { try { WebAssembly.namespaceInstance(value); } catch (error) { return error instanceof TypeError; } })" matches .ok true
 
+/-- spec 020 FR2 (Web IDL §2.13.32): `[AllowShared]` of `AllowSharedBufferSource` holds for the types of that union, so a view of a SharedArrayBuffer is a source of bytes, and `BodyInit` has no such attribute and refuses one. -/
+def a_union_keeps_the_attributes_of_its_types (R : Ready) : Bool := isTrueInAWindow R "
+  const shared = new Uint8Array(new SharedArrayBuffer(8));
+  shared.set([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]);
+  const refused = (() => { try { new Response(shared); return 'taken'; } catch (error) { return error.name; } })();
+  WebAssembly.validate(shared) && WebAssembly.validate(shared.buffer) && WebAssembly.validate(new DataView(shared.buffer)) && refused === 'TypeError' && typeof new Response(shared.slice()).body === 'object'" matches .ok true
+
+/-- spec 020 FR2, spec 016 FR5 (Web IDL §2.13.34): a source of bytes has as many as there are now: a view that follows its buffer grows and shrinks with it, one that is out of bounds or detached has none, and no bytes are no
+module. -/
+def a_source_of_bytes_has_the_length_of_now (R : Ready) : Bool := isTrueInAShell R "
+  const module = [0, 0x61, 0x73, 0x6d, 1, 0, 0, 0], valid = WebAssembly.validate;
+  const buffer = new ArrayBuffer(8, { maxByteLength: 16 }), growing = new SharedArrayBuffer(8, { maxByteLength: 16 });
+  for (const one of [buffer, growing]) new Uint8Array(one).set(module);
+  const views = [new Uint8Array(buffer), new DataView(buffer), new Uint8Array(buffer, 0, 8), new DataView(buffer, 0, 8)];
+  const first = views.every((one) => valid(one)) && valid(buffer) && valid(growing) && valid(new Uint8Array(growing));
+  buffer.resize(12), growing.grow(12);
+  const second = views.map((one) => valid(one)).join() + valid(buffer) + valid(growing) + valid(new DataView(growing));
+  buffer.resize(4);
+  const third = views.some((one) => valid(one));
+  const gone = new Uint8Array(module);
+  gone.buffer.transfer();
+  first && second === 'false,false,true,truefalsefalsefalse' && !third && !valid(gone)" matches .ok true
+
+/-- spec 016 FR5: a memory has one content, whoever writes it: what WebAssembly writes before any program asks for its buffer is there, what a program writes through the buffer is there for WebAssembly, and so it stays when the memory
+grows and another buffer takes the place of the first. Here the bytes stand in two places from the time that a buffer is asked for (`Web.Assembly.showMemory`).
+`(module (memory (export "m") 1 3) (func (export "set") (param i32 i32) (i32.store8 (local.get 0) (local.get 1))) (func (export "get") (param i32) (result i32) (i32.load8_u (local.get 0)))
+(func (export "grow") (param i32) (result i32) (memory.grow (local.get 0))))`. -/
+def a_memory_is_what_everyone_writes (R : Ready) : Bool := isTrueInAShell R "
+  const bytes = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 16, 3, 96, 2, 127, 127, 0, 96, 1, 127, 1, 127, 96, 1, 127, 1, 127, 3, 4, 3, 0, 1, 2, 5, 4, 1, 1, 1, 3, 7, 24, 4, 1, 109, 2, 0, 3, 115, 101, 116, 0, 0, 3, 103,
+    101, 116, 0, 1, 4, 103, 114, 111, 119, 0, 2, 10, 26, 3, 9, 0, 32, 0, 32, 1, 58, 0, 0, 11, 7, 0, 32, 0, 45, 0, 0, 11, 6, 0, 32, 0, 64, 0, 11]);
+  const seen = [], made = () => new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports, a = made(), b = made(), c = made();
+  a.set(5, 77), b.set(5, 88);
+  seen.push(a.get(5), b.get(5));
+  const first = new Uint8Array(a.m.buffer);
+  seen.push(first[5]), first[6] = 99, seen.push(a.get(6)), a.set(7, 11), seen.push(first[7]);
+  seen.push(a.grow(1), first.length, new Uint8Array(a.m.buffer)[6]);
+  seen.push(b.grow(1), b.get(5), new Uint8Array(b.m.buffer)[5], b.m.buffer.byteLength);
+  c.set(1, 3);
+  const resizable = c.m.toResizableBuffer();
+  seen.push(new Uint8Array(resizable)[1]), resizable.resize(131072), c.set(70000, 9), seen.push(new Uint8Array(resizable)[70000], c.get(1));
+  seen.join() === '77,88,77,99,11,1,0,99,1,88,88,131072,3,9,3'" matches .ok true
+
+/-- spec 020 FR5 (HTML §2.1.1, §8.1.7): steps in parallel that do not say which task source they use run, and make their objects in the realm that began them: `WebAssembly.compile` gives a module and rejects with an error of its own
+realm. -/
+def steps_in_parallel_have_a_realm (R : Ready) : Bool := isTrueAfterwards R "ShellGlobalScope" "
+  const empty = new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]), seen = [];
+  WebAssembly.compile(empty).then((module) => seen.push(module instanceof WebAssembly.Module));
+  WebAssembly.compile(new Uint8Array(3)).catch((error) => seen.push(error instanceof WebAssembly.CompileError));
+  WebAssembly.instantiate(empty).then(({ instance }) => seen.push(instance instanceof WebAssembly.Instance));" "seen.join() === 'true,true,true'" matches .ok true
+
+/-- spec 020 FR5 (HTML §8.1.7.3): the shell's own global object is no event target, so a promise that is rejected there and that nobody handles is told to nobody, and the program goes on. -/
+def a_rejected_promise_ends_no_program (R : Ready) : Bool := isTrueAfterwards R "ShellGlobalScope" "
+  const seen = [];
+  Promise.reject('nobody asks');
+  WebAssembly.compile(new Uint8Array(3)).then(null, () => seen.push('later'));" "seen.join() === 'later'" matches .ok true
+
 /- spec 020 FR1: a name that two stand-ins beside the shell have is said, as the linker says it of two programs, and not left to whichever stands first. -/
 #guard twice [(n%"A", 1), (n%"B", 2), (n%"A", 3)] == some n%"A"
 #guard twice [(n%"A", 1), (n%"B", 2)] == none
@@ -250,6 +314,8 @@ def all : List (String × (Ready → Bool)) :=
     ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses), ("a_page_has_an_address", a_page_has_an_address), ("walkers_and_imports", walkers_and_imports), ("a_listener_that_throws_is_told", a_listener_that_throws_is_told),
     ("a_fired_event_has_its_attributes", a_fired_event_has_its_attributes), ("a_slotchange_bubbles", a_slotchange_bubbles), ("an_uncaptured_error_is_in_its_event", an_uncaptured_error_is_in_its_event),
     ("a_task_source_need_not_be_provided", a_task_source_need_not_be_provided), ("an_iterator_without_a_return_method_closes", an_iterator_without_a_return_method_closes),
-    ("a_name_comes_before_an_attribute", a_name_comes_before_an_attribute), ("a_module_is_a_source", a_module_is_a_source), ("an_instance_is_of_a_namespace", an_instance_is_of_a_namespace)]
+    ("a_name_comes_before_an_attribute", a_name_comes_before_an_attribute), ("a_module_is_a_source", a_module_is_a_source), ("an_instance_is_of_a_namespace", an_instance_is_of_a_namespace),
+    ("a_union_keeps_the_attributes_of_its_types", a_union_keeps_the_attributes_of_its_types), ("a_source_of_bytes_has_the_length_of_now", a_source_of_bytes_has_the_length_of_now),
+    ("a_memory_is_what_everyone_writes", a_memory_is_what_everyone_writes), ("steps_in_parallel_have_a_realm", steps_in_parallel_have_a_realm), ("a_rejected_promise_ends_no_program", a_rejected_promise_ends_no_program)]
 
 end Run.InterfacesTest

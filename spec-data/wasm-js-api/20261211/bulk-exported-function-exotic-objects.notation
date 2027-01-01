@@ -203,7 +203,7 @@ clause towebassemblyvalue: The algorithm ToWebAssemblyValue(_v_, _type_) coerces
           let r = « ~ref.struct~, objectaddr »
       else
         let map = TheObjectCache(~host value cache~)
-        if some hostaddr in MapKeys(map) satisfies (map[hostaddr] is v) then
+        if TheHostAddressWithTheValue(map, v) is not ~none~ then let hostaddr = TheHostAddressWithTheValue(map, v) and then
           let r = « ~ref.host~, hostaddr »
         else
           let hostaddr = TheSmallestHostAddressWithoutAValue(map)

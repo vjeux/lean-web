@@ -11,6 +11,8 @@ def «GetPrototypeOfInternalMethodOfAnExportedGCObject» : Alg :=
   { id := n%"GetPrototypeOfInternalMethodOfAnExportedGCObject",
     clause := n%"getprototypeof-internal-method-of-an-exported-gc-object",
     params := [{ name := n%"O" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.lit .null)] }
 
@@ -18,6 +20,8 @@ def «SetPrototypeOfInternalMethodOfAnExportedGCObject» : Alg :=
   { id := n%"SetPrototypeOfInternalMethodOfAnExportedGCObject",
     clause := n%"setprototypeof-internal-method-of-an-exported-gc-object",
     params := [{ name := n%"O" }, { name := n%"V" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.lit (.bool false))] }
 
@@ -25,6 +29,8 @@ def «IsExtensibleInternalMethodOfAnExportedGCObject» : Alg :=
   { id := n%"IsExtensibleInternalMethodOfAnExportedGCObject",
     clause := n%"isextensible-internal-method-of-an-exported-gc-object",
     params := [{ name := n%"O" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.lit (.bool false))] }
 
@@ -32,6 +38,8 @@ def «PreventExtensionsInternalMethodOfAnExportedGCObject» : Alg :=
   { id := n%"PreventExtensionsInternalMethodOfAnExportedGCObject",
     clause := n%"preventextensions-internal-method-of-an-exported-gc-object",
     params := [{ name := n%"O" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.lit (.bool false))] }
 
@@ -39,6 +47,8 @@ def «GetOwnPropertyInternalMethodOfAnExportedGCObject» : Alg :=
   { id := n%"GetOwnPropertyInternalMethodOfAnExportedGCObject",
     clause := n%"getownproperty-internal-method-of-an-exported-gc-object",
     params := [{ name := n%"O" }, { name := n%"P" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.lit .undefined)] }
 
@@ -46,6 +56,8 @@ def «DefineOwnPropertyInternalMethodOfAnExportedGCObject» : Alg :=
   { id := n%"DefineOwnPropertyInternalMethodOfAnExportedGCObject",
     clause := n%"defineownproperty-internal-method-of-an-exported-gc-object",
     params := [{ name := n%"O" }, { name := n%"P" }, { name := n%"Desc" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.lit (.bool false))] }
 
@@ -53,6 +65,8 @@ def «HasPropertyInternalMethodOfAnExportedGCObject» : Alg :=
   { id := n%"HasPropertyInternalMethodOfAnExportedGCObject",
     clause := n%"hasproperty-internal-method-of-an-exported-gc-object",
     params := [{ name := n%"O" }, { name := n%"P" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.lit (.bool false))] }
 
@@ -60,6 +74,8 @@ def «GetInternalMethodOfAnExportedGCObject» : Alg :=
   { id := n%"GetInternalMethodOfAnExportedGCObject",
     clause := n%"get-internal-method-of-an-exported-gc-object",
     params := [{ name := n%"O" }, { name := n%"P" }, { name := n%"Receiver" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.lit .undefined)] }
 
@@ -85,6 +101,8 @@ def «OwnPropertyKeysInternalMethodOfAnExportedGCObject» : Alg :=
   { id := n%"OwnPropertyKeysInternalMethodOfAnExportedGCObject",
     clause := n%"ownpropertykeys-internal-method-of-an-exported-gc-object",
     params := [{ name := n%"O" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps [.return_ 0x01 (.list [])] }
 

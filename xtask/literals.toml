@@ -155,6 +155,8 @@
 "Use --allow-fs-write to manage permissions." = "the same with another option"
 "Use --allow-wasi to manage permissions." = "the same with another option"
 "Use --allow-worker to manage permissions." = "the same with another option"
+"legacy-exceptions" = "a word of `Wasm.Proposal.word`, by which a program that runs modules is told what is on: the directory of WebAssembly's specification with these instructions is called `legacy/exceptions` (spec 016 FR4)"
+"compact-imports" = "the same for its proposal Compact Import Section"
 "localStorage database is malformed: expected key to be a blob" = "what a macro of Node's `node_webstorage.cc` puts together from a column and its type (spec 021 FR25)"
 "localStorage database is malformed: expected schema_version to be an integer" = "the same with another column"
 "localStorage database is malformed: expected value to be a blob" = "the same with another column"

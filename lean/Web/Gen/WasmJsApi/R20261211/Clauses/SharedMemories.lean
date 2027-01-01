@@ -145,20 +145,22 @@ def «TheBufferOfTheMemoryObject» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"buffer" (.field (.var n%"memory") n%"BufferObject"),
-        .if_ 0x02
+        .note 0x01,
+        .perform 0x02 (.call n%"ShowTheMemory" [.field (.var n%"memory") n%"Memory"]),
+        .let_ 0x03 n%"buffer" (.field (.var n%"memory") n%"BufferObject"),
+        .if_ 0x04
           (.or
             [
               .is (.call n%"IsSharedArrayBuffer" [.var n%"buffer"]) (.lit (.bool false)),
               .is (.call n%"IsFixedLengthArrayBuffer" [.var n%"buffer"]) (.lit (.bool false))])
-          [.return_ 0x0200 (.var n%"buffer")] [],
-        .if_ 0x03
+          [.return_ 0x0400 (.var n%"buffer")] [],
+        .if_ 0x05
           (.is (.field (.var n%"buffer") n%"ArrayBufferByteLength")
             (.prim .byteCount [.field (.var n%"buffer") n%"ArrayBufferData"]))
-          [.return_ 0x0300 (.var n%"buffer")] [],
-        .set 0x04 (.field (.var n%"memory") n%"BufferObject")
+          [.return_ 0x0500 (.var n%"buffer")] [],
+        .set 0x06 (.field (.var n%"memory") n%"BufferObject")
           (.call n%"CreateAFixedLengthMemoryBuffer" [.field (.var n%"memory") n%"Memory"]),
-        .return_ 0x05 (.field (.var n%"memory") n%"BufferObject")] }
+        .return_ 0x07 (.field (.var n%"memory") n%"BufferObject")] }
 
 def «AnArrayOverTheMemory» : Alg :=
   { id := n%"AnArrayOverTheMemory",

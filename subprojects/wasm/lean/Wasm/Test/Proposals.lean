@@ -47,6 +47,14 @@ def ask (f : Features) (module_ : String) : Said := match Binary.decode (hex ("0
 /-- Off, a module needs the proposal; on, this comes of it. -/
 def isNeeded (p : Proposal) (on : Features) (module_ : String) (said : Said) : Bool := ask {} module_ = .bytes (.needs p) ∧ ask on module_ = said
 
+/-- spec 016 FR4: a program that runs modules is told by words which proposals are on, each of them by its own, and a word that is none's is an error and no proposal that is off. -/
+def proposals_go_by_their_words : Bool :=
+  let all : List Proposal := [.threads, .legacyExceptions, .wideArithmetic, .compactImports]
+  all.all (fun p => (Features.ofWords? p.word).any fun f => all.all fun q => f.has q == decide (q = p)) &&
+    Features.ofWords? "threads legacy-exceptions wide-arithmetic compact-imports" == some .all && Features.ofWords? "" == some {} && Features.ofWords? "threads simd" == none
+
+#guard proposals_go_by_their_words
+
 /-- spec 016 FR4: 128-bit addition of 1 + 2 * 2^64 and 2 + 3 * 2^64, whose upper half is 5. SpiderMonkey and JavaScriptCore give 3 and 5 as well. V8 refuses it, "invalid numeric opcode: 0xfc13". -/
 def wide_arithmetic : Bool :=
   isNeeded .wideArithmetic { wideArithmetic := true } "0106 01 6000 02 7e7e 0302 0100 0705 0101 66 00 00 0a0e 01 0c 00 4201 4202 4202 4203 fc13 0b"

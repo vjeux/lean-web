@@ -689,8 +689,9 @@ def «WebAssembly Module Record.ExecuteModule» : Alg :=
           (.call n%"NewObjectImplementing"
             [.call n%"TheInterface" [.lit (.string u%"Instance")], .prim .currentRealm []]),
         .perform 0x0A
-          (.call n%"InitializeAnInstanceObject"
-            [.var n%"instanceObject", .var n%"module", .var n%"coreInstance"]),
+          (.returnIfAbrupt
+            (.call n%"InitializeAnInstanceObject"
+              [.var n%"instanceObject", .var n%"module", .var n%"coreInstance"])),
         .set 0x0B (.field (.var n%"record") n%"Instance") (.var n%"instanceObject"),
         .perform 0x0C
           (.call n%"InitializeTheBindingsOfTheExports"

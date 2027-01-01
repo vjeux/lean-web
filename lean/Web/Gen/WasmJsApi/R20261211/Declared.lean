@@ -13,7 +13,7 @@ set_option maxRecDepth 100000
 idl_fragment declarations :=
   "dictionary WebAssemblyInstantiatedSource {\n    required Module module;\n    required Instance instance;\n};"
   "dictionary WebAssemblyCompileOptions {\n    USVString? importedStringConstants = null;\n    sequence<USVString> builtins = [];\n};"
-  "[Exposed=*]\nnamespace WebAssembly {\n    boolean validate([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});\n    Promise<Module> compile([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});\n\n    Promise<WebAssemblyInstantiatedSource> instantiate(\n        [AllowResizable] AllowSharedBufferSource bytes, optional object importObject, optional WebAssemblyCompileOptions options = {});\n\n    Promise<Instance> instantiate(\n        Module moduleObject, optional object importObject);\n\n    readonly attribute Tag JSTag;\n};"
+  "[Exposed=*]\nnamespace WebAssembly {\n    boolean validate([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});\n    Promise<Module> compile([AllowResizable] AllowSharedBufferSource bytes, optional WebAssemblyCompileOptions options = {});\n\n    Promise<WebAssemblyInstantiatedSource> instantiate(\n        [AllowResizable] AllowSharedBufferSource bytes, optional object importObject, optional WebAssemblyCompileOptions options = {});\n\n    Promise<Instance> instantiate(\n        Module moduleObject, optional object importObject, optional any options);\n\n    readonly attribute Tag JSTag;\n};"
   "enum ImportExportKind {\n  \"function\",\n  \"table\",\n  \"memory\",\n  \"global\",\n  \"tag\"\n};"
   "enum AddressType {\n  \"i32\",\n  \"i64\",\n};"
   "typedef any AddressValue;"
@@ -40,7 +40,13 @@ idl_fragment declarations :=
 
 /-- The algorithms that have the steps of a member and another name than the member's own. -/
 def otherNames : List (Name × Name) :=
-  [(n%"WebAssembly.instantiate#2", n%"WebAssembly.instantiateAModuleObject")]
+  [
+    (n%"WebAssembly.instantiate#2", n%"WebAssembly.instantiateAModuleObject"),
+    (n%"conversion of MemoryDescriptor.initial", n%"TheNumberInADescriptor"),
+    (n%"conversion of MemoryDescriptor.maximum", n%"TheNumberInADescriptor"),
+    (n%"conversion of TableDescriptor.initial", n%"TheNumberInADescriptor"),
+    (n%"conversion of TableDescriptor.maximum", n%"TheNumberInADescriptor"),
+    (n%"order of TableDescriptor", n%"TheMembersOfTheDescriptorOfATable")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=

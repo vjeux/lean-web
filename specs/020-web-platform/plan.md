@@ -35,7 +35,7 @@ What the algorithms call and no standard gives steps for. A name with `#` is cal
 | `TheJustQueuedTask ( )`, `RemoveFromItsTaskQueue ( task )` | tasks that are taken back, such as the one for `toggle` of a `details` element (HTML §4.11.1) |
 | `AddToThePortMessageQueue ( port, task, enabled, shipped )`, `ThePortMessageQueueIsEnabled ( port )`, `ThePortHasBeenShipped ( port )`, `MoveTheTasksOfAPort ( from, to )` | the port message queues (HTML §9.4.4): a queue is known by its port, and the ports that were never sent share one |
 | `EnqueueAMicrotask ( task )`, `HasAMicrotask ( )`, `DequeueAMicrotask ( )` | the microtask queue |
-| `StartATimer ( orderingIdentifier, milliseconds, steps )`, `InParallel ( source, steps )`, `WaitForAnAnswer ( method, url, steps )`, `TheUserGoesOn ( steps )` | steps in parallel |
+| `StartATimer ( orderingIdentifier, milliseconds, steps )`, `InParallel ( source, steps )`, `RunInParallel ( steps )`, `WaitForAnAnswer ( method, url, steps )`, `TheUserGoesOn ( steps )` | steps in parallel |
 | `LogARequest ( destination, initiatorType, method, url )`, `LogAnError ( kind, thrown, string )` | what the outside sees |
 | `KeepTheCause ( x )`, `EnterTheCause ( x )`, `LeaveTheCause ( )`, `EnterTheCauses ( list )` | causes, which nothing calls before spec 006 M5 (spec 014 FR20) |
 | `UnsafeSharedCurrentTime ( )`, `UnicodeToASCII ( … )` | values |

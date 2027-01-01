@@ -49,7 +49,7 @@ def operations : List (Name × List (Value M)) :=
    (n%"AppendToTaskQueue", [source, .record 0]), (n%"TheJustQueuedTask", []), (n%"RemoveFromItsTaskQueue", [.record 0]),
    (n%"AddToThePortMessageQueue", [.obj 0, .record 0, b, b]), (n%"ThePortMessageQueueIsEnabled", [.obj 0]),
    (n%"ThePortHasBeenShipped", [.obj 0]), (n%"MoveTheTasksOfAPort", [.obj 0, .obj 0]), (n%"EnqueueAMicrotask", [.record 0]), (n%"HasAMicrotask", []),
-   (n%"DequeueAMicrotask", []), (n%"StartATimer", [s, n, .undefined]), (n%"InParallel", [source, .undefined]),
+   (n%"DequeueAMicrotask", []), (n%"StartATimer", [s, n, .undefined]), (n%"InParallel", [source, .undefined]), (n%"RunInParallel", [.undefined]),
    (n%"TheUserGoesOn", [.undefined]), (n%"WaitForAnAnswer", [.list 0, s, .undefined]),
    (n%"UnsafeSharedCurrentTime", []), (n%"LogARequest", [s, s, .list 0, s]),
    (n%"KeepTheCause", [.record 0]), (n%"EnterTheCause", [.record 0]), (n%"LeaveTheCause", []), (n%"EnterTheCauses", [.list 0]),

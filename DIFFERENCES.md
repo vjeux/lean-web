@@ -154,6 +154,23 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### A type in a union keeps its extended attributes (Web IDL §2.13.32, step 3.1)
+
+- **The reference**: the flattened member types of a union are made of the inner types of its members, so none of them has an extended attribute, and a value is converted as if there were none.
+- **Here** ([attributes-of-a-union-member](docs/spec-issues/attributes-of-a-union-member.md)): a member type keeps its attributes unless the type inside is a nullable type or a union, which the next two steps take apart. The correction is in `spec-data/webidl/2026-09/corrections.txt`, and holds in every profile.
+- **Why**: read as written, `[EnforceRange]` has no effect in `record<DOMString, (GPUSize64 or undefined)>` of WebGPU, and a limit of −1 would be a large number. Chromium and Firefox give a TypeError, and WebGPU's conformance suite asks for it. `[AllowShared]` has no effect in `AllowSharedBufferSource`, and a view of a SharedArrayBuffer would be refused, which all three JavaScript engines take for a module of WebAssembly (Jan 1 2027).
+- **Approval**: vjeux's rule for the web above, Dec 28 2026: what the browsers agree on where a text's steps lose what it says elsewhere.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite idl`, `held/a_union_keeps_the_attributes_of_its_types`.
+
+### The bytes of a view are those that it has now (Web IDL §2.13.34, get a copy of the bytes held by the buffer source, steps 5.3 and 6.2, byte length, step 2, and write, step 2)
+
+- **The reference**: as many as its [[ByteLength]] says. That is ~auto~ for a view that follows a buffer which can be resized, and more than there are when such a buffer has become too short for the view. A SharedArrayBuffer that can grow has no [[ArrayBufferByteLength]].
+- **Here** ([length-of-a-view-that-follows-its-buffer](docs/spec-issues/length-of-a-view-that-follows-its-buffer.md)): as many as ECMA-262 computes for the view or the buffer at that moment, and none when it is detached or out of bounds.
+- **Why**: read as written, `WebAssembly.validate()` of such a view has no answer.
+- **Who does so**: V8, SpiderMonkey and JavaScriptCore, where they take the view at all (Jan 1 2027; `wasm/sources-of-bytes` of the disagreements).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite idl`, `held/a_source_of_bytes_has_the_length_of_now`.
+
 ### The `keys` of a setlike interface are a function with that name (Web IDL §3.7.12.4)
 
 - **The reference**: the value of the property `keys` is the function object that is the value of `values`, whose name is `values`.
@@ -464,10 +481,10 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/scripts`, `import.meta.resolve` and `import() of such a name`.
 
-### The steps of a task and of a microtask have a realm (HTML §8.1.7.2, queue a global task, step 3, and queue a microtask, step 5; §8.1.4.4, clean up after running script, step 3)
+### The steps of a task, of a microtask and those in parallel have a realm (HTML §8.1.7.2, queue a global task, step 3, and queue a microtask, step 5; §8.1.4.4, clean up after running script, step 3; §2.1.1, in parallel)
 
 - **The reference**: such steps make exceptions "in the current realm" (Web IDL §3.14.3), and no execution context is on the stack while the event loop performs them, so there is none.
-- **Here** ([steps-without-a-realm](docs/spec-issues/steps-without-a-realm.md)): those of a global task run in the realm of its global object, and those of a microtask in the realm that was the current one when it was queued. The execution context for that does not keep a checkpoint away. What is wrong in the source text of a script or of an import map is an error in the realm that the script is for (§8.1.4.3, creating a classic, a JavaScript module, a WebAssembly module and a JSON module script; §4.12.1.1, prepare the script element). The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Here** ([steps-without-a-realm](docs/spec-issues/steps-without-a-realm.md)): those of a global task run in the realm of its global object, and those of a microtask in the realm that was the current one when it was queued. So do steps in parallel: what `WebAssembly.compile()` of a frame gives is of the frame's realm. The execution context for that does not keep a checkpoint away. What is wrong in the source text of a script or of an import map is an error in the realm that the script is for (§8.1.4.3, creating a classic, a JavaScript module, a WebAssembly module and a JSON module script; §4.12.1.1, prepare the script element). The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
 - **Why**: read as written, a fetch that fails has no exception to reject its promise with.
 - **Browsers**: the exceptions of `fetch()` and of `AbortSignal.timeout()` of a frame are of the frame's realm in Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, and so are the chunks that `tee()` copies in a microtask (Jan 1 2027).
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
@@ -2257,6 +2274,24 @@ The reference is the W3C's Candidate Recommendation Draft of Dec 11 2026, and fo
 - **Who does so**: all three engines, for `grow`, `get` and `set` of a table, the setter of a global, the call of an Exported Function and the constructor of `Exception`.
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
+
+### The numbers of a descriptor are converted as they are read (§5.3 and §5.4, the constructors, steps 2 to 5)
+
+- **The reference**: `initial` and `maximum` are of type `any`, so all members of the descriptor are read before AddressValueToU64 converts the first number. The members of a dictionary are read in lexicographical order (Web IDL §3.2.17, step 4.1), so `address` comes before `element`.
+- **Here** ([wasm-js-order-of-a-descriptor](docs/spec-issues/wasm-js-order-of-a-descriptor.md)): a number is converted before the next member is read, and `element` comes first. The corrections are in `corrections.txt` of this text and of Web IDL.
+- **Why**: the specification's own tests assert both, “Order of evaluation for descriptor” for `Memory` and for `Table`.
+- **Who does so**: all three engines for the numbers, V8 and SpiderMonkey for `element` (Jan 1 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite wasm/js-api`, `memory/constructor` and `table/constructor`.
+
+### A module that is compiled already can have options beside it (§5, `instantiate`)
+
+- **The reference**: only the declaration with bytes has a third argument, so a call with a module and three arguments rejects its promise with a *TypeError* (Web IDL §3.6).
+- **Here** ([wasm-js-options-beside-a-module](docs/spec-issues/wasm-js-options-beside-a-module.md)): the other declaration has one, too, which no step looks at (`spec-data/wasm-js-api/20261211/corrections-idl.txt`).
+- **Why**: the specification's own test asserts it, `constructor/instantiate`, “stray argument: Module argument”.
+- **Who does so**: all three engines, when the argument is an object (Jan 1 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite wasm/js-api`, `constructor/instantiate`.
 
 ### A global of type `exnref` that gets no `Global` (§5, “read the imports”, step 6.6.2.3)
 

@@ -79,7 +79,7 @@ perform Reject($a, $b)
   ⟦Reject⟧(webidl#reject) $a with $b.
 return $a
   Return $a.
-return InstantiateAPromiseOfAModule($a, $b)
+return ? InstantiateAPromiseOfAModule($a, $b)
   Return the result of ⟦instantiating the promise of a module⟧(wasm-js-api#instantiate-a-promise-of-a-module) $a with imports $b.
 set $a = $b
   Set $a to $b.

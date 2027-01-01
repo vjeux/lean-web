@@ -229,7 +229,7 @@ lean = ["Wasm"]
 lean = ["Web.Assembly", "Web.Gen.WasmJsApi"]
 
 [wasm-js-api.suites]
-"wasm/js-api" = "53 files of the specification's own `test/js-api`: 24 are other versions of WPT's, and eight are not there, on 64-bit memories and tables, limits, default values, the tag of JavaScript's exceptions and structured clones of modules with builtins"
+"wasm/js-api" = "53 files of the specification's own `test/js-api`: 24 are other versions of WPT's, and eight are not there, on 64-bit memories and tables, limits, default values, the tag of JavaScript's exceptions and structured clones of modules with builtins. `limits` is not run: JavaScript would write modules of up to ten million definitions here, and `Web.Assembly.LimitsTest` has every limit at its value and one above it"
 "wpt/wasm/jsapi" = "88 files of WPT: 19 of these are of ES modules and promises, whose entries have them too, and 12 of type reflection and custom descriptors, which are left out (spec 016 DEC-4)"
 "wpt/wasm/core" = "260 pages of WPT: every script of the core, through this interface"
 "wpt/wasm/proposals" = "15 pages of WPT, the script of wide arithmetic through this interface, and 14 of custom descriptors, which are left out (spec 016 DEC-4)"

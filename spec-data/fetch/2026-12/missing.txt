@@ -31,7 +31,6 @@ GenerateARandomUUID: CloneARequest, WithTheFirstValuesOfARequest
 GenerateAndQueueAReport: QueueACrossOriginEmbedderPolicyCORPViolationReport
 GetTheStreamOfABlob: ExtractABodyWithTypeFrom
 HandleFetch: HTTPFetch
-InParallel: ExtractABodyWithTypeFrom, HTTPNetworkFetch, HTTPNetworkOrCacheFetch, MainFetch, QueueADeferredFetch
 InclusiveDescendantNavigables: AvailableDeferredFetchQuota
 InvalidateStoredResponses: HTTPNetworkOrCacheFetch
 IsAPotentiallyTrustworthyURL: Window.fetchLater

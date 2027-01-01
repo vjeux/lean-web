@@ -134,6 +134,13 @@ helper creating-a-classic-script: what steps give that run in a realm: “_setti
     #removeContext(context)
     return result
 
+helper in-parallel: “those steps are to be run, one after another, at the same time as other logic in the standard” (§2.1.1). In which realm they make their objects it doesn't say: it is the one that was the current one when they began
+
+  operation InParallel(steps)
+    let realm = null
+    if not #contextStackEmpty() then set realm = #currentRealm()
+    perform RunInParallel(steps(perform RunStepsInARealm(realm, steps)))
+
 helper clean-up-after-running-script: “If the JavaScript execution context stack is now empty”, or has only the context that the steps of a task run in
 
   operation OnlyStepsOfATaskRun()

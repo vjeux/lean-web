@@ -40,6 +40,26 @@ helper instantiate-the-core-of-a-webassembly-module: “module_instantiate(_stor
     if end is ~error~ or IsOfTheForm(end, ~exception~) is true then return « store, ~error~ »
     return « store, begun[0] »
 
+# A descriptor. Web IDL reads all members of a dictionary before the steps of a constructor begin, and no engine does so here (`wasm-js-order-of-a-descriptor`).
+
+helper addressvaluetou64: what is done with the value of `initial` or `maximum` as soon as it is read, and before the next member is: `address` comes before both in lexicographical order
+
+  operation TheNumberInADescriptor(v, descriptor): normal(anything) | throw
+    where called("conversion of MemoryDescriptor.initial", "conversion of MemoryDescriptor.maximum", "conversion of TableDescriptor.initial", "conversion of TableDescriptor.maximum")
+    if Exists(descriptor, "address") is true then let addrtype = ToValueType(descriptor["address"]) else let addrtype = ~i32~
+    return ? AddressValueToU64(v, addrtype)
+
+helper dom-table-table: the members of the descriptor of a table as they are read: `element` before the others
+
+  operation TheMembersOfTheDescriptorOfATable(members)
+    where called("order of TableDescriptor")
+    let result = « »
+    for each member in members satisfying (member.[[identifier]] is "element")
+      #append(member, result)
+    for each member in InLexicographicalOrder(members) satisfying (member.[[identifier]] is not "element")
+      #append(member, result)
+    return result
+
 # Errors. A realm keeps the prototypes of the classes with its intrinsics, although ECMA-262's table does not have them: so an error of one is made as any other. `SuspendError` comes with the proposal for JavaScript Promise
 # Integration.
 
@@ -52,7 +72,7 @@ helper error-objects: “a new object, implementing the NativeError Object Struc
     if name is "LinkError" then set realm.[[Intrinsics]].[[%LinkError.prototype%]] = prototype
     if name is "RuntimeError" then set realm.[[Intrinsics]].[[%RuntimeError.prototype%]] = prototype
     if name is "SuspendError" then set realm.[[Intrinsics]].[[%SuspendError.prototype%]] = prototype
-    let steps = closure(message, optional options)
+    let steps = closure(message, options)
       if NewTarget is undefined then let newTarget = #activeFunction() else let newTarget = NewTarget
       let O = ? OrdinaryCreateFromConstructor(newTarget, #stringConcat("%", name, ".prototype%"), « [[ErrorData]] »)
       if message is not undefined then

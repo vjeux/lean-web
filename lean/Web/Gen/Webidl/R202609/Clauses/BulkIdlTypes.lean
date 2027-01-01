@@ -18,7 +18,12 @@ def «FlattenedMemberTypes» : Alg :=
         .let_ 0x02 n%"S" (.list []),
         .forEach 0x03 n%"U" (.call n%"MemberTypes" [.var n%"T"])
           [
-            .if_ 0x0301 (.is (.field (.var n%"U") n%"kind") (.lit (.enum n%"annotated type")))
+            .if_ 0x0301
+              (.and
+                [
+                  .is (.field (.var n%"U") n%"kind") (.lit (.enum n%"annotated type")),
+                  .isOneOf (.field (.field (.var n%"U") n%"inner type") n%"kind")
+                    [.lit (.enum n%"nullable type"), .lit (.enum n%"union type")]])
               [.set 0x030100 (.var n%"U") (.field (.var n%"U") n%"inner type")] [],
             .if_ 0x0302 (.is (.field (.var n%"U") n%"kind") (.lit (.enum n%"nullable type")))
               [.set 0x030200 (.var n%"U") (.field (.var n%"U") n%"inner type")] [],

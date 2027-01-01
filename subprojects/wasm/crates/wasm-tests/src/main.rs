@@ -6,6 +6,7 @@ mod binary;
 mod compare;
 mod engines;
 mod generate;
+mod harness;
 mod operators;
 mod pattern;
 mod script;
@@ -14,6 +15,7 @@ mod words;
 
 use std::process::ExitCode;
 
+use harness::{Graphs, JS_API, PROMISES};
 use scripts::{CORE, CUSTOM, LEGACY, PROPOSALS, THREADS};
 
 fn main() -> ExitCode {
@@ -21,5 +23,5 @@ fn main() -> ExitCode {
     if arguments.next_if(|first| first == "compare").is_some() {
         return compare::main(arguments);
     }
-    conformance::main(&[&CORE, &CUSTOM, &LEGACY, &PROPOSALS, &THREADS])
+    conformance::main(&[&CORE, &CUSTOM, &JS_API, &PROMISES, &Graphs, &LEGACY, &PROPOSALS, &THREADS])
 }

@@ -346,6 +346,26 @@ def «WhatStepsGiveInARealm» : Alg :=
         .act 0x05 .removeContext [.var n%"context"],
         .return_ 0x06 (.var n%"result")] }
 
+def «InParallel» : Alg :=
+  { id := n%"InParallel",
+    clause := n%"in-parallel",
+    params := [{ name := n%"steps" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"realm" (.record n%"Record" [n%"value"] [.lit .null]),
+        .if_ 0x02 (.not (.pred .contextStackEmpty []))
+          [.set 0x0200 (.field (.var n%"realm") n%"value") (.prim .currentRealm [])] [],
+        .perform 0x03
+          (.call n%"RunInParallel"
+            [
+              .closure false [] [n%"realm", n%"steps"]
+                [
+                  .perform 0x0300
+                    (.call n%"RunStepsInARealm" [.field (.var n%"realm") n%"value", .var n%"steps"]),
+                  .return_ 0x0300 (.lit (.enum n%"unused"))]]),
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
 def «OnlyStepsOfATaskRun» : Alg :=
   { id := n%"OnlyStepsOfATaskRun",
     clause := n%"clean-up-after-running-script",

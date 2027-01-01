@@ -544,6 +544,8 @@ def «InitializeAnInstanceObject» : Alg :=
   { id := n%"InitializeAnInstanceObject",
     clause := n%"initialize-an-instance-object",
     params := [{ name := n%"instanceObject" }, { name := n%"module" }, { name := n%"instance" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
@@ -577,6 +579,8 @@ def «AsynchronouslyInstantiateAWebAssemblyModule» : Alg :=
   { id := n%"AsynchronouslyInstantiateAWebAssemblyModule",
     clause := n%"asynchronously-instantiate-a-webassembly-module",
     params := [{ name := n%"moduleObject" }, { name := n%"importObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
@@ -661,6 +665,8 @@ def «InstantiateAPromiseOfAModule» : Alg :=
   { id := n%"InstantiateAPromiseOfAModule",
     clause := n%"instantiate-a-promise-of-a-module",
     params := [{ name := n%"promiseOfModule" }, { name := n%"importObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [
@@ -679,8 +685,9 @@ def «InstantiateAPromiseOfAModule» : Alg :=
                           (.returnIfAbrupt
                             (.call n%"ValueOfTheFulfilledPromise" [.var n%"promiseOfModule"])),
                         .let_ 0x020101 n%"innerPromise"
-                          (.call n%"AsynchronouslyInstantiateAWebAssemblyModule"
-                            [.var n%"module", .var n%"importObject"]),
+                          (.returnIfAbrupt
+                            (.call n%"AsynchronouslyInstantiateAWebAssemblyModule"
+                              [.var n%"module", .var n%"importObject"])),
                         .perform 0x020102
                           (.returnIfAbrupt
                             (.call n%"ReactInEitherCase"
@@ -748,7 +755,9 @@ def «WebAssembly.instantiate» : Alg :=
             (.call n%"AsynchronouslyCompileAWebAssemblyModule"
               [.var n%"stableBytes", .var n%"options"])),
         .return_ 0x03
-          (.call n%"InstantiateAPromiseOfAModule" [.var n%"promiseOfModule", .var n%"importObject"])] }
+          (.returnIfAbrupt
+            (.call n%"InstantiateAPromiseOfAModule"
+              [.var n%"promiseOfModule", .var n%"importObject"]))] }
 
 def «get WebAssembly.JSTag» : Alg :=
   { id := n%"get WebAssembly.JSTag",

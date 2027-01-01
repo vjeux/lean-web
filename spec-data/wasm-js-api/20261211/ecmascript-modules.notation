@@ -267,7 +267,7 @@ helper instantiate-the-core-of-a-webassembly-module: “Instantiate the core of 
     let imports = ? ReadTheImportsFromTheModuleGraph(record, module, builtinOrStringImports)
     let coreInstance = ? InstantiateTheCoreOfAWebAssemblyModule(module, imports)
     let instanceObject = NewObjectImplementing(TheInterface("Instance"), #currentRealm())
-    perform InitializeAnInstanceObject(instanceObject, module, coreInstance)
+    perform ? InitializeAnInstanceObject(instanceObject, module, coreInstance)
     set record.[[Instance]] = instanceObject
     perform InitializeTheBindingsOfTheExports(record, module, coreInstance, instanceObject)
     return ~unused~

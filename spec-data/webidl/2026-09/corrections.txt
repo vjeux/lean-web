@@ -198,3 +198,60 @@ correction promise-of-a-capability
     perform PerformPromiseThen(promise, fulfillmentHandler, rejectionHandler)
   becomes
     perform PerformPromiseThen(promise.[[Promise]], fulfillmentHandler, rejectionHandler)
+
+correction length-of-a-view-that-follows-its-buffer
+  in dfn-get-buffer-source-copy GetACopyOfTheBytesHeldByTheBufferSource
+  step 5.3
+    set length = jsBufferSource.[[ByteLength]]
+  becomes
+    set length = TheNumberOfBytesOf(jsBufferSource)
+
+correction length-of-a-view-that-follows-its-buffer
+  in dfn-get-buffer-source-copy GetACopyOfTheBytesHeldByTheBufferSource
+  step 6.2
+    set length = jsBufferSource.[[ArrayBufferByteLength]]
+  becomes
+    set length = TheNumberOfBytesOf(jsBufferSource)
+
+correction length-of-a-view-that-follows-its-buffer
+  in buffersource-byte-length ByteLength
+  step 2
+    if jsBufferSource has slot [[ViewedArrayBuffer]] then return jsBufferSource.[[ByteLength]]
+  becomes
+    return TheNumberOfBytesOf(jsBufferSource)
+
+correction length-of-a-view-that-follows-its-buffer
+  in arraybuffer-write WriteAByteSequence
+  step 2
+    assert ByteSequenceLength(bytes) <= jsArrayBuffer.[[ArrayBufferByteLength]] - startingOffset
+  becomes
+    assert ByteSequenceLength(bytes) <= TheNumberOfBytesOf(jsArrayBuffer) - startingOffset
+
+correction length-of-a-view-that-follows-its-buffer
+  in arraybufferview-write WriteAByteSequenceInWebidl
+  step 2
+    assert ByteSequenceLength(bytes) <= jsView.[[ByteLength]] - startingOffset
+  becomes
+    assert ByteSequenceLength(bytes) <= TheNumberOfBytesOf(jsView) - startingOffset
+
+correction wasm-js-order-of-a-descriptor
+  in es-to-dictionary ConvertToDictionaryType
+  step 4.1
+    for each member in InLexicographicalOrder(dictionary.[[members]]) …
+  becomes
+    for each member in InTheOrderOfReading(dictionary) …
+
+correction wasm-js-order-of-a-descriptor
+  in es-to-dictionary ConvertToDictionaryType
+  step 4.1.4.1
+    let idlMemberValue = ? ConvertToIDL(jsMemberValue, member.[[type]])
+  becomes
+    let idlMemberValue = ? ConvertToIDL(jsMemberValue, member.[[type]])
+    if member has field [[conversion]] then set idlMemberValue = ? member.[[conversion]].(idlMemberValue, idlDict)
+
+correction attributes-of-a-union-member
+  in dfn-flattened-union-member-types FlattenedMemberTypes
+  step 3.1
+    if U.[[kind]] is ~annotated type~ then set U = U.[[inner type]]
+  becomes
+    if U.[[kind]] is ~annotated type~ and U.[[inner type]].[[kind]] is one of (~nullable type~, ~union type~) then set U = U.[[inner type]]

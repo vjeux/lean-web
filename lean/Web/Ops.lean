@@ -98,11 +98,11 @@ def queue (s : State M) (source : Name) (item : Value M) : State M :=
 def first (s : State M) (source : Name) (item : Value M) (turn : Turn) : State M :=
   { s with tasks := ⟨⟨item, s.ledger.current⟩, source, s.made⟩ :: s.tasks, made := s.made + 1, turn }
 
-/-- Steps that run in parallel queue one more task on the same source: at any time from now on, but after the one before it. Nothing
-that is older than the steps waits there any more, since they run. -/
-def later (s : State M) (source : Name) (last : Option Nat) (item : Value M) : State M :=
+/-- Steps that run in parallel queue one more task on the same source: at any time from now on, but after the one before it, and after everything there that is older than `since`. That is 0 for steps that could go on
+only when nothing older waited there. -/
+def later (s : State M) (source : Name) (since : Nat) (last : Option Nat) (item : Value M) : State M :=
   { s with
-    parallel := s.parallel ++ [{ item, cause := s.ledger.current, id := s.made, since := 0, source, waiting := .task last }]
+    parallel := s.parallel ++ [{ item, cause := s.ledger.current, id := s.made, since, source, waiting := .task last }]
     made := s.made + 1
     turn := .more source (some s.made) }
 
@@ -171,7 +171,9 @@ def happen (σ : M.Store) (s : State M) : Choice → Value M × M.Store × State
       let s := { s with parallel, ledger := s.ledger.enter p.cause }
       match p.waiting with
       | .task _ => (.enum n%"empty", σ, s.first p.source p.item (.task p.source))
-      | _ => (p.item, σ, { s with turn := .steps p.source })
+      | _ => (p.item, σ, { s with turn := match Nat.beq p.source anySource with
+          | true => .anywhere p.since
+          | false => .steps p.source })
     | none => (Host.unused, σ, s)
   | .userEvent ev => (userEvent ev, σ, { s with
       turn := .steps n%"user interaction task source", events := spend ev s.events
@@ -220,8 +222,10 @@ def isOfThePage (σ : M.Store) (s : State M) : Value M → Bool
   | _ => false
 
 /-- `AppendToTaskQueue ( source, task )`: “Let queue be the task queue to which source is associated on eventLoop. Append task to
-queue.” (queue a task, steps 8 and 9) Steps that ran in parallel queue their tasks on the source that they were started for. Tasks in
-two queues could run in either order, whatever the order in which the steps queue them, and that is not modeled. -/
+queue.” (queue a task, steps 8 and 9) Steps that ran in parallel queue their tasks on the source that they were started for, or else all on that of the first one. Tasks in
+two queues could run in either order, whatever the order in which the steps queue them, and that is not modeled.
+
+Steps whose source nobody knew may have gone on while something older waits in this queue. Their task comes behind that, so it is kept until nothing older is left, and the queue's first task goes next: that could happen anyway. -/
 def appendToTaskQueue (source : Name) (task : Value M) : Op M (State M) := fun _ σ s =>
   match State.isSource source, isOfThePage σ s task, s.turn with
   | false, _, _ => .stop (.unsupported source)
@@ -231,8 +235,11 @@ def appendToTaskQueue (source : Name) (task : Value M) : Op M (State M) := fun _
     | true => .value Host.unused σ (s.first source task (.more source none))
     | false => .stop (.unsupported n%"steps in parallel that queue a task on another source")
   | true, true, .more expected last => match Nat.beq source expected with
-    | true => .value Host.unused σ (s.later source last task)
+    | true => .value Host.unused σ (s.later source 0 last task)
     | false => .stop (.unsupported n%"steps in parallel that queue a task on another source")
+  | true, true, .anywhere since => match State.mayQueue source since s.tasks with
+    | true => .value Host.unused σ (s.first source task (.more source none))
+    | false => .value Host.unused σ (s.later source since none task)
   | true, true, .task _ => .stop (.stuck n%"AppendToTaskQueue" 0 n%"another task is about to run")
 
 /-- Whether a task is the one that a Record stands for. -/
@@ -336,6 +343,12 @@ def waited (op : Name) : Op M (State M) := fun _ σ s => match s.turn with
 Wait until the condition goal is met.” (HTML §8.1.7.3, spin the event loop, step 6), when it is met already. -/
 def inParallel (source : Name) (steps : Value M) : Op M (State M) :=
   startSteps source (fun _ => .time) steps
+
+/-- `RunInParallel ( steps )`: the same where the steps say on which source they queue their task, as almost every text has it: “Run the following steps in parallel: … Queue a task on _taskSource_, if provided” (WebAssembly JavaScript
+Interface, asynchronously compile a WebAssembly module, step 2). -/
+def runInParallel (steps : Value M) : Op M (State M) := fun _ σ s => match s.turn with
+  | .nothing => .value Host.unused σ (s.start anySource .time steps)
+  | _ => .stop (.unsupported n%"steps in parallel that start others")
 
 /-- `TheUserGoesOn ( steps )`: the user does the next thing of an event at any time, even before the page has dealt with the one
 before, and does nothing else before that. -/
@@ -625,7 +638,7 @@ def oneArg (a : Value M) : List (Name × Op M (State M)) :=
   [(n%"#hostReferences", hostReferences a), (n%"#garbageToTake", garbageToTake a),
    (n%"EnqueueAMicrotask", enqueueAMicrotask a), (n%"KeepTheCause", keepTheCause a), (n%"EnterTheCause", enterTheCause a),
    (n%"EnterTheCauses", match a with | .list r => enterTheCauses r | _ => wrong n%"EnterTheCauses" n%"not a List"),
-   (n%"TheUserGoesOn", theUserGoesOn a), (n%"BytesOf", listOfBytes a), (n%"ByteSequenceOf", byteSequenceOf a),
+   (n%"RunInParallel", runInParallel a), (n%"TheUserGoesOn", theUserGoesOn a), (n%"BytesOf", listOfBytes a), (n%"ByteSequenceOf", byteSequenceOf a),
    (n%"KeepTheDocument", match a with | .obj o => keepTheDocument o | _ => wrong n%"KeepTheDocument" n%"not an object"),
    (n%"ThePortMessageQueueIsEnabled", match a with | .obj o => thePortMessageQueueIsEnabled o | _ => wrong n%"ThePortMessageQueueIsEnabled" n%"not an object"),
    (n%"ThePortHasBeenShipped", match a with | .obj o => thePortHasBeenShipped o | _ => wrong n%"ThePortHasBeenShipped" n%"not an object"),

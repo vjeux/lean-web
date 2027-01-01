@@ -18,6 +18,7 @@ associated-store: host operation TheAssociatedStore()
 associated-store: host operation SetTheAssociatedStore(store)
 identified-with: host operation TheDataBlockIdentifiedWithTheMemory(memaddr)
 identified-with: host operation TheMemoryIdentifiedWithTheDataBlock(block)
+identified-with: host operation ShowTheMemory(memaddr)
 create-a-resizable-memory-buffer: host operation TheLengthBlockOfTheMemory(memaddr)
 compile-a-webassembly-module: host operation module_decode(bytes)
 compile-a-webassembly-module: host operation module_validate(module)
@@ -112,8 +113,9 @@ create-a-host-function: operation CreateAHostFunction(func, functype)
 create-a-builtin-function: operation CreateABuiltinFunction(funcType, steps)
 instantiate-a-builtin-set: operation InstantiateABuiltinSet(builtinSetName)
 create-an-exports-object: operation CreateAnExportsObject(module, instance)
-instantiate-a-promise-of-a-module: operation InstantiateAPromiseOfAModule(promiseOfModule, importObject)
-asynchronously-instantiate-a-webassembly-module: operation AsynchronouslyInstantiateAWebAssemblyModule(moduleObject, importObject)
+initialize-an-instance-object: operation InitializeAnInstanceObject(instanceObject, module, instance): normal | throw
+instantiate-a-promise-of-a-module: operation InstantiateAPromiseOfAModule(promiseOfModule, importObject): normal | throw
+asynchronously-instantiate-a-webassembly-module: operation AsynchronouslyInstantiateAWebAssemblyModule(moduleObject, importObject): normal | throw
 string-value-of-the-extern-type: operation StringValueOfTheExternType(type)
 memories/9: operation AfterMemoryGrow(x)
 globals/8: operation set Global.value(thisObject, givenValue)
@@ -121,11 +123,20 @@ error-objects: operation after creating WebAssembly(createdObject)
 abstract-opdef-setarraycharcodeat: operation SetArrayCharCodeAt(array, index, charCode)
 HostResizeArrayBuffer: operation HostResizeArrayBuffer(buffer, newLength): normal(anything) | throw
 dom-instance-instance-moduleobject-importobject: operation new Instance(thisObject, moduleObject, optional importObject)
+getprototypeof-internal-method-of-an-exported-gc-object: operation GetPrototypeOfInternalMethodOfAnExportedGCObject(O): normal(anything) | throw
+setprototypeof-internal-method-of-an-exported-gc-object: operation SetPrototypeOfInternalMethodOfAnExportedGCObject(O, V): normal(anything) | throw
+isextensible-internal-method-of-an-exported-gc-object: operation IsExtensibleInternalMethodOfAnExportedGCObject(O): normal(anything) | throw
+preventextensions-internal-method-of-an-exported-gc-object: operation PreventExtensionsInternalMethodOfAnExportedGCObject(O): normal(anything) | throw
+getownproperty-internal-method-of-an-exported-gc-object: operation GetOwnPropertyInternalMethodOfAnExportedGCObject(O, P): normal(anything) | throw
+defineownproperty-internal-method-of-an-exported-gc-object: operation DefineOwnPropertyInternalMethodOfAnExportedGCObject(O, P, Desc): normal(anything) | throw
+hasproperty-internal-method-of-an-exported-gc-object: operation HasPropertyInternalMethodOfAnExportedGCObject(O, P): normal(anything) | throw
+get-internal-method-of-an-exported-gc-object: operation GetInternalMethodOfAnExportedGCObject(O, P, Receiver): normal(anything) | throw
+ownpropertykeys-internal-method-of-an-exported-gc-object: operation OwnPropertyKeysInternalMethodOfAnExportedGCObject(O): normal(anything) | throw
 js-string-cast: operation JSStringCast(v): normal(anything) | throw
-js-string-test: operation JSStringTest(v)
+js-string-test: operation JSStringTest(v): normal(anything) | throw
 js-string-fromCharCodeArray: operation JSStringFromCharCodeArray(array, start, end): normal(anything) | throw
 js-string-intoCharCodeArray: operation JSStringIntoCharCodeArray(string, array, start): normal(anything) | throw
-js-string-fromCharCode: operation JSStringFromCharCode(v)
+js-string-fromCharCode: operation JSStringFromCharCode(v): normal(anything) | throw
 js-string-fromCodePoint: operation JSStringFromCodePoint(v): normal(anything) | throw
 js-string-charCodeAt: operation JSStringCharCodeAt(string, index): normal(anything) | throw
 js-string-codePointAt: operation JSStringCodePointAt(string, index): normal(anything) | throw

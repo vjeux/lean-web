@@ -255,8 +255,8 @@ theorem made_is_new (s : State M) (hv : s.Valid) : s.made ∉ s.parallel.map (·
 theorem keeps_start (s : State M) (source : Name) (waiting : Waiting) (steps : Value M) : Keeps s (s.start source waiting steps) :=
   keeps_more rfl (made_is_new s)
 
-theorem keeps_later (s : State M) (source : Name) (last : Option Nat) (item : Value M) :
-    Keeps s (s.later source last item) :=
+theorem keeps_later (s : State M) (source : Name) (since : Nat) (last : Option Nat) (item : Value M) :
+    Keeps s (s.later source since last item) :=
   keeps_more rfl (made_is_new s)
 
 /-! ## What happens next -/
@@ -388,8 +388,11 @@ theorem good_appendToTaskQueue (source : Name) (task : Value M) : Good (appendTo
       · exact .inr ⟨_, _, _, rfl, keeps_first _ _ _ _⟩
       · exact .inl ⟨_, rfl⟩
     · split
-      · exact .inr ⟨_, _, _, rfl, keeps_later _ _ _ _⟩
+      · exact .inr ⟨_, _, _, rfl, keeps_later _ _ _ _ _⟩
       · exact .inl ⟨_, rfl⟩
+    · split
+      · exact .inr ⟨_, _, _, rfl, keeps_first _ _ _ _⟩
+      · exact .inr ⟨_, _, _, rfl, keeps_later _ _ _ _ _⟩
     · exact .inl ⟨_, rfl⟩
 
 theorem keeps_microtask (s : State M) (task : Value M) :
@@ -450,6 +453,13 @@ theorem good_startSteps (source : Name) (waiting : State M → Waiting) (steps :
   unfold startSteps
   split
   · exact .inl ⟨_, rfl⟩
+  · exact .inr ⟨_, _, _, rfl, keeps_start _ _ _ _⟩
+  · exact .inl ⟨_, rfl⟩
+
+theorem good_runInParallel (steps : Value M) : Good (runInParallel steps) :=
+  .value fun _ _ s => by
+  unfold runInParallel
+  split
   · exact .inr ⟨_, _, _, rfl, keeps_start _ _ _ _⟩
   · exact .inl ⟨_, rfl⟩
 
@@ -761,7 +771,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_waited _
   · refine good_named ?_ h
     simp only [oneArg, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     · exact good_hostReferences _
     · exact good_garbageToTake _
     · exact good_enqueueAMicrotask _
@@ -770,6 +780,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · dsimp only; split
       · exact good_enterTheCauses _
       · exact .wrong _ _
+    · exact good_runInParallel _
     · exact good_startSteps _ _ _
     · exact good_listOfBytes _
     · exact good_byteSequenceOf _

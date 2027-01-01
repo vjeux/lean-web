@@ -2,7 +2,7 @@ clause dom-webassembly-instantiatestreaming: The `instantiateStreaming`(_source_
 
   operation WebAssembly.instantiateStreaming(thisObject, source, optional importObject, options)
     let promiseOfModule = ? CompileAPotentialWebAssemblyResponse(source, options)
-    return InstantiateAPromiseOfAModule(promiseOfModule, importObject)
+    return ? InstantiateAPromiseOfAModule(promiseOfModule, importObject)
 
 clause compile-a-potential-webassembly-response: To compile a potential WebAssembly response with a promise of a `Response` _source_ and `WebAssemblyCompileOptions` _options_, perform the following steps:
 

@@ -475,10 +475,14 @@ def «ToWebAssemblyValue» : Alg :=
                                 .let_ 0x070601 n%"map"
                                   (.call n%"TheObjectCache" [.lit (.enum n%"host value cache")]),
                                 .if_ 0x070602
-                                  (.exists_ n%"hostaddr" (.call n%"MapKeys" [.var n%"map"])
-                                    (.is (.call n%"ItemAt" [.var n%"map", .var n%"hostaddr"])
-                                      (.var n%"v")))
+                                  (.not
+                                    (.is
+                                      (.call n%"TheHostAddressWithTheValue"
+                                        [.var n%"map", .var n%"v"]) (.lit (.enum n%"none"))))
                                   [
+                                    .let_ 0x07060200 n%"hostaddr"
+                                      (.call n%"TheHostAddressWithTheValue"
+                                        [.var n%"map", .var n%"v"]),
                                     .let_ 0x07060201 n%"r"
                                       (.list [.lit (.enum n%"ref.host"), .var n%"hostaddr"])]
                                   [

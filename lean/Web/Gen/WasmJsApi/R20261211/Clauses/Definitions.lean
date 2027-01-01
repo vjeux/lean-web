@@ -149,9 +149,29 @@ def «TheSmallestHostAddressWithoutAValue» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"hostaddr" (.lit (.math 0 1)),
-        .while_ 0x02 (.is (.call n%"MapHas" [.var n%"map", .var n%"hostaddr"]) (.lit (.bool true)))
-          [.set 0x0201 (.var n%"hostaddr") (.prim .add [.var n%"hostaddr", .lit (.math 1 1)])],
-        .return_ 0x03 (.var n%"hostaddr")] }
+        .note 0x02,
+        .forEach 0x03 n%"key" (.call n%"MapKeys" [.var n%"map"])
+          [
+            .if_ 0x0301 (.is (.var n%"key") (.var n%"hostaddr"))
+              [.set 0x030100 (.var n%"hostaddr") (.prim .add [.var n%"hostaddr", .lit (.math 1 1)])]
+              []],
+        .while_ 0x04 (.is (.call n%"MapHas" [.var n%"map", .var n%"hostaddr"]) (.lit (.bool true)))
+          [.set 0x0401 (.var n%"hostaddr") (.prim .add [.var n%"hostaddr", .lit (.math 1 1)])],
+        .return_ 0x05 (.var n%"hostaddr")] }
+
+def «TheHostAddressWithTheValue» : Alg :=
+  { id := n%"TheHostAddressWithTheValue",
+    clause := n%"towebassemblyvalue",
+    params := [{ name := n%"map" }, { name := n%"v" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"hostaddr" (.call n%"PairsOf" [.var n%"map"])
+          [
+            .lets 0x01 [n%"hostaddr", n%"value"] (.var n%"hostaddr"),
+            .if_ 0x0101 (.is (.var n%"value") (.var n%"v")) [.return_ 0x010100 (.var n%"hostaddr")]
+              []],
+        .return_ 0x02 (.lit (.enum n%"none"))] }
 
 def «KeepTheIndexOfTheHostFunction» : Alg :=
   { id := n%"KeepTheIndexOfTheHostFunction",
@@ -209,15 +229,17 @@ def «WebAssembly.instantiateAModuleObject» : Alg :=
     params := [
       { name := n%"thisObject" },
       { name := n%"moduleObject" },
-      { name := n%"importObject", mode := .optional }],
+      { name := n%"importObject", mode := .optional },
+      { name := n%"options", mode := .optional }],
     returns := .either [.completion .normal .any, .completion .throw_ .any],
     completion := true,
     quantities := true,
     body := .steps
       [
         .return_ 0x01
-          (.call n%"AsynchronouslyInstantiateAWebAssemblyModule"
-            [.var n%"moduleObject", .var n%"importObject"])] }
+          (.returnIfAbrupt
+            (.call n%"AsynchronouslyInstantiateAWebAssemblyModule"
+              [.var n%"moduleObject", .var n%"importObject"]))] }
 
 def «get Instance.exports» : Alg :=
   { id := n%"get Instance.exports",

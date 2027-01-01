@@ -1,3 +1,4 @@
+import EcmaParse.Es2026.AnnexB.Next.Later.Parser
 import Run.Interfaces
 
 /-!
@@ -103,11 +104,18 @@ def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%
 /-- What a program of a page has in the place of the texts' own. -/
 def inThePlaceOfTheTexts : List Alg := [fetch, spinTheEventLoop]
 
+/-- HTML is written for ES2026, whose operation ModuleRequestsEqual has another name in Deferred Imports Evaluation (`docs/spec-issues/another-name-for-module-requests-equal.md`). -/
+def moduleRequestsEqual : Alg := operation n%"ModuleRequestsEqual" [n%"left", n%"right"] [.return_ 1 (.call n%"ModuleRequestsKeyEqual" [var n%"left", var n%"right"])]
+
 /-- What it has besides: the steps above, and what of its host nobody else names. -/
-def besideTheTexts : List Alg := [printAll, takeTheAnswer, openAPage, theTreeOfThePage, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]]
+def besideTheTexts : List Alg := [printAll, takeTheAnswer, openAPage, theTreeOfThePage, moduleRequestsEqual, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]]
+
+/-- The language of a page: ES2026 with the texts that came after it, as browsers have it. WebAssembly's modules in a graph are written for it: they ask for the source of a module (Source Phase Imports) and for a namespace by its phase
+(Deferred Imports Evaluation). -/
+def language : Program := Ecma.Gen.Es2026.AnnexB.Next.Later.program
 
 /-- The programs of the texts for a page. -/
-def webs : List Program := Interfaces.webs.map fun p => { p with members := .leaf, algs := .ofEntries (p.algs.toList.filter fun (id, _) => !inThePlaceOfTheTexts.any (·.id == id)) }
+def webs : List Program := (Interfaces.websFor language).map fun p => { p with members := .leaf, algs := .ofEntries (p.algs.toList.filter fun (id, _) => !inThePlaceOfTheTexts.any (·.id == id)) }
 
 /-- The shell of a window with the steps of a page, or the name of a stand-in that two of them have. -/
 def shell : Except String Program := do
@@ -119,10 +127,10 @@ def shell : Except String Program := do
 
 /-- The program of a page. -/
 def ready : Except String Ready := do
-  match Program.link (Ecma.Gen.Es2026.AnnexB.program :: (← shell) :: webs) with
+  match Program.link (language :: (← shell) :: webs) with
   | .error (.definedTwice n) => .error s!"{Name.toString n} is defined twice"
   | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"
-  | .ok p => .ok { program := lower p EcmaParse.Es2026.AnnexB.edition.ops, source := ← sourceOf p.algs }
+  | .ok p => .ok { program := lower p EcmaParse.Es2026.AnnexB.Next.Later.edition.ops, source := ← sourceOf p.algs }
 
 /-! ## Running one -/
 

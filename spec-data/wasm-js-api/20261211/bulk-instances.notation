@@ -6,4 +6,4 @@ clause dom-instance-instance-moduleobject-importobject: The `Instance`(_moduleOb
     let module = moduleObject.[[Module]]
     let imports = ? ReadTheImports(module, importObject, builtinSetNames, importedStringModule)
     let instance = ? InstantiateTheCoreOfAWebAssemblyModule(module, imports)
-    perform InitializeAnInstanceObject(thisObject, module, instance)
+    perform ? InitializeAnInstanceObject(thisObject, module, instance)

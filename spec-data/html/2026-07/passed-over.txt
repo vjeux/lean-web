@@ -36,6 +36,10 @@ TransparentBlack: a pixel is the List of its red, green, blue and alpha here, wh
   set bitmap = TransparentBlackOutside(bitmap, area)
   set thisObject.[[bitmap]] = NewBlankBitmapLike(thisObject)
   set thisObject.[[bitmap]] = TheBitmapOfANewObject($a, $b)
+InParallel: these words assert that no steps in parallel call the algorithm, and start none
+  assert "there is a surrounding agent. I.e., this algorithm is not called while in parallel"
+InParallel: the steps of a timer wait for its time, so the host starts them as a timer (`StartATimer`)
+  perform StartATimer(orderingIdentifier, milliseconds, closure())
 DequeueFrom: the microtask queue is the host's (`lean/Web/State.lean`), and so is what takes from it
   DequeueAMicrotask()
 EnqueueIn: the microtask queue is the host's, and so is what puts something there

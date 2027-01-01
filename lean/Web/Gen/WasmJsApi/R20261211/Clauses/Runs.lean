@@ -132,6 +132,53 @@ def «module_instantiate» : Alg :=
           [.return_ 0x0400 (.list [.var n%"store", .lit (.enum n%"error")])] [],
         .return_ 0x05 (.list [.var n%"store", .call n%"ItemAt" [.var n%"begun", .lit (.math 0 1)]])] }
 
+def «TheNumberInADescriptor» : Alg :=
+  { id := n%"TheNumberInADescriptor",
+    clause := n%"addressvaluetou64",
+    params := [{ name := n%"v" }, { name := n%"descriptor" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"conversion of MemoryDescriptor.initial" (.prim .activeFunction []),
+        .if_ 0x01
+          (.is (.call n%"Exists" [.var n%"descriptor", .lit (.string u%"address")])
+            (.lit (.bool true)))
+          [
+            .let_ 0x0100 n%"addrtype"
+              (.call n%"ToValueType"
+                [.call n%"ItemAt" [.var n%"descriptor", .lit (.string u%"address")]])]
+          [.let_ 0x0100 n%"addrtype" (.lit (.enum n%"i32"))],
+        .return_ 0x02
+          (.returnIfAbrupt (.call n%"AddressValueToU64" [.var n%"v", .var n%"addrtype"]))] }
+
+def «TheMembersOfTheDescriptorOfATable» : Alg :=
+  { id := n%"TheMembersOfTheDescriptorOfATable",
+    clause := n%"dom-table-table",
+    params := [{ name := n%"members" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"order of TableDescriptor" (.prim .activeFunction []),
+        .let_ 0x01 n%"result" (.list []),
+        .forEach 0x02 n%"member" (.var n%"members")
+          [
+            .if_ 0x02
+              (.not (.is (.field (.var n%"member") n%"identifier") (.lit (.string u%"element"))))
+              [.continue_ 0x02] [],
+            .act 0x0201 .append [.var n%"member", .var n%"result"]],
+        .forEach 0x03 n%"member" (.call n%"InLexicographicalOrder" [.var n%"members"])
+          [
+            .if_ 0x03
+              (.not
+                (.not (.is (.field (.var n%"member") n%"identifier") (.lit (.string u%"element")))))
+              [.continue_ 0x03] [],
+            .act 0x0301 .append [.var n%"member", .var n%"result"]],
+        .return_ 0x04 (.var n%"result")] }
+
 def «ANewNativeErrorConstructor» : Alg :=
   { id := n%"ANewNativeErrorConstructor",
     clause := n%"error-objects",
@@ -159,8 +206,7 @@ def «ANewNativeErrorConstructor» : Alg :=
             .set 0x0600 (.field (.field (.var n%"realm") n%"Intrinsics") n%"SuspendError.prototype")
               (.var n%"prototype")] [],
         .let_ 0x07 n%"steps"
-          (.closure false [{ name := n%"message" }, { name := n%"options", mode := .optional }]
-            [n%"name"]
+          (.closure false [{ name := n%"message" }, { name := n%"options" }] [n%"name"]
             [
               .if_ 0x0701 (.is .newTarget (.lit .undefined))
                 [.let_ 0x070100 n%"newTarget" (.prim .activeFunction [])]

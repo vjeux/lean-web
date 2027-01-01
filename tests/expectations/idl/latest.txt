@@ -1010,14 +1010,6 @@ skip: unsupported: CSSRule, which it inherits from
 skip: unsupported: CSSStyleDeclaration, which it inherits from
   window/CSSFontFaceDescriptors
 
-skip: unsupported: InParallel
-  expressions/streams/81
-  expressions/streams/82
-  expressions/streams/86
-  expressions/streams/87
-  expressions/streams/88
-  expressions/streams/89
-
 skip: unsupported: PerformanceEntry, which it inherits from
   window/VisibilityStateEntry
 

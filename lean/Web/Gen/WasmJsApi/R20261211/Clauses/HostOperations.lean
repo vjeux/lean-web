@@ -34,6 +34,13 @@ def «TheMemoryIdentifiedWithTheDataBlock» : Alg :=
     quantities := true,
     body := .hostDefined }
 
+def «ShowTheMemory» : Alg :=
+  { id := n%"ShowTheMemory",
+    clause := n%"identified-with",
+    params := [{ name := n%"memaddr" }],
+    quantities := true,
+    body := .hostDefined }
+
 def «TheLengthBlockOfTheMemory» : Alg :=
   { id := n%"TheLengthBlockOfTheMemory",
     clause := n%"create-a-resizable-memory-buffer",

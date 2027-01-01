@@ -21,12 +21,14 @@ inductive Way where
   | queue (source : Name)
   /-- the running code starts steps in parallel that do, and that queue the tasks `more` after it on the same queue -/
   | parallel (source : Name) (more : List Nat := [])
+  /-- the same, where only the steps know the queue -/
+  | anywhere (source : Name) (more : List Nat := [])
   /-- the running code sets a timer of so many milliseconds -/
   | timer (milliseconds : Nat)
 
 /-- The queue that the task goes to. -/
 def Way.source : Way → Name
-  | .queue source | .parallel source _ => source
+  | .queue source | .parallel source _ | .anywhere source _ => source
   | .timer _ => n%"timer task source"
 
 /-- What a task does: it makes another one. A task is a number. -/
@@ -74,7 +76,7 @@ def byTheText (p : Program) : (fuel : Nat) → (now queues : List Act) → (para
     let next := match now with
       | a :: now => match a.way with
         | .queue _ => byTheText p fuel now (queues ++ [a]) parallel done
-        | .parallel _ more => byTheText p fuel now queues (parallel ++ [a :: more.map fun task => ⟨.queue a.way.source, task⟩]) done
+        | .parallel _ more | .anywhere _ more => byTheText p fuel now queues (parallel ++ [a :: more.map fun task => ⟨.queue a.way.source, task⟩]) done
         | .timer _ => byTheText p fuel now queues (parallel ++ [[a]]) done
       | [] => match queues, parallel with
         | [], [] => [done]
@@ -132,6 +134,11 @@ def perform : List Act → M.Store → State M → Option (M.Store × State M)
       | .parallel source more =>
         let (steps, σ) := newSteps (a.task :: more) σ
         after (inParallel source steps) σ s
+      | .anywhere source more =>
+        -- The steps are a List that begins with the queue.
+        let (tasks, σ) := newSteps (a.task :: more) σ
+        let (steps, σ) := newList [.enum source, tasks] σ
+        after (runInParallel steps) σ s
       | .timer n => after (startATimer (M.strLit u%"setTimeout/setInterval") n task) σ s
     perform acts σ s
 
@@ -153,6 +160,9 @@ def queueAll (steps : Value M) (σ : M.Store) (s : State M) : Option (M.Store ×
   | .steps source, .list r => (M.elems σ r).foldlM (init := (σ, s)) fun (σ, s) task =>
       (after (appendToTaskQueue source task) σ s).map (·.2)
   | .steps source, task => (after (appendToTaskQueue source task) σ s).map (·.2)
+  | .anywhere _, .list r => match M.elems σ r with
+    | [.enum source, .list tasks] => (M.elems σ tasks).foldlM (init := (σ, s)) fun (σ, s) task => (after (appendToTaskQueue source task) σ s).map (·.2)
+    | _ => none
   | _, _ => none
 
 /-- The event loop after a choice: the steps in parallel queue their task, if there are any, and the first task is taken. When
@@ -165,7 +175,7 @@ def turn (p : Program) (ch : Choice) (σ : M.Store) (s : State M) : Option (List
     | .userEvent ev => newTask (((p.user.find? fun parts => event parts = ev).getD []).headD 999) σ
     | _ => (work, σ)
   let (σ, s) ← match s.turn with
-    | .steps .. => queueAll work σ s
+    | .steps .. | .anywhere _ => queueAll work σ s
     | _ => some (σ, s)
   let (.enum source, σ, s) ← after theChosenTaskQueue σ s | none
   let (task, σ, s) ← after (takeTheFirstRunnableTask source) σ s
@@ -218,6 +228,18 @@ def withSeveral : List Program :=
 /-- spec 020 FR5, spec 014 FR3: tasks that the same steps queue run in the orders of the text: 548 programs. -/
 def orders_of_several_are_the_texts : Bool := withSeveral.length = 548 && (differences withSeveral).isEmpty
 #guard orders_of_several_are_the_texts
+
+/-- The same where only the steps know the queue, one or several of them, beside tasks that the page makes before or after they start, and steps of the other kind. -/
+def withUnknownQueues : List Program :=
+  let net := n%"networking task source"
+  let dom := n%"DOM manipulation task source"
+  programs { acts := #[[]] } [.queue net, .queue dom, .anywhere net, .parallel net] 3 ++
+    programs { acts := #[[⟨.anywhere net [2], 1⟩], [], []] } [.queue net, .anywhere dom, .timer 0] 2 ++
+      programs { acts := #[[⟨.queue net, 3⟩], [], [], [⟨.anywhere net [2], 1⟩]] } [.queue net, .anywhere net] 1
+
+/-- spec 020 FR5, spec 014 FR3: steps in parallel whose source nobody knows before they queue their task run in the orders of the text, too: 500 programs. -/
+def orders_of_unknown_queues_are_the_texts : Bool := withUnknownQueues.length = 500 && (differences withUnknownQueues).isEmpty
+#guard orders_of_unknown_queues_are_the_texts
 
 /-- Three timers or tasks of another queue. -/
 def withTimers : List Program :=

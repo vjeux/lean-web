@@ -18,6 +18,31 @@ inputs = ["wasm"]
 runner = "lean-web-wasm"
 inputs = ["wasm", "wasm-extended-name-section"]
 
+# The JavaScript API, by the files of the specification's repository, which are written for the harness of web-platform-tests. A file is a case. A landing runs those that take seconds. `js-string/constants` takes 1,810 s.
+[package.metadata.suites.js-api]
+runner = "lean-web-idl"
+inputs = ["wasm", "wpt"]
+landing = ["exception", "gc", "global", "interface", "legacy-exceptions", "memory", "module", "prototypes", "table", "tag"]
+seconds = 3000
+megabytes = 4096
+together = 2500
+
+# JavaScript Promise Integration, by the one file that its proposal has.
+[package.metadata.suites.js-promise-integration]
+runner = "lean-web-idl"
+inputs = ["wasm-js-promise-integration", "wpt"]
+seconds = 600
+megabytes = 4096
+together = 2500
+
+# WebAssembly modules as ECMAScript modules, by the files of the proposal: each test is the script of a page whose server has the others.
+[package.metadata.suites.esm-integration]
+runner = "lean-web-page"
+inputs = ["wasm-esm-integration", "wpt"]
+seconds = 300
+megabytes = 4096
+together = 2500
+
 # The legacy instructions for exceptions.
 [package.metadata.suites.legacy]
 runner = "lean-web-wasm"

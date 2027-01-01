@@ -13,3 +13,6 @@ WritableStreamAbort: the words tell where the value of a field comes from: that 
   Boolean
   PromiseCapability Record
   anything
+
+InParallel: “but not really”, as the sentence says: what the pipe does is a reaction to promises
+  let pipe = Record { [[reader]]: $a, [[writer]]: $b, [[unwritten]]: « », [[last write]]: null, [[has read]]: false } and then

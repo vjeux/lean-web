@@ -41,6 +41,21 @@ def Features.has (f : Features) : Proposal → Bool
 /-- All of them. -/
 def Features.all : Features := ⟨true, true, true, true⟩
 
+/-- A proposal in one word, as the suites and the programs that run them name it. -/
+def Proposal.word : Proposal → String
+  | .threads => "threads"
+  | .legacyExceptions => "legacy-exceptions"
+  | .wideArithmetic => "wide-arithmetic"
+  | .compactImports => "compact-imports"
+
+/-- The proposals with these words, a space between two of them; none when a word is that of no proposal. -/
+def Features.ofWords? (words : String) : Option Features := ((words.splitOn " ").filter (!·.isEmpty)).foldlM (init := {}) fun f word =>
+  if word = Proposal.threads.word then some { f with threads := true }
+  else if word = Proposal.legacyExceptions.word then some { f with legacyExceptions := true }
+  else if word = Proposal.wideArithmetic.word then some { f with wideArithmetic := true }
+  else if word = Proposal.compactImports.word then some { f with compactImports := true }
+  else none
+
 /-! ## Instructions anywhere in a module -/
 
 /-- The proposal that an instruction is of. Release 3.0 has all others. -/

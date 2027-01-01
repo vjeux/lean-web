@@ -41,6 +41,9 @@ structure Assembly (M : Model) where
   made : Nat := 0
   /-- The Data Block that is identified with a memory. That of a shared memory is a Shared Data Block, which stays the same for as long as the memory is there. -/
   blocks : List (Wasm.MemAddr × Ref) := []
+  /-- The memories whose Data Block a program can look into, for it has got a buffer over one. The bytes of the others are copied for nobody: every element of their blocks is a word, and whoever reads one stops, so that no
+  run goes on with bytes that are not the memory's. -/
+  shown : List Wasm.MemAddr := []
   /-- The Shared Data Block with the length of a shared memory, for one that has a growable buffer. -/
   lengths : List (Wasm.MemAddr × Ref) := []
   /-- Why the last instantiation or call failed. -/

@@ -9,6 +9,8 @@ ANetworkError: the words ask whether a response is one, or say what else happens
   let exchange = MakeAnHTTPRequest($a, $b, 0x10000) and then
 CurrentURL: each case asks for the URL's scheme
   in parts
+InParallel: several connections are tried at once and the first one is taken, which `TheFirstConnectionOfSeveral` does
+  let $i = TheFirstConnectionOfSeveral($e, steps(given host: return CreateAConnection($a, OriginOfURL($b), $c, $d, host, $f, $g, $h)))
 Fetch: the word “suspend” stands in the paragraph that defines “fetch” too, and an operation of ours does what it asks for
   if ByteSequenceLength($a) < LowerLimitOfTheBuffer() and IsSuspended(fetchParams) is true then perform ResumeTheFetch(fetchParams)
   if ByteSequenceLength($a) > UpperLimitOfTheBuffer() then perform SuspendTheFetch(fetchParams)

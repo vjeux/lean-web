@@ -35,8 +35,9 @@ def «new Instance» : Alg :=
           (.returnIfAbrupt
             (.call n%"InstantiateTheCoreOfAWebAssemblyModule" [.var n%"module", .var n%"imports"])),
         .perform 0x06
-          (.call n%"InitializeAnInstanceObject"
-            [.var n%"thisObject", .var n%"module", .var n%"instance"]),
+          (.returnIfAbrupt
+            (.call n%"InitializeAnInstanceObject"
+              [.var n%"thisObject", .var n%"module", .var n%"instance"])),
         .return_ 0x07 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.WasmJsApi.R20261211

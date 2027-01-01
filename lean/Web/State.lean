@@ -70,15 +70,20 @@ structure Parallel (M : Model) extends Work M where
   id      : Nat
   /-- how many pieces of work there were when the steps started; 0 for the user, who acts at any time, whatever the page does -/
   since   : Nat
-  /-- the task source that they queue their task on -/
+  /-- the task source that they queue their task on, or `anySource` where only the steps know it -/
   source  : Name
   waiting : Waiting
+
+/-- The source of steps that say only when they queue their task on which source it goes. No task has it. -/
+def anySource : Name := n%"any task source"
 
 /-- What the event loop is about to do. -/
 inductive Turn where
   | nothing
   /-- steps that were in parallel run now, and have not queued their task on this source yet -/
   | steps (source : Name)
+  /-- the same, where nobody knows the source yet: they started when there were `since` pieces of work -/
+  | anywhere (since : Nat)
   /-- the first task of this source goes next -/
   | task (source : Name)
   /-- the same, and the steps that queued it still run: they may queue more. `last` is the number of the last such task. -/

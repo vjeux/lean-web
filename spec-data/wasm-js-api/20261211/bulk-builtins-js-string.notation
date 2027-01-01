@@ -46,7 +46,7 @@ clause js-string-cast: When this builtin is invoked with parameter _v_, the foll
 
 clause js-string-test: When this builtin is invoked with parameter _v_, the following steps must be run:
 
-  operation JSStringTest(v)
+  operation JSStringTest(v): normal | throw
     if v is not a String then
       return +0𝔽
     return 1𝔽
@@ -90,7 +90,7 @@ clause js-string-intoCharCodeArray: When this builtin is invoked with parameters
 
 clause js-string-fromCharCode: When this builtin is invoked with parameter _v_, the following steps must be run:
 
-  operation JSStringFromCharCode(v)
+  operation JSStringFromCharCode(v): normal | throw
     let charCode = #toMath(! ToUint32(v))
     return FromCharCode(#toNumber(charCode))
 

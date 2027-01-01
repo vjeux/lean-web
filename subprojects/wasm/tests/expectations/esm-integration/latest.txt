@@ -1,0 +1,30 @@
+# wasm/esm-integration with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance wasm/esm-integration --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run exports.tentative
+run global-exports-live-bindings.tentative
+run global-exports.tentative
+run js-wasm-cycle.tentative
+run mutable-global-sharing.tentative
+run namespace-import.tentative
+run namespace-instance.tentative
+run reserved-import-names.tentative
+run resolve-export.tentative
+run source-phase-string-builtins.tentative
+run source-phase-string-constants.tentative
+run source-phase.tentative
+run string-builtins.tentative
+run string-constants.tentative
+run v128-tdz.tentative
+run wasm-import-wasm-export.tentative

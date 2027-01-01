@@ -76,6 +76,17 @@ helper dfn-get-buffer-source-copy: “For _i_ in the range _offset_ to _offset_ 
       #append(#toMath(GetValueFromBuffer(buffer, i, ~uint8~, true, ~unordered~)), found)
     return ByteSequenceOf(found)
 
+helper dfn-get-buffer-source-copy: how many bytes a view or a buffer has now. The [[ByteLength]] of a view that follows its buffer is ~auto~, and a buffer that grows has no [[ArrayBufferByteLength]] (ECMA-262 §10.4.5.11, §25.1.3.2, §25.3.1.3). What is detached or out of bounds has none
+
+  operation TheNumberOfBytesOf(source)
+    if source has slot [[DataView]] then
+      let viewRecord = MakeDataViewWithBufferWitnessRecord(source, ~seq-cst~)
+      if IsViewOutOfBounds(viewRecord) is true then return 0 else return GetViewByteLength(viewRecord)
+    if source has slot [[ViewedArrayBuffer]] then
+      let taRecord = MakeTypedArrayWithBufferWitnessRecord(source, ~seq-cst~)
+      if IsTypedArrayOutOfBounds(taRecord) is true then return 0 else return TypedArrayByteLength(taRecord)
+    if IsDetachedBuffer(source) is true then return 0 else return ArrayBufferByteLength(source, ~seq-cst~)
+
 # Order.
 
 helper legacy-platform-object-ownpropertykeys: “in ascending numerical order”

@@ -111,7 +111,7 @@ perform QueueAGlobalTask(TheTaskSourceWhenNoneIsProvided(), #currentRealm().[[Gl
   Queue a task to perform the following steps: Note: Implementation-specific work may be performed here.
 if #threw(e) then perform Reject(promise, e); return ~unused~
   If this throws an exception, catch it, reject _promise_ with the exception, and terminate these substeps.
-let innerPromise = AsynchronouslyInstantiateAWebAssemblyModule(module, importObject)
+let innerPromise = ? AsynchronouslyInstantiateAWebAssemblyModule(module, importObject)
   Instantiate the WebAssembly module _module_ importing _importObject_, and let _innerPromise_ be the result.
 if WasFulfilled(innerPromise) is true then let instance = ? ValueOfTheFulfilledPromise(innerPromise) and then
   If _innerPromise_ was fulfilled with value _instance_.
@@ -121,7 +121,7 @@ if WasRejected(innerPromise) is true then let reason = ReasonOfTheRejectedPromis
   If _innerPromise_ was rejected with reason _reason_:
 if WasRejected(promiseOfModule) is true then let reason = ReasonOfTheRejectedPromise(promiseOfModule) and then
   If _promiseOfModule_ was rejected with reason _reason_:
-return InstantiateAPromiseOfAModule(promiseOfModule, importObject)
+return ? InstantiateAPromiseOfAModule(promiseOfModule, importObject)
   Instantiate _promiseOfModule_ with imports _importObject_ and return the result.
 for each tuple (name, type) in module_exports(module)
   For each (_name_, _type_) of module_exports(_module_),
@@ -387,7 +387,7 @@ else if objectkind is "struct" then
   Else if _objectkind_ is *"struct"*,
 let r = « ~ref.struct~, objectaddr »
   Let _r_ be ref.struct _objectaddr_.
-if some hostaddr in MapKeys(map) satisfies (map[hostaddr] is v) then
+if TheHostAddressWithTheValue(map, v) is not ~none~ then let hostaddr = TheHostAddressWithTheValue(map, v) and then
   If a host address _hostaddr_ exists such that _map_[_hostaddr_] is the same as _v_,
 let r = « ~ref.host~, hostaddr »
   Let _r_ be ref.host _hostaddr_.

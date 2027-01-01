@@ -69,9 +69,19 @@ helper towebassemblyvalue: “the smallest host address such that _map_[_hostadd
 
   operation TheSmallestHostAddressWithoutAValue(map)
     let hostaddr = 0
+    note "The addresses come into the map in their order, so this goes through it once. Behind it nothing is left to do but for a map in another order."
+    for each key in MapKeys(map)
+      if key is hostaddr then set hostaddr = hostaddr + 1
     while MapHas(map, hostaddr) is true
       set hostaddr = hostaddr + 1
     return hostaddr
+
+helper towebassemblyvalue: “a host address _hostaddr_ exists such that _map_[_hostaddr_] is the same as _v_”: it, or ~none~
+
+  operation TheHostAddressWithTheValue(map, v)
+    for each (hostaddr, value) in map
+      if value is v then return hostaddr
+    return ~none~
 
 helper read-the-imports: “This value _index_ is known as the index of the host function _funcaddr_.”
 
@@ -100,10 +110,10 @@ prose exported-gc-object: A WebAssembly struct or array is made available in Jav
     return false
 
 prose dom-webassembly-instantiate-moduleobject-importobject: The `instantiate`(_moduleObject_, _importObject_) method, when invoked, performs the following steps:
-  ignores thisObject: the namespace, which the steps do not name
+  ignores thisObject, options: the namespace, which the steps do not name; and a third argument, which the text does not declare and which no engine refuses or reads (`wasm-js-options-beside-a-module`)
 
-  operation WebAssembly.instantiateAModuleObject(thisObject, moduleObject, optional importObject)
-    return AsynchronouslyInstantiateAWebAssemblyModule(moduleObject, importObject)
+  operation WebAssembly.instantiateAModuleObject(thisObject, moduleObject, optional importObject, optional options)
+    return ? AsynchronouslyInstantiateAWebAssemblyModule(moduleObject, importObject)
 
 prose dom-instance-exports: The getter of the `exports` attribute of `Instance` returns this.[[Exports]].
 

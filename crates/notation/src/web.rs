@@ -4776,8 +4776,9 @@ mod tests {
         let differences = std::fs::read_to_string(root.join("DIFFERENCES.md")).expect("the page reads");
         for web in &library.webs {
             let corrections = web.corrections().expect("they read");
-            for correction in &corrections {
-                let page = format!("docs/spec-issues/{}.md", correction.name);
+            let of_the_idl = declared::pages_of_corrected_idl(web).expect("they read");
+            for name in corrections.iter().map(|correction| &correction.name).chain(&of_the_idl) {
+                let page = format!("docs/spec-issues/{name}.md");
                 assert!(root.join(&page).is_file(), "no page {page}");
                 assert!(differences.contains(&page), "no entry in DIFFERENCES.md for {page}");
             }

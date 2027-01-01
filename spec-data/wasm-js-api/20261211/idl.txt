@@ -17,7 +17,7 @@ namespace WebAssembly {
         [AllowResizable] AllowSharedBufferSource bytes, optional object importObject, optional WebAssemblyCompileOptions options = {});
 
     Promise<Instance> instantiate(
-        Module moduleObject, optional object importObject);
+        Module moduleObject, optional object importObject, optional any options);
 
     readonly attribute Tag JSTag;
 };

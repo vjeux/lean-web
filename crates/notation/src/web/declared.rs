@@ -16,6 +16,58 @@ pub const MEMBERS: &str = "members.txt";
 /// What proposals add to the IDL of a text, by hand (`more-idl.txt`).
 pub const MORE: &str = "more-idl.txt";
 
+/// The definitions of a text's IDL that are wrong, by hand: under a line `correction <page>`, where `docs/spec-issues/<page>.md` says what is wrong, the definition as `idl.txt` has it, a line `becomes`, and the one
+/// that stands in its place.
+pub const CORRECTED: &str = "corrections-idl.txt";
+
+/// A definition of a text's IDL, and the one that stands in its place.
+struct CorrectedIdl {
+    page: String,
+    before: String,
+    after: String,
+}
+
+fn corrected_in(text: &str) -> Result<Vec<CorrectedIdl>> {
+    let without_notes: Vec<&str> = text.lines().filter(|line| !line.starts_with('#')).collect();
+    let mut parts = Vec::new();
+    for part in format!("\n{}", without_notes.join("\n")).split("\ncorrection ").skip(1) {
+        let (page, rest) = part.split_once('\n').unwrap_or((part, ""));
+        let (before, after) =
+            rest.split_once("\nbecomes\n").with_context(|| format!("{page} has no line `becomes`"))?;
+        let one = |text: &str| -> Result<String> {
+            let [ref one] = definitions(text)[..] else { bail!("{page} is not about one definition") };
+            Ok(tidy(one))
+        };
+        parts.push(CorrectedIdl { page: page.to_string(), before: one(before)?, after: one(after)? });
+    }
+    ensure!(!parts.is_empty(), "no correction is in it");
+    Ok(parts)
+}
+
+fn corrected_of(web: &Web) -> Result<Vec<CorrectedIdl>> {
+    let path = web.data.join(CORRECTED);
+    if !path.is_file() {
+        return Ok(vec![]);
+    }
+    corrected_in(&edition::read(&path)?).with_context(|| format!("in {}", path.display()))
+}
+
+/// The pages that say why the IDL of a text is corrected.
+#[cfg(test)]
+pub fn pages_of_corrected_idl(web: &Web) -> Result<Vec<String>> {
+    Ok(corrected_of(web)?.into_iter().map(|one| one.page).collect())
+}
+
+/// Some IDL with the definitions that stand in the place of others. One that isn't there is an error, for the text has been repaired then.
+fn with_corrections(idl: &str, all: &[CorrectedIdl]) -> Result<String> {
+    let mut own = in_definitions(idl);
+    for one in all {
+        let place = own.iter_mut().find(|own| **own == one.before);
+        *place.with_context(|| format!("{}: the IDL has no `{}`", one.page, one.before))? = one.after.clone();
+    }
+    Ok(own.join("\n\n") + "\n")
+}
+
 /// What a document of another input adds to the IDL of a text.
 struct More {
     input: String,
@@ -189,13 +241,17 @@ fn words_of(definition: &str) -> String {
     words.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// The IDL of a text's page, and what of it is none. One in the syntax of its time is written in that of today, and only what has steps and what nobody declares otherwise. Behind it stands what proposals
-/// add, which `more-idl.txt` says; what the file says of a document and is not so, or does not say, is an error.
+/// The IDL of a text's page, and what of it is none. One in the syntax of its time is written in that of today, and only what has steps and what nobody declares otherwise. What is wrong in it is
+/// corrected (`corrections-idl.txt`). Behind it stands what proposals add, which `more-idl.txt` says; what the file says of a document and is not so, or does not say, is an error.
 pub fn idl_of(library: &Library, web: &Web) -> Result<(String, Vec<String>)> {
     let (mut out, wrong) = match idl_of_its_time(library, &web.name)? {
         Some(old) => (old.written().with_context(|| format!("the old IDL of {}", web.name))?, vec![]),
         None => idl_in(&web.standard()?.idl()),
     };
+    let corrected = corrected_of(web)?;
+    if !corrected.is_empty() {
+        out = with_corrections(&out, &corrected).with_context(|| format!("the IDL of {}", web.name))?;
+    }
     let all = more_of(web)?;
     if all.is_empty() {
         return Ok((out, wrong));
@@ -961,5 +1017,26 @@ mod tests {
         let mut slots = BTreeSet::new();
         slots_that_are_set("initial A", 0, &all, &mut BTreeSet::new(), &mut slots);
         assert_eq!(slots.into_iter().collect::<Vec<_>>(), ["path", "style"]);
+    }
+
+    /// spec 010 FR7, spec 020 FR2: a correction of the IDL names its page, and takes the place of one definition that the text has.
+    #[test]
+    fn corrections_of_the_idl_are_about_what_is_there() {
+        let all = corrected_in(
+            "# Why.\n\ncorrection a-page\nenum E { \"b\" };\nbecomes\nenum E { \"b\", \"none\" };\n",
+        )
+        .unwrap();
+        assert_eq!(all[0].page, "a-page");
+        let (idl, other) =
+            ("interface A {\n\n  attribute E e;\n};\n\nenum E { \"b\" };\n", "enum E { \"c\" };\n");
+        let corrected = with_corrections(idl, &all).unwrap();
+        assert_eq!(corrected, "interface A {\n\n  attribute E e;\n};\n\nenum E { \"b\", \"none\" };\n");
+        assert!(
+            format!("{:#}", with_corrections(other, &all).unwrap_err())
+                .starts_with("a-page: the IDL has no ")
+        );
+        for wrong in ["", "correction a\nenum E { \"b\" };\n", "correction a\nbecomes\nenum E { \"b\" };\n"] {
+            assert!(corrected_in(wrong).is_err(), "{wrong}");
+        }
     }
 }

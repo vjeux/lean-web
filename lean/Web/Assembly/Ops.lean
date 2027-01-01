@@ -46,9 +46,13 @@ def bytesIn (σ : M.Store) (block : Ref) : ByteArray :=
 /-- Every byte as the value of an element. -/
 def elementsOf (bytes : ByteArray) : List (Value M) := bytes.data.toList.map fun b => nat b.toNat
 
+/-- As many elements that are no bytes, for a block that is not shown. -/
+def hidden (size : Nat) : List (Value M) := List.replicate size (.enum n%"a byte that only WebAssembly has")
+
 /-- The store with the bytes that the language has written since it had them. -/
-def withBytes (σ : M.Store) (a : Assembly M) : Assembly M := a.blocks.foldl (init := a) fun a (m, block) =>
-  { a with store := (Wasm.Embedding.mem_replace a.store m (bytesIn σ block)).getD a.store }
+def withBytes (σ : M.Store) (a : Assembly M) : Assembly M := a.blocks.foldl (init := a) fun a (m, block) => match a.shown.contains m with
+  | true => { a with store := (Wasm.Embedding.mem_replace a.store m (bytesIn σ block)).getD a.store }
+  | false => a
 
 /-- Whether a memory is shared. -/
 def isShared (a : Assembly M) (m : Nat) : Bool := ((Wasm.Embedding.mem_type a.store m).bind (·.share?)).isSome
@@ -76,7 +80,7 @@ def handBytes (σ : M.Store) (a : Assembly M) : Except Stop (M.Store × Assembly
   let (σ, a) ← a.blocks.foldrM (init := (σ, { a with blocks := [] })) fun (m, block) (σ, a) => do
     let bytes ← lacking (Wasm.Embedding.mem_bytes a.store m)
     let there := { a with blocks := (m, block) :: a.blocks }
-    if bytes.size = M.length σ block then return (M.setElems σ block (elementsOf bytes), there)
+    if bytes.size = M.length σ block then return (if a.shown.contains m then M.setElems σ block (elementsOf bytes) else σ, there)
     else if isShared a m then return (← extended σ block bytes, there)
     else return (σ, a)
   let σ ← a.lengths.foldlM (init := σ) fun σ (m, block) => return M.setElems σ block (elementsOf (lengthOf (← lacking (Wasm.Embedding.mem_bytes a.store m)).size))
@@ -89,10 +93,20 @@ def dataBlock (m : Nat) : AssemblyOp M := fun σ a => do
   | some block => .ok (.record block, σ, a)
   | none =>
     if bytes.size > Machine.Prim.blockCapacity then throw (.limit n%"Data Block size")
+    let a := if isShared a m then { a with shown := m :: a.shown } else a
     let (block, σ) := if isShared a m then newShared bytes σ else
       let (block, σ) := M.alloc σ n%"Data Block" []
-      (block, M.setElems σ block (elementsOf bytes))
+      (block, M.setElems σ block (if a.shown.contains m then elementsOf bytes else hidden bytes.size))
     .ok (.record block, σ, { a with blocks := (m, block) :: a.blocks })
+
+/-- `ShowTheMemory ( memaddr )`: a program gets a buffer over the memory's Data Block, and can look into it from now on, and into every other one that the memory has later. -/
+def showMemory (m : Nat) : AssemblyOp M := fun σ a => do
+  if a.shown.contains m then return (unused, σ, a)
+  let bytes ← lacking (Wasm.Embedding.mem_bytes a.store m)
+  let σ := match a.blocks.lookup m with
+    | some block => M.setElems σ block (elementsOf bytes)
+    | none => σ
+  return (unused, σ, { a with shown := m :: a.shown })
 
 /-- `TheLengthBlockOfTheMemory ( memaddr )`: what [[ArrayBufferByteLengthData]] is of every growable buffer over a shared memory. -/
 def lengthBlock (m : Nat) : AssemblyOp M := fun σ a => do
@@ -309,7 +323,7 @@ def of (x : Value M) (f : Nat → AssemblyOp M) : AssemblyOp M := fun σ a => do
 def oneArg (x : Value M) : List (Name × AssemblyOp M) :=
   [(n%"SetTheAssociatedStore", fun σ a => if isWord n%"associated store" x then .ok (unused, σ, a) else .error (.stuck 0 0 n%"no store")),
    (n%"module_decode", moduleDecode x), (n%"module_validate", of x moduleValidate), (n%"module_imports", of x moduleImports), (n%"module_exports", of x moduleExports),
-   (n%"CustomSectionsOf", customSections x), (n%"TheExpansionOf", expansion x), (n%"TheDataBlockIdentifiedWithTheMemory", of x dataBlock), (n%"TheLengthBlockOfTheMemory", of x lengthBlock),
+   (n%"CustomSectionsOf", customSections x), (n%"TheExpansionOf", expansion x), (n%"TheDataBlockIdentifiedWithTheMemory", of x dataBlock), (n%"ShowTheMemory", of x showMemory), (n%"TheLengthBlockOfTheMemory", of x lengthBlock),
    (n%"TheMemoryIdentifiedWithTheDataBlock", memoryOf x),
    (n%"IsAValidMemoryType", fun σ a => isOk (toMemType σ x) Wasm.Embedding.memtype_ok σ a),
    (n%"IsAValidTableType", fun σ a => isOk (toTableType σ a.types x) Wasm.Embedding.tabletype_ok σ a),

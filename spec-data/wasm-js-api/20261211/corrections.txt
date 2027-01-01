@@ -154,6 +154,13 @@ correction wasm-js-shared-memories
 
 correction wasm-js-shared-memories
   in dom-memory-toresizablebuffer Memory.toResizableBuffer
+  step 5
+    let buffer = thisObject.[[BufferObject]]
+  becomes
+    let buffer = TheBufferOfTheMemoryObject(thisObject)
+
+correction wasm-js-shared-memories
+  in dom-memory-toresizablebuffer Memory.toResizableBuffer
   step 10
     perform ! DetachArrayBuffer(buffer, "WebAssembly.Memory")
   becomes
@@ -165,3 +172,33 @@ correction wasm-js-shared-memories
     return thisObject.[[BufferObject]]
   becomes
     return TheBufferOfTheMemoryObject(thisObject)
+
+# What is read of a descriptor, and when (`TheNumberInADescriptor` of `runs.notation`).
+
+correction wasm-js-order-of-a-descriptor
+  in dom-memory-memory new Memory
+  step 2
+    let initial = ? AddressValueToU64(descriptor["initial"], addrtype)
+  becomes
+    let initial = descriptor["initial"]
+
+correction wasm-js-order-of-a-descriptor
+  in dom-memory-memory new Memory
+  step 3
+    if Exists(descriptor, "maximum") is true then let maximum = ? AddressValueToU64(descriptor["maximum"], addrtype) else let maximum = ~empty~
+  becomes
+    if Exists(descriptor, "maximum") is true then let maximum = descriptor["maximum"] else let maximum = ~empty~
+
+correction wasm-js-order-of-a-descriptor
+  in dom-table-table new Table
+  step 4
+    let initial = ? AddressValueToU64(descriptor["initial"], addrtype)
+  becomes
+    let initial = descriptor["initial"]
+
+correction wasm-js-order-of-a-descriptor
+  in dom-table-table new Table
+  step 5
+    if Exists(descriptor, "maximum") is true then let maximum = ? AddressValueToU64(descriptor["maximum"], addrtype) else let maximum = ~empty~
+  becomes
+    if Exists(descriptor, "maximum") is true then let maximum = descriptor["maximum"] else let maximum = ~empty~
