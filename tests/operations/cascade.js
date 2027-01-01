@@ -137,3 +137,14 @@ ask("a namespace without a name", `@namespace a; a|a { padding-left: 2px }`, BOT
 ask("a namespace with too much", `@namespace a ${SVG} b; a|a { padding-left: 2px }`, BOTH);
 ask("no namespace for a default one", `@namespace ""; a { padding-left: 2px }`, BOTH);
 ask("NAMESPACE", `@NAMESPACE a URL(${SVG}); a|a { padding-left: 2px }`, BOTH);
+
+// A page that changes between two questions: what an element inherits, which rules match, and where it stands (CSS Cascade 5, 4.4).
+const family = `<div id=p><p id=t><i id=c></i></p></div><div id=q></div>`;
+const turn = (name, css, property, ...steps) => test(name, () => changing(css, family, property, steps));
+turn("a class comes and goes", `.x { padding-left: 1px } .y { padding-left: 2px }`, "padding-left", ({ t }) => { t.className = "x"; }, ({ t }) => { t.className = "x y"; }, ({ t }) => { t.removeAttribute("class"); });
+turn("the style attribute changes", `p { padding-left: 1px }`, "padding-left", ({ t }) => { t.setAttribute("style", "padding-left: 3px"); }, ({ t }) => { t.setAttribute("style", ""); });
+turn("the parent's font changes", `#p { font-size: 10px } #p.x { font-size: 20px } #t { padding-left: 2em }`, "padding-left", ({ p }) => { p.className = "x"; }, ({ p }) => { p.className = ""; });
+turn("an inherited property changes", `.x { list-style-type: square }`, "list-style-type", ({ p }) => { p.className = "x"; }, ({ t }) => { t.setAttribute("style", "list-style-type: none"); });
+turn("a custom property changes", `#p { --x: 1px } #p.x { --x: 2px } #t { padding-left: var(--x) }`, "padding-left", ({ p }) => { p.className = "x"; }, ({ p }) => { p.setAttribute("style", "--x: 3px"); });
+turn("the element goes to another parent", `#p p { padding-left: 1px } #q p { padding-left: 2px }`, "padding-left", ({ t, q }) => { q.append(t); }, ({ t, p }) => { p.append(t); });
+turn("a sibling comes", `i + p { padding-left: 1px }`, "padding-left", ({ t, c }) => { t.before(c); }, ({ c }) => { c.remove(); });

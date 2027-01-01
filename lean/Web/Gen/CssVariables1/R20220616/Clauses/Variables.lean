@@ -267,7 +267,7 @@ def «TheComputedValueOfACustomProperty» : Alg :=
 
 def «the first animation-tainted properties of Element» : Alg :=
   { id := n%"the first animation-tainted properties of Element",
-    clause := n%"custom-property",
+    clause := n%"animation-tainted",
     quantities := true,
     body := .steps [.return_ 0x01 (.list [])] }
 
@@ -278,8 +278,26 @@ def «TheCustomPropertiesOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.not (.is (.field (.var n%"element") n%"custom properties") (.lit .null)))
-          [.return_ 0x0100 (.field (.var n%"element") n%"custom properties")] [],
+        .return_ 0x01
+          (.call n%"WhileNothingChanges"
+            [
+              .closure false [] [n%"element"]
+                [.return_ 0x0100 (.call n%"TheCustomPropertiesThen" [.var n%"element"])]])] }
+
+def «TheCustomPropertiesThen» : Alg :=
+  { id := n%"TheCustomPropertiesThen",
+    clause := n%"cycles",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.not
+            (.is (.field (.call n%"WhatIsKnownOf" [.var n%"element"]) n%"custom properties")
+              (.lit .null)))
+          [
+            .return_ 0x0100
+              (.field (.call n%"WhatIsKnownOf" [.var n%"element"]) n%"custom properties")] [],
         .let_ 0x02 n%"values" (.record n%"ordered map" [n%"entries"] [.list []]),
         .let_ 0x03 n%"rest" (.list []),
         .let_ 0x04 n%"own" (.call n%"TheCustomPropertiesDeclaredOn" [.var n%"element"]),
@@ -378,7 +396,8 @@ def «TheCustomPropertiesOf» : Alg :=
                                 (.lit (.bool true))))
                             [.act 0x00 .append [.var n%"name", .var n%"the name there are"]] []],
                       .return_ 0x00 (.var n%"the name there are")]) []))],
-        .set 0x09 (.field (.var n%"element") n%"custom properties") (.var n%"known"),
+        .set 0x09 (.field (.call n%"WhatIsKnownOf" [.var n%"element"]) n%"custom properties")
+          (.var n%"known"),
         .return_ 0x0A (.var n%"known")] }
 
 def «IsReady» : Alg :=

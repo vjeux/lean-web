@@ -11,7 +11,7 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheTextAfterSubstitution" «TheTextAfterSubstitution»
+  .node n%"SubstituteTheVariablesIn" «SubstituteTheVariablesIn»
     (.node n%"TheFallbackToLookAt" «TheFallbackToLookAt»
       (.node n%"SubstituteAVar" «SubstituteAVar»
         (.node n%"IsAVariable" «IsAVariable»
@@ -26,11 +26,12 @@ def algs : NameMap Alg :=
           (.node n%"SerializeACustomValue" «SerializeACustomValue» .leaf .leaf))
         (.node n%"WouldBeReadAsOneToken" «WouldBeReadAsOneToken»
           (.node n%"TheValueWithVariables" «TheValueWithVariables» .leaf .leaf)
-          (.node n%"SubstituteTheVariablesIn" «SubstituteTheVariablesIn» .leaf .leaf))))
+          (.node n%"TheCustomPropertiesThen" «TheCustomPropertiesThen» .leaf .leaf))))
     (.node n%"TheCustomPropertiesDeclaredFor" «TheCustomPropertiesDeclaredFor»
       (.node n%"TheLongestValueOfAVariable" «TheLongestValueOfAVariable»
         (.node n%"AreNeighborsInTheirSource" «AreNeighborsInTheirSource»
-          (.node n%"TheTextOfAComponentValue" «TheTextOfAComponentValue» .leaf .leaf)
+          (.node n%"TheTextOfAComponentValue" «TheTextOfAComponentValue»
+            (.node n%"TheTextAfterSubstitution" «TheTextAfterSubstitution» .leaf .leaf) .leaf)
           (.node n%"TheValueAfterSubstitution" «TheValueAfterSubstitution» .leaf .leaf))
         (.node n%"TheLonghandAfterSubstitution" «TheLonghandAfterSubstitution»
           (.node n%"ThePendingSubstitutionValue" «ThePendingSubstitutionValue» .leaf .leaf)
@@ -201,9 +202,6 @@ def tables : NameMap (List (Lit × Lit)) :=
 def members : NameMap (List Member) :=
   .node n%"Element"
     [
-      { name := n%"custom properties",
-        type := .either [.null, .record n%"custom properties"],
-        default := some .null },
       { name := n%"animation-tainted properties",
         type := .listOf .string,
         steps := some n%"the first animation-tainted properties of Element" }] .leaf .leaf

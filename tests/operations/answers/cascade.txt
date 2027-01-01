@@ -378,3 +378,17 @@
 = 0px*4
 [NAMESPACE]
 = 0px*2 2px 0px
+[a class comes and goes]
+= 0px 1px 2px 0px
+[the style attribute changes]
+= 1px 3px 1px
+[the parent's font changes]
+= 20px 40px 20px
+[an inherited property changes]
+= disc square none
+[a custom property changes]
+= 1px 2px 3px
+[the element goes to another parent]
+= 1px 2px 1px
+[a sibling comes]
+= 0px 1px 0px

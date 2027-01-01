@@ -83,7 +83,13 @@ def stand : List Alg := [
         (n%"context", .lit (.math 0 1)), (n%"attached", .lit (.bool false)), (n%"layer", .lit (.math 0 1)), (n%"specificity", .list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)]), (n%"hops", .lit .null), (n%"order", .lit (.math 0 1)),
         (n%"style sheet", .lit .null)], v n%"animations"])] [],
     .let_ 7 n%"element" (made n%"case" [(n%"sheets", v n%"sheets"), (n%"style", .call n%"DeclarationsOfARule" [.call n%"ParseABlocksContents" [v n%"style"]]), (n%"animated", v n%"animations")]),
-    .return_ 8 (.call n%"TheSpecifiedValueFor" [v n%"element", v n%"property"])]]
+    .return_ 8 (.call n%"TheSpecifiedValueFor" [v n%"element", v n%"property"])],
+  -- The computed value of an element, and the one that it has when its `style` attribute is another one.
+  alg n%"ComputedAgain" [n%"property", n%"first", n%"second"] [
+    .let_ 1 n%"element" (made n%"case" [(n%"sheets", .list []), (n%"style", .call n%"DeclarationsOfARule" [.call n%"ParseABlocksContents" [v n%"first"]]), (n%"animated", .list []), (n%"computed style", .lit .null), (n%"known", .lit .null)]),
+    .let_ 2 n%"before" (.call n%"TheComputedValueOf" [v n%"element", v n%"property"]),
+    .set 3 (.field (v n%"element") n%"style") (.call n%"DeclarationsOfARule" [.call n%"ParseABlocksContents" [v n%"second"]]),
+    .return_ 4 (.list [v n%"before", .call n%"TheComputedValueOf" [v n%"element", v n%"property"]])]]
 
 /-- The texts that say what the longhands of their shorthands have. -/
 def ofShorthands : List Notation.Program := [Web.Gen.AnimationTriggers1.R20261020.program, Web.Gen.CssAlign3.R20261008.program, Web.Gen.CssAnimations1.R20230302.program, Web.Gen.CssBackgrounds4.R20251125.program, Web.Gen.CssBorders.R20251216.program, Web.Gen.CssBreak4.R20181218.program, Web.Gen.CssFlexbox1.R20251014.program, Web.Gen.CssFonts4.R20261203.program, Web.Gen.CssGaps1.R20260624.program, Web.Gen.CssGrid2.R20250326.program, Web.Gen.CssInline3.R20241218.program, Web.Gen.CssLists3.R20201117.program, Web.Gen.CssMasking.R20210805.program, Web.Gen.CssOverflow4.R20230321.program, Web.Gen.CssText4.R20260814.program, Web.Gen.CssTransitions1.R20260108.program, Web.Gen.ScrollAnimations1.R20230606.program]
@@ -103,11 +109,11 @@ def programWith (stand : List Alg) : Machine.Program :=
 
 def program : Machine.Program := programWith stand
 
-/-- The value of a property for the element of a case, as a browser writes it. -/
-def computed (args : List String) : String :=
+/-- The value of a property for the element of a case, as a browser writes it, or what another algorithm of this page gives. -/
+def computed (args : List String) (alg : Name := n%"Computed") : String :=
   match createAgent program M 0 none M.empty with
   | (agent, σ) => match makeAll (args.map fun a => .s (.ofString a)) σ with
-    | (vs, σ) => match activate program n%"Computed" vs σ with
+    | (vs, σ) => match activate program alg vs σ with
       | .error why => s!"stops: {repr why}"
       | .ok (frame, σ) => match Machine.run 100000000 program (Web.environment M Web.RealsRun.answered).toOps ⟨[frame], [], agent, σ, ({} : Web.State M), 0⟩ [] with
         | .done v c _ => match show_ c.store 40 v with

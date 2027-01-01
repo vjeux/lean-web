@@ -29,4 +29,9 @@ def nothing_is_wrong : Bool := cases.all fun (question, expected) => computed qu
 
 #guard nothing_is_wrong
 
+/-- spec 022 FR5: “The computed value is the result of resolving the specified value” (5, §4.4), so the element has another one when its `style` attribute has changed, and nothing of the first question is left. -/
+def a_change_is_seen : Bool := computed ["list-style-type", "list-style-type: circle", "list-style-type: square"] n%"ComputedAgain" == "[\"circle\", \"square\"]"
+
+#guard a_change_is_seen
+
 end Web.CssCascade

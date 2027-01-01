@@ -67,28 +67,54 @@ helper initial-value: an initial value that the table doesn't have as a value, s
 prose computed-value: The computed value is the result of resolving the specified value as defined in the “Computed Value” line of the property definition table, generally absolutizing it in preparation for inheritance.
 
   operation TheComputedStyleOf(element)
-    if element.[[computed style]] is not null then return element.[[computed style]]
+    if element.[[computed style]] is an ordered map then return element.[[computed style]]
+    return WhileNothingChanges(steps(return AllComputedValuesOf(element)))
+
+helper computed-value: the computed values of all longhands, and of the custom properties that are declared for an element
+
+  operation AllComputedValuesOf(element)
     for each name in TheNamesOfAllProperties()
       if IsAShorthand(name) is false then perform TheComputedValueOf(element, name)
     for each name in TheCustomPropertiesDeclaredFor(element) do perform TheComputedValueOf(element, name)
-    set element.[[computed style]] = element.[[known computed values]]
-    return element.[[computed style]]
+    return WhatIsKnownOf(element).[[computed values]]
 
-helper computed-value: the computed value of one property, which an element keeps once it is known. Others are computed by it, such as those of a length in `em` by that of `font-size`
+helper computed-value: the computed value of one property. Others are computed by it, such as those of a length in `em` by that of `font-size`
 
   operation TheComputedValueOf(element, property)
-    if element.[[known computed values]] is null then set element.[[known computed values]] = ordered map { [[entries]]: « » }
-    let known = element.[[known computed values]]
+    if element.[[computed style]] is an ordered map and MapHas(element.[[computed style]], property) is true then return MapGet(element.[[computed style]], property)
+    return WhileNothingChanges(steps(return TheComputedValueThen(element, property)))
+
+helper computed-value: the same while a question is answered, for which it is computed once
+
+  operation TheComputedValueThen(element, property)
+    let known = WhatIsKnownOf(element).[[computed values]]
     if MapHas(known, property) is true then return MapGet(known, property)
     if StartsWith(property, "--") is true then let value = TheComputedValueOfACustomProperty(element, property)
     else let value = TheComputedValueOfASpecifiedValue(TheSpecifiedValueWithoutVariables(element, property), element, property)
     set known[property] = value
     return value
 
-helper computed-value: what an element keeps of its computed values: those that were asked for, and all of them once somebody has asked for them all
+helper value-stages: does some steps that ask for computed values and change nothing. What is known of an element while they run is no longer known behind them, for a page can change everything before its next question. Steps inside of others have what these know
+
+  operation WhileNothingChanges(steps)
+    let agent = #agentRecord()
+    if agent has field [[question]] and agent.[[question]] is not null then return steps.()
+    set agent.[[question]] = question { }
+    let result = steps.()
+    set agent.[[question]] = null
+    return result
+
+helper value-stages: what is known of an element for the question that is being answered: a Record of its own for each question, and nothing at first
+
+  operation WhatIsKnownOf(element)
+    let question = #agentRecord().[[question]]
+    if element.[[known]] is null or element.[[known]].[[question]] is not question then set element.[[known]] = element knowledge { [[question]]: question, [[computed values]]: ordered map { [[entries]]: « » }, [[custom properties]]: null }
+    return element.[[known]]
+
+helper value-stages: what an element has of it, and the computed style that SVG gives to a copy which stands in no document (SVG 2, 5.5 and 11.6.3)
 
   fields Element
-    [[known computed values]]: (null | ordered map) default null
+    [[known]]: (null | element knowledge) default null
     [[computed style]]: (null | ordered map) default null
 
 helper computed-value: the specified value with each `var()` in it replaced (CSS Variables 1, 3)

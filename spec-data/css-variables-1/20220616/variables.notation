@@ -103,16 +103,20 @@ helper custom-property: the computed value of a custom property
   operation TheComputedValueOfACustomProperty(element, name)
     return MapGet(TheCustomPropertiesOf(element).[[values]], name, ~guaranteed-invalid value~)
 
-helper custom-property: what an element keeps of its custom properties once they are computed
+helper animation-tainted: the custom properties of an element whose values come from an animation
 
   fields Element
-    [[custom properties]]: (null | custom properties) default null
     [[animation-tainted properties]]: List of String default « »
 
 prose cycles: Custom properties are left almost entirely unevaluated, except that they allow and evaluate the var() function in their value. This can create cyclic dependencies where a custom property uses a var() referring to itself, or two or more custom properties each attempt to refer to each other.
 
   operation TheCustomPropertiesOf(element)
-    if element.[[custom properties]] is not null then return element.[[custom properties]]
+    return WhileNothingChanges(steps(return TheCustomPropertiesThen(element)))
+
+helper cycles: the same while a question is answered, for which they are computed once
+
+  operation TheCustomPropertiesThen(element)
+    if WhatIsKnownOf(element).[[custom properties]] is not null then return WhatIsKnownOf(element).[[custom properties]]
     let values = ordered map { [[entries]]: « » }
     let rest = « »
     let own = TheCustomPropertiesDeclaredOn(element)
@@ -131,7 +135,7 @@ prose cycles: Custom properties are left almost entirely unevaluated, except tha
       else
         for each name in ready do set values[name] = TheCustomValueAfterSubstitution(TheSpecifiedValueFor(element, name), element, name, known)
       set rest = all name in rest satisfying (ready does not contain name)
-    set element.[[custom properties]] = known
+    set WhatIsKnownOf(element).[[custom properties]] = known
     return known
 
 helper cycles: whether all that some component values refer to is known

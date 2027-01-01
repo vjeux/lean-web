@@ -17,14 +17,15 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheDeclaredValuesFor" «TheDeclaredValuesFor»
+  .node n%"TheAddressOfAnImport" «TheAddressOfAnImport»
     (.node n%"IsAValidLayerRule" «IsAValidLayerRule»
       (.node n%"IsOfTheOriginOf" «IsOfTheOriginOf»
         (.node n%"SetTheValuesOf" «SetTheValuesOf»
-          (.node n%"IsAShorthand" «IsAShorthand»
-            (.node n%"TheRulesIn" «TheRulesIn» (.node n%"HasValues" «HasValues» .leaf .leaf) .leaf)
+          (.node n%"DeclareALayer" «DeclareALayer»
+            (.node n%"TheRulesIn" «TheRulesIn» (.node n%"HasValues" «HasValues» .leaf .leaf)
+              (.node n%"IsAShorthand" «IsAShorthand» .leaf .leaf))
             (.node n%"IsTheSameLayer" «IsTheSameLayer»
-              (.node n%"DeclareALayer" «DeclareALayer» .leaf .leaf) .leaf))
+              (.node n%"WhatIsKnownOf" «WhatIsKnownOf» .leaf .leaf) .leaf))
           (.node n%"TheLonghandsOf" «TheLonghandsOf»
             (.node n%"TheLayerNameIn" «TheLayerNameIn»
               (.node n%"TheFourSidesOf" «TheFourSidesOf» .leaf .leaf) .leaf)
@@ -41,81 +42,83 @@ def algs : NameMap Alg :=
               (.node n%"IsDefinedInProse" «IsDefinedInProse» .leaf .leaf) .leaf)
             (.node n%"TheValuesOfAPart" «TheValuesOfAPart»
               (.node n%"ThePlaceOfALayer" «ThePlaceOfALayer» .leaf .leaf) .leaf))))
-      (.node n%"TheInitialValueFor" «TheInitialValueFor»
-        (.node n%"IsBetweenItsLevels" «IsBetweenItsLevels»
-          (.node n%"TheValuesInLayers" «TheValuesInLayers»
+      (.node n%"TheLayerNameWithin" «TheLayerNameWithin»
+        (.node n%"IsOneOfTheKeywords" «IsOneOfTheKeywords»
+          (.node n%"ContainsTheKeyword" «ContainsTheKeyword»
             (.node n%"TheLonghandsOfAll" «TheLonghandsOfAll»
-              (.node n%"TheLayersTogether" «TheLayersTogether» .leaf .leaf) .leaf)
-            (.node n%"DeclareTheLayersOf" «DeclareTheLayersOf»
-              (.node n%"ContainsTheKeyword" «ContainsTheKeyword» .leaf .leaf) .leaf))
-          (.node n%"TheComputedStyleOf" «TheComputedStyleOf»
-            (.node n%"TheCascadedValueIn" «TheCascadedValueIn»
-              (.node n%"IsOneOfTheKeywords" «IsOneOfTheKeywords» .leaf .leaf) .leaf)
-            (.node n%"TheDefaultValueFor" «TheDefaultValueFor»
-              (.node n%"TheComputedValueOf" «TheComputedValueOf» .leaf .leaf) .leaf)))
+              (.node n%"TheLayersTogether" «TheLayersTogether» .leaf .leaf)
+              (.node n%"TheValuesInLayers" «TheValuesInLayers» .leaf .leaf))
+            (.node n%"IsBetweenItsLevels" «IsBetweenItsLevels»
+              (.node n%"DeclareTheLayersOf" «DeclareTheLayersOf» .leaf .leaf) .leaf))
+          (.node n%"TheComputedValueOf" «TheComputedValueOf»
+            (.node n%"TheComputedStyleOf" «TheComputedStyleOf»
+              (.node n%"TheCascadedValueIn" «TheCascadedValueIn» .leaf .leaf) .leaf)
+            (.node n%"TheInitialValueFor" «TheInitialValueFor»
+              (.node n%"TheDefaultValueFor" «TheDefaultValueFor» .leaf .leaf) .leaf)))
         (.node n%"CollectFromAnImport" «CollectFromAnImport»
-          (.node n%"TheSameValueForAll" «TheSameValueForAll»
-            (.node n%"TheRowOfAShorthand" «TheRowOfAShorthand»
-              (.node n%"TheLayerNameWithin" «TheLayerNameWithin» .leaf .leaf) .leaf)
-            (.node n%"TheValuesForEachOf" «TheValuesForEachOf»
-              (.node n%"TheSubPropertiesOf" «TheSubPropertiesOf» .leaf .leaf) .leaf))
+          (.node n%"TheSubPropertiesOf" «TheSubPropertiesOf»
+            (.node n%"TheSameValueForAll" «TheSameValueForAll»
+              (.node n%"TheRowOfAShorthand" «TheRowOfAShorthand» .leaf .leaf) .leaf)
+            (.node n%"AllComputedValuesOf" «AllComputedValuesOf»
+              (.node n%"TheValuesForEachOf" «TheValuesForEachOf» .leaf .leaf) .leaf))
           (.node n%"TheValuesOfTheParts" «TheValuesOfTheParts»
             (.node n%"TheInheritedValueOf" «TheInheritedValueOf»
               (.node n%"CollectFromTheRules" «CollectFromTheRules» .leaf .leaf) .leaf)
-            (.node n%"TheAddressOfAnImport" «TheAddressOfAnImport»
+            (.node n%"WhileNothingChanges" «WhileNothingChanges»
               (.node n%"TheValuesOfTheSides" «TheValuesOfTheSides» .leaf .leaf) .leaf)))))
-    (.node n%"TheLayerNameOfABlockRule" «TheLayerNameOfABlockRule»
-      (.node n%"MayAnImportStandBehind" «MayAnImportStandBehind»
-        (.node n%"CollectFromAStyleRule" «CollectFromAStyleRule»
-          (.node n%"ThePlaceForANewLayer" «ThePlaceForANewLayer»
-            (.node n%"TheLonghandsOrItself" «TheLonghandsOrItself»
-              (.node n%"TheLegacyNameAliasOf" «TheLegacyNameAliasOf» .leaf .leaf) .leaf)
-            (.node n%"TheSpecifiedValueFor" «TheSpecifiedValueFor»
-              (.node n%"TheSameValuesForEach" «TheSameValuesForEach» .leaf .leaf) .leaf))
-          (.node n%"TheImportConditionsOf" «TheImportConditionsOf»
-            (.node n%"IsAnInheritedProperty" «IsAnInheritedProperty»
-              (.node n%"CollectFromTheElement" «CollectFromTheElement» .leaf .leaf) .leaf)
-            (.node n%"TheValuesByTheirParts" «TheValuesByTheirParts»
-              (.node n%"ThePartsAroundSlashes" «ThePartsAroundSlashes» .leaf .leaf) .leaf)))
-        (.node n%"DeclareTheLayersOfARule" «DeclareTheLayersOfARule»
-          (.node n%"ThePropertyWithTheName" «ThePropertyWithTheName»
-            (.node n%"TheLayerNameOfAnImport" «TheLayerNameOfAnImport»
-              (.node n%"MayStandBeforeAnImport" «MayStandBeforeAnImport» .leaf .leaf) .leaf)
-            (.node n%"WithTheLonghandsOfEach" «WithTheLonghandsOfEach»
-              (.node n%"TheValueOfADeclaration" «TheValueOfADeclaration» .leaf .leaf) .leaf))
-          (.node n%"TheValuesOfTheLonghands" «TheValuesOfTheLonghands»
-            (.node n%"TheNamesOfAllProperties" «TheNamesOfAllProperties»
-              (.node n%"TheKeywordForALegacyOne" «TheKeywordForALegacyOne» .leaf .leaf) .leaf)
-            (.node n%"TheExpansionOfAShorthand" «TheExpansionOfAShorthand»
-              (.node n%"WithoutWhitespaceAround" «WithoutWhitespaceAround» .leaf .leaf) .leaf))))
-      (.node n%"TheSpecifiedValueOfTheOutput" «TheSpecifiedValueOfTheOutput»
-        (.node n%"TheOutputWithoutTheLayerOf" «TheOutputWithoutTheLayerOf»
-          (.node n%"DeclareTheLayersOfAnImport" «DeclareTheLayersOfAnImport»
-            (.node n%"TheLonghandDeclarationsOf" «TheLonghandDeclarationsOf»
-              (.node n%"TheDeclarationThatWinsFor" «TheDeclarationThatWinsFor» .leaf .leaf) .leaf)
-            (.node n%"TheDeclarationsThatApplyTo" «TheDeclarationsThatApplyTo»
-              (.node n%"DoTheImportConditionsMatch" «DoTheImportConditionsMatch» .leaf .leaf) .leaf))
-          (.node n%"TheValuesWithTheFirstCopied" «TheValuesWithTheFirstCopied»
-            (.node n%"TheSpecifiedValueOfAKeyword" «TheSpecifiedValueOfAKeyword»
-              (.node n%"TheOutputWithoutTheOriginOf" «TheOutputWithoutTheOriginOf» .leaf .leaf)
-              .leaf)
-            (.node n%"TheDeclarationsOfAnExpansion" «TheDeclarationsOfAnExpansion»
-              (.node n%"IsALinkedResourceAStyleSheet" «IsALinkedResourceAStyleSheet» .leaf .leaf)
+    (.node n%"TheExpansionOfAShorthand" «TheExpansionOfAShorthand»
+      (.node n%"TheValuesByTheirParts" «TheValuesByTheirParts»
+        (.node n%"TheSpecifiedValueFor" «TheSpecifiedValueFor»
+          (.node n%"TheLonghandsOrItself" «TheLonghandsOrItself»
+            (.node n%"TheDeclaredValuesFor" «TheDeclaredValuesFor»
+              (.node n%"TheComputedValueThen" «TheComputedValueThen» .leaf .leaf)
+              (.node n%"TheLegacyNameAliasOf" «TheLegacyNameAliasOf» .leaf .leaf))
+            (.node n%"TheSameValuesForEach" «TheSameValuesForEach»
+              (.node n%"ThePlaceForANewLayer" «ThePlaceForANewLayer» .leaf .leaf) .leaf))
+          (.node n%"IsAnInheritedProperty" «IsAnInheritedProperty»
+            (.node n%"CollectFromTheElement" «CollectFromTheElement»
+              (.node n%"CollectFromAStyleRule" «CollectFromAStyleRule» .leaf .leaf) .leaf)
+            (.node n%"ThePartsAroundSlashes" «ThePartsAroundSlashes»
+              (.node n%"TheImportConditionsOf" «TheImportConditionsOf» .leaf .leaf) .leaf)))
+        (.node n%"WithTheLonghandsOfEach" «WithTheLonghandsOfEach»
+          (.node n%"TheLayerNameOfAnImport" «TheLayerNameOfAnImport»
+            (.node n%"MayStandBeforeAnImport" «MayStandBeforeAnImport»
+              (.node n%"MayAnImportStandBehind" «MayAnImportStandBehind» .leaf .leaf) .leaf)
+            (.node n%"TheValueOfADeclaration" «TheValueOfADeclaration»
+              (.node n%"ThePropertyWithTheName" «ThePropertyWithTheName» .leaf .leaf) .leaf))
+          (.node n%"TheNamesOfAllProperties" «TheNamesOfAllProperties»
+            (.node n%"TheKeywordForALegacyOne" «TheKeywordForALegacyOne»
+              (.node n%"DeclareTheLayersOfARule" «DeclareTheLayersOfARule» .leaf .leaf) .leaf)
+            (.node n%"WithoutWhitespaceAround" «WithoutWhitespaceAround»
+              (.node n%"TheValuesOfTheLonghands" «TheValuesOfTheLonghands» .leaf .leaf) .leaf))))
+      (.node n%"TheDeclarationsOfAnExpansion" «TheDeclarationsOfAnExpansion»
+        (.node n%"TheDeclarationsThatApplyTo" «TheDeclarationsThatApplyTo»
+          (.node n%"TheLonghandDeclarationsOf" «TheLonghandDeclarationsOf»
+            (.node n%"TheDeclarationThatWinsFor" «TheDeclarationThatWinsFor»
+              (.node n%"TheLayerNameOfABlockRule" «TheLayerNameOfABlockRule» .leaf .leaf) .leaf)
+            (.node n%"DoTheImportConditionsMatch" «DoTheImportConditionsMatch»
+              (.node n%"DeclareTheLayersOfAnImport" «DeclareTheLayersOfAnImport» .leaf .leaf) .leaf))
+          (.node n%"TheSpecifiedValueOfAKeyword" «TheSpecifiedValueOfAKeyword»
+            (.node n%"TheOutputWithoutTheOriginOf" «TheOutputWithoutTheOriginOf»
+              (.node n%"TheOutputWithoutTheLayerOf" «TheOutputWithoutTheLayerOf» .leaf .leaf) .leaf)
+            (.node n%"IsALinkedResourceAStyleSheet" «IsALinkedResourceAStyleSheet»
+              (.node n%"TheValuesWithTheFirstCopied" «TheValuesWithTheFirstCopied» .leaf .leaf)
               .leaf)))
-        (.node n%"TheValuesWithoutLegacyAliases" «TheValuesWithoutLegacyAliases»
-          (.node n%"CollectThePresentationalHints" «CollectThePresentationalHints»
-            (.node n%"WithTheInitialValuesOfALayer" «WithTheInitialValuesOfALayer»
-              (.node n%"TheValuesByTheWordsOfItsText" «TheValuesByTheWordsOfItsText» .leaf .leaf)
+        (.node n%"TheLayerNamesOfAStatementRule" «TheLayerNamesOfAStatementRule»
+          (.node n%"WithTheInitialValuesOfALayer" «WithTheInitialValuesOfALayer»
+            (.node n%"TheValuesByTheWordsOfItsText" «TheValuesByTheWordsOfItsText»
+              (.node n%"TheSpecifiedValueOfTheOutput" «TheSpecifiedValueOfTheOutput» .leaf .leaf)
               .leaf)
-            (.node n%"TheLayerNamesOfAStatementRule" «TheLayerNamesOfAStatementRule»
-              (.node n%"TheImportConditionsAndLayerIn" «TheImportConditionsAndLayerIn» .leaf .leaf)
+            (.node n%"TheImportConditionsAndLayerIn" «TheImportConditionsAndLayerIn»
+              (.node n%"CollectThePresentationalHints" «CollectThePresentationalHints» .leaf .leaf)
               .leaf))
-          (.node n%"TheSpecifiedValueWithoutVariables" «TheSpecifiedValueWithoutVariables»
-            (.node n%"TheComputedValueOfASpecifiedValue" «TheComputedValueOfASpecifiedValue»
-              (.node n%"TheComponentsOfTheInitialValueOf" «TheComponentsOfTheInitialValueOf» .leaf
-                .leaf) .leaf)
+          (.node n%"TheComputedValueOfASpecifiedValue" «TheComputedValueOfASpecifiedValue»
+            (.node n%"TheComponentsOfTheInitialValueOf" «TheComponentsOfTheInitialValueOf»
+              (.node n%"TheValuesWithoutLegacyAliases" «TheValuesWithoutLegacyAliases» .leaf .leaf)
+              .leaf)
             (.node n%"IsTheSupportsConditionOfAnImportTrue" «IsTheSupportsConditionOfAnImportTrue»
-              .leaf .leaf)))))
+              (.node n%"TheSpecifiedValueWithoutVariables" «TheSpecifiedValueWithoutVariables» .leaf
+                .leaf) .leaf)))))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=
@@ -288,8 +291,8 @@ def members : NameMap (List Member) :=
       { name := n%"style sheet", type := .any, default := some .null }]
     (.node n%"Element"
       [
-        { name := n%"known computed values",
-          type := .either [.null, .record n%"ordered map"],
+        { name := n%"known",
+          type := .either [.null, .record n%"element knowledge"],
           default := some .null },
         { name := n%"computed style",
           type := .either [.null, .record n%"ordered map"],

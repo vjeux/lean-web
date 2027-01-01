@@ -53,6 +53,13 @@ function computed(css, markup, names) {
   d.head.append(owner);
   return [...d.querySelectorAll('[t]')].map((e) => names.map((name) => computedValue(e, css, owner, name)));
 }
+function changing(css, markup, name, steps) {
+  const html = '<!doctype html><body><div>' + markup + '</div>', parser = new DOMParser(), d = parser.parseFromString(html, 'text/html'), owner = d.createElement('b');
+  d.head.append(owner);
+  const own = Object.fromEntries([...d.querySelectorAll('[id]')].map((e) => [e.id, e])), read = () => computedValue(own.t, css, owner, name), said = [read()];
+  for (const step of steps) { step(own); said.push(read()); }
+  return said.join(' ');
+}
 "
 
 structure Case where

@@ -204,18 +204,29 @@ def «TheComputedStyleOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.not (.is (.field (.var n%"element") n%"computed style") (.lit .null)))
+        .if_ 0x01 (.isA (.field (.var n%"element") n%"computed style") (.record n%"ordered map"))
           [.return_ 0x0100 (.field (.var n%"element") n%"computed style")] [],
-        .forEach 0x02 n%"name" (.call n%"TheNamesOfAllProperties" [])
+        .return_ 0x02
+          (.call n%"WhileNothingChanges"
+            [
+              .closure false [] [n%"element"]
+                [.return_ 0x0200 (.call n%"AllComputedValuesOf" [.var n%"element"])]])] }
+
+def «AllComputedValuesOf» : Alg :=
+  { id := n%"AllComputedValuesOf",
+    clause := n%"computed-value",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"name" (.call n%"TheNamesOfAllProperties" [])
           [
-            .if_ 0x0201 (.is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool false)))
-              [.perform 0x020100 (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])]
+            .if_ 0x0101 (.is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool false)))
+              [.perform 0x010100 (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])]
               []],
-        .forEach 0x03 n%"name" (.call n%"TheCustomPropertiesDeclaredFor" [.var n%"element"])
-          [.perform 0x0300 (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])],
-        .set 0x04 (.field (.var n%"element") n%"computed style")
-          (.field (.var n%"element") n%"known computed values"),
-        .return_ 0x05 (.field (.var n%"element") n%"computed style")] }
+        .forEach 0x02 n%"name" (.call n%"TheCustomPropertiesDeclaredFor" [.var n%"element"])
+          [.perform 0x0200 (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])],
+        .return_ 0x03 (.field (.call n%"WhatIsKnownOf" [.var n%"element"]) n%"computed values")] }
 
 def «TheComputedValueOf» : Alg :=
   { id := n%"TheComputedValueOf",
@@ -224,27 +235,91 @@ def «TheComputedValueOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"element") n%"known computed values") (.lit .null))
+        .if_ 0x01
+          (.and
+            [
+              .isA (.field (.var n%"element") n%"computed style") (.record n%"ordered map"),
+              .is
+                (.call n%"MapHas" [.field (.var n%"element") n%"computed style", .var n%"property"])
+                (.lit (.bool true))])
           [
-            .set 0x0100 (.field (.var n%"element") n%"known computed values")
-              (.record n%"ordered map" [n%"entries"] [.list []])] [],
-        .let_ 0x02 n%"known" (.field (.var n%"element") n%"known computed values"),
-        .if_ 0x03 (.is (.call n%"MapHas" [.var n%"known", .var n%"property"]) (.lit (.bool true)))
-          [.return_ 0x0300 (.call n%"MapGet" [.var n%"known", .var n%"property"])] [],
-        .if_ 0x04
+            .return_ 0x0100
+              (.call n%"MapGet" [.field (.var n%"element") n%"computed style", .var n%"property"])]
+          [],
+        .return_ 0x02
+          (.call n%"WhileNothingChanges"
+            [
+              .closure false [] [n%"element", n%"property"]
+                [
+                  .return_ 0x0200
+                    (.call n%"TheComputedValueThen" [.var n%"element", .var n%"property"])]])] }
+
+def «TheComputedValueThen» : Alg :=
+  { id := n%"TheComputedValueThen",
+    clause := n%"computed-value",
+    params := [{ name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"known"
+          (.field (.call n%"WhatIsKnownOf" [.var n%"element"]) n%"computed values"),
+        .if_ 0x02 (.is (.call n%"MapHas" [.var n%"known", .var n%"property"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.call n%"MapGet" [.var n%"known", .var n%"property"])] [],
+        .if_ 0x03
           (.is (.call n%"StartsWith" [.var n%"property", .lit (.string u%"--")]) (.lit (.bool true)))
           [
-            .let_ 0x0400 n%"value"
+            .let_ 0x0300 n%"value"
               (.call n%"TheComputedValueOfACustomProperty" [.var n%"element", .var n%"property"])]
           [
-            .let_ 0x0500 n%"value"
+            .let_ 0x0400 n%"value"
               (.call n%"TheComputedValueOfASpecifiedValue"
                 [
                   .call n%"TheSpecifiedValueWithoutVariables" [.var n%"element", .var n%"property"],
                   .var n%"element",
                   .var n%"property"])],
-        .perform 0x06 (.call n%"SetItemAt" [.var n%"known", .var n%"property", .var n%"value"]),
-        .return_ 0x07 (.var n%"value")] }
+        .perform 0x05 (.call n%"SetItemAt" [.var n%"known", .var n%"property", .var n%"value"]),
+        .return_ 0x06 (.var n%"value")] }
+
+def «WhileNothingChanges» : Alg :=
+  { id := n%"WhileNothingChanges",
+    clause := n%"value-stages",
+    params := [{ name := n%"steps" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"agent" (.prim .agentRecord []),
+        .if_ 0x02
+          (.and
+            [
+              .hasField (.var n%"agent") n%"question",
+              .not (.is (.field (.var n%"agent") n%"question") (.lit .null))])
+          [.return_ 0x0200 (.apply (.var n%"steps") [])] [],
+        .set 0x03 (.field (.var n%"agent") n%"question") (.record n%"question" [] []),
+        .let_ 0x04 n%"result" (.apply (.var n%"steps") []),
+        .set 0x05 (.field (.var n%"agent") n%"question") (.lit .null),
+        .return_ 0x06 (.var n%"result")] }
+
+def «WhatIsKnownOf» : Alg :=
+  { id := n%"WhatIsKnownOf",
+    clause := n%"value-stages",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"question" (.field (.prim .agentRecord []) n%"question"),
+        .if_ 0x02
+          (.or
+            [
+              .is (.field (.var n%"element") n%"known") (.lit .null),
+              .not
+                (.is (.field (.field (.var n%"element") n%"known") n%"question") (.var n%"question"))])
+          [
+            .set 0x0200 (.field (.var n%"element") n%"known")
+              (.record n%"element knowledge"
+                [n%"question", n%"computed values", n%"custom properties"]
+                [.var n%"question", .record n%"ordered map" [n%"entries"] [.list []], .lit .null])]
+          [],
+        .return_ 0x03 (.field (.var n%"element") n%"known")] }
 
 def «TheSpecifiedValueWithoutVariables» : Alg :=
   { id := n%"TheSpecifiedValueWithoutVariables",

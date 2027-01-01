@@ -82,6 +82,19 @@ globalThis.computed = (css, markup, names) => {
   box.remove();
   return values;
 };
+// A property of the element `t` at first and after each step, which gets the elements with an `id` by their names.
+globalThis.changing = (css, markup, name, steps) => {
+  const sheet = document.createElement("style"), box = document.createElement("div");
+  sheet.textContent = css;
+  box.innerHTML = markup;
+  document.head.append(sheet);
+  document.body.append(box);
+  const own = Object.fromEntries([...box.querySelectorAll("[id]")].map((e) => [e.id, e])), read = () => getComputedStyle(own.t).getPropertyValue(name), said = [read()];
+  for (const step of steps) { step(own); said.push(read()); }
+  sheet.remove();
+  box.remove();
+  return said.join(" ");
+};
 globalThis.mixed = (how, first, second) => color(`color-mix(${how}, ${first}, ${second})`);
 globalThis.hit = (root, x, y) => {
   const place = root.getBoundingClientRect();
