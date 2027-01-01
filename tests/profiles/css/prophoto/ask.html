@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8">
+<title>What a browser makes of the negative components of a color in ProPhoto RGB</title>
+<body><script>
+const say = {};
+const ask = (name, program) => { let answer; try { answer = program(); } catch (error) { answer = error.name; } say[name] = answer; };
+const shown = (value) => { const one = document.body.appendChild(document.createElement("i")); one.style.color = "black"; one.style.color = value; return getComputedStyle(one).color; };
+// CSS Color 4, §10.7: to linear light a component is raised to the power of 1.8, but for a small one, which is divided by 16.
+for (const red of ["0.02", "0.01", "-0.01", "-0.02", "-0.03125", "-0.5", "-1"]) ask(`color(prophoto-rgb ${red} 0.2 0.3) in xyz-d50`, () => shown(`color(from color(prophoto-rgb ${red} 0.2 0.3) xyz-d50 x y z)`));
+Object.assign(document.body.appendChild(document.createElement("pre")), { textContent: JSON.stringify(say) });
+</script>

@@ -248,6 +248,8 @@ feColorMatrixElement/prose-19 steps feColorMatrixElement/requirement-1
   #7ad968750dc7aae4
 feColorMatrixElement/prose-21 head
   #b278f0890fc09e10
+feComponentTransferElement/data-1 steps feComponentTransferElement/prose-1, helper:WithTransferFunctions
+  #bb7f32b2a630756f
 feComponentTransferElement/prose-2 reader
   for every pixel. It allows operations like brightness adjustment,
 feComponentTransferElement/prose-3 steps feComponentTransferElement/prose-1
@@ -270,6 +272,8 @@ transfer-function-element-attributes head
   The attributes below are the transfer function element attributes, which
 feFuncRElement/prose-1 head
   Attribute definitions:
+feFuncRElement/data-1 steps feFuncRElement/prose-3
+  #aee271c28aef1299
 feFuncRElement/prose-4 steps feFuncRElement/prose-7
   #d44e717cfa480ef2
 feFuncRElement/prose-5 steps feFuncRElement/prose-7
@@ -312,6 +316,8 @@ feFuncAElement/prose-1 data filter-effects-groups
   #8241d6860bf68291
 feCompositeElement/prose-2 head
   The arithmetic operation is useful for combining the output from the
+feCompositeElement/data-1 steps helper:Arithmetic
+  #37c6209b671d44a8
 feCompositeElement/prose-3 head
   where:
 feCompositeElement/prose-4 steps feCompositeElement/prose-1
@@ -452,6 +458,8 @@ feDiffuseLightingElement/prose-34 steps feConvolveMatrixElement/prose-39
   #d3f1771e323dff7f
 feDisplacementMapElement/prose-1 reader
   Implementations do not match specification.
+feDisplacementMapElement/data-1 steps helper:TheDisplacedPixelAt
+  #6b729191661275b9
 feDisplacementMapElement/prose-3 steps feDisplacementMapElement/prose-2
   #a8f4511186eb06f8
 feDisplacementMapElement/prose-4 steps feDisplacementMapElement/prose-2
@@ -478,6 +486,8 @@ feDropShadowElement/prose-1 reader
   This filter creates a drop shadow of the input image. It is a shorthand
 feDropShadowElement/prose-2 head
   The result of a feDropShadow filter primitive is equivalent to the
+feDropShadowElement/data-1 steps feDropShadowElement
+  #5bd1637078057433
 feDropShadowElement/requirement-1 steps feDropShadowElement
   #a2125a46988e6b2f
 feDropShadowElement/prose-3 head
@@ -636,6 +646,8 @@ feTurbulenceElement/prose-6 head
   #ccf416db4b1ddfae
 feTurbulenceElement/prose-7 head
   #a7fcd5f1757d1e52
+feTurbulenceElement/data-1 steps feTurbulenceElement/prose-3, helper:InitializeNoise; issue feturbulence-random-vectors
+  #3d39523919ba2e1d
 feTurbulenceElement/prose-8 head
   Attribute definitions:
 element-attrdef-feturbulence-basefrequency data filter-effects-attributes
@@ -712,8 +724,28 @@ FilterCSSImageValue/prose-3 steps FilterCSSImageValue/prose-2
   #849cd5800e1cbff1
 FilterPrimitiveRepresentation/prose-1 head
   Below are the equivalents for each of the filter functions expressed in
+grayscaleEquivalent/data-1 steps supported-filter-functions/requirement-2
+  #a98c826816aaa506
+sepiaEquivalent/data-1 steps supported-filter-functions/requirement-7
+  #9d8b0f0d852cf8d4
+saturateEquivalent/data-1 steps supported-filter-functions/prose-2
+  #c77eb3ba4c9f97b4
+huerotateEquivalent/data-1 steps supported-filter-functions/prose-2
+  #cfad5197b21fc0bc
+invertEquivalent/data-1 steps supported-filter-functions/requirement-5
+  #83bdb0b98abe8875
+opacityEquivalent/data-1 steps supported-filter-functions/requirement-5
+  #64ff5cb8c92fcfd3
+brightnessEquivalent/data-1 steps supported-filter-functions/requirement-5
+  #ce694da266ef84b9
+contrastEquivalent/data-1 steps supported-filter-functions/requirement-5
+  #9895a4cca3163ef8
+blurEquivalent/data-1 steps supported-filter-functions/prose-2
+  #364659e6f1079d9e
 blurEquivalent/prose-1 steps FilterCSSImageValue/prose-2
   #626b00d6c79cd184
+dropshadowEquivalent/data-1 steps supported-filter-functions/requirement-1
+  #b44f116fceaa1b5d
 interpolation-of-filters/prose-1 reader
   Compute distance of filter functions.
 addition/prose-1 reader

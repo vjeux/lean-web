@@ -444,6 +444,76 @@ def «creating-and-inserting-nodes/table-2:3:4» : List (Lit × Lit) :=
     (.string u%"xlink", .string u%"XMLNS namespace")]
 
 set_option exponentiation.threshold 16777216 in
+def «html-productions» : List (Lit × Lit) :=
+  [
+    (.string u%"source-size-list", .string u%"<source-size-list>"),
+    (.string u%"source-size", .string u%"<source-size>"),
+    (.string u%"source-size-value", .string u%"<source-size-value>")]
+
+set_option exponentiation.threshold 16777216 in
+def «html-productions:1» : List (Lit × Lit) :=
+  [
+    (.string u%"source-size-list", .string u%"<source-size-list>"),
+    (.string u%"source-size", .string u%"<source-size>"),
+    (.string u%"source-size-value", .string u%"<source-size-value>")]
+
+set_option exponentiation.threshold 16777216 in
+def «html-productions:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"source-size-list", .string u%"<source-size-list>"),
+    (.string u%"source-size", .string u%"<source-size>"),
+    (.string u%"source-size-value", .string u%"<source-size-value>")]
+
+set_option exponentiation.threshold 16777216 in
+def «html-productions:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"source-size-list", .string u%"<source-size>#? , <source-size-value>"),
+    (.string u%"source-size", .string u%"<media-condition> <source-size-value> | auto"),
+    (.string u%"source-size-value", .string u%"<length> | auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «html-productions:2» : List (Lit × Lit) :=
+  [
+    (.string u%"<source-size-list>", .string u%"source-size-list"),
+    (.string u%"<source-size>", .string u%"source-size"),
+    (.string u%"<source-size-value>", .string u%"source-size-value")]
+
+set_option exponentiation.threshold 16777216 in
+def «html-productions:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"<source-size-list>", .string u%"source-size-list"),
+    (.string u%"<source-size>", .string u%"source-size"),
+    (.string u%"<source-size-value>", .string u%"source-size-value")]
+
+set_option exponentiation.threshold 16777216 in
+def «html-productions:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"<source-size-list>", .string u%"<source-size>#? , <source-size-value>"),
+    (.string u%"<source-size>", .string u%"<media-condition> <source-size-value> | auto"),
+    (.string u%"<source-size-value>", .string u%"<length> | auto")]
+
+set_option exponentiation.threshold 16777216 in
+def «html-productions:3» : List (Lit × Lit) :=
+  [
+    (.string u%"<source-size>#? , <source-size-value>", .string u%"source-size-list"),
+    (.string u%"<media-condition> <source-size-value> | auto", .string u%"source-size"),
+    (.string u%"<length> | auto", .string u%"source-size-value")]
+
+set_option exponentiation.threshold 16777216 in
+def «html-productions:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"<source-size>#? , <source-size-value>", .string u%"source-size-list"),
+    (.string u%"<media-condition> <source-size-value> | auto", .string u%"source-size"),
+    (.string u%"<length> | auto", .string u%"source-size-value")]
+
+set_option exponentiation.threshold 16777216 in
+def «html-productions:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"<source-size>#? , <source-size-value>", .string u%"<source-size-list>"),
+    (.string u%"<media-condition> <source-size-value> | auto", .string u%"<source-size>"),
+    (.string u%"<length> | auto", .string u%"<source-size-value>")]
+
+set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
 def «named-character-references/table-1» : List (Lit × Lit) :=
   [

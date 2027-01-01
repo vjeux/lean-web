@@ -1661,11 +1661,11 @@ def objects : NameMap (List (Name × Name)) :=
 
 /-- The tables that algorithms look something up in, by their ids. -/
 def tables : NameMap (List (Lit × Lit)) :=
-  .node n%"PathDataLinetoCommands/table-1:4:2" «PathDataLinetoCommands/table-1:4:2»
-    (.node n%"MarkerElement/table-4:1:2" «MarkerElement/table-4:1:2»
-      (.node n%"svg2-properties:1:8" «svg2-properties:1:8»
+  .node n%"PathDataLinetoCommands/table-1:3:1" «PathDataLinetoCommands/table-1:3:1»
+    (.node n%"static-mode/table-1:1" «static-mode/table-1:1»
+      (.node n%"svg2-properties:1:6" «svg2-properties:1:6»
         (.node n%"Sizing/table-1:1:2" «Sizing/table-1:1:2»
-          (.node n%"SVGEvents/table-5" «SVGEvents/table-5»
+          (.node n%"svg2-productions" «svg2-productions»
             (.node n%"svg2-elements:1" «svg2-elements:1»
               (.node n%"Sizing/table-1" «Sizing/table-1»
                 (.node n%"svg2-groups:1" «svg2-groups:1»
@@ -1675,416 +1675,422 @@ def tables : NameMap (List (Lit × Lit)) :=
                 (.node n%"svg2-properties" «svg2-properties»
                   (.node n%"svg2-elements:2" «svg2-elements:2» .leaf .leaf) .leaf)
                 (.node n%"Sizing/table-1:3" «Sizing/table-1:3» .leaf .leaf)))
-            (.node n%"svg2-elements:2:1" «svg2-elements:2:1»
-              (.node n%"svg2-elements:1:2" «svg2-elements:1:2»
-                (.node n%"svg2-attributes:1" «svg2-attributes:1»
-                  (.node n%"chapter-7/table-1" «chapter-7/table-1» .leaf .leaf) .leaf)
-                (.node n%"svg2-elements:1:4" «svg2-elements:1:4» .leaf .leaf))
+            (.node n%"svg2-elements:1:4" «svg2-elements:1:4»
+              (.node n%"svg2-attributes:1" «svg2-attributes:1»
+                (.node n%"chapter-7/table-1" «chapter-7/table-1»
+                  (.node n%"SVGEvents/table-5" «SVGEvents/table-5» .leaf .leaf) .leaf)
+                (.node n%"svg2-elements:1:2" «svg2-elements:1:2» .leaf .leaf))
               (.node n%"svg2-properties:1" «svg2-properties:1»
-                (.node n%"svg2-elements:2:4" «svg2-elements:2:4» .leaf .leaf)
+                (.node n%"svg2-elements:2:4" «svg2-elements:2:4»
+                  (.node n%"svg2-elements:2:1" «svg2-elements:2:1» .leaf .leaf) .leaf)
                 (.node n%"svg2-properties:2" «svg2-properties:2» .leaf .leaf))))
-          (.node n%"svg2-attributes:1:3" «svg2-attributes:1:3»
-            (.node n%"SVGEvents/table-5:4" «SVGEvents/table-5:4»
+          (.node n%"static-mode/table-1" «static-mode/table-1»
+            (.node n%"svg2-productions:3" «svg2-productions:3»
               (.node n%"Sizing/table-1:3:2" «Sizing/table-1:3:2»
                 (.node n%"Sizing/table-1:3:1" «Sizing/table-1:3:1»
                   (.node n%"Sizing/table-1:1:3" «Sizing/table-1:1:3» .leaf .leaf) .leaf)
-                (.node n%"SVGEvents/table-5:1" «SVGEvents/table-5:1» .leaf .leaf))
-              (.node n%"static-mode/table-1" «static-mode/table-1»
-                (.node n%"chapter-7/table-1:6" «chapter-7/table-1:6»
-                  (.node n%"chapter-7/table-1:1" «chapter-7/table-1:1» .leaf .leaf) .leaf)
-                (.node n%"svg2-attributes:1:2" «svg2-attributes:1:2» .leaf .leaf)))
-            (.node n%"svg2-properties:1:4" «svg2-properties:1:4»
-              (.node n%"svg2-properties:1:2" «svg2-properties:1:2»
-                (.node n%"svg2-attributes:1:5" «svg2-attributes:1:5»
-                  (.node n%"svg2-attributes:1:4" «svg2-attributes:1:4» .leaf .leaf) .leaf)
-                (.node n%"svg2-properties:1:3" «svg2-properties:1:3» .leaf .leaf))
-              (.node n%"svg2-properties:1:6" «svg2-properties:1:6»
-                (.node n%"svg2-properties:1:5" «svg2-properties:1:5» .leaf .leaf)
-                (.node n%"svg2-properties:1:7" «svg2-properties:1:7» .leaf .leaf)))))
-        (.node n%"SVGEvents/table-5:4:2" «SVGEvents/table-5:4:2»
-          (.node n%"svg2-properties:1:10" «svg2-properties:1:10»
-            (.node n%"svg2-properties:2:5" «svg2-properties:2:5»
-              (.node n%"svg2-properties:2:3" «svg2-properties:2:3»
-                (.node n%"svg2-properties:2:1" «svg2-properties:2:1»
-                  (.node n%"svg2-properties:1:9" «svg2-properties:1:9» .leaf .leaf) .leaf)
-                (.node n%"svg2-properties:2:4" «svg2-properties:2:4» .leaf .leaf))
-              (.node n%"svg2-properties:2:8" «svg2-properties:2:8»
-                (.node n%"svg2-properties:2:7" «svg2-properties:2:7»
-                  (.node n%"svg2-properties:2:6" «svg2-properties:2:6» .leaf .leaf) .leaf)
-                (.node n%"svg2-properties:2:9" «svg2-properties:2:9» .leaf .leaf)))
-            (.node n%"SVGEvents/table-5:1:2" «SVGEvents/table-5:1:2»
-              (.node n%"svg2-properties:2:11" «svg2-properties:2:11»
-                (.node n%"svg2-properties:2:10" «svg2-properties:2:10»
-                  (.node n%"svg2-properties:1:11" «svg2-properties:1:11» .leaf .leaf) .leaf)
-                (.node n%"MarkerElement/table-4" «MarkerElement/table-4» .leaf .leaf))
-              (.node n%"SVGEvents/table-5:1:4" «SVGEvents/table-5:1:4»
-                (.node n%"SVGEvents/table-5:1:3" «SVGEvents/table-5:1:3» .leaf .leaf)
-                (.node n%"SVGEvents/table-5:4:1" «SVGEvents/table-5:4:1» .leaf .leaf))))
-          (.node n%"chapter-7/table-1:6:2" «chapter-7/table-1:6:2»
-            (.node n%"chapter-7/table-1:1:4" «chapter-7/table-1:1:4»
-              (.node n%"chapter-7/table-1:1:2" «chapter-7/table-1:1:2»
-                (.node n%"animated-mode/table-1" «animated-mode/table-1»
-                  (.node n%"SVGEvents/table-5:4:3" «SVGEvents/table-5:4:3» .leaf .leaf) .leaf)
-                (.node n%"chapter-7/table-1:1:3" «chapter-7/table-1:1:3» .leaf .leaf))
+                (.node n%"svg2-productions:2" «svg2-productions:2» .leaf .leaf))
+              (.node n%"chapter-7/table-1:1" «chapter-7/table-1:1»
+                (.node n%"SVGEvents/table-5:4" «SVGEvents/table-5:4»
+                  (.node n%"SVGEvents/table-5:1" «SVGEvents/table-5:1» .leaf .leaf) .leaf)
+                (.node n%"chapter-7/table-1:6" «chapter-7/table-1:6» .leaf .leaf)))
+            (.node n%"svg2-properties:1:2" «svg2-properties:1:2»
+              (.node n%"svg2-attributes:1:4" «svg2-attributes:1:4»
+                (.node n%"svg2-attributes:1:3" «svg2-attributes:1:3»
+                  (.node n%"svg2-attributes:1:2" «svg2-attributes:1:2» .leaf .leaf) .leaf)
+                (.node n%"svg2-attributes:1:5" «svg2-attributes:1:5» .leaf .leaf))
+              (.node n%"svg2-properties:1:4" «svg2-properties:1:4»
+                (.node n%"svg2-properties:1:3" «svg2-properties:1:3» .leaf .leaf)
+                (.node n%"svg2-properties:1:5" «svg2-properties:1:5» .leaf .leaf)))))
+        (.node n%"svg2-properties:2:11" «svg2-properties:2:11»
+          (.node n%"svg2-properties:2:8" «svg2-properties:2:8»
+            (.node n%"svg2-properties:2:3" «svg2-properties:2:3»
+              (.node n%"svg2-properties:1:9" «svg2-properties:1:9»
+                (.node n%"svg2-properties:1:8" «svg2-properties:1:8»
+                  (.node n%"svg2-properties:1:7" «svg2-properties:1:7» .leaf .leaf) .leaf)
+                (.node n%"svg2-properties:2:1" «svg2-properties:2:1» .leaf .leaf))
+              (.node n%"svg2-properties:2:6" «svg2-properties:2:6»
+                (.node n%"svg2-properties:2:5" «svg2-properties:2:5»
+                  (.node n%"svg2-properties:2:4" «svg2-properties:2:4» .leaf .leaf) .leaf)
+                (.node n%"svg2-properties:2:7" «svg2-properties:2:7» .leaf .leaf)))
+            (.node n%"svg2-productions:3:2" «svg2-productions:3:2»
+              (.node n%"svg2-productions:2:3" «svg2-productions:2:3»
+                (.node n%"svg2-productions:2:1" «svg2-productions:2:1»
+                  (.node n%"svg2-properties:2:9" «svg2-properties:2:9» .leaf .leaf) .leaf)
+                (.node n%"svg2-productions:3:1" «svg2-productions:3:1» .leaf .leaf))
+              (.node n%"svg2-properties:1:11" «svg2-properties:1:11»
+                (.node n%"svg2-properties:1:10" «svg2-properties:1:10» .leaf .leaf)
+                (.node n%"svg2-properties:2:10" «svg2-properties:2:10» .leaf .leaf))))
+          (.node n%"chapter-7/table-1:1:3" «chapter-7/table-1:1:3»
+            (.node n%"SVGEvents/table-5:4:1" «SVGEvents/table-5:4:1»
+              (.node n%"SVGEvents/table-5:1:3" «SVGEvents/table-5:1:3»
+                (.node n%"SVGEvents/table-5:1:2" «SVGEvents/table-5:1:2»
+                  (.node n%"MarkerElement/table-4" «MarkerElement/table-4» .leaf .leaf) .leaf)
+                (.node n%"SVGEvents/table-5:1:4" «SVGEvents/table-5:1:4» .leaf .leaf))
+              (.node n%"animated-mode/table-1" «animated-mode/table-1»
+                (.node n%"SVGEvents/table-5:4:3" «SVGEvents/table-5:4:3»
+                  (.node n%"SVGEvents/table-5:4:2" «SVGEvents/table-5:4:2» .leaf .leaf) .leaf)
+                (.node n%"chapter-7/table-1:1:2" «chapter-7/table-1:1:2» .leaf .leaf)))
+            (.node n%"chapter-7/table-1:6:2" «chapter-7/table-1:6:2»
               (.node n%"chapter-7/table-1:1:6" «chapter-7/table-1:1:6»
-                (.node n%"chapter-7/table-1:1:5" «chapter-7/table-1:1:5» .leaf .leaf)
-                (.node n%"chapter-7/table-1:6:1" «chapter-7/table-1:6:1» .leaf .leaf)))
-            (.node n%"MarkerElement/table-4:1" «MarkerElement/table-4:1»
-              (.node n%"chapter-7/table-1:6:5" «chapter-7/table-1:6:5»
-                (.node n%"chapter-7/table-1:6:4" «chapter-7/table-1:6:4»
-                  (.node n%"chapter-7/table-1:6:3" «chapter-7/table-1:6:3» .leaf .leaf) .leaf)
-                (.node n%"static-mode/table-1:1" «static-mode/table-1:1» .leaf .leaf))
+                (.node n%"chapter-7/table-1:1:5" «chapter-7/table-1:1:5»
+                  (.node n%"chapter-7/table-1:1:4" «chapter-7/table-1:1:4» .leaf .leaf) .leaf)
+                (.node n%"chapter-7/table-1:6:1" «chapter-7/table-1:6:1» .leaf .leaf))
+              (.node n%"chapter-7/table-1:6:4" «chapter-7/table-1:6:4»
+                (.node n%"chapter-7/table-1:6:3" «chapter-7/table-1:6:3» .leaf .leaf)
+                (.node n%"chapter-7/table-1:6:5" «chapter-7/table-1:6:5» .leaf .leaf))))))
+      (.node n%"PathDataLinetoCommands/table-1:1" «PathDataLinetoCommands/table-1:1»
+        (.node n%"InterfaceSVGUnitTypes/table-1" «InterfaceSVGUnitTypes/table-1»
+          (.node n%"InterfaceSVGAngle/table-1:1" «InterfaceSVGAngle/table-1:1»
+            (.node n%"MarkerElement/table-4:1:2" «MarkerElement/table-4:1:2»
               (.node n%"static-mode/table-1:1:2" «static-mode/table-1:1:2»
-                (.node n%"animated-mode/table-1:1" «animated-mode/table-1:1» .leaf .leaf)
-                (.node n%"InterfaceSVGAngle/table-1" «InterfaceSVGAngle/table-1» .leaf .leaf))))))
-      (.node n%"PathDataMovetoCommands/table-1:2" «PathDataMovetoCommands/table-1:2»
-        (.node n%"PathDataLinetoCommands/table-1" «PathDataLinetoCommands/table-1»
-          (.node n%"secure-static-mode/table-1:1" «secure-static-mode/table-1:1»
-            (.node n%"InterfaceSVGAngle/table-1:1" «InterfaceSVGAngle/table-1:1»
+                (.node n%"animated-mode/table-1:1" «animated-mode/table-1:1»
+                  (.node n%"MarkerElement/table-4:1" «MarkerElement/table-4:1» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGAngle/table-1" «InterfaceSVGAngle/table-1» .leaf .leaf))
               (.node n%"PathDataBNF/production-1:1" «PathDataBNF/production-1:1»
                 (.node n%"InterfaceSVGLength/table-1" «InterfaceSVGLength/table-1»
                   (.node n%"animated-mode/table-1:1:2" «animated-mode/table-1:1:2» .leaf .leaf)
                   .leaf)
-                (.node n%"secure-static-mode/table-1" «secure-static-mode/table-1» .leaf .leaf))
+                (.node n%"secure-static-mode/table-1" «secure-static-mode/table-1» .leaf .leaf)))
+            (.node n%"secure-static-mode/table-1:1" «secure-static-mode/table-1:1»
               (.node n%"InterfaceSVGLength/table-1:2" «InterfaceSVGLength/table-1:2»
                 (.node n%"InterfaceSVGLength/table-1:1" «InterfaceSVGLength/table-1:1»
                   (.node n%"InterfaceSVGAngle/table-1:2" «InterfaceSVGAngle/table-1:2» .leaf .leaf)
                   .leaf)
-                (.node n%"secure-animated-mode/table-1" «secure-animated-mode/table-1» .leaf .leaf)))
-            (.node n%"InterfaceSVGLength/table-1:1:2" «InterfaceSVGLength/table-1:1:2»
-              (.node n%"InterfaceSVGTransform/table-1" «InterfaceSVGTransform/table-1»
-                (.node n%"InterfaceSVGAngle/table-1:2:1" «InterfaceSVGAngle/table-1:2:1»
-                  (.node n%"InterfaceSVGAngle/table-1:1:2" «InterfaceSVGAngle/table-1:1:2» .leaf
-                    .leaf) .leaf)
-                (.node n%"InterfaceSVGUnitTypes/table-1" «InterfaceSVGUnitTypes/table-1» .leaf .leaf))
+                (.node n%"secure-animated-mode/table-1" «secure-animated-mode/table-1» .leaf .leaf))
+              (.node n%"InterfaceSVGAngle/table-1:2:1" «InterfaceSVGAngle/table-1:2:1»
+                (.node n%"InterfaceSVGAngle/table-1:1:2" «InterfaceSVGAngle/table-1:1:2» .leaf .leaf)
+                (.node n%"InterfaceSVGTransform/table-1" «InterfaceSVGTransform/table-1» .leaf .leaf))))
+          (.node n%"InterfaceSVGTransform/table-1:1" «InterfaceSVGTransform/table-1:1»
+            (.node n%"PathDataLinetoCommands/table-1" «PathDataLinetoCommands/table-1»
               (.node n%"InterfaceSVGSVGElement/table-1" «InterfaceSVGSVGElement/table-1»
-                (.node n%"InterfaceSVGLength/table-1:2:1" «InterfaceSVGLength/table-1:2:1» .leaf
-                  .leaf)
+                (.node n%"InterfaceSVGLength/table-1:2:1" «InterfaceSVGLength/table-1:2:1»
+                  (.node n%"InterfaceSVGLength/table-1:1:2" «InterfaceSVGLength/table-1:1:2» .leaf
+                    .leaf) .leaf)
                 (.node n%"ObjectBoundingBoxUnits/table-1" «ObjectBoundingBoxUnits/table-1» .leaf
-                  .leaf))))
-          (.node n%"InterfaceSVGSVGElement/table-1:1" «InterfaceSVGSVGElement/table-1:1»
-            (.node n%"InterfaceSVGTransform/table-1:1" «InterfaceSVGTransform/table-1:1»
+                  .leaf))
               (.node n%"secure-animated-mode/table-1:1" «secure-animated-mode/table-1:1»
                 (.node n%"PresentationAttributes/table-1" «PresentationAttributes/table-1»
                   (.node n%"PathDataMovetoCommands/table-1" «PathDataMovetoCommands/table-1» .leaf
                     .leaf) .leaf)
                 (.node n%"secure-static-mode/table-1:1:2" «secure-static-mode/table-1:1:2» .leaf
-                  .leaf))
+                  .leaf)))
+            (.node n%"InterfaceSVGSVGElement/table-1:1" «InterfaceSVGSVGElement/table-1:1»
               (.node n%"InterfaceSVGUnitTypes/table-1:2" «InterfaceSVGUnitTypes/table-1:2»
                 (.node n%"InterfaceSVGUnitTypes/table-1:1" «InterfaceSVGUnitTypes/table-1:1»
                   (.node n%"InterfaceSVGTransform/table-1:2" «InterfaceSVGTransform/table-1:2» .leaf
                     .leaf) .leaf)
                 (.node n%"implicit-aria-semantics/table-1" «implicit-aria-semantics/table-1» .leaf
-                  .leaf)))
-            (.node n%"PathDataLinetoCommands/table-1:2" «PathDataLinetoCommands/table-1:2»
-              (.node n%"PathDataClosePathCommand/table-1" «PathDataClosePathCommand/table-1»
-                (.node n%"ObjectBoundingBoxUnits/table-1:3" «ObjectBoundingBoxUnits/table-1:3»
-                  (.node n%"InterfaceSVGSVGElement/table-1:2" «InterfaceSVGSVGElement/table-1:2»
-                    .leaf .leaf) .leaf)
-                (.node n%"PathDataLinetoCommands/table-1:1" «PathDataLinetoCommands/table-1:1» .leaf
                   .leaf))
-              (.node n%"PathDataLinetoCommands/table-1:4" «PathDataLinetoCommands/table-1:4»
-                (.node n%"PathDataLinetoCommands/table-1:3" «PathDataLinetoCommands/table-1:3» .leaf
+              (.node n%"ObjectBoundingBoxUnits/table-1:3" «ObjectBoundingBoxUnits/table-1:3»
+                (.node n%"InterfaceSVGSVGElement/table-1:2" «InterfaceSVGSVGElement/table-1:2» .leaf
                   .leaf)
-                (.node n%"PathDataMovetoCommands/table-1:1" «PathDataMovetoCommands/table-1:1» .leaf
+                (.node n%"PathDataClosePathCommand/table-1" «PathDataClosePathCommand/table-1» .leaf
                   .leaf)))))
-        (.node n%"InterfaceSVGSVGElement/table-1:1:2" «InterfaceSVGSVGElement/table-1:1:2»
-          (.node n%"InterfaceSVGMarkerElement/table-3" «InterfaceSVGMarkerElement/table-3»
-            (.node n%"VectorEffectsCalculation/table-1" «VectorEffectsCalculation/table-1»
+        (.node n%"InterfaceSVGUnitTypes/table-1:2:1" «InterfaceSVGUnitTypes/table-1:2:1»
+          (.node n%"VectorEffectsCalculation/table-1" «VectorEffectsCalculation/table-1»
+            (.node n%"PathDataMovetoCommands/table-1:2" «PathDataMovetoCommands/table-1:2»
+              (.node n%"PathDataLinetoCommands/table-1:4" «PathDataLinetoCommands/table-1:4»
+                (.node n%"PathDataLinetoCommands/table-1:3" «PathDataLinetoCommands/table-1:3»
+                  (.node n%"PathDataLinetoCommands/table-1:2" «PathDataLinetoCommands/table-1:2»
+                    .leaf .leaf) .leaf)
+                (.node n%"PathDataMovetoCommands/table-1:1" «PathDataMovetoCommands/table-1:1» .leaf
+                  .leaf))
               (.node n%"PresentationAttributes/table-1:1" «PresentationAttributes/table-1:1»
                 (.node n%"PathDataMovetoCommands/table-1:4" «PathDataMovetoCommands/table-1:4»
                   (.node n%"PathDataMovetoCommands/table-1:3" «PathDataMovetoCommands/table-1:3»
                     .leaf .leaf) .leaf)
                 (.node n%"PresentationAttributes/table-1:2" «PresentationAttributes/table-1:2» .leaf
-                  .leaf))
+                  .leaf)))
+            (.node n%"InterfaceSVGMarkerElement/table-3" «InterfaceSVGMarkerElement/table-3»
               (.node n%"InterfaceSVGMarkerElement/table-1" «InterfaceSVGMarkerElement/table-1»
                 (.node n%"secure-animated-mode/table-1:1:2" «secure-animated-mode/table-1:1:2»
                   (.node n%"dynamic-interactive-mode/table-1" «dynamic-interactive-mode/table-1»
                     .leaf .leaf) .leaf)
                 (.node n%"InterfaceSVGMarkerElement/table-2" «InterfaceSVGMarkerElement/table-2»
-                  .leaf .leaf)))
-            (.node n%"OverflowAndClipProperties/table-1" «OverflowAndClipProperties/table-1»
-              (.node n%"InterfaceSVGUnitTypes/table-1:1:2" «InterfaceSVGUnitTypes/table-1:1:2»
-                (.node n%"InterfaceSVGTransform/table-1:2:1" «InterfaceSVGTransform/table-1:2:1»
-                  (.node n%"InterfaceSVGTransform/table-1:1:2" «InterfaceSVGTransform/table-1:1:2»
-                    .leaf .leaf) .leaf)
-                (.node n%"InterfaceSVGUnitTypes/table-1:2:1" «InterfaceSVGUnitTypes/table-1:2:1»
                   .leaf .leaf))
+              (.node n%"InterfaceSVGTransform/table-1:2:1" «InterfaceSVGTransform/table-1:2:1»
+                (.node n%"InterfaceSVGTransform/table-1:1:2" «InterfaceSVGTransform/table-1:1:2»
+                  .leaf .leaf)
+                (.node n%"InterfaceSVGUnitTypes/table-1:1:2" «InterfaceSVGUnitTypes/table-1:1:2»
+                  .leaf .leaf))))
+          (.node n%"PathDataClosePathCommand/table-1:2" «PathDataClosePathCommand/table-1:2»
+            (.node n%"InterfaceSVGSVGElement/table-1:1:2" «InterfaceSVGSVGElement/table-1:1:2»
               (.node n%"EstablishingStackingContex/table-1" «EstablishingStackingContex/table-1»
                 (.node n%"implicit-aria-semantics/table-1:1" «implicit-aria-semantics/table-1:1»
-                  .leaf .leaf)
+                  (.node n%"OverflowAndClipProperties/table-1" «OverflowAndClipProperties/table-1»
+                    .leaf .leaf) .leaf)
                 (.node n%"InterfaceSVGPatternElement/table-1" «InterfaceSVGPatternElement/table-1»
-                  .leaf .leaf))))
-          (.node n%"PathDataLinetoCommands/table-1:1:3" «PathDataLinetoCommands/table-1:1:3»
-            (.node n%"PathDataClosePathCommand/table-1:2" «PathDataClosePathCommand/table-1:2»
+                  .leaf .leaf))
               (.node n%"ObjectBoundingBoxUnits/table-1:3:2" «ObjectBoundingBoxUnits/table-1:3:2»
                 (.node n%"ObjectBoundingBoxUnits/table-1:3:1" «ObjectBoundingBoxUnits/table-1:3:1»
                   (.node n%"InterfaceSVGSVGElement/table-1:2:1" «InterfaceSVGSVGElement/table-1:2:1»
                     .leaf .leaf) .leaf)
                 (.node n%"PathDataClosePathCommand/table-1:1" «PathDataClosePathCommand/table-1:1»
-                  .leaf .leaf))
-              (.node n%"PathDataClosePathCommand/table-1:4" «PathDataClosePathCommand/table-1:4»
-                (.node n%"PathDataClosePathCommand/table-1:3" «PathDataClosePathCommand/table-1:3»
-                  .leaf .leaf)
-                (.node n%"PathDataLinetoCommands/table-1:1:2" «PathDataLinetoCommands/table-1:1:2»
                   .leaf .leaf)))
-            (.node n%"PathDataLinetoCommands/table-1:3:1" «PathDataLinetoCommands/table-1:3:1»
+            (.node n%"PathDataLinetoCommands/table-1:1:4" «PathDataLinetoCommands/table-1:1:4»
+              (.node n%"PathDataLinetoCommands/table-1:1:2" «PathDataLinetoCommands/table-1:1:2»
+                (.node n%"PathDataClosePathCommand/table-1:4" «PathDataClosePathCommand/table-1:4»
+                  (.node n%"PathDataClosePathCommand/table-1:3" «PathDataClosePathCommand/table-1:3»
+                    .leaf .leaf) .leaf)
+                (.node n%"PathDataLinetoCommands/table-1:1:3" «PathDataLinetoCommands/table-1:1:3»
+                  .leaf .leaf))
               (.node n%"PathDataLinetoCommands/table-1:2:3" «PathDataLinetoCommands/table-1:2:3»
                 (.node n%"PathDataLinetoCommands/table-1:2:1" «PathDataLinetoCommands/table-1:2:1»
-                  (.node n%"PathDataLinetoCommands/table-1:1:4" «PathDataLinetoCommands/table-1:1:4»
-                    .leaf .leaf) .leaf)
+                  .leaf .leaf)
                 (.node n%"PathDataLinetoCommands/table-1:2:4" «PathDataLinetoCommands/table-1:2:4»
-                  .leaf .leaf))
-              (.node n%"PathDataLinetoCommands/table-1:3:4" «PathDataLinetoCommands/table-1:3:4»
-                (.node n%"PathDataLinetoCommands/table-1:3:2" «PathDataLinetoCommands/table-1:3:2»
-                  .leaf .leaf)
-                (.node n%"PathDataLinetoCommands/table-1:4:1" «PathDataLinetoCommands/table-1:4:1»
                   .leaf .leaf)))))))
-    (.node n%"PathDataEllipticalArcCommands/table-2" «PathDataEllipticalArcCommands/table-2»
-      (.node n%"PathDataClosePathCommand/table-1:1:4" «PathDataClosePathCommand/table-1:1:4»
-        (.node n%"InterfaceSVGGradientElement/table-1" «InterfaceSVGGradientElement/table-1»
-          (.node n%"PathDataMovetoCommands/table-1:3:4" «PathDataMovetoCommands/table-1:3:4»
-            (.node n%"PathDataMovetoCommands/table-1:2:1" «PathDataMovetoCommands/table-1:2:1»
-              (.node n%"PathDataMovetoCommands/table-1:1:3" «PathDataMovetoCommands/table-1:1:3»
-                (.node n%"PathDataMovetoCommands/table-1:1:2" «PathDataMovetoCommands/table-1:1:2»
-                  (.node n%"PathDataLinetoCommands/table-1:4:3" «PathDataLinetoCommands/table-1:4:3»
+    (.node n%"PathDataCubicBezierCommands/table-1:3" «PathDataCubicBezierCommands/table-1:3»
+      (.node n%"InterfaceSVGPatternElement/table-1:2" «InterfaceSVGPatternElement/table-1:2»
+        (.node n%"VectorEffectsCalculation/table-1:1" «VectorEffectsCalculation/table-1:1»
+          (.node n%"PathDataMovetoCommands/table-1:2:3" «PathDataMovetoCommands/table-1:2:3»
+            (.node n%"PathDataLinetoCommands/table-1:4:3" «PathDataLinetoCommands/table-1:4:3»
+              (.node n%"PathDataLinetoCommands/table-1:4:1" «PathDataLinetoCommands/table-1:4:1»
+                (.node n%"PathDataLinetoCommands/table-1:3:4" «PathDataLinetoCommands/table-1:3:4»
+                  (.node n%"PathDataLinetoCommands/table-1:3:2" «PathDataLinetoCommands/table-1:3:2»
                     .leaf .leaf) .leaf)
-                (.node n%"PathDataMovetoCommands/table-1:1:4" «PathDataMovetoCommands/table-1:1:4»
+                (.node n%"PathDataLinetoCommands/table-1:4:2" «PathDataLinetoCommands/table-1:4:2»
                   .leaf .leaf))
-              (.node n%"PathDataMovetoCommands/table-1:3:1" «PathDataMovetoCommands/table-1:3:1»
-                (.node n%"PathDataMovetoCommands/table-1:2:4" «PathDataMovetoCommands/table-1:2:4»
-                  (.node n%"PathDataMovetoCommands/table-1:2:3" «PathDataMovetoCommands/table-1:2:3»
+              (.node n%"PathDataMovetoCommands/table-1:1:4" «PathDataMovetoCommands/table-1:1:4»
+                (.node n%"PathDataMovetoCommands/table-1:1:3" «PathDataMovetoCommands/table-1:1:3»
+                  (.node n%"PathDataMovetoCommands/table-1:1:2" «PathDataMovetoCommands/table-1:1:2»
                     .leaf .leaf) .leaf)
-                (.node n%"PathDataMovetoCommands/table-1:3:2" «PathDataMovetoCommands/table-1:3:2»
+                (.node n%"PathDataMovetoCommands/table-1:2:1" «PathDataMovetoCommands/table-1:2:1»
                   .leaf .leaf)))
-            (.node n%"PresentationAttributes/table-1:2:1" «PresentationAttributes/table-1:2:1»
-              (.node n%"PathDataMovetoCommands/table-1:4:3" «PathDataMovetoCommands/table-1:4:3»
-                (.node n%"PathDataMovetoCommands/table-1:4:2" «PathDataMovetoCommands/table-1:4:2»
-                  (.node n%"PathDataMovetoCommands/table-1:4:1" «PathDataMovetoCommands/table-1:4:1»
+            (.node n%"PathDataMovetoCommands/table-1:4:1" «PathDataMovetoCommands/table-1:4:1»
+              (.node n%"PathDataMovetoCommands/table-1:3:2" «PathDataMovetoCommands/table-1:3:2»
+                (.node n%"PathDataMovetoCommands/table-1:3:1" «PathDataMovetoCommands/table-1:3:1»
+                  (.node n%"PathDataMovetoCommands/table-1:2:4" «PathDataMovetoCommands/table-1:2:4»
                     .leaf .leaf) .leaf)
-                (.node n%"PresentationAttributes/table-1:1:2" «PresentationAttributes/table-1:1:2»
+                (.node n%"PathDataMovetoCommands/table-1:3:4" «PathDataMovetoCommands/table-1:3:4»
                   .leaf .leaf))
-              (.node n%"VectorEffectsCalculation/table-1:2" «VectorEffectsCalculation/table-1:2»
-                (.node n%"VectorEffectsCalculation/table-1:1" «VectorEffectsCalculation/table-1:1»
-                  .leaf .leaf)
-                (.node n%"dynamic-interactive-mode/table-1:1" «dynamic-interactive-mode/table-1:1»
+              (.node n%"PresentationAttributes/table-1:1:2" «PresentationAttributes/table-1:1:2»
+                (.node n%"PathDataMovetoCommands/table-1:4:3" «PathDataMovetoCommands/table-1:4:3»
+                  (.node n%"PathDataMovetoCommands/table-1:4:2" «PathDataMovetoCommands/table-1:4:2»
+                    .leaf .leaf) .leaf)
+                (.node n%"PresentationAttributes/table-1:2:1" «PresentationAttributes/table-1:2:1»
                   .leaf .leaf))))
-          (.node n%"OverflowAndClipProperties/table-1:1" «OverflowAndClipProperties/table-1:1»
-            (.node n%"InterfaceSVGMarkerElement/table-2:2" «InterfaceSVGMarkerElement/table-2:2»
-              (.node n%"InterfaceSVGMarkerElement/table-1:2" «InterfaceSVGMarkerElement/table-1:2»
-                (.node n%"InterfaceSVGMarkerElement/table-1:1" «InterfaceSVGMarkerElement/table-1:1»
-                  (.node n%"InterfaceSVGGradientElement/table-2"
-                    «InterfaceSVGGradientElement/table-2» .leaf .leaf) .leaf)
-                (.node n%"InterfaceSVGMarkerElement/table-2:1" «InterfaceSVGMarkerElement/table-2:1»
+          (.node n%"InterfaceSVGMarkerElement/table-3:2" «InterfaceSVGMarkerElement/table-3:2»
+            (.node n%"InterfaceSVGMarkerElement/table-1:1" «InterfaceSVGMarkerElement/table-1:1»
+              (.node n%"InterfaceSVGGradientElement/table-1" «InterfaceSVGGradientElement/table-1»
+                (.node n%"dynamic-interactive-mode/table-1:1" «dynamic-interactive-mode/table-1:1»
+                  (.node n%"VectorEffectsCalculation/table-1:2" «VectorEffectsCalculation/table-1:2»
+                    .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGGradientElement/table-2" «InterfaceSVGGradientElement/table-2»
                   .leaf .leaf))
-              (.node n%"InterfaceSVGTextPathElement/table-1" «InterfaceSVGTextPathElement/table-1»
-                (.node n%"InterfaceSVGMarkerElement/table-3:2" «InterfaceSVGMarkerElement/table-3:2»
-                  (.node n%"InterfaceSVGMarkerElement/table-3:1"
-                    «InterfaceSVGMarkerElement/table-3:1» .leaf .leaf) .leaf)
-                (.node n%"InterfaceSVGTextPathElement/table-2" «InterfaceSVGTextPathElement/table-2»
+              (.node n%"InterfaceSVGMarkerElement/table-2:2" «InterfaceSVGMarkerElement/table-2:2»
+                (.node n%"InterfaceSVGMarkerElement/table-2:1" «InterfaceSVGMarkerElement/table-2:1»
+                  (.node n%"InterfaceSVGMarkerElement/table-1:2"
+                    «InterfaceSVGMarkerElement/table-1:2» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGMarkerElement/table-3:1" «InterfaceSVGMarkerElement/table-3:1»
                   .leaf .leaf)))
-            (.node n%"InterfaceSVGPatternElement/table-1:1" «InterfaceSVGPatternElement/table-1:1»
-              (.node n%"implicit-aria-semantics/table-1:1:3" «implicit-aria-semantics/table-1:1:3»
-                (.node n%"implicit-aria-semantics/table-1:1:2" «implicit-aria-semantics/table-1:1:2»
-                  (.node n%"PathDataCubicBezierCommands/table-1"
-                    «PathDataCubicBezierCommands/table-1» .leaf .leaf) .leaf)
-                (.node n%"EstablishingStackingContex/table-1:1"
-                  «EstablishingStackingContex/table-1:1» .leaf .leaf))
-              (.node n%"PathDataClosePathCommand/table-1:1:2" «PathDataClosePathCommand/table-1:1:2»
-                (.node n%"InterfaceSVGPatternElement/table-1:2"
-                  «InterfaceSVGPatternElement/table-1:2» .leaf .leaf)
+            (.node n%"implicit-aria-semantics/table-1:1:2" «implicit-aria-semantics/table-1:1:2»
+              (.node n%"OverflowAndClipProperties/table-1:1" «OverflowAndClipProperties/table-1:1»
+                (.node n%"InterfaceSVGTextPathElement/table-2" «InterfaceSVGTextPathElement/table-2»
+                  (.node n%"InterfaceSVGTextPathElement/table-1"
+                    «InterfaceSVGTextPathElement/table-1» .leaf .leaf) .leaf)
+                (.node n%"PathDataCubicBezierCommands/table-1" «PathDataCubicBezierCommands/table-1»
+                  .leaf .leaf))
+              (.node n%"EstablishingStackingContex/table-1:1" «EstablishingStackingContex/table-1:1»
+                (.node n%"implicit-aria-semantics/table-1:1:3" «implicit-aria-semantics/table-1:1:3»
+                  .leaf .leaf)
+                (.node n%"InterfaceSVGPatternElement/table-1:1"
+                  «InterfaceSVGPatternElement/table-1:1» .leaf .leaf)))))
+        (.node n%"InterfaceSVGGradientElement/table-2:2" «InterfaceSVGGradientElement/table-2:2»
+          (.node n%"PathDataClosePathCommand/table-1:4:1" «PathDataClosePathCommand/table-1:4:1»
+            (.node n%"PathDataClosePathCommand/table-1:2:3" «PathDataClosePathCommand/table-1:2:3»
+              (.node n%"PathDataClosePathCommand/table-1:1:4" «PathDataClosePathCommand/table-1:1:4»
                 (.node n%"PathDataClosePathCommand/table-1:1:3"
-                  «PathDataClosePathCommand/table-1:1:3» .leaf .leaf)))))
-        (.node n%"InterfaceSVGMarkerElement/table-2:1:2" «InterfaceSVGMarkerElement/table-2:1:2»
-          (.node n%"VectorEffectsCalculation/table-1:1:2" «VectorEffectsCalculation/table-1:1:2»
-            (.node n%"PathDataClosePathCommand/table-1:3:2" «PathDataClosePathCommand/table-1:3:2»
-              (.node n%"PathDataClosePathCommand/table-1:2:4" «PathDataClosePathCommand/table-1:2:4»
-                (.node n%"PathDataClosePathCommand/table-1:2:3"
-                  «PathDataClosePathCommand/table-1:2:3»
-                  (.node n%"PathDataClosePathCommand/table-1:2:1"
-                    «PathDataClosePathCommand/table-1:2:1» .leaf .leaf) .leaf)
+                  «PathDataClosePathCommand/table-1:1:3»
+                  (.node n%"PathDataClosePathCommand/table-1:1:2"
+                    «PathDataClosePathCommand/table-1:1:2» .leaf .leaf) .leaf)
+                (.node n%"PathDataClosePathCommand/table-1:2:1"
+                  «PathDataClosePathCommand/table-1:2:1» .leaf .leaf))
+              (.node n%"PathDataClosePathCommand/table-1:3:2" «PathDataClosePathCommand/table-1:3:2»
                 (.node n%"PathDataClosePathCommand/table-1:3:1"
-                  «PathDataClosePathCommand/table-1:3:1» .leaf .leaf))
-              (.node n%"PathDataClosePathCommand/table-1:4:2" «PathDataClosePathCommand/table-1:4:2»
-                (.node n%"PathDataClosePathCommand/table-1:4:1"
-                  «PathDataClosePathCommand/table-1:4:1»
-                  (.node n%"PathDataClosePathCommand/table-1:3:4"
-                    «PathDataClosePathCommand/table-1:3:4» .leaf .leaf) .leaf)
+                  «PathDataClosePathCommand/table-1:3:1»
+                  (.node n%"PathDataClosePathCommand/table-1:2:4"
+                    «PathDataClosePathCommand/table-1:2:4» .leaf .leaf) .leaf)
+                (.node n%"PathDataClosePathCommand/table-1:3:4"
+                  «PathDataClosePathCommand/table-1:3:4» .leaf .leaf)))
+            (.node n%"dynamic-interactive-mode/table-1:1:2" «dynamic-interactive-mode/table-1:1:2»
+              (.node n%"VectorEffectsCalculation/table-1:1:2" «VectorEffectsCalculation/table-1:1:2»
                 (.node n%"PathDataClosePathCommand/table-1:4:3"
-                  «PathDataClosePathCommand/table-1:4:3» .leaf .leaf)))
-            (.node n%"InterfaceSVGGradientElement/table-2:1" «InterfaceSVGGradientElement/table-2:1»
-              (.node n%"InterfaceSVGGradientElement/table-1:1"
-                «InterfaceSVGGradientElement/table-1:1»
-                (.node n%"dynamic-interactive-mode/table-1:1:2"
-                  «dynamic-interactive-mode/table-1:1:2»
-                  (.node n%"VectorEffectsCalculation/table-1:2:1"
-                    «VectorEffectsCalculation/table-1:2:1» .leaf .leaf) .leaf)
-                (.node n%"InterfaceSVGGradientElement/table-1:2"
-                  «InterfaceSVGGradientElement/table-1:2» .leaf .leaf))
-              (.node n%"InterfaceSVGMarkerElement/table-1:1:2"
-                «InterfaceSVGMarkerElement/table-1:1:2»
-                (.node n%"InterfaceSVGGradientElement/table-2:2"
-                  «InterfaceSVGGradientElement/table-2:2» .leaf .leaf)
+                  «PathDataClosePathCommand/table-1:4:3»
+                  (.node n%"PathDataClosePathCommand/table-1:4:2"
+                    «PathDataClosePathCommand/table-1:4:2» .leaf .leaf) .leaf)
+                (.node n%"VectorEffectsCalculation/table-1:2:1"
+                  «VectorEffectsCalculation/table-1:2:1» .leaf .leaf))
+              (.node n%"InterfaceSVGGradientElement/table-1:2"
+                «InterfaceSVGGradientElement/table-1:2»
+                (.node n%"InterfaceSVGGradientElement/table-1:1"
+                  «InterfaceSVGGradientElement/table-1:1» .leaf .leaf)
+                (.node n%"InterfaceSVGGradientElement/table-2:1"
+                  «InterfaceSVGGradientElement/table-2:1» .leaf .leaf))))
+          (.node n%"InterfaceSVGTextPathElement/table-2:2" «InterfaceSVGTextPathElement/table-2:2»
+            (.node n%"InterfaceSVGMarkerElement/table-3:1:2" «InterfaceSVGMarkerElement/table-3:1:2»
+              (.node n%"InterfaceSVGMarkerElement/table-2:1:2"
+                «InterfaceSVGMarkerElement/table-2:1:2»
                 (.node n%"InterfaceSVGMarkerElement/table-1:2:1"
-                  «InterfaceSVGMarkerElement/table-1:2:1» .leaf .leaf))))
-          (.node n%"OverflowAndClipProperties/table-1:1:3" «OverflowAndClipProperties/table-1:1:3»
-            (.node n%"InterfaceSVGTextPathElement/table-1:2" «InterfaceSVGTextPathElement/table-1:2»
-              (.node n%"InterfaceSVGMarkerElement/table-3:2:1"
-                «InterfaceSVGMarkerElement/table-3:2:1»
-                (.node n%"InterfaceSVGMarkerElement/table-3:1:2"
-                  «InterfaceSVGMarkerElement/table-3:1:2»
-                  (.node n%"InterfaceSVGMarkerElement/table-2:2:1"
-                    «InterfaceSVGMarkerElement/table-2:2:1» .leaf .leaf) .leaf)
+                  «InterfaceSVGMarkerElement/table-1:2:1»
+                  (.node n%"InterfaceSVGMarkerElement/table-1:1:2"
+                    «InterfaceSVGMarkerElement/table-1:1:2» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGMarkerElement/table-2:2:1"
+                  «InterfaceSVGMarkerElement/table-2:2:1» .leaf .leaf))
+              (.node n%"InterfaceSVGTextPathElement/table-1:2"
+                «InterfaceSVGTextPathElement/table-1:2»
                 (.node n%"InterfaceSVGTextPathElement/table-1:1"
-                  «InterfaceSVGTextPathElement/table-1:1» .leaf .leaf))
-              (.node n%"InterfaceSVGTextPathElement/table-2:2"
-                «InterfaceSVGTextPathElement/table-2:2»
+                  «InterfaceSVGTextPathElement/table-1:1»
+                  (.node n%"InterfaceSVGMarkerElement/table-3:2:1"
+                    «InterfaceSVGMarkerElement/table-3:2:1» .leaf .leaf) .leaf)
                 (.node n%"InterfaceSVGTextPathElement/table-2:1"
-                  «InterfaceSVGTextPathElement/table-2:1» .leaf .leaf)
-                (.node n%"OverflowAndClipProperties/table-1:1:2"
-                  «OverflowAndClipProperties/table-1:1:2» .leaf .leaf)))
-            (.node n%"PathDataCubicBezierCommands/table-1:1" «PathDataCubicBezierCommands/table-1:1»
-              (.node n%"OverflowAndClipProperties/table-1:1:6"
-                «OverflowAndClipProperties/table-1:1:6»
+                  «InterfaceSVGTextPathElement/table-2:1» .leaf .leaf)))
+            (.node n%"OverflowAndClipProperties/table-1:1:6" «OverflowAndClipProperties/table-1:1:6»
+              (.node n%"OverflowAndClipProperties/table-1:1:4"
+                «OverflowAndClipProperties/table-1:1:4»
+                (.node n%"OverflowAndClipProperties/table-1:1:3"
+                  «OverflowAndClipProperties/table-1:1:3»
+                  (.node n%"OverflowAndClipProperties/table-1:1:2"
+                    «OverflowAndClipProperties/table-1:1:2» .leaf .leaf) .leaf)
                 (.node n%"OverflowAndClipProperties/table-1:1:5"
-                  «OverflowAndClipProperties/table-1:1:5»
-                  (.node n%"OverflowAndClipProperties/table-1:1:4"
-                    «OverflowAndClipProperties/table-1:1:4» .leaf .leaf) .leaf)
+                  «OverflowAndClipProperties/table-1:1:5» .leaf .leaf))
+              (.node n%"PathDataCubicBezierCommands/table-1:1"
+                «PathDataCubicBezierCommands/table-1:1»
                 (.node n%"OverflowAndClipProperties/table-1:1:7"
-                  «OverflowAndClipProperties/table-1:1:7» .leaf .leaf))
-              (.node n%"PathDataCubicBezierCommands/table-1:3"
-                «PathDataCubicBezierCommands/table-1:3»
+                  «OverflowAndClipProperties/table-1:1:7» .leaf .leaf)
                 (.node n%"PathDataCubicBezierCommands/table-1:2"
-                  «PathDataCubicBezierCommands/table-1:2» .leaf .leaf)
-                (.node n%"PathDataCubicBezierCommands/table-1:4"
-                  «PathDataCubicBezierCommands/table-1:4» .leaf .leaf))))))
-      (.node n%"InterfaceSVGPreserveAspectRatio/table-2:1"
-        «InterfaceSVGPreserveAspectRatio/table-2:1»
-        (.node n%"PathDataCubicBezierCommands/table-1:2:1" «PathDataCubicBezierCommands/table-1:2:1»
-          (.node n%"InterfaceSVGPreserveAspectRatio/table-1"
-            «InterfaceSVGPreserveAspectRatio/table-1»
-            (.node n%"InterfaceSVGTextContentElement/table-1"
-              «InterfaceSVGTextContentElement/table-1»
-              (.node n%"InterfaceSVGPatternElement/table-1:1:2"
-                «InterfaceSVGPatternElement/table-1:1:2»
+                  «PathDataCubicBezierCommands/table-1:2» .leaf .leaf))))))
+      (.node n%"InterfaceSVGPreserveAspectRatio/table-1:2"
+        «InterfaceSVGPreserveAspectRatio/table-1:2»
+        (.node n%"PathDataCubicBezierCommands/table-1:1:3" «PathDataCubicBezierCommands/table-1:1:3»
+          (.node n%"InterfaceSVGGradientElement/table-2:1:2"
+            «InterfaceSVGGradientElement/table-2:1:2»
+            (.node n%"InterfaceSVGPatternElement/table-1:1:2"
+              «InterfaceSVGPatternElement/table-1:1:2»
+              (.node n%"EstablishingStackingContex/table-1:1:2"
+                «EstablishingStackingContex/table-1:1:2»
+                (.node n%"PathDataEllipticalArcCommands/table-2"
+                  «PathDataEllipticalArcCommands/table-2»
+                  (.node n%"PathDataCubicBezierCommands/table-1:4"
+                    «PathDataCubicBezierCommands/table-1:4» .leaf .leaf) .leaf)
                 (.node n%"EstablishingStackingContex/table-1:1:3"
-                  «EstablishingStackingContex/table-1:1:3»
-                  (.node n%"EstablishingStackingContex/table-1:1:2"
-                    «EstablishingStackingContex/table-1:1:2» .leaf .leaf) .leaf)
-                (.node n%"InterfaceSVGPatternElement/table-1:2:1"
-                  «InterfaceSVGPatternElement/table-1:2:1» .leaf .leaf))
-              (.node n%"InterfaceSVGGradientElement/table-2:1:2"
-                «InterfaceSVGGradientElement/table-2:1:2»
+                  «EstablishingStackingContex/table-1:1:3» .leaf .leaf))
+              (.node n%"InterfaceSVGGradientElement/table-1:1:2"
+                «InterfaceSVGGradientElement/table-1:1:2»
+                (.node n%"InterfaceSVGTextContentElement/table-1"
+                  «InterfaceSVGTextContentElement/table-1»
+                  (.node n%"InterfaceSVGPatternElement/table-1:2:1"
+                    «InterfaceSVGPatternElement/table-1:2:1» .leaf .leaf) .leaf)
                 (.node n%"InterfaceSVGGradientElement/table-1:2:1"
-                  «InterfaceSVGGradientElement/table-1:2:1»
-                  (.node n%"InterfaceSVGGradientElement/table-1:1:2"
-                    «InterfaceSVGGradientElement/table-1:1:2» .leaf .leaf) .leaf)
-                (.node n%"InterfaceSVGGradientElement/table-2:2:1"
-                  «InterfaceSVGGradientElement/table-2:2:1» .leaf .leaf)))
-            (.node n%"InterfaceSVGTextPathElement/table-2:2:1"
-              «InterfaceSVGTextPathElement/table-2:2:1»
-              (.node n%"InterfaceSVGTextPathElement/table-1:2:1"
-                «InterfaceSVGTextPathElement/table-1:2:1»
+                  «InterfaceSVGGradientElement/table-1:2:1» .leaf .leaf)))
+            (.node n%"InterfaceSVGTextPathElement/table-1:2:1"
+              «InterfaceSVGTextPathElement/table-1:2:1»
+              (.node n%"InterfaceSVGPreserveAspectRatio/table-2"
+                «InterfaceSVGPreserveAspectRatio/table-2»
+                (.node n%"InterfaceSVGPreserveAspectRatio/table-1"
+                  «InterfaceSVGPreserveAspectRatio/table-1»
+                  (.node n%"InterfaceSVGGradientElement/table-2:2:1"
+                    «InterfaceSVGGradientElement/table-2:2:1» .leaf .leaf) .leaf)
                 (.node n%"InterfaceSVGTextPathElement/table-1:1:2"
-                  «InterfaceSVGTextPathElement/table-1:1:2»
-                  (.node n%"InterfaceSVGPreserveAspectRatio/table-2"
-                    «InterfaceSVGPreserveAspectRatio/table-2» .leaf .leaf) .leaf)
+                  «InterfaceSVGTextPathElement/table-1:1:2» .leaf .leaf))
+              (.node n%"InterfaceSVGTextPathElement/table-2:2:1"
+                «InterfaceSVGTextPathElement/table-2:2:1»
                 (.node n%"InterfaceSVGTextPathElement/table-2:1:2"
-                  «InterfaceSVGTextPathElement/table-2:1:2» .leaf .leaf))
-              (.node n%"PathDataCubicBezierCommands/table-1:1:3"
-                «PathDataCubicBezierCommands/table-1:1:3»
+                  «InterfaceSVGTextPathElement/table-2:1:2» .leaf .leaf)
                 (.node n%"PathDataCubicBezierCommands/table-1:1:2"
-                  «PathDataCubicBezierCommands/table-1:1:2» .leaf .leaf)
-                (.node n%"PathDataCubicBezierCommands/table-1:1:4"
-                  «PathDataCubicBezierCommands/table-1:1:4» .leaf .leaf))))
-          (.node n%"PathDataEllipticalArcCommands/table-2:1"
-            «PathDataEllipticalArcCommands/table-2:1»
-            (.node n%"PathDataCubicBezierCommands/table-1:3:4"
-              «PathDataCubicBezierCommands/table-1:3:4»
-              (.node n%"PathDataCubicBezierCommands/table-1:3:1"
-                «PathDataCubicBezierCommands/table-1:3:1»
+                  «PathDataCubicBezierCommands/table-1:1:2» .leaf .leaf))))
+          (.node n%"PathDataCubicBezierCommands/table-1:4:3"
+            «PathDataCubicBezierCommands/table-1:4:3»
+            (.node n%"PathDataCubicBezierCommands/table-1:3:1"
+              «PathDataCubicBezierCommands/table-1:3:1»
+              (.node n%"PathDataCubicBezierCommands/table-1:2:3"
+                «PathDataCubicBezierCommands/table-1:2:3»
+                (.node n%"PathDataCubicBezierCommands/table-1:2:1"
+                  «PathDataCubicBezierCommands/table-1:2:1»
+                  (.node n%"PathDataCubicBezierCommands/table-1:1:4"
+                    «PathDataCubicBezierCommands/table-1:1:4» .leaf .leaf) .leaf)
                 (.node n%"PathDataCubicBezierCommands/table-1:2:4"
-                  «PathDataCubicBezierCommands/table-1:2:4»
-                  (.node n%"PathDataCubicBezierCommands/table-1:2:3"
-                    «PathDataCubicBezierCommands/table-1:2:3» .leaf .leaf) .leaf)
-                (.node n%"PathDataCubicBezierCommands/table-1:3:2"
-                  «PathDataCubicBezierCommands/table-1:3:2» .leaf .leaf))
-              (.node n%"PathDataCubicBezierCommands/table-1:4:2"
-                «PathDataCubicBezierCommands/table-1:4:2»
-                (.node n%"PathDataCubicBezierCommands/table-1:4:1"
-                  «PathDataCubicBezierCommands/table-1:4:1» .leaf .leaf)
-                (.node n%"PathDataCubicBezierCommands/table-1:4:3"
-                  «PathDataCubicBezierCommands/table-1:4:3» .leaf .leaf)))
-            (.node n%"InterfaceSVGTextContentElement/table-1:1"
-              «InterfaceSVGTextContentElement/table-1:1»
-              (.node n%"PathDataEllipticalArcCommands/table-2:4"
-                «PathDataEllipticalArcCommands/table-2:4»
-                (.node n%"PathDataEllipticalArcCommands/table-2:3"
-                  «PathDataEllipticalArcCommands/table-2:3»
-                  (.node n%"PathDataEllipticalArcCommands/table-2:2"
-                    «PathDataEllipticalArcCommands/table-2:2» .leaf .leaf) .leaf)
-                (.node n%"PathDataQuadraticBezierCommands/table-1"
-                  «PathDataQuadraticBezierCommands/table-1» .leaf .leaf))
-              (.node n%"InterfaceSVGPreserveAspectRatio/table-1:1"
-                «InterfaceSVGPreserveAspectRatio/table-1:1»
-                (.node n%"InterfaceSVGTextContentElement/table-1:2"
-                  «InterfaceSVGTextContentElement/table-1:2» .leaf .leaf)
-                (.node n%"InterfaceSVGPreserveAspectRatio/table-1:2"
-                  «InterfaceSVGPreserveAspectRatio/table-1:2» .leaf .leaf)))))
-        (.node n%"InterfaceSVGTextContentElement/table-1:2:1"
-          «InterfaceSVGTextContentElement/table-1:2:1»
-          (.node n%"PathDataEllipticalArcCommands/table-2:3:4"
-            «PathDataEllipticalArcCommands/table-2:3:4»
-            (.node n%"PathDataEllipticalArcCommands/table-2:2:1"
-              «PathDataEllipticalArcCommands/table-2:2:1»
-              (.node n%"PathDataEllipticalArcCommands/table-2:1:3"
-                «PathDataEllipticalArcCommands/table-2:1:3»
-                (.node n%"PathDataEllipticalArcCommands/table-2:1:2"
-                  «PathDataEllipticalArcCommands/table-2:1:2»
-                  (.node n%"InterfaceSVGPreserveAspectRatio/table-2:2"
-                    «InterfaceSVGPreserveAspectRatio/table-2:2» .leaf .leaf) .leaf)
-                (.node n%"PathDataEllipticalArcCommands/table-2:1:4"
-                  «PathDataEllipticalArcCommands/table-2:1:4» .leaf .leaf))
-              (.node n%"PathDataEllipticalArcCommands/table-2:3:1"
-                «PathDataEllipticalArcCommands/table-2:3:1»
-                (.node n%"PathDataEllipticalArcCommands/table-2:2:4"
-                  «PathDataEllipticalArcCommands/table-2:2:4»
-                  (.node n%"PathDataEllipticalArcCommands/table-2:2:3"
-                    «PathDataEllipticalArcCommands/table-2:2:3» .leaf .leaf) .leaf)
-                (.node n%"PathDataEllipticalArcCommands/table-2:3:2"
-                  «PathDataEllipticalArcCommands/table-2:3:2» .leaf .leaf)))
-            (.node n%"PathDataQuadraticBezierCommands/table-1:2"
-              «PathDataQuadraticBezierCommands/table-1:2»
-              (.node n%"PathDataEllipticalArcCommands/table-2:4:3"
-                «PathDataEllipticalArcCommands/table-2:4:3»
-                (.node n%"PathDataEllipticalArcCommands/table-2:4:2"
-                  «PathDataEllipticalArcCommands/table-2:4:2»
-                  (.node n%"PathDataEllipticalArcCommands/table-2:4:1"
-                    «PathDataEllipticalArcCommands/table-2:4:1» .leaf .leaf) .leaf)
-                (.node n%"PathDataQuadraticBezierCommands/table-1:1"
-                  «PathDataQuadraticBezierCommands/table-1:1» .leaf .leaf))
-              (.node n%"PathDataQuadraticBezierCommands/table-1:4"
-                «PathDataQuadraticBezierCommands/table-1:4»
-                (.node n%"PathDataQuadraticBezierCommands/table-1:3"
-                  «PathDataQuadraticBezierCommands/table-1:3» .leaf .leaf)
-                (.node n%"InterfaceSVGTextContentElement/table-1:1:2"
-                  «InterfaceSVGTextContentElement/table-1:1:2» .leaf .leaf))))
+                  «PathDataCubicBezierCommands/table-1:2:4» .leaf .leaf))
+              (.node n%"PathDataCubicBezierCommands/table-1:4:1"
+                «PathDataCubicBezierCommands/table-1:4:1»
+                (.node n%"PathDataCubicBezierCommands/table-1:3:4"
+                  «PathDataCubicBezierCommands/table-1:3:4»
+                  (.node n%"PathDataCubicBezierCommands/table-1:3:2"
+                    «PathDataCubicBezierCommands/table-1:3:2» .leaf .leaf) .leaf)
+                (.node n%"PathDataCubicBezierCommands/table-1:4:2"
+                  «PathDataCubicBezierCommands/table-1:4:2» .leaf .leaf)))
+            (.node n%"PathDataQuadraticBezierCommands/table-1"
+              «PathDataQuadraticBezierCommands/table-1»
+              (.node n%"PathDataEllipticalArcCommands/table-2:3"
+                «PathDataEllipticalArcCommands/table-2:3»
+                (.node n%"PathDataEllipticalArcCommands/table-2:2"
+                  «PathDataEllipticalArcCommands/table-2:2»
+                  (.node n%"PathDataEllipticalArcCommands/table-2:1"
+                    «PathDataEllipticalArcCommands/table-2:1» .leaf .leaf) .leaf)
+                (.node n%"PathDataEllipticalArcCommands/table-2:4"
+                  «PathDataEllipticalArcCommands/table-2:4» .leaf .leaf))
+              (.node n%"InterfaceSVGTextContentElement/table-1:2"
+                «InterfaceSVGTextContentElement/table-1:2»
+                (.node n%"InterfaceSVGTextContentElement/table-1:1"
+                  «InterfaceSVGTextContentElement/table-1:1» .leaf .leaf)
+                (.node n%"InterfaceSVGPreserveAspectRatio/table-1:1"
+                  «InterfaceSVGPreserveAspectRatio/table-1:1» .leaf .leaf)))))
+        (.node n%"InterfaceSVGTextContentElement/table-1:1:2"
+          «InterfaceSVGTextContentElement/table-1:1:2»
+          (.node n%"PathDataEllipticalArcCommands/table-2:3:2"
+            «PathDataEllipticalArcCommands/table-2:3:2»
+            (.node n%"PathDataEllipticalArcCommands/table-2:1:4"
+              «PathDataEllipticalArcCommands/table-2:1:4»
+              (.node n%"PathDataEllipticalArcCommands/table-2:1:2"
+                «PathDataEllipticalArcCommands/table-2:1:2»
+                (.node n%"InterfaceSVGPreserveAspectRatio/table-2:2"
+                  «InterfaceSVGPreserveAspectRatio/table-2:2»
+                  (.node n%"InterfaceSVGPreserveAspectRatio/table-2:1"
+                    «InterfaceSVGPreserveAspectRatio/table-2:1» .leaf .leaf) .leaf)
+                (.node n%"PathDataEllipticalArcCommands/table-2:1:3"
+                  «PathDataEllipticalArcCommands/table-2:1:3» .leaf .leaf))
+              (.node n%"PathDataEllipticalArcCommands/table-2:2:4"
+                «PathDataEllipticalArcCommands/table-2:2:4»
+                (.node n%"PathDataEllipticalArcCommands/table-2:2:3"
+                  «PathDataEllipticalArcCommands/table-2:2:3»
+                  (.node n%"PathDataEllipticalArcCommands/table-2:2:1"
+                    «PathDataEllipticalArcCommands/table-2:2:1» .leaf .leaf) .leaf)
+                (.node n%"PathDataEllipticalArcCommands/table-2:3:1"
+                  «PathDataEllipticalArcCommands/table-2:3:1» .leaf .leaf)))
+            (.node n%"PathDataQuadraticBezierCommands/table-1:1"
+              «PathDataQuadraticBezierCommands/table-1:1»
+              (.node n%"PathDataEllipticalArcCommands/table-2:4:2"
+                «PathDataEllipticalArcCommands/table-2:4:2»
+                (.node n%"PathDataEllipticalArcCommands/table-2:4:1"
+                  «PathDataEllipticalArcCommands/table-2:4:1»
+                  (.node n%"PathDataEllipticalArcCommands/table-2:3:4"
+                    «PathDataEllipticalArcCommands/table-2:3:4» .leaf .leaf) .leaf)
+                (.node n%"PathDataEllipticalArcCommands/table-2:4:3"
+                  «PathDataEllipticalArcCommands/table-2:4:3» .leaf .leaf))
+              (.node n%"PathDataQuadraticBezierCommands/table-1:3"
+                «PathDataQuadraticBezierCommands/table-1:3»
+                (.node n%"PathDataQuadraticBezierCommands/table-1:2"
+                  «PathDataQuadraticBezierCommands/table-1:2» .leaf .leaf)
+                (.node n%"PathDataQuadraticBezierCommands/table-1:4"
+                  «PathDataQuadraticBezierCommands/table-1:4» .leaf .leaf))))
           (.node n%"PathDataQuadraticBezierCommands/table-1:2:3"
             «PathDataQuadraticBezierCommands/table-1:2:3»
-            (.node n%"PathDataQuadraticBezierCommands/table-1:1:2"
-              «PathDataQuadraticBezierCommands/table-1:1:2»
-              (.node n%"InterfaceSVGPreserveAspectRatio/table-2:1:2"
-                «InterfaceSVGPreserveAspectRatio/table-2:1:2»
-                (.node n%"InterfaceSVGPreserveAspectRatio/table-1:2:1"
-                  «InterfaceSVGPreserveAspectRatio/table-1:2:1»
-                  (.node n%"InterfaceSVGPreserveAspectRatio/table-1:1:2"
-                    «InterfaceSVGPreserveAspectRatio/table-1:1:2» .leaf .leaf) .leaf)
-                (.node n%"InterfaceSVGPreserveAspectRatio/table-2:2:1"
-                  «InterfaceSVGPreserveAspectRatio/table-2:2:1» .leaf .leaf))
+            (.node n%"InterfaceSVGPreserveAspectRatio/table-2:2:1"
+              «InterfaceSVGPreserveAspectRatio/table-2:2:1»
+              (.node n%"InterfaceSVGPreserveAspectRatio/table-1:2:1"
+                «InterfaceSVGPreserveAspectRatio/table-1:2:1»
+                (.node n%"InterfaceSVGPreserveAspectRatio/table-1:1:2"
+                  «InterfaceSVGPreserveAspectRatio/table-1:1:2»
+                  (.node n%"InterfaceSVGTextContentElement/table-1:2:1"
+                    «InterfaceSVGTextContentElement/table-1:2:1» .leaf .leaf) .leaf)
+                (.node n%"InterfaceSVGPreserveAspectRatio/table-2:1:2"
+                  «InterfaceSVGPreserveAspectRatio/table-2:1:2» .leaf .leaf))
               (.node n%"PathDataQuadraticBezierCommands/table-1:1:4"
                 «PathDataQuadraticBezierCommands/table-1:1:4»
                 (.node n%"PathDataQuadraticBezierCommands/table-1:1:3"
-                  «PathDataQuadraticBezierCommands/table-1:1:3» .leaf .leaf)
+                  «PathDataQuadraticBezierCommands/table-1:1:3»
+                  (.node n%"PathDataQuadraticBezierCommands/table-1:1:2"
+                    «PathDataQuadraticBezierCommands/table-1:1:2» .leaf .leaf) .leaf)
                 (.node n%"PathDataQuadraticBezierCommands/table-1:2:1"
                   «PathDataQuadraticBezierCommands/table-1:2:1» .leaf .leaf)))
             (.node n%"PathDataQuadraticBezierCommands/table-1:4:1"

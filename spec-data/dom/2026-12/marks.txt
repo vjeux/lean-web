@@ -20,6 +20,8 @@ other-applicable-specifications out it says how standards are to be written
   When extensions are needed, the DOM Standard can be updated accordingly,
 introduction-to-dom-events/prose-1 reader
   Throughout the web platform events are dispatched to objects to signal an
+introduction-to-dom-events/data-1 reader
+  #6168bc108b238b50
 introduction-to-dom-events/prose-2 reader
   Event listeners can be removed by utilizing the `removeEventListener()`
 introduction-to-dom-events/prose-3 reader
@@ -28,8 +30,12 @@ introduction-to-dom-events/prose-4 reader
   Events are objects too and implement the `Event` interface (or a derived
 introduction-to-dom-events/prose-5 reader
   Although events are typically dispatched by the user agent as the result
+introduction-to-dom-events/data-2 reader
+  #531adf154e781da3
 introduction-to-dom-events/prose-6 reader
   Apart from signaling, events are sometimes also used to let an
+introduction-to-dom-events/data-3 reader
+  #5fe6124bf9629891
 introduction-to-dom-events/prose-7 reader
   When an event is dispatched to an object that participates in a tree
 introduction-to-dom-events/prose-8 reader
@@ -282,6 +288,8 @@ introduction-to-dom-ranges/prose-8 reader
   `Text`: !
 introduction-to-dom-ranges/prose-9 reader
   In the node tree above, a range can be used to represent the sequence
+introduction-to-dom-ranges/data-1 reader
+  #8aac71963bc2883a
 introduction-to-dom-ranges/prose-10 reader
   `Range` objects, unlike `StaticRange` objects, are affected by mutations
 introduction-to-dom-ranges/prose-11 reader

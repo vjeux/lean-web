@@ -72,6 +72,8 @@ heading-87/1/item-2 steps heading-83/prose-2
   #5914a96f8d31e01a
 2.1/prose-2 reader
   #835ba67813e262f7
+2.1/data-1 reader
+  #e9c17615157b65a1
 2.1/prose-3 reader
   #c8e727b3fc1a6f51
 2.1/requirement-3 text svg-animations#Inheritance
@@ -376,6 +378,8 @@ heading-22/prose-6 reader
   #6f2b711b572ee5a3
 3.2.3/prose-24 head
   #dd7da87aa43dc7d2
+3.2.3/data-1 steps 3.2.3/requirement-6
+  #bd9efffa4a54ebc9
 3.2.3/requirement-8 steps 3.2.3/requirement-6
   #e9d679376cc97864
 3.2.3/prose-25 steps 3.2.3/prose-20
@@ -428,6 +432,8 @@ heading-29/prose-5 reader
   #cf13b69bc894164e
 heading-29/prose-6 steps 3.2.3/prose-3
   #58cc1dae155dfe1e
+heading-29/data-3 reader
+  #7525c16bee2f590e
 3.3/requirement-1 steps heading-58/prose-5
   #a663907c64e43566
 3.3/prose-1 reader
@@ -672,6 +678,8 @@ heading-40/prose-1 reader
   #a890acfc66af4eb2
 3.3.5/prose-3 steps 3.3.5/prose-9
   #342322cf1b0892b6
+3.3.5/data-2 reader
+  #2cf33fa5c0887236
 3.3.5/prose-4 reader
   #92cb591ee2e58e60
 3.3.5/prose-5 steps 3.3.5/prose-9
@@ -688,12 +696,18 @@ heading-40/prose-1 reader
   #fe8fae315a3f6eb4
 3.3.5/prose-12 steps heading-58/prose-5
   #4bde0fc9e8699919
+3.3.5/data-3 reader
+  #e40bfb732c7d8c49
 3.3.5/prose-13 reader
   #ee8dfd34da3cdda9
+3.3.5/data-4 reader
+  #5f5f930611d75c0a
 heading-44/requirement-1 steps 3.3.5/prose-9
   #eab6a241ca05da65
 3.3.6/prose-1 reader
   #b0fb44d19b2dd044
+3.3.6/data-1 reader
+  #9f40bfabbf6aad5f
 3.3.6/prose-2 reader
   #c6267dd178ee6f69
 3.3.6/prose-3 reader
@@ -760,6 +774,8 @@ heading-46/prose-17 steps 3.5/requirement-6
   #cc4d23f98f0d9667
 heading-46/prose-18 reader
   #ffbd65b799124f9c
+heading-46/data-1 reader
+  #13910d661e6c56f4
 heading-46/prose-19 reader
   #c1ef22d51b044889
 heading-46/table-1 steps 3.5/requirement-6
@@ -804,6 +820,8 @@ heading-48/prose-2 steps 3.5/requirement-6
   #90cb3d34c3655cb8
 3.3.7/prose-14 steps 3.6.4/1
   #6db872a0d22a4ace
+3.3.7/data-1 reader
+  #ae5ee623cca0eb6a
 3.3.7/prose-15 steps 3.6.4/1
   #9c6bd8f889de5b27
 heading-50/prose-1 head
@@ -940,6 +958,8 @@ heading-63/requirement-1 reader
   #267b1c9540b3f1ec
 3.6.6/prose-1 head
   #6e73fc9aff4710ab
+3.6.6/data-1 reader
+  #90467230524be251
 3.6.6/prose-2 steps heading-79/prose-3
   #118085fe7e124c6b
 3.6.6/requirement-3 steps 3.6.6/requirement-2
@@ -968,16 +988,24 @@ heading-63/requirement-1 reader
   #f2d2c63991527b35
 3.6.7/prose-3 head
   #c240d92f0fffd328
+3.6.7/data-1 steps helper:WithoutWhiteSpaceAround
+  #fcadc7ab03c719fe
 heading-67/prose-1 head
   #a3b4fd8cfe8e5565
 heading-67/prose-2 steps 3.2.1/prose-6
   #73ba29f0d89165d2
+heading-67/data-1 steps 3.2.1/prose-6, heading-69/1
+  #7a549b6461e61dbf
 heading-68/prose-1 head
   #a3b4fd8cfe8e5565
 heading-68/prose-2 steps 3.2.1/prose-6
   #03286d7f3f8e5bac
+heading-68/data-1 steps 3.2.1/prose-6, heading-69/1
+  #2b7775645f60d4eb
 heading-69/requirement-1 steps heading-69/1
   #39f844a420ff44a9
+heading-70/data-1 steps heading-70/prose-1, heading-70/prose-2
+  #a8ff6a19a5d12bf6
 heading-70/prose-3 head
   #e2281774e7421ac2
 heading-70/prose-4 reader
@@ -994,6 +1022,8 @@ heading-71/prose-1 head
   #a3b4fd8cfe8e5565
 heading-71/prose-2 head
   #d1b1c2d747a4e96b
+heading-71/data-1 steps heading-71/requirement-2
+  #c795aaddd5348642
 heading-71/prose-3 steps heading-80/prose-2
   #f89e92c7f545760a
 heading-71/prose-4 steps heading-80/prose-2
@@ -1002,6 +1032,8 @@ heading-72/prose-1 head
   #a3b4fd8cfe8e5565
 heading-72/prose-2 steps heading-69/1
   #67ad30552089f854
+heading-72/data-1 steps heading-69/1
+  #30b90ff2d3028755
 heading-72/prose-3 steps heading-69/1
   #d239cadad090fb62
 heading-73/prose-1 steps heading-69/1
@@ -1078,6 +1110,8 @@ heading-74/prose-13 reader
   #99c020381949ec10
 heading-75/prose-1 steps 6.1/prose-7
   #057b6a1972ee1f94
+heading-75/data-1 steps heading-75/prose-2
+  #fdaa69a0e0c5eab1
 heading-75/prose-4 reader
   #13a99021ad4a212e
 heading-75/prose-5 head
@@ -1092,6 +1126,8 @@ heading-77/prose-1 steps heading-77/requirement-1
   #5b4609f49bda4ceb
 heading-77/prose-2 head
   #a3b4fd8cfe8e5565
+heading-77/data-1 steps heading-77/requirement-1
+  #abe2ed25083dfc8e
 heading-77/prose-3 reader
   #5e72b0ae52bb3f7e
 heading-77/prose-4 steps heading-77/requirement-1
@@ -1222,12 +1258,22 @@ heading-90/prose-4 reader
   #218c3f9108cc0359
 3.8/prose-1 head
   #fdc838b5ca95b7e4
+3.8/data-1 out it is for whoever writes a file, and a reader takes any
+  #03868cfe6e7697bf
 3.8/prose-2 head
   #a6c22154e3223dea
+3.8/data-2 out it is for whoever writes a file, and a reader takes any
+  #4abb7abceab8c8d9
+3.8/data-3 out it is for whoever writes a file, and a reader takes any
+  #5eb16296803ddc15
+3.8/data-4 out it is for whoever writes a file, and a reader takes any
+  #8d7214cad22ba400
 4.1/prose-1 text svg-animations#AnimateElement
   #befa147e44ea86fe
 4.1/prose-2 text svg-animations#AnimateElement
   #1e0ce71e411bdec5
+4.1/data-1 out it is for whoever writes a file, and a reader takes any
+  #4e85c48bb8bc7820
 4.1/prose-3 reader
   #7d9ddc576ce8b37e
 4.2/prose-1 text svg-animations#SetElement
@@ -1238,6 +1284,8 @@ heading-90/prose-4 reader
   #83ce68bb19e0bf95
 4.2/prose-4 text svg-animations#SetElement
   #5611822d82f2c52d
+4.2/data-1 out it is for whoever writes a file, and a reader takes any
+  #33498cdfc28e1deb
 4.2/prose-5 head
   #d79bf8108240e4b4
 4.2/requirement-1 text svg-animations#SetElement
@@ -1246,6 +1294,8 @@ heading-90/prose-4 reader
   #c27e0098602d39d6
 4.2/prose-7 reader
   #e78a96edb87ed83b
+4.2/data-2 reader
+  #67117f0415aa7037
 4.2/prose-8 reader
   #2f4f5ff7e13b1a9a
 4.3/requirement-1 text svg-animations#AnimateMotionElement
@@ -1260,6 +1310,8 @@ heading-90/prose-4 reader
   #bff8a0455e2be67b
 4.3/prose-4 head
   #8b5fdeb3014ae4ac
+4.3/data-1 text svg-animations#AnimateMotionElement
+  #f7e867f38c4e0fdc
 4.3/requirement-3 text svg-animations#AnimateMotionElement
   #ee215351e20da6fa
 4.3/requirement-4 text svg-animations#AnimateMotionElement
@@ -1270,6 +1322,8 @@ heading-90/prose-4 reader
   #346c8d0354d85e70
 4.3/requirement-5 text svg-animations#AnimateMotionElement
   #cbb4914b665b1039
+4.3/data-2 out it is for whoever writes a file, and a reader takes any
+  #4d6e8fff98e34aa1
 4.3/prose-7 head
   #769690e7b93d8d43
 4.3/prose-8 text svg2#PathData
@@ -1334,6 +1388,8 @@ heading-90/prose-4 reader
   #1bbaf85d4b5f8919
 4.4/prose-1 text svg-animations#ValueAttributes
   #cefd6d549dd78129
+4.4/data-1 out it is for whoever writes a file, and a reader takes any
+  #a0d1324b1f10aa12
 4.4/requirement-3 text svg-animations#ValueAttributes
   #9c1284784def78b8
 4.4/prose-2 text svg-animations#ValueAttributes
@@ -1426,6 +1482,8 @@ h010/requirement-2 out it says what others may consider
   #2e9084476f67787e
 6.2/requirement-1 text svg-animations#InterfaceSVGAnimationElement
   #2a4602ef518df7fb
+6.2/data-1 reader
+  #4be48c1def0a70db
 6.2/prose-1 text svg-animations#InterfaceSVGAnimationElement
   #e7c97e0c5620ed0a
 6.2/prose-2 text svg-animations#InterfaceSVGAnimationElement
@@ -1440,6 +1498,8 @@ h010/requirement-2 out it says what others may consider
   #ad5f7c3f89a5ad5a
 6.2/prose-7 head
   #de1caec92040dd95
+6.2/data-2 text svg-animations#InterfaceSVGAnimationElement
+  #e1d795b43bfa6790
 6.2/prose-8 head
   #bc7a8b2f2555ebb9
 6.2/prose-9 head
@@ -1488,6 +1548,8 @@ h010/requirement-2 out it says what others may consider
   #39874da58c4a3e2d
 6.2/prose-27 head
   #de1caec92040dd95
+6.2/data-3 text svg-animations#InterfaceTimeEvent
+  #6c8c176f3aa8af32
 6.2/prose-28 head
   #16b9446e3a70e1f4
 6.2/prose-29 head
@@ -1544,6 +1606,12 @@ h010/requirement-2 out it says what others may consider
   #a84d35f23910dc5a
 6.2/prose-53 text svg-animations#InterfaceTimeEvent
   #e667e0bd68afea2e
+heading-114/data-1 text svg-animations#InterfaceSVGAnimationElement; text svg-animations#InterfaceTimeEvent
+  #be7ea5ba7eb5b6c3
+heading-116/data-1 out nothing that a browser or Node does reaches it
+  #6763c2089b48fe10
+heading-117/data-1 out nothing that a browser or Node does reaches it
+  #fc489ebd5f88f397
 6.5/prose-1 head
   #0089791d9f23a130
 6.5/prose-2 head

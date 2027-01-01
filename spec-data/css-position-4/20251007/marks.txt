@@ -14,6 +14,8 @@ painting-order/prose-1 reader
   This chapter describes the painting order of CSS's box tree.
 painting-order/prose-3 reader
   Painting order is defined in terms of a *"painter's model"*, where
+painting-order/data-1 reader
+  #d0feed7f780fe196
 privacy/prose-1 reader
   No new privacy considerations have been reported on this specification.
 security/prose-1 reader

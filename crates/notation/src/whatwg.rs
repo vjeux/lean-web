@@ -1809,6 +1809,39 @@ pub(crate) fn is_example(element: &Element) -> bool {
         .any(|class| element.has_class(class))
 }
 
+/// Why a block of code is not to be done.
+pub const SHOWN: &str = "it is code for the reader";
+
+/// Whether a block of code only shows how something is used: its own class says so or that of the box around it, or the sentence in front of it, or a heading above it; or it is a whole document. Any other block
+/// says something of its own, as a grammar, a formula or a style sheet that every browser has, in whatever language: CSS Color has its conversions in JavaScript. Who finds one that only shows something marks it
+/// `reader`.
+fn is_shown(
+    block: &Element,
+    around: &Element,
+    front: &str,
+    headings: &[(u8, String, String, Option<&'static str>)],
+) -> bool {
+    const CLASSES: &[&str] = &["illegal", "bad", "extract", "output"];
+    const WORDS: &[&str] = &["example", "for instance", "illustrat", "consider ", "suppose ", "imagine "];
+    const DOCUMENTS: &[&str] = &["<?xml", "<!doctype html", "<html"];
+    let front = front.to_lowercase();
+    let front = front.trim_end_matches(['.', ':', ' ']);
+    let sentence = front.rsplit(". ").next().unwrap_or_default();
+    let says = words_of(&block.children).to_lowercase();
+    // “Example.” with a whole paragraph behind it (Unicode Standard §3.12.2)
+    let begins = [front, says.as_str()].iter().any(|words| words.starts_with("example"));
+    block.attribute("class").contains("example")
+        || around.attribute("class").contains("example")
+        || CLASSES.iter().any(|class| block.has_class(class))
+        || begins
+        || WORDS.iter().any(|word| sentence.contains(word))
+        || ["such as", "like this"].iter().any(|end| sentence.ends_with(end))
+        || headings.iter().any(|(level, id, title, _)| {
+            *level > 1 && [id, title].iter().any(|words| words.to_lowercase().contains("example"))
+        })
+        || DOCUMENTS.iter().any(|begin| says.trim_start_matches(['`', ' ']).starts_with(begin))
+}
+
 /// Whether an element is a part of a line. One that holds a block is none.
 fn is_inline(element: &Element) -> bool {
     const INLINE: &[&str] = &[
@@ -2991,6 +3024,16 @@ impl Standard {
             let first = out.len();
             let around = found.within;
             found.within = around.or(why_apart(child));
+            if kind == OtherKind::Code {
+                let heading = found.headings.last().map(|(_, id, ..)| id.as_str()).unwrap_or_default();
+                // What stands in front of it, or in front of the box that it is in.
+                let front =
+                    element.children[..i].iter().rev().map(|node| words_of(std::slice::from_ref(node)));
+                let above = out.last().filter(|one| one.heading == heading).map(|one| one.text.to_string());
+                let front = front.chain(above).find(|words| !words.is_empty()).unwrap_or_default();
+                found.within =
+                    found.within.or(is_shown(child, element, &front, &found.headings).then_some(SHOWN));
+            }
             add_other(kind, text, ids, found, out);
             if let Some(one) = out.get_mut(first).filter(|one| one.kind == OtherKind::Table) {
                 one.rows = cells_of(child);
@@ -3915,6 +3958,37 @@ mod tests {
         let others: Vec<(OtherKind, bool)> =
             page.others().iter().map(|other| (other.kind, other.aside.is_none())).collect();
         assert_eq!(others, [(OtherKind::Paragraph, false), (OtherKind::Idl, true)]);
+    }
+
+    /// spec 020 FR1, spec 004 FR25: a block of code says something of its own, in whatever language, unless something calls it an example: its class or that of the box around it, the sentence in front of it, or a
+    /// heading above it. A whole document is one without a word.
+    #[test]
+    fn a_block_of_code_counts_unless_it_is_called_an_example() {
+        let counts = |html: &str| {
+            let page = page(&format!("<h2 id=s>Points</h2>{html}")).expect("a page");
+            let others = Standard::of(page).others();
+            others
+                .iter()
+                .rfind(|other| other.kind == OtherKind::Code)
+                .is_some_and(|other| other.aside.is_none())
+        };
+        // CSS Transforms 1, §8; CSS Color 4, §8.1; CSS Multi-column Layout 2, §3.4; CSS Counter Styles 3, §7.1.1
+        assert!(counts("<dl><dt>comma-wsp<dd><pre>(wsp+ comma? wsp*) | (comma wsp*)</pre></dl>"));
+        assert!(counts(
+            "<p>To RGB.</p><pre class='lang-javascript highlight'>return [f(0), f(8), f(4)];</pre>"
+        ));
+        assert!(counts("<p>For example, it is 2. Else:</p><pre>N = 1</pre>"));
+        assert!(counts("<p>Formal numbering (e.g. 壱阡):</p><pre>@counter-style x { }</pre>"));
+        // CSS 2, §4.1.7, §12.2, §17.5.1; SVG 1.1, §8.3.6; CSS Painting API 1, §9
+        assert!(!counts("<p>It is ignored. For example:</p><pre>h1, h2 {color: green }</pre>"));
+        assert!(!counts("<p>Example. Of two. Their sum:</p><pre>a = 17</pre>"));
+        assert!(!counts("<p>An ordinary paragraph such as:</p><pre>&lt;P&gt;It is long.&lt;/P&gt;</pre>"));
+        assert!(!counts("<p>A cell spans into this row.</p><pre>&lt;!DOCTYPE HTML&gt;&lt;TABLE&gt;</pre>"));
+        assert!(!counts("<p>Its width:</p><div class=exampleInner><pre>&lt;a&gt;</pre></div>"));
+        assert!(!counts("<p>Its width:</p><pre class='illegal highlight'>a</pre>"));
+        assert!(!counts(
+            "<h3 id=example-1>A circle</h3><p>It can move.</p><pre>paint(circle)</pre><p>And:</p><pre>x</pre>"
+        ));
     }
 
     /// spec 020 FR1: a note, a warning or an open question between a definition and its steps does not take them away from it, whatever id it has.

@@ -8,6 +8,8 @@ using/prose-1 reader
   The will-change property, like all performance hints, can be somewhat
 dont-global/prose-1 reader
   A common initial response to seeing will-change is to assume that code
+dont-global/data-1 reader
+  #4432ad27d32b8170
 dont-global/prose-2 reader
   After all, this tells the browser to go ahead and optimize everything,
 dont-global/prose-3 reader

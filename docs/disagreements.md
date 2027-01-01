@@ -1103,6 +1103,7 @@ What the browsers do otherwise than the Candidate Recommendation Draft of Dec 17
 | – | `hsl(none 150% 50%)` keeps its saturation, which only the lower end clamps (§7; `colors-2`) | as the text says | 100% | as the text says | |
 | – | A saturation is clamped at 0% only, so `hsl(700 200% 50%)` is `rgb(255, 0, 43)` (§7, §7.1; `colors`) | `rgb(255, 0, 85)`, as with 100% | `rgb(255, 0, 85)` | as the text says | |
 | – | `color(rec2020 …)` has a gamma of 2.4 (§10.8), which makes 139, 30, 196 of `color(rec2020 .5 .25 .75)` (on a canvas) | 158, 64, 206 | 158, 64, 206 | as the text says | |
+| – | The linear part of `prophoto-rgb` goes up to a component of 1/32 (§10.7; `tests/profiles/css/prophoto`, −0.02) | goes up to about 1/50, so that an X is 0.01035 and not 0.01005 | as the text says | as the text says | |
 | – | `AccentColor` takes its value from `accent-color` (§6.2; `colors-2`, accent-color) | as the text says | stays the same | as the text says | |
 | – | An opacity below 1 makes an `rgba()` (§16.2.2; `operations/colors`, rgb with spaces: `rgb(1.5 2.5 3.5 / 0.999)`) | `rgb(2, 3, 4)` | as the text says, with the opacity as 1 | `rgb(2, 3, 4)` | |
 | – | Red and blue have no green in `a98-rgb` (§10.6; red and blue in a98-rgb) | −0.00755 | −0.000185 | −0.000185 | |

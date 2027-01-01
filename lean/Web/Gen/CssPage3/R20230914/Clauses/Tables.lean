@@ -8,6 +8,246 @@ namespace Web.Gen.CssPage3.R20230914
 open Ecma Ecma.Notation
 
 set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions» : List (Lit × Lit) :=
+  [
+    (.string u%"", .string u%"@page"),
+    (.string u%"typedef-page-selector-list", .string u%"<page-selector-list>"),
+    (.string u%"typedef-page-selector", .string u%"<page-selector>"),
+    (.string u%"typedef-pseudo-page", .string u%"<pseudo-page>"),
+    (.string u%"at-ruledef-top-left-corner", .string u%"@top-left-corner"),
+    (.string u%"at-ruledef-top-left", .string u%"@top-left"),
+    (.string u%"at-ruledef-top-center", .string u%"@top-center"),
+    (.string u%"at-ruledef-top-right", .string u%"@top-right"),
+    (.string u%"at-ruledef-top-right-corner", .string u%"@top-right-corner"),
+    (.string u%"at-ruledef-bottom-left-corner", .string u%"@bottom-left-corner"),
+    (.string u%"at-ruledef-bottom-left", .string u%"@bottom-left"),
+    (.string u%"at-ruledef-bottom-center", .string u%"@bottom-center"),
+    (.string u%"at-ruledef-bottom-right", .string u%"@bottom-right"),
+    (.string u%"at-ruledef-bottom-right-corner", .string u%"@bottom-right-corner"),
+    (.string u%"at-ruledef-left-top", .string u%"@left-top"),
+    (.string u%"at-ruledef-left-middle", .string u%"@left-middle"),
+    (.string u%"at-ruledef-left-bottom", .string u%"@left-bottom"),
+    (.string u%"at-ruledef-right-top", .string u%"@right-top"),
+    (.string u%"at-ruledef-right-middle", .string u%"@right-middle"),
+    (.string u%"at-ruledef-right-bottom", .string u%"@right-bottom")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions:1» : List (Lit × Lit) :=
+  [
+    (.string u%"", .string u%"@page"),
+    (.string u%"typedef-page-selector-list", .string u%"<page-selector-list>"),
+    (.string u%"typedef-page-selector", .string u%"<page-selector>"),
+    (.string u%"typedef-pseudo-page", .string u%"<pseudo-page>"),
+    (.string u%"at-ruledef-top-left-corner", .string u%"@top-left-corner"),
+    (.string u%"at-ruledef-top-left", .string u%"@top-left"),
+    (.string u%"at-ruledef-top-center", .string u%"@top-center"),
+    (.string u%"at-ruledef-top-right", .string u%"@top-right"),
+    (.string u%"at-ruledef-top-right-corner", .string u%"@top-right-corner"),
+    (.string u%"at-ruledef-bottom-left-corner", .string u%"@bottom-left-corner"),
+    (.string u%"at-ruledef-bottom-left", .string u%"@bottom-left"),
+    (.string u%"at-ruledef-bottom-center", .string u%"@bottom-center"),
+    (.string u%"at-ruledef-bottom-right", .string u%"@bottom-right"),
+    (.string u%"at-ruledef-bottom-right-corner", .string u%"@bottom-right-corner"),
+    (.string u%"at-ruledef-left-top", .string u%"@left-top"),
+    (.string u%"at-ruledef-left-middle", .string u%"@left-middle"),
+    (.string u%"at-ruledef-left-bottom", .string u%"@left-bottom"),
+    (.string u%"at-ruledef-right-top", .string u%"@right-top"),
+    (.string u%"at-ruledef-right-middle", .string u%"@right-middle"),
+    (.string u%"at-ruledef-right-bottom", .string u%"@right-bottom")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"", .string u%"@page"),
+    (.string u%"typedef-page-selector-list", .string u%"<page-selector-list>"),
+    (.string u%"typedef-page-selector", .string u%"<page-selector>"),
+    (.string u%"typedef-pseudo-page", .string u%"<pseudo-page>"),
+    (.string u%"at-ruledef-top-left-corner", .string u%"@top-left-corner"),
+    (.string u%"at-ruledef-top-left", .string u%"@top-left"),
+    (.string u%"at-ruledef-top-center", .string u%"@top-center"),
+    (.string u%"at-ruledef-top-right", .string u%"@top-right"),
+    (.string u%"at-ruledef-top-right-corner", .string u%"@top-right-corner"),
+    (.string u%"at-ruledef-bottom-left-corner", .string u%"@bottom-left-corner"),
+    (.string u%"at-ruledef-bottom-left", .string u%"@bottom-left"),
+    (.string u%"at-ruledef-bottom-center", .string u%"@bottom-center"),
+    (.string u%"at-ruledef-bottom-right", .string u%"@bottom-right"),
+    (.string u%"at-ruledef-bottom-right-corner", .string u%"@bottom-right-corner"),
+    (.string u%"at-ruledef-left-top", .string u%"@left-top"),
+    (.string u%"at-ruledef-left-middle", .string u%"@left-middle"),
+    (.string u%"at-ruledef-left-bottom", .string u%"@left-bottom"),
+    (.string u%"at-ruledef-right-top", .string u%"@right-top"),
+    (.string u%"at-ruledef-right-middle", .string u%"@right-middle"),
+    (.string u%"at-ruledef-right-bottom", .string u%"@right-bottom")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"", .string u%"@page <page-selector-list>? { <declaration-rule-list> }"),
+    (.string u%"typedef-page-selector-list", .string u%"<page-selector>#"),
+    (.string u%"typedef-page-selector", .string u%"[ <ident-token>? <pseudo-page>* ]!"),
+    (.string u%"typedef-pseudo-page", .string u%"':' [ left | right | first | blank ] /* Margin rules */"),
+    (.string u%"at-ruledef-top-left-corner", .string u%"@top-left-corner { <declaration-list> };"),
+    (.string u%"at-ruledef-top-left", .string u%"@top-left { <declaration-list> };"),
+    (.string u%"at-ruledef-top-center", .string u%"@top-center { <declaration-list> };"),
+    (.string u%"at-ruledef-top-right", .string u%"@top-right { <declaration-list> };"),
+    (.string u%"at-ruledef-top-right-corner", .string u%"@top-right-corner { <declaration-list> };"),
+    (.string u%"at-ruledef-bottom-left-corner", .string u%"@bottom-left-corner { <declaration-list> };"),
+    (.string u%"at-ruledef-bottom-left", .string u%"@bottom-left { <declaration-list> };"),
+    (.string u%"at-ruledef-bottom-center", .string u%"@bottom-center { <declaration-list> };"),
+    (.string u%"at-ruledef-bottom-right", .string u%"@bottom-right { <declaration-list> };"),
+    (.string u%"at-ruledef-bottom-right-corner", .string u%"@bottom-right-corner { <declaration-list> };"),
+    (.string u%"at-ruledef-left-top", .string u%"@left-top { <declaration-list> };"),
+    (.string u%"at-ruledef-left-middle", .string u%"@left-middle { <declaration-list> };"),
+    (.string u%"at-ruledef-left-bottom", .string u%"@left-bottom { <declaration-list> };"),
+    (.string u%"at-ruledef-right-top", .string u%"@right-top { <declaration-list> };"),
+    (.string u%"at-ruledef-right-middle", .string u%"@right-middle { <declaration-list> };"),
+    (.string u%"at-ruledef-right-bottom", .string u%"@right-bottom { <declaration-list> };")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions:2» : List (Lit × Lit) :=
+  [
+    (.string u%"@page", .string u%""),
+    (.string u%"<page-selector-list>", .string u%"typedef-page-selector-list"),
+    (.string u%"<page-selector>", .string u%"typedef-page-selector"),
+    (.string u%"<pseudo-page>", .string u%"typedef-pseudo-page"),
+    (.string u%"@top-left-corner", .string u%"at-ruledef-top-left-corner"),
+    (.string u%"@top-left", .string u%"at-ruledef-top-left"),
+    (.string u%"@top-center", .string u%"at-ruledef-top-center"),
+    (.string u%"@top-right", .string u%"at-ruledef-top-right"),
+    (.string u%"@top-right-corner", .string u%"at-ruledef-top-right-corner"),
+    (.string u%"@bottom-left-corner", .string u%"at-ruledef-bottom-left-corner"),
+    (.string u%"@bottom-left", .string u%"at-ruledef-bottom-left"),
+    (.string u%"@bottom-center", .string u%"at-ruledef-bottom-center"),
+    (.string u%"@bottom-right", .string u%"at-ruledef-bottom-right"),
+    (.string u%"@bottom-right-corner", .string u%"at-ruledef-bottom-right-corner"),
+    (.string u%"@left-top", .string u%"at-ruledef-left-top"),
+    (.string u%"@left-middle", .string u%"at-ruledef-left-middle"),
+    (.string u%"@left-bottom", .string u%"at-ruledef-left-bottom"),
+    (.string u%"@right-top", .string u%"at-ruledef-right-top"),
+    (.string u%"@right-middle", .string u%"at-ruledef-right-middle"),
+    (.string u%"@right-bottom", .string u%"at-ruledef-right-bottom")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"@page", .string u%""),
+    (.string u%"<page-selector-list>", .string u%"typedef-page-selector-list"),
+    (.string u%"<page-selector>", .string u%"typedef-page-selector"),
+    (.string u%"<pseudo-page>", .string u%"typedef-pseudo-page"),
+    (.string u%"@top-left-corner", .string u%"at-ruledef-top-left-corner"),
+    (.string u%"@top-left", .string u%"at-ruledef-top-left"),
+    (.string u%"@top-center", .string u%"at-ruledef-top-center"),
+    (.string u%"@top-right", .string u%"at-ruledef-top-right"),
+    (.string u%"@top-right-corner", .string u%"at-ruledef-top-right-corner"),
+    (.string u%"@bottom-left-corner", .string u%"at-ruledef-bottom-left-corner"),
+    (.string u%"@bottom-left", .string u%"at-ruledef-bottom-left"),
+    (.string u%"@bottom-center", .string u%"at-ruledef-bottom-center"),
+    (.string u%"@bottom-right", .string u%"at-ruledef-bottom-right"),
+    (.string u%"@bottom-right-corner", .string u%"at-ruledef-bottom-right-corner"),
+    (.string u%"@left-top", .string u%"at-ruledef-left-top"),
+    (.string u%"@left-middle", .string u%"at-ruledef-left-middle"),
+    (.string u%"@left-bottom", .string u%"at-ruledef-left-bottom"),
+    (.string u%"@right-top", .string u%"at-ruledef-right-top"),
+    (.string u%"@right-middle", .string u%"at-ruledef-right-middle"),
+    (.string u%"@right-bottom", .string u%"at-ruledef-right-bottom")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"@page", .string u%"@page <page-selector-list>? { <declaration-rule-list> }"),
+    (.string u%"<page-selector-list>", .string u%"<page-selector>#"),
+    (.string u%"<page-selector>", .string u%"[ <ident-token>? <pseudo-page>* ]!"),
+    (.string u%"<pseudo-page>", .string u%"':' [ left | right | first | blank ] /* Margin rules */"),
+    (.string u%"@top-left-corner", .string u%"@top-left-corner { <declaration-list> };"),
+    (.string u%"@top-left", .string u%"@top-left { <declaration-list> };"),
+    (.string u%"@top-center", .string u%"@top-center { <declaration-list> };"),
+    (.string u%"@top-right", .string u%"@top-right { <declaration-list> };"),
+    (.string u%"@top-right-corner", .string u%"@top-right-corner { <declaration-list> };"),
+    (.string u%"@bottom-left-corner", .string u%"@bottom-left-corner { <declaration-list> };"),
+    (.string u%"@bottom-left", .string u%"@bottom-left { <declaration-list> };"),
+    (.string u%"@bottom-center", .string u%"@bottom-center { <declaration-list> };"),
+    (.string u%"@bottom-right", .string u%"@bottom-right { <declaration-list> };"),
+    (.string u%"@bottom-right-corner", .string u%"@bottom-right-corner { <declaration-list> };"),
+    (.string u%"@left-top", .string u%"@left-top { <declaration-list> };"),
+    (.string u%"@left-middle", .string u%"@left-middle { <declaration-list> };"),
+    (.string u%"@left-bottom", .string u%"@left-bottom { <declaration-list> };"),
+    (.string u%"@right-top", .string u%"@right-top { <declaration-list> };"),
+    (.string u%"@right-middle", .string u%"@right-middle { <declaration-list> };"),
+    (.string u%"@right-bottom", .string u%"@right-bottom { <declaration-list> };")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions:3» : List (Lit × Lit) :=
+  [
+    (.string u%"@page <page-selector-list>? { <declaration-rule-list> }", .string u%""),
+    (.string u%"<page-selector>#", .string u%"typedef-page-selector-list"),
+    (.string u%"[ <ident-token>? <pseudo-page>* ]!", .string u%"typedef-page-selector"),
+    (.string u%"':' [ left | right | first | blank ] /* Margin rules */", .string u%"typedef-pseudo-page"),
+    (.string u%"@top-left-corner { <declaration-list> };", .string u%"at-ruledef-top-left-corner"),
+    (.string u%"@top-left { <declaration-list> };", .string u%"at-ruledef-top-left"),
+    (.string u%"@top-center { <declaration-list> };", .string u%"at-ruledef-top-center"),
+    (.string u%"@top-right { <declaration-list> };", .string u%"at-ruledef-top-right"),
+    (.string u%"@top-right-corner { <declaration-list> };", .string u%"at-ruledef-top-right-corner"),
+    (.string u%"@bottom-left-corner { <declaration-list> };", .string u%"at-ruledef-bottom-left-corner"),
+    (.string u%"@bottom-left { <declaration-list> };", .string u%"at-ruledef-bottom-left"),
+    (.string u%"@bottom-center { <declaration-list> };", .string u%"at-ruledef-bottom-center"),
+    (.string u%"@bottom-right { <declaration-list> };", .string u%"at-ruledef-bottom-right"),
+    (.string u%"@bottom-right-corner { <declaration-list> };", .string u%"at-ruledef-bottom-right-corner"),
+    (.string u%"@left-top { <declaration-list> };", .string u%"at-ruledef-left-top"),
+    (.string u%"@left-middle { <declaration-list> };", .string u%"at-ruledef-left-middle"),
+    (.string u%"@left-bottom { <declaration-list> };", .string u%"at-ruledef-left-bottom"),
+    (.string u%"@right-top { <declaration-list> };", .string u%"at-ruledef-right-top"),
+    (.string u%"@right-middle { <declaration-list> };", .string u%"at-ruledef-right-middle"),
+    (.string u%"@right-bottom { <declaration-list> };", .string u%"at-ruledef-right-bottom")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"@page <page-selector-list>? { <declaration-rule-list> }", .string u%""),
+    (.string u%"<page-selector>#", .string u%"typedef-page-selector-list"),
+    (.string u%"[ <ident-token>? <pseudo-page>* ]!", .string u%"typedef-page-selector"),
+    (.string u%"':' [ left | right | first | blank ] /* Margin rules */", .string u%"typedef-pseudo-page"),
+    (.string u%"@top-left-corner { <declaration-list> };", .string u%"at-ruledef-top-left-corner"),
+    (.string u%"@top-left { <declaration-list> };", .string u%"at-ruledef-top-left"),
+    (.string u%"@top-center { <declaration-list> };", .string u%"at-ruledef-top-center"),
+    (.string u%"@top-right { <declaration-list> };", .string u%"at-ruledef-top-right"),
+    (.string u%"@top-right-corner { <declaration-list> };", .string u%"at-ruledef-top-right-corner"),
+    (.string u%"@bottom-left-corner { <declaration-list> };", .string u%"at-ruledef-bottom-left-corner"),
+    (.string u%"@bottom-left { <declaration-list> };", .string u%"at-ruledef-bottom-left"),
+    (.string u%"@bottom-center { <declaration-list> };", .string u%"at-ruledef-bottom-center"),
+    (.string u%"@bottom-right { <declaration-list> };", .string u%"at-ruledef-bottom-right"),
+    (.string u%"@bottom-right-corner { <declaration-list> };", .string u%"at-ruledef-bottom-right-corner"),
+    (.string u%"@left-top { <declaration-list> };", .string u%"at-ruledef-left-top"),
+    (.string u%"@left-middle { <declaration-list> };", .string u%"at-ruledef-left-middle"),
+    (.string u%"@left-bottom { <declaration-list> };", .string u%"at-ruledef-left-bottom"),
+    (.string u%"@right-top { <declaration-list> };", .string u%"at-ruledef-right-top"),
+    (.string u%"@right-middle { <declaration-list> };", .string u%"at-ruledef-right-middle"),
+    (.string u%"@right-bottom { <declaration-list> };", .string u%"at-ruledef-right-bottom")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-page-3-productions:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"@page <page-selector-list>? { <declaration-rule-list> }", .string u%"@page"),
+    (.string u%"<page-selector>#", .string u%"<page-selector-list>"),
+    (.string u%"[ <ident-token>? <pseudo-page>* ]!", .string u%"<page-selector>"),
+    (.string u%"':' [ left | right | first | blank ] /* Margin rules */", .string u%"<pseudo-page>"),
+    (.string u%"@top-left-corner { <declaration-list> };", .string u%"@top-left-corner"),
+    (.string u%"@top-left { <declaration-list> };", .string u%"@top-left"),
+    (.string u%"@top-center { <declaration-list> };", .string u%"@top-center"),
+    (.string u%"@top-right { <declaration-list> };", .string u%"@top-right"),
+    (.string u%"@top-right-corner { <declaration-list> };", .string u%"@top-right-corner"),
+    (.string u%"@bottom-left-corner { <declaration-list> };", .string u%"@bottom-left-corner"),
+    (.string u%"@bottom-left { <declaration-list> };", .string u%"@bottom-left"),
+    (.string u%"@bottom-center { <declaration-list> };", .string u%"@bottom-center"),
+    (.string u%"@bottom-right { <declaration-list> };", .string u%"@bottom-right"),
+    (.string u%"@bottom-right-corner { <declaration-list> };", .string u%"@bottom-right-corner"),
+    (.string u%"@left-top { <declaration-list> };", .string u%"@left-top"),
+    (.string u%"@left-middle { <declaration-list> };", .string u%"@left-middle"),
+    (.string u%"@left-bottom { <declaration-list> };", .string u%"@left-bottom"),
+    (.string u%"@right-top { <declaration-list> };", .string u%"@right-top"),
+    (.string u%"@right-middle { <declaration-list> };", .string u%"@right-middle"),
+    (.string u%"@right-bottom { <declaration-list> };", .string u%"@right-bottom")]
+
+set_option exponentiation.threshold 16777216 in
 def «css-page-3-properties» : List (Lit × Lit) :=
   [
     (.string u%"descdef-page-size", .string u%"size"),

@@ -30,17 +30,25 @@ def objects : NameMap (List (Name × Name)) :=
 
 /-- The tables that algorithms look something up in, by their ids. -/
 def tables : NameMap (List (Lit × Lit)) :=
-  .node n%"mediaqueries-5-properties:1:4" «mediaqueries-5-properties:1:4»
-    (.node n%"mediaqueries-5-properties:2" «mediaqueries-5-properties:2»
+  .node n%"mediaqueries-5-properties:1:5" «mediaqueries-5-properties:1:5»
+    (.node n%"mediaqueries-5-productions:1" «mediaqueries-5-productions:1»
       (.node n%"mediaqueries-5-properties:1" «mediaqueries-5-properties:1»
-        (.node n%"mediaqueries-5-properties" «mediaqueries-5-properties» .leaf .leaf) .leaf)
+        (.node n%"mediaqueries-5-productions" «mediaqueries-5-productions»
+          (.node n%"mediaqueries-5-properties" «mediaqueries-5-properties» .leaf .leaf) .leaf)
+        (.node n%"mediaqueries-5-properties:2" «mediaqueries-5-properties:2» .leaf .leaf))
       (.node n%"mediaqueries-5-properties:1:3" «mediaqueries-5-properties:1:3»
-        (.node n%"mediaqueries-5-properties:1:2" «mediaqueries-5-properties:1:2» .leaf .leaf) .leaf))
-    (.node n%"mediaqueries-5-properties:2:3" «mediaqueries-5-properties:2:3»
-      (.node n%"mediaqueries-5-properties:2:1" «mediaqueries-5-properties:2:1»
-        (.node n%"mediaqueries-5-properties:1:5" «mediaqueries-5-properties:1:5» .leaf .leaf) .leaf)
-      (.node n%"mediaqueries-5-properties:2:5" «mediaqueries-5-properties:2:5»
-        (.node n%"mediaqueries-5-properties:2:4" «mediaqueries-5-properties:2:4» .leaf .leaf) .leaf))
+        (.node n%"mediaqueries-5-properties:1:2" «mediaqueries-5-properties:1:2»
+          (.node n%"mediaqueries-5-productions:2" «mediaqueries-5-productions:2» .leaf .leaf) .leaf)
+        (.node n%"mediaqueries-5-properties:1:4" «mediaqueries-5-properties:1:4» .leaf .leaf)))
+    (.node n%"mediaqueries-5-productions:1:2" «mediaqueries-5-productions:1:2»
+      (.node n%"mediaqueries-5-properties:2:4" «mediaqueries-5-properties:2:4»
+        (.node n%"mediaqueries-5-properties:2:3" «mediaqueries-5-properties:2:3»
+          (.node n%"mediaqueries-5-properties:2:1" «mediaqueries-5-properties:2:1» .leaf .leaf)
+          .leaf)
+        (.node n%"mediaqueries-5-properties:2:5" «mediaqueries-5-properties:2:5» .leaf .leaf))
+      (.node n%"mediaqueries-5-productions:2:1" «mediaqueries-5-productions:2:1»
+        (.node n%"mediaqueries-5-productions:1:3" «mediaqueries-5-productions:1:3» .leaf .leaf)
+        (.node n%"mediaqueries-5-productions:2:3" «mediaqueries-5-productions:2:3» .leaf .leaf)))
 
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/
 def members : NameMap (List Member) :=

@@ -8,6 +8,174 @@ namespace Web.Gen.Mediaqueries5.R20260219
 open Ecma Ecma.Notation
 
 set_option exponentiation.threshold 16777216 in
+def «mediaqueries-5-productions» : List (Lit × Lit) :=
+  [
+    (.string u%"typedef-media-query", .string u%"<media-query>"),
+    (.string u%"typedef-media-type", .string u%"<media-type>"),
+    (.string u%"typedef-media-condition", .string u%"<media-condition>"),
+    (.string u%"typedef-media-condition-without-or", .string u%"<media-condition-without-or>"),
+    (.string u%"typedef-media-not", .string u%"<media-not>"),
+    (.string u%"typedef-media-and", .string u%"<media-and>"),
+    (.string u%"typedef-media-or", .string u%"<media-or>"),
+    (.string u%"typedef-media-in-parens", .string u%"<media-in-parens>"),
+    (.string u%"typedef-media-feature", .string u%"<media-feature>"),
+    (.string u%"typedef-mf-plain", .string u%"<mf-plain>"),
+    (.string u%"typedef-mf-boolean", .string u%"<mf-boolean>"),
+    (.string u%"typedef-mf-range", .string u%"<mf-range>"),
+    (.string u%"typedef-mf-name", .string u%"<mf-name>"),
+    (.string u%"typedef-mf-value", .string u%"<mf-value>"),
+    (.string u%"typedef-mf-lt", .string u%"<mf-lt>"),
+    (.string u%"typedef-mf-gt", .string u%"<mf-gt>"),
+    (.string u%"typedef-mf-eq", .string u%"<mf-eq>"),
+    (.string u%"typedef-mf-comparison", .string u%"<mf-comparison>"),
+    (.string u%"typedef-general-enclosed", .string u%"<general-enclosed>"),
+    (.string u%"at-ruledef-custom-media", .string u%"@custom-media")]
+
+set_option exponentiation.threshold 16777216 in
+def «mediaqueries-5-productions:1» : List (Lit × Lit) :=
+  [
+    (.string u%"typedef-media-query", .string u%"<media-query>"),
+    (.string u%"typedef-media-type", .string u%"<media-type>"),
+    (.string u%"typedef-media-condition", .string u%"<media-condition>"),
+    (.string u%"typedef-media-condition-without-or", .string u%"<media-condition-without-or>"),
+    (.string u%"typedef-media-not", .string u%"<media-not>"),
+    (.string u%"typedef-media-and", .string u%"<media-and>"),
+    (.string u%"typedef-media-or", .string u%"<media-or>"),
+    (.string u%"typedef-media-in-parens", .string u%"<media-in-parens>"),
+    (.string u%"typedef-media-feature", .string u%"<media-feature>"),
+    (.string u%"typedef-mf-plain", .string u%"<mf-plain>"),
+    (.string u%"typedef-mf-boolean", .string u%"<mf-boolean>"),
+    (.string u%"typedef-mf-range", .string u%"<mf-range>"),
+    (.string u%"typedef-mf-name", .string u%"<mf-name>"),
+    (.string u%"typedef-mf-value", .string u%"<mf-value>"),
+    (.string u%"typedef-mf-lt", .string u%"<mf-lt>"),
+    (.string u%"typedef-mf-gt", .string u%"<mf-gt>"),
+    (.string u%"typedef-mf-eq", .string u%"<mf-eq>"),
+    (.string u%"typedef-mf-comparison", .string u%"<mf-comparison>"),
+    (.string u%"typedef-general-enclosed", .string u%"<general-enclosed>"),
+    (.string u%"at-ruledef-custom-media", .string u%"@custom-media")]
+
+set_option exponentiation.threshold 16777216 in
+def «mediaqueries-5-productions:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"typedef-media-query", .string u%"<media-query>"),
+    (.string u%"typedef-media-type", .string u%"<media-type>"),
+    (.string u%"typedef-media-condition", .string u%"<media-condition>"),
+    (.string u%"typedef-media-condition-without-or", .string u%"<media-condition-without-or>"),
+    (.string u%"typedef-media-not", .string u%"<media-not>"),
+    (.string u%"typedef-media-and", .string u%"<media-and>"),
+    (.string u%"typedef-media-or", .string u%"<media-or>"),
+    (.string u%"typedef-media-in-parens", .string u%"<media-in-parens>"),
+    (.string u%"typedef-media-feature", .string u%"<media-feature>"),
+    (.string u%"typedef-mf-plain", .string u%"<mf-plain>"),
+    (.string u%"typedef-mf-boolean", .string u%"<mf-boolean>"),
+    (.string u%"typedef-mf-range", .string u%"<mf-range>"),
+    (.string u%"typedef-mf-name", .string u%"<mf-name>"),
+    (.string u%"typedef-mf-value", .string u%"<mf-value>"),
+    (.string u%"typedef-mf-lt", .string u%"<mf-lt>"),
+    (.string u%"typedef-mf-gt", .string u%"<mf-gt>"),
+    (.string u%"typedef-mf-eq", .string u%"<mf-eq>"),
+    (.string u%"typedef-mf-comparison", .string u%"<mf-comparison>"),
+    (.string u%"typedef-general-enclosed", .string u%"<general-enclosed>"),
+    (.string u%"at-ruledef-custom-media", .string u%"@custom-media")]
+
+set_option exponentiation.threshold 16777216 in
+def «mediaqueries-5-productions:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"typedef-media-query", .string u%"<media-condition> | [ not | only ]? <media-type> [ and <media-condition-without-or> ]?"),
+    (.string u%"typedef-media-type", .string u%"<ident>"),
+    (.string u%"typedef-media-condition", .string u%"<media-not> | <media-in-parens> [ <media-and>* | <media-or>* ]"),
+    (.string u%"typedef-media-condition-without-or", .string u%"<media-not> | <media-in-parens> <media-and>*"),
+    (.string u%"typedef-media-not", .string u%"not <media-in-parens>"),
+    (.string u%"typedef-media-and", .string u%"and <media-in-parens>"),
+    (.string u%"typedef-media-or", .string u%"or <media-in-parens>"),
+    (.string u%"typedef-media-in-parens", .string u%"( <media-condition> ) | <media-feature> | <general-enclosed>"),
+    (.string u%"typedef-media-feature", .string u%"( [ <mf-plain> | <mf-boolean> | <mf-range> ] )"),
+    (.string u%"typedef-mf-plain", .string u%"<mf-name> : <mf-value>"),
+    (.string u%"typedef-mf-boolean", .string u%"<mf-name>"),
+    (.string u%"typedef-mf-range", .string u%"<mf-name> <mf-comparison> <mf-value> | <mf-value> <mf-comparison> <mf-name> | <mf-value> <mf-lt> <mf-name> <mf-lt> <mf-value> | <mf-value> <mf-gt> <mf-name> <mf-gt> <mf-value>"),
+    (.string u%"typedef-mf-name", .string u%"<ident>"),
+    (.string u%"typedef-mf-value", .string u%"<number> | <dimension> | <ident> | <ratio>"),
+    (.string u%"typedef-mf-lt", .string u%"'<' '='?"),
+    (.string u%"typedef-mf-gt", .string u%"'>' '='?"),
+    (.string u%"typedef-mf-eq", .string u%"'='"),
+    (.string u%"typedef-mf-comparison", .string u%"<mf-lt> | <mf-gt> | <mf-eq>"),
+    (.string u%"typedef-general-enclosed", .string u%"[ <function-token> <any-value>? ) ] | [ ( <any-value>? ) ]"),
+    (.string u%"at-ruledef-custom-media", .string u%"@custom-media <extension-name> [ <media-query-list> | true | false ] ;")]
+
+set_option exponentiation.threshold 16777216 in
+def «mediaqueries-5-productions:2» : List (Lit × Lit) :=
+  [
+    (.string u%"<media-query>", .string u%"typedef-media-query"),
+    (.string u%"<media-type>", .string u%"typedef-media-type"),
+    (.string u%"<media-condition>", .string u%"typedef-media-condition"),
+    (.string u%"<media-condition-without-or>", .string u%"typedef-media-condition-without-or"),
+    (.string u%"<media-not>", .string u%"typedef-media-not"),
+    (.string u%"<media-and>", .string u%"typedef-media-and"),
+    (.string u%"<media-or>", .string u%"typedef-media-or"),
+    (.string u%"<media-in-parens>", .string u%"typedef-media-in-parens"),
+    (.string u%"<media-feature>", .string u%"typedef-media-feature"),
+    (.string u%"<mf-plain>", .string u%"typedef-mf-plain"),
+    (.string u%"<mf-boolean>", .string u%"typedef-mf-boolean"),
+    (.string u%"<mf-range>", .string u%"typedef-mf-range"),
+    (.string u%"<mf-name>", .string u%"typedef-mf-name"),
+    (.string u%"<mf-value>", .string u%"typedef-mf-value"),
+    (.string u%"<mf-lt>", .string u%"typedef-mf-lt"),
+    (.string u%"<mf-gt>", .string u%"typedef-mf-gt"),
+    (.string u%"<mf-eq>", .string u%"typedef-mf-eq"),
+    (.string u%"<mf-comparison>", .string u%"typedef-mf-comparison"),
+    (.string u%"<general-enclosed>", .string u%"typedef-general-enclosed"),
+    (.string u%"@custom-media", .string u%"at-ruledef-custom-media")]
+
+set_option exponentiation.threshold 16777216 in
+def «mediaqueries-5-productions:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"<media-query>", .string u%"typedef-media-query"),
+    (.string u%"<media-type>", .string u%"typedef-media-type"),
+    (.string u%"<media-condition>", .string u%"typedef-media-condition"),
+    (.string u%"<media-condition-without-or>", .string u%"typedef-media-condition-without-or"),
+    (.string u%"<media-not>", .string u%"typedef-media-not"),
+    (.string u%"<media-and>", .string u%"typedef-media-and"),
+    (.string u%"<media-or>", .string u%"typedef-media-or"),
+    (.string u%"<media-in-parens>", .string u%"typedef-media-in-parens"),
+    (.string u%"<media-feature>", .string u%"typedef-media-feature"),
+    (.string u%"<mf-plain>", .string u%"typedef-mf-plain"),
+    (.string u%"<mf-boolean>", .string u%"typedef-mf-boolean"),
+    (.string u%"<mf-range>", .string u%"typedef-mf-range"),
+    (.string u%"<mf-name>", .string u%"typedef-mf-name"),
+    (.string u%"<mf-value>", .string u%"typedef-mf-value"),
+    (.string u%"<mf-lt>", .string u%"typedef-mf-lt"),
+    (.string u%"<mf-gt>", .string u%"typedef-mf-gt"),
+    (.string u%"<mf-eq>", .string u%"typedef-mf-eq"),
+    (.string u%"<mf-comparison>", .string u%"typedef-mf-comparison"),
+    (.string u%"<general-enclosed>", .string u%"typedef-general-enclosed"),
+    (.string u%"@custom-media", .string u%"at-ruledef-custom-media")]
+
+set_option exponentiation.threshold 16777216 in
+def «mediaqueries-5-productions:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"<media-query>", .string u%"<media-condition> | [ not | only ]? <media-type> [ and <media-condition-without-or> ]?"),
+    (.string u%"<media-type>", .string u%"<ident>"),
+    (.string u%"<media-condition>", .string u%"<media-not> | <media-in-parens> [ <media-and>* | <media-or>* ]"),
+    (.string u%"<media-condition-without-or>", .string u%"<media-not> | <media-in-parens> <media-and>*"),
+    (.string u%"<media-not>", .string u%"not <media-in-parens>"),
+    (.string u%"<media-and>", .string u%"and <media-in-parens>"),
+    (.string u%"<media-or>", .string u%"or <media-in-parens>"),
+    (.string u%"<media-in-parens>", .string u%"( <media-condition> ) | <media-feature> | <general-enclosed>"),
+    (.string u%"<media-feature>", .string u%"( [ <mf-plain> | <mf-boolean> | <mf-range> ] )"),
+    (.string u%"<mf-plain>", .string u%"<mf-name> : <mf-value>"),
+    (.string u%"<mf-boolean>", .string u%"<mf-name>"),
+    (.string u%"<mf-range>", .string u%"<mf-name> <mf-comparison> <mf-value> | <mf-value> <mf-comparison> <mf-name> | <mf-value> <mf-lt> <mf-name> <mf-lt> <mf-value> | <mf-value> <mf-gt> <mf-name> <mf-gt> <mf-value>"),
+    (.string u%"<mf-name>", .string u%"<ident>"),
+    (.string u%"<mf-value>", .string u%"<number> | <dimension> | <ident> | <ratio>"),
+    (.string u%"<mf-lt>", .string u%"'<' '='?"),
+    (.string u%"<mf-gt>", .string u%"'>' '='?"),
+    (.string u%"<mf-eq>", .string u%"'='"),
+    (.string u%"<mf-comparison>", .string u%"<mf-lt> | <mf-gt> | <mf-eq>"),
+    (.string u%"<general-enclosed>", .string u%"[ <function-token> <any-value>? ) ] | [ ( <any-value>? ) ]"),
+    (.string u%"@custom-media", .string u%"@custom-media <extension-name> [ <media-query-list> | true | false ] ;")]
+
+set_option exponentiation.threshold 16777216 in
 def «mediaqueries-5-properties» : List (Lit × Lit) :=
   [
     (.string u%"descdef-media-width", .string u%"width"),

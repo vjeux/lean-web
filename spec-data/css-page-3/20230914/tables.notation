@@ -1,6 +1,30 @@
 # The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
 # `notation web lists` writes them from the page, and `gen --check` compares them with it.
 
+data css-page-3-productions: what the text says of each in its table
+
+  table css-page-3-productions ("Id", "Name", "Definition")
+    "" => "@page" => "@page <page-selector-list>? { <declaration-rule-list> }"
+    "typedef-page-selector-list" => "<page-selector-list>" => "<page-selector>#"
+    "typedef-page-selector" => "<page-selector>" => "[ <ident-token>? <pseudo-page>* ]!"
+    "typedef-pseudo-page" => "<pseudo-page>" => "':' [ left | right | first | blank ] /* Margin rules */"
+    "at-ruledef-top-left-corner" => "@top-left-corner" => "@top-left-corner { <declaration-list> };"
+    "at-ruledef-top-left" => "@top-left" => "@top-left { <declaration-list> };"
+    "at-ruledef-top-center" => "@top-center" => "@top-center { <declaration-list> };"
+    "at-ruledef-top-right" => "@top-right" => "@top-right { <declaration-list> };"
+    "at-ruledef-top-right-corner" => "@top-right-corner" => "@top-right-corner { <declaration-list> };"
+    "at-ruledef-bottom-left-corner" => "@bottom-left-corner" => "@bottom-left-corner { <declaration-list> };"
+    "at-ruledef-bottom-left" => "@bottom-left" => "@bottom-left { <declaration-list> };"
+    "at-ruledef-bottom-center" => "@bottom-center" => "@bottom-center { <declaration-list> };"
+    "at-ruledef-bottom-right" => "@bottom-right" => "@bottom-right { <declaration-list> };"
+    "at-ruledef-bottom-right-corner" => "@bottom-right-corner" => "@bottom-right-corner { <declaration-list> };"
+    "at-ruledef-left-top" => "@left-top" => "@left-top { <declaration-list> };"
+    "at-ruledef-left-middle" => "@left-middle" => "@left-middle { <declaration-list> };"
+    "at-ruledef-left-bottom" => "@left-bottom" => "@left-bottom { <declaration-list> };"
+    "at-ruledef-right-top" => "@right-top" => "@right-top { <declaration-list> };"
+    "at-ruledef-right-middle" => "@right-middle" => "@right-middle { <declaration-list> };"
+    "at-ruledef-right-bottom" => "@right-bottom" => "@right-bottom { <declaration-list> };"
+
 data css-page-3-properties: what the text says of each in its table
 
   table css-page-3-properties ("Id", "Name", "For", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")

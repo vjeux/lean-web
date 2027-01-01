@@ -1427,42 +1427,53 @@ def objects : NameMap (List (Name × Name)) :=
 
 /-- The tables that algorithms look something up in, by their ids. -/
 def tables : NameMap (List (Lit × Lit)) :=
-  .node n%"creating-and-inserting-nodes/table-2:1:2" «creating-and-inserting-nodes/table-2:1:2»
-    (.node n%"creating-and-inserting-nodes/table-1:2" «creating-and-inserting-nodes/table-1:2»
+  .node n%"creating-and-inserting-nodes/table-2:1" «creating-and-inserting-nodes/table-2:1»
+    (.node n%"html-productions:3:1" «html-productions:3:1»
+      (.node n%"html-productions:1:2" «html-productions:1:2»
+        (.node n%"html-productions:2" «html-productions:2»
+          (.node n%"html-productions:1" «html-productions:1»
+            (.node n%"html-productions" «html-productions» .leaf .leaf) .leaf)
+          (.node n%"html-productions:3" «html-productions:3» .leaf .leaf))
+        (.node n%"html-productions:2:1" «html-productions:2:1»
+          (.node n%"html-productions:1:3" «html-productions:1:3» .leaf .leaf)
+          (.node n%"html-productions:2:3" «html-productions:2:3» .leaf .leaf)))
       (.node n%"creating-and-inserting-nodes/table-2" «creating-and-inserting-nodes/table-2»
-        (.node n%"creating-and-inserting-nodes/table-1" «creating-and-inserting-nodes/table-1»
-          (.node n%"named-character-references/table-1" «named-character-references/table-1» .leaf
-            .leaf) .leaf)
+        (.node n%"named-character-references/table-1" «named-character-references/table-1»
+          (.node n%"html-productions:3:2" «html-productions:3:2» .leaf .leaf)
+          (.node n%"creating-and-inserting-nodes/table-1" «creating-and-inserting-nodes/table-1»
+            .leaf .leaf))
         (.node n%"creating-and-inserting-nodes/table-1:1" «creating-and-inserting-nodes/table-1:1»
           (.node n%"named-character-references/table-1:1" «named-character-references/table-1:1»
-            .leaf .leaf) .leaf))
-      (.node n%"named-character-references/table-1:1:2" «named-character-references/table-1:1:2»
-        (.node n%"creating-and-inserting-nodes/table-2:3" «creating-and-inserting-nodes/table-2:3»
-          (.node n%"creating-and-inserting-nodes/table-2:1" «creating-and-inserting-nodes/table-2:1»
-            .leaf .leaf) .leaf)
-        (.node n%"creating-and-inserting-nodes/table-1:2:1"
-          «creating-and-inserting-nodes/table-1:2:1»
+            .leaf .leaf)
+          (.node n%"creating-and-inserting-nodes/table-1:2" «creating-and-inserting-nodes/table-1:2»
+            .leaf .leaf))))
+    (.node n%"creating-and-inserting-nodes/table-2:3:1" «creating-and-inserting-nodes/table-2:3:1»
+      (.node n%"creating-and-inserting-nodes/table-1:2:1" «creating-and-inserting-nodes/table-1:2:1»
+        (.node n%"named-character-references/table-1:1:2" «named-character-references/table-1:1:2»
+          (.node n%"creating-and-inserting-nodes/table-2:3" «creating-and-inserting-nodes/table-2:3»
+            .leaf .leaf)
           (.node n%"creating-and-inserting-nodes/table-1:1:2"
-            «creating-and-inserting-nodes/table-1:1:2» .leaf .leaf) .leaf)))
-    (.node n%"numeric-character-reference-end-state/table-1"
-      «numeric-character-reference-end-state/table-1»
-      (.node n%"creating-and-inserting-nodes/table-2:3:1" «creating-and-inserting-nodes/table-2:3:1»
-        (.node n%"creating-and-inserting-nodes/table-2:1:4"
-          «creating-and-inserting-nodes/table-2:1:4»
-          (.node n%"creating-and-inserting-nodes/table-2:1:3"
-            «creating-and-inserting-nodes/table-2:1:3» .leaf .leaf) .leaf)
+            «creating-and-inserting-nodes/table-1:1:2» .leaf .leaf))
+        (.node n%"creating-and-inserting-nodes/table-2:1:3"
+          «creating-and-inserting-nodes/table-2:1:3»
+          (.node n%"creating-and-inserting-nodes/table-2:1:2"
+            «creating-and-inserting-nodes/table-2:1:2» .leaf .leaf)
+          (.node n%"creating-and-inserting-nodes/table-2:1:4"
+            «creating-and-inserting-nodes/table-2:1:4» .leaf .leaf)))
+      (.node n%"numeric-character-reference-end-state/table-1:1"
+        «numeric-character-reference-end-state/table-1:1»
         (.node n%"creating-and-inserting-nodes/table-2:3:4"
           «creating-and-inserting-nodes/table-2:3:4»
           (.node n%"creating-and-inserting-nodes/table-2:3:2"
-            «creating-and-inserting-nodes/table-2:3:2» .leaf .leaf) .leaf))
-      (.node n%"numeric-character-reference-end-state/table-1:1:2"
-        «numeric-character-reference-end-state/table-1:1:2»
-        (.node n%"numeric-character-reference-end-state/table-1:2"
-          «numeric-character-reference-end-state/table-1:2»
-          (.node n%"numeric-character-reference-end-state/table-1:1"
-            «numeric-character-reference-end-state/table-1:1» .leaf .leaf) .leaf)
-        (.node n%"numeric-character-reference-end-state/table-1:2:1"
-          «numeric-character-reference-end-state/table-1:2:1» .leaf .leaf)))
+            «creating-and-inserting-nodes/table-2:3:2» .leaf .leaf)
+          (.node n%"numeric-character-reference-end-state/table-1"
+            «numeric-character-reference-end-state/table-1» .leaf .leaf))
+        (.node n%"numeric-character-reference-end-state/table-1:1:2"
+          «numeric-character-reference-end-state/table-1:1:2»
+          (.node n%"numeric-character-reference-end-state/table-1:2"
+            «numeric-character-reference-end-state/table-1:2» .leaf .leaf)
+          (.node n%"numeric-character-reference-end-state/table-1:2:1"
+            «numeric-character-reference-end-state/table-1:2:1» .leaf .leaf))))
 
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/
 def members : NameMap (List Member) :=

@@ -98,8 +98,12 @@ Namespace/prose-3 steps TermSVGElements
   The SVG 2 namespace is `http://www.w3.org/2000/svg`, which is the same as
 Namespace/prose-4 reader
   The following are possible ways to provide a namespace declaration when
+Namespace/data-2 reader
+  #fed3210ece2e0bed
 Namespace/requirement-3 out it says what others may consider
   If a namespace prefix is specified on the 'xmlns' attribute (e.g.,
+Namespace/data-3 reader
+  #9621e665d78a5345
 Namespace/prose-5 reader
   Namespace prefixes can be specified on ancestor elements (illustrated in
 Definitions/prose-1 reader
@@ -644,12 +648,18 @@ InitialCoordinateSystem/prose-1 reader
   Example InitialCoords below shows that the initial coordinate system has
 TransformProperty/requirement-1 text css-transforms#transform-property
   User agents must support the transform property and presentation
+ViewBoxAttribute/data-1 steps helper:TheGrammarOfAnAttribute
+  #71bd5787de5141b1
 ViewBoxAttribute/requirement-1 steps TermViewportCoordinateSystem
   #078e9e2b19c49da4
 ViewBoxAttribute/prose-1 steps TermUserCoordinateSystem
   #ba7b4968acb8cef6
 ViewBoxAttribute/prose-2 steps TermUserCoordinateSystem
   #c6cf491d94b65b9a
+PreserveAspectRatioAttribute/data-1 steps helper:TheGrammarOfAnAttribute
+  #10d0743be7412006
+PreserveAspectRatioAttribute/data-2 steps helper:TheGrammarOfAnAttribute
+  #31bb54ebb8253e23
 PreserveAspectRatioAttribute/prose-2 reader
   In some cases, typically when using the 'viewBox' attribute, it is
 PreserveAspectRatioAttribute/requirement-1 steps TermImageRenderingRectangle
@@ -738,6 +748,8 @@ BoundingBoxes/prose-13 steps BoundingBoxes
   _clipped_, a boolean indicating whether the bounding box is affected by
 ObjectBoundingBoxUnits/prose-1 head
   The following elements offer the option of expressing coordinate values
+ObjectBoundingBoxUnits/data-1 steps ObjectBoundingBoxUnits/prose-5
+  #8f2ddd51ae7fbee4
 ObjectBoundingBoxUnits/prose-7 steps ObjectBoundingBoxUnits/prose-6
   Any numeric value can be specified for values expressed as a fraction or
 SizingSVGInCSS/requirement-4 steps SizingSVGInCSS
@@ -1044,8 +1056,12 @@ ConformingSVGViewers/requirement-14 text fetch#handle-content-codings
   SVG implementations must correctly support gzip-encoded [rfc1952] and
 ConformingSVGViewers/requirement-15 steps ConformingSVGViewers/prose-6
   #d734c096f69ff03a
+ConformingSVGViewers/data-1 steps ConformingSVGViewers/prose-6
+  #38fbb7b938b3174e
 ConformingSVGViewers/prose-7 steps VectorEffectsCalculation/prose-4
   ( single ) [ x viewport y viewport 1 ] = CTM ⋅ ( single ) [ x userspace
+ConformingSVGViewers/data-2 steps VectorEffectsCalculation/prose-4
+  #28d0a7eb8456cbe2
 ConformingSVGViewers/requirement-16 steps ConformingSVGViewers/prose-6
   #583d494f36021d5d
 ConformingSVGViewers/requirement-17 head
@@ -1454,6 +1470,8 @@ RequiredProperties/prose-13 text css-fonts-4#font-family-prop
   the font, font-family, font-feature-settings, font-kerning, font-size,
 RequiredProperties/prose-14 text css-text-decor-3#text-decoration-property
   the text-decoration, text-decoration-line, text-decoration-style and
+UAStyleSheet/data-1 steps UAStyleSheet/requirement-1
+  #fefed8c0a13acf90
 UAStyleSheet/requirement-2 out it is about a user interface, which no program can see
   #d6ad5bb55302cb29
 RequiredCSSFeatures/requirement-1 head
@@ -1592,6 +1610,8 @@ PathDataEllipticalArcCommands/prose-6 steps PathDataEllipticalArcCommands/prose-
   the ellipse has the two radii (rx, ry)
 PathDataEllipticalArcCommands/prose-11 reader
   The following illustrates the four combinations of large-arc-flag and
+PathDataEllipticalArcCommands/data-1 reader
+  #fa37d21243d5e357
 PathDataEllipticalArcCommands/prose-12 reader
   where *"?,?"* is replaced by *"0,0"* *"0,1"* *"1,0"* and *"1,1"* to
 PathDataEllipticalArcCommands/prose-13 reader
@@ -1618,6 +1638,8 @@ ArcOutOfRangeParameters/prose-3 steps PathDataEllipticalArcCommands/prose-2
   #589d72f74668de06
 ReflectedControlPoints/prose-1 head
   The S/s and T/t commands indicate that the first control point of the
+ReflectedControlPoints/data-1 steps ReflectedControlPoints/prose-2
+  #207d288bbb8d8b88
 ZeroLengthSegments/prose-1 head
   Path segments with zero length are not invalid, and will affect rendering
 ZeroLengthSegments/requirement-1 steps TermCapShape
@@ -2314,8 +2336,12 @@ TextPathAttributes/prose-59 steps TextPathAttributes/requirement-8
   The path data coordinates within the referenced 'path' element or basic
 TextPathAttributes/requirement-9 reader
   should have the same effect as the following:
+TextPathAttributes/data-2 reader
+  #8e25cb3765b71db3
 TextPathAttributes/prose-60 reader
   and be equivalent to:
+TextPathAttributes/data-3 reader
+  #873413cb42eec426
 TextPathAttributes/prose-61 reader
   Note that the `transform=*"translate(25,25)"*` has no effect on the
 TextPathAttributes/prose-62 reader
@@ -2816,6 +2842,8 @@ LineJoin/prose-11 steps TermLineJoinShape
   #23fb8d58d46ff069
 LineJoin/prose-12 steps LineJoin/prose-11
   miter length = 'stroke-width' sin ⁡ θ 2
+LineJoin/data-1 steps LineJoin/prose-11
+  #abb554e46909f295
 LineJoin/prose-13 steps TermLineJoinShape
   #1b08ee5fff3dd740
 LineJoin/prose-14 head
@@ -2846,6 +2874,8 @@ StrokeDashing/prose-10 steps StrokeProperties/requirement-2
   The 'pathLength' attribute on a 'path' element affects stroke-dasharray:
 StrokeDashing/prose-12 steps TermDashPositions
   #9349d0a5e5ed21bf
+StrokeDashing/data-1 steps TermDashPositions
+  #ed3a044bd71cb4f3
 StrokeDashing/prose-13 steps StrokeDashing/prose-12
   where _s_ is the sum of the dash array values.
 StrokeDashing/prose-14 reader
@@ -2970,6 +3000,8 @@ ColorInterpolation/prose-11 steps ColorInterpolation/prose-5
   Indicates that color interpolation occurs in the linearized RGB color
 ColorInterpolation/prose-12 reader
   The conversion formulas between the sRGB color space (i.e., nonlinear
+ColorInterpolation/data-1 steps ColorInterpolation/prose-13
+  #54577eac68bd5e2b
 ColorInterpolation/prose-14 steps ColorInterpolation/prose-13
   Out-of-range color values, if supported by the user agent, also are
 ShapeRendering/prose-1 head
@@ -3070,6 +3102,8 @@ Gradients/prose-5 steps LinearGradientAttributes/requirement-1, RadialGradientNo
   Color transitions for linear and radial gradients are defined by a series
 Gradients/prose-6 reader
   Linear and radial gradients with the gradient vector indicated. The
+Gradients/data-1 steps Gradients/prose-8
+  #9fd09fb3ef331397
 Gradients/prose-9 head
   Where, for each channel:
 Gradients/prose-10 steps Gradients/prose-8
@@ -3392,8 +3426,12 @@ StopNotes/requirement-2 steps GradientStops/prose-1
   Each gradient offset value is required to be equal to or greater than the
 StopNotes/prose-2 steps StopNotes/requirement-1
   If two gradient stops have the same offset value, then the latter
+StopNotes/data-1 reader
+  #dfb9f746e6a7cf49
 StopNotes/prose-3 reader
   will have approximately the same effect as:
+StopNotes/data-2 reader
+  #54a41cff9ae1f641
 StopNotes/prose-4 reader
   which is a gradient that goes smoothly from white to red, then abruptly
 Patterns/prose-2 head
@@ -3760,6 +3798,8 @@ ArcParameterizationAlternatives/prose-2 reader
   (eq. 3.1)
 ArcParameterizationAlternatives/prose-3 steps ArcParameterizationAlternatives/prose-1
   ( x y ) = ( cos⁡φ -sin⁡φ sin⁡φ cos⁡φ ) · ( rx⁢cos⁡θ
+ArcParameterizationAlternatives/data-1 steps ArcParameterizationAlternatives/prose-1
+  #b3ba26b1c2263537
 ArcParameterizationAlternatives/prose-4 steps ArcParameterizationAlternatives/prose-1
   (_cX_, _cY_) are the coordinates of the center of the ellipse.
 ArcParameterizationAlternatives/prose-5 steps ArcParameterizationAlternatives/prose-1

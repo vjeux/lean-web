@@ -47,7 +47,7 @@ pub const PROSE: &str = "somebody to look at it";
 pub const LOST: &str = "a reader of these words";
 
 /// Why a block of code is not to be done.
-pub const CODE: &str = "it is code for the reader";
+pub const CODE: &str = notation::whatwg::SHOWN;
 
 /// Why a definition is no unit that only names what another text defines: its words are a link there.
 pub const ELSEWHERE: &str = "another text defines it, and this one only names it";

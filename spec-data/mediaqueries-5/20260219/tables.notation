@@ -1,6 +1,30 @@
 # The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
 # `notation web lists` writes them from the page, and `gen --check` compares them with it.
 
+data mediaqueries-5-productions: what the text says of each in its table
+
+  table mediaqueries-5-productions ("Id", "Name", "Definition")
+    "typedef-media-query" => "<media-query>" => "<media-condition> | [ not | only ]? <media-type> [ and <media-condition-without-or> ]?"
+    "typedef-media-type" => "<media-type>" => "<ident>"
+    "typedef-media-condition" => "<media-condition>" => "<media-not> | <media-in-parens> [ <media-and>* | <media-or>* ]"
+    "typedef-media-condition-without-or" => "<media-condition-without-or>" => "<media-not> | <media-in-parens> <media-and>*"
+    "typedef-media-not" => "<media-not>" => "not <media-in-parens>"
+    "typedef-media-and" => "<media-and>" => "and <media-in-parens>"
+    "typedef-media-or" => "<media-or>" => "or <media-in-parens>"
+    "typedef-media-in-parens" => "<media-in-parens>" => "( <media-condition> ) | <media-feature> | <general-enclosed>"
+    "typedef-media-feature" => "<media-feature>" => "( [ <mf-plain> | <mf-boolean> | <mf-range> ] )"
+    "typedef-mf-plain" => "<mf-plain>" => "<mf-name> : <mf-value>"
+    "typedef-mf-boolean" => "<mf-boolean>" => "<mf-name>"
+    "typedef-mf-range" => "<mf-range>" => "<mf-name> <mf-comparison> <mf-value> | <mf-value> <mf-comparison> <mf-name> | <mf-value> <mf-lt> <mf-name> <mf-lt> <mf-value> | <mf-value> <mf-gt> <mf-name> <mf-gt> <mf-value>"
+    "typedef-mf-name" => "<mf-name>" => "<ident>"
+    "typedef-mf-value" => "<mf-value>" => "<number> | <dimension> | <ident> | <ratio>"
+    "typedef-mf-lt" => "<mf-lt>" => "'<' '='?"
+    "typedef-mf-gt" => "<mf-gt>" => "'>' '='?"
+    "typedef-mf-eq" => "<mf-eq>" => "'='"
+    "typedef-mf-comparison" => "<mf-comparison>" => "<mf-lt> | <mf-gt> | <mf-eq>"
+    "typedef-general-enclosed" => "<general-enclosed>" => "[ <function-token> <any-value>? ) ] | [ ( <any-value>? ) ]"
+    "at-ruledef-custom-media" => "@custom-media" => "@custom-media <extension-name> [ <media-query-list> | true | false ] ;"
+
 data mediaqueries-5-properties: what the text says of each in its table
 
   table mediaqueries-5-properties ("Id", "Name", "For", "Value", "Type")

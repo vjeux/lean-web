@@ -350,6 +350,8 @@ basic-safe-cors-protocol-setup/prose-1 reader
   For resources where data is protected through IP authentication or a
 basic-safe-cors-protocol-setup/prose-2 reader
   However, otherwise using the following header is safe:
+basic-safe-cors-protocol-setup/data-1 reader
+  #139b26f71f7126da
 basic-safe-cors-protocol-setup/prose-3 reader
   Even if a resource exposes additional information based on cookie or HTTP
 basic-safe-cors-protocol-setup/prose-4 reader

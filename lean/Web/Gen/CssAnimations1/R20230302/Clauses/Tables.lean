@@ -8,6 +8,86 @@ namespace Web.Gen.CssAnimations1.R20230302
 open Ecma Ecma.Notation
 
 set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions» : List (Lit × Lit) :=
+  [
+    (.string u%"", .string u%"@keyframes"),
+    (.string u%"typedef-keyframes-name", .string u%"<keyframes-name>"),
+    (.string u%"typedef-keyframe-block", .string u%"<keyframe-block>"),
+    (.string u%"typedef-keyframe-selector", .string u%"<keyframe-selector>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions:1» : List (Lit × Lit) :=
+  [
+    (.string u%"", .string u%"@keyframes"),
+    (.string u%"typedef-keyframes-name", .string u%"<keyframes-name>"),
+    (.string u%"typedef-keyframe-block", .string u%"<keyframe-block>"),
+    (.string u%"typedef-keyframe-selector", .string u%"<keyframe-selector>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"", .string u%"@keyframes"),
+    (.string u%"typedef-keyframes-name", .string u%"<keyframes-name>"),
+    (.string u%"typedef-keyframe-block", .string u%"<keyframe-block>"),
+    (.string u%"typedef-keyframe-selector", .string u%"<keyframe-selector>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"", .string u%"@keyframes <keyframes-name> { <rule-list> }"),
+    (.string u%"typedef-keyframes-name", .string u%"<custom-ident> | <string>"),
+    (.string u%"typedef-keyframe-block", .string u%"<keyframe-selector># { <declaration-list> }"),
+    (.string u%"typedef-keyframe-selector", .string u%"from | to | <percentage [0,100]>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions:2» : List (Lit × Lit) :=
+  [
+    (.string u%"@keyframes", .string u%""),
+    (.string u%"<keyframes-name>", .string u%"typedef-keyframes-name"),
+    (.string u%"<keyframe-block>", .string u%"typedef-keyframe-block"),
+    (.string u%"<keyframe-selector>", .string u%"typedef-keyframe-selector")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"@keyframes", .string u%""),
+    (.string u%"<keyframes-name>", .string u%"typedef-keyframes-name"),
+    (.string u%"<keyframe-block>", .string u%"typedef-keyframe-block"),
+    (.string u%"<keyframe-selector>", .string u%"typedef-keyframe-selector")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"@keyframes", .string u%"@keyframes <keyframes-name> { <rule-list> }"),
+    (.string u%"<keyframes-name>", .string u%"<custom-ident> | <string>"),
+    (.string u%"<keyframe-block>", .string u%"<keyframe-selector># { <declaration-list> }"),
+    (.string u%"<keyframe-selector>", .string u%"from | to | <percentage [0,100]>")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions:3» : List (Lit × Lit) :=
+  [
+    (.string u%"@keyframes <keyframes-name> { <rule-list> }", .string u%""),
+    (.string u%"<custom-ident> | <string>", .string u%"typedef-keyframes-name"),
+    (.string u%"<keyframe-selector># { <declaration-list> }", .string u%"typedef-keyframe-block"),
+    (.string u%"from | to | <percentage [0,100]>", .string u%"typedef-keyframe-selector")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"@keyframes <keyframes-name> { <rule-list> }", .string u%""),
+    (.string u%"<custom-ident> | <string>", .string u%"typedef-keyframes-name"),
+    (.string u%"<keyframe-selector># { <declaration-list> }", .string u%"typedef-keyframe-block"),
+    (.string u%"from | to | <percentage [0,100]>", .string u%"typedef-keyframe-selector")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-animations-1-productions:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"@keyframes <keyframes-name> { <rule-list> }", .string u%"@keyframes"),
+    (.string u%"<custom-ident> | <string>", .string u%"<keyframes-name>"),
+    (.string u%"<keyframe-selector># { <declaration-list> }", .string u%"<keyframe-block>"),
+    (.string u%"from | to | <percentage [0,100]>", .string u%"<keyframe-selector>")]
+
+set_option exponentiation.threshold 16777216 in
 def «css-animations-1-properties» : List (Lit × Lit) :=
   [
     (.string u%"propdef-animation-name", .string u%"animation-name"),

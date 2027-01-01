@@ -569,6 +569,12 @@ data svg2-groups: what the text says of each in its table
     "deprecated xlink attributes" => « "xlink:href", "xlink:title" »
     "text content child elements" => « "tspan", "textPath" »
 
+data svg2-productions: what the text says of each in its table
+
+  table svg2-productions ("Id", "Name", "Definition")
+    "" => "<align>" => "none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax"
+    "" => "<meetOrSlice>" => "meet | slice"
+
 data svg2-properties: what the text says of each in its table
 
   table svg2-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Media", "Computed value", "Animation type", "Animatable")

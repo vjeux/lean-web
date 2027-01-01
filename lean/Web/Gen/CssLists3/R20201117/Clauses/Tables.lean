@@ -7,6 +7,71 @@ namespace Web.Gen.CssLists3.R20201117
 
 open Ecma Ecma.Notation
 
+def «css-lists-3-productions» : List (Lit × Lit) :=
+  [
+    (.string u%"typedef-counter", .string u%"<counter>"),
+    (.string u%"funcdef-counter", .string u%"counter()"),
+    (.string u%"funcdef-counters", .string u%"counters()")]
+
+def «css-lists-3-productions:1» : List (Lit × Lit) :=
+  [
+    (.string u%"typedef-counter", .string u%"<counter>"),
+    (.string u%"funcdef-counter", .string u%"counter()"),
+    (.string u%"funcdef-counters", .string u%"counters()")]
+
+def «css-lists-3-productions:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"typedef-counter", .string u%"<counter>"),
+    (.string u%"funcdef-counter", .string u%"counter()"),
+    (.string u%"funcdef-counters", .string u%"counters()")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-lists-3-productions:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"typedef-counter", .string u%"<counter()> | <counters()>"),
+    (.string u%"funcdef-counter", .string u%"counter( <counter-name>, <counter-style>? )"),
+    (.string u%"funcdef-counters", .string u%"counters( <counter-name>, <string>, <counter-style>? )")]
+
+def «css-lists-3-productions:2» : List (Lit × Lit) :=
+  [
+    (.string u%"<counter>", .string u%"typedef-counter"),
+    (.string u%"counter()", .string u%"funcdef-counter"),
+    (.string u%"counters()", .string u%"funcdef-counters")]
+
+def «css-lists-3-productions:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"<counter>", .string u%"typedef-counter"),
+    (.string u%"counter()", .string u%"funcdef-counter"),
+    (.string u%"counters()", .string u%"funcdef-counters")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-lists-3-productions:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"<counter>", .string u%"<counter()> | <counters()>"),
+    (.string u%"counter()", .string u%"counter( <counter-name>, <counter-style>? )"),
+    (.string u%"counters()", .string u%"counters( <counter-name>, <string>, <counter-style>? )")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-lists-3-productions:3» : List (Lit × Lit) :=
+  [
+    (.string u%"<counter()> | <counters()>", .string u%"typedef-counter"),
+    (.string u%"counter( <counter-name>, <counter-style>? )", .string u%"funcdef-counter"),
+    (.string u%"counters( <counter-name>, <string>, <counter-style>? )", .string u%"funcdef-counters")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-lists-3-productions:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"<counter()> | <counters()>", .string u%"typedef-counter"),
+    (.string u%"counter( <counter-name>, <counter-style>? )", .string u%"funcdef-counter"),
+    (.string u%"counters( <counter-name>, <string>, <counter-style>? )", .string u%"funcdef-counters")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-lists-3-productions:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"<counter()> | <counters()>", .string u%"<counter>"),
+    (.string u%"counter( <counter-name>, <counter-style>? )", .string u%"counter()"),
+    (.string u%"counters( <counter-name>, <string>, <counter-style>? )", .string u%"counters()")]
+
 set_option exponentiation.threshold 16777216 in
 def «css-lists-3-properties» : List (Lit × Lit) :=
   [

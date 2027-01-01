@@ -709,9 +709,8 @@ impl<'a> Outside<'a> {
                 OtherKind::Table => found.push(numbered("table", "a table")),
                 OtherKind::Css => found.push(numbered("data", "a style sheet")),
                 OtherKind::Code => {
-                    let (unit, ..) = numbered("data", "");
-                    let unit = Unit { excluded: excluded.or(Some(coverage::CODE)), ..unit };
-                    found.push((unit, None, other.text.clone(), Some(at)));
+                    // That a block only shows something is in `aside`.
+                    found.push(numbered("data", "a block of code"))
                 }
                 OtherKind::Paragraph => {
                     if let Some(name) = &other.name {
@@ -758,6 +757,7 @@ impl<'a> Outside<'a> {
         ids.extend(lists.iter().map(|id| (id.clone(), String::new())));
         let forms = tables::forms(web, page).with_context(|| format!("in {name}"))?;
         ids.extend(forms.tables.keys().map(|table| (table.clone(), String::new())));
+        ids.extend(self.helpers(web).map(|(name, _)| (Helper::line(name), String::new())));
         let title = web.title.rsplit_once(", ").map_or(web.title.as_str(), |(title, _)| title);
         let known = self.known.with(ids, &web.book, |heading| heading == title);
         let quoted: Vec<BTreeSet<usize>> = entries.iter().map(|entry| quoted_by(page, entry)).collect();
@@ -838,10 +838,17 @@ impl<'a> Outside<'a> {
                     .check(&all, unit.unit.split('/').next().unwrap_or_default())
                     .with_context(|| format!("{}: the mark of {}", web.name, unit.unit))?;
                 unit.waits = BTreeSet::from([marks::second(&all).to_string()]);
+                // A helper that it names is read, too, like one that steps call.
+                let mut called = BTreeSet::new();
                 for one in &all {
                     match one {
                         marks::Mark::Steps(ids) | marks::Mark::Data(ids) => {
-                            unit.uses.extend(ids.iter().map(|id| format!("{}:{id}", web.name)))
+                            for id in ids {
+                                match Helper::named(id) {
+                                    Some(name) => drop(called.insert(name)),
+                                    None => drop(unit.uses.insert(format!("{}:{id}", web.name))),
+                                }
+                            }
                         }
                         marks::Mark::Text(section) => {
                             unit.uses.insert(section.replacen('#', ":", 1));
@@ -859,8 +866,7 @@ impl<'a> Outside<'a> {
                     std::iter::once(mark.as_str()).chain(known.lean_of(&all)).collect::<Vec<_>>().join("\n");
                 let number = known.number(&says, &mark, &all);
                 unit.mark = Some(mark);
-                let (called, defines) = Default::default();
-                out.push(Read { unit, as_, name, number, called, defines });
+                out.push(Read { unit, as_, name, number, called, defines: BTreeSet::new() });
                 continue;
             }
             let own = quoting;
@@ -879,7 +885,9 @@ impl<'a> Outside<'a> {
             let mut as_: Vec<String> = own.iter().map(shown).collect();
             let meaning = id.as_ref().and_then(|id| self.words.meaning(&format!("{}#{id}", web.name)));
             let waits = match (&meaning, unit.kind) {
-                (_, "definition" | "requirement" | "prose" | "table") if !own.is_empty() => Some(SECOND),
+                (_, "definition" | "requirement" | "prose" | "table" | "data") if !own.is_empty() => {
+                    Some(SECOND)
+                }
                 (Some(Meaning::Operation(_) | Meaning::Condition(_) | Meaning::Kind(_)), _) => Some(READING),
                 // What an attribute of the IDL is, its steps say.
                 (Some(Meaning::Member(field)), _)
@@ -1816,7 +1824,7 @@ mod tests {
                 ("a/structure-2", "structure", true),
                 ("a/production-1", "production", true),
                 ("a/data-1", "data", true),
-                ("a/data-2", "data", false),
+                ("a/data-2", "data", true),
                 ("b/requirement-1", "requirement", false),
                 ("index/requirement-1", "requirement", false),
                 ("c/prose-1", "prose", true),
@@ -1963,6 +1971,29 @@ mod tests {
         assert_eq!(project.state("root"), HELPER);
         agree(&["helper:Itself"]);
         assert_eq!(project.state("root"), "");
+    }
+
+    /// spec 020 FR1, spec 004 FR25: a mark can name a helper, whose steps are what a formula or a block of code says. The unit is done when a second agent has read both.
+    #[test]
+    fn a_mark_can_name_a_helper() {
+        let project = Project::new("named");
+        let page = format!("{PAGE}<h2 id=sum>Sums</h2><p>The sum is:</p><pre>a + b</pre>");
+        let state = || {
+            let units = project.with(&page, |outside, web| outside.units(web))?;
+            let read = units.into_iter().find(|read| read.unit.unit == "sum/data-1").expect("it is there");
+            anyhow::Ok(read.unit.waits.into_iter().collect::<Vec<_>>().join("; "))
+        };
+        let agree = |units: &[&str]| {
+            project.with(&page, |outside, web| agree(outside, "reader", web, units)).expect("read")
+        };
+        project.write("a/marks.txt", "sum/data-1 steps helper:TheSame\n  a + b\n");
+        assert_eq!(state().expect("they read"), "a second reader; a second reader of a helper");
+        agree(&["sum/data-1"]);
+        assert_eq!(state().expect("they read"), HELPER);
+        agree(&["helper:TheSame"]);
+        assert_eq!(state().expect("they read"), "");
+        project.write("a/marks.txt", "sum/data-1 steps helper:Another\n  a + b\n");
+        assert!(state().is_err());
     }
 
     /// spec 006 FR15: a second reader signs all that he has read but for what is wrong, and a name that is none of these signs nothing.

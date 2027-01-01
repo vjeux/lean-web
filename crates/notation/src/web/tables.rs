@@ -29,6 +29,9 @@ const HEAD: &str = "\
 /// The tables of a text that has not begun: what stands in a table counts as written, and the order is that of the lanes (spec 006 FR1, DEC-19). Whoever begins with the text takes its line away.
 const LATER: &[&str] = &["html-constants"];
 
+/// The grammars that are words of texts whose words may not be here (spec 003 FR14). `cargo xtask words` finds another one.
+const QUOTES: &[&str] = &["uts35-productions"];
+
 /// What a page says in tables, as far as it is read. The tables of a fixed form have the name of their text in front, `svg2-properties`: several texts have them, and all of these can be
 /// parts of one program.
 pub fn forms(web: &Web, page: &Standard) -> Result<Forms> {
@@ -36,6 +39,7 @@ pub fn forms(web: &Web, page: &Standard) -> Result<Forms> {
     let mut out = page.forms().clone();
     out.name_after(&web.name);
     LATER.iter().for_each(|name| out.leave(name));
+    QUOTES.iter().for_each(|name| out.leave(name));
     // Those with all their columns have values in their cells (`values`).
     let asked: Vec<_> = book.tables.iter().filter(|asked| !asked.is_whole()).collect();
     if asked.is_empty() {

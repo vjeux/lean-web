@@ -30,6 +30,11 @@ impl Helper {
         format!("helper:{name}")
     }
 
+    /// The operation that such a line names.
+    pub fn named(line: &str) -> Option<Name> {
+        line.strip_prefix("helper:").map(|name| (Sort::Operation, name.to_string()))
+    }
+
     pub fn number(&self) -> u64 {
         marks::number_of(&self.shown)
     }

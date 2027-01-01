@@ -30,39 +30,49 @@ def objects : NameMap (List (Name × Name)) :=
 
 /-- The tables that algorithms look something up in, by their ids. -/
 def tables : NameMap (List (Lit × Lit)) :=
-  .node n%"css-page-3-properties:2:7" «css-page-3-properties:2:7»
-    (.node n%"css-page-3-properties:1:6" «css-page-3-properties:1:6»
-      (.node n%"css-page-3-properties:1:2" «css-page-3-properties:1:2»
-        (.node n%"css-page-3-properties:2" «css-page-3-properties:2»
-          (.node n%"css-page-3-properties:1" «css-page-3-properties:1»
+  .node n%"css-page-3-properties:2:8" «css-page-3-properties:2:8»
+    (.node n%"css-page-3-properties:1:5" «css-page-3-properties:1:5»
+      (.node n%"css-page-3-productions:1" «css-page-3-productions:1»
+        (.node n%"css-page-3-properties:1" «css-page-3-properties:1»
+          (.node n%"css-page-3-productions" «css-page-3-productions»
             (.node n%"css-page-3-properties" «css-page-3-properties» .leaf .leaf) .leaf)
-          (.node n%"css-page-3-properties:4" «css-page-3-properties:4» .leaf .leaf))
-        (.node n%"css-page-3-properties:1:4" «css-page-3-properties:1:4»
-          (.node n%"css-page-3-properties:1:3" «css-page-3-properties:1:3» .leaf .leaf)
-          (.node n%"css-page-3-properties:1:5" «css-page-3-properties:1:5» .leaf .leaf)))
+          (.node n%"css-page-3-properties:4" «css-page-3-properties:4»
+            (.node n%"css-page-3-properties:2" «css-page-3-properties:2» .leaf .leaf) .leaf))
+        (.node n%"css-page-3-properties:1:2" «css-page-3-properties:1:2»
+          (.node n%"css-page-3-productions:3" «css-page-3-productions:3»
+            (.node n%"css-page-3-productions:2" «css-page-3-productions:2» .leaf .leaf) .leaf)
+          (.node n%"css-page-3-properties:1:4" «css-page-3-properties:1:4»
+            (.node n%"css-page-3-properties:1:3" «css-page-3-properties:1:3» .leaf .leaf) .leaf)))
       (.node n%"css-page-3-properties:2:3" «css-page-3-properties:2:3»
-        (.node n%"css-page-3-properties:1:9" «css-page-3-properties:1:9»
-          (.node n%"css-page-3-properties:1:8" «css-page-3-properties:1:8»
-            (.node n%"css-page-3-properties:1:7" «css-page-3-properties:1:7» .leaf .leaf) .leaf)
-          (.node n%"css-page-3-properties:2:1" «css-page-3-properties:2:1» .leaf .leaf))
-        (.node n%"css-page-3-properties:2:5" «css-page-3-properties:2:5»
-          (.node n%"css-page-3-properties:2:4" «css-page-3-properties:2:4» .leaf .leaf)
-          (.node n%"css-page-3-properties:2:6" «css-page-3-properties:2:6» .leaf .leaf))))
-    (.node n%"css-page-3-properties:4:8" «css-page-3-properties:4:8»
-      (.node n%"css-page-3-properties:4:3" «css-page-3-properties:4:3»
-        (.node n%"css-page-3-properties:4:1" «css-page-3-properties:4:1»
-          (.node n%"css-page-3-properties:2:9" «css-page-3-properties:2:9»
-            (.node n%"css-page-3-properties:2:8" «css-page-3-properties:2:8» .leaf .leaf) .leaf)
-          (.node n%"css-page-3-properties:4:2" «css-page-3-properties:4:2» .leaf .leaf))
-        (.node n%"css-page-3-properties:4:6" «css-page-3-properties:4:6»
-          (.node n%"css-page-3-properties:4:5" «css-page-3-properties:4:5» .leaf .leaf)
-          (.node n%"css-page-3-properties:4:7" «css-page-3-properties:4:7» .leaf .leaf)))
-      (.node n%"css-page-3-properties:2:10" «css-page-3-properties:2:10»
-        (.node n%"css-page-3-properties:1:10" «css-page-3-properties:1:10»
-          (.node n%"css-page-3-properties:4:9" «css-page-3-properties:4:9» .leaf .leaf)
-          (.node n%"css-page-3-properties:1:11" «css-page-3-properties:1:11» .leaf .leaf))
+        (.node n%"css-page-3-properties:1:8" «css-page-3-properties:1:8»
+          (.node n%"css-page-3-properties:1:7" «css-page-3-properties:1:7»
+            (.node n%"css-page-3-properties:1:6" «css-page-3-properties:1:6» .leaf .leaf) .leaf)
+          (.node n%"css-page-3-properties:2:1" «css-page-3-properties:2:1»
+            (.node n%"css-page-3-properties:1:9" «css-page-3-properties:1:9» .leaf .leaf) .leaf))
+        (.node n%"css-page-3-properties:2:6" «css-page-3-properties:2:6»
+          (.node n%"css-page-3-properties:2:5" «css-page-3-properties:2:5»
+            (.node n%"css-page-3-properties:2:4" «css-page-3-properties:2:4» .leaf .leaf) .leaf)
+          (.node n%"css-page-3-properties:2:7" «css-page-3-properties:2:7» .leaf .leaf))))
+    (.node n%"css-page-3-productions:1:3" «css-page-3-productions:1:3»
+      (.node n%"css-page-3-properties:4:6" «css-page-3-properties:4:6»
+        (.node n%"css-page-3-properties:4:2" «css-page-3-properties:4:2»
+          (.node n%"css-page-3-properties:4:1" «css-page-3-properties:4:1»
+            (.node n%"css-page-3-properties:2:9" «css-page-3-properties:2:9» .leaf .leaf) .leaf)
+          (.node n%"css-page-3-properties:4:5" «css-page-3-properties:4:5»
+            (.node n%"css-page-3-properties:4:3" «css-page-3-properties:4:3» .leaf .leaf) .leaf))
+        (.node n%"css-page-3-properties:4:9" «css-page-3-properties:4:9»
+          (.node n%"css-page-3-properties:4:8" «css-page-3-properties:4:8»
+            (.node n%"css-page-3-properties:4:7" «css-page-3-properties:4:7» .leaf .leaf) .leaf)
+          (.node n%"css-page-3-productions:1:2" «css-page-3-productions:1:2» .leaf .leaf)))
+      (.node n%"css-page-3-properties:1:11" «css-page-3-properties:1:11»
+        (.node n%"css-page-3-productions:3:1" «css-page-3-productions:3:1»
+          (.node n%"css-page-3-productions:2:3" «css-page-3-productions:2:3»
+            (.node n%"css-page-3-productions:2:1" «css-page-3-productions:2:1» .leaf .leaf) .leaf)
+          (.node n%"css-page-3-properties:1:10" «css-page-3-properties:1:10»
+            (.node n%"css-page-3-productions:3:2" «css-page-3-productions:3:2» .leaf .leaf) .leaf))
         (.node n%"css-page-3-properties:4:10" «css-page-3-properties:4:10»
-          (.node n%"css-page-3-properties:2:11" «css-page-3-properties:2:11» .leaf .leaf)
+          (.node n%"css-page-3-properties:2:11" «css-page-3-properties:2:11»
+            (.node n%"css-page-3-properties:2:10" «css-page-3-properties:2:10» .leaf .leaf) .leaf)
           (.node n%"css-page-3-properties:4:11" «css-page-3-properties:4:11» .leaf .leaf))))
 
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/

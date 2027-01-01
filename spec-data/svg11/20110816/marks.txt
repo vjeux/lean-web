@@ -118,6 +118,8 @@ InterfaceSVGSVGElement/prose-46 head
   If the initial view was a link into the SVG document fragment using an
 InterfaceSVGPoint/prose-1 head
   Many of the SVG DOM interfaces refer to objects of class SVGPoint. An
+InterfaceSVGPoint/data-1 steps InterfaceSVGPoint/prose-16
+  #e88afdfa801ce6f5
 InterfaceSVGPoint/prose-2 text svg2#InterfaceSVGPointList
   #5c9ae1eb3fa7ef9c
 InterfaceSVGPoint/prose-3 head
@@ -142,6 +144,8 @@ InterfaceSVGPoint/prose-14 head
   Operations:
 InterfaceSVGPoint/prose-15 head
   SVGPoint matrixTransform(in SVGMatrix _matrix_)
+InterfaceSVGPoint/data-2 steps InterfaceSVGPoint/prose-16
+  #2da3c0f342ad2f4f
 InterfaceSVGPoint/prose-17 head
   Parameters
 InterfaceSVGPoint/prose-18 head
@@ -154,8 +158,12 @@ InterfaceSVGPoint/prose-21 steps InterfaceSVGPoint/prose-16
   #fcfe309e5ea7d5c9
 InterfaceSVGMatrix/prose-1 head
   Many of SVG's graphics operations utilize 2x3 matrices of the form:
+InterfaceSVGMatrix/data-1 steps InterfaceSVGPoint/prose-16
+  #4b3e12d4fb0fea04
 InterfaceSVGMatrix/prose-2 head
   which, when expanded into a 3x3 matrix for the purposes of matrix
+InterfaceSVGMatrix/data-2 steps InterfaceSVGPoint/prose-16
+  #900fb970e24fe573
 InterfaceSVGMatrix/prose-3 head
   Attributes:
 InterfaceSVGMatrix/prose-4 head

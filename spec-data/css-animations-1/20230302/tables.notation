@@ -1,6 +1,14 @@
 # The tables of this text, row by row: those of its properties, attributes and elements, and those that its phrasebook asks for (docs/notation.md, "Tables of a fixed form").
 # `notation web lists` writes them from the page, and `gen --check` compares them with it.
 
+data css-animations-1-productions: what the text says of each in its table
+
+  table css-animations-1-productions ("Id", "Name", "Definition")
+    "" => "@keyframes" => "@keyframes <keyframes-name> { <rule-list> }"
+    "typedef-keyframes-name" => "<keyframes-name>" => "<custom-ident> | <string>"
+    "typedef-keyframe-block" => "<keyframe-block>" => "<keyframe-selector># { <declaration-list> }"
+    "typedef-keyframe-selector" => "<keyframe-selector>" => "from | to | <percentage [0,100]>"
+
 data css-animations-1-properties: what the text says of each in its table
 
   table css-animations-1-properties ("Id", "Name", "Value", "Initial", "Applies to", "Inherited", "Percentages", "Computed value", "Canonical order", "Animation type")

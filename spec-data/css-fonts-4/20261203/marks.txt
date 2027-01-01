@@ -124,6 +124,10 @@ font-prop/prose-30 head
   These (despite the property name starting with *"font-"*) are not
 font-prop/requirement-3 out it asks something of authors, and nothing of who reads what they make
   Since the font-width property was not defined in CSS 2.1, when using
+font-prop/data-1 reader
+  #ab8caaf285bde9ea
+font-prop/data-2 reader
+  #f596c81789125ae5
 font-synthesis-intro/prose-1 reader
   Synthetic font faces are a fallback strategy to provide an approximation
 font-synthesis-intro/prose-2 reader
@@ -166,6 +170,8 @@ font-face-rule/prose-3 reader
   The @font-face rule accepts the descriptors defined in this
 font-face-src-parsing/prose-4 reader
   These parsing rules allow for graceful fallback of fonts for user agents
+local-font-fallback/data-2 reader
+  #7824d5e8a26ded32
 font-prop-desc/prose-2 head
   The auto values for these three descriptors have the following effects:
 composite-fonts/prose-1 reader
@@ -182,6 +188,8 @@ composite-fonts/prose-11 reader
   code range for Japanese kanji, hiragana and katakana characters plus
 font-rend-desc/requirement-1 reader
   These descriptors set features and variation values on the font object
+font-face-loading/data-1 reader
+  #4c3ad50a93b83a02
 font-display-desc/prose-1 reader
   The font-display descriptor for @font-face determines how a font face is
 font-display-desc/requirement-2 out it asks something of authors, and nothing of who reads what they make

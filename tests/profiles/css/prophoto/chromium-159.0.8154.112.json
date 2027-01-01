@@ -1,0 +1,9 @@
+{
+  "color(prophoto-rgb -0.01 0.2 0.3) in xyz-d50": "color(xyz-d50 0.0108512 0.0392253 0.0944894)",
+  "color(prophoto-rgb -0.02 0.2 0.3) in xyz-d50": "color(xyz-d50 0.0103539 0.0390458 0.0944894)",
+  "color(prophoto-rgb -0.03125 0.2 0.3) in xyz-d50": "color(xyz-d50 0.00949366 0.0387351 0.0944894)",
+  "color(prophoto-rgb -0.5 0.2 0.3) in xyz-d50": "color(xyz-d50 -0.218019 -0.0434198 0.0944893)",
+  "color(prophoto-rgb -1 0.2 0.3) in xyz-d50": "color(xyz-d50 -0.786618 -0.248741 0.0944891)",
+  "color(prophoto-rgb 0.01 0.2 0.3) in xyz-d50": "color(xyz-d50 0.011252 0.03937 0.0944894)",
+  "color(prophoto-rgb 0.02 0.2 0.3) in xyz-d50": "color(xyz-d50 0.0117493 0.0395496 0.0944894)"
+}

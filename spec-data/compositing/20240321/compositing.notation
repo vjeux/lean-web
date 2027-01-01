@@ -3,14 +3,14 @@
 
 # The two steps: the blend, and the operator of Porter and Duff.
 
-prose generalformula: Apply the blend in place
+prose generalformula: Cs = (1 - αb) x Cs + αb x B(Cb, Cs)
 
   operation TheSourceAfterTheBlend(mode, source, backdrop)
     let blended = TheBlendedColor(mode, backdrop, source)
     let part = backdrop[3]
     return « (1 - part) * source[0] + part * blended[0], (1 - part) * source[1] + part * blended[1], (1 - part) * source[2] + part * blended[2], source[3] »
 
-prose generalformula: Composite
+prose generalformula: Co = αs x Fa x Cs + αb x Fb x Cb
 
   operation TheColorAfterCompositing(operator, source, backdrop)
     let (Fa, Fb) = TheFractionsOf(operator, source[3], backdrop[3])

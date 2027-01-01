@@ -1220,6 +1220,8 @@ Customization/requirement-1 reader
   #6a61e9c611ecb07d
 Customization/prose-2 reader
   #08c83907b56ac0a4
+Customization/data-2 reader
+  #c462281d3cc01e33
 Customization/requirement-2 reader
   #bf2f514c969a7820
 Customization/requirement-3 out it says what others may consider
@@ -1750,6 +1752,8 @@ Unicode_Locale_Extension_Data_Files/requirement-1 reader
   #51cb1c0bb657659a
 Unicode_Locale_Extension_Data_Files/prose-1 reader
   #b2665520af80295b
+Unicode_Locale_Extension_Data_Files/data-1 out it is for whoever writes a file, and a reader takes any
+  #9f521f5a32e0ffd4
 Unicode_Locale_Extension_Data_Files/prose-2 Intl.Locale.keyAliases
   #c4b8faf273dce61d
 Unicode_Locale_Extension_Data_Files/prose-3 head
@@ -2060,6 +2064,8 @@ Hybrid_Locale/table-3 reader
   #46cef016d4eaa58e
 Hybrid_Locale/requirement-5 reader
   #edfa32fc5b02e0ad
+Validity_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #b243a5346bcc5cbb
 Validity_Data/prose-1 head
   #927aedbb89fee15f
 Validity_Data/prose-2 Intl.Locale.Status; Intl.Locale.Status.read
@@ -2114,6 +2120,8 @@ Locale_Inheritance/prose-13 reader
   #06517a3985904abd
 Lookup/prose-1 reader
   #bbc1b6ac7959ea67
+Lookup/data-1 reader
+  #94f0fd64b59886ab
 Bundle_vs_Item_Lookup/prose-1 reader
   #503a1c2e0ccc33fe
 Bundle_vs_Item_Lookup/prose-2 Intl.Data.Source.element?
@@ -2190,6 +2198,8 @@ Inheritance_Marker/prose-2 reader
   #21f98ca48044e234
 Inheritance_Marker/prose-3 Intl.Data.inheritedValue; Intl.Data.Element.own?
   #1932fe9349eea2f0
+Parent_Locales/data-1 out it is for whoever writes a file, and a reader takes any
+  #fdc18bf0b5b0ba27
 Parent_Locales/requirement-1 Intl.Data.parentsOf
   #9df7bbcf30484281
 Parent_Locales/prose-1 Intl.Data.parent
@@ -2208,6 +2218,8 @@ Parent_Locales/prose-7 Intl.Data.parentsOf
   #e08ba010e11d5908
 Parent_Locales/requirement-2 Intl.Data.parentsOf
   #e77fdf1f3f576c31
+Parent_Locales/data-5 reader
+  #d789c711bc50fe23
 Parent_Locales/prose-8 Intl.Data.parentsOf
   #dcdd1c32fc7a9c67
 Parent_Locales/prose-9 reader
@@ -2240,6 +2252,8 @@ Definitions/prose-1 reader
   #2e210b5d6f44d302
 Definitions/prose-2 head
   #fa52a1421d946003
+Definitions/data-2 reader
+  #784a87ed3167abba
 Definitions/requirement-1 reader
   #926d39f9c9b083a8
 Definitions/prose-3 Intl.Data.Source.element?; Intl.Data.chain
@@ -2252,6 +2266,8 @@ Definitions/prose-5 Intl.Data.Element
   #37e3291cf7899089
 Definitions/requirement-3 Intl.Data.Step; Intl.Data.Element.find?
   #6cf41b507b6802c6
+Definitions/data-4 reader
+  #bc8262dfc99ebc96
 Definitions/prose-6 head
   #1ee16affc69855ea
 Definitions/prose-7 reader
@@ -2298,6 +2314,8 @@ Valid_Data/requirement-1 out nothing that a browser or Node does reaches it
   #afeef18879d2f5b3
 Valid_Data/prose-1 reader
   #414de043a12056f7
+Valid_Data/data-1 reader
+  #cab2b4801c636d1a
 Valid_Data/prose-2 reader
   #d764e86bfec9fbad
 Valid_Data/requirement-2 Intl.Data.Element.confirmed
@@ -2328,12 +2346,16 @@ Keyword_and_Default_Resolution/table-3 Intl.Collation.Source.collation?; Intl.Co
   #cda288afce0359ec
 Keyword_and_Default_Resolution/requirement-1 Intl.Collation.Source.defaultType
   #8369ad178c0cbbd8
+Keyword_and_Default_Resolution/data-1 reader
+  #acfe24a885d71e76
 Keyword_and_Default_Resolution/prose-9 text ecma402#sec-Intl.DisplayNames.prototype.of
   #4e8d0b98c8e4a184
 Inheritance_vs_Related/prose-1 head
   #667038194d63d5a7
 Inheritance_vs_Related/table-1 reader
   #d7294c209e7cce3e
+Likely_Subtags/data-1 out it is for whoever writes a file, and a reader takes any
+  #71aa1162b9cc631a
 Likely_Subtags/prose-1 reader
   #930ecec8019da530
 Likely_Subtags/requirement-1 reader
@@ -2410,6 +2432,8 @@ Likely_Subtags/prose-32 Intl.Locale.removeLikely; Intl.Locale.Favor
   #703f074a139f90dc
 Likely_Subtags/prose-33 Intl.Locale.removeLikely; Intl.Locale.Favor
   #311a26421993c5b5
+LanguageMatching/data-1 out it is for whoever writes a file, and a reader takes any
+  #24a881b5560a7284
 LanguageMatching/prose-1 reader
   #aa7aacd93561c500
 LanguageMatching/prose-2 reader
@@ -2554,6 +2578,8 @@ XML_Format/prose-17 reader
   #38c380326340059e
 XML_Format/prose-18 head
   #4d5c8df490684f28
+XML_Format/data-2 out it is for whoever writes a file, and a reader takes any
+  #c4d10e317006fbd2
 XML_Format/requirement-4 reader
   #9bbc48c2ee76e944
 XML_Format/requirement-5 reader
@@ -2564,6 +2590,8 @@ XML_Format/prose-20 head
   #ab62357353ac320d
 XML_Format/prose-21 head
   #80c629ab51879a47
+XML_Format/data-4 reader
+  #dc4b1a3a51d7e815
 XML_Format/prose-22 out nothing that a browser or Node does reaches it
   #95a5cfeecca58d77
 XML_Format/requirement-6 reader
@@ -2604,6 +2632,8 @@ Sample_Special_Elements/prose-5 reader
   #fe71158417dba664
 Sample_Special_Elements/prose-6 reader
   #c2728b309d80245d
+Alias_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #a05ff7c488a99eee
 Alias_Elements/prose-1 Intl.Data.aliased; Intl.Data.Source.element?
   #5924afec0e94d6df
 Alias_Elements/prose-2 Intl.Data.aliased; Intl.Data.Source.element?
@@ -2674,8 +2704,12 @@ alt_attribute/prose-3 reader
   #47e6a02367e3dd20
 alt_attribute/requirement-2 reader
   #e89221c6eeffd4f1
+alt_attribute/data-1 reader
+  #f3c2ba48cb43680b
 alt_attribute/prose-4 reader
   #d576254cc78128e6
+alt_attribute/data-2 reader
+  #9ced5cdbe5753fed
 alt_attribute/prose-5 reader
   #dc6614e43b6ac5c0
 alt_attribute/prose-6 reader
@@ -2840,20 +2874,32 @@ String_Range/prose-13 head
   #a954eeeb6cd96c04
 String_Range/table-1 Intl.Syntax.stringRange
   #7cc5b326d7616ac2
+Identity_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #89ef85d7c620bdff
 Identity_Elements/prose-1 reader
   #7c772a6dfbe34070
+Identity_Elements/data-2 reader
+  #4c0e8ca10dd916d0
 Identity_Elements/prose-2 reader
   #065fa57d564c448d
 Identity_Elements/prose-3 reader
   #f3c26dfec6f9e743
+Identity_Elements/data-4 reader
+  #4f239bd17a6d7f12
 Identity_Elements/prose-4 reader
   #8bd8112afb0b52f4
 Identity_Elements/prose-5 reader
   #94bda8be45084ba9
+Identity_Elements/data-6 reader
+  #72db0157f73feb0d
 Identity_Elements/requirement-1 reader
   #70548af9be82d840
+Identity_Elements/data-7 reader
+  #42f4ced80e5871f3
 Identity_Elements/prose-6 reader
   #6f3bb1cbecbb8bd2
+Identity_Elements/data-8 reader
+  #fd5c07c10a28fe4e
 Identity_Elements/prose-7 reader
   #aac005a0255df02c
 Identity_Elements/requirement-2 out it asks something of tools that check or write documents, or of user agents that are no browser
@@ -2864,10 +2910,16 @@ Canonical_Form/prose-1 head
   #85266ed4ab455ca5
 Canonical_Form/prose-2 reader
   #d87a61109fb28147
+Canonical_Form/data-1 reader
+  #422ccd0b8db8ad11
 Canonical_Form/prose-3 reader
   #e97e0b30223b33c6
+Canonical_Form/data-2 reader
+  #307bb94fafd0e0cb
 Canonical_Form/prose-4 reader
   #3cf2b14ae18632fa
+Canonical_Form/data-3 out it is for whoever writes a file, and a reader takes any
+  #366fca563041c393
 Canonical_Form/prose-5 reader
   #39f5fa91ea28a640
 Content/prose-1 reader
@@ -2916,6 +2968,8 @@ Comments/prose-1 reader
   #a954eeeb6cd96c04
 DTD_Annotations/prose-1 reader
   #485539d071b99ca1
+DTD_Annotations/data-1 reader
+  #820835a3e5904920
 DTD_Annotations/prose-2 reader
   #62566d6ea91941cc
 DTD_Annotations/table-1 Intl.Data.Element
@@ -3124,8 +3178,12 @@ LocaleId_Canonicalization/requirement-1 Intl.Locale.withoutPosix; Intl.localesOf
   #cd46f28126888f85
 2.-alias-elements/prose-2 Intl.Locale.rulesOf; Intl.Locale.aliases
   #c76783df7a46aae4
+2.-alias-elements/data-1 reader
+  #d92e333b5bdfc61f
 2.-alias-elements/prose-3 head
   #a6b23732e5e016cb
+2.-alias-elements/data-2 reader
+  #4c970157b1352da3
 2.-alias-elements/requirement-1 Intl.Locale.Rule.regions; Intl.Locale.rulesOf
   #ccb8a80e43590524
 3.-matches/prose-1 Intl.Locale.Rule.matches
@@ -3254,6 +3312,8 @@ Parts/prose-23 reader
   #5d7e7b4586d4a0d6
 Parts/prose-24 reader
   #470bc9ba42e38bb2
+Display_Name_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #222338ded473bfb3
 Display_Name_Elements/requirement-1 reader
   #575e143dac0953ed
 Display_Name_Elements/requirement-2 reader
@@ -3262,6 +3322,10 @@ Display_Name_Elements/requirement-3 reader
   #6b94208186cd7414
 Display_Name_Elements/requirement-4 reader
   #b2af42bc483d1119
+Display_Name_Elements/data-2 reader
+  #919efea801b4aebf
+Display_Name_Elements/data-3 out it is for whoever writes a file, and a reader takes any
+  #14b8963b5d178c21
 Display_Name_Elements/prose-1 Intl.Names.View.language?
   #014ed4539c8976db
 Display_Name_Elements/prose-2 head
@@ -3274,8 +3338,12 @@ Display_Name_Elements/prose-5 out nothing that a browser or Node does reaches it
   #fc54fe715dd2edb0
 Display_Name_Elements/prose-6 out nothing that a browser or Node does reaches it
   #540cf7c8f64130f5
+Display_Name_Elements/data-4 reader
+  #28be7d4c04c7954c
 Display_Name_Elements/prose-7 reader
   #ae19ad9ccc92dc7f
+Display_Name_Elements/data-5 reader
+  #eb06345ec44386ee
 Display_Name_Elements/prose-8 out nothing that a browser or Node does reaches it
   #e7ee243212c3f1d9
 Display_Name_Elements/prose-9 out nothing that a browser or Node does reaches it
@@ -3338,8 +3406,12 @@ locale_display_name_algorithm/prose-25 head
   #2cadbc140af435fd
 locale_display_name_algorithm/table-3 Intl.Names.View.language?; issue uts35-slips
   #9406b54289b0136e
+locale_display_name_fields/data-1 reader
+  #28f8267f9a720eae
 locale_display_name_fields/prose-1 reader
   #e9538ea9dfd93165
+locale_display_name_fields/data-2 reader
+  #9647e7066347b538
 locale_display_name_fields/requirement-1 reader
   #8b443f78e71d2ec1
 locale_display_name_fields/prose-2 reader
@@ -3350,18 +3422,28 @@ locale_display_name_fields/prose-3 Intl.Names.View.language?
   #f6ff0d68ada5f290
 locale_display_name_fields/requirement-2 reader
   #c0018f5dfd169138
+locale_display_name_fields/data-4 reader
+  #a51c3375a91a858b
 locale_display_name_fields/prose-4 reader
   #877f71385848059c
+locale_display_name_fields/data-5 reader
+  #37d662f58961f94e
 locale_display_name_fields/requirement-3 Intl.Names.View.scriptAlone?
   #e9474ac8c2e287fd
+locale_display_name_fields/data-6 reader
+  #eb790afc6c06d3f5
 locale_display_name_fields/prose-5 head
   #f8870478280c509a
 locale_display_name_fields/prose-6 Intl.Names.View.language?
   #ed3228a55f0e65f2
 locale_display_name_fields/prose-7 Intl.Names.View.scriptAlone?
   #078f6fcbea1639d1
+locale_display_name_fields/data-7 reader
+  #073d75b84bda2bcd
 locale_display_name_fields/prose-8 reader
   #5cf8ff02a52ab3f7
+locale_display_name_fields/data-8 reader
+  #1e61e7b2fb926ef3
 locale_display_name_fields/requirement-4 reader
   #b3506df13e5f9606
 locale_display_name_fields/prose-9 reader
@@ -3370,28 +3452,58 @@ locale_display_name_fields/prose-10 reader
   #8f1df218b63a9e16
 locale_display_name_fields/requirement-5 reader
   #8b1610b1d36e904a
+locale_display_name_fields/data-9 reader
+  #67c53fad0c138367
 locale_display_name_fields/prose-11 reader
   #8bcb3f3b197b11f3
+locale_display_name_fields/data-10 reader
+  #814928a4d7e86021
+locale_display_name_fields/data-11 reader
+  #f104d749dcb631ad
 locale_display_name_fields/prose-12 reader
   #4283183a875190ab
+locale_display_name_fields/data-12 reader
+  #794fa05b1fa55ed2
 locale_display_name_fields/requirement-6 Intl.Names.View.namesOf; Intl.Names.View.namesOfKey
   #f55fc5fa97d5756a
+locale_display_name_fields/data-13 reader
+  #fc7a64983003569d
+locale_display_name_fields/data-14 reader
+  #eb1e6acfdb15a368
 locale_display_name_fields/requirement-7 reader
   #6203a85424438af8
+locale_display_name_fields/data-15 reader
+  #da4fc6c0e7e22602
 locale_display_name_fields/requirement-8 Intl.Names.View.namesOf; Intl.Names.View.namesOfKey
   #9cc220290eb5c346
+locale_display_name_fields/data-16 reader
+  #5dd0c10e7d11ed74
 locale_display_name_fields/prose-13 text ecma402#sec-Intl.DisplayNames.prototype.of
   #676052f3bc4b50c4
+locale_display_name_fields/data-17 reader
+  #cb9e2672611a36ac
 locale_display_name_fields/prose-14 reader
   #320045004419e217
+locale_display_name_fields/data-18 reader
+  #996c8f94f6091d4b
 locale_display_name_fields/requirement-9 reader
   #1cf6ec682e8bc0b0
+locale_display_name_fields/data-20 reader
+  #285017454522851c
+locale_display_name_fields/data-21 reader
+  #8ccd354c864ce457
+locale_display_name_fields/data-22 reader
+  #dd22408d624ca2d8
+locale_display_name_fields/data-23 out it is for whoever writes a file, and a reader takes any
+  #93f7835e421af375
 locale_display_name_fields/prose-15 reader
   #1e1b0f0ab8acc3e1
 locale_display_name_fields/prose-16 reader
   #42faa5fa7d4cbef7
 Type_Values/prose-1 out nothing that a browser or Node does reaches it
   #232cdac4069f78f3
+Type_Values/data-1 out nothing that a browser or Node does reaches it
+  #46173b212ea6a01f
 Type_Values/prose-2 head
   #6e4ce170f017875a
 Type_Values/prose-3 reader
@@ -3402,8 +3514,12 @@ Type_Values/prose-5 reader
   #80db4802d34f18e0
 Type_Values/prose-6 reader
   #b0417733d8f73979
+Layout_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #32c9901f5b3f2e48
 Layout_Elements/prose-1 reader
   #9cc57cf188845206
+Layout_Elements/data-2 out it is for whoever writes a file, and a reader takes any
+  #fdde2af5c65e2f4e
 Layout_Elements/prose-2 head
   #1b5ec26bc2c18240
 Layout_Elements/table-1 Intl.Regions.Direction; Intl.Regions.orientation?
@@ -3412,12 +3528,18 @@ Layout_Elements/requirement-1 reader
   #85d7927e66330495
 Layout_Elements/requirement-2 out it says what others may consider
   #564abfc8b526125a
+Layout_Elements/data-3 reader
+  #bfe1bc2ae7894060
 Layout_Elements/prose-3 reader
   #07937fbd63247121
 Layout_Elements/prose-4 reader
   #ebb84f60c14e25ea
+Layout_Elements/data-4 reader
+  #713c46d7291e1dd4
 Layout_Elements/requirement-3 reader
   #76c094c7e55524d4
+Layout_Elements/data-5 reader
+  #15b15f42e0c382a7
 Layout_Elements/prose-5 reader
   #07937fbd63247121
 Layout_Elements/prose-6 reader
@@ -3432,6 +3554,8 @@ Layout_Elements/requirement-6 reader
   #1e73eab77b10acbe
 Layout_Elements/prose-8 reader
   #1a38ec5cf26eb1ec
+Character_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #ada8a2ac0cf8d884
 Character_Elements/requirement-1 reader
   #e49c4fe5e7632535
 Exemplars/prose-1 reader
@@ -3444,6 +3568,8 @@ Exemplars/requirement-2 reader
   #d3820d58b826ef9f
 Exemplars/prose-2 reader
   #ef567f4f829b5af8
+Exemplars/data-1 reader
+  #6025b6bd4855f5b1
 Exemplars/prose-3 reader
   #962c1881508662ba
 Exemplars/prose-4 reader
@@ -3470,6 +3596,8 @@ Exemplars/requirement-6 reader
   #62a8360532f354ef
 Exemplars/prose-10 reader
   #9fd5324fc3e2f474
+Exemplars/data-2 reader
+  #c1d4e6469af7c94a
 Exemplars/prose-11 reader
   #caf5dde15dda7c9a
 ExemplarSyntax/prose-1 reader
@@ -3484,10 +3612,16 @@ Character_Mapping/prose-1 reader
   #32cb28f0acfd693c
 IndexLabels/prose-1 reader
   #9ef99e1ca02c2d5f
+IndexLabels/data-1 out it is for whoever writes a file, and a reader takes any
+  #0ae6051661135cb7
+Ellipsis/data-1 out nothing that a browser or Node does reaches it
+  #23ae6240c4d8881c
 Ellipsis/requirement-1 out nothing that a browser or Node does reaches it
   #1b127355bd2c322c
 Ellipsis/prose-1 out nothing that a browser or Node does reaches it
   #40d52b2ffbd0a717
+Character_Nested_Bracket_Replacement/data-1 out it is for whoever writes a file, and a reader takes any
+  #13663d80a4551ee4
 Character_Nested_Bracket_Replacement/prose-1 head
   #c27dc998602cdc61
 Character_Nested_Bracket_Replacement/prose-2 Intl.Names.View.withInnerBrackets
@@ -3498,18 +3632,24 @@ Character_Nested_Bracket_Replacement/prose-3 Intl.Names.View.withInnerBrackets
   #0baf7ee219f3560d
 Character_More_Info/prose-1 reader
   #4eb2eecdcca687e8
+Character_Parse_Lenient/data-1 out it is for whoever writes a file, and a reader takes any
+  #7be2f1dfa743f32f
 Character_Parse_Lenient/prose-1 reader
   #c27dc998602cdc61
 Character_Parse_Lenient/prose-2 reader
   #302cf9ddb9cf82ec
 Character_Parse_Lenient/prose-3 reader
   #488cdf30364f823e
+Character_Boundary_Spacing/data-1 out it is for whoever writes a file, and a reader takes any
+  #28570ce02504125f
 Character_Boundary_Spacing/prose-1 head
   #c27dc998602cdc61
 Character_Boundary_Spacing/prose-2 Intl.Dates.Writer.write
   #50cf9a82f07d501e
 Character_Boundary_Spacing/requirement-1 Intl.Dates.Writer.write
   #057431a2984d4ec3
+Delimiter_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #6e00056cd078ad4d
 Delimiter_Elements/prose-1 Intl.Segments.Quotes.around; Intl.Segments.quotesOf
   #95ac23682f990d80
 Delimiter_Elements/prose-2 Intl.Segments.Quotes.around; Intl.Segments.quotesOf
@@ -3518,6 +3658,8 @@ Delimiter_Elements/prose-3 Intl.Segments.Quotes.around; Intl.Segments.quotesOf
   #b33a88628b6e8203
 Delimiter_Elements/prose-4 Intl.Segments.Quotes.around; Intl.Segments.quotesOf
   #912add7def0c8e2e
+Delimiter_Elements/data-2 reader
+  #788f07e707860b30
 Tailor_Linebreak_With_Delimiters/prose-1 out nothing that a browser or Node does reaches it
   #40d6390e021b825d
 Tailor_Linebreak_With_Delimiters/prose-2 out nothing that a browser or Node does reaches it
@@ -3532,6 +3674,8 @@ Tailor_Linebreak_With_Delimiters/requirement-2 out nothing that a browser or Nod
   #f09ddd34af052be9
 Tailor_Linebreak_With_Delimiters/requirement-3 out nothing that a browser or Node does reaches it
   #b6f7f16fd6727aa0
+Measurement_System_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #f72a29f83e1adb9c
 Measurement_System_Data/prose-1 out nothing that a browser or Node does reaches it
   #ff8f1eb70705a4d6
 Measurement_System_Data/requirement-1 reader
@@ -3552,12 +3696,18 @@ Measurement_System_Data/prose-7 reader
   #33de99476a5a4fad
 Measurement_System_Data/prose-8 reader
   #bbf0e0bbedbcdbc7
+Measurement_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #3038acf9cefda849
 Measurement_Elements/requirement-1 reader
   #8ee03aaaa63b4f71
+Unit_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #d3e9a2dc59458761
 Unit_Elements/prose-1 Intl.Numbers.View.ownUnit?
   #44254f38492a3ca9
 Unit_Elements/prose-2 Intl.Numbers.View.ownUnit?
   #1042d240e33cb126
+Unit_Elements/data-3 reader
+  #8631fbe7b0574d1e
 Unit_Elements/prose-3 Intl.Numbers.View.ownUnit?
   #9479a75dd743ceda
 Unit_Elements/requirement-1 Intl.Numbers.View.ownUnit?; issue uts35-as-icu-finds-it
@@ -3842,14 +3992,20 @@ Compound_Units/prose-2 reader
   #5b9139688b733a20
 Compound_Units/prose-3 out nothing that a browser or Node does reaches it
   #dd98afa02950b702
+Compound_Units/data-1 reader
+  #7db3ed7aaf7527de
 Compound_Units/prose-4 out nothing that a browser or Node does reaches it
   #ea332027c73f83d6
 Compound_Units/prose-5 Intl.Numbers.View.unitPattern?
   #d2f7d1a268185489
+Compound_Units/data-2 reader
+  #aef04bb665a5e8b1
 Compound_Units/prose-6 out nothing that a browser or Node does reaches it
   #9287044f412395b2
 Compound_Units/prose-7 out nothing that a browser or Node does reaches it
   #86fadcd48f03c0b9
+Compound_Units/data-3 reader
+  #5546d8c0e13e5f88
 Compound_Units/prose-8 out nothing that a browser or Node does reaches it
   #336d0a92b280f74f
 Compound_Units/prose-9 Intl.Numbers.View.unitPattern?
@@ -3876,14 +4032,20 @@ Precomposed_Compound_Units/requirement-2 Intl.Numbers.View.unitPattern?
   #2756435948d66ee0
 Unit_Sequences/requirement-1 Intl.Lists.format
   #d7ceb5abd8c7ef95
+Unit_Sequences/data-1 reader
+  #4b18038ae9cde034
 Unit_Sequences/prose-1 reader
   #6036da95a8ceac57
 durationUnit/prose-1 Intl.Numbers.durationPattern?
   #e777a54a9e1cf7b1
+durationUnit/data-1 reader
+  #db2d40239feb9d7b
 durationUnit/prose-2 Intl.Numbers.durationPattern?
   #0cb63294185581ad
 coordinateUnit/prose-1 out nothing that a browser or Node does reaches it
   #07c98a61720112ae
+coordinateUnit/data-1 out nothing that a browser or Node does reaches it
+  #b2f141156f2b4f5e
 Territory_Based_Unit_Preferences/requirement-1 reader
   #876d0a9eb2b07260
 Territory_Based_Unit_Preferences/prose-1 reader
@@ -3898,8 +4060,12 @@ Private_Use_Units/prose-4 reader
   #fec579dd1aeb8f9c
 Private_Use_Units/requirement-1 out nothing that a browser or Node does reaches it
   #016b281c55096ee2
+POSIX_Elements/data-1 out nothing that a browser or Node does reaches it
+  #ceebbd52bc2d85ef
 POSIX_Elements/prose-1 out nothing that a browser or Node does reaches it
   #998a1f98f6b9c39b
+POSIX_Elements/data-2 out nothing that a browser or Node does reaches it
+  #e4d3b33b2037cbe2
 POSIX_Elements/requirement-1 out nothing that a browser or Node does reaches it
   #7132869e517f8ee6
 POSIX_Elements/prose-2 out nothing that a browser or Node does reaches it
@@ -3910,16 +4076,26 @@ POSIX_Elements/requirement-2 out nothing that a browser or Node does reaches it
   #36f34445b8521b8b
 POSIX_Elements/prose-4 out nothing that a browser or Node does reaches it
   #b2ca6dbd96c05716
+POSIX_Elements/data-3 out nothing that a browser or Node does reaches it
+  #5194fa5717167dc4
 POSIX_Elements/prose-5 out nothing that a browser or Node does reaches it
   #b33db76cf9ddbf74
+POSIX_Elements/data-4 out nothing that a browser or Node does reaches it
+  #569d6a340cd61058
 POSIX_Elements/prose-6 out nothing that a browser or Node does reaches it
   #f7f47125ff0a91a5
+POSIX_Elements/data-5 out nothing that a browser or Node does reaches it
+  #d19355e2b7d31bdd
 POSIX_Elements/prose-7 out nothing that a browser or Node does reaches it
   #1062619466dfe1e9
 Reference_Elements/prose-1 reader
   #93be993e82c5310f
+Reference_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #f40169ff1fdd2032
 Reference_Elements/requirement-1 reader
   #7f6437ee6c1c27f3
+Segmentations/data-1 out it is for whoever writes a file, and a reader takes any
+  #4908257a66093ea1
 Segmentations/requirement-1 Intl.Segments.Known.rules; Intl.Segments.Expr
   #0fbbc593073ebbd8
 Segmentations/prose-1 Intl.Segments.Source.rules
@@ -4052,6 +4228,8 @@ Variants/prose-14 reader
   #ee435a6b8a6aebe0
 Variants/prose-15 reader
   #1218766e9569b0b6
+Transform_Rules_Syntax/data-1 out nothing that a browser or Node does reaches it
+  #d9929e5bd596714f
 Transform_Rules_Syntax/prose-1 head
   #ded11fc503c178fa
 Transform_Rules_Syntax/prose-2 out nothing that a browser or Node does reaches it
@@ -4064,6 +4242,8 @@ Transform_Rules_Syntax/prose-4 reader
   #394adac82c3a4f0b
 Transform_Rules_Syntax/prose-5 out nothing that a browser or Node does reaches it
   #f022695bfc5cc93c
+Transform_Rules_Syntax/data-3 out nothing that a browser or Node does reaches it
+  #fec319d69ee0211d
 Transform_Rules_Syntax/prose-6 out nothing that a browser or Node does reaches it
   #5aeabf1fd44c45e1
 Transform_Rules_Syntax/prose-7 out nothing that a browser or Node does reaches it
@@ -4078,6 +4258,8 @@ Transform_Rules_Syntax/prose-10 out nothing that a browser or Node does reaches 
   #082d6d6985bc5a7f
 Transform_Rules_Syntax/prose-11 out nothing that a browser or Node does reaches it
   #12ed88968d6000e1
+Transform_Rules_Syntax/data-7 out nothing that a browser or Node does reaches it
+  #b9439e27a2c92506
 Transform_Rules_Syntax/prose-12 out nothing that a browser or Node does reaches it
   #f55d15c2b7d2e3e4
 Transform_Rules_Syntax/prose-13 head
@@ -4086,18 +4268,30 @@ Dual_Rules/prose-1 out nothing that a browser or Node does reaches it
   #7ac6d548a4d8eb24
 Dual_Rules/prose-2 out nothing that a browser or Node does reaches it
   #45dd374265a7ecf6
+Dual_Rules/data-2 out nothing that a browser or Node does reaches it
+  #104519d03ce98a47
 Context/prose-1 out nothing that a browser or Node does reaches it
   #22e90122c1dc80dc
+Context/data-1 out nothing that a browser or Node does reaches it
+  #9ba1668b8f537dbd
 Context/prose-2 out nothing that a browser or Node does reaches it
   #cfe95b5710b45a54
+Context/data-2 out nothing that a browser or Node does reaches it
+  #8c7871eab2ceae84
 Context/requirement-1 out nothing that a browser or Node does reaches it
   #cbc96f649ed8c957
+Context/data-3 out nothing that a browser or Node does reaches it
+  #af8fde8cb48841bb
 Context/prose-3 out nothing that a browser or Node does reaches it
   #befaf665e12a8e33
 Context/prose-4 out nothing that a browser or Node does reaches it
   #e2c08c2f525183a4
+Context/data-4 out nothing that a browser or Node does reaches it
+  #ce74eb3c00913859
 Context/prose-5 out nothing that a browser or Node does reaches it
   #22ca8746a7c87f78
+Context/data-5 out nothing that a browser or Node does reaches it
+  #ca856e0c2e2dc035
 Context/prose-6 out nothing that a browser or Node does reaches it
   #9d4062c54b786f62
 Revisiting/prose-1 out nothing that a browser or Node does reaches it
@@ -4158,6 +4352,8 @@ Transform_Rules/requirement-2 out nothing that a browser or Node does reaches it
   #105537db3eaf302f
 Variable_Definition_Rules/prose-1 out nothing that a browser or Node does reaches it
   #e4cfae1dcb5b01d8
+Variable_Definition_Rules/data-1 out nothing that a browser or Node does reaches it
+  #918a67997a8d654c
 Variable_Definition_Rules/requirement-1 out nothing that a browser or Node does reaches it
   #6b656f4941db82ba
 Variable_Definition_Rules/prose-2 out nothing that a browser or Node does reaches it
@@ -4176,20 +4372,28 @@ Conversion_Rules/prose-2 head
   #9fc3568ec8629bda
 Conversion_Rules/prose-3 out nothing that a browser or Node does reaches it
   #8d6a576fb6bf9e8a
+Conversion_Rules/data-1 out nothing that a browser or Node does reaches it
+  #fdc77ba1f49469fe
 Conversion_Rules/prose-4 out nothing that a browser or Node does reaches it
   #92ba22f352992a41
 Conversion_Rules/prose-5 head
   #91a0f2c126c8e364
 Conversion_Rules/prose-6 out nothing that a browser or Node does reaches it
   #c8a5ebe5731628ae
+Conversion_Rules/data-2 out nothing that a browser or Node does reaches it
+  #9186cccf5043cb90
 Conversion_Rules/prose-7 out nothing that a browser or Node does reaches it
   #ee9b4857f72fe13f
 Conversion_Rules/prose-8 head
   #47646b72f6b5ea7f
 Conversion_Rules/prose-9 out nothing that a browser or Node does reaches it
   #9c0228895e3fbad8
+Conversion_Rules/data-3 out nothing that a browser or Node does reaches it
+  #2ba12f68e4a70ce4
 Conversion_Rules/prose-10 out nothing that a browser or Node does reaches it
   #c3f1a8e82f63fa1e
+Conversion_Rules/data-4 out nothing that a browser or Node does reaches it
+  #5183978da95dc5e3
 Conversion_Rules/prose-11 out nothing that a browser or Node does reaches it
   #1ed2f0a20617674d
 Intermixing_Transform_Rules_and_Conversion_Rules/requirement-1 out nothing that a browser or Node does reaches it
@@ -4200,22 +4404,32 @@ Intermixing_Transform_Rules_and_Conversion_Rules/prose-2 out nothing that a brow
   #37f0ee0eaf5cf9a1
 Intermixing_Transform_Rules_and_Conversion_Rules/prose-3 out nothing that a browser or Node does reaches it
   #cb4bf98215fef197
+Intermixing_Transform_Rules_and_Conversion_Rules/data-2 out nothing that a browser or Node does reaches it
+  #58872627e019e90f
 Intermixing_Transform_Rules_and_Conversion_Rules/prose-4 out nothing that a browser or Node does reaches it
   #0ca334932e24eb10
 Intermixing_Transform_Rules_and_Conversion_Rules/prose-5 out nothing that a browser or Node does reaches it
   #ca5b3fc2a3b28824
 Intermixing_Transform_Rules_and_Conversion_Rules/prose-6 out nothing that a browser or Node does reaches it
   #acd6ab27e4239a3d
+Intermixing_Transform_Rules_and_Conversion_Rules/data-4 out nothing that a browser or Node does reaches it
+  #97a52bef28ff9a0f
 Intermixing_Transform_Rules_and_Conversion_Rules/prose-7 out nothing that a browser or Node does reaches it
   #b7501e1a0ac68fb5
+Intermixing_Transform_Rules_and_Conversion_Rules/data-5 out nothing that a browser or Node does reaches it
+  #020ebaaa56cdf4ec
 Intermixing_Transform_Rules_and_Conversion_Rules/prose-8 out nothing that a browser or Node does reaches it
   #47a80318dcaa5197
 Intermixing_Transform_Rules_and_Conversion_Rules/prose-9 out nothing that a browser or Node does reaches it
   #1ea6f1f2de4e6847
 Intermixing_Transform_Rules_and_Conversion_Rules/prose-10 out nothing that a browser or Node does reaches it
   #06ca1d2429c5b085
+Intermixing_Transform_Rules_and_Conversion_Rules/data-7 out nothing that a browser or Node does reaches it
+  #da88e0af84e1b99a
 Intermixing_Transform_Rules_and_Conversion_Rules/prose-11 out nothing that a browser or Node does reaches it
   #699dba121688ffd5
+Intermixing_Transform_Rules_and_Conversion_Rules/data-8 out nothing that a browser or Node does reaches it
+  #c371cc55d1ac1bd4
 Inverse_Summary/prose-1 out nothing that a browser or Node does reaches it
   #00cf0eb05e6ef669
 Inverse_Summary/table-1 out nothing that a browser or Node does reaches it
@@ -4224,12 +4438,18 @@ Inverse_Summary/prose-2 out nothing that a browser or Node does reaches it
   #590fffd6b8bbea3f
 Inverse_Summary/prose-3 out nothing that a browser or Node does reaches it
   #b2c1b52707e06a06
+Inverse_Summary/data-1 out nothing that a browser or Node does reaches it
+  #51dd7c1ae4622649
 Inverse_Summary/requirement-1 out nothing that a browser or Node does reaches it
   #3d4f3e18bac7bcdb
+Inverse_Summary/data-2 out nothing that a browser or Node does reaches it
+  #abd43171162b5d6e
 Transform_Syntax_Characters/prose-1 head
   #b1756f1d64c4dcf8
 Transform_Syntax_Characters/table-1 out nothing that a browser or Node does reaches it
   #c200c7e246576689
+ListPatterns/data-1 out it is for whoever writes a file, and a reader takes any
+  #7727050191fb560f
 ListPatterns/prose-1 reader
   #f5c9632333ec672f
 ListPatterns/prose-2 head
@@ -4264,8 +4484,12 @@ ListPatterns/requirement-1 reader
   #d045f5a87b0580e9
 ListPatterns/prose-14 Intl.Lists.patternsOf?
   #c27c331291a8fc35
+List_Gender/data-1 out nothing that a browser or Node does reaches it
+  #2fe1c3795a8461dc
 List_Gender/prose-1 out nothing that a browser or Node does reaches it
   #50f90fff18818872
+Context_Transform_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #7eb2dc785e615f54
 Context_Transform_Elements/requirement-1 Intl.Numbers.isTitlecased; Intl.Numbers.inContext
   #e25ccda5e099a0f3
 Context_Transform_Elements/requirement-2 Intl.Numbers.isTitlecased; Intl.Numbers.inContext
@@ -4292,6 +4516,8 @@ Context_Transform_Elements/table-1 Intl.Numbers.isTitlecased; Intl.Numbers.inCon
   #bddca5373d906d09
 Choice_Patterns/prose-1 out nothing that a browser or Node does reaches it
   #d205b1c915829aa2
+Choice_Patterns/data-1 out nothing that a browser or Node does reaches it
+  #daab910b9315cfcc
 Choice_Patterns/prose-2 out nothing that a browser or Node does reaches it
   #f458f049f72a3de6
 Choice_Patterns/table-1 out nothing that a browser or Node does reaches it
@@ -4302,6 +4528,8 @@ Annotations/prose-1 out nothing that a browser or Node does reaches it
   #df9ceff5989b8b79
 Annotations/requirement-1 reader
   #fc272b31ac6ee727
+Annotations/data-1 out nothing that a browser or Node does reaches it
+  #9357bc79a7e873fe
 Annotations/prose-2 out nothing that a browser or Node does reaches it
   #59dd69132756a2d2
 Annotations/requirement-2 out nothing that a browser or Node does reaches it
@@ -4346,6 +4574,8 @@ Usage_Model/prose-14 out nothing that a browser or Node does reaches it
   #ba6e9d5818f2d1ed
 cp_attribute/prose-1 out nothing that a browser or Node does reaches it
   #e0db7f30bc3d99ad
+cp_attribute/data-1 out nothing that a browser or Node does reaches it
+  #4c4837e7d8ea3776
 cp_attribute/requirement-1 out nothing that a browser or Node does reaches it
   #e753e68631ca9e95
 cp_attribute/requirement-2 out nothing that a browser or Node does reaches it
@@ -4356,6 +4586,8 @@ SynthesizingNames/table-1 out nothing that a browser or Node does reaches it
   #394e582dd82ff0a5
 SynthesizingNames/prose-2 out nothing that a browser or Node does reaches it
   #882ce9badaa201f7
+Character_Labels/data-1 out nothing that a browser or Node does reaches it
+  #8cda036924da05d6
 Character_Labels/prose-1 out nothing that a browser or Node does reaches it
   #f9504e9adca52648
 Character_Labels/prose-2 out nothing that a browser or Node does reaches it
@@ -4366,6 +4598,8 @@ Character_Labels/prose-3 out nothing that a browser or Node does reaches it
   #75f0887c818505cd
 Character_Labels/table-2 out nothing that a browser or Node does reaches it
   #2f5dfba525b1421e
+Typographic_Names/data-1 out nothing that a browser or Node does reaches it
+  #6374c230efa4489e
 Typographic_Names/prose-1 out nothing that a browser or Node does reaches it
   #50e4536ac55c1b68
 Typographic_Names/prose-2 out nothing that a browser or Node does reaches it
@@ -4380,6 +4614,8 @@ Grammatical_Features/prose-4 Intl.genderOf
   #560a6dc84c8e28b4
 Grammatical_Features/prose-5 reader
   #d8738b5ccb6960d8
+Features/data-1 out it is for whoever writes a file, and a reader takes any
+  #833b625c183b4289
 Features/prose-1 reader
   #e7a91dc72afdcf4d
 Features/prose-2 reader
@@ -4432,6 +4668,8 @@ Definiteness/prose-1 reader
   #23a5d5ab16e42b2e
 heading-267/table-1 reader
   #4bab4b82ffdbc220
+Grammatical_Derivations/data-1 out it is for whoever writes a file, and a reader takes any
+  #8fa77e2e93d16086
 Grammatical_Derivations/prose-1 Intl.Numbers.derivation
   #6c7942560b2e02af
 Grammatical_Derivations/requirement-1 reader
@@ -4538,6 +4776,8 @@ Parts/prose-35 reader
   #5d7e7b4586d4a0d6
 Parts/prose-36 reader
   #470bc9ba42e38bb2
+Numbering_Systems/data-1 out it is for whoever writes a file, and a reader takes any
+  #597eba077e481124
 Numbering_Systems/prose-1 reader
   #7d0b2f2a3e86a83b
 Numbering_Systems/prose-2 head
@@ -4554,10 +4794,16 @@ Numbering_Systems/prose-7 head
   #a954eeeb6cd96c04
 Numbering_Systems/prose-8 reader
   #0d7a61211030ef10
+Number_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #d683b4c83d412376
 Number_Elements/prose-1 reader
   #9d319c1ae95f38af
+defaultNumberingSystem/data-1 out it is for whoever writes a file, and a reader takes any
+  #db716262584c2968
 defaultNumberingSystem/requirement-1 Intl.Locales.defaultSystem
   #5aa593f1b5826dae
+otherNumberingSystems/data-1 out it is for whoever writes a file, and a reader takes any
+  #b1dd1187a52983cb
 otherNumberingSystems/prose-1 head
   #715c16df68640555
 otherNumberingSystems/prose-2 head
@@ -4584,6 +4830,8 @@ otherNumberingSystems/prose-10 Intl.Numbers.systemFor
   #d07615f4f54b3537
 otherNumberingSystems/prose-11 reader
   #12e6bd1bd647b53a
+Number_Symbols/data-1 out it is for whoever writes a file, and a reader takes any
+  #bfa72d227270f4c0
 Number_Symbols/prose-1 reader
   #a9c0da97d08c9a53
 Number_Symbols/prose-2 head
@@ -4626,8 +4874,12 @@ timeSeparator/requirement-2 reader
   #e3c99fcfc0802249
 timeSeparator/prose-1 head
   #c27dc998602cdc61
+timeSeparator/data-2 out it is for whoever writes a file, and a reader takes any
+  #e16535a3724882b0
 timeSeparator/requirement-3 Intl.Numbers.View.symbol?
   #81e3633ae10272cb
+Number_Formats/data-1 out it is for whoever writes a file, and a reader takes any
+  #d24b0831603e4fda
 Number_Formats/prose-1 reader
   #9122fb457cfeaadc
 Number_Formats/prose-2 reader
@@ -4642,10 +4894,14 @@ scientificFormats/prose-1 Intl.Numbers.View.pattern?
   #67af84d82ea8ade1
 scientificFormats/prose-2 head
   #c27dc998602cdc61
+scientificFormats/data-2 out it is for whoever writes a file, and a reader takes any
+  #e16535a3724882b0
 scientificFormats/requirement-1 Intl.Numbers.View.pattern?; issue uts35-as-icu-finds-it
   #093181a0505b489f
 Compact_Number_Formats/prose-1 head
   #94499994412ac317
+Compact_Number_Formats/data-1 reader
+  #1564e0f83cfb826a
 Compact_Number_Formats/prose-2 reader
   #4e774dfbcf36478d
 Compact_Number_Formats/prose-3 head
@@ -4670,20 +4926,30 @@ Compact_Number_Formats/requirement-4 reader
   #c9992fa6f74b7e1a
 Currency_Formats/prose-1 head
   #8e06ad6b1c90dc0a
+Currency_Formats/data-1 out it is for whoever writes a file, and a reader takes any
+  #38f4c9a6c647b177
 Currency_Formats/prose-2 reader
   #8d7b8335c4516ccf
+Currency_Formats/data-2 out it is for whoever writes a file, and a reader takes any
+  #bd8b814c7fed984c
 Standard_and_Accounting_Currency_Format_Types/requirement-1 Intl.Numbers.View.currencyPattern?; issue uts35-as-icu-finds-it
   #03af0360816a77a1
+Standard_and_Accounting_Currency_Format_Types/data-1 reader
+  #44d3b94a0dde2b54
 the-altalphanexttonumber-pattern-variant/requirement-1 Intl.Numbers.isLetter; Intl.Numbers.View.compactCurrencyText?; issue uts35-as-icu-finds-it
   #6a76909956b57301
 the-altnocurrency-pattern-variant/requirement-1 out nothing that a browser or Node does reaches it
   #ba815a779f0187f8
+heading-309/data-1 reader
+  #108c5cff163d67c4
 heading-309/requirement-1 Intl.Numbers.View.withCode
   #a6a77db3901fa6c1
 heading-309/prose-1 Intl.Numbers.View.withCode
   #b033b749647f205a
 heading-309/prose-2 Intl.Numbers.View.withCode
   #9990bc005c66f994
+Miscellaneous_Patterns/data-1 out it is for whoever writes a file, and a reader takes any
+  #415884ef2f6717d6
 Miscellaneous_Patterns/prose-1 head
   #3e1ade1fa50dd923
 heading-311/prose-1 reader
@@ -4696,6 +4962,16 @@ heading-314/prose-1 Intl.Numbers.View.rangeSign
   #6f1bf354c20b3bd1
 heading-314/prose-2 head
   #7458c3e835ad08bc
+Minimal_Pairs/data-1 out it is for whoever writes a file, and a reader takes any
+  #1f2ee2b2e8e86eff
+Minimal_Pairs/data-2 out it is for whoever writes a file, and a reader takes any
+  #93958d487f1e20f1
+Minimal_Pairs/data-3 out it is for whoever writes a file, and a reader takes any
+  #d95bd70e3e8973c1
+Minimal_Pairs/data-4 out it is for whoever writes a file, and a reader takes any
+  #9e44cc246f8a8c6f
+Minimal_Pairs/data-5 out it is for whoever writes a file, and a reader takes any
+  #78850c9d3fb2efd8
 Minimal_Pairs/prose-1 reader
   #0131f018d6490e33
 Minimal_Pairs/prose-2 reader
@@ -4852,6 +5128,8 @@ Rational_Numbers/prose-1 head
   #621931b71086f345
 Rational_Numbers/requirement-1 out nothing that a browser or Node does reaches it
   #6645f4961840a2d6
+Rational_Numbers/data-1 out nothing that a browser or Node does reaches it
+  #b714e0ad21c34af4
 Rational_Numbers/prose-2 head
   #7458c3e835ad08bc
 Rational_Numbers/requirement-2 out nothing that a browser or Node does reaches it
@@ -4874,12 +5152,20 @@ Rational_Numbers/prose-8 out nothing that a browser or Node does reaches it
   #51d478d83d9c02f3
 Rational_Numbers/requirement-4 out nothing that a browser or Node does reaches it
   #effb639cdf2f6228
+Currencies/data-1 out it is for whoever writes a file, and a reader takes any
+  #655f25003fd0f646
 Currencies/prose-1 reader
   #26cb7e1e0045501b
+Currencies/data-2 reader
+  #3a2d27b7b42f2ea4
 Currencies/prose-2 Intl.Numbers.View.currencySymbol
   #d4e964b62ec48ca9
 heading-330/prose-1 head
   #9257c5b2ef3d0123
+heading-330/data-1 reader
+  #2015ab03c21cec7c
+heading-330/data-2 reader
+  #19918173675d1fb8
 heading-330/prose-2 head
   #79ae8db57c48fdca
 heading-330/requirement-1 reader
@@ -4892,6 +5178,8 @@ heading-330/prose-3 Intl.Numbers.View.layout?; Intl.Numbers.View.currencyName
   #286875bc88dae1c4
 heading-331/requirement-1 reader
   #7d4244ac50b92f90
+heading-331/data-1 reader
+  #eab4afe85f5f7060
 heading-331/prose-1 Intl.Numbers.View.currencySpacing
   #36f46e4d383d5ab3
 heading-331/prose-2 Intl.Numbers.View.currencySpacing
@@ -4910,6 +5198,8 @@ Currency_Codes_and_Currency_Amounts/prose-1 Intl.Numbers.fractionDigits
   #7013476d395df6ce
 Currency_Codes_and_Currency_Amounts/prose-2 reader
   #d8c09eaca0d292c4
+Supplemental_Currency_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #814f575ddb577d1b
 Supplemental_Currency_Data/prose-1 head
   #0f3f039962c7527f
 heading-335/prose-1 head
@@ -4934,6 +5224,8 @@ heading-336/prose-2 out nothing that a browser or Node does reaches it
   #fbfed6e802a78a15
 heading-336/prose-3 head
   #b3f480d9d58b06a7
+heading-336/data-1 out nothing that a browser or Node does reaches it
+  #409455e2d234924d
 heading-336/prose-4 out nothing that a browser or Node does reaches it
   #3648da33959192f3
 heading-336/prose-5 out nothing that a browser or Node does reaches it
@@ -4984,6 +5276,8 @@ heading-336/prose-24 out nothing that a browser or Node does reaches it
   #20cf8a93120dab24
 heading-336/prose-25 out nothing that a browser or Node does reaches it
   #d0fa4c957d41f51a
+Language_Plural_Rules/data-1 out it is for whoever writes a file, and a reader takes any
+  #04d06950e096b916
 Language_Plural_Rules/requirement-1 reader
   #995aa3deddc63094
 Language_Plural_Rules/prose-1 reader
@@ -5106,6 +5400,8 @@ Plural_rules_syntax/prose-11 Intl.Numbers.Rules.select
   #b3b390a5b538d04f
 Plural_rules_syntax/requirement-2 Intl.Numbers.Rules.select; issue uts35-as-icu-finds-it
   #ff07055eb7c0b0d4
+Plural_rules_syntax/data-3 reader
+  #3b591bd0b7940dc9
 Plural_rules_syntax/prose-12 reader
   #e81cf4b7ca8e9334
 Plural_rules_syntax/requirement-3 reader
@@ -5168,6 +5464,8 @@ Using_cardinals/prose-2 reader
   #1f180a965b77ceca
 Using_cardinals/prose-3 reader
   #87fd98e895797905
+Plural_Ranges/data-1 out it is for whoever writes a file, and a reader takes any
+  #237d2b11f61cd5d8
 Plural_Ranges/requirement-1 reader
   #3f78037286fa8bfc
 Plural_Ranges/prose-1 Intl.Numbers.rangeCategory; issue uts35-as-icu-finds-it
@@ -5176,10 +5474,14 @@ Plural_Ranges/prose-2 Intl.Numbers.rangeCategory
   #71b032e235d53b20
 Plural_Ranges/prose-3 reader
   #b0b8d364e01e8c64
+Rule-Based_Number_Formatting/data-1 out it is for whoever writes a file, and a reader takes any
+  #caa83a53b0743e80
 Rule-Based_Number_Formatting/prose-1 reader
   #22a7473bf2d8223c
 Rule-Based_Number_Formatting/requirement-1 reader
   #c342b0c1cd9fc700
+Rule-Based_Number_Formatting_Scope/data-1 reader
+  #8f9f6e86700fcbe6
 Rule-Based_Number_Formatting_Scope/prose-1 reader
   #5396f1ac03cd58c1
 SpelloutRules/requirement-1 reader
@@ -5204,6 +5506,8 @@ RBNF_Limitations/prose-1 reader
   #bc17f29d788e1afc
 RBNF_Limitations/prose-2 reader
   #50c36b373831f858
+RBNF_Syntax/data-1 reader
+  #374e109944640ede
 RBNF_Syntax/prose-1 reader
   #12b94313094df400
 RBNF_Syntax/prose-2 Intl.Numbers.Rbnf.readRules; Intl.Numbers.Rbnf.RuleSet.ruleFor?
@@ -5282,8 +5586,12 @@ RBNF_Syntax_Rule_Set/prose-15 Intl.Numbers.Rbnf.readBody
   #31a65c1abbe8e14e
 RBNF_Remove_Ruleset_Rule/prose-1 reader
   #c45c30ce7bca7f21
+RBNF_Remove_Ruleset_Rule/data-1 reader
+  #cd0b4551a4a00529
 RBNF_Remove_Ruleset_Rule/prose-2 reader
   #f2ebdf427527bdbb
+RBNF_Remove_Ruleset_Rule/data-2 reader
+  #ae7d6d9946e86a4b
 RBNF_Remove_Ruleset_Rule/prose-3 reader
   #aa6c6088390d83db
 Parsing_Numbers/prose-1 out it says what others may consider
@@ -5408,6 +5716,8 @@ Parts/prose-47 reader
   #5d7e7b4586d4a0d6
 Parts/prose-48 reader
   #470bc9ba42e38bb2
+Overview_Dates_Element_Supplemental/data-1 out it is for whoever writes a file, and a reader takes any
+  #42741df20d2a4dfa
 Overview_Dates_Element_Supplemental/prose-1 reader
   #3802206c524ed642
 Overview_Dates_Element_Supplemental/prose-2 reader
@@ -5418,6 +5728,8 @@ Overview_Dates_Element_Supplemental/prose-4 reader
   #28be8dc19b516002
 Overview_Dates_Element_Supplemental/prose-5 reader
   #cf3a8c2fff9c3613
+Overview_Dates_Element_Supplemental/data-2 out it is for whoever writes a file, and a reader takes any
+  #02dbfb0bd778bfd2
 Overview_Dates_Element_Supplemental/prose-6 reader
   #8d51109b59a73c8e
 Overview_Dates_Element_Supplemental/prose-7 reader
@@ -5426,6 +5738,8 @@ Overview_Dates_Element_Supplemental/prose-8 reader
   #dd23fb64d2535380
 Overview_Dates_Element_Supplemental/prose-9 reader
   #c497acbe1890afdc
+Calendar_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #ee7772ef6920cc1a
 Calendar_Elements/requirement-1 reader
   #0ebdf3f5b5424907
 Calendar_Elements/prose-1 head
@@ -5438,6 +5752,8 @@ Calendar_Elements/prose-3 reader
   #55bf5b5b8c2b6ec8
 Calendar_Elements/requirement-3 reader
   #4bb4ca2472a67429
+months_days_quarters_eras/data-1 out it is for whoever writes a file, and a reader takes any
+  #a165fe2b3a3fef15
 months_days_quarters_eras/prose-1 Intl.Dates.View.name?
   #9db33022c98d1a14
 months_days_quarters_eras/requirement-1 Intl.Dates.View.name?
@@ -5468,6 +5784,8 @@ months_days_quarters_eras/requirement-8 reader
   #8a9bcab2d56bcaed
 months_days_quarters_eras/prose-7 head
   #c27dc998602cdc61
+monthPatterns_cyclicNameSets/data-1 out it is for whoever writes a file, and a reader takes any
+  #37d430fc41a57f02
 monthPatterns_cyclicNameSets/prose-1 Intl.Dates.View.leapPattern?
   #752bcce82d8e3bc5
 monthPatterns_cyclicNameSets/requirement-1 Intl.Dates.View.leapPattern?
@@ -5482,6 +5800,8 @@ monthPatterns_cyclicNameSets/prose-5 head
   #c27dc998602cdc61
 dayPeriods/prose-1 reader
   #8c456688a677c7ea
+dayPeriods/data-1 out it is for whoever writes a file, and a reader takes any
+  #dc2f78e7d11acc74
 dayPeriods/requirement-1 Intl.Dates.Writer.field; Intl.Dates.periodOf
   #798892b1ab55ebf5
 dayPeriods/requirement-2 reader
@@ -5530,8 +5850,12 @@ Guidelines/requirement-3 reader
   #2a46350cc1687ee4
 Guidelines/requirement-4 reader
   #06b2bdfd677192de
+dateFormats/data-1 out it is for whoever writes a file, and a reader takes any
+  #62f2e890131e3876
 dateFormats/prose-1 head
   #bed9c8190878a5c2
+dateFormats/data-2 reader
+  #b1d619cfaa98e469
 dateFormats/requirement-1 reader
   #79ac229211c865b7
 dateFormats/prose-2 Intl.Dates.View.style?
@@ -5540,8 +5864,12 @@ dateFormats/prose-3 Intl.Dates.readNumbers; Intl.Dates.systemOf
   #f1636b04f17e888b
 dateFormats/prose-4 reader
   #fa0ba490af32f185
+timeFormats/data-1 out it is for whoever writes a file, and a reader takes any
+  #e792bcad1b99df2e
 timeFormats/prose-1 head
   #094e95263bdbb061
+timeFormats/data-2 reader
+  #9881f04d02742ad2
 timeFormats/requirement-1 Intl.Regions.preferredCycle?
   #854666da4bf52c02
 timeFormats/requirement-2 out it says what others may consider
@@ -5550,10 +5878,16 @@ timeFormats/prose-2 out it says what others may consider
   #2edb92e93b478b01
 timeFormats/requirement-3 out it says what others may consider
   #5faba2639570dfc1
+dateTimeFormats/data-1 out it is for whoever writes a file, and a reader takes any
+  #260a87f4d640585f
 dateTimeFormats/prose-1 head
   #8fa61d57549402b3
+dateTimeFormats/data-2 reader
+  #31fec5ee7bdb24e7
 dateTimeFormats/prose-2 head
   #763a86e3837d4e5a
+dateTimeFormat/data-1 out it is for whoever writes a file, and a reader takes any
+  #d24b842475e78795
 dateTimeFormat/prose-1 Intl.Dates.fillPlaces; Intl.Dates.View.joining
   #e2410a6b6846dfad
 dateTimeFormat/prose-2 Intl.Dates.View.joining; Intl.Dates.Joined
@@ -5580,8 +5914,12 @@ dateTimeFormat/prose-8 Intl.Dates.View.joining; Intl.Dates.Joined
   #2eb279e372af8d8b
 heading-380/prose-1 reader
   #596a321aae760a98
+heading-380/data-1 out it is for whoever writes a file, and a reader takes any
+  #cad945ab33dcd7bd
 heading-380/prose-2 out it says what others may consider
   #1489ad86cdc4abed
+availableFormats_appendItems/data-1 out it is for whoever writes a file, and a reader takes any
+  #c4c36811002ae582
 availableFormats_appendItems/requirement-1 Intl.Dates.View.available
   #281634e4f7bfd05f
 availableFormats_appendItems/requirement-2 Intl.Dates.CalendarData; Intl.Dates.Generator.best
@@ -5646,10 +5984,14 @@ Matching_Skeletons/requirement-3 Intl.Dates.adjust
   #2f30d39d314b2828
 Matching_Skeletons/requirement-4 Intl.Dates.withFraction
   #436a9d8abfa84ff1
+Missing_Skeleton_Fields/data-1 out it is for whoever writes a file, and a reader takes any
+  #bbb85fe54eb90728
 Missing_Skeleton_Fields/prose-1 Intl.Dates.Generator.appendMissing
   #efb248702c33b30d
 Missing_Skeleton_Fields/requirement-1 Intl.Dates.Generator.appendMissing
   #a528854334cd5ce9
+intervalFormats/data-1 out it is for whoever writes a file, and a reader takes any
+  #1a66727e5bcbc1a1
 intervalFormats/prose-1 reader
   #cf81f25f902fa809
 intervalFormats/prose-2 Intl.Dates.Difference; Intl.Dates.CalendarData.interval
@@ -5666,6 +6008,10 @@ intervalFormats/prose-7 Intl.Dates.readInterval
   #c1083b5503121574
 intervalFormats/prose-8 head
   #bf6e08e8997e4883
+intervalFormats/data-2 reader
+  #74de9bc95c56d95b
+Format_Range_Separator_Patterns/data-1 out it is for whoever writes a file, and a reader takes any
+  #a2b176abcda9ea96
 Format_Range_Separator_Patterns/prose-1 reader
   #aefa3fe52517fd4d
 Format_Range_Separator_Patterns/prose-2 reader
@@ -5680,6 +6026,8 @@ Format_Range_Separator_Patterns/table-2 reader
   #d42aee4f44afc459
 Interval_Format_Algorithm/prose-1 Intl.Dates.CalendarData.interval; Intl.Dates.CalendarData.ofDates
   #0750dcdbe0907d3f
+Calendar_Fields/data-1 out it is for whoever writes a file, and a reader takes any
+  #d624d45b97f8a9cd
 Calendar_Fields/requirement-1 Intl.Dates.fieldPath
   #ebda054b6c6f09ae
 Calendar_Fields/requirement-2 Intl.Dates.fieldName?
@@ -5702,6 +6050,8 @@ Calendar_Fields/prose-7 head
   #3f73964b067d2817
 Calendar_Fields/requirement-4 reader
   #2472aa6d6638701a
+Calendar_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #c885e1f7d5c56ad1
 Calendar_Data/prose-1 Intl.Dates.erasOf
   #7fcf572ac515ea0c
 Calendar_Data/requirement-1 Intl.Dates.erasOf
@@ -5730,6 +6080,8 @@ Calendar_Data/prose-11 reader
   #0d901e4e2c0b2123
 Calendar_Data/prose-12 reader
   #8565814a1047c356
+Calendar_Preference_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #ec5d7fc1c8da6f84
 Calendar_Preference_Data/prose-1 Intl.Regions.calendars?
   #ba70a83f2a54cd47
 Calendar_Preference_Data/prose-2 head
@@ -5742,8 +6094,12 @@ Calendar_Preference_Data/prose-5 reader
   #81f85f3c6f5a58a7
 Calendar_Preference_Data/requirement-1 out it says what others may consider
   #7b9fdc59c176c5c2
+Week_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #16832213d244efbf
 Week_Data/prose-1 Intl.Regions.weekValue?
   #ddebeaa837891bee
+Week_Data/data-2 reader
+  #88dc2b75154cefde
 Week_Data/requirement-1 Intl.Regions.weekNumber; Intl.Dates.weekOfYear
   #52de76439e3f4df3
 Week_Data/requirement-2 out it says what others may consider
@@ -5760,6 +6116,8 @@ First_Day_Overrides/prose-1 head
   #c27dc998602cdc61
 First_Day_Overrides/table-1 Intl.Regions.firstDayOf
   #feba00eccd7c17dd
+Time_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #0fde7cd64bc4bf1b
 Time_Data/prose-1 Intl.Regions.preferredCycle?
   #a5d972abd88840cf
 Time_Data/prose-2 Intl.Regions.hourCycles?
@@ -5768,12 +6126,16 @@ Time_Data/prose-3 reader
   #a95cb600f26b515b
 Time_Data/prose-4 Intl.Regions.cyclesOf
   #21d4c85c73888d7c
+Time_Data/data-2 reader
+  #9886c6f6907204eb
 Time_Data/requirement-1 Intl.Dates.withHours
   #349a84e166f84a0f
 Time_Data/requirement-2 Intl.Regions.preferredCycle?
   #2fef7db389da867c
 Time_Data/prose-5 Intl.Regions.keyOf
   #f283a8a4fc8d1432
+Day_Period_Rule_Sets/data-1 out it is for whoever writes a file, and a reader takes any
+  #2b91fe1d5cb76951
 Day_Period_Rule_Sets/prose-1 Intl.Dates.periodOf
   #2f06af25152f4a86
 Day_Period_Rule_Sets/prose-2 head
@@ -5808,6 +6170,8 @@ Parsing_Day_Periods/prose-1 Intl.Dates.Writer.field
   #c6b098ae194470d7
 Parsing_Day_Periods/prose-2 out it says what others may consider
   #25d95511f708a370
+Time_Zone_Names/data-1 out it is for whoever writes a file, and a reader takes any
+  #16efda915f9fc575
 Time_Zone_Names/prose-1 reader
   #131cf7788155799a
 Time_Zone_Names/requirement-1 reader
@@ -5822,8 +6186,12 @@ Time_Zone_Names/prose-4 reader
   #e60d24419ee23ac1
 Time_Zone_Names/prose-5 reader
   #9c6839acce71d774
+Time_Zone_Names/data-4 reader
+  #c3cf40df3013b2df
 Time_Zone_Names/prose-6 reader
   #c3fe316aa0614146
+Time_Zone_Names/data-5 reader
+  #b7329dfbeb10f7af
 Time_Zone_Names/requirement-3 reader
   #ea12d8c00a2e950f
 Time_Zone_Names/prose-7 reader
@@ -5852,12 +6220,18 @@ Metazone_Names/prose-1 Intl.Zones.Directory; Intl.Zones.Directory.use?
   #c1767d8039f2b41a
 Metazone_Names/prose-2 Intl.Zones.Directory; Intl.Zones.Directory.use?
   #0154e2ebab33cb73
+Metazone_Names/data-1 reader
+  #b34d4fa17a02fc9e
 Metazone_Names/prose-3 Intl.Zones.readInstant
   #cf75d76eea2e94a3
 Metazone_Names/requirement-1 Intl.Zones.Use; Intl.Zones.momentOf
   #bb527ceb64643e2c
+Metazone_Names/data-2 reader
+  #a338f35da4cb8a4f
 Metazone_Names/prose-4 head
   #f9c8383b64c82d55
+Metazone_Names/data-3 reader
+  #be98e596c9c32533
 Metazone_Names/prose-5 Intl.Zones.Directory; Intl.Zones.Directory.use?
   #df03b351f99ffb81
 Metazone_Names/prose-6 Intl.Dates.zoneText
@@ -5870,10 +6244,18 @@ Metazone_Names/prose-9 reader
   #ae3a4be7aa6617bd
 Metazone_Names/requirement-2 reader
   #d1060e5ae8d8b016
+Metazones/data-1 out it is for whoever writes a file, and a reader takes any
+  #3bb193dffd8c0647
 Metazones/prose-1 Intl.Zones.Directory; Intl.Zones.Directory.use?
   #8a564c6756eff22d
+Metazones/data-2 reader
+  #555bc440cc66d2fe
 Metazones/prose-2 Intl.Zones.View.reference?
   #201d71f2b14c70a8
+Metazones/data-3 reader
+  #ebcc8fe0366b3dd0
+Windows_Zones/data-1 out nothing that a browser or Node does reaches it
+  #5633365dac50527c
 Windows_Zones/prose-1 out nothing that a browser or Node does reaches it
   #eb3deb9ffc457376
 Windows_Zones/requirement-1 out nothing that a browser or Node does reaches it
@@ -5882,8 +6264,12 @@ Windows_Zones/prose-2 out nothing that a browser or Node does reaches it
   #b420b043d0a848b1
 Windows_Zones/prose-3 out nothing that a browser or Node does reaches it
   #0d3ac09db6a7da7e
+Primary_Zones/data-1 out it is for whoever writes a file, and a reader takes any
+  #05d18042b4b7a3a7
 Primary_Zones/requirement-1 Intl.Zones.directoryOf
   #858c6de17225fe83
+Primary_Zones/data-2 reader
+  #b8a4dd9ad441443e
 Primary_Zones/prose-1 reader
   #8d183a0fdd94daad
 Using_Time_Zone_Names/prose-1 reader
@@ -6022,6 +6408,8 @@ Time_Zone_Format_Terminology/requirement-12 reader
   #ae5b39fb73a6c279
 Time_Zone_Format_Terminology/prose-55 reader
   #17350982bb9d664e
+Time_Zone_Format_Terminology/data-3 reader
+  #26532d444f1c55cb
 Time_Zone_Format_Terminology/prose-56 Intl.Zones.View.withPlace
   #08e59f42d7e4b006
 Time_Zone_Format_Terminology/prose-57 Intl.Zones.View.location?
@@ -6144,6 +6532,8 @@ Date_Format_Patterns/table-1 Intl.Dates.Writer.write
   #f8ca8f064c4c15da
 Date_Format_Patterns/requirement-3 out it says what others may consider
   #20f3e3f8e30974ce
+Date_Format_Patterns/data-1 out it is for whoever writes a file, and a reader takes any
+  #86c5d57b3eb41687
 Date_Format_Patterns/prose-6 Intl.Dates.readNumbers; Intl.Dates.systemOf
   #3f3439f8de30fcb1
 Date_Format_Patterns/prose-7 head
@@ -6562,10 +6952,16 @@ Combining_Rules/prose-3 head
   #9819006ecf69db6e
 Combining_Rules/prose-4 reader
   #6972e3b3b6d9995a
+Combining_Rules/data-2 reader
+  #be27319f0e33f733
 Combining_Rules/prose-5 reader
   #02814401b39bc3d2
+Combining_Rules/data-3 reader
+  #c8fa0b8d96382ff7
 Combining_Rules/prose-6 reader
   #543a240fab5a3dfd
+Combining_Rules/data-4 reader
+  #55d684b1022cb15b
 Combining_Rules/prose-7 reader
   #71521bfeff82e8b7
 Combining_Rules/table-1 reader
@@ -6728,6 +7124,8 @@ fractionalucatxt/prose-31 reader
   #0c57568f1319ad58
 uca_rulestxt/prose-1 reader
   #1f6506a110c72614
+Collation_Tailorings/data-1 out it is for whoever writes a file, and a reader takes any
+  #a6ae81326ffb0e9d
 Collation_Tailorings/prose-1 Intl.Collation.Source.collation?
   #94ea82e324fffc3e
 Collation_Tailorings/requirement-1 reader
@@ -6784,6 +7182,8 @@ Collation_Version/requirement-1 reader
   #2b29b5a0aa126d40
 Collation_Version/requirement-2 reader
   #d6400f27029cf9cc
+Collation_Element/data-1 out it is for whoever writes a file, and a reader takes any
+  #c05ae7873854e819
 Collation_Element/prose-1 head
   #0caa17dcd2d5614c
 Setting_Options/prose-1 Unicode.Collation.Options.set?
@@ -6816,6 +7216,8 @@ Variable_Top_Settings/requirement-1 Unicode.Collation.Tailored.finished
   #d4bc1cdee6f66e40
 Variable_Top_Settings/prose-1 reader
   #5ae865586648396b
+Rules/data-1 out it is for whoever writes a file, and a reader takes any
+  #48b16a21ca91cea7
 Rules/prose-1 reader
   #af73454359b8651b
 Rules/prose-2 reader
@@ -7132,6 +7534,8 @@ Index_Characters/table-1 out nothing that a browser or Node does reaches it
   #496f019c6ea8740b
 Index_Characters/prose-24 head
   #9fd5324fc3e2f474
+Index_Characters/data-1 out nothing that a browser or Node does reaches it
+  #c1d4e6469af7c94a
 Index_Characters/prose-25 reader
   #1ffad7ddc8d179fe
 CJK_Index_Markers/prose-1 reader
@@ -7198,10 +7602,14 @@ Parts/prose-72 reader
   #470bc9ba42e38bb2
 Supplemental_Data/prose-1 reader
   #3a8ddea771ebc67e
+Supplemental_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #dd58837ddc4115aa
 Supplemental_Data/requirement-1 reader
   #afb4c3bdef9fa57e
 Supplemental_Data/prose-2 reader
   #6054c85419ebadae
+Supplemental_Territory_Containment/data-1 out nothing that a browser or Node does reaches it
+  #970f774bf6ae836a
 Supplemental_Territory_Containment/prose-1 head
   #c8cfe9990398f0a8
 Supplemental_Territory_Containment/prose-2 reader
@@ -7220,6 +7628,8 @@ Supplemental_Territory_Containment/prose-8 reader
   #1eb374455fa59a5a
 Supplemental_Territory_Containment/prose-9 reader
   #776e02afabc820bb
+Supplemental_Territory_Containment/data-2 out nothing that a browser or Node does reaches it
+  #566b50661c934215
 Supplemental_Territory_Containment/prose-10 head
   #77b71d26fdcd2edf
 Supplemental_Territory_Containment/prose-11 out nothing that a browser or Node does reaches it
@@ -7230,8 +7640,12 @@ Supplemental_Territory_Containment/prose-13 out nothing that a browser or Node d
   #3044ac004f7e6380
 Supplemental_Territory_Containment/prose-14 out nothing that a browser or Node does reaches it
   #29e4d7743485f8a4
+Subdivision_Containment/data-1 out nothing that a browser or Node does reaches it
+  #599d61c0a670ce31
 Subdivision_Containment/requirement-1 reader
   #130fde0cc600ba09
+Subdivision_Containment/data-2 out nothing that a browser or Node does reaches it
+  #72c92f6ec8748b7f
 Subdivision_Containment/prose-1 out nothing that a browser or Node does reaches it
   #6493226b5def0a41
 Subdivision_Containment/prose-2 reader
@@ -7244,6 +7658,8 @@ Subdivision_Containment/prose-5 reader
   #be2d7880eb39d5bf
 Subdivision_Containment/prose-6 reader
   #98e6e0652711abf2
+Supplemental_Territory_Information/data-1 out it is for whoever writes a file, and a reader takes any
+  #2b4f1b7be06b5d08
 Supplemental_Territory_Information/prose-1 reader
   #0bf64764a932e0d0
 Supplemental_Territory_Information/prose-2 reader
@@ -7290,6 +7706,8 @@ Preferred_Units_For_Usage/prose-1 reader
   #ebb4ed8eb99e8fd5
 rgScope/prose-1 Intl.Regions.regionOf; Intl.Data.regionChain
   #055ce56e6863c58f
+rgScope/data-1 out it is for whoever writes a file, and a reader takes any
+  #b8d9e540b16bcfb4
 rgScope/prose-2 out nothing that a browser or Node does reaches it
   #fe339d0c30d72d25
 rgScope/prose-3 out nothing that a browser or Node does reaches it
@@ -7298,16 +7716,26 @@ rgScope/prose-4 out nothing that a browser or Node does reaches it
   #1cd910c05dae17b6
 rgScope/requirement-1 out nothing that a browser or Node does reaches it
   #c6dbacae789fcdf1
+Supplemental_Language_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #dbdc79a74b890e5e
 Supplemental_Language_Data/prose-1 reader
   #7f45edf95ee55491
+Supplemental_Language_Data/data-2 reader
+  #77571b38191c8e77
 Supplemental_Language_Data/prose-2 reader
   #fab67e941801522b
+Supplemental_Language_Data/data-3 reader
+  #3507d9b3edf18654
+Supplemental_Language_Grouping/data-1 out it is for whoever writes a file, and a reader takes any
+  #d516d0275052b2bc
 Supplemental_Language_Grouping/prose-1 reader
   #a4ef37217495022d
 Supplemental_Language_Grouping/requirement-1 reader
   #cd151c0d049b9f8f
 Supplemental_Language_Grouping/table-1 reader
   #243932408a2c9cea
+Supplemental_Code_Mapping/data-1 out it is for whoever writes a file, and a reader takes any
+  #9b0c3bc756862169
 Supplemental_Code_Mapping/prose-1 reader
   #be179fdbf83bb84c
 Supplemental_Code_Mapping/prose-2 reader
@@ -7318,6 +7746,8 @@ Supplemental_Code_Mapping/prose-4 reader
   #f94ec7c2df1cfad3
 Telephone_Code_Data/requirement-1 reader
   #a2b825b32b375e92
+Telephone_Code_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #37ba1d2b54970477
 Telephone_Code_Data/prose-1 reader
   #361f0223684f3d5d
 Telephone_Code_Data/requirement-2 reader
@@ -7330,12 +7760,20 @@ Telephone_Code_Data/prose-3 reader
   #a06d308b89ae051d
 Postal_Code_Validation/prose-1 reader
   #04f176cc00626884
+Postal_Code_Validation/data-1 out it is for whoever writes a file, and a reader takes any
+  #c6889707c7b342aa
 Postal_Code_Validation/prose-2 reader
   #22b091d3fefd2157
+Postal_Code_Validation/data-2 reader
+  #9a1e30e21f646976
 Postal_Code_Validation/requirement-1 reader
   #a3ca2d15bea478a9
+Postal_Code_Validation/data-3 reader
+  #e817ac6318d82b58
 Postal_Code_Validation/prose-3 reader
   #6d17f6e54104941d
+Supplemental_Character_Fallback_Data/data-1 out it is for whoever writes a file, and a reader takes any
+  #406c11bf203507c8
 Supplemental_Character_Fallback_Data/prose-1 out it says what others may consider
   #70099f1798840d72
 Supplemental_Character_Fallback_Data/prose-2 out it says what others may consider
@@ -7358,18 +7796,24 @@ Coverage_Levels/table-1 reader
   #e054273cfc069a93
 Coverage_Levels/prose-2 reader
   #d5be35969648b69f
+Coverage_Levels/data-1 out it is for whoever writes a file, and a reader takes any
+  #7c5b5d2a2a7ef57f
 Coverage_Levels/prose-3 reader
   #66f34b41ec5ee105
 Coverage_Levels/prose-4 reader
   #bba1d36ecc8b7bd5
 Coverage_Levels/prose-5 reader
   #bd13a548b2ec67e0
+Coverage_Levels/data-3 out it is for whoever writes a file, and a reader takes any
+  #1331e4efa5fdb4c7
 Coverage_Levels/requirement-2 reader
   #82447bb3cd8f0329
 Coverage_Levels/prose-6 reader
   #f0b9d052ba612114
 Coverage_Levels/prose-7 reader
   #85a4e4fb28d4c352
+Coverage_Levels/data-5 out it is for whoever writes a file, and a reader takes any
+  #8db1bd70544b1841
 Coverage_Levels/requirement-3 reader
   #7f2f586b8d8f3f4f
 Coverage_Levels/prose-8 reader
@@ -7482,20 +7926,32 @@ Appendix_Supplemental_Metadata/prose-5 reader
   #627aa66eac93b9de
 Appendix_Supplemental_Metadata/prose-6 reader
   #62b518728448a0de
+Supplemental_Alias_Information/data-1 out it is for whoever writes a file, and a reader takes any
+  #4643de40c01a9c48
 Supplemental_Alias_Information/prose-1 head
   #72a7c39a077b2e70
+Supplemental_Alias_Information/data-2 out it is for whoever writes a file, and a reader takes any
+  #42b08a6d642600c8
 Supplemental_Alias_Information/prose-2 head
   #4fc63adee1199212
+Supplemental_Alias_Information/data-3 out it is for whoever writes a file, and a reader takes any
+  #4a1c1a96b8cd09d4
 Supplemental_Alias_Information/requirement-1 Intl.Locale.aliases
   #f1491cb4e81a31d8
+Supplemental_Alias_Information/data-4 reader
+  #49ef281f3c1d3ccb
 Supplemental_Alias_Information/prose-3 head
   #7acef1311f919abb
 Supplemental_Alias_Information/table-1 Intl.Locale.aliases
   #a04be4c128e4e0b7
+Supplemental_Deprecated_Information/data-1 out it is for whoever writes a file, and a reader takes any
+  #229c12678e6b7c89
 Supplemental_Deprecated_Information/prose-1 reader
   #a4218462e58b6672
 Supplemental_Deprecated_Information/requirement-1 reader
   #e67858623950ea5d
+Default_Content/data-1 out it is for whoever writes a file, and a reader takes any
+  #9ce54358394b5384
 Default_Content/prose-1 reader
   #e114bc3dd8ec938c
 Default_Content/prose-2 reader
@@ -7506,6 +7962,8 @@ Default_Content/prose-4 reader
   #06517a3985904abd
 Metadata_Elements/prose-1 reader
   #2046b14e8c53ac77
+Metadata_Elements/data-1 out it is for whoever writes a file, and a reader takes any
+  #7c34c11e1594d061
 Metadata_Elements/prose-2 reader
   #9e5d1826b221c69c
 Metadata_Elements/requirement-1 reader
@@ -7516,6 +7974,8 @@ Metadata_Elements/prose-4 reader
   #7050436b628d01ad
 Metadata_Elements/requirement-2 reader
   #ffcd94ee0855be16
+Version_Information/data-1 out it is for whoever writes a file, and a reader takes any
+  #2fe67e1f25756441
 Version_Information/prose-1 reader
   #302c1a95e685fc6a
 Version_Information/prose-2 reader
@@ -7526,14 +7986,20 @@ Unit_Conversion/prose-1 out nothing that a browser or Node does reaches it
   #5d20388dd4e4c682
 Unit_Parsing_Data/prose-1 out nothing that a browser or Node does reaches it
   #167ecfa3dff5cb5b
+Unit_Prefixes/data-1 out nothing that a browser or Node does reaches it
+  #79ff3e482f2c6644
 Unit_Prefixes/prose-1 out nothing that a browser or Node does reaches it
   #db7d714f68fb6d9b
+Unit_Prefixes/data-2 out nothing that a browser or Node does reaches it
+  #c8d39e50558d6054
 Unit_Prefixes/prose-2 out nothing that a browser or Node does reaches it
   #2b8d6fee36fc9f76
 Unit_Prefixes/requirement-1 reader
   #25f7bc86abf5f7a8
 Unit_Prefixes/prose-3 reader
   #406c1b87ec37844d
+Constants/data-1 out nothing that a browser or Node does reaches it
+  #9654ac2770431087
 Constants/prose-1 head
   #5877ec1b89c5634f
 Constants/prose-2 head
@@ -7544,10 +8010,14 @@ Constants/requirement-1 out nothing that a browser or Node does reaches it
   #94c3f275f82fda26
 Constants/prose-4 out nothing that a browser or Node does reaches it
   #dd92fc53d409f992
+Constants/data-4 out nothing that a browser or Node does reaches it
+  #298725bab90ed0a2
 Constants/requirement-2 out nothing that a browser or Node does reaches it
   #c807d497476971a5
 Constants/prose-5 out nothing that a browser or Node does reaches it
   #8d5fb016c59d9edf
+Conversion_Data/data-1 out nothing that a browser or Node does reaches it
+  #936b3032a707442c
 Conversion_Data/prose-1 out nothing that a browser or Node does reaches it
   #6074accc540ab6ab
 Conversion_Data/prose-2 out nothing that a browser or Node does reaches it
@@ -7560,6 +8030,8 @@ Conversion_Data/prose-5 out nothing that a browser or Node does reaches it
   #46f03b6ba1265fbd
 Conversion_Data/requirement-1 out nothing that a browser or Node does reaches it
   #fd04cbe3cf896c30
+Conversion_Data/data-3 out nothing that a browser or Node does reaches it
+  #e9c7bf52ef56fc25
 Conversion_Data/prose-6 out nothing that a browser or Node does reaches it
   #574665d9c8545dce
 Conversion_Data/prose-7 out nothing that a browser or Node does reaches it
@@ -7622,6 +8094,8 @@ Identities/prose-1 out nothing that a browser or Node does reaches it
   #8a0009077609a3a6
 Aliases/requirement-1 out nothing that a browser or Node does reaches it
   #f65dd4be240ba383
+Aliases/data-1 out nothing that a browser or Node does reaches it
+  #3640f7e5c8374a87
 Aliases/prose-1 out nothing that a browser or Node does reaches it
   #ed235facdc3e0c3e
 duplicate-units/prose-1 out nothing that a browser or Node does reaches it
@@ -7632,6 +8106,8 @@ Unresolved_Units/prose-1 out nothing that a browser or Node does reaches it
   #d994b188188b9a6d
 Unresolved_Units/requirement-1 out nothing that a browser or Node does reaches it
   #9cc3f55749db5f30
+Quantities_and_Base_Units/data-1 out nothing that a browser or Node does reaches it
+  #aad6a31c6e0f00be
 Quantities_and_Base_Units/prose-1 out nothing that a browser or Node does reaches it
   #23ad1c7c83a2e050
 Quantities_and_Base_Units/prose-2 head
@@ -7746,6 +8222,8 @@ Unit_Preferences_Data/requirement-2 reader
   #0c7743ac6b53ef95
 Unit_Preferences_Data/prose-4 head
   #e0ca80d7c23eaff7
+Unit_Preferences_Data/data-1 out nothing that a browser or Node does reaches it
+  #768f294e68fa43a0
 Unit_Preferences_Data/table-1 out nothing that a browser or Node does reaches it
   #bcda99507d0ac407
 Unit_Preferences_Data/requirement-3 out nothing that a browser or Node does reaches it
@@ -7756,6 +8234,8 @@ heading-543/prose-1 reader
   #121d6f7477722c3f
 Search_the_ranked_units/prose-1 head
   #dccc2c612ab8f852
+Search_the_ranked_units/data-1 out nothing that a browser or Node does reaches it
+  #7e138b54819337ae
 Search_the_ranked_units/prose-2 out nothing that a browser or Node does reaches it
   #ee881652f8aade9e
 Search_the_ranked_units/prose-3 out nothing that a browser or Node does reaches it

@@ -3074,6 +3074,39 @@ def «svg2-groups:1» : List (Lit × Lit) :=
     (.string u%"deprecated xlink attributes", .string u%"deprecated xlink attributes"),
     (.string u%"text content child elements", .string u%"text content child elements")]
 
+def «svg2-productions» : List (Lit × Lit) :=
+  [(.string u%"", .string u%"<align>"), (.string u%"", .string u%"<meetOrSlice>")]
+
+def «svg2-productions:2» : List (Lit × Lit) :=
+  [(.string u%"<align>", .string u%""), (.string u%"<meetOrSlice>", .string u%"")]
+
+def «svg2-productions:2:1» : List (Lit × Lit) :=
+  [(.string u%"<align>", .string u%""), (.string u%"<meetOrSlice>", .string u%"")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg2-productions:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"<align>", .string u%"none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax"),
+    (.string u%"<meetOrSlice>", .string u%"meet | slice")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg2-productions:3» : List (Lit × Lit) :=
+  [
+    (.string u%"none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax", .string u%""),
+    (.string u%"meet | slice", .string u%"")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg2-productions:3:1» : List (Lit × Lit) :=
+  [
+    (.string u%"none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax", .string u%""),
+    (.string u%"meet | slice", .string u%"")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg2-productions:3:2» : List (Lit × Lit) :=
+  [
+    (.string u%"none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax", .string u%"<align>"),
+    (.string u%"meet | slice", .string u%"<meetOrSlice>")]
+
 set_option exponentiation.threshold 16777216 in
 def «svg2-properties» : List (Lit × Lit) :=
   [

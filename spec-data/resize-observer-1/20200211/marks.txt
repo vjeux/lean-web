@@ -8,6 +8,8 @@ resize-observer-interface/prose-3 head
   ResizeObserver can observe different kinds of CSS sizes:
 resize-observer-interface/prose-6 reader
   Note that this size can be affected by position changes to the target,
+resize-observer-interface/data-1 reader
+  #162c8f878f383b79
 content-rect-h/prose-5 reader
   content width spec does not mention how multi-column layout affects
 content-rect-h/prose-6 reader

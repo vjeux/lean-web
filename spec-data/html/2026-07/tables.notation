@@ -78,6 +78,13 @@ data creating-and-inserting-nodes/table-2: what the text says of each in its tab
     "xmlns" => "(none)" => "xmlns" => "XMLNS namespace"
     "xmlns:xlink" => "xmlns" => "xlink" => "XMLNS namespace"
 
+data html-productions: what the text says of each in its table
+
+  table html-productions ("Id", "Name", "Definition")
+    "source-size-list" => "<source-size-list>" => "<source-size>#? , <source-size-value>"
+    "source-size" => "<source-size>" => "<media-condition> <source-size-value> | auto"
+    "source-size-value" => "<source-size-value>" => "<length> | auto"
+
 data named-character-references/table-1: what the text says of each in its table
 
   table named-character-references/table-1 ("Name", "Character(s)")

@@ -214,6 +214,8 @@ powerless/prose-2 steps powerless-color-component
   #4e46afb06777d820
 powerless/requirement-2 steps powerless-color-component
   #591156348879d583
+powerless/data-1 steps helper:WithoutAnyHueInHWB
+  #9fdd02435650ca88
 powerless/prose-4 reader
   There is sample JavaScript code for powerless handling in § 19 Sample
 numeric-srgb/prose-1 reader
@@ -408,8 +410,12 @@ hsl-to-rgb/prose-1 head
   Converting an HSL color to sRGB is straightforward mathematically. Here's
 hsl-to-rgb/prose-2 reader
   This code assumes that parse-time clamping of negative saturation has
+hsl-to-rgb/data-1 steps helper:HslToRgb
+  #ad1e77989249e0fa
 rgb-to-hsl/prose-1 head
   Conversion in the reverse direction proceeds similarly.
+rgb-to-hsl/data-1 steps helper:RgbToHsl
+  #5d8b299aad2b5303
 valdef-hwb-hwb reader
   HWB (short for Hue-Whiteness-Blackness) is another method of specifying
 the-hwb-notation/prose-1 reader
@@ -436,8 +442,12 @@ the-hwb-notation/prose-12 steps legacy-color-syntax
   #d63b673b6cce2c1b
 hwb-to-rgb/prose-1 head
   Converting an HWB color to sRGB is straightforward, and related to how
+hwb-to-rgb/data-1 steps the-hwb-notation/prose-9
+  #a120ae44b4ee8b34
 rgb-to-hwb/prose-1 head
   Conversion in the reverse direction proceeds similarly.
+rgb-to-hwb/data-1 steps helper:RgbToHwb
+  #fd334d35f601d0b3
 chromatic-adaptation-transform reader
   Conversion from colors specified using other white points is called a
 specifying-lab-lch/prose-1 head
@@ -520,6 +530,8 @@ predefined-sRGB/prose-4 head
   It has the following characteristics:
 predefined-sRGB/table-1 steps sRGB-linear-space
   #efa178e12d49df60
+predefined-sRGB/data-1 steps helper:TheTransferOf
+  #066bd7c9b2e7e32d
 predefined-sRGB/prose-5 steps sRGB-linear-space
   #a13a57cedf0f27a5
 predefined-sRGB/prose-6 reader
@@ -532,6 +544,8 @@ predefined-sRGB-linear/prose-2 head
   It has the following characteristics:
 predefined-sRGB-linear/table-1 steps sRGB-linear-space
   #d77a8ebf4ff084f2
+predefined-sRGB-linear/data-1 steps sRGB-linear-space
+  #261995030b3c0239
 predefined-sRGB-linear/prose-3 steps sRGB-linear-space
   #5bccbc783a2594c7
 predefined-sRGB-linear/requirement-1 steps serializing-lab-lch/requirement-1
@@ -556,6 +570,8 @@ predefined-display-p3-linear/prose-2 head
   It has the following characteristics:
 predefined-display-p3-linear/table-1 steps sRGB-linear-space
   #b58ee2f5596d0742
+predefined-display-p3-linear/data-1 steps sRGB-linear-space
+  #261995030b3c0239
 predefined-display-p3-linear/prose-3 steps sRGB-linear-space
   #5bccbc783a2594c7
 predefined-display-p3-linear/requirement-1 steps serializing-lab-lch/requirement-1
@@ -584,6 +600,8 @@ predefined-prophoto-rgb/prose-5 head
   It has the following characteristics:
 predefined-prophoto-rgb/table-1 steps predefined-prophoto-rgb/prose-6
   #10d5453a22300ef6
+predefined-prophoto-rgb/data-1 steps predefined-prophoto-rgb/prose-6, helper:TheTransferOf; issue prophoto-of-negative-components
+  #9c06efc0e85de861
 predefined-prophoto-rgb/prose-7 reader
   Visualization of the prophoto-rgb color space in Oklch. The primaries and
 valdef-color-rec2020 head
@@ -728,22 +746,30 @@ shorter head
   13.6.1. shorter
 hue-shorter/prose-1 steps hue-shorter/prose-2
   #dbac52639a1390a9
+hue-shorter/data-1 steps hue-shorter/prose-2
+  #df15d0063c3f69dc
 longer head
   13.6.2. longer
 hue-longer/prose-1 steps hue-longer/prose-2
   #edde90eead1cb657
+hue-longer/data-1 steps hue-longer/prose-2
+  #efb0e7c8eb0a0919
 increasing head
   13.6.3. increasing
 hue-increasing/prose-1 steps hue-increasing/prose-3
   #439afda0ef470dba
 hue-increasing/prose-2 reader
   Depending on the difference between the two angles, this will either look
+hue-increasing/data-1 steps hue-increasing/prose-3
+  #4e502f72f85b1164
 decreasing head
   13.6.4. decreasing
 hue-decreasing/prose-1 steps hue-decreasing/prose-3
   #b73f7eb77e0c6bf4
 hue-decreasing/prose-2 reader
   Depending on the difference between the two angles, this will either look
+hue-decreasing/data-1 steps hue-decreasing/prose-3
+  #19d495d3b4b5e66d
 gamut-mapping-intro/prose-1 reader
   When a color in an origin color space is converted to another,
 gamut-mapping-intro/requirement-1 steps cant-be-displayed

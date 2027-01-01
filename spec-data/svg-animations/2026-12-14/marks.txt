@@ -114,6 +114,8 @@ animation-timing-attributes reader
   The following attributes are the animation timing attributes. They are
 TimingAttributes/requirement-1 head
   In the syntax specifications that follow, optional white space is
+TimingAttributes/data-1 text smil-animation#3.6.7
+  #fcadc7ab03c719fe
 TimingAttributes/prose-1 reader
   Align with whitespace used in CSS and SVG, adding #xC to S.
 TimingAttributes/prose-2 head
@@ -278,6 +280,8 @@ TimingAttributes/prose-74 reader
   #c63b5ce7efe3b1fa
 ClockValueSyntax/prose-1 head
   #d055dfba2938943d
+ClockValueSyntax/data-1 text smil-animation#heading-70
+  #c47955dcddc64b1f
 ClockValueSyntax/prose-2 text smil-animation#heading-70
   #257ccc094f9dbd4b
 ClockValueSyntax/prose-3 text smil-animation#heading-70
@@ -656,6 +660,8 @@ InterfaceSVGAnimationElement/prose-2 reader
   Unlike other SVG DOM interfaces, the SVG DOM does not specify convenience
 InterfaceSVGAnimationElement/requirement-1 reader
   SMIL Animation supports several methods for controlling the behavior of
+InterfaceSVGAnimationElement/data-1 reader
+  #4be48c1def0a70db
 InterfaceSVGAnimationElement/prose-3 text smil-animation#6.2
   #e7c97e0c5620ed0a
 InterfaceSVGAnimationElement/prose-4 text smil-animation#6.2

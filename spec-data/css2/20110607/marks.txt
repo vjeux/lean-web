@@ -40,6 +40,8 @@ start/prose-2 reader
   Brackets ([ ]) are for grouping.
 1.4.2.1/prose-7 reader
   Juxtaposition is stronger than the double ampersand, the double ampersand
+1.4.2.1/data-1 text css-values-4#component-combinators
+  #d63f49ee4980ddc7
 1.4.2.1/requirement-7 reader
   Every type, keyword, or bracketed group may be followed by one of the
 1.4.2.1/prose-8 reader
@@ -444,6 +446,8 @@ appendix-e/prose-5 reader
   This chapter defines the CSS 2.1 painting order in more detail than
 e.2/prose-1 reader
   The bottom of the stack is the furthest from the user, the top of the
+e.2/data-1 reader
+  #cd7340cc22d5b5be
 e.2/prose-2 reader
   The stacking context background and most negative positioned stacking
 e.3/prose-2 reader

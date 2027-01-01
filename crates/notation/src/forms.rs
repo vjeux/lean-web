@@ -584,11 +584,21 @@ fn constant(term: &Element, name: &Element, description: &Element) -> Read<Found
     Ok(("constants", columns, vec![row], from))
 }
 
-/// Whether a word is what a production of CSS defines: `<shape-box>`, or a function, `blur()`.
+/// Whether a word is what a production of CSS defines: `<shape-box>`, a function, `blur()`, or a rule, `@keyframes`.
 fn is_defined(word: &str) -> bool {
     let is_type = word.starts_with('<') && word.ends_with('>') && word.len() > 2;
-    is_type
-        || word.strip_suffix("()").is_some_and(|name| name.starts_with(|one: char| one.is_ascii_alphabetic()))
+    let is_name = |name: &str| name.starts_with(|one: char| one.is_ascii_alphabetic());
+    is_type || word.strip_suffix("()").is_some_and(is_name) || word.strip_prefix('@').is_some_and(is_name)
+}
+
+/// Whether a block of code is such a grammar, though no class says so: Media Queries 5, §3 and CSS Lists 3, §4.5. One with words that are struck out says what was changed.
+fn is_a_grammar(block: &Element) -> bool {
+    let all = said(block);
+    let mut words = all.split(' ');
+    block.name == "pre"
+        && words.next().is_some_and(is_defined)
+        && words.next() == Some("=")
+        && every(block, &|one| one.name == "del").is_empty()
 }
 
 /// The productions of a block of a CSS grammar (CSS Values and Units, 2.1): `<shape-box> = border-box | …`, `blur() = blur( <length>? )`. One ends where the next word is defined.
@@ -702,7 +712,7 @@ impl Forms {
             } else if is_table && has(&["definition-table"]) {
                 let found = summary(child).and_then(|(found, groups)| self.group(groups).map(|()| found));
                 self.take(found, child);
-            } else if child.name == "pre" && has(&["prod"]) {
+            } else if child.name == "pre" && has(&["prod"]) || is_a_grammar(child) {
                 self.take(productions(child), child);
             } else if let ("dd", Some(term)) = (child.name.as_str(), term) {
                 // The lines of an attribute or a property are a list in the description of its name.
@@ -968,6 +978,10 @@ mod tests {
         for (from, to) in [("<dfn id=t>&lt;brim></dfn> = ", ""), ("wide | &lt;length>", "")] {
             assert_eq!(forms(&page.replace(from, to)).others.len(), 1, "{from}");
         }
+        // One without a class is known by its first two words.
+        assert_eq!(rows(&forms(&page.replace(" class=prod", "")), "productions").len(), 3);
+        let rule = "<pre>@hat = @hat { &lt;brim> }</pre><pre>a = b</pre><pre class=example>&lt;brim> = tall</pre><pre>&lt;brim> = <del>tall</del> low</pre>";
+        assert_eq!(rows(&forms(rule), "productions"), [" / @hat / @hat { <brim> }"]);
     }
 
     /// spec 020 FR1: the tables of a text have its name in front, so that two texts have two tables, and what was read is found under it.
