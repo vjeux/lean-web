@@ -131,7 +131,7 @@ impl Kind {
                         "--enable-unsafe-webgpu",
                         "--use-webgpu-adapter=swiftshader",
                         "--use-angle=swiftshader",
-                        // Its GPU process ends at a frame of a video otherwise.
+                        // Frames of videos need it here.
                         "--enable-features=Vulkan",
                         "--use-vulkan=swiftshader",
                     ]),
