@@ -1,7 +1,7 @@
 /- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. Here it is in
 `spec-data/firefox/162.0.2/LICENSE.md`. What is from Skia and from libpng is under their licenses, which are in `spec-data/skia/m159/LICENSE.md` and `spec-data/libpng/1.6.59/LICENSE.md`. -/
 import Images.Browser.Firefox
-import Images.Browser.Orientation
+import Images.Exif
 import Images.Png.Browser.Gamma
 import Images.Png.Browser.Libpng
 
@@ -163,6 +163,11 @@ def kept (own : Opened) (h : Header) (run : Run) (isFrame : Bool := false) : Kep
     else let (all, next) := interpolated h pixel ground 0 read.count 1; (change all, next)
   { isWhole := read.isWhole, isOdd := read.isOdd, next, isFirstPass, pixels }
 
+/-- What its `eXIf` says to a page: the way up, and the size of an element by the resolution. -/
+def Opened.exif (own : Opened) : Images.Exif.Said := match own.said.exif with
+  | some data => Images.Exif.inFirefox data own.header.width own.header.height
+  | none => {}
+
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L1080-L1098
 /-- The static image. An error that isn't a wrong sum takes the whole picture with it: too few compressed data with a chunk behind them, and a filter that isn't one. -/
 def Opened.still (own : Opened) : Picture :=
@@ -171,7 +176,7 @@ def Opened.still (own : Opened) : Picture :=
   let image := kept own h run
   let isLost := image.isOdd || run.broken.isNone && !run.isCut && !(Libpng.rows false run.chunks (sizesOf h)).isEnded
   let pixels := if isLost then .replicate (h.width * h.height) 0 else if own.said.hasAlpha then converted divided image.pixels else image.pixels
-  turned ((own.said.exif.map orientationOf).getD {}) { width := h.width, height := h.height, pixels }
+  turned own.exif.way { width := h.width, height := h.height, pixels }
 
 /-! ## Frames -/
 
@@ -301,7 +306,7 @@ def Opened.frames (own : Opened) (count : Nat) : List (fcTL Ã— Option Picture) Ã
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L300-L312
 /-- What a page has of a file. -/
 def film? (data : ByteArray) : Option Film := (open? data).map fun own => match own.front.findSome? countsOf with
-  | none => { still := own.still }
+  | none => { still := own.still, size? := own.exif.size? }
   | some (count, plays) =>
     let show_ (p : Picture) : Picture := { p with pixels := converted divided p.pixels }
     let (all, still) := own.frames count

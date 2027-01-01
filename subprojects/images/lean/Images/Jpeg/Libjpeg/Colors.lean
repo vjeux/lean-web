@@ -36,6 +36,7 @@ deriving Inhabited
 /-- Which line the neighbor of line `y` is, by which half of a line of the component it is: the one above or the one below. The first line and the last one are their own neighbors. -/
 def neighbor (count y : Nat) : Nat := if y % 2 = 0 then y / 2 - 1 else min (y / 2 + 1) (count - 1)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdsample.c#L295-L429
 /-- Line `y` of a component as long as the image, `width`. The image has `h` times as many columns as the component, which has `count`, and `v` times as many lines. `own` is the line at that place, and `other` its neighbor.
 The samples of a lossless file are not weighed, for which `isSmooth` is false. -/
 def larger (width h v count y : Nat) (isSmooth : Bool) (own other : Line) : Line :=
@@ -64,6 +65,9 @@ def larger (width h v count y : Nat) (isSmooth : Bool) (own other : Line) : Line
 /-- A sample as one byte or, with more than 8 bits, as two, the higher one first. -/
 @[inline] def push (isLong : Bool) (out : ByteArray) (v : UInt32) : ByteArray := if isLong then (out.push (v >>> 8).toUInt8).push v.toUInt8 else out.push v.toUInt8
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcolor.c#L216-L256
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcolext.c#L30-L142
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcolor.c#L410-L454
 /-- A line of pixels from the components, each pixel with its samples of `P` bits beside each other: gray, red, green and blue, or cyan, magenta, yellow and black. -/
 def converted (colors : Colors) (P width : Nat) (lines : Array Line) (out : ByteArray) : ByteArray :=
   let isLong := 8 < P

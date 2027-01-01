@@ -1,0 +1,10 @@
+# A lossless file with three components, and no segment that says which colors they are. T.871 knows luminance and chrominance (§6.2).
+
+jpeg ffd8ffc30011080001000103011100021100031100ffc40032000000000c000000000000000000000000000102030405060708090a0b10010100000000000000000000000000000005ffda000c030100020003000100007c8c1afbffd9
+
+standard:
+ffe37aff
+chromium, firefox:
+e4449eff
+webkit:
+nothing

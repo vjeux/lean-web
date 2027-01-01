@@ -99,7 +99,7 @@ def file : ByteArray := (encode gray baseline).toOption.getD .empty
 -- false
 ```
 
-Each component comes in its own size, for a file can have fewer samples of its colors than of its luminance. `Files.said` says what a file tells about its colors in the segments of JFIF, the ICC and Adobe, and `Files.toRgb` converts them.
+Each component comes in its own size, for a file can have fewer samples of its colors than of its luminance. `Files.said` says what a file tells about its colors in the segments of JFIF, the ICC and Adobe, and `Files.toRgb` converts them. `Decoded.picture?` makes one picture of all: each pixel has the nearest sample of a smaller component, for no text says how there are more of them.
 
 **A damaged JPEG file as a browser shows it.** The standard leaves open what happens then, and browsers have libjpeg-turbo. `Images.Jpeg.Libjpeg` is that decoder, written from the source of its version 3.2.2, which is its authors' and has the license of the Independent JPEG Group and BSD-3-Clause ([its LICENSE.md](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/LICENSE.md)): `show_` gives its pixels, also those of a file that is cut or has a wrong byte.
 
@@ -123,6 +123,28 @@ def lines (file : ByteArray) : Option (Array (List UInt8)) := (Libjpeg.show_ fil
 -- some #[[0, 1, 0, 0, 86, 85, 83, 85], [0, 1, 0, 0, 86, 85, 83, 85]]
 #eval (lines (shades.extract 0 (shades.size - 5))).map (·.map (·.drop 8))
 -- some #[[0, 255, 47, 218, 237, 255, 228, 255], [255, 41, 190, 153, 255, 255, 252, 255]]
+```
+
+Around it each browser has its own way: lines that never came are clear in Chromium and WebKit, and white in Firefox, and each reads the parts of a color profile and the entries of Exif in another way. `Images.Jpeg.Browser` has all three.
+
+```lean
+import Images.Jpeg.Encode
+import Images.Jpeg.Browser
+
+open Images.Jpeg
+
+/-- One column of 24 shades, without the last bytes of its file. -/
+def column : ByteArray :=
+  let file := (encode { width := 1, height := 24, components := #[.of 1 24 fun _ y => y * 10] } baseline).toOption.getD .empty
+  file.extract 0 (file.size - 7)
+
+/-- The last three pixels, each with its alpha, red, green and blue. -/
+def last (profile : Images.Browser.Profile) : Option (List UInt32) := (Browser.film? profile column).map fun film => film.still.pixels.toList.drop 21
+
+#eval last .chromium
+-- some [0, 0, 0]
+#eval last .firefox
+-- some [4294967295, 4294967295, 4294967295]
 ```
 
 **A GIF file,** with an image in two colors, written and read again. `play` draws its images one after the other, and gives the screen after each of them with how long it stays.
@@ -357,7 +379,7 @@ example (file : ByteArray) (chunks : Array Chunk) (h : datastream.of file = some
 
 **A JPEG XL file:** `JpegXl.File.read` takes it apart, and `JpegXl.File.seen` gives every frame that is shown, the right way up, with its colors and transparency as real samples and with how long it stays. `JpegXl.decode` has the frames of a codestream with all their channels, and `JpegXl.Jpeg.of` makes the JPEG file again that one was packed from, byte by byte. `JpegXl.File.alternate` gives the image that a gain map in the file makes for another display. All files of the standard's own suite come within its bounds.
 
-**Not there yet:** gain maps of JPEG files, and what browsers do otherwise than the standards, but for PNG, for GIF, for bitmaps and icons, for JPEG and for the colors of lossy WebP files. `read` gives the pixels of a PNG as the file has them, and converts no color. Of the suites of files those of PNG, of GIF and of bitmaps and icons run in this repository yet, and nothing here is fast.
+**Not there yet:** gain maps of JPEG files, and what browsers do otherwise than the standards, but for PNG, for GIF, for bitmaps and icons, for JPEG and for the colors of lossy WebP files. `read` gives the pixels of a PNG as the file has them, and converts no color. Of the suites of files those of PNG, of GIF, of JPEG and of bitmaps and icons run in this repository yet, and nothing here is fast.
 
 - [Spec 066](specs/066-images/spec.md) says what it has to do, and which tests hold it to that; its [plan](specs/066-images/plan.md) says what comes next.
 - `lean/Images/` is its library, `Images`. It may import `Compression`, `Raster` and `Codecs`, and Lean's own library. What is in `Gen/` is generated from the text of the standard. `lean/Heif/` is a library of its own, `Heif`, with AVIF and what of HEIF browsers read, which also imports `Mp4`, and `lean/JpegXl/` another one, `JpegXl`.

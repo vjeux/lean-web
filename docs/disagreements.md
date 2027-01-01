@@ -997,6 +997,55 @@ What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.
 | – | The colors of a narrow range are beyond 0 and 1 (§11.3.2.6) | Chromium goes on without a `cICP` whose range flag is 0. Firefox takes the colors as if they had the full range | |
 | – | An image without `acTL` has the gamma of `gAMA` and the primaries of `cHRM` (§11.3.2) | WebKit has the gamma alone. Firefox looks at primaries only with a gamma, and Chromium too | |
 | – | A sample of 16 bits that is shown with 8 is the nearest one (§13.12) | Chromium and WebKit take its higher byte. Firefox takes the nearest one | |
+| `png/way-up-said-twice` | Nothing here: `eXIf` holds Exif (§11.3.6.4), whose own standard is not read | In Chromium the first entry for the way up counts, and in Firefox the last one. WebKit doesn't read `eXIf` | |
+| `png/resolution-for-an-inch` | An element is as large as Exif says, where that is its size by the resolution (HTML §4.8.4.3.6) | Only Firefox gives an element of a PNG file that size; Chromium asks for it only in JPEG files, and WebKit doesn't look | |
+
+## ITU-T T.81, T.871 and T.872, JPEG
+
+What browsers do with JPEG files otherwise than the texts, or where these say nothing. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Jan 1 2027 with 394 published files, 2,019 seeds of libjpeg-turbo's fuzzers, 31,109 files that were made of random headers, tables, scans, profiles and Exif, a third of them damaged, and 3,589 with resolutions, and read in their sources. `Images.Jpeg.Browser` has the same pixels for all of them, but for the gain maps of four files. All three have libjpeg-turbo: version 3.1.0 in Chromium, 3.1.4.1 in Firefox and 2.1.5 in WebKit. Each case has the picture that an element gives a canvas, and the suite `images/jpeg` asks for it. Wuffs' program made the sums of its tests.
+
+| Case | What the texts say | What they do | Not yet here |
+|---|---|---|---|
+| `jpeg/data-end-inside-of-a-scan` | A decoder can go on behind the next restart marker, and nothing is said of a file that is cut (T.81 §F.2.4.4) | The rows of blocks that were whole are shown. The others are clear in Chromium and WebKit, and white in Firefox. Wuffs decodes on with zeros for bits until the end of the block, and the rest is gray, which gives its five files that are cut other sums | |
+| `jpeg/end-marker-inside-of-a-scan` | The same | The group of blocks in which the data end is decoded with zeros for bits, so that its first coefficients are those of the group before, and the groups behind it are gray up to the next restart marker. Wuffs goes on with zeros for much longer | |
+| `jpeg/first-coefficients-alone` | Coefficients that no scan has are 0. An example shows how to guess some of them (T.81 §K.8) | All three guess them from up to 25 first coefficients around the block, with numbers of libjpeg-turbo's own, as long as a progressive file doesn't have them all. So does Wuffs | |
+| `jpeg/component-twice-in-a-scan` | A component is there once in a scan (T.81 §B.2.3). Here the scan is read as it is | The file is refused. Wuffs stops at the header, and gives gray, as for `55.jpg` of Chromium's tests | |
+| `jpeg/no-tables-of-codes` | The results are open (T.81 §B.2.4.2) | The tables of annex K count where a file has none | |
+| `jpeg/no-quantization-table` | The results are open (T.81 §B.2.4.1) | Nothing of the picture is shown, and its size is known | |
+| `jpeg/arithmetic-coding` | One of two ways of coding (T.81, annex D) | Chromium and Firefox are built without it, and show nothing. WebKit has it | |
+| `jpeg/lossless-in-gray` | One of the processes (T.81, annex H) | Chromium and Firefox read it, and show it only where the colors need no change: not in gray, but in Firefox with a profile that it uses for gray. WebKit refuses it | |
+| `jpeg/lossless-in-colors` | Three components are luminance and chrominance (T.871 §6.2) | Those of a lossless file without JFIF's and Adobe's segments are red, green and blue | |
+| `jpeg/two-components` | Nothing of what two components are | Chromium and WebKit refuse the file, and Firefox shows nothing in its size | |
+| `jpeg/hierarchical` | A file can have several frames (T.81, annex J) | The marker in front of them is unknown to libjpeg-turbo. Firefox goes past it and shows the first frame | |
+| `jpeg/lines-behind-the-first-scan` | A frame can leave the number of its lines open until its first scan is through (T.81 §B.2.5) | The file is refused | |
+| `jpeg/inks-without-adobe` | 0 is no ink (T.872 §6.3) | 255 is no ink, as with Adobe's segment | |
+| `jpeg/inks-of-adobe` | Nothing of the color of inks without a profile | Every ink times black, cut to a whole number. `djpeg` and Wuffs take the nearest one | |
+| `jpeg/components-named-r-g-b` | The components of a file of T.871 have the numbers from 1 to 3 (§6.1), and nothing is said of others | Components with the numbers of the letters R, G and B are red, green and blue where neither JFIF's nor Adobe's segment is there | |
+| `jpeg/transform-3-of-adobe` | There is no such transform for three components (T.872 §6.5.3) | It counts as 1, luminance and chrominance | |
+| `jpeg/transform-1-of-inks` | There is no such transform for four components (T.872 §6.5.3) | It counts as 2, luminance and chrominance with black | |
+| `jpeg/transform-0-with-jfif` | JFIF's segment stands for luminance and chrominance (T.871 §6.2), and this transform for red, green and blue (T.872 §6.5.3) | JFIF's segment counts | |
+| `jpeg/half-as-many-columns` | Where the samples stand, and not how there are more of them (T.871 §9) | Each pixel has three parts of the nearer sample and one of the other | |
+| `jpeg/half-as-many-lines` | The same | The same. Where both are halved it is 9, 3, 3 and 1 of 16 parts, and with other factors, or two columns at most, the nearest sample | |
+| `jpeg/code-of-nothing-but-ones` | No table has such a code (T.81, annex C) | The file shows nothing | |
+| `jpeg/parts-of-a-profile-swapped` | Parts of a profile follow each other (T.872 §6.5.2), and by the ICC each has its number | Chromium and Firefox put them in the order of their numbers. WebKit takes them as they come | |
+| `jpeg/part-of-a-profile-twice` | The same | Chromium takes as many parts as the first one says there are. Firefox uses no such profile, and WebKit one with more bytes than it says | |
+| `jpeg/way-up-said-twice` | Nothing here: Exif's own standard is not read | In Chromium and WebKit the first entry counts, and in Firefox the last one | |
+| `jpeg/way-up-in-the-directory-of-exif` | The same | WebKit doesn't look there | |
+| `jpeg/way-up-in-a-second-segment` | The same | Only WebKit looks at another segment | |
+| `jpeg/way-up-that-is-none` | The same | Chromium goes on to the next entry. In Firefox such an entry ends the directory, and in WebKit it is the one that counts, and says nothing | |
+| `jpeg/resolution-for-an-inch` | An element is as large as Exif says, where that is the size by the resolution (HTML §4.8.4.3.6) | WebKit doesn't look at it. The others compare rounded numbers, so that a size that fits only nearly counts, too | |
+| `jpeg/resolution-for-a-centimeter` | Only one for an inch counts (the same) | Firefox takes one for a centimeter, too, with one pixel of CSS for 1/72 of an inch | |
+| `jpeg/hundred-scans` | No limit | Chromium shows nothing of a file with 100 scans, and Firefox none with 1,000. Wuffs stops behind 32 | |
+| `jpeg/byte-behind-the-first-marker` | A file goes on with a marker (T.81 §B.1.1, §B.2.1) | Chromium and WebKit look at three bytes before they take it for a JPEG file | |
+| `jpeg/unknown-marker` | Some markers are kept for later (T.81, table B.1). Here they are passed over | Chromium and WebKit refuse the file where one comes in front of the first scan | |
+| `jpeg/second-frame` | One frame, outside of annex J (T.81 §B.2.1). Here the second header is passed over | The file is refused | |
+| `jpeg/restart-marker-of-another-number` | A decoder can find its way by the numbers of these markers (T.81 §F.2.4.4). Here up to four intervals count as lost | libjpeg-turbo takes one as the right one that is more than two away from it | |
+| `jpeg/code-that-no-table-has` | Nothing of how a scan goes on behind it. Here it goes on behind the next restart marker | It is taken for a 0 of 17 bits, and the scan goes on behind these | |
+| `jpeg/component-in-two-scans` | A sequential file has each component in one scan (T.81 §B.2.3). Here what a later scan has counts | The coefficients that are 0 in the later scan stay as they were. Wuffs does as is done here, so it has another sum for `182.jpg` of Chromium's tests | |
+| `jpeg/cut-in-a-row-behind-a-wrong-code` | Nothing | Chromium shows a file with several scans, once it has found damage in it, while it reads on, and keeps what it has shown. So a row that is cut stays as the scan before had it | |
+| – | A picture of a brighter and a darker screen in one file, by ISO 21496-1 | Chromium draws the picture for the darker screen, also where the one that the file begins with is the brighter one. Firefox and WebKit show the first one | `chromium` |
+| – | Samples can have 12 bits (T.81, table B.2) | Chromium and Firefox show nothing of them, and WebKit refuses the file | |
+| – | The sides of a picture have up to 65,535 samples (T.81 §B.2.2) | No browser shows one of 2 GB and more, with four bytes for each pixel, or with a side of more than 65,500 | |
 
 ## Microsoft's pages on bitmaps, icons and cursors
 

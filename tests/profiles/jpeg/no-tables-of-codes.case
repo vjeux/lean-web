@@ -1,0 +1,9 @@
+# A gray pixel without a table of codes, as the pictures of films in JPEG have it. What comes of it is open (T.81 §B.2.4.2): annex K has such tables only as
+# examples.
+
+jpeg ffd8ffdb00430008080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808ffc0000b080001000101011100ffda0008010100003f00d5afffd9
+
+standard:
+808080ff
+chromium, firefox, webkit, wuffs:
+959595ff

@@ -1,0 +1,36 @@
+# images/jpeg with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance images/jpeg --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run chromium
+run firefox
+run go
+run image
+run jpeg-decoder
+run libjpeg-turbo
+run rows
+run upright
+run wuffs
+
+fail (docs/disagreements.md, jpeg/component-in-two-scans): Wuffs: another sum
+  chromium/182.jpg
+
+fail (docs/disagreements.md, jpeg/data-end-inside-of-a-scan): Wuffs: another sum
+  chromium/missing-eoi.jpg
+  firefox/jpeg/non-interleaved_progressive-1.jpg
+  firefox/jpeg/non-interleaved_progressive-2.jpg
+  wuffs/peacock.default.truncated.jpeg
+  wuffs/peacock.progressive.truncated.jpeg
+
+fail (docs/disagreements.md, jpeg/component-twice-in-a-scan): Wuffs: it ends with `refused`
+  chromium/55.jpg

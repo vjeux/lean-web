@@ -449,6 +449,7 @@ dependencies = [
  "anyhow",
  "conformance",
  "flate2",
+ "pdf-text",
  "serde",
  "serde_json",
  "sha2",

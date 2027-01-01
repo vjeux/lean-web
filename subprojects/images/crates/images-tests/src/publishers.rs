@@ -82,6 +82,7 @@ pub fn programs(
                 Known::Broken => What::Blank,
                 Known::Shows(own, most) => What::Shows(own, most),
                 Known::Frames(frames, most) => What::Plays(frames, most),
+                Known::Element(size) => What::Element(size),
             };
             files.say(&name(&file)?, &file, said("Firefox", Profile::Firefox, what))?;
         }
@@ -115,7 +116,7 @@ fn operator(line: &str, folder: &Path) -> Option<(PathBuf, [u8; 3], PathBuf)> {
 }
 
 /// The crate `image`: of each file the still picture, and of an animation every frame, as `ball.png.anim_07.png`.
-pub fn image(files: &mut Files, folder: &Path, endings: &[&str]) -> Result<()> {
+pub fn image(files: &mut Files, folder: &Path, endings: &[&str], profile: Profile) -> Result<()> {
     let references = folder.join("reference");
     let frames = folders::of(&references, &["png"])?;
     for path in folders::of(&folder.join("images"), endings)? {
@@ -124,13 +125,13 @@ pub fn image(files: &mut Files, folder: &Path, endings: &[&str]) -> Result<()> {
         let still = references.join(format!("{own}.png"));
         if still.is_file() {
             let what = What::Picture { files: vec![still], most: 0, pixels: 0, ground: None };
-            files.say(&id, &path, said("image", Profile::Text, what))?;
+            files.say(&id, &path, said("image", profile, what))?;
         }
         let start = references.join(format!("{own}.anim_")).display().to_string();
         let own: Vec<PathBuf> =
             frames.iter().filter(|path| path.display().to_string().starts_with(&start)).cloned().collect();
         let what = (!own.is_empty()).then_some(What::Frames(own));
-        files.say(&id, &path, what.and_then(|what| said("image", Profile::Text, what)))?;
+        files.say(&id, &path, what.and_then(|what| said("image", profile, what)))?;
     }
     Ok(())
 }
@@ -142,7 +143,13 @@ pub struct Summed<'a> {
 }
 
 /// The sums of Wuffs: of its own files and of those of others.
-pub fn wuffs(files: &mut Files, folder: &Path, endings: &[&str], others: &[Summed<'_>]) -> Result<()> {
+pub fn wuffs(
+    files: &mut Files,
+    folder: &Path,
+    endings: &[&str],
+    others: &[Summed<'_>],
+    profile: Profile,
+) -> Result<()> {
     let own = |name: &str| Some((format!("wuffs/{name}"), folder.join("test/data").join(name)));
     let all = std::iter::once((
         "test/nia-checksums-of-data.txt".to_string(),
@@ -166,7 +173,7 @@ pub fn wuffs(files: &mut Files, folder: &Path, endings: &[&str], others: &[Summe
                 let name = path.strip_prefix(&start).with_context(|| format!("{path} in {list}"))?;
                 // The suites have changed a little since.
                 if let Some((id, file)) = find(name).filter(|(_, file)| file.is_file()) {
-                    files.say(&id, &file, said("Wuffs", Profile::Text, What::Sum(sum.to_string())))?;
+                    files.say(&id, &file, said("Wuffs", profile, What::Sum(sum.to_string())))?;
                     found += 1;
                 }
             }

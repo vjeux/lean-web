@@ -22,6 +22,9 @@ structure Numbers where
   row : ByteArray := .empty
   isNew : Bool := false
   base : Nat := 0
+  /-- Which component and which row that is. -/
+  part : Nat := 0
+  line : Nat := 0
 deriving Inhabited
 
 namespace Numbers
@@ -32,12 +35,12 @@ def begin (own : Numbers) (i y base : Nat) : Numbers :=
   let (all, rows) := rows.swapAt! i #[]
   let (row, all) := all.swapAt! y .empty
   let isNew := !row.isEmpty
-  { rows := rows.set! i all, row := if isNew then row else blank[i]!, blank, isNew, base }
+  { rows := rows.set! i all, row := if isNew then row else blank[i]!, blank, isNew, base, part := i, line := y }
 
 /-- Put it back, if something was written. -/
-def finish (own : Numbers) (i y : Nat) : Numbers :=
-  let { rows, blank, row, isNew, base } := own
-  { rows := if isNew then rows.modify i (·.set! y row) else rows, blank, row := .empty, isNew := false, base }
+def finish (own : Numbers) : Numbers :=
+  let { rows, blank, row, isNew, base, part, line } := own
+  { rows := if isNew then rows.modify part (·.set! line row) else rows, blank, row := .empty, isNew := false, base, part, line }
 
 /-- Set a number. A 0 in a row that has nothing changes nothing. -/
 @[inline] def set (own : Numbers) (k : Nat) (v : UInt16) : Numbers := if v = 0 && !own.isNew then own else { own with row := setNumber own.row (own.base + k) v, isNew := true }

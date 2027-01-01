@@ -55,7 +55,9 @@ notice = "subprojects/images/spec-data/chromium/159.0.8154.112/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Bmp/Browser/ImageReader.lean" = ["bmp_image_reader.cc", "ico_image_decoder.cc"]
 "subprojects/images/lean/Images/Browser/Chromium.lean" = ["decoding_image_generator.cc"]
+"subprojects/images/lean/Images/Exif.lean" = ["image_decoder.cc"]
 "subprojects/images/lean/Images/Gif/Browser/Chromium.lean" = ["skia_image_decoder_base.cc"]
+"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["jpeg_image_decoder.cc"]
 "subprojects/images/lean/Images/Png/Browser/Chromium.lean" = ["skia_image_decoder_base.cc"]
 "subprojects/images/lean/Heif/Property.lean" = ["avif_image_decoder.cc"]
 
@@ -113,7 +115,10 @@ notice = "subprojects/images/spec-data/firefox/162.0.2/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Bmp/Browser/Firefox.lean" = ["nsBMPDecoder.cpp", "nsICODecoder.cpp"]
 "subprojects/images/lean/Images/Browser/Firefox.lean" = ["Swizzle.cpp"]
+"subprojects/images/lean/Images/Exif.lean" = ["EXIF.cpp"]
 "subprojects/images/lean/Images/Gif/Browser/Firefox.lean" = ["Decoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
+"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["nsJPEGDecoder.cpp"]
+"subprojects/images/lean/Images/Jpeg/Exif.lean" = ["nsJPEGDecoder.cpp"]
 "subprojects/images/lean/Images/Png/Browser/Firefox.lean" = ["Decoder.cpp", "EXIF.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
 
 [[port]]
@@ -393,7 +398,9 @@ notice = "subprojects/images/spec-data/skia/m159/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Bmp/Browser/Chromium.lean" = ["SkBmpRustCodec.cpp"]
 "subprojects/images/lean/Images/Browser/Chromium.lean" = ["SkCodec.cpp"]
-"subprojects/images/lean/Images/Browser/Orientation.lean" = ["SkExif.cpp"]
+"subprojects/images/lean/Images/Exif.lean" = ["exif_parse.rs"]
+"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["SkJpegMetadataDecoderImpl.cpp"]
+"subprojects/images/lean/Images/Jpeg/Exif.lean" = ["SkJpegMetadataDecoderImpl.cpp"]
 "subprojects/images/lean/Images/Gif/Browser/Chromium.lean" = ["SkCodec.cpp", "SkWuffsCodec.cpp"]
 "subprojects/images/lean/Images/Png/Browser/Chromium.lean" = ["SkCodec.cpp", "SkHdrAgtm.cpp", "SkPngCodecBase.cpp", "SkPngRustCodec.cpp", "SkRasterPipeline_opts.h"]
 "subprojects/images/lean/Images/Png/Browser/Firefox.lean" = ["SkBlitRow_opts.h"]
@@ -463,6 +470,9 @@ license = "MPL-1.1 OR GPL-2.0-only OR LGPL-2.1-or-later"
 notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Png/Browser/Webkit.lean" = ["PNGImageDecoder.cpp"]
+"subprojects/images/lean/Images/Exif.lean" = ["JPEGImageDecoder.cpp"]
+"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["JPEGImageDecoder.cpp"]
+"subprojects/images/lean/Images/Jpeg/Exif.lean" = ["JPEGImageDecoder.cpp"]
 
 [[port]]
 program = "webkit-compression"

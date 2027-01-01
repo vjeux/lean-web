@@ -48,6 +48,7 @@
 "code_large_object_space" = "the name of a space of V8's heap, by `ToString(AllocationSpace)` in its `src/common/globals.h` (spec 021 FR26)"
 "createTask" = "a function of V8's `console`, by its `src/inspector/v8-console.cc` (spec 021 FR26)"
 "function anonymous(" = "how a function begins that V8 makes from a text, by its `src/codegen/compiler.cc` (spec 021 FR26)"
+"http://ns.adobe.com/xap/1.0/\u0000" = "the name in front of a packet of XMP in a segment APP1 of a JPEG file, as Adobe's XMP Specification Part 3 has it, and the three browsers look for it"
 "hy-arevela" = "ICU's `CANONICALIZE_MAP` in `uloc.cpp`, which writes it `hy__AREVELA`; `crates/cldr/src/icu_codes.rs` reads the table"
 "native getter" = "our name for a kind of call of Node's C++ by V8, `v8::AccessorNameGetterCallback` (spec 021 FR26)"
 "/proc/self/status" = "the file in which Linux says what a process is, by proc_pid_status(5) (spec 021 FR25)"

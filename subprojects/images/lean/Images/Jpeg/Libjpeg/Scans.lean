@@ -14,13 +14,19 @@ open Images.Gen.Jpeg
 
 /-! ## The beginning of a scan -/
 
-/-- What the frame has to be for this decoder, and the room for its components. -/
-def beginFrame : R Unit := do
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L46-L157
+/-- What the frame has to be for this decoder when its header is read, … -/
+def checkFrame : R Unit := do
   let r ← get
   if 65500 < r.width || 65500 < r.height || 10 < r.parts.size then throw .size
   if let some which := r.limits.beyond? r.width r.height then throw (.limit which)
   if if r.isLossless then r.precision < 2 || 16 < r.precision else r.precision ≠ 8 && r.precision ≠ 12 then throw .precision
   if r.parts.any fun p => p.header.H = 0 || 4 < p.header.H || p.header.V = 0 || 4 < p.header.V then throw .sampling
+
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmaster.c#L513-L783
+/-- … and when it begins to decode, and the room for its components. -/
+def beginFrame : R Unit := do
+  let r ← get
   let (h, v) := (mostH r.headers, mostV r.headers)
   if r.parts.any fun p => h % p.header.H ≠ 0 || v % p.header.V ≠ 0 then throw .sampling
   let colors := r.colorsNow
@@ -52,8 +58,11 @@ def clearContexts (r : Reader) : Reader :=
   let zeros := .replicate r.members.size 0
   { r with states, C := 0, A := 0, CT := -16, last := if hasDc then zeros.map Int.ofNat else r.last, contexts := if hasDc then zeros else r.contexts }
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L160-L304
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L81-L191
 /-- The beginning of a scan: whether it can be one, its quantization tables, which stay for all later scans of a component, and its codes. -/
 def beginScan : R Tables := do
+  modify fun r => { r with finished := 0 }
   let r ← get
   let headerOf (i : Nat) : FrameComponent := (r.parts[i]!).header
   if 1 < r.members.size && 10 < r.members.foldl (init := 0) (fun sum (i, _) => sum + (headerOf i).H * (headerOf i).V) then throw .sampling
@@ -89,9 +98,10 @@ def beginScan : R Tables := do
 
 /-! ## Units of blocks -/
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L511-L542
 /-- Behind so many units there's a restart marker. The bits that are left don't count. -/
 def restartNow : R Unit := do
-  modify fun r => { r with left := 0 }
+  modify fun r => { r with hasPassed := r.hasPassed || 8 ≤ r.left, left := 0 }
   nextRestart
   modify fun r =>
     let r := { r with last := r.last.map fun _ => 0, run := 0, toRestart := r.interval, isShort := r.isShort && r.unread ≠ 0 }
@@ -103,6 +113,7 @@ def Reader.isStuck (r : Reader) : Bool := r.interval = 0 || !r.isArithmetic && 0
 /-- The units of a group, each with where it is in the first one. -/
 def placesOf (order : Order) : Array DataUnit := (Array.range order.size).map (order.unit 0)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L216-L291
 /-- The next block of component `c` of the scan. The answer is whether the data go on. -/
 def block (tables : Tables) (c : Nat) : R Bool := do
   let r ← get
@@ -145,8 +156,9 @@ where
     | 0 => 0
     | k + 1 => if r.numbers.get (place (k + 1)) ≠ 0 then k + 1 else lastOf r k
 
-/-- A scan of a frame with a transform. -/
-def scanOfBlocks (tables : Tables) : R Unit := do
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L88-L370
+/-- A scan of a frame with a transform. `after` is done behind each row of units of the image. -/
+def scanOfBlocks (tables : Tables) (after : Reader → Reader := id) : R Unit := do
   let r ← get
   let headers := r.members.map fun (i, _) => (r.parts[i]!).header
   let order : Order := .of r.headers .sequential r.width r.height headers
@@ -156,6 +168,7 @@ def scanOfBlocks (tables : Tables) : R Unit := do
     | [c] => c.V
     | _ => 1
   let isRefined := r.isProgressive && r.Ss = 0 && r.Ah ≠ 0
+  modify fun r => { r with finished := 0 }
   for y in [0:order.down] do
     for x in [0:order.across] do
       if !(← get).isShort then modify fun r => { r with lastWhole := y / rowsOf }
@@ -167,20 +180,40 @@ def scanOfBlocks (tables : Tables) : R Unit := do
       if isOver && r.isStuck then
         -- Nothing comes any more. For the arithmetic coder all rows are good ones.
         if !r.isShort then modify fun r => { r with lastWhole := (order.down - 1) / rowsOf }
+        modify fun r => after { r with finished := r.down }
         return
       -- The bits that a later scan of DC coefficients adds are zeros behind a marker, so that it goes on.
       if !isOver || isRefined then
-        for own in places do
-          let (h, v) := order.factors[own.component]!
-          let i := r.members[own.component]!.1
-          let (column, row) := (x * h + own.x, y * v + own.y)
-          modify fun r => { r with numbers := r.numbers.begin i row (64 * column) }
-          let goesOn ← block tables own.component
-          modify fun r => { r with numbers := r.numbers.finish i row }
-          if !goesOn then break
+        let isFast := r.manner.waits && !r.isProgressive && !r.isArithmetic && r.interval = 0 && r.unread = 0 && r.next + 512 * places.size ≤ r.data.size
+        let (bits, left, next, last) := (r.bits, r.left, r.next, r.last)
+        if isFast then
+          modify fun r => { r with isFast }
+          unit order places x y
+          -- In front of a marker the other decoder begins this unit again.
+          if (← get).unread ≠ 0 then
+            modify fun r => { r with isFast := false, bits, left, next, last, unread := 0 }
+            unit order places x y
+        else
+          modify fun r => { r with isFast }
+          unit order places x y
+        if r.isArithmetic && (← get).isCut then throw .cutInside
+    if y + 1 = order.down then modify fun r => after { r with finished := r.down }
+    else if (y + 1) % rowsOf = 0 then modify fun r => after { r with finished := (y + 1) / rowsOf }
+where
+  /-- The blocks of the unit in column `x` and row `y`. -/
+  unit (order : Order) (places : Array DataUnit) (x y : Nat) : R Unit := do
+    for own in places do
+      let (h, v) := order.factors[own.component]!
+      let i := ((← get).members[own.component]!).1
+      let (column, row) := (x * h + own.x, y * v + own.y)
+      modify fun r => { r with numbers := r.numbers.begin i row (64 * column), fresh := [] }
+      let goesOn ← block tables own.component
+      modify fun r => { r with numbers := r.numbers.finish }
+      if !goesOn then break
 
 /-! ## Lossless frames -/
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdlossls.c#L107-L213
 /-- The samples of a row from its differences, by the predictor `kind`, or from the left `alone`. Each one keeps 16 bits. A row above that has no room has `start` everywhere. -/
 def undone (kind : Nat) (alone : Bool) (start : UInt16) (above row : ByteArray) (count : Nat) : ByteArray :=
   let number (v : UInt16) : Int64 := v.toUInt64.toInt64
@@ -205,6 +238,7 @@ def undone (kind : Nat) (alone : Bool) (start : UInt16) (above row : ByteArray) 
     let v := if x = 0 then first else step x last
     ((out.push v.toUInt8).push (v >>> 8).toUInt8, v)).1
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jddiffct.c#L162-L337
 /-- A scan of a lossless frame. Each row of units is decoded whole, and then the samples of it are made from the differences. The first row, and the one behind each restart marker, is predicted from the left alone. So is each one
 behind the end of the data, where all differences are 0: it has the same number everywhere, and gets no room. -/
 def scanOfSamples (tables : Tables) : R Unit := do
@@ -222,7 +256,8 @@ def scanOfSamples (tables : Tables) : R Unit := do
   -- Every row is one of this scan now.
   modify fun r => { r with
     parts := members.foldl (init := r.parts) fun parts i => parts.modify i fun p => { p with start := 2 ^ (r.precision - r.Al - 1), shift := r.Al }
-    numbers := { r.numbers with rows := members.foldl (init := r.numbers.rows) fun rows i => rows.modify i (·.map fun _ => .empty) } }
+    numbers := { r.numbers with rows := members.foldl (init := r.numbers.rows) fun rows i => rows.modify i (·.map fun _ => .empty) }
+    finished := 0 }
   let mut toRestart := units
   -- Of each component of the frame whether its next row is one without a row above it.
   let mut isFirst : Array Bool := .replicate r.parts.size true
@@ -249,7 +284,9 @@ def scanOfSamples (tables : Tables) : R Unit := do
           for k in [0:v] do
             let row := rows[above c + k]!
             modify fun r => { r with numbers := { r.numbers with rows := r.numbers.rows.modify i (·.set! (y * v + k) row) } }
-    if !hasData && (← get).isStuck then return
+    if !hasData && (← get).isStuck then
+      modify fun r => { r with finished := r.down }
+      return
     -- The differences of these rows become samples.
     for i in members do
       let p := (← get).parts[i]!
@@ -261,24 +298,41 @@ def scanOfSamples (tables : Tables) : R Unit := do
           let row := let own := all[y]!; if own.isEmpty then r.numbers.blank[i]! else own
           let own := undone r.Ss alone p.start.toUInt16 (if y = 0 then .empty else all[y - 1]!) row p.columns
           { r with numbers := { r.numbers with rows := r.numbers.rows.modify i (·.set! y own) } }
+    modify fun r => { r with finished := image + 1 }
 
 /-! ## The whole file -/
 
+/-- One scan, from its tables to its last unit. What came of a block when the data end stays, but for what has become more than 0 in it: whoever waits for more begins that block again. `after` is done behind its header and behind
+each row of units. -/
+def scan (after : Reader → Reader := id) : R Unit := do
+  let tables ← beginScan
+  modify after
+  if (← get).isLossless then scanOfSamples tables else
+    try scanOfBlocks tables after
+    catch why =>
+      if why = .cut then
+        if (← get).isArithmetic then throw .cutInside
+        modify fun r => { r with numbers := (r.fresh.foldl (fun own k => own.set (place k) 0) r.numbers).finish, fresh := [] }
+      throw why
+
+/-- Whether a component of a lossless frame had no scan. Nothing was made for it then, and nothing can be shown. -/
+def Reader.lacks (r : Reader) : Bool := r.isLossless && r.parts.any (·.start = 0)
+
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapistd.c#L54-L172
 /-- Read a file up to its last scan. -/
 def readImage : R Unit := do
   if !(← toScan) then throw .noScan
+  checkFrame
   beginFrame
   let first := (← get).members.size
   let hasMany := (← get).hasManyScans first
   scan
   if hasMany then
     for _ in [0:(← get).data.size + 4] do
-      if !(← toScan) then return
+      if !(← toScan) then
+        if (← get).lacks then throw .missing
+        return
       scan
   else if ← toScan then throw (.marker 0xDA)
-where
-  scan : R Unit := do
-    let tables ← beginScan
-    if (← get).isLossless then scanOfSamples tables else scanOfBlocks tables
 
 end Images.Jpeg.Libjpeg

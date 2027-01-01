@@ -52,6 +52,8 @@ pub enum Known {
     Shows(Painted, u16),
     /// What each of its frames shows.
     Frames(Vec<Painted>, u16),
+    /// How large an element is that shows it.
+    Element([usize; 2]),
 }
 
 /// The functions whose files have four stripes of 25 rows, for a test that makes them smaller (`CheckDownscaleDuringDecode`).
@@ -92,14 +94,7 @@ fn case(name: &str, body: &str) -> Result<Vec<(String, Known)>> {
     // Firefox makes an icon from the largest of its images and has others for the alpha of a bitmap in it: only where a test looks at the pixels something is known. Of a picture that is turned the size is that behind the turn.
     let is_unknown =
         body.contains("TEST_CASE_IGNORE_OUTPUT") || name.starts_with("RLE") || name.contains("Perf");
-    let is_odd = [
-        "ProgressiveJXL",
-        "ExifOrientation",
-        "ExifResolution",
-        "LongAnimated",
-        "TransparentIfWithinICO",
-        "MultipleSizes",
-    ];
+    let is_odd = ["ProgressiveJXL", "LongAnimated", "TransparentIfWithinICO", "MultipleSizes"];
     if is_unknown || is_odd.iter().any(|odd| name.starts_with(odd) || name.contains(odd)) {
         return Ok(Vec::new());
     }
@@ -123,6 +118,9 @@ fn case(name: &str, body: &str) -> Result<Vec<(String, Known)>> {
     } else if name.starts_with("GreenFirstFrameAnimated") {
         // `CheckAnimationDecoderResults`.
         Known::Frames(vec![plain(GREEN), plain(GRAY)], most)
+    } else if name == "ExifResolutionTestCase" {
+        // The test `ExifResolutionEven`: two pixels for each one of CSS.
+        Known::Element([width / 2, height / 2])
     } else if name == "FirstFramePaddingGIFTestCase" {
         // The tests ask only whether something of it is clear.
         return Ok(Vec::new());

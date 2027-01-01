@@ -543,12 +543,12 @@ lean = ["Fonts.Incremental"]
 "fonts/ift" = "small fonts in patches of both kinds, with maps of every form that the text allows and some that are wrong, extended for random characters, features and axes, in fontations' `incremental-font-transfer` 0.10.0 as Chromium 159 calls it"
 
 [jpeg]
-# T.83 has test data for T.81, and is sold. What browsers show is libjpeg-turbo's, so its sums and its own decoder are the answers.
+# T.83 has test data for T.81, and is sold. What browsers show is libjpeg-turbo's, and so are most of the pictures that others publish.
 texts = ["t81", "t871", "t872"]
 lean = ["Images.Jpeg", "Images.Gen.Jpeg"]
 
 [jpeg.suites]
-"images/jpeg" = "193 files with their pictures: the 94 sums of libjpeg-turbo's own tests, 52 of `jpeg-decoder`, 23 of Firefox 162.0.2, 18 of `exif-orientation-examples` and 6 of `image`"
+"images/jpeg" = "220 files, each once by its bytes: 71 of Chromium 159's tests, 35 of Wuffs and 25 of Go's, all with Wuffs' sums, 34 of `jpeg-decoder` and 5 of `image` with the picture beside each, 28 of Firefox 162.0.2, 18 of `exif-orientation-examples`, one for each way up, and 4 of libjpeg-turbo with the sums of its tests. The other sums of its tests are of files that its encoder writes, or of smaller pictures and other forms of colors that `djpeg` can make"
 
 [jpeg.comparisons]
 "images/jpeg" = "files of every process, sampling, precision and way of coding that a program writes, whole and damaged, and the 3,258 seeds of libjpeg-turbo's fuzzers, in Chromium, Firefox and WebKit, and in libjpeg-turbo where no browser reads them"

@@ -9,7 +9,8 @@ import Images.Gen.Jpeg.Typical
 T.81 says nothing about a file that breaks its rules, and libjpeg-turbo goes on with most of them. Browsers show what it makes of such a file, so this is a decoder of its own beside the one of the text: with the
 order in which libjpeg-turbo looks at things, what it passes over, and what it refuses. It follows version 3.2.2.
 
-Behind the last byte of a file it reads the marker of the end, `FF D9`, again and again.
+Behind the last byte of a file it reads the marker of the end, `FF D9`, again and again. That is what its own programs do; a browser waits there for more data, and so `Manner` says what happens then, and the few things
+that another version or another program does otherwise.
 -/
 
 namespace Images.Jpeg.Libjpeg
@@ -40,8 +41,13 @@ inductive Refusal where
   | scan
   /-- Lossless frames with the arithmetic coder, or whose colors would have to be converted. -/
   | lossless
+  /-- A component of a lossless frame that no scan has. -/
+  | missing
   /-- A DC coefficient that needs more than 32 bits. -/
   | coefficient
+  /-- The data end, and whoever reads them waits for more. The arithmetic coder can't, and gives up. -/
+  | cut
+  | cutInside
   | limit (which : Limit)
 deriving Repr, DecidableEq
 
@@ -76,10 +82,58 @@ structure Part where
   before : Array Int := .replicate 64 0
 deriving Inhabited
 
+/-- What one row of units has. -/
+structure Strip where
+  /-- Of each component its samples, line after line, each line as long as all of its blocks. -/
+  bands : Array Band
+  /-- Whether no data came for it, so that all of its lines are the same. -/
+  isBlank : Bool
+deriving Inhabited
+
+/-- What is shown of an image while its scans come (`Images.Jpeg.Libjpeg.Reader.advance`). -/
+structure Page where
+  /-- A strip for which no data came, and a line of it. -/
+  blank : Strip
+  plain : ByteArray
+  /-- The first scan whose lines are made, for those of the scans before it are covered again, and how many scans are too many. -/
+  least : Nat := 0
+  most : Nat := 100
+  /-- The scan with which every component has something, 0 before it. -/
+  first : Nat := 0
+  /-- The scan that is shown, 0 at first, whether it isn't through, and its next row of units. -/
+  pass : Nat := 0
+  isOpen : Bool := false
+  row : Nat := 0
+  /-- Whether that row was asked for and wasn't there, and whether nothing more is shown. -/
+  isAsked : Bool := false
+  isOver : Bool := false
+  /-- The components as they were when this scan was begun to be shown, which says what was known of their coefficients, the number of scans by then, and whether coefficients are guessed. -/
+  parts : Array Part := #[]
+  scans : Nat := 0
+  hasGuesses : Bool := false
+  /-- The last strip of it. -/
+  above : Strip := default
+  /-- The lines of the image from the topmost one on, as many as have been shown. -/
+  lines : Array ByteArray := #[]
+deriving Inhabited
+
+/-- What the program does that has libjpeg-turbo, and which version it is. -/
+structure Manner where
+  /-- Whether it waits at the end of the data, and doesn't put the marker of the end there. -/
+  waits : Bool := false
+  /-- Whether it is built with the arithmetic coder. Without it the segment for that is passed over like a comment. -/
+  hasArithmetic : Bool := true
+  /-- Whether a marker that nobody knows is passed over and no error. -/
+  passesOver : Bool := false
+  /-- Whether it is version 2.1.5: the rows and columns at the edge that stand for those outside are other ones where coefficients are guessed, and a second frame is an error only behind the first bytes of its header. -/
+  isOld : Bool := false
+deriving Inhabited
+
 structure Reader where
   data : ByteArray
   next : Nat := 0
   limits : Limits := {}
+  manner : Manner := {}
   /-- A marker that has been read and that nobody has looked at yet, or 0. -/
   unread : Nat := 0
   hasStart : Bool := false
@@ -102,6 +156,15 @@ structure Reader where
   adobe : Option Nat := none
   /-- What the components are. The first scan decides it, and no segment behind it changes that. -/
   colors : Colors := .unknown
+  /-- The segments for applications with the numbers 1 and 2 in front of the first scan: the number, where its data begin, and where they end. -/
+  saved : Array (Nat × Nat × Nat) := #[]
+  /-- Whether bytes were passed over since the last marker, and whether there was a warning that the data are damaged. -/
+  hasPassed : Bool := false
+  isDamaged : Bool := false
+  /-- The same by the last time when somebody looked: behind each row of units and in front of each scan. -/
+  wasDamaged : Bool := false
+  /-- Whether the unit is read by the faster of two decoders for sequential frames, which says nothing of a wrong code, and reads the data in other portions. It wants much more of them than a unit can have, and no restart markers. -/
+  isFast : Bool := false
   /-- How many scans have begun, and the last one: its components with the numbers of their tables. -/
   scans : Nat := 0
   members : Array (Nat × Nat × Nat) := #[]
@@ -130,6 +193,12 @@ structure Reader where
   numbers : Numbers := {}
   /-- The last row of units in which a scan had all of its bits. -/
   lastWhole : Nat := 0
+  /-- How many rows of units of the image the last scan has gone through. -/
+  finished : Nat := 0
+  /-- The coefficients of the block that are not 0 since this scan. -/
+  fresh : List Nat := []
+  /-- What is shown while the scans come, if that counts. -/
+  page : Option Page := none
 deriving Inhabited
 
 abbrev R := EStateM Refusal Reader
@@ -166,29 +235,51 @@ def colorsNow (r : Reader) : Colors :=
 
 end Reader
 
-def byte : R Nat := modifyGet fun r => (r.at_ r.next, { r with next := r.next + 1 })
+/-- Whether more was read than there is, for a reader that waits then. -/
+@[inline] def Reader.isCut (r : Reader) : Bool := r.manner.waits && r.data.size < r.next
+
+/-- Stop where that is so. -/
+@[inline] def orWait : R Unit := do if (← get).isCut then throw .cut
+
+def byte : R Nat := do
+  let v ← modifyGet fun r => (r.at_ r.next, { r with next := r.next + 1 })
+  orWait
+  return v
 def two : R Nat := do return (← byte) * 256 + (← byte)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L890-L958
 /-- The next marker, wherever it is. What stands in front of it is passed over. -/
-def nextMarker : R Unit := modify fun r => go r (r.data.size + 4 - min r.next r.data.size) r.next false
+def nextMarker : R Unit := do
+  modify fun r =>
+    let (next, unread, hasPassed) := go r (r.data.size + 4 - min r.next r.data.size) r.next false r.hasPassed
+    { r with next, unread, hasPassed }
+  orWait
+  -- Only with the marker there is a warning.
+  modify fun r => { r with hasPassed := false, isDamaged := r.isDamaged || r.hasPassed }
 where
-  go (r : Reader) : Nat → Nat → Bool → Reader
-    | 0, i, _ => { r with next := i, unread := 0xD9 }
-    | more + 1, i, isBehind =>
+  go (r : Reader) : Nat → Nat → Bool → Bool → Nat × Nat × Bool
+    | 0, i, _, hasPassed => (i, 0xD9, hasPassed)
+    | more + 1, i, isBehind, hasPassed =>
       let c := r.at_ i
-      if c = 0xFF then go r more (i + 1) true
-      else if isBehind && c ≠ 0 then { r with next := i + 1, unread := c }
-      else go r more (i + 1) false
+      if c = 0xFF then go r more (i + 1) true hasPassed
+      else if isBehind && c ≠ 0 then (i + 1, c, hasPassed)
+      else go r more (i + 1) false true
 
 /-! ## Segments -/
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L241-L305
 def readFrame (marker : Nat) : R Unit := do
-  if (← get).frame ≠ 0 then throw (.marker marker)
+  let isSecond := (← get).frame ≠ 0
+  if isSecond then
+    -- Version 2.1.5 has no lossless frames.
+    if !(← get).manner.isOld || marker = 0xC3 || marker = 0xCB then throw (.marker marker)
+    modify fun r => { r with frame := marker }
   let length ← two
   let precision ← byte
   let height ← two
   let width ← two
   let count ← byte
+  if isSecond then throw (.marker marker)
   if height = 0 || width = 0 || count = 0 then throw .size
   if length ≠ 8 + 3 * count then throw (.segment marker)
   let mut parts : Array Part := #[]
@@ -199,6 +290,7 @@ def readFrame (marker : Nat) : R Unit := do
     parts := parts.push { header := { C, H := factors / 16, V := factors % 16, Tq } }
   modify fun r => { r with frame := marker, precision, height, width, parts }
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L308-L386
 def readScan : R Unit := do
   let r ← get
   if r.frame = 0 then throw (.marker 0xDA)
@@ -214,9 +306,11 @@ def readScan : R Unit := do
     if members.any (·.1 = i) then throw .component
     members := members.push (i, tables / 16, tables % 16)
   let Ss ← byte
+  -- This counts for what is shown by then, also when the data end here.
+  modify fun r => { r with Ss }
   let Se ← byte
   let A ← byte
-  modify fun r => { r with members, Ss, Se, Ah := A / 16, Al := A % 16, restart := 0, scans := r.scans + 1 }
+  modify fun r => { r with members, Se, Ah := A / 16, Al := A % 16, restart := 0, scans := r.scans + 1 }
 
 /-- The tables of a segment, one after the other. `one` reads one of them, of so many bytes at most, and says how many it had. -/
 def readTables (marker least : Nat) (one : Int → R Nat) : R Unit := do
@@ -226,6 +320,7 @@ def readTables (marker least : Nat) (one : Int → R Nat) : R Unit := do
     length := length - (← one length)
   if length ≠ 0 then throw (.segment marker)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L437-L508
 def readHuffman (length : Int) : R Nat := do
   let place ← byte
   let mut BITS : Array Nat := #[]
@@ -240,6 +335,7 @@ def readHuffman (length : Int) : R Nat := do
   modify fun r => if isAc then { r with ac := r.ac.set! i (some { BITS, HUFFVAL }) } else { r with dc := r.dc.set! i (some { BITS, HUFFVAL }) }
   return 17 + count
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L511-L566
 def readQuantization (_ : Int) : R Nat := do
   let place ← byte
   if 4 ≤ place % 16 then throw (.segment 0xDB)
@@ -249,6 +345,7 @@ def readQuantization (_ : Int) : R Nat := do
   modify fun r => { r with quantization := r.quantization.set! (place % 16) (some steps) }
   return if isWide then 129 else 65
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L391-L428
 def readConditions (_ : Int) : R Nat := do
   let place ← byte
   let value ← byte
@@ -257,6 +354,7 @@ def readConditions (_ : Int) : R Nat := do
   modify fun r => { r with conditions := r.conditions.modify (place % 16) fun own => if place < 16 then { own with L := value % 16, U := value / 16 } else { own with Kx := value } }
   return 2
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L709-L878
 /-- A segment that is passed over, or read for the colors. -/
 def readOther (marker : Nat) : R Unit := do
   let length := (← two) - 2
@@ -264,8 +362,11 @@ def readOther (marker : Nat) : R Unit := do
     let begins (letters : List Nat) : Bool := (letters.zipIdx.all fun (c, i) => r.at_ (r.next + i) = c)
     let r := if marker = 0xE0 && 14 ≤ length && begins [0x4A, 0x46, 0x49, 0x46, 0] then { r with hasJfif := true } else r
     let r := if marker = 0xEE && 12 ≤ length && begins [0x41, 0x64, 0x6F, 0x62, 0x65] then { r with adobe := some (r.at_ (r.next + 11)) } else r
+    let r := if r.scans = 0 && (marker = 0xE1 || marker = 0xE2) then { r with saved := r.saved.push (marker - 0xE0, r.next, r.next + length) } else r
     { r with next := r.next + length }
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L968-L1122
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L330-L374
 /-- Read markers up to the next scan, whose header is read then, or to the end of the image. It answers whether there is a scan. -/
 def toScan : R Bool := do
   for _ in [0:(← get).data.size + 4] do
@@ -286,7 +387,7 @@ def toScan : R Bool := do
     | 0xD9 =>
       modify fun r => { r with unread := 0, isAtEnd := true }
       return false
-    | 0xCC => readTables marker 1 readConditions
+    | 0xCC => if (← get).manner.hasArithmetic then readTables marker 1 readConditions else readOther marker
     | 0xC4 => readTables marker 17 readHuffman
     | 0xDB => readTables marker 1 readQuantization
     | 0xDD =>
@@ -297,15 +398,19 @@ def toScan : R Bool := do
     | _ =>
       if 0xD0 ≤ marker && marker ≤ 0xD7 then pure ()
       else if 0xE0 ≤ marker && marker ≤ 0xEF || marker = 0xFE || marker = 0xDC then readOther marker
-      else throw (.marker marker)
+      else
+        let isKnown := 0xC0 ≤ marker && marker ≤ 0xCF
+        if isKnown || !(← get).manner.passesOver then throw (.marker marker)
     modify fun r => { r with unread := 0 }
   throw .noScan
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L1137-L1259
 /-- Read the next restart marker. When it is another one, it's looked at which one it is: one that should have come before is passed over, one of the next two and any marker that is none for a restart waits until the
 data come to it, and with any other one decoding goes on there. -/
 def nextRestart : R Unit := do
   if (← get).unread = 0 then nextMarker
   let expected := (← get).restart
+  if (← get).unread ≠ 0xD0 + expected then modify fun r => { r with isDamaged := true }
   for _ in [0:(← get).data.size + 4] do
     let marker := (← get).unread
     if marker = 0xD0 + expected then

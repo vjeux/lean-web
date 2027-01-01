@@ -3,13 +3,15 @@
 These parts of the repository are ported from [Firefox](https://github.com/mozilla-firefox/firefox) 162.0.2. Its copy of libpng has [a notice of its own](../../libpng/1.6.59/LICENSE.md), and so has its copy of [Skia](../../skia/m159/LICENSE.md).
 
 - `Images.Browser.Firefox`: `divided`, from `gfx/2d/Swizzle.cpp`;
-- `Images.Png.Browser.Firefox`, from `image/decoders/nsPNGDecoder.cpp`, `image/Decoder.cpp`, `image/SurfaceFilters.h` and `image/imgFrame.cpp`, and what its pictures have of Exif, from `image/decoders/EXIF.cpp`;
+- `Images.Png.Browser.Firefox`, from `image/decoders/nsPNGDecoder.cpp`, `image/Decoder.cpp`, `image/SurfaceFilters.h` and `image/imgFrame.cpp`;
+- `Images.Exif`: `Values.sizeInFirefox?` and `inFirefox`, from `image/decoders/EXIF.cpp`;
+- `Images.Jpeg.Exif.inFirefox`, and what is for Firefox in `Images.Jpeg.Browser`, from `image/decoders/nsJPEGDecoder.cpp`;
 - `Images.Gif.Browser.Firefox`, from `image/decoders/nsGIFDecoder2.cpp`, `image/Decoder.cpp` and `image/SurfaceFilters.h`;
 - `Images.Bmp.Browser.Firefox`, from `image/decoders/nsBMPDecoder.cpp` and `image/decoders/nsICODecoder.cpp`.
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.
 
-The files of these four modules, `Browser/Firefox.lean`, `Png/Browser/Firefox.lean`, `Gif/Browser/Firefox.lean` and `Bmp/Browser/Firefox.lean` in `lean/Images/`, are under the notice and license below, and not under the MIT license of the rest of the repository. What they have from other projects is under the notices of these, too.
+The files of these four modules, `Browser/Firefox.lean`, `Png/Browser/Firefox.lean`, `Gif/Browser/Firefox.lean` and `Bmp/Browser/Firefox.lean` in `lean/Images/`, and the parts of `Exif.lean`, `Jpeg/Exif.lean` and `Jpeg/Browser.lean` there that are named, are under the notice and license below, and not under the MIT license of the rest of the repository. What they have from other projects is under the notices of these, too.
 
 This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. If a copy of the MPL was not distributed with this

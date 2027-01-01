@@ -53,4 +53,17 @@ def Change.of (profile : Skcms.Profile) (hasAlpha : Bool) (peak : Float32 := 100
     drawn? := drawn?.map fun drawn => (drawn.isMultiplied, fun c => if c >>> 24 = 0 then 0 else stored (drawn.run (numbersOf c)))
     wide? := (drawn?.filter (·.isWide)).map fun drawn p => stored (drawn.run ⟨Skia.half (p.r * p.a), Skia.half (p.g * p.a), Skia.half (p.b * p.a), Skia.half p.a⟩) }
 
+/-- What becomes of an opaque color: it is decoded by the profile, and drawn. -/
+structure Opaque where
+  decode? : Option (Skcms.Pixel → UInt32)
+  draw : UInt32 → UInt32
+
+def Change.toOpaque (c : Change) : Opaque where
+  decode? := match c.drawn? with | some (false, _) => c.straight? | _ => c.multiplied?
+  draw := (c.drawn?.map (·.2)).getD id
+
+def Opaque.apply (o : Opaque) (v : UInt32) : UInt32 := match o.decode? with
+  | none => o.draw v
+  | some f => o.draw (f (numbersOf v))
+
 end Images.Browser.Chromium

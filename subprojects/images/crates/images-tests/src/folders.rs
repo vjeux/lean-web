@@ -38,6 +38,12 @@ pub fn format(path: &Path) -> String {
     .to_string()
 }
 
+/// The same, but for a file that is another one than its name says: who shows a picture looks at its first bytes.
+pub fn format_of(path: &Path) -> Result<String> {
+    let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    Ok(if bytes.starts_with(b"\x89PNG\r\n\x1a\n") { "png".to_string() } else { format(path) })
+}
+
 /// The name without its ending.
 pub fn stem(path: &Path) -> String {
     path.file_stem().unwrap_or_default().to_string_lossy().into_owned()

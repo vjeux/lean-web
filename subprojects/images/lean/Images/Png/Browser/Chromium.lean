@@ -1,6 +1,6 @@
 /- Ported from Skia and from Chromium, and under their licenses, which are in `spec-data/skia/m159/LICENSE.md` and `spec-data/chromium/159.0.8154.112/LICENSE.md`. -/
 import Images.Browser.Chromium
-import Images.Browser.Orientation
+import Images.Exif
 import Images.Png.Browser.Crate
 import Images.Png.Browser.Order
 
@@ -97,10 +97,15 @@ def kept (own : Opened) (h : Header) (run : Run) (start : Nat) (ends : List Nat)
       | none, some change => decoded change
       | none, none => multiply painted)
 
+/-- What its `eXIf` says to a page. Blink has no size from it. -/
+def Opened.exif (own : Opened) : Images.Exif.Said := match own.said.exif with
+  | some data => { Images.Exif.inChromium data own.header.width own.header.height with size? := none }
+  | none => {}
+
 /-- The static image. -/
 def Opened.still (own : Opened) : Picture :=
   let (_, pixels) := kept own own.header own.run own.start (endsOf own.run)
-  turned ((own.said.exif.map orientationOf).getD {}) { width := own.header.width, height := own.header.height, pixels := if own.said.hasAlpha then converted raised pixels else pixels }
+  turned (own.exif.way) { width := own.header.width, height := own.header.height, pixels := if own.said.hasAlpha then converted raised pixels else pixels }
 
 /-! ## Frames -/
 

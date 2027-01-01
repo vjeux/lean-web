@@ -29,6 +29,8 @@ deriving Inhabited
 /-- What a page has of a file: a picture, which is what an element gives a canvas, and for an animation its frames, each with how long it is shown in milliseconds, and how often they are played, none for without end. -/
 structure Film where
   still : Picture
+  /-- How large an element is that shows it, where that isn't its size: a canvas gets a picture of this size then, which the browser has made from this one. -/
+  size? : Option (Nat × Nat) := none
   frames : List Shown := []
   plays : Option Nat := some 1
 

@@ -1,0 +1,10 @@
+# A gray pixel without a quantization table. What comes of it is open (T.81 §B.2.4.1), and here all steps are 1.
+
+jpeg ffd8ffc0000b080001000101011100ffc40032000000000c000000000000000000000000000102030405060708090a0b10010100000000000000000000000000000005ffda0008010100003f009c83ffd9
+
+standard:
+b2b2b2ff
+chromium, firefox, webkit:
+00000000
+wuffs:
+808080ff

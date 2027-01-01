@@ -9,6 +9,7 @@ mod crypt;
 pub mod document;
 pub mod edits;
 mod encryption;
+pub use encryption::md5;
 mod file;
 mod filter;
 pub mod font;

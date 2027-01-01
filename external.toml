@@ -5635,7 +5635,7 @@ license = "MPL-2.0 or the public domain, as their files say"
 
 [chromium-images]
 title = "The images of Blink's tests"
-used-by = ["conformance images/png", "conformance images/gif", "conformance images/avif", "conformance images/jxl"]
+used-by = ["conformance images/png", "conformance images/gif", "conformance images/avif", "conformance images/jxl", "conformance images/jpeg"]
 latest = { fixed = "the version of the Chromium above" }
 
 [chromium-images.versions."159.0.8154.112"]
@@ -5659,7 +5659,7 @@ license = "BSD-3-Clause (LICENSE.md)"
 
 [wuffs-images]
 title = "The images of Wuffs, with a sum of the pixels that it decodes each to, of BMP Suite's and PngSuite's as well"
-used-by = ["conformance images/bmp", "conformance images/png", "conformance images/gif", "conformance images/webp"]
+used-by = ["conformance images/bmp", "conformance images/png", "conformance images/gif", "conformance images/webp", "conformance images/jpeg"]
 latest = { head = "https://github.com/google/wuffs" }
 
 [wuffs-images.versions.2026-12-30]

@@ -81,6 +81,7 @@ where
     | 0 => true
     | k + 1 => if numberAt row (base + 8 + k) = 0 then go k else false
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jidctint.c#L194-L436
 /-- The samples of a block whose coefficients begin at `base` of a row, for samples of 8 bits. Processors do this with registers that have 16 bits for each number in front of the factors (SSE2 and AVX2). For all that an
 encoder writes this loses nothing. Of damaged data a product may lose its highest bits, and what is too large between the two steps and behind them becomes the largest number that fits. A block with numbers in its first
 row alone has a shorter way, in which it loses them there, too. -/
@@ -93,6 +94,7 @@ def samples8 (steps row : ByteArray) (base : Nat) (out : Band) (at_ width : Nat)
     Nat.fold 8 (init := out) fun y _ out => lay out (at_ + y * width) sample line
   else both eightFit (eightShort 18) sample value out at_ width
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jidctint.c#L194-L436
 /-- The same for samples of 12 bits, without such registers. Of a number behind the transform only the lowest 14 bits are looked at, so that it is right from -8192 to 8191. An encoder's numbers are never further out, but
 those of damaged data are, and one that is far too large can then come out black instead of white. -/
 def samples12 (steps row : ByteArray) (base : Nat) (out : Band) (at_ width : Nat) : Band :=

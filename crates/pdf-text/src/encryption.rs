@@ -127,7 +127,7 @@ fn rc4(key: &[u8], data: &[u8]) -> Vec<u8> {
 const TURNS: [[u32; 4]; 4] = [[7, 12, 17, 22], [5, 9, 14, 20], [4, 11, 16, 23], [6, 10, 15, 21]];
 
 /// MD5 (RFC 1321).
-fn md5(message: &[u8]) -> [u8; 16] {
+pub fn md5(message: &[u8]) -> [u8; 16] {
     let mut data = message.to_vec();
     data.push(0x80);
     while data.len() % 64 != 56 {

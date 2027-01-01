@@ -103,6 +103,14 @@ impl Picture {
         Picture { samples: self.pixels().flat_map(on).collect(), ..*self }
     }
 
+    /// How many pixels have a sample that is off by more than so many steps of 8 bits, if both have one size.
+    pub fn far(&self, other: &Picture, most: u16) -> Option<usize> {
+        let is_far =
+            |(a, b): (&[u16; 4], &[u16; 4])| a.iter().zip(b).any(|(a, b)| a.abs_diff(*b) > most * 257);
+        let is_one_size = (self.width, self.height) == (other.width, other.height);
+        is_one_size.then(|| self.pixels().zip(other.pixels()).filter(|pair| is_far(*pair)).count())
+    }
+
     /// What is seen to be another color. Nobody sees which color a pixel has that lets everything through.
     pub fn difference(&self, other: &Picture) -> Option<Difference> {
         if (self.width, self.height) != (other.width, other.height) {

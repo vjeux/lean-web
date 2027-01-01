@@ -50,7 +50,12 @@ fn files(inputs: &Inputs) -> Result<Files> {
     pngsuite(&mut files, suite)?;
     publishers::firefox(&mut files, &inputs.directory("firefox-images")?.join("image/test"), &ENDINGS)?;
     libpng(&mut files, &inputs.directory("libpng-tests")?.join("contrib"), suite)?;
-    publishers::image(&mut files, &inputs.directory("image-rs-tests")?.join("tests"), &ENDINGS)?;
+    publishers::image(
+        &mut files,
+        &inputs.directory("image-rs-tests")?.join("tests"),
+        &ENDINGS,
+        Profile::Text,
+    )?;
     let chromium = publishers::blink(&mut files, inputs.directory("chromium-images")?, &ENDINGS)?;
     let go = inputs.directory("golang-images")?.join("testdata");
     let others = [
@@ -67,7 +72,7 @@ fn files(inputs: &Inputs) -> Result<Files> {
         },
         Summed { list: "golangsuite", find: &|name| Some((format!("go/{name}"), go.join(name))) },
     ];
-    publishers::wuffs(&mut files, inputs.directory("wuffs-images")?, &ENDINGS, &others)?;
+    publishers::wuffs(&mut files, inputs.directory("wuffs-images")?, &ENDINGS, &others, Profile::Text)?;
     Ok(files)
 }
 

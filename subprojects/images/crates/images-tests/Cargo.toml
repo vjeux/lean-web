@@ -31,10 +31,21 @@ reads = ["tests/profiles/gif/"]
 seconds = 120
 megabytes = 8192
 
+# JPEG files.
+[package.metadata.suites.jpeg]
+runner = "lean-web-images"
+inputs = [
+  "chromium-images", "exif-orientation-examples", "firefox-images", "golang-images", "image-rs-tests", "jpeg-decoder-tests", "libjpeg-turbo-tests", "wuffs-images",
+]
+reads = ["tests/profiles/jpeg/"]
+seconds = 120
+megabytes = 8192
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true
 flate2.workspace = true
+pdf-text.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

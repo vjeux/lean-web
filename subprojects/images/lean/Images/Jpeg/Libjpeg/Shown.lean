@@ -49,6 +49,7 @@ def nearWeights : List (List Int64) := [
 def isGuessed (r : Reader) : Bool :=
   r.isProgressive && r.parts.all (fun p => p.steps.any (fun steps => guessed.all fun k => numberAt steps k ≠ 0) && 0 ≤ p.known[0]!) && r.parts.any fun p => (List.range 9).any fun k => p.known[k + 1]! ≠ 0
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L403-L858
 /-- The coefficients of the block in column `x` and row `y` of a component, with guesses where the first ones are 0 and not known to be. Rows behind the last good one go by what was known before the last scan. -/
 def guess (r : Reader) (p : Part) (steps : ByteArray) (rows : Array ByteArray) (x y : Nat) : ByteArray :=
   let own := rows[y]!
@@ -60,13 +61,20 @@ def guess (r : Reader) (p : Part) (steps : ByteArray) (rows : Array ByteArray) (
   let inUnit := if image + 1 < r.down then p.header.V else if p.rows % p.header.V = 0 then p.header.V else p.rows % p.header.V
   let number := image * inUnit + y % p.header.V
   let below := inUnit * r.down
-  let row (k : Nat) : Nat := match k with
+  let own_ := y % p.header.V
+  let row (k : Nat) : Nat := if r.manner.isOld then match k with
+    | 0 => if 1 < own_ || 1 < image then y - 2 else if 0 < number then y - 1 else y
+    | 1 => if 0 < number then y - 1 else y
+    | 2 => y
+    | 3 => if own_ + 1 < inUnit || image + 1 < r.down then y + 1 else y
+    | _ => if own_ + 2 < inUnit || image + 2 < r.down then y + 2 else if own_ + 1 < inUnit || image + 1 < r.down then y + 1 else y
+  else match k with
     | 0 => if 1 < number then y - 2 else if 0 < number then y - 1 else y
     | 1 => if 0 < number then y - 1 else y
     | 2 => y
     | 3 => if number + 1 < below then y + 1 else y
     | _ => if number + 2 < below then y + 2 else if number + 1 < below then y + 1 else y
-  let column (k : Nat) : Nat := min (x + k - 2) (p.columns - 1)
+  let column (k : Nat) : Nat := if r.manner.isOld && p.columns = 2 && 4 ≤ x + k then 0 else min (x + k - 2) (p.columns - 1)
   let around : Array Int64 := .ofFn fun k : Fin 25 =>
     let own := rows[row (k.val / 5)]!
     if own.isEmpty then 0 else (numberAt own (64 * column (k.val % 5))).toInt16.toInt64
@@ -82,14 +90,6 @@ def guess (r : Reader) (p : Part) (steps : ByteArray) (rows : Array ByteArray) (
   if isFar then setNumber ac 0 (nearest (sum (farWeights.headD [])) (step 0) 0) else ac
 
 /-! ## Strips -/
-
-/-- What one row of units has. -/
-structure Strip where
-  /-- Of each component its samples, line after line, each line as long as all of its blocks. -/
-  bands : Array Band
-  /-- Whether no data came for it, so that all of its lines are the same. -/
-  isBlank : Bool
-deriving Inhabited
 
 /-- How long a line of a component is in a strip. -/
 def Reader.length (r : Reader) (p : Part) : Nat := r.side * p.across
@@ -144,26 +144,33 @@ deriving Inhabited
 /-- All lines of the image. -/
 def Shown.lines (s : Shown) : Array ByteArray := s.runs.flatMap fun (count, line) => .replicate count line
 
-/-- The pixels of what has been read. A line of the image looks for the neighbors of a sample in the two lines around it, which can be in the strip before or behind. -/
-def Reader.shown (r : Reader) : Shown :=
+/-- How many samples of each component a line of the image has, and how many lines there are. -/
+def Reader.sizes (r : Reader) : Array (Nat × Nat) := let headers := r.headers; r.parts.map fun p => (columns headers r.width p.header, lines headers r.height p.header)
+
+/-- Line `y` of the image, which is in strip `image`. It looks for the neighbors of a sample in the two lines around it, which can be in the strip before or behind. -/
+def Reader.line (r : Reader) (sizes : Array (Nat × Nat)) (before here after : Strip) (image y : Nat) : ByteArray :=
   let headers := r.headers
   let (h, v) := (mostH headers, mostV headers)
+  let ofPart (p : Part) (i : Nat) : Line :=
+    let (count, lines) := sizes[i]!
+    let length := r.length p
+    let inStrip := r.side * p.header.V
+    let at_ (l : Nat) : Line :=
+      let strip := if l / inStrip < image then before else if l / inStrip = image then here else after
+      ⟨strip.bands[i]!, l % inStrip * length⟩
+    let v := v / p.header.V
+    larger r.width (h / p.header.H) v count y (!r.isLossless) (at_ (y / v)) (at_ (neighbor lines y))
+  converted r.colors r.precision r.width (r.parts.mapIdx fun i p => ofPart p i) .empty
+
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapistd.c#L325-L373
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdsample.c#L65-L132
+/-- The pixels of what has been read. -/
+def Reader.shown (r : Reader) : Shown :=
   let isGuessed := isGuessed r
   let blank := r.blank
   let stripOf (image : Nat) : Strip := if r.down ≤ image || r.isBlankAt image then blank else r.strip blank isGuessed image
-  let sizes := r.parts.map fun p => (columns headers r.width p.header, lines headers r.height p.header)
-  let line (before here after : Strip) (image y : Nat) : ByteArray :=
-    let ofPart (p : Part) (i : Nat) : Line :=
-      let (count, lines) := sizes[i]!
-      let length := r.length p
-      let inStrip := r.side * p.header.V
-      let at_ (l : Nat) : Line :=
-        let strip := if l / inStrip < image then before else if l / inStrip = image then here else after
-        ⟨strip.bands[i]!, l % inStrip * length⟩
-      let v := v / p.header.V
-      larger r.width (h / p.header.H) v count y (!r.isLossless) (at_ (y / v)) (at_ (neighbor lines y))
-    converted r.colors r.precision r.width (r.parts.mapIdx fun i p => ofPart p i) .empty
-  let inStrip := r.side * v
+  let line := r.line r.sizes
+  let inStrip := r.side * mostV r.headers
   -- Whether the strip before this one had no data around it either, so that its lines are the same.
   let isPlain (image : Nat) : Bool := 0 < image && (image = 1 || r.isBlankAt (image - 2))
   let step (image : Nat) (all : Array (Nat × ByteArray) × Strip × Strip) : Array (Nat × ByteArray) × Strip × Strip :=

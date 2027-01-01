@@ -9,10 +9,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
 
-use crate::folders::{ending, format};
+use crate::folders::{ending, format_of};
 use crate::gtests::Painted;
 use crate::picture::Picture;
-use crate::{makepng, numbers, png, sums, tables};
+use crate::sums::{self, Cut};
+use crate::{makepng, numbers, png, tables};
 
 /// What somebody says of a file, and whose rules our program is asked for it by.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,6 +32,9 @@ pub enum Profile {
     Chromium,
     Firefox,
     Webkit,
+    /// Those of libjpeg-turbo's program `djpeg`, for JPEG files, and the same with the picture the way up that Exif says.
+    Libjpeg,
+    LibjpegUpright,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -50,6 +54,14 @@ pub enum What {
     Exact(Source),
     /// It shows what this file of the same format shows.
     Like(PathBuf),
+    /// It shows what this file does, but for what an encoder changes and a few letters: one pixel in fifty at most is off by more than 32.
+    Alike(PathBuf),
+    /// An element that shows it has this width and height.
+    Element([usize; 2]),
+    /// The MD5 of its picture, or of a part of it, in Netpbm's form P6.
+    Ppm(Cut, String),
+    /// It has this beside its picture, or has none.
+    Part(Part, Option<Holds>),
     /// It shows what this file does, as far to the right and down as it says here, and nothing where that isn't.
     Moved { file: PathBuf, by: (usize, usize) },
     /// It is broken: nothing of it can be shown, or our program says which rule of the text it breaks.
@@ -63,6 +75,38 @@ pub enum What {
     Sum(String),
 }
 
+/// What a file has beside its picture, by the names that our program knows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Part {
+    Icc,
+    Exif,
+    Xmp,
+}
+
+/// Some of its bytes, from a place on, or all of them.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Holds {
+    pub at: usize,
+    pub bytes: Vec<u8>,
+    pub is_all: bool,
+}
+
+/// What is wrong with such a part, which our program has found or not.
+fn part_fault(part: Part, ours: Option<&[u8]>, holds: Option<&Holds>) -> Option<String> {
+    let name = format!("{part:?}").to_uppercase();
+    match (ours, holds) {
+        (None, None) => None,
+        (Some(_), None) => Some(format!("it has no right {name}")),
+        (None, Some(_)) => Some(format!("it has {name}")),
+        (Some(ours), Some(holds)) => {
+            let here = ours.get(holds.at..).unwrap_or_default();
+            let fits = if holds.is_all { here == holds.bytes } else { here.starts_with(&holds.bytes) };
+            (!fits).then(|| format!("its {name} has other bytes"))
+        }
+    }
+}
+
 /// Where the right pixels come from.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -71,6 +115,8 @@ pub enum Source {
     Numbers(PathBuf),
     /// How libpng's `makepng` fills a picture with this name.
     Makepng(String),
+    /// A PNG file with the samples as they are.
+    Png(PathBuf),
 }
 
 /// The files of a suite, each once by its bytes.
@@ -97,7 +143,7 @@ impl Files {
             self.all.into_values().partition(|(.., said)| !said.is_empty());
         let case = |(id, path, said): (String, PathBuf, Vec<Said>)| Case {
             id,
-            request: json!({ "format": format(&path), "file": path }),
+            request: json!({ "format": format_of(&path).expect("it was read before"), "file": path }),
             expected: json!(said),
         };
         (said.into_iter().map(case).collect(), silent.into_iter().map(|(id, ..)| id).collect())
@@ -111,11 +157,14 @@ struct Answer {
     ended: String,
     width: usize,
     height: usize,
+    /// The size of an element, where that isn't the one of the picture.
+    element: Option<[usize; 2]>,
     entries: Vec<Answer>,
     /// The rules that the file breaks, where the request asks for them.
     problems: Vec<String>,
-    /// How many bits a sample has in what is written: 8 where nothing is said.
+    /// How many bits a sample has in what is written: 8 where nothing is said; and how many of these the file has, where it isn't all of them.
     bits: usize,
+    depth: usize,
     /// Of an animation how long each frame is shown, and how often all of them are, which is nothing for without an end.
     frames: Vec<Shown>,
     plays: Option<u32>,
@@ -191,6 +240,10 @@ pub struct Ours {
     ended: String,
     pub pictures: Vec<Picture>,
     problems: Vec<String>,
+    /// How many bits a sample has, where that isn't 8 or 16.
+    depth: usize,
+    /// How large an element is that shows it.
+    pub element: [usize; 2],
     frames: Vec<(u64, Picture)>,
     /// The same with how many milliseconds each is shown, and with those of which nothing can be.
     pub shown: Vec<(f64, Option<Picture>)>,
@@ -213,7 +266,7 @@ impl Conversation<'_, '_> {
         if !self.known.contains_key(&key) {
             let to = Pixels::of(self.case);
             let mut request = self.case.request.clone();
-            request["format"] = json!(format(file));
+            request["format"] = json!(format_of(file)?);
             request["file"] = json!(file);
             request["profile"] = json!(profile);
             request["to"] = json!(to.0);
@@ -227,6 +280,17 @@ impl Conversation<'_, '_> {
             self.known.insert(key.clone(), ours);
         }
         Ok(&self.known[&key])
+    }
+
+    /// A part of the file that isn't its picture, if it has one.
+    fn ask_part(&mut self, part: Part, file: &Path) -> Result<Option<Vec<u8>>, Over> {
+        let to = Pixels::of(self.case);
+        let request = json!({ "format": format_of(file)?, "file": file, "part": part, "to": to.0 });
+        let answer = self.program.ask(&request)?;
+        if answer["ended"] != "done" {
+            return Ok(None);
+        }
+        Ok(Some(std::fs::read(&to.0).map_err(anyhow::Error::from)?))
     }
 }
 
@@ -243,6 +307,13 @@ pub fn converse(case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
                 let theirs = own.ask(*profile, other)?.pictures.clone();
                 let ours = own.ask(*profile, &file)?;
                 (ours.pictures != theirs || theirs.is_empty()).then(|| unlike(other))
+            }
+            What::Alike(other) => {
+                let theirs = own.ask(*profile, other)?.pictures.first().cloned();
+                own.ask(*profile, &file)?.alike_fault(theirs, other)
+            }
+            What::Part(part, holds) => {
+                part_fault(*part, own.ask_part(*part, &file)?.as_deref(), holds.as_ref())
             }
             What::Moved { file: other, by: (right, down) } => {
                 let moved = |own: &Picture| own.moved(*right, *down);
@@ -299,6 +370,8 @@ impl Ours {
             pictures,
             ended: answer.ended,
             problems: answer.problems,
+            depth: answer.depth,
+            element: answer.element.unwrap_or([answer.width, answer.height]),
             frames,
             shown,
             plays: answer.plays.unwrap_or(0),
@@ -322,6 +395,22 @@ impl Ours {
                 sums::nia(&own, own[0].1.width, own[0].1.height, plays)
             })
         }))
+    }
+
+    /// What is wrong with its picture, which has to look like this one at a glance.
+    fn alike_fault(&self, theirs: Option<Picture>, other: &Path) -> Option<String> {
+        let (Some(own), Some(theirs)) = (self.pictures.first(), theirs) else {
+            return Some(format!("it ends with `{}`", self.ended));
+        };
+        let Some(far) = own.far(&theirs, 32) else {
+            return Some(format!(
+                "{}: another size than {} by {}",
+                unlike(other),
+                theirs.width,
+                theirs.height
+            ));
+        };
+        (far * 50 > own.width * own.height).then(|| unlike(other))
     }
 
     /// What is wrong with the last frame, which has to look like this picture of another file.
@@ -376,8 +465,15 @@ impl Ours {
             }
             What::Exact(source) => exactly(&ours[0], &source.picture(file)?),
             What::Sum(crc) => (!self.sums().any(|sum| sum == *crc)).then(|| "another sum".to_string()),
-            What::Like(_) | What::Moved { .. } | What::Last { .. } => {
-                unreachable!("two files are asked for that")
+            What::Element(size) => {
+                (self.element != *size).then(|| format!("an element has the size {:?}", self.element))
+            }
+            What::Ppm(cut, sum) => {
+                let bits = if self.depth == 0 { 8 } else { self.depth };
+                (sums::ppm(&ours[0], bits, *cut) != *sum).then(|| "another sum".to_string())
+            }
+            What::Like(_) | What::Alike(_) | What::Moved { .. } | What::Last { .. } | What::Part(..) => {
+                unreachable!("something else is asked for that")
             }
         })
     }
@@ -391,6 +487,7 @@ impl Source {
                     std::fs::read_to_string(list).with_context(|| format!("reading {}", list.display()))?;
                 numbers::read(&list, &std::fs::read(file)?)
             }
+            Source::Png(path) => png::read(&std::fs::read(path)?),
             Source::Makepng(name) => {
                 let has_clear = std::fs::read(file)?.windows(4).any(|own| own == b"tRNS");
                 makepng::picture(name, has_clear)
@@ -499,6 +596,43 @@ mod tests {
         assert!(Ours::of(&right, &[1, 2, 3, 4, 5]).is_err());
     }
 
+    /// spec 066 FR7, FR10: a profile, Exif or XMP is held to the bytes that somebody knows of it, and may be none at all.
+    #[test]
+    fn parts_are_held_to_their_bytes() {
+        let holds = |at, bytes: &[u8], is_all| Holds { at, bytes: bytes.to_vec(), is_all };
+        let fault = |ours: Option<&[u8]>, holds: Option<Holds>| {
+            part_fault(Part::Icc, ours, holds.as_ref()).unwrap_or_default()
+        };
+        assert_eq!(fault(Some(b"abcd"), Some(holds(1, b"bc", false))), "");
+        assert_eq!(fault(Some(b"abcd"), Some(holds(0, b"abcd", true))), "");
+        assert_eq!(fault(Some(b"abcd"), Some(holds(0, b"abc", true))), "its ICC has other bytes");
+        assert_eq!(fault(Some(b"abcd"), Some(holds(9, b"a", false))), "its ICC has other bytes");
+        assert_eq!(fault(None, Some(holds(0, b"a", false))), "it has ICC");
+        assert_eq!(fault(Some(b"a"), None), "it has no right ICC");
+        assert_eq!(fault(None, None), "");
+    }
+
+    /// spec 066 FR10: a photograph that was coded again looks like the one before, and one that is turned the other way doesn't.
+    #[test]
+    fn photographs_are_alike_or_not() {
+        let of = |bytes: Vec<u8>| {
+            let own = Picture::of_bytes(bytes.len() / 4, 1, 8, &bytes).unwrap();
+            Ours { pictures: vec![own], ..Ours::default() }
+        };
+        let row = |step: u8| -> Vec<u8> { (0..100u8).flat_map(|i| [i * 2 + step, i, 0, 255]).collect() };
+        let fault = |ours: Vec<u8>, theirs: Vec<u8>| {
+            of(ours).alike_fault(of(theirs).pictures.pop(), Path::new("a/b.jpg")).unwrap_or_default()
+        };
+        assert_eq!(fault(row(0), row(30)), "");
+        assert_eq!(fault(row(0), row(40)), "it isn't like b.jpg");
+        assert_eq!(fault(row(0), row(0)[4..].to_vec()), "it isn't like b.jpg: another size than 99 by 1");
+        let mut letters = row(0);
+        letters[..8].fill(255);
+        assert_eq!(fault(letters.clone(), row(0)), "");
+        letters[..12].fill(255);
+        assert_eq!(fault(letters, row(0)), "it isn't like b.jpg");
+    }
+
     /// spec 066 FR10: an animation has its frames behind the still image, each with its time; and samples of 16 bits are two bytes.
     #[test]
     fn answers_have_frames() {
@@ -514,6 +648,11 @@ mod tests {
         assert!(
             own.sums().any(|sum| sum == sums::nia(&[(70_560_000, of(7)), (211_680_000, of(8))], 1, 1, 3))
         );
+        assert_eq!(own.fault(&What::Element([1, 1]), Path::new("")).unwrap(), None);
+        let by_resolution = json!({ "ended": "done", "width": 1, "height": 1, "element": [3, 2] });
+        let own = Ours::of(&by_resolution, &[9; 4]).unwrap();
+        assert_eq!(own.fault(&What::Element([3, 2]), Path::new("")).unwrap(), None);
+        assert!(own.fault(&What::Element([1, 1]), Path::new("")).unwrap().is_some());
         let in_a_page = json!({ "ended": "done", "width": 1, "height": 1, "frames": [{ "milliseconds": 20 }, { "milliseconds": 30, "fails": true }] });
         let own = Ours::of(&in_a_page, &[9, 9, 9, 255, 7, 7, 7, 255]).unwrap();
         assert_eq!((own.pictures[0].samples[0], own.frames.len(), own.frames[0].0), (0x0909, 1, 14_112_000));

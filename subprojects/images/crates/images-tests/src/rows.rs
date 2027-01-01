@@ -1,7 +1,8 @@
 //! The cases of `tests/profiles/` that are about images (spec 004 FR20, FR26): small files of which the text, a browser or somebody who publishes files says something else than the others, each with a
 //! row in `docs/disagreements.md`. Our program is held to what the text says and to what each browser does, and what others say stands beside that.
 //!
-//! The input is `<format> <bytes>`. What somebody gives is the picture, each pixel as red, green, blue and alpha, or `nothing`; and behind that each frame of an animation with its time, `100 ms 4949496c`, and where there are more than one of these,
+//! The input is `<format> <bytes>`. What somebody gives is the picture, each pixel as red, green, blue and alpha, or `nothing`; then
+//! `an element of 3 by 1`, where an element has another size than the picture; and behind that each frame of an animation with its time, `100 ms 4949496c`, and where there are more than one of these,
 //! and they aren't played once, `played 3 times` or `played without end`.
 
 use std::path::Path;
@@ -82,6 +83,9 @@ fn judge(case: &Case, answer: &Value, bytes: &[u8]) -> Verdict {
 
 fn lines(ours: &Ours) -> Vec<String> {
     let still = ours.pictures.first().map_or(NOTHING.to_string(), digits);
+    let [width, height] = ours.element;
+    let is_own = ours.pictures.first().is_none_or(|own| [own.width, own.height] == ours.element);
+    let element = (!is_own).then(|| format!("an element of {width} by {height}"));
     let frames = ours
         .shown
         .iter()
@@ -92,7 +96,7 @@ fn lines(ours: &Ours) -> Vec<String> {
         1 => None,
         plays => Some(format!("played {plays} times")),
     };
-    std::iter::once(still).chain(frames).chain(plays).collect()
+    std::iter::once(still).chain(element).chain(frames).chain(plays).collect()
 }
 
 fn digits(picture: &Picture) -> String {
@@ -122,6 +126,9 @@ mod tests {
         let other = judge(&cases[1], &film, &[1, 2, 3, 128, 1, 2, 4, 128]);
         assert_eq!(other, Verdict::fail("it gives 01020380, 100 ms 01020480, 50 ms nothing, played 3 times"));
         assert!(judge(&cases[1], &film, &pixels[..4]).why.starts_with("no answer"));
+        let wide = json!({ "ended": "done", "width": 2, "height": 1, "element": [1, 1] });
+        let other = judge(&cases[1], &wide, &pixels);
+        assert_eq!(other, Verdict::fail("it gives 0102038001020380, an element of 1 by 1"));
         assert!(of("a", &TEXT.replace("chromium", "somebody")).is_err());
         assert!(of("a", &TEXT.replace("png 8950", "8950")).is_err());
     }
