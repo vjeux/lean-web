@@ -3,4 +3,8 @@ conversion of MemoryDescriptor.initial: TheNumberInADescriptor
 conversion of MemoryDescriptor.maximum: TheNumberInADescriptor
 conversion of TableDescriptor.initial: TheNumberInADescriptor
 conversion of TableDescriptor.maximum: TheNumberInADescriptor
+conversion of WebAssemblyCompileOptions.builtins: TheNamesOfTheBuiltinSets
+order of ModuleExportDescriptor: TheMembersAsTheyAreDeclared
+order of ModuleImportDescriptor: TheMembersAsTheyAreDeclared
 order of TableDescriptor: TheMembersOfTheDescriptorOfATable
+order of WebAssemblyInstantiatedSource: TheMembersAsTheyAreDeclared

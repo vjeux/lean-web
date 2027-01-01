@@ -30,6 +30,40 @@ correction wasm-js-store-is-a-value
     set initialSize = table_size(store, tableaddr)
     let result = table_grow(store, tableaddr, delta64, ref)
 
+# Whether a table has a place, before anything else is said of it or of the value that it is to get.
+
+correction wasm-js-index-before-a-value
+  in dom-table-get Table.get
+  step 4
+    if match_valtype(elementtype, « ~ref~, ~null~, ~exn~ ») is true then …
+  becomes
+    let index64 = ? AddressValueToU64(index, addrtype)
+    if index64 >= table_size(store, tableaddr) then throw RangeError
+    if match_valtype(elementtype, « ~ref~, ~null~, ~exn~ ») is true then …
+
+correction wasm-js-index-before-a-value
+  in dom-table-get Table.get
+  step 5
+    let index64 = ? AddressValueToU64(index, addrtype)
+  becomes
+    assert index64 < table_size(store, tableaddr)
+
+correction wasm-js-index-before-a-value
+  in dom-table-set Table.set
+  step 4
+    if match_valtype(elementtype, « ~ref~, ~null~, ~exn~ ») is true then …
+  becomes
+    let index64 = ? AddressValueToU64(index, addrtype)
+    if index64 >= table_size(store, tableaddr) then throw RangeError
+    if match_valtype(elementtype, « ~ref~, ~null~, ~exn~ ») is true then …
+
+correction wasm-js-index-before-a-value
+  in dom-table-set Table.set
+  step 5
+    let index64 = ? AddressValueToU64(index, addrtype)
+  becomes
+    assert index64 < table_size(store, tableaddr)
+
 # What a program can't be given, and what it is given otherwise.
 
 correction wasm-js-exnref-imports
@@ -38,6 +72,14 @@ correction wasm-js-exnref-imports
     if valtype is ~v128~ then …
   becomes
     if MatchesV128OrExnref(valtype) is true then …
+
+correction wasm-js-exnref-imports
+  in dom-table-grow Table.grow
+  step 7.1
+    let ref = ? ToWebAssemblyValue(value, elementtype)
+  becomes
+    if MatchesV128OrExnref(elementtype) is true then throw TypeError
+    let ref = ? ToWebAssemblyValue(value, elementtype)
 
 correction wasm-js-custom-sections
   in dom-module-customsections static Module.customSections

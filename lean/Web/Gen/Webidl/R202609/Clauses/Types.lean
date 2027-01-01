@@ -1251,8 +1251,8 @@ def «InLexicographicalOrder» : Alg :=
                     (.call n%"IsCodeUnitLessThan"
                       [.field (.var n%"a") n%"identifier", .field (.var n%"b") n%"identifier"])]])] }
 
-def «InTheOrderOfReading» : Alg :=
-  { id := n%"InTheOrderOfReading",
+def «InItsOwnOrder» : Alg :=
+  { id := n%"InItsOwnOrder",
     clause := n%"es-to-dictionary",
     params := [{ name := n%"dictionary" }],
     quantities := true,

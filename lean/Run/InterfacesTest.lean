@@ -286,6 +286,23 @@ def a_memory_is_what_everyone_writes (R : Ready) : Bool := isTrueInAShell R "
   seen.push(new Uint8Array(resizable)[1]), resizable.resize(131072), c.set(70000, 9), seen.push(new Uint8Array(resizable)[70000], c.get(1));
   seen.join() === '77,88,77,99,11,1,0,99,1,88,88,131072,3,9,3'" matches .ok true
 
+/-- spec 016 FR5 (`docs/spec-issues/wasm-js-{order-of-results,index-before-a-value,builtins-in-a-string,exnref-imports}.md`): what `exports` and `imports` give has its members in the order of their declaration; a table says first that it
+has no such place, and then what is wrong with the value or with the type of its elements, and one of exceptions does not grow with a value; and a String instead of a list names no builtins.
+`(module (import "a" "b" (memory 1)) (table (export "t") 1 exnref) (export "m" (memory 0)))` and `(module (import "wasm:js-string" "length" (func (param externref) (result externref))))`, whose type is not that of the builtin. -/
+def what_engines_agree_on (R : Ready) : Bool := isTrueInAShell R "
+  const head = [0, 0x61, 0x73, 0x6d, 1, 0, 0, 0], seen = [];
+  const gives = (f) => { try { seen.push(String(f())); } catch (error) { seen.push(error.name); } };
+  const module = new WebAssembly.Module(Uint8Array.of(...head, 2, 8, 1, 1, 97, 1, 98, 2, 0, 1, 4, 4, 1, 0x69, 0, 1, 7, 9, 2, 1, 116, 1, 0, 1, 109, 2, 0));
+  gives(() => JSON.stringify([WebAssembly.Module.exports(module)[1], WebAssembly.Module.imports(module)[0]]));
+  const { t } = new WebAssembly.Instance(module, { a: { b: new WebAssembly.Memory({ initial: 1 }) } }).exports;
+  const functions = new WebAssembly.Table({ element: 'anyfunc', initial: 1 });
+  for (const index of [0, 5]) gives(() => functions.set(index, {})), gives(() => t.get(index)), gives(() => t.set(index, null));
+  gives(() => t.get({ valueOf() { throw new EvalError(); } }));
+  gives(() => t.grow(1)), gives(() => t.grow(1, null)), gives(() => t.length);
+  const other = Uint8Array.of(...head, 1, 6, 1, 0x60, 1, 0x6f, 1, 0x6f, 2, 25, 1, 14, ...[...'wasm:js-string'].map((c) => c.charCodeAt(0)), 6, ...[...'length'].map((c) => c.charCodeAt(0)), 0, 0);
+  for (const builtins of [['js-string'], 'js-string', undefined, 1]) gives(() => WebAssembly.validate(other, { builtins }));
+  seen.join(' ') === '[{\"name\":\"m\",\"kind\":\"memory\"},{\"module\":\"a\",\"name\":\"b\",\"kind\":\"memory\"}] TypeError TypeError TypeError RangeError RangeError RangeError EvalError 1 TypeError 2 false true true TypeError'" matches .ok true
+
 /-- spec 020 FR5 (HTML §2.1.1, §8.1.7): steps in parallel that do not say which task source they use run, and make their objects in the realm that began them: `WebAssembly.compile` gives a module and rejects with an error of its own
 realm. -/
 def steps_in_parallel_have_a_realm (R : Ready) : Bool := isTrueAfterwards R "ShellGlobalScope" "
@@ -316,6 +333,7 @@ def all : List (String × (Ready → Bool)) :=
     ("a_task_source_need_not_be_provided", a_task_source_need_not_be_provided), ("an_iterator_without_a_return_method_closes", an_iterator_without_a_return_method_closes),
     ("a_name_comes_before_an_attribute", a_name_comes_before_an_attribute), ("a_module_is_a_source", a_module_is_a_source), ("an_instance_is_of_a_namespace", an_instance_is_of_a_namespace),
     ("a_union_keeps_the_attributes_of_its_types", a_union_keeps_the_attributes_of_its_types), ("a_source_of_bytes_has_the_length_of_now", a_source_of_bytes_has_the_length_of_now),
-    ("a_memory_is_what_everyone_writes", a_memory_is_what_everyone_writes), ("steps_in_parallel_have_a_realm", steps_in_parallel_have_a_realm), ("a_rejected_promise_ends_no_program", a_rejected_promise_ends_no_program)]
+    ("a_memory_is_what_everyone_writes", a_memory_is_what_everyone_writes), ("what_engines_agree_on", what_engines_agree_on),
+    ("steps_in_parallel_have_a_realm", steps_in_parallel_have_a_realm), ("a_rejected_promise_ends_no_program", a_rejected_promise_ends_no_program)]
 
 end Run.InterfacesTest

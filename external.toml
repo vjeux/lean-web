@@ -1519,7 +1519,7 @@ used-by = [
   "differential net/openssl", "differential net/quic",
   "differential net/http1", "differential net/messages", "differential net/http2", "conformance net/profiles",
   "differential compression/chromium", "differential compression/firefox", "differential compression/webkit",
-  "differential wasm/node",
+  "differential wasm/node", "differential wasm/js-api",
 ]
 latest = { page = "https://nodejs.org/dist/index.json", pattern = '"version":"v{version}"' }
 
@@ -1603,7 +1603,7 @@ license = "Linux-man-pages-copyleft, GPL, BSD and MIT, as each page says (pages/
 # The shell of Firefox's engine, which Mozilla builds with each release: always the release of `firefox`.
 [spidermonkey]
 title = "SpiderMonkey: the shell of Firefox's release"
-used-by = ["differential node", "differential node --parse", "differential wasm/spidermonkey"]
+used-by = ["differential node", "differential node --parse", "differential wasm/spidermonkey", "differential wasm/js-api"]
 latest = { page = "https://product-details.mozilla.org/1.0/firefox_versions.json", pattern = '"LATEST_FIREFOX_VERSION": "{version}"' }
 
 [spidermonkey.versions."162.0.2"]
@@ -1615,7 +1615,7 @@ license = "MPL-2.0"
 # the change it is built from.
 [javascriptcore]
 title = "JavaScriptCore: the shell, as WebKit's builders make it every night"
-used-by = ["differential node", "differential node --parse", "differential wasm/javascriptcore"]
+used-by = ["differential node", "differential node --parse", "differential wasm/javascriptcore", "differential wasm/js-api"]
 kept-for = "about six weeks"
 latest = { page = "https://webkitgtk.org/jsc-built-products/x86_64/release/LAST-IS", pattern = "{version}@main.zip" }
 

@@ -387,9 +387,9 @@ helper es-to-dictionary: “each dictionary member _member_ declared on _diction
   operation InLexicographicalOrder(members)
     return SortInAscendingOrder(members, steps(given a, b: return IsCodeUnitLessThan(a.[[identifier]], b.[[identifier]])))
 
-helper es-to-dictionary: the members of a dictionary as they are read: a text can describe another order for one of its own, where no engine has the lexicographical one (`wasm-js-order-of-a-descriptor`)
+helper es-to-dictionary: the members of a dictionary as they are read, and as an object gets them: a text can describe another order for one of its own, where no engine has the lexicographical one (`wasm-js-order-of-a-descriptor`, `wasm-js-order-of-results`)
 
-  operation InTheOrderOfReading(dictionary)
+  operation InItsOwnOrder(dictionary)
     if dictionary has field [[order]] then return ! dictionary.[[order]].(dictionary.[[members]])
     return InLexicographicalOrder(dictionary.[[members]])
 

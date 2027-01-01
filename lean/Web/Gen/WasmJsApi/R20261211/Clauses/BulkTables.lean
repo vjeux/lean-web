@@ -116,6 +116,9 @@ def «Table.grow» : Alg :=
             .if_ 0x0602 (.is (.var n%"ref") (.lit (.enum n%"error")))
               [.throw_ 0x060200 n%"TypeError"] []]
           [
+            .if_ 0x0701
+              (.is (.call n%"MatchesV128OrExnref" [.var n%"elementtype"]) (.lit (.bool true)))
+              [.throw_ 0x070100 n%"TypeError"] [],
             .let_ 0x0701 n%"ref"
               (.returnIfAbrupt (.call n%"ToWebAssemblyValue" [.var n%"value", .var n%"elementtype"]))],
         .set 0x08 (.var n%"initialSize") (.call n%"table_size" [.var n%"store", .var n%"tableaddr"]),
@@ -155,6 +158,12 @@ def «Table.get» : Alg :=
         .let_ 0x02 n%"store" (.call n%"TheAssociatedStore" []),
         .lets 0x03 [n%"addrtype", n%"limits", n%"elementtype"]
           (.call n%"table_type" [.var n%"store", .var n%"tableaddr"]),
+        .let_ 0x04 n%"index64"
+          (.returnIfAbrupt (.call n%"AddressValueToU64" [.var n%"index", .var n%"addrtype"])),
+        .if_ 0x04
+          (.compare .ge (.var n%"index64")
+            (.call n%"table_size" [.var n%"store", .var n%"tableaddr"]))
+          [.throw_ 0x0400 n%"RangeError"] [],
         .if_ 0x04
           (.is
             (.call n%"match_valtype"
@@ -162,8 +171,9 @@ def «Table.get» : Alg :=
                 .var n%"elementtype",
                 .list [.lit (.enum n%"ref"), .lit (.enum n%"null"), .lit (.enum n%"exn")]])
             (.lit (.bool true))) [.throw_ 0x0401 n%"TypeError"] [],
-        .let_ 0x05 n%"index64"
-          (.returnIfAbrupt (.call n%"AddressValueToU64" [.var n%"index", .var n%"addrtype"])),
+        .assert 0x05
+          (.compare .lt (.var n%"index64")
+            (.call n%"table_size" [.var n%"store", .var n%"tableaddr"])),
         .let_ 0x06 n%"result"
           (.call n%"table_read" [.var n%"store", .var n%"tableaddr", .var n%"index64"]),
         .if_ 0x07 (.is (.var n%"result") (.lit (.enum n%"error"))) [.throw_ 0x0700 n%"RangeError"]
@@ -183,6 +193,12 @@ def «Table.set» : Alg :=
         .let_ 0x02 n%"store" (.call n%"TheAssociatedStore" []),
         .lets 0x03 [n%"addrtype", n%"limits", n%"elementtype"]
           (.call n%"table_type" [.var n%"store", .var n%"tableaddr"]),
+        .let_ 0x04 n%"index64"
+          (.returnIfAbrupt (.call n%"AddressValueToU64" [.var n%"index", .var n%"addrtype"])),
+        .if_ 0x04
+          (.compare .ge (.var n%"index64")
+            (.call n%"table_size" [.var n%"store", .var n%"tableaddr"]))
+          [.throw_ 0x0400 n%"RangeError"] [],
         .if_ 0x04
           (.is
             (.call n%"match_valtype"
@@ -190,8 +206,9 @@ def «Table.set» : Alg :=
                 .var n%"elementtype",
                 .list [.lit (.enum n%"ref"), .lit (.enum n%"null"), .lit (.enum n%"exn")]])
             (.lit (.bool true))) [.throw_ 0x0401 n%"TypeError"] [],
-        .let_ 0x05 n%"index64"
-          (.returnIfAbrupt (.call n%"AddressValueToU64" [.var n%"index", .var n%"addrtype"])),
+        .assert 0x05
+          (.compare .lt (.var n%"index64")
+            (.call n%"table_size" [.var n%"store", .var n%"tableaddr"])),
         .if_ 0x06 (.not (.isPresent (.var n%"value")))
           [
             .let_ 0x0601 n%"ref" (.call n%"DefaultValueOfAValueType" [.var n%"elementtype"]),

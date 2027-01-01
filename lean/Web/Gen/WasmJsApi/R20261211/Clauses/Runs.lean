@@ -153,6 +153,22 @@ def «TheNumberInADescriptor» : Alg :=
         .return_ 0x02
           (.returnIfAbrupt (.call n%"AddressValueToU64" [.var n%"v", .var n%"addrtype"]))] }
 
+def «TheNamesOfTheBuiltinSets» : Alg :=
+  { id := n%"TheNamesOfTheBuiltinSets",
+    clause := n%"dom-webassembly-validate",
+    params := [{ name := n%"v" }, { name := n%"options" }],
+    returns := .either [.completion .normal (.listOf .any), .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"conversion of WebAssemblyCompileOptions.builtins" (.prim .activeFunction []),
+        .if_ 0x01 (.isA (.var n%"v") .string) [.return_ 0x0100 (.list [])] [],
+        .return_ 0x02
+          (.returnIfAbrupt
+            (.call n%"ConvertToSequence"
+              [.var n%"v", .call n%"TheIDLType" [.lit (.string u%"USVString")]]))] }
+
 def «TheMembersOfTheDescriptorOfATable» : Alg :=
   { id := n%"TheMembersOfTheDescriptorOfATable",
     clause := n%"dom-table-table",
@@ -178,6 +194,18 @@ def «TheMembersOfTheDescriptorOfATable» : Alg :=
               [.continue_ 0x03] [],
             .act 0x0301 .append [.var n%"member", .var n%"result"]],
         .return_ 0x04 (.var n%"result")] }
+
+def «TheMembersAsTheyAreDeclared» : Alg :=
+  { id := n%"TheMembersAsTheyAreDeclared",
+    clause := n%"dom-module-exports",
+    params := [{ name := n%"members" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"order of WebAssemblyInstantiatedSource" (.prim .activeFunction []),
+        .return_ 0x01 (.var n%"members")] }
 
 def «ANewNativeErrorConstructor» : Alg :=
   { id := n%"ANewNativeErrorConstructor",

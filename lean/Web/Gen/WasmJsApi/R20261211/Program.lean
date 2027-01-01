@@ -31,7 +31,7 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"ANewExportedFunction" «ANewExportedFunction»
+  .node n%"ANewExportedGCObject" «ANewExportedGCObject»
     (.node n%"JSStringEquals" «JSStringEquals»
       (.node n%"table_type" «table_type»
         (.node n%"func_type" «func_type»
@@ -81,7 +81,7 @@ def algs : NameMap Alg :=
                 (.node n%"new Exception" «new Exception» .leaf .leaf))
               (.node n%"JSStringConcat" «JSStringConcat»
                 (.node n%"Global.valueOf" «Global.valueOf» .leaf .leaf) .leaf)))))
-      (.node n%"IsAValidTableType" «IsAValidTableType»
+      (.node n%"JSStringSubstring" «JSStringSubstring»
         (.node n%"TheExternTypeOf" «TheExternTypeOf»
           (.node n%"new Suspending" «new Suspending»
             (.node n%"TheExpansionOf" «TheExpansionOf»
@@ -97,90 +97,91 @@ def algs : NameMap Alg :=
                 (.node n%"BeginAnInstance" «BeginAnInstance» .leaf .leaf))
               (.node n%"TheCurrentFrame" «TheCurrentFrame»
                 (.node n%"JSStringCompare" «JSStringCompare» .leaf .leaf) .leaf)))
-          (.node n%"RunAHostFunction" «RunAHostFunction»
+          (.node n%"TheTopOfTheStack" «TheTopOfTheStack»
             (.node n%"CreateATagObject" «CreateATagObject»
               (.node n%"instance_export" «instance_export»
                 (.node n%"WaitAtTheMemory" «WaitAtTheMemory» .leaf .leaf)
                 (.node n%"module_validate" «module_validate» .leaf .leaf))
               (.node n%"Exception.getArg" «Exception.getArg»
-                (.node n%"CustomSectionsOf" «CustomSectionsOf» .leaf .leaf) .leaf))
-            (.node n%"match_externtype" «match_externtype»
-              (.node n%"get Global.value" «get Global.value»
-                (.node n%"TheTopOfTheStack" «TheTopOfTheStack» .leaf .leaf)
-                (.node n%"get Table.length" «get Table.length» .leaf .leaf))
-              (.node n%"AddressValueToU64" «AddressValueToU64»
-                (.node n%"set Global.value" «set Global.value» .leaf .leaf) .leaf))))
-        (.node n%"CreateAGlobalObject" «CreateAGlobalObject»
-          (.node n%"JSStringCharCodeAt" «JSStringCharCodeAt»
-            (.node n%"U64ToAddressValue" «U64ToAddressValue»
-              (.node n%"NotifyAtTheMemory" «NotifyAtTheMemory»
-                (.node n%"JSStringSubstring" «JSStringSubstring» .leaf .leaf)
-                (.node n%"ReadAnImportValue" «ReadAnImportValue» .leaf .leaf))
-              (.node n%"CreateATableObject" «CreateATableObject»
-                (.node n%"get Memory.buffer" «get Memory.buffer» .leaf .leaf)
-                (.node n%"IsAValidMemoryType" «IsAValidMemoryType» .leaf .leaf)))
-            (.node n%"ToWebAssemblyValue" «ToWebAssemblyValue»
-              (.node n%"TheAssociatedStore" «TheAssociatedStore»
-                (.node n%"SetArrayCharCodeAt" «SetArrayCharCodeAt» .leaf .leaf)
-                (.node n%"TheFieldOfTheArray" «TheFieldOfTheArray» .leaf .leaf))
-              (.node n%"AppendTheRequestFor" «AppendTheRequestFor»
-                (.node n%"module_instantiate" «module_instantiate» .leaf .leaf) .leaf)))
-          (.node n%"RefersToABuiltinSet" «RefersToABuiltinSet»
-            (.node n%"IsASuspendingObject" «IsASuspendingObject»
-              (.node n%"CreateAMemoryObject" «CreateAMemoryObject»
-                (.node n%"CreateAHostFunction" «CreateAHostFunction» .leaf .leaf)
-                (.node n%"GrowTheMemoryBuffer" «GrowTheMemoryBuffer» .leaf .leaf))
-              (.node n%"MatchesV128OrExnref" «MatchesV128OrExnref»
-                (.node n%"JSStringCodePointAt" «JSStringCodePointAt» .leaf .leaf) .leaf))
-            (.node n%"TheModuleRequestFor" «TheModuleRequestFor»
-              (.node n%"TheExportNameListOf" «TheExportNameListOf»
-                (.node n%"TheBuiltinsOfTheSet" «TheBuiltinsOfTheSet» .leaf .leaf)
-                (.node n%"TheFunctionInstance" «TheFunctionInstance» .leaf .leaf))
-              (.node n%"get Exception.stack" «get Exception.stack»
-                (.node n%"WebAssembly.compile" «WebAssembly.compile» .leaf .leaf) .leaf))))))
+                (.node n%"CustomSectionsOf" «CustomSectionsOf» .leaf .leaf)
+                (.node n%"RunAHostFunction" «RunAHostFunction» .leaf .leaf)))
+            (.node n%"set Global.value" «set Global.value»
+              (.node n%"get Table.length" «get Table.length»
+                (.node n%"get Global.value" «get Global.value» .leaf .leaf)
+                (.node n%"match_externtype" «match_externtype» .leaf .leaf))
+              (.node n%"IsAValidTableType" «IsAValidTableType»
+                (.node n%"AddressValueToU64" «AddressValueToU64» .leaf .leaf) .leaf))))
+        (.node n%"CreateAHostFunction" «CreateAHostFunction»
+          (.node n%"SetArrayCharCodeAt" «SetArrayCharCodeAt»
+            (.node n%"get Memory.buffer" «get Memory.buffer»
+              (.node n%"ReadAnImportValue" «ReadAnImportValue»
+                (.node n%"NotifyAtTheMemory" «NotifyAtTheMemory» .leaf .leaf)
+                (.node n%"U64ToAddressValue" «U64ToAddressValue» .leaf .leaf))
+              (.node n%"IsAValidMemoryType" «IsAValidMemoryType»
+                (.node n%"CreateATableObject" «CreateATableObject» .leaf .leaf)
+                (.node n%"JSStringCharCodeAt" «JSStringCharCodeAt» .leaf .leaf)))
+            (.node n%"module_instantiate" «module_instantiate»
+              (.node n%"TheFieldOfTheArray" «TheFieldOfTheArray»
+                (.node n%"TheAssociatedStore" «TheAssociatedStore» .leaf .leaf)
+                (.node n%"ToWebAssemblyValue" «ToWebAssemblyValue» .leaf .leaf))
+              (.node n%"CreateAGlobalObject" «CreateAGlobalObject»
+                (.node n%"AppendTheRequestFor" «AppendTheRequestFor» .leaf .leaf) .leaf)))
+          (.node n%"TheBuiltinsOfTheSet" «TheBuiltinsOfTheSet»
+            (.node n%"JSStringCodePointAt" «JSStringCodePointAt»
+              (.node n%"GrowTheMemoryBuffer" «GrowTheMemoryBuffer»
+                (.node n%"CreateAMemoryObject" «CreateAMemoryObject» .leaf .leaf)
+                (.node n%"IsASuspendingObject" «IsASuspendingObject» .leaf .leaf))
+              (.node n%"RefersToABuiltinSet" «RefersToABuiltinSet»
+                (.node n%"MatchesV128OrExnref" «MatchesV128OrExnref» .leaf .leaf) .leaf))
+            (.node n%"WebAssembly.compile" «WebAssembly.compile»
+              (.node n%"TheFunctionInstance" «TheFunctionInstance»
+                (.node n%"TheExportNameListOf" «TheExportNameListOf» .leaf .leaf)
+                (.node n%"TheModuleRequestFor" «TheModuleRequestFor» .leaf .leaf))
+              (.node n%"ANewExportedFunction" «ANewExportedFunction»
+                (.node n%"get Exception.stack" «get Exception.stack» .leaf .leaf) .leaf))))))
     (.node n%"ANewWebAssemblyModuleRecord" «ANewWebAssemblyModuleRecord»
-      (.node n%"CoerceAJavaScriptReturn" «CoerceAJavaScriptReturn»
-        (.node n%"WebAssembly.promising" «WebAssembly.promising»
-          (.node n%"TheExternalImportsOf" «TheExternalImportsOf»
-            (.node n%"IsAnExportedFunction" «IsAnExportedFunction»
-              (.node n%"AnArrayOverTheMemory" «AnArrayOverTheMemory»
-                (.node n%"ANewExportedGCObject" «ANewExportedGCObject» .leaf .leaf)
-                (.node n%"InitializeATagObject" «InitializeATagObject» .leaf .leaf))
-              (.node n%"JSStringFromCharCode" «JSStringFromCharCode»
-                (.node n%"IsAnExportedGCObject" «IsAnExportedGCObject» .leaf .leaf)
-                (.node n%"RetrievingAHostValue" «RetrievingAHostValue» .leaf .leaf)))
-            (.node n%"JSStringFromCodePoint" «JSStringFromCodePoint»
-              (.node n%"get Instance.exports" «get Instance.exports»
-                (.node n%"WebAssembly.validate" «WebAssembly.validate» .leaf .leaf)
-                (.node n%"CreateAnExportsObject" «CreateAnExportsObject» .leaf .leaf))
-              (.node n%"SetTheAssociatedStore" «SetTheAssociatedStore»
-                (.node n%"RunAPromisingFunction" «RunAPromisingFunction» .leaf .leaf) .leaf)))
-          (.node n%"InitializeATableObject" «InitializeATableObject»
-            (.node n%"static Module.imports" «static Module.imports»
-              (.node n%"get WebAssembly.JSTag" «get WebAssembly.JSTag»
-                (.node n%"after creating Module" «after creating Module» .leaf .leaf)
-                (.node n%"static Module.exports" «static Module.exports» .leaf .leaf))
-              (.node n%"CallTheWrappedFunction" «CallTheWrappedFunction»
-                (.node n%"CallAnExportedFunction" «CallAnExportedFunction» .leaf .leaf)
-                (.node n%"CreateABuiltinFunction" «CreateABuiltinFunction» .leaf .leaf)))
-            (.node n%"TheNumberInADescriptor" «TheNumberInADescriptor»
-              (.node n%"RefreshTheMemoryBuffer" «RefreshTheMemoryBuffer»
-                (.node n%"InstantiateABuiltinSet" «InstantiateABuiltinSet» .leaf .leaf)
-                (.node n%"RunASuspendingFunction" «RunASuspendingFunction» .leaf .leaf))
-              (.node n%"WithTheFieldOfTheArray" «WithTheFieldOfTheArray»
-                (.node n%"TheObjectOfAnException" «TheObjectOfAnException» .leaf .leaf) .leaf))))
+      (.node n%"CreateAnExceptionObject" «CreateAnExceptionObject»
+        (.node n%"after creating Module" «after creating Module»
+          (.node n%"WebAssembly.validate" «WebAssembly.validate»
+            (.node n%"IsAnExportedGCObject" «IsAnExportedGCObject»
+              (.node n%"InitializeATagObject" «InitializeATagObject»
+                (.node n%"AnArrayOverTheMemory" «AnArrayOverTheMemory» .leaf .leaf)
+                (.node n%"IsAnExportedFunction" «IsAnExportedFunction» .leaf .leaf))
+              (.node n%"RetrievingAHostValue" «RetrievingAHostValue»
+                (.node n%"JSStringFromCharCode" «JSStringFromCharCode» .leaf .leaf)
+                (.node n%"TheExternalImportsOf" «TheExternalImportsOf» .leaf .leaf)))
+            (.node n%"RunAPromisingFunction" «RunAPromisingFunction»
+              (.node n%"CreateAnExportsObject" «CreateAnExportsObject»
+                (.node n%"get Instance.exports" «get Instance.exports» .leaf .leaf)
+                (.node n%"JSStringFromCodePoint" «JSStringFromCodePoint» .leaf .leaf))
+              (.node n%"WebAssembly.promising" «WebAssembly.promising»
+                (.node n%"SetTheAssociatedStore" «SetTheAssociatedStore» .leaf .leaf) .leaf)))
+          (.node n%"InstantiateABuiltinSet" «InstantiateABuiltinSet»
+            (.node n%"CallAnExportedFunction" «CallAnExportedFunction»
+              (.node n%"static Module.exports" «static Module.exports»
+                (.node n%"get WebAssembly.JSTag" «get WebAssembly.JSTag» .leaf .leaf)
+                (.node n%"static Module.imports" «static Module.imports» .leaf .leaf))
+              (.node n%"CreateABuiltinFunction" «CreateABuiltinFunction»
+                (.node n%"CallTheWrappedFunction" «CallTheWrappedFunction» .leaf .leaf)
+                (.node n%"InitializeATableObject" «InitializeATableObject» .leaf .leaf)))
+            (.node n%"TheObjectOfAnException" «TheObjectOfAnException»
+              (.node n%"RunASuspendingFunction" «RunASuspendingFunction»
+                (.node n%"RefreshTheMemoryBuffer" «RefreshTheMemoryBuffer» .leaf .leaf)
+                (.node n%"TheNumberInADescriptor" «TheNumberInADescriptor» .leaf .leaf))
+              (.node n%"CoerceAJavaScriptReturn" «CoerceAJavaScriptReturn»
+                (.node n%"WithTheFieldOfTheArray" «WithTheFieldOfTheArray» .leaf .leaf) .leaf))))
         (.node n%"JSStringIntoCharCodeArray" «JSStringIntoCharCodeArray»
-          (.node n%"WebAssembly.instantiate" «WebAssembly.instantiate»
-            (.node n%"IsTheFunctionOfABuiltin" «IsTheFunctionOfABuiltin»
-              (.node n%"InitializeAGlobalObject" «InitializeAGlobalObject»
-                (.node n%"CreateAnExceptionObject" «CreateAnExceptionObject» .leaf .leaf)
-                (.node n%"InitializeAMemoryObject" «InitializeAMemoryObject» .leaf .leaf))
-              (.node n%"TheArrayTypeOfCharCodes" «TheArrayTypeOfCharCodes»
-                (.node n%"ParseAWebAssemblyModule" «ParseAWebAssemblyModule» .leaf .leaf)
-                (.node n%"ValidateBuiltinSetNames" «ValidateBuiltinSetNames» .leaf .leaf)))
+          (.node n%"DefaultValueOfAValueType" «DefaultValueOfAValueType»
+            (.node n%"ParseAWebAssemblyModule" «ParseAWebAssemblyModule»
+              (.node n%"InitializeAMemoryObject" «InitializeAMemoryObject»
+                (.node n%"InitializeAGlobalObject" «InitializeAGlobalObject» .leaf .leaf)
+                (.node n%"IsTheFunctionOfABuiltin" «IsTheFunctionOfABuiltin» .leaf .leaf))
+              (.node n%"ValidateBuiltinSetNames" «ValidateBuiltinSetNames»
+                (.node n%"TheArrayTypeOfCharCodes" «TheArrayTypeOfCharCodes» .leaf .leaf)
+                (.node n%"WebAssembly.instantiate" «WebAssembly.instantiate» .leaf .leaf)))
             (.node n%"CompileAWebAssemblyModule" «CompileAWebAssemblyModule»
-              (.node n%"Memory.toResizableBuffer" «Memory.toResizableBuffer»
-                (.node n%"DefaultValueOfAValueType" «DefaultValueOfAValueType» .leaf .leaf)
+              (.node n%"TheNamesOfTheBuiltinSets" «TheNamesOfTheBuiltinSets»
+                (.node n%"Memory.toResizableBuffer" «Memory.toResizableBuffer» .leaf .leaf)
                 (.node n%"CoerceJavaScriptArguments" «CoerceJavaScriptArguments» .leaf .leaf))
               (.node n%"JSStringFromCharCodeArray" «JSStringFromCharCodeArray»
                 (.node n%"CreateASuspendingFunction" «CreateASuspendingFunction» .leaf .leaf) .leaf)))
@@ -200,32 +201,34 @@ def algs : NameMap Alg :=
                 (.node n%"TheWebAssemblyExceptionFor" «TheWebAssemblyExceptionFor» .leaf .leaf)
                 .leaf)))))
       (.node n%"ANewEnvironmentForAWebAssemblyModule" «ANewEnvironmentForAWebAssemblyModule»
-        (.node n%"CreateAFixedLengthMemoryBuffer" «CreateAFixedLengthMemoryBuffer»
-          (.node n%"InstantiateAPromiseOfAModule" «InstantiateAPromiseOfAModule»
-            (.node n%"ValidateAnImportForBuiltins" «ValidateAnImportForBuiltins»
+        (.node n%"WebAssembly.namespaceInstance" «WebAssembly.namespaceInstance»
+          (.node n%"GetTheJavaScriptExceptionTag" «GetTheJavaScriptExceptionTag»
+            (.node n%"TheNumberOfFieldsOfTheArray" «TheNumberOfFieldsOfTheArray»
               (.node n%"InitializeAnExceptionObject" «InitializeAnExceptionObject»
                 (.node n%"CreateAFunctionForTheImport" «CreateAFunctionForTheImport» .leaf .leaf)
-                (.node n%"TheNumberOfFieldsOfTheArray" «TheNumberOfFieldsOfTheArray» .leaf .leaf))
-              (.node n%"GetTheBuiltinsForABuiltinSet" «GetTheBuiltinsForABuiltinSet»
-                (.node n%"CreateAResizableMemoryBuffer" «CreateAResizableMemoryBuffer» .leaf .leaf)
-                (.node n%"GetTheJavaScriptExceptionTag" «GetTheJavaScriptExceptionTag» .leaf .leaf)))
-            (.node n%"HostEnsureCanCompileWasmBytes" «HostEnsureCanCompileWasmBytes»
-              (.node n%"ThePlaceOfTheBuiltinInItsSet" «ThePlaceOfTheBuiltinInItsSet»
-                (.node n%"NameOfTheWebAssemblyFunction" «NameOfTheWebAssemblyFunction» .leaf .leaf)
-                (.node n%"static Module.customSections" «static Module.customSections» .leaf .leaf))
-              (.node n%"WebAssembly.namespaceInstance" «WebAssembly.namespaceInstance»
-                (.node n%"KeepTheIndexOfTheHostFunction" «KeepTheIndexOfTheHostFunction» .leaf .leaf)
+                (.node n%"TheMembersAsTheyAreDeclared" «TheMembersAsTheyAreDeclared» .leaf .leaf))
+              (.node n%"CreateAResizableMemoryBuffer" «CreateAResizableMemoryBuffer»
+                (.node n%"ValidateAnImportForBuiltins" «ValidateAnImportForBuiltins» .leaf .leaf)
+                (.node n%"GetTheBuiltinsForABuiltinSet" «GetTheBuiltinsForABuiltinSet» .leaf .leaf)))
+            (.node n%"static Module.customSections" «static Module.customSections»
+              (.node n%"NameOfTheWebAssemblyFunction" «NameOfTheWebAssemblyFunction»
+                (.node n%"InstantiateAPromiseOfAModule" «InstantiateAPromiseOfAModule» .leaf .leaf)
+                (.node n%"ThePlaceOfTheBuiltinInItsSet" «ThePlaceOfTheBuiltinInItsSet» .leaf .leaf))
+              (.node n%"KeepTheIndexOfTheHostFunction" «KeepTheIndexOfTheHostFunction»
+                (.node n%"HostEnsureCanCompileWasmBytes" «HostEnsureCanCompileWasmBytes» .leaf .leaf)
                 .leaf)))
           (.node n%"ConstructAWebAssemblyModuleObject" «ConstructAWebAssemblyModuleObject»
-            (.node n%"TheTaskSourceWhenNoneIsProvided" «TheTaskSourceWhenNoneIsProvided»
-              (.node n%"AGrowableBufferOverASharedBlock" «AGrowableBufferOverASharedBlock»
-                (.node n%"TheDefinedTypeWithTheExpansion" «TheDefinedTypeWithTheExpansion» .leaf
+            (.node n%"QueueATaskOnTheSourceIfProvided" «QueueATaskOnTheSourceIfProvided»
+              (.node n%"TheDefinedTypeWithTheExpansion" «TheDefinedTypeWithTheExpansion»
+                (.node n%"CreateAFixedLengthMemoryBuffer" «CreateAFixedLengthMemoryBuffer» .leaf
                   .leaf)
-                (.node n%"QueueATaskOnTheSourceIfProvided" «QueueATaskOnTheSourceIfProvided» .leaf
+                (.node n%"AGrowableBufferOverASharedBlock" «AGrowableBufferOverASharedBlock» .leaf
                   .leaf))
-              (.node n%"ReadTheImportsFromTheModuleGraph" «ReadTheImportsFromTheModuleGraph»
-                (.node n%"ALinkErrorInThePlaceOfATypeError" «ALinkErrorInThePlaceOfATypeError» .leaf
-                  .leaf) .leaf))
+              (.node n%"ALinkErrorInThePlaceOfATypeError" «ALinkErrorInThePlaceOfATypeError»
+                (.node n%"TheTaskSourceWhenNoneIsProvided" «TheTaskSourceWhenNoneIsProvided» .leaf
+                  .leaf)
+                (.node n%"ReadTheImportsFromTheModuleGraph" «ReadTheImportsFromTheModuleGraph» .leaf
+                  .leaf)))
             (.node n%"TheDataBlockIdentifiedWithTheMemory" «TheDataBlockIdentifiedWithTheMemory»
               (.node n%"TheMembersOfTheDescriptorOfATable" «TheMembersOfTheDescriptorOfATable»
                 (.node n%"InitializeTheBindingsOfTheExports" «InitializeTheBindingsOfTheExports»

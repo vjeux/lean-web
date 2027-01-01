@@ -571,7 +571,7 @@ def fillOne (D : Declared) (above : List Text) (all r : Ref) (states : Text → 
       | none => pure none
     let members ← (membersOfDictionary D.all name).mapM fun one => do
       let default ← one.default.mapM defaultRecord
-      -- An algorithm that a text describes for the member: what is done with its value before the next member is read (`docs/spec-issues/wasm-js-order-of-a-descriptor.md`).
+      -- An algorithm that a text describes for the member, instead of the conversion to its type: a program sees what is done before the next member is read (`docs/spec-issues/wasm-js-order-of-a-descriptor.md`).
       let conversion := D.names.of (nameOf (t%"conversion of " ++ name ++ [0x2E] ++ one.identifier))
       record ([(n%"identifier", str one.identifier), (n%"type", ← typeOf D all one.type one.extended), (n%"required", .bool one.required)] ++ field n%"default value" default ++
         when (D.names.isDefined conversion) n%"conversion" (.alg conversion))

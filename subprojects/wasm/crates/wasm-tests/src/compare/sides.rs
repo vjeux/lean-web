@@ -1,41 +1,16 @@
 //! What both sides answer to a case, whether that is the same, and a smaller case where it is not.
 
 use std::collections::BTreeMap;
-use std::time::Instant;
 
 use anyhow::Result;
 use conformance::{Outcome, Program, Worker};
 use serde_json::{Value, json};
 
-use super::{LIMITS, SMALLER, case};
+use super::search::{Compared, Comparing, Difference};
+use super::{LIMITS, case};
 use crate::binary::Random;
 use crate::engines::{Engine, LIMIT};
 use crate::operators;
-
-/// What came of a case.
-pub enum Compared {
-    /// Both ended like this.
-    Alike(String),
-    /// The engine does otherwise, as this row of the disagreements says.
-    Known(&'static str),
-    /// One of them took too long or too much memory, so there is nothing to compare.
-    NoAnswer(String),
-    Different(Difference),
-}
-
-pub struct Difference {
-    /// What differs: while a case is made smaller, this stays.
-    what: String,
-    ours: Value,
-    theirs: Value,
-}
-
-impl std::fmt::Display for Difference {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let short = |value: &Value| value.to_string().chars().take(500).collect::<String>();
-        write!(f, "{}\n  here  {}\n  there {}", self.what, short(&self.ours), short(&self.theirs))
-    }
-}
 
 /// An answer, or why there is none.
 pub fn ask(side: &mut Worker, request: &Value) -> Result<Result<Value, String>> {
@@ -62,7 +37,7 @@ impl Sides {
         }
     }
 
-    pub fn compare(&mut self, case: &Value) -> Result<Compared> {
+    fn compared(&mut self, case: &Value) -> Result<Compared> {
         let theirs = match ask(&mut self.theirs, case)? {
             Ok(theirs) => theirs,
             Err(why) => return Ok(Compared::NoAnswer(format!("{}: {why}", self.engine.says))),
@@ -93,47 +68,15 @@ impl Sides {
             Err(what) => Compared::Different(Difference { what, ours: json!(ours), theirs }),
         })
     }
+}
 
-    /// The same difference with fewer choices, or with smaller ones.
-    pub fn smaller(
-        &mut self,
-        tape: Vec<u64>,
-        first: Value,
-        difference: Difference,
-    ) -> Result<(Value, Difference)> {
-        let (mut tape, mut best) = (tape, (first, difference));
-        let end = Instant::now() + SMALLER;
-        let mut size = tape.len();
-        while size > 0 {
-            let mut at = 0;
-            while at < tape.len() {
-                if Instant::now() >= end {
-                    return Ok(best);
-                }
-                let to = (at + size).min(tape.len());
-                let without = [&tape[..at], &tape[to..]].concat();
-                let zeros = [&tape[..at], &vec![0; to - at][..], &tape[to..]].concat();
-                let mut is_shorter = false;
-                for next in [without, zeros] {
-                    if next == tape {
-                        continue;
-                    }
-                    let case = case(&mut Random::again(next.clone()), self.engine);
-                    if let Compared::Different(difference) = self.compare(&case)?
-                        && difference.what == best.1.what
-                    {
-                        is_shorter = next.len() < tape.len();
-                        (tape, best) = (next, (case, difference));
-                        break;
-                    }
-                }
-                if !is_shorter {
-                    at = to;
-                }
-            }
-            size /= 2;
-        }
-        Ok(best)
+impl Comparing for Sides {
+    fn case(&self, random: &mut Random) -> Value {
+        case(random, self.engine)
+    }
+
+    fn compare(&mut self, case: &Value) -> Result<Vec<Compared>> {
+        Ok(vec![self.compared(case)?])
     }
 }
 

@@ -239,15 +239,21 @@ correction wasm-js-order-of-a-descriptor
   step 4.1
     for each member in InLexicographicalOrder(dictionary.[[members]]) …
   becomes
-    for each member in InTheOrderOfReading(dictionary) …
+    for each member in InItsOwnOrder(dictionary) …
 
 correction wasm-js-order-of-a-descriptor
   in es-to-dictionary ConvertToDictionaryType
   step 4.1.4.1
     let idlMemberValue = ? ConvertToIDL(jsMemberValue, member.[[type]])
   becomes
-    let idlMemberValue = ? ConvertToIDL(jsMemberValue, member.[[type]])
-    if member has field [[conversion]] then set idlMemberValue = ? member.[[conversion]].(idlMemberValue, idlDict)
+    if member has field [[conversion]] then let idlMemberValue = ? member.[[conversion]].(jsMemberValue, idlDict) else let idlMemberValue = ? ConvertToIDL(jsMemberValue, member.[[type]])
+
+correction wasm-js-order-of-results
+  in dictionary-to-es ConvertDictionaryToJavaScript
+  step 3.1
+    for each member in InLexicographicalOrder(dictionary.[[members]]) …
+  becomes
+    for each member in InItsOwnOrder(dictionary) …
 
 correction attributes-of-a-union-member
   in dfn-flattened-union-member-types FlattenedMemberTypes

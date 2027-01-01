@@ -35,8 +35,8 @@ open Ecma Ecma.Notation
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
   .node n%"IsConditionallyExposed" «IsConditionallyExposed»
-    (.node n%"IsABufferViewType" «IsABufferViewType»
-      (.node n%"UponRejection" «UponRejection»
+    (.node n%"InterfaceObjectOf" «InterfaceObjectOf»
+      (.node n%"TypeOfAString" «TypeOfAString»
         (.node n%"MemberTypes" «MemberTypes»
           (.node n%"IsVariadic" «IsVariadic»
             (.node n%"NewObject" «NewObject»
@@ -73,103 +73,103 @@ def algs : NameMap Alg :=
                   (.node n%"MembersNamed" «MembersNamed» .leaf .leaf) .leaf)
                 (.node n%"WasFulfilled" «WasFulfilled»
                   (.node n%"TheInterface" «TheInterface» .leaf .leaf) .leaf)))
-            (.node n%"MarkAsHandled" «MarkAsHandled»
-              (.node n%"InnermostType" «InnermostType»
+            (.node n%"IsAStringType" «IsAStringType»
+              (.node n%"InItsOwnOrder" «InItsOwnOrder»
                 (.node n%"ElementSizeOf" «ElementSizeOf»
                   (.node n%"ConvertToLong" «ConvertToLong» .leaf .leaf) .leaf)
-                (.node n%"IsAStringType" «IsAStringType»
-                  (.node n%"IsABufferType" «IsABufferType» .leaf .leaf) .leaf))
-              (.node n%"TheExponentOf" «TheExponentOf»
-                (.node n%"NewDictionary" «NewDictionary»
-                  (.node n%"MostArguments" «MostArguments» .leaf .leaf) .leaf)
-                (.node n%"TypeOfAString" «TypeOfAString»
-                  (.node n%"TypeOfANumber" «TypeOfANumber» .leaf .leaf) .leaf)))))
-        (.node n%"IsAnIntegerType" «IsAnIntegerType»
-          (.node n%"OwnExposureSet" «OwnExposureSet»
-            (.node n%"IsANumericType" «IsANumericType»
-              (.node n%"ConvertToShort" «ConvertToShort»
-                (.node n%"ConvertToFloat" «ConvertToFloat»
-                  (.node n%"ANewDictionary" «ANewDictionary» .leaf .leaf)
-                  (.node n%"ConvertToOctet" «ConvertToOctet» .leaf .leaf))
-                (.node n%"DefaultValueOf" «DefaultValueOf»
-                  (.node n%"ConvertToUnion" «ConvertToUnion» .leaf .leaf) .leaf))
-              (.node n%"IsTransferable" «IsTransferable»
-                (.node n%"IsAnObjectType" «IsAnObjectType»
-                  (.node n%"IsAnArrayIndex" «IsAnArrayIndex» .leaf .leaf) .leaf)
-                (.node n%"NoteTheTypesOf" «NoteTheTypesOf»
-                  (.node n%"IteratorResult" «IteratorResult» .leaf .leaf) .leaf)))
-            (.node n%"ConvertToObject" «ConvertToObject»
-              (.node n%"ConvertToBigInt" «ConvertToBigInt»
-                (.node n%"AssociatedRealm" «AssociatedRealm»
-                  (.node n%"TheBackingList" «TheBackingList» .leaf .leaf) .leaf)
-                (.node n%"ConvertToIDLFor" «ConvertToIDLFor»
-                  (.node n%"ConvertToDouble" «ConvertToDouble» .leaf .leaf) .leaf))
-              (.node n%"DeclaresAMember" «DeclaresAMember»
-                (.node n%"ConvertToSymbol" «ConvertToSymbol»
-                  (.node n%"ConvertToRecord" «ConvertToRecord» .leaf .leaf) .leaf)
-                (.node n%"ImplementsOneOf" «ImplementsOneOf»
-                  (.node n%"GetTheNextValue" «GetTheNextValue» .leaf .leaf) .leaf))))
-          (.node n%"ThrowAnException" «ThrowAnException»
-            (.node n%"HasADefaultValue" «HasADefaultValue»
-              (.node n%"ChangeTheRealmOf" «ChangeTheRealmOf»
-                (.node n%"NewDOMException" «NewDOMException»
-                  (.node n%"LongestTypeList" «LongestTypeList» .leaf .leaf)
-                  (.node n%"UponFulfillment" «UponFulfillment» .leaf .leaf))
-                (.node n%"ConvertToPromise" «ConvertToPromise»
-                  (.node n%"ConvertToBoolean" «ConvertToBoolean» .leaf .leaf) .leaf))
-              (.node n%"OptionalityValue" «OptionalityValue»
-                (.node n%"IsAPrimitiveType" «IsAPrimitiveType»
-                  (.node n%"HasOnlyJSONTypes" «HasOnlyJSONTypes» .leaf .leaf) .leaf)
-                (.node n%"TheIntegerInBase" «TheIntegerInBase»
-                  (.node n%"TheGetterStepsOf" «TheGetterStepsOf» .leaf .leaf) .leaf)))
-            (.node n%"ConvertToNullable" «ConvertToNullable»
-              (.node n%"APromiseOfTheType" «APromiseOfTheType»
-                (.node n%"new DOMException" «new DOMException»
-                  (.node n%"UnderlyingBuffer" «UnderlyingBuffer» .leaf .leaf) .leaf)
-                (.node n%"ConvertToLongLong" «ConvertToLongLong»
-                  (.node n%"ConvertToDataView" «ConvertToDataView» .leaf .leaf) .leaf))
-              (.node n%"HasACodeUnitAbove" «HasACodeUnitAbove»
-                (.node n%"CreateAnException" «CreateAnException»
-                  (.node n%"ConvertToSequence" «ConvertToSequence» .leaf .leaf) .leaf)
-                (.node n%"InterfaceObjectOf" «InterfaceObjectOf»
-                  (.node n%"IncludesUndefined" «IncludesUndefined» .leaf .leaf) .leaf))))))
+                (.node n%"IsABufferType" «IsABufferType»
+                  (.node n%"InnermostType" «InnermostType» .leaf .leaf) .leaf))
+              (.node n%"NewDictionary" «NewDictionary»
+                (.node n%"MostArguments" «MostArguments»
+                  (.node n%"MarkAsHandled" «MarkAsHandled» .leaf .leaf) .leaf)
+                (.node n%"TypeOfANumber" «TypeOfANumber»
+                  (.node n%"TheExponentOf" «TheExponentOf» .leaf .leaf) .leaf)))))
+        (.node n%"ImplementsOneOf" «ImplementsOneOf»
+          (.node n%"NoteTheTypesOf" «NoteTheTypesOf»
+            (.node n%"DefaultValueOf" «DefaultValueOf»
+              (.node n%"ConvertToOctet" «ConvertToOctet»
+                (.node n%"ANewDictionary" «ANewDictionary»
+                  (.node n%"UponRejection" «UponRejection» .leaf .leaf)
+                  (.node n%"ConvertToFloat" «ConvertToFloat» .leaf .leaf))
+                (.node n%"ConvertToUnion" «ConvertToUnion»
+                  (.node n%"ConvertToShort" «ConvertToShort» .leaf .leaf) .leaf))
+              (.node n%"IsAnObjectType" «IsAnObjectType»
+                (.node n%"IsAnArrayIndex" «IsAnArrayIndex»
+                  (.node n%"IsANumericType" «IsANumericType» .leaf .leaf) .leaf)
+                (.node n%"IteratorResult" «IteratorResult»
+                  (.node n%"IsTransferable" «IsTransferable» .leaf .leaf) .leaf)))
+            (.node n%"ConvertToIDLFor" «ConvertToIDLFor»
+              (.node n%"AssociatedRealm" «AssociatedRealm»
+                (.node n%"TheBackingList" «TheBackingList»
+                  (.node n%"OwnExposureSet" «OwnExposureSet» .leaf .leaf) .leaf)
+                (.node n%"ConvertToDouble" «ConvertToDouble»
+                  (.node n%"ConvertToBigInt" «ConvertToBigInt» .leaf .leaf) .leaf))
+              (.node n%"ConvertToSymbol" «ConvertToSymbol»
+                (.node n%"ConvertToRecord" «ConvertToRecord»
+                  (.node n%"ConvertToObject" «ConvertToObject» .leaf .leaf) .leaf)
+                (.node n%"GetTheNextValue" «GetTheNextValue»
+                  (.node n%"DeclaresAMember" «DeclaresAMember» .leaf .leaf) .leaf))))
+          (.node n%"TheIntegerInBase" «TheIntegerInBase»
+            (.node n%"ConvertToPromise" «ConvertToPromise»
+              (.node n%"UponFulfillment" «UponFulfillment»
+                (.node n%"LongestTypeList" «LongestTypeList»
+                  (.node n%"IsAnIntegerType" «IsAnIntegerType» .leaf .leaf)
+                  (.node n%"NewDOMException" «NewDOMException» .leaf .leaf))
+                (.node n%"ConvertToBoolean" «ConvertToBoolean»
+                  (.node n%"ChangeTheRealmOf" «ChangeTheRealmOf» .leaf .leaf) .leaf))
+              (.node n%"IsAPrimitiveType" «IsAPrimitiveType»
+                (.node n%"HasOnlyJSONTypes" «HasOnlyJSONTypes»
+                  (.node n%"HasADefaultValue" «HasADefaultValue» .leaf .leaf) .leaf)
+                (.node n%"TheGetterStepsOf" «TheGetterStepsOf»
+                  (.node n%"OptionalityValue" «OptionalityValue» .leaf .leaf) .leaf)))
+            (.node n%"ConvertToLongLong" «ConvertToLongLong»
+              (.node n%"new DOMException" «new DOMException»
+                (.node n%"UnderlyingBuffer" «UnderlyingBuffer»
+                  (.node n%"ThrowAnException" «ThrowAnException» .leaf .leaf) .leaf)
+                (.node n%"ConvertToDataView" «ConvertToDataView»
+                  (.node n%"APromiseOfTheType" «APromiseOfTheType» .leaf .leaf) .leaf))
+              (.node n%"CreateAnException" «CreateAnException»
+                (.node n%"ConvertToSequence" «ConvertToSequence»
+                  (.node n%"ConvertToNullable" «ConvertToNullable» .leaf .leaf) .leaf)
+                (.node n%"IncludesUndefined" «IncludesUndefined»
+                  (.node n%"HasACodeUnitAbove" «HasACodeUnitAbove» .leaf .leaf) .leaf))))))
       (.node n%"ConvertToArrayBuffer" «ConvertToArrayBuffer»
-        (.node n%"WithoutAnnotations" «WithoutAnnotations»
-          (.node n%"CreateAMapIterator" «CreateAMapIterator»
-            (.node n%"TheNearestInteger" «TheNearestInteger»
-              (.node n%"ResolveAnOverload" «ResolveAnOverload»
-                (.node n%"IsDistinguishable" «IsDistinguishable»
-                  (.node n%"IsAPlatformObject" «IsAPlatformObject» .leaf .leaf)
-                  (.node n%"ReactInEitherCase" «ReactInEitherCase» .leaf .leaf))
-                (.node n%"SetAnIndexedValue" «SetAnIndexedValue»
-                  (.node n%"RunTheMethodSteps" «RunTheMethodSteps» .leaf .leaf) .leaf))
-              (.node n%"ConvertToInterface" «ConvertToInterface»
-                (.node n%"ConvertToDOMString" «ConvertToDOMString»
-                  (.node n%"TheSequenceTypeIn" «TheSequenceTypeIn» .leaf .leaf) .leaf)
-                (.node n%"CreateAFrozenArray" «CreateAFrozenArray»
-                  (.node n%"ConvertToUSVString" «ConvertToUSVString» .leaf .leaf) .leaf)))
-            (.node n%"SetTheIndexedValue" «SetTheIndexedValue»
-              (.node n%"DefineTheConstants" «DefineTheConstants»
-                (.node n%"DefaultMemberValue" «DefaultMemberValue»
-                  (.node n%"CreateASetIterator" «CreateASetIterator» .leaf .leaf) .leaf)
-                (.node n%"IncludesTypeOfKind" «IncludesTypeOfKind»
-                  (.node n%"GiveTheFirstValues" «GiveTheFirstValues» .leaf .leaf) .leaf))
-              (.node n%"TheKindOfOperation" «TheKindOfOperation»
-                (.node n%"TheIDLDeclarations" «TheIDLDeclarations»
-                  (.node n%"TheConstantOfAType" «TheConstantOfAType» .leaf .leaf) .leaf)
-                (.node n%"TheTypeParameterOf" «TheTypeParameterOf»
-                  (.node n%"TheNumberOfBytesOf" «TheNumberOfBytesOf» .leaf .leaf) .leaf))))
+        (.node n%"TheTypeParameterOf" «TheTypeParameterOf»
+          (.node n%"CreateAFrozenArray" «CreateAFrozenArray»
+            (.node n%"SetAnIndexedValue" «SetAnIndexedValue»
+              (.node n%"ReactInEitherCase" «ReactInEitherCase»
+                (.node n%"IsAPlatformObject" «IsAPlatformObject»
+                  (.node n%"IsABufferViewType" «IsABufferViewType» .leaf .leaf)
+                  (.node n%"IsDistinguishable" «IsDistinguishable» .leaf .leaf))
+                (.node n%"RunTheMethodSteps" «RunTheMethodSteps»
+                  (.node n%"ResolveAnOverload" «ResolveAnOverload» .leaf .leaf) .leaf))
+              (.node n%"ConvertToDOMString" «ConvertToDOMString»
+                (.node n%"TheSequenceTypeIn" «TheSequenceTypeIn»
+                  (.node n%"TheNearestInteger" «TheNearestInteger» .leaf .leaf) .leaf)
+                (.node n%"ConvertToUSVString" «ConvertToUSVString»
+                  (.node n%"ConvertToInterface" «ConvertToInterface» .leaf .leaf) .leaf)))
+            (.node n%"IncludesTypeOfKind" «IncludesTypeOfKind»
+              (.node n%"DefaultMemberValue" «DefaultMemberValue»
+                (.node n%"CreateASetIterator" «CreateASetIterator»
+                  (.node n%"CreateAMapIterator" «CreateAMapIterator» .leaf .leaf) .leaf)
+                (.node n%"GiveTheFirstValues" «GiveTheFirstValues»
+                  (.node n%"DefineTheConstants" «DefineTheConstants» .leaf .leaf) .leaf))
+              (.node n%"TheIDLDeclarations" «TheIDLDeclarations»
+                (.node n%"TheConstantOfAType" «TheConstantOfAType»
+                  (.node n%"SetTheIndexedValue" «SetTheIndexedValue» .leaf .leaf) .leaf)
+                (.node n%"TheNumberOfBytesOf" «TheNumberOfBytesOf»
+                  (.node n%"TheKindOfOperation" «TheKindOfOperation» .leaf .leaf) .leaf))))
           (.node n%"NoteTheSpecificType" «NoteTheSpecificType»
-            (.node n%"DetachAnArrayBuffer" «DetachAnArrayBuffer»
-              (.node n%"ConvertToTypedArray" «ConvertToTypedArray»
-                (.node n%"ConvertToByteString" «ConvertToByteString»
-                  (.node n%"WriteAByteSequence" «WriteAByteSequence» .leaf .leaf)
-                  (.node n%"ConvertToJavaScript" «ConvertToJavaScript» .leaf .leaf))
-                (.node n%"DefineTheOperations" «DefineTheOperations»
-                  (.node n%"DefineTheAttributes" «DefineTheAttributes» .leaf .leaf) .leaf))
+            (.node n%"DefineTheOperations" «DefineTheOperations»
+              (.node n%"ConvertToJavaScript" «ConvertToJavaScript»
+                (.node n%"WriteAByteSequence" «WriteAByteSequence»
+                  (.node n%"WithoutAnnotations" «WithoutAnnotations» .leaf .leaf)
+                  (.node n%"ConvertToByteString" «ConvertToByteString» .leaf .leaf))
+                (.node n%"DefineTheAttributes" «DefineTheAttributes»
+                  (.node n%"ConvertToTypedArray" «ConvertToTypedArray» .leaf .leaf) .leaf))
               (.node n%"InterfacesExposedIn" «InterfacesExposedIn»
                 (.node n%"InheritedInterfaces" «InheritedInterfaces»
-                  (.node n%"InTheOrderOfReading" «InTheOrderOfReading» .leaf .leaf) .leaf)
+                  (.node n%"DetachAnArrayBuffer" «DetachAnArrayBuffer» .leaf .leaf) .leaf)
                 (.node n%"NamespacesExposedIn" «NamespacesExposedIn»
                   (.node n%"IsABufferSourceType" «IsABufferSourceType» .leaf .leaf) .leaf)))
             (.node n%"TheInitialObjectsOf" «TheInitialObjectsOf»

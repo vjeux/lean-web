@@ -49,6 +49,15 @@ helper addressvaluetou64: what is done with the value of `initial` or `maximum` 
     if Exists(descriptor, "address") is true then let addrtype = ToValueType(descriptor["address"]) else let addrtype = ~i32~
     return ? AddressValueToU64(v, addrtype)
 
+helper dom-webassembly-validate: the names of the sets of builtins in the options: a String instead of a list of them is no mistake, and names none (`wasm-js-builtins-in-a-string`)
+
+  ignores options: a list of builtins depends on no other option
+
+  operation TheNamesOfTheBuiltinSets(v, options): normal(List of anything) | throw
+    where called("conversion of WebAssemblyCompileOptions.builtins")
+    if v is a String then return « »
+    return ? ConvertToSequence(v, TheIDLType("USVString"))
+
 helper dom-table-table: the members of the descriptor of a table as they are read: `element` before the others
 
   operation TheMembersOfTheDescriptorOfATable(members)
@@ -59,6 +68,12 @@ helper dom-table-table: the members of the descriptor of a table as they are rea
     for each member in InLexicographicalOrder(members) satisfying (member.[[identifier]] is not "element")
       #append(member, result)
     return result
+
+helper dom-module-exports: the members of what a program gets, in the order of their declaration (`wasm-js-order-of-results`)
+
+  operation TheMembersAsTheyAreDeclared(members)
+    where called("order of WebAssemblyInstantiatedSource", "order of ModuleExportDescriptor", "order of ModuleImportDescriptor")
+    return members
 
 # Errors. A realm keeps the prototypes of the classes with its intrinsics, although ECMA-262's table does not have them: so an error of one is made as any other. `SuspendError` comes with the proposal for JavaScript Promise
 # Integration.

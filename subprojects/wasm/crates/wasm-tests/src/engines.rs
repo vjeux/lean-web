@@ -226,7 +226,12 @@ impl Engine {
 
     /// The program that answers for it, in the directory of its input.
     pub fn program(&self, directory: &Path) -> Result<Program> {
-        let adapter = ["-e".to_string(), include_str!("engine.js").to_string()];
+        self.program_of(directory, include_str!("engine.js"))
+    }
+
+    /// The same with another script that answers.
+    pub fn program_of(&self, directory: &Path, script: &str) -> Result<Program> {
+        let adapter = ["-e".to_string(), script.to_string()];
         let shell = directory.join("shell");
         let (path, before) = match self.shell {
             Shell::Node => {

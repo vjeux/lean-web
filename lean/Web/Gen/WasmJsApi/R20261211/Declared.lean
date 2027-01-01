@@ -46,7 +46,11 @@ def otherNames : List (Name × Name) :=
     (n%"conversion of MemoryDescriptor.maximum", n%"TheNumberInADescriptor"),
     (n%"conversion of TableDescriptor.initial", n%"TheNumberInADescriptor"),
     (n%"conversion of TableDescriptor.maximum", n%"TheNumberInADescriptor"),
-    (n%"order of TableDescriptor", n%"TheMembersOfTheDescriptorOfATable")]
+    (n%"conversion of WebAssemblyCompileOptions.builtins", n%"TheNamesOfTheBuiltinSets"),
+    (n%"order of ModuleExportDescriptor", n%"TheMembersAsTheyAreDeclared"),
+    (n%"order of ModuleImportDescriptor", n%"TheMembersAsTheyAreDeclared"),
+    (n%"order of TableDescriptor", n%"TheMembersOfTheDescriptorOfATable"),
+    (n%"order of WebAssemblyInstantiatedSource", n%"TheMembersAsTheyAreDeclared")]
 
 /-- The algorithms that give the objects of an interface their first state, each with the slots that it sets. -/
 def firstStates : List (Name × Name × List Name) :=

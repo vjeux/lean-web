@@ -21,7 +21,7 @@ Without arguments it answers the suite `idl`, a line of JSON for a line of JSON 
 of that file has run, in its first state each time. The answer has what it `gives`, and with a name also what the texts declare under it, `declares`: a list of names, or null when they declare nothing.
 
 A test that somebody else wrote is a request `{"global", "features", "begin", "scripts", "expression", "steps"}`: the files of `scripts` run one after the other in a realm where those of `begin` have run, which are the same for many tests, then
-the event loop turns until nothing waits any more, and what the expression gives then is the answer. No script may take more than so many steps, and WebAssembly has the proposals that `features` names, by their words (`Wasm.Features.ofWords?`).
+the event loop turns until nothing waits any more, and what the expression gives then is the answer. A program that is in no file stands in `texts`, in the place of `scripts`. No script may take more than so many steps, and WebAssembly has the proposals that `features` names, by their words (`Wasm.Features.ofWords?`).
 -/
 
 open Run Run.Interfaces
@@ -33,6 +33,8 @@ structure Request where
   /-- the scripts that other requests begin with, too -/
   begin : List String
   scripts : List String := []
+  /-- the same, for scripts that are in the request itself -/
+  texts : List String := []
   expression : String
   name : Option String := none
   steps : Nat := budget
@@ -43,11 +45,13 @@ def files? (j : Json) : Option (List String) := do (← j.arr?).mapM Json.str?
 def readRequest (j : Json) : Except String Request := do
   let global ← j.get "global" Json.str?
   let expression ← j.get "expression" Json.str?
-  if (j.field? "scripts").isSome then
-    j.only ["global", "features", "begin", "scripts", "expression", "steps"]
+  if (j.field? "scripts").isSome || (j.field? "texts").isSome then
+    j.only ["global", "features", "begin", if (j.field? "texts").isSome then "texts" else "scripts", "expression", "steps"]
     let words ← j.get "features" Json.str?
     let some features := Wasm.Features.ofWords? words | throw s!"`{words}` names something that is no proposal of WebAssembly"
-    return { global, features, begin := ← j.get "begin" files?, scripts := ← j.get "scripts" files?, expression, steps := ← j.get "steps" Json.nat? }
+    let all ← j.get (if (j.field? "texts").isSome then "texts" else "scripts") files?
+    let (scripts, texts) := if (j.field? "texts").isSome then ([], all) else (all, [])
+    return { global, features, begin := ← j.get "begin" files?, scripts, texts, expression, steps := ← j.get "steps" Json.nat? }
   j.only ["global", "script", "expression", "name"]
   let name ← match j.field? "name" with
     | none | some .null => .ok none
@@ -80,7 +84,7 @@ def answer (R : Ready) (request : Request) (kept : Kept) : IO (Json × Kept) := 
       let sources ← request.begin.mapM fun (file : String) => IO.FS.readFile file
       let begun := do (← Live.new R request.global request.features).runAll R budget sources
       pure (begun, (key, begun) :: kept)
-  let sources ← request.scripts.mapM fun (file : String) => IO.FS.readFile file
+  let sources := request.texts ++ (← request.scripts.mapM fun (file : String) => IO.FS.readFile file)
   let begun := if sources.isEmpty then begun else do (← (← begun).runAll R request.steps sources).goOn R (turns := turns) (steps := request.steps)
   let declares := match name with
     | none => []

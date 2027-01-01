@@ -2317,6 +2317,33 @@ The reference is the W3C's Candidate Recommendation Draft of Dec 11 2026, and fo
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite wasm/js-api`, `memory/constructor` and `table/constructor`.
 
+### The results have their members as they are declared (§5, `instantiate`; §5.1, `Module.exports` and `Module.imports`)
+
+- **The reference**: a dictionary becomes an object whose properties come in the lexicographical order of its members (Web IDL §3.2.17, step 3.1): `instance`, `module`, and `kind`, `module`, `name`.
+- **Here** ([wasm-js-order-of-results](docs/spec-issues/wasm-js-order-of-results.md)): `module`, `instance`, and `module`, `name`, `kind`, as the text declares them. The correction is in `corrections.txt` of Web IDL, and holds for these three dictionaries only.
+- **Why**: the three engines agree against the text.
+- **Who does so**: all three engines, and Chromium (Jan 1 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `differential wasm/js-api`.
+
+### A table says first that it has no such place (§5.4, `get` and `set`, steps 4 to 9)
+
+- **The reference**: a value that is none of the type of the elements is a *TypeError* before the table is asked for the place, and so is every call when the elements are exceptions.
+- **Here** ([wasm-js-index-before-a-value](docs/spec-issues/wasm-js-index-before-a-value.md)): the index is converted, an index that the table does not have is a *RangeError*, and then come the other steps.
+- **Why**: the three engines agree against the text.
+- **Who does so**: all three engines, and Chromium (Jan 1 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `differential wasm/js-api`.
+
+### A String names no builtins (§5, `WebAssemblyCompileOptions`)
+
+- **The reference**: `builtins` is a sequence, and a String is none, so `{ builtins: "js-string" }` is a *TypeError* (Web IDL §3.2.21, step 1).
+- **Here** ([wasm-js-builtins-in-a-string](docs/spec-issues/wasm-js-builtins-in-a-string.md)): it is an empty list.
+- **Why**: the three engines agree against the text. For other values that are no list they don't, and the text stands.
+- **Who does so**: all three engines, and Chromium (Jan 1 2027).
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `differential wasm/js-api`.
+
 ### A module that is compiled already can have options beside it (§5, `instantiate`)
 
 - **The reference**: only the declaration with bytes has a third argument, so a call with a module and three arguments rejects its promise with a *TypeError* (Web IDL §3.6).
@@ -2329,7 +2356,7 @@ The reference is the W3C's Candidate Recommendation Draft of Dec 11 2026, and fo
 ### A global of type `exnref` that gets no `Global` (§5, “read the imports”, step 6.6.2.3)
 
 - **The reference**: a value that is no `Global` is a `LinkError` for a global of type `v128`. For `exnref` and `(ref exn)` nothing is said, and ToWebAssemblyValue asserts that it is never asked for them.
-- **Here** ([wasm-js-exnref-imports](docs/spec-issues/wasm-js-exnref-imports.md)): a `LinkError` for these types too.
+- **Here** ([wasm-js-exnref-imports](docs/spec-issues/wasm-js-exnref-imports.md)): a `LinkError` for these types too. `Table.prototype.grow` with a value, which breaks the same assertion, is a `TypeError` for a table of them, like `set`.
 - **Why**: read as written, such an import stops the run at the assertion.
 - **Who does so**: V8 and JavaScriptCore, run on Dec 31 2026. SpiderMonkey throws a `TypeError` for both types, and for `v128` too, against the words of the text, unless the value is *null*. Its profile is to do the same, which it does not yet ([disagreements](docs/disagreements.md#webassembly-javascript-interface), `wasm/globals-without-a-javascript-value`). WPT's `wasm/jsapi` has no test of it.
 - **Approval**: the rule above for a text that contradicts itself (Dec 31 2026), by the coordinator's decision of the same day: the assertion of ToWebAssemblyValue holds only when these steps refuse the value first, and each refusal of a value in step 6.6.2 is a `LinkError`, that of `v128` by name.

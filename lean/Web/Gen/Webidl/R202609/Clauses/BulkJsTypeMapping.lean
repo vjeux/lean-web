@@ -554,7 +554,7 @@ def «ConvertToDictionaryType» : Alg :=
         .let_ 0x03 n%"dictionaries" (.call n%"InclusiveInheritedDictionaries" [.var n%"D"]),
         .forEach 0x04 n%"dictionary" (.var n%"dictionaries")
           [
-            .forEach 0x0401 n%"member" (.call n%"InTheOrderOfReading" [.var n%"dictionary"])
+            .forEach 0x0401 n%"member" (.call n%"InItsOwnOrder" [.var n%"dictionary"])
               [
                 .let_ 0x040101 n%"key" (.field (.var n%"member") n%"identifier"),
                 .if_ 0x040102 (.isOneOf (.var n%"jsDict") [.lit .undefined, .lit .null])
@@ -564,16 +564,17 @@ def «ConvertToDictionaryType» : Alg :=
                       (.returnIfAbrupt (.call n%"Get" [.var n%"jsDict", .var n%"key"]))],
                 .if_ 0x040104 (.not (.is (.var n%"jsMemberValue") (.lit .undefined)))
                   [
-                    .let_ 0x04010401 n%"idlMemberValue"
-                      (.returnIfAbrupt
-                        (.call n%"ConvertToIDL"
-                          [.var n%"jsMemberValue", .field (.var n%"member") n%"type"])),
                     .if_ 0x04010401 (.hasField (.var n%"member") n%"conversion")
                       [
-                        .set 0x0401040100 (.var n%"idlMemberValue")
+                        .let_ 0x0401040100 n%"idlMemberValue"
                           (.returnIfAbrupt
                             (.apply (.field (.var n%"member") n%"conversion")
-                              [.var n%"idlMemberValue", .var n%"idlDict"]))] [],
+                              [.var n%"jsMemberValue", .var n%"idlDict"]))]
+                      [
+                        .let_ 0x0401040100 n%"idlMemberValue"
+                          (.returnIfAbrupt
+                            (.call n%"ConvertToIDL"
+                              [.var n%"jsMemberValue", .field (.var n%"member") n%"type"]))],
                     .perform 0x04010402
                       (.call n%"SetItemAt" [.var n%"idlDict", .var n%"key", .var n%"idlMemberValue"])]
                   [
@@ -608,8 +609,7 @@ def «ConvertDictionaryToJavaScript» : Alg :=
         .let_ 0x02 n%"dictionaries" (.call n%"InclusiveInheritedDictionaries" [.var n%"D"]),
         .forEach 0x03 n%"dictionary" (.var n%"dictionaries")
           [
-            .forEach 0x0301 n%"member"
-              (.call n%"InLexicographicalOrder" [.field (.var n%"dictionary") n%"members"])
+            .forEach 0x0301 n%"member" (.call n%"InItsOwnOrder" [.var n%"dictionary"])
               [
                 .let_ 0x030101 n%"key" (.field (.var n%"member") n%"identifier"),
                 .if_ 0x030102
