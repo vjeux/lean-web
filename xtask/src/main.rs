@@ -39,6 +39,7 @@ mod measures;
 mod modules;
 mod moved;
 mod mutate;
+mod mutate_tests;
 mod mutated;
 mod own_comparisons;
 mod own_suites;

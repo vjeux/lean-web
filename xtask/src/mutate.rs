@@ -32,7 +32,7 @@ use crate::repo::Repo;
 use crate::room::{self, Needs};
 use crate::stock::Toolchain;
 use crate::tree::Tree;
-use crate::{deps, generate, keep, lake, layout, lean, mutated, processes, suites};
+use crate::{deps, generate, keep, lake, layout, lean, mutate_tests, mutated, processes, suites};
 
 /// Where the copies are, each with its build.
 const COPIES: &str = "target/mutate";
@@ -134,6 +134,17 @@ pub fn mutate(repo: &Repo, args: &Args) -> Result<Verdict> {
             own.noticed = fate.noticed.map(|by| (name.to_string(), by));
         }
     };
+    // The tests of the library first: each is one question, and what they notice is asked of nothing else.
+    let tests = copy.tests()?;
+    if !tests.is_empty() {
+        let started = Instant::now();
+        let runner = Program { path: copy.program(mutate_tests::PROGRAM), args: Vec::new() };
+        let jobs = usize::try_from(suites::default_jobs().min(processes::jobs(OF_ONE)))?;
+        let asks = Asks { runner: &runner, limits: OF_A_CASE, jobs, most };
+        let name = format!("{entry}, its tests");
+        let tried = OfAComparison { name: &name, cases: &tests }.try_all(&asks, &left(&report))?;
+        take(&mut report, &name, "tests hold", tried, started);
+    }
     for (suite, slices) in &suites {
         let started = Instant::now();
         let program = copy.program(suite.runner());
@@ -271,6 +282,13 @@ impl<'a> Copy<'a> {
                 own_suites::root(&tree, runner)?.with_context(|| format!("no executable `{runner}`"))?;
             open.push(by_name.get(root.as_str()).with_context(|| format!("no module {root}"))?.name.as_str());
         }
+        // And the tests of its Lean, which `lean-web-tests` asks (`mutate_tests`).
+        for module in all {
+            let is_of = measure.lean.iter().any(|start| measures::is_within(&module.name, start));
+            if is_of && mutate_tests::is_tests(module) {
+                open.push(module.name.as_str());
+            }
+        }
         let is_own = |module: &Module| {
             measure.lean.iter().any(|start| measures::is_within(&module.name, start))
                 && !generate::is_generated(&module.path)
@@ -324,6 +342,82 @@ impl<'a> Copy<'a> {
         Ok(cases)
     }
 
+    /// Build `lean-web-tests` on the copy that is built, with every test of its modules whose Lean builds there, and give them as questions with the answers
+    /// that the copy gives without a change: those that hold. One whose line has an error is left out, and the rest built again.
+    fn tests(&self) -> Result<Vec<Kept>> {
+        let toolchain = Toolchain::pinned(self.repo)?;
+        let tests: Vec<String> = self
+            .modules
+            .iter()
+            .filter(|own| mutate_tests::is_tests(own))
+            .map(|own| format!("+{}", own.name))
+            .collect();
+        if tests.is_empty() {
+            return Ok(Vec::new());
+        }
+        let failed = self.lake(&toolchain, &tests)?;
+        ensure!(failed.is_empty(), "the tests of the copy do not build: {}", failed.join(", "));
+        let copies = self.root.join(lake::BUILD).join(lake::MODULES);
+        let mut left_out = BTreeSet::new();
+        for _ in 0..ROUNDS {
+            let (lean, names) = mutate_tests::program_module(&self.modules, &left_out);
+            let errors = self.check(&toolchain, mutate_tests::ROOT, &lean, &copies)?;
+            if errors.is_empty() {
+                self.write(&file_of(mutate_tests::ROOT), &lean)?;
+                self.write(mutate_tests::NAMES, &(names.join("\n") + "\n"))?;
+                let failed = self.lake(&toolchain, &[mutate_tests::PROGRAM.to_string()])?;
+                ensure!(failed.is_empty(), "{} does not build: {}", mutate_tests::PROGRAM, failed.join(", "));
+                return self.holding(&names);
+            }
+            let lines: Vec<&str> = lean.lines().collect();
+            for error in &errors {
+                let line = lines.get(error.line.saturating_sub(1)).copied().unwrap_or_default();
+                let name = line
+                    .trim()
+                    .strip_prefix("| \"")
+                    .and_then(|rest| rest.split_once('"'))
+                    .map(|(name, _)| name.to_string());
+                let name =
+                    name.with_context(|| format!("{}:{}: {}", mutate_tests::ROOT, error.line, error.what))?;
+                left_out.insert(name);
+            }
+        }
+        bail!("{} does not build after {ROUNDS} rounds", mutate_tests::PROGRAM)
+    }
+
+    /// The tests that hold without a change, as questions with their answers.
+    fn holding(&self, names: &[String]) -> Result<Vec<Kept>> {
+        let asked: Vec<String> =
+            names.iter().map(|name| serde_json::json!({ "test": name }).to_string()).collect();
+        let said = processes::answer(
+            &mut std::process::Command::new(self.program(mutate_tests::PROGRAM)),
+            &(asked.join("\n") + "\n"),
+        )?;
+        let said: Vec<&str> = said.lines().collect();
+        ensure!(
+            said.len() == asked.len(),
+            "{} answers {} of {} questions",
+            mutate_tests::PROGRAM,
+            said.len(),
+            asked.len()
+        );
+        let holds = "{\"holds\": true}";
+        // A test that the program doesn't know, or that doesn't hold without a change, is something wrong with the program: each is one of the library's.
+        let wrong: Vec<&str> = said
+            .iter()
+            .zip(names)
+            .filter(|(said, _)| **said != holds)
+            .map(|(_, name)| name.as_str())
+            .collect();
+        ensure!(
+            wrong.is_empty(),
+            "{} says that these don't hold without a change: {}",
+            mutate_tests::PROGRAM,
+            wrong.join(", ")
+        );
+        Ok(asked.into_iter().zip(said).map(|(asked, said)| Kept { asked, said: said.to_string() }).collect())
+    }
+
     fn write(&self, path: &str, text: &str) -> Result<()> {
         let path = self.root.join(path);
         // What stays the same is built no more.
@@ -340,7 +434,7 @@ impl<'a> Copy<'a> {
         self.write("lake-manifest.json", MANIFEST)?;
         self.write("lean-toolchain", &std::fs::read_to_string(self.repo.path("lean-toolchain"))?)?;
         self.write("Mutate/Choose.lean", CHOOSE)?;
-        let mut here = BTreeSet::from(["Mutate/Choose.lean".to_string()]);
+        let mut here = BTreeSet::from(["Mutate/Choose.lean".to_string(), file_of(mutate_tests::ROOT)]);
         for module in &self.modules {
             here.insert(file_of(&module.name));
             if !self.changed.contains(module.name.as_str()) && !self.about.contains(module.name.as_str()) {
@@ -488,6 +582,10 @@ impl<'a> Copy<'a> {
             let root =
                 own_suites::root(&tree, runner)?.with_context(|| format!("no executable `{runner}`"))?;
             let _ = write!(out, "\n[[lean_exe]]\nname = \"{runner}\"\nroot = \"{root}\"\n");
+        }
+        if self.modules.iter().any(|own| mutate_tests::is_tests(own)) {
+            let (name, root) = (mutate_tests::PROGRAM, mutate_tests::ROOT);
+            let _ = write!(out, "\n[[lean_exe]]\nname = \"{name}\"\nroot = \"{root}\"\n");
         }
         Ok(out)
     }
