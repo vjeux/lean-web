@@ -409,6 +409,12 @@ impl Who {
 }
 
 /// Where what stops is kept, by a number of all that the steps are followed through and of this program: that takes 90 s of one thread, and a text of which only the lists are another one is the same world.
+///
+/// Measured on Jan 1 2027, for whoever thinks of following less: of the 90 s, `flow::settle` has 86, and its first round 67.6 s with 1,584,356 follows of 498,454 contexts. No context is in the worklist
+/// twice; each is followed again when a cell that it read has grown, 3.2 times on average, and 3,375 of them 20 times or more. The stacks show no spot to repair: it is spread over hashing the arguments in
+/// `of_algorithm`, copies of `Known`, inserts, and the allocator. Nor do the algorithms split: by what calls what, 7,595 of 8,152 are one connected group in 52 texts, and the rest are 509 groups of six or
+/// fewer, so following them beside each other gains nothing. To follow only what a change reaches would mean keeping the engine between runs, half a million contexts with their cells and readers, and
+/// proving that what is woken again gives what following from nothing gives; without that proof it would be a shortcut without its theorem (the coordinator, Jan 1 2027). So only the world decides here.
 const KEPT: &str = "target/notation/stops";
 
 /// What stops in every text, as the last time where the world and this program are the same, and followed again where they are not.
