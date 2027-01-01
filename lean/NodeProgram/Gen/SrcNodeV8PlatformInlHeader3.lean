@@ -23,13 +23,13 @@ def node.V8Platform.Initialize (outside : Outside) (through : Through) (this : P
   store at_thread_pool_size thread_pool_size
   let t1 : Bool ← load Bool (this +ₚ at_node_V8Platform_initialized) -- :21
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 10251 0)
+    let t2 : Bool ← load Bool (Ptr.to 10543 0)
     if !t2 then
-      store ((Ptr.to 10248 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10249 0)
-      store ((Ptr.to 10248 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10250 0)
-      store ((Ptr.to 10248 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10252 0)
-      store (Ptr.to 10251 0) true
-    node.Assert outside through (Ptr.to 10248 0)
+      store ((Ptr.to 10540 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10541 0)
+      store ((Ptr.to 10540 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10542 0)
+      store ((Ptr.to 10540 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10544 0)
+      store (Ptr.to 10543 0) true
+    node.Assert outside through (Ptr.to 10540 0)
     stop (.check "line 21")
   let t3 : Bool := true -- :22
   store (this +ₚ at_node_V8Platform_initialized) t3
@@ -37,7 +37,7 @@ def node.V8Platform.Initialize (outside : Outside) (through : Through) (this : P
   tracing.Agent.CreateDefault outside through t4
   let t5 : Ptr ← std.unique_ptr_Agent_Deleter.operatorIs_239 outside through (this +ₚ at_node_V8Platform_tracing_agent) t4
   std.unique_ptr_Agent_Deleter.end_unique_ptr outside through t4
-  let t6 : Ptr ← (pure (Ptr.to 15984 0)) -- :25
+  let t6 : Ptr ← (pure (Ptr.to 16215 0)) -- :25
   let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t6
   let t8 : Bool ← std.basic_string_char_char_traits_allocator.empty (t7 +ₚ at_node_PerProcessOptions_trace_event_categories)
   if (!t8) then

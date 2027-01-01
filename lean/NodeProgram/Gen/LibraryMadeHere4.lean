@@ -7,19 +7,21 @@ import NodeProgram.Gen.SrcThreadpoolworkInlHeader
 import NodeProgram.Gen.SrcBaseObject4
 import NodeProgram.Gen.SrcCaresWrap
 import NodeProgram.Gen.SrcCryptoCryptoKeys
-import NodeProgram.Gen.SrcCryptoCryptoContext2
 import NodeProgram.Gen.SrcCryptoCryptoTls
 import NodeProgram.Gen.SrcCryptoCryptoEc
 import NodeProgram.Gen.SrcCryptoCryptoSig
 import NodeProgram.Gen.Decided10
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap2
+import NodeProgram.Gen.SrcCryptoCryptoContext
+import NodeProgram.Gen.SrcAsyncWrap7
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcCaresWrap2
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
+import NodeProgram.Gen.SrcCryptoCryptoContext2
 import NodeProgram.Gen.SrcCryptoCryptoTls2
 import NodeProgram.Gen.SrcCryptoCryptoUtil3
 import NodeProgram.Gen.SrcCryptoCryptoKeys3
 import NodeProgram.Gen.SrcCryptoCryptoEc2
-import NodeProgram.Gen.SrcCryptoCryptoContext3
 import NodeProgram.Gen.SrcCaresWrap3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader5
 import NodeProgram.Gen.SrcCryptoCryptoCipher2
@@ -29,11 +31,10 @@ import NodeProgram.Gen.SrcCryptoCryptoUtilHeader7
 import NodeProgram.Gen.SrcCryptoCryptoHash2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader8
 import NodeProgram.Gen.SrcCryptoCryptoTiming2
-import NodeProgram.Gen.SrcCryptoCryptoContext4
-import NodeProgram.Gen.SrcAsyncWrap11
+import NodeProgram.Gen.SrcCryptoCryptoContext3
+import NodeProgram.Gen.SrcAsyncWrap12
 import NodeProgram.Gen.SrcCryptoCryptoKeys5
-import NodeProgram.Gen.SrcCryptoCryptoX5093
-import NodeProgram.Gen.SrcCryptoCryptoContext5
+import NodeProgram.Gen.SrcCryptoCryptoContext4
 import NodeProgram.Gen.SrcCryptoCryptoEc4
 import NodeProgram.Gen.SrcCryptoCryptoHash3
 import NodeProgram.Gen.SrcCryptoCryptoHmac2
@@ -47,7 +48,6 @@ import NodeProgram.Gen.SrcCryptoCryptoUtilHeader12
 import NodeProgram.Gen.SrcCryptoCryptoCipher4
 import NodeProgram.Gen.SrcCryptoCryptoCipher5
 import NodeProgram.Gen.SrcCryptoCryptoPkcs122
-import NodeProgram.Gen.SrcCryptoCryptoContext6
 import NodeProgram.Gen.SrcCryptoCryptoDh3
 import NodeProgram.Gen.SrcCryptoCryptoKeys6
 import NodeProgram.Gen.SrcCryptoCryptoHmac3
@@ -57,13 +57,11 @@ import NodeProgram.Gen.SrcCryptoCryptoCipherHeader3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader14
 import NodeProgram.Gen.SrcCryptoCryptoSig4
 import NodeProgram.Gen.SrcCryptoCryptoTls3
-import NodeProgram.Gen.SrcCryptoCryptoX5094
-import NodeProgram.Gen.SrcAsyncWrap12
 import NodeProgram.Gen.SrcCaresWrap6
 import NodeProgram.Gen.SrcCaresWrap7
 import NodeProgram.Gen.SrcCryptoCryptoCipherHeader4
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader15
-import NodeProgram.Gen.SrcCryptoCryptoContext7
+import NodeProgram.Gen.SrcCryptoCryptoContext5
 import NodeProgram.Gen.SrcCryptoCryptoDh4
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader4
 import NodeProgram.Gen.SrcCryptoCryptoKeys7
@@ -87,626 +85,626 @@ open Node.Cpp
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_5 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 400 then
-    return (← crypto.TLSWrap.Renegotiate outside through a0)
-  if f == Ptr.code 401 then
-    return (← crypto.TLSWrap.RequestOCSP outside a0)
-  if f == Ptr.code 402 then
-    return (← crypto.TLSWrap.SetALPNProtocols outside through a0)
-  if f == Ptr.code 403 then
-    return (← crypto.TLSWrap.SetOCSPResponse outside through a0)
-  if f == Ptr.code 404 then
-    return (← crypto.TLSWrap.SetServername outside through a0)
-  if f == Ptr.code 405 then
-    return (← crypto.TLSWrap.SetSession outside through a0)
-  if f == Ptr.code 406 then
-    return (← crypto.TLSWrap.SetVerifyMode outside through a0)
-  if f == Ptr.code 407 then
-    return (← crypto.TLSWrap.Start outside through a0)
-  if f == Ptr.code 408 then
-    return (← crypto.TLSWrap.ExportKeyingMaterial outside through a0)
-  if f == Ptr.code 409 then
-    return (← crypto.TLSWrap.IsSessionReused outside a0)
-  if f == Ptr.code 410 then
-    return (← crypto.TLSWrap.GetALPNNegotiatedProto outside a0)
-  if f == Ptr.code 411 then
-    return (← crypto.TLSWrap.GetCertificate outside through a0)
-  if f == Ptr.code 412 then
-    return (← crypto.TLSWrap.GetX509Certificate outside through a0)
-  if f == Ptr.code 413 then
-    return (← crypto.TLSWrap.GetCipher outside through a0)
-  if f == Ptr.code 414 then
-    return (← crypto.TLSWrap.GetEphemeralKeyInfo outside through a0)
-  if f == Ptr.code 415 then
-    return (← crypto.TLSWrap.GetFinished outside through a0)
-  if f == Ptr.code 416 then
-    return (← crypto.TLSWrap.GetPeerCertificate outside through a0)
-  if f == Ptr.code 417 then
-    return (← crypto.TLSWrap.GetPeerX509Certificate outside through a0)
-  if f == Ptr.code 418 then
-    return (← crypto.TLSWrap.HasPeerCertificate outside through a0)
-  if f == Ptr.code 419 then
-    return (← crypto.TLSWrap.GetPeerFinished outside through a0)
-  if f == Ptr.code 420 then
-    return (← crypto.TLSWrap.GetProtocol outside a0)
-  if f == Ptr.code 421 then
-    return (← crypto.TLSWrap.GetSession outside through a0)
-  if f == Ptr.code 422 then
-    return (← crypto.TLSWrap.GetSharedSigalgs outside through a0)
-  if f == Ptr.code 423 then
-    return (← crypto.TLSWrap.GetTLSTicket outside through a0)
-  if f == Ptr.code 424 then
-    return (← crypto.TLSWrap.VerifyError outside through a0)
-  if f == Ptr.code 425 then
-    return (← crypto.TLSWrap.WritesIssuedByPrevListenerDone outside through a0)
-  if f == Ptr.code 426 then
-    return (← crypto.TLSWrap.SetMaxSendFragment outside through a0)
-  if f == Ptr.code 427 then
-    return (← crypto.TLSWrap.EnablePskCallback outside through a0)
   if f == Ptr.code 428 then
-    return (← crypto.TLSWrap.SetPskIdentityHint outside through a0)
+    return (← crypto.TLSWrap.ClientHelloDone outside through a0)
   if f == Ptr.code 429 then
-    return (← crypto.TLSWrap.SetKeyCert outside through a0)
+    return (← crypto.TLSWrap.DestroySSL outside through a0)
   if f == Ptr.code 430 then
-    return (← Std.ended_9 outside a0)
+    return (← crypto.TLSWrap.EnableCertCb outside a0)
+  if f == Ptr.code 431 then
+    return (← crypto.TLSWrap.EnableALPNCb outside a0)
+  if f == Ptr.code 432 then
+    return (← crypto.TLSWrap.EnableKeylogCallback outside through a0)
+  if f == Ptr.code 433 then
+    return (← crypto.TLSWrap.EnableSessionCallbacks outside through a0)
   if f == Ptr.code 434 then
-    return (← crypto.TLSWrap.ResumeAfterCertCb outside through a0)
+    return (← crypto.TLSWrap.EnableTrace outside through a0)
+  if f == Ptr.code 435 then
+    return (← crypto.TLSWrap.GetServername outside through a0)
+  if f == Ptr.code 436 then
+    return (← crypto.TLSWrap.LoadSession outside through a0)
+  if f == Ptr.code 437 then
+    return (← crypto.TLSWrap.NewSessionDone outside through a0)
+  if f == Ptr.code 438 then
+    return (← crypto.TLSWrap.Receive outside through a0)
+  if f == Ptr.code 439 then
+    return (← crypto.TLSWrap.Renegotiate outside through a0)
+  if f == Ptr.code 440 then
+    return (← crypto.TLSWrap.RequestOCSP outside a0)
+  if f == Ptr.code 441 then
+    return (← crypto.TLSWrap.SetALPNProtocols outside through a0)
+  if f == Ptr.code 442 then
+    return (← crypto.TLSWrap.SetOCSPResponse outside through a0)
+  if f == Ptr.code 443 then
+    return (← crypto.TLSWrap.SetServername outside through a0)
+  if f == Ptr.code 444 then
+    return (← crypto.TLSWrap.SetSession outside through a0)
+  if f == Ptr.code 445 then
+    return (← crypto.TLSWrap.SetVerifyMode outside through a0)
+  if f == Ptr.code 446 then
+    return (← crypto.TLSWrap.Start outside through a0)
+  if f == Ptr.code 447 then
+    return (← crypto.TLSWrap.ExportKeyingMaterial outside through a0)
+  if f == Ptr.code 448 then
+    return (← crypto.TLSWrap.IsSessionReused outside a0)
+  if f == Ptr.code 449 then
+    return (← crypto.TLSWrap.GetALPNNegotiatedProto outside a0)
   if f == Ptr.code 450 then
-    return (← outside.openssl.X509_CRL_free a0)
+    return (← crypto.TLSWrap.GetCertificate outside through a0)
+  if f == Ptr.code 451 then
+    return (← crypto.TLSWrap.GetX509Certificate outside through a0)
+  if f == Ptr.code 452 then
+    return (← crypto.TLSWrap.GetCipher outside through a0)
   if f == Ptr.code 453 then
-    return (← crypto.DeriveBitsJob_KangarooTwelveTraits.New outside through a0)
+    return (← crypto.TLSWrap.GetEphemeralKeyInfo outside through a0)
   if f == Ptr.code 454 then
-    return (← crypto.DeriveBitsJob_TurboShakeTraits.New outside through a0)
+    return (← crypto.TLSWrap.GetFinished outside through a0)
   if f == Ptr.code 455 then
-    return (← crypto.CryptoJob_KangarooTwelveTraits.Run outside through a0)
+    return (← crypto.TLSWrap.GetPeerCertificate outside through a0)
   if f == Ptr.code 456 then
-    return (← crypto.CryptoJob_TurboShakeTraits.Run outside through a0)
+    return (← crypto.TLSWrap.GetPeerX509Certificate outside through a0)
   if f == Ptr.code 457 then
-    return (← node.crypto.SetEngine outside through a0)
+    return (← crypto.TLSWrap.HasPeerCertificate outside through a0)
   if f == Ptr.code 458 then
-    return (← node.crypto.GetFipsCrypto outside a0)
+    return (← crypto.TLSWrap.GetPeerFinished outside through a0)
   if f == Ptr.code 459 then
-    return (← node.crypto.GetFipsCryptoGeneration outside a0)
+    return (← crypto.TLSWrap.GetProtocol outside a0)
   if f == Ptr.code 460 then
-    return (← node.crypto.SetupFipsIndicatorChannel outside through a0)
+    return (← crypto.TLSWrap.GetSession outside through a0)
   if f == Ptr.code 461 then
-    return (← node.crypto.SetFipsCrypto outside through a0)
+    return (← crypto.TLSWrap.GetSharedSigalgs outside through a0)
   if f == Ptr.code 462 then
-    return (← node.crypto.TestFipsCrypto outside a0)
+    return (← crypto.TLSWrap.GetTLSTicket outside through a0)
   if f == Ptr.code 463 then
-    return (← crypto.unnamed.SecureBuffer outside through a0)
+    return (← crypto.TLSWrap.VerifyError outside through a0)
   if f == Ptr.code 464 then
-    return (← crypto.unnamed.SecureHeapUsed outside a0)
+    return (← crypto.TLSWrap.WritesIssuedByPrevListenerDone outside through a0)
   if f == Ptr.code 465 then
-    return (← node.crypto.GetOpenSSLSecLevelCrypto outside through a0)
+    return (← crypto.TLSWrap.SetMaxSendFragment outside through a0)
+  if f == Ptr.code 466 then
+    return (← crypto.TLSWrap.EnablePskCallback outside through a0)
   if f == Ptr.code 467 then
+    return (← crypto.TLSWrap.SetPskIdentityHint outside through a0)
+  if f == Ptr.code 468 then
+    return (← crypto.TLSWrap.SetKeyCert outside through a0)
+  if f == Ptr.code 469 then
+    return (← Std.ended_9 outside a0)
+  if f == Ptr.code 473 then
+    return (← crypto.TLSWrap.ResumeAfterCertCb outside through a0)
+  if f == Ptr.code 489 then
+    return (← outside.openssl.X509_CRL_free a0)
+  if f == Ptr.code 492 then
+    return (← crypto.DeriveBitsJob_KangarooTwelveTraits.New outside through a0)
+  if f == Ptr.code 493 then
+    return (← crypto.DeriveBitsJob_TurboShakeTraits.New outside through a0)
+  if f == Ptr.code 494 then
+    return (← crypto.CryptoJob_KangarooTwelveTraits.Run outside through a0)
+  if f == Ptr.code 495 then
+    return (← crypto.CryptoJob_TurboShakeTraits.Run outside through a0)
+  if f == Ptr.code 496 then
+    return (← node.crypto.SetEngine outside through a0)
+  if f == Ptr.code 497 then
+    return (← node.crypto.GetFipsCrypto outside a0)
+  if f == Ptr.code 498 then
+    return (← node.crypto.GetFipsCryptoGeneration outside a0)
+  if f == Ptr.code 499 then
+    return (← node.crypto.SetupFipsIndicatorChannel outside through a0)
+  if f == Ptr.code 500 then
+    return (← node.crypto.SetFipsCrypto outside through a0)
+  if f == Ptr.code 501 then
+    return (← node.crypto.TestFipsCrypto outside a0)
+  if f == Ptr.code 502 then
+    return (← crypto.unnamed.SecureBuffer outside through a0)
+  if f == Ptr.code 503 then
+    return (← crypto.unnamed.SecureHeapUsed outside a0)
+  if f == Ptr.code 504 then
+    return (← node.crypto.GetOpenSSLSecLevelCrypto outside through a0)
+  if f == Ptr.code 506 then
     return (← Std.ended_10 outside a0)
-  if f == Ptr.code 470 then
+  if f == Ptr.code 509 then
     return (← unnamed.FipsIndicatorState.Cleanup outside through a0)
-  if f == Ptr.code 472 then
+  if f == Ptr.code 511 then
     return (← Std.targetEnded_6 a0)
-  if f == Ptr.code 475 then
-    return (← crypto.X509Certificate.CreateX509CertificateClass outside through a0)
-  if f == Ptr.code 476 then
-    return (← crypto.X509Certificate.IsX509Certificate outside through a0)
-  if f == Ptr.code 477 then
-    return (← crypto.X509Certificate.NewFromHandle outside through a0)
-  if f == Ptr.code 478 then
-    return (← crypto.unnamed.Parse outside through a0)
-  if f == Ptr.code 479 then
-    return (← crypto.X509Certificate.ParseSnapshot outside through a0)
-  if f == Ptr.code 480 then
-    return (← crypto.X509Certificate.GetSnapshot outside through a0)
-  if f == Ptr.code 481 then
-    return (← crypto.unnamed.Subject outside through a0)
-  if f == Ptr.code 482 then
-    return (← crypto.unnamed.SubjectAltName outside through a0)
-  if f == Ptr.code 483 then
-    return (← crypto.unnamed.InfoAccess outside through a0)
-  if f == Ptr.code 484 then
-    return (← crypto.unnamed.Issuer outside through a0)
-  if f == Ptr.code 485 then
-    return (← crypto.unnamed.ValidTo outside through a0)
   let from_0_6 : Unit ← called.byPointer_Ptr_Unit.from_0_6 outside through f a0 -- :0
   return from_0_6
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_4 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 330 then
-    return (← crypto.KeyObjectHandle.ExportECPublicRaw outside through a0)
-  if f == Ptr.code 331 then
-    return (← crypto.KeyObjectHandle.ExportECPrivateRaw outside through a0)
-  if f == Ptr.code 332 then
-    return (← crypto.KeyObjectHandle.ExportECPrivatePkcs8 outside through a0)
-  if f == Ptr.code 333 then
-    return (← crypto.KeyObjectHandle.GetKeyDetail outside through a0)
-  if f == Ptr.code 334 then
-    return (← crypto.KeyObjectHandle.Equals outside through a0)
-  if f == Ptr.code 335 then
-    return (← Std.ended_5 outside through a0)
-  if f == Ptr.code 336 then
-    return (← crypto.DeriveBitsJob_KmacTraits.New outside through a0)
-  if f == Ptr.code 337 then
-    return (← crypto.CryptoJob_KmacTraits.Run outside through a0)
-  if f == Ptr.code 339 then
-    return (← crypto.Mac.New outside through a0)
-  if f == Ptr.code 340 then
-    return (← crypto.Mac.MacUpdate_579 outside through a0)
-  if f == Ptr.code 341 then
-    return (← crypto.Mac.MacFinal outside through a0)
-  if f == Ptr.code 342 then
-    return (← crypto.Mac.GetMacs outside through a0)
-  if f == Ptr.code 343 then
-    return (← crypto.Mac.GetCachedAliases outside through a0)
-  if f == Ptr.code 346 then
-    return (← crypto.unnamed.ParsePKCS12 outside through a0)
-  if f == Ptr.code 347 then
-    return (← outside.openssl.PKCS12_free a0)
-  if f == Ptr.code 348 then
-    return (← crypto.Random.RandomFillSync outside through a0)
-  if f == Ptr.code 349 then
-    return (← Std.ended_6 outside a0)
-  if f == Ptr.code 351 then
-    return (← Std.targetEnded_5 a0)
-  if f == Ptr.code 353 then
-    return (← crypto.DeriveBitsJob_CheckPrimeTraits.New outside through a0)
-  if f == Ptr.code 354 then
-    return (← crypto.DeriveBitsJob_RandomPrimeTraits.New outside through a0)
-  if f == Ptr.code 355 then
-    return (← crypto.DeriveBitsJob_RandomBytesTraits.New outside through a0)
-  if f == Ptr.code 356 then
-    return (← crypto.CryptoJob_CheckPrimeTraits.Run outside through a0)
-  if f == Ptr.code 357 then
-    return (← crypto.CryptoJob_RandomPrimeTraits.Run outside through a0)
   if f == Ptr.code 358 then
-    return (← crypto.CryptoJob_RandomBytesTraits.Run outside through a0)
+    return (← crypto.KeyObjectHandle.New outside through a0)
   if f == Ptr.code 359 then
-    return (← Std.ended_7 outside a0)
+    return (← crypto.KeyObjectHandle.Init outside through a0)
+  if f == Ptr.code 360 then
+    return (← crypto.KeyObjectHandle.GetKeyType outside through a0)
+  if f == Ptr.code 361 then
+    return (← crypto.KeyObjectHandle.GetSymmetricKeySize outside through a0)
   if f == Ptr.code 362 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.New_5 outside through a0)
+    return (← crypto.KeyObjectHandle.GetAsymmetricKeyType_1367 outside through a0)
   if f == Ptr.code 363 then
-    return (← crypto.CipherJob_RSACipherTraits.New outside through a0)
+    return (← crypto.KeyObjectHandle.CheckEcKeyData_1387 outside through a0)
   if f == Ptr.code 364 then
-    return (← crypto.CryptoJob_RSACipherTraits.Run outside through a0)
+    return (← crypto.KeyObjectHandle.Export outside through a0)
   if f == Ptr.code 365 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.Run_5 outside through a0)
+    return (← crypto.KeyObjectHandle.ExportJWK outside through a0)
+  if f == Ptr.code 366 then
+    return (← crypto.KeyObjectHandle.RawPublicKey outside through a0)
   if f == Ptr.code 367 then
-    return (← crypto.Verify.New outside through a0)
+    return (← crypto.KeyObjectHandle.RawPrivateKey outside through a0)
   if f == Ptr.code 368 then
-    return (← crypto.Verify.VerifyInit outside through a0)
+    return (← crypto.KeyObjectHandle.RawSeed outside through a0)
   if f == Ptr.code 369 then
-    return (← crypto.Verify.VerifyUpdate outside through a0)
+    return (← crypto.KeyObjectHandle.ExportECPublicRaw outside through a0)
   if f == Ptr.code 370 then
-    return (← crypto.Verify.VerifyFinal_560 outside through a0)
+    return (← crypto.KeyObjectHandle.ExportECPrivateRaw outside through a0)
   if f == Ptr.code 371 then
-    return (← Std.ended_8 outside a0)
+    return (← crypto.KeyObjectHandle.ExportECPrivatePkcs8 outside through a0)
+  if f == Ptr.code 372 then
+    return (← crypto.KeyObjectHandle.GetKeyDetail outside through a0)
   if f == Ptr.code 373 then
-    return (← crypto.Sign.New outside through a0)
+    return (← crypto.KeyObjectHandle.Equals outside through a0)
   if f == Ptr.code 374 then
-    return (← crypto.Sign.SignInit outside through a0)
+    return (← Std.ended_5 outside through a0)
   if f == Ptr.code 375 then
-    return (← crypto.Sign.SignUpdate outside through a0)
+    return (← crypto.DeriveBitsJob_KmacTraits.New outside through a0)
   if f == Ptr.code 376 then
-    return (← crypto.Sign.SignFinal_442 outside through a0)
-  if f == Ptr.code 377 then
-    return (← crypto.DeriveBitsJob_SignTraits.New outside through a0)
+    return (← crypto.CryptoJob_KmacTraits.Run outside through a0)
   if f == Ptr.code 378 then
-    return (← crypto.CryptoJob_SignTraits.Run outside through a0)
+    return (← crypto.Mac.New outside through a0)
   if f == Ptr.code 379 then
-    return (← crypto.SPKAC.VerifySpkac outside through a0)
+    return (← crypto.Mac.MacUpdate_579 outside through a0)
   if f == Ptr.code 380 then
-    return (← crypto.SPKAC.ExportPublicKey outside through a0)
+    return (← crypto.Mac.MacFinal outside through a0)
   if f == Ptr.code 381 then
-    return (← crypto.SPKAC.ExportChallenge outside through a0)
+    return (← crypto.Mac.GetMacs outside through a0)
   if f == Ptr.code 382 then
-    return (← crypto.Timing.TimingSafeEqual outside through a0)
-  if f == Ptr.code 384 then
-    return (← crypto.TLSWrap.Wrap outside through a0)
+    return (← crypto.Mac.GetCachedAliases outside through a0)
   if f == Ptr.code 385 then
-    return (← crypto.TLSWrap.GetWriteQueueSize outside a0)
+    return (← crypto.unnamed.ParsePKCS12 outside through a0)
   if f == Ptr.code 386 then
-    return (← crypto.unnamed.InjectOpenSSLErrorForTesting outside a0)
+    return (← outside.openssl.PKCS12_free a0)
   if f == Ptr.code 387 then
-    return (← crypto.unnamed.HasOpenSSLErrorForTesting outside a0)
+    return (← crypto.Random.RandomFillSync outside through a0)
   if f == Ptr.code 388 then
-    return (← crypto.TLSWrap.CertCbDone outside through a0)
-  if f == Ptr.code 389 then
-    return (← crypto.TLSWrap.ClientHelloDone outside through a0)
+    return (← Std.ended_6 outside a0)
   if f == Ptr.code 390 then
-    return (← crypto.TLSWrap.DestroySSL outside through a0)
-  if f == Ptr.code 391 then
-    return (← crypto.TLSWrap.EnableCertCb outside a0)
+    return (← Std.targetEnded_5 a0)
   if f == Ptr.code 392 then
-    return (← crypto.TLSWrap.EnableALPNCb outside a0)
+    return (← crypto.DeriveBitsJob_CheckPrimeTraits.New outside through a0)
   if f == Ptr.code 393 then
-    return (← crypto.TLSWrap.EnableKeylogCallback outside through a0)
+    return (← crypto.DeriveBitsJob_RandomPrimeTraits.New outside through a0)
   if f == Ptr.code 394 then
-    return (← crypto.TLSWrap.EnableSessionCallbacks outside through a0)
+    return (← crypto.DeriveBitsJob_RandomBytesTraits.New outside through a0)
   if f == Ptr.code 395 then
-    return (← crypto.TLSWrap.EnableTrace outside through a0)
+    return (← crypto.CryptoJob_CheckPrimeTraits.Run outside through a0)
   if f == Ptr.code 396 then
-    return (← crypto.TLSWrap.GetServername outside through a0)
+    return (← crypto.CryptoJob_RandomPrimeTraits.Run outside through a0)
   if f == Ptr.code 397 then
-    return (← crypto.TLSWrap.LoadSession outside through a0)
+    return (← crypto.CryptoJob_RandomBytesTraits.Run outside through a0)
   if f == Ptr.code 398 then
-    return (← crypto.TLSWrap.NewSessionDone outside through a0)
-  if f == Ptr.code 399 then
-    return (← crypto.TLSWrap.Receive outside through a0)
+    return (← Std.ended_7 outside a0)
+  if f == Ptr.code 401 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.New_5 outside through a0)
+  if f == Ptr.code 402 then
+    return (← crypto.CipherJob_RSACipherTraits.New outside through a0)
+  if f == Ptr.code 403 then
+    return (← crypto.CryptoJob_RSACipherTraits.Run outside through a0)
+  if f == Ptr.code 404 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.Run_5 outside through a0)
+  if f == Ptr.code 406 then
+    return (← crypto.Verify.New outside through a0)
+  if f == Ptr.code 407 then
+    return (← crypto.Verify.VerifyInit outside through a0)
+  if f == Ptr.code 408 then
+    return (← crypto.Verify.VerifyUpdate outside through a0)
+  if f == Ptr.code 409 then
+    return (← crypto.Verify.VerifyFinal_560 outside through a0)
+  if f == Ptr.code 410 then
+    return (← Std.ended_8 outside a0)
+  if f == Ptr.code 412 then
+    return (← crypto.Sign.New outside through a0)
+  if f == Ptr.code 413 then
+    return (← crypto.Sign.SignInit outside through a0)
+  if f == Ptr.code 414 then
+    return (← crypto.Sign.SignUpdate outside through a0)
+  if f == Ptr.code 415 then
+    return (← crypto.Sign.SignFinal_442 outside through a0)
+  if f == Ptr.code 416 then
+    return (← crypto.DeriveBitsJob_SignTraits.New outside through a0)
+  if f == Ptr.code 417 then
+    return (← crypto.CryptoJob_SignTraits.Run outside through a0)
+  if f == Ptr.code 418 then
+    return (← crypto.SPKAC.VerifySpkac outside through a0)
+  if f == Ptr.code 419 then
+    return (← crypto.SPKAC.ExportPublicKey outside through a0)
+  if f == Ptr.code 420 then
+    return (← crypto.SPKAC.ExportChallenge outside through a0)
+  if f == Ptr.code 421 then
+    return (← crypto.Timing.TimingSafeEqual outside through a0)
+  if f == Ptr.code 423 then
+    return (← crypto.TLSWrap.Wrap outside through a0)
+  if f == Ptr.code 424 then
+    return (← crypto.TLSWrap.GetWriteQueueSize outside a0)
+  if f == Ptr.code 425 then
+    return (← crypto.unnamed.InjectOpenSSLErrorForTesting outside a0)
+  if f == Ptr.code 426 then
+    return (← crypto.unnamed.HasOpenSSLErrorForTesting outside a0)
+  if f == Ptr.code 427 then
+    return (← crypto.TLSWrap.CertCbDone outside through a0)
   let from_0_5 : Unit ← called.byPointer_Ptr_Unit.from_0_5 outside through f a0 -- :0
   return from_0_5
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_3 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 263 then
-    return (← crypto.DeriveBitsJob_DHBitsTraits.New outside through a0)
-  if f == Ptr.code 264 then
-    return (← crypto.CryptoJob_DHBitsTraits.Run outside through a0)
-  if f == Ptr.code 265 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.Run outside through a0)
-  if f == Ptr.code 266 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.New_2 outside through a0)
-  if f == Ptr.code 267 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.Run_2 outside through a0)
-  if f == Ptr.code 268 then
-    return (← Std.ended_4 outside a0)
-  if f == Ptr.code 270 then
-    return (← Std.targetEnded_4 a0)
-  if f == Ptr.code 272 then
-    return (← crypto.ECDH.New outside through a0)
-  if f == Ptr.code 273 then
-    return (← crypto.ECDH.GenerateKeys outside through a0)
-  if f == Ptr.code 274 then
-    return (← crypto.ECDH.ComputeSecret outside through a0)
-  if f == Ptr.code 275 then
-    return (← crypto.ECDH.GetPublicKey outside through a0)
-  if f == Ptr.code 276 then
-    return (← crypto.ECDH.GetPrivateKey outside through a0)
-  if f == Ptr.code 277 then
-    return (← crypto.ECDH.SetPublicKey outside through a0)
-  if f == Ptr.code 278 then
-    return (← crypto.ECDH.SetPrivateKey outside through a0)
-  if f == Ptr.code 279 then
-    return (← crypto.ECDH.ConvertKey outside through a0)
-  if f == Ptr.code 280 then
-    return (← crypto.ECDH.GetCurves outside through a0)
-  if f == Ptr.code 281 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.New_3 outside through a0)
-  if f == Ptr.code 282 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.Run_3 outside through a0)
-  if f == Ptr.code 284 then
-    return (← crypto.Hash.New outside through a0)
-  if f == Ptr.code 285 then
-    return (← crypto.Hash.HashUpdate_748 outside through a0)
-  if f == Ptr.code 286 then
-    return (← crypto.Hash.HashDigest outside through a0)
-  if f == Ptr.code 287 then
-    return (← crypto.Hash.GetHashes outside through a0)
-  if f == Ptr.code 288 then
-    return (← crypto.Hash.GetCachedAliases outside through a0)
-  if f == Ptr.code 289 then
-    return (← crypto.Hash.OneShotDigest outside through a0)
+  if f == Ptr.code 290 then
+    return (← crypto.unnamed.GenerateKeys outside through a0)
+  if f == Ptr.code 291 then
+    return (← crypto.unnamed.ComputeSecret outside through a0)
+  if f == Ptr.code 292 then
+    return (← crypto.unnamed.GetPrime outside through a0)
   if f == Ptr.code 293 then
-    return (← crypto.DeriveBitsJob_HashTraits.New outside through a0)
+    return (← crypto.unnamed.GetGenerator outside through a0)
   if f == Ptr.code 294 then
-    return (← crypto.CryptoJob_HashTraits.Run outside through a0)
+    return (← crypto.unnamed.GetPublicKey outside through a0)
+  if f == Ptr.code 295 then
+    return (← crypto.unnamed.GetPrivateKey outside through a0)
   if f == Ptr.code 296 then
-    return (← crypto.Hmac.New outside through a0)
+    return (← crypto.unnamed.SetPublicKey outside through a0)
   if f == Ptr.code 297 then
-    return (← crypto.Hmac.HmacInit_93 outside through a0)
+    return (← crypto.unnamed.SetPrivateKey outside through a0)
   if f == Ptr.code 298 then
-    return (← crypto.Hmac.HmacUpdate_111 outside through a0)
-  if f == Ptr.code 299 then
-    return (← crypto.Hmac.HmacDigest outside through a0)
+    return (← crypto.unnamed.Check outside through a0)
   if f == Ptr.code 300 then
-    return (← crypto.DeriveBitsJob_HmacTraits.New outside through a0)
+    return (← Std.ended_3 outside a0)
   if f == Ptr.code 301 then
-    return (← crypto.CryptoJob_HmacTraits.Run outside through a0)
+    return (← crypto.KeyGenJob_KeyPairGenTraits.New outside through a0)
   if f == Ptr.code 302 then
-    return (← crypto.KEMEncapsulateJob.New outside through a0)
+    return (← crypto.DeriveBitsJob_DHBitsTraits.New outside through a0)
   if f == Ptr.code 303 then
-    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.New outside through a0)
+    return (← crypto.CryptoJob_DHBitsTraits.Run outside through a0)
   if f == Ptr.code 304 then
-    return (← crypto.CryptoJob_KEMDecapsulateTraits.Run outside through a0)
+    return (← crypto.CryptoJob_KeyPairGenTraits.Run outside through a0)
   if f == Ptr.code 305 then
-    return (← crypto.CryptoJob_KEMEncapsulateTraits.Run outside through a0)
+    return (← crypto.KeyGenJob_KeyPairGenTraits.New_2 outside through a0)
   if f == Ptr.code 306 then
-    return (← crypto.KeyGenJob_SecretKeyGenTraits.New outside through a0)
+    return (← crypto.CryptoJob_KeyPairGenTraits.Run_2 outside through a0)
   if f == Ptr.code 307 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.New_4 outside through a0)
-  if f == Ptr.code 308 then
-    return (← crypto.CryptoJob_SecretKeyGenTraits.Run outside through a0)
+    return (← Std.ended_4 outside a0)
   if f == Ptr.code 309 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.Run_4 outside through a0)
-  if f == Ptr.code 310 then
-    return (← crypto.unnamed.IsKeyAlgorithmAvailable outside through a0)
+    return (← Std.targetEnded_4 a0)
   if f == Ptr.code 311 then
-    return (← crypto.NativeCryptoKey.New outside through a0)
+    return (← crypto.ECDH.New outside through a0)
   if f == Ptr.code 312 then
-    return (← crypto.NativeCryptoKey.CreateCryptoKeyClass outside through a0)
+    return (← crypto.ECDH.GenerateKeys outside through a0)
   if f == Ptr.code 313 then
-    return (← crypto.NativeCryptoKey.GetSlots outside through a0)
+    return (← crypto.ECDH.ComputeSecret outside through a0)
   if f == Ptr.code 314 then
-    return (← crypto.NativeCryptoKey.IsCryptoKey outside through a0)
+    return (← crypto.ECDH.GetPublicKey outside through a0)
   if f == Ptr.code 315 then
-    return (← crypto.NativeKeyObject.New outside through a0)
+    return (← crypto.ECDH.GetPrivateKey outside through a0)
   if f == Ptr.code 316 then
-    return (← crypto.NativeKeyObject.CreateNativeKeyObjectClass outside through a0)
+    return (← crypto.ECDH.SetPublicKey outside through a0)
   if f == Ptr.code 317 then
-    return (← crypto.NativeKeyObject.GetSlots outside through a0)
+    return (← crypto.ECDH.SetPrivateKey outside through a0)
   if f == Ptr.code 318 then
-    return (← crypto.NativeKeyObject.IsKeyObject outside through a0)
+    return (← crypto.ECDH.ConvertKey outside through a0)
   if f == Ptr.code 319 then
-    return (← crypto.KeyObjectHandle.New outside through a0)
+    return (← crypto.ECDH.GetCurves outside through a0)
   if f == Ptr.code 320 then
-    return (← crypto.KeyObjectHandle.Init outside through a0)
+    return (← crypto.KeyGenJob_KeyPairGenTraits.New_3 outside through a0)
   if f == Ptr.code 321 then
-    return (← crypto.KeyObjectHandle.GetKeyType outside through a0)
-  if f == Ptr.code 322 then
-    return (← crypto.KeyObjectHandle.GetSymmetricKeySize outside through a0)
+    return (← crypto.CryptoJob_KeyPairGenTraits.Run_3 outside through a0)
   if f == Ptr.code 323 then
-    return (← crypto.KeyObjectHandle.GetAsymmetricKeyType_1367 outside through a0)
+    return (← crypto.Hash.New outside through a0)
   if f == Ptr.code 324 then
-    return (← crypto.KeyObjectHandle.CheckEcKeyData_1387 outside through a0)
+    return (← crypto.Hash.HashUpdate_748 outside through a0)
   if f == Ptr.code 325 then
-    return (← crypto.KeyObjectHandle.Export outside through a0)
+    return (← crypto.Hash.HashDigest outside through a0)
   if f == Ptr.code 326 then
-    return (← crypto.KeyObjectHandle.ExportJWK outside through a0)
+    return (← crypto.Hash.GetHashes outside through a0)
   if f == Ptr.code 327 then
-    return (← crypto.KeyObjectHandle.RawPublicKey outside through a0)
+    return (← crypto.Hash.GetCachedAliases outside through a0)
   if f == Ptr.code 328 then
-    return (← crypto.KeyObjectHandle.RawPrivateKey outside through a0)
-  if f == Ptr.code 329 then
-    return (← crypto.KeyObjectHandle.RawSeed outside through a0)
+    return (← crypto.Hash.OneShotDigest outside through a0)
+  if f == Ptr.code 332 then
+    return (← crypto.DeriveBitsJob_HashTraits.New outside through a0)
+  if f == Ptr.code 333 then
+    return (← crypto.CryptoJob_HashTraits.Run outside through a0)
+  if f == Ptr.code 335 then
+    return (← crypto.Hmac.New outside through a0)
+  if f == Ptr.code 336 then
+    return (← crypto.Hmac.HmacInit_93 outside through a0)
+  if f == Ptr.code 337 then
+    return (← crypto.Hmac.HmacUpdate_111 outside through a0)
+  if f == Ptr.code 338 then
+    return (← crypto.Hmac.HmacDigest outside through a0)
+  if f == Ptr.code 339 then
+    return (← crypto.DeriveBitsJob_HmacTraits.New outside through a0)
+  if f == Ptr.code 340 then
+    return (← crypto.CryptoJob_HmacTraits.Run outside through a0)
+  if f == Ptr.code 341 then
+    return (← crypto.KEMEncapsulateJob.New outside through a0)
+  if f == Ptr.code 342 then
+    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.New outside through a0)
+  if f == Ptr.code 343 then
+    return (← crypto.CryptoJob_KEMDecapsulateTraits.Run outside through a0)
+  if f == Ptr.code 344 then
+    return (← crypto.CryptoJob_KEMEncapsulateTraits.Run outside through a0)
+  if f == Ptr.code 345 then
+    return (← crypto.KeyGenJob_SecretKeyGenTraits.New outside through a0)
+  if f == Ptr.code 346 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.New_4 outside through a0)
+  if f == Ptr.code 347 then
+    return (← crypto.CryptoJob_SecretKeyGenTraits.Run outside through a0)
+  if f == Ptr.code 348 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.Run_4 outside through a0)
+  if f == Ptr.code 349 then
+    return (← crypto.unnamed.IsKeyAlgorithmAvailable outside through a0)
+  if f == Ptr.code 350 then
+    return (← crypto.NativeCryptoKey.New outside through a0)
+  if f == Ptr.code 351 then
+    return (← crypto.NativeCryptoKey.CreateCryptoKeyClass outside through a0)
+  if f == Ptr.code 352 then
+    return (← crypto.NativeCryptoKey.GetSlots outside through a0)
+  if f == Ptr.code 353 then
+    return (← crypto.NativeCryptoKey.IsCryptoKey outside through a0)
+  if f == Ptr.code 354 then
+    return (← crypto.NativeKeyObject.New outside through a0)
+  if f == Ptr.code 355 then
+    return (← crypto.NativeKeyObject.CreateNativeKeyObjectClass outside through a0)
+  if f == Ptr.code 356 then
+    return (← crypto.NativeKeyObject.GetSlots outside through a0)
+  if f == Ptr.code 357 then
+    return (← crypto.NativeKeyObject.IsKeyObject outside through a0)
   let from_0_4 : Unit ← called.byPointer_Ptr_Unit.from_0_4 outside through f a0 -- :0
   return from_0_4
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_2 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 192 then
-    return (← Std.targetEnded_3 a0)
-  if f == Ptr.code 198 then
-    return (← Std.ended_2 outside a0)
-  if f == Ptr.code 199 then
-    return (← outside.openssl.SSL_SESSION_free a0)
-  if f == Ptr.code 201 then
-    return (← outside.openssl.X509_OBJECT_free a0)
-  if f == Ptr.code 203 then
-    return (← crypto.SecureContext.New outside through a0)
-  if f == Ptr.code 204 then
-    return (← crypto.SecureContext.Init outside through a0)
-  if f == Ptr.code 205 then
-    return (← crypto.SecureContext.SetKey outside through a0)
-  if f == Ptr.code 206 then
-    return (← crypto.SecureContext.SetCert outside through a0)
-  if f == Ptr.code 207 then
-    return (← crypto.SecureContext.AddCACert outside through a0)
-  if f == Ptr.code 208 then
-    return (← crypto.SecureContext.UseOwnCA outside a0)
-  if f == Ptr.code 209 then
-    return (← crypto.SecureContext.AddCRL outside through a0)
-  if f == Ptr.code 210 then
-    return (← crypto.SecureContext.AddRootCerts outside through a0)
-  if f == Ptr.code 211 then
-    return (← crypto.SecureContext.SetAllowPartialTrustChain outside through a0)
-  if f == Ptr.code 212 then
-    return (← crypto.SecureContext.SetCipherSuites outside through a0)
-  if f == Ptr.code 213 then
-    return (← crypto.SecureContext.SetCiphers outside through a0)
-  if f == Ptr.code 214 then
-    return (← crypto.SecureContext.SetSigalgs outside through a0)
-  if f == Ptr.code 215 then
-    return (← crypto.SecureContext.SetECDHCurve outside through a0)
-  if f == Ptr.code 216 then
-    return (← crypto.SecureContext.SetDHParam outside through a0)
   if f == Ptr.code 217 then
-    return (← crypto.SecureContext.SetMaxProto outside through a0)
+    return (← crypto.CipherBase.GetAuthTag outside through a0)
   if f == Ptr.code 218 then
-    return (← crypto.SecureContext.SetMinProto outside through a0)
+    return (← crypto.CipherBase.SetAuthTag outside through a0)
   if f == Ptr.code 219 then
-    return (← crypto.SecureContext.GetMaxProto outside through a0)
+    return (← crypto.CipherBase.SetAAD_675 outside through a0)
   if f == Ptr.code 220 then
-    return (← crypto.SecureContext.GetMinProto outside through a0)
+    return (← crypto.CipherBase.GetSSLCiphers outside through a0)
   if f == Ptr.code 221 then
-    return (← crypto.SecureContext.SetOptions outside through a0)
+    return (← crypto.CipherBase.GetCiphers outside through a0)
   if f == Ptr.code 222 then
-    return (← crypto.SecureContext.SetSessionIdContext outside through a0)
+    return (← crypto.PublicKeyCipher.Cipher_949_4 outside through a0)
   if f == Ptr.code 223 then
-    return (← crypto.SecureContext.SetSessionTimeout outside through a0)
+    return (← crypto.PublicKeyCipher.Cipher_949_3 outside through a0)
   if f == Ptr.code 224 then
-    return (← crypto.SecureContext.SetCertificateCompression outside through a0)
+    return (← crypto.PublicKeyCipher.Cipher_949_2 outside through a0)
   if f == Ptr.code 225 then
-    return (← crypto.SecureContext.Close outside through a0)
+    return (← crypto.PublicKeyCipher.Cipher_949 outside through a0)
   if f == Ptr.code 226 then
-    return (← crypto.SecureContext.LoadPKCS12 outside through a0)
-  if f == Ptr.code 227 then
-    return (← crypto.SecureContext.SetTicketKeys outside through a0)
+    return (← crypto.unnamed.GetCipherInfo outside through a0)
   if f == Ptr.code 228 then
-    return (← crypto.SecureContext.EnableTicketKeyCallback outside a0)
-  if f == Ptr.code 229 then
-    return (← crypto.SecureContext.GetTicketKeys outside through a0)
-  if f == Ptr.code 230 then
-    return (← crypto.SecureContext.GetCertificate_2 outside through a0)
+    return (← Std.targetEnded_2 a0)
   if f == Ptr.code 231 then
-    return (← crypto.SecureContext.GetCertificate outside through a0)
-  if f == Ptr.code 232 then
-    return (← crypto.SecureContext.SetEngineKey outside through a0)
-  if f == Ptr.code 233 then
-    return (← crypto.SecureContext.SetClientCertEngine outside through a0)
-  if f == Ptr.code 234 then
-    return (← crypto.SecureContext.CtxGetter outside a0)
-  if f == Ptr.code 235 then
-    return (← node.crypto.GetBundledRootCertificates outside a0)
-  if f == Ptr.code 236 then
-    return (← node.crypto.GetSystemCACertificates outside through a0)
+    return (← Std.targetEnded_3 a0)
   if f == Ptr.code 237 then
-    return (← node.crypto.GetExtraCACertificates outside through a0)
+    return (← Std.ended_2 outside a0)
   if f == Ptr.code 238 then
-    return (← node.crypto.ResetRootCertStore outside through a0)
-  if f == Ptr.code 239 then
-    return (← node.crypto.GetUserRootCertificates outside through a0)
+    return (← outside.openssl.SSL_SESSION_free a0)
   if f == Ptr.code 240 then
-    return (← node.crypto.StartLoadingCertificatesOffThread outside through a0)
-  if f == Ptr.code 241 then
-    return (← crypto.SecureContext.GetCertificateCompressionAlgorithms outside a0)
+    return (← outside.openssl.X509_OBJECT_free a0)
+  if f == Ptr.code 242 then
+    return (← crypto.SecureContext.New outside through a0)
   if f == Ptr.code 243 then
-    return (← node.crypto.LoadCACertificates outside through a0)
+    return (← crypto.SecureContext.Init outside through a0)
   if f == Ptr.code 244 then
-    return (← node.crypto.LoadSystemCACertificates outside through a0)
+    return (← crypto.SecureContext.SetKey outside through a0)
+  if f == Ptr.code 245 then
+    return (← crypto.SecureContext.SetCert outside through a0)
   if f == Ptr.code 246 then
-    return (← outside.openssl.X509_STORE_free a0)
+    return (← crypto.SecureContext.AddCACert outside through a0)
+  if f == Ptr.code 247 then
+    return (← crypto.SecureContext.UseOwnCA outside a0)
   if f == Ptr.code 248 then
-    return (← node.crypto.FreeRootCertStore through a0)
+    return (← crypto.SecureContext.AddCRL outside through a0)
   if f == Ptr.code 249 then
-    return (← crypto.unnamed.New outside through a0)
+    return (← crypto.SecureContext.AddRootCerts outside through a0)
   if f == Ptr.code 250 then
-    return (← crypto.unnamed.DiffieHellmanGroup outside through a0)
+    return (← crypto.SecureContext.SetAllowPartialTrustChain outside through a0)
   if f == Ptr.code 251 then
-    return (← crypto.unnamed.GenerateKeys outside through a0)
+    return (← crypto.SecureContext.SetCipherSuites outside through a0)
   if f == Ptr.code 252 then
-    return (← crypto.unnamed.ComputeSecret outside through a0)
+    return (← crypto.SecureContext.SetCiphers outside through a0)
   if f == Ptr.code 253 then
-    return (← crypto.unnamed.GetPrime outside through a0)
+    return (← crypto.SecureContext.SetSigalgs outside through a0)
   if f == Ptr.code 254 then
-    return (← crypto.unnamed.GetGenerator outside through a0)
+    return (← crypto.SecureContext.SetECDHCurve outside through a0)
   if f == Ptr.code 255 then
-    return (← crypto.unnamed.GetPublicKey outside through a0)
+    return (← crypto.SecureContext.SetDHParam outside through a0)
   if f == Ptr.code 256 then
-    return (← crypto.unnamed.GetPrivateKey outside through a0)
+    return (← crypto.SecureContext.SetMaxProto outside through a0)
   if f == Ptr.code 257 then
-    return (← crypto.unnamed.SetPublicKey outside through a0)
+    return (← crypto.SecureContext.SetMinProto outside through a0)
   if f == Ptr.code 258 then
-    return (← crypto.unnamed.SetPrivateKey outside through a0)
+    return (← crypto.SecureContext.GetMaxProto outside through a0)
   if f == Ptr.code 259 then
-    return (← crypto.unnamed.Check outside through a0)
+    return (← crypto.SecureContext.GetMinProto outside through a0)
+  if f == Ptr.code 260 then
+    return (← crypto.SecureContext.SetOptions outside through a0)
   if f == Ptr.code 261 then
-    return (← Std.ended_3 outside a0)
+    return (← crypto.SecureContext.SetSessionIdContext outside through a0)
   if f == Ptr.code 262 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.New outside through a0)
+    return (← crypto.SecureContext.SetSessionTimeout outside through a0)
+  if f == Ptr.code 263 then
+    return (← crypto.SecureContext.SetCertificateCompression outside through a0)
+  if f == Ptr.code 264 then
+    return (← crypto.SecureContext.Close outside through a0)
+  if f == Ptr.code 265 then
+    return (← crypto.SecureContext.LoadPKCS12 outside through a0)
+  if f == Ptr.code 266 then
+    return (← crypto.SecureContext.SetTicketKeys outside through a0)
+  if f == Ptr.code 267 then
+    return (← crypto.SecureContext.EnableTicketKeyCallback outside a0)
+  if f == Ptr.code 268 then
+    return (← crypto.SecureContext.GetTicketKeys outside through a0)
+  if f == Ptr.code 269 then
+    return (← crypto.SecureContext.GetCertificate_2 outside through a0)
+  if f == Ptr.code 270 then
+    return (← crypto.SecureContext.GetCertificate outside through a0)
+  if f == Ptr.code 271 then
+    return (← crypto.SecureContext.SetEngineKey outside through a0)
+  if f == Ptr.code 272 then
+    return (← crypto.SecureContext.SetClientCertEngine outside through a0)
+  if f == Ptr.code 273 then
+    return (← crypto.SecureContext.CtxGetter outside a0)
+  if f == Ptr.code 274 then
+    return (← node.crypto.GetBundledRootCertificates outside a0)
+  if f == Ptr.code 275 then
+    return (← node.crypto.GetSystemCACertificates outside through a0)
+  if f == Ptr.code 276 then
+    return (← node.crypto.GetExtraCACertificates outside through a0)
+  if f == Ptr.code 277 then
+    return (← node.crypto.ResetRootCertStore outside through a0)
+  if f == Ptr.code 278 then
+    return (← node.crypto.GetUserRootCertificates outside through a0)
+  if f == Ptr.code 279 then
+    return (← node.crypto.StartLoadingCertificatesOffThread outside through a0)
+  if f == Ptr.code 280 then
+    return (← crypto.SecureContext.GetCertificateCompressionAlgorithms outside a0)
+  if f == Ptr.code 282 then
+    return (← node.crypto.LoadCACertificates outside through a0)
+  if f == Ptr.code 283 then
+    return (← node.crypto.LoadSystemCACertificates outside through a0)
+  if f == Ptr.code 285 then
+    return (← outside.openssl.X509_STORE_free a0)
+  if f == Ptr.code 287 then
+    return (← node.crypto.FreeRootCertStore through a0)
+  if f == Ptr.code 288 then
+    return (← crypto.unnamed.New outside through a0)
+  if f == Ptr.code 289 then
+    return (← crypto.unnamed.DiffieHellmanGroup outside through a0)
   let from_0_3 : Unit ← called.byPointer_Ptr_Unit.from_0_3 outside through f a0 -- :0
   return from_0_3
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 95 then
-    return (← node.AsyncWrap.GetProviderType outside a0)
-  if f == Ptr.code 96 then
-    return (← node.AsyncWrap.WeakCallback outside through a0)
-  if f == Ptr.code 97 then
-    return (← node.DestroyParamCleanupHook outside a0)
-  if f == Ptr.code 99 then
-    return (← node.BaseObject.LazilyInitializedJSTemplateConstructor outside through a0)
-  if f == Ptr.code 100 then
-    return (← BaseObject.MakeWeak.invoke a0)
-  if f == Ptr.code 101 then
-    return (← cares_wrap.unnamed.GetAddrInfo outside through a0)
-  if f == Ptr.code 102 then
-    return (← cares_wrap.unnamed.GetNameInfo outside through a0)
-  if f == Ptr.code 103 then
-    return (← cares_wrap.unnamed.CanonicalizeIP outside through a0)
-  if f == Ptr.code 104 then
-    return (← cares_wrap.unnamed.ConvertIpv6StringToBuffer outside through a0)
-  if f == Ptr.code 105 then
-    return (← cares_wrap.unnamed.StrError outside through a0)
-  if f == Ptr.code 106 then
-    return (← cares_wrap.ChannelWrap.New outside through a0)
-  if f == Ptr.code 107 then
-    return (← cares_wrap.unnamed.Query_14 outside through a0)
-  if f == Ptr.code 108 then
-    return (← cares_wrap.unnamed.Query_13 outside through a0)
-  if f == Ptr.code 109 then
-    return (← cares_wrap.unnamed.Query_12 outside through a0)
-  if f == Ptr.code 110 then
-    return (← cares_wrap.unnamed.Query_11 outside through a0)
-  if f == Ptr.code 111 then
-    return (← cares_wrap.unnamed.Query_10 outside through a0)
-  if f == Ptr.code 112 then
-    return (← cares_wrap.unnamed.Query_9 outside through a0)
-  if f == Ptr.code 113 then
-    return (← cares_wrap.unnamed.Query_8 outside through a0)
-  if f == Ptr.code 114 then
-    return (← cares_wrap.unnamed.Query_7 outside through a0)
-  if f == Ptr.code 115 then
-    return (← cares_wrap.unnamed.Query_6 outside through a0)
-  if f == Ptr.code 116 then
-    return (← cares_wrap.unnamed.Query_5 outside through a0)
-  if f == Ptr.code 117 then
-    return (← cares_wrap.unnamed.Query_4 outside through a0)
-  if f == Ptr.code 118 then
-    return (← cares_wrap.unnamed.Query_3 outside through a0)
-  if f == Ptr.code 119 then
-    return (← cares_wrap.unnamed.Query_2 outside through a0)
-  if f == Ptr.code 120 then
-    return (← cares_wrap.unnamed.Query outside through a0)
-  if f == Ptr.code 121 then
-    return (← cares_wrap.unnamed.GetServers outside through a0)
-  if f == Ptr.code 122 then
-    return (← cares_wrap.unnamed.SetServers outside through a0)
   if f == Ptr.code 123 then
-    return (← cares_wrap.unnamed.SetLocalAddress outside through a0)
+    return (← node.AsyncWrap.PopAsyncContext outside through a0)
   if f == Ptr.code 124 then
-    return (← cares_wrap.unnamed.Cancel outside through a0)
+    return (← node.AsyncWrap.ExecutionAsyncResource outside through a0)
+  if f == Ptr.code 125 then
+    return (← node.LazyExecutionAsyncResource outside a0)
+  if f == Ptr.code 126 then
+    return (← node.AsyncWrap.ClearAsyncIdStack outside through a0)
+  if f == Ptr.code 127 then
+    return (← node.AsyncWrap.QueueDestroyAsyncId outside through a0)
+  if f == Ptr.code 128 then
+    return (← node.SetPromiseHooks outside a0)
+  if f == Ptr.code 129 then
+    return (← node.GetPromiseHooks outside a0)
   if f == Ptr.code 130 then
-    return (← cares_wrap.ChannelWrap.AresTimeout outside through a0)
+    return (← node.RegisterDestroyHook outside through a0)
+  if f == Ptr.code 131 then
+    return (← node.AsyncWrap.GetAsyncId outside a0)
+  if f == Ptr.code 132 then
+    return (← node.AsyncWrap.AsyncReset_321 outside through a0)
   if f == Ptr.code 133 then
-    return (← cares_wrap.unnamed.ares_poll_close_cb through a0)
+    return (← node.AsyncWrap.GetAsyncContextFrame outside a0)
+  if f == Ptr.code 134 then
+    return (← node.AsyncWrap.GetProviderType outside a0)
+  if f == Ptr.code 135 then
+    return (← node.AsyncWrap.WeakCallback outside through a0)
+  if f == Ptr.code 136 then
+    return (← node.DestroyParamCleanupHook outside a0)
+  if f == Ptr.code 138 then
+    return (← node.BaseObject.LazilyInitializedJSTemplateConstructor outside through a0)
+  if f == Ptr.code 139 then
+    return (← BaseObject.MakeWeak.invoke a0)
+  if f == Ptr.code 140 then
+    return (← cares_wrap.unnamed.GetAddrInfo outside through a0)
+  if f == Ptr.code 141 then
+    return (← cares_wrap.unnamed.GetNameInfo outside through a0)
+  if f == Ptr.code 142 then
+    return (← cares_wrap.unnamed.CanonicalizeIP outside through a0)
+  if f == Ptr.code 143 then
+    return (← cares_wrap.unnamed.ConvertIpv6StringToBuffer outside through a0)
+  if f == Ptr.code 144 then
+    return (← cares_wrap.unnamed.StrError outside through a0)
+  if f == Ptr.code 145 then
+    return (← cares_wrap.ChannelWrap.New outside through a0)
+  if f == Ptr.code 146 then
+    return (← cares_wrap.unnamed.Query_14 outside through a0)
+  if f == Ptr.code 147 then
+    return (← cares_wrap.unnamed.Query_13 outside through a0)
+  if f == Ptr.code 148 then
+    return (← cares_wrap.unnamed.Query_12 outside through a0)
+  if f == Ptr.code 149 then
+    return (← cares_wrap.unnamed.Query_11 outside through a0)
   if f == Ptr.code 150 then
-    return (← Environment.CloseHandle.invoke a0)
+    return (← cares_wrap.unnamed.Query_10 outside through a0)
   if f == Ptr.code 151 then
-    return (← Environment.CloseHandle.invoke_2 a0)
+    return (← cares_wrap.unnamed.Query_9 outside through a0)
   if f == Ptr.code 152 then
-    return (← outside.cares.ares_dns_record_destroy a0)
+    return (← cares_wrap.unnamed.Query_8 outside through a0)
   if f == Ptr.code 153 then
-    return (← outside.cares.ares_free_data a0)
+    return (← cares_wrap.unnamed.Query_7 outside through a0)
   if f == Ptr.code 154 then
-    return (← node.cares_wrap.safe_free_hostent a0)
+    return (← cares_wrap.unnamed.Query_6 outside through a0)
   if f == Ptr.code 155 then
-    return (← outside.cares.ares_free_hostent a0)
+    return (← cares_wrap.unnamed.Query_5 outside through a0)
+  if f == Ptr.code 156 then
+    return (← cares_wrap.unnamed.Query_4 outside through a0)
+  if f == Ptr.code 157 then
+    return (← cares_wrap.unnamed.Query_3 outside through a0)
   if f == Ptr.code 158 then
-    return (← ThreadPoolWork.ScheduleWork.invoke_2 a0)
+    return (← cares_wrap.unnamed.Query_2 outside through a0)
   if f == Ptr.code 159 then
-    return (← crypto.CipherJob_AESCipherTraits.New outside through a0)
+    return (← cares_wrap.unnamed.Query outside through a0)
   if f == Ptr.code 160 then
-    return (← crypto.CryptoJob_AESCipherTraits.Run outside through a0)
+    return (← cares_wrap.unnamed.GetServers outside through a0)
   if f == Ptr.code 161 then
-    return (← crypto.DeriveBitsJob_Argon2Traits.New outside through a0)
+    return (← cares_wrap.unnamed.SetServers outside through a0)
   if f == Ptr.code 162 then
-    return (← crypto.CryptoJob_Argon2Traits.Run outside through a0)
-  if f == Ptr.code 170 then
-    return (← crypto.CipherJob.New outside through a0)
-  if f == Ptr.code 171 then
-    return (← crypto.CryptoJob.Run outside through a0)
+    return (← cares_wrap.unnamed.SetLocalAddress outside through a0)
+  if f == Ptr.code 163 then
+    return (← cares_wrap.unnamed.Cancel outside through a0)
+  if f == Ptr.code 169 then
+    return (← cares_wrap.ChannelWrap.AresTimeout outside through a0)
   if f == Ptr.code 172 then
-    return (← Std.ended outside a0)
-  if f == Ptr.code 174 then
-    return (← crypto.CipherBase.New outside through a0)
-  if f == Ptr.code 175 then
-    return (← crypto.CipherBase.Update_773 outside through a0)
-  if f == Ptr.code 176 then
-    return (← crypto.CipherBase.Final_881 outside through a0)
-  if f == Ptr.code 177 then
-    return (← crypto.CipherBase.SetAutoPadding_810 outside a0)
-  if f == Ptr.code 178 then
-    return (← crypto.CipherBase.GetAuthTag outside through a0)
-  if f == Ptr.code 179 then
-    return (← crypto.CipherBase.SetAuthTag outside through a0)
-  if f == Ptr.code 180 then
-    return (← crypto.CipherBase.SetAAD_675 outside through a0)
-  if f == Ptr.code 181 then
-    return (← crypto.CipherBase.GetSSLCiphers outside through a0)
-  if f == Ptr.code 182 then
-    return (← crypto.CipherBase.GetCiphers outside through a0)
-  if f == Ptr.code 183 then
-    return (← crypto.PublicKeyCipher.Cipher_949_4 outside through a0)
-  if f == Ptr.code 184 then
-    return (← crypto.PublicKeyCipher.Cipher_949_3 outside through a0)
-  if f == Ptr.code 185 then
-    return (← crypto.PublicKeyCipher.Cipher_949_2 outside through a0)
-  if f == Ptr.code 186 then
-    return (← crypto.PublicKeyCipher.Cipher_949 outside through a0)
-  if f == Ptr.code 187 then
-    return (← crypto.unnamed.GetCipherInfo outside through a0)
+    return (← cares_wrap.unnamed.ares_poll_close_cb through a0)
   if f == Ptr.code 189 then
-    return (← Std.targetEnded_2 a0)
+    return (← Environment.CloseHandle.invoke a0)
+  if f == Ptr.code 190 then
+    return (← Environment.CloseHandle.invoke_2 a0)
+  if f == Ptr.code 191 then
+    return (← outside.cares.ares_dns_record_destroy a0)
+  if f == Ptr.code 192 then
+    return (← outside.cares.ares_free_data a0)
+  if f == Ptr.code 193 then
+    return (← node.cares_wrap.safe_free_hostent a0)
+  if f == Ptr.code 194 then
+    return (← outside.cares.ares_free_hostent a0)
+  if f == Ptr.code 197 then
+    return (← ThreadPoolWork.ScheduleWork.invoke_2 a0)
+  if f == Ptr.code 198 then
+    return (← crypto.CipherJob_AESCipherTraits.New outside through a0)
+  if f == Ptr.code 199 then
+    return (← crypto.CryptoJob_AESCipherTraits.Run outside through a0)
+  if f == Ptr.code 200 then
+    return (← crypto.DeriveBitsJob_Argon2Traits.New outside through a0)
+  if f == Ptr.code 201 then
+    return (← crypto.CryptoJob_Argon2Traits.Run outside through a0)
+  if f == Ptr.code 209 then
+    return (← crypto.CipherJob.New outside through a0)
+  if f == Ptr.code 210 then
+    return (← crypto.CryptoJob.Run outside through a0)
+  if f == Ptr.code 211 then
+    return (← Std.ended outside a0)
+  if f == Ptr.code 213 then
+    return (← crypto.CipherBase.New outside through a0)
+  if f == Ptr.code 214 then
+    return (← crypto.CipherBase.Update_773 outside through a0)
+  if f == Ptr.code 215 then
+    return (← crypto.CipherBase.Final_881 outside through a0)
+  if f == Ptr.code 216 then
+    return (← crypto.CipherBase.SetAutoPadding_810 outside a0)
   let from_0_2 : Unit ← called.byPointer_Ptr_Unit.from_0_2 outside through f a0 -- :0
   return from_0_2
 

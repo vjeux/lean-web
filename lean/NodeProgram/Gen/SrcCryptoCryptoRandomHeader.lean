@@ -12,15 +12,15 @@ open Node.Cpp
 
 /-- `node::crypto::CheckPrimeTraits::JobName`, src/crypto/crypto_random.h:95 -/
 def crypto.CheckPrimeTraits.JobName : M Ptr := do
-  return (Ptr.to 5478 0)
+  return (Ptr.to 5776 0)
 
 /-- `node::crypto::RandomBytesTraits::JobName`, src/crypto/crypto_random.h:25 -/
 def crypto.RandomBytesTraits.JobName : M Ptr := do
-  return (Ptr.to 5540 0)
+  return (Ptr.to 5838 0)
 
 /-- `node::crypto::RandomPrimeTraits::JobName`, src/crypto/crypto_random.h:61 -/
 def crypto.RandomPrimeTraits.JobName : M Ptr := do
-  return (Ptr.to 5509 0)
+  return (Ptr.to 5807 0)
 
 /-- `node::crypto::CheckPrimeConfig::SelfSize`, src/crypto/crypto_random.h:90 -/
 def crypto.CheckPrimeConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -28,7 +28,7 @@ def crypto.CheckPrimeConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::CheckPrimeConfig::MemoryInfoName`, src/crypto/crypto_random.h:89 -/
 def crypto.CheckPrimeConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5448 0) -- :89
+  return (Ptr.to 5746 0) -- :89
 
 /-- `node::crypto::RandomPrimeConfig::SelfSize`, src/crypto/crypto_random.h:56 -/
 def crypto.RandomPrimeConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -36,22 +36,22 @@ def crypto.RandomPrimeConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::RandomPrimeConfig::MemoryInfoName`, src/crypto/crypto_random.h:55 -/
 def crypto.RandomPrimeConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5449 0) -- :55
+  return (Ptr.to 5747 0) -- :55
 
 /-- `node::crypto::RandomBytesConfig::RandomBytesConfig`, src/crypto/crypto_random.h:15 -/
 def crypto.RandomBytesConfig.RandomBytesConfig_15 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2580)
+  store this (Ptr.code 2618)
 
 /-- `node::crypto::RandomBytesConfig::~RandomBytesConfig`, src/crypto/crypto_random.h:15 -/
 def crypto.RandomBytesConfig.end_RandomBytesConfig (this : Ptr) : M Unit := do
-  store this (Ptr.code 2580)
+  store this (Ptr.code 2618)
   node.MemoryRetainer.end_MemoryRetainer this -- :15
 
 /-- `node::crypto::RandomBytesConfig::RandomBytesConfig`, src/crypto/crypto_random.h:15 -/
 def crypto.RandomBytesConfig.RandomBytesConfig_15_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2580)
+  store this (Ptr.code 2618)
   let t1 : Ptr ← load Ptr (unnamed' +ₚ at_crypto_RandomBytesConfig_buffer)
   store (this +ₚ at_crypto_RandomBytesConfig_buffer) t1
   let t2 : UInt64 ← load UInt64 (unnamed' +ₚ at_crypto_RandomBytesConfig_size)
@@ -63,7 +63,7 @@ def crypto.RandomBytesConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::RandomBytesConfig::MemoryInfoName`, src/crypto/crypto_random.h:19 -/
 def crypto.RandomBytesConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5450 0) -- :19
+  return (Ptr.to 5748 0) -- :19
 
 /-- `node::crypto::RandomBytesConfig::MemoryInfo`, src/crypto/crypto_random.h:18 -/
 def crypto.RandomBytesConfig.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

@@ -7,7 +7,6 @@ import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeRealmInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader5
-import NodeProgram.Gen.SrcEnvInlHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -1259,28 +1258,5 @@ def shadow_realm.ShadowRealm.host_import_meta_resolve_initializer (outside : Out
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
   node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_host_import_meta_resolve_initializer)
   return ()
-
-/-- `node::shadow_realm::ShadowRealm::host_import_module_dynamically_callback`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.host_import_module_dynamically_callback (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_host_import_module_dynamically_callback)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::get_source_map_error_source`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.get_source_map_error_source (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_get_source_map_error_source)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::enhance_fatal_stack_before_inspector`, src/node_shadow_realm.cc:136 -/
-def shadow_realm.ShadowRealm.enhance_fatal_stack_before_inspector (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
-  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_enhance_fatal_stack_before_inspector)
-  return ()
-
-/-- `node::shadow_realm::ShadowRealm::WeakCallback::::(lambda at ../src/node_shadow_realm.cc:63:30)`, src/node_shadow_realm.cc:63 -/
-def ShadowRealm.WeakCallback.lambda_63 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr unnamed'
-  store this t1
 
 end NodeProgram.Gen

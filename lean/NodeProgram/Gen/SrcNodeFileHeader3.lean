@@ -15,13 +15,13 @@ open Node.Cpp
 
 /-- `node::fs::FSReqCallback::~FSReqCallback`, src/node_file.h:208 -/
 def fs.FSReqCallback.end_FSReqCallback (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2774)
-  store (this +ₚ 72) (Ptr.code 2775)
+  store this (Ptr.code 2812)
+  store (this +ₚ 72) (Ptr.code 2813)
   fs.FSReqBase.end_FSReqBase outside through this -- :208
 
 /-- `node::fs::BindingData::~BindingData`, src/node_file.h:59 -/
 def fs.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2757)
+  store this (Ptr.code 2795)
   std.vector.end_vector_11 outside through (this +ₚ at_fs_BindingData_file_handle_read_wrap_freelist) -- :59
   node.AliasedBufferBase_long_BigInt64Array.end_AliasedBufferBase outside (this +ₚ at_fs_BindingData_statfs_field_bigint_array)
   node.AliasedBufferBase_double_Float64Array.end_AliasedBufferBase outside (this +ₚ at_fs_BindingData_statfs_field_array)

@@ -15,10 +15,10 @@ import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.SrcNodeRealm2
 import NodeProgram.Gen.SrcNodeRealm3
-import NodeProgram.Gen.SrcEnvInlHeader6
-import NodeProgram.Gen.SrcEnvInlHeader7
+import NodeProgram.Gen.SrcEnvInlHeader8
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -77,6 +77,12 @@ def shadow_realm.ShadowRealm.set_host_import_module_dynamically_callback (outsid
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
+/-- `node::shadow_realm::ShadowRealm::host_import_module_dynamically_callback`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.host_import_module_dynamically_callback (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_host_import_module_dynamically_callback)
+  return ()
+
 /-- `node::shadow_realm::ShadowRealm::set_get_source_map_error_source`, src/node_shadow_realm.cc:136 -/
 def shadow_realm.ShadowRealm.set_get_source_map_error_source (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
@@ -125,6 +131,12 @@ def shadow_realm.ShadowRealm.set_get_source_map_error_source (outside : Outside)
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
 
+/-- `node::shadow_realm::ShadowRealm::get_source_map_error_source`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.get_source_map_error_source (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_get_source_map_error_source)
+  return ()
+
 /-- `node::shadow_realm::ShadowRealm::set_enhance_fatal_stack_before_inspector`, src/node_shadow_realm.cc:136 -/
 def shadow_realm.ShadowRealm.set_enhance_fatal_stack_before_inspector (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :136
@@ -172,6 +184,12 @@ def shadow_realm.ShadowRealm.set_enhance_fatal_stack_before_inspector (outside :
     outside.v8.v8_Object_SetPrivate t15 t18 t19 t20 t22
     let t24 : Bool ← v8.Maybe_bool.ToChecked outside t15
   outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::shadow_realm::ShadowRealm::enhance_fatal_stack_before_inspector`, src/node_shadow_realm.cc:136 -/
+def shadow_realm.ShadowRealm.enhance_fatal_stack_before_inspector (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate) -- :136
+  node.PersistentToLocal.Default_3 outside result t1 (this +ₚ at_node_Realm_enhance_fatal_stack_before_inspector)
+  return ()
 
 /-- `node::shadow_realm::ShadowRealm::set_enhance_fatal_stack_after_inspector`, src/node_shadow_realm.cc:136 -/
 def shadow_realm.ShadowRealm.set_enhance_fatal_stack_after_inspector (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
@@ -946,7 +964,7 @@ def shadow_realm.ShadowRealm.end_ShadowRealm.loop_87 (outside : Outside) (throug
 
 /-- `node::shadow_realm::ShadowRealm::~ShadowRealm`, src/node_shadow_realm.cc:86 -/
 def shadow_realm.ShadowRealm.end_ShadowRealm (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2863)
+  store this (Ptr.code 2901)
   shadow_realm.ShadowRealm.end_ShadowRealm.loop_87 outside through this -- :87
   let t2 : Ptr ← load Ptr (this +ₚ at_node_Realm_env) -- :91
   node.Environment.UntrackShadowRealm t2 this
@@ -973,11 +991,11 @@ def shadow_realm.ShadowRealm.ShadowRealm_77 (outside : Outside) (through : Throu
   v8.Local_ObjectTemplate.Local_371 t3
   node.NewContext outside through t1 t2 t3
   node.Realm.Realm_23 outside through this env' t1 node.Realm.kShadowRealm
-  store this (Ptr.code 2863)
-  v8.PersistentBase_Context.SetWeak_484 outside (this +ₚ at_node_Realm_context) this (Ptr.code 1679) v8.WeakCallbackType.kParameter -- :79
+  store this (Ptr.code 2901)
+  v8.PersistentBase_Context.SetWeak_484 outside (this +ₚ at_node_Realm_context) this (Ptr.code 1718) v8.WeakCallbackType.kParameter -- :79
   node.Realm.CreateProperties outside through this -- :80
   node.Environment.TrackShadowRealm env' this -- :82
-  node.Environment.AddCleanupHook outside through env' (Ptr.code 1680) this -- :83
+  node.Environment.AddCleanupHook outside through env' (Ptr.code 1719) this -- :83
 
 /-- `node::shadow_realm::ShadowRealm::DeleteMe`, src/node_shadow_realm.cc:69 -/
 def shadow_realm.ShadowRealm.DeleteMe (through : Through) (data' : Ptr) : M Unit := do
@@ -1007,9 +1025,9 @@ def shadow_realm.ShadowRealm.WeakCallback (outside : Outside) (through : Through
   let t2 : Ptr ← node.Realm.env realm -- :63
   let t3 : Ptr ← alloc size_of_node_shadow_realm_ShadowRealm_WeakCallback
   store t3 realm
-  node.Environment.SetImmediate_48 outside through t2 t3 node.CallbackFlags.kRefed
+  node.Environment.SetImmediate_48 through t2 t3 node.CallbackFlags.kRefed
   let t4 : Ptr ← node.Realm.env realm -- :65
-  node.Environment.RemoveCleanupHook t4 (Ptr.code 1680) realm
+  node.Environment.RemoveCleanupHook t4 (Ptr.code 1719) realm
 
 /-- `node::shadow_realm::ShadowRealm::New`, src/node_shadow_realm.cc:20 -/
 def shadow_realm.ShadowRealm.New (outside : Outside) (through : Through) (env : Ptr) : M Ptr := do
@@ -1072,5 +1090,10 @@ def node.shadow_realm.HostCreateShadowRealmContextCallback (outside : Outside) (
   errors.TryCatchScope.end_TryCatchScope outside through try_catch
   v8.EscapableHandleScope.end_EscapableHandleScope outside scope
   return ()
+
+/-- `node::shadow_realm::ShadowRealm::WeakCallback::::(lambda at ../src/node_shadow_realm.cc:63:30)`, src/node_shadow_realm.cc:63 -/
+def ShadowRealm.WeakCallback.lambda_63 (this : Ptr) (unnamed' : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr unnamed'
+  store this t1
 
 end NodeProgram.Gen

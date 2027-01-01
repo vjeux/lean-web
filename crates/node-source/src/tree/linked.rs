@@ -342,6 +342,34 @@ fn steps_changed(steps: Vec<Step>, of: &dyn Fn(String) -> String) -> Vec<Step> {
         .collect()
 }
 
+/// Steps in which some parameters and variables have other names.
+fn with_variables(steps: Vec<Step>, of: &BTreeMap<String, String>) -> Vec<Step> {
+    let all = |steps| with_variables(steps, of);
+    let name = |x: String| of.get(&x).cloned().unwrap_or(x);
+    let text = |e: String| {
+        changed(&e, &|w| match w.split_once('.') {
+            Some((first, rest)) => of.get(first).map(|new| format!("{new}.{rest}")),
+            None => of.get(w).cloned(),
+        })
+    };
+    let steps = steps.into_iter().map(|s| match s {
+        Step::Let(x, t, e) => Step::Let(name(x), t, text(e)),
+        Step::Mut(x, t, e) => Step::Mut(name(x), t, text(e)),
+        Step::Bind(x, t, e) => Step::Bind(name(x), t, text(e)),
+        Step::Set(x, e) => Step::Set(name(x), text(e)),
+        Step::IfSome(x, e, a) => Step::IfSome(name(x), text(e), all(a)),
+        Step::Each(x, e, a) => Step::Each(name(x), text(e), all(a)),
+        Step::If(c, a, b) => Step::If(text(c), all(a), all(b)),
+        Step::Loop(n, a) => Step::Loop(n, all(a)),
+        Step::Named(x, n, a) => Step::Named(x, n, all(a)),
+        Step::Do(e) => Step::Do(text(e)),
+        Step::Return(e) => Step::Return(text(e)),
+        Step::Stop(e) => Step::Stop(text(e)),
+        Step::Break | Step::Continue | Step::Line(_) => s,
+    });
+    steps.collect()
+}
+
 /// A text of Lean in which the numbers of variables, functions and tables are those of the program: `Ptr.to 3 0`, `Ptr.code 4`, `Ptr.table 1`.
 fn renumbered(text: &str, to: &[usize], code: &[usize], table: &[usize]) -> String {
     let mut out = String::with_capacity(text.len());
@@ -550,6 +578,9 @@ pub fn link(mut parts: Vec<Part>, owner: impl Fn(&str) -> Result<Whose>) -> Resu
     let mut arms: BTreeMap<String, (ArmOf, BTreeMap<usize, Vec<Step>>)> = BTreeMap::new();
     let mut begun: Vec<String> = Vec::new();
     let mut asked: BTreeSet<String> = BTreeSet::new();
+    // The functions whose names have no point in them, as all of C: a variable of another file can be called so, too, where that file never heard of the function.
+    let plain: BTreeSet<String> =
+        (renamed.iter().flat_map(|of| of.values())).filter(|name| !name.contains('.')).cloned().collect();
     // Every text of every file gets the names and the numbers of the program: each file by itself, and then they come together in their order.
     let own: Vec<Mutex<Part>> = std::mem::take(&mut parts).into_iter().map(Mutex::new).collect();
     let numbered: Vec<usize> = (0..own.len()).collect();
@@ -570,11 +601,17 @@ pub fn link(mut parts: Vec<Part>, owner: impl Fn(&str) -> Result<Whose>) -> Resu
             placed(&known, &places)
         };
         let functions = std::mem::take(&mut part.functions).into_iter().zip(&is_kept[k]);
-        let functions = functions.filter(|(_, kept)| **kept).map(|(f, _)| Function {
-            name: of[&f.name].clone(),
-            ret: f.ret,
-            steps: steps_changed(f.steps, &text),
-            ..f_head(f.of, f.place, f.params)
+        let functions = functions.filter(|(_, kept)| **kept).map(|(f, _)| {
+            let others = f.hiding(&|x| plain.contains(x));
+            let params = f.params.into_iter().map(|(x, t)| (others.get(&x).cloned().unwrap_or(x), t));
+            let params = params.collect();
+            let steps = if others.is_empty() { f.steps } else { with_variables(f.steps, &others) };
+            Function {
+                name: of[&f.name].clone(),
+                ret: f.ret,
+                steps: steps_changed(steps, &text),
+                ..f_head(f.of, f.place, params)
+            }
         });
         let functions = functions.collect();
         let cells = std::mem::take(&mut part.cells).into_iter();

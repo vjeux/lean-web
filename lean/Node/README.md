@@ -2,7 +2,7 @@
 
 The Node environment. Node's own JavaScript runs as it is, and what that asks of C++ is Lean, made from Node's source. Spec [021](../../specs/021-node/spec.md), and its [plan](../../specs/021-node/plan.md).
 
-`Gen/` has what a program reads from Node's source: every binding with its functions, classes and constants, and HdrHistogram, the library of C behind the histograms of `perf_hooks`, function by function. [`NodeProgram`](../NodeProgram/README.md) has Node's own C++. What a standard describes is not made from Node's libraries: HTTP, TLS, cryptography, compression and URLs come from this project's own. `Cpp/` has what that C stands on: a memory of bytes, the numbers of C, and what C's own library does.
+`Gen/` has what a program reads from Node's source: every binding with its functions, classes and constants, and HdrHistogram, the library of C behind the histograms of `perf_hooks`, function by function. [`NodeProgram`](../NodeProgram/README.md) has Node's own C++ with libuv. What a standard describes is not made from Node's libraries: HTTP, TLS, cryptography, compression and URLs come from this project's own. `Cpp/` has what that C stands on: a memory of bytes, the numbers of C, and what C's own library does.
 
 ## Use it from Lean
 

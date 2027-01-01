@@ -7,11 +7,11 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcNodeProfilingHeader
@@ -28,8 +28,10 @@ import NodeProgram.Gen.SrcNodeWorkerHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon2
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcAliasedBufferInlHeader2
+import NodeProgram.Gen.LibraryOptional3
 import NodeProgram.Gen.SrcBaseObjectInlHeader5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -44,29 +46,29 @@ open Node.Cpp
 /-- `node::worker::(anonymous namespace)::RegisterExternalReferences`, src/node_worker.cc:1626 -/
 def worker.unnamed.RegisterExternalReferences_2 (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2185) -- :1627
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2186) -- :1628
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2187) -- :1629
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2188) -- :1630
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2189) -- :1631
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2190) -- :1632
-  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2191) -- :1633
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2192) -- :1634
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2193) -- :1635
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2194) -- :1636
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2195) -- :1637
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2196) -- :1638
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2197) -- :1639
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2198) -- :1640
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2199) -- :1641
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2200) -- :1642
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2201) -- :1643
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2202) -- :1644
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2203) -- :1645
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2204) -- :1646
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2205) -- :1647
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2206) -- :1648
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2207) -- :1649
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2223) -- :1627
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2224) -- :1628
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2225) -- :1629
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2226) -- :1630
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2227) -- :1631
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2228) -- :1632
+  node.ExternalReferenceRegistry.Register_39_2 registry' (Ptr.code 2229) -- :1633
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2230) -- :1634
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2231) -- :1635
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2232) -- :1636
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2233) -- :1637
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2234) -- :1638
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2235) -- :1639
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2236) -- :1640
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2237) -- :1641
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2238) -- :1642
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2239) -- :1643
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2240) -- :1644
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2241) -- :1645
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2242) -- :1646
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2243) -- :1647
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2244) -- :1648
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2245) -- :1649
 
 /-- `_register_external_reference_worker`, src/node_worker.cc:1660 -/
 def register_external_reference_worker (registry : Ptr) : M Unit := do
@@ -114,7 +116,7 @@ def worker.unnamed.CreateWorkerPerContextProperties.from_1622 (outside : Outside
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name'3 isolate'3 (Ptr.to 19901 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name'3 isolate'3 (Ptr.to 20129 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole node.worker.kStackSizeMb)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -137,7 +139,7 @@ def worker.unnamed.CreateWorkerPerContextProperties.from_1622 (outside : Outside
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'4
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'4 isolate'4 (Ptr.to 19902 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'4 isolate'4 (Ptr.to 20130 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'4 (Double.ofWhole node.worker.kTotalResourceLimitCount)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -165,7 +167,7 @@ def worker.unnamed.CreateWorkerPerContextProperties (outside : Outside) (target 
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name isolate (Ptr.to 19898 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name isolate (Ptr.to 20126 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole node.worker.kMaxYoungGenerationSizeMb)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -188,7 +190,7 @@ def worker.unnamed.CreateWorkerPerContextProperties (outside : Outside) (target 
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name' isolate' (Ptr.to 19899 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name' isolate' (Ptr.to 20127 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole node.worker.kMaxOldGenerationSizeMb)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -211,7 +213,7 @@ def worker.unnamed.CreateWorkerPerContextProperties (outside : Outside) (target 
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_18 outside constant_name'2 isolate'2 (Ptr.to 19900 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_18 outside constant_name'2 isolate'2 (Ptr.to 20128 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole node.worker.kCodeRangeSizeMb)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -258,13 +260,13 @@ def worker.unnamed.GetEnvMessagePort (outside : Outside) (through : Through) (ar
     t4 := (!t3)
   let t5 : Bool := t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 19922 0)
+    let t6 : Bool ← load Bool (Ptr.to 20150 0)
     if !t6 then
-      store ((Ptr.to 19919 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19920 0)
-      store ((Ptr.to 19919 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19921 0)
-      store ((Ptr.to 19919 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19923 0)
-      store (Ptr.to 19922 0) true
-    node.Assert outside through (Ptr.to 19919 0)
+      store ((Ptr.to 20147 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20148 0)
+      store ((Ptr.to 20147 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20149 0)
+      store ((Ptr.to 20147 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20151 0)
+      store (Ptr.to 20150 0) true
+    node.Assert outside through (Ptr.to 20147 0)
     stop (.check "line 1442")
   let t7 : Bool ← api_internal.IndirectHandleBase.IsEmpty port -- :1443
   if (!t7) then
@@ -313,13 +315,13 @@ def worker.Worker.LoopStartTime (outside : Outside) (through : Through) (args : 
   let t19 : Double ← AliasedBufferBase.Reference.operator_double t15
   let mut loop_start_time : Double := t19
   if (!(Double.le (Double.ofWhole (0 : Int32)) loop_start_time)) then -- :1431
-    let t20 : Bool ← load Bool (Ptr.to 19927 0)
+    let t20 : Bool ← load Bool (Ptr.to 20155 0)
     if !t20 then
-      store ((Ptr.to 19924 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19925 0)
-      store ((Ptr.to 19924 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19926 0)
-      store ((Ptr.to 19924 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19928 0)
-      store (Ptr.to 19927 0) true
-    node.Assert outside through (Ptr.to 19924 0)
+      store ((Ptr.to 20152 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20153 0)
+      store ((Ptr.to 20152 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20154 0)
+      store ((Ptr.to 20152 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20156 0)
+      store (Ptr.to 20155 0) true
+    node.Assert outside through (Ptr.to 20152 0)
     stop (.check "line 1431")
   let t21 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1432
   v8.FunctionCallbackInfo_Value.GetReturnValue t21 args
@@ -360,7 +362,7 @@ def worker.Worker.LoopIdleTime (outside : Outside) (args : Ptr) : M Unit := do
   let t15 : Ptr ← load Ptr w -- :1414
   let t16 : Ptr ← load Ptr (t15 +ₚ at_worker_Worker_env)
   let t17 : Ptr ← node.Environment.event_loop t16
-  let t18 : UInt64 ← outside.uv.uv_metrics_idle_time t17
+  let t18 : UInt64 ← uv_metrics_idle_time outside t17
   let mut idle_time : UInt64 := t18
   let t19 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1415
   v8.FunctionCallbackInfo_Value.GetReturnValue t19 args
@@ -373,7 +375,7 @@ def worker.WorkerHeapSnapshotTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerHeapSnapshotTaker::MemoryInfoName`, src/node_worker.cc:1339 -/
 def worker.WorkerHeapSnapshotTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 19913 0) -- :1339
+  return (Ptr.to 20141 0) -- :1339
 
 /-- `node::worker::WorkerHeapSnapshotTaker::MemoryInfo`, src/node_worker.cc:1338 -/
 def worker.WorkerHeapSnapshotTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -410,7 +412,7 @@ def worker.WorkerHeapStatisticsTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerHeapStatisticsTaker::MemoryInfoName`, src/node_worker.cc:1181 -/
 def worker.WorkerHeapStatisticsTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 19914 0) -- :1181
+  return (Ptr.to 20142 0) -- :1181
 
 /-- `node::worker::WorkerHeapStatisticsTaker::MemoryInfo`, src/node_worker.cc:1180 -/
 def worker.WorkerHeapStatisticsTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -465,7 +467,7 @@ def worker.WorkerHeapProfileTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerHeapProfileTaker::MemoryInfoName`, src/node_worker.cc:1071 -/
 def worker.WorkerHeapProfileTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 19917 0) -- :1071
+  return (Ptr.to 20145 0) -- :1071
 
 /-- `node::worker::WorkerHeapProfileTaker::MemoryInfo`, src/node_worker.cc:1070 -/
 def worker.WorkerHeapProfileTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -521,7 +523,7 @@ def worker.WorkerCpuProfileTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerCpuProfileTaker::MemoryInfoName`, src/node_worker.cc:949 -/
 def worker.WorkerCpuProfileTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 19916 0) -- :949
+  return (Ptr.to 20144 0) -- :949
 
 /-- `node::worker::WorkerCpuProfileTaker::MemoryInfo`, src/node_worker.cc:948 -/
 def worker.WorkerCpuProfileTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -555,7 +557,7 @@ def worker.WorkerCpuUsageTaker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::WorkerCpuUsageTaker::MemoryInfoName`, src/node_worker.cc:866 -/
 def worker.WorkerCpuUsageTaker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 19915 0) -- :866
+  return (Ptr.to 20143 0) -- :866
 
 /-- `node::worker::WorkerCpuUsageTaker::MemoryInfo`, src/node_worker.cc:865 -/
 def worker.WorkerCpuUsageTaker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -645,7 +647,7 @@ def Worker.StartThread.invoke (arg : Ptr) : M Unit := do
 
 /-- `node::worker::Worker::StartThread::::operator void (*)(void *)`, src/node_worker.cc:781 -/
 def Worker.StartThread.operator_void_CallStarCallvoid_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2208) -- :781
+  return (Ptr.code 2246) -- :781
 
 /-- `node::worker::Worker::StartThread::::operator()::::~(lambda at ../src/node_worker.cc:797:9)`, src/node_worker.cc:797 -/
 def StartThread.operatorCall.lambda (through : Through) (this : Ptr) : M Unit := do
@@ -684,16 +686,7 @@ def Worker.Run.lambda_328 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 
 /-- `node::worker::WorkerThreadData::~WorkerThreadData::::operator void (*)(void *)`, src/node_worker.cc:246 -/
 def WorkerThreadData.end_WorkerThreadData.operator_void_CallStarCallvoid_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2216) -- :246
-
-/-- `node::worker::WorkerThreadData::~WorkerThreadData`, src/node_worker.cc:225 :253 -/
-def worker.WorkerThreadData.end_WorkerThreadData.loop_253 (outside : Outside) (this : Ptr) (platform_finished : Ptr) : M Unit := do
-  for _ in Rounds.mk do -- :253
-    let t17 : Bool ← load Bool platform_finished
-    if !(!t17) then
-      break
-    let t18 : Int32 ← outside.uv.uv_run (this +ₚ at_worker_WorkerThreadData_loop) k.UV_RUN_ONCE -- :254
-  return ()
+  return (Ptr.code 2254) -- :246
 
 /-- `node::worker::Worker::UseWorkerContextSnapshot`, src/node_worker.cc:301 -/
 def worker.Worker.UseWorkerContextSnapshot (outside : Outside) (this : Ptr) : M Bool := do
@@ -711,7 +704,7 @@ def worker.Worker.UseWorkerContextSnapshot (outside : Outside) (this : Ptr) : M 
   let t8 : Bool := t7
   let mut t13 : Bool := t8
   if t13 then
-    let t9 : Ptr ← (pure (Ptr.to 15984 0))
+    let t9 : Ptr ← (pure (Ptr.to 16215 0))
     let t10 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t9
     let t11 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t10 +ₚ at_node_PerProcessOptions_per_isolate)
     let t12 : Bool ← load Bool (t11 +ₚ at_node_PerIsolateOptions_worker_snapshot)

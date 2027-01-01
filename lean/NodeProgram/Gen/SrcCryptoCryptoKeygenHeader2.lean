@@ -47,11 +47,11 @@ def crypto.KeyGenJob_KeyPairGenTraits.Initialize (outside : Outside) (through : 
   let mut env' : Ptr := env
   let t1 : Ptr ← alloc size_of_v8_Local_Object -- :93
   v8.Local_Object.Local_360 t1 target
-  crypto.CryptoJob_KeyPairGenTraits.Initialize outside through (Ptr.code 262) env' t1
+  crypto.CryptoJob_KeyPairGenTraits.Initialize outside through (Ptr.code 301) env' t1
 
 /-- `node::crypto::KeyPairGenConfig::~KeyPairGenConfig`, src/crypto/crypto_keygen.h:319 -/
 def crypto.KeyPairGenConfig_DhKeyPairParams.end_KeyPairGenConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2508)
+  store this (Ptr.code 2546)
   crypto.DhKeyPairParams.end_DhKeyPairParams through (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_params) -- :319
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_key)
   EVPKeyPointer.PrivateKeyEncodingConfig.end_PrivateKeyEncodingConfig outside through (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_private_key_encoding)
@@ -66,13 +66,13 @@ def crypto.KeyPairGenConfig_DhKeyPairParams.MemoryInfo (outside : Outside) (thro
     let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3894 0) t3 Ptr.null
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2757 0) (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_params) Ptr.null -- :348
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_params) Ptr.null -- :348
 
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:327 -/
 def crypto.KeyPairGenConfig_DhKeyPairParams.KeyPairGenConfig_327 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2508)
+  store this (Ptr.code 2546)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1299 (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_public_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_3365 outside through (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_private_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_key) (other +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_key)
@@ -81,7 +81,7 @@ def crypto.KeyPairGenConfig_DhKeyPairParams.KeyPairGenConfig_327 (outside : Outs
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:325 -/
 def crypto.KeyPairGenConfig_DhKeyPairParams.KeyPairGenConfig_325 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2508)
+  store this (Ptr.code 2546)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1295 (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_1308 outside through (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_KeyPairGenConfig_DhKeyPairParams_key) Ptr.null
@@ -139,7 +139,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey (outside : Outside) (th
   let t20 : Ptr ← alloc size_of_v8_Local_Name
   let t21 : Ptr ← alloc size_of_v8_Local_String
   let t22 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t21 isolate (Ptr.to 3895 0) t22 v8.NewStringType.kNormal
+  node.OneByteString outside t21 isolate (Ptr.to 4193 0) t22 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 t20 t21
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t23 public_key
@@ -156,7 +156,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey (outside : Outside) (th
     let t29 : Ptr ← alloc size_of_v8_Local_Name
     let t30 : Ptr ← alloc size_of_v8_Local_String
     let t31 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t30 isolate (Ptr.to 3896 0) t31 v8.NewStringType.kNormal
+    node.OneByteString outside t30 isolate (Ptr.to 4194 0) t31 v8.NewStringType.kNormal
     v8.Local_Name.Local_380 t29 t30
     let t32 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t32 private_key
@@ -182,13 +182,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.ToResult.part_146 (outside : Outside) (thr
     crypto.CryptoErrorStore.Capture outside errors'
   let t23 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :148
   if (!(!t23)) then
-    let t24 : Bool ← load Bool (Ptr.to 3906 0)
+    let t24 : Bool ← load Bool (Ptr.to 4204 0)
     if !t24 then
-      store ((Ptr.to 3904 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3905 0)
-      store ((Ptr.to 3904 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2891 0)
-      store ((Ptr.to 3904 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3900 0)
-      store (Ptr.to 3906 0) true
-    node.Assert outside through (Ptr.to 3904 0)
+      store ((Ptr.to 4202 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4203 0)
+      store ((Ptr.to 4202 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3191 0)
+      store ((Ptr.to 4202 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4198 0)
+      store (Ptr.to 4204 0) true
+    node.Assert outside through (Ptr.to 4202 0)
     stop (.check "line 148")
   let t25 : Ptr ← alloc size_of_v8_Local_Value -- :149
   let t26 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -212,11 +212,11 @@ def crypto.KeyGenJob_KeyPairGenTraits.Initialize_2 (outside : Outside) (through 
   let mut env' : Ptr := env
   let t1 : Ptr ← alloc size_of_v8_Local_Object -- :93
   v8.Local_Object.Local_360 t1 target
-  crypto.CryptoJob_KeyPairGenTraits.Initialize_2 outside through (Ptr.code 266) env' t1
+  crypto.CryptoJob_KeyPairGenTraits.Initialize_2 outside through (Ptr.code 305) env' t1
 
 /-- `node::crypto::KeyPairGenConfig::~KeyPairGenConfig`, src/crypto/crypto_keygen.h:319 -/
 def crypto.KeyPairGenConfig_DsaKeyPairParams.end_KeyPairGenConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2518)
+  store this (Ptr.code 2556)
   crypto.DsaKeyPairParams.end_DsaKeyPairParams (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_params) -- :319
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_key)
   EVPKeyPointer.PrivateKeyEncodingConfig.end_PrivateKeyEncodingConfig outside through (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_private_key_encoding)
@@ -231,13 +231,13 @@ def crypto.KeyPairGenConfig_DsaKeyPairParams.MemoryInfo (outside : Outside) (thr
     let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3894 0) t3 Ptr.null
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2757 0) (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_params) Ptr.null -- :348
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_params) Ptr.null -- :348
 
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:327 -/
 def crypto.KeyPairGenConfig_DsaKeyPairParams.KeyPairGenConfig_327 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2518)
+  store this (Ptr.code 2556)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1299 (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_public_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_3365 outside through (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_private_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_key) (other +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_key)
@@ -246,7 +246,7 @@ def crypto.KeyPairGenConfig_DsaKeyPairParams.KeyPairGenConfig_327 (outside : Out
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:325 -/
 def crypto.KeyPairGenConfig_DsaKeyPairParams.KeyPairGenConfig_325 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2518)
+  store this (Ptr.code 2556)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1295 (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_1308 outside through (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_KeyPairGenConfig_DsaKeyPairParams_key) Ptr.null
@@ -304,7 +304,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey_2 (outside : Outside) (
   let t20 : Ptr ← alloc size_of_v8_Local_Name
   let t21 : Ptr ← alloc size_of_v8_Local_String
   let t22 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t21 isolate (Ptr.to 3895 0) t22 v8.NewStringType.kNormal
+  node.OneByteString outside t21 isolate (Ptr.to 4193 0) t22 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 t20 t21
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t23 public_key
@@ -321,7 +321,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey_2 (outside : Outside) (
     let t29 : Ptr ← alloc size_of_v8_Local_Name
     let t30 : Ptr ← alloc size_of_v8_Local_String
     let t31 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t30 isolate (Ptr.to 3896 0) t31 v8.NewStringType.kNormal
+    node.OneByteString outside t30 isolate (Ptr.to 4194 0) t31 v8.NewStringType.kNormal
     v8.Local_Name.Local_380 t29 t30
     let t32 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t32 private_key
@@ -347,13 +347,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.ToResult_2.part_146 (outside : Outside) (t
     crypto.CryptoErrorStore.Capture outside errors'
   let t23 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :148
   if (!(!t23)) then
-    let t24 : Bool ← load Bool (Ptr.to 4030 0)
+    let t24 : Bool ← load Bool (Ptr.to 4328 0)
     if !t24 then
-      store ((Ptr.to 4029 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3905 0)
-      store ((Ptr.to 4029 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2891 0)
-      store ((Ptr.to 4029 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4026 0)
-      store (Ptr.to 4030 0) true
-    node.Assert outside through (Ptr.to 4029 0)
+      store ((Ptr.to 4327 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4203 0)
+      store ((Ptr.to 4327 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3191 0)
+      store ((Ptr.to 4327 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4324 0)
+      store (Ptr.to 4328 0) true
+    node.Assert outside through (Ptr.to 4327 0)
     stop (.check "line 148")
   let t25 : Ptr ← alloc size_of_v8_Local_Value -- :149
   let t26 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -377,11 +377,11 @@ def crypto.KeyGenJob_KeyPairGenTraits.Initialize_3 (outside : Outside) (through 
   let mut env' : Ptr := env
   let t1 : Ptr ← alloc size_of_v8_Local_Object -- :93
   v8.Local_Object.Local_360 t1 target
-  crypto.CryptoJob_KeyPairGenTraits.Initialize_3 outside through (Ptr.code 281) env' t1
+  crypto.CryptoJob_KeyPairGenTraits.Initialize_3 outside through (Ptr.code 320) env' t1
 
 /-- `node::crypto::KeyPairGenConfig::~KeyPairGenConfig`, src/crypto/crypto_keygen.h:319 -/
 def crypto.KeyPairGenConfig_EcKeyPairParams.end_KeyPairGenConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2525)
+  store this (Ptr.code 2563)
   crypto.EcKeyPairParams.end_EcKeyPairParams (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_params) -- :319
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_key)
   EVPKeyPointer.PrivateKeyEncodingConfig.end_PrivateKeyEncodingConfig outside through (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_private_key_encoding)
@@ -396,13 +396,13 @@ def crypto.KeyPairGenConfig_EcKeyPairParams.MemoryInfo (outside : Outside) (thro
     let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3894 0) t3 Ptr.null
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2757 0) (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_params) Ptr.null -- :348
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_params) Ptr.null -- :348
 
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:327 -/
 def crypto.KeyPairGenConfig_EcKeyPairParams.KeyPairGenConfig_327 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2525)
+  store this (Ptr.code 2563)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1299 (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_public_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_3365 outside through (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_private_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_key) (other +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_key)
@@ -411,7 +411,7 @@ def crypto.KeyPairGenConfig_EcKeyPairParams.KeyPairGenConfig_327 (outside : Outs
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:325 -/
 def crypto.KeyPairGenConfig_EcKeyPairParams.KeyPairGenConfig_325 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2525)
+  store this (Ptr.code 2563)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1295 (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_1308 outside through (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_KeyPairGenConfig_EcKeyPairParams_key) Ptr.null
@@ -506,7 +506,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey_3 (outside : Outside) (
   let t20 : Ptr ← alloc size_of_v8_Local_Name
   let t21 : Ptr ← alloc size_of_v8_Local_String
   let t22 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t21 isolate (Ptr.to 3895 0) t22 v8.NewStringType.kNormal
+  node.OneByteString outside t21 isolate (Ptr.to 4193 0) t22 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 t20 t21
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t23 public_key
@@ -523,7 +523,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey_3 (outside : Outside) (
     let t29 : Ptr ← alloc size_of_v8_Local_Name
     let t30 : Ptr ← alloc size_of_v8_Local_String
     let t31 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t30 isolate (Ptr.to 3896 0) t31 v8.NewStringType.kNormal
+    node.OneByteString outside t30 isolate (Ptr.to 4194 0) t31 v8.NewStringType.kNormal
     v8.Local_Name.Local_380 t29 t30
     let t32 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t32 private_key
@@ -549,13 +549,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.ToResult_3.part_146 (outside : Outside) (t
     crypto.CryptoErrorStore.Capture outside errors'
   let t23 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :148
   if (!(!t23)) then
-    let t24 : Bool ← load Bool (Ptr.to 4180 0)
+    let t24 : Bool ← load Bool (Ptr.to 4478 0)
     if !t24 then
-      store ((Ptr.to 4179 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3905 0)
-      store ((Ptr.to 4179 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2891 0)
-      store ((Ptr.to 4179 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4176 0)
-      store (Ptr.to 4180 0) true
-    node.Assert outside through (Ptr.to 4179 0)
+      store ((Ptr.to 4477 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4203 0)
+      store ((Ptr.to 4477 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3191 0)
+      store ((Ptr.to 4477 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4474 0)
+      store (Ptr.to 4478 0) true
+    node.Assert outside through (Ptr.to 4477 0)
     stop (.check "line 148")
   let t25 : Ptr ← alloc size_of_v8_Local_Value -- :149
   let t26 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -597,18 +597,18 @@ def crypto.KeyGenJob_KeyPairGenTraits.Initialize_4 (outside : Outside) (through 
   let mut env' : Ptr := env
   let t1 : Ptr ← alloc size_of_v8_Local_Object -- :93
   v8.Local_Object.Local_360 t1 target
-  crypto.CryptoJob_KeyPairGenTraits.Initialize_4 outside through (Ptr.code 307) env' t1
+  crypto.CryptoJob_KeyPairGenTraits.Initialize_4 outside through (Ptr.code 346) env' t1
 
 /-- `node::crypto::KeyGenJob::Initialize`, src/crypto/crypto_keygen.h:90 -/
 def crypto.KeyGenJob_SecretKeyGenTraits.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
   let mut env' : Ptr := env
   let t1 : Ptr ← alloc size_of_v8_Local_Object -- :93
   v8.Local_Object.Local_360 t1 target
-  crypto.CryptoJob_SecretKeyGenTraits.Initialize outside through (Ptr.code 306) env' t1
+  crypto.CryptoJob_SecretKeyGenTraits.Initialize outside through (Ptr.code 345) env' t1
 
 /-- `node::crypto::KeyPairGenConfig::~KeyPairGenConfig`, src/crypto/crypto_keygen.h:319 -/
 def crypto.KeyPairGenConfig_NamedKeyPairParams.end_KeyPairGenConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2554)
+  store this (Ptr.code 2592)
   crypto.NamedKeyPairParams.end_NamedKeyPairParams (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_params) -- :319
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_key)
   EVPKeyPointer.PrivateKeyEncodingConfig.end_PrivateKeyEncodingConfig outside through (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_private_key_encoding)
@@ -623,13 +623,13 @@ def crypto.KeyPairGenConfig_NamedKeyPairParams.MemoryInfo (outside : Outside) (t
     let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3894 0) t3 Ptr.null
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2757 0) (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_params) Ptr.null -- :348
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_params) Ptr.null -- :348
 
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:327 -/
 def crypto.KeyPairGenConfig_NamedKeyPairParams.KeyPairGenConfig_327 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2554)
+  store this (Ptr.code 2592)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1299 (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_public_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_3365 outside through (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_private_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_key) (other +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_key)
@@ -638,7 +638,7 @@ def crypto.KeyPairGenConfig_NamedKeyPairParams.KeyPairGenConfig_327 (outside : O
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:325 -/
 def crypto.KeyPairGenConfig_NamedKeyPairParams.KeyPairGenConfig_325 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2554)
+  store this (Ptr.code 2592)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1295 (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_1308 outside through (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_KeyPairGenConfig_NamedKeyPairParams_key) Ptr.null
@@ -646,14 +646,14 @@ def crypto.KeyPairGenConfig_NamedKeyPairParams.KeyPairGenConfig_325 (outside : O
 
 /-- `node::crypto::SecretKeyGenConfig::~SecretKeyGenConfig`, src/crypto/crypto_keygen.h:286 -/
 def crypto.SecretKeyGenConfig.end_SecretKeyGenConfig (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2555)
+  store this (Ptr.code 2593)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_SecretKeyGenConfig_out) -- :286
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::crypto::SecretKeyGenConfig::SecretKeyGenConfig`, src/crypto/crypto_keygen.h:286 -/
 def crypto.SecretKeyGenConfig.SecretKeyGenConfig_286_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2555)
+  store this (Ptr.code 2593)
   let t1 : UInt64 ← load UInt64 (unnamed' +ₚ at_crypto_SecretKeyGenConfig_length)
   store (this +ₚ at_crypto_SecretKeyGenConfig_length) t1
   let t2 : UInt64 ← load UInt64 (unnamed' +ₚ at_crypto_SecretKeyGenConfig_length_bits)
@@ -669,13 +669,13 @@ def crypto.KeyGenJob_SecretKeyGenTraits.ToResult.part_146 (outside : Outside) (t
     crypto.CryptoErrorStore.Capture outside errors'
   let t23 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :148
   if (!(!t23)) then
-    let t24 : Bool ← load Bool (Ptr.to 4567 0)
+    let t24 : Bool ← load Bool (Ptr.to 4865 0)
     if !t24 then
-      store ((Ptr.to 4566 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3905 0)
-      store ((Ptr.to 4566 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2891 0)
-      store ((Ptr.to 4566 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4563 0)
-      store (Ptr.to 4567 0) true
-    node.Assert outside through (Ptr.to 4566 0)
+      store ((Ptr.to 4864 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4203 0)
+      store ((Ptr.to 4864 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3191 0)
+      store ((Ptr.to 4864 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4861 0)
+      store (Ptr.to 4865 0) true
+    node.Assert outside through (Ptr.to 4864 0)
     stop (.check "line 148")
   let t25 : Ptr ← alloc size_of_v8_Local_Value -- :149
   let t26 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -746,7 +746,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey_4 (outside : Outside) (
   let t20 : Ptr ← alloc size_of_v8_Local_Name
   let t21 : Ptr ← alloc size_of_v8_Local_String
   let t22 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t21 isolate (Ptr.to 3895 0) t22 v8.NewStringType.kNormal
+  node.OneByteString outside t21 isolate (Ptr.to 4193 0) t22 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 t20 t21
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t23 public_key
@@ -763,7 +763,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey_4 (outside : Outside) (
     let t29 : Ptr ← alloc size_of_v8_Local_Name
     let t30 : Ptr ← alloc size_of_v8_Local_String
     let t31 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t30 isolate (Ptr.to 3896 0) t31 v8.NewStringType.kNormal
+    node.OneByteString outside t30 isolate (Ptr.to 4194 0) t31 v8.NewStringType.kNormal
     v8.Local_Name.Local_380 t29 t30
     let t32 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t32 private_key
@@ -789,13 +789,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.ToResult_4.part_146 (outside : Outside) (t
     crypto.CryptoErrorStore.Capture outside errors'
   let t23 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :148
   if (!(!t23)) then
-    let t24 : Bool ← load Bool (Ptr.to 4591 0)
+    let t24 : Bool ← load Bool (Ptr.to 4889 0)
     if !t24 then
-      store ((Ptr.to 4590 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3905 0)
-      store ((Ptr.to 4590 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2891 0)
-      store ((Ptr.to 4590 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4587 0)
-      store (Ptr.to 4591 0) true
-    node.Assert outside through (Ptr.to 4590 0)
+      store ((Ptr.to 4888 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4203 0)
+      store ((Ptr.to 4888 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3191 0)
+      store ((Ptr.to 4888 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4885 0)
+      store (Ptr.to 4889 0) true
+    node.Assert outside through (Ptr.to 4888 0)
     stop (.check "line 148")
   let t25 : Ptr ← alloc size_of_v8_Local_Value -- :149
   let t26 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -816,7 +816,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.ToResult_4.part_146 (outside : Outside) (t
 
 /-- `node::crypto::KeyPairGenConfig::~KeyPairGenConfig`, src/crypto/crypto_keygen.h:319 -/
 def crypto.KeyPairGenConfig_RsaKeyPairParams.end_KeyPairGenConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2595)
+  store this (Ptr.code 2633)
   crypto.RsaKeyPairParams.end_RsaKeyPairParams through (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_params) -- :319
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_key)
   EVPKeyPointer.PrivateKeyEncodingConfig.end_PrivateKeyEncodingConfig outside through (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding)
@@ -831,13 +831,13 @@ def crypto.KeyPairGenConfig_RsaKeyPairParams.MemoryInfo (outside : Outside) (thr
     let t2 : Ptr ← std.optional_DataPointer.value_832 outside ((this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding) +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase) -- :344
     let passphrase : Ptr := t2
     let t3 : UInt64 ← ncrypto.DataPointer.size passphrase -- :345
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3894 0) t3 Ptr.null
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2757 0) (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_params) Ptr.null -- :348
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4192 0) t3 Ptr.null
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_params) Ptr.null -- :348
 
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:327 -/
 def crypto.KeyPairGenConfig_RsaKeyPairParams.KeyPairGenConfig_327 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2595)
+  store this (Ptr.code 2633)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1299 (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_public_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_3365 outside through (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding) (other +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_key) (other +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_key)
@@ -846,7 +846,7 @@ def crypto.KeyPairGenConfig_RsaKeyPairParams.KeyPairGenConfig_327 (outside : Out
 /-- `node::crypto::KeyPairGenConfig::KeyPairGenConfig`, src/crypto/crypto_keygen.h:325 -/
 def crypto.KeyPairGenConfig_RsaKeyPairParams.KeyPairGenConfig_325 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2595)
+  store this (Ptr.code 2633)
   EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1295 (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_public_key_encoding)
   EVPKeyPointer.PrivateKeyEncodingConfig.PrivateKeyEncodingConfig_1308 outside through (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_private_key_encoding)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_KeyPairGenConfig_RsaKeyPairParams_key) Ptr.null
@@ -941,7 +941,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey_5 (outside : Outside) (
   let t20 : Ptr ← alloc size_of_v8_Local_Name
   let t21 : Ptr ← alloc size_of_v8_Local_String
   let t22 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t21 isolate (Ptr.to 3895 0) t22 v8.NewStringType.kNormal
+  node.OneByteString outside t21 isolate (Ptr.to 4193 0) t22 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 t20 t21
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t23 public_key
@@ -958,7 +958,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.EncodeWebCryptoKey_5 (outside : Outside) (
     let t29 : Ptr ← alloc size_of_v8_Local_Name
     let t30 : Ptr ← alloc size_of_v8_Local_String
     let t31 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t30 isolate (Ptr.to 3896 0) t31 v8.NewStringType.kNormal
+    node.OneByteString outside t30 isolate (Ptr.to 4194 0) t31 v8.NewStringType.kNormal
     v8.Local_Name.Local_380 t29 t30
     let t32 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t32 private_key
@@ -984,13 +984,13 @@ def crypto.KeyGenJob_KeyPairGenTraits.ToResult_5.part_146 (outside : Outside) (t
     crypto.CryptoErrorStore.Capture outside errors'
   let t23 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :148
   if (!(!t23)) then
-    let t24 : Bool ← load Bool (Ptr.to 5649 0)
+    let t24 : Bool ← load Bool (Ptr.to 5947 0)
     if !t24 then
-      store ((Ptr.to 5648 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3905 0)
-      store ((Ptr.to 5648 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2891 0)
-      store ((Ptr.to 5648 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5645 0)
-      store (Ptr.to 5649 0) true
-    node.Assert outside through (Ptr.to 5648 0)
+      store ((Ptr.to 5946 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4203 0)
+      store ((Ptr.to 5946 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3191 0)
+      store ((Ptr.to 5946 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5943 0)
+      store (Ptr.to 5947 0) true
+    node.Assert outside through (Ptr.to 5946 0)
     stop (.check "line 148")
   let t25 : Ptr ← alloc size_of_v8_Local_Value -- :149
   let t26 : Ptr ← alloc size_of_v8_Local_Primitive

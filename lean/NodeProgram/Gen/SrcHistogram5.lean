@@ -4,24 +4,30 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.LibraryAlgorithmMaxHeader
 import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.DepsHistogramSrcHdrHistogram
 import NodeProgram.Gen.LibraryLimits
+import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.SrcBaseObject3
 import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
+import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcHistogram
+import NodeProgram.Gen.DepsHistogramSrcHdrHistogram2
 import NodeProgram.Gen.SrcHistogramHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
 import NodeProgram.Gen.SrcHistogram3
+import NodeProgram.Gen.SrcHistogramInlHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader4
 import NodeProgram.Gen.SrcThreadpoolworkInlHeader2
 import NodeProgram.Gen.LibraryVectorVectorHeader8
@@ -62,7 +68,7 @@ def node.Histogram.CreateWithSameLayout (outside : Outside) (through : Through) 
   let t4 : Int64 ← load Int64 (t3 +ₚ at_hdr_histogram_highest_trackable_value)
   let t5 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_Histogram_histogram)
   let t6 : Int32 ← load Int32 (t5 +ₚ at_hdr_histogram_significant_figures)
-  let t7 : Int32 ← outside.histogram.hdr_init t2 t4 t6 histogram
+  let t7 : Int32 ← hdr_init outside t2 t4 t6 histogram
   if (t7 != (0 : Int32)) then
     std.shared_ptr_Data.shared_ptr_326 result -- :104
     return ()
@@ -148,6 +154,37 @@ def node.Histogram.Diff (outside : Outside) (through : Through) (result : Ptr) (
   let from_169 : Unit ← node.Histogram.Diff.from_169 outside through result other error' diff lock' target -- :169
   return from_169
 
+/-- `node::HistogramBase::ReportExternalMemory`, src/histogram.cc:2121 -/
+def node.HistogramBase.ReportExternalMemory (outside : Outside) (this : Ptr) : M Unit := do
+  let t1 : Ptr ← node.HistogramImpl.histogram (this +ₚ 48) -- :2122
+  let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t1
+  let t3 : UInt64 ← node.Histogram.GetMemorySize outside t2
+  let t4 : UInt64 := t3
+  store (this +ₚ at_node_HistogramBase_external_memory) t4
+  let t5 : Ptr ← node.BaseObject.env this -- :2123
+  let t6 : Ptr ← node.Environment.external_memory_accounter t5
+  let t7 : Ptr ← node.BaseObject.env this
+  let t8 : Ptr ← node.Environment.isolate t7
+  let t9 : UInt64 ← load UInt64 (this +ₚ at_node_HistogramBase_external_memory)
+  outside.v8.v8_ExternalMemoryAccounter_Increase t6 t8 t9
+
+/-- `node::HistogramBase::HistogramBase`, src/histogram.cc:2101 -/
+def node.HistogramBase.HistogramBase_2101 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (wrap : Ptr) (histogram : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t1 wrap
+  node.BaseObject.BaseObject_35 outside through this env' t1
+  let t2 : Ptr ← alloc size_of_std_shared_ptr_Histogram
+  std.shared_ptr_Data.shared_ptr_484 t2 histogram
+  node.HistogramImpl.HistogramImpl_1922 (this +ₚ 48) t2
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t2
+  store this (Ptr.code 2736)
+  store (this +ₚ at_node_HistogramBase_external_memory) (cast UInt64 (0 : Int32))
+  node.BaseObject.MakeWeak outside through this -- :2105
+  let t3 : Ptr ← v8.Local_Object.operatorMinusMore wrap -- :2106
+  outside.v8.v8_Object_SetAlignedPointerInInternalField t3 (cast Int32 node.HistogramImpl.kImplField) (this +ₚ 48) node.kDefault
+  node.HistogramBase.ReportExternalMemory outside this -- :2110
+
 /-- `node::Histogram::Clone`, src/histogram.cc:109 -/
 def node.Histogram.Clone (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
   let clone : Ptr ← alloc size_of_std_shared_ptr_Histogram -- :110
@@ -210,7 +247,7 @@ def node.Histogram.Create (outside : Outside) (through : Through) (result : Ptr)
   let t1 : Int64 ← load Int64 (options +ₚ at_Histogram_Options_lowest) -- :72
   let t2 : Int64 ← load Int64 (options +ₚ at_Histogram_Options_highest)
   let t3 : Int32 ← load Int32 (options +ₚ at_Histogram_Options_figures)
-  let t4 : Int32 ← outside.histogram.hdr_init t1 t2 t3 histogram
+  let t4 : Int32 ← hdr_init outside t1 t2 t3 histogram
   if (t4 != (0 : Int32)) then
     std.shared_ptr_Data.shared_ptr_326 result -- :74
     return ()
@@ -283,7 +320,7 @@ def node.Histogram.Import.from_1853 (outside : Outside) (through : Through) (res
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through histogram
     std.vector_pair_allocator.end_vector_3 sparse_counts
     return ()
-  let from_1881 : Unit ← node.Histogram.Import.from_1881 outside through result total_count min_value max_value norm_offset conv_ratio counts_len has_key sparse_counts ewma_alpha ewma_mean ewma_variance ewma_error_rate histogram -- :1881
+  let from_1881 : Unit ← node.Histogram.Import.from_1881 through result total_count min_value max_value norm_offset conv_ratio counts_len has_key sparse_counts ewma_alpha ewma_mean ewma_variance ewma_error_rate histogram -- :1881
   return from_1881
 
 /-- `node::Histogram::Import`, src/histogram.cc:1693 -/
@@ -362,7 +399,7 @@ def node.HistogramImpl.DoImport (outside : Outside) (through : Through) (args : 
   let t4 : Bool ← outside.v8.v8_Value_IsUint8Array t3
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3204
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 9310 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 9604 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t5
     return () -- :3205
   let input : Ptr ← alloc size_of_v8_Local_Uint8Array -- :3207
@@ -389,7 +426,7 @@ def node.HistogramImpl.DoImport (outside : Outside) (through : Through) (args : 
   let t17 : Bool ← std.shared_ptr_Data.operator_bool histogram -- :3214
   if (!t17) then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3215
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 9311 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 9605 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t18
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through histogram -- :3216
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through backing
@@ -426,6 +463,78 @@ def node.HistogramImpl.DoImport (outside : Outside) (through : Through) (args : 
   outside.v8.v8_ReturnValue_Set_3 t29 t30
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through histogram
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through backing
+
+/-- `node::HistogramImpl::FastGetEwmaErrorRate`, src/histogram.cc:3183 -/
+def node.HistogramImpl.FastGetEwmaErrorRate (outside : Outside) (receiver : Ptr) : M Double := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3185
+  v8.Local_Value.Local_360_2 t1 receiver
+  let t2 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t2
+  let t3 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :3186
+  let t4 : Double ← node.Histogram.EwmaErrorRate outside t3
+  return t4
+
+/-- `node::HistogramImpl::GetEwmaErrorRate`, src/histogram.cc:3178 -/
+def node.HistogramImpl.GetEwmaErrorRate (outside : Outside) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3179
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t3
+  let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :3180
+  v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
+  let t5 : Ptr ← node.HistogramImpl.operatorMinusMore histogram
+  let t6 : Double ← node.Histogram.EwmaErrorRate outside t5
+  v8.ReturnValue_Value.Set_437 outside t4 t6
+
+/-- `node::HistogramImpl::FastGetEwmaStddev`, src/histogram.cc:3172 -/
+def node.HistogramImpl.FastGetEwmaStddev (outside : Outside) (receiver : Ptr) : M Double := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3174
+  v8.Local_Value.Local_360_2 t1 receiver
+  let t2 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t2
+  let t3 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :3175
+  let t4 : Double ← node.Histogram.EwmaStddev outside t3
+  return t4
+
+/-- `node::HistogramImpl::GetEwmaStddev`, src/histogram.cc:3167 -/
+def node.HistogramImpl.GetEwmaStddev (outside : Outside) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3168
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t3
+  let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :3169
+  v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
+  let t5 : Ptr ← node.HistogramImpl.operatorMinusMore histogram
+  let t6 : Double ← node.Histogram.EwmaStddev outside t5
+  v8.ReturnValue_Value.Set_437 outside t4 t6
+
+/-- `node::HistogramImpl::FastGetEwmaMean`, src/histogram.cc:3161 -/
+def node.HistogramImpl.FastGetEwmaMean (outside : Outside) (receiver : Ptr) : M Double := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3163
+  v8.Local_Value.Local_360_2 t1 receiver
+  let t2 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t2
+  let t3 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :3164
+  let t4 : Double ← node.Histogram.EwmaMean outside t3
+  return t4
+
+/-- `node::HistogramImpl::GetEwmaMean`, src/histogram.cc:3156 -/
+def node.HistogramImpl.GetEwmaMean (outside : Outside) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3157
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t3
+  let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :3158
+  v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
+  let t5 : Ptr ← node.HistogramImpl.operatorMinusMore histogram
+  let t6 : Double ← node.Histogram.EwmaMean outside t5
+  v8.ReturnValue_Value.Set_437 outside t4 t6
 
 /-- `node::Histogram::GetRecordedSnapshotSource`, src/histogram.cc:224 -/
 def node.Histogram.GetRecordedSnapshotSource (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (use_cache : Bool) : M Unit := do
@@ -473,7 +582,7 @@ def node.Histogram.GetRecordedSnapshotSource (outside : Outside) (through : Thro
   figures := t20
   MutexBase.ScopedReadLock.end_ScopedReadLock outside lock
   let copy_' : Ptr ← alloc 8 -- :247
-  let t21 : Int32 ← outside.histogram.hdr_init lowest highest figures copy_' -- :248
+  let t21 : Int32 ← hdr_init outside lowest highest figures copy_' -- :248
   if (t21 != (0 : Int32)) then
     return ()
   let t22 : Ptr ← load Ptr copy_' -- :249
@@ -575,13 +684,13 @@ def node.HistogramImpl.GetQrde.from_3123 (outside : Outside) (through : Through)
   let t21 : Ptr ← v8.Local_Float64Array.operatorMinusMore input -- :3123
   let t22 : UInt64 ← outside.v8.v8_TypedArray_Length t21
   if (!(decide (t22 ≤ (cast UInt64 (1001 : Int32))))) then
-    let t23 : Bool ← load Bool (Ptr.to 9330 0)
+    let t23 : Bool ← load Bool (Ptr.to 9624 0)
     if !t23 then
-      store ((Ptr.to 9327 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9328 0)
-      store ((Ptr.to 9327 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9329 0)
-      store ((Ptr.to 9327 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9316 0)
-      store (Ptr.to 9330 0) true
-    node.Assert outside through (Ptr.to 9327 0)
+      store ((Ptr.to 9621 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9622 0)
+      store ((Ptr.to 9621 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9623 0)
+      store ((Ptr.to 9621 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9610 0)
+      store (Ptr.to 9624 0) true
+    node.Assert outside through (Ptr.to 9621 0)
     stop (.check "line 3123")
   let backing : Ptr ← alloc size_of_std_shared_ptr_BackingStore -- :3124
   let t24 : Ptr ← alloc size_of_v8_Local_ArrayBuffer
@@ -608,13 +717,13 @@ def node.HistogramImpl.GetQrde.from_3123 (outside : Outside) (through : Through)
   let t38 : UInt32 ← outside.v8.v8_Uint32_Value t37
   let mut dequantization : UInt32 := t38
   if (!(decide (dequantization ≤ unnamed.QrdeDequantization.kAll))) then -- :3129
-    let t39 : Bool ← load Bool (Ptr.to 9334 0)
+    let t39 : Bool ← load Bool (Ptr.to 9628 0)
     if !t39 then
-      store ((Ptr.to 9331 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9332 0)
-      store ((Ptr.to 9331 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9333 0)
-      store ((Ptr.to 9331 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9316 0)
-      store (Ptr.to 9334 0) true
-    node.Assert outside through (Ptr.to 9331 0)
+      store ((Ptr.to 9625 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9626 0)
+      store ((Ptr.to 9625 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9627 0)
+      store ((Ptr.to 9625 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9610 0)
+      store (Ptr.to 9628 0) true
+    node.Assert outside through (Ptr.to 9625 0)
     stop (.check "line 3129")
   let t40 : Ptr ← alloc size_of_v8_Local_Value -- :3130
   outside.v8.v8_FunctionCallbackInfo_operatorAt t40 args (2 : Int32)
@@ -650,39 +759,39 @@ def node.HistogramImpl.GetQrde (outside : Outside) (through : Through) (args : P
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsFloat64Array t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9315 0)
+    let t8 : Bool ← load Bool (Ptr.to 9609 0)
     if !t8 then
-      store ((Ptr.to 9312 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9313 0)
-      store ((Ptr.to 9312 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9314 0)
-      store ((Ptr.to 9312 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9316 0)
-      store (Ptr.to 9315 0) true
-    node.Assert outside through (Ptr.to 9312 0)
+      store ((Ptr.to 9606 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9607 0)
+      store ((Ptr.to 9606 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9608 0)
+      store ((Ptr.to 9606 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9610 0)
+      store (Ptr.to 9609 0) true
+    node.Assert outside through (Ptr.to 9606 0)
     stop (.check "line 3118")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :3119
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (1 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsUint32 t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 9319 0)
+    let t12 : Bool ← load Bool (Ptr.to 9613 0)
     if !t12 then
-      store ((Ptr.to 9317 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9318 0)
-      store ((Ptr.to 9317 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2724 0)
-      store ((Ptr.to 9317 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9316 0)
-      store (Ptr.to 9319 0) true
-    node.Assert outside through (Ptr.to 9317 0)
+      store ((Ptr.to 9611 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9612 0)
+      store ((Ptr.to 9611 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3024 0)
+      store ((Ptr.to 9611 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9610 0)
+      store (Ptr.to 9613 0) true
+    node.Assert outside through (Ptr.to 9611 0)
     stop (.check "line 3119")
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :3120
   outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (2 : Int32)
   let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
   let t15 : Bool ← outside.v8.v8_Value_IsBoolean t14
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 9322 0)
+    let t16 : Bool ← load Bool (Ptr.to 9616 0)
     if !t16 then
-      store ((Ptr.to 9320 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9321 0)
-      store ((Ptr.to 9320 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6237 0)
-      store ((Ptr.to 9320 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9316 0)
-      store (Ptr.to 9322 0) true
-    node.Assert outside through (Ptr.to 9320 0)
+      store ((Ptr.to 9614 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9615 0)
+      store ((Ptr.to 9614 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6535 0)
+      store ((Ptr.to 9614 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9610 0)
+      store (Ptr.to 9616 0) true
+    node.Assert outside through (Ptr.to 9614 0)
     stop (.check "line 3120")
   let input : Ptr ← alloc size_of_v8_Local_Float64Array -- :3121
   let t17 : Ptr ← alloc size_of_v8_Local_Value
@@ -691,100 +800,16 @@ def node.HistogramImpl.GetQrde (outside : Outside) (through : Through) (args : P
   let t18 : Ptr ← v8.Local_Float64Array.operatorMinusMore input -- :3122
   let t19 : UInt64 ← outside.v8.v8_TypedArray_Length t18
   if (!(decide (t19 ≥ (cast UInt64 (2 : Int32))))) then
-    let t20 : Bool ← load Bool (Ptr.to 9326 0)
+    let t20 : Bool ← load Bool (Ptr.to 9620 0)
     if !t20 then
-      store ((Ptr.to 9323 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9324 0)
-      store ((Ptr.to 9323 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9325 0)
-      store ((Ptr.to 9323 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9316 0)
-      store (Ptr.to 9326 0) true
-    node.Assert outside through (Ptr.to 9323 0)
+      store ((Ptr.to 9617 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9618 0)
+      store ((Ptr.to 9617 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9619 0)
+      store ((Ptr.to 9617 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9610 0)
+      store (Ptr.to 9620 0) true
+    node.Assert outside through (Ptr.to 9617 0)
     stop (.check "line 3122")
   let from_3123 : Unit ← node.HistogramImpl.GetQrde.from_3123 outside through args env histogram input -- :3123
   return from_3123
-
-/-- `node::(anonymous namespace)::BetaContinuedFraction`, src/histogram.cc:442 :456 -/
-def node.unnamed.BetaContinuedFraction.loop_456 (a' : Double) (b' : Double) (x' : Double) (FPMIN : Double) (MAXIT : Int32) (EPS : Double) (qab : Double) (qap : Double) (qam : Double) (c₀ : Double) (d₀ : Double) (h₀ : Double) (m₀ : Int32) : M (Double × Double × Double × Int32) := do
-  let mut c : Double := c₀
-  let mut d : Double := d₀
-  let mut h : Double := h₀
-  let mut m : Int32 := m₀
-  for _ in Rounds.mk do -- :456
-    if !(decide (m ≤ MAXIT)) then
-      break
-    let t4 : Int32 ← mul (2 : Int32) m -- :457
-    let mut m2 : Int32 := t4
-    let mut aa : Double := (Double.div (Double.mul (Double.mul (Double.ofWhole m) (Double.sub b' (Double.ofWhole m))) x') (Double.mul (Double.add qam (Double.ofWhole m2)) (Double.add a' (Double.ofWhole m2)))) -- :459
-    let t5 : Double := (Double.add (Double.ofFraction (1 * 10 ^ 0) 1) (Double.mul aa d)) -- :460
-    d := t5
-    let t6 : Double ← Library.fabs d -- :461
-    if (Double.lt t6 FPMIN) then
-      let t7 : Double := FPMIN
-      d := t7
-    let t8 : Double := (Double.add (Double.ofFraction (1 * 10 ^ 0) 1) (Double.div aa c)) -- :462
-    c := t8
-    let t9 : Double ← Library.fabs c -- :463
-    if (Double.lt t9 FPMIN) then
-      let t10 : Double := FPMIN
-      c := t10
-    let t11 : Double := (Double.div (Double.ofFraction (1 * 10 ^ 0) 1) d) -- :464
-    d := t11
-    let t12 : Double := (Double.mul h (Double.mul d c)) -- :465
-    h := t12
-    let t13 : Double := (Double.div (Double.mul (Double.mul (Double.neg (Double.add a' (Double.ofWhole m))) (Double.add qab (Double.ofWhole m))) x') (Double.mul (Double.add a' (Double.ofWhole m2)) (Double.add qap (Double.ofWhole m2)))) -- :467
-    aa := t13
-    let t14 : Double := (Double.add (Double.ofFraction (1 * 10 ^ 0) 1) (Double.mul aa d)) -- :468
-    d := t14
-    let t15 : Double ← Library.fabs d -- :469
-    if (Double.lt t15 FPMIN) then
-      let t16 : Double := FPMIN
-      d := t16
-    let t17 : Double := (Double.add (Double.ofFraction (1 * 10 ^ 0) 1) (Double.div aa c)) -- :470
-    c := t17
-    let t18 : Double ← Library.fabs c -- :471
-    if (Double.lt t18 FPMIN) then
-      let t19 : Double := FPMIN
-      c := t19
-    let t20 : Double := (Double.div (Double.ofFraction (1 * 10 ^ 0) 1) d) -- :472
-    d := t20
-    let mut del : Double := (Double.mul d c) -- :473
-    let t21 : Double := (Double.mul h del) -- :474
-    h := t21
-    let t22 : Double ← Library.fabs (Double.sub del (Double.ofFraction (1 * 10 ^ 0) 1)) -- :475
-    if (Double.le t22 EPS) then
-      break
-    let t23 : Int32 := m
-    let t24 : Int32 ← add t23 (1 : Int32)
-    let t25 : Int32 := t24
-    m := t25
-  return (c, d, h, m)
-
-/-- `node::(anonymous namespace)::BetaContinuedFraction`, src/histogram.cc:442 -/
-def node.unnamed.BetaContinuedFraction (a : Double) (b : Double) (x : Double) : M Double := do
-  let mut a' : Double := a
-  let mut b' : Double := b
-  let mut x' : Double := x
-  let mut FPMIN : Double := (Double.ofFraction 10000000000000001 (10 ^ 46)) -- :443
-  let mut MAXIT : Int32 := (200 : Int32) -- :444
-  let mut EPS : Double := (Double.ofFraction 30000000000000001 (10 ^ 28)) -- :445
-  let mut qab : Double := (Double.add a' b') -- :447
-  let mut qap : Double := (Double.add a' (Double.ofFraction (1 * 10 ^ 0) 1)) -- :448
-  let mut qam : Double := (Double.sub a' (Double.ofFraction (1 * 10 ^ 0) 1)) -- :449
-  let mut c : Double := (Double.ofFraction (1 * 10 ^ 0) 1) -- :450
-  let mut d : Double := (Double.sub (Double.ofFraction (1 * 10 ^ 0) 1) (Double.div (Double.mul qab x') qap)) -- :451
-  let t1 : Double ← Library.fabs d -- :452
-  if (Double.lt t1 FPMIN) then
-    let t2 : Double := FPMIN
-    d := t2
-  let t3 : Double := (Double.div (Double.ofFraction (1 * 10 ^ 0) 1) d) -- :453
-  d := t3
-  let mut h : Double := d -- :454
-  let mut m : Int32 := (1 : Int32) -- :456
-  let loop_456 : (Double × Double × Double × Int32) ← node.unnamed.BetaContinuedFraction.loop_456 a' b' x' FPMIN MAXIT EPS qab qap qam c d h m -- :456
-  c := loop_456.1
-  d := loop_456.2.1
-  h := loop_456.2.2.1
-  m := loop_456.2.2.2
-  return h -- :477
 
 /-- `node::(anonymous namespace)::BetaFront`, src/histogram.cc:560 -/
 def node.unnamed.BetaFront (outside : Outside) (params : Ptr) (x : Double) : M Double := do
@@ -860,16 +885,16 @@ def node.unnamed.RegularizedIncompleteBeta (outside : Outside) (a : Double) (b :
   return t2
 
 /-- `node::(anonymous namespace)::BinomialCdf`, src/histogram.cc:673 -/
-def node.unnamed.BinomialCdf (outside : Outside) (k : Int64) (n : Int64) (p : Double) : M Double := do
-  let mut k' : Int64 := k
+def node.unnamed.BinomialCdf (outside : Outside) (k' : Int64) (n : Int64) (p : Double) : M Double := do
+  let mut k'2 : Int64 := k'
   let mut n' : Int64 := n
   let mut p' : Double := p
-  if (decide (k' < (cast Int64 (0 : Int32)))) then -- :674
+  if (decide (k'2 < (cast Int64 (0 : Int32)))) then -- :674
     return (Double.ofFraction (0 * 10 ^ 0) 1)
-  if (decide (k' ≥ n')) then -- :675
+  if (decide (k'2 ≥ n')) then -- :675
     return (Double.ofFraction (1 * 10 ^ 0) 1)
-  let t1 : Int64 ← sub n' k' -- :676
-  let t2 : Int64 ← add k' (cast Int64 (1 : Int32))
+  let t1 : Int64 ← sub n' k'2 -- :676
+  let t2 : Int64 ← add k'2 (cast Int64 (1 : Int32))
   let t3 : Double ← node.unnamed.RegularizedIncompleteBeta outside (Double.ofWhole t1) (Double.ofWhole t2) (Double.sub (Double.ofFraction (1 * 10 ^ 0) 1) p')
   return t3
 
@@ -925,7 +950,7 @@ def node.Histogram.PercentileCI (outside : Outside) (result : Ptr) (this : Ptr) 
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :1524
   MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock (this +ₚ at_node_Histogram_mutex)
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_Histogram_histogram) -- :1526
-  let t2 : Int64 ← outside.histogram.hdr_value_at_percentile t1 percentile'
+  let t2 : Int64 ← hdr_value_at_percentile t1 percentile'
   let mut value : Int64 := t2
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_Histogram_histogram) -- :1527
   let t4 : Int64 ← load Int64 (t3 +ₚ at_hdr_histogram_total_count)
@@ -953,10 +978,10 @@ def node.Histogram.PercentileCI (outside : Outside) (result : Ptr) (this : Ptr) 
   hi := loop_1553.2
   let mut upper_pct : Double := (Double.mul (Double.div (Double.ofWhole lo) (Double.ofWhole n)) (Double.ofFraction (100 * 10 ^ 0) 1)) -- :1561
   let t24 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_Histogram_histogram) -- :1563
-  let t25 : Int64 ← outside.histogram.hdr_value_at_percentile t24 lower_pct
+  let t25 : Int64 ← hdr_value_at_percentile t24 lower_pct
   let mut lower_val : Int64 := t25
   let t26 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_Histogram_histogram) -- :1564
-  let t27 : Int64 ← outside.histogram.hdr_value_at_percentile t26 upper_pct
+  let t27 : Int64 ← hdr_value_at_percentile t26 upper_pct
   let mut upper_val : Int64 := t27
   store (result +ₚ at_Histogram_PercentileCIResult_value) value -- :1566
   store (result +ₚ at_Histogram_PercentileCIResult_lower) lower_val
@@ -979,26 +1004,26 @@ def node.HistogramImpl.GetPercentileCI (outside : Outside) (through : Through) (
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 9337 0)
+    let t8 : Bool ← load Bool (Ptr.to 9631 0)
     if !t8 then
-      store ((Ptr.to 9335 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9336 0)
-      store ((Ptr.to 9335 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 983 0)
-      store ((Ptr.to 9335 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9338 0)
-      store (Ptr.to 9337 0) true
-    node.Assert outside through (Ptr.to 9335 0)
+      store ((Ptr.to 9629 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9630 0)
+      store ((Ptr.to 9629 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
+      store ((Ptr.to 9629 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9632 0)
+      store (Ptr.to 9631 0) true
+    node.Assert outside through (Ptr.to 9629 0)
     stop (.check "line 3100")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :3101
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (1 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsNumber t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 9341 0)
+    let t12 : Bool ← load Bool (Ptr.to 9635 0)
     if !t12 then
-      store ((Ptr.to 9339 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9340 0)
-      store ((Ptr.to 9339 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 997 0)
-      store ((Ptr.to 9339 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9338 0)
-      store (Ptr.to 9341 0) true
-    node.Assert outside through (Ptr.to 9339 0)
+      store ((Ptr.to 9633 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9634 0)
+      store ((Ptr.to 9633 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1301 0)
+      store ((Ptr.to 9633 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9632 0)
+      store (Ptr.to 9635 0) true
+    node.Assert outside through (Ptr.to 9633 0)
     stop (.check "line 3101")
   let t13 : Ptr ← alloc size_of_v8_Local_Number -- :3102
   let t14 : Ptr ← alloc size_of_v8_Local_Value
@@ -1165,7 +1190,7 @@ def node.HistogramImpl.GetCliffsD (outside : Outside) (args : Ptr) : M Unit := d
   v8.ReturnValue_Value.Set_437 outside t6 t10
 
 /-- `node::Histogram::CohensD::::operator()`, src/histogram.cc:1443 -/
-def Histogram.CohensD.operatorCall (outside : Outside) (this : Ptr) : M Double := do
+def Histogram.CohensD.operatorCall (through : Through) (this : Ptr) : M Double := do
   let t1 : Ptr ← load Ptr this
   let t2 : Ptr ← load Ptr (this +ₚ 8)
   let t3 : Ptr ← std.unique_ptr.operatorMinusMore (t1 +ₚ at_node_Histogram_histogram) -- :1444
@@ -1177,16 +1202,16 @@ def Histogram.CohensD.operatorCall (outside : Outside) (this : Ptr) : M Double :
   if ((decide (n1' < (cast Int64 (2 : Int32)))) || (decide (n2 < (cast Int64 (2 : Int32))))) then -- :1446
     return (Double.ofFraction (0 * 10 ^ 0) 1)
   let t7 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (t1 +ₚ at_node_Histogram_histogram) -- :1448
-  let t8 : Double ← outside.histogram.hdr_mean t7
+  let t8 : Double ← hdr_mean through t7
   let mut mean1 : Double := t8
   let t9 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (t2 +ₚ at_node_Histogram_histogram) -- :1449
-  let t10 : Double ← outside.histogram.hdr_mean t9
+  let t10 : Double ← hdr_mean through t9
   let mut mean2 : Double := t10
   let t11 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (t1 +ₚ at_node_Histogram_histogram) -- :1450
-  let t12 : Double ← outside.histogram.hdr_stddev t11
+  let t12 : Double ← hdr_stddev through t11
   let mut sd1 : Double := t12
   let t13 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (t2 +ₚ at_node_Histogram_histogram) -- :1451
-  let t14 : Double ← outside.histogram.hdr_stddev t13
+  let t14 : Double ← hdr_stddev through t13
   let mut sd2 : Double := t14
   let t15 : Int64 ← sub n1' (cast Int64 (1 : Int32)) -- :1454
   let mut var1 : Double := (Double.div (Double.mul (Double.mul sd1 sd1) (Double.ofWhole n1')) (Double.ofWhole t15))
@@ -1202,31 +1227,36 @@ def Histogram.CohensD.operatorCall (outside : Outside) (this : Ptr) : M Double :
     return (Double.ofFraction (0 * 10 ^ 0) 1)
   return (Double.div (Double.sub mean1 mean2) pooled_sd) -- :1464
 
-/-- `node::Histogram::CohensD`, src/histogram.cc:1442 -/
-def node.Histogram.CohensD (outside : Outside) (this : Ptr) (other : Ptr) : M Double := do
-  let do_cohens : Ptr ← alloc size_of_node_Histogram_CohensD -- :1443
-  store do_cohens this
-  store (do_cohens +ₚ 8) other
-  if (this == other) then -- :1467
-    return (Double.ofFraction (0 * 10 ^ 0) 1)
-  if (before this other) then -- :1469
-    let lock1 : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :1470
-    MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock1 (this +ₚ at_node_Histogram_mutex)
-    let lock2 : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :1471
-    MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock2 (other +ₚ at_node_Histogram_mutex)
-    let t1 : Double ← Histogram.CohensD.operatorCall outside do_cohens -- :1472
-    let t2 : Double := t1
-    MutexBase.ScopedReadLock.end_ScopedReadLock outside lock2
-    MutexBase.ScopedReadLock.end_ScopedReadLock outside lock1
-    return t2
-  let lock1' : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :1475
-  MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock1' (other +ₚ at_node_Histogram_mutex)
-  let lock2' : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :1476
-  MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock2' (this +ₚ at_node_Histogram_mutex)
-  let t3 : Double ← Histogram.CohensD.operatorCall outside do_cohens -- :1477
-  let t4 : Double := t3
-  MutexBase.ScopedReadLock.end_ScopedReadLock outside lock2'
-  MutexBase.ScopedReadLock.end_ScopedReadLock outside lock1'
+/-- `node::HistogramImpl::FastGetCountAt`, src/histogram.cc:3024 -/
+def node.HistogramImpl.FastGetCountAt (outside : Outside) (receiver : Ptr) (value : Int64) : M Double := do
+  let mut value' : Int64 := value
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :3027
+  v8.Local_Value.Local_360_2 t1 receiver
+  let t2 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t2
+  let t3 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :3028
+  let t4 : Int64 ← node.Histogram.CountAt outside t3 value'
+  return (Double.ofWhole t4)
+
+/-- `node::HistogramImpl::FastGetPercentile`, src/histogram.cc:2974 -/
+def node.HistogramImpl.FastGetPercentile (outside : Outside) (through : Through) (receiver : Ptr) (percentile : Double) : M Double := do
+  let mut percentile' : Double := percentile
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :2977
+  v8.Local_Value.Local_360_2 t1 receiver
+  let t2 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t2
+  let t3 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :2978
+  let t4 : Int64 ← node.Histogram.Percentile outside through t3 percentile'
+  return (Double.ofWhole t4)
+
+/-- `node::HistogramImpl::FastGetStddev`, src/histogram.cc:2968 -/
+def node.HistogramImpl.FastGetStddev (outside : Outside) (through : Through) (receiver : Ptr) : M Double := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :2970
+  v8.Local_Value.Local_360_2 t1 receiver
+  let t2 : Ptr ← node.HistogramImpl.FromJSObject outside t1
+  let mut histogram : Ptr := t2
+  let t3 : Ptr ← node.HistogramImpl.operatorMinusMore histogram -- :2971
+  let t4 : Double ← node.Histogram.Stddev outside through t3
   return t4
 
 end NodeProgram.Gen

@@ -18,7 +18,7 @@ open Node.Cpp
 
 /-- `node::crypto::PBKDF2Config::~PBKDF2Config`, src/crypto/crypto_pbkdf2.h:28 -/
 def crypto.PBKDF2Config.end_PBKDF2Config (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2577)
+  store this (Ptr.code 2615)
   ncrypto.Digest.end_Digest through (this +ₚ at_crypto_PBKDF2Config_digest) -- :28
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_PBKDF2Config_salt)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_PBKDF2Config_pass)
@@ -31,16 +31,16 @@ def crypto.PBKDF2Config.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::PBKDF2Config::MemoryInfoName`, src/crypto/crypto_pbkdf2.h:43 -/
 def crypto.PBKDF2Config.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5366 0) -- :43
+  return (Ptr.to 5664 0) -- :43
 
 /-- `node::crypto::PBKDF2Traits::JobName`, src/crypto/crypto_pbkdf2.h:49 -/
 def crypto.PBKDF2Traits.JobName : M Ptr := do
-  return (Ptr.to 11993 0)
+  return (Ptr.to 12227 0)
 
 /-- `node::crypto::PBKDF2Config::PBKDF2Config`, src/crypto/crypto_pbkdf2.h:36 -/
 def crypto.PBKDF2Config.PBKDF2Config_36 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2577)
+  store this (Ptr.code 2615)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_PBKDF2Config_key) Ptr.null
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_PBKDF2Config_pass)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_PBKDF2Config_salt)

@@ -10,18 +10,16 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.LibraryVectorVectorHeader2
-import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
-import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.LibrarySet
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
@@ -37,20 +35,20 @@ import NodeProgram.Gen.DepsV8IncludeV8ValueSerializerHeader
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcUtil3
-import NodeProgram.Gen.SrcUtilInlHeader6
 import NodeProgram.Gen.SrcBaseObjectHeader2
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeMessaging
+import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.LibraryUnorderedMap2
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader6
 import NodeProgram.Gen.SrcApiEnvironment3
-import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
 import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcUtilHeader5
+import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
 import NodeProgram.Gen.SrcHandleWrap2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -77,7 +75,7 @@ def node.worker.GetMessagePortConstructorTemplate (outside : Outside) (through :
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  node.NewFunctionTemplate outside m isolate (Ptr.code 1206) t3 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside m isolate (Ptr.code 1245) t3 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore m -- :1238
   let t5 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.message_port_constructor_string t5 isolate_data'
@@ -94,13 +92,13 @@ def node.worker.GetMessagePortConstructorTemplate (outside : Outside) (through :
   let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1243
   v8.Local_FunctionTemplate.Local_360 t11 m
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 15631 0)
-  node.SetProtoMethod outside isolate t11 t12 (Ptr.code 1207)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 15863 0)
+  node.SetProtoMethod outside isolate t11 t12 (Ptr.code 1246)
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1244
   v8.Local_FunctionTemplate.Local_360 t13 m
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 5937 0)
-  node.SetProtoMethod outside isolate t13 t14 (Ptr.code 1208)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 6235 0)
+  node.SetProtoMethod outside isolate t13 t14 (Ptr.code 1247)
   let t15 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1246
   v8.Local_FunctionTemplate.Local_360 t15 m
   node.IsolateData.set_message_port_constructor_template outside through isolate_data' t15
@@ -121,8 +119,8 @@ def worker.unnamed.CreatePerIsolateProperties (outside : Outside) (through : Thr
   let t5 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t5
   v8.Local_Signature.Local_371 t5
-  node.NewFunctionTemplate outside t4 isolate (Ptr.code 1204) t5 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
-  node.SetConstructorFunction_2 outside isolate t2 (Ptr.to 15593 0) t4 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.NewFunctionTemplate outside t4 isolate (Ptr.code 1243) t5 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.SetConstructorFunction_2 outside isolate t2 (Ptr.to 15825 0) t4 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1726
   let t6 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t6
@@ -138,7 +136,7 @@ def worker.unnamed.CreatePerIsolateProperties (outside : Outside) (through : Thr
   outside.v8.v8_ObjectTemplate_SetInternalFieldCount t10 (cast Int32 node.BaseObject.kInternalFieldCount)
   let t11 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1729
   let t12 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t12 isolate (Ptr.to 15594 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t12 isolate (Ptr.to 15826 0)
   outside.v8.v8_FunctionTemplate_SetClassName t11 t12
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1730
   v8.Local_FunctionTemplate.Local_360 t13 t'
@@ -157,22 +155,22 @@ def worker.unnamed.CreatePerIsolateProperties (outside : Outside) (through : Thr
   v8.Local_ObjectTemplate.Local_360 t19 target
   v8.Local_Template.Local_380 t18 t19
   let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 15595 0)
-  node.SetMethod outside isolate t18 t20 (Ptr.code 1215)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 15827 0)
+  node.SetMethod outside isolate t18 t20 (Ptr.code 1254)
   let t21 : Ptr ← alloc size_of_v8_Local_Template -- :1744
   let t22 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t22 target
   v8.Local_Template.Local_380 t21 t22
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 15596 0)
-  node.SetMethod outside isolate t21 t23 (Ptr.code 1209)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 15828 0)
+  node.SetMethod outside isolate t21 t23 (Ptr.code 1248)
   let t24 : Ptr ← alloc size_of_v8_Local_Template -- :1745
   let t25 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t25 target
   v8.Local_Template.Local_380 t24 t25
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 15597 0)
-  node.SetMethod outside isolate t24 t26 (Ptr.code 1210)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 15829 0)
+  node.SetMethod outside isolate t24 t26 (Ptr.code 1249)
   let from_1746 : Unit ← worker.unnamed.CreatePerIsolateProperties.from_1746 outside target isolate -- :1746
   return from_1746
 
@@ -185,7 +183,7 @@ def register_isolate_messaging (outside : Outside) (through : Through) (isolate_
 
 /-- `_register_messaging`, src/node_messaging.cc:1809 -/
 def register_messaging : M Unit := do
-  node.node_module_register (Ptr.to 15591 0) -- :1809
+  node.node_module_register (Ptr.to 15823 0) -- :1809
 
 /-- `node::worker::(anonymous namespace)::GetDOMException`, src/node_messaging.cc:272 -/
 def worker.unnamed.GetDOMException (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) : M Unit := do
@@ -208,7 +206,7 @@ def worker.unnamed.GetDOMException (outside : Outside) (through : Through) (resu
     v8.Local_Context.Local_360 t7 context
     let t8 : Ptr ← alloc size_of_v8_Local_Value
     let t9 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_14 outside through t9 isolate (Ptr.to 6508 0)
+    node.FIXED_ONE_BYTE_STRING_14 outside through t9 isolate (Ptr.to 6806 0)
     v8.Local_Value.Local_380_3 t8 t9
     outside.v8.v8_Object_Get t5 t6 t7 t8
     let t10 : Bool ← v8.MaybeLocal_Value.ToLocal t5 domexception_ctor_val
@@ -221,13 +219,13 @@ def worker.unnamed.GetDOMException (outside : Outside) (through : Through) (resu
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore domexception_ctor_val -- :282
   let t14 : Bool ← outside.v8.v8_Value_IsFunction t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 15707 0)
+    let t15 : Bool ← load Bool (Ptr.to 15939 0)
     if !t15 then
-      store ((Ptr.to 15704 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15705 0)
-      store ((Ptr.to 15704 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15706 0)
-      store ((Ptr.to 15704 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15708 0)
-      store (Ptr.to 15707 0) true
-    node.Assert outside through (Ptr.to 15704 0)
+      store ((Ptr.to 15936 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15937 0)
+      store ((Ptr.to 15936 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15938 0)
+      store ((Ptr.to 15936 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15940 0)
+      store (Ptr.to 15939 0) true
+    node.Assert outside through (Ptr.to 15936 0)
     stop (.check "line 282")
   let domexception_ctor : Ptr ← alloc size_of_v8_Local_Function -- :283
   v8.Local_Value.As domexception_ctor domexception_ctor_val
@@ -256,7 +254,7 @@ def worker.unnamed.CreatePerContextProperties (outside : Outside) (through : Thr
   let t8 : Ptr ← alloc size_of_v8_Local_Value
   let t9 : Ptr ← alloc size_of_v8_Local_String
   let t10 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_14 outside through t9 t10 (Ptr.to 6508 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t9 t10 (Ptr.to 6806 0)
   v8.Local_Value.Local_380_3 t8 t9
   let t11 : Ptr ← alloc size_of_v8_Local_Value
   let t12 : Ptr ← alloc size_of_v8_Local_Function
@@ -282,7 +280,7 @@ def worker.unnamed.CreatePerContextProperties (outside : Outside) (through : Thr
     let t19 : Ptr ← alloc size_of_v8_Local_Value
     let t20 : Ptr ← alloc size_of_v8_Local_String
     let t21 : Ptr ← node.Environment.isolate env
-    node.FIXED_ONE_BYTE_STRING_17 outside through t20 t21 (Ptr.to 15592 0)
+    node.FIXED_ONE_BYTE_STRING_17 outside through t20 t21 (Ptr.to 15824 0)
     v8.Local_Value.Local_380_3 t19 t20
     outside.v8.v8_Object_Get t16 t17 t18 t19
     let t22 : Bool ← v8.MaybeLocal_Value.ToLocal t16 quota_exceeded_error_val
@@ -296,7 +294,7 @@ def worker.unnamed.CreatePerContextProperties (outside : Outside) (through : Thr
     let t28 : Ptr ← alloc size_of_v8_Local_Value
     let t29 : Ptr ← alloc size_of_v8_Local_String
     let t30 : Ptr ← node.Environment.isolate env
-    node.FIXED_ONE_BYTE_STRING_17 outside through t29 t30 (Ptr.to 15592 0)
+    node.FIXED_ONE_BYTE_STRING_17 outside through t29 t30 (Ptr.to 15824 0)
     v8.Local_Value.Local_380_3 t28 t29
     let t31 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t31 quota_exceeded_error_val
@@ -345,7 +343,7 @@ def worker.unnamed.GetEmitMessageFunction (outside : Outside) (through : Through
     v8.Local_Context.Local_360 t7 context
     let t8 : Ptr ← alloc size_of_v8_Local_Value
     let t9 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_13 outside through t9 isolate (Ptr.to 15709 0)
+    node.FIXED_ONE_BYTE_STRING_13 outside through t9 isolate (Ptr.to 15941 0)
     v8.Local_Value.Local_380_3 t8 t9
     outside.v8.v8_Object_Get t5 t6 t7 t8
     let t10 : Bool ← v8.MaybeLocal_Value.ToLocal t5 emit_message_val
@@ -358,13 +356,13 @@ def worker.unnamed.GetEmitMessageFunction (outside : Outside) (through : Through
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore emit_message_val -- :268
   let t14 : Bool ← outside.v8.v8_Value_IsFunction t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 15713 0)
+    let t15 : Bool ← load Bool (Ptr.to 15945 0)
     if !t15 then
-      store ((Ptr.to 15710 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15711 0)
-      store ((Ptr.to 15710 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15712 0)
-      store ((Ptr.to 15710 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15714 0)
-      store (Ptr.to 15713 0) true
-    node.Assert outside through (Ptr.to 15710 0)
+      store ((Ptr.to 15942 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15943 0)
+      store ((Ptr.to 15942 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15944 0)
+      store ((Ptr.to 15942 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15946 0)
+      store (Ptr.to 15945 0) true
+    node.Assert outside through (Ptr.to 15942 0)
     stop (.check "line 268")
   let t16 : Ptr ← alloc size_of_v8_Local_Function -- :269
   v8.Local_Value.As t16 emit_message_val
@@ -374,12 +372,12 @@ def worker.unnamed.GetEmitMessageFunction (outside : Outside) (through : Through
 /-- `node::worker::SiblingGroup::Get`, src/node_messaging.cc:1492 -/
 def worker.SiblingGroup.Get (outside : Outside) (through : Through) (result : Ptr) (name : Ptr) : M Unit := do
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :1493
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 15590 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 15822 0)
   std.shared_ptr_Data.shared_ptr_326 result -- :1494
   let i : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_18 -- :1495
-  std.unordered_map.find_1393_7 i (Ptr.to 15589 0) name
+  std.unordered_map.find_1393_7 i (Ptr.to 15821 0) name
   let t1 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_18 -- :1496
-  std.unordered_map.end__1224 t1 (Ptr.to 15589 0)
+  std.unordered_map.end__1224 t1 (Ptr.to 15821 0)
   let t2 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs i t1
   let mut t5 : Bool := t2
   if !t5 then
@@ -392,7 +390,7 @@ def worker.SiblingGroup.Get (outside : Outside) (through : Through) (result : Pt
     std.make_shared_26 outside through t7 name
     let t8 : Ptr ← std.shared_ptr_Data.operatorIs_572 through result t7
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through t7
-    let t9 : Ptr ← std.unordered_map.operatorAt_1741_15 (Ptr.to 15589 0) name -- :1498
+    let t9 : Ptr ← std.unordered_map.operatorAt_1741_15 (Ptr.to 15821 0) name -- :1498
     let t10 : Ptr ← std.weak_ptr_SiblingGroup.operatorIs_1346 t9 result
   else
     let t11 : Ptr ← alloc size_of_std_shared_ptr_SiblingGroup -- :1500
@@ -450,12 +448,273 @@ def worker.unnamed.StructuredClone.loop_1622 (outside : Outside) (through : Thro
     i := t20
   return (back, i)
 
+/-- `node::worker::Message::Deserialize`, src/node_messaging.cc:140 :227 -/
+def worker.Message.Deserialize.loop_227 (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (context_scope : Ptr) (handle_scope : Ptr) (host_objects : Ptr) (cleanup : Ptr) (shared_array_buffers : Ptr) (delegate : Ptr) (deserializer : Ptr) (begin2 : Ptr) (end2 : Ptr) : M (Option Unit) := do
+  let mut back : Option Unit := none
+  for _ in Rounds.mk do -- :227
+    let t68 : Bool ← std.operatorIsIs_2 begin2 end2
+    if !(!t68) then
+      break
+    let base_object : Ptr ← alloc size_of_node_BaseObjectPtrImpl_BaseObject_0
+    let t69 : Ptr ← std.wrap_iter.operatorStar begin2
+    node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_214 outside through base_object t69
+    let t70 : Ptr ← alloc size_of_v8_Maybe_void -- :228
+    let t71 : Ptr ← node.BaseObjectPtrImpl_BaseObject_0.operatorMinusMore base_object
+    let t72 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t72 context
+    through.virtual_ZN4node10BaseObject20FinalizeTransferReadEN2v85LocalINS1_7ContextEEEPNS1_17ValueDeserializerE t70 t71 t72 deserializer
+    let t73 : Bool ← v8.Maybe_void.IsNothing t70
+    if t73 then
+      zero size_of_v8_MaybeLocal_Value result -- :229
+      v8.MaybeLocal_Value.MaybeLocal_739 result
+      node.BaseObjectPtrImpl_BaseObject_0.end_BaseObjectPtrImpl outside through base_object
+      outside.v8.v8_ValueDeserializer_end_ValueDeserializer deserializer
+      unnamed.DeserializerDelegate.end_DeserializerDelegate delegate
+      v8.LocalVector_SharedArrayBuffer.end_LocalVector outside shared_array_buffers
+      node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
+      std.vector.end_vector_5 outside through host_objects
+      v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
+      Context.Scope.end_Scope outside context_scope
+      back := some ()
+      break
+    node.BaseObjectPtrImpl_BaseObject_0.end_BaseObjectPtrImpl outside through base_object
+    let t74 : Ptr ← std.wrap_iter.operatorPlusPlus_64_5 begin2
+  return back
+
+/-- `node::worker::Message::Deserialize`, src/node_messaging.cc:140 :223 -/
+def worker.Message.Deserialize.from_223 (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (context_scope : Ptr) (handle_scope : Ptr) (host_objects : Ptr) (cleanup : Ptr) (shared_array_buffers : Ptr) (delegate : Ptr) (deserializer : Ptr) : M Unit := do
+  let return_value : Ptr ← alloc size_of_v8_Local_Value -- :223
+  v8.Local_Value.Local_371 return_value
+  let t65 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :224
+  let t66 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t66 context
+  outside.v8.v8_ValueDeserializer_ReadValue t65 deserializer t66
+  let t67 : Bool ← v8.MaybeLocal_Value.ToLocal t65 return_value
+  if (!t67) then
+    zero size_of_v8_MaybeLocal_Value result -- :225
+    v8.MaybeLocal_Value.MaybeLocal_739 result
+    outside.v8.v8_ValueDeserializer_end_ValueDeserializer deserializer
+    unnamed.DeserializerDelegate.end_DeserializerDelegate delegate
+    v8.LocalVector_SharedArrayBuffer.end_LocalVector outside shared_array_buffers
+    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
+    std.vector.end_vector_5 outside through host_objects
+    v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
+    Context.Scope.end_Scope outside context_scope
+    return ()
+  let range2 : Ptr := host_objects -- :227
+  let begin2 : Ptr ← alloc size_of_std_wrap_iter_63
+  std.vector_export_entry_allocator.begin_348 begin2 range2
+  let end2 : Ptr ← alloc size_of_std_wrap_iter_63
+  std.vector_export_entry_allocator.end__354 end2 range2
+  let loop_227 : (Option Unit) ← worker.Message.Deserialize.loop_227 outside through result context context_scope handle_scope host_objects cleanup shared_array_buffers delegate deserializer begin2 end2 -- :227
+  if let some answer := loop_227 then
+    return answer
+  std.vector.clear_3 outside through host_objects -- :232
+  let t75 : Ptr ← alloc size_of_v8_Local_Value -- :233
+  let t76 : Ptr ← alloc size_of_v8_Local_Value
+  v8.Local_Value.Local_360_2 t76 return_value
+  v8.EscapableHandleScope.Escape_3 outside t75 handle_scope t76
+  v8.MaybeLocal_Value.MaybeLocal_745_2 result t75
+  outside.v8.v8_ValueDeserializer_end_ValueDeserializer deserializer
+  unnamed.DeserializerDelegate.end_DeserializerDelegate delegate
+  v8.LocalVector_SharedArrayBuffer.end_LocalVector outside shared_array_buffers
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
+  std.vector.end_vector_5 outside through host_objects
+  v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
+  Context.Scope.end_Scope outside context_scope
+  return ()
+
+/-- `node::worker::Message::Deserialize`, src/node_messaging.cc:140 :190 -/
+def worker.Message.Deserialize.from_190 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (context : Ptr) (env' : Ptr) (context_scope : Ptr) (handle_scope : Ptr) (host_objects : Ptr) (cleanup : Ptr) : M Unit := do
+  std.vector_unique_ptr_allocator.clear_5 through (this +ₚ at_worker_Message_transferables) -- :190
+  let shared_array_buffers : Ptr ← alloc size_of_v8_LocalVector_SharedArrayBuffer -- :192
+  let t43 : Ptr ← node.Environment.isolate env'
+  v8.LocalVector_SharedArrayBuffer.LocalVector_626 outside shared_array_buffers t43
+  let t44 : UInt64 ← std.vector_shared_ptr_allocator.size_2 through (this +ₚ at_worker_Message_shared_array_buffers) -- :193
+  v8.LocalVector_SharedArrayBuffer.reserve outside shared_array_buffers t44
+  let mut i' : UInt32 := (cast UInt32 (0 : Int32)) -- :195
+  let loop_195 : UInt32 ← worker.Message.Deserialize.loop_195 outside through this env' shared_array_buffers i' -- :195
+  i' := loop_195
+  let delegate : Ptr ← alloc size_of_node_worker_unnamed_DeserializerDelegate -- :201
+  unnamed.DeserializerDelegate.DeserializerDelegate_74 delegate this env' host_objects shared_array_buffers (this +ₚ at_worker_Message_wasm_modules) (this +ₚ at_worker_Message_shared_value_conveyor)
+  let deserializer : Ptr ← alloc size_of_v8_ValueDeserializer -- :207
+  let t51 : Ptr ← node.Environment.isolate env'
+  let t52 : Ptr ← load Ptr ((this +ₚ at_worker_Message_main_message_buf) +ₚ at_node_MallocedBuffer_char_data)
+  let t53 : UInt64 ← load UInt64 ((this +ₚ at_worker_Message_main_message_buf) +ₚ at_node_MallocedBuffer_char_size)
+  outside.v8.v8_ValueDeserializer_ValueDeserializer deserializer t51 t52 t53 delegate
+  let t54 : Ptr := deserializer -- :212
+  store (delegate +ₚ at_unnamed_DeserializerDelegate_deserializer) t54
+  let mut i'2 : UInt32 := (cast UInt32 (0 : Int32)) -- :215
+  let loop_215 : UInt32 ← worker.Message.Deserialize.loop_215 outside through this env' deserializer i'2 -- :215
+  i'2 := loop_215
+  let t62 : Ptr ← alloc size_of_v8_Maybe_bool -- :221
+  let t63 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t63 context
+  outside.v8.v8_ValueDeserializer_ReadHeader t62 deserializer t63
+  let t64 : Bool ← v8.Maybe_bool.IsNothing t62
+  if t64 then
+    zero size_of_v8_MaybeLocal_Value result -- :222
+    v8.MaybeLocal_Value.MaybeLocal_739 result
+    outside.v8.v8_ValueDeserializer_end_ValueDeserializer deserializer
+    unnamed.DeserializerDelegate.end_DeserializerDelegate delegate
+    v8.LocalVector_SharedArrayBuffer.end_LocalVector outside shared_array_buffers
+    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
+    std.vector.end_vector_5 outside through host_objects
+    v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
+    Context.Scope.end_Scope outside context_scope
+    return ()
+  let from_223 : Unit ← worker.Message.Deserialize.from_223 outside through result context context_scope handle_scope host_objects cleanup shared_array_buffers delegate deserializer -- :223
+  return from_223
+
+/-- `node::worker::Message::Deserialize`, src/node_messaging.cc:140 :182 -/
+def worker.Message.Deserialize.part_182 (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (context_scope : Ptr) (handle_scope : Ptr) (host_objects : Ptr) (cleanup : Ptr) (handle_scope' : Ptr) (port_list_array : Ptr) (obj : Ptr) : M (Option Unit) := do
+  let t33 : Ptr ← alloc size_of_v8_Maybe_bool -- :182
+  let t34 : Ptr ← v8.Local_Array.operatorMinusMore port_list_array
+  let t35 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t35 context
+  let t36 : Ptr ← v8.Local_Array.operatorMinusMore port_list_array
+  let t37 : UInt32 ← outside.v8.v8_Array_Length t36
+  let t38 : Ptr ← alloc size_of_v8_Local_Value
+  let t39 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t39 obj
+  v8.Local_Value.Local_380_2 t38 t39
+  outside.v8.v8_Object_Set_2 t33 t34 t35 t37 t38
+  let t40 : Bool ← v8.Maybe_bool.IsNothing t33
+  if t40 then
+    zero size_of_v8_MaybeLocal_Value result -- :185
+    v8.MaybeLocal_Value.MaybeLocal_739 result
+    outside.v8.v8_HandleScope_end_HandleScope handle_scope'
+    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
+    std.vector.end_vector_5 outside through host_objects
+    v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
+    Context.Scope.end_Scope outside context_scope
+    return some ()
+  return none
+
+/-- `node::worker::Message::Deserialize`, src/node_messaging.cc:140 :178 -/
+def worker.Message.Deserialize.part_178 (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (env' : Ptr) (port_list' : Ptr) (context_scope : Ptr) (handle_scope : Ptr) (host_objects : Ptr) (cleanup : Ptr) (i : UInt32) (handle_scope' : Ptr) : M (Option Unit) := do
+  let port_list_array : Ptr ← alloc size_of_v8_Local_Array -- :179
+  v8.Local_Value.As_6 port_list_array port_list'
+  let obj : Ptr ← alloc size_of_v8_Local_Object -- :180
+  let t26 : Ptr ← std.vector.operatorAt_402_4 outside through host_objects (cast UInt64 i)
+  let t27 : Ptr ← node.BaseObjectPtrImpl_BaseObject_0.operatorMinusMore t26
+  node.BaseObject.object_51 outside obj t27
+  let t28 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :181
+  node.Environment.message_port_constructor_template t28 env'
+  let t29 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t28
+  let t30 : Ptr ← alloc size_of_v8_Local_Value
+  let t31 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t31 obj
+  v8.Local_Value.Local_380_2 t30 t31
+  let t32 : Bool ← outside.v8.v8_FunctionTemplate_HasInstance t29 t30
+  if t32 then
+    let part_182 : (Option Unit) ← worker.Message.Deserialize.part_182 outside through result context context_scope handle_scope host_objects cleanup handle_scope' port_list_array obj -- :182
+    if let some answer := part_182 then
+      return some answer
+  return none
+
+/-- `node::worker::Message::Deserialize`, src/node_messaging.cc:140 :167 -/
+def worker.Message.Deserialize.loop_167 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (context : Ptr) (env' : Ptr) (port_list' : Ptr) (context_scope : Ptr) (handle_scope : Ptr) (host_objects : Ptr) (cleanup : Ptr) (i₀ : UInt32) : M (Option Unit × UInt32) := do
+  let mut i : UInt32 := i₀
+  let mut back : Option Unit := none
+  for _ in Rounds.mk do -- :167
+    let t14 : UInt64 ← std.vector_unique_ptr_allocator.size_6 through (this +ₚ at_worker_Message_transferables)
+    if !(decide ((cast UInt64 i) < t14)) then
+      break
+    let handle_scope' : Ptr ← alloc size_of_v8_HandleScope -- :168
+    let t15 : Ptr ← node.Environment.isolate env'
+    outside.v8.v8_HandleScope_HandleScope handle_scope' t15
+    let t16 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_6 through (this +ₚ at_worker_Message_transferables) (cast UInt64 i) -- :169
+    let t17 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t16
+    let mut data' : Ptr := t17
+    let t18 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_BaseObject_0 -- :170
+    let t19 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t19 context
+    let t20 : Ptr ← alloc size_of_std_unique_ptr_125
+    let t21 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_6 through (this +ₚ at_worker_Message_transferables) (cast UInt64 i)
+    std.unique_ptr.unique_ptr_221_23 through t20 t21
+    through.virtual_ZN4node6worker12TransferData11DeserializeEPNS_11EnvironmentEN2v85LocalINS4_7ContextEEENSt3__110unique_ptrIS1_NS8_14default_deleteIS1_EEEE t18 data' env' t19 t20
+    let t22 : Ptr ← std.vector.operatorAt_402_4 outside through host_objects (cast UInt64 i)
+    let t23 : Ptr ← node.BaseObjectPtrImpl_BaseObject_0.operatorIs_244 outside through t22 t18
+    node.BaseObjectPtrImpl_BaseObject_0.end_BaseObjectPtrImpl outside through t18
+    std.unique_ptr.end_unique_ptr_124 through t20
+    let t24 : Ptr ← std.vector.operatorAt_402_4 outside through host_objects (cast UInt64 i) -- :172
+    let t25 : Bool ← node.BaseObjectPtrImpl_BaseObject_0.operator_bool t24
+    if (!t25) then
+      zero size_of_v8_MaybeLocal_Value result
+      v8.MaybeLocal_Value.MaybeLocal_739 result
+      outside.v8.v8_HandleScope_end_HandleScope handle_scope'
+      node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_38 outside through cleanup
+      std.vector.end_vector_5 outside through host_objects
+      v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
+      Context.Scope.end_Scope outside context_scope
+      back := some ()
+      break
+    if (port_list' != Ptr.null) then -- :173
+      let part_178 : (Option Unit) ← worker.Message.Deserialize.part_178 outside through result context env' port_list' context_scope handle_scope host_objects cleanup i handle_scope' -- :178
+      if let some answer := part_178 then
+        back := some answer
+        break
+    outside.v8.v8_HandleScope_end_HandleScope handle_scope'
+    let t41 : UInt32 := i
+    let t42 : UInt32 := (t41 + (1 : UInt32))
+    i := t42
+  return (back, i)
+
+/-- `node::worker::Message::Deserialize`, src/node_messaging.cc:140 -/
+def worker.Message.Deserialize (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) (context : Ptr) (port_list : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut port_list' : Ptr := port_list
+  let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :143
+  let t1 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t1 context
+  Context.Scope.Scope_423 outside context_scope t1
+  let t2 : Bool ← worker.Message.IsCloseMessage this -- :145
+  if (!(!t2)) then
+    let t3 : Bool ← load Bool (Ptr.to 15950 0)
+    if !t3 then
+      store ((Ptr.to 15947 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15948 0)
+      store ((Ptr.to 15947 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15949 0)
+      store ((Ptr.to 15947 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15951 0)
+      store (Ptr.to 15950 0) true
+    node.Assert outside through (Ptr.to 15947 0)
+    stop (.check "line 145")
+  let mut t5 : Bool := (port_list' != Ptr.null) -- :146
+  if t5 then
+    let t4 : Bool ← std.vector_double_allocator.empty (this +ₚ at_worker_Message_transferables)
+    t5 := (!t4)
+  let t6 : Bool := t5
+  if t6 then
+    let t7 : Ptr ← alloc size_of_v8_Local_Value -- :149
+    let t8 : Ptr ← alloc size_of_v8_Local_Array
+    let t9 : Ptr ← node.Environment.isolate env'
+    outside.v8.v8_Array_New t8 t9 (0 : Int32)
+    v8.Local_Value.Local_380_7 t7 t8
+    let t10 : Ptr ← v8.Local_Value.operatorIs_360_2 port_list' t7
+  let handle_scope : Ptr ← alloc size_of_v8_EscapableHandleScope -- :152
+  let t11 : Ptr ← node.Environment.isolate env'
+  v8.EscapableHandleScope.EscapableHandleScope_840 outside handle_scope t11
+  let host_objects : Ptr ← alloc size_of_std_vector_4 -- :155
+  let t12 : UInt64 ← std.vector_unique_ptr_allocator.size_6 through (this +ₚ at_worker_Message_transferables)
+  std.vector.vector_144_4 outside through host_objects t12
+  let cleanup : Ptr ← alloc size_of_node_OnScopeLeaveImpl_38 -- :156
+  let t13 : Ptr ← alloc size_of_node_worker_Message_Deserialize
+  store t13 host_objects
+  node.OnScopeLeave_38 cleanup t13
+  let mut i : UInt32 := (cast UInt32 (0 : Int32)) -- :167
+  let loop_167 : (Option Unit × UInt32) ← worker.Message.Deserialize.loop_167 outside through result this context env' port_list' context_scope handle_scope host_objects cleanup i -- :167
+  i := loop_167.2
+  if let some answer := loop_167.1 then
+    return answer
+  let from_190 : Unit ← worker.Message.Deserialize.from_190 outside through result this context env' context_scope handle_scope host_objects cleanup -- :190
+  return from_190
+
 /-- `node::worker::(anonymous namespace)::SerializerDelegate::SerializerDelegate`, src/node_messaging.cc:306 -/
 def unnamed.SerializerDelegate.SerializerDelegate_306 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (context : Ptr) (m : Ptr) : M Unit := do
   let mut env' : Ptr := env
   let mut m' : Ptr := m
   ValueSerializer.Delegate.Delegate_67 this
-  store this (Ptr.code 2823)
+  store this (Ptr.code 2861)
   store (this +ₚ at_unnamed_SerializerDelegate_serializer) Ptr.null
   store (this +ₚ at_unnamed_SerializerDelegate_env) env'
   v8.Local_Context.Local_360 (this +ₚ at_unnamed_SerializerDelegate_context) context
@@ -468,13 +727,13 @@ def unnamed.SerializerDelegate.SerializerDelegate_306 (outside : Outside) (throu
 def unnamed.SerializerDelegate.AddHostObject (outside : Outside) (through : Through) (this : Ptr) (host_object : Ptr) : M Unit := do
   let t1 : UInt64 ← load UInt64 (this +ₚ at_unnamed_SerializerDelegate_first_cloned_object_index) -- :406
   if (!(t1 == (18446744073709551615 : UInt64))) then
-    let t2 : Bool ← load Bool (Ptr.to 15701 0)
+    let t2 : Bool ← load Bool (Ptr.to 15933 0)
     if !t2 then
-      store ((Ptr.to 15698 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15699 0)
-      store ((Ptr.to 15698 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15700 0)
-      store ((Ptr.to 15698 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15702 0)
-      store (Ptr.to 15701 0) true
-    node.Assert outside through (Ptr.to 15698 0)
+      store ((Ptr.to 15930 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15931 0)
+      store ((Ptr.to 15930 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15932 0)
+      store ((Ptr.to 15930 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15934 0)
+      store (Ptr.to 15933 0) true
+    node.Assert outside through (Ptr.to 15930 0)
     stop (.check "line 406")
   let t3 : Ptr ← std.vector.emplace_back_5 outside through (this +ₚ at_unnamed_SerializerDelegate_host_objects) host_object -- :407
 
@@ -487,7 +746,7 @@ def worker.unnamed.ThrowDataCloneException (outside : Outside) (through : Throug
   v8.Local_String.Local_360 t2 message
   v8.Local_Value.Local_380_3 argv t2
   let t3 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t3 isolate (Ptr.to 15703 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t3 isolate (Ptr.to 15935 0)
   v8.Local_Value.Local_380_3 (argv +ₚ 8) t3
   let exception' : Ptr ← alloc size_of_v8_Local_Value -- :291
   v8.Local_Value.Local_371 exception'
@@ -527,7 +786,7 @@ def unnamed.SerializerDelegate.AddNestedHostObjects.loop_418 (outside : Outside)
     let nested_transferable : Ptr := t8
     let t9 : Ptr ← alloc size_of_std_wrap_iter_63 -- :419
     let t10 : Ptr ← alloc size_of_std_identity
-    ranges.find.operatorCall_62_8 t9 (Ptr.to 10103 0) (this +ₚ at_unnamed_SerializerDelegate_host_objects) nested_transferable t10
+    ranges.find.operatorCall_62_8 t9 (Ptr.to 10396 0) (this +ₚ at_unnamed_SerializerDelegate_host_objects) nested_transferable t10
     let t11 : Ptr ← alloc size_of_std_wrap_iter_63
     std.vector_export_entry_allocator.end__354 t11 (this +ₚ at_unnamed_SerializerDelegate_host_objects)
     let t12 : Bool ← std.operatorIsIs_2 t9 t11
@@ -537,7 +796,7 @@ def unnamed.SerializerDelegate.AddNestedHostObjects.loop_418 (outside : Outside)
       let t14 : Ptr ← alloc size_of_v8_Local_String
       let t15 : Ptr ← load Ptr (this +ₚ at_unnamed_SerializerDelegate_env)
       let t16 : Ptr ← node.Environment.isolate t15
-      node.FIXED_ONE_BYTE_STRING_26 outside through t14 t16 (Ptr.to 15697 0)
+      node.FIXED_ONE_BYTE_STRING_26 outside through t14 t16 (Ptr.to 15929 0)
       worker.unnamed.ThrowDataCloneException outside through t13 t14
       v8.Nothing_2 result -- :425
       std.vector.end_vector_5 outside through nested_transferables
@@ -552,7 +811,7 @@ def unnamed.SerializerDelegate.AddNestedHostObjects.loop_418 (outside : Outside)
 
 /-- `node::worker::(anonymous namespace)::SerializerDelegate::~SerializerDelegate`, src/node_messaging.cc:304 -/
 def unnamed.SerializerDelegate.end_SerializerDelegate (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2823)
+  store this (Ptr.code 2861)
   std.vector.end_vector_5 outside through (this +ₚ at_unnamed_SerializerDelegate_host_objects) -- :304
   std.vector_Global_allocator.end_vector_4 outside (this +ₚ at_unnamed_SerializerDelegate_seen_shared_array_buffers)
   ValueSerializer.Delegate.end_Delegate this
@@ -643,13 +902,13 @@ def worker.Message.Serialize.from_610 (outside : Outside) (through : Through) (r
   outside.v8.v8_ValueSerializer_Release data' serializer
   let t122 : Ptr ← load Ptr (data' +ₚ at_std_pair_first_7) -- :615
   if (!(t122 != Ptr.null)) then
-    let t123 : Bool ← load Bool (Ptr.to 15696 0)
+    let t123 : Bool ← load Bool (Ptr.to 15928 0)
     if !t123 then
-      store ((Ptr.to 15693 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15694 0)
-      store ((Ptr.to 15693 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15695 0)
-      store ((Ptr.to 15693 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15688 0)
-      store (Ptr.to 15696 0) true
-    node.Assert outside through (Ptr.to 15693 0)
+      store ((Ptr.to 15925 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15926 0)
+      store ((Ptr.to 15925 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15927 0)
+      store ((Ptr.to 15925 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15920 0)
+      store (Ptr.to 15928 0) true
+    node.Assert outside through (Ptr.to 15925 0)
     stop (.check "line 615")
   let t124 : Ptr ← alloc size_of_node_MallocedBuffer_char -- :616
   let t125 : Ptr ← load Ptr (data' +ₚ at_std_pair_first_7)
@@ -710,7 +969,7 @@ def worker.Message.Serialize.part_574 (outside : Outside) (through : Through) (r
   let t89 : Ptr ← node.Environment.isolate env'
   let t90 : Ptr ← alloc size_of_v8_Local_String
   let t91 : Ptr ← node.Environment.isolate env'
-  node.FIXED_ONE_BYTE_STRING_36 outside through t90 t91 (Ptr.to 15692 0)
+  node.FIXED_ONE_BYTE_STRING_36 outside through t90 t91 (Ptr.to 15924 0)
   let t92 : Ptr ← alloc size_of_v8_Local_String
   let t93 : Ptr ← v8.Local_Object.operatorMinusMore entry
   outside.v8.v8_Object_GetConstructorName t92 t93
@@ -873,7 +1132,7 @@ def worker.Message.Serialize.part_554 (outside : Outside) (through : Through) (r
 /-- `node::worker::Message::Message`, src/node_messaging.cc:61 -/
 def worker.Message.Message_61 (outside : Outside) (through : Through) (this : Ptr) (buffer : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2825)
+  store this (Ptr.code 2863)
   node.MallocedBuffer_char.MallocedBuffer_757 (this +ₚ at_worker_Message_main_message_buf) buffer
   std.vector_shared_ptr_allocator.vector_133 through (this +ₚ at_worker_Message_array_buffers)
   std.vector_shared_ptr_allocator.vector_133 through (this +ₚ at_worker_Message_shared_array_buffers)
@@ -884,11 +1143,11 @@ def worker.Message.Message_61 (outside : Outside) (through : Through) (this : Pt
 /-- `node::worker::SiblingGroup::CheckSiblingGroup`, src/node_messaging.cc:1505 -/
 def worker.SiblingGroup.CheckSiblingGroup (outside : Outside) (name : Ptr) : M Unit := do
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :1506
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 15590 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 15822 0)
   let i : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_18 -- :1507
-  std.unordered_map.find_1393_7 i (Ptr.to 15589 0) name
+  std.unordered_map.find_1393_7 i (Ptr.to 15821 0) name
   let t1 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_18 -- :1508
-  std.unordered_map.end__1224 t1 (Ptr.to 15589 0)
+  std.unordered_map.end__1224 t1 (Ptr.to 15821 0)
   let t2 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs i t1
   let mut t5 : Bool := (!t2)
   if t5 then
@@ -897,7 +1156,7 @@ def worker.SiblingGroup.CheckSiblingGroup (outside : Outside) (name : Ptr) : M U
     t5 := t4
   let t6 : Bool := t5
   if t6 then
-    let t7 : UInt64 ← std.unordered_map.erase_1336_5 (Ptr.to 15589 0) name -- :1509
+    let t7 : UInt64 ← std.unordered_map.erase_1336_5 (Ptr.to 15821 0) name -- :1509
   MutexBase.ScopedLock.end_ScopedLock outside lock
 
 /-- `node::worker::SiblingGroup::~SiblingGroup`, src/node_messaging.cc:1515 -/
@@ -942,13 +1201,13 @@ def JSTransferable.Data.Deserialize (outside : Outside) (through : Through) (res
   node.Environment.messaging_deserialize_create_object through t8 env'
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty t8
   if (!(!t9)) then
-    let t10 : Bool ← load Bool (Ptr.to 15629 0)
+    let t10 : Bool ← load Bool (Ptr.to 15861 0)
     if !t10 then
-      store ((Ptr.to 15626 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15627 0)
-      store ((Ptr.to 15626 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15628 0)
-      store ((Ptr.to 15626 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15630 0)
-      store (Ptr.to 15629 0) true
-    node.Assert outside through (Ptr.to 15626 0)
+      store ((Ptr.to 15858 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15859 0)
+      store ((Ptr.to 15858 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15860 0)
+      store ((Ptr.to 15858 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15862 0)
+      store (Ptr.to 15861 0) true
+    node.Assert outside through (Ptr.to 15858 0)
     stop (.check "line 1470")
   let t11 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1471
   let t12 : Ptr ← alloc size_of_v8_Local_Function
@@ -991,352 +1250,43 @@ def JSTransferable.Data.Deserialize (outside : Outside) (through : Through) (res
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
 
-/-- `node::worker::JSTransferable::FinalizeTransferRead`, src/node_messaging.cc:1425 -/
-def worker.JSTransferable.FinalizeTransferRead (outside : Outside) (result : Ptr) (this : Ptr) (context : Ptr) (deserializer : Ptr) : M Unit := do
-  let mut deserializer' : Ptr := deserializer
-  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :1429
+/-- `node::worker::JSTransferable::GetTransferMode`, src/node_messaging.cc:1319 -/
+def worker.JSTransferable.GetTransferMode (outside : Outside) (through : Through) (this : Ptr) : M UInt32 := do
+  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :1321
   let t1 : Ptr ← node.BaseObject.env this
   let t2 : Ptr ← node.Environment.isolate t1
   outside.v8.v8_HandleScope_HandleScope handle_scope t2
-  let data' : Ptr ← alloc size_of_v8_Local_Value -- :1430
-  v8.Local_Value.Local_371 data'
-  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1431
-  let t4 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t4 context
-  outside.v8.v8_ValueDeserializer_ReadValue t3 deserializer' t4
-  let t5 : Bool ← v8.MaybeLocal_Value.ToLocal t3 data'
-  if (!t5) then
-    v8.Nothing_3 result
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let method_name : Ptr ← alloc size_of_v8_Local_Symbol -- :1433
-  let t6 : Ptr ← node.BaseObject.env this
-  node.Environment.messaging_deserialize_symbol method_name t6
-  let method : Ptr ← alloc size_of_v8_Local_Value -- :1434
-  v8.Local_Value.Local_371 method
-  let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1435
-  let t8 : Ptr ← alloc size_of_v8_Local_Object
-  worker.JSTransferable.target outside t8 this
-  let t9 : Ptr ← v8.Local_Object.operatorMinusMore t8
-  let t10 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t10 context
-  let t11 : Ptr ← alloc size_of_v8_Local_Value
-  let t12 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t12 method_name
-  v8.Local_Value.Local_380_9 t11 t12
-  outside.v8.v8_Object_Get t7 t9 t10 t11
-  let t13 : Bool ← v8.MaybeLocal_Value.ToLocal t7 method
-  if (!t13) then
-    v8.Nothing_3 result -- :1436
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let t14 : Ptr ← v8.Local_Value.operatorMinusMore method -- :1438
-  let t15 : Bool ← outside.v8.v8_Value_IsFunction t14
-  if (!t15) then
-    v8.JustVoid result
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let t16 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1440
-  let t17 : Ptr ← alloc size_of_v8_Local_Function
-  v8.Local_Value.As t17 method
-  let t18 : Ptr ← v8.Local_Function.operatorMinusMore t17
-  let t19 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t19 context
-  let t20 : Ptr ← alloc size_of_v8_Local_Value
-  let t21 : Ptr ← alloc size_of_v8_Local_Object
-  worker.JSTransferable.target outside t21 this
-  v8.Local_Value.Local_380_2 t20 t21
-  outside.v8.v8_Function_Call t16 t18 t19 t20 (1 : Int32) data'
-  let t22 : Bool ← v8.MaybeLocal_Value.IsEmpty t16
-  if t22 then
-    v8.Nothing_3 result -- :1441
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  v8.JustVoid result -- :1443
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope
-  return ()
-
-/-- `node::worker::JSTransferable::TransferOrClone`, src/node_messaging.cc:1343 :1367 -/
-def worker.JSTransferable.TransferOrClone.from_1367 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (handle_scope : Ptr) (context : Ptr) (result_v : Ptr) : M Unit := do
-  let result' : Ptr ← alloc size_of_v8_Local_Object -- :1367
-  v8.Local_Value.As_3 result' result_v
-  let data' : Ptr ← alloc size_of_v8_Local_Value -- :1368
-  v8.Local_Value.Local_371 data'
-  let deserialize_info : Ptr ← alloc size_of_v8_Local_Value -- :1369
-  v8.Local_Value.Local_371 deserialize_info
-  let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1370
-  let t30 : Ptr ← v8.Local_Object.operatorMinusMore result'
-  let t31 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t31 context
-  let t32 : Ptr ← alloc size_of_v8_Local_Value
-  let t33 : Ptr ← alloc size_of_v8_Local_String
-  let t34 : Ptr ← node.BaseObject.env this
-  node.Environment.data_string t33 t34
-  v8.Local_Value.Local_380_3 t32 t33
-  outside.v8.v8_Object_Get t29 t30 t31 t32
-  let t35 : Bool ← v8.MaybeLocal_Value.ToLocal t29 data'
-  let mut t43 : Bool := (!t35)
-  if !t43 then
-    let t36 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-    let t37 : Ptr ← v8.Local_Object.operatorMinusMore result'
-    let t38 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t38 context
-    let t39 : Ptr ← alloc size_of_v8_Local_Value
-    let t40 : Ptr ← alloc size_of_v8_Local_String
-    let t41 : Ptr ← node.BaseObject.env this
-    node.Environment.deserialize_info_string t40 t41
-    v8.Local_Value.Local_380_3 t39 t40
-    outside.v8.v8_Object_Get t36 t37 t38 t39
-    let t42 : Bool ← v8.MaybeLocal_Value.ToLocal t36 deserialize_info
-    t43 := (!t42)
-  let t44 : Bool := t43
-  if t44 then
-    std.unique_ptr.unique_ptr_196_38 through result -- :1373
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let deserialize_info_str : Ptr ← alloc size_of_node_Utf8Value -- :1375
-  let t45 : Ptr ← node.BaseObject.env this
-  let t46 : Ptr ← node.Environment.isolate t45
-  let t47 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360_2 t47 deserialize_info
-  node.Utf8Value.Utf8Value_141 outside through deserialize_info_str t46 t47
-  let t48 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 deserialize_info_str -- :1376
-  if (t48 == Ptr.null) then
-    std.unique_ptr.unique_ptr_196_38 through result
-    node.Utf8Value.end_Utf8Value deserialize_info_str
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let t49 : Ptr ← alloc size_of_std_unique_ptr_Data_default_delete -- :1377
-  let t50 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  node.MaybeStackBuffer_char_1024.ToString t50 deserialize_info_str
-  let t51 : Ptr ← alloc size_of_v8_Global_Value
-  let t52 : Ptr ← node.BaseObject.env this
-  let t53 : Ptr ← node.Environment.isolate t52
-  let t54 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360_2 t54 data'
-  v8.Global_Value.Global_363 outside t51 t53 t54
-  std.make_unique_108 outside t49 t50 t51
-  std.unique_ptr.unique_ptr_229_5 through result t49
-  std.unique_ptr_Data_default_delete.end_unique_ptr through t49
-  v8.Global_Value.end_Global outside t51
-  std.basic_string_char_char_traits_allocator.end_basic_string t50
-  node.Utf8Value.end_Utf8Value deserialize_info_str
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope
-  return ()
-
-/-- `node::worker::JSTransferable::TransferOrClone`, src/node_messaging.cc:1343 -/
-def worker.JSTransferable.TransferOrClone (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :1348
-  let t1 : Ptr ← node.BaseObject.env this
-  let t2 : Ptr ← node.Environment.isolate t1
-  outside.v8.v8_HandleScope_HandleScope handle_scope t2
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :1349
+  let ignore_exceptions : Ptr ← alloc size_of_node_errors_TryCatchScope -- :1322
   let t3 : Ptr ← node.BaseObject.env this
-  let t4 : Ptr ← node.Environment.isolate t3
-  outside.v8.v8_Isolate_GetCurrentContext context t4
-  let method_name : Ptr ← alloc size_of_v8_Local_Symbol -- :1350
-  if ((2 : UInt32) == node.BaseObject.kCloneable) then
-    let t5 : Ptr ← node.BaseObject.env this
-    node.Environment.messaging_clone_symbol method_name t5
-  else
-    let t6 : Ptr ← node.BaseObject.env this
-    node.Environment.messaging_transfer_symbol method_name t6
-  let method : Ptr ← alloc size_of_v8_Local_Value -- :1354
-  v8.Local_Value.Local_371 method
-  let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1355
-  let t8 : Ptr ← alloc size_of_v8_Local_Object
-  worker.JSTransferable.target outside t8 this
-  let t9 : Ptr ← v8.Local_Object.operatorMinusMore t8
-  let t10 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t10 context
-  let t11 : Ptr ← alloc size_of_v8_Local_Value
-  let t12 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t12 method_name
-  v8.Local_Value.Local_380_9 t11 t12
-  outside.v8.v8_Object_Get t7 t9 t10 t11
-  let t13 : Bool ← v8.MaybeLocal_Value.ToLocal t7 method
-  let mut t16 : Bool := (!t13)
-  if !t16 then
-    let t14 : Ptr ← v8.Local_Value.operatorMinusMore method
-    let t15 : Bool ← outside.v8.v8_Value_IsFunction t14
-    t16 := (!t15)
-  let t17 : Bool := t16
-  if t17 then
-    std.unique_ptr.unique_ptr_196_38 through result -- :1357
+  errors.TryCatchScope.TryCatchScope_320 outside ignore_exceptions t3 TryCatchScope.CatchMode.kNormal
+  let transfer_mode_val : Ptr ← alloc size_of_v8_Local_Value -- :1324
+  let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Value
+  let t5 : Ptr ← alloc size_of_v8_Local_Object
+  worker.JSTransferable.target outside t5 this
+  let t6 : Ptr ← v8.Local_Object.operatorMinusMore t5
+  let t7 : Ptr ← alloc size_of_v8_Local_Context
+  let t8 : Ptr ← node.BaseObject.env this
+  node.Environment.context through t7 t8
+  let t9 : Ptr ← alloc size_of_v8_Local_Private
+  let t10 : Ptr ← node.BaseObject.env this
+  node.Environment.transfer_mode_private_symbol t9 t10
+  outside.v8.v8_Object_GetPrivate t4 t6 t7 t9
+  v8.MaybeLocal_Value.ToLocalChecked outside transfer_mode_val t4
+  let t11 : Ptr ← v8.Local_Value.operatorMinusMore transfer_mode_val -- :1328
+  let t12 : Bool ← outside.v8.v8_Value_IsUint32 t11
+  if (!t12) then
+    let t13 : UInt32 := node.BaseObject.kDisallowCloneAndTransfer -- :1329
+    errors.TryCatchScope.end_TryCatchScope outside through ignore_exceptions
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let result_v : Ptr ← alloc size_of_v8_Local_Value -- :1359
-  v8.Local_Value.Local_371 result_v
-  let t18 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1360
-  let t19 : Ptr ← alloc size_of_v8_Local_Function
-  v8.Local_Value.As t19 method
-  let t20 : Ptr ← v8.Local_Function.operatorMinusMore t19
-  let t21 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t21 context
-  let t22 : Ptr ← alloc size_of_v8_Local_Value
-  let t23 : Ptr ← alloc size_of_v8_Local_Object
-  worker.JSTransferable.target outside t23 this
-  v8.Local_Value.Local_380_2 t22 t23
-  outside.v8.v8_Function_Call t18 t20 t21 t22 (0 : Int32) Ptr.null
-  let t24 : Bool ← v8.MaybeLocal_Value.ToLocal t18 result_v
-  let mut t27 : Bool := (!t24)
-  if !t27 then
-    let t25 : Ptr ← v8.Local_Value.operatorMinusMore result_v
-    let t26 : Bool ← outside.v8.v8_Value_IsObject t25
-    t27 := (!t26)
-  let t28 : Bool := t27
-  if t28 then
-    std.unique_ptr.unique_ptr_196_38 through result -- :1364
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let from_1367 : Unit ← worker.JSTransferable.TransferOrClone.from_1367 outside through result this handle_scope context result_v -- :1367
-  return from_1367
-
-/-- `node::worker::JSTransferable::CloneForMessaging`, src/node_messaging.cc:1338 -/
-def worker.JSTransferable.CloneForMessaging (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  worker.JSTransferable.TransferOrClone outside through result this -- :1339
-  return ()
-
-/-- `node::worker::JSTransferable::TransferOrClone`, src/node_messaging.cc:1343 :1367 -/
-def worker.JSTransferable.TransferOrClone_2.from_1367 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (handle_scope : Ptr) (context : Ptr) (result_v : Ptr) : M Unit := do
-  let result' : Ptr ← alloc size_of_v8_Local_Object -- :1367
-  v8.Local_Value.As_3 result' result_v
-  let data' : Ptr ← alloc size_of_v8_Local_Value -- :1368
-  v8.Local_Value.Local_371 data'
-  let deserialize_info : Ptr ← alloc size_of_v8_Local_Value -- :1369
-  v8.Local_Value.Local_371 deserialize_info
-  let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1370
-  let t30 : Ptr ← v8.Local_Object.operatorMinusMore result'
-  let t31 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t31 context
-  let t32 : Ptr ← alloc size_of_v8_Local_Value
-  let t33 : Ptr ← alloc size_of_v8_Local_String
-  let t34 : Ptr ← node.BaseObject.env this
-  node.Environment.data_string t33 t34
-  v8.Local_Value.Local_380_3 t32 t33
-  outside.v8.v8_Object_Get t29 t30 t31 t32
-  let t35 : Bool ← v8.MaybeLocal_Value.ToLocal t29 data'
-  let mut t43 : Bool := (!t35)
-  if !t43 then
-    let t36 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-    let t37 : Ptr ← v8.Local_Object.operatorMinusMore result'
-    let t38 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t38 context
-    let t39 : Ptr ← alloc size_of_v8_Local_Value
-    let t40 : Ptr ← alloc size_of_v8_Local_String
-    let t41 : Ptr ← node.BaseObject.env this
-    node.Environment.deserialize_info_string t40 t41
-    v8.Local_Value.Local_380_3 t39 t40
-    outside.v8.v8_Object_Get t36 t37 t38 t39
-    let t42 : Bool ← v8.MaybeLocal_Value.ToLocal t36 deserialize_info
-    t43 := (!t42)
-  let t44 : Bool := t43
-  if t44 then
-    std.unique_ptr.unique_ptr_196_38 through result -- :1373
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let deserialize_info_str : Ptr ← alloc size_of_node_Utf8Value -- :1375
-  let t45 : Ptr ← node.BaseObject.env this
-  let t46 : Ptr ← node.Environment.isolate t45
-  let t47 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360_2 t47 deserialize_info
-  node.Utf8Value.Utf8Value_141 outside through deserialize_info_str t46 t47
-  let t48 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 deserialize_info_str -- :1376
-  if (t48 == Ptr.null) then
-    std.unique_ptr.unique_ptr_196_38 through result
-    node.Utf8Value.end_Utf8Value deserialize_info_str
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let t49 : Ptr ← alloc size_of_std_unique_ptr_Data_default_delete -- :1377
-  let t50 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  node.MaybeStackBuffer_char_1024.ToString t50 deserialize_info_str
-  let t51 : Ptr ← alloc size_of_v8_Global_Value
-  let t52 : Ptr ← node.BaseObject.env this
-  let t53 : Ptr ← node.Environment.isolate t52
-  let t54 : Ptr ← alloc size_of_v8_Local_Value
-  v8.Local_Value.Local_360_2 t54 data'
-  v8.Global_Value.Global_363 outside t51 t53 t54
-  std.make_unique_108 outside t49 t50 t51
-  std.unique_ptr.unique_ptr_229_5 through result t49
-  std.unique_ptr_Data_default_delete.end_unique_ptr through t49
-  v8.Global_Value.end_Global outside t51
-  std.basic_string_char_char_traits_allocator.end_basic_string t50
-  node.Utf8Value.end_Utf8Value deserialize_info_str
+    return t13
+  let t14 : Ptr ← alloc size_of_v8_Local_Uint32 -- :1331
+  v8.Local_Value.As_2 t14 transfer_mode_val
+  let t15 : Ptr ← v8.Local_Uint32.operatorMinusMore t14
+  let t16 : UInt32 ← outside.v8.v8_Uint32_Value t15
+  let t17 : UInt32 := t16
+  errors.TryCatchScope.end_TryCatchScope outside through ignore_exceptions
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
-  return ()
-
-/-- `node::worker::JSTransferable::TransferOrClone`, src/node_messaging.cc:1343 -/
-def worker.JSTransferable.TransferOrClone_2 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :1348
-  let t1 : Ptr ← node.BaseObject.env this
-  let t2 : Ptr ← node.Environment.isolate t1
-  outside.v8.v8_HandleScope_HandleScope handle_scope t2
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :1349
-  let t3 : Ptr ← node.BaseObject.env this
-  let t4 : Ptr ← node.Environment.isolate t3
-  outside.v8.v8_Isolate_GetCurrentContext context t4
-  let method_name : Ptr ← alloc size_of_v8_Local_Symbol -- :1350
-  if ((1 : UInt32) == node.BaseObject.kCloneable) then
-    let t5 : Ptr ← node.BaseObject.env this
-    node.Environment.messaging_clone_symbol method_name t5
-  else
-    let t6 : Ptr ← node.BaseObject.env this
-    node.Environment.messaging_transfer_symbol method_name t6
-  let method : Ptr ← alloc size_of_v8_Local_Value -- :1354
-  v8.Local_Value.Local_371 method
-  let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1355
-  let t8 : Ptr ← alloc size_of_v8_Local_Object
-  worker.JSTransferable.target outside t8 this
-  let t9 : Ptr ← v8.Local_Object.operatorMinusMore t8
-  let t10 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t10 context
-  let t11 : Ptr ← alloc size_of_v8_Local_Value
-  let t12 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t12 method_name
-  v8.Local_Value.Local_380_9 t11 t12
-  outside.v8.v8_Object_Get t7 t9 t10 t11
-  let t13 : Bool ← v8.MaybeLocal_Value.ToLocal t7 method
-  let mut t16 : Bool := (!t13)
-  if !t16 then
-    let t14 : Ptr ← v8.Local_Value.operatorMinusMore method
-    let t15 : Bool ← outside.v8.v8_Value_IsFunction t14
-    t16 := (!t15)
-  let t17 : Bool := t16
-  if t17 then
-    std.unique_ptr.unique_ptr_196_38 through result -- :1357
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let result_v : Ptr ← alloc size_of_v8_Local_Value -- :1359
-  v8.Local_Value.Local_371 result_v
-  let t18 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1360
-  let t19 : Ptr ← alloc size_of_v8_Local_Function
-  v8.Local_Value.As t19 method
-  let t20 : Ptr ← v8.Local_Function.operatorMinusMore t19
-  let t21 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t21 context
-  let t22 : Ptr ← alloc size_of_v8_Local_Value
-  let t23 : Ptr ← alloc size_of_v8_Local_Object
-  worker.JSTransferable.target outside t23 this
-  v8.Local_Value.Local_380_2 t22 t23
-  outside.v8.v8_Function_Call t18 t20 t21 t22 (0 : Int32) Ptr.null
-  let t24 : Bool ← v8.MaybeLocal_Value.ToLocal t18 result_v
-  let mut t27 : Bool := (!t24)
-  if !t27 then
-    let t25 : Ptr ← v8.Local_Value.operatorMinusMore result_v
-    let t26 : Bool ← outside.v8.v8_Value_IsObject t25
-    t27 := (!t26)
-  let t28 : Bool := t27
-  if t28 then
-    std.unique_ptr.unique_ptr_196_38 through result -- :1364
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let from_1367 : Unit ← worker.JSTransferable.TransferOrClone_2.from_1367 outside through result this handle_scope context result_v -- :1367
-  return from_1367
-
-/-- `node::worker::JSTransferable::TransferForMessaging`, src/node_messaging.cc:1334 -/
-def worker.JSTransferable.TransferForMessaging (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
-  worker.JSTransferable.TransferOrClone_2 outside through result this -- :1335
-  return ()
+  return t17
 
 /-- `node::worker::MessagePort::Entangle`, src/node_messaging.cc:1217 -/
 def worker.MessagePort.Entangle_1217 (outside : Outside) (through : Through) (a : Ptr) (b : Ptr) : M Unit := do
@@ -1345,22 +1295,10 @@ def worker.MessagePort.Entangle_1217 (outside : Outside) (through : Through) (a 
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (a' +ₚ at_worker_MessagePort_data) -- :1218
   worker.MessagePortData.Entangle outside through t1 b'
 
-/-- `node::worker::ReadIterable`, src/node_messaging.cc:983 :991 -/
-def node.worker.ReadIterable.part_991 (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (transfer_list : Ptr) (object : Ptr) : M Unit := do
-  let arr : Ptr ← alloc size_of_v8_Local_Array -- :991
-  v8.Local_Value.As_6 arr object
-  let t6 : Ptr ← v8.Local_Array.operatorMinusMore arr -- :992
-  let t7 : UInt32 ← outside.v8.v8_Array_Length t6
-  let mut length : UInt64 := (cast UInt64 t7)
-  node.MaybeStackBuffer_Value_8.AllocateSufficientStorage outside through transfer_list length -- :993
-  let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :994
-  let loop_994 : (Option Unit × UInt64) ← node.worker.ReadIterable.loop_994 outside through result context transfer_list arr length i -- :994
-  i := loop_994.2
-  if let some answer := loop_994.1 then
-    return answer
-  let t15 : Ptr ← alloc 1 -- :998
-  store t15 true
-  v8.Just result t15
-  return ()
+/-- `node::worker::Message::AddWASMModule`, src/node_messaging.cc:245 -/
+def worker.Message.AddWASMModule (outside : Outside) (through : Through) (this : Ptr) (mod : Ptr) : M UInt32 := do
+  let t1 : Ptr ← std.vector.emplace_back_6 outside through (this +ₚ at_worker_Message_wasm_modules) mod -- :246
+  let t2 : UInt64 ← std.vector.size_8 outside through (this +ₚ at_worker_Message_wasm_modules) -- :247
+  return (cast UInt32 (t2 - (cast UInt64 (1 : Int32))))
 
 end NodeProgram.Gen

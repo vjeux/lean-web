@@ -2,8 +2,6 @@
 import NodeProgram.Gen.Decided4
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader
 import NodeProgram.Gen.Decided9
-import NodeProgram.Gen.LibraryMemoryConstructAtHeader6
-import NodeProgram.Gen.Decided11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -25,18 +23,6 @@ def std.deque.end_deque (this : Ptr) : M Unit := do
 /-- `std::deque::push_back`, deque:1595 -/
 def std.deque.push_back_1595 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Deque.pushBackMoved (Tp := element_node_crypto_unnamed_FipsIndicatorEvent) this a0
-
-/-- `std::deque::pop_front`, deque:2288 -/
-def std.deque_PendingPull_allocator.pop_front (through : Through) (this : Ptr) : M Unit := do
-  Std.Deque.popFront (Tp := element_node_unnamed_FdEntry_ReaderImpl_PendingPull through) this
-
-/-- `std::deque::emplace_back`, deque:1612 -/
-def std.deque_PendingPull_allocator.emplace_back (through : Through) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
-  return (← Std.Deque.emplaceBack (Tp := element_node_unnamed_FdEntry_ReaderImpl_PendingPull through) (make := fun p => discard (std.construct_at_73 through p a0 a1)) this)
-
-/-- `std::deque::~deque`, deque:613 -/
-def std.deque_PendingPull_allocator.end_deque (through : Through) (this : Ptr) : M Unit := do
-  Std.Deque.finish (Tp := element_node_unnamed_FdEntry_ReaderImpl_PendingPull through) this
 
 /-- `std::deque::emplace_back`, deque:1612 -/
 def std.deque_shared_ptr_allocator.emplace_back (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do

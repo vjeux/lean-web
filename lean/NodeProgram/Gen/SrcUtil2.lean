@@ -8,6 +8,7 @@ import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcNodeUnionBytesHeader
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcUtilInlHeader3
 import NodeProgram.Gen.LibraryAlgorithmMinHeader
@@ -719,7 +720,7 @@ def node.DetermineSpecificErrorType.part_753 (outside : Outside) (through : Thro
   v8.Local_String.Local_371 js_str
   let t40 : Bool ← v8.MaybeLocal_String.ToLocal_2 str js_str -- :756
   if (!t40) then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 21993 0) -- :757
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 22220 0) -- :757
     return ()
   let name' : Ptr ← alloc size_of_node_Utf8Value -- :759
   let t41 : Ptr ← node.Environment.isolate env'
@@ -746,15 +747,15 @@ def node.DetermineSpecificErrorType.part_752 (outside : Outside) (through : Thro
 def node.GetCurrentTimeInMicroseconds (outside : Outside) (through : Through) : M Double := do
   let mut kMicrosecondsPerSecond : Double := (Double.ofFraction (10 * 10 ^ 5) 1) -- :230
   let tv : Ptr ← alloc size_of_uv_timeval64_t -- :231
-  let t1 : Int32 ← outside.uv.uv_gettimeofday tv -- :232
+  let t1 : Int32 ← uv_gettimeofday outside tv -- :232
   if (!((0 : Int32) == t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 22001 0)
+    let t2 : Bool ← load Bool (Ptr.to 22228 0)
     if !t2 then
-      store ((Ptr.to 21998 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21999 0)
-      store ((Ptr.to 21998 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22000 0)
-      store ((Ptr.to 21998 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22002 0)
-      store (Ptr.to 22001 0) true
-    node.Assert outside through (Ptr.to 21998 0)
+      store ((Ptr.to 22225 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22226 0)
+      store ((Ptr.to 22225 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22227 0)
+      store ((Ptr.to 22225 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22229 0)
+      store (Ptr.to 22228 0) true
+    node.Assert outside through (Ptr.to 22225 0)
     stop (.check "line 232")
   let t3 : Int64 ← load Int64 (tv +ₚ at_uv_timeval64_t_tv_sec) -- :233
   let t4 : Int32 ← load Int32 (tv +ₚ at_uv_timeval64_t_tv_usec)

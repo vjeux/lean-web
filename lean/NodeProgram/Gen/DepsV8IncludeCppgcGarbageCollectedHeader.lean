@@ -12,7 +12,7 @@ open Node.Cpp
 
 /-- `cppgc::GarbageCollectedMixin::GarbageCollectedMixin`, deps/v8/include/cppgc/garbage-collected.h:93 -/
 def cppgc.GarbageCollectedMixin.GarbageCollectedMixin_93 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2726)
+  store this (Ptr.code 2764)
 
 /-- `cppgc::GarbageCollectedMixin::Trace`, deps/v8/include/cppgc/garbage-collected.h:109 -/
 def cppgc.GarbageCollectedMixin.Trace (this : Ptr) (unnamed' : Ptr) : M Unit := do

@@ -40,39 +40,39 @@ def crypto.Argon2Traits.AdditionalConfig.from_105 (outside : Outside) (through :
   let t50 : Ptr ← v8.Local_Value.operatorMinusMore t49
   let t51 : Bool ← outside.v8.v8_Value_IsUint32 t50
   if (!t51) then
-    let t52 : Bool ← load Bool (Ptr.to 2874 0)
+    let t52 : Bool ← load Bool (Ptr.to 3174 0)
     if !t52 then
-      store ((Ptr.to 2871 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2872 0)
-      store ((Ptr.to 2871 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2873 0)
-      store ((Ptr.to 2871 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2858 0)
-      store (Ptr.to 2874 0) true
-    node.Assert outside through (Ptr.to 2871 0)
+      store ((Ptr.to 3171 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3172 0)
+      store ((Ptr.to 3171 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3173 0)
+      store ((Ptr.to 3171 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3158 0)
+      store (Ptr.to 3174 0) true
+    node.Assert outside through (Ptr.to 3171 0)
     stop (.check "line 105")
   let t53 : Ptr ← alloc size_of_v8_Local_Value -- :106
   outside.v8.v8_FunctionCallbackInfo_operatorAt t53 args (cast Int32 (offset' + (cast UInt32 (5 : Int32))))
   let t54 : Ptr ← v8.Local_Value.operatorMinusMore t53
   let t55 : Bool ← outside.v8.v8_Value_IsUint32 t54
   if (!t55) then
-    let t56 : Bool ← load Bool (Ptr.to 2878 0)
+    let t56 : Bool ← load Bool (Ptr.to 3178 0)
     if !t56 then
-      store ((Ptr.to 2875 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2876 0)
-      store ((Ptr.to 2875 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2877 0)
-      store ((Ptr.to 2875 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2858 0)
-      store (Ptr.to 2878 0) true
-    node.Assert outside through (Ptr.to 2875 0)
+      store ((Ptr.to 3175 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3176 0)
+      store ((Ptr.to 3175 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3177 0)
+      store ((Ptr.to 3175 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3158 0)
+      store (Ptr.to 3178 0) true
+    node.Assert outside through (Ptr.to 3175 0)
     stop (.check "line 106")
   let t57 : Ptr ← alloc size_of_v8_Local_Value -- :107
   outside.v8.v8_FunctionCallbackInfo_operatorAt t57 args (cast Int32 (offset' + (cast UInt32 (8 : Int32))))
   let t58 : Ptr ← v8.Local_Value.operatorMinusMore t57
   let t59 : Bool ← outside.v8.v8_Value_IsUint32 t58
   if (!t59) then
-    let t60 : Bool ← load Bool (Ptr.to 2882 0)
+    let t60 : Bool ← load Bool (Ptr.to 3182 0)
     if !t60 then
-      store ((Ptr.to 2879 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2880 0)
-      store ((Ptr.to 2879 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2881 0)
-      store ((Ptr.to 2879 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2858 0)
-      store (Ptr.to 2882 0) true
-    node.Assert outside through (Ptr.to 2879 0)
+      store ((Ptr.to 3179 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3180 0)
+      store ((Ptr.to 3179 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3181 0)
+      store ((Ptr.to 3179 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3158 0)
+      store (Ptr.to 3182 0) true
+    node.Assert outside through (Ptr.to 3179 0)
     stop (.check "line 107")
   let t61 : Ptr ← alloc size_of_v8_Local_Uint32 -- :109
   let t62 : Ptr ← alloc size_of_v8_Local_Value
@@ -129,7 +129,7 @@ def crypto.Argon2Traits.EncodeOutput (outside : Outside) (through : Through) (re
 /-- `node::crypto::Argon2Config::Argon2Config`, src/crypto/crypto_argon2.cc:23 -/
 def crypto.Argon2Config.Argon2Config_23 (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2492)
+  store this (Ptr.code 2530)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_Argon2Config_key) (other +ₚ at_crypto_Argon2Config_key)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_Argon2Config_pass) (other +ₚ at_crypto_Argon2Config_pass)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_Argon2Config_salt) (other +ₚ at_crypto_Argon2Config_salt)

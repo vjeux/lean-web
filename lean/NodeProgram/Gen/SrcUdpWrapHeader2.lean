@@ -13,9 +13,9 @@ open Node.Cpp
 
 /-- `node::UDPWrap::~UDPWrap`, src/udp_wrap.h:120 -/
 def node.UDPWrap.end_UDPWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2996)
-  store (this +ₚ 104) (Ptr.code 2997)
-  store (this +ₚ 120) (Ptr.code 2998)
+  store this (Ptr.code 3034)
+  store (this +ₚ 104) (Ptr.code 3035)
+  store (this +ₚ 120) (Ptr.code 3036)
   node.UDPListener.end_UDPListener outside through (this +ₚ 120) -- :120
   node.UDPWrapBase.end_UDPWrapBase outside through (this +ₚ 104)
   node.HandleWrap.end_HandleWrap outside through this

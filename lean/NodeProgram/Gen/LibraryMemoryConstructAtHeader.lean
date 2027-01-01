@@ -5,6 +5,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.DepsNcryptoNcrypto
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
@@ -969,6 +970,24 @@ def std.construct_at_228 (location : Ptr) (args : Ptr) : M Ptr := do
 def std.construct_at_227 (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr ← std.construct_at_228 location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_288 (through : Through) (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_std_unique_ptr_130 t1
+  let t2 : Ptr ← load Ptr args
+  let t3 : Ptr ← alloc 8
+  let t4 : Ptr ← PerIsolatePlatformData.FlushForegroundTasksInternal.operator_void_CallStarCallnode__DelayedTask_Star args'
+  store t3 t4
+  std.unique_ptr.unique_ptr_212 through t1 t2 t3
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_287 (through : Through) (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_288 through location' args args' -- :48
   return t1
 
 /-- `std::construct_at`, __memory/construct_at.h:38 -/

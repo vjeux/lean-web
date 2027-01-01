@@ -17,7 +17,7 @@ def i18n.Converter.end_Converter (outside : Outside) (this : Ptr) : M Unit := do
 
 /-- `node::i18n::ConverterObject::~ConverterObject`, src/node_i18n.h:77 -/
 def i18n.ConverterObject.end_ConverterObject (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2811)
+  store this (Ptr.code 2849)
   i18n.Converter.end_Converter outside (this +ₚ 48) -- :77
   node.BaseObject.end_BaseObject outside through this
 

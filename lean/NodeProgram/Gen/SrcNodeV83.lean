@@ -54,7 +54,7 @@ def v8_utils.BindingData.BindingData_108 (outside : Outside) (through : Through)
   v8.Local_Object.Local_360 t1 obj
   let t2 : UInt8 ← v8_utils.BindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 2893)
+  store this (Ptr.code 2931)
   let t3 : Ptr ← node.Realm.isolate realm'
   let t4 : UInt64 ← node.v8_utils.kHeapStatisticsPropertiesCount
   node.AliasedBufferBase_double_Float64Array.AliasedBufferBase_16 outside through (this +ₚ at_v8_utils_BindingData_heap_statistics_buffer) t3 t4 (if (info' == Ptr.null) then Ptr.null else (info' +ₚ at_BindingData_InternalFieldInfo_heap_statistics_buffer))
@@ -158,7 +158,7 @@ def node.v8_utils.StopHeapProfile (outside : Outside) (through : Through) (args 
       outside.v8.v8_ReturnValue_Set_2 t9 t10
   else
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :327
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 18826 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 19055 0)
     node.THROW_ERR_HEAP_PROFILE_NOT_STARTED outside through isolate t11
   std.basic_string_char_char_traits_allocator.end_basic_string profile
 
@@ -176,7 +176,7 @@ def node.v8_utils.StartHeapProfile (outside : Outside) (through : Through) (args
   if t6 then
     return () -- :309
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :311
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 18827 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 19056 0)
   node.THROW_ERR_HEAP_PROFILE_HAVE_BEEN_STARTED outside through isolate t7
 
 /-- `node::v8_utils::StopCpuProfile`, src/node_v8.cc:282 -/
@@ -190,13 +190,13 @@ def node.v8_utils.StopCpuProfile (outside : Outside) (through : Through) (args :
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsUint32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 18830 0)
+    let t6 : Bool ← load Bool (Ptr.to 19059 0)
     if !t6 then
-      store ((Ptr.to 18828 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18829 0)
-      store ((Ptr.to 18828 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3367 0)
-      store ((Ptr.to 18828 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18831 0)
-      store (Ptr.to 18830 0) true
-    node.Assert outside through (Ptr.to 18828 0)
+      store ((Ptr.to 19057 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19058 0)
+      store ((Ptr.to 19057 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
+      store ((Ptr.to 19057 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19060 0)
+      store (Ptr.to 19059 0) true
+    node.Assert outside through (Ptr.to 19057 0)
     stop (.check "line 285")
   let t7 : Ptr ← alloc size_of_v8_Maybe_unsigned_int -- :286
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -211,7 +211,7 @@ def node.v8_utils.StopCpuProfile (outside : Outside) (through : Through) (args :
   let mut profile : Ptr := t12
   if (!(profile != Ptr.null)) then -- :288
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :289
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18832 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 19061 0)
     node.THROW_ERR_CPU_PROFILE_NOT_STARTED outside through isolate t13
     return ()
   let json_out_stream : Ptr ← alloc size_of_std_unique_ptr_146 -- :292
@@ -255,7 +255,7 @@ def node.v8_utils.StartCpuProfile (outside : Outside) (through : Through) (args 
   let t3 : Int32 ← load Int32 (result' +ₚ at_v8_CpuProfilingResult_status) -- :274
   if (t3 == v8.CpuProfilingStatus.kErrorTooManyProfilers) then
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :275
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 18833 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 19062 0)
     node.THROW_ERR_CPU_PROFILE_TOO_MANY outside through isolate t4
     return ()
   else
@@ -281,13 +281,13 @@ def node.v8_utils.UpdateHeapSpaceStatisticsBuffer (outside : Outside) (through :
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsUint32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 18840 0)
+    let t6 : Bool ← load Bool (Ptr.to 19069 0)
     if !t6 then
-      store ((Ptr.to 18838 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18839 0)
-      store ((Ptr.to 18838 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3367 0)
-      store ((Ptr.to 18838 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18841 0)
-      store (Ptr.to 18840 0) true
-    node.Assert outside through (Ptr.to 18838 0)
+      store ((Ptr.to 19067 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19068 0)
+      store ((Ptr.to 19067 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
+      store ((Ptr.to 19067 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19070 0)
+      store (Ptr.to 19069 0) true
+    node.Assert outside through (Ptr.to 19067 0)
     stop (.check "line 240")
   let t7 : Ptr ← alloc size_of_v8_Local_Uint32 -- :241
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -431,13 +431,13 @@ def node.v8_utils.SetHeapProfileNearHeapLimit (outside : Outside) (through : Thr
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsUint32 t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 18844 0)
+    let t4 : Bool ← load Bool (Ptr.to 19073 0)
     if !t4 then
-      store ((Ptr.to 18842 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18843 0)
-      store ((Ptr.to 18842 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3367 0)
-      store ((Ptr.to 18842 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18845 0)
-      store (Ptr.to 18844 0) true
-    node.Assert outside through (Ptr.to 18842 0)
+      store ((Ptr.to 19071 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19072 0)
+      store ((Ptr.to 19071 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
+      store ((Ptr.to 19071 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19074 0)
+      store (Ptr.to 19073 0) true
+    node.Assert outside through (Ptr.to 19071 0)
     stop (.check "line 209")
   let t5 : Ptr ← node.Environment.GetCurrent_203 outside args -- :210
   let mut env : Ptr := t5
@@ -449,13 +449,13 @@ def node.v8_utils.SetHeapProfileNearHeapLimit (outside : Outside) (through : Thr
   let t9 : UInt32 ← outside.v8.v8_Uint32_Value t8
   let mut limit : UInt32 := t9
   if (!(decide (limit > (cast UInt32 (0 : Int32))))) then -- :212
-    let t10 : Bool ← load Bool (Ptr.to 18849 0)
+    let t10 : Bool ← load Bool (Ptr.to 19078 0)
     if !t10 then
-      store ((Ptr.to 18846 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18847 0)
-      store ((Ptr.to 18846 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18848 0)
-      store ((Ptr.to 18846 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18845 0)
-      store (Ptr.to 18849 0) true
-    node.Assert outside through (Ptr.to 18846 0)
+      store ((Ptr.to 19075 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19076 0)
+      store ((Ptr.to 19075 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19077 0)
+      store ((Ptr.to 19075 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19074 0)
+      store (Ptr.to 19078 0) true
+    node.Assert outside through (Ptr.to 19075 0)
     stop (.check "line 212")
   let dir : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :214
   let t11 : Ptr ← alloc size_of_std_shared_ptr_EnvironmentOptions
@@ -500,13 +500,13 @@ def node.v8_utils.SetHeapSnapshotNearHeapLimit (outside : Outside) (through : Th
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsUint32 t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 18852 0)
+    let t4 : Bool ← load Bool (Ptr.to 19081 0)
     if !t4 then
-      store ((Ptr.to 18850 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18851 0)
-      store ((Ptr.to 18850 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3367 0)
-      store ((Ptr.to 18850 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18853 0)
-      store (Ptr.to 18852 0) true
-    node.Assert outside through (Ptr.to 18850 0)
+      store ((Ptr.to 19079 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19080 0)
+      store ((Ptr.to 19079 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
+      store ((Ptr.to 19079 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19082 0)
+      store (Ptr.to 19081 0) true
+    node.Assert outside through (Ptr.to 19079 0)
     stop (.check "line 192")
   let t5 : Ptr ← node.Environment.GetCurrent_203 outside args -- :193
   let mut env : Ptr := t5
@@ -518,13 +518,13 @@ def node.v8_utils.SetHeapSnapshotNearHeapLimit (outside : Outside) (through : Th
   let t9 : UInt32 ← outside.v8.v8_Uint32_Value t8
   let mut limit : UInt32 := t9
   if (!(decide (limit > (cast UInt32 (0 : Int32))))) then -- :195
-    let t10 : Bool ← load Bool (Ptr.to 18856 0)
+    let t10 : Bool ← load Bool (Ptr.to 19085 0)
     if !t10 then
-      store ((Ptr.to 18854 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18855 0)
-      store ((Ptr.to 18854 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18848 0)
-      store ((Ptr.to 18854 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18853 0)
-      store (Ptr.to 18856 0) true
-    node.Assert outside through (Ptr.to 18854 0)
+      store ((Ptr.to 19083 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19084 0)
+      store ((Ptr.to 19083 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19077 0)
+      store ((Ptr.to 19083 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19082 0)
+      store (Ptr.to 19085 0) true
+    node.Assert outside through (Ptr.to 19083 0)
     stop (.check "line 195")
   let dir : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :197
   let t11 : Ptr ← alloc size_of_std_shared_ptr_EnvironmentOptions

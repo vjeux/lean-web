@@ -25,7 +25,7 @@ open Node.Cpp
 
 /-- `_register_ipc_serdes`, src/node_ipc_serdes.cc:383 -/
 def register_ipc_serdes : M Unit := do
-  node.node_module_register (Ptr.to 15504 0) -- :383
+  node.node_module_register (Ptr.to 15736 0) -- :383
 
 /-- `node::ipc_serdes::IPCDeserializerDelegate::ReadHostObject`, src/node_ipc_serdes.cc:250 :255 -/
 def ipc_serdes.IPCDeserializerDelegate.ReadHostObject.part_255 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
@@ -47,7 +47,7 @@ def ipc_serdes.IPCDeserializerDelegate.ReadHostObject.part_255 (outside : Outsid
   if (!t11) then
     let t12 : Ptr ← load Ptr (this +ₚ at_ipc_serdes_IPCDeserializerDelegate_env) -- :260
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 15511 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 15743 0)
     node.THROW_ERR_INVALID_STATE outside through t12 t13
     zero size_of_v8_MaybeLocal_Object result -- :261
     v8.MaybeLocal_Object.MaybeLocal_739 result
@@ -77,7 +77,7 @@ def node.ipc_serdes.MakeView.part_154 (outside : Outside) (through : Through) (r
     let t61 : Ptr ← v8.Local_Object.operatorIs_360_2 result' t58
   else
     let t62 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :160
-    std.basic_string_view_char_char_traits.basic_string_view_351 t62 (Ptr.to 15515 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t62 (Ptr.to 15747 0)
     node.THROW_ERR_INVALID_STATE outside through env' t62
     zero size_of_v8_MaybeLocal_Object result -- :161
     v8.MaybeLocal_Object.MaybeLocal_739 result
@@ -370,7 +370,7 @@ def ipc_serdes.IPCDeserializerDelegate.ReadHostObject (outside : Outside) (throu
   if (t15 != t16) then
     let t17 : Ptr ← load Ptr (this +ₚ at_ipc_serdes_IPCDeserializerDelegate_env) -- :269
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 15512 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 15744 0)
     node.THROW_ERR_INVALID_STATE outside through t17 t18
     zero size_of_v8_MaybeLocal_Object result -- :270
     v8.MaybeLocal_Object.MaybeLocal_739 result
@@ -408,7 +408,7 @@ def ipc_serdes.IPCSerializerDelegate.WriteHostObject.part_179 (outside : Outside
   v8.Local_Context.Local_360 t8 context
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   let t10 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t10 isolate' (Ptr.to 15513 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t10 isolate' (Ptr.to 15745 0)
   v8.Local_Value.Local_380_3 t9 t10
   outside.v8.v8_Object_Get t6 t7 t8 t9
   let t11 : Bool ← v8.MaybeLocal_Value.ToLocal t6 view_constructor
@@ -434,7 +434,7 @@ def ipc_serdes.IPCSerializerDelegate.WriteHostObject.part_179 (outside : Outside
     if (type_index == t20) then
       let t21 : Ptr ← load Ptr (this +ₚ at_ipc_serdes_IPCSerializerDelegate_env) -- :198
       let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 15514 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 15746 0)
       node.THROW_ERR_INVALID_STATE outside through t21 t22
       v8.Nothing_2 result -- :199
       return ()

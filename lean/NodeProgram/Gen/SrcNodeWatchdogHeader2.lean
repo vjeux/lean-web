@@ -14,14 +14,14 @@ open Node.Cpp
 
 /-- `node::TraceSigintWatchdog::~TraceSigintWatchdog`, src/node_watchdog.h:150 -/
 def node.TraceSigintWatchdog.end_TraceSigintWatchdog (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2899)
-  store (this +ₚ 104) (Ptr.code 2900)
+  store this (Ptr.code 2937)
+  store (this +ₚ 104) (Ptr.code 2938)
   node.SigintWatchdogBase.end_SigintWatchdogBase (this +ₚ 104) -- :150
   node.HandleWrap.end_HandleWrap outside through this
 
 /-- `node::TraceSigintWatchdog::MemoryInfo`, src/node_watchdog.h:159 -/
 def node.TraceSigintWatchdog.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackInlineField_292 outside through tracker' (Ptr.to 19772 0) (this +ₚ at_node_TraceSigintWatchdog_handle) Ptr.null -- :160
+  node.MemoryTracker.TrackInlineField_292 outside through tracker' (Ptr.to 20001 0) (this +ₚ at_node_TraceSigintWatchdog_handle) Ptr.null -- :160
 
 end NodeProgram.Gen

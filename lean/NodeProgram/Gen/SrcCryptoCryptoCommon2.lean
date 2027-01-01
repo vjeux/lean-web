@@ -62,13 +62,13 @@ def crypto.unnamed.AddIssuerChainToObject.loop_115 (outside : Outside) (through 
     let t18 : Ptr ← v8.Local_Value.operatorMinusMore ca_info -- :121
     let t19 : Bool ← outside.v8.v8_Value_IsObject t18
     if (!t19) then
-      let t20 : Bool ← load Bool (Ptr.to 3291 0)
+      let t20 : Bool ← load Bool (Ptr.to 3591 0)
       if !t20 then
-        store ((Ptr.to 3289 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3290 0)
-        store ((Ptr.to 3289 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3286 0)
-        store ((Ptr.to 3289 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3292 0)
-        store (Ptr.to 3291 0) true
-      node.Assert outside through (Ptr.to 3289 0)
+        store ((Ptr.to 3589 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3590 0)
+        store ((Ptr.to 3589 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3586 0)
+        store ((Ptr.to 3589 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3592 0)
+        store (Ptr.to 3591 0) true
+      node.Assert outside through (Ptr.to 3589 0)
       stop (.check "line 121")
     let t21 : Ptr ← alloc size_of_v8_Maybe_bool -- :122
     let t22 : Ptr ← v8.Local_Object.operatorMinusMore object
@@ -167,13 +167,13 @@ def crypto.unnamed.GetLastIssuedCert.loop_150 (outside : Outside) (through : Thr
     let t9 : Ptr ← v8.Local_Value.operatorMinusMore ca_info -- :156
     let t10 : Bool ← outside.v8.v8_Value_IsObject t9
     if (!t10) then
-      let t11 : Bool ← load Bool (Ptr.to 3287 0)
+      let t11 : Bool ← load Bool (Ptr.to 3587 0)
       if !t11 then
-        store ((Ptr.to 3284 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3285 0)
-        store ((Ptr.to 3284 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3286 0)
-        store ((Ptr.to 3284 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3288 0)
-        store (Ptr.to 3287 0) true
-      node.Assert outside through (Ptr.to 3284 0)
+        store ((Ptr.to 3584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3585 0)
+        store ((Ptr.to 3584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3586 0)
+        store ((Ptr.to 3584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3588 0)
+        store (Ptr.to 3587 0) true
+      node.Assert outside through (Ptr.to 3584 0)
       stop (.check "line 156")
     let t12 : Ptr ← alloc size_of_v8_Maybe_bool -- :158
     let t13 : Ptr ← v8.Local_Object.operatorMinusMore issuer_chain
@@ -232,13 +232,13 @@ def node.crypto.GetPeerCert.from_315 (outside : Outside) (through : Through) (re
   ncrypto.X509View.X509View_1686 first_cert t22
   let t23 : Bool ← ncrypto.X509View.operator_bool first_cert -- :317
   if (!t23) then
-    let t24 : Bool ← load Bool (Ptr.to 3269 0)
+    let t24 : Bool ← load Bool (Ptr.to 3569 0)
     if !t24 then
-      store ((Ptr.to 3266 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3267 0)
-      store ((Ptr.to 3266 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3268 0)
-      store ((Ptr.to 3266 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3270 0)
-      store (Ptr.to 3269 0) true
-    node.Assert outside through (Ptr.to 3266 0)
+      store ((Ptr.to 3566 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3567 0)
+      store ((Ptr.to 3566 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3568 0)
+      store ((Ptr.to 3566 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3570 0)
+      store (Ptr.to 3569 0) true
+    node.Assert outside through (Ptr.to 3566 0)
     stop (.check "line 317")
   let t25 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :318
   crypto.X509Certificate.toObject_1705 outside through t25 env' first_cert
@@ -253,13 +253,13 @@ def node.crypto.GetPeerCert.from_315 (outside : Outside) (through : Through) (re
   let t27 : Ptr ← v8.Local_Value.operatorMinusMore result' -- :319
   let t28 : Bool ← outside.v8.v8_Value_IsObject t27
   if (!t28) then
-    let t29 : Bool ← load Bool (Ptr.to 3274 0)
+    let t29 : Bool ← load Bool (Ptr.to 3574 0)
     if !t29 then
-      store ((Ptr.to 3271 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3272 0)
-      store ((Ptr.to 3271 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3273 0)
-      store ((Ptr.to 3271 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3270 0)
-      store (Ptr.to 3274 0) true
-    node.Assert outside through (Ptr.to 3271 0)
+      store ((Ptr.to 3571 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3572 0)
+      store ((Ptr.to 3571 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3573 0)
+      store ((Ptr.to 3571 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3570 0)
+      store (Ptr.to 3574 0) true
+    node.Assert outside through (Ptr.to 3571 0)
     stop (.check "line 319")
   let issuer_chain : Ptr ← alloc size_of_v8_Local_Object -- :321
   v8.Local_Object.Local_371 issuer_chain

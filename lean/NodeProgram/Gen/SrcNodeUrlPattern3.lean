@@ -4,9 +4,11 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcUtil2
+import NodeProgram.Gen.LibraryOptional3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.LibraryOptional6
@@ -24,14 +26,14 @@ open Node.Cpp
 /-- `node::MemoryRetainerTraits::MemoryInfo`, src/node_url_pattern.cc:17 -/
 def node.MemoryRetainerTraits_url_pattern_void.MemoryInfo (outside : Outside) (through : Through) (tracker : Ptr) (value : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_protocol_component) (Ptr.to 18550 0) -- :18
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_username_component) (Ptr.to 18551 0) -- :19
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_password_component) (Ptr.to 18552 0) -- :20
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_hostname_component) (Ptr.to 18553 0) -- :21
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_port_component) (Ptr.to 18554 0) -- :22
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_pathname_component) (Ptr.to 18555 0) -- :23
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_search_component) (Ptr.to 18556 0) -- :24
-  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_hash_component) (Ptr.to 18557 0) -- :25
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_protocol_component) (Ptr.to 18779 0) -- :18
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_username_component) (Ptr.to 18780 0) -- :19
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_password_component) (Ptr.to 18781 0) -- :20
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_hostname_component) (Ptr.to 18782 0) -- :21
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_port_component) (Ptr.to 18783 0) -- :22
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_pathname_component) (Ptr.to 18784 0) -- :23
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_search_component) (Ptr.to 18785 0) -- :24
+  node.MemoryTracker.TraitTrackInline_3 outside through tracker' (value +ₚ at_ada_url_pattern_URLPatternRegexProvider_hash_component) (Ptr.to 18786 0) -- :25
 
 /-- `node::url_pattern::URLPatternRegexProvider::regex_search`, src/node_url_pattern.cc:122 :144 -/
 def url_pattern.URLPatternRegexProvider.regex_search.loop_144 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (env : Ptr) (exec_result : Ptr) (len : UInt64) (result' : Ptr) (i₀ : UInt64) : M (Option Unit × UInt64) := do
@@ -135,6 +137,84 @@ def url_pattern.URLPatternRegexProvider.regex_search (outside : Outside) (throug
     return answer
   std.optional_vector.optional_690_4 result result' -- :160
   std.vector_optional_allocator.end_vector result'
+  return ()
+
+/-- `node::url_pattern::URLPatternRegexProvider::regex_match`, src/node_url_pattern.cc:101 -/
+def url_pattern.URLPatternRegexProvider.regex_match (outside : Outside) (through : Through) (input : Ptr) (pattern' : Ptr) : M Bool := do
+  let t1 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :103
+  let mut isolate : Ptr := t1
+  let t2 : Ptr ← node.Environment.GetCurrent_188 outside isolate -- :104
+  let mut env : Ptr := t2
+  let local_input : Ptr ← alloc size_of_v8_Local_String -- :105
+  v8.Local_String.Local_371 local_input
+  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :106
+  let t4 : Ptr ← std.basic_string_view_char_char_traits.data input
+  let t5 : UInt64 ← std.basic_string_view_char_char_traits.size input
+  outside.v8.v8_String_NewFromUtf8 t3 isolate t4 v8.NewStringType.kNormal (cast Int32 t5)
+  let t6 : Bool ← v8.MaybeLocal_String.ToLocal_2 t3 local_input
+  if (!t6) then
+    return false -- :109
+  let result_object : Ptr ← alloc size_of_v8_Local_Object -- :111
+  v8.Local_Object.Local_371 result_object
+  let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :112
+  let t8 : Ptr ← alloc size_of_v8_Local_RegExp
+  outside.v8.v8_PersistentBase_Get_2_7 t8 pattern' isolate
+  let t9 : Ptr ← v8.Local_RegExp.operatorMinusMore t8
+  let t10 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t10 env
+  let t11 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t11 local_input
+  outside.v8.v8_RegExp_Exec t7 t9 t10 t11
+  let t12 : Bool ← v8.MaybeLocal_Object.ToLocal t7 result_object
+  if (!t12) then
+    return false -- :115
+  let t13 : Ptr ← v8.Local_Object.operatorMinusMore result_object -- :118
+  let t14 : Bool ← outside.v8.v8_Value_IsNull t13
+  return (!t14)
+
+/-- `node::url_pattern::URLPatternRegexProvider::create_instance`, src/node_url_pattern.cc:77 -/
+def url_pattern.URLPatternRegexProvider.create_instance (outside : Outside) (through : Through) (result : Ptr) (pattern' : Ptr) (ignore_case : Bool) : M Unit := do
+  let mut ignore_case' : Bool := ignore_case
+  let t1 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :79
+  let mut isolate : Ptr := t1
+  let t2 : Ptr ← node.Environment.GetCurrent_188 outside isolate -- :80
+  let mut env : Ptr := t2
+  let mut flags : Int32 := ((cast Int32 v8.RegExp.kUnicodeSets) ||| (cast Int32 v8.RegExp.kDotAll)) -- :81
+  if ignore_case' then -- :82
+    let t3 : Int32 := (flags ||| (cast Int32 v8.RegExp.kIgnoreCase)) -- :83
+    flags := t3
+  let local_pattern : Ptr ← alloc size_of_v8_Local_String -- :86
+  v8.Local_String.Local_371 local_pattern
+  let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :87
+  let t5 : Ptr ← std.basic_string_view_char_char_traits.data pattern'
+  let t6 : UInt64 ← std.basic_string_view_char_char_traits.size pattern'
+  outside.v8.v8_String_NewFromUtf8 t4 isolate t5 v8.NewStringType.kNormal (cast Int32 t6)
+  let t7 : Bool ← v8.MaybeLocal_String.ToLocal_2 t4 local_pattern
+  if (!t7) then
+    let t8 : Ptr ← alloc size_of_std_nullopt_t -- :90
+    std.nullopt_t.nullopt_t_274 t8 (Ptr.to 9 0)
+    std.optional_Global.optional_673 outside result t8
+    return ()
+  let regexp : Ptr ← alloc size_of_v8_Local_RegExp -- :92
+  v8.Local_RegExp.Local_371 regexp
+  let t9 : Ptr ← alloc size_of_v8_MaybeLocal_RegExp -- :93
+  let t10 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t10 env
+  let t11 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t11 local_pattern
+  outside.v8.v8_RegExp_New t9 t10 t11 (cast UInt32 flags)
+  let t12 : Bool ← v8.MaybeLocal_RegExp.ToLocal t9 regexp
+  if (!t12) then
+    let t13 : Ptr ← alloc size_of_std_nullopt_t -- :96
+    std.nullopt_t.nullopt_t_274 t13 (Ptr.to 9 0)
+    std.optional_Global.optional_673 outside result t13
+    return ()
+  let t14 : Ptr ← alloc size_of_v8_Global_RegExp -- :98
+  let t15 : Ptr ← alloc size_of_v8_Local_RegExp
+  v8.Local_RegExp.Local_360 t15 regexp
+  v8.Global_RegExp.Global_363 outside t14 isolate t15
+  std.optional_Global.optional_690 outside result t14
+  v8.Global_RegExp.end_Global outside t14
   return ()
 
 end NodeProgram.Gen

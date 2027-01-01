@@ -6,9 +6,9 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.SrcEnvInlHeader
@@ -16,9 +16,11 @@ import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
+import NodeProgram.Gen.DepsHistogramSrcHdrHistogram
 import NodeProgram.Gen.LibraryLimits
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.LibraryVectorVectorHeader3
+import NodeProgram.Gen.LibraryNumbers
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -32,104 +34,104 @@ open Node.Cpp
 /-- `node::HistogramImpl::RegisterExternalReferences`, src/histogram.cc:2030 -/
 def node.HistogramImpl.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  let t1 : Bool ← load Bool (Ptr.to 9491 0) -- :2033
+  let t1 : Bool ← load Bool (Ptr.to 9785 0) -- :2033
   if t1 then
     return ()
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 672) -- :2034
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 673) -- :2035
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 674) -- :2036
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 675) -- :2037
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 676) -- :2038
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 677) -- :2039
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 678) -- :2040
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 679) -- :2041
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 680) -- :2042
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 681) -- :2043
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 682) -- :2044
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 683) -- :2045
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 684) -- :2046
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 685) -- :2047
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 686) -- :2048
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9257 0) -- :2049
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9258 0) -- :2050
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9259 0) -- :2051
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9260 0) -- :2052
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9261 0) -- :2053
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9262 0) -- :2054
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9263 0) -- :2055
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9264 0) -- :2056
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 687) -- :2057
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 688) -- :2058
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 689) -- :2059
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 690) -- :2060
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 691) -- :2061
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 692) -- :2062
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 693) -- :2063
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 694) -- :2064
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 695) -- :2065
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 696) -- :2066
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 697) -- :2067
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 698) -- :2068
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 699) -- :2069
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 700) -- :2070
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 701) -- :2071
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 702) -- :2072
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 703) -- :2073
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 704) -- :2074
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 705) -- :2075
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 706) -- :2076
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 707) -- :2077
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 708) -- :2078
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9269 0) -- :2079
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9270 0) -- :2080
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9271 0) -- :2081
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9265 0) -- :2082
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9266 0) -- :2083
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9267 0) -- :2084
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9268 0) -- :2085
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 711) -- :2034
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 712) -- :2035
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 713) -- :2036
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 714) -- :2037
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 715) -- :2038
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 716) -- :2039
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 717) -- :2040
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 718) -- :2041
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 719) -- :2042
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 720) -- :2043
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 721) -- :2044
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 722) -- :2045
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 723) -- :2046
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 724) -- :2047
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 725) -- :2048
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9551 0) -- :2049
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9552 0) -- :2050
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9553 0) -- :2051
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9554 0) -- :2052
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9555 0) -- :2053
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9556 0) -- :2054
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9557 0) -- :2055
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9558 0) -- :2056
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 726) -- :2057
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 727) -- :2058
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 728) -- :2059
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 729) -- :2060
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 730) -- :2061
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 731) -- :2062
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 732) -- :2063
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 733) -- :2064
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 734) -- :2065
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 735) -- :2066
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 736) -- :2067
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 737) -- :2068
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 738) -- :2069
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 739) -- :2070
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 740) -- :2071
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 741) -- :2072
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 742) -- :2073
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 743) -- :2074
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 744) -- :2075
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 745) -- :2076
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 746) -- :2077
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 747) -- :2078
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9563 0) -- :2079
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9564 0) -- :2080
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9565 0) -- :2081
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9559 0) -- :2082
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9560 0) -- :2083
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9561 0) -- :2084
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9562 0) -- :2085
   let t2 : Bool := true -- :2086
-  store (Ptr.to 9491 0) t2
+  store (Ptr.to 9785 0) t2
 
 /-- `node::HistogramBase::RegisterExternalReferences`, src/histogram.cc:2305 -/
 def node.HistogramBase.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 666) -- :2307
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 667) -- :2308
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 668) -- :2309
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 669) -- :2310
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 670) -- :2311
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 671) -- :2312
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9272 0) -- :2313
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9273 0) -- :2314
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 665) -- :2315
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 705) -- :2307
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 706) -- :2308
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 707) -- :2309
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 708) -- :2310
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 709) -- :2311
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 710) -- :2312
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9566 0) -- :2313
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9567 0) -- :2314
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 704) -- :2315
   node.HistogramImpl.RegisterExternalReferences registry' -- :2316
 
 /-- `node::IntervalHistogram::RegisterExternalReferences`, src/histogram.cc:2606 -/
 def node.IntervalHistogram.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 659) -- :2608
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 660) -- :2609
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9275 0) -- :2610
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9276 0) -- :2611
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 698) -- :2608
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 699) -- :2609
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9569 0) -- :2610
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9570 0) -- :2611
   node.HistogramImpl.RegisterExternalReferences registry' -- :2612
 
 /-- `node::IterationHistogram::RegisterExternalReferences`, src/histogram.cc:2702 -/
 def node.IterationHistogram.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 656) -- :2704
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 657) -- :2705
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9277 0) -- :2706
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9278 0) -- :2707
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 695) -- :2704
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 696) -- :2705
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9571 0) -- :2706
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9572 0) -- :2707
   node.HistogramImpl.RegisterExternalReferences registry' -- :2708
 
 /-- `node::SlidingWindowHistogram::RegisterExternalReferences`, src/histogram.cc:2583 -/
 def node.SlidingWindowHistogram.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 661) -- :2585
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 662) -- :2586
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9274 0) -- :2587
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 663) -- :2588
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 664) -- :2589
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 700) -- :2585
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 701) -- :2586
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 9568 0) -- :2587
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 702) -- :2588
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 703) -- :2589
 
 /-- `node::HistogramImpl::AddMethods`, src/histogram.cc:1970 :2018 -/
 def node.HistogramImpl.AddMethods.from_2018 (outside : Outside) (tmpl : Ptr) (isolate' : Ptr) (instance_ : Ptr) : M Unit := do
@@ -138,35 +140,35 @@ def node.HistogramImpl.AddMethods.from_2018 (outside : Outside) (tmpl : Ptr) (is
   v8.Local_ObjectTemplate.Local_360 t78 instance_
   v8.Local_Template.Local_380 t77 t78
   let t79 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t79 (Ptr.to 9522 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t77 t79 (Ptr.code 704) (Ptr.to 9271 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t79 (Ptr.to 9815 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t77 t79 (Ptr.code 743) (Ptr.to 9565 0)
   let t80 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2023
   v8.Local_FunctionTemplate.Local_360 t80 tmpl
   let t81 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t81 (Ptr.to 4955 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t80 t81 (Ptr.code 705)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t81 (Ptr.to 5253 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t80 t81 (Ptr.code 744)
   let t82 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2024
   v8.Local_FunctionTemplate.Local_360 t82 tmpl
   let t83 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t83 (Ptr.to 6723 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t82 t83 (Ptr.code 706)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t83 (Ptr.to 7021 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t82 t83 (Ptr.code 745)
   let t84 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2025
   v8.Local_FunctionTemplate.Local_360 t84 tmpl
   let t85 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t85 (Ptr.to 9523 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t84 t85 (Ptr.code 707)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t85 (Ptr.to 9816 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t84 t85 (Ptr.code 746)
   let t86 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2026
   v8.Local_FunctionTemplate.Local_360 t86 tmpl
   let t87 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t87 (Ptr.to 9524 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t86 t87 (Ptr.code 708)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t87 (Ptr.to 9817 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t86 t87 (Ptr.code 747)
   let t88 : Ptr ← alloc size_of_v8_Local_Template -- :2027
   let t89 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t89 instance_
   v8.Local_Template.Local_380 t88 t89
   let t90 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t90 (Ptr.to 9378 0)
-  node.SetFastMethod_2 outside isolate' t88 t90 (Ptr.code 686) (Ptr.to 9257 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t90 (Ptr.to 9672 0)
+  node.SetFastMethod_2 outside isolate' t88 t90 (Ptr.code 725) (Ptr.to 9551 0)
   return ()
 
 /-- `node::HistogramImpl::AddMethods`, src/histogram.cc:1970 :2003 -/
@@ -174,67 +176,67 @@ def node.HistogramImpl.AddMethods.from_2003 (outside : Outside) (tmpl : Ptr) (is
   let t51 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2003
   v8.Local_FunctionTemplate.Local_360 t51 tmpl
   let t52 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 9510 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t51 t52 (Ptr.code 692)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 9803 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t51 t52 (Ptr.code 731)
   let t53 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2004
   v8.Local_FunctionTemplate.Local_360 t53 tmpl
   let t54 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 9511 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t53 t54 (Ptr.code 693)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 9804 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t53 t54 (Ptr.code 732)
   let t55 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2005
   v8.Local_FunctionTemplate.Local_360 t55 tmpl
   let t56 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t56 (Ptr.to 9512 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t55 t56 (Ptr.code 694)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t56 (Ptr.to 9805 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t55 t56 (Ptr.code 733)
   let t57 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2006
   v8.Local_FunctionTemplate.Local_360 t57 tmpl
   let t58 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t58 (Ptr.to 9513 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t57 t58 (Ptr.code 695)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t58 (Ptr.to 9806 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t57 t58 (Ptr.code 734)
   let t59 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2007
   v8.Local_FunctionTemplate.Local_360 t59 tmpl
   let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 9514 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t59 t60 (Ptr.code 696)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 9807 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t59 t60 (Ptr.code 735)
   let t61 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2008
   v8.Local_FunctionTemplate.Local_360 t61 tmpl
   let t62 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t62 (Ptr.to 9515 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t61 t62 (Ptr.code 697)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t62 (Ptr.to 9808 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t61 t62 (Ptr.code 736)
   let t63 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2010
   v8.Local_FunctionTemplate.Local_360 t63 tmpl
   let t64 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t64 (Ptr.to 9516 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t63 t64 (Ptr.code 698)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t64 (Ptr.to 9809 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t63 t64 (Ptr.code 737)
   let t65 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2011
   v8.Local_FunctionTemplate.Local_360 t65 tmpl
   let t66 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 9517 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t65 t66 (Ptr.code 699)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 9810 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t65 t66 (Ptr.code 738)
   let t67 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2012
   v8.Local_FunctionTemplate.Local_360 t67 tmpl
   let t68 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t68 (Ptr.to 9518 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t67 t68 (Ptr.code 700)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t68 (Ptr.to 9811 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t67 t68 (Ptr.code 739)
   let t69 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2013
   v8.Local_FunctionTemplate.Local_360 t69 tmpl
   let t70 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t70 (Ptr.to 9519 0)
-  node.SetProtoMethod outside isolate' t69 t70 (Ptr.code 701)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t70 (Ptr.to 9812 0)
+  node.SetProtoMethod outside isolate' t69 t70 (Ptr.code 740)
   let t71 : Ptr ← alloc size_of_v8_Local_Template -- :2014
   let t72 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t72 instance_
   v8.Local_Template.Local_380 t71 t72
   let t73 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t73 (Ptr.to 9520 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t71 t73 (Ptr.code 702) (Ptr.to 9269 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t73 (Ptr.to 9813 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t71 t73 (Ptr.code 741) (Ptr.to 9563 0)
   let t74 : Ptr ← alloc size_of_v8_Local_Template -- :2016
   let t75 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t75 instance_
   v8.Local_Template.Local_380 t74 t75
   let t76 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t76 (Ptr.to 9521 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t74 t76 (Ptr.code 703) (Ptr.to 9270 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t76 (Ptr.to 9814 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t74 t76 (Ptr.code 742) (Ptr.to 9564 0)
   let from_2018 : Unit ← node.HistogramImpl.AddMethods.from_2018 outside tmpl isolate' instance_ -- :2018
   return from_2018
 
@@ -245,62 +247,62 @@ def node.HistogramImpl.AddMethods.from_1988 (outside : Outside) (tmpl : Ptr) (is
   v8.Local_ObjectTemplate.Local_360 t26 instance_
   v8.Local_Template.Local_380 t25 t26
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 9501 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t25 t27 (Ptr.code 678) (Ptr.to 9260 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 414 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t25 t27 (Ptr.code 717) (Ptr.to 9554 0)
   let t28 : Ptr ← alloc size_of_v8_Local_Template -- :1989
   let t29 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t29 instance_
   v8.Local_Template.Local_380 t28 t29
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 9502 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t28 t30 (Ptr.code 680) (Ptr.to 9261 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 9795 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t28 t30 (Ptr.code 719) (Ptr.to 9555 0)
   let t31 : Ptr ← alloc size_of_v8_Local_Template -- :1991
   let t32 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t32 instance_
   v8.Local_Template.Local_380 t31 t32
   let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 9503 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t31 t33 (Ptr.code 681) (Ptr.to 9263 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 9796 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t31 t33 (Ptr.code 720) (Ptr.to 9557 0)
   let t34 : Ptr ← alloc size_of_v8_Local_Template -- :1993
   let t35 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t35 instance_
   v8.Local_Template.Local_380 t34 t35
   let t36 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 9504 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t34 t36 (Ptr.code 682) (Ptr.to 9264 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 9797 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t34 t36 (Ptr.code 721) (Ptr.to 9558 0)
   let t37 : Ptr ← alloc size_of_v8_Local_Template -- :1995
   let t38 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t38 instance_
   v8.Local_Template.Local_380 t37 t38
   let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 9505 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t37 t39 (Ptr.code 687) (Ptr.to 9265 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 9798 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t37 t39 (Ptr.code 726) (Ptr.to 9559 0)
   let t40 : Ptr ← alloc size_of_v8_Local_Template -- :1997
   let t41 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t41 instance_
   v8.Local_Template.Local_380 t40 t41
   let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 9506 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t40 t42 (Ptr.code 688) (Ptr.to 9266 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 9799 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t40 t42 (Ptr.code 727) (Ptr.to 9560 0)
   let t43 : Ptr ← alloc size_of_v8_Local_Template -- :1999
   let t44 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t44 instance_
   v8.Local_Template.Local_380 t43 t44
   let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 9507 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t43 t45 (Ptr.code 689) (Ptr.to 9267 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 9800 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t43 t45 (Ptr.code 728) (Ptr.to 9561 0)
   let t46 : Ptr ← alloc size_of_v8_Local_Template -- :2000
   let t47 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t47 instance_
   v8.Local_Template.Local_380 t46 t47
   let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 9508 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t46 t48 (Ptr.code 690) (Ptr.to 9268 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 9801 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t46 t48 (Ptr.code 729) (Ptr.to 9562 0)
   let t49 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2002
   v8.Local_FunctionTemplate.Local_360 t49 tmpl
   let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 9509 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t49 t50 (Ptr.code 691)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 9802 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t49 t50 (Ptr.code 730)
   let from_2003 : Unit ← node.HistogramImpl.AddMethods.from_2003 outside tmpl isolate' instance_ -- :2003
   return from_2003
 
@@ -310,38 +312,38 @@ def node.HistogramImpl.AddMethods (outside : Outside) (isolate : Ptr) (tmpl : Pt
   let t1 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1973
   v8.Local_FunctionTemplate.Local_360 t1 tmpl
   let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 9492 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t1 t2 (Ptr.code 673)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 9786 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t1 t2 (Ptr.code 712)
   let t3 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1974
   v8.Local_FunctionTemplate.Local_360 t3 tmpl
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 9493 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t3 t4 (Ptr.code 675)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 9787 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t3 t4 (Ptr.code 714)
   let t5 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1975
   v8.Local_FunctionTemplate.Local_360 t5 tmpl
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 9494 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t5 t6 (Ptr.code 677)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 9788 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t5 t6 (Ptr.code 716)
   let t7 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1976
   v8.Local_FunctionTemplate.Local_360 t7 tmpl
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 9495 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t7 t8 (Ptr.code 679)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 9789 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t7 t8 (Ptr.code 718)
   let t9 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1977
   v8.Local_FunctionTemplate.Local_360 t9 tmpl
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 9496 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t9 t10 (Ptr.code 683)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 9790 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t9 t10 (Ptr.code 722)
   let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1979
   v8.Local_FunctionTemplate.Local_360 t11 tmpl
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 9497 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t11 t12 (Ptr.code 684)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 9791 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t11 t12 (Ptr.code 723)
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1980
   v8.Local_FunctionTemplate.Local_360 t13 tmpl
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9498 0)
-  node.SetProtoMethodNoSideEffect outside isolate' t13 t14 (Ptr.code 685)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9792 0)
+  node.SetProtoMethodNoSideEffect outside isolate' t13 t14 (Ptr.code 724)
   let instance_ : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1982
   let t15 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore tmpl
   outside.v8.v8_FunctionTemplate_InstanceTemplate instance_ t15
@@ -350,22 +352,22 @@ def node.HistogramImpl.AddMethods (outside : Outside) (isolate : Ptr) (tmpl : Pt
   v8.Local_ObjectTemplate.Local_360 t17 instance_
   v8.Local_Template.Local_380 t16 t17
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 1664 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t16 t18 (Ptr.code 672) (Ptr.to 9258 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 1968 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t16 t18 (Ptr.code 711) (Ptr.to 9552 0)
   let t19 : Ptr ← alloc size_of_v8_Local_Template -- :1985
   let t20 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t20 instance_
   v8.Local_Template.Local_380 t19 t20
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 9499 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t19 t21 (Ptr.code 674) (Ptr.to 9262 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 9793 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t19 t21 (Ptr.code 713) (Ptr.to 9556 0)
   let t22 : Ptr ← alloc size_of_v8_Local_Template -- :1987
   let t23 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t23 instance_
   v8.Local_Template.Local_380 t22 t23
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 9500 0)
-  node.SetFastMethodNoSideEffect_3 outside isolate' t22 t24 (Ptr.code 676) (Ptr.to 9259 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 9794 0)
+  node.SetFastMethodNoSideEffect_3 outside isolate' t22 t24 (Ptr.code 715) (Ptr.to 9553 0)
   let from_1988 : Unit ← node.HistogramImpl.AddMethods.from_1988 outside tmpl isolate' instance_ -- :1988
   return from_1988
 
@@ -378,10 +380,10 @@ def node.SlidingWindowHistogram.Initialize (outside : Outside) (through : Throug
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside tmpl isolate (Ptr.code 661) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside tmpl isolate (Ptr.code 700) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore tmpl -- :2570
   let t4 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_20 outside through t4 isolate (Ptr.to 9376 0)
+  node.FIXED_ONE_BYTE_STRING_20 outside through t4 isolate (Ptr.to 9670 0)
   outside.v8.v8_FunctionTemplate_SetClassName t3 t4
   let instance_ : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :2571
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore tmpl
@@ -393,25 +395,25 @@ def node.SlidingWindowHistogram.Initialize (outside : Outside) (through : Throug
   v8.Local_ObjectTemplate.Local_360 t8 instance_
   v8.Local_Template.Local_380 t7 t8
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9377 0)
-  node.SetFastMethod_2 outside isolate t7 t9 (Ptr.code 662) (Ptr.to 9274 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9671 0)
+  node.SetFastMethod_2 outside isolate t7 t9 (Ptr.code 701) (Ptr.to 9568 0)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2574
   v8.Local_FunctionTemplate.Local_360 t10 tmpl
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6723 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 663)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 7021 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 702)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2575
   v8.Local_FunctionTemplate.Local_360 t12 tmpl
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9378 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 664)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9672 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 703)
   let t14 : Ptr ← alloc size_of_v8_Local_Template -- :2576
   let t15 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t15 target
   v8.Local_Template.Local_380 t14 t15
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t16 tmpl
-  node.SetConstructorFunction_2 outside isolate t14 (Ptr.to 9376 0) t16 node.SetConstructorFunctionFlag.NONE
+  node.SetConstructorFunction_2 outside isolate t14 (Ptr.to 9670 0) t16 node.SetConstructorFunctionFlag.NONE
 
 /-- `node::HistogramImpl::FromJSObject`, src/histogram.cc:3340 -/
 def node.HistogramImpl.FromJSObject (outside : Outside) (value : Ptr) : M Ptr := do
@@ -520,20 +522,20 @@ def node.HistogramImpl.GetPercentilesAt.from_3288 (outside : Outside) (through :
   return ()
 
 /-- `node::Histogram::PercentilesAt`, src/histogram.cc:431 -/
-def node.Histogram.PercentilesAt (outside : Outside) (this : Ptr) (percentiles : Ptr) (values : Ptr) (length : UInt64) : M Unit := do
+def node.Histogram.PercentilesAt (outside : Outside) (through : Through) (this : Ptr) (percentiles : Ptr) (values : Ptr) (length : UInt64) : M Unit := do
   let mut percentiles' : Ptr := percentiles
   let mut values' : Ptr := values
   let mut length' : UInt64 := length
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedReadLock -- :434
   MutexBase.ScopedReadLock.ScopedReadLock_312 outside lock (this +ₚ at_node_Histogram_mutex)
   let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_Histogram_histogram) -- :435
-  let t2 : Int32 ← outside.histogram.hdr_value_at_percentiles t1 percentiles' values' length'
+  let t2 : Int32 ← hdr_value_at_percentiles through t1 percentiles' values' length'
   MutexBase.ScopedReadLock.end_ScopedReadLock outside lock
 
 /-- `node::Histogram::Histogram`, src/histogram.cc:61 -/
 def node.Histogram.Histogram_61 (outside : Outside) (through : Through) (this : Ptr) (histogram : Ptr) (options : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2700)
+  store this (Ptr.code 2738)
   std.unique_ptr.unique_ptr_221_16 through (this +ₚ at_node_Histogram_histogram) histogram
   store (this +ₚ at_node_Histogram_prev) (cast UInt64 (0 : Int32))
   store (this +ₚ at_node_Histogram_exceeds) (cast UInt64 (0 : Int32))
@@ -595,28 +597,6 @@ def node.Histogram.Diff.loop_170 (outside : Outside) (through : Through) (result
     i := t46
   return (back, i)
 
-/-- `node::Histogram::Diff`, src/histogram.cc:130 :169 -/
-def node.Histogram.Diff.from_169 (outside : Outside) (through : Through) (result : Ptr) (other : Ptr) (error' : Ptr) (diff : Ptr) (lock' : Ptr) (target : Ptr) : M Unit := do
-  let t27 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (other +ₚ at_node_Histogram_histogram) -- :169
-  let mut source : Ptr := t27
-  let mut i : Int32 := (0 : Int32) -- :170
-  let loop_170 : (Option Unit × Int32) ← node.Histogram.Diff.loop_170 outside through result error' diff lock' target source i -- :170
-  i := loop_170.2
-  if let some answer := loop_170.1 then
-    return answer
-  let t47 : UInt64 ← load UInt64 (other +ₚ at_node_Histogram_exceeds) -- :177
-  let t48 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore diff
-  let t49 : UInt64 ← load UInt64 (t48 +ₚ at_node_Histogram_exceeds)
-  let t50 : UInt64 := (t49 - t47)
-  store (t48 +ₚ at_node_Histogram_exceeds) t50
-  outside.histogram.hdr_reset_internal_counters target -- :178
-  let t51 : Int32 := Histogram.DiffError.kNone -- :179
-  store error' t51
-  std.shared_ptr_Data.shared_ptr_484 result diff -- :180
-  MutexBase.ScopedReadLock.end_ScopedReadLock outside lock'
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through diff
-  return ()
-
 /-- `node::Histogram::IsCompatible`, src/histogram.cc:189 -/
 def node.Histogram.IsCompatible (this : Ptr) (other : Ptr) : M Bool := do
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_Histogram_histogram) -- :190
@@ -656,13 +636,13 @@ def node.unnamed.CopyRecordedData (outside : Outside) (through : Through) (targe
   let t1 : Int32 ← load Int32 (target' +ₚ at_hdr_histogram_counts_len) -- :84
   let t2 : Int32 ← load Int32 (source' +ₚ at_hdr_histogram_counts_len)
   if (!(t1 == t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 9547 0)
+    let t3 : Bool ← load Bool (Ptr.to 9840 0)
     if !t3 then
-      store ((Ptr.to 9544 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9545 0)
-      store ((Ptr.to 9544 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9546 0)
-      store ((Ptr.to 9544 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9548 0)
-      store (Ptr.to 9547 0) true
-    node.Assert outside through (Ptr.to 9544 0)
+      store ((Ptr.to 9837 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9838 0)
+      store ((Ptr.to 9837 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9839 0)
+      store ((Ptr.to 9837 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9841 0)
+      store (Ptr.to 9840 0) true
+    node.Assert outside through (Ptr.to 9837 0)
     stop (.check "line 84")
   let t4 : Int64 ← load Int64 (source' +ₚ at_hdr_histogram_min_value) -- :85
   let t5 : Int64 := t4
@@ -813,34 +793,6 @@ def node.Histogram.Import.loop_1882 (through : Through) (result : Ptr) (counts_l
     store t130 t131
     let t132 : Ptr ← std.wrap_iter.operatorPlusPlus_64_3 begin1
   return (back, observed_total_count)
-
-/-- `node::Histogram::Import`, src/histogram.cc:1693 :1881 -/
-def node.Histogram.Import.from_1881 (outside : Outside) (through : Through) (result : Ptr) (total_count : Ptr) (min_value : Ptr) (max_value : Ptr) (norm_offset : Ptr) (conv_ratio : Ptr) (counts_len : Ptr) (has_key : Ptr) (sparse_counts : Ptr) (ewma_alpha : Ptr) (ewma_mean : Ptr) (ewma_variance : Ptr) (ewma_error_rate : Ptr) (histogram : Ptr) : M Unit := do
-  let mut observed_total_count : Int64 := (cast Int64 (0 : Int32)) -- :1881
-  let range1 : Ptr := sparse_counts -- :1882
-  let begin1 : Ptr ← alloc size_of_std_wrap_iter_36
-  std.vector_export_entry_allocator.begin_348 begin1 range1
-  let end1 : Ptr ← alloc size_of_std_wrap_iter_36
-  std.vector_export_entry_allocator.end__354 end1 range1
-  let loop_1882 : (Option Unit × Int64) ← node.Histogram.Import.loop_1882 through result counts_len sparse_counts histogram observed_total_count begin1 end1 -- :1882
-  observed_total_count := loop_1882.2
-  if let some answer := loop_1882.1 then
-    return answer
-  let t133 : Int32 ← load Int32 norm_offset -- :1891
-  let t134 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram
-  let t135 : Ptr ← std.unique_ptr.operatorMinusMore (t134 +ₚ at_node_Histogram_histogram)
-  let t136 : Int32 := t133
-  store (t135 +ₚ at_hdr_histogram_normalizing_index_offset) t136
-  let t137 : Double ← load Double conv_ratio -- :1892
-  let t138 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram
-  let t139 : Ptr ← std.unique_ptr.operatorMinusMore (t138 +ₚ at_node_Histogram_histogram)
-  let t140 : Double := t137
-  store (t139 +ₚ at_hdr_histogram_conversion_ratio) t140
-  let t141 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore histogram -- :1898
-  let t142 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (t141 +ₚ at_node_Histogram_histogram)
-  outside.histogram.hdr_reset_internal_counters t142
-  let from_1899 : Unit ← node.Histogram.Import.from_1899 through result total_count min_value max_value has_key sparse_counts ewma_alpha ewma_mean ewma_variance ewma_error_rate histogram -- :1899
-  return from_1899
 
 /-- `node::kStrictExportVersion`, src/histogram.cc:1267 -/
 def node.kStrictExportVersion : M UInt64 := do
@@ -1350,5 +1302,105 @@ def node.kEwmaAlpha : M UInt64 := do
 /-- `node::kEwmaErrorRate`, src/histogram.cc:1287 -/
 def node.kEwmaErrorRate : M UInt64 := do
   return (cast UInt64 (3 : Int32))
+
+/-- `node::kEwmaMean`, src/histogram.cc:1285 -/
+def node.kEwmaMean : M UInt64 := do
+  return (cast UInt64 (1 : Int32))
+
+/-- `node::kEwmaVariance`, src/histogram.cc:1286 -/
+def node.kEwmaVariance : M UInt64 := do
+  return (cast UInt64 (2 : Int32))
+
+/-- `node::(anonymous namespace)::CborWriteFloat64`, src/histogram.cc:1097 -/
+def node.unnamed.CborWriteFloat64 (out : Ptr) (val : Double) : M Unit := do
+  let at_val : Ptr ← alloc 8
+  store at_val val
+  std.vector_unsigned_char_allocator.push_back_452 out (Ptr.to 9550 0) -- :1098
+  let bits : Ptr ← alloc 8 -- :1099
+  let t1 : Ptr ← Library.memcpy bits at_val (8 : UInt64) -- :1100
+  let t2 : Ptr ← alloc 1 -- :1102
+  let t3 : UInt64 ← load UInt64 bits
+  let t4 : UInt64 ← shiftRight t3 (56 : Int32)
+  store t2 (cast UInt8 t4)
+  std.vector_unsigned_char_allocator.push_back_454 out t2
+  let t5 : Ptr ← alloc 1 -- :1103
+  let t6 : UInt64 ← load UInt64 bits
+  let t7 : UInt64 ← shiftRight t6 (48 : Int32)
+  store t5 (cast UInt8 t7)
+  std.vector_unsigned_char_allocator.push_back_454 out t5
+  let t8 : Ptr ← alloc 1 -- :1104
+  let t9 : UInt64 ← load UInt64 bits
+  let t10 : UInt64 ← shiftRight t9 (40 : Int32)
+  store t8 (cast UInt8 t10)
+  std.vector_unsigned_char_allocator.push_back_454 out t8
+  let t11 : Ptr ← alloc 1 -- :1105
+  let t12 : UInt64 ← load UInt64 bits
+  let t13 : UInt64 ← shiftRight t12 (32 : Int32)
+  store t11 (cast UInt8 t13)
+  std.vector_unsigned_char_allocator.push_back_454 out t11
+  let t14 : Ptr ← alloc 1 -- :1106
+  let t15 : UInt64 ← load UInt64 bits
+  let t16 : UInt64 ← shiftRight t15 (24 : Int32)
+  store t14 (cast UInt8 t16)
+  std.vector_unsigned_char_allocator.push_back_454 out t14
+  let t17 : Ptr ← alloc 1 -- :1107
+  let t18 : UInt64 ← load UInt64 bits
+  let t19 : UInt64 ← shiftRight t18 (16 : Int32)
+  store t17 (cast UInt8 t19)
+  std.vector_unsigned_char_allocator.push_back_454 out t17
+  let t20 : Ptr ← alloc 1 -- :1108
+  let t21 : UInt64 ← load UInt64 bits
+  let t22 : UInt64 ← shiftRight t21 (8 : Int32)
+  store t20 (cast UInt8 t22)
+  std.vector_unsigned_char_allocator.push_back_454 out t20
+  let t23 : Ptr ← alloc 1 -- :1109
+  let t24 : UInt64 ← load UInt64 bits
+  store t23 (cast UInt8 t24)
+  std.vector_unsigned_char_allocator.push_back_454 out t23
+
+/-- `node::kKeyConvRatio`, src/histogram.cc:1278 -/
+def node.kKeyConvRatio : M UInt64 := do
+  return (cast UInt64 (8 : Int32))
+
+/-- `node::kKeyCounts`, src/histogram.cc:1280 -/
+def node.kKeyCounts : M UInt64 := do
+  return (cast UInt64 (10 : Int32))
+
+/-- `node::kKeyCountsLen`, src/histogram.cc:1279 -/
+def node.kKeyCountsLen : M UInt64 := do
+  return (cast UInt64 (9 : Int32))
+
+/-- `node::kKeyNormOffset`, src/histogram.cc:1277 -/
+def node.kKeyNormOffset : M UInt64 := do
+  return (cast UInt64 (7 : Int32))
+
+/-- `node::kKeyFigures`, src/histogram.cc:1273 -/
+def node.kKeyFigures : M UInt64 := do
+  return (cast UInt64 (3 : Int32))
+
+/-- `node::kKeyHighest`, src/histogram.cc:1272 -/
+def node.kKeyHighest : M UInt64 := do
+  return (cast UInt64 (2 : Int32))
+
+/-- `node::kKeyLowest`, src/histogram.cc:1271 -/
+def node.kKeyLowest : M UInt64 := do
+  return (cast UInt64 (1 : Int32))
+
+/-- `node::kKeyVersion`, src/histogram.cc:1270 -/
+def node.kKeyVersion : M UInt64 := do
+  return (cast UInt64 (0 : Int32))
+
+/-- `node::(anonymous namespace)::QrdeResult::QrdeResult`, src/histogram.cc:680 -/
+def unnamed.QrdeResult.QrdeResult_680 (this : Ptr) : M Unit := do
+  std.vector_double_allocator.vector_133 (this +ₚ at_unnamed_QrdeResult_quantiles)
+  std.vector_double_allocator.vector_133 (this +ₚ at_unnamed_QrdeResult_densities)
+  store (this +ₚ at_unnamed_QrdeResult_corrections) (cast UInt64 (0 : Int32))
+
+/-- `node::(anonymous namespace)::NormalCdf`, src/histogram.cc:634 -/
+def node.unnamed.NormalCdf (outside : Outside) (x : Double) : M Double := do
+  let mut x' : Double := x
+  let t1 : Double ← std.numbers.sqrt2 -- :635
+  let t2 : Double ← outside.c.erfc (Double.div (Double.mul (Double.neg x') t1) (Double.ofFraction (2 * 10 ^ 0) 1))
+  return (Double.mul (Double.ofFraction 5 (10 ^ 1)) t2)
 
 end NodeProgram.Gen

@@ -18,15 +18,16 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeV8PlatformInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8CppgcHeader
 import NodeProgram.Gen.SrcApiEnvironment2
+import NodeProgram.Gen.DepsUvSrcUvCommon3
 import NodeProgram.Gen.SrcApiHooks
 import NodeProgram.Gen.SrcNodeRealm2
 import NodeProgram.Gen.SrcNodeRealm3
 import NodeProgram.Gen.SrcNode3
-import NodeProgram.Gen.SrcEnv7
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader2
 import NodeProgram.Gen.SrcNodeV8PlatformInlHeader2
 import NodeProgram.Gen.SrcEnv8
-import NodeProgram.Gen.SrcCryptoCryptoContext4
+import NodeProgram.Gen.SrcCryptoCryptoContext3
+import NodeProgram.Gen.SrcApiEnvironment4
 import NodeProgram.Gen.SrcNodeSnapshotable3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -61,9 +62,9 @@ def node.DefaultProcessExitHandlerInternal (outside : Outside) (through : Throug
   node.Environment.stop_sub_worker_contexts outside through env' -- :1188
   let t1 : Ptr ← node.Environment.isolate env' -- :1189
   outside.v8.v8_Isolate_DumpAndResetStats t1
-  let t2 : Ptr ← (pure (Ptr.to 10020 0)) -- :1193
+  let t2 : Ptr ← (pure (Ptr.to 10313 0)) -- :1193
   node.V8Platform.StopTracingAgent through t2
-  outside.uv.uv_library_shutdown -- :1199
+  uv_library_shutdown outside through -- :1199
   let t3 : Ptr ← node.Environment.isolate env' -- :1201
   node.DisposePlatform outside through t3
   node.crypto.CleanupCachedRootCertificates outside through -- :1204
@@ -106,12 +107,12 @@ def node.CreateEnvironment.part_495 (outside : Outside) (through : Through) (con
   let t13 : Ptr ← alloc size_of_v8_MaybeLocal_Context
   let t14 : UInt64 ← node.SnapshotData.kNodeMainContextIndex
   let t15 : Ptr ← alloc size_of_v8_DeserializeInternalFieldsCallback
-  v8.DeserializeInternalFieldsCallback.DeserializeInternalFieldsCallback_94 t15 (Ptr.code 66) env
+  v8.DeserializeInternalFieldsCallback.DeserializeInternalFieldsCallback_94 t15 (Ptr.code 105) env
   let t16 : Ptr ← alloc size_of_v8_MaybeLocal_Value
   zero size_of_v8_MaybeLocal_Value t16
   v8.MaybeLocal_Value.MaybeLocal_739 t16
   let t17 : Ptr ← alloc size_of_v8_DeserializeContextDataCallback
-  v8.DeserializeContextDataCallback.DeserializeContextDataCallback_109 t17 (Ptr.code 67) env
+  v8.DeserializeContextDataCallback.DeserializeContextDataCallback_109 t17 (Ptr.code 106) env
   let t18 : Ptr ← alloc size_of_v8_DeserializeAPIWrapperCallback
   v8.DeserializeAPIWrapperCallback.DeserializeAPIWrapperCallback_119 t18 Ptr.null Ptr.null
   outside.v8.v8_Context_FromSnapshot t13 isolate t14 t15 Ptr.null t16 Ptr.null t17 t18
@@ -119,13 +120,13 @@ def node.CreateEnvironment.part_495 (outside : Outside) (through : Through) (con
   let t19 : Ptr ← v8.Local_Context.operatorIs_360_2 context t12
   let t20 : Bool ← api_internal.IndirectHandleBase.IsEmpty context -- :506
   if (!(!t20)) then
-    let t21 : Bool ← load Bool (Ptr.to 575 0)
+    let t21 : Bool ← load Bool (Ptr.to 879 0)
     if !t21 then
-      store ((Ptr.to 572 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 573 0)
-      store ((Ptr.to 572 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 574 0)
-      store ((Ptr.to 572 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 568 0)
-      store (Ptr.to 575 0) true
-    node.Assert outside through (Ptr.to 572 0)
+      store ((Ptr.to 876 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 877 0)
+      store ((Ptr.to 876 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 878 0)
+      store ((Ptr.to 876 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 872 0)
+      store (Ptr.to 879 0) true
+    node.Assert outside through (Ptr.to 876 0)
     stop (.check "line 506")
   let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :507
   let t22 : Ptr ← alloc size_of_v8_Local_Context
@@ -150,7 +151,7 @@ def node.CreateEnvironment.part_495 (outside : Outside) (through : Through) (con
 def node.CreateEnvironment.part_523 (outside : Outside) (through : Through) (isolate_scope : Ptr) (handle_scope : Ptr) (env : Ptr) (context_scope' : Ptr) : M (Option Ptr) := do
   let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :523
   let t30 : Ptr ← node.Environment.principal_realm env
-  node.Realm.ExecuteBootstrapper outside through t29 t30 (Ptr.to 576 0)
+  node.Realm.ExecuteBootstrapper outside through t29 t30 (Ptr.to 880 0)
   let t31 : Bool ← v8.MaybeLocal_Value.IsEmpty t29
   let mut t38 : Bool := t31
   if !t38 then
@@ -159,7 +160,7 @@ def node.CreateEnvironment.part_523 (outside : Outside) (through : Through) (iso
     if t36 then
       let t33 : Ptr ← alloc size_of_v8_MaybeLocal_Value
       let t34 : Ptr ← node.Environment.principal_realm env
-      node.Realm.ExecuteBootstrapper outside through t33 t34 (Ptr.to 577 0)
+      node.Realm.ExecuteBootstrapper outside through t33 t34 (Ptr.to 881 0)
       let t35 : Bool ← v8.MaybeLocal_Value.IsEmpty t33
       t36 := t35
     let t37 : Bool := t36
@@ -240,13 +241,13 @@ def node.CreateEnvironment (outside : Outside) (through : Through) (isolate_data
   if use_snapshot then -- :477
     let t4 : Ptr ← node.IsolateData.snapshot_data isolate_data' -- :478
     if (!(t4 != Ptr.null)) then
-      let t5 : Bool ← load Bool (Ptr.to 567 0)
+      let t5 : Bool ← load Bool (Ptr.to 871 0)
       if !t5 then
-        store ((Ptr.to 564 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 565 0)
-        store ((Ptr.to 564 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 566 0)
-        store ((Ptr.to 564 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 568 0)
-        store (Ptr.to 567 0) true
-      node.Assert outside through (Ptr.to 564 0)
+        store ((Ptr.to 868 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 869 0)
+        store ((Ptr.to 868 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 870 0)
+        store ((Ptr.to 868 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 872 0)
+        store (Ptr.to 871 0) true
+      node.Assert outside through (Ptr.to 868 0)
       stop (.check "line 478")
     let t6 : Ptr ← node.IsolateData.snapshot_data isolate_data' -- :479
     let t7 : Ptr := (t6 +ₚ at_node_SnapshotData_env_info)
@@ -259,13 +260,13 @@ def node.CreateEnvironment (outside : Outside) (through : Through) (isolate_data
   node.Environment.Environment_974 outside through t8 isolate_data' isolate args exec_args env_snapshot_info flags' t9 t10
   let mut env : Ptr := t8
   if (!(env != Ptr.null)) then -- :492
-    let t11 : Bool ← load Bool (Ptr.to 571 0)
+    let t11 : Bool ← load Bool (Ptr.to 875 0)
     if !t11 then
-      store ((Ptr.to 569 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 570 0)
-      store ((Ptr.to 569 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 569 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 568 0)
-      store (Ptr.to 571 0) true
-    node.Assert outside through (Ptr.to 569 0)
+      store ((Ptr.to 873 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 874 0)
+      store ((Ptr.to 873 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 873 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 872 0)
+      store (Ptr.to 875 0) true
+    node.Assert outside through (Ptr.to 873 0)
     stop (.check "line 492")
   if use_snapshot then -- :494
     let part_495 : (Option Ptr) ← node.CreateEnvironment.part_495 outside through context isolate isolate_scope handle_scope env -- :495

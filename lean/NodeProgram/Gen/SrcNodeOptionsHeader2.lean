@@ -32,12 +32,12 @@ def node.InspectPublishUid.InspectPublishUid_58 (this : Ptr) (unnamed' : Ptr) : 
 
 /-- `node::Options::Options`, src/node_options.h:51 -/
 def node.Options.Options_51 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  store this (Ptr.code 2680)
+  store this (Ptr.code 2718)
 
 /-- `node::DebugOptions::DebugOptions`, src/node_options.h:70 -/
 def node.DebugOptions.DebugOptions_70 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.Options.Options_51 this unnamed'
-  store this (Ptr.code 2673)
+  store this (Ptr.code 2711)
   std.basic_string_char_char_traits_allocator.basic_string_1022 (this +ₚ at_node_DebugOptions_inspect_publish_uid_string) (unnamed' +ₚ at_node_DebugOptions_inspect_publish_uid_string)
   let t1 : Bool ← loadBits Bool 0 1 (unnamed' +ₚ at_node_DebugOptions_allow_attaching_debugger)
   storeBits 0 1 (this +ₚ at_node_DebugOptions_allow_attaching_debugger) t1
@@ -235,7 +235,7 @@ def node.EnvironmentOptions.EnvironmentOptions_131.from_0 (this : Ptr) (unnamed'
 /-- `node::EnvironmentOptions::EnvironmentOptions`, src/node_options.h:131 -/
 def node.EnvironmentOptions.EnvironmentOptions_131 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.Options.Options_51 this unnamed'
-  store this (Ptr.code 2672)
+  store this (Ptr.code 2710)
   std.basic_string_char_char_traits_allocator.basic_string_1022 (this +ₚ at_node_EnvironmentOptions_dns_result_order) (unnamed' +ₚ at_node_EnvironmentOptions_dns_result_order)
   std.basic_string_char_char_traits_allocator.basic_string_1022 (this +ₚ at_node_EnvironmentOptions_localstorage_file) (unnamed' +ₚ at_node_EnvironmentOptions_localstorage_file)
   std.basic_string_char_char_traits_allocator.basic_string_1022 (this +ₚ at_node_EnvironmentOptions_input_type) (unnamed' +ₚ at_node_EnvironmentOptions_input_type)
@@ -363,18 +363,18 @@ def node.HostPort.end_HostPort (this : Ptr) : M Unit := do
 
 /-- `node::Options::~Options`, src/node_options.h:55 -/
 def node.Options.end_Options (this : Ptr) : M Unit := do
-  store this (Ptr.code 2680)
+  store this (Ptr.code 2718)
 
 /-- `node::DebugOptions::~DebugOptions`, src/node_options.h:67 -/
 def node.DebugOptions.end_DebugOptions (this : Ptr) : M Unit := do
-  store this (Ptr.code 2673)
+  store this (Ptr.code 2711)
   node.HostPort.end_HostPort (this +ₚ at_node_DebugOptions_host_port) -- :67
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_DebugOptions_inspect_publish_uid_string)
   node.Options.end_Options this
 
 /-- `node::EnvironmentOptions::~EnvironmentOptions`, src/node_options.h:131 -/
 def node.EnvironmentOptions.end_EnvironmentOptions (this : Ptr) : M Unit := do
-  store this (Ptr.code 2672)
+  store this (Ptr.code 2710)
   node.DebugOptions.end_DebugOptions (this +ₚ at_node_EnvironmentOptions_debug_options) -- :131
   std.vector_string_allocator.end_vector (this +ₚ at_node_EnvironmentOptions_user_argv)
   std.vector_string_allocator.end_vector (this +ₚ at_node_EnvironmentOptions_preload_esm_modules)
@@ -425,7 +425,7 @@ def node.EnvironmentOptions.end_EnvironmentOptions (this : Ptr) : M Unit := do
 /-- `node::PerIsolateOptions::PerIsolateOptions`, src/node_options.h:377 -/
 def node.PerIsolateOptions.PerIsolateOptions_377 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.Options.Options_51 this unnamed'
-  store this (Ptr.code 2679)
+  store this (Ptr.code 2717)
   let t1 : Bool ← load Bool (unnamed' +ₚ at_node_PerIsolateOptions_worker_snapshot)
   store (this +ₚ at_node_PerIsolateOptions_worker_snapshot) t1
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_node_PerIsolateOptions_per_env) (unnamed' +ₚ at_node_PerIsolateOptions_per_env)
@@ -453,7 +453,7 @@ def node.Options.CheckOptions (this : Ptr) (errors' : Ptr) (argv : Ptr) : M Unit
 
 /-- `node::PerIsolateOptions::~PerIsolateOptions`, src/node_options.h:347 -/
 def node.PerIsolateOptions.end_PerIsolateOptions (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2679)
+  store this (Ptr.code 2717)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_PerIsolateOptions_build_snapshot_config) -- :347
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_PerIsolateOptions_report_signal)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_PerIsolateOptions_max_old_space_size)
@@ -463,7 +463,7 @@ def node.PerIsolateOptions.end_PerIsolateOptions (through : Through) (this : Ptr
 
 /-- `node::Options::Options`, src/node_options.h:51 -/
 def node.Options.Options_51_2 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2680)
+  store this (Ptr.code 2718)
 
 /-- `node::HostPort::HostPort`, src/node_options.h:26 -/
 def node.HostPort.HostPort_26 (this : Ptr) (host_name : Ptr) (port : Int32) : M Unit := do
@@ -474,8 +474,8 @@ def node.HostPort.HostPort_26 (this : Ptr) (host_name : Ptr) (port : Int32) : M 
 /-- `node::DebugOptions::DebugOptions`, src/node_options.h:69 -/
 def node.DebugOptions.DebugOptions_69 (this : Ptr) : M Unit := do
   node.Options.Options_51_2 this
-  store this (Ptr.code 2673)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_DebugOptions_inspect_publish_uid_string) (Ptr.to 11246 0)
+  store this (Ptr.code 2711)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_DebugOptions_inspect_publish_uid_string) (Ptr.to 11538 0)
   storeBits 0 1 (this +ₚ at_node_DebugOptions_allow_attaching_debugger) true
   storeBits 1 1 (this +ₚ at_node_DebugOptions_inspector_enabled) false
   storeBits 2 1 (this +ₚ at_node_DebugOptions_inspect_wait) false
@@ -483,7 +483,7 @@ def node.DebugOptions.DebugOptions_69 (this : Ptr) : M Unit := do
   storeBits 4 1 (this +ₚ at_node_DebugOptions_break_first_line) false
   storeBits 5 1 (this +ₚ at_node_DebugOptions_break_node_first_line) false
   let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t1 (Ptr.to 11247 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t1 (Ptr.to 11539 0)
   node.HostPort.HostPort_26 (this +ₚ at_node_DebugOptions_host_port) t1 (cast Int32 node.DebugOptions.kDefaultInspectorPort)
   std.basic_string_char_char_traits_allocator.end_basic_string t1
 
@@ -559,22 +559,22 @@ def node.EnvironmentOptions.kDefaultHeapProfInterval : M UInt64 := do
 /-- `node::EnvironmentOptions::EnvironmentOptions`, src/node_options.h:131 -/
 def node.EnvironmentOptions.EnvironmentOptions_131_2 (this : Ptr) : M Unit := do
   node.Options.Options_51_2 this
-  store this (Ptr.code 2672)
+  store this (Ptr.code 2710)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_dns_result_order)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_localstorage_file)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_input_type)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_heap_snapshot_signal)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_redirect_warnings)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_diagnostic_dir)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_EnvironmentOptions_bench_isolation) (Ptr.to 365 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_EnvironmentOptions_bench_isolation) (Ptr.to 661 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_bench_name_pattern)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_test_rerun_failures_path)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_test_global_setup_path)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_EnvironmentOptions_test_isolation) (Ptr.to 365 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_EnvironmentOptions_test_isolation) (Ptr.to 661 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_test_shard)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_trace_require_module)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_unhandled_rejections)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_EnvironmentOptions_watch_mode_kill_signal) (Ptr.to 678 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_EnvironmentOptions_watch_mode_kill_signal) (Ptr.to 982 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_eval_string)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_tls_keylog)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_EnvironmentOptions_config_file_path)
@@ -684,7 +684,7 @@ def node.EnvironmentOptions.EnvironmentOptions_131_2 (this : Ptr) : M Unit := do
 /-- `node::PerIsolateOptions::PerIsolateOptions`, src/node_options.h:350 -/
 def node.PerIsolateOptions.PerIsolateOptions_350 (this : Ptr) : M Unit := do
   node.Options.Options_51_2 this
-  store this (Ptr.code 2679)
+  store this (Ptr.code 2717)
   store (this +ₚ at_node_PerIsolateOptions_worker_snapshot) true
   let t1 : Ptr ← alloc size_of_node_EnvironmentOptions
   zero size_of_node_EnvironmentOptions t1
@@ -692,7 +692,7 @@ def node.PerIsolateOptions.PerIsolateOptions_350 (this : Ptr) : M Unit := do
   std.shared_ptr_EnvironmentOptions.shared_ptr_341 (this +ₚ at_node_PerIsolateOptions_per_env) t1
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerIsolateOptions_max_old_space_size_percentage)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerIsolateOptions_max_old_space_size)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerIsolateOptions_report_signal) (Ptr.to 675 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerIsolateOptions_report_signal) (Ptr.to 979 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerIsolateOptions_build_snapshot_config)
   store (this +ₚ at_node_PerIsolateOptions_stack_trace_limit) (cast Int64 (10 : Int32))
   storeBits 0 1 (this +ₚ at_node_PerIsolateOptions_track_heap_objects) false

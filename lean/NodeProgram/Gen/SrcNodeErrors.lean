@@ -12,18 +12,18 @@ open Node.Cpp
 
 /-- `node::GetAbortHandler`, src/node_errors.cc:421 -/
 def node.GetAbortHandler : M Ptr := do
-  let t1 : Ptr ← load Ptr (Ptr.to 12361 0) -- :422
+  let t1 : Ptr ← load Ptr (Ptr.to 12594 0) -- :422
   return t1
 
 /-- `node::errors::TriggerUncaughtException::UncaughtExceptionGuard::UncaughtExceptionGuard`, src/node_errors.cc:1327 -/
 def TriggerUncaughtException.UncaughtExceptionGuard.UncaughtExceptionGuard_1327 (this : Ptr) : M Unit := do
   let t1 : Bool := true -- :1327
-  store (Ptr.to 12360 0) t1
+  store (Ptr.to 12593 0) t1
 
 /-- `node::errors::TriggerUncaughtException::UncaughtExceptionGuard::~UncaughtExceptionGuard`, src/node_errors.cc:1328 -/
 def TriggerUncaughtException.UncaughtExceptionGuard.end_UncaughtExceptionGuard (this : Ptr) : M Unit := do
   let t1 : Bool := false -- :1328
-  store (Ptr.to 12360 0) t1
+  store (Ptr.to 12593 0) t1
 
 /-- `node::errors::errno_string`, src/node_errors.cc:752 :756 -/
 def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Ptr × Bool) := do
@@ -32,307 +32,307 @@ def node.errors.errno_string.loop_756 (t1 : Int32) (on₀ : Bool) : M (Option Pt
   for _ in Rounds.mk do -- :756
     if on || t1 == (13 : Int32) then
       on := true
-      back := some (Ptr.to 11418 0) -- :758
+      back := some (Ptr.to 567 0) -- :758
       break
     if on || t1 == (98 : Int32) then
       on := true
-      back := some (Ptr.to 11419 0) -- :762
+      back := some (Ptr.to 568 0) -- :762
       break
     if on || t1 == (99 : Int32) then
       on := true
-      back := some (Ptr.to 11420 0) -- :766
+      back := some (Ptr.to 569 0) -- :766
       break
     if on || t1 == (97 : Int32) then
       on := true
-      back := some (Ptr.to 11421 0) -- :770
+      back := some (Ptr.to 570 0) -- :770
       break
     if on || t1 == (11 : Int32) then
       on := true
-      back := some (Ptr.to 11422 0) -- :774
+      back := some (Ptr.to 571 0) -- :774
       break
     if on || t1 == (114 : Int32) then
       on := true
-      back := some (Ptr.to 11423 0) -- :784
+      back := some (Ptr.to 586 0) -- :784
       break
     if on || t1 == (9 : Int32) then
       on := true
-      back := some (Ptr.to 11424 0) -- :788
+      back := some (Ptr.to 587 0) -- :788
       break
     if on || t1 == (74 : Int32) then
       on := true
-      back := some (Ptr.to 11425 0) -- :792
+      back := some (Ptr.to 11709 0) -- :792
       break
     if on || t1 == (16 : Int32) then
       on := true
-      back := some (Ptr.to 11426 0) -- :796
+      back := some (Ptr.to 588 0) -- :796
       break
     if on || t1 == (125 : Int32) then
       on := true
-      back := some (Ptr.to 11427 0) -- :800
+      back := some (Ptr.to 589 0) -- :800
       break
     if on || t1 == (10 : Int32) then
       on := true
-      back := some (Ptr.to 11428 0) -- :804
+      back := some (Ptr.to 11710 0) -- :804
       break
     if on || t1 == (103 : Int32) then
       on := true
-      back := some (Ptr.to 11429 0) -- :808
+      back := some (Ptr.to 591 0) -- :808
       break
     if on || t1 == (111 : Int32) then
       on := true
-      back := some (Ptr.to 2189 0) -- :812
+      back := some (Ptr.to 592 0) -- :812
       break
     if on || t1 == (104 : Int32) then
       on := true
-      back := some (Ptr.to 11430 0) -- :816
+      back := some (Ptr.to 593 0) -- :816
       break
     if on || t1 == (35 : Int32) then
       on := true
-      back := some (Ptr.to 11431 0) -- :820
+      back := some (Ptr.to 11711 0) -- :820
       break
     if on || t1 == (89 : Int32) then
       on := true
-      back := some (Ptr.to 11432 0) -- :824
+      back := some (Ptr.to 594 0) -- :824
       break
     if on || t1 == (33 : Int32) then
       on := true
-      back := some (Ptr.to 11433 0) -- :828
+      back := some (Ptr.to 11712 0) -- :828
       break
     if on || t1 == (122 : Int32) then
       on := true
-      back := some (Ptr.to 11434 0) -- :832
+      back := some (Ptr.to 11713 0) -- :832
       break
     if on || t1 == (17 : Int32) then
       on := true
-      back := some (Ptr.to 11435 0) -- :836
+      back := some (Ptr.to 595 0) -- :836
       break
     if on || t1 == (14 : Int32) then
       on := true
-      back := some (Ptr.to 11436 0) -- :840
+      back := some (Ptr.to 596 0) -- :840
       break
     if on || t1 == (27 : Int32) then
       on := true
-      back := some (Ptr.to 11437 0) -- :844
+      back := some (Ptr.to 597 0) -- :844
       break
     if on || t1 == (113 : Int32) then
       on := true
-      back := some (Ptr.to 11438 0) -- :848
+      back := some (Ptr.to 598 0) -- :848
       break
     if on || t1 == (43 : Int32) then
       on := true
-      back := some (Ptr.to 11439 0) -- :852
+      back := some (Ptr.to 11714 0) -- :852
       break
     if on || t1 == (84 : Int32) then
       on := true
-      back := some (Ptr.to 11440 0) -- :856
+      back := some (Ptr.to 646 0) -- :856
       break
     if on || t1 == (115 : Int32) then
       on := true
-      back := some (Ptr.to 11441 0) -- :860
+      back := some (Ptr.to 11715 0) -- :860
       break
     if on || t1 == (4 : Int32) then
       on := true
-      back := some (Ptr.to 11442 0) -- :864
+      back := some (Ptr.to 599 0) -- :864
       break
     if on || t1 == (22 : Int32) then
       on := true
-      back := some (Ptr.to 11443 0) -- :868
+      back := some (Ptr.to 600 0) -- :868
       break
     if on || t1 == (5 : Int32) then
       on := true
-      back := some (Ptr.to 11444 0) -- :872
+      back := some (Ptr.to 601 0) -- :872
       break
     if on || t1 == (106 : Int32) then
       on := true
-      back := some (Ptr.to 11445 0) -- :876
+      back := some (Ptr.to 602 0) -- :876
       break
     if on || t1 == (21 : Int32) then
       on := true
-      back := some (Ptr.to 11446 0) -- :880
+      back := some (Ptr.to 603 0) -- :880
       break
     if on || t1 == (40 : Int32) then
       on := true
-      back := some (Ptr.to 11447 0) -- :884
+      back := some (Ptr.to 604 0) -- :884
       break
     if on || t1 == (24 : Int32) then
       on := true
-      back := some (Ptr.to 11448 0) -- :888
+      back := some (Ptr.to 605 0) -- :888
       break
     if on || t1 == (31 : Int32) then
       on := true
-      back := some (Ptr.to 11449 0) -- :892
+      back := some (Ptr.to 641 0) -- :892
       break
     if on || t1 == (90 : Int32) then
       on := true
-      back := some (Ptr.to 11450 0) -- :896
+      back := some (Ptr.to 606 0) -- :896
       break
     if on || t1 == (72 : Int32) then
       on := true
-      back := some (Ptr.to 11451 0) -- :900
+      back := some (Ptr.to 11716 0) -- :900
       break
     if on || t1 == (36 : Int32) then
       on := true
-      back := some (Ptr.to 11452 0) -- :904
+      back := some (Ptr.to 607 0) -- :904
       break
     if on || t1 == (100 : Int32) then
       on := true
-      back := some (Ptr.to 11453 0) -- :908
+      back := some (Ptr.to 608 0) -- :908
       break
     if on || t1 == (102 : Int32) then
       on := true
-      back := some (Ptr.to 11454 0) -- :912
+      back := some (Ptr.to 11717 0) -- :912
       break
     if on || t1 == (101 : Int32) then
       on := true
-      back := some (Ptr.to 11455 0) -- :916
+      back := some (Ptr.to 609 0) -- :916
       break
     if on || t1 == (23 : Int32) then
       on := true
-      back := some (Ptr.to 11456 0) -- :920
+      back := some (Ptr.to 610 0) -- :920
       break
     if on || t1 == (105 : Int32) then
       on := true
-      back := some (Ptr.to 11457 0) -- :924
+      back := some (Ptr.to 611 0) -- :924
       break
     if on || t1 == (61 : Int32) then
       on := true
-      back := some (Ptr.to 2194 0) -- :928
+      back := some (Ptr.to 648 0) -- :928
       break
     if on || t1 == (19 : Int32) then
       on := true
-      back := some (Ptr.to 11458 0) -- :932
+      back := some (Ptr.to 612 0) -- :932
       break
     if on || t1 == (2 : Int32) then
       on := true
-      back := some (Ptr.to 11459 0) -- :936
+      back := some (Ptr.to 613 0) -- :936
       break
     if on || t1 == (8 : Int32) then
       on := true
-      back := some (Ptr.to 11460 0) -- :940
+      back := some (Ptr.to 650 0) -- :940
       break
     if on || t1 == (67 : Int32) then
       on := true
-      back := some (Ptr.to 11462 0) -- :944
+      back := some (Ptr.to 11719 0) -- :944
       break
     if on || t1 == (37 : Int32) then
       on := true
-      back := some (Ptr.to 11461 0) -- :949
+      back := some (Ptr.to 11718 0) -- :949
       break
     if on || t1 == (12 : Int32) then
       on := true
-      back := some (Ptr.to 2195 0) -- :954
+      back := some (Ptr.to 614 0) -- :954
       break
     if on || t1 == (42 : Int32) then
       on := true
-      back := some (Ptr.to 11463 0) -- :958
+      back := some (Ptr.to 11720 0) -- :958
       break
     if on || t1 == (92 : Int32) then
       on := true
-      back := some (Ptr.to 11464 0) -- :962
+      back := some (Ptr.to 616 0) -- :962
       break
     if on || t1 == (28 : Int32) then
       on := true
-      back := some (Ptr.to 11465 0) -- :966
+      back := some (Ptr.to 617 0) -- :966
       break
     if on || t1 == (63 : Int32) then
       on := true
-      back := some (Ptr.to 11466 0) -- :970
+      back := some (Ptr.to 11721 0) -- :970
       break
     if on || t1 == (60 : Int32) then
       on := true
-      back := some (Ptr.to 11467 0) -- :974
+      back := some (Ptr.to 11722 0) -- :974
       break
     if on || t1 == (38 : Int32) then
       on := true
-      back := some (Ptr.to 11468 0) -- :978
+      back := some (Ptr.to 618 0) -- :978
       break
     if on || t1 == (107 : Int32) then
       on := true
-      back := some (Ptr.to 11469 0) -- :982
+      back := some (Ptr.to 619 0) -- :982
       break
     if on || t1 == (20 : Int32) then
       on := true
-      back := some (Ptr.to 11470 0) -- :986
+      back := some (Ptr.to 620 0) -- :986
       break
     if on || t1 == (39 : Int32) then
       on := true
-      back := some (Ptr.to 11471 0) -- :991
+      back := some (Ptr.to 621 0) -- :991
       break
     if on || t1 == (88 : Int32) then
       on := true
-      back := some (Ptr.to 11472 0) -- :996
+      back := some (Ptr.to 622 0) -- :996
       break
     if on || t1 == (95 : Int32) then
       on := true
-      back := some (Ptr.to 11473 0) -- :1000
+      back := some (Ptr.to 623 0) -- :1000
       break
     if on || t1 == (25 : Int32) then
       on := true
-      back := some (Ptr.to 11474 0) -- :1008
+      back := some (Ptr.to 644 0) -- :1008
       break
     if on || t1 == (6 : Int32) then
       on := true
-      back := some (Ptr.to 11475 0) -- :1012
+      back := some (Ptr.to 640 0) -- :1012
       break
     if on || t1 == (75 : Int32) then
       on := true
-      back := some (Ptr.to 11477 0) -- :1016
+      back := some (Ptr.to 624 0) -- :1016
       break
     if on || t1 == (1 : Int32) then
       on := true
-      back := some (Ptr.to 11478 0) -- :1020
+      back := some (Ptr.to 625 0) -- :1020
       break
     if on || t1 == (32 : Int32) then
       on := true
-      back := some (Ptr.to 11479 0) -- :1024
+      back := some (Ptr.to 626 0) -- :1024
       break
     if on || t1 == (71 : Int32) then
       on := true
-      back := some (Ptr.to 11480 0) -- :1028
+      back := some (Ptr.to 627 0) -- :1028
       break
     if on || t1 == (93 : Int32) then
       on := true
-      back := some (Ptr.to 11481 0) -- :1032
+      back := some (Ptr.to 628 0) -- :1032
       break
     if on || t1 == (91 : Int32) then
       on := true
-      back := some (Ptr.to 11482 0) -- :1036
+      back := some (Ptr.to 629 0) -- :1036
       break
     if on || t1 == (34 : Int32) then
       on := true
-      back := some (Ptr.to 11483 0) -- :1040
+      back := some (Ptr.to 630 0) -- :1040
       break
     if on || t1 == (30 : Int32) then
       on := true
-      back := some (Ptr.to 11484 0) -- :1044
+      back := some (Ptr.to 631 0) -- :1044
       break
     if on || t1 == (29 : Int32) then
       on := true
-      back := some (Ptr.to 11485 0) -- :1048
+      back := some (Ptr.to 633 0) -- :1048
       break
     if on || t1 == (3 : Int32) then
       on := true
-      back := some (Ptr.to 11486 0) -- :1052
+      back := some (Ptr.to 634 0) -- :1052
       break
     if on || t1 == (116 : Int32) then
       on := true
-      back := some (Ptr.to 11487 0) -- :1056
+      back := some (Ptr.to 11724 0) -- :1056
       break
     if on || t1 == (62 : Int32) then
       on := true
-      back := some (Ptr.to 11488 0) -- :1060
+      back := some (Ptr.to 11725 0) -- :1060
       break
     if on || t1 == (110 : Int32) then
       on := true
-      back := some (Ptr.to 11489 0) -- :1064
+      back := some (Ptr.to 635 0) -- :1064
       break
     if on || t1 == (26 : Int32) then
       on := true
-      back := some (Ptr.to 11490 0) -- :1068
+      back := some (Ptr.to 636 0) -- :1068
       break
     if on || t1 == (18 : Int32) then
       on := true
-      back := some (Ptr.to 11492 0) -- :1072
+      back := some (Ptr.to 637 0) -- :1072
       break
     if on || !(t1 == (13 : Int32) || t1 == (98 : Int32) || t1 == (99 : Int32) || t1 == (97 : Int32) || t1 == (11 : Int32) || t1 == (114 : Int32) || t1 == (9 : Int32) || t1 == (74 : Int32) || t1 == (16 : Int32) || t1 == (125 : Int32) || t1 == (10 : Int32) || t1 == (103 : Int32) || t1 == (111 : Int32) || t1 == (104 : Int32) || t1 == (35 : Int32) || t1 == (89 : Int32) || t1 == (33 : Int32) || t1 == (122 : Int32) || t1 == (17 : Int32) || t1 == (14 : Int32) || t1 == (27 : Int32) || t1 == (113 : Int32) || t1 == (43 : Int32) || t1 == (84 : Int32) || t1 == (115 : Int32) || t1 == (4 : Int32) || t1 == (22 : Int32) || t1 == (5 : Int32) || t1 == (106 : Int32) || t1 == (21 : Int32) || t1 == (40 : Int32) || t1 == (24 : Int32) || t1 == (31 : Int32) || t1 == (90 : Int32) || t1 == (72 : Int32) || t1 == (36 : Int32) || t1 == (100 : Int32) || t1 == (102 : Int32) || t1 == (101 : Int32) || t1 == (23 : Int32) || t1 == (105 : Int32) || t1 == (61 : Int32) || t1 == (19 : Int32) || t1 == (2 : Int32) || t1 == (8 : Int32) || t1 == (67 : Int32) || t1 == (37 : Int32) || t1 == (12 : Int32) || t1 == (42 : Int32) || t1 == (92 : Int32) || t1 == (28 : Int32) || t1 == (63 : Int32) || t1 == (60 : Int32) || t1 == (38 : Int32) || t1 == (107 : Int32) || t1 == (20 : Int32) || t1 == (39 : Int32) || t1 == (88 : Int32) || t1 == (95 : Int32) || t1 == (25 : Int32) || t1 == (6 : Int32) || t1 == (75 : Int32) || t1 == (1 : Int32) || t1 == (32 : Int32) || t1 == (71 : Int32) || t1 == (93 : Int32) || t1 == (91 : Int32) || t1 == (34 : Int32) || t1 == (30 : Int32) || t1 == (29 : Int32) || t1 == (3 : Int32) || t1 == (116 : Int32) || t1 == (62 : Int32) || t1 == (110 : Int32) || t1 == (26 : Int32) || t1 == (18 : Int32)) then
       on := true

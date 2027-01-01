@@ -35,7 +35,7 @@ def node.DefineZlibConstants.from_2231 (outside : Outside) (target : Ptr) : M Un
   let context'12 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'12 isolate'12
   let constant_name'12 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_3 outside constant_name'12 isolate'12 (Ptr.to 20103 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_3 outside constant_name'12 isolate'12 (Ptr.to 20331 0) v8.NewStringType.kInternalized
   let constant_value'12 : Ptr ← alloc size_of_v8_Local_Number
   let t101 : Int32 ← negate (4 : Int32)
   outside.v8.v8_Number_New constant_value'12 isolate'12 (Double.ofWhole t101)
@@ -59,7 +59,7 @@ def node.DefineZlibConstants.from_2231 (outside : Outside) (target : Ptr) : M Un
   let context'13 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'13 isolate'13
   let constant_name'13 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_3 outside constant_name'13 isolate'13 (Ptr.to 20104 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_3 outside constant_name'13 isolate'13 (Ptr.to 20332 0) v8.NewStringType.kInternalized
   let constant_value'13 : Ptr ← alloc size_of_v8_Local_Number
   let t110 : Int32 ← negate (5 : Int32)
   outside.v8.v8_Number_New constant_value'13 isolate'13 (Double.ofWhole t110)
@@ -83,7 +83,7 @@ def node.DefineZlibConstants.from_2231 (outside : Outside) (target : Ptr) : M Un
   let context'14 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'14 isolate'14
   let constant_name'14 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_14 outside constant_name'14 isolate'14 (Ptr.to 20105 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_14 outside constant_name'14 isolate'14 (Ptr.to 20333 0) v8.NewStringType.kInternalized
   let constant_value'14 : Ptr ← alloc size_of_v8_Local_Number
   let t119 : Int32 ← negate (6 : Int32)
   outside.v8.v8_Number_New constant_value'14 isolate'14 (Double.ofWhole t119)
@@ -112,7 +112,7 @@ def node.DefineZlibConstants.from_2228 (outside : Outside) (target : Ptr) : M Un
   let context'9 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'9 isolate'9
   let constant_name'9 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'9 isolate'9 (Ptr.to 20100 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'9 isolate'9 (Ptr.to 20328 0) v8.NewStringType.kInternalized
   let constant_value'9 : Ptr ← alloc size_of_v8_Local_Number
   let t74 : Int32 ← negate (1 : Int32)
   outside.v8.v8_Number_New constant_value'9 isolate'9 (Double.ofWhole t74)
@@ -136,7 +136,7 @@ def node.DefineZlibConstants.from_2228 (outside : Outside) (target : Ptr) : M Un
   let context'10 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'10 isolate'10
   let constant_name'10 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_16 outside constant_name'10 isolate'10 (Ptr.to 20101 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_16 outside constant_name'10 isolate'10 (Ptr.to 20329 0) v8.NewStringType.kInternalized
   let constant_value'10 : Ptr ← alloc size_of_v8_Local_Number
   let t83 : Int32 ← negate (2 : Int32)
   outside.v8.v8_Number_New constant_value'10 isolate'10 (Double.ofWhole t83)
@@ -160,7 +160,7 @@ def node.DefineZlibConstants.from_2228 (outside : Outside) (target : Ptr) : M Un
   let context'11 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'11 isolate'11
   let constant_name'11 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name'11 isolate'11 (Ptr.to 20102 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name'11 isolate'11 (Ptr.to 20330 0) v8.NewStringType.kInternalized
   let constant_value'11 : Ptr ← alloc size_of_v8_Local_Number
   let t92 : Int32 ← negate (3 : Int32)
   outside.v8.v8_Number_New constant_value'11 isolate'11 (Double.ofWhole t92)
@@ -189,7 +189,7 @@ def node.DefineZlibConstants.from_2225 (outside : Outside) (target : Ptr) : M Un
   let context'6 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'6 isolate'6
   let constant_name'6 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_36 outside constant_name'6 isolate'6 (Ptr.to 20097 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_36 outside constant_name'6 isolate'6 (Ptr.to 20325 0) v8.NewStringType.kInternalized
   let constant_value'6 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'6 isolate'6 (Double.ofWhole (0 : Int32))
   let mut constant_attributes'6 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -212,7 +212,7 @@ def node.DefineZlibConstants.from_2225 (outside : Outside) (target : Ptr) : M Un
   let context'7 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'7 isolate'7
   let constant_name'7 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name'7 isolate'7 (Ptr.to 20098 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name'7 isolate'7 (Ptr.to 20326 0) v8.NewStringType.kInternalized
   let constant_value'7 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'7 isolate'7 (Double.ofWhole (1 : Int32))
   let mut constant_attributes'7 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -235,7 +235,7 @@ def node.DefineZlibConstants.from_2225 (outside : Outside) (target : Ptr) : M Un
   let context'8 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'8 isolate'8
   let constant_name'8 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_3 outside constant_name'8 isolate'8 (Ptr.to 20099 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_3 outside constant_name'8 isolate'8 (Ptr.to 20327 0) v8.NewStringType.kInternalized
   let constant_value'8 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'8 isolate'8 (Double.ofWhole (2 : Int32))
   let mut constant_attributes'8 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -263,7 +263,7 @@ def node.DefineZlibConstants.from_2220 (outside : Outside) (target : Ptr) : M Un
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name'3 isolate'3 (Ptr.to 20094 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name'3 isolate'3 (Ptr.to 20322 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole (3 : Int32))
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -286,7 +286,7 @@ def node.DefineZlibConstants.from_2220 (outside : Outside) (target : Ptr) : M Un
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_7 outside constant_name'4 isolate'4 (Ptr.to 20095 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_7 outside constant_name'4 isolate'4 (Ptr.to 20323 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'4 (Double.ofWhole (4 : Int32))
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -309,7 +309,7 @@ def node.DefineZlibConstants.from_2220 (outside : Outside) (target : Ptr) : M Un
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside constant_name'5 isolate'5 (Ptr.to 20096 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_8 outside constant_name'5 isolate'5 (Ptr.to 20324 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'5 (Double.ofWhole (5 : Int32))
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -337,7 +337,7 @@ def node.DefineZlibConstants (outside : Outside) (target : Ptr) : M Unit := do
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_15 outside constant_name isolate (Ptr.to 20091 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_15 outside constant_name isolate (Ptr.to 20319 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole (0 : Int32))
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -360,7 +360,7 @@ def node.DefineZlibConstants (outside : Outside) (target : Ptr) : M Unit := do
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_14 outside constant_name' isolate' (Ptr.to 20092 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_14 outside constant_name' isolate' (Ptr.to 20320 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole (1 : Int32))
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -383,7 +383,7 @@ def node.DefineZlibConstants (outside : Outside) (target : Ptr) : M Unit := do
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name'2 isolate'2 (Ptr.to 20093 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name'2 isolate'2 (Ptr.to 20321 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole (2 : Int32))
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -414,7 +414,7 @@ def unnamed.MakeClass_BrotliCompressionStream.Make_2082 (outside : Outside) (thr
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside z isolate (Ptr.code 2239) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside z isolate (Ptr.code 2277) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :2086
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore z
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -427,33 +427,33 @@ def unnamed.MakeClass_BrotliCompressionStream.Make_2082 (outside : Outside) (thr
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2090
   v8.Local_FunctionTemplate.Local_360 t8 z
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9225 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2240)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9519 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2278)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2091
   v8.Local_FunctionTemplate.Local_360 t10 z
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20296 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2241)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20524 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2279)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2092
   v8.Local_FunctionTemplate.Local_360 t12 z
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3574 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2242)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3874 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2280)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2094
   v8.Local_FunctionTemplate.Local_360 t14 z
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1011 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2243)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1315 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2281)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2095
   v8.Local_FunctionTemplate.Local_360 t16 z
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 2757 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2244)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3057 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2282)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2096
   v8.Local_FunctionTemplate.Local_360 t18 z
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9378 0)
-  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2245)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9672 0)
+  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2283)
   let t20 : Ptr ← alloc size_of_v8_Local_Context -- :2098
   node.Environment.context through t20 env'
   let t21 : Ptr ← alloc size_of_v8_Local_Object
@@ -472,7 +472,7 @@ def unnamed.MakeClass_BrotliCompressionStream.Make_2082_2 (outside : Outside) (t
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside z isolate (Ptr.code 2246) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside z isolate (Ptr.code 2284) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :2086
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore z
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -485,33 +485,33 @@ def unnamed.MakeClass_BrotliCompressionStream.Make_2082_2 (outside : Outside) (t
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2090
   v8.Local_FunctionTemplate.Local_360 t8 z
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9225 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2247)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9519 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2285)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2091
   v8.Local_FunctionTemplate.Local_360 t10 z
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20296 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2248)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20524 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2286)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2092
   v8.Local_FunctionTemplate.Local_360 t12 z
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3574 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2249)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3874 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2287)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2094
   v8.Local_FunctionTemplate.Local_360 t14 z
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1011 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2250)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1315 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2288)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2095
   v8.Local_FunctionTemplate.Local_360 t16 z
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 2757 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2251)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3057 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2289)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2096
   v8.Local_FunctionTemplate.Local_360 t18 z
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9378 0)
-  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2252)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9672 0)
+  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2290)
   let t20 : Ptr ← alloc size_of_v8_Local_Context -- :2098
   node.Environment.context through t20 env'
   let t21 : Ptr ← alloc size_of_v8_Local_Object
@@ -530,7 +530,7 @@ def unnamed.MakeClass_ZlibStream.Make_2082 (outside : Outside) (through : Throug
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside z isolate (Ptr.code 2253) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside z isolate (Ptr.code 2291) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :2086
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore z
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -543,33 +543,33 @@ def unnamed.MakeClass_ZlibStream.Make_2082 (outside : Outside) (through : Throug
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2090
   v8.Local_FunctionTemplate.Local_360 t8 z
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9225 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2254)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9519 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2292)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2091
   v8.Local_FunctionTemplate.Local_360 t10 z
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20296 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2255)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20524 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2293)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2092
   v8.Local_FunctionTemplate.Local_360 t12 z
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3574 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2256)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3874 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2294)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2094
   v8.Local_FunctionTemplate.Local_360 t14 z
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1011 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2257)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1315 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2295)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2095
   v8.Local_FunctionTemplate.Local_360 t16 z
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 2757 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2258)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3057 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2296)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2096
   v8.Local_FunctionTemplate.Local_360 t18 z
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9378 0)
-  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2259)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9672 0)
+  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2297)
   let t20 : Ptr ← alloc size_of_v8_Local_Context -- :2098
   node.Environment.context through t20 env'
   let t21 : Ptr ← alloc size_of_v8_Local_Object
@@ -588,7 +588,7 @@ def unnamed.MakeClass_ZstdStream.Make_2082 (outside : Outside) (through : Throug
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside z isolate (Ptr.code 2225) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside z isolate (Ptr.code 2263) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :2086
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore z
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -601,33 +601,33 @@ def unnamed.MakeClass_ZstdStream.Make_2082 (outside : Outside) (through : Throug
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2090
   v8.Local_FunctionTemplate.Local_360 t8 z
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9225 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2226)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9519 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2264)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2091
   v8.Local_FunctionTemplate.Local_360 t10 z
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20296 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2227)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20524 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2265)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2092
   v8.Local_FunctionTemplate.Local_360 t12 z
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3574 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2228)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3874 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2266)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2094
   v8.Local_FunctionTemplate.Local_360 t14 z
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1011 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2229)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1315 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2267)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2095
   v8.Local_FunctionTemplate.Local_360 t16 z
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 2757 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2230)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3057 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2268)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2096
   v8.Local_FunctionTemplate.Local_360 t18 z
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9378 0)
-  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2231)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9672 0)
+  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2269)
   let t20 : Ptr ← alloc size_of_v8_Local_Context -- :2098
   node.Environment.context through t20 env'
   let t21 : Ptr ← alloc size_of_v8_Local_Object
@@ -646,7 +646,7 @@ def unnamed.MakeClass_ZstdStream.Make_2082_2 (outside : Outside) (through : Thro
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside z isolate (Ptr.code 2232) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside z isolate (Ptr.code 2270) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :2086
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore z
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -659,33 +659,33 @@ def unnamed.MakeClass_ZstdStream.Make_2082_2 (outside : Outside) (through : Thro
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2090
   v8.Local_FunctionTemplate.Local_360 t8 z
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9225 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2233)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9519 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 2271)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2091
   v8.Local_FunctionTemplate.Local_360 t10 z
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20296 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2234)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20524 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2272)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2092
   v8.Local_FunctionTemplate.Local_360 t12 z
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3574 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2235)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3874 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2273)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2094
   v8.Local_FunctionTemplate.Local_360 t14 z
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1011 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2236)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 1315 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 2274)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2095
   v8.Local_FunctionTemplate.Local_360 t16 z
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 2757 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2237)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3057 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 2275)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :2096
   v8.Local_FunctionTemplate.Local_360 t18 z
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9378 0)
-  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2238)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9672 0)
+  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2276)
   let t20 : Ptr ← alloc size_of_v8_Local_Context -- :2098
   node.Environment.context through t20 env'
   let t21 : Ptr ← alloc size_of_v8_Local_Object
@@ -703,33 +703,33 @@ def node.unnamed.Initialize (outside : Outside) (through : Through) (target : Pt
   let mut env : Ptr := t2
   let t3 : Ptr ← alloc size_of_v8_Local_Object -- :2189
   v8.Local_Object.Local_360 t3 target
-  unnamed.MakeClass_ZlibStream.Make_2082 outside through env t3 (Ptr.to 20263 0)
+  unnamed.MakeClass_ZlibStream.Make_2082 outside through env t3 (Ptr.to 20491 0)
   let t4 : Ptr ← alloc size_of_v8_Local_Object -- :2190
   v8.Local_Object.Local_360 t4 target
-  unnamed.MakeClass_BrotliCompressionStream.Make_2082_2 outside through env t4 (Ptr.to 20264 0)
+  unnamed.MakeClass_BrotliCompressionStream.Make_2082_2 outside through env t4 (Ptr.to 20492 0)
   let t5 : Ptr ← alloc size_of_v8_Local_Object -- :2191
   v8.Local_Object.Local_360 t5 target
-  unnamed.MakeClass_BrotliCompressionStream.Make_2082 outside through env t5 (Ptr.to 20265 0)
+  unnamed.MakeClass_BrotliCompressionStream.Make_2082 outside through env t5 (Ptr.to 20493 0)
   let t6 : Ptr ← alloc size_of_v8_Local_Object -- :2192
   v8.Local_Object.Local_360 t6 target
-  unnamed.MakeClass_ZstdStream.Make_2082_2 outside through env t6 (Ptr.to 20266 0)
+  unnamed.MakeClass_ZstdStream.Make_2082_2 outside through env t6 (Ptr.to 20494 0)
   let t7 : Ptr ← alloc size_of_v8_Local_Object -- :2193
   v8.Local_Object.Local_360 t7 target
-  unnamed.MakeClass_ZstdStream.Make_2082 outside through env t7 (Ptr.to 20267 0)
+  unnamed.MakeClass_ZstdStream.Make_2082 outside through env t7 (Ptr.to 20495 0)
   let t8 : Ptr ← alloc size_of_v8_Local_Context -- :2195
   v8.Local_Context.Local_360 t8 context
   let t9 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t9 target
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 20268 0)
-  node.SetFastMethodNoSideEffect_4 outside t8 t9 t10 (Ptr.code 2223) (Ptr.to 20088 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 20496 0)
+  node.SetFastMethodNoSideEffect_4 outside t8 t9 t10 (Ptr.code 2261) (Ptr.to 20316 0)
   let t11 : Ptr ← alloc size_of_v8_Local_Context -- :2196
   v8.Local_Context.Local_360 t11 context
   let t12 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t12 target
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 20269 0)
-  node.SetFastMethodNoSideEffect_4 outside t11 t12 t13 (Ptr.code 2224) (Ptr.to 20089 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 20497 0)
+  node.SetFastMethodNoSideEffect_4 outside t11 t12 t13 (Ptr.code 2262) (Ptr.to 20317 0)
   let t14 : Ptr ← alloc size_of_v8_Maybe_bool -- :2197
   let t15 : Ptr ← v8.Local_Object.operatorMinusMore target
   let t16 : Ptr ← alloc size_of_v8_Local_Context
@@ -737,12 +737,12 @@ def node.unnamed.Initialize (outside : Outside) (through : Through) (target : Pt
   let t17 : Ptr ← alloc size_of_v8_Local_Value
   let t18 : Ptr ← alloc size_of_v8_Local_String
   let t19 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_14 outside through t18 t19 (Ptr.to 20270 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t18 t19 (Ptr.to 20498 0)
   v8.Local_Value.Local_380_3 t17 t18
   let t20 : Ptr ← alloc size_of_v8_Local_Value
   let t21 : Ptr ← alloc size_of_v8_Local_String
   let t22 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_34 outside through t21 t22 (Ptr.to 20271 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through t21 t22 (Ptr.to 20499 0)
   v8.Local_Value.Local_380_3 t20 t21
   outside.v8.v8_Object_Set t14 t15 t16 t17 t20
   v8.Maybe_bool.Check outside t14
@@ -762,26 +762,26 @@ def node.unnamed.CRC32 (outside : Outside) (through : Through) (args : Ptr) : M 
     t7 := t6
   let t8 : Bool := t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 20291 0)
+    let t9 : Bool ← load Bool (Ptr.to 20519 0)
     if !t9 then
-      store ((Ptr.to 20289 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20290 0)
-      store ((Ptr.to 20289 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20279 0)
-      store ((Ptr.to 20289 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20292 0)
-      store (Ptr.to 20291 0) true
-    node.Assert outside through (Ptr.to 20289 0)
+      store ((Ptr.to 20517 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20518 0)
+      store ((Ptr.to 20517 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20507 0)
+      store ((Ptr.to 20517 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20520 0)
+      store (Ptr.to 20519 0) true
+    node.Assert outside through (Ptr.to 20517 0)
     stop (.check "line 2134")
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :2135
   outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (1 : Int32)
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsUint32 t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 20295 0)
+    let t13 : Bool ← load Bool (Ptr.to 20523 0)
     if !t13 then
-      store ((Ptr.to 20293 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20294 0)
-      store ((Ptr.to 20293 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2724 0)
-      store ((Ptr.to 20293 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20292 0)
-      store (Ptr.to 20295 0) true
-    node.Assert outside through (Ptr.to 20293 0)
+      store ((Ptr.to 20521 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20522 0)
+      store ((Ptr.to 20521 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3024 0)
+      store ((Ptr.to 20521 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20520 0)
+      store (Ptr.to 20523 0) true
+    node.Assert outside through (Ptr.to 20521 0)
     stop (.check "line 2135")
   let t14 : Ptr ← alloc size_of_v8_Local_Uint32 -- :2136
   let t15 : Ptr ← alloc size_of_v8_Local_Value
@@ -832,13 +832,13 @@ def unnamed.ZstdDecompressContext.GetErrorInfo (outside : Outside) (through : Th
         let t16 : Bool ← load Bool (this +ₚ at_unnamed_ZstdDecompressContext_reject_garbage_after_end) -- :2064
         if t16 then
           let t17 : Int32 ← negate (1 : Int32) -- :2065
-          unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20297 0) (Ptr.to 20298 0) t17
+          unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20525 0) (Ptr.to 20526 0) t17
           return ()
         zero 20 result -- :2070
         unnamed.CompressionError.CompressionError_175 result
         return ()
     let t18 : Int32 ← negate (5 : Int32) -- :2073
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20299 0) (Ptr.to 20104 0) t18
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20527 0) (Ptr.to 20332 0) t18
     return ()
   zero 20 result -- :2077
   unnamed.CompressionError.CompressionError_175 result
@@ -863,7 +863,7 @@ def unnamed.ZstdDecompressContext.DoThreadPoolWork.loop_2007 (this : Ptr) (data'
     let t22 : Ptr ← forward data' (toInt (t21 + input_prefix_offset)) 1
     let t23 : UInt8 ← load UInt8 t22
     let mut byte' : UInt8 := t23
-    let t24 : Ptr ← forward (Ptr.to 20300 0) (toInt index) 1 -- :2011
+    let t24 : Ptr ← forward (Ptr.to 20528 0) (toInt index) 1 -- :2011
     let t25 : UInt8 ← load UInt8 t24
     if ((cast Int32 byte') != (cast Int32 t25)) then
       let t26 : UInt8 ← load UInt8 (this +ₚ at_unnamed_ZstdDecompressContext_possible_frame_types) -- :2012
@@ -871,7 +871,7 @@ def unnamed.ZstdDecompressContext.DoThreadPoolWork.loop_2007 (this : Ptr) (data'
       store (this +ₚ at_unnamed_ZstdDecompressContext_possible_frame_types) t27
     let mut t30 : Bool := (index == (cast UInt64 (0 : Int32))) -- :2014
     if t30 then
-      let t28 : Ptr ← forward (Ptr.to 20301 0) (toInt (0 : Int32)) 1
+      let t28 : Ptr ← forward (Ptr.to 20529 0) (toInt (0 : Int32)) 1
       let t29 : UInt8 ← load UInt8 t28
       t30 := (((cast Int32 byte') &&& (240 : Int32)) != (cast Int32 t29))
     let t31 : Bool := t30
@@ -879,7 +879,7 @@ def unnamed.ZstdDecompressContext.DoThreadPoolWork.loop_2007 (this : Ptr) (data'
     if !t36 then
       let mut t34 : Bool := (index != (cast UInt64 (0 : Int32)))
       if t34 then
-        let t32 : Ptr ← forward (Ptr.to 20301 0) (toInt index) 1
+        let t32 : Ptr ← forward (Ptr.to 20529 0) (toInt index) 1
         let t33 : UInt8 ← load UInt8 t32
         t34 := ((cast Int32 byte') != (cast Int32 t33))
       let t35 : Bool := t34
@@ -914,8 +914,8 @@ def unnamed.ZstdDecompressContext.DoThreadPoolWork.part_2002 (this : Ptr) : M (O
     if t47 then
       let t48 : UInt32 := k.ZSTD_error_GENERIC -- :2026
       store (this +ₚ at_unnamed_ZstdContext_error) t48
-      let t49 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_unnamed_ZstdContext_error_code_string) (Ptr.to 20298 0) -- :2027
-      let t50 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_unnamed_ZstdContext_error_string) (Ptr.to 20297 0) -- :2028
+      let t49 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_unnamed_ZstdContext_error_code_string) (Ptr.to 20526 0) -- :2027
+      let t50 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (this +ₚ at_unnamed_ZstdContext_error_string) (Ptr.to 20525 0) -- :2028
     else
       let t51 : Bool := true -- :2031
       store (this +ₚ at_unnamed_ZstdDecompressContext_ignoring_trailing_input) t51
@@ -926,62 +926,62 @@ def unnamed.ZstdDecompressContext.DoThreadPoolWork.part_2002 (this : Ptr) : M (O
 def node.unnamed.ZstdStrerror (err : Int32) : M Ptr := do
   let mut err' : Int32 := err
   if (err' == (cast Int32 k.ZSTD_error_no_error)) then -- :144
-    return (Ptr.to 20235 0)
+    return (Ptr.to 20463 0)
   if (err' == (cast Int32 k.ZSTD_error_GENERIC)) then
-    return (Ptr.to 20236 0)
+    return (Ptr.to 20464 0)
   if (err' == (cast Int32 k.ZSTD_error_prefix_unknown)) then
-    return (Ptr.to 20237 0)
+    return (Ptr.to 20465 0)
   if (err' == (cast Int32 k.ZSTD_error_version_unsupported)) then
-    return (Ptr.to 20238 0)
+    return (Ptr.to 20466 0)
   if (err' == (cast Int32 k.ZSTD_error_frameParameter_unsupported)) then
-    return (Ptr.to 20239 0)
+    return (Ptr.to 20467 0)
   if (err' == (cast Int32 k.ZSTD_error_frameParameter_windowTooLarge)) then
-    return (Ptr.to 20240 0)
+    return (Ptr.to 20468 0)
   if (err' == (cast Int32 k.ZSTD_error_corruption_detected)) then
-    return (Ptr.to 20241 0)
+    return (Ptr.to 20469 0)
   if (err' == (cast Int32 k.ZSTD_error_checksum_wrong)) then
-    return (Ptr.to 20242 0)
+    return (Ptr.to 20470 0)
   if (err' == (cast Int32 k.ZSTD_error_literals_headerWrong)) then
-    return (Ptr.to 20243 0)
+    return (Ptr.to 20471 0)
   if (err' == (cast Int32 k.ZSTD_error_dictionary_corrupted)) then
-    return (Ptr.to 20244 0)
+    return (Ptr.to 20472 0)
   if (err' == (cast Int32 k.ZSTD_error_dictionary_wrong)) then
-    return (Ptr.to 20245 0)
+    return (Ptr.to 20473 0)
   if (err' == (cast Int32 k.ZSTD_error_dictionaryCreation_failed)) then
-    return (Ptr.to 20246 0)
+    return (Ptr.to 20474 0)
   if (err' == (cast Int32 k.ZSTD_error_parameter_unsupported)) then
-    return (Ptr.to 20247 0)
+    return (Ptr.to 20475 0)
   if (err' == (cast Int32 k.ZSTD_error_parameter_combination_unsupported)) then
-    return (Ptr.to 20248 0)
+    return (Ptr.to 20476 0)
   if (err' == (cast Int32 k.ZSTD_error_parameter_outOfBound)) then
-    return (Ptr.to 20249 0)
+    return (Ptr.to 20477 0)
   if (err' == (cast Int32 k.ZSTD_error_tableLog_tooLarge)) then
-    return (Ptr.to 20250 0)
+    return (Ptr.to 20478 0)
   if (err' == (cast Int32 k.ZSTD_error_maxSymbolValue_tooLarge)) then
-    return (Ptr.to 20251 0)
+    return (Ptr.to 20479 0)
   if (err' == (cast Int32 k.ZSTD_error_maxSymbolValue_tooSmall)) then
-    return (Ptr.to 20252 0)
+    return (Ptr.to 20480 0)
   if (err' == (cast Int32 k.ZSTD_error_stabilityCondition_notRespected)) then
-    return (Ptr.to 20253 0)
+    return (Ptr.to 20481 0)
   if (err' == (cast Int32 k.ZSTD_error_stage_wrong)) then
-    return (Ptr.to 20254 0)
+    return (Ptr.to 20482 0)
   if (err' == (cast Int32 k.ZSTD_error_init_missing)) then
-    return (Ptr.to 20255 0)
+    return (Ptr.to 20483 0)
   if (err' == (cast Int32 k.ZSTD_error_memory_allocation)) then
-    return (Ptr.to 20256 0)
+    return (Ptr.to 20484 0)
   if (err' == (cast Int32 k.ZSTD_error_workSpace_tooSmall)) then
-    return (Ptr.to 20257 0)
+    return (Ptr.to 20485 0)
   if (err' == (cast Int32 k.ZSTD_error_dstSize_tooSmall)) then
-    return (Ptr.to 20258 0)
+    return (Ptr.to 20486 0)
   if (err' == (cast Int32 k.ZSTD_error_srcSize_wrong)) then
-    return (Ptr.to 20259 0)
+    return (Ptr.to 20487 0)
   if (err' == (cast Int32 k.ZSTD_error_dstBuffer_null)) then
-    return (Ptr.to 20260 0)
+    return (Ptr.to 20488 0)
   if (err' == (cast Int32 k.ZSTD_error_noForwardProgress_destFull)) then
-    return (Ptr.to 20261 0)
+    return (Ptr.to 20489 0)
   if (err' == (cast Int32 k.ZSTD_error_noForwardProgress_inputEmpty)) then
-    return (Ptr.to 20262 0)
-  return (Ptr.to 20236 0) -- :146
+    return (Ptr.to 20490 0)
+  return (Ptr.to 20464 0) -- :146
 
 /-- `node::(anonymous namespace)::ZstdDecompressContext::DoThreadPoolWork`, src/node_zlib.cc:1982 :1994 -/
 def unnamed.ZstdDecompressContext.DoThreadPoolWork.loop_1994 (outside : Outside) (this : Ptr) : M (Option Unit) := do
@@ -1136,7 +1136,7 @@ def unnamed.ZstdCompressContext.DoThreadPoolWork.part_1894 (outside : Outside) (
 
 /-- `node::(anonymous namespace)::ZstdStream::MemoryInfoName`, src/node_zlib.cc:1085 -/
 def unnamed.ZstdStream_ZstdCompressContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20387 0) -- :1085
+  return (Ptr.to 20615 0) -- :1085
 
 /-- `node::(anonymous namespace)::CompressionStream::env`, src/node_zlib.cc:516 -/
 def unnamed.CompressionStream_ZstdCompressContext.env (this : Ptr) : M Ptr := do

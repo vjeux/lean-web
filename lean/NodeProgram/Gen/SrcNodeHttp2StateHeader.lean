@@ -20,7 +20,7 @@ def node.http2.MAX_ADDITIONAL_SETTINGS : M UInt64 := do
 
 /-- `node::http2::Http2State::MemoryInfoName`, src/node_http2_state.h:134 -/
 def http2.Http2State.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15218 0) -- :134
+  return (Ptr.to 15451 0) -- :134
 
 /-- `node::http2::Http2State::SelfSize`, src/node_http2_state.h:133 -/
 def http2.Http2State.SelfSize (this : Ptr) : M UInt64 := do

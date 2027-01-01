@@ -28,7 +28,7 @@ open Node.Cpp
 
 /-- `_register_modules`, src/node_modules.cc:876 -/
 def register_modules : M Unit := do
-  node.node_module_register (Ptr.to 15826 0) -- :876
+  node.node_module_register (Ptr.to 16057 0) -- :876
 
 /-- `node::modules::BindingData::BindingData`, src/node_modules.cc:46 -/
 def modules.BindingData.BindingData_46 (outside : Outside) (through : Through) (this : Ptr) (realm : Ptr) (object' : Ptr) (info : Ptr) : M Unit := do
@@ -38,7 +38,7 @@ def modules.BindingData.BindingData_46 (outside : Outside) (through : Through) (
   v8.Local_Object.Local_360 t1 object'
   let t2 : UInt8 ← modules.BindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 2826)
+  store this (Ptr.code 2864)
   std.unordered_map.unordered_map_1100 (this +ₚ at_modules_BindingData_package_configs)
   let t3 : UInt64 ← simdjson.SIMDJSON_MAXSIZE_BYTES_2
   outside.simdjson.simdjson_fallback_ondemand_parser_parser (this +ₚ at_modules_BindingData_json_parser) t3
@@ -145,13 +145,13 @@ def modules.BindingData.GetPackageScopeConfig_2.from_627 (outside : Outside) (th
   node.url.FileURLToPath outside through package_json_url_as_path t66 t67
   let t68 : Bool ← std.optional_string.operator_bool package_json_url_as_path -- :635
   if (!t68) then
-    let t69 : Bool ← load Bool (Ptr.to 15978 0)
+    let t69 : Bool ← load Bool (Ptr.to 16209 0)
     if !t69 then
-      store ((Ptr.to 15975 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15976 0)
-      store ((Ptr.to 15975 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15977 0)
-      store ((Ptr.to 15975 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15972 0)
-      store (Ptr.to 15978 0) true
-    node.Assert outside through (Ptr.to 15975 0)
+      store ((Ptr.to 16206 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16207 0)
+      store ((Ptr.to 16206 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16208 0)
+      store ((Ptr.to 16206 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16203 0)
+      store (Ptr.to 16209 0) true
+    node.Assert outside through (Ptr.to 16206 0)
     stop (.check "line 635")
   let ret : Ptr ← alloc size_of_v8_Local_Value -- :636
   v8.Local_Value.Local_371 ret

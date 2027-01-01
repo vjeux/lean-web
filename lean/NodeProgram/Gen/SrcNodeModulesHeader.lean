@@ -54,7 +54,7 @@ def BindingData.ErrorContext.ErrorContext_42 (this : Ptr) : M Unit := do
 
 /-- `node::modules::BindingData::MemoryInfoName`, src/node_modules.h:56 -/
 def modules.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :56
+  return (Ptr.to 7583 0) -- :56
 
 /-- `node::modules::BindingData::SelfSize`, src/node_modules.h:55 -/
 def modules.BindingData.SelfSize (this : Ptr) : M UInt64 := do

@@ -2,6 +2,7 @@
 import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.LibraryOptional
@@ -17,7 +18,7 @@ import NodeProgram.Gen.LibraryUnorderedMap2
 import NodeProgram.Gen.SrcNodeOptionsHeader3
 import NodeProgram.Gen.LibraryAlgorithmRangesNoneOfHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader5
-import NodeProgram.Gen.SrcNodeFileUtils
+import NodeProgram.Gen.SrcNodeFileUtils2
 import NodeProgram.Gen.SrcNodeOptions3
 import NodeProgram.Gen.SrcDebugUtilsInlHeader17
 
@@ -68,7 +69,7 @@ def node.ConfigReader.GetDataFromArgs (outside : Outside) (through : Through) (r
   let mut t5 : Bool := t2
   if !t5 then
     let t3 : Ptr ← alloc size_of_std_identity
-    let t4 : Bool ← ranges.none_of.operatorCall_57_2 through (Ptr.to 10111 0) args' (Ptr.code 874) t3
+    let t4 : Bool ← ranges.none_of.operatorCall_57_2 through (Ptr.to 10404 0) args' (Ptr.code 913) t3
     t5 := t4
   let t6 : Bool := t5
   if t6 then
@@ -105,7 +106,7 @@ def node.ConfigReader.ParseConfig.loop_551 (outside : Outside) (through : Throug
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :557
     std.basic_string_view_char_char_traits.basic_string_view_312 t34 field_name
     let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 11181 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 11473 0)
     let t36 : Bool ← std.operatorIsIs t34 t35
     if t36 then
       let t37 : Ptr ← outside.simdjson.simdjson_simdjson_result_operatorPlusPlus begin1 -- :558
@@ -113,7 +114,7 @@ def node.ConfigReader.ParseConfig.loop_551 (outside : Outside) (through : Throug
     let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :561
     std.basic_string_view_char_char_traits.basic_string_view_312 t38 field_name
     let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 11182 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 11474 0)
     let t40 : Bool ← std.operatorIsIs t38 t39
     if t40 then
       let t41 : Bool := true -- :562
@@ -160,7 +161,7 @@ def node.ConfigReader.ParseOptions.part_254 (outside : Outside) (through : Throu
     let t26 : Ptr ← outside.c.place_of_stderr -- :255
     let t27 : Ptr ← load Ptr t26
     let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 11202 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 11494 0)
     let t29 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore option
     node.FPrintF_43 outside through t27 t28 (t29 +ₚ at_std_pair_first_5)
     let t30 : UInt32 := node.InvalidContent -- :256
@@ -209,7 +210,7 @@ def node.ConfigReader.ParseOptions.loop_243 (outside : Outside) (through : Throu
       back := some t20
       break
     let prefix_ : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :250
-    std.basic_string_char_char_traits_allocator.basic_string_1082 prefix_ (Ptr.to 11192 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 prefix_ (Ptr.to 11484 0)
     let option : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_13 -- :251
     let t21 : Ptr ← std.basic_string_char_char_traits_allocator.append_1401 prefix_ option_key
     std.unordered_map.find_1393_7 option options_map t21
@@ -225,7 +226,7 @@ def node.ConfigReader.ParseOptions.loop_243 (outside : Outside) (through : Throu
       let t38 : Ptr ← outside.c.place_of_stderr -- :268
       let t39 : Ptr ← load Ptr t38
       let t40 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 11203 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 11495 0)
       node.FPrintF_42 outside through t39 t40 option_key namespace_name
       let t41 : UInt32 := node.InvalidContent -- :272
       std.basic_string_char_char_traits_allocator.end_basic_string prefix_
@@ -243,7 +244,7 @@ def node.ConfigReader.ParseOptions (outside : Outside) (through : Through) (this
   let options_map : Ptr ← alloc size_of_std_unordered_map_6 -- :220
   std.unordered_map.unordered_map_1100 options_map
   let mut output_vector : Ptr := (default : Ptr) -- :222
-  let t1 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11184 0) -- :224
+  let t1 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11476 0) -- :224
   if t1 then
     let t2 : Ptr ← alloc size_of_std_unordered_map_6 -- :227
     node.options_parser.MapEnvOptionsFlagInputType t2
@@ -292,7 +293,7 @@ def node.ConfigReader.ParseConfigObject.from_467 (outside : Outside) (through : 
     let t46 : Ptr ← outside.c.place_of_stderr -- :468
     let t47 : Ptr ← load Ptr t46
     let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 11190 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 11482 0)
     node.FPrintF_30 outside through t47 t48 namespace_name
     let t49 : UInt32 := node.InvalidContent -- :469
     std.basic_string_char_char_traits_allocator.end_basic_string namespace_name
@@ -322,7 +323,7 @@ def node.ConfigReader.ParseConfigObject.from_467 (outside : Outside) (through : 
     let t65 : Ptr ← outside.c.place_of_stderr -- :487
     let t66 : Ptr ← load Ptr t65
     let t67 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t67 (Ptr.to 11191 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t67 (Ptr.to 11483 0)
     let t68 : Ptr ← alloc 8
     let t69 : Ptr ← std.basic_string_view_char_char_traits.data config_path
     store t68 t69
@@ -359,7 +360,7 @@ def node.ConfigReader.ParseNodeVersion (outside : Outside) (through : Through) (
     let t3 : Ptr ← outside.c.place_of_stderr -- :283
     let t4 : Ptr ← load Ptr t3
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 11200 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 11492 0)
     let t6 : Ptr ← alloc 8
     let t7 : Ptr ← std.basic_string_view_char_char_traits.data config_path
     store t6 t7
@@ -370,7 +371,7 @@ def node.ConfigReader.ParseNodeVersion (outside : Outside) (through : Through) (
     let t9 : Ptr ← outside.c.place_of_stderr -- :291
     let t10 : Ptr ← load Ptr t9
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 11201 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 11493 0)
     let t12 : Ptr ← alloc 4
     store t12 (26 : Int32)
     let t13 : Ptr ← alloc 8
@@ -405,12 +406,12 @@ def node.ConfigReader.ParseConfigObject.loop_402 (outside : Outside) (through : 
       break
     let namespace_name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :408
     std.basic_string_char_char_traits_allocator.basic_string_1174 namespace_name field_name
-    let t8 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11181 0) -- :410
+    let t8 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11473 0) -- :410
     if t8 then
       std.basic_string_char_char_traits_allocator.end_basic_string namespace_name -- :411
       let t9 : Ptr ← outside.simdjson.simdjson_simdjson_result_operatorPlusPlus begin1
       continue
-    let t10 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11185 0) -- :414
+    let t10 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11477 0) -- :414
     if t10 then
       let version_value : Ptr ← alloc size_of_simdjson_fallback_ondemand_value -- :415
       outside.simdjson.simdjson_fallback_ondemand_value_value version_value
@@ -440,13 +441,13 @@ def node.ConfigReader.ParseConfigObject.loop_402 (outside : Outside) (through : 
       std.basic_string_char_char_traits_allocator.end_basic_string namespace_name -- :423
       let t16 : Ptr ← outside.simdjson.simdjson_simdjson_result_operatorPlusPlus begin1
       continue
-    let t17 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11182 0) -- :426
+    let t17 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11474 0) -- :426
     if t17 then
       if (!allow_version_selection') then -- :427
         let t18 : Ptr ← outside.c.place_of_stderr -- :428
         let t19 : Ptr ← load Ptr t18
         let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 11186 0)
+        std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 11478 0)
         let t21 : Ptr ← alloc 8
         let t22 : Ptr ← std.basic_string_view_char_char_traits.data config_path
         store t21 t22
@@ -471,7 +472,7 @@ def node.ConfigReader.ParseConfigObject.loop_402 (outside : Outside) (through : 
         let t27 : Ptr ← outside.c.place_of_stderr -- :438
         let t28 : Ptr ← load Ptr t27
         let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 11187 0)
+        std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 11479 0)
         let t30 : Ptr ← alloc 8
         let t31 : Ptr ← std.basic_string_view_char_char_traits.data config_path
         store t30 t31
@@ -498,12 +499,12 @@ def node.ConfigReader.ParseConfigObject.loop_402 (outside : Outside) (through : 
       std.basic_string_char_char_traits_allocator.end_basic_string namespace_name -- :448
       let t35 : Ptr ← outside.simdjson.simdjson_simdjson_result_operatorPlusPlus begin1
       continue
-    let t36 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11188 0) -- :452
+    let t36 : Bool ← std_char_char_traits_allocator.operatorIsIs namespace_name (Ptr.to 11480 0) -- :452
     if t36 then
       let t37 : Ptr ← outside.c.place_of_stderr -- :453
       let t38 : Ptr ← load Ptr t37
       let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 11189 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 11481 0)
       node.FPrintF_14 outside through t38 t39
       let t40 : UInt32 := node.InvalidContent -- :459
       std.basic_string_char_char_traits_allocator.end_basic_string namespace_name
@@ -514,7 +515,7 @@ def node.ConfigReader.ParseConfigObject.loop_402 (outside : Outside) (through : 
       back := some t40
       break
     let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :462
-    std.basic_string_view_char_char_traits.basic_string_view_312 t41 (Ptr.to 11177 0)
+    std.basic_string_view_char_char_traits.basic_string_view_312 t41 (Ptr.to 11469 0)
     let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t42 namespace_name
     let t43 : Bool ← std.operatorIsIs t41 t42
@@ -535,7 +536,7 @@ def node.ConfigReader.ParseConfigObject (outside : Outside) (through : Through) 
   let mut allow_version_selection' : Bool := allow_version_selection
   let available_namespaces : Ptr ← alloc size_of_std_vector_string_allocator -- :388
   node.options_parser.MapAvailableNamespaces available_namespaces
-  let t1 : Ptr ← std.vector_string_allocator.emplace_back_2 available_namespaces (Ptr.to 11184 0) -- :391
+  let t1 : Ptr ← std.vector_string_allocator.emplace_back_2 available_namespaces (Ptr.to 11476 0) -- :391
   let valid_namespaces : Ptr ← alloc size_of_std_unordered_set -- :394
   let t2 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.begin_348 t2 available_namespaces
@@ -564,7 +565,7 @@ def node.ConfigReader.ParseConfigs.from_348 (outside : Outside) (through : Throu
   outside.simdjson.simdjson_fallback_ondemand_value_value config_value
   let t28 : Ptr ← alloc size_of_simdjson_simdjson_result_value -- :349
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 7920 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 8218 0)
   outside.simdjson.simdjson_fallback_ondemand_object_find_field_unordered t28 config_wrapper t29
   let t30 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_4 t28 config_value
   let mut config_error : UInt32 := t30
@@ -572,7 +573,7 @@ def node.ConfigReader.ParseConfigs.from_348 (outside : Outside) (through : Throu
     let t31 : Ptr ← outside.c.place_of_stderr -- :352
     let t32 : Ptr ← load Ptr t31
     let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 11197 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 11489 0)
     let t34 : Ptr ← alloc 8
     let t35 : Ptr ← std.basic_string_view_char_char_traits.data config_path
     store t34 t35
@@ -589,7 +590,7 @@ def node.ConfigReader.ParseConfigs.from_348 (outside : Outside) (through : Throu
     let t38 : Ptr ← outside.c.place_of_stderr -- :364
     let t39 : Ptr ← load Ptr t38
     let t40 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 11198 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 11490 0)
     let t41 : Ptr ← alloc 8
     let t42 : Ptr ← std.basic_string_view_char_char_traits.data config_path
     store t41 t42
@@ -617,7 +618,7 @@ def node.ConfigReader.ParseConfigs.loop_308 (outside : Outside) (through : Throu
       let t4 : Ptr ← outside.c.place_of_stderr -- :311
       let t5 : Ptr ← load Ptr t4
       let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 11194 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 11486 0)
       let t7 : Ptr ← alloc 8
       let t8 : Ptr ← std.basic_string_view_char_char_traits.data config_path
       store t7 t8
@@ -628,7 +629,7 @@ def node.ConfigReader.ParseConfigs.loop_308 (outside : Outside) (through : Throu
     outside.simdjson.simdjson_fallback_ondemand_value_value version_value
     let t9 : Ptr ← alloc size_of_simdjson_simdjson_result_value -- :320
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 11185 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 11477 0)
     outside.simdjson.simdjson_fallback_ondemand_object_find_field_unordered t9 config_wrapper t10
     let t11 : UInt32 ← outside.simdjson.simdjson_simdjson_result_get_4 t9 version_value
     let mut version_error : UInt32 := t11
@@ -636,7 +637,7 @@ def node.ConfigReader.ParseConfigs.loop_308 (outside : Outside) (through : Throu
       let t12 : Ptr ← outside.c.place_of_stderr -- :323
       let t13 : Ptr ← load Ptr t12
       let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 11195 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 11487 0)
       let t15 : Ptr ← alloc 8
       let t16 : Ptr ← std.basic_string_view_char_char_traits.data config_path
       store t15 t16
@@ -654,7 +655,7 @@ def node.ConfigReader.ParseConfigs.loop_308 (outside : Outside) (through : Throu
       let t19 : Ptr ← outside.c.place_of_stderr -- :335
       let t20 : Ptr ← load Ptr t19
       let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 11196 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 11488 0)
       let t22 : Ptr ← alloc 8
       let t23 : Ptr ← std.basic_string_view_char_char_traits.data config_path
       store t22 t23
@@ -690,7 +691,7 @@ def node.ConfigReader.ParseConfigs (outside : Outside) (through : Through) (this
   let t44 : Ptr ← outside.c.place_of_stderr -- :375
   let t45 : Ptr ← load Ptr t44
   let t46 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 11199 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 11491 0)
   let t47 : Ptr ← alloc 4
   store t47 (26 : Int32)
   let t48 : Ptr ← alloc 8
@@ -720,7 +721,7 @@ def node.ConfigReader.ParseConfig.from_549 (outside : Outside) (through : Throug
     let t44 : Ptr ← outside.c.place_of_stderr -- :569
     let t45 : Ptr ← load Ptr t44
     let t46 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 11183 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 11475 0)
     let t47 : Ptr ← alloc 8
     let t48 : Ptr ← std.basic_string_view_char_char_traits.data config_path
     store t47 t48
@@ -750,7 +751,7 @@ def node.ConfigReader.ParseConfig.part_539 (outside : Outside) (through : Throug
     let t19 : Ptr ← outside.c.place_of_stderr -- :540
     let t20 : Ptr ← load Ptr t19
     let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 11180 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 11472 0)
     let t22 : Ptr ← alloc 8
     let t23 : Ptr ← std.basic_string_view_char_char_traits.data config_path
     store t22 t23
@@ -759,7 +760,7 @@ def node.ConfigReader.ParseConfig.part_539 (outside : Outside) (through : Throug
     let t24 : Ptr ← outside.c.place_of_stderr -- :544
     let t25 : Ptr ← load Ptr t24
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 11179 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 11471 0)
     let t27 : Ptr ← alloc 8
     let t28 : Ptr ← std.basic_string_view_char_char_traits.data config_path
     store t27 t28
@@ -774,16 +775,16 @@ def node.ConfigReader.ParseConfig (outside : Outside) (through : Through) (this 
   let file_content : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :517
   std.basic_string_char_char_traits_allocator.basic_string_1006 file_content
   let t1 : Ptr ← std.basic_string_view_char_char_traits.data config_path -- :519
-  let t2 : Int32 ← node.ReadFileSync outside file_content t1
+  let t2 : Int32 ← node.ReadFileSync outside through file_content t1
   let mut r : Int32 := t2
   if (r != (0 : Int32)) then -- :520
     let err : Ptr ← alloc 8 -- :521
-    let t3 : Ptr ← outside.uv.uv_strerror r
+    let t3 : Ptr ← uv_strerror through r
     store err t3
     let t4 : Ptr ← outside.c.place_of_stderr -- :522
     let t5 : Ptr ← load Ptr t4
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 11178 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 11470 0)
     node.FPrintF_38 outside through t5 t6 config_path err
     let t7 : UInt32 := node.FileError -- :524
     std.basic_string_char_char_traits_allocator.end_basic_string file_content
@@ -800,7 +801,7 @@ def node.ConfigReader.ParseConfig (outside : Outside) (through : Through) (this 
     let t11 : Ptr ← outside.c.place_of_stderr -- :531
     let t12 : Ptr ← load Ptr t11
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 11179 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 11471 0)
     let t14 : Ptr ← alloc 8
     let t15 : Ptr ← std.basic_string_view_char_char_traits.data config_path
     store t14 t15

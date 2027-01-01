@@ -12,19 +12,19 @@ open Node.Cpp
 
 /-- `node::SigintWatchdogBase::SigintWatchdogBase`, src/node_watchdog.h:126 -/
 def node.SigintWatchdogBase.SigintWatchdogBase_126 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2902)
+  store this (Ptr.code 2940)
 
 /-- `node::SigintWatchdogHelper::GetInstance`, src/node_watchdog.h:178 -/
 def node.SigintWatchdogHelper.GetInstance : M Ptr := do
-  return (Ptr.to 11743 0) -- :178
+  return (Ptr.to 11977 0) -- :178
 
 /-- `node::SigintWatchdogHelper::GetInstanceActionMutex`, src/node_watchdog.h:179 -/
 def node.SigintWatchdogHelper.GetInstanceActionMutex : M Ptr := do
-  return (Ptr.to 19647 0) -- :179
+  return (Ptr.to 19876 0) -- :179
 
 /-- `node::SigintWatchdogBase::~SigintWatchdogBase`, src/node_watchdog.h:128 -/
 def node.SigintWatchdogBase.end_SigintWatchdogBase (this : Ptr) : M Unit := do
-  store this (Ptr.code 2902)
+  store this (Ptr.code 2940)
 
 /-- `node::kProcessTimeoutResponseGraceMs`, src/node_watchdog.h:75 -/
 def node.kProcessTimeoutResponseGraceMs : M UInt64 := do
@@ -41,6 +41,6 @@ def node.TraceSigintWatchdog.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::TraceSigintWatchdog::MemoryInfoName`, src/node_watchdog.h:162 -/
 def node.TraceSigintWatchdog.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 19702 0) -- :162
+  return (Ptr.to 19931 0) -- :162
 
 end NodeProgram.Gen

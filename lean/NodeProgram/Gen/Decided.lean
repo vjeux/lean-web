@@ -994,7 +994,7 @@ def Std.called_150 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `kNodeContextTagPtr`, made here -/
 def begin_kNodeContextTagPtr : M Unit := do
-  store (Ptr.to 422 0) (Ptr.to 7312 0)
+  store (Ptr.to 726 0) (Ptr.to 7610 0)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_3_3 : Std.Element :=
@@ -1150,11 +1150,11 @@ def Std.equal_6 (a : Ptr) (b : Ptr) : M Bool := do
   return t1
 
 /-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_30 (p : Ptr) (k : Ptr) (v : Ptr) : M Unit := do
+def Std.assigned_30 (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
   discard (std.basic_string_char_char_traits_allocator.operatorIs_1243 p v)
 
 /-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_28 (p : Ptr) (k : Ptr) (v : Ptr) : M Unit := do
+def Std.assigned_28 (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
   discard (std.basic_string_char_char_traits_allocator.operatorIs_1243 p v)
 
 /-- `how the library compares an element with a value`, made here -/
@@ -1560,11 +1560,6 @@ def begin_elements_2 : M Unit := do
 def element_node_CleanupQueue_CleanupHookCallback_7 : Std.Element :=
   Std.Element.mk size_of_node_CleanupQueue_CleanupHookCallback true (fun _ => Std.noSuch "`CleanupHookCallback` without a value") (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun p q => copy size_of_node_CleanupQueue_CleanupHookCallback p q) (fun _ => pure ())
 
-/-- `performance_process_start`, made here -/
-def begin_performance_process_start (outside : Outside) : M Unit := do
-  let t1 : UInt64 ← outside.uv.uv_hrtime
-  store (Ptr.to 16740 0) t1
-
 /-- `the target of a function`, made here -/
 def Std.targetCopied_38 (p : Ptr) : M Ptr := do
   let q : Ptr ← alloc (Std.Element.size (element_node_NodePlatform_Shutdown_type))
@@ -1751,7 +1746,7 @@ def Std.made_314 (p : Ptr) (args : Ptr) : M Unit := do
 /-- `kInvalidAsyncId`, made here -/
 def begin_kInvalidAsyncId : M Unit := do
   let t1 : Int32 ← negate (1 : Int32)
-  store (Ptr.to 18245 0) (Double.ofWhole t1)
+  store (Ptr.to 18474 0) (Double.ofWhole t1)
 
 /-- `how the library compares an element with a value`, made here -/
 def Std.equal_17 (a : Ptr) (b : Ptr) : M Bool := do
@@ -1814,5 +1809,13 @@ def Std.targetEnded_43 (p : Ptr) : M Unit := do
 def Std.made_331 (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Int8 ← load Int8 args
   store p t1
+
+/-- ``second` of a pair, from the arguments`, made here -/
+def Std.assigned_46 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do
+  store p Ptr.null
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_335 (outside : Outside) (p : Ptr) : M Unit := do
+  outside.v8.v8_HeapStatistics_HeapStatistics p
 
 end NodeProgram.Gen

@@ -13,23 +13,23 @@ open Node.Cpp
 /-- `node::permission::BooleanPermission::BooleanPermission`, src/permission/boolean_permission.h:13 -/
 def permission.BooleanPermission.BooleanPermission_13 (this : Ptr) : M Unit := do
   permission.PermissionBase.PermissionBase_60 this
-  store this (Ptr.code 2956)
+  store this (Ptr.code 2994)
   store (this +ₚ at_permission_BooleanPermission_flag) false
 
 /-- `node::permission::BooleanPermission::BooleanPermission`, src/permission/boolean_permission.h:13 -/
 def permission.BooleanPermission_0.BooleanPermission_13 (this : Ptr) : M Unit := do
   permission.PermissionBase.PermissionBase_60 this
-  store this (Ptr.code 2955)
+  store this (Ptr.code 2993)
   store (this +ₚ at_permission_BooleanPermission_0_flag) false
 
 /-- `node::permission::BooleanPermission::~BooleanPermission`, src/permission/boolean_permission.h:13 -/
 def permission.BooleanPermission.end_BooleanPermission (this : Ptr) : M Unit := do
-  store this (Ptr.code 2956)
+  store this (Ptr.code 2994)
   permission.PermissionBase.end_PermissionBase this -- :13
 
 /-- `node::permission::BooleanPermission::~BooleanPermission`, src/permission/boolean_permission.h:13 -/
 def permission.BooleanPermission_0.end_BooleanPermission (this : Ptr) : M Unit := do
-  store this (Ptr.code 2955)
+  store this (Ptr.code 2993)
   permission.PermissionBase.end_PermissionBase this -- :13
 
 /-- `node::permission::BooleanPermission::is_granted`, src/permission/boolean_permission.h:27 -/

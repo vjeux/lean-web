@@ -53,7 +53,7 @@ def Std.made_8 (p : Ptr) (args : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1042 p args
 
 /-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_2 (p : Ptr) (k : Ptr) (v : Ptr) : M Unit := do
+def Std.assigned_2 (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
   let t1 : Int32 ← load Int32 v
   store p t1
 
@@ -109,7 +109,7 @@ def Std.assigned_4 (p : Ptr) (v : Ptr) : M Unit := do
   discard (std.basic_string_view_char_char_traits.operatorIs p t1)
 
 /-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_5 (p : Ptr) (k : Ptr) (v : Ptr) : M Unit := do
+def Std.assigned_5 (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
   let t1 : UInt64 ← load UInt64 v
   store p t1
 
@@ -123,7 +123,7 @@ def Std.made_15 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   store p t1
 
 /-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_6 (p : Ptr) (k : Ptr) (v : Ptr) : M Unit := do
+def Std.assigned_6 (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
   let t1 : UInt64 ← load UInt64 v
   store p t1
 
@@ -432,7 +432,7 @@ def Std.called_26 (c : Ptr) : M Ptr := do
 
 /-- `extra_root_certs_file`, made here -/
 def begin_extra_root_certs_file : M Unit := do
-  std.basic_string_char_char_traits_allocator.basic_string_1006 (Ptr.to 3306 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1006 (Ptr.to 3606 0)
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_26 : Std.Element :=
@@ -785,15 +785,15 @@ def Std.called_190 (through : Through) (f : Ptr) (a0 : Ptr) : M Bool := do
   return t2
 
 /-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_29 (p : Ptr) (k : Ptr) (v : Ptr) : M Unit := do
+def Std.assigned_29 (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
   discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p v)
 
 /-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_26 (p : Ptr) (k : Ptr) (v : Ptr) : M Unit := do
+def Std.assigned_26 (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
   discard (std.basic_string_char_char_traits_allocator.operatorIs_1259 p v)
 
 /-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_27 (p : Ptr) (k : Ptr) (v : Ptr) : M Unit := do
+def Std.assigned_27 (p : Ptr) (k' : Ptr) (v : Ptr) : M Unit := do
   discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p v)
 
 /-- `std::basic_string`, as an element -/

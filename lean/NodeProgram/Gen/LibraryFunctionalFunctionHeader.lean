@@ -69,7 +69,7 @@ def std.function.function_862 (this : Ptr) (a0 : Ptr) : M Unit := do
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_37 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_NodePlatform_Shutdown_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1576) (endCode := Ptr.code 1577) (callCode := Ptr.code 1578) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_NodePlatform_Shutdown_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1615) (endCode := Ptr.code 1616) (callCode := Ptr.code 1617) this a0
 
 /-- `std::function::operator()`, __functional/function.h:994 -/
 def std.function.operatorCall_7 (through : Through) (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -77,35 +77,35 @@ def std.function.operatorCall_7 (through : Through) (result : Ptr) (this : Ptr) 
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_34 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := Std.Element.plain 8 "Ptr") (isPointer := true) (isValue := true) (copyCode := Ptr.code 628) (endCode := Ptr.code 629) (callCode := Ptr.code 630) this a0
+  Std.FunctionOf.ofTarget (Fp := Std.Element.plain 8 "Ptr") (isPointer := true) (isValue := true) (copyCode := Ptr.code 667) (endCode := Ptr.code 668) (callCode := Ptr.code 669) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_2 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_crypto_CipherBase_GetCiphers_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 188) (endCode := Ptr.code 189) (callCode := Ptr.code 190) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_crypto_CipherBase_GetCiphers_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 227) (endCode := Ptr.code 228) (callCode := Ptr.code 229) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_3 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_crypto_CipherBase_GetSSLCiphers_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 191) (endCode := Ptr.code 192) (callCode := Ptr.code 193) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_crypto_CipherBase_GetSSLCiphers_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 230) (endCode := Ptr.code 231) (callCode := Ptr.code 232) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_9 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_GetKeyUsage_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 522) (endCode := Ptr.code 523) (callCode := Ptr.code 524) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_GetKeyUsage_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 561) (endCode := Ptr.code 562) (callCode := Ptr.code 563) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_7 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_X509ToObject_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 514) (endCode := Ptr.code 515) (callCode := Ptr.code 516) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_X509ToObject_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 553) (endCode := Ptr.code 554) (callCode := Ptr.code 555) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_8 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_X509ToObject_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 517) (endCode := Ptr.code 518) (callCode := Ptr.code 519) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_X509ToObject_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 556) (endCode := Ptr.code 557) (callCode := Ptr.code 558) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_4 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_crypto_ECDH_GetCurves_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 269) (endCode := Ptr.code 270) (callCode := Ptr.code 271) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_crypto_ECDH_GetCurves_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 308) (endCode := Ptr.code 309) (callCode := Ptr.code 310) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_5 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_getPrimeCheckCallback_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 350) (endCode := Ptr.code 351) (callCode := Ptr.code 352) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_getPrimeCheckCallback_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 389) (endCode := Ptr.code 390) (callCode := Ptr.code 391) this a0
 
 /-- `std::function::function`, __functional/function.h:863 -/
 def std.function.function_863 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -121,11 +121,11 @@ def std.function.operatorIs_881 (through : Through) (this : Ptr) (a0 : Ptr) : M 
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_6 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_FipsIndicatorState_Setup_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 471) (endCode := Ptr.code 472) (callCode := Ptr.code 473) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_crypto_unnamed_FipsIndicatorState_Setup_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 510) (endCode := Ptr.code 511) (callCode := Ptr.code 512) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_10 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_DrainAndClose_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 530) (endCode := Ptr.code 531) (callCode := Ptr.code 532) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_DrainAndClose_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 569) (endCode := Ptr.code 570) (callCode := Ptr.code 571) this a0
 
 /-- `std::function::operator()`, __functional/function.h:994 -/
 def std.function.operatorCall_6 (through : Through) (this : Ptr) (a0 : Int32) (a1 : Ptr) (a2 : UInt64) (a3 : Ptr) : M Unit := do
@@ -133,79 +133,79 @@ def std.function.operatorCall_6 (through : Through) (this : Ptr) (a0 : Int32) (a
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_11 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 533) (endCode := Ptr.code 534) (callCode := Ptr.code 535) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 572) (endCode := Ptr.code 573) (callCode := Ptr.code 574) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_12 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_Pull_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 536) (endCode := Ptr.code 537) (callCode := Ptr.code 538) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_Pull_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 575) (endCode := Ptr.code 576) (callCode := Ptr.code 577) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_13 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_OnStreamRead_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 540) (endCode := Ptr.code 541) (callCode := Ptr.code 542) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_OnStreamRead_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 579) (endCode := Ptr.code 580) (callCode := Ptr.code 581) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_14 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_OnStreamRead_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 543) (endCode := Ptr.code 544) (callCode := Ptr.code 545) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_OnStreamRead_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 582) (endCode := Ptr.code 583) (callCode := Ptr.code 584) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_15 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_OnStreamRead_type_3) (isPointer := false) (isValue := false) (copyCode := Ptr.code 546) (endCode := Ptr.code 547) (callCode := Ptr.code 548) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_FdEntry_ReaderImpl_OnStreamRead_type_3) (isPointer := false) (isValue := false) (copyCode := Ptr.code 585) (endCode := Ptr.code 586) (callCode := Ptr.code 587) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_17 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_InMemoryEntry_InMemoryReader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 557) (endCode := Ptr.code 558) (callCode := Ptr.code 559) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_InMemoryEntry_InMemoryReader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 596) (endCode := Ptr.code 597) (callCode := Ptr.code 598) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_19 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_EmptyEntry_EmptyReader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 564) (endCode := Ptr.code 565) (callCode := Ptr.code 566) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_EmptyEntry_EmptyReader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 603) (endCode := Ptr.code 604) (callCode := Ptr.code 605) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_20 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_EmptyEntry_EmptyReader_Pull_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 567) (endCode := Ptr.code 568) (callCode := Ptr.code 569) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_EmptyEntry_EmptyReader_Pull_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 606) (endCode := Ptr.code 607) (callCode := Ptr.code 608) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_21 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_operatorCall_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 572) (endCode := Ptr.code 573) (callCode := Ptr.code 574) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_operatorCall_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 611) (endCode := Ptr.code 612) (callCode := Ptr.code 613) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_22 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_operatorCall_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 575) (endCode := Ptr.code 576) (callCode := Ptr.code 577) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_operatorCall_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 614) (endCode := Ptr.code 615) (callCode := Ptr.code 616) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_23 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 578) (endCode := Ptr.code 579) (callCode := Ptr.code 580) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 617) (endCode := Ptr.code 618) (callCode := Ptr.code 619) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_24 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 581) (endCode := Ptr.code 582) (callCode := Ptr.code 583) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 620) (endCode := Ptr.code 621) (callCode := Ptr.code 622) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_25 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_3) (isPointer := false) (isValue := false) (copyCode := Ptr.code 584) (endCode := Ptr.code 585) (callCode := Ptr.code 586) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_3) (isPointer := false) (isValue := false) (copyCode := Ptr.code 623) (endCode := Ptr.code 624) (callCode := Ptr.code 625) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_26 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_4) (isPointer := false) (isValue := false) (copyCode := Ptr.code 587) (endCode := Ptr.code 588) (callCode := Ptr.code 589) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_4) (isPointer := false) (isValue := false) (copyCode := Ptr.code 626) (endCode := Ptr.code 627) (callCode := Ptr.code 628) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_27 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_5) (isPointer := false) (isValue := false) (copyCode := Ptr.code 590) (endCode := Ptr.code 591) (callCode := Ptr.code 592) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_5) (isPointer := false) (isValue := false) (copyCode := Ptr.code 629) (endCode := Ptr.code 630) (callCode := Ptr.code 631) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_29 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_IdempotentDataQueueReader_Pull_operatorCall_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 596) (endCode := Ptr.code 597) (callCode := Ptr.code 598) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_IdempotentDataQueueReader_Pull_operatorCall_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 635) (endCode := Ptr.code 636) (callCode := Ptr.code 637) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_30 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_IdempotentDataQueueReader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 599) (endCode := Ptr.code 600) (callCode := Ptr.code 601) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_IdempotentDataQueueReader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 638) (endCode := Ptr.code 639) (callCode := Ptr.code 640) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_31 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_IdempotentDataQueueReader_Pull_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 602) (endCode := Ptr.code 603) (callCode := Ptr.code 604) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_IdempotentDataQueueReader_Pull_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 641) (endCode := Ptr.code 642) (callCode := Ptr.code 643) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_32 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_IdempotentDataQueueReader_Pull_type_3) (isPointer := false) (isValue := false) (copyCode := Ptr.code 605) (endCode := Ptr.code 606) (callCode := Ptr.code 607) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_unnamed_IdempotentDataQueueReader_Pull_type_3) (isPointer := false) (isValue := false) (copyCode := Ptr.code 644) (endCode := Ptr.code 645) (callCode := Ptr.code 646) this a0
 
 /-- `std::function::operator()`, __functional/function.h:994 -/
 def std.function.operatorCall_11 (through : Through) (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -213,11 +213,11 @@ def std.function.operatorCall_11 (through : Through) (result : Ptr) (this : Ptr)
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_36 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_HandleEnvOptions_value_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1234) (endCode := Ptr.code 1235) (callCode := Ptr.code 1236) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_HandleEnvOptions_value_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1273) (endCode := Ptr.code 1274) (callCode := Ptr.code 1275) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_38 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := Std.Element.plain 8 "Ptr") (isPointer := true) (isValue := true) (copyCode := Ptr.code 1654) (endCode := Ptr.code 1655) (callCode := Ptr.code 1656) this a0
+  Std.FunctionOf.ofTarget (Fp := Std.Element.plain 8 "Ptr") (isPointer := true) (isValue := true) (copyCode := Ptr.code 1693) (endCode := Ptr.code 1694) (callCode := Ptr.code 1695) this a0
 
 /-- `std::function::operator()`, __functional/function.h:994 -/
 def std.function.operatorCall_8 (through : Through) (this : Ptr) (a0 : UInt64) : M Unit := do
@@ -225,7 +225,7 @@ def std.function.operatorCall_8 (through : Through) (this : Ptr) (a0 : UInt64) :
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_35 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_Blob_Reader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 791) (endCode := Ptr.code 792) (callCode := Ptr.code 793) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_Blob_Reader_Pull_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 830) (endCode := Ptr.code 831) (callCode := Ptr.code 832) this a0
 
 /-- `std::function::operator()`, __functional/function.h:994 -/
 def std.function.operatorCall_9 (through : Through) (this : Ptr) (a0 : Bool) : M Unit := do
@@ -237,15 +237,15 @@ def std.function.operatorCall_10 (through : Through) (result : Ptr) (this : Ptr)
 
 /-- `std::function::operator=`, __functional/function.h:980 -/
 def std.function.operatorIs_980 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.FunctionOf.assignTarget (call := through.byPointer_Ptr_Unit) (Fp := element_node_fs_unnamed_CopyDirRecursive_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1031) (endCode := Ptr.code 1032) (callCode := Ptr.code 1033) this a0)
+  return (← Std.FunctionOf.assignTarget (call := through.byPointer_Ptr_Unit) (Fp := element_node_fs_unnamed_CopyDirRecursive_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1070) (endCode := Ptr.code 1071) (callCode := Ptr.code 1072) this a0)
 
 /-- `std::function::operator=`, __functional/function.h:980 -/
 def std.function.operatorIs_980_2 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.FunctionOf.assignTarget (call := through.byPointer_Ptr_Unit) (Fp := element_node_sqlite_Database_ApplyChangeset_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1782) (endCode := Ptr.code 1783) (callCode := Ptr.code 1784) this a0)
+  return (← Std.FunctionOf.assignTarget (call := through.byPointer_Ptr_Unit) (Fp := element_node_sqlite_Database_ApplyChangeset_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1820) (endCode := Ptr.code 1821) (callCode := Ptr.code 1822) this a0)
 
 /-- `std::function::operator=`, __functional/function.h:980 -/
 def std.function.operatorIs_980_3 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.FunctionOf.assignTarget (call := through.byPointer_Ptr_Unit) (Fp := element_node_sqlite_Database_ApplyChangeset_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1785) (endCode := Ptr.code 1786) (callCode := Ptr.code 1787) this a0)
+  return (← Std.FunctionOf.assignTarget (call := through.byPointer_Ptr_Unit) (Fp := element_node_sqlite_Database_ApplyChangeset_type_2) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1823) (endCode := Ptr.code 1824) (callCode := Ptr.code 1825) this a0)
 
 /-- `std::function::operator()`, __functional/function.h:994 -/
 def std.function.operatorCall_13 (through : Through) (this : Ptr) (a0 : Int32) : M Int32 := do
@@ -253,14 +253,14 @@ def std.function.operatorCall_13 (through : Through) (this : Ptr) (a0 : Int32) :
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_40 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1955) (endCode := Ptr.code 1956) (callCode := Ptr.code 1957) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_url_pattern_URLPattern_URLPatternResult_ToJSValue_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 1993) (endCode := Ptr.code 1994) (callCode := Ptr.code 1995) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_42 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_worker_Worker_Run_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 2213) (endCode := Ptr.code 2214) (callCode := Ptr.code 2215) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_worker_Worker_Run_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 2251) (endCode := Ptr.code 2252) (callCode := Ptr.code 2253) this a0
 
 /-- `std::function::function`, __functional/function.h:952 -/
 def std.function.function_952_41 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.FunctionOf.ofTarget (Fp := element_node_worker_Worker_New_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 2210) (endCode := Ptr.code 2211) (callCode := Ptr.code 2212) this a0
+  Std.FunctionOf.ofTarget (Fp := element_node_worker_Worker_New_type) (isPointer := false) (isValue := false) (copyCode := Ptr.code 2248) (endCode := Ptr.code 2249) (callCode := Ptr.code 2250) this a0
 
 end NodeProgram.Gen

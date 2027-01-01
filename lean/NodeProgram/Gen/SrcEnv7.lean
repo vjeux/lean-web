@@ -6,12 +6,12 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryOstreamBasicOstreamHeader
 import NodeProgram.Gen.SrcEnv
 import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcNodeInternalsHeader
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcNodeBuiltinsHeader
 import NodeProgram.Gen.SrcCompileCacheHeader
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
@@ -28,7 +28,6 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcNodeOptionsHeader2
 import NodeProgram.Gen.SrcNodeSnapshotableHeader
 import NodeProgram.Gen.LibrarySpan
-import NodeProgram.Gen.DepsUvIncludeUvUnixHeader
 import NodeProgram.Gen.LibraryVariant
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
@@ -38,14 +37,11 @@ import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
-import NodeProgram.Gen.LibraryUnorderedSet
 import NodeProgram.Gen.SrcCompileCacheHeader2
-import NodeProgram.Gen.LibraryArray2
 import NodeProgram.Gen.LibraryList
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcTracingAgent
 import NodeProgram.Gen.SrcEnvHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader2
 import NodeProgram.Gen.SrcTracingTracedValueHeader
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
@@ -55,31 +51,28 @@ import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcCallbackQueueInlHeader2
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcCallbackQueueHeader
-import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcNodeBuiltins
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader2
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcCleanupQueue2
 import NodeProgram.Gen.SrcCleanupQueueInlHeader
-import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader2
-import NodeProgram.Gen.SrcNodeFileUtils
+import NodeProgram.Gen.DepsUvSrcUnixCore4
 import NodeProgram.Gen.SrcNodeRealm2
 import NodeProgram.Gen.SrcEnv6
 import NodeProgram.Gen.SrcNodeCredentials3
 import NodeProgram.Gen.SrcAliasedBufferInlHeader3
 import NodeProgram.Gen.LibraryList2
-import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
+import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
-import NodeProgram.Gen.SrcCompileCache2
+import NodeProgram.Gen.SrcCompileCache3
 import NodeProgram.Gen.SrcNodeErrors6
 import NodeProgram.Gen.SrcNodeRealm4
 import NodeProgram.Gen.SrcNodeSnapshotable2
 import NodeProgram.Gen.SrcNodePerf2
 import NodeProgram.Gen.SrcDebugUtils4
 import NodeProgram.Gen.SrcTracingTracedValueHeader2
-import NodeProgram.Gen.LibraryMemorySharedPtrHeader4
-import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -98,7 +91,7 @@ def node.Environment.PrintInfoForSnapshotIfDebug (outside : Outside) (through : 
     let t3 : Ptr ← outside.c.place_of_stderr -- :2215
     let t4 : Ptr ← load Ptr t3
     let t5 : Ptr ← alloc 0
-    let t6 : Int32 ← outside.c.fprintf t4 (Ptr.to 7358 0) t5
+    let t6 : Int32 ← outside.c.fprintf t4 (Ptr.to 7656 0) t5
     let t7 : Ptr ← node.Environment.principal_realm this -- :2216
     node.Realm.PrintInfoForSnapshot outside through t7
 
@@ -109,20 +102,20 @@ def node.Environment.EnableCompileCache (outside : Outside) (through : Through) 
   let disable_env : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1397
   std.basic_string_char_char_traits_allocator.basic_string_1006 disable_env
   let mut disabled_reason : Ptr := Ptr.null -- :1398
-  let t1 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7408 0) disable_env this -- :1399
+  let t1 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7706 0) disable_env this -- :1399
   if t1 then
-    let t2 : Ptr := (Ptr.to 7409 0) -- :1401
+    let t2 : Ptr := (Ptr.to 7707 0) -- :1401
     disabled_reason := t2
   else
     let t3 : Ptr ← node.Environment.coverage_connection this -- :1403
     if (t3 != Ptr.null) then
-      let t4 : Ptr := (Ptr.to 7410 0) -- :1406
+      let t4 : Ptr := (Ptr.to 7708 0) -- :1406
       disabled_reason := t4
   if (disabled_reason != Ptr.null) then -- :1409
     let t5 : UInt8 := node.CompileCacheEnableStatus.DISABLED -- :1410
     store (result +ₚ at_node_CompileCacheEnableResult_status) t5
     let t6 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 (result +ₚ at_node_CompileCacheEnableResult_message) disabled_reason -- :1411
-    node.Debug_39 outside through this node.DebugCategory.COMPILE_CACHE (Ptr.to 7411 0) (result +ₚ at_node_CompileCacheEnableResult_message) -- :1412
+    node.Debug_39 outside through this node.DebugCategory.COMPILE_CACHE (Ptr.to 7709 0) (result +ₚ at_node_CompileCacheEnableResult_message) -- :1412
     std.basic_string_char_char_traits_allocator.end_basic_string disable_env -- :1416
     return ()
   let t7 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_node_Environment_compile_cache_handler) -- :1419
@@ -144,7 +137,7 @@ def node.Environment.EnableCompileCache (outside : Outside) (through : Through) 
       node.Environment.AtExit this t15 this
     let t16 : Bool ← std.basic_string_char_char_traits_allocator.empty (result +ₚ at_node_CompileCacheEnableResult_message) -- :1431
     if (!t16) then
-      node.Debug_39 outside through this node.DebugCategory.COMPILE_CACHE (Ptr.to 7412 0) (result +ₚ at_node_CompileCacheEnableResult_message) -- :1432
+      node.Debug_39 outside through this node.DebugCategory.COMPILE_CACHE (Ptr.to 7710 0) (result +ₚ at_node_CompileCacheEnableResult_message) -- :1432
     std.unique_ptr.end_unique_ptr_101 outside handler
   else
     let t17 : UInt8 := node.CompileCacheEnableStatus.ALREADY_ENABLED -- :1438
@@ -160,7 +153,7 @@ def node.Environment.EnableCompileCache (outside : Outside) (through : Through) 
 def node.Environment.InitializeCompileCache (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let dir_from_env : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1370
   std.basic_string_char_char_traits_allocator.basic_string_1006 dir_from_env
-  let t1 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7413 0) dir_from_env this -- :1371
+  let t1 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7711 0) dir_from_env this -- :1371
   let mut t3 : Bool := (!t1)
   if !t3 then
     let t2 : Bool ← std.basic_string_char_char_traits_allocator.empty dir_from_env
@@ -171,7 +164,7 @@ def node.Environment.InitializeCompileCache (outside : Outside) (through : Throu
     return ()
   let portable_env : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1375
   std.basic_string_char_char_traits_allocator.basic_string_1006 portable_env
-  let t5 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7414 0) portable_env this -- :1376
+  let t5 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7712 0) portable_env this -- :1376
   let mut t7 : Bool := t5
   if t7 then
     let t6 : Bool ← std.basic_string_char_char_traits_allocator.empty portable_env
@@ -184,10 +177,10 @@ def node.Environment.InitializeCompileCache (outside : Outside) (through : Throu
   let t11 : Bool := t10
   let mut portable : Bool := t11
   if portable then -- :1379
-    node.Debug_28 outside through this node.DebugCategory.COMPILE_CACHE (Ptr.to 7415 0) -- :1380
+    node.Debug_28 outside through this node.DebugCategory.COMPILE_CACHE (Ptr.to 7713 0) -- :1380
   let read_only_env : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1384
   std.basic_string_char_char_traits_allocator.basic_string_1006 read_only_env
-  let t12 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7416 0) read_only_env this -- :1385
+  let t12 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 7714 0) read_only_env this -- :1385
   let mut t14 : Bool := t12
   if t14 then
     let t13 : Bool ← std_char_char_traits_allocator.operatorIsIs read_only_env (Ptr.to 136 0)
@@ -209,6 +202,26 @@ def node.Environment.InitializeCompileCache (outside : Outside) (through : Throu
   std.basic_string_char_char_traits_allocator.end_basic_string read_only_env
   std.basic_string_char_char_traits_allocator.end_basic_string portable_env
   std.basic_string_char_char_traits_allocator.end_basic_string dir_from_env
+
+/-- `node::Environment::CleanupHandles`, src/env.cc:1495 :1514 -/
+def node.Environment.CleanupHandles.loop_1514 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  for _ in Rounds.mk do -- :1514
+    let t14 : Int32 ← load Int32 (this +ₚ at_node_Environment_handle_cleanup_waiting)
+    let mut t16 : Bool := (t14 != (0 : Int32))
+    if !t16 then
+      let t15 : Int32 ← load Int32 (this +ₚ at_node_Environment_request_waiting)
+      t16 := (t15 != (0 : Int32))
+    let t17 : Bool := t16
+    let mut t19 : Bool := t17
+    if !t19 then
+      let t18 : Bool ← node.ListHead.IsEmpty_5 (this +ₚ at_node_Environment_handle_wrap_queue)
+      t19 := (!t18)
+    let t20 : Bool := t19
+    if !t20 then
+      break
+    let t21 : Ptr ← node.Environment.event_loop this -- :1517
+    let t22 : Int32 ← uv_run outside through t21 k.UV_RUN_ONCE_2
+  return ()
 
 /-- `node::Environment::RunAndClearNativeImmediates::::operator()`, src/env.cc:1686 :1689 -/
 def Environment.RunAndClearNativeImmediates.operatorCall.loop_1689 (outside : Outside) (through : Through) (queue'2 : Ptr) (t1 : Ptr) (t2 : Ptr) (t3 : Ptr) (try_catch : Ptr) : M (Option Bool) := do
@@ -293,31 +306,31 @@ def node.Environment.RunAndClearNativeImmediates.loop_1727 (outside : Outside) (
 def node.Environment.RunAndClearNativeImmediates (outside : Outside) (through : Through) (this : Ptr) (only_refed : Bool) : M Unit := do
   let at_only_refed : Ptr ← alloc 1
   store at_only_refed only_refed
-  let t1 : Bool ← load Bool (Ptr.to 7390 0) -- :1665
+  let t1 : Bool ← load Bool (Ptr.to 7688 0) -- :1665
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 7389 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 7390 0) true
+    std.atomic_long.atomic_241 (Ptr.to 7687 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 7688 0) true
   let mut trace_event_unique_category_group_enabled1666 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_24
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 7389 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 7687 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled1666 := t4
   if (!(trace_event_unique_category_group_enabled1666 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 659 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 963 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled1666 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled1666
     let t8 : UInt32 ← std.memory_order_seq_cst_24
-    std.atomic_base_long_0.store__57 (Ptr.to 7389 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 7687 0) (cast Int64 t7) t8
   let trace_event_unique_tracer1666 : Ptr ← alloc size_of_node_tracing_ScopedTracer
   tracing.ScopedTracer.ScopedTracer_662 trace_event_unique_tracer1666
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1666
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : UInt64 ← node.tracing.kNoId_20
     let t11 : UInt64 ← node.tracing.kNoId_20
-    let t12 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled1666 (Ptr.to 7391 0) Ptr.null t10 t11 (cast UInt32 (0 : Int32))
+    let t12 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled1666 (Ptr.to 7689 0) Ptr.null t10 t11 (cast UInt32 (0 : Int32))
     let mut h : UInt64 := t12
-    tracing.ScopedTracer.Initialize trace_event_unique_tracer1666 trace_event_unique_category_group_enabled1666 (Ptr.to 7391 0) h
+    tracing.ScopedTracer.Initialize trace_event_unique_tracer1666 trace_event_unique_category_group_enabled1666 (Ptr.to 7689 0) h
   let t13 : Bool ← node.Environment.HasNativeImmediates this -- :1667
   if (!t13) then
     tracing.ScopedTracer.end_ScopedTracer through trace_event_unique_tracer1666 -- :1668
@@ -357,7 +370,7 @@ def node.Environment.RunAndClearNativeImmediates (outside : Outside) (through : 
   let t23 : Ptr ← node.Environment.immediate_info this -- :1712
   let t24 : UInt32 ← node.ImmediateInfo.ref_count t23
   if (t24 == (cast UInt32 (0 : Int32))) then
-    node.Environment.ToggleImmediateRef outside this false -- :1713
+    node.Environment.ToggleImmediateRef this false -- :1713
   let threadsafe_immediates : Ptr ← alloc size_of_node_CallbackQueue -- :1722
   node.CallbackQueue.CallbackQueue_25 through threadsafe_immediates
   let t25 : UInt64 ← node.CallbackQueue.size (this +ₚ at_node_Environment_native_immediates_threadsafe) -- :1723
@@ -395,14 +408,14 @@ def node.Environment.CleanupHandles (outside : Outside) (through : Through) (thi
   let end1' : Ptr ← alloc size_of_node_ListHead_Iterator
   node.ListHead.end__4 end1' range1'
   node.Environment.CleanupHandles.loop_1509 through begin1' end1' -- :1509
-  let t10 : Int32 ← load Int32 (Ptr.to 7315 0) -- :1512
+  let t10 : Int32 ← load Int32 (Ptr.to 7613 0) -- :1512
   let t11 : Int32 ← add t10 (1 : Int32)
   let t12 : Int32 := t11
-  store (Ptr.to 7315 0) t12
+  store (Ptr.to 7613 0) t12
   let done : Ptr ← alloc size_of_node_OnScopeLeaveImpl_19 -- :1513
   let t13 : Ptr ← alloc size_of_node_Environment_CleanupHandles
   node.OnScopeLeave_19 done t13
-  node.Environment.CleanupHandles.loop_1514 outside this -- :1514
+  node.Environment.CleanupHandles.loop_1514 outside through this -- :1514
   node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_19 done
   outside.v8.v8_Isolate_DisallowJavascriptExecutionScope_end_DisallowJavascriptExecutionScope disallow_js
 
@@ -438,47 +451,6 @@ def node.Environment.RunCleanup.loop_1580 (outside : Outside) (through : Through
     node.CleanupQueue.Drain through (this +ₚ at_node_Environment_cleanup_queue) -- :1586
     node.Environment.CleanupHandles outside through this -- :1587
   return ()
-
-/-- `node::Environment::RunCleanup`, src/env.cc:1567 -/
-def node.Environment.RunCleanup (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let t1 : Bool := true -- :1568
-  store (this +ₚ at_node_Environment_started_cleanup) t1
-  let t2 : Bool ← load Bool (Ptr.to 7405 0) -- :1569
-  if !t2 then
-    std.atomic_long.atomic_241 (Ptr.to 7404 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 7405 0) true
-  let mut trace_event_unique_category_group_enabled1569 : Ptr := (default : Ptr)
-  let t3 : UInt32 ← std.memory_order_seq_cst_24
-  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 7404 0) t3
-  let t5 : Ptr := (pointerOf (cast UInt64 t4))
-  trace_event_unique_category_group_enabled1569 := t5
-  if (!(trace_event_unique_category_group_enabled1569 != Ptr.null)) then
-    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 659 0)
-    let t7 : Ptr := t6
-    trace_event_unique_category_group_enabled1569 := t7
-    let t8 : UInt64 ← numberOf trace_event_unique_category_group_enabled1569
-    let t9 : UInt32 ← std.memory_order_seq_cst_24
-    std.atomic_base_long_0.store__57 (Ptr.to 7404 0) (cast Int64 t8) t9
-  let trace_event_unique_tracer1569 : Ptr ← alloc size_of_node_tracing_ScopedTracer
-  tracing.ScopedTracer.ScopedTracer_662 trace_event_unique_tracer1569
-  let t10 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1569
-  if (isTrue ((cast Int32 t10) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let t11 : UInt64 ← node.tracing.kNoId_20
-    let t12 : UInt64 ← node.tracing.kNoId_20
-    let t13 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled1569 (Ptr.to 7406 0) Ptr.null t11 t12 (cast UInt32 (0 : Int32))
-    let mut h : UInt64 := t13
-    tracing.ScopedTracer.Initialize trace_event_unique_tracer1569 trace_event_unique_category_group_enabled1569 (Ptr.to 7406 0) h
-  node.Environment.ClosePerEnvHandles outside this -- :1570
-  node.Environment.CleanupHandles outside through this -- :1573
-  node.Environment.RunCleanup.loop_1575 through this -- :1575
-  node.Environment.RunCleanup.loop_1580 outside through this -- :1580
-  let range1 : Ptr := (this +ₚ at_node_Environment_unmanaged_fds) -- :1590
-  let begin1 : Ptr ← alloc size_of_std_hash_const_iterator_5
-  std.unordered_set.begin_754 begin1 range1
-  let end1 : Ptr ← alloc size_of_std_hash_const_iterator_5
-  std.unordered_set.end__755 end1 range1
-  node.Environment.RunCleanup.loop_1590 outside begin1 end1 -- :1590
-  tracing.ScopedTracer.end_ScopedTracer through trace_event_unique_tracer1569
 
 /-- `node::AsyncHooks::Deserialize`, src/env.cc:2041 -/
 def node.AsyncHooks.Deserialize (outside : Outside) (this : Ptr) (context : Ptr) : M Unit := do
@@ -577,7 +549,7 @@ def node.Environment.DeserializeProperties (outside : Outside) (through : Throug
     let t2 : Ptr ← outside.c.place_of_stderr -- :2269
     let t3 : Ptr ← load Ptr t2
     let t4 : Ptr ← alloc 0
-    let t5 : Int32 ← outside.c.fprintf t3 (Ptr.to 7357 0) t4
+    let t5 : Int32 ← outside.c.fprintf t3 (Ptr.to 7655 0) t4
     let t6 : Ptr ← outside.cpp.place_of_cerr -- :2270
     let t7 : Ptr ← node.operatorLessLess_6 t6 info'
     let t8 : Ptr ← std.operatorLessLess_2 t7 (Ptr.to 280 0)
@@ -620,22 +592,22 @@ def node.Environment.Environment_974.part_1115 (through : Through) (this : Ptr) 
   let t108 : Ptr ← alloc size_of_std_span_2
   std.span.span_474 t108 exec_args
   tracing.EnvironmentArgs.EnvironmentArgs_35 traced_value t107 t108
-  let t109 : Bool ← load Bool (Ptr.to 7462 0) -- :1117
+  let t109 : Bool ← load Bool (Ptr.to 7760 0) -- :1117
   if !t109 then
-    std.atomic_long.atomic_241 (Ptr.to 7461 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 7462 0) true
+    std.atomic_long.atomic_241 (Ptr.to 7759 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 7760 0) true
   let mut trace_event_unique_category_group_enabled1121 : Ptr := (default : Ptr)
   let t110 : UInt32 ← std.memory_order_seq_cst_24
-  let t111 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 7461 0) t110
+  let t111 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 7759 0) t110
   let t112 : Ptr := (pointerOf (cast UInt64 t111))
   trace_event_unique_category_group_enabled1121 := t112
   if (!(trace_event_unique_category_group_enabled1121 != Ptr.null)) then
-    let t113 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 659 0)
+    let t113 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 963 0)
     let t114 : Ptr := t113
     trace_event_unique_category_group_enabled1121 := t114
     let t115 : UInt64 ← numberOf trace_event_unique_category_group_enabled1121
     let t116 : UInt32 ← std.memory_order_seq_cst_24
-    std.atomic_base_long_0.store__57 (Ptr.to 7461 0) (cast Int64 t115) t116
+    std.atomic_base_long_0.store__57 (Ptr.to 7759 0) (cast Int64 t115) t116
   let t117 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1121
   if (isTrue ((cast Int32 t117) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -649,7 +621,7 @@ def node.Environment.Environment_974.part_1115 (through : Through) (this : Ptr) 
     let t122 : UInt32 ← load UInt32 trace_event_flags
     let t123 : Ptr ← alloc size_of_std_unique_ptr_31
     node.tracing.CastTracedValue_2 through t123 traced_value
-    let t124 : UInt64 ← node.tracing.AddTraceEvent_2 through (98 : Int8) trace_event_unique_category_group_enabled1121 (Ptr.to 7453 0) t119 t120 t121 t122 (Ptr.to 7463 0) t123
+    let t124 : UInt64 ← node.tracing.AddTraceEvent_2 through (98 : Int8) trace_event_unique_category_group_enabled1121 (Ptr.to 7751 0) t119 t120 t121 t122 (Ptr.to 7761 0) t123
     std.unique_ptr.end_unique_ptr_42 through t123
   return ()
 
@@ -686,7 +658,7 @@ def node.Environment.Environment_974.from_1089 (outside : Outside) (through : Th
   std.make_unique_82 outside through t101 at_isolate (this +ₚ at_node_Environment_time_origin) (this +ₚ at_node_Environment_time_origin_timestamp) t102
   let t104 : Ptr ← std.unique_ptr.operatorIs_239_20 outside (this +ₚ at_node_Environment_performance_state) t101
   std.unique_ptr.end_unique_ptr_103 outside t101
-  let t105 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 659 0) -- :1114
+  let t105 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 963 0) -- :1114
   let t106 : UInt8 ← load UInt8 t105
   if ((cast Int32 t106) != (0 : Int32)) then
     node.Environment.Environment_974.part_1115 through this args exec_args -- :1115
@@ -734,7 +706,7 @@ def node.Environment.Environment_974.from_1036 (outside : Outside) (through : Th
   let t71 : Ptr ← std.shared_ptr_Data.operatorIs_572 through (this +ₚ at_node_Environment_inspector_host_port) t68
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t68
   let t72 : Ptr ← alloc size_of_std_shared_ptr_KVStore -- :1067
-  let t73 : Ptr ← (pure (Ptr.to 12276 0))
+  let t73 : Ptr ← (pure (Ptr.to 12509 0))
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 t72 t73
   node.Environment.set_env_vars through this t72
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t72
@@ -744,58 +716,6 @@ def node.Environment.Environment_974.from_1036 (outside : Outside) (through : Th
     node.Environment.Environment_974.part_1080 through this -- :1080
   let from_1089 : Unit ← node.Environment.Environment_974.from_1089 outside through this args exec_args at_isolate env_info' handle_scope -- :1089
   return from_1089
-
-/-- `node::Environment::HeapProfileNearHeapLimitCallback`, src/env.cc:2531 :2578 -/
-def node.Environment.HeapProfileNearHeapLimitCallback.from_2578 (outside : Outside) (through : Through) (env : Ptr) (new_limit : UInt64) (reset_in_callback : Ptr) (restore_initial_limit : Ptr) (uninstall_callback : Ptr) (dir : Ptr) (name : Ptr) (filename : Ptr) (profile : Ptr) : M UInt64 := do
-  let buffer : Ptr ← alloc size_of_uv_buf_t -- :2578
-  let t22 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 profile
-  let t23 : UInt64 ← std.basic_string_char_char_traits_allocator.size profile
-  outside.uv.uv_buf_init buffer t22 (cast UInt32 t23)
-  let t24 : Ptr ← std.basic_string_char_char_traits_allocator.c_str filename -- :2579
-  let t25 : Ptr ← alloc size_of_uv_buf_t
-  uv_buf_t.uv_buf_t_117 t25 buffer
-  let t26 : Int32 ← node.WriteFileSync_2 outside t24 t25
-  let mut err : Int32 := t26
-  if (err != (0 : Int32)) then -- :2580
-    let t27 : Ptr ← outside.c.place_of_stderr -- :2581
-    let t28 : Ptr ← load Ptr t27
-    let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 7333 0)
-    let t30 : Ptr ← alloc 8
-    let t31 : Ptr ← outside.uv.uv_strerror err
-    store t30 t31
-    node.FPrintF outside through t28 t29 filename t30
-    Environment.HeapProfileNearHeapLimitCallback.operatorCall outside uninstall_callback -- :2585
-    let t32 : UInt64 := new_limit -- :2586
-    std.basic_string_char_char_traits_allocator.end_basic_string profile
-    std.basic_string_char_char_traits_allocator.end_basic_string filename
-    node.DiagnosticFilename.end_DiagnosticFilename name
-    std.basic_string_char_char_traits_allocator.end_basic_string dir
-    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_17 outside restore_initial_limit
-    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_18 reset_in_callback
-    return t32
-  let t33 : UInt32 ← load UInt32 (env +ₚ at_node_Environment_heap_limit_profile_taken) -- :2589
-  let t34 : UInt32 := (t33 + (cast UInt32 (1 : Int32)))
-  store (env +ₚ at_node_Environment_heap_limit_profile_taken) t34
-  let t35 : Ptr ← outside.c.place_of_stderr -- :2590
-  let t36 : Ptr ← load Ptr t35
-  let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 7334 0)
-  node.FPrintF_30 outside through t36 t37 filename
-  node.Debug_26 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7335 0) (env +ₚ at_node_Environment_heap_limit_profile_taken) (env +ₚ at_node_Environment_heap_profile_near_heap_limit) -- :2592
-  let t38 : UInt32 ← load UInt32 (env +ₚ at_node_Environment_heap_limit_profile_taken) -- :2598
-  let t39 : UInt32 ← load UInt32 (env +ₚ at_node_Environment_heap_profile_near_heap_limit)
-  if (t38 == t39) then
-    node.Debug_28 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7336 0) -- :2599
-    Environment.HeapProfileNearHeapLimitCallback.operatorCall outside uninstall_callback -- :2602
-  let t40 : UInt64 := new_limit -- :2606
-  std.basic_string_char_char_traits_allocator.end_basic_string profile
-  std.basic_string_char_char_traits_allocator.end_basic_string filename
-  node.DiagnosticFilename.end_DiagnosticFilename name
-  std.basic_string_char_char_traits_allocator.end_basic_string dir
-  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_17 outside restore_initial_limit
-  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_18 reset_in_callback
-  return t40
 
 /-- `node::Environment::EnqueueDeserializeRequest`, src/env.cc:2242 -/
 def node.Environment.EnqueueDeserializeRequest (outside : Outside) (this : Ptr) (cb : Ptr) (holder : Ptr) (index : Int32) (info : Ptr) : M Unit := do
@@ -818,31 +738,31 @@ def node.Environment.CheckImmediate (outside : Outside) (through : Through) (han
   let mut handle'2 : Ptr := handle'
   let t1 : Ptr ← node.Environment.from_immediate_check_handle handle'2 -- :1842
   let mut env : Ptr := t1
-  let t2 : Bool ← load Bool (Ptr.to 7384 0) -- :1843
+  let t2 : Bool ← load Bool (Ptr.to 7682 0) -- :1843
   if !t2 then
-    std.atomic_long.atomic_241 (Ptr.to 7383 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 7384 0) true
+    std.atomic_long.atomic_241 (Ptr.to 7681 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 7682 0) true
   let mut trace_event_unique_category_group_enabled1843 : Ptr := (default : Ptr)
   let t3 : UInt32 ← std.memory_order_seq_cst_24
-  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 7383 0) t3
+  let t4 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 7681 0) t3
   let t5 : Ptr := (pointerOf (cast UInt64 t4))
   trace_event_unique_category_group_enabled1843 := t5
   if (!(trace_event_unique_category_group_enabled1843 != Ptr.null)) then
-    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 659 0)
+    let t6 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 963 0)
     let t7 : Ptr := t6
     trace_event_unique_category_group_enabled1843 := t7
     let t8 : UInt64 ← numberOf trace_event_unique_category_group_enabled1843
     let t9 : UInt32 ← std.memory_order_seq_cst_24
-    std.atomic_base_long_0.store__57 (Ptr.to 7383 0) (cast Int64 t8) t9
+    std.atomic_base_long_0.store__57 (Ptr.to 7681 0) (cast Int64 t8) t9
   let trace_event_unique_tracer1843 : Ptr ← alloc size_of_node_tracing_ScopedTracer
   tracing.ScopedTracer.ScopedTracer_662 trace_event_unique_tracer1843
   let t10 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1843
   if (isTrue ((cast Int32 t10) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t11 : UInt64 ← node.tracing.kNoId_20
     let t12 : UInt64 ← node.tracing.kNoId_20
-    let t13 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled1843 (Ptr.to 7385 0) Ptr.null t11 t12 (cast UInt32 (0 : Int32))
+    let t13 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled1843 (Ptr.to 7683 0) Ptr.null t11 t12 (cast UInt32 (0 : Int32))
     let mut h : UInt64 := t13
-    tracing.ScopedTracer.Initialize trace_event_unique_tracer1843 trace_event_unique_category_group_enabled1843 (Ptr.to 7385 0) h
+    tracing.ScopedTracer.Initialize trace_event_unique_tracer1843 trace_event_unique_category_group_enabled1843 (Ptr.to 7683 0) h
   let t14 : Ptr ← node.Environment.immediate_info env -- :1845
   let t15 : UInt32 ← node.ImmediateInfo.count t14
   let mut t17 : Bool := (t15 == (cast UInt32 (0 : Int32)))
@@ -877,7 +797,7 @@ def node.Environment.CheckImmediate (outside : Outside) (through : Through) (han
   let t37 : Ptr ← node.Environment.immediate_info env -- :1865
   let t38 : UInt32 ← node.ImmediateInfo.ref_count t37
   if (t38 == (cast UInt32 (0 : Int32))) then
-    node.Environment.ToggleImmediateRef outside env false -- :1866
+    node.Environment.ToggleImmediateRef env false -- :1866
   Context.Scope.end_Scope outside context_scope
   outside.v8.v8_HandleScope_end_HandleScope scope
   tracing.ScopedTracer.end_ScopedTracer through trace_event_unique_tracer1843
@@ -926,85 +846,85 @@ def node.IsolateData.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr)
   let mut tracker' : Ptr := tracker
   let t1 : Ptr ← alloc size_of_v8_Local_Symbol -- :691
   node.IsolateData.fs_use_promises_symbol t1 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 486 0) t1 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 790 0) t1 Ptr.null
   let t2 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.async_id_symbol t2 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 487 0) t2 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 791 0) t2 Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.ffi_sb_shared_buffer_symbol t3 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 488 0) t3 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 792 0) t3 Ptr.null
   let t4 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.ffi_sb_invoke_slow_symbol t4 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 489 0) t4 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 793 0) t4 Ptr.null
   let t5 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.ffi_sb_arguments_symbol t5 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 490 0) t5 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 794 0) t5 Ptr.null
   let t6 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.ffi_sb_return_symbol t6 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 491 0) t6 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 795 0) t6 Ptr.null
   let t7 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.constructor_key_symbol t7 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 492 0) t7 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 796 0) t7 Ptr.null
   let t8 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.handle_onclose_symbol t8 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 493 0) t8 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 797 0) t8 Ptr.null
   let t9 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.no_message_symbol t9 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 494 0) t9 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 798 0) t9 Ptr.null
   let t10 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.messaging_deserialize_symbol t10 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 495 0) t10 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 799 0) t10 Ptr.null
   let t11 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.imported_cjs_symbol t11 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 496 0) t11 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 800 0) t11 Ptr.null
   let t12 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.messaging_transfer_symbol t12 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 497 0) t12 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 801 0) t12 Ptr.null
   let t13 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.messaging_clone_symbol t13 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 498 0) t13 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 802 0) t13 Ptr.null
   let t14 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.messaging_transfer_list_symbol t14 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 499 0) t14 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 803 0) t14 Ptr.null
   let t15 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.oninit_symbol t15 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 500 0) t15 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 804 0) t15 Ptr.null
   let t16 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.owner_symbol t16 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 501 0) t16 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 805 0) t16 Ptr.null
   let t17 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.onpskexchange_symbol t17 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 502 0) t17 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 806 0) t17 Ptr.null
   let t18 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.resource_symbol t18 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 503 0) t18 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 807 0) t18 Ptr.null
   let t19 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.trigger_async_id_symbol t19 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 504 0) t19 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 808 0) t19 Ptr.null
   let t20 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.builtin_source_text_module_hdo t20 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 505 0) t20 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 809 0) t20 Ptr.null
   let t21 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.embedder_module_hdo t21 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 506 0) t21 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 810 0) t21 Ptr.null
   let t22 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.source_text_module_default_hdo t22 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 507 0) t22 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 811 0) t22 Ptr.null
   let t23 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_context_no_contextify t23 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 508 0) t23 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 812 0) t23 Ptr.null
   let t24 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_dynamic_import_default_internal t24 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 509 0) t24 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 813 0) t24 Ptr.null
   let t25 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_dynamic_import_main_context_default t25 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 510 0) t25 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 814 0) t25 Ptr.null
   let t26 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_dynamic_import_missing_flag t26 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 511 0) t26 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 815 0) t26 Ptr.null
   let t27 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_dynamic_import_no_callback t27 this
-  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 512 0) t27 Ptr.null
+  node.MemoryTracker.TrackField_252_9 through tracker' (Ptr.to 816 0) t27 Ptr.null
   let from_693 : Unit ← node.IsolateData.MemoryInfo.from_693 through this tracker' -- :693
   return from_693
 
@@ -1036,7 +956,7 @@ def node.IsolateData.DeserializeProperties.from_0_89 (outside : Outside) (throug
       let t7123 : Ptr ← outside.c.place_of_stderr
       let t7124 : Ptr ← load Ptr t7123
       let t7125 : Ptr ← alloc 0
-      let t7126 : Int32 ← outside.c.fprintf t7124 (Ptr.to 8685 0) t7125
+      let t7126 : Int32 ← outside.c.fprintf t7124 (Ptr.to 8979 0) t7125
     let t7127 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t7127 field'536
     node.IsolateData.set_icu_binding_template outside through this t7127
@@ -1078,7 +998,7 @@ def node.IsolateData.DeserializeProperties.from_0_88 (outside : Outside) (throug
       let t7051 : Ptr ← outside.c.place_of_stderr
       let t7052 : Ptr ← load Ptr t7051
       let t7053 : Ptr ← alloc 0
-      let t7054 : Int32 ← outside.c.fprintf t7052 (Ptr.to 8681 0) t7053
+      let t7054 : Int32 ← outside.c.fprintf t7052 (Ptr.to 8975 0) t7053
     let t7055 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t7055 field'532
     node.IsolateData.set_process_methods_binding_template outside through this t7055
@@ -1109,7 +1029,7 @@ def node.IsolateData.DeserializeProperties.from_0_88 (outside : Outside) (throug
       let t7069 : Ptr ← outside.c.place_of_stderr
       let t7070 : Ptr ← load Ptr t7069
       let t7071 : Ptr ← alloc 0
-      let t7072 : Int32 ← outside.c.fprintf t7070 (Ptr.to 8682 0) t7071
+      let t7072 : Int32 ← outside.c.fprintf t7070 (Ptr.to 8976 0) t7071
     let t7073 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t7073 field'533
     node.IsolateData.set_timers_binding_template outside through this t7073
@@ -1140,7 +1060,7 @@ def node.IsolateData.DeserializeProperties.from_0_88 (outside : Outside) (throug
       let t7087 : Ptr ← outside.c.place_of_stderr
       let t7088 : Ptr ← load Ptr t7087
       let t7089 : Ptr ← alloc 0
-      let t7090 : Int32 ← outside.c.fprintf t7088 (Ptr.to 8683 0) t7089
+      let t7090 : Int32 ← outside.c.fprintf t7088 (Ptr.to 8977 0) t7089
     let t7091 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t7091 field'534
     node.IsolateData.set_url_binding_template outside through this t7091
@@ -1171,7 +1091,7 @@ def node.IsolateData.DeserializeProperties.from_0_88 (outside : Outside) (throug
       let t7105 : Ptr ← outside.c.place_of_stderr
       let t7106 : Ptr ← load Ptr t7105
       let t7107 : Ptr ← alloc 0
-      let t7108 : Int32 ← outside.c.fprintf t7106 (Ptr.to 8684 0) t7107
+      let t7108 : Int32 ← outside.c.fprintf t7106 (Ptr.to 8978 0) t7107
     let t7109 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t7109 field'535
     node.IsolateData.set_worker_binding_template outside through this t7109
@@ -1181,38 +1101,135 @@ def node.IsolateData.DeserializeProperties.from_0_88 (outside : Outside) (throug
   let from_0_89 : Unit ← node.IsolateData.DeserializeProperties.from_0_89 outside through this i isolate_scope handle_scope values id' -- :0
   return from_0_89
 
-/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :473 -/
-def node.IsolateData.DeserializeProperties.loop_473 (outside : Outside) (this : Ptr) (info' : Ptr) (i₀ : UInt64) (j₀ : UInt64) : M (UInt64 × UInt64) := do
+/-- `node::IsolateData::DeserializeProperties`, src/env.cc:423 :0 -/
+def node.IsolateData.DeserializeProperties.from_0_87 (outside : Outside) (through : Through) (this : Ptr) (i₀ : UInt64) (isolate_scope : Ptr) (handle_scope : Ptr) (values : Ptr) (id'₀ : UInt32) : M Unit := do
   let mut i : UInt64 := i₀
-  let mut j : UInt64 := j₀
-  for _ in Rounds.mk do -- :473
-    if !(decide (j < (cast UInt64 node.AsyncWrap.PROVIDERS_LENGTH))) then
-      break
-    let maybe_field'424 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :474
-    let t5100 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t5101 : UInt64 := i
-    let t5102 : UInt64 := (t5101 + (1 : UInt64))
-    i := t5102
-    let t5103 : Ptr ← std.vector_unsigned_long_allocator.operatorAt_406 (info' +ₚ at_node_IsolateDataSerializeInfo_primitive_values) t5101
-    let t5104 : UInt64 ← load UInt64 t5103
-    v8.Isolate.GetDataFromSnapshotOnce_1914_4 outside maybe_field'424 t5100 t5104
-    let field'424 : Ptr ← alloc size_of_v8_Local_String -- :476
-    v8.Local_String.Local_371 field'424
-    let t5105 : Bool ← v8.MaybeLocal_String.ToLocal_2 maybe_field'424 field'424 -- :477
-    if (!t5105) then
-      let t5106 : Ptr ← outside.c.place_of_stderr -- :478
-      let t5107 : Ptr ← load Ptr t5106
-      let t5108 : Ptr ← alloc 8
-      store t5108 j
-      let t5109 : Int32 ← outside.c.fprintf t5107 (Ptr.to 8573 0) t5108
-    let t5110 : Ptr ← std.array_Eternal_69.operatorAt_268 (this +ₚ at_node_IsolateData_async_wrap_providers) j -- :480
-    let t5111 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
-    let t5112 : Ptr ← alloc size_of_v8_Local_String
-    v8.Local_String.Local_360 t5112 field'424
-    v8.Eternal_String.Set outside t5110 t5111 t5112
-    let t5113 : UInt64 := j
-    let t5114 : UInt64 := (t5113 + (1 : UInt64))
-    j := t5114
-  return (i, j)
+  let mut id' : UInt32 := id'₀
+  let t6968 : UInt32 := id'
+  let t6969 : UInt32 := (t6968 + (1 : UInt32))
+  id' := t6969
+  let t6970 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t6973 : Bool := (decide (t6970 > i))
+  if t6973 then
+    let t6971 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t6972 : UInt32 ← load UInt32 (t6971 +ₚ at_node_PropInfo_id)
+    t6973 := (id' == t6972)
+  let t6974 : Bool := t6973
+  if t6974 then
+    let t6975 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'103 : Ptr := t6975
+    let maybe_field'528 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t6976 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t6977 : UInt64 ← load UInt64 (d'103 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'528 t6976 t6977
+    let field'528 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'528
+    let t6978 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'528 field'528
+    if (!t6978) then
+      let t6979 : Ptr ← outside.c.place_of_stderr
+      let t6980 : Ptr ← load Ptr t6979
+      let t6981 : Ptr ← alloc 0
+      let t6982 : Int32 ← outside.c.fprintf t6980 (Ptr.to 8971 0) t6981
+    let t6983 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t6983 field'528
+    node.IsolateData.set_mksnapshot_binding_template outside through this t6983
+    let t6984 : UInt64 := i
+    let t6985 : UInt64 := (t6984 + (1 : UInt64))
+    i := t6985
+  let t6986 : UInt32 := id'
+  let t6987 : UInt32 := (t6986 + (1 : UInt32))
+  id' := t6987
+  let t6988 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t6991 : Bool := (decide (t6988 > i))
+  if t6991 then
+    let t6989 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t6990 : UInt32 ← load UInt32 (t6989 +ₚ at_node_PropInfo_id)
+    t6991 := (id' == t6990)
+  let t6992 : Bool := t6991
+  if t6992 then
+    let t6993 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'104 : Ptr := t6993
+    let maybe_field'529 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t6994 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t6995 : UInt64 ← load UInt64 (d'104 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'529 t6994 t6995
+    let field'529 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'529
+    let t6996 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'529 field'529
+    if (!t6996) then
+      let t6997 : Ptr ← outside.c.place_of_stderr
+      let t6998 : Ptr ← load Ptr t6997
+      let t6999 : Ptr ← alloc 0
+      let t7000 : Int32 ← outside.c.fprintf t6998 (Ptr.to 8972 0) t6999
+    let t7001 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t7001 field'529
+    node.IsolateData.set_modules_binding_template outside through this t7001
+    let t7002 : UInt64 := i
+    let t7003 : UInt64 := (t7002 + (1 : UInt64))
+    i := t7003
+  let t7004 : UInt32 := id'
+  let t7005 : UInt32 := (t7004 + (1 : UInt32))
+  id' := t7005
+  let t7006 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t7009 : Bool := (decide (t7006 > i))
+  if t7009 then
+    let t7007 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t7008 : UInt32 ← load UInt32 (t7007 +ₚ at_node_PropInfo_id)
+    t7009 := (id' == t7008)
+  let t7010 : Bool := t7009
+  if t7010 then
+    let t7011 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'105 : Ptr := t7011
+    let maybe_field'530 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t7012 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t7013 : UInt64 ← load UInt64 (d'105 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'530 t7012 t7013
+    let field'530 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'530
+    let t7014 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'530 field'530
+    if (!t7014) then
+      let t7015 : Ptr ← outside.c.place_of_stderr
+      let t7016 : Ptr ← load Ptr t7015
+      let t7017 : Ptr ← alloc 0
+      let t7018 : Int32 ← outside.c.fprintf t7016 (Ptr.to 8973 0) t7017
+    let t7019 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t7019 field'530
+    node.IsolateData.set_module_wrap_binding_template outside through this t7019
+    let t7020 : UInt64 := i
+    let t7021 : UInt64 := (t7020 + (1 : UInt64))
+    i := t7021
+  let t7022 : UInt32 := id'
+  let t7023 : UInt32 := (t7022 + (1 : UInt32))
+  id' := t7023
+  let t7024 : UInt64 ← std.vector_PropInfo_allocator.size values
+  let mut t7027 : Bool := (decide (t7024 > i))
+  if t7027 then
+    let t7025 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let t7026 : UInt32 ← load UInt32 (t7025 +ₚ at_node_PropInfo_id)
+    t7027 := (id' == t7026)
+  let t7028 : Bool := t7027
+  if t7028 then
+    let t7029 : Ptr ← std.vector_PropInfo_allocator.operatorAt_406 values i
+    let d'106 : Ptr := t7029
+    let maybe_field'531 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+    let t7030 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
+    let t7031 : UInt64 ← load UInt64 (d'106 +ₚ at_node_PropInfo_index)
+    v8.Isolate.GetDataFromSnapshotOnce_1914 outside maybe_field'531 t7030 t7031
+    let field'531 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_371 field'531
+    let t7032 : Bool ← v8.MaybeLocal_ObjectTemplate.ToLocal maybe_field'531 field'531
+    if (!t7032) then
+      let t7033 : Ptr ← outside.c.place_of_stderr
+      let t7034 : Ptr ← load Ptr t7033
+      let t7035 : Ptr ← alloc 0
+      let t7036 : Int32 ← outside.c.fprintf t7034 (Ptr.to 8974 0) t7035
+    let t7037 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    v8.Local_ObjectTemplate.Local_360 t7037 field'531
+    node.IsolateData.set_performance_binding_template outside through this t7037
+    let t7038 : UInt64 := i
+    let t7039 : UInt64 := (t7038 + (1 : UInt64))
+    i := t7039
+  let from_0_88 : Unit ← node.IsolateData.DeserializeProperties.from_0_88 outside through this i isolate_scope handle_scope values id' -- :0
+  return from_0_88
 
 end NodeProgram.Gen

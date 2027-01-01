@@ -19,10 +19,10 @@ open Node.Cpp
 /-- `node::HandleWrap::RegisterExternalReferences`, src/handle_wrap.cc:180 -/
 def node.HandleWrap.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 643) -- :182
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 644) -- :183
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 645) -- :184
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 646) -- :185
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 682) -- :182
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 683) -- :183
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 684) -- :184
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 685) -- :185
 
 /-- `_register_external_reference_handle_wrap`, src/handle_wrap.cc:190 -/
 def register_external_reference_handle_wrap (registry : Ptr) : M Unit := do

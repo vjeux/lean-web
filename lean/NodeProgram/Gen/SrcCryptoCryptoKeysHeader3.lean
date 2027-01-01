@@ -15,7 +15,7 @@ open Node.Cpp
 /-- `node::crypto::KeyObjectData::Data::Data`, src/crypto/crypto_keys.h:120 -/
 def KeyObjectData.Data.Data_120 (through : Through) (this : Ptr) (symmetric_key : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2569)
+  store this (Ptr.code 2607)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_KeyObjectData_Data_symmetric_key) symmetric_key
   ncrypto.EVPKeyPointer.EVPKeyPointer_1342 through (this +ₚ at_KeyObjectData_Data_asymmetric_key)
 

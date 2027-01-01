@@ -51,7 +51,7 @@ def internal.RootVisitor.Trace_493 (outside : Outside) (through : Through) (this
   internal.TraceTraitBase_CppgcMixin.GetTraceDescriptor outside t2 object
   let t3 : Ptr ← alloc size_of_v8_SourceLocation
   internal.IgnoreLocationPolicy.Location t3 p
-  through.virtual_ZN5cppgc8internal11RootVisitor13VisitWeakRootEPKvNS_15TraceDescriptorEPFvRKNS_14LivenessBrokerES3_ES3_N2v814SourceLocationE this object t2 (Ptr.code 906) p t3
+  through.virtual_ZN5cppgc8internal11RootVisitor13VisitWeakRootEPKvNS_15TraceDescriptorEPFvRKNS_14LivenessBrokerES3_ES3_N2v814SourceLocationE this object t2 (Ptr.code 945) p t3
 
 /-- `cppgc::internal::RootVisitor::VisitWeakRoot`, deps/v8/include/cppgc/visitor.h:507 -/
 def internal.RootVisitor.VisitWeakRoot (this : Ptr) (self : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (weak_root : Ptr) (unnamed'4 : Ptr) : M Unit := do

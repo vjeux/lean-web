@@ -54,7 +54,7 @@ def node.MemoryRetainerNode.MemoryRetainerNode_26 (outside : Outside) (through :
   let mut tracker' : Ptr := tracker
   let mut retainer' : Ptr := retainer
   EmbedderGraph.Node.Node_886 this
-  store this (Ptr.code 2438)
+  store this (Ptr.code 2476)
   store (this +ₚ at_node_MemoryRetainerNode_retainer) retainer'
   store (this +ₚ at_node_MemoryRetainerNode_wrapper_node) Ptr.null
   store (this +ₚ at_node_MemoryRetainerNode_is_root_node) false
@@ -62,13 +62,13 @@ def node.MemoryRetainerNode.MemoryRetainerNode_26 (outside : Outside) (through :
   store (this +ₚ at_node_MemoryRetainerNode_detachedness) Node.Detachedness.kUnknown
   let t1 : Ptr ← load Ptr (this +ₚ at_node_MemoryRetainerNode_retainer) -- :29
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 1502 0)
+    let t2 : Bool ← load Bool (Ptr.to 1806 0)
     if !t2 then
-      store ((Ptr.to 1499 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1500 0)
-      store ((Ptr.to 1499 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1501 0)
-      store ((Ptr.to 1499 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1503 0)
-      store (Ptr.to 1502 0) true
-    node.Assert outside through (Ptr.to 1499 0)
+      store ((Ptr.to 1803 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1804 0)
+      store ((Ptr.to 1803 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1805 0)
+      store ((Ptr.to 1803 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1807 0)
+      store (Ptr.to 1806 0) true
+    node.Assert outside through (Ptr.to 1803 0)
     stop (.check "line 29")
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :30
   let t3 : Ptr ← node.MemoryTracker.isolate tracker'
@@ -131,9 +131,9 @@ def node.MemoryTracker.AddNode_391 (outside : Outside) (through : Through) (this
   let t14 : Ptr ← node.MemoryRetainerNode.JSWrapperNode n -- :403
   if (t14 != Ptr.null) then
     let t15 : Ptr ← node.MemoryRetainerNode.JSWrapperNode n -- :404
-    node.MemoryTracker.AddEdge through this n t15 (Ptr.to 1487 0)
+    node.MemoryTracker.AddEdge through this n t15 (Ptr.to 1791 0)
     let t16 : Ptr ← node.MemoryRetainerNode.JSWrapperNode n -- :405
-    node.MemoryTracker.AddEdge through this t16 n (Ptr.to 1488 0)
+    node.MemoryTracker.AddEdge through this t16 n (Ptr.to 1792 0)
   return n -- :408
 
 /-- `node::MemoryTracker::PushNode`, src/memory_tracker-inl.h:429 -/
@@ -176,30 +176,30 @@ def node.MemoryTracker.Track_314 (outside : Outside) (through : Through) (this :
   through.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE t10 this
   let t11 : Ptr ← node.MemoryTracker.CurrentNode through this -- :326
   if (!(t11 == n)) then
-    let t12 : Bool ← load Bool (Ptr.to 1492 0)
+    let t12 : Bool ← load Bool (Ptr.to 1796 0)
     if !t12 then
-      store ((Ptr.to 1489 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1490 0)
-      store ((Ptr.to 1489 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1491 0)
-      store ((Ptr.to 1489 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1493 0)
-      store (Ptr.to 1492 0) true
-    node.Assert outside through (Ptr.to 1489 0)
+      store ((Ptr.to 1793 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1794 0)
+      store ((Ptr.to 1793 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1795 0)
+      store ((Ptr.to 1793 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1797 0)
+      store (Ptr.to 1796 0) true
+    node.Assert outside through (Ptr.to 1793 0)
     stop (.check "line 326")
   let t13 : UInt64 ← load UInt64 (n +ₚ at_node_MemoryRetainerNode_size) -- :327
   if (!(t13 != (cast UInt64 (0 : Int32)))) then
-    let t14 : Bool ← load Bool (Ptr.to 1497 0)
+    let t14 : Bool ← load Bool (Ptr.to 1801 0)
     if !t14 then
-      store ((Ptr.to 1494 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1495 0)
-      store ((Ptr.to 1494 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1496 0)
-      store ((Ptr.to 1494 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1493 0)
-      store (Ptr.to 1497 0) true
-    node.Assert outside through (Ptr.to 1494 0)
+      store ((Ptr.to 1798 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1799 0)
+      store ((Ptr.to 1798 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1800 0)
+      store ((Ptr.to 1798 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1797 0)
+      store (Ptr.to 1801 0) true
+    node.Assert outside through (Ptr.to 1798 0)
     stop (.check "line 327")
   node.MemoryTracker.PopNode this -- :328
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
 
 /-- `node::MemoryRetainerNode::~MemoryRetainerNode`, src/memory_tracker-inl.h:24 -/
 def node.MemoryRetainerNode.end_MemoryRetainerNode (this : Ptr) : M Unit := do
-  store this (Ptr.code 2438)
+  store this (Ptr.code 2476)
   EmbedderGraph.Node.end_Node this -- :24
 
 /-- `node::MemoryTracker::TrackField`, src/memory_tracker-inl.h:128 -/
@@ -248,7 +248,7 @@ def node.MemoryRetainerNode.MemoryRetainerNode_56 (this : Ptr) (tracker : Ptr) (
   let mut size'2 : UInt64 := size'
   let mut is_root_node' : Bool := is_root_node
   EmbedderGraph.Node.Node_886 this
-  store this (Ptr.code 2438)
+  store this (Ptr.code 2476)
   store (this +ₚ at_node_MemoryRetainerNode_retainer) Ptr.null
   store (this +ₚ at_node_MemoryRetainerNode_wrapper_node) Ptr.null
   store (this +ₚ at_node_MemoryRetainerNode_is_root_node) false
@@ -343,7 +343,7 @@ def node.MemoryTracker.TrackFieldWithSize (through : Through) (this : Ptr) (edge
 def node.MemoryTracker.TrackField_280 (through : Through) (this : Ptr) (name : Ptr) (value : Ptr) (node_name : Ptr) : M Unit := do
   let mut name' : Ptr := name
   let mut node_name' : Ptr := node_name
-  node.MemoryTracker.TrackFieldWithSize through this name' (152 : UInt64) (Ptr.to 1904 0) -- :283
+  node.MemoryTracker.TrackFieldWithSize through this name' (152 : UInt64) (Ptr.to 2208 0) -- :283
 
 /-- `node::MemoryTracker::TrackField`, src/memory_tracker-inl.h:161 -/
 def node.MemoryTracker.TrackField_161 (outside : Outside) (through : Through) (this : Ptr) (edge_name : Ptr) (value : Ptr) (node_name : Ptr) : M Unit := do
@@ -360,7 +360,7 @@ def node.MemoryRetainerNode.MemoryRetainerNode_40 (outside : Outside) (through :
   let mut tracker' : Ptr := tracker
   let mut mixin' : Ptr := mixin
   EmbedderGraph.Node.Node_886 this
-  store this (Ptr.code 2438)
+  store this (Ptr.code 2476)
   store (this +ₚ at_node_MemoryRetainerNode_retainer) (if mixin' == Ptr.null then Ptr.null else (mixin' +ₚ 8))
   store (this +ₚ at_node_MemoryRetainerNode_wrapper_node) Ptr.null
   store (this +ₚ at_node_MemoryRetainerNode_is_root_node) false
@@ -368,13 +368,13 @@ def node.MemoryRetainerNode.MemoryRetainerNode_40 (outside : Outside) (through :
   store (this +ₚ at_node_MemoryRetainerNode_detachedness) Node.Detachedness.kUnknown
   let t1 : Ptr ← load Ptr (this +ₚ at_node_MemoryRetainerNode_retainer) -- :45
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 2615 0)
+    let t2 : Bool ← load Bool (Ptr.to 2915 0)
     if !t2 then
-      store ((Ptr.to 2613 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2614 0)
-      store ((Ptr.to 2613 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1501 0)
-      store ((Ptr.to 2613 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2616 0)
-      store (Ptr.to 2615 0) true
-    node.Assert outside through (Ptr.to 2613 0)
+      store ((Ptr.to 2913 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2914 0)
+      store ((Ptr.to 2913 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1805 0)
+      store ((Ptr.to 2913 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2916 0)
+      store (Ptr.to 2915 0) true
+    node.Assert outside through (Ptr.to 2913 0)
     stop (.check "line 45")
   let t3 : Ptr ← node.MemoryTracker.isolate tracker' -- :46
   let mut isolate : Ptr := t3
@@ -411,7 +411,7 @@ def node.MemoryTracker.TrackField_230 (through : Through) (this : Ptr) (edge_nam
   let mut edge_name' : Ptr := edge_name
   let mut node_name' : Ptr := node_name
   let t1 : UInt64 ← std.basic_string_char_char_traits_allocator.size value -- :233
-  node.MemoryTracker.TrackFieldWithSize through this edge_name' (t1 * (1 : UInt64)) (Ptr.to 4236 0)
+  node.MemoryTracker.TrackFieldWithSize through this edge_name' (t1 * (1 : UInt64)) (Ptr.to 4534 0)
 
 /-- `node::MemoryTracker::TrackField`, src/memory_tracker-inl.h:252 -/
 def node.MemoryTracker.TrackField_252 (through : Through) (this : Ptr) (edge_name : Ptr) (value : Ptr) (node_name : Ptr) : M Unit := do
@@ -454,7 +454,7 @@ def node.MemoryTracker.TrackField_268 (outside : Outside) (through : Through) (t
   let mut value' : Ptr := value
   let mut node_name' : Ptr := node_name
   let t1 : UInt64 ← outside.v8.v8_BackingStore_ByteLength value' -- :271
-  node.MemoryTracker.TrackFieldWithSize through this edge_name' t1 (Ptr.to 6280 0)
+  node.MemoryTracker.TrackFieldWithSize through this edge_name' t1 (Ptr.to 6578 0)
 
 /-- `node::MemoryTracker::TrackField`, src/memory_tracker-inl.h:141 -/
 def node.MemoryTracker.TrackField_141 (outside : Outside) (through : Through) (this : Ptr) (edge_name : Ptr) (value : Ptr) (node_name : Ptr) : M Unit := do
@@ -1083,9 +1083,9 @@ def node.MemoryTracker.TrackField_169_9 (outside : Outside) (through : Through) 
 def node.MemoryTracker.TrackField_215 (through : Through) (this : Ptr) (edge_name : Ptr) (value : Ptr) (node_name : Ptr) : M Unit := do
   let mut edge_name' : Ptr := edge_name
   let mut node_name' : Ptr := node_name
-  let t2 : Ptr ← node.MemoryTracker.PushNode_436 through this (if (node_name' == Ptr.null) then (Ptr.to 10011 0) else node_name') (64 : UInt64) edge_name' -- :218
-  node.MemoryTracker.TrackField_230 through this (Ptr.to 10012 0) (value +ₚ at_std_pair_string_string_first) Ptr.null -- :224
-  node.MemoryTracker.TrackField_230 through this (Ptr.to 10013 0) (value +ₚ at_std_pair_string_string_second) Ptr.null -- :225
+  let t2 : Ptr ← node.MemoryTracker.PushNode_436 through this (if (node_name' == Ptr.null) then (Ptr.to 10304 0) else node_name') (64 : UInt64) edge_name' -- :218
+  node.MemoryTracker.TrackField_230 through this (Ptr.to 10305 0) (value +ₚ at_std_pair_string_string_first) Ptr.null -- :224
+  node.MemoryTracker.TrackField_230 through this (Ptr.to 10306 0) (value +ₚ at_std_pair_string_string_second) Ptr.null -- :225
   node.MemoryTracker.PopNode this -- :226
 
 /-- `node::MemoryTracker::TrackField`, src/memory_tracker-inl.h:169 :183 -/
@@ -1129,9 +1129,9 @@ def node.MemoryTracker.TrackField_169_10 (through : Through) (this : Ptr) (edge_
 def node.MemoryTracker.TrackField_215_2 (outside : Outside) (through : Through) (this : Ptr) (edge_name : Ptr) (value : Ptr) (node_name : Ptr) : M Unit := do
   let mut edge_name' : Ptr := edge_name
   let mut node_name' : Ptr := node_name
-  let t2 : Ptr ← node.MemoryTracker.PushNode_436 through this (if (node_name' == Ptr.null) then (Ptr.to 10011 0) else node_name') (88 : UInt64) edge_name' -- :218
-  node.MemoryTracker.TrackField_230 through this (Ptr.to 10012 0) (value +ₚ at_std_pair_string_StoredDataObject_first) Ptr.null -- :224
-  node.MemoryTracker.TrackField_122 outside through this (Ptr.to 10013 0) (value +ₚ at_std_pair_string_StoredDataObject_second) Ptr.null -- :225
+  let t2 : Ptr ← node.MemoryTracker.PushNode_436 through this (if (node_name' == Ptr.null) then (Ptr.to 10304 0) else node_name') (88 : UInt64) edge_name' -- :218
+  node.MemoryTracker.TrackField_230 through this (Ptr.to 10305 0) (value +ₚ at_std_pair_string_StoredDataObject_first) Ptr.null -- :224
+  node.MemoryTracker.TrackField_122 outside through this (Ptr.to 10306 0) (value +ₚ at_std_pair_string_StoredDataObject_second) Ptr.null -- :225
   node.MemoryTracker.PopNode this -- :226
 
 /-- `node::MemoryTracker::TrackField`, src/memory_tracker-inl.h:169 :183 -/
@@ -1268,7 +1268,7 @@ def node.MemoryTracker.TrackField_274 (through : Through) (this : Ptr) (name : P
   let mut name' : Ptr := name
   let mut node_name' : Ptr := node_name
   let t1 : UInt64 ← load UInt64 (value +ₚ at_uv_buf_t_len) -- :277
-  node.MemoryTracker.TrackFieldWithSize through this name' t1 (Ptr.to 14039 0)
+  node.MemoryTracker.TrackFieldWithSize through this name' t1 (Ptr.to 14272 0)
 
 /-- `node::MemoryTracker::TrackField`, src/memory_tracker-inl.h:252 -/
 def node.MemoryTracker.TrackField_252_12 (through : Through) (this : Ptr) (edge_name : Ptr) (value : Ptr) (node_name : Ptr) : M Unit := do

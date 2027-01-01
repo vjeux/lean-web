@@ -253,77 +253,77 @@ def Std.called_110 (c : Ptr) : M Ptr := do
 
 /-- `names`, made here -/
 def begin_names : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1776 0) (Ptr.to 2291 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1776 0) +ₚ 16) (Ptr.to 2292 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1776 0) +ₚ 32) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2080 0) (Ptr.to 2591 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2080 0) +ₚ 16) (Ptr.to 2592 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2080 0) +ₚ 32) (Ptr.to 2593 0)
 
 /-- `names`, made here -/
 def begin_names_2 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1777 0) (Ptr.to 2294 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1777 0) +ₚ 16) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2081 0) (Ptr.to 2594 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2081 0) +ₚ 16) (Ptr.to 2593 0)
 
 /-- `names`, made here -/
 def begin_names_3 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1786 0) (Ptr.to 2291 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1786 0) +ₚ 16) (Ptr.to 2292 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1786 0) +ₚ 32) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2090 0) (Ptr.to 2591 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2090 0) +ₚ 16) (Ptr.to 2592 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2090 0) +ₚ 32) (Ptr.to 2593 0)
 
 /-- `names`, made here -/
 def begin_names_4 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1787 0) (Ptr.to 2294 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1787 0) +ₚ 16) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2091 0) (Ptr.to 2594 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2091 0) +ₚ 16) (Ptr.to 2593 0)
 
 /-- `names`, made here -/
 def begin_names_5 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1823 0) (Ptr.to 2295 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1823 0) +ₚ 16) (Ptr.to 2296 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1823 0) +ₚ 32) (Ptr.to 2297 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1823 0) +ₚ 48) (Ptr.to 2298 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1823 0) +ₚ 64) (Ptr.to 2299 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1823 0) +ₚ 80) (Ptr.to 2300 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1823 0) +ₚ 96) (Ptr.to 2301 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1823 0) +ₚ 112) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2127 0) (Ptr.to 2595 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2127 0) +ₚ 16) (Ptr.to 2596 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2127 0) +ₚ 32) (Ptr.to 2597 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2127 0) +ₚ 48) (Ptr.to 2598 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2127 0) +ₚ 64) (Ptr.to 2599 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2127 0) +ₚ 80) (Ptr.to 2600 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2127 0) +ₚ 96) (Ptr.to 2601 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2127 0) +ₚ 112) (Ptr.to 2593 0)
 
 /-- `names`, made here -/
 def begin_names_6 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1824 0) (Ptr.to 2302 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1824 0) +ₚ 16) (Ptr.to 1656 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1824 0) +ₚ 32) (Ptr.to 2303 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1824 0) +ₚ 48) (Ptr.to 2304 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1824 0) +ₚ 64) (Ptr.to 122 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1824 0) +ₚ 80) (Ptr.to 2305 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1824 0) +ₚ 96) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2128 0) (Ptr.to 2602 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2128 0) +ₚ 16) (Ptr.to 1960 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2128 0) +ₚ 32) (Ptr.to 2603 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2128 0) +ₚ 48) (Ptr.to 2604 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2128 0) +ₚ 64) (Ptr.to 122 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2128 0) +ₚ 80) (Ptr.to 2605 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2128 0) +ₚ 96) (Ptr.to 2593 0)
 
 /-- `names`, made here -/
 def begin_names_7 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1825 0) (Ptr.to 1770 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1825 0) +ₚ 16) (Ptr.to 1620 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1825 0) +ₚ 32) (Ptr.to 2306 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1825 0) +ₚ 48) (Ptr.to 2307 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1825 0) +ₚ 64) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2129 0) (Ptr.to 2074 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2129 0) +ₚ 16) (Ptr.to 1924 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2129 0) +ₚ 32) (Ptr.to 2606 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2129 0) +ₚ 48) (Ptr.to 2607 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2129 0) +ₚ 64) (Ptr.to 2593 0)
 
 /-- `names`, made here -/
 def begin_names_8 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1826 0) (Ptr.to 2308 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1826 0) +ₚ 16) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2130 0) (Ptr.to 2608 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2130 0) +ₚ 16) (Ptr.to 2593 0)
 
 /-- `names`, made here -/
 def begin_names_9 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1827 0) (Ptr.to 2309 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1827 0) +ₚ 16) (Ptr.to 2310 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1827 0) +ₚ 32) (Ptr.to 2311 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1827 0) +ₚ 48) (Ptr.to 1389 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2131 0) (Ptr.to 2609 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2131 0) +ₚ 16) (Ptr.to 2610 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2131 0) +ₚ 32) (Ptr.to 2611 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2131 0) +ₚ 48) (Ptr.to 1693 0)
 
 /-- `names`, made here -/
 def begin_names_10 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1828 0) (Ptr.to 2312 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1828 0) +ₚ 16) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2132 0) (Ptr.to 2612 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2132 0) +ₚ 16) (Ptr.to 2593 0)
 
 /-- `names`, made here -/
 def begin_names_11 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 1829 0) (Ptr.to 2313 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1829 0) +ₚ 16) (Ptr.to 2306 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 1829 0) +ₚ 32) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 2133 0) (Ptr.to 2613 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2133 0) +ₚ 16) (Ptr.to 2606 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 2133 0) +ₚ 32) (Ptr.to 2593 0)
 
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_14 (p : Ptr) (v : Ptr) : M Unit := do
@@ -355,12 +355,12 @@ def Std.called_22 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `names`, made here -/
 def begin_names_12 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 3203 0) (Ptr.to 229 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3203 0) +ₚ 16) (Ptr.to 1770 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3203 0) +ₚ 32) (Ptr.to 3262 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3203 0) +ₚ 48) (Ptr.to 3263 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3203 0) +ₚ 64) (Ptr.to 3264 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3203 0) +ₚ 80) (Ptr.to 3265 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 3503 0) (Ptr.to 229 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3503 0) +ₚ 16) (Ptr.to 2074 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3503 0) +ₚ 32) (Ptr.to 3562 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3503 0) +ₚ 48) (Ptr.to 3563 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3503 0) +ₚ 64) (Ptr.to 3564 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3503 0) +ₚ 80) (Ptr.to 3565 0)
 
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_4 : Std.Element :=
@@ -376,15 +376,15 @@ def element_std_basic_string_view_char_char_traits_5 : Std.Element :=
 
 /-- `names`, made here -/
 def begin_names_13 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 3282 0) (Ptr.to 2293 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3282 0) +ₚ 16) (Ptr.to 1770 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3282 0) +ₚ 32) (Ptr.to 3302 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 3582 0) (Ptr.to 2593 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3582 0) +ₚ 16) (Ptr.to 2074 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3582 0) +ₚ 32) (Ptr.to 3602 0)
 
 /-- `names`, made here -/
 def begin_names_14 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 3283 0) (Ptr.to 1770 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3283 0) +ₚ 16) (Ptr.to 3303 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3283 0) +ₚ 32) (Ptr.to 3304 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 3583 0) (Ptr.to 2074 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3583 0) +ₚ 16) (Ptr.to 3603 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 3583 0) +ₚ 32) (Ptr.to 3604 0)
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_23 (c : Ptr) : M Ptr := do
@@ -551,15 +551,15 @@ def Std.called_88 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `kFipsIndicatorChannel`, made here -/
 def begin_kFipsIndicatorChannel : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 6484 0) (Ptr.to 6701 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 6782 0) (Ptr.to 6999 0)
 
 /-- `names`, made here -/
 def begin_names_15 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 6677 0) (Ptr.to 105 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6677 0) +ₚ 16) (Ptr.to 6702 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6677 0) +ₚ 32) (Ptr.to 6703 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6677 0) +ₚ 48) (Ptr.to 1664 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6677 0) +ₚ 64) (Ptr.to 6704 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 6975 0) (Ptr.to 105 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6975 0) +ₚ 16) (Ptr.to 7000 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6975 0) +ₚ 32) (Ptr.to 7001 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6975 0) +ₚ 48) (Ptr.to 1968 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6975 0) +ₚ 64) (Ptr.to 7002 0)
 
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_9 : Std.Element :=
@@ -577,29 +577,29 @@ def Std.called_94 (c : Ptr) : M Ptr := do
 
 /-- `kMalformedSubjectAltName`, made here -/
 def begin_kMalformedSubjectAltName : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 6705 0) (Ptr.to 283 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 7003 0) (Ptr.to 283 0)
 
 /-- `names`, made here -/
 def begin_names_16 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 6804 0) (Ptr.to 6776 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 16) (Ptr.to 3321 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 32) (Ptr.to 6867 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 48) (Ptr.to 6778 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 64) (Ptr.to 6868 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 80) (Ptr.to 6869 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 96) (Ptr.to 6870 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 112) (Ptr.to 6871 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 128) (Ptr.to 6872 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 144) (Ptr.to 6873 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 160) (Ptr.to 6874 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 176) (Ptr.to 6785 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 192) (Ptr.to 6786 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 208) (Ptr.to 6787 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 224) (Ptr.to 6875 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 240) (Ptr.to 6789 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 256) (Ptr.to 6791 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 272) (Ptr.to 6876 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 6804 0) +ₚ 288) (Ptr.to 6877 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 7102 0) (Ptr.to 7074 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 16) (Ptr.to 3621 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 32) (Ptr.to 7165 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 48) (Ptr.to 7076 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 64) (Ptr.to 7166 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 80) (Ptr.to 7167 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 96) (Ptr.to 7168 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 112) (Ptr.to 7169 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 128) (Ptr.to 7170 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 144) (Ptr.to 7171 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 160) (Ptr.to 7172 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 176) (Ptr.to 7083 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 192) (Ptr.to 7084 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 208) (Ptr.to 7085 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 224) (Ptr.to 7173 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 240) (Ptr.to 7087 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 256) (Ptr.to 7089 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 272) (Ptr.to 7174 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 7102 0) +ₚ 288) (Ptr.to 7175 0)
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_99 (c : Ptr) : M Ptr := do
@@ -643,38 +643,38 @@ def Std.called_151 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `control_symbols`, made here -/
 def begin_control_symbols : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 9645 0) (Ptr.to 9646 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 16) (Ptr.to 9647 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 32) (Ptr.to 9648 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 48) (Ptr.to 9649 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 64) (Ptr.to 9650 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 80) (Ptr.to 9651 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 96) (Ptr.to 9652 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 112) (Ptr.to 9653 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 128) (Ptr.to 9654 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 144) (Ptr.to 9655 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 160) (Ptr.to 9656 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 176) (Ptr.to 9657 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 192) (Ptr.to 9658 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 208) (Ptr.to 9659 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 224) (Ptr.to 9660 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 240) (Ptr.to 9661 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 256) (Ptr.to 9662 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 272) (Ptr.to 9663 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 288) (Ptr.to 9664 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 304) (Ptr.to 9665 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 320) (Ptr.to 9666 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 336) (Ptr.to 9667 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 352) (Ptr.to 9668 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 368) (Ptr.to 9669 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 384) (Ptr.to 9670 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 400) (Ptr.to 9671 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 416) (Ptr.to 9672 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 432) (Ptr.to 9673 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 448) (Ptr.to 9674 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 464) (Ptr.to 9675 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 480) (Ptr.to 9676 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9645 0) +ₚ 496) (Ptr.to 9677 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 9938 0) (Ptr.to 9939 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 16) (Ptr.to 9940 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 32) (Ptr.to 9941 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 48) (Ptr.to 9942 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 64) (Ptr.to 9943 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 80) (Ptr.to 9944 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 96) (Ptr.to 9945 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 112) (Ptr.to 9946 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 128) (Ptr.to 9947 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 144) (Ptr.to 9948 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 160) (Ptr.to 9949 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 176) (Ptr.to 9950 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 192) (Ptr.to 9951 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 208) (Ptr.to 9952 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 224) (Ptr.to 9953 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 240) (Ptr.to 9954 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 256) (Ptr.to 9955 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 272) (Ptr.to 9956 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 288) (Ptr.to 9957 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 304) (Ptr.to 9958 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 320) (Ptr.to 9959 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 336) (Ptr.to 9960 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 352) (Ptr.to 9961 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 368) (Ptr.to 9962 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 384) (Ptr.to 9963 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 400) (Ptr.to 9964 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 416) (Ptr.to 9965 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 432) (Ptr.to 9966 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 448) (Ptr.to 9967 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 464) (Ptr.to 9968 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 480) (Ptr.to 9969 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 9938 0) +ₚ 496) (Ptr.to 9970 0)
 
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_10 : Std.Element :=
@@ -804,23 +804,23 @@ def Std.called_198 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `kConfigFileFlag`, made here -/
 def begin_kConfigFileFlag : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11173 0) (Ptr.to 11248 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11465 0) (Ptr.to 11540 0)
 
 /-- `kExperimentalConfigFileFlag`, made here -/
 def begin_kExperimentalConfigFileFlag : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11174 0) (Ptr.to 11249 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11466 0) (Ptr.to 11541 0)
 
 /-- `kDefaultConfigFileFlag`, made here -/
 def begin_kDefaultConfigFileFlag : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11175 0) (Ptr.to 11250 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11467 0) (Ptr.to 11542 0)
 
 /-- `kDefaultConfigFileName`, made here -/
 def begin_kDefaultConfigFileName : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11176 0) (Ptr.to 11251 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11468 0) (Ptr.to 11543 0)
 
 /-- `kSchemaField`, made here -/
 def begin_kSchemaField : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11177 0) (Ptr.to 11181 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11469 0) (Ptr.to 11473 0)
 
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_15 : Std.Element :=
@@ -848,40 +848,40 @@ def Std.called_208 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `esm_syntax_error_messages`, made here -/
 def begin_esm_syntax_error_messages : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11495 0) +ₚ at_std_array_string_view_3___elems) (Ptr.to 11805 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11495 0) +ₚ at_std_array_string_view_3___elems) +ₚ 16) (Ptr.to 11806 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11495 0) +ₚ at_std_array_string_view_3___elems) +ₚ 32) (Ptr.to 11807 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11729 0) +ₚ at_std_array_string_view_3___elems) (Ptr.to 12039 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11729 0) +ₚ at_std_array_string_view_3___elems) +ₚ 16) (Ptr.to 12040 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11729 0) +ₚ at_std_array_string_view_3___elems) +ₚ 32) (Ptr.to 12041 0)
 
 /-- `throws_only_in_cjs_error_messages`, made here -/
 def begin_throws_only_in_cjs_error_messages : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11496 0) +ₚ at_std_array_string_view_6___elems) (Ptr.to 11808 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11496 0) +ₚ at_std_array_string_view_6___elems) +ₚ 16) (Ptr.to 11809 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11496 0) +ₚ at_std_array_string_view_6___elems) +ₚ 32) (Ptr.to 11810 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11496 0) +ₚ at_std_array_string_view_6___elems) +ₚ 48) (Ptr.to 11811 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11496 0) +ₚ at_std_array_string_view_6___elems) +ₚ 64) (Ptr.to 11812 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11496 0) +ₚ at_std_array_string_view_6___elems) +ₚ 80) (Ptr.to 11813 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11730 0) +ₚ at_std_array_string_view_6___elems) (Ptr.to 12042 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11730 0) +ₚ at_std_array_string_view_6___elems) +ₚ 16) (Ptr.to 12043 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11730 0) +ₚ at_std_array_string_view_6___elems) +ₚ 32) (Ptr.to 12044 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11730 0) +ₚ at_std_array_string_view_6___elems) +ₚ 48) (Ptr.to 12045 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11730 0) +ₚ at_std_array_string_view_6___elems) +ₚ 64) (Ptr.to 12046 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11730 0) +ₚ at_std_array_string_view_6___elems) +ₚ 80) (Ptr.to 12047 0)
 
 /-- `maybe_top_level_await_errors`, made here -/
 def begin_maybe_top_level_await_errors : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11497 0) +ₚ at_std_array_string_view_2___elems) (Ptr.to 11814 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11497 0) +ₚ at_std_array_string_view_2___elems) +ₚ 16) (Ptr.to 11815 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11731 0) +ₚ at_std_array_string_view_2___elems) (Ptr.to 12048 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 11731 0) +ₚ at_std_array_string_view_2___elems) +ₚ 16) (Ptr.to 12049 0)
 
 /-- `names`, made here -/
 def begin_names_17 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11551 0) (Ptr.to 7911 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11551 0) +ₚ 16) (Ptr.to 8099 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11551 0) +ₚ 32) (Ptr.to 8100 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11551 0) +ₚ 48) (Ptr.to 7965 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11551 0) +ₚ 64) (Ptr.to 11817 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11785 0) (Ptr.to 8209 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11785 0) +ₚ 16) (Ptr.to 8393 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11785 0) +ₚ 32) (Ptr.to 8394 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11785 0) +ₚ 48) (Ptr.to 8262 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11785 0) +ₚ 64) (Ptr.to 12051 0)
 
 /-- `names`, made here -/
 def begin_names_18 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11558 0) (Ptr.to 7965 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11558 0) +ₚ 16) (Ptr.to 8100 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11558 0) +ₚ 32) (Ptr.to 8099 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11558 0) +ₚ 48) (Ptr.to 7911 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11558 0) +ₚ 64) (Ptr.to 7910 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11558 0) +ₚ 80) (Ptr.to 7912 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 11792 0) (Ptr.to 8262 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11792 0) +ₚ 16) (Ptr.to 8394 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11792 0) +ₚ 32) (Ptr.to 8393 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11792 0) +ₚ 48) (Ptr.to 8209 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11792 0) +ₚ 64) (Ptr.to 8208 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 11792 0) +ₚ 80) (Ptr.to 8210 0)
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_209 (c : Ptr) : M Ptr := do
@@ -939,24 +939,24 @@ def Std.called_231 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `legacy_main_extensions`, made here -/
 def begin_legacy_main_extensions : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) (Ptr.to 214 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) +ₚ 16) (Ptr.to 12671 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) +ₚ 32) (Ptr.to 14125 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) +ₚ 48) (Ptr.to 14126 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) +ₚ 64) (Ptr.to 14127 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) +ₚ 80) (Ptr.to 14128 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) +ₚ 96) (Ptr.to 14129 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) +ₚ 112) (Ptr.to 12671 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) +ₚ 128) (Ptr.to 14125 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12592 0) +ₚ at_std_array_string_view_10___elems) +ₚ 144) (Ptr.to 14126 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) (Ptr.to 214 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) +ₚ 16) (Ptr.to 12904 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) +ₚ 32) (Ptr.to 14358 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) +ₚ 48) (Ptr.to 14359 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) +ₚ 64) (Ptr.to 14360 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) +ₚ 80) (Ptr.to 14361 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) +ₚ 96) (Ptr.to 14362 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) +ₚ 112) (Ptr.to 12904 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) +ₚ 128) (Ptr.to 14358 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 12825 0) +ₚ at_std_array_string_view_10___elems) +ₚ 144) (Ptr.to 14359 0)
 
 /-- `suffix`, made here -/
 def begin_suffix : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 12832 0) (Ptr.to 14131 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 13065 0) (Ptr.to 14364 0)
 
 /-- `unknown_path`, made here -/
 def begin_unknown_path : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 13912 0) (Ptr.to 14132 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 14145 0) (Ptr.to 14365 0)
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_233 (c : Ptr) : M Ptr := do
@@ -990,14 +990,14 @@ def Std.called_243 (c : Ptr) : M Ptr := do
 
 /-- `names`, made here -/
 def begin_names_19 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 15531 0) (Ptr.to 15573 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 15531 0) +ₚ 16) (Ptr.to 15574 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 15763 0) (Ptr.to 15805 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 15763 0) +ₚ 16) (Ptr.to 15806 0)
 
 /-- `names`, made here -/
 def begin_names_20 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 15564 0) (Ptr.to 1770 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 15564 0) +ₚ 16) (Ptr.to 229 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 15564 0) +ₚ 32) (Ptr.to 15575 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 15796 0) (Ptr.to 2074 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 15796 0) +ₚ 16) (Ptr.to 229 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 15796 0) +ₚ 32) (Ptr.to 15807 0)
 
 /-- `what `std::begin` calls`, made here -/
 def Std.called_245 (c : Ptr) : M Ptr := do
@@ -1114,46 +1114,46 @@ def Std.called_292 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `kLimitMapping`, made here -/
 def begin_kLimitMapping : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 8007 0)
-  store (((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (0 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 24) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18180 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 24) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (1 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 48) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18181 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 48) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (2 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 72) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18182 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 72) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (3 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 96) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18183 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 96) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (4 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 120) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18184 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 120) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (5 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 144) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18185 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 144) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (6 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 168) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18186 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 168) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (7 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 192) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18187 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 192) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (8 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 216) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18188 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 216) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (9 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 240) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18189 0)
-  store ((((Ptr.to 17870 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 240) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (10 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 8303 0)
+  store (((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (0 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 24) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18409 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 24) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (1 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 48) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18410 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 48) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (2 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 72) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18411 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 72) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (3 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 96) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18412 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 96) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (4 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 120) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18413 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 120) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (5 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 144) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18414 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 144) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (6 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 168) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18415 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 168) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (7 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 192) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18416 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 192) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (8 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 216) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18417 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 216) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (9 : Int32)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 240) +ₚ at_sqlite_LimitInfo_js_name) (Ptr.to 18418 0)
+  store ((((Ptr.to 18100 0) +ₚ at_std_array_LimitInfo_11___elems) +ₚ 240) +ₚ at_sqlite_LimitInfo_sqlite_limit_id) (10 : Int32)
 
 /-- `col_keys`, made here -/
 def begin_col_keys : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 17975 0) (Ptr.to 18181 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 17975 0) +ₚ 16) (Ptr.to 7922 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 17975 0) +ₚ 32) (Ptr.to 1770 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 17975 0) +ₚ 48) (Ptr.to 18013 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 17975 0) +ₚ 64) (Ptr.to 2293 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18204 0) (Ptr.to 18410 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18204 0) +ₚ 16) (Ptr.to 8220 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18204 0) +ₚ 32) (Ptr.to 2074 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18204 0) +ₚ 48) (Ptr.to 18242 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18204 0) +ₚ 64) (Ptr.to 2593 0)
 
 /-- `run_result_keys`, made here -/
 def begin_run_result_keys : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 17976 0) (Ptr.to 7915 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 17976 0) +ₚ 16) (Ptr.to 8006 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18205 0) (Ptr.to 8213 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18205 0) +ₚ 16) (Ptr.to 8302 0)
 
 /-- `iter_keys`, made here -/
 def begin_iter_keys : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18115 0) (Ptr.to 7943 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18115 0) +ₚ 16) (Ptr.to 2294 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18344 0) (Ptr.to 8241 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18344 0) +ₚ 16) (Ptr.to 2594 0)
 
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_21 : Std.Element :=
@@ -1161,7 +1161,7 @@ def element_std_basic_string_view_char_char_traits_21 : Std.Element :=
 
 /-- `forbidden_characters`, made here -/
 def begin_forbidden_characters : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18297 0) (Ptr.to 18320 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18526 0) (Ptr.to 18549 0)
 
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_295 (result : Ptr) (c : Ptr) : M Unit := do
@@ -1170,14 +1170,14 @@ def Std.called_295 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `is_special_list`, made here -/
 def begin_is_special_list : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18394 0) (Ptr.to 15171 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18394 0) +ₚ 16) (Ptr.to 6325 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18394 0) +ₚ 32) (Ptr.to 18496 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18394 0) +ₚ 48) (Ptr.to 18497 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18394 0) +ₚ 64) (Ptr.to 18498 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18394 0) +ₚ 80) (Ptr.to 18499 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18394 0) +ₚ 96) (Ptr.to 7959 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18394 0) +ₚ 112) (Ptr.to 6325 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18623 0) (Ptr.to 15404 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18623 0) +ₚ 16) (Ptr.to 6623 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18623 0) +ₚ 32) (Ptr.to 18725 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18623 0) +ₚ 48) (Ptr.to 18726 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18623 0) +ₚ 64) (Ptr.to 18727 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18623 0) +ₚ 80) (Ptr.to 18728 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18623 0) +ₚ 96) (Ptr.to 667 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18623 0) +ₚ 112) (Ptr.to 6623 0)
 
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_23 : Std.Element :=
@@ -1194,69 +1194,69 @@ def Std.made_322 (p : Ptr) (args : Ptr) : M Unit := do
 /-- `scheme_keys`, made here -/
 def begin_scheme_keys (outside : Outside) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t1 (Ptr.to 15171 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t1 (Ptr.to 15404 0)
   let t2 : UInt64 ← outside.ada.ada_scheme_details_make_key t1
-  store (Ptr.to 18502 0) t2
-  store ((Ptr.to 18502 0) +ₚ 8) (cast UInt64 (0 : Int32))
+  store (Ptr.to 18731 0) t2
+  store ((Ptr.to 18731 0) +ₚ 8) (cast UInt64 (0 : Int32))
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 18496 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 18725 0)
   let t4 : UInt64 ← outside.ada.ada_scheme_details_make_key t3
-  store ((Ptr.to 18502 0) +ₚ 16) t4
+  store ((Ptr.to 18731 0) +ₚ 16) t4
   let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 18497 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 18726 0)
   let t6 : UInt64 ← outside.ada.ada_scheme_details_make_key t5
-  store ((Ptr.to 18502 0) +ₚ 24) t6
+  store ((Ptr.to 18731 0) +ₚ 24) t6
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 18498 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 18727 0)
   let t8 : UInt64 ← outside.ada.ada_scheme_details_make_key t7
-  store ((Ptr.to 18502 0) +ₚ 32) t8
+  store ((Ptr.to 18731 0) +ₚ 32) t8
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 18499 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 18728 0)
   let t10 : UInt64 ← outside.ada.ada_scheme_details_make_key t9
-  store ((Ptr.to 18502 0) +ₚ 40) t10
+  store ((Ptr.to 18731 0) +ₚ 40) t10
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 7959 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 667 0)
   let t12 : UInt64 ← outside.ada.ada_scheme_details_make_key t11
-  store ((Ptr.to 18502 0) +ₚ 48) t12
-  store ((Ptr.to 18502 0) +ₚ 56) (cast UInt64 (0 : Int32))
+  store ((Ptr.to 18731 0) +ₚ 48) t12
+  store ((Ptr.to 18731 0) +ₚ 56) (cast UInt64 (0 : Int32))
 
 /-- `namesVec`, made here -/
 def begin_namesVec : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18510 0) (Ptr.to 7972 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18510 0) +ₚ 16) (Ptr.to 1643 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18510 0) +ₚ 32) (Ptr.to 18576 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18510 0) +ₚ 48) (Ptr.to 8057 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18510 0) +ₚ 64) (Ptr.to 8059 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18510 0) +ₚ 80) (Ptr.to 1620 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18510 0) +ₚ 96) (Ptr.to 8073 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18510 0) +ₚ 112) (Ptr.to 8090 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18510 0) +ₚ 128) (Ptr.to 8129 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18739 0) (Ptr.to 8269 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18739 0) +ₚ 16) (Ptr.to 1947 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18739 0) +ₚ 32) (Ptr.to 18805 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18739 0) +ₚ 48) (Ptr.to 8353 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18739 0) +ₚ 64) (Ptr.to 8355 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18739 0) +ₚ 80) (Ptr.to 1924 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18739 0) +ₚ 96) (Ptr.to 8368 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18739 0) +ₚ 112) (Ptr.to 8385 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18739 0) +ₚ 128) (Ptr.to 8423 0)
 
 /-- `namesVec`, made here -/
 def begin_namesVec_2 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18511 0) (Ptr.to 7969 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18511 0) +ₚ 16) (Ptr.to 7984 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18740 0) (Ptr.to 8266 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18740 0) +ₚ 16) (Ptr.to 8280 0)
 
 /-- `namesVec`, made here -/
 def begin_namesVec_3 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18512 0) (Ptr.to 7905 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18512 0) +ₚ 16) (Ptr.to 7972 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18512 0) +ₚ 32) (Ptr.to 1643 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18512 0) +ₚ 48) (Ptr.to 8057 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18512 0) +ₚ 64) (Ptr.to 8059 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18512 0) +ₚ 80) (Ptr.to 1620 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18512 0) +ₚ 96) (Ptr.to 8073 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18512 0) +ₚ 112) (Ptr.to 8090 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18512 0) +ₚ 128) (Ptr.to 8129 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18741 0) (Ptr.to 8203 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18741 0) +ₚ 16) (Ptr.to 8269 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18741 0) +ₚ 32) (Ptr.to 1947 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18741 0) +ₚ 48) (Ptr.to 8353 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18741 0) +ₚ 64) (Ptr.to 8355 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18741 0) +ₚ 80) (Ptr.to 1924 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18741 0) +ₚ 96) (Ptr.to 8368 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18741 0) +ₚ 112) (Ptr.to 8385 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18741 0) +ₚ 128) (Ptr.to 8423 0)
 
 /-- `names`, made here -/
 def begin_names_21 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18671 0) (Ptr.to 17182 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18671 0) +ₚ 16) (Ptr.to 17180 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18671 0) +ₚ 32) (Ptr.to 18718 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18671 0) +ₚ 48) (Ptr.to 12435 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18671 0) +ₚ 64) (Ptr.to 17181 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18671 0) +ₚ 80) (Ptr.to 18181 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18900 0) (Ptr.to 17413 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18900 0) +ₚ 16) (Ptr.to 17411 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18900 0) +ₚ 32) (Ptr.to 18947 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18900 0) +ₚ 48) (Ptr.to 12668 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18900 0) +ₚ 64) (Ptr.to 17412 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18900 0) +ₚ 80) (Ptr.to 18410 0)
 
 /-- `cppgc::HeapStatistics::ObjectStatsEntry`, as an element -/
 def element_cppgc_HeapStatistics_ObjectStatsEntry : Std.Element :=
@@ -1266,38 +1266,34 @@ def element_cppgc_HeapStatistics_ObjectStatsEntry : Std.Element :=
 def element_std_pair_43 : Std.Element :=
   Std.Element.mk size_of_std_pair_4 true (fun _ => Std.noSuch "`pair` without a value") (fun p q => copy size_of_std_pair_4 p q) (fun p q => copy size_of_std_pair_4 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun _ => pure ())
 
-/-- ``second` of a pair, from the arguments`, made here -/
-def Std.assigned_46 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do
-  store p Ptr.null
-
 /-- `object_stats_names`, made here -/
 def begin_object_stats_names : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18784 0) (Ptr.to 18883 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18784 0) +ₚ 16) (Ptr.to 18884 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19013 0) (Ptr.to 19112 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19013 0) +ₚ 16) (Ptr.to 19113 0)
 
 /-- `page_stats_names`, made here -/
 def begin_page_stats_names : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18785 0) (Ptr.to 18885 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18785 0) +ₚ 16) (Ptr.to 18886 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18785 0) +ₚ 32) (Ptr.to 18887 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18785 0) +ₚ 48) (Ptr.to 18888 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19014 0) (Ptr.to 19114 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19014 0) +ₚ 16) (Ptr.to 19115 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19014 0) +ₚ 32) (Ptr.to 19116 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19014 0) +ₚ 48) (Ptr.to 19117 0)
 
 /-- `space_stats_names`, made here -/
 def begin_space_stats_names : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18789 0) (Ptr.to 1770 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18789 0) +ₚ 16) (Ptr.to 18885 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18789 0) +ₚ 32) (Ptr.to 18886 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18789 0) +ₚ 48) (Ptr.to 18887 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18789 0) +ₚ 64) (Ptr.to 18889 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18789 0) +ₚ 80) (Ptr.to 18890 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19018 0) (Ptr.to 2074 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19018 0) +ₚ 16) (Ptr.to 19114 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19018 0) +ₚ 32) (Ptr.to 19115 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19018 0) +ₚ 48) (Ptr.to 19116 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19018 0) +ₚ 64) (Ptr.to 19118 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19018 0) +ₚ 80) (Ptr.to 19119 0)
 
 /-- `heap_statistics_names`, made here -/
 def begin_heap_statistics_names : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 18790 0) (Ptr.to 18885 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18790 0) +ₚ 16) (Ptr.to 18886 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18790 0) +ₚ 32) (Ptr.to 18887 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18790 0) +ₚ 48) (Ptr.to 18891 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 18790 0) +ₚ 64) (Ptr.to 18892 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19019 0) (Ptr.to 19114 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19019 0) +ₚ 16) (Ptr.to 19115 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19019 0) +ₚ 32) (Ptr.to 19116 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19019 0) +ₚ 48) (Ptr.to 19120 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19019 0) +ₚ 64) (Ptr.to 19121 0)
 
 /-- `uvwasi_ciovec_s`, as an element -/
 def element_uvwasi_ciovec_s : Std.Element :=
@@ -1383,51 +1379,47 @@ def Std.called_313 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `kProcessTimeoutReportTrigger`, made here -/
 def begin_kProcessTimeoutReportTrigger : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19644 0) (Ptr.to 19705 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19873 0) (Ptr.to 19934 0)
 
 /-- `kInMemoryPath`, made here -/
 def begin_kInMemoryPath : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19831 0) (Ptr.to 19885 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20060 0) (Ptr.to 425 0)
 
 /-- `sql`, made here -/
 def begin_sql : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19842 0) (Ptr.to 19888 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20071 0) (Ptr.to 20116 0)
 
 /-- `sql`, made here -/
 def begin_sql_2 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19843 0) (Ptr.to 19889 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20072 0) (Ptr.to 20117 0)
 
 /-- `sql`, made here -/
 def begin_sql_3 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19844 0) (Ptr.to 19890 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20073 0) (Ptr.to 20118 0)
 
 /-- `sql`, made here -/
 def begin_sql_4 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19846 0) (Ptr.to 19891 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20075 0) (Ptr.to 20119 0)
 
 /-- `sql`, made here -/
 def begin_sql_5 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19848 0) (Ptr.to 19892 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20077 0) (Ptr.to 20120 0)
 
 /-- `sql`, made here -/
 def begin_sql_6 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19854 0) (Ptr.to 19893 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20083 0) (Ptr.to 20121 0)
 
 /-- `sql`, made here -/
 def begin_sql_7 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19855 0) (Ptr.to 19894 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20084 0) (Ptr.to 20122 0)
 
 /-- `get_schema_version_sql`, made here -/
 def begin_get_schema_version_sql : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19868 0) (Ptr.to 19895 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20097 0) (Ptr.to 20123 0)
 
 /-- `init_sql_v0`, made here -/
 def begin_init_sql_v0 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19869 0) (Ptr.to 19896 0)
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_335 (outside : Outside) (p : Ptr) : M Unit := do
-  outside.v8.v8_HeapStatistics_HeapStatistics p
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20098 0) (Ptr.to 20124 0)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_338 (p : Ptr) : M Unit := do
@@ -1507,8 +1499,8 @@ def Std.called_321 (result : Ptr) (c : Ptr) : M Unit := do
 
 /-- `names`, made here -/
 def begin_names_22 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 19959 0) (Ptr.to 20086 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 19959 0) +ₚ 16) (Ptr.to 20087 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20187 0) (Ptr.to 20314 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 20187 0) +ₚ 16) (Ptr.to 20315 0)
 
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_47 (p : Ptr) (v : Ptr) : M Unit := do
@@ -1590,13 +1582,13 @@ def Std.called_333 (c : Ptr) : M Ptr := do
 
 /-- `names`, made here -/
 def begin_names_23 : M Unit := do
-  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 20916 0) (Ptr.to 8061 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 20916 0) +ₚ 16) (Ptr.to 8085 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 20916 0) +ₚ 32) (Ptr.to 20870 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (Ptr.to 21144 0) (Ptr.to 8357 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 21144 0) +ₚ 16) (Ptr.to 8380 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((Ptr.to 21144 0) +ₚ 32) (Ptr.to 21098 0)
 
 /-- `uv_stdio_container_s`, as an element -/
 def element_uv_stdio_container_s : Std.Element :=
-  Std.Element.mk size_of_uv_stdio_container_s_2 true (fun p => zero size_of_uv_stdio_container_s_2 p) (fun p q => copy size_of_uv_stdio_container_s_2 p q) (fun p q => copy size_of_uv_stdio_container_s_2 p q) (fun p q => copy size_of_uv_stdio_container_s_2 p q) (fun p q => copy size_of_uv_stdio_container_s_2 p q) (fun _ => pure ())
+  Std.Element.mk size_of_uv_stdio_container_s true (fun p => zero size_of_uv_stdio_container_s p) (fun p q => copy size_of_uv_stdio_container_s p q) (fun p q => copy size_of_uv_stdio_container_s p q) (fun p q => copy size_of_uv_stdio_container_s p q) (fun p q => copy size_of_uv_stdio_container_s p q) (fun _ => pure ())
 
 /-- `std::pair`, as an element -/
 def element_std_pair_int_long_2 : Std.Element :=
@@ -1604,7 +1596,7 @@ def element_std_pair_int_long_2 : Std.Element :=
 
 /-- `uv_stdio_container_s`, as an element -/
 def element_uv_stdio_container_s_2 : Std.Element :=
-  Std.Element.mk size_of_uv_stdio_container_s_2 true (fun p => zero size_of_uv_stdio_container_s_2 p) (fun p q => copy size_of_uv_stdio_container_s_2 p q) (fun p q => copy size_of_uv_stdio_container_s_2 p q) (fun p q => copy size_of_uv_stdio_container_s_2 p q) (fun p q => copy size_of_uv_stdio_container_s_2 p q) (fun _ => pure ())
+  Std.Element.mk size_of_uv_stdio_container_s true (fun p => zero size_of_uv_stdio_container_s p) (fun p q => copy size_of_uv_stdio_container_s p q) (fun p q => copy size_of_uv_stdio_container_s p q) (fun p q => copy size_of_uv_stdio_container_s p q) (fun p q => copy size_of_uv_stdio_container_s p q) (fun _ => pure ())
 
 /-- `std::basic_string_view`, as an element -/
 def element_std_basic_string_view_char_char_traits_26 : Std.Element :=
@@ -1698,22 +1690,27 @@ def called.virtual_ZN2v87JobTaskD1Ev (object : Ptr) : M Unit := do
 /-- `a virtual call of `v8::platform::tracing::TracingController::AddTraceStateObserver``, made here -/
 def called.virtual_ZN2v88platform7tracing17TracingController21AddTraceStateObserverEPNS_17TracingController18TraceStateObserverE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← outside.v8.v8_platform_tracing_TracingController_AddTraceStateObserver object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::platform::tracing::TracingController::RemoveTraceStateObserver``, made here -/
 def called.virtual_ZN2v88platform7tracing17TracingController24RemoveTraceStateObserverEPNS_17TracingController18TraceStateObserverE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← outside.v8.v8_platform_tracing_TracingController_RemoveTraceStateObserver object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::platform::tracing::TracingController::CurrentCpuTimestampMicroseconds``, made here -/
 def called.virtual_ZN2v88platform7tracing17TracingController31CurrentCpuTimestampMicrosecondsEv (outside : Outside) (object : Ptr) : M Int64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← outside.v8.v8_platform_tracing_TracingController_CurrentCpuTimestampMicroseconds object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `v8::JSVisitor::Visit``, made here -/
+def called.virtual_ZN2v89JSVisitor5VisitERKNS_19TracedReferenceBaseE (object : Ptr) (a0 : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
   undefined "a virtual function of an object that has none"
 
 end NodeProgram.Gen

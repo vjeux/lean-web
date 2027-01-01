@@ -13,8 +13,8 @@ open Node.Cpp
 
 /-- `node::CppgcMixin::~CppgcMixin`, src/cppgc_helpers-inl.h:69 -/
 def node.CppgcMixin.end_CppgcMixin (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2722)
-  store (this +ₚ 8) (Ptr.code 2723)
+  store this (Ptr.code 2760)
+  store (this +ₚ 8) (Ptr.code 2761)
   let t1 : Ptr ← load Ptr (this +ₚ at_node_CppgcMixin_list_node) -- :70
   let t2 : Ptr := t1
   if t2 != Ptr.null then

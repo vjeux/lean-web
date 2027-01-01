@@ -23,10 +23,10 @@ open Node.Cpp
 /-- `node::crypto::Hmac::RegisterExternalReferences`, src/crypto/crypto_hmac.cc:57 -/
 def crypto.Hmac.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 296) -- :58
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 297) -- :59
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 298) -- :60
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 299) -- :61
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 335) -- :58
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 336) -- :59
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 337) -- :60
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 338) -- :61
   crypto.DeriveBitsJob_HmacTraits.RegisterExternalReferences registry' -- :62
 
 /-- `node::crypto::HmacTraits::EncodeOutput`, src/crypto/crypto_hmac.cc:257 :264 -/
@@ -74,13 +74,13 @@ def crypto.HmacTraits.EncodeOutput (outside : Outside) (through : Through) (resu
     let part_264 : (Option Unit) ← crypto.HmacTraits.EncodeOutput.part_264 outside result params env' out' t2 -- :264
     if let some answer := part_264 then
       return answer
-  let t17 : Bool ← load Bool (Ptr.to 4402 0) -- :270
+  let t17 : Bool ← load Bool (Ptr.to 4700 0) -- :270
   if !t17 then
-    store ((Ptr.to 4400 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4401 0)
-    store ((Ptr.to 4400 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-    store ((Ptr.to 4400 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4403 0)
-    store (Ptr.to 4402 0) true
-  node.Assert outside through (Ptr.to 4400 0)
+    store ((Ptr.to 4698 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4699 0)
+    store ((Ptr.to 4698 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+    store ((Ptr.to 4698 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4701 0)
+    store (Ptr.to 4700 0) true
+  node.Assert outside through (Ptr.to 4698 0)
   stop (.check "line 270")
 
 /-- `node::crypto::Hmac::HmacUpdate::::__invoke`, src/crypto/crypto_hmac.cc:112 -/
@@ -91,7 +91,7 @@ def Hmac.HmacUpdate.invoke (hmac : Ptr) (args : Ptr) (data' : Ptr) (size' : UInt
 
 /-- `node::crypto::Hmac::HmacUpdate::::operator void (*)(node::crypto::Hmac *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_hmac.cc:112 -/
 def Hmac.HmacUpdate.operator_void_CallStarCallnode__crypto__Hmac_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 295) -- :112
+  return (Ptr.code 334) -- :112
 
 /-- `node::crypto::Hmac::HmacUpdate`, src/crypto/crypto_hmac.cc:103 -/
 def crypto.Hmac.HmacUpdate_103 (outside : Outside) (this : Ptr) (data' : Ptr) (len : UInt64) : M Bool := do
@@ -112,7 +112,7 @@ def Hmac.HmacUpdate.operatorCall (outside : Outside) (through : Through) (this :
   let mut env : Ptr := t1
   if (decide (size'2 > (cast UInt64 (2147483647 : Int32)))) then -- :115
     let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3087 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3387 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t2
     return ()
   let t3 : Bool ← crypto.Hmac.HmacUpdate_103 outside hmac' data'2 size'2 -- :117

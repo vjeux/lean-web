@@ -14,18 +14,18 @@ open Node.Cpp
 /-- `node::tracing::Agent::Deleter::operator()`, src/tracing/agent.cc:22 -/
 def Agent.Deleter.operatorCall (outside : Outside) (through : Through) (this : Ptr) (agent : Ptr) : M Unit := do
   let mut agent' : Ptr := agent
-  let t1 : Ptr ← load Ptr (Ptr.to 21735 0) -- :23
+  let t1 : Ptr ← load Ptr (Ptr.to 21962 0) -- :23
   if (!(agent' == t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 21744 0)
+    let t2 : Bool ← load Bool (Ptr.to 21971 0)
     if !t2 then
-      store ((Ptr.to 21741 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21742 0)
-      store ((Ptr.to 21741 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21743 0)
-      store ((Ptr.to 21741 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21745 0)
-      store (Ptr.to 21744 0) true
-    node.Assert outside through (Ptr.to 21741 0)
+      store ((Ptr.to 21968 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21969 0)
+      store ((Ptr.to 21968 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21970 0)
+      store ((Ptr.to 21968 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21972 0)
+      store (Ptr.to 21971 0) true
+    node.Assert outside through (Ptr.to 21968 0)
     stop (.check "line 23")
   let t3 : Ptr := Ptr.null -- :24
-  store (Ptr.to 21735 0) t3
+  store (Ptr.to 21962 0) t3
   tracing.TraceEventHelper.SetTracingController Ptr.null -- :25
   let t4 : Ptr := agent' -- :26
   if t4 != Ptr.null then
@@ -35,7 +35,7 @@ def Agent.Deleter.operatorCall (outside : Outside) (through : Through) (this : P
 
 /-- `node::tracing::Agent::GetInstance`, src/tracing/agent.cc:18 -/
 def tracing.Agent.GetInstance : M Ptr := do
-  let t1 : Ptr ← load Ptr (Ptr.to 21735 0) -- :19
+  let t1 : Ptr ← load Ptr (Ptr.to 21962 0) -- :19
   return t1
 
 end NodeProgram.Gen

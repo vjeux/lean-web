@@ -77,7 +77,7 @@ pub struct Program<'t> {
     /// The classes, by their name without the arguments of their template.
     named: HashMap<String, Vec<Id>>,
     pub qualified: HashMap<Id, String>,
-    /// The names of namespaces, classes and enumerations, as words of Lean: `x.f` with a variable `x` is no function of a class `x` there.
+    /// The names that no variable may have, as words of Lean: those of namespaces, classes and enumerations, for `x.f` with a variable `x` is no function of a class `x` there, and those of functions in no namespace.
     pub scopes: BTreeSet<String>,
     pub classes: BTreeMap<Id, Class>,
     enums: HashMap<String, Vec<Id>>,
@@ -245,7 +245,12 @@ impl<'t> Program<'t> {
         let join = |name: &str| if scope.is_empty() { name.to_string() } else { format!("{scope}::{name}") };
         let mut within = scope.to_string();
         let mut children_are_patterns = is_pattern;
-        if (is_class(n) || matches!(n.kind.as_str(), "NamespaceDecl" | "EnumDecl")) && !n.name.is_empty() {
+        // A function in no namespace, as all of C are, is called here by its name alone.
+        let is_plain = n.kind == "FunctionDecl"
+            && scope.is_empty()
+            && n.inner.iter().any(|c| tree.node(*c).kind == "CompoundStmt");
+        let is_scope = is_class(n) || matches!(n.kind.as_str(), "NamespaceDecl" | "EnumDecl");
+        if (is_scope || is_plain) && !n.name.is_empty() {
             self.scopes.insert(super::lower::word(&n.name));
         }
         match n.kind.as_str() {

@@ -23,13 +23,13 @@ def node.FIXED_ONE_BYTE_STRING_23 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((21 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1437 0)
+    let t3 : Bool ← load Bool (Ptr.to 1741 0)
     if !t3 then
-      store ((Ptr.to 1436 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1436 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1436 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1438 0)
-      store (Ptr.to 1437 0) true
-    node.Assert outside through (Ptr.to 1436 0)
+      store ((Ptr.to 1740 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1740 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1740 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1742 0)
+      store (Ptr.to 1741 0) true
+    node.Assert outside through (Ptr.to 1740 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((21 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -40,13 +40,13 @@ def node.FIXED_ONE_BYTE_STRING_6 (outside : Outside) (through : Through) (result
   let t1 : Ptr ← forward data' (toInt ((5 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 632 0)
+    let t3 : Bool ← load Bool (Ptr.to 936 0)
     if !t3 then
-      store ((Ptr.to 631 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 631 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 631 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 633 0)
-      store (Ptr.to 632 0) true
-    node.Assert outside through (Ptr.to 631 0)
+      store ((Ptr.to 935 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 935 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 935 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 937 0)
+      store (Ptr.to 936 0) true
+    node.Assert outside through (Ptr.to 935 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((5 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -57,13 +57,13 @@ def node.FIXED_ONE_BYTE_STRING_32 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((29 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 4009 0)
+    let t3 : Bool ← load Bool (Ptr.to 4307 0)
     if !t3 then
-      store ((Ptr.to 4008 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 4008 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 4008 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4010 0)
-      store (Ptr.to 4009 0) true
-    node.Assert outside through (Ptr.to 4008 0)
+      store ((Ptr.to 4306 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 4306 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 4306 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4308 0)
+      store (Ptr.to 4307 0) true
+    node.Assert outside through (Ptr.to 4306 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((29 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -74,13 +74,13 @@ def node.FIXED_ONE_BYTE_STRING_5 (outside : Outside) (through : Through) (result
   let t1 : Ptr ← forward data' (toInt ((33 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 629 0)
+    let t3 : Bool ← load Bool (Ptr.to 933 0)
     if !t3 then
-      store ((Ptr.to 628 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 628 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 628 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 630 0)
-      store (Ptr.to 629 0) true
-    node.Assert outside through (Ptr.to 628 0)
+      store ((Ptr.to 932 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 932 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 932 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 934 0)
+      store (Ptr.to 933 0) true
+    node.Assert outside through (Ptr.to 932 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((33 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -91,13 +91,13 @@ def node.FIXED_ONE_BYTE_STRING_19 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((20 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1425 0)
+    let t3 : Bool ← load Bool (Ptr.to 1729 0)
     if !t3 then
-      store ((Ptr.to 1424 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1424 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1424 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1426 0)
-      store (Ptr.to 1425 0) true
-    node.Assert outside through (Ptr.to 1424 0)
+      store ((Ptr.to 1728 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1728 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1728 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1730 0)
+      store (Ptr.to 1729 0) true
+    node.Assert outside through (Ptr.to 1728 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((20 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -106,13 +106,13 @@ def node.FIXED_ONE_BYTE_STRING_19 (outside : Outside) (through : Through) (resul
 def node.MaybeStackBuffer_unsigned_short_256.Release (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← node.MaybeStackBuffer_unsigned_short_256.IsAllocated this -- :493
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21555 0)
+    let t2 : Bool ← load Bool (Ptr.to 21782 0)
     if !t2 then
-      store ((Ptr.to 21554 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15484 0)
-      store ((Ptr.to 21554 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15485 0)
-      store ((Ptr.to 21554 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21556 0)
-      store (Ptr.to 21555 0) true
-    node.Assert outside through (Ptr.to 21554 0)
+      store ((Ptr.to 21781 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15716 0)
+      store ((Ptr.to 21781 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15717 0)
+      store ((Ptr.to 21781 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21783 0)
+      store (Ptr.to 21782 0) true
+    node.Assert outside through (Ptr.to 21781 0)
     stop (.check "line 493")
   let t3 : Ptr := (this +ₚ at_node_MaybeStackBuffer_unsigned_short_256_buf_st) -- :494
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_short_256_buf) t3
@@ -126,13 +126,13 @@ def node.MaybeStackBuffer_unsigned_short_256.Release (outside : Outside) (throug
 def node.MaybeStackBuffer_char_512.Release (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← node.MaybeStackBuffer_char_512.IsAllocated this -- :493
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21561 0)
+    let t2 : Bool ← load Bool (Ptr.to 21788 0)
     if !t2 then
-      store ((Ptr.to 21560 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15484 0)
-      store ((Ptr.to 21560 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15485 0)
-      store ((Ptr.to 21560 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21562 0)
-      store (Ptr.to 21561 0) true
-    node.Assert outside through (Ptr.to 21560 0)
+      store ((Ptr.to 21787 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15716 0)
+      store ((Ptr.to 21787 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15717 0)
+      store ((Ptr.to 21787 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21789 0)
+      store (Ptr.to 21788 0) true
+    node.Assert outside through (Ptr.to 21787 0)
     stop (.check "line 493")
   let t3 : Ptr := (this +ₚ at_node_MaybeStackBuffer_char_512_buf_st) -- :494
   store (this +ₚ at_node_MaybeStackBuffer_char_512_buf) t3
@@ -147,13 +147,13 @@ def node.MaybeStackBuffer_Value_16.operatorAt_548 (outside : Outside) (through :
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_Value_16.length this -- :549
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 431 0)
+    let t2 : Bool ← load Bool (Ptr.to 735 0)
     if !t2 then
-      store ((Ptr.to 428 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 429 0)
-      store ((Ptr.to 428 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 428 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 432 0)
-      store (Ptr.to 431 0) true
-    node.Assert outside through (Ptr.to 428 0)
+      store ((Ptr.to 732 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 733 0)
+      store ((Ptr.to 732 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 732 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 736 0)
+      store (Ptr.to 735 0) true
+    node.Assert outside through (Ptr.to 732 0)
     stop (.check "line 549")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_16_buf) -- :550
   let t4 : Ptr ← forward t3 (toInt index') 8
@@ -186,13 +186,13 @@ def node.FIXED_ONE_BYTE_STRING (outside : Outside) (through : Through) (result :
   let t1 : Ptr ← forward data' (toInt ((10 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 617 0)
+    let t3 : Bool ← load Bool (Ptr.to 921 0)
     if !t3 then
-      store ((Ptr.to 614 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 614 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 614 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 618 0)
-      store (Ptr.to 617 0) true
-    node.Assert outside through (Ptr.to 614 0)
+      store ((Ptr.to 918 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 918 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 918 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 922 0)
+      store (Ptr.to 921 0) true
+    node.Assert outside through (Ptr.to 918 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((10 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -203,13 +203,13 @@ def node.FIXED_ONE_BYTE_STRING_2 (outside : Outside) (through : Through) (result
   let t1 : Ptr ← forward data' (toInt ((7 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 620 0)
+    let t3 : Bool ← load Bool (Ptr.to 924 0)
     if !t3 then
-      store ((Ptr.to 619 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 619 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 619 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 621 0)
-      store (Ptr.to 620 0) true
-    node.Assert outside through (Ptr.to 619 0)
+      store ((Ptr.to 923 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 923 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 923 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 925 0)
+      store (Ptr.to 924 0) true
+    node.Assert outside through (Ptr.to 923 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((7 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -220,13 +220,13 @@ def node.FIXED_ONE_BYTE_STRING_3 (outside : Outside) (through : Through) (result
   let t1 : Ptr ← forward data' (toInt ((16 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 623 0)
+    let t3 : Bool ← load Bool (Ptr.to 927 0)
     if !t3 then
-      store ((Ptr.to 622 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 622 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 622 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 624 0)
-      store (Ptr.to 623 0) true
-    node.Assert outside through (Ptr.to 622 0)
+      store ((Ptr.to 926 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 926 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 926 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 928 0)
+      store (Ptr.to 927 0) true
+    node.Assert outside through (Ptr.to 926 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((16 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -237,13 +237,13 @@ def node.FIXED_ONE_BYTE_STRING_4 (outside : Outside) (through : Through) (result
   let t1 : Ptr ← forward data' (toInt ((17 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 626 0)
+    let t3 : Bool ← load Bool (Ptr.to 930 0)
     if !t3 then
-      store ((Ptr.to 625 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 625 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 625 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 627 0)
-      store (Ptr.to 626 0) true
-    node.Assert outside through (Ptr.to 625 0)
+      store ((Ptr.to 929 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 929 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 929 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 931 0)
+      store (Ptr.to 930 0) true
+    node.Assert outside through (Ptr.to 929 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((17 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -254,13 +254,13 @@ def node.FIXED_ONE_BYTE_STRING_21 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((26 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1431 0)
+    let t3 : Bool ← load Bool (Ptr.to 1735 0)
     if !t3 then
-      store ((Ptr.to 1430 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1430 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1430 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1432 0)
-      store (Ptr.to 1431 0) true
-    node.Assert outside through (Ptr.to 1430 0)
+      store ((Ptr.to 1734 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1734 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1734 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1736 0)
+      store (Ptr.to 1735 0) true
+    node.Assert outside through (Ptr.to 1734 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((26 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -271,13 +271,13 @@ def node.FIXED_ONE_BYTE_STRING_20 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((23 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1428 0)
+    let t3 : Bool ← load Bool (Ptr.to 1732 0)
     if !t3 then
-      store ((Ptr.to 1427 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1427 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1427 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1429 0)
-      store (Ptr.to 1428 0) true
-    node.Assert outside through (Ptr.to 1427 0)
+      store ((Ptr.to 1731 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1731 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1731 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1733 0)
+      store (Ptr.to 1732 0) true
+    node.Assert outside through (Ptr.to 1731 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((23 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -298,13 +298,13 @@ def node.FIXED_ONE_BYTE_STRING_16 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((8 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1416 0)
+    let t3 : Bool ← load Bool (Ptr.to 1720 0)
     if !t3 then
-      store ((Ptr.to 1415 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1415 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1415 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1417 0)
-      store (Ptr.to 1416 0) true
-    node.Assert outside through (Ptr.to 1415 0)
+      store ((Ptr.to 1719 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1719 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1719 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1721 0)
+      store (Ptr.to 1720 0) true
+    node.Assert outside through (Ptr.to 1719 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((8 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -315,13 +315,13 @@ def node.FIXED_ONE_BYTE_STRING_13 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((12 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1407 0)
+    let t3 : Bool ← load Bool (Ptr.to 1711 0)
     if !t3 then
-      store ((Ptr.to 1406 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1406 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1406 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1408 0)
-      store (Ptr.to 1407 0) true
-    node.Assert outside through (Ptr.to 1406 0)
+      store ((Ptr.to 1710 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1710 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1710 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1712 0)
+      store (Ptr.to 1711 0) true
+    node.Assert outside through (Ptr.to 1710 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((12 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -348,13 +348,13 @@ def node.FIXED_ONE_BYTE_STRING_12 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((11 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1404 0)
+    let t3 : Bool ← load Bool (Ptr.to 1708 0)
     if !t3 then
-      store ((Ptr.to 1403 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1403 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1403 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1405 0)
-      store (Ptr.to 1404 0) true
-    node.Assert outside through (Ptr.to 1403 0)
+      store ((Ptr.to 1707 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1707 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1707 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1709 0)
+      store (Ptr.to 1708 0) true
+    node.Assert outside through (Ptr.to 1707 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((11 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -365,13 +365,13 @@ def node.FIXED_ONE_BYTE_STRING_34 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((4 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 5188 0)
+    let t3 : Bool ← load Bool (Ptr.to 5486 0)
     if !t3 then
-      store ((Ptr.to 5187 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 5187 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 5187 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5189 0)
-      store (Ptr.to 5188 0) true
-    node.Assert outside through (Ptr.to 5187 0)
+      store ((Ptr.to 5485 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 5485 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 5485 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5487 0)
+      store (Ptr.to 5486 0) true
+    node.Assert outside through (Ptr.to 5485 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((4 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -382,13 +382,13 @@ def node.FIXED_ONE_BYTE_STRING_15 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((9 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1413 0)
+    let t3 : Bool ← load Bool (Ptr.to 1717 0)
     if !t3 then
-      store ((Ptr.to 1412 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1412 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1412 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1414 0)
-      store (Ptr.to 1413 0) true
-    node.Assert outside through (Ptr.to 1412 0)
+      store ((Ptr.to 1716 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1716 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1716 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1718 0)
+      store (Ptr.to 1717 0) true
+    node.Assert outside through (Ptr.to 1716 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((9 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -424,13 +424,13 @@ def node.FIXED_ONE_BYTE_STRING_8 (outside : Outside) (through : Through) (result
   let t1 : Ptr ← forward data' (toInt ((2 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 650 0)
+    let t3 : Bool ← load Bool (Ptr.to 954 0)
     if !t3 then
-      store ((Ptr.to 649 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 649 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 649 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 651 0)
-      store (Ptr.to 650 0) true
-    node.Assert outside through (Ptr.to 649 0)
+      store ((Ptr.to 953 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 953 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 953 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 955 0)
+      store (Ptr.to 954 0) true
+    node.Assert outside through (Ptr.to 953 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((2 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -441,13 +441,13 @@ def node.FIXED_ONE_BYTE_STRING_9 (outside : Outside) (through : Through) (result
   let t1 : Ptr ← forward data' (toInt ((3 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 653 0)
+    let t3 : Bool ← load Bool (Ptr.to 957 0)
     if !t3 then
-      store ((Ptr.to 652 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 652 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 652 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 654 0)
-      store (Ptr.to 653 0) true
-    node.Assert outside through (Ptr.to 652 0)
+      store ((Ptr.to 956 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 956 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 956 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 958 0)
+      store (Ptr.to 957 0) true
+    node.Assert outside through (Ptr.to 956 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((3 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -458,13 +458,13 @@ def node.FIXED_ONE_BYTE_STRING_7 (outside : Outside) (through : Through) (result
   let t1 : Ptr ← forward data' (toInt ((6 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 647 0)
+    let t3 : Bool ← load Bool (Ptr.to 951 0)
     if !t3 then
-      store ((Ptr.to 646 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 646 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 646 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 648 0)
-      store (Ptr.to 647 0) true
-    node.Assert outside through (Ptr.to 646 0)
+      store ((Ptr.to 950 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 950 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 950 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 952 0)
+      store (Ptr.to 951 0) true
+    node.Assert outside through (Ptr.to 950 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((6 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -475,13 +475,13 @@ def node.FIXED_ONE_BYTE_STRING_10 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((37 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 699 0)
+    let t3 : Bool ← load Bool (Ptr.to 1003 0)
     if !t3 then
-      store ((Ptr.to 698 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 698 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 698 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 700 0)
-      store (Ptr.to 699 0) true
-    node.Assert outside through (Ptr.to 698 0)
+      store ((Ptr.to 1002 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1002 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1002 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1004 0)
+      store (Ptr.to 1003 0) true
+    node.Assert outside through (Ptr.to 1002 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((37 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -492,13 +492,13 @@ def node.FIXED_ONE_BYTE_STRING_18 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((14 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1422 0)
+    let t3 : Bool ← load Bool (Ptr.to 1726 0)
     if !t3 then
-      store ((Ptr.to 1421 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1421 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1421 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1423 0)
-      store (Ptr.to 1422 0) true
-    node.Assert outside through (Ptr.to 1421 0)
+      store ((Ptr.to 1725 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1725 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1725 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1727 0)
+      store (Ptr.to 1726 0) true
+    node.Assert outside through (Ptr.to 1725 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((14 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -509,13 +509,13 @@ def node.FIXED_ONE_BYTE_STRING_17 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((19 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1419 0)
+    let t3 : Bool ← load Bool (Ptr.to 1723 0)
     if !t3 then
-      store ((Ptr.to 1418 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1418 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1418 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1420 0)
-      store (Ptr.to 1419 0) true
-    node.Assert outside through (Ptr.to 1418 0)
+      store ((Ptr.to 1722 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1722 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1722 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1724 0)
+      store (Ptr.to 1723 0) true
+    node.Assert outside through (Ptr.to 1722 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((19 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -526,13 +526,13 @@ def node.FIXED_ONE_BYTE_STRING_24 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((18 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1440 0)
+    let t3 : Bool ← load Bool (Ptr.to 1744 0)
     if !t3 then
-      store ((Ptr.to 1439 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1439 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1439 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1441 0)
-      store (Ptr.to 1440 0) true
-    node.Assert outside through (Ptr.to 1439 0)
+      store ((Ptr.to 1743 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1743 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1743 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1745 0)
+      store (Ptr.to 1744 0) true
+    node.Assert outside through (Ptr.to 1743 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((18 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -543,13 +543,13 @@ def node.FIXED_ONE_BYTE_STRING_11 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((15 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1401 0)
+    let t3 : Bool ← load Bool (Ptr.to 1705 0)
     if !t3 then
-      store ((Ptr.to 1400 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1400 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1400 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1402 0)
-      store (Ptr.to 1401 0) true
-    node.Assert outside through (Ptr.to 1400 0)
+      store ((Ptr.to 1704 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1704 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1704 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1706 0)
+      store (Ptr.to 1705 0) true
+    node.Assert outside through (Ptr.to 1704 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((15 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -560,13 +560,13 @@ def node.FIXED_ONE_BYTE_STRING_14 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((13 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1410 0)
+    let t3 : Bool ← load Bool (Ptr.to 1714 0)
     if !t3 then
-      store ((Ptr.to 1409 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1409 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1409 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1411 0)
-      store (Ptr.to 1410 0) true
-    node.Assert outside through (Ptr.to 1409 0)
+      store ((Ptr.to 1713 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1713 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1713 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1715 0)
+      store (Ptr.to 1714 0) true
+    node.Assert outside through (Ptr.to 1713 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((13 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -577,13 +577,13 @@ def node.FIXED_ONE_BYTE_STRING_22 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((28 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 1434 0)
+    let t3 : Bool ← load Bool (Ptr.to 1738 0)
     if !t3 then
-      store ((Ptr.to 1433 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 1433 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 1433 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1435 0)
-      store (Ptr.to 1434 0) true
-    node.Assert outside through (Ptr.to 1433 0)
+      store ((Ptr.to 1737 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 1737 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 1737 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1739 0)
+      store (Ptr.to 1738 0) true
+    node.Assert outside through (Ptr.to 1737 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((28 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -594,13 +594,13 @@ def node.FIXED_ONE_BYTE_STRING_25 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((22 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 2212 0)
+    let t3 : Bool ← load Bool (Ptr.to 2512 0)
     if !t3 then
-      store ((Ptr.to 2211 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 2211 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 2211 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2213 0)
-      store (Ptr.to 2212 0) true
-    node.Assert outside through (Ptr.to 2211 0)
+      store ((Ptr.to 2511 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 2511 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 2511 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2513 0)
+      store (Ptr.to 2512 0) true
+    node.Assert outside through (Ptr.to 2511 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((22 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -610,13 +610,13 @@ def node.MaybeStackBuffer_Value_8.operatorAt_548 (outside : Outside) (through : 
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_Value_8.length this -- :549
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 2209 0)
+    let t2 : Bool ← load Bool (Ptr.to 2509 0)
     if !t2 then
-      store ((Ptr.to 2208 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 429 0)
-      store ((Ptr.to 2208 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 2208 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2210 0)
-      store (Ptr.to 2209 0) true
-    node.Assert outside through (Ptr.to 2208 0)
+      store ((Ptr.to 2508 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 733 0)
+      store ((Ptr.to 2508 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 2508 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2510 0)
+      store (Ptr.to 2509 0) true
+    node.Assert outside through (Ptr.to 2508 0)
     stop (.check "line 549")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_8_buf) -- :550
   let t4 : Ptr ← forward t3 (toInt index') 8
@@ -628,13 +628,13 @@ def node.FIXED_ONE_BYTE_STRING_26 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((30 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 2833 0)
+    let t3 : Bool ← load Bool (Ptr.to 3133 0)
     if !t3 then
-      store ((Ptr.to 2832 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 2832 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 2832 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2834 0)
-      store (Ptr.to 2833 0) true
-    node.Assert outside through (Ptr.to 2832 0)
+      store ((Ptr.to 3132 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 3132 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 3132 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3134 0)
+      store (Ptr.to 3133 0) true
+    node.Assert outside through (Ptr.to 3132 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((30 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -645,13 +645,13 @@ def node.FIXED_ONE_BYTE_STRING_27 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((27 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 2836 0)
+    let t3 : Bool ← load Bool (Ptr.to 3136 0)
     if !t3 then
-      store ((Ptr.to 2835 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 2835 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 2835 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2837 0)
-      store (Ptr.to 2836 0) true
-    node.Assert outside through (Ptr.to 2835 0)
+      store ((Ptr.to 3135 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 3135 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 3135 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3137 0)
+      store (Ptr.to 3136 0) true
+    node.Assert outside through (Ptr.to 3135 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((27 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -661,13 +661,13 @@ def node.MaybeStackBuffer_Value_128.operatorAt_548 (outside : Outside) (through 
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_Value_128.length this -- :549
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 4375 0)
+    let t2 : Bool ← load Bool (Ptr.to 4673 0)
     if !t2 then
-      store ((Ptr.to 4374 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 429 0)
-      store ((Ptr.to 4374 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 4374 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4376 0)
-      store (Ptr.to 4375 0) true
-    node.Assert outside through (Ptr.to 4374 0)
+      store ((Ptr.to 4672 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 733 0)
+      store ((Ptr.to 4672 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 4672 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4674 0)
+      store (Ptr.to 4673 0) true
+    node.Assert outside through (Ptr.to 4672 0)
     stop (.check "line 549")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_128_buf) -- :550
   let t4 : Ptr ← forward t3 (toInt index') 8
@@ -679,13 +679,13 @@ def node.FIXED_ONE_BYTE_STRING_35 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((54 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 6692 0)
+    let t3 : Bool ← load Bool (Ptr.to 6990 0)
     if !t3 then
-      store ((Ptr.to 6691 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 6691 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 6691 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6693 0)
-      store (Ptr.to 6692 0) true
-    node.Assert outside through (Ptr.to 6691 0)
+      store ((Ptr.to 6989 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 6989 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 6989 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6991 0)
+      store (Ptr.to 6990 0) true
+    node.Assert outside through (Ptr.to 6989 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((54 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -696,13 +696,13 @@ def node.FIXED_ONE_BYTE_STRING_28 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((25 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 3256 0)
+    let t3 : Bool ← load Bool (Ptr.to 3556 0)
     if !t3 then
-      store ((Ptr.to 3255 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 3255 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 3255 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3257 0)
-      store (Ptr.to 3256 0) true
-    node.Assert outside through (Ptr.to 3255 0)
+      store ((Ptr.to 3555 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 3555 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 3555 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3557 0)
+      store (Ptr.to 3556 0) true
+    node.Assert outside through (Ptr.to 3555 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((25 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -712,13 +712,13 @@ def node.MaybeStackBuffer_unsigned_short_1024.SetLength (outside : Outside) (thr
   let mut length' : UInt64 := length
   let t1 : UInt64 ← node.MaybeStackBuffer_unsigned_short_1024.capacity this -- :456
   if (!(decide (length' ≤ t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 22037 0)
+    let t2 : Bool ← load Bool (Ptr.to 22264 0)
     if !t2 then
-      store ((Ptr.to 22036 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3247 0)
-      store ((Ptr.to 22036 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3248 0)
-      store ((Ptr.to 22036 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22038 0)
-      store (Ptr.to 22037 0) true
-    node.Assert outside through (Ptr.to 22036 0)
+      store ((Ptr.to 22263 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3547 0)
+      store ((Ptr.to 22263 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3548 0)
+      store ((Ptr.to 22263 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22265 0)
+      store (Ptr.to 22264 0) true
+    node.Assert outside through (Ptr.to 22263 0)
     stop (.check "line 456")
   let t3 : UInt64 := length' -- :457
   store (this +ₚ at_node_MaybeStackBuffer_unsigned_short_1024_length) t3
@@ -728,13 +728,13 @@ def node.MaybeStackBuffer_unsigned_short_1024.SetLengthAndZeroTerminate (outside
   let mut length' : UInt64 := length
   let t1 : UInt64 ← node.MaybeStackBuffer_unsigned_short_1024.capacity this -- :462
   if (!(decide ((length' + (cast UInt64 (1 : Int32))) ≤ t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 22034 0)
+    let t2 : Bool ← load Bool (Ptr.to 22261 0)
     if !t2 then
-      store ((Ptr.to 22033 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10998 0)
-      store ((Ptr.to 22033 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10999 0)
-      store ((Ptr.to 22033 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22035 0)
-      store (Ptr.to 22034 0) true
-    node.Assert outside through (Ptr.to 22033 0)
+      store ((Ptr.to 22260 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11290 0)
+      store ((Ptr.to 22260 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11291 0)
+      store ((Ptr.to 22260 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22262 0)
+      store (Ptr.to 22261 0) true
+    node.Assert outside through (Ptr.to 22260 0)
     stop (.check "line 462")
   node.MaybeStackBuffer_unsigned_short_1024.SetLength outside through this length' -- :463
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_unsigned_short_1024_buf) -- :466
@@ -748,13 +748,13 @@ def node.FIXED_ONE_BYTE_STRING_30 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((36 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 3700 0)
+    let t3 : Bool ← load Bool (Ptr.to 3998 0)
     if !t3 then
-      store ((Ptr.to 3699 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 3699 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 3699 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3701 0)
-      store (Ptr.to 3700 0) true
-    node.Assert outside through (Ptr.to 3699 0)
+      store ((Ptr.to 3997 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 3997 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 3997 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3999 0)
+      store (Ptr.to 3998 0) true
+    node.Assert outside through (Ptr.to 3997 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((36 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -765,13 +765,13 @@ def node.FIXED_ONE_BYTE_STRING_31 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((39 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 3703 0)
+    let t3 : Bool ← load Bool (Ptr.to 4001 0)
     if !t3 then
-      store ((Ptr.to 3702 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 3702 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 3702 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3704 0)
-      store (Ptr.to 3703 0) true
-    node.Assert outside through (Ptr.to 3702 0)
+      store ((Ptr.to 4000 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 4000 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 4000 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4002 0)
+      store (Ptr.to 4001 0) true
+    node.Assert outside through (Ptr.to 4000 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((39 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -782,13 +782,13 @@ def node.FIXED_ONE_BYTE_STRING_29 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((32 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 3697 0)
+    let t3 : Bool ← load Bool (Ptr.to 3995 0)
     if !t3 then
-      store ((Ptr.to 3696 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 3696 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 3696 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3698 0)
-      store (Ptr.to 3697 0) true
-    node.Assert outside through (Ptr.to 3696 0)
+      store ((Ptr.to 3994 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 3994 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 3994 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3996 0)
+      store (Ptr.to 3995 0) true
+    node.Assert outside through (Ptr.to 3994 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((32 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -799,13 +799,13 @@ def node.FIXED_ONE_BYTE_STRING_33 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((35 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 4234 0)
+    let t3 : Bool ← load Bool (Ptr.to 4532 0)
     if !t3 then
-      store ((Ptr.to 4233 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 4233 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 4233 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4235 0)
-      store (Ptr.to 4234 0) true
-    node.Assert outside through (Ptr.to 4233 0)
+      store ((Ptr.to 4531 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 4531 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 4531 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4533 0)
+      store (Ptr.to 4532 0) true
+    node.Assert outside through (Ptr.to 4531 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((35 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -830,13 +830,13 @@ def node.PersistentToLocal.Default_2 (outside : Outside) (result : Ptr) (isolate
 def node.MaybeStackBuffer_char_1024.Invalidate (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← node.MaybeStackBuffer_char_1024.IsAllocated this -- :474
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 22045 0)
+    let t2 : Bool ← load Bool (Ptr.to 22272 0)
     if !t2 then
-      store ((Ptr.to 22042 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22043 0)
-      store ((Ptr.to 22042 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22044 0)
-      store ((Ptr.to 22042 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22046 0)
-      store (Ptr.to 22045 0) true
-    node.Assert outside through (Ptr.to 22042 0)
+      store ((Ptr.to 22269 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22270 0)
+      store ((Ptr.to 22269 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22271 0)
+      store ((Ptr.to 22269 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22273 0)
+      store (Ptr.to 22272 0) true
+    node.Assert outside through (Ptr.to 22269 0)
     stop (.check "line 474")
   let t3 : UInt64 := (cast UInt64 (0 : Int32)) -- :475
   store (this +ₚ at_node_MaybeStackBuffer_char_1024_capacity) t3
@@ -851,13 +851,13 @@ def node.FIXED_ONE_BYTE_STRING_36 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((34 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 7293 0)
+    let t3 : Bool ← load Bool (Ptr.to 7591 0)
     if !t3 then
-      store ((Ptr.to 7292 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 7292 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 7292 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7294 0)
-      store (Ptr.to 7293 0) true
-    node.Assert outside through (Ptr.to 7292 0)
+      store ((Ptr.to 7590 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 7590 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 7590 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7592 0)
+      store (Ptr.to 7591 0) true
+    node.Assert outside through (Ptr.to 7590 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((34 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -894,13 +894,13 @@ def node.FIXED_ONE_BYTE_STRING_41 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((24 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 15764 0)
+    let t3 : Bool ← load Bool (Ptr.to 15996 0)
     if !t3 then
-      store ((Ptr.to 15763 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 15763 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 15763 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15765 0)
-      store (Ptr.to 15764 0) true
-    node.Assert outside through (Ptr.to 15763 0)
+      store ((Ptr.to 15995 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 15995 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 15995 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15997 0)
+      store (Ptr.to 15996 0) true
+    node.Assert outside through (Ptr.to 15995 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((24 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -911,13 +911,13 @@ def node.FIXED_ONE_BYTE_STRING_38 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((31 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 15422 0)
+    let t3 : Bool ← load Bool (Ptr.to 15654 0)
     if !t3 then
-      store ((Ptr.to 15421 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 15421 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 15421 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15423 0)
-      store (Ptr.to 15422 0) true
-    node.Assert outside through (Ptr.to 15421 0)
+      store ((Ptr.to 15653 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 15653 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 15653 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15655 0)
+      store (Ptr.to 15654 0) true
+    node.Assert outside through (Ptr.to 15653 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((31 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -938,13 +938,13 @@ def node.FIXED_ONE_BYTE_STRING_37 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((40 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 10009 0)
+    let t3 : Bool ← load Bool (Ptr.to 10302 0)
     if !t3 then
-      store ((Ptr.to 10008 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 10008 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 10008 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10010 0)
-      store (Ptr.to 10009 0) true
-    node.Assert outside through (Ptr.to 10008 0)
+      store ((Ptr.to 10301 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 10301 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 10301 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10303 0)
+      store (Ptr.to 10302 0) true
+    node.Assert outside through (Ptr.to 10301 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((40 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -964,13 +964,13 @@ def node.MaybeStackBuffer_unsigned_int_64.operatorAt_428 (outside : Outside) (th
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_unsigned_int_64.length this -- :429
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 11927 0)
+    let t2 : Bool ← load Bool (Ptr.to 12161 0)
     if !t2 then
-      store ((Ptr.to 11925 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11926 0)
-      store ((Ptr.to 11925 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 11925 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11928 0)
-      store (Ptr.to 11927 0) true
-    node.Assert outside through (Ptr.to 11925 0)
+      store ((Ptr.to 12159 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12160 0)
+      store ((Ptr.to 12159 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 12159 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12162 0)
+      store (Ptr.to 12161 0) true
+    node.Assert outside through (Ptr.to 12159 0)
     stop (.check "line 429")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_unsigned_int_64_buf) -- :430
   let t4 : Ptr ← forward t3 (toInt index') 4
@@ -981,13 +981,13 @@ def node.MaybeStackBuffer_char_64.SetLength (outside : Outside) (through : Throu
   let mut length' : UInt64 := length
   let t1 : UInt64 ← node.MaybeStackBuffer_char_64.capacity this -- :456
   if (!(decide (length' ≤ t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 12245 0)
+    let t2 : Bool ← load Bool (Ptr.to 12478 0)
     if !t2 then
-      store ((Ptr.to 12244 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3247 0)
-      store ((Ptr.to 12244 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3248 0)
-      store ((Ptr.to 12244 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12246 0)
-      store (Ptr.to 12245 0) true
-    node.Assert outside through (Ptr.to 12244 0)
+      store ((Ptr.to 12477 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3547 0)
+      store ((Ptr.to 12477 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3548 0)
+      store ((Ptr.to 12477 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12479 0)
+      store (Ptr.to 12478 0) true
+    node.Assert outside through (Ptr.to 12477 0)
     stop (.check "line 456")
   let t3 : UInt64 := length' -- :457
   store (this +ₚ at_node_MaybeStackBuffer_char_64_length) t3
@@ -997,13 +997,13 @@ def node.MaybeStackBuffer_char_64.SetLengthAndZeroTerminate (outside : Outside) 
   let mut length' : UInt64 := length
   let t1 : UInt64 ← node.MaybeStackBuffer_char_64.capacity this -- :462
   if (!(decide ((length' + (cast UInt64 (1 : Int32))) ≤ t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 12242 0)
+    let t2 : Bool ← load Bool (Ptr.to 12475 0)
     if !t2 then
-      store ((Ptr.to 12241 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10998 0)
-      store ((Ptr.to 12241 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10999 0)
-      store ((Ptr.to 12241 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12243 0)
-      store (Ptr.to 12242 0) true
-    node.Assert outside through (Ptr.to 12241 0)
+      store ((Ptr.to 12474 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11290 0)
+      store ((Ptr.to 12474 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11291 0)
+      store ((Ptr.to 12474 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12476 0)
+      store (Ptr.to 12475 0) true
+    node.Assert outside through (Ptr.to 12474 0)
     stop (.check "line 462")
   node.MaybeStackBuffer_char_64.SetLength outside through this length' -- :463
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_64_buf) -- :466
@@ -1016,13 +1016,13 @@ def node.MaybeStackBuffer_Value_64.operatorAt_548 (outside : Outside) (through :
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_Value_64.length this -- :549
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 12239 0)
+    let t2 : Bool ← load Bool (Ptr.to 12472 0)
     if !t2 then
-      store ((Ptr.to 12238 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 429 0)
-      store ((Ptr.to 12238 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 12238 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12240 0)
-      store (Ptr.to 12239 0) true
-    node.Assert outside through (Ptr.to 12238 0)
+      store ((Ptr.to 12471 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 733 0)
+      store ((Ptr.to 12471 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 12471 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12473 0)
+      store (Ptr.to 12472 0) true
+    node.Assert outside through (Ptr.to 12471 0)
     stop (.check "line 549")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_64_buf) -- :550
   let t4 : Ptr ← forward t3 (toInt index') 8
@@ -1033,13 +1033,13 @@ def node.MaybeStackBuffer_Local_256.operatorAt_428 (outside : Outside) (through 
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_Local_256.length this -- :429
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 12335 0)
+    let t2 : Bool ← load Bool (Ptr.to 12568 0)
     if !t2 then
-      store ((Ptr.to 12334 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11926 0)
-      store ((Ptr.to 12334 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 12334 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12336 0)
-      store (Ptr.to 12335 0) true
-    node.Assert outside through (Ptr.to 12334 0)
+      store ((Ptr.to 12567 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12160 0)
+      store ((Ptr.to 12567 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 12567 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12569 0)
+      store (Ptr.to 12568 0) true
+    node.Assert outside through (Ptr.to 12567 0)
     stop (.check "line 429")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Local_256_buf) -- :430
   let t4 : Ptr ← forward t3 (toInt index') 8
@@ -1205,13 +1205,13 @@ def node.MaybeStackBuffer_Value_256.operatorAt_548 (outside : Outside) (through 
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_Value_256.length this -- :549
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 12345 0)
+    let t2 : Bool ← load Bool (Ptr.to 12578 0)
     if !t2 then
-      store ((Ptr.to 12344 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 429 0)
-      store ((Ptr.to 12344 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 12344 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12346 0)
-      store (Ptr.to 12345 0) true
-    node.Assert outside through (Ptr.to 12344 0)
+      store ((Ptr.to 12577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 733 0)
+      store ((Ptr.to 12577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 12577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12579 0)
+      store (Ptr.to 12578 0) true
+    node.Assert outside through (Ptr.to 12577 0)
     stop (.check "line 549")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_256_buf) -- :550
   let t4 : Ptr ← forward t3 (toInt index') 8
@@ -1222,13 +1222,13 @@ def node.MaybeStackBuffer_Value_256.SetLength (outside : Outside) (through : Thr
   let mut length' : UInt64 := length
   let t1 : UInt64 ← node.MaybeStackBuffer_Value_256.capacity this -- :572
   if (!(decide (length' ≤ t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 12339 0)
+    let t2 : Bool ← load Bool (Ptr.to 12572 0)
     if !t2 then
-      store ((Ptr.to 12337 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12338 0)
-      store ((Ptr.to 12337 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3248 0)
-      store ((Ptr.to 12337 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12340 0)
-      store (Ptr.to 12339 0) true
-    node.Assert outside through (Ptr.to 12337 0)
+      store ((Ptr.to 12570 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12571 0)
+      store ((Ptr.to 12570 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3548 0)
+      store ((Ptr.to 12570 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12573 0)
+      store (Ptr.to 12572 0) true
+    node.Assert outside through (Ptr.to 12570 0)
     stop (.check "line 572")
   let t3 : UInt64 := length' -- :573
   store (this +ₚ at_node_MaybeStackBuffer_Value_256_length) t3
@@ -1238,13 +1238,13 @@ def node.MaybeStackBuffer_uv_buf_t_1024.operatorAt_428 (outside : Outside) (thro
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_uv_buf_t_1024.length this -- :429
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 14111 0)
+    let t2 : Bool ← load Bool (Ptr.to 14344 0)
     if !t2 then
-      store ((Ptr.to 14110 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11926 0)
-      store ((Ptr.to 14110 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 14110 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14112 0)
-      store (Ptr.to 14111 0) true
-    node.Assert outside through (Ptr.to 14110 0)
+      store ((Ptr.to 14343 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12160 0)
+      store ((Ptr.to 14343 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 14343 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14345 0)
+      store (Ptr.to 14344 0) true
+    node.Assert outside through (Ptr.to 14343 0)
     stop (.check "line 429")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_1024_buf) -- :430
   let t4 : Ptr ← forward t3 (toInt index') 16
@@ -1255,13 +1255,13 @@ def node.MaybeStackBuffer_uv_buf_t_32.operatorAt_428 (outside : Outside) (throug
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_uv_buf_t_32.length this -- :429
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 15226 0)
+    let t2 : Bool ← load Bool (Ptr.to 15459 0)
     if !t2 then
-      store ((Ptr.to 15225 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11926 0)
-      store ((Ptr.to 15225 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 15225 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15227 0)
-      store (Ptr.to 15226 0) true
-    node.Assert outside through (Ptr.to 15225 0)
+      store ((Ptr.to 15458 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12160 0)
+      store ((Ptr.to 15458 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 15458 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15460 0)
+      store (Ptr.to 15459 0) true
+    node.Assert outside through (Ptr.to 15458 0)
     stop (.check "line 429")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_32_buf) -- :430
   let t4 : Ptr ← forward t3 (toInt index') 16
@@ -1272,13 +1272,13 @@ def node.MaybeStackBuffer_Value_32.operatorAt_548 (outside : Outside) (through :
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_Value_32.length this -- :549
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 15235 0)
+    let t2 : Bool ← load Bool (Ptr.to 15468 0)
     if !t2 then
-      store ((Ptr.to 15234 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 429 0)
-      store ((Ptr.to 15234 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 15234 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15236 0)
-      store (Ptr.to 15235 0) true
-    node.Assert outside through (Ptr.to 15234 0)
+      store ((Ptr.to 15467 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 733 0)
+      store ((Ptr.to 15467 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 15467 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15469 0)
+      store (Ptr.to 15468 0) true
+    node.Assert outside through (Ptr.to 15467 0)
     stop (.check "line 549")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_32_buf) -- :550
   let t4 : Ptr ← forward t3 (toInt index') 8

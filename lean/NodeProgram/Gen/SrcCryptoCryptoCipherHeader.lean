@@ -13,27 +13,27 @@ open Node.Cpp
 /-- `node::crypto::CipherJob::RegisterExternalReferences`, src/crypto/crypto_cipher.h:197 -/
 def crypto.CipherJob_RSACipherTraits.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  crypto.CryptoJob_RSACipherTraits.RegisterExternalReferences (Ptr.code 363) registry' -- :198
+  crypto.CryptoJob_RSACipherTraits.RegisterExternalReferences (Ptr.code 402) registry' -- :198
 
 /-- `node::crypto::CipherJob::RegisterExternalReferences`, src/crypto/crypto_cipher.h:197 -/
 def crypto.CipherJob_AESCipherTraits.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  crypto.CryptoJob_AESCipherTraits.RegisterExternalReferences (Ptr.code 159) registry' -- :198
+  crypto.CryptoJob_AESCipherTraits.RegisterExternalReferences (Ptr.code 198) registry' -- :198
 
 /-- `node::crypto::CipherJob::RegisterExternalReferences`, src/crypto/crypto_cipher.h:197 -/
 def crypto.CipherJob.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  crypto.CryptoJob.RegisterExternalReferences (Ptr.code 170) registry' -- :198
+  crypto.CryptoJob.RegisterExternalReferences (Ptr.code 209) registry' -- :198
 
 /-- `node::crypto::TryGetIntCipherOutputLength`, src/crypto/crypto_cipher.h:136 -/
 def node.crypto.TryGetIntCipherOutputLength (input_len : UInt64) (output_overhead : UInt64) (output_len : Ptr) : M Bool := do
   let mut input_len' : UInt64 := input_len
   let mut output_overhead' : UInt64 := output_overhead
   let mut output_len' : Ptr := output_len
-  let t1 : UInt64 ← load UInt64 (Ptr.to 2735 0) -- :140
+  let t1 : UInt64 ← load UInt64 (Ptr.to 3035 0) -- :140
   let mut t3 : Bool := (decide (output_overhead' > t1))
   if !t3 then
-    let t2 : UInt64 ← load UInt64 (Ptr.to 2735 0)
+    let t2 : UInt64 ← load UInt64 (Ptr.to 3035 0)
     t3 := (decide (input_len' > (t2 - output_overhead')))
   let t4 : Bool := t3
   if t4 then
@@ -73,7 +73,7 @@ def crypto.CipherBase.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::CipherBase::MemoryInfoName`, src/crypto/crypto_cipher.h:27 -/
 def crypto.CipherBase.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 3190 0) -- :27
+  return (Ptr.to 3490 0) -- :27
 
 /-- `node::crypto::CipherJob::SelfSize`, src/crypto/crypto_cipher.h:274 -/
 def crypto.CipherJob_RSACipherTraits.SelfSize (this : Ptr) : M UInt64 := do

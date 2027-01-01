@@ -5,12 +5,14 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
-import NodeProgram.Gen.SrcDataqueueQueue
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
+import NodeProgram.Gen.DepsUvSrcUnixFs2
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
-import NodeProgram.Gen.SrcUtilHeader4
-import NodeProgram.Gen.SrcDataqueueQueue3
+import NodeProgram.Gen.DepsUvSrcUnixFs3
+import NodeProgram.Gen.SrcDataqueueQueue
+import NodeProgram.Gen.SrcUtilHeader5
 import NodeProgram.Gen.SrcNodeFile6
+import NodeProgram.Gen.SrcDataqueueQueue2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader8
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -34,18 +36,18 @@ def FdEntry.ReaderImpl.Create (outside : Outside) (through : Through) (result : 
   let t2 : Ptr ← load Ptr at_entry -- :962
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t2 +ₚ at_unnamed_FdEntry_path)
   let t4 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 t3
-  let t5 : Int32 ← outside.uv.uv_fs_open Ptr.null req t4 (0 : Int32) (0 : Int32) Ptr.null
+  let t5 : Int32 ← uv_fs_open outside through Ptr.null req t4 (0 : Int32) (0 : Int32) Ptr.null
   let mut file : Int32 := t5
   let mut t8 : Bool := (decide (file < (0 : Int32))) -- :964
   if !t8 then
     let t6 : Ptr ← load Ptr at_entry
-    let t7 : Bool ← unnamed.FdEntry.CheckModified outside t6 file
+    let t7 : Bool ← unnamed.FdEntry.CheckModified outside through t6 file
     t8 := t7
   let t9 : Bool := t8
   if t9 then
-    let t10 : Int32 ← outside.uv.uv_fs_close Ptr.null req file Ptr.null -- :965
+    let t10 : Int32 ← uv_fs_close outside through Ptr.null req file Ptr.null -- :965
     std.shared_ptr_DataQueue.shared_ptr_328 result Ptr.null -- :966
-    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_14 outside cleanup
+    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_14 outside through cleanup
     return ()
   let t11 : Ptr ← load Ptr at_entry -- :968
   let t12 : Ptr ← unnamed.FdEntry.env t11
@@ -74,7 +76,7 @@ def FdEntry.ReaderImpl.Create (outside : Outside) (through : Through) (result : 
   std.make_shared_4 outside through result t14 at_entry
   node.BaseObjectPtrImpl_FileHandle_0.end_BaseObjectPtrImpl outside through t14
   std.basic_string_char_char_traits_allocator.end_basic_string t17
-  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_14 outside cleanup
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_14 outside through cleanup
   return ()
 
 /-- `node::(anonymous namespace)::FdEntry::get_reader`, src/dataqueue/queue.cc:902 -/

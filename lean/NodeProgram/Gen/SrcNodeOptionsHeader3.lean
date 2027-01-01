@@ -16,14 +16,14 @@ open Node.Cpp
 /-- `node::PerProcessOptions::PerProcessOptions`, src/node_options.h:380 -/
 def node.PerProcessOptions.PerProcessOptions_380 (this : Ptr) : M Unit := do
   node.Options.Options_51_2 this
-  store this (Ptr.code 2715)
+  store this (Ptr.code 2753)
   let t1 : Ptr ← alloc size_of_node_PerIsolateOptions
   zero 169 t1
   node.PerIsolateOptions.PerIsolateOptions_350 t1
   std.shared_ptr_PerIsolateOptions.shared_ptr_341_2 (this +ₚ at_node_PerProcessOptions_per_isolate) t1
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_title)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_trace_event_categories)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_trace_event_file_pattern) (Ptr.to 11242 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_trace_event_file_pattern) (Ptr.to 11534 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_disable_proto)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_snapshot_blob)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_experimental_sea_config)
@@ -31,10 +31,10 @@ def node.PerProcessOptions.PerProcessOptions_380 (this : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_build_sea)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_icu_data_dir)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_openssl_config)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_tls_cipher_list) (Ptr.to 11243 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_tls_cipher_list) (Ptr.to 11535 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_report_directory)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_report_filename)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 11244 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 11536 0)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_node_PerProcessOptions_process_timeout)
   store (this +ₚ at_node_PerProcessOptions_process_timeout_ms) (cast UInt64 (0 : Int32))
   std.vector_string_allocator.vector_133 (this +ₚ at_node_PerProcessOptions_security_reverts)
@@ -55,7 +55,7 @@ def node.PerProcessOptions.PerProcessOptions_380 (this : Ptr) : M Unit := do
   storeBits 2 1 (this +ₚ at_node_PerProcessOptions_enable_fips_crypto) false
   storeBits 3 1 (this +ₚ at_node_PerProcessOptions_enable_fips_indicator_events) false
   storeBits 4 1 (this +ₚ at_node_PerProcessOptions_force_fips_crypto) false
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 11245 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 11537 0)
   storeBits 0 1 (this +ₚ at_node_PerProcessOptions_openssl_legacy_provider) false
   storeBits 1 1 (this +ₚ at_node_PerProcessOptions_openssl_shared_config) false
   storeBits 2 1 (this +ₚ at_node_PerProcessOptions_disable_wasm_trap_handler) false
@@ -67,7 +67,7 @@ def node.PerProcessOptions.PerProcessOptions_380 (this : Ptr) : M Unit := do
 
 /-- `node::PerProcessOptions::~PerProcessOptions`, src/node_options.h:380 -/
 def node.PerProcessOptions.end_PerProcessOptions (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2715)
+  store this (Ptr.code 2753)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) -- :380
   std.vector_string_allocator.end_vector (this +ₚ at_node_PerProcessOptions_cmdline)
   std.vector_string_allocator.end_vector (this +ₚ at_node_PerProcessOptions_security_reverts)
@@ -113,16 +113,16 @@ def options_parser.OptionsParser_PerProcessOptions.Lookup_5 (through : Through) 
 def node.DebugOptions.inspector_option_name (this : Ptr) : M Ptr := do
   let t1 : Bool ← loadBits Bool 5 1 (this +ₚ at_node_DebugOptions_break_node_first_line) -- :116
   if t1 then
-    return (Ptr.to 16509 0)
+    return (Ptr.to 16740 0)
   let t2 : Bool ← loadBits Bool 4 1 (this +ₚ at_node_DebugOptions_break_first_line) -- :117
   if t2 then
-    return (Ptr.to 16506 0)
+    return (Ptr.to 16737 0)
   let t3 : Bool ← loadBits Bool 2 1 (this +ₚ at_node_DebugOptions_inspect_wait) -- :118
   if t3 then
-    return (Ptr.to 16511 0)
+    return (Ptr.to 16742 0)
   let t4 : Bool ← loadBits Bool 1 1 (this +ₚ at_node_DebugOptions_inspector_enabled) -- :119
   if t4 then
-    return (Ptr.to 16499 0)
+    return (Ptr.to 16730 0)
   return Ptr.null -- :120
 
 /-- `node::HostPort::port`, src/node_options.h:39 -/
@@ -138,16 +138,16 @@ def node.options_parser.NamespaceEnumToString (result : Ptr) (ns : Int32) : M Un
     std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 214 0) -- :536
     return ()
   else if t1 == (1 : Int32) then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 11098 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 11390 0)
     return ()
   else if t1 == (2 : Int32) then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 11240 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 11532 0)
     return ()
   else if t1 == (3 : Int32) then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 11241 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 11533 0)
     return ()
   else if t1 == (4 : Int32) then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 8061 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 8357 0)
     return ()
   else
     std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 214 0) -- :539

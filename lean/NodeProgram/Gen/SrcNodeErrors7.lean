@@ -5,8 +5,8 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
@@ -54,7 +54,7 @@ def node.errors.PerIsolateMessageListener.loop_1082 (outside : Outside) (through
       node.Utf8Value.Utf8Value_141 outside through msg isolate t9
       let warning : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1091
       let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 12438 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 12671 0)
       let t13 : Ptr ← alloc 4
       let t14 : Ptr ← alloc size_of_v8_Maybe_int
       let t15 : Ptr ← v8.Local_Message.operatorMinusMore message
@@ -69,7 +69,7 @@ def node.errors.PerIsolateMessageListener.loop_1082 (outside : Outside) (through
       node.SPrintF_59 outside through warning t12 filename t13 msg
       let t20 : Ptr ← alloc size_of_node_errors_PerIsolateMessageListener -- :1099
       std.basic_string_char_char_traits_allocator.basic_string_1022 t20 warning
-      node.Environment.SetImmediate_39 outside through env t20 node.CallbackFlags.kRefed
+      node.Environment.SetImmediate_39 through env t20 node.CallbackFlags.kRefed
       errors.PerIsolateMessageListener.lambda t20
       std.basic_string_char_char_traits_allocator.end_basic_string warning -- :1102
       node.Utf8Value.end_Utf8Value msg
@@ -102,37 +102,37 @@ def node.OOMErrorHandler (outside : Outside) (through : Through) (location : Ptr
   let at_location : Ptr ← alloc 8
   store at_location location
   let t1 : UInt32 ← std.memory_order_seq_cst_32 -- :622
-  std.atomic_base_bool_0.store__57 (Ptr.to 12358 0) true t1
+  std.atomic_base_bool_0.store__57 (Ptr.to 12591 0) true t1
   let message : Ptr ← alloc 8 -- :623
   let t2 : Bool ← load Bool (details +ₚ at_v8_OOMDetails_is_heap_oom)
-  store message (if t2 then (Ptr.to 12441 0) else (Ptr.to 12442 0))
+  store message (if t2 then (Ptr.to 12674 0) else (Ptr.to 12675 0))
   let t4 : Ptr ← load Ptr at_location -- :626
   if (t4 != Ptr.null) then
     let t5 : Ptr ← outside.c.place_of_stderr -- :627
     let t6 : Ptr ← load Ptr t5
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12443 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12676 0)
     node.FPrintF_47 outside through t6 t7 at_location message
   else
     let t8 : Ptr ← outside.c.place_of_stderr -- :629
     let t9 : Ptr ← load Ptr t8
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 12444 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 12677 0)
     node.FPrintF_18 outside through t9 t10 message
   let t11 : Ptr ← load Ptr (details +ₚ at_v8_OOMDetails_detail) -- :631
   if (t11 != Ptr.null) then
     let t12 : Ptr ← outside.c.place_of_stderr -- :632
     let t13 : Ptr ← load Ptr t12
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 12445 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 12678 0)
     node.FPrintF_46 outside through t13 t14 (details +ₚ at_v8_OOMDetails_detail)
   let t15 : Ptr ← outside.v8.v8_Isolate_TryGetCurrent -- :635
   let mut isolate : Ptr := t15
   let mut report_on_fatalerror : Bool := (default : Bool) -- :636
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :638
-  let t16 : Ptr ← (pure (Ptr.to 15983 0))
+  let t16 : Ptr ← (pure (Ptr.to 16214 0))
   MutexBase.ScopedLock.ScopedLock_297 outside lock t16
-  let t17 : Ptr ← (pure (Ptr.to 15984 0)) -- :639
+  let t17 : Ptr ← (pure (Ptr.to 16215 0)) -- :639
   let t18 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t17
   let t19 : Bool ← loadBits Bool 3 1 (t18 +ₚ at_node_PerProcessOptions_report_on_fatalerror)
   let t20 : Bool := t19
@@ -144,7 +144,7 @@ def node.OOMErrorHandler (outside : Outside) (through : Through) (location : Ptr
     let t23 : Ptr ← load Ptr message
     std.basic_string_view_char_char_traits.basic_string_view_351 t22 t23
     let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 12446 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 12679 0)
     let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 214 0)
     let t26 : Ptr ← alloc size_of_v8_Local_Value
@@ -174,21 +174,21 @@ def node.OnFatalError (outside : Outside) (through : Through) (location : Ptr) (
     let t2 : Ptr ← outside.c.place_of_stderr -- :599
     let t3 : Ptr ← load Ptr t2
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 12443 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 12676 0)
     node.FPrintF_47 outside through t3 t4 at_location at_message
   else
     let t5 : Ptr ← outside.c.place_of_stderr -- :601
     let t6 : Ptr ← load Ptr t5
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12444 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12677 0)
     node.FPrintF_18 outside through t6 t7 at_message
   let t8 : Ptr ← outside.v8.v8_Isolate_TryGetCurrent -- :604
   let mut isolate : Ptr := t8
   let mut report_on_fatalerror : Bool := (default : Bool) -- :605
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :607
-  let t9 : Ptr ← (pure (Ptr.to 15983 0))
+  let t9 : Ptr ← (pure (Ptr.to 16214 0))
   MutexBase.ScopedLock.ScopedLock_297 outside lock t9
-  let t10 : Ptr ← (pure (Ptr.to 15984 0)) -- :608
+  let t10 : Ptr ← (pure (Ptr.to 16215 0)) -- :608
   let t11 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t10
   let t12 : Bool ← loadBits Bool 3 1 (t11 +ₚ at_node_PerProcessOptions_report_on_fatalerror)
   let t13 : Bool := t12
@@ -200,7 +200,7 @@ def node.OnFatalError (outside : Outside) (through : Through) (location : Ptr) (
     let t16 : Ptr ← load Ptr at_message
     std.basic_string_view_char_char_traits.basic_string_view_351 t15 t16
     let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 12447 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 12680 0)
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 214 0)
     let t19 : Ptr ← alloc size_of_v8_Local_Value

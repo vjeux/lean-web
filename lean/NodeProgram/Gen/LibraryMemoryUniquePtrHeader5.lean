@@ -168,6 +168,10 @@ def std.default_delete_PerformanceEntry.operatorCall_3 (this : Ptr) (ptr : Ptr) 
     performance.PerformanceEntry_GCPerformanceEntryTraits.end_PerformanceEntry t1
     free t1
 
+/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
+def std.make_unique_115 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
+  Std.Owner.made (bytes := size_of_node_WorkerThreadsTaskRunner_DelayedTaskScheduler_ScheduleTask) (make := fun p => Std.made_295 through p a0 a1 a2) result
+
 /-- `std::default_delete::operator()`, __memory/unique_ptr.h:75 -/
 def std.default_delete_BaseObjectPtrImpl.operatorCall (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr

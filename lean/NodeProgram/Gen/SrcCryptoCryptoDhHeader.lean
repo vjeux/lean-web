@@ -12,11 +12,11 @@ open Node.Cpp
 
 /-- `node::crypto::DHBitsTraits::JobName`, src/crypto/crypto_dh.h:73 -/
 def crypto.DHBitsTraits.JobName : M Ptr := do
-  return (Ptr.to 3941 0)
+  return (Ptr.to 4239 0)
 
 /-- `node::crypto::DhKeyGenTraits::JobName`, src/crypto/crypto_dh.h:50 -/
 def crypto.DhKeyGenTraits.JobName : M Ptr := do
-  return (Ptr.to 3972 0)
+  return (Ptr.to 4270 0)
 
 /-- `node::crypto::DiffieHellman::operator ncrypto::DHPointer &`, src/crypto/crypto_dh.h:25 -/
 def DiffieHellman.operator_ncrypto.DHPointer_And (this : Ptr) : M Ptr := do
@@ -28,7 +28,7 @@ def crypto.DHBitsConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::DHBitsConfig::MemoryInfoName`, src/crypto/crypto_dh.h:67 -/
 def crypto.DHBitsConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 3891 0) -- :67
+  return (Ptr.to 4189 0) -- :67
 
 /-- `node::crypto::DHBitsConfig::MemoryInfo`, src/crypto/crypto_dh.h:66 -/
 def crypto.DHBitsConfig.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -40,7 +40,7 @@ def crypto.DhKeyPairParams.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::DhKeyPairParams::MemoryInfoName`, src/crypto/crypto_dh.h:42 -/
 def crypto.DhKeyPairParams.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 3892 0) -- :42
+  return (Ptr.to 4190 0) -- :42
 
 /-- `node::crypto::DhKeyPairParams::MemoryInfo`, src/crypto/crypto_dh.h:41 -/
 def crypto.DhKeyPairParams.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -52,7 +52,7 @@ def crypto.DiffieHellman.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::DiffieHellman::MemoryInfoName`, src/crypto/crypto_dh.h:28 -/
 def crypto.DiffieHellman.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 3831 0) -- :28
+  return (Ptr.to 4129 0) -- :28
 
 /-- `node::crypto::DHBitsTraits::Provider`, src/crypto/crypto_dh.h:74 -/
 def crypto.DHBitsTraits.Provider : M UInt32 := do

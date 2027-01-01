@@ -60,39 +60,39 @@ def url.BindingData.Update (outside : Outside) (through : Through) (args : Ptr) 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsString t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 18409 0)
+    let t4 : Bool ← load Bool (Ptr.to 18638 0)
     if !t4 then
-      store ((Ptr.to 18407 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18408 0)
-      store ((Ptr.to 18407 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 18407 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18410 0)
-      store (Ptr.to 18409 0) true
-    node.Assert outside through (Ptr.to 18407 0)
+      store ((Ptr.to 18636 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18637 0)
+      store ((Ptr.to 18636 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 18636 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18639 0)
+      store (Ptr.to 18638 0) true
+    node.Assert outside through (Ptr.to 18636 0)
     stop (.check "line 478")
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :479
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 18413 0)
+    let t8 : Bool ← load Bool (Ptr.to 18642 0)
     if !t8 then
-      store ((Ptr.to 18411 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18412 0)
-      store ((Ptr.to 18411 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 997 0)
-      store ((Ptr.to 18411 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18410 0)
-      store (Ptr.to 18413 0) true
-    node.Assert outside through (Ptr.to 18411 0)
+      store ((Ptr.to 18640 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18641 0)
+      store ((Ptr.to 18640 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1301 0)
+      store ((Ptr.to 18640 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18639 0)
+      store (Ptr.to 18642 0) true
+    node.Assert outside through (Ptr.to 18640 0)
     stop (.check "line 479")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :480
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (2 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsString t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 18416 0)
+    let t12 : Bool ← load Bool (Ptr.to 18645 0)
     if !t12 then
-      store ((Ptr.to 18414 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18415 0)
-      store ((Ptr.to 18414 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9922 0)
-      store ((Ptr.to 18414 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18410 0)
-      store (Ptr.to 18416 0) true
-    node.Assert outside through (Ptr.to 18414 0)
+      store ((Ptr.to 18643 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18644 0)
+      store ((Ptr.to 18643 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10215 0)
+      store ((Ptr.to 18643 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18639 0)
+      store (Ptr.to 18645 0) true
+    node.Assert outside through (Ptr.to 18643 0)
     stop (.check "line 480")
   let t13 : Ptr ← node.Realm.GetCurrent_28 outside args -- :482
   let mut realm : Ptr := t13

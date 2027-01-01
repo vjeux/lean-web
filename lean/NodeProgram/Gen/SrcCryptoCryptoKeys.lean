@@ -35,56 +35,56 @@ open Node.Cpp
 /-- `node::crypto::KeyObjectHandle::RegisterExternalReferences`, src/crypto/crypto_keys.cc:1147 -/
 def crypto.KeyObjectHandle.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 319) -- :1149
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 320) -- :1150
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 321) -- :1151
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 322) -- :1152
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 323) -- :1153
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 324) -- :1154
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 325) -- :1155
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 326) -- :1156
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 327) -- :1157
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 328) -- :1158
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 329) -- :1159
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 330) -- :1160
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 331) -- :1161
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 332) -- :1162
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 333) -- :1163
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 334) -- :1164
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 358) -- :1149
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 359) -- :1150
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 360) -- :1151
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 361) -- :1152
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 362) -- :1153
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 363) -- :1154
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 364) -- :1155
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 365) -- :1156
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 366) -- :1157
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 367) -- :1158
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 368) -- :1159
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 369) -- :1160
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 370) -- :1161
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 371) -- :1162
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 372) -- :1163
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 373) -- :1164
 
 /-- `node::crypto::Keys::RegisterExternalReferences`, src/crypto/crypto_keys.cc:2224 -/
 def crypto.Keys.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
   crypto.KeyObjectHandle.RegisterExternalReferences registry' -- :2225
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 310) -- :2226
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 349) -- :2226
 
 /-- `node::crypto::NativeCryptoKey::RegisterExternalReferences`, src/crypto/crypto_keys.cc:1797 -/
 def crypto.NativeCryptoKey.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 312) -- :1799
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 313) -- :1800
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 314) -- :1801
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 311) -- :1802
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 351) -- :1799
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 352) -- :1800
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 353) -- :1801
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 350) -- :1802
 
 /-- `node::crypto::NativeKeyObject::RegisterExternalReferences`, src/crypto/crypto_keys.cc:1643 -/
 def crypto.NativeKeyObject.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 316) -- :1645
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 317) -- :1646
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 318) -- :1647
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 315) -- :1648
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 355) -- :1645
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 356) -- :1646
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 357) -- :1647
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 354) -- :1648
 
 /-- `node::crypto::KeyObjectData::GetKeyType`, src/crypto/crypto_keys.cc:1084 -/
 def crypto.KeyObjectData.GetKeyType (outside : Outside) (through : Through) (this : Ptr) : M UInt32 := do
   let t1 : Bool ← std.shared_ptr_Data.operator_bool (this +ₚ at_crypto_KeyObjectData_data) -- :1085
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 4991 0)
+    let t2 : Bool ← load Bool (Ptr.to 5289 0)
     if !t2 then
-      store ((Ptr.to 4989 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4990 0)
-      store ((Ptr.to 4989 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4972 0)
-      store ((Ptr.to 4989 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4992 0)
-      store (Ptr.to 4991 0) true
-    node.Assert outside through (Ptr.to 4989 0)
+      store ((Ptr.to 5287 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5288 0)
+      store ((Ptr.to 5287 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5270 0)
+      store ((Ptr.to 5287 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5290 0)
+      store (Ptr.to 5289 0) true
+    node.Assert outside through (Ptr.to 5287 0)
     stop (.check "line 1085")
   let t3 : UInt32 ← load UInt32 (this +ₚ at_crypto_KeyObjectData_key_type) -- :1086
   return t3
@@ -93,23 +93,23 @@ def crypto.KeyObjectData.GetKeyType (outside : Outside) (through : Through) (thi
 def crypto.KeyObjectData.GetSymmetricKey (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_crypto_KeyObjectData_key_type) -- :1096
   if (!((cast Int32 t1) == (cast Int32 node.crypto.kKeyTypeSecret))) then
-    let t2 : Bool ← load Bool (Ptr.to 4976 0)
+    let t2 : Bool ← load Bool (Ptr.to 5274 0)
     if !t2 then
-      store ((Ptr.to 4974 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4975 0)
-      store ((Ptr.to 4974 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4967 0)
-      store ((Ptr.to 4974 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4977 0)
-      store (Ptr.to 4976 0) true
-    node.Assert outside through (Ptr.to 4974 0)
+      store ((Ptr.to 5272 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5273 0)
+      store ((Ptr.to 5272 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5265 0)
+      store ((Ptr.to 5272 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5275 0)
+      store (Ptr.to 5274 0) true
+    node.Assert outside through (Ptr.to 5272 0)
     stop (.check "line 1096")
   let t3 : Bool ← std.shared_ptr_Data.operator_bool (this +ₚ at_crypto_KeyObjectData_data) -- :1097
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 4980 0)
+    let t4 : Bool ← load Bool (Ptr.to 5278 0)
     if !t4 then
-      store ((Ptr.to 4978 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4979 0)
-      store ((Ptr.to 4978 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4972 0)
-      store ((Ptr.to 4978 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4977 0)
-      store (Ptr.to 4980 0) true
-    node.Assert outside through (Ptr.to 4978 0)
+      store ((Ptr.to 5276 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5277 0)
+      store ((Ptr.to 5276 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5270 0)
+      store ((Ptr.to 5276 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5275 0)
+      store (Ptr.to 5278 0) true
+    node.Assert outside through (Ptr.to 5276 0)
     stop (.check "line 1097")
   let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_crypto_KeyObjectData_data) -- :1098
   let t6 : Ptr ← crypto.ByteSource.data (t5 +ₚ at_KeyObjectData_Data_symmetric_key)
@@ -119,23 +119,23 @@ def crypto.KeyObjectData.GetSymmetricKey (outside : Outside) (through : Through)
 def crypto.KeyObjectData.GetSymmetricKeySize (outside : Outside) (through : Through) (this : Ptr) : M UInt64 := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_crypto_KeyObjectData_key_type) -- :1102
   if (!((cast Int32 t1) == (cast Int32 node.crypto.kKeyTypeSecret))) then
-    let t2 : Bool ← load Bool (Ptr.to 4968 0)
+    let t2 : Bool ← load Bool (Ptr.to 5266 0)
     if !t2 then
-      store ((Ptr.to 4965 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4966 0)
-      store ((Ptr.to 4965 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4967 0)
-      store ((Ptr.to 4965 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4969 0)
-      store (Ptr.to 4968 0) true
-    node.Assert outside through (Ptr.to 4965 0)
+      store ((Ptr.to 5263 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5264 0)
+      store ((Ptr.to 5263 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5265 0)
+      store ((Ptr.to 5263 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5267 0)
+      store (Ptr.to 5266 0) true
+    node.Assert outside through (Ptr.to 5263 0)
     stop (.check "line 1102")
   let t3 : Bool ← std.shared_ptr_Data.operator_bool (this +ₚ at_crypto_KeyObjectData_data) -- :1103
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 4973 0)
+    let t4 : Bool ← load Bool (Ptr.to 5271 0)
     if !t4 then
-      store ((Ptr.to 4970 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4971 0)
-      store ((Ptr.to 4970 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4972 0)
-      store ((Ptr.to 4970 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4969 0)
-      store (Ptr.to 4973 0) true
-    node.Assert outside through (Ptr.to 4970 0)
+      store ((Ptr.to 5268 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5269 0)
+      store ((Ptr.to 5268 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5270 0)
+      store ((Ptr.to 5268 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5267 0)
+      store (Ptr.to 5271 0) true
+    node.Assert outside through (Ptr.to 5268 0)
     stop (.check "line 1103")
   let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_crypto_KeyObjectData_data) -- :1104
   let t6 : UInt64 ← crypto.ByteSource.size (t5 +ₚ at_KeyObjectData_Data_symmetric_key)
@@ -165,7 +165,7 @@ def crypto.KeyObjectHandle.HasInstance (outside : Outside) (env : Ptr) (value : 
 def crypto.KeyObjectData.KeyObjectData_1049 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   let mut unnamed'2 : Ptr := unnamed'
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2487)
+  store this (Ptr.code 2525)
   store (this +ₚ at_crypto_KeyObjectData_key_type) node.crypto.kKeyTypeSecret
   std.shared_ptr_Data.shared_ptr_326 (this +ₚ at_crypto_KeyObjectData_data)
 
@@ -173,23 +173,23 @@ def crypto.KeyObjectData.KeyObjectData_1049 (this : Ptr) (unnamed' : Ptr) : M Un
 def crypto.KeyObjectData.GetAsymmetricKey (outside : Outside) (through : Through) (this : Ptr) : M Ptr := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_crypto_KeyObjectData_key_type) -- :1090
   if (!((cast Int32 t1) != (cast Int32 node.crypto.kKeyTypeSecret))) then
-    let t2 : Bool ← load Bool (Ptr.to 4984 0)
+    let t2 : Bool ← load Bool (Ptr.to 5282 0)
     if !t2 then
-      store ((Ptr.to 4981 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4982 0)
-      store ((Ptr.to 4981 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4983 0)
-      store ((Ptr.to 4981 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4985 0)
-      store (Ptr.to 4984 0) true
-    node.Assert outside through (Ptr.to 4981 0)
+      store ((Ptr.to 5279 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5280 0)
+      store ((Ptr.to 5279 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5281 0)
+      store ((Ptr.to 5279 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5283 0)
+      store (Ptr.to 5282 0) true
+    node.Assert outside through (Ptr.to 5279 0)
     stop (.check "line 1090")
   let t3 : Bool ← std.shared_ptr_Data.operator_bool (this +ₚ at_crypto_KeyObjectData_data) -- :1091
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 4988 0)
+    let t4 : Bool ← load Bool (Ptr.to 5286 0)
     if !t4 then
-      store ((Ptr.to 4986 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4987 0)
-      store ((Ptr.to 4986 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4972 0)
-      store ((Ptr.to 4986 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4985 0)
-      store (Ptr.to 4988 0) true
-    node.Assert outside through (Ptr.to 4986 0)
+      store ((Ptr.to 5284 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5285 0)
+      store ((Ptr.to 5284 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5270 0)
+      store ((Ptr.to 5284 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5283 0)
+      store (Ptr.to 5286 0) true
+    node.Assert outside through (Ptr.to 5284 0)
     stop (.check "line 1091")
   let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_crypto_KeyObjectData_data) -- :1092
   return (t5 +ₚ at_KeyObjectData_Data_asymmetric_key)
@@ -203,13 +203,13 @@ def crypto.KeyObjectData.GetPrivateKeyEncodingFromJs.part_533 (outside : Outside
     let t13 : Ptr ← v8.Local_Value.operatorMinusMore t11
     let t14 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t13
     if (!t14) then
-      let t15 : Bool ← load Bool (Ptr.to 5069 0)
+      let t15 : Bool ← load Bool (Ptr.to 5367 0)
       if !t15 then
-        store ((Ptr.to 5066 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5067 0)
-        store ((Ptr.to 5066 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5068 0)
-        store ((Ptr.to 5066 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5070 0)
-        store (Ptr.to 5069 0) true
-      node.Assert outside through (Ptr.to 5066 0)
+        store ((Ptr.to 5364 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5365 0)
+        store ((Ptr.to 5364 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5366 0)
+        store ((Ptr.to 5364 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5368 0)
+        store (Ptr.to 5367 0) true
+      node.Assert outside through (Ptr.to 5364 0)
       stop (.check "line 536")
     let t16 : UInt32 ← load UInt32 offset' -- :537
     let t17 : UInt32 := (t16 + (1 : UInt32))
@@ -220,26 +220,26 @@ def crypto.KeyObjectData.GetPrivateKeyEncodingFromJs.part_533 (outside : Outside
   let t20 : Ptr ← v8.Local_Value.operatorMinusMore t18
   let t21 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t20
   if (!t21) then
-    let t22 : Bool ← load Bool (Ptr.to 5073 0)
+    let t22 : Bool ← load Bool (Ptr.to 5371 0)
     if !t22 then
-      store ((Ptr.to 5071 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5072 0)
-      store ((Ptr.to 5071 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5068 0)
-      store ((Ptr.to 5071 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5070 0)
-      store (Ptr.to 5073 0) true
-    node.Assert outside through (Ptr.to 5071 0)
+      store ((Ptr.to 5369 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5370 0)
+      store ((Ptr.to 5369 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5366 0)
+      store ((Ptr.to 5369 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5368 0)
+      store (Ptr.to 5371 0) true
+    node.Assert outside through (Ptr.to 5369 0)
     stop (.check "line 539")
   return ()
 
 /-- `node::crypto::(anonymous namespace)::GetKeyFormatAndTypeFromJs`, src/crypto/crypto_keys.cc:61 :69 -/
 def crypto.unnamed.GetKeyFormatAndTypeFromJs.part_69 (outside : Outside) (through : Through) (args : Ptr) (offset' : Ptr) (context' : UInt32) (config : Ptr) : M Unit := do
   if (!((cast Int32 context') == (cast Int32 node.crypto.kKeyContextGenerate))) then -- :69
-    let t5 : Bool ← load Bool (Ptr.to 5119 0)
+    let t5 : Bool ← load Bool (Ptr.to 5417 0)
     if !t5 then
-      store ((Ptr.to 5116 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5117 0)
-      store ((Ptr.to 5116 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5118 0)
-      store ((Ptr.to 5116 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5120 0)
-      store (Ptr.to 5119 0) true
-    node.Assert outside through (Ptr.to 5116 0)
+      store ((Ptr.to 5414 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5415 0)
+      store ((Ptr.to 5414 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5416 0)
+      store ((Ptr.to 5414 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5418 0)
+      store (Ptr.to 5417 0) true
+    node.Assert outside through (Ptr.to 5414 0)
     stop (.check "line 69")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :70
   let t7 : UInt32 ← load UInt32 offset'
@@ -247,13 +247,13 @@ def crypto.unnamed.GetKeyFormatAndTypeFromJs.part_69 (outside : Outside) (throug
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t9 : Bool ← outside.v8.v8_Value_IsUndefined t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 5124 0)
+    let t10 : Bool ← load Bool (Ptr.to 5422 0)
     if !t10 then
-      store ((Ptr.to 5121 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5122 0)
-      store ((Ptr.to 5121 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5123 0)
-      store ((Ptr.to 5121 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5120 0)
-      store (Ptr.to 5124 0) true
-    node.Assert outside through (Ptr.to 5121 0)
+      store ((Ptr.to 5419 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5420 0)
+      store ((Ptr.to 5419 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5421 0)
+      store ((Ptr.to 5419 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5418 0)
+      store (Ptr.to 5422 0) true
+    node.Assert outside through (Ptr.to 5419 0)
     stop (.check "line 70")
   let t11 : Bool := true -- :71
   store (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_output_key_object) t11
@@ -283,13 +283,13 @@ def crypto.unnamed.GetKeyFormatAndTypeFromJs.part_81 (outside : Outside) (throug
     let t43 : Ptr ← v8.Local_Value.operatorMinusMore t41
     let t44 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t43
     if (!t44) then
-      let t45 : Bool ← load Bool (Ptr.to 5132 0)
+      let t45 : Bool ← load Bool (Ptr.to 5430 0)
       if !t45 then
-        store ((Ptr.to 5129 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5130 0)
-        store ((Ptr.to 5129 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5131 0)
-        store ((Ptr.to 5129 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5120 0)
-        store (Ptr.to 5132 0) true
-      node.Assert outside through (Ptr.to 5129 0)
+        store ((Ptr.to 5427 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5428 0)
+        store ((Ptr.to 5427 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5429 0)
+        store ((Ptr.to 5427 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5418 0)
+        store (Ptr.to 5430 0) true
+      node.Assert outside through (Ptr.to 5427 0)
       stop (.check "line 86")
   return ()
 
@@ -310,13 +310,13 @@ def crypto.unnamed.GetKeyFormatAndTypeFromJs.part_91 (outside : Outside) (throug
     t62 := t61
   let t63 : Bool := t62
   if (!t63) then
-    let t64 : Bool ← load Bool (Ptr.to 5136 0)
+    let t64 : Bool ← load Bool (Ptr.to 5434 0)
     if !t64 then
-      store ((Ptr.to 5133 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5134 0)
-      store ((Ptr.to 5133 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5135 0)
-      store ((Ptr.to 5133 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5120 0)
-      store (Ptr.to 5136 0) true
-    node.Assert outside through (Ptr.to 5133 0)
+      store ((Ptr.to 5431 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5432 0)
+      store ((Ptr.to 5431 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5433 0)
+      store ((Ptr.to 5431 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5418 0)
+      store (Ptr.to 5434 0) true
+    node.Assert outside through (Ptr.to 5431 0)
     stop (.check "line 92")
   let t65 : Ptr ← alloc size_of_v8_Local_Value -- :96
   let t66 : UInt32 ← load UInt32 offset'
@@ -324,13 +324,13 @@ def crypto.unnamed.GetKeyFormatAndTypeFromJs.part_91 (outside : Outside) (throug
   let t67 : Ptr ← v8.Local_Value.operatorMinusMore t65
   let t68 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t67
   if (!t68) then
-    let t69 : Bool ← load Bool (Ptr.to 5139 0)
+    let t69 : Bool ← load Bool (Ptr.to 5437 0)
     if !t69 then
-      store ((Ptr.to 5137 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5138 0)
-      store ((Ptr.to 5137 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5131 0)
-      store ((Ptr.to 5137 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5120 0)
-      store (Ptr.to 5139 0) true
-    node.Assert outside through (Ptr.to 5137 0)
+      store ((Ptr.to 5435 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5436 0)
+      store ((Ptr.to 5435 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5429 0)
+      store ((Ptr.to 5435 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5418 0)
+      store (Ptr.to 5437 0) true
+    node.Assert outside through (Ptr.to 5435 0)
     stop (.check "line 96")
   let t70 : Int32 := EVPKeyPointer.PKEncodingType.PKCS1 -- :97
   store (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_type) t70
@@ -367,13 +367,13 @@ def crypto.unnamed.GetKeyFormatAndTypeFromJs.part_72 (outside : Outside) (throug
   let t15 : Ptr ← v8.Local_Value.operatorMinusMore t13
   let t16 : Bool ← outside.v8.v8_Value_IsInt32 t15
   if (!t16) then
-    let t17 : Bool ← load Bool (Ptr.to 5128 0)
+    let t17 : Bool ← load Bool (Ptr.to 5426 0)
     if !t17 then
-      store ((Ptr.to 5125 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5126 0)
-      store ((Ptr.to 5125 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5127 0)
-      store ((Ptr.to 5125 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5120 0)
-      store (Ptr.to 5128 0) true
-    node.Assert outside through (Ptr.to 5125 0)
+      store ((Ptr.to 5423 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5424 0)
+      store ((Ptr.to 5423 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5425 0)
+      store ((Ptr.to 5423 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5418 0)
+      store (Ptr.to 5426 0) true
+    node.Assert outside through (Ptr.to 5423 0)
     stop (.check "line 75")
   let t18 : Ptr ← alloc size_of_v8_Local_Int32 -- :76
   let t19 : Ptr ← alloc size_of_v8_Local_Value
@@ -410,7 +410,7 @@ def crypto.ImportRawKey.operatorCall (outside : Outside) (through : Through) (th
   if (!t4) then
     let t5 : Ptr ← load Ptr t1 -- :595
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5057 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5355 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through t5 t6
 
 /-- `node::crypto::(anonymous namespace)::ExportJWKRawKey::::operator()`, src/crypto/crypto_keys.cc:210 -/
@@ -453,7 +453,7 @@ def crypto.unnamed.ToV8Value (outside : Outside) (through : Through) (result : P
   let t1 : Bool ← ncrypto.BIOPointer.operator_bool bio -- :109
   if (!t1) then
     let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :110
-    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 5109 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 5407 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t2
     zero size_of_v8_MaybeLocal_Value result -- :111
     v8.MaybeLocal_Value.MaybeLocal_739 result
@@ -462,7 +462,7 @@ def crypto.unnamed.ToV8Value (outside : Outside) (through : Through) (result : P
   let mut bptr : Ptr := t3
   if (!(bptr != Ptr.null)) then -- :114
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :115
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 5110 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 5408 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t4
     zero size_of_v8_MaybeLocal_Value result -- :116
     v8.MaybeLocal_Value.MaybeLocal_739 result
@@ -483,13 +483,13 @@ def crypto.unnamed.ToV8Value (outside : Outside) (through : Through) (result : P
     return ()
   let t12 : Int32 ← load Int32 (config +ₚ at_EVPKeyPointer_AsymmetricKeyEncodingConfig_format) -- :125
   if (!(t12 == EVPKeyPointer.PKFormatType.DER)) then
-    let t13 : Bool ← load Bool (Ptr.to 5114 0)
+    let t13 : Bool ← load Bool (Ptr.to 5412 0)
     if !t13 then
-      store ((Ptr.to 5111 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5112 0)
-      store ((Ptr.to 5111 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5113 0)
-      store ((Ptr.to 5111 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5115 0)
-      store (Ptr.to 5114 0) true
-    node.Assert outside through (Ptr.to 5111 0)
+      store ((Ptr.to 5409 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5410 0)
+      store ((Ptr.to 5409 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5411 0)
+      store ((Ptr.to 5409 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5413 0)
+      store (Ptr.to 5412 0) true
+    node.Assert outside through (Ptr.to 5409 0)
     stop (.check "line 125")
   let t14 : Ptr ← alloc size_of_v8_Local_Value -- :127
   let t15 : Ptr ← alloc size_of_v8_MaybeLocal_Object
@@ -510,7 +510,7 @@ def crypto.Keys.Initialize.from_2219 (outside : Outside) (target : Ptr) (kSigEnc
   let context'18 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'18 isolate'17
   let constant_name'17 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_14 outside constant_name'17 isolate'17 (Ptr.to 4688 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_14 outside constant_name'17 isolate'17 (Ptr.to 4986 0) v8.NewStringType.kInternalized
   let constant_value'17 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'17 isolate'17 (Double.ofWhole node.crypto.kKeyTypePrivate)
   let mut constant_attributes'17 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -533,7 +533,7 @@ def crypto.Keys.Initialize.from_2219 (outside : Outside) (target : Ptr) (kSigEnc
   let context'19 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'19 isolate'18
   let constant_name'18 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_15 outside constant_name'18 isolate'18 (Ptr.to 4689 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_15 outside constant_name'18 isolate'18 (Ptr.to 4987 0) v8.NewStringType.kInternalized
   let constant_value'18 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'18 isolate'18 (Double.ofWhole kSigEncDER)
   let mut constant_attributes'18 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -556,7 +556,7 @@ def crypto.Keys.Initialize.from_2219 (outside : Outside) (target : Ptr) (kSigEnc
   let context'20 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'20 isolate'19
   let constant_name'19 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name'19 isolate'19 (Ptr.to 4690 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name'19 isolate'19 (Ptr.to 4988 0) v8.NewStringType.kInternalized
   let constant_value'19 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'19 isolate'19 (Double.ofWhole kSigEncP1363)
   let mut constant_attributes'19 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -583,7 +583,7 @@ def crypto.Keys.Initialize.from_2216 (outside : Outside) (target : Ptr) (kKeyFor
   let context'15 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'15 isolate'14
   let constant_name'14 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_14 outside constant_name'14 isolate'14 (Ptr.to 4685 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_14 outside constant_name'14 isolate'14 (Ptr.to 4983 0) v8.NewStringType.kInternalized
   let constant_value'14 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'14 isolate'14 (Double.ofWhole kKeyFormatStore)
   let mut constant_attributes'14 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -606,7 +606,7 @@ def crypto.Keys.Initialize.from_2216 (outside : Outside) (target : Ptr) (kKeyFor
   let context'16 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'16 isolate'15
   let constant_name'15 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_16 outside constant_name'15 isolate'15 (Ptr.to 4686 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_16 outside constant_name'15 isolate'15 (Ptr.to 4984 0) v8.NewStringType.kInternalized
   let constant_value'15 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'15 isolate'15 (Double.ofWhole node.crypto.kKeyTypeSecret)
   let mut constant_attributes'15 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -629,7 +629,7 @@ def crypto.Keys.Initialize.from_2216 (outside : Outside) (target : Ptr) (kKeyFor
   let context'17 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'17 isolate'16
   let constant_name'16 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_16 outside constant_name'16 isolate'16 (Ptr.to 4687 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_16 outside constant_name'16 isolate'16 (Ptr.to 4985 0) v8.NewStringType.kInternalized
   let constant_value'16 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'16 isolate'16 (Double.ofWhole node.crypto.kKeyTypePublic)
   let mut constant_attributes'16 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -657,7 +657,7 @@ def crypto.Keys.Initialize.from_2213 (outside : Outside) (target : Ptr) (kKeyFor
   let context'12 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'12 isolate'11
   let constant_name'11 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_17 outside constant_name'11 isolate'11 (Ptr.to 4682 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_17 outside constant_name'11 isolate'11 (Ptr.to 4980 0) v8.NewStringType.kInternalized
   let constant_value'11 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'11 isolate'11 (Double.ofWhole kKeyFormatRawPublic)
   let mut constant_attributes'11 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -680,7 +680,7 @@ def crypto.Keys.Initialize.from_2213 (outside : Outside) (target : Ptr) (kKeyFor
   let context'13 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'13 isolate'12
   let constant_name'12 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474 outside constant_name'12 isolate'12 (Ptr.to 4683 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474 outside constant_name'12 isolate'12 (Ptr.to 4981 0) v8.NewStringType.kInternalized
   let constant_value'12 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'12 isolate'12 (Double.ofWhole kKeyFormatRawPrivate)
   let mut constant_attributes'12 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -703,7 +703,7 @@ def crypto.Keys.Initialize.from_2213 (outside : Outside) (target : Ptr) (kKeyFor
   let context'14 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'14 isolate'13
   let constant_name'13 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_19 outside constant_name'13 isolate'13 (Ptr.to 4684 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_19 outside constant_name'13 isolate'13 (Ptr.to 4982 0) v8.NewStringType.kInternalized
   let constant_value'13 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'13 isolate'13 (Double.ofWhole kKeyFormatRawSeed)
   let mut constant_attributes'13 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -731,7 +731,7 @@ def crypto.Keys.Initialize.from_2210 (outside : Outside) (target : Ptr) (kKeyFor
   let context'9 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'9 isolate'8
   let constant_name'8 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_5 outside constant_name'8 isolate'8 (Ptr.to 4679 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_5 outside constant_name'8 isolate'8 (Ptr.to 4977 0) v8.NewStringType.kInternalized
   let constant_value'8 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'8 isolate'8 (Double.ofWhole kKeyFormatDER)
   let mut constant_attributes'8 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -754,7 +754,7 @@ def crypto.Keys.Initialize.from_2210 (outside : Outside) (target : Ptr) (kKeyFor
   let context'10 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'10 isolate'9
   let constant_name'9 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_5 outside constant_name'9 isolate'9 (Ptr.to 4680 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_5 outside constant_name'9 isolate'9 (Ptr.to 4978 0) v8.NewStringType.kInternalized
   let constant_value'9 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'9 isolate'9 (Double.ofWhole kKeyFormatPEM)
   let mut constant_attributes'9 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -777,7 +777,7 @@ def crypto.Keys.Initialize.from_2210 (outside : Outside) (target : Ptr) (kKeyFor
   let context'11 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'11 isolate'10
   let constant_name'10 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_5 outside constant_name'10 isolate'10 (Ptr.to 4681 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_5 outside constant_name'10 isolate'10 (Ptr.to 4979 0) v8.NewStringType.kInternalized
   let constant_value'10 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'10 isolate'10 (Double.ofWhole kKeyFormatJWK)
   let mut constant_attributes'10 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -805,7 +805,7 @@ def crypto.Keys.Initialize.from_2207 (outside : Outside) (target : Ptr) (kKeyEnc
   let context'6 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'6 isolate'5
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_19 outside constant_name'5 isolate'5 (Ptr.to 4676 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_19 outside constant_name'5 isolate'5 (Ptr.to 4974 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'5 (Double.ofWhole kKeyEncodingPKCS8)
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -828,7 +828,7 @@ def crypto.Keys.Initialize.from_2207 (outside : Outside) (target : Ptr) (kKeyEnc
   let context'7 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'7 isolate'6
   let constant_name'6 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_18 outside constant_name'6 isolate'6 (Ptr.to 4677 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_18 outside constant_name'6 isolate'6 (Ptr.to 4975 0) v8.NewStringType.kInternalized
   let constant_value'6 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'6 isolate'6 (Double.ofWhole kKeyEncodingSPKI)
   let mut constant_attributes'6 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -851,7 +851,7 @@ def crypto.Keys.Initialize.from_2207 (outside : Outside) (target : Ptr) (kKeyEnc
   let context'8 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'8 isolate'7
   let constant_name'7 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_18 outside constant_name'7 isolate'7 (Ptr.to 4678 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_18 outside constant_name'7 isolate'7 (Ptr.to 4976 0) v8.NewStringType.kInternalized
   let constant_value'7 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'7 isolate'7 (Double.ofWhole kKeyEncodingSEC1)
   let mut constant_attributes'7 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -879,7 +879,7 @@ def crypto.Keys.Initialize.from_2202 (outside : Outside) (target : Ptr) (context
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name'2 isolate'2 (Ptr.to 4672 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name'2 isolate'2 (Ptr.to 4970 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole node.crypto.kWebCryptoKeyFormatSPKI)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -902,7 +902,7 @@ def crypto.Keys.Initialize.from_2202 (outside : Outside) (target : Ptr) (context
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'3 isolate'3 (Ptr.to 4673 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'3 isolate'3 (Ptr.to 4971 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole node.crypto.kWebCryptoKeyFormatJWK)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -925,14 +925,14 @@ def crypto.Keys.Initialize.from_2202 (outside : Outside) (target : Ptr) (context
   let t42 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t42 target
   let t43 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 4674 0)
-  node.SetMethodNoSideEffect_2 outside t41 t42 t43 (Ptr.code 310)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 4972 0)
+  node.SetMethodNoSideEffect_2 outside t41 t42 t43 (Ptr.code 349)
   let t44 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :2206
   let mut isolate'4 : Ptr := t44
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'4
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_19 outside constant_name'4 isolate'4 (Ptr.to 4675 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_19 outside constant_name'4 isolate'4 (Ptr.to 4973 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'4 (Double.ofWhole kKeyEncodingPKCS1)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -989,13 +989,13 @@ def crypto.NativeCryptoKey.CreateCryptoKeyClass.from_1930 (outside : Outside) (t
   node.Environment.crypto_internal_cryptokey_constructor through t32 env
   let t33 : Bool ← api_internal.IndirectHandleBase.IsEmpty t32
   if (!t33) then
-    let t34 : Bool ← load Bool (Ptr.to 4755 0)
+    let t34 : Bool ← load Bool (Ptr.to 5053 0)
     if !t34 then
-      store ((Ptr.to 4752 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4753 0)
-      store ((Ptr.to 4752 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4754 0)
-      store ((Ptr.to 4752 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4747 0)
-      store (Ptr.to 4755 0) true
-    node.Assert outside through (Ptr.to 4752 0)
+      store ((Ptr.to 5050 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5051 0)
+      store ((Ptr.to 5050 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5052 0)
+      store ((Ptr.to 5050 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5045 0)
+      store (Ptr.to 5053 0) true
+    node.Assert outside through (Ptr.to 5050 0)
     stop (.check "line 1939")
   let t35 : Ptr ← alloc size_of_v8_Local_Function -- :1940
   v8.Local_Value.As t35 internal_ctor_v
@@ -1014,39 +1014,39 @@ def crypto.NativeCryptoKey.New.part_1900 (outside : Outside) (through : Through)
   let t49 : Ptr ← v8.Local_Value.operatorMinusMore t48
   let t50 : Bool ← outside.v8.v8_Value_IsObject t49
   if (!t50) then
-    let t51 : Bool ← load Bool (Ptr.to 4788 0)
+    let t51 : Bool ← load Bool (Ptr.to 5086 0)
     if !t51 then
-      store ((Ptr.to 4785 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4786 0)
-      store ((Ptr.to 4785 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4787 0)
-      store ((Ptr.to 4785 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4760 0)
-      store (Ptr.to 4788 0) true
-    node.Assert outside through (Ptr.to 4785 0)
+      store ((Ptr.to 5083 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5084 0)
+      store ((Ptr.to 5083 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5085 0)
+      store ((Ptr.to 5083 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5058 0)
+      store (Ptr.to 5086 0) true
+    node.Assert outside through (Ptr.to 5083 0)
     stop (.check "line 1900")
   let t52 : Ptr ← alloc size_of_v8_Local_Value -- :1901
   outside.v8.v8_FunctionCallbackInfo_operatorAt t52 args (2 : Int32)
   let t53 : Ptr ← v8.Local_Value.operatorMinusMore t52
   let t54 : Bool ← outside.v8.v8_Value_IsUint32 t53
   if (!t54) then
-    let t55 : Bool ← load Bool (Ptr.to 4791 0)
+    let t55 : Bool ← load Bool (Ptr.to 5089 0)
     if !t55 then
-      store ((Ptr.to 4789 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4790 0)
-      store ((Ptr.to 4789 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1610 0)
-      store ((Ptr.to 4789 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4760 0)
-      store (Ptr.to 4791 0) true
-    node.Assert outside through (Ptr.to 4789 0)
+      store ((Ptr.to 5087 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5088 0)
+      store ((Ptr.to 5087 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1914 0)
+      store ((Ptr.to 5087 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5058 0)
+      store (Ptr.to 5089 0) true
+    node.Assert outside through (Ptr.to 5087 0)
     stop (.check "line 1901")
   let t56 : Ptr ← alloc size_of_v8_Local_Value -- :1902
   outside.v8.v8_FunctionCallbackInfo_operatorAt t56 args (3 : Int32)
   let t57 : Ptr ← v8.Local_Value.operatorMinusMore t56
   let t58 : Bool ← outside.v8.v8_Value_IsBoolean t57
   if (!t58) then
-    let t59 : Bool ← load Bool (Ptr.to 4795 0)
+    let t59 : Bool ← load Bool (Ptr.to 5093 0)
     if !t59 then
-      store ((Ptr.to 4792 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4793 0)
-      store ((Ptr.to 4792 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4794 0)
-      store ((Ptr.to 4792 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4760 0)
-      store (Ptr.to 4795 0) true
-    node.Assert outside through (Ptr.to 4792 0)
+      store ((Ptr.to 5090 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5091 0)
+      store ((Ptr.to 5090 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5092 0)
+      store ((Ptr.to 5090 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5058 0)
+      store (Ptr.to 5093 0) true
+    node.Assert outside through (Ptr.to 5090 0)
     stop (.check "line 1902")
   let t60 : Ptr ← alloc size_of_v8_Local_Object -- :1903
   v8.FunctionCallbackInfo_Value.This t60 args
@@ -1080,22 +1080,22 @@ def crypto.NativeCryptoKey.Initialize (outside : Outside) (through : Through) (e
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 4807 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 312)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 5105 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 351)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :1791
   node.Environment.context through t4 env'
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 4808 0)
-  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 313)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5106 0)
+  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 352)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :1793
   node.Environment.context through t7 env'
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 4809 0)
-  node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 314)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 5107 0)
+  node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 353)
 
 /-- `node::crypto::NativeKeyObject::GetTransferMode`, src/crypto/crypto_keys.cc:1777 -/
 def crypto.NativeKeyObject.GetTransferMode (this : Ptr) : M UInt32 := do
@@ -1167,22 +1167,22 @@ def crypto.NativeKeyObject.Initialize (outside : Outside) (through : Through) (e
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 4843 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 316)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 5141 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 355)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :1637
   node.Environment.context through t4 env'
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 4844 0)
-  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 317)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5142 0)
+  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 356)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :1639
   node.Environment.context through t7 env'
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 4845 0)
-  node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 318)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 5143 0)
+  node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 357)
 
 /-- `node::crypto::KeyObjectHandle::ExportSecretKey`, src/crypto/crypto_keys.cc:1444 -/
 def crypto.KeyObjectHandle.ExportSecretKey (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
@@ -1225,7 +1225,7 @@ def crypto.KeyObjectHandle.KeyObjectHandle_1192 (outside : Outside) (through : T
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2564)
+  store this (Ptr.code 2602)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_KeyObjectHandle_data) Ptr.null
   node.BaseObject.MakeWeak outside through this -- :1195
 

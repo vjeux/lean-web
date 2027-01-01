@@ -3,11 +3,15 @@ import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.LibraryAlgorithmMinHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader
+import NodeProgram.Gen.DepsUvSrcUnixLinux2
 import NodeProgram.Gen.SrcNode2
+import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.DepsUvSrcUnixLinux4
 import NodeProgram.Gen.SrcEnv6
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
 import NodeProgram.Gen.SrcNode3
@@ -44,24 +48,24 @@ def node.LoadEnvironment (outside : Outside) (through : Through) (result : Ptr) 
 def node.GetInspectorParentHandle (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (thread_id' : Ptr) (url : Ptr) (name : Ptr) : M Unit := do
   let mut env' : Ptr := env
   if (!(env' != Ptr.null)) then -- :602
-    let t1 : Bool ← load Bool (Ptr.to 558 0)
+    let t1 : Bool ← load Bool (Ptr.to 862 0)
     if !t1 then
-      store ((Ptr.to 556 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 557 0)
-      store ((Ptr.to 556 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 556 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 559 0)
-      store (Ptr.to 558 0) true
-    node.Assert outside through (Ptr.to 556 0)
+      store ((Ptr.to 860 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 861 0)
+      store ((Ptr.to 860 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 860 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 863 0)
+      store (Ptr.to 862 0) true
+    node.Assert outside through (Ptr.to 860 0)
     stop (.check "line 602")
   let t2 : UInt64 ← load UInt64 (thread_id' +ₚ at_node_ThreadId_id) -- :603
   let t3 : Int32 ← negate (1 : Int32)
   if (!(t2 != (cast UInt64 t3))) then
-    let t4 : Bool ← load Bool (Ptr.to 563 0)
+    let t4 : Bool ← load Bool (Ptr.to 867 0)
     if !t4 then
-      store ((Ptr.to 560 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 561 0)
-      store ((Ptr.to 560 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 562 0)
-      store ((Ptr.to 560 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 559 0)
-      store (Ptr.to 563 0) true
-    node.Assert outside through (Ptr.to 560 0)
+      store ((Ptr.to 864 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 865 0)
+      store ((Ptr.to 864 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 866 0)
+      store ((Ptr.to 864 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 863 0)
+      store (Ptr.to 867 0) true
+    node.Assert outside through (Ptr.to 864 0)
     stop (.check "line 603")
   let t5 : Bool ← node.Environment.should_create_inspector env' -- :604
   if (!t5) then
@@ -82,12 +86,40 @@ def node.GetInspectorParentHandle (outside : Outside) (through : Through) (resul
   std.unique_ptr.end_unique_ptr_37 outside t7
   return ()
 
+/-- `node::SetIsolateCreateParamsForNode`, src/api/environment.cc:210 -/
+def node.SetIsolateCreateParamsForNode (outside : Outside) (params : Ptr) : M Unit := do
+  let mut params' : Ptr := params
+  let constrained_memory : Ptr ← alloc 8 -- :211
+  let t1 : UInt64 ← uv_get_constrained_memory outside
+  store constrained_memory t1
+  let t2 : UInt64 ← load UInt64 constrained_memory -- :212
+  let mut t3 : UInt64 := (default : UInt64)
+  if (decide (t2 > (cast UInt64 (0 : Int32)))) then
+    let t4 : Ptr ← alloc 8
+    let t5 : UInt64 ← uv_get_total_memory outside
+    store t4 t5
+    let t6 : Ptr ← std.min t4 constrained_memory
+    let t7 : UInt64 ← load UInt64 t6
+    t3 := t7
+  else
+    let t8 : UInt64 ← uv_get_total_memory outside
+    t3 := t8
+  let t9 : UInt64 := t3
+  let mut total_memory : UInt64 := t9
+  let mut t11 : Bool := (decide (total_memory > (cast UInt64 (0 : Int32)))) -- :215
+  if t11 then
+    let t10 : UInt64 ← v8.ResourceConstraints.max_old_generation_size_in_bytes (params' +ₚ at_Isolate_CreateParams_constraints)
+    t11 := (t10 == (cast UInt64 (0 : Int32)))
+  let t12 : Bool := t11
+  if t12 then
+    outside.v8.v8_ResourceConstraints_ConfigureDefaults (params' +ₚ at_Isolate_CreateParams_constraints) total_memory (cast UInt64 (0 : Int32)) -- :220
+
 /-- `node::ArrayBufferAllocator::Create`, src/api/environment.cc:195 -/
 def node.ArrayBufferAllocator.Create (outside : Outside) (through : Through) (result : Ptr) (debug' : Bool) : M Unit := do
   let mut debug'2 : Bool := debug'
   let mut t4 : Bool := debug'2 -- :196
   if !t4 then
-    let t1 : Ptr ← (pure (Ptr.to 15984 0))
+    let t1 : Ptr ← (pure (Ptr.to 16215 0))
     let t2 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t1
     let t3 : Bool ← loadBits Bool 1 1 (t2 +ₚ at_node_PerProcessOptions_debug_arraybuffer_allocations)
     t4 := t3

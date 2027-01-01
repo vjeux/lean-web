@@ -208,11 +208,11 @@
 "8040201008040201" = "FIPS 204, algorithm 41: how far apart the numbers are that each layer of NTT joins, half as far as in the one before it"
 
 [suites.brotli]
-modules = ["lean/NodeProgram/Gen/Variables3.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
+modules = ["lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
 why = "the name of an algorithm for certificates (RFC 8879 §3), and the name of a format in the requests of `lean-web-compression` (spec 062); and of a library in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.cldr]
-modules = ["lean/Intl/Data/Element.lean", "lean/NodeProgram/Gen/Variables5.lean"]
+modules = ["lean/Intl/Data/Element.lean", "lean/NodeProgram/Gen/Variables*.lean"]
 why = "the first word of the file with the locale data, as `cldr data` writes it (spec 017 FR3); and a name in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.harfbuzz]
@@ -224,7 +224,7 @@ modules = ["lean/EcmaEngine/Profile.lean", "lean/Host/Test/Program.lean", "lean/
 why = "the name of a profile, for what test262 asserts (spec 002 FR1), and of the host of the runner (spec 004 FR18)"
 
 [suites.unicode]
-modules = ["lean/NodeProgram/Gen/Variables5.lean", "lean/Web/Gen/Svg11/R20110816/Clauses/Fonts.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Clauses.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Later/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Program.lean", "lean/Ecma/Gen/Es2026/Clauses/RegexpRegularExpressionObjects.lean", "lean/Ecma/Gen/Es2026/Program.lean", "lean/Intl/Gen/Next/Later/Program.lean", "lean/Intl/Gen/Program.lean", "lean/Web/Gen/Encoding/R202612/Indexes.lean"]
+modules = ["lean/NodeProgram/Gen/Variables*.lean", "lean/Web/Gen/Svg11/R20110816/Clauses/Fonts.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Clauses.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Later/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Next/Program.lean", "lean/Ecma/Gen/Es2026/AnnexB/Program.lean", "lean/Ecma/Gen/Es2026/Clauses/RegexpRegularExpressionObjects.lean", "lean/Ecma/Gen/Es2026/Program.lean", "lean/Intl/Gen/Next/Later/Program.lean", "lean/Intl/Gen/Program.lean", "lean/Web/Gen/Encoding/R202612/Indexes.lean"]
 why = "the name of a property of regular expressions, for their flag `u` (ECMA-262 §22.2.6.18), a label of UTF-16LE (Encoding §4.2), an attribute of `glyph` (SVG 1.1 §20.4), and a name in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.wuffs]
@@ -232,9 +232,9 @@ modules = ["subprojects/compression/lean/Compression/Run/Main.lean"]
 why = "the name of the LZW rules that Wuffs' decoder has, in the same requests (spec 062 FR13)"
 
 [suites.zlib]
-modules = ["lean/Node/Gen/Bindings/Constants.lean", "lean/NodeProgram/Gen/Variables3.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
+modules = ["lean/Node/Gen/Bindings/Constants.lean", "lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
 why = "the name of an algorithm for certificates (RFC 8879 §3), the name of a format in the same requests (RFC 1950), and of the constants of it that Node has; and of a library in `process.versions`, by Node's `node_metadata.h`"
 
 [suites.zstd]
-modules = ["lean/NodeProgram/Gen/Variables3.lean", "subprojects/compression/lean/Compression/Coding.lean", "subprojects/compression/lean/Compression/Gen/Zstd/Coding.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
+modules = ["lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Coding.lean", "subprojects/compression/lean/Compression/Gen/Zstd/Coding.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]
 why = "the name of a content coding of HTTP (RFC 9659 §5.1), of an algorithm for certificates (RFC 8879 §3), of a format in the same requests (RFC 8878), and of a library in `process.versions`, by Node's `node_metadata.h`"

@@ -40,13 +40,13 @@ def crypto.PublicKeyCipher.Cipher_949_3.part_971 (outside : Outside) (through : 
   ncrypto.EVPKeyPointer.newCtx outside through ctx pkey
   let t18 : Bool ← ncrypto.EVPKeyCtxPointer.operator_bool ctx -- :973
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 3221 0)
+    let t19 : Bool ← load Bool (Ptr.to 3521 0)
     if !t19 then
-      store ((Ptr.to 3220 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3211 0)
-      store ((Ptr.to 3220 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3212 0)
-      store ((Ptr.to 3220 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3222 0)
-      store (Ptr.to 3221 0) true
-    node.Assert outside through (Ptr.to 3220 0)
+      store ((Ptr.to 3520 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3511 0)
+      store ((Ptr.to 3520 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3512 0)
+      store ((Ptr.to 3520 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3522 0)
+      store (Ptr.to 3521 0) true
+    node.Assert outside through (Ptr.to 3520 0)
     stop (.check "line 973")
   let t20 : Bool ← ncrypto.EVPKeyCtxPointer.initForDecrypt outside ctx -- :975
   if (!t20) then
@@ -59,7 +59,7 @@ def crypto.PublicKeyCipher.Cipher_949_3.part_971 (outside : Outside) (through : 
   let t22 : Bool ← ncrypto.EVPKeyCtxPointer.setRsaImplicitRejection outside ctx -- :980
   if (!t22) then
     let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :981
-    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3215 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3515 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t23
     ncrypto.EVPKeyCtxPointer.end_EVPKeyCtxPointer through ctx
     crypto.KeyObjectData.end_KeyObjectData through data'
@@ -134,7 +134,7 @@ def crypto.PublicKeyCipher.Cipher_911_3 (outside : Outside) (through : Through) 
   let buf : Ptr ← alloc size_of_ncrypto_DataPointer -- :930
   let t1 : Ptr ← alloc size_of_ncrypto_Buffer_void
   crypto.ByteSource.operator_Buffer_2 t1 in_
-  through.byPointer_Ptr_Ptr_Ptr_Ptr_Unit (Ptr.code 195) buf pkey params t1
+  through.byPointer_Ptr_Ptr_Ptr_Ptr_Unit (Ptr.code 234) buf pkey params t1
   let t2 : Bool ← ncrypto.DataPointer.operator_bool buf -- :932
   if (!t2) then
     let t3 : Bool := false
@@ -241,7 +241,7 @@ def crypto.PublicKeyCipher.Cipher_949_3.from_987 (outside : Outside) (through : 
   let t41 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 oaep_label -- :996
   if (!t41) then
     let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :997
-    std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 3216 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 3516 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t42
     ncrypto.Digest.end_Digest through digest
     crypto.KeyObjectData.end_KeyObjectData through data'
@@ -267,13 +267,13 @@ def crypto.PublicKeyCipher.Cipher_949_4.part_971 (outside : Outside) (through : 
   ncrypto.EVPKeyPointer.newCtx outside through ctx pkey
   let t18 : Bool ← ncrypto.EVPKeyCtxPointer.operator_bool ctx -- :973
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 3224 0)
+    let t19 : Bool ← load Bool (Ptr.to 3524 0)
     if !t19 then
-      store ((Ptr.to 3223 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3211 0)
-      store ((Ptr.to 3223 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3212 0)
-      store ((Ptr.to 3223 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3225 0)
-      store (Ptr.to 3224 0) true
-    node.Assert outside through (Ptr.to 3223 0)
+      store ((Ptr.to 3523 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3511 0)
+      store ((Ptr.to 3523 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3512 0)
+      store ((Ptr.to 3523 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3525 0)
+      store (Ptr.to 3524 0) true
+    node.Assert outside through (Ptr.to 3523 0)
     stop (.check "line 973")
   let t20 : Bool ← ncrypto.EVPKeyCtxPointer.initForDecrypt outside ctx -- :975
   if (!t20) then
@@ -286,7 +286,7 @@ def crypto.PublicKeyCipher.Cipher_949_4.part_971 (outside : Outside) (through : 
   let t22 : Bool ← ncrypto.EVPKeyCtxPointer.setRsaImplicitRejection outside ctx -- :980
   if (!t22) then
     let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :981
-    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3215 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3515 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t23
     ncrypto.EVPKeyCtxPointer.end_EVPKeyCtxPointer through ctx
     crypto.KeyObjectData.end_KeyObjectData through data'
@@ -361,7 +361,7 @@ def crypto.PublicKeyCipher.Cipher_911_4 (outside : Outside) (through : Through) 
   let buf : Ptr ← alloc size_of_ncrypto_DataPointer -- :930
   let t1 : Ptr ← alloc size_of_ncrypto_Buffer_void
   crypto.ByteSource.operator_Buffer_2 t1 in_
-  through.byPointer_Ptr_Ptr_Ptr_Ptr_Unit (Ptr.code 197) buf pkey params t1
+  through.byPointer_Ptr_Ptr_Ptr_Ptr_Unit (Ptr.code 236) buf pkey params t1
   let t2 : Bool ← ncrypto.DataPointer.operator_bool buf -- :932
   if (!t2) then
     let t3 : Bool := false
@@ -468,7 +468,7 @@ def crypto.PublicKeyCipher.Cipher_949_4.from_987 (outside : Outside) (through : 
   let t41 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 oaep_label -- :996
   if (!t41) then
     let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :997
-    std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 3216 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 3516 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t42
     ncrypto.Digest.end_Digest through digest
     crypto.KeyObjectData.end_KeyObjectData through data'

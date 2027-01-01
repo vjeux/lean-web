@@ -14,7 +14,7 @@ open Node.Cpp
 
 /-- `node::crypto::ScryptConfig::~ScryptConfig`, src/crypto/crypto_scrypt.h:27 -/
 def crypto.ScryptConfig.end_ScryptConfig (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2604)
+  store this (Ptr.code 2642)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_ScryptConfig_salt) -- :27
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_ScryptConfig_pass)
   node.MemoryRetainer.end_MemoryRetainer this
@@ -25,16 +25,16 @@ def crypto.ScryptConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::ScryptConfig::MemoryInfoName`, src/crypto/crypto_scrypt.h:43 -/
 def crypto.ScryptConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5767 0) -- :43
+  return (Ptr.to 6065 0) -- :43
 
 /-- `node::crypto::ScryptTraits::JobName`, src/crypto/crypto_scrypt.h:49 -/
 def crypto.ScryptTraits.JobName : M Ptr := do
-  return (Ptr.to 11962 0)
+  return (Ptr.to 12196 0)
 
 /-- `node::crypto::ScryptConfig::ScryptConfig`, src/crypto/crypto_scrypt.h:36 -/
 def crypto.ScryptConfig.ScryptConfig_36 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2604)
+  store this (Ptr.code 2642)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_ScryptConfig_pass)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_ScryptConfig_salt)
 

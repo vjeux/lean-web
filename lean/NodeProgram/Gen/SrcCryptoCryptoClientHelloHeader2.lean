@@ -18,7 +18,7 @@ def crypto.ClientHelloCallback.Invoke (through : Through) (ssl : Ptr) (alert : P
   let mut arg' : Ptr := arg
   let t1 : Ptr ← alloc size_of_node_crypto_ClientHelloContext -- :94
   crypto.ClientHelloContext.ClientHelloContext_46 t1 ssl' alert'
-  let t2 : Int32 ← through.byPointer_Ptr_Int32 (Ptr.code 446) t1
+  let t2 : Int32 ← through.byPointer_Ptr_Int32 (Ptr.code 485) t1
   let t3 : Int32 ← crypto.ClientHelloContext.Encode t2
   return t3
 

@@ -17,7 +17,7 @@ open Node.Cpp
 /-- `node::crypto::PKCS12Parser::RegisterExternalReferences`, src/crypto/crypto_pkcs12.cc:187 -/
 def crypto.PKCS12Parser.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 346) -- :189
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 385) -- :189
 
 /-- `node::crypto::PKCS12Parser::Initialize`, src/crypto/crypto_pkcs12.cc:183 -/
 def crypto.PKCS12Parser.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
@@ -27,7 +27,7 @@ def crypto.PKCS12Parser.Initialize (outside : Outside) (through : Through) (env 
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 5367 0)
-  node.SetMethodNoSideEffect_2 outside t1 t2 t3 (Ptr.code 346)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 5665 0)
+  node.SetMethodNoSideEffect_2 outside t1 t2 t3 (Ptr.code 385)
 
 end NodeProgram.Gen

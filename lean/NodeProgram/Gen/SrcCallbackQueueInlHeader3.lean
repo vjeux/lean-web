@@ -15,21 +15,21 @@ open Node.Cpp
 def CallbackQueue.CallbackImpl.CallbackImpl_82_55 (outside : Outside) (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2911)
+  store this (Ptr.code 2949)
   Worker.TakeHeapSnapshot.lambda_1367 outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_29) callback
 
 /-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
 def CallbackQueue.CallbackImpl.CallbackImpl_82_58 (outside : Outside) (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2914)
+  store this (Ptr.code 2952)
   GetHeapStatistics.operatorCall.lambda_1217 outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_38) callback
 
 /-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
 def CallbackQueue.CallbackImpl.CallbackImpl_82_57 (outside : Outside) (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2913)
+  store this (Ptr.code 2951)
   Worker.GetHeapStatistics.lambda_1206 outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_37) callback
 
 end NodeProgram.Gen

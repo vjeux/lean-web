@@ -23,7 +23,10 @@ import NodeProgram.Gen.SrcUdpWrap
 import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcEnv5
+import NodeProgram.Gen.DepsUvSrcUvCommon3
 import NodeProgram.Gen.SrcPermissionPermission2
+import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcUtilHeader5
 import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.SrcHandleWrap2
 import NodeProgram.Gen.SrcNodeSockaddr
@@ -32,9 +35,8 @@ import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcReqWrapInlHeader2
 import NodeProgram.Gen.SrcHandleWrapHeader
 import NodeProgram.Gen.SrcHandleWrap3
-import NodeProgram.Gen.SrcEnvInlHeader7
+import NodeProgram.Gen.DepsUvSrcUnixUdp3
 import NodeProgram.Gen.SrcTcpWrap2
-import NodeProgram.Gen.SrcUtilHeader5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -219,11 +221,11 @@ def node.UDPWrap.OnSendDone (outside : Outside) (through : Through) (this : Ptr)
   node.BaseObjectPtrImpl_SendWrap_0.end_BaseObjectPtrImpl outside through req_wrap
 
 /-- `node::UDPWrap::RecvStop`, src/udp_wrap.cc:727 -/
-def node.UDPWrap.RecvStop (outside : Outside) (this : Ptr) : M Int32 := do
+def node.UDPWrap.RecvStop (this : Ptr) : M Int32 := do
   let t1 : Bool ← node.HandleWrap.IsHandleClosing this -- :728
   if t1 then
     return k.UV_EBADF
-  let t2 : Int32 ← outside.uv.uv_udp_recv_stop (this +ₚ at_node_UDPWrap_handle) -- :729
+  let t2 : Int32 ← uv_udp_recv_stop (this +ₚ at_node_UDPWrap_handle) -- :729
   return t2
 
 /-- `node::UDPWrap::RecvStart`, src/udp_wrap.cc:705 -/
@@ -251,7 +253,7 @@ def node.UDPWrap.RecvStart (outside : Outside) (through : Through) (this : Ptr) 
         return k.UV_EACCES
     let t10 : Bool := true -- :711
     store (this +ₚ at_node_UDPWrap_net_permission_granted) t10
-  let t11 : Int32 ← outside.uv.uv_udp_recv_start (this +ₚ at_node_UDPWrap_handle) (Ptr.code 2387) (Ptr.code 2388) -- :714
+  let t11 : Int32 ← uv_udp_recv_start outside through (this +ₚ at_node_UDPWrap_handle) (Ptr.code 2425) (Ptr.code 2426) -- :714
   let mut err : Int32 := t11
   if (err == k.UV_EALREADY) then -- :716
     let t12 : Int32 := (0 : Int32) -- :717
@@ -305,26 +307,26 @@ def node.UDPWrap.DoSend.from_555 (outside : Outside) (through : Through) (args :
   let t25 : Ptr ← v8.Local_Value.operatorMinusMore t24
   let t26 : Bool ← outside.v8.v8_Value_IsArray t25
   if (!t26) then
-    let t27 : Bool ← load Bool (Ptr.to 21841 0)
+    let t27 : Bool ← load Bool (Ptr.to 22068 0)
     if !t27 then
-      store ((Ptr.to 21839 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21840 0)
-      store ((Ptr.to 21839 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13025 0)
-      store ((Ptr.to 21839 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21835 0)
-      store (Ptr.to 21841 0) true
-    node.Assert outside through (Ptr.to 21839 0)
+      store ((Ptr.to 22066 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22067 0)
+      store ((Ptr.to 22066 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13258 0)
+      store ((Ptr.to 22066 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22062 0)
+      store (Ptr.to 22068 0) true
+    node.Assert outside through (Ptr.to 22066 0)
     stop (.check "line 555")
   let t28 : Ptr ← alloc size_of_v8_Local_Value -- :556
   outside.v8.v8_FunctionCallbackInfo_operatorAt t28 args (2 : Int32)
   let t29 : Ptr ← v8.Local_Value.operatorMinusMore t28
   let t30 : Bool ← outside.v8.v8_Value_IsUint32 t29
   if (!t30) then
-    let t31 : Bool ← load Bool (Ptr.to 21844 0)
+    let t31 : Bool ← load Bool (Ptr.to 22071 0)
     if !t31 then
-      store ((Ptr.to 21842 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21843 0)
-      store ((Ptr.to 21842 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1610 0)
-      store ((Ptr.to 21842 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21835 0)
-      store (Ptr.to 21844 0) true
-    node.Assert outside through (Ptr.to 21842 0)
+      store ((Ptr.to 22069 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22070 0)
+      store ((Ptr.to 22069 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1914 0)
+      store ((Ptr.to 22069 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22062 0)
+      store (Ptr.to 22071 0) true
+    node.Assert outside through (Ptr.to 22069 0)
     stop (.check "line 556")
   let t32 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :558
   let mut sendto : Bool := (t32 == (6 : Int32))
@@ -336,13 +338,13 @@ def node.UDPWrap.DoSend.from_555 (outside : Outside) (through : Through) (args :
     let t46 : Ptr ← v8.Local_Value.operatorMinusMore t45
     let t47 : Bool ← outside.v8.v8_Value_IsBoolean t46
     if (!t47) then
-      let t48 : Bool ← load Bool (Ptr.to 21856 0)
+      let t48 : Bool ← load Bool (Ptr.to 22083 0)
       if !t48 then
-        store ((Ptr.to 21854 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21855 0)
-        store ((Ptr.to 21854 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4794 0)
-        store ((Ptr.to 21854 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21835 0)
-        store (Ptr.to 21856 0) true
-      node.Assert outside through (Ptr.to 21854 0)
+        store ((Ptr.to 22081 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22082 0)
+        store ((Ptr.to 22081 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5092 0)
+        store ((Ptr.to 22081 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22062 0)
+        store (Ptr.to 22083 0) true
+      node.Assert outside through (Ptr.to 22081 0)
       stop (.check "line 566")
   let from_569 : Unit ← node.UDPWrap.DoSend.from_569 outside through args family' env wrap sendto -- :569
   return from_569
@@ -391,26 +393,26 @@ def node.UDPWrap.DoSend (outside : Outside) (through : Through) (args : Ptr) (fa
     t17 := (t16 == (6 : Int32))
   let t18 : Bool := t17
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 21834 0)
+    let t19 : Bool ← load Bool (Ptr.to 22061 0)
     if !t19 then
-      store ((Ptr.to 21832 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21833 0)
-      store ((Ptr.to 21832 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4250 0)
-      store ((Ptr.to 21832 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21835 0)
-      store (Ptr.to 21834 0) true
-    node.Assert outside through (Ptr.to 21832 0)
+      store ((Ptr.to 22059 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22060 0)
+      store ((Ptr.to 22059 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4548 0)
+      store ((Ptr.to 22059 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22062 0)
+      store (Ptr.to 22061 0) true
+    node.Assert outside through (Ptr.to 22059 0)
     stop (.check "line 553")
   let t20 : Ptr ← alloc size_of_v8_Local_Value -- :554
   outside.v8.v8_FunctionCallbackInfo_operatorAt t20 args (0 : Int32)
   let t21 : Ptr ← v8.Local_Value.operatorMinusMore t20
   let t22 : Bool ← outside.v8.v8_Value_IsObject t21
   if (!t22) then
-    let t23 : Bool ← load Bool (Ptr.to 21838 0)
+    let t23 : Bool ← load Bool (Ptr.to 22065 0)
     if !t23 then
-      store ((Ptr.to 21836 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21837 0)
-      store ((Ptr.to 21836 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 21836 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21835 0)
-      store (Ptr.to 21838 0) true
-    node.Assert outside through (Ptr.to 21836 0)
+      store ((Ptr.to 22063 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22064 0)
+      store ((Ptr.to 22063 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 22063 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22062 0)
+      store (Ptr.to 22065 0) true
+    node.Assert outside through (Ptr.to 22063 0)
     stop (.check "line 554")
   let from_555 : Unit ← node.UDPWrap.DoSend.from_555 outside through args family' env wrap -- :555
   return from_555
@@ -430,8 +432,8 @@ def node.SendWrap.SendWrap_92 (outside : Outside) (through : Through) (this : Pt
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 req_wrap_obj
   node.ReqWrap_uv_udp_send_s.ReqWrap_18 outside through this env' t1 node.AsyncWrap.PROVIDER_UDPSENDWRAP
-  store this (Ptr.code 3001)
-  store (this +ₚ 72) (Ptr.code 3002)
+  store this (Ptr.code 3039)
+  store (this +ₚ 72) (Ptr.code 3040)
   store (this +ₚ at_node_SendWrap_have_callback) have_callback'
 
 /-- `node::UDPWrap::CreateSendWrap`, src/udp_wrap.cc:669 -/
@@ -479,6 +481,217 @@ def node.UDPWrap.Send_611 (outside : Outside) (through : Through) (this : Ptr) (
   let from_645 : Int64 ← node.UDPWrap.Send_611.from_645 outside through this bufs_ptr' count'2 addr' msg_size err -- :645
   return from_645
 
+/-- `node::UDPWrap::SetSourceMembership`, src/udp_wrap.cc:502 -/
+def node.UDPWrap.SetSourceMembership (outside : Outside) (through : Through) (args : Ptr) (membership : UInt32) : M Unit := do
+  let mut membership' : UInt32 := membership
+  let wrap : Ptr ← alloc 8 -- :504
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :505
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store wrap t4
+  let t5 : Ptr ← load Ptr wrap
+  if (t5 == Ptr.null) then
+    let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value
+    v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
+    outside.v8.v8_ReturnValue_Set t6 k.UV_EBADF
+    return ()
+  let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :508
+  if (!(t7 == (3 : Int32))) then
+    let t8 : Bool ← load Bool (Ptr.to 22086 0)
+    if !t8 then
+      store ((Ptr.to 22084 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22085 0)
+      store ((Ptr.to 22084 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2111 0)
+      store ((Ptr.to 22084 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22087 0)
+      store (Ptr.to 22086 0) true
+    node.Assert outside through (Ptr.to 22084 0)
+    stop (.check "line 508")
+  let source_address : Ptr ← alloc size_of_node_Utf8Value -- :510
+  let t9 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
+  node.Utf8Value.Utf8Value_141 outside through source_address t9 t10
+  let group_address : Ptr ← alloc size_of_node_Utf8Value -- :511
+  let t11 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  let t12 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
+  node.Utf8Value.Utf8Value_141 outside through group_address t11 t12
+  let iface : Ptr ← alloc size_of_node_Utf8Value -- :512
+  let t13 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  let t14 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t14 args (2 : Int32)
+  node.Utf8Value.Utf8Value_141 outside through iface t13 t14
+  let t15 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 iface -- :514
+  if (t15 == Ptr.null) then
+    node.Utf8Value.end_Utf8Value iface
+    node.Utf8Value.end_Utf8Value group_address
+    node.Utf8Value.end_Utf8Value source_address
+    return ()
+  let t16 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 iface -- :515
+  let mut iface_cstr : Ptr := t16
+  let t17 : Ptr ← alloc size_of_v8_Local_Value -- :516
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t17 args (2 : Int32)
+  let t18 : Ptr ← v8.Local_Value.operatorMinusMore t17
+  let t19 : Bool ← outside.v8.v8_Value_IsUndefined t18
+  let mut t23 : Bool := t19
+  if !t23 then
+    let t20 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t20 args (2 : Int32)
+    let t21 : Ptr ← v8.Local_Value.operatorMinusMore t20
+    let t22 : Bool ← outside.v8.v8_Value_IsNull t21
+    t23 := t22
+  let t24 : Bool := t23
+  if t24 then
+    let t25 : Ptr := Ptr.null -- :517
+    iface_cstr := t25
+  let t26 : Ptr ← load Ptr wrap -- :520
+  let t27 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 group_address
+  let t28 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 source_address
+  let t29 : Int32 ← uv_udp_set_source_membership outside (t26 +ₚ at_node_UDPWrap_handle) t27 iface_cstr t28 membership'
+  let mut err : Int32 := t29
+  let t30 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :525
+  v8.FunctionCallbackInfo_Value.GetReturnValue t30 args
+  outside.v8.v8_ReturnValue_Set t30 err
+  node.Utf8Value.end_Utf8Value iface
+  node.Utf8Value.end_Utf8Value group_address
+  node.Utf8Value.end_Utf8Value source_address
+
+/-- `node::UDPWrap::DropSourceSpecificMembership`, src/udp_wrap.cc:534 -/
+def node.UDPWrap.DropSourceSpecificMembership (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  node.UDPWrap.SetSourceMembership outside through args k.UV_LEAVE_GROUP_2 -- :536
+
+/-- `node::UDPWrap::AddSourceSpecificMembership`, src/udp_wrap.cc:528 -/
+def node.UDPWrap.AddSourceSpecificMembership (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  node.UDPWrap.SetSourceMembership outside through args k.UV_JOIN_GROUP_2 -- :530
+
+/-- `node::UDPWrap::SetMembership`, src/udp_wrap.cc:469 -/
+def node.UDPWrap.SetMembership (outside : Outside) (through : Through) (args : Ptr) (membership : UInt32) : M Unit := do
+  let mut membership' : UInt32 := membership
+  let wrap : Ptr ← alloc 8 -- :471
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :472
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store wrap t4
+  let t5 : Ptr ← load Ptr wrap
+  if (t5 == Ptr.null) then
+    let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value
+    v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
+    outside.v8.v8_ReturnValue_Set t6 k.UV_EBADF
+    return ()
+  let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :475
+  if (!(t7 == (2 : Int32))) then
+    let t8 : Bool ← load Bool (Ptr.to 22090 0)
+    if !t8 then
+      store ((Ptr.to 22088 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22089 0)
+      store ((Ptr.to 22088 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1857 0)
+      store ((Ptr.to 22088 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22091 0)
+      store (Ptr.to 22090 0) true
+    node.Assert outside through (Ptr.to 22088 0)
+    stop (.check "line 475")
+  let address : Ptr ← alloc size_of_node_Utf8Value -- :477
+  let t9 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
+  node.Utf8Value.Utf8Value_141 outside through address t9 t10
+  let iface : Ptr ← alloc size_of_node_Utf8Value -- :478
+  let t11 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  let t12 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
+  node.Utf8Value.Utf8Value_141 outside through iface t11 t12
+  let t13 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 iface -- :480
+  let mut iface_cstr : Ptr := t13
+  let t14 : Ptr ← alloc size_of_v8_Local_Value -- :481
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t14 args (1 : Int32)
+  let t15 : Ptr ← v8.Local_Value.operatorMinusMore t14
+  let t16 : Bool ← outside.v8.v8_Value_IsUndefined t15
+  let mut t20 : Bool := t16
+  if !t20 then
+    let t17 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t17 args (1 : Int32)
+    let t18 : Ptr ← v8.Local_Value.operatorMinusMore t17
+    let t19 : Bool ← outside.v8.v8_Value_IsNull t18
+    t20 := t19
+  let t21 : Bool := t20
+  if t21 then
+    let t22 : Ptr := Ptr.null -- :482
+    iface_cstr := t22
+  let t23 : Ptr ← load Ptr wrap -- :485
+  let t24 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 address
+  let t25 : Int32 ← uv_udp_set_membership outside (t23 +ₚ at_node_UDPWrap_handle) t24 iface_cstr membership'
+  let mut err : Int32 := t25
+  let t26 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :489
+  v8.FunctionCallbackInfo_Value.GetReturnValue t26 args
+  outside.v8.v8_ReturnValue_Set t26 err
+  node.Utf8Value.end_Utf8Value iface
+  node.Utf8Value.end_Utf8Value address
+
+/-- `node::UDPWrap::DropMembership`, src/udp_wrap.cc:498 -/
+def node.UDPWrap.DropMembership (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  node.UDPWrap.SetMembership outside through args k.UV_LEAVE_GROUP_2 -- :499
+
+/-- `node::UDPWrap::AddMembership`, src/udp_wrap.cc:493 -/
+def node.UDPWrap.AddMembership (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  node.UDPWrap.SetMembership outside through args k.UV_JOIN_GROUP_2 -- :494
+
+/-- `node::UDPWrap::SetMulticastInterface`, src/udp_wrap.cc:453 -/
+def node.UDPWrap.SetMulticastInterface (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let wrap : Ptr ← alloc 8 -- :454
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :455
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store wrap t4
+  let t5 : Ptr ← load Ptr wrap
+  if (t5 == Ptr.null) then
+    let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value
+    v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
+    outside.v8.v8_ReturnValue_Set t6 k.UV_EBADF
+    return ()
+  let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :458
+  if (!(t7 == (1 : Int32))) then
+    let t8 : Bool ← load Bool (Ptr.to 22094 0)
+    if !t8 then
+      store ((Ptr.to 22092 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22093 0)
+      store ((Ptr.to 22092 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 22092 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22095 0)
+      store (Ptr.to 22094 0) true
+    node.Assert outside through (Ptr.to 22092 0)
+    stop (.check "line 458")
+  let t9 : Ptr ← alloc size_of_v8_Local_Value -- :459
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
+  let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
+  let t11 : Bool ← outside.v8.v8_Value_IsString t10
+  if (!t11) then
+    let t12 : Bool ← load Bool (Ptr.to 22098 0)
+    if !t12 then
+      store ((Ptr.to 22096 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22097 0)
+      store ((Ptr.to 22096 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 22096 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22095 0)
+      store (Ptr.to 22098 0) true
+    node.Assert outside through (Ptr.to 22096 0)
+    stop (.check "line 459")
+  let iface : Ptr ← alloc size_of_node_Utf8Value -- :461
+  let t13 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  let t14 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t14 args (0 : Int32)
+  node.Utf8Value.Utf8Value_141 outside through iface t13 t14
+  let t15 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 iface -- :463
+  let mut iface_cstr : Ptr := t15
+  let t16 : Ptr ← load Ptr wrap -- :465
+  let t17 : Int32 ← uv_udp_set_multicast_interface outside (t16 +ₚ at_node_UDPWrap_handle) iface_cstr
+  let mut err : Int32 := t17
+  let t18 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :466
+  v8.FunctionCallbackInfo_Value.GetReturnValue t18 args
+  outside.v8.v8_ReturnValue_Set t18 err
+  node.Utf8Value.end_Utf8Value iface
+
 /-- `node::UDPWrap::DoConnect`, src/udp_wrap.cc:338 -/
 def node.UDPWrap.DoConnect (outside : Outside) (through : Through) (args : Ptr) (family : Int32) : M Unit := do
   let mut family' : Int32 := family
@@ -519,13 +732,13 @@ def node.UDPWrap.DoConnect (outside : Outside) (through : Through) (args : Ptr) 
       return ()
   let t16 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :350
   if (!(t16 == (2 : Int32))) then
-    let t17 : Bool ← load Bool (Ptr.to 21891 0)
+    let t17 : Bool ← load Bool (Ptr.to 22118 0)
     if !t17 then
-      store ((Ptr.to 21889 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21890 0)
-      store ((Ptr.to 21889 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1553 0)
-      store ((Ptr.to 21889 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21892 0)
-      store (Ptr.to 21891 0) true
-    node.Assert outside through (Ptr.to 21889 0)
+      store ((Ptr.to 22116 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22117 0)
+      store ((Ptr.to 22116 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1857 0)
+      store ((Ptr.to 22116 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22119 0)
+      store (Ptr.to 22118 0) true
+    node.Assert outside through (Ptr.to 22116 0)
     stop (.check "line 350")
   let address : Ptr ← alloc size_of_node_Utf8Value -- :352
   let t18 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
@@ -554,7 +767,7 @@ def node.UDPWrap.DoConnect (outside : Outside) (through : Through) (args : Ptr) 
   let mut err : Int32 := t28
   if (err == (0 : Int32)) then -- :359
     let t29 : Ptr ← load Ptr wrap -- :360
-    let t30 : Int32 ← outside.uv.uv_udp_connect (t29 +ₚ at_node_UDPWrap_handle) addr_storage
+    let t30 : Int32 ← uv_udp_connect outside (t29 +ₚ at_node_UDPWrap_handle) addr_storage
     let t31 : Int32 := t30
     err := t31
     if (err == (0 : Int32)) then -- :362
@@ -593,13 +806,13 @@ def node.UDPWrap.DoBind (outside : Outside) (through : Through) (args : Ptr) (fa
     return ()
   let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :307
   if (!(t7 == (3 : Int32))) then
-    let t8 : Bool ← load Bool (Ptr.to 21895 0)
+    let t8 : Bool ← load Bool (Ptr.to 22122 0)
     if !t8 then
-      store ((Ptr.to 21893 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21894 0)
-      store ((Ptr.to 21893 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1807 0)
-      store ((Ptr.to 21893 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21896 0)
-      store (Ptr.to 21895 0) true
-    node.Assert outside through (Ptr.to 21893 0)
+      store ((Ptr.to 22120 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22121 0)
+      store ((Ptr.to 22120 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2111 0)
+      store ((Ptr.to 22120 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22123 0)
+      store (Ptr.to 22122 0) true
+    node.Assert outside through (Ptr.to 22120 0)
     stop (.check "line 307")
   let address : Ptr ← alloc size_of_node_Utf8Value -- :309
   let t9 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
@@ -690,20 +903,20 @@ def node.UDPWrap.Open (outside : Outside) (through : Through) (args : Ptr) : M U
   let t16 : Ptr ← v8.Local_Value.operatorMinusMore t15
   let t17 : Bool ← outside.v8.v8_Value_IsNumber t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 21887 0)
+    let t18 : Bool ← load Bool (Ptr.to 22114 0)
     if !t18 then
-      store ((Ptr.to 21885 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21886 0)
-      store ((Ptr.to 21885 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 983 0)
-      store ((Ptr.to 21885 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21888 0)
-      store (Ptr.to 21887 0) true
-    node.Assert outside through (Ptr.to 21885 0)
+      store ((Ptr.to 22112 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22113 0)
+      store ((Ptr.to 22112 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
+      store ((Ptr.to 22112 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22115 0)
+      store (Ptr.to 22114 0) true
+    node.Assert outside through (Ptr.to 22112 0)
     stop (.check "line 377")
   let t19 : Ptr ← alloc size_of_v8_Local_Value -- :378
   outside.v8.v8_FunctionCallbackInfo_operatorAt t19 args (0 : Int32)
   let t20 : Int32 ← node.FromV8Value_7 outside through t19
   let mut fd : Int32 := t20
   let t21 : Ptr ← load Ptr wrap -- :379
-  let t22 : Int32 ← outside.uv.uv_udp_open (t21 +ₚ at_node_UDPWrap_handle) fd
+  let t22 : Int32 ← uv_udp_open outside through (t21 +ₚ at_node_UDPWrap_handle) fd
   let mut err : Int32 := t22
   if (err == (0 : Int32)) then -- :380
     let t23 : Ptr ← load Ptr wrap
@@ -721,24 +934,24 @@ def node.UDPWrap.UDPWrap_145 (outside : Outside) (through : Through) (this : Ptr
   node.HandleWrap.HandleWrap_121 outside through this env' t1 (this +ₚ at_node_UDPWrap_handle) node.AsyncWrap.PROVIDER_UDPWRAP
   node.UDPWrapBase.UDPWrapBase_78 (this +ₚ 104)
   node.UDPListener.UDPListener_40 (this +ₚ 120)
-  store this (Ptr.code 2996)
-  store (this +ₚ 104) (Ptr.code 2997)
-  store (this +ₚ 120) (Ptr.code 2998)
+  store this (Ptr.code 3034)
+  store (this +ₚ 104) (Ptr.code 3035)
+  store (this +ₚ 120) (Ptr.code 3036)
   store (this +ₚ at_node_UDPWrap_net_permission_granted) false
   v8.Local_Object.Local_371 (this +ₚ at_node_UDPWrap_current_send_req_wrap)
   let t2 : Ptr ← v8.Local_Object.operatorMinusMore object -- :150
   outside.v8.v8_Object_SetAlignedPointerInInternalField t2 (cast Int32 node.UDPWrapBase.kUDPWrapBaseField) (this +ₚ 104) node.kDefault
   let t3 : Ptr ← node.Environment.event_loop env' -- :154
-  let t4 : Int32 ← outside.uv.uv_udp_init t3 (this +ₚ at_node_UDPWrap_handle)
+  let t4 : Int32 ← uv_udp_init outside t3 (this +ₚ at_node_UDPWrap_handle)
   let mut r : Int32 := t4
   if (!(r == (0 : Int32))) then -- :155
-    let t5 : Bool ← load Bool (Ptr.to 21927 0)
+    let t5 : Bool ← load Bool (Ptr.to 22154 0)
     if !t5 then
-      store ((Ptr.to 21925 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21926 0)
-      store ((Ptr.to 21925 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19691 0)
-      store ((Ptr.to 21925 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21928 0)
-      store (Ptr.to 21927 0) true
-    node.Assert outside through (Ptr.to 21925 0)
+      store ((Ptr.to 22152 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22153 0)
+      store ((Ptr.to 22152 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19920 0)
+      store ((Ptr.to 22152 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22155 0)
+      store (Ptr.to 22154 0) true
+    node.Assert outside through (Ptr.to 22152 0)
     stop (.check "line 155")
   node.UDPWrapBase.set_listener outside through (this +ₚ 104) (this +ₚ 120) -- :157
 
@@ -746,13 +959,13 @@ def node.UDPWrap.UDPWrap_145 (outside : Outside) (through : Through) (this : Ptr
 def node.UDPWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :271
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21904 0)
+    let t2 : Bool ← load Bool (Ptr.to 22131 0)
     if !t2 then
-      store ((Ptr.to 21902 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21903 0)
-      store ((Ptr.to 21902 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 21902 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21905 0)
-      store (Ptr.to 21904 0) true
-    node.Assert outside through (Ptr.to 21902 0)
+      store ((Ptr.to 22129 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22130 0)
+      store ((Ptr.to 22129 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 22129 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22132 0)
+      store (Ptr.to 22131 0) true
+    node.Assert outside through (Ptr.to 22129 0)
     stop (.check "line 271")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :272
   let mut env : Ptr := t3
@@ -766,38 +979,38 @@ def node.UDPWrap.Initialize.from_209 (outside : Outside) (through : Through) (ta
   let t49 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :209
   v8.Local_FunctionTemplate.Local_360 t49 t'
   let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 21914 0)
-  node.SetProtoMethod outside isolate t49 t50 (Ptr.code 2408)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 22141 0)
+  node.SetProtoMethod outside isolate t49 t50 (Ptr.code 2446)
   let t51 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :211
   v8.Local_FunctionTemplate.Local_360 t51 t'
   let t52 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 21915 0)
-  node.SetProtoMethod outside isolate t51 t52 (Ptr.code 2409)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 22142 0)
+  node.SetProtoMethod outside isolate t51 t52 (Ptr.code 2447)
   let t53 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :215
   v8.Local_FunctionTemplate.Local_360 t53 t'
   let t54 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 21916 0)
-  node.SetProtoMethod outside isolate t53 t54 (Ptr.code 2410)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 22143 0)
+  node.SetProtoMethod outside isolate t53 t54 (Ptr.code 2448)
   let t55 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :217
   v8.Local_FunctionTemplate.Local_360 t55 t'
   let t56 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t56 (Ptr.to 21917 0)
-  node.SetProtoMethod outside isolate t55 t56 (Ptr.code 2411)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t56 (Ptr.to 22144 0)
+  node.SetProtoMethod outside isolate t55 t56 (Ptr.code 2449)
   let t57 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :218
   v8.Local_FunctionTemplate.Local_360 t57 t'
   let t58 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t58 (Ptr.to 21918 0)
-  node.SetProtoMethod outside isolate t57 t58 (Ptr.code 2412)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t58 (Ptr.to 22145 0)
+  node.SetProtoMethod outside isolate t57 t58 (Ptr.code 2450)
   let t59 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :219
   v8.Local_FunctionTemplate.Local_360 t59 t'
   let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 21919 0)
-  node.SetProtoMethodNoSideEffect outside isolate t59 t60 (Ptr.code 2413)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 22146 0)
+  node.SetProtoMethodNoSideEffect outside isolate t59 t60 (Ptr.code 2451)
   let t61 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :220
   v8.Local_FunctionTemplate.Local_360 t61 t'
   let t62 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t62 (Ptr.to 21920 0)
-  node.SetProtoMethodNoSideEffect outside isolate t61 t62 (Ptr.code 2414)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t62 (Ptr.to 22147 0)
+  node.SetProtoMethodNoSideEffect outside isolate t61 t62 (Ptr.code 2452)
   let t63 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :223
   let t64 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   node.HandleWrap.GetConstructorTemplate_158 outside through t64 env
@@ -808,7 +1021,7 @@ def node.UDPWrap.Initialize.from_209 (outside : Outside) (through : Through) (ta
   v8.Local_Object.Local_360 t66 target
   let t67 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t67 t'
-  node.SetConstructorFunction_4 outside t65 t66 (Ptr.to 21921 0) t67 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t65 t66 (Ptr.to 22148 0) t67 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t68 : Ptr ← alloc size_of_v8_Local_Function -- :226
   let t69 : Ptr ← alloc size_of_v8_MaybeLocal_Function
   let t70 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
@@ -825,7 +1038,7 @@ def node.UDPWrap.Initialize.from_209 (outside : Outside) (through : Through) (ta
   v8.Local_Object.Local_360 t73 target
   let t74 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t74 swt
-  node.SetConstructorFunction_4 outside t72 t73 (Ptr.to 21922 0) t74 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t72 t73 (Ptr.to 22149 0) t74 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let from_232 : Unit ← node.UDPWrap.Initialize.from_232 outside target context env isolate -- :232
   return from_232
 
@@ -834,63 +1047,63 @@ def node.UDPWrap.Initialize.from_189 (outside : Outside) (through : Through) (ta
   let t25 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :189
   v8.Local_FunctionTemplate.Local_360 t25 t'
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 21906 0)
-  node.SetProtoMethod outside isolate t25 t26 (Ptr.code 2396)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 22133 0)
+  node.SetProtoMethod outside isolate t25 t26 (Ptr.code 2434)
   let t27 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :190
   v8.Local_FunctionTemplate.Local_360 t27 t'
   let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 21644 0)
-  node.SetProtoMethod outside isolate t27 t28 (Ptr.code 2397)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 21871 0)
+  node.SetProtoMethod outside isolate t27 t28 (Ptr.code 2435)
   let t29 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :191
   v8.Local_FunctionTemplate.Local_360 t29 t'
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 21645 0)
-  node.SetProtoMethod outside isolate t29 t30 (Ptr.code 2398)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 21872 0)
+  node.SetProtoMethod outside isolate t29 t30 (Ptr.code 2436)
   let t31 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :192
   v8.Local_FunctionTemplate.Local_360 t31 t'
   let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 21907 0)
-  node.SetProtoMethod outside isolate t31 t32 (Ptr.code 2399)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 22134 0)
+  node.SetProtoMethod outside isolate t31 t32 (Ptr.code 2437)
   let t33 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :193
   v8.Local_FunctionTemplate.Local_360 t33 t'
   let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 21908 0)
-  node.SetProtoMethod outside isolate t33 t34 (Ptr.code 2400)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 22135 0)
+  node.SetProtoMethod outside isolate t33 t34 (Ptr.code 2438)
   let t35 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :194
   v8.Local_FunctionTemplate.Local_360 t35 t'
   let t36 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 21647 0)
-  node.SetProtoMethod outside isolate t35 t36 (Ptr.code 2401)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 21874 0)
+  node.SetProtoMethod outside isolate t35 t36 (Ptr.code 2439)
   let t37 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :198
   v8.Local_FunctionTemplate.Local_360 t37 t'
   let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 21646 0)
-  node.SetProtoMethod outside isolate t37 t38 (Ptr.code 2402)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 21873 0)
+  node.SetProtoMethod outside isolate t37 t38 (Ptr.code 2440)
   let t39 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :202
   v8.Local_FunctionTemplate.Local_360 t39 t'
   let t40 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 21909 0)
-  node.SetProtoMethod outside isolate t39 t40 (Ptr.code 2403)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 22136 0)
+  node.SetProtoMethod outside isolate t39 t40 (Ptr.code 2441)
   let t41 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :203
   v8.Local_FunctionTemplate.Local_360 t41 t'
   let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 21910 0)
-  node.SetProtoMethod outside isolate t41 t42 (Ptr.code 2404)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 22137 0)
+  node.SetProtoMethod outside isolate t41 t42 (Ptr.code 2442)
   let t43 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :204
   v8.Local_FunctionTemplate.Local_360 t43 t'
   let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t44 (Ptr.to 21911 0)
-  node.SetProtoMethod outside isolate t43 t44 (Ptr.code 2405)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t44 (Ptr.to 22138 0)
+  node.SetProtoMethod outside isolate t43 t44 (Ptr.code 2443)
   let t45 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :206
   v8.Local_FunctionTemplate.Local_360 t45 t'
   let t46 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 21912 0)
-  node.SetProtoMethod outside isolate t45 t46 (Ptr.code 2406)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t46 (Ptr.to 22139 0)
+  node.SetProtoMethod outside isolate t45 t46 (Ptr.code 2444)
   let t47 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :208
   v8.Local_FunctionTemplate.Local_360 t47 t'
   let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 21913 0)
-  node.SetProtoMethod outside isolate t47 t48 (Ptr.code 2407)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 22140 0)
+  node.SetProtoMethod outside isolate t47 t48 (Ptr.code 2445)
   let from_209 : Unit ← node.UDPWrap.Initialize.from_209 outside through target context env isolate t' -- :209
   return from_209
 
@@ -907,7 +1120,7 @@ def node.UDPWrap.Initialize (outside : Outside) (through : Through) (target : Pt
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside t' isolate (Ptr.code 2391) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t' isolate (Ptr.code 2429) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :169
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
@@ -924,7 +1137,7 @@ def node.UDPWrap.Initialize (outside : Outside) (through : Through) (target : Pt
   v8.Local_Value.Local_371 t9
   let t10 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t10 signature
-  outside.v8.v8_FunctionTemplate_New get_fd_templ isolate (Ptr.code 2392) t9 t10 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New get_fd_templ isolate (Ptr.code 2430) t9 t10 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t11 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :180
   let t12 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_PrototypeTemplate t11 t12
@@ -945,25 +1158,25 @@ def node.UDPWrap.Initialize (outside : Outside) (through : Through) (target : Pt
   let t19 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :186
   v8.Local_FunctionTemplate.Local_360 t19 t'
   let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 9224 0)
-  node.SetProtoMethod outside isolate t19 t20 (Ptr.code 2393)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 9518 0)
+  node.SetProtoMethod outside isolate t19 t20 (Ptr.code 2431)
   let t21 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :187
   v8.Local_FunctionTemplate.Local_360 t21 t'
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 20959 0)
-  node.SetProtoMethod outside isolate t21 t22 (Ptr.code 2394)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 21187 0)
+  node.SetProtoMethod outside isolate t21 t22 (Ptr.code 2432)
   let t23 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :188
   v8.Local_FunctionTemplate.Local_360 t23 t'
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 2571 0)
-  node.SetProtoMethod outside isolate t23 t24 (Ptr.code 2395)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 2871 0)
+  node.SetProtoMethod outside isolate t23 t24 (Ptr.code 2433)
   let from_189 : Unit ← node.UDPWrap.Initialize.from_189 outside through target context env isolate t' -- :189
   return from_189
 
 /-- `node::SendWrap::~SendWrap`, src/udp_wrap.cc:77 -/
 def node.SendWrap.end_SendWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3001)
-  store (this +ₚ 72) (Ptr.code 3002)
+  store this (Ptr.code 3039)
+  store (this +ₚ 72) (Ptr.code 3040)
   node.ReqWrap_uv_udp_send_s.end_ReqWrap outside through this -- :77
 
 end NodeProgram.Gen

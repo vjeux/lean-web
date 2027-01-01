@@ -12,8 +12,8 @@ open Node.Cpp
 
 /-- `node::PipeWrap::~PipeWrap`, src/pipe_wrap.h:35 -/
 def node.PipeWrap.end_PipeWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2957)
-  store (this +ₚ 104) (Ptr.code 2958)
+  store this (Ptr.code 2995)
+  store (this +ₚ 104) (Ptr.code 2996)
   node.ConnectionWrap_PipeWrap_uv_pipe_s.end_ConnectionWrap outside through this -- :35
 
 /-- `node::PipeWrap::SelfSize`, src/pipe_wrap.h:54 -/
@@ -22,7 +22,7 @@ def node.PipeWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::PipeWrap::MemoryInfoName`, src/pipe_wrap.h:53 -/
 def node.PipeWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20976 0) -- :53
+  return (Ptr.to 21204 0) -- :53
 
 /-- `node::PipeWrap::MemoryInfo`, src/pipe_wrap.h:52 -/
 def node.PipeWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

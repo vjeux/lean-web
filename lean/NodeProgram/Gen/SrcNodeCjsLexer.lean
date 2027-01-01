@@ -16,7 +16,7 @@ open Node.Cpp
 /-- `node::cjs_lexer::RegisterExternalReferences`, src/node_cjs_lexer.cc:106 -/
 def node.cjs_lexer.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 870) -- :107
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 909) -- :107
 
 /-- `_register_external_reference_cjs_lexer`, src/node_cjs_lexer.cc:114 -/
 def register_external_reference_cjs_lexer (registry : Ptr) : M Unit := do
@@ -31,7 +31,7 @@ def node.cjs_lexer.Initialize (outside : Outside) (target : Ptr) (unused : Ptr) 
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 11151 0)
-  node.SetMethodNoSideEffect_2 outside t1 t2 t3 (Ptr.code 870)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 11443 0)
+  node.SetMethodNoSideEffect_2 outside t1 t2 t3 (Ptr.code 909)
 
 end NodeProgram.Gen

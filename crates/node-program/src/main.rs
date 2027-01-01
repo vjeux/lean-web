@@ -6,7 +6,7 @@
 //! node-program gen --check [--whole]
 //! ```
 //!
-//! `gen` has the pinned clang read each file of `src/` that a program of Node reaches something in, and those of ncrypto, merve and nbytes. Each becomes Lean by itself, and then they are joined as a
+//! `gen` has the pinned clang read each file of `src/` that a program of Node reaches something in, and those of libuv, HdrHistogram, ncrypto, merve and nbytes. Each becomes Lean by itself, and then they are joined as a
 //! linker does it (`node_source::tree::linked`). A function that isn't read whole is an error, but for those of `STOPS`.
 //!
 //! That takes a minute and more on all processors, so whoever checks a change goes by a number: beside the modules, `made-from.txt` has the hash of everything that the program is made from, and that of what

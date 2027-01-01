@@ -12,8 +12,8 @@ open Node.Cpp
 
 /-- `node::ConnectWrap::~ConnectWrap`, src/connect_wrap.h:11 -/
 def node.ConnectWrap.end_ConnectWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2469)
-  store (this +ₚ 72) (Ptr.code 2470)
+  store this (Ptr.code 2507)
+  store (this +ₚ 72) (Ptr.code 2508)
   node.ReqWrap_uv_connect_s.end_ReqWrap outside through this -- :11
 
 /-- `node::ConnectWrap::SelfSize`, src/connect_wrap.h:19 -/
@@ -22,7 +22,7 @@ def node.ConnectWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::ConnectWrap::MemoryInfoName`, src/connect_wrap.h:18 -/
 def node.ConnectWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2550 0) -- :18
+  return (Ptr.to 2850 0) -- :18
 
 /-- `node::ConnectWrap::MemoryInfo`, src/connect_wrap.h:17 -/
 def node.ConnectWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

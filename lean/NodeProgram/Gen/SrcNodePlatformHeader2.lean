@@ -4,6 +4,7 @@ import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader3
 import NodeProgram.Gen.LibraryQueue
+import NodeProgram.Gen.SrcNodePlatform2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -16,6 +17,10 @@ open Node.Cpp
 
 /-- `node::TaskQueue::Locked::~Locked`, src/node_platform.h:30 -/
 def TaskQueue.Locked.end_Locked_2 (outside : Outside) (this : Ptr) : M Unit := do
+  MutexBase.ScopedLock.end_ScopedLock outside (this +ₚ at_TaskQueue_Locked_lock) -- :30
+
+/-- `node::TaskQueue::Locked::~Locked`, src/node_platform.h:30 -/
+def TaskQueue.Locked.end_Locked_3 (outside : Outside) (this : Ptr) : M Unit := do
   MutexBase.ScopedLock.end_ScopedLock outside (this +ₚ at_TaskQueue_Locked_lock) -- :30
 
 /-- `node::TaskQueue::Item::Item`, src/node_platform.h:57 -/
@@ -60,6 +65,15 @@ def TaskQueue.Item.operatorIs_57 (through : Through) (this : Ptr) (unnamed' : Pt
   let t3 : UInt64 := t2
   store (this +ₚ at_TaskQueue_Item_sequence) t3
   return this
+
+/-- `node::TaskQueue::Lock`, src/node_platform.h:54 -/
+def node.TaskQueue_DelayedTask.Lock (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
+  TaskQueue.Locked.Locked_819 outside result this -- :54
+  return ()
+
+/-- `node::TaskQueue::Locked::~Locked`, src/node_platform.h:30 -/
+def TaskQueue.Locked.end_Locked (outside : Outside) (this : Ptr) : M Unit := do
+  MutexBase.ScopedLock.end_ScopedLock outside (this +ₚ at_TaskQueue_Locked_lock) -- :30
 
 /-- `node::DelayedTask::DelayedTask`, src/node_platform.h:97 -/
 def node.DelayedTask.DelayedTask_97 (through : Through) (this : Ptr) : M Unit := do

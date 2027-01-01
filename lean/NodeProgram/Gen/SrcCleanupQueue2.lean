@@ -42,7 +42,7 @@ def node.CleanupQueue.GetOrdered (result : Ptr) (this : Ptr) : M Unit := do
   let t3 : Ptr ← alloc size_of_std_wrap_iter_9 -- :16
   let t4 : Ptr ← alloc size_of_node_CleanupQueue_GetOrdered_Comp_ref
   let t5 : Ptr ← alloc size_of_std_identity
-  ranges.sort.operatorCall_64 t3 (Ptr.to 2314 0) result t4 t5
+  ranges.sort.operatorCall_64 t3 (Ptr.to 2614 0) result t4 t5
   return () -- :24
 
 /-- `node::CleanupQueue::Drain`, src/cleanup_queue.cc:27 -/

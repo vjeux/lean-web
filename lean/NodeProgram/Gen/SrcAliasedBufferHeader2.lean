@@ -13,37 +13,37 @@ open Node.Cpp
 
 /-- `node::AliasedBufferBase::~AliasedBufferBase`, src/aliased_buffer.h:33 -/
 def node.AliasedBufferBase.end_AliasedBufferBase (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2681)
+  store this (Ptr.code 2719)
   v8.Global_BigUint64Array.end_Global outside (this +ₚ at_node_AliasedBufferBase_js_array) -- :33
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::AliasedBufferBase::~AliasedBufferBase`, src/aliased_buffer.h:33 -/
 def node.AliasedBufferBase_double_Float64Array.end_AliasedBufferBase (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2682)
+  store this (Ptr.code 2720)
   v8.Global_Float64Array.end_Global outside (this +ₚ at_node_AliasedBufferBase_double_Float64Array_js_array) -- :33
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::AliasedBufferBase::~AliasedBufferBase`, src/aliased_buffer.h:33 -/
 def node.AliasedBufferBase_unsigned_char_Uint8Array.end_AliasedBufferBase (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2684)
+  store this (Ptr.code 2722)
   v8.Global_Uint8Array.end_Global outside (this +ₚ at_node_AliasedBufferBase_unsigned_char_Uint8Array_js_array) -- :33
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::AliasedBufferBase::~AliasedBufferBase`, src/aliased_buffer.h:33 -/
 def node.AliasedBufferBase_unsigned_int_Uint32Array.end_AliasedBufferBase (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2667)
+  store this (Ptr.code 2705)
   v8.Global_Uint32Array.end_Global outside (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_js_array) -- :33
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::AliasedBufferBase::~AliasedBufferBase`, src/aliased_buffer.h:33 -/
 def node.AliasedBufferBase_int_Int32Array.end_AliasedBufferBase (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2683)
+  store this (Ptr.code 2721)
   v8.Global_Int32Array.end_Global outside (this +ₚ at_node_AliasedBufferBase_int_Int32Array_js_array) -- :33
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::AliasedBufferBase::~AliasedBufferBase`, src/aliased_buffer.h:33 -/
 def node.AliasedBufferBase_long_BigInt64Array.end_AliasedBufferBase (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2752)
+  store this (Ptr.code 2790)
   v8.Global_BigInt64Array.end_Global outside (this +ₚ at_node_AliasedBufferBase_long_BigInt64Array_js_array) -- :33
   node.MemoryRetainer.end_MemoryRetainer this
 

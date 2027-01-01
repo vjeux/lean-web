@@ -39,28 +39,19 @@ def Environment.ExitEnv.lambda_1463 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 
 /-- `node::Environment::EnableCompileCache::::operator void (*)(void *)`, src/env.cc:1426 -/
 def Environment.EnableCompileCache.operator_void_CallStarCallvoid_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 624) -- :1426
+  return (Ptr.code 663) -- :1426
 
 /-- `node::Environment::InitializeLibuv::::operator void (*)(uv_async_s *)`, src/env.cc:1342 -/
 def Environment.InitializeLibuv.operator_void_CallStarCalluv_async_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 625) -- :1342
+  return (Ptr.code 664) -- :1342
 
 /-- `node::Environment::StartProfilerIdleNotifier::::operator void (*)(uv_check_s *)`, src/env.cc:1526 -/
 def Environment.StartProfilerIdleNotifier.operator_void_CallStarCalluv_check_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 622) -- :1526
+  return (Ptr.code 661) -- :1526
 
 /-- `node::Environment::StartProfilerIdleNotifier::::operator void (*)(uv_prepare_s *)`, src/env.cc:1522 -/
 def Environment.StartProfilerIdleNotifier.operator_void_CallStarCalluv_prepare_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 623) -- :1522
-
-/-- `node::Environment::StartProfilerIdleNotifier`, src/env.cc:1521 -/
-def node.Environment.StartProfilerIdleNotifier (outside : Outside) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_node_Environment_StartProfilerIdleNotifier -- :1522
-  let t2 : Ptr ← Environment.StartProfilerIdleNotifier.operator_void_CallStarCalluv_prepare_s_Star t1
-  let t3 : Int32 ← outside.uv.uv_prepare_start (this +ₚ at_node_Environment_idle_prepare_handle) t2
-  let t4 : Ptr ← alloc size_of_node_Environment_StartProfilerIdleNotifier -- :1526
-  let t5 : Ptr ← Environment.StartProfilerIdleNotifier.operator_void_CallStarCalluv_check_s_Star t4
-  let t6 : Int32 ← outside.uv.uv_check_start (this +ₚ at_node_Environment_idle_check_handle) t5
+  return (Ptr.code 662) -- :1522
 
 /-- `node::Environment::CleanupHandles`, src/env.cc:1495 :1506 -/
 def node.Environment.CleanupHandles.loop_1506 (through : Through) (begin1 : Ptr) (end1 : Ptr) : M Unit := do
@@ -76,14 +67,14 @@ def node.Environment.CleanupHandles.loop_1506 (through : Through) (begin1 : Ptr)
 
 /-- `node::Environment::ToggleImmediateRef::::operator void (*)(uv_idle_s *)`, src/env.cc:1874 -/
 def Environment.ToggleImmediateRef.operator_void_CallStarCalluv_idle_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 619) -- :1874
+  return (Ptr.code 658) -- :1874
 
 /-- `node::Environment::CleanupHandles::::operator()`, src/env.cc:1513 -/
 def Environment.CleanupHandles.operatorCall (this : Ptr) : M Unit := do
-  let t1 : Int32 ← load Int32 (Ptr.to 7315 0) -- :1513
+  let t1 : Int32 ← load Int32 (Ptr.to 7613 0) -- :1513
   let t2 : Int32 ← sub t1 (1 : Int32)
   let t3 : Int32 := t2
-  store (Ptr.to 7315 0) t3
+  store (Ptr.to 7613 0) t3
 
 /-- `node::Environment::CleanupHandles::::(lambda at ../src/env.cc:1513:28)`, src/env.cc:1513 -/
 def Environment.CleanupHandles.lambda_1513 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -111,7 +102,7 @@ def Environment.PurgeTrackedEmptyContexts.operatorCall (this : Ptr) (el : Ptr) :
 
 /-- `node::Environment::RequestInterruptFromV8::::operator void (*)(v8::Isolate *, void *)`, src/env.cc:1749 -/
 def Environment.RequestInterruptFromV8.operator_void_CallStarCallv8__Isolate_Star__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 621) -- :1749
+  return (Ptr.code 660) -- :1749
 
 /-- `node::kManagedBufferCacheSize`, src/env.cc:87 -/
 def node.kManagedBufferCacheSize : M UInt64 := do

@@ -26,13 +26,13 @@ open Node.Cpp
 /-- `node::NodeCategorySet::RegisterExternalReferences`, src/node_trace_events.cc:209 -/
 def node.NodeCategorySet.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1869) -- :211
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1870) -- :212
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1871) -- :213
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1872) -- :214
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1873) -- :215
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1874) -- :216
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1875) -- :217
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1907) -- :211
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1908) -- :212
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1909) -- :213
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1910) -- :214
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1911) -- :215
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1912) -- :216
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1913) -- :217
 
 /-- `_register_external_reference_trace_events`, src/node_trace_events.cc:224 -/
 def register_external_reference_trace_events (registry : Ptr) : M Unit := do
@@ -43,10 +43,10 @@ def register_external_reference_trace_events (registry : Ptr) : M Unit := do
 def node.NodeCategorySet.Initialize.from_187 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (env : Ptr) (isolate : Ptr) : M Unit := do
   let isTraceCategoryEnabled : Ptr ← alloc size_of_v8_Local_String -- :187
   let t27 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_20 outside through isTraceCategoryEnabled t27 (Ptr.to 18329 0)
+  node.FIXED_ONE_BYTE_STRING_20 outside through isTraceCategoryEnabled t27 (Ptr.to 18558 0)
   let trace : Ptr ← alloc size_of_v8_Local_String -- :189
   let t28 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_7 outside through trace t28 (Ptr.to 11262 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through trace t28 (Ptr.to 11554 0)
   let binding' : Ptr ← alloc size_of_v8_Local_Object -- :193
   let t29 : Ptr ← v8.Local_Context.operatorMinusMore context
   outside.v8.v8_Context_GetExtrasBindingObject binding' t29
@@ -94,7 +94,7 @@ def node.NodeCategorySet.Initialize.from_187 (outside : Outside) (through : Thro
   v8.Maybe_bool.Check outside t41
   let use_perfetto : Ptr ← alloc size_of_v8_Local_String -- :200
   let t52 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_13 outside through use_perfetto t52 (Ptr.to 18330 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through use_perfetto t52 (Ptr.to 18559 0)
   let t53 : Ptr ← alloc size_of_v8_Maybe_bool -- :205
   let t54 : Ptr ← v8.Local_Object.operatorMinusMore target
   let t55 : Ptr ← alloc size_of_v8_Local_Context
@@ -125,34 +125,34 @@ def node.NodeCategorySet.Initialize (outside : Outside) (through : Through) (tar
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 18322 0)
-  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 1869)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 18551 0)
+  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 1907)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :170
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 18323 0)
-  node.SetMethod_2 outside t7 t8 t9 (Ptr.code 1870)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 18552 0)
+  node.SetMethod_2 outside t7 t8 t9 (Ptr.code 1908)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :171
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 18324 0)
-  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 1871)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 18553 0)
+  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 1909)
   let t13 : Ptr ← alloc size_of_v8_Local_Context -- :175
   v8.Local_Context.Local_360 t13 context
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18325 0)
-  node.SetMethod_2 outside t13 t14 t15 (Ptr.code 1872)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18554 0)
+  node.SetMethod_2 outside t13 t14 t15 (Ptr.code 1910)
   let category_set : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :178
   let t16 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t16
   v8.Local_Signature.Local_371 t16
-  node.NewFunctionTemplate outside category_set isolate (Ptr.code 1873) t16 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside category_set isolate (Ptr.code 1911) t16 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t17 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :180
   let t18 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore category_set
   outside.v8.v8_FunctionTemplate_InstanceTemplate t17 t18
@@ -161,20 +161,20 @@ def node.NodeCategorySet.Initialize (outside : Outside) (through : Through) (tar
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :182
   v8.Local_FunctionTemplate.Local_360 t20 category_set
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 18326 0)
-  node.SetProtoMethod outside isolate t20 t21 (Ptr.code 1874)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 18555 0)
+  node.SetProtoMethod outside isolate t20 t21 (Ptr.code 1912)
   let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :183
   v8.Local_FunctionTemplate.Local_360 t22 category_set
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 18327 0)
-  node.SetProtoMethod outside isolate t22 t23 (Ptr.code 1875)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 18556 0)
+  node.SetProtoMethod outside isolate t22 t23 (Ptr.code 1913)
   let t24 : Ptr ← alloc size_of_v8_Local_Context -- :185
   v8.Local_Context.Local_360 t24 context
   let t25 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t25 target
   let t26 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t26 category_set
-  node.SetConstructorFunction_4 outside t24 t25 (Ptr.to 18328 0) t26 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t24 t25 (Ptr.to 18557 0) t26 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let from_187 : Unit ← node.NodeCategorySet.Initialize.from_187 outside through target context env isolate -- :187
   return from_187
 
@@ -186,7 +186,7 @@ def node.GetCategoryEnabledBuffer.invoke (unnamed' : Ptr) (unnamed'3 : UInt64) (
 
 /-- `node::GetCategoryEnabledBuffer::::operator void (*)(void *, unsigned long, void *)`, src/node_trace_events.cc:153 -/
 def node.GetCategoryEnabledBuffer.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1876) -- :153
+  return (Ptr.code 1914) -- :153
 
 /-- `node::GetCategoryEnabledBuffer::::operator()`, src/node_trace_events.cc:153 -/
 def node.GetCategoryEnabledBuffer.operatorCall (this : Ptr) (unnamed' : Ptr) (unnamed'3 : UInt64) (unnamed'5 : Ptr) : M Unit := do
@@ -201,13 +201,13 @@ def node.GetCategoryEnabledBuffer (outside : Outside) (through : Through) (args 
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsString t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 18333 0)
+    let t4 : Bool ← load Bool (Ptr.to 18562 0)
     if !t4 then
-      store ((Ptr.to 18331 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18332 0)
-      store ((Ptr.to 18331 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 18331 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18334 0)
-      store (Ptr.to 18333 0) true
-    node.Assert outside through (Ptr.to 18331 0)
+      store ((Ptr.to 18560 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18561 0)
+      store ((Ptr.to 18560 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 18560 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18563 0)
+      store (Ptr.to 18562 0) true
+    node.Assert outside through (Ptr.to 18560 0)
     stop (.check "line 139")
   let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :143
   let mut isolate : Ptr := t5
@@ -249,13 +249,13 @@ def node.SetTraceCategoryStateUpdateHandler (outside : Outside) (through : Throu
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsFunction t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 18337 0)
+    let t5 : Bool ← load Bool (Ptr.to 18566 0)
     if !t5 then
-      store ((Ptr.to 18335 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18336 0)
-      store ((Ptr.to 18335 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6747 0)
-      store ((Ptr.to 18335 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18338 0)
-      store (Ptr.to 18337 0) true
-    node.Assert outside through (Ptr.to 18335 0)
+      store ((Ptr.to 18564 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18565 0)
+      store ((Ptr.to 18564 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
+      store ((Ptr.to 18564 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18567 0)
+      store (Ptr.to 18566 0) true
+    node.Assert outside through (Ptr.to 18564 0)
     stop (.check "line 134")
   let t6 : Ptr ← alloc size_of_v8_Local_Function -- :135
   let t7 : Ptr ← alloc size_of_v8_Local_Value

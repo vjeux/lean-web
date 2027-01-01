@@ -14,6 +14,7 @@ import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.LibraryArray2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
+import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -236,13 +237,13 @@ def permission.unnamed.Has (outside : Outside) (through : Through) (args : Ptr) 
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsString t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 20909 0)
+    let t5 : Bool ← load Bool (Ptr.to 21137 0)
     if !t5 then
-      store ((Ptr.to 20907 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20908 0)
-      store ((Ptr.to 20907 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 20907 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20910 0)
-      store (Ptr.to 20909 0) true
-    node.Assert outside through (Ptr.to 20907 0)
+      store ((Ptr.to 21135 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21136 0)
+      store ((Ptr.to 21135 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 21135 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21138 0)
+      store (Ptr.to 21137 0) true
+    node.Assert outside through (Ptr.to 21135 0)
     stop (.check "line 113")
   let deny_scope : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :115
   let t6 : Ptr ← alloc size_of_node_Utf8Value

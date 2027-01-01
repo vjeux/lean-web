@@ -14,7 +14,7 @@ open Node.Cpp
 
 /-- `node::modules::BindingData::~BindingData`, src/node_modules.h:24 -/
 def modules.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2826)
+  store this (Ptr.code 2864)
   ondemand.parser.end_parser outside through (this +ₚ at_modules_BindingData_json_parser) -- :24
   std.unordered_map.end_unordered_map_16 (this +ₚ at_modules_BindingData_package_configs)
   node.SnapshotableObject.end_SnapshotableObject outside through this

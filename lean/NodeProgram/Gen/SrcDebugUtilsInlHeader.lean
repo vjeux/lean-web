@@ -398,7 +398,7 @@ def node.SPrintFImpl_69.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
 /-- `node::ToStringHelper::Convert`, src/debug_utils-inl.h:56 -/
 def node.ToStringHelper.Convert_56 (result : Ptr) (value : Ptr) : M Unit := do
   let mut value' : Ptr := value
-  std.basic_string_view_char_char_traits.basic_string_view_351 result (if (value' != Ptr.null) then value' else (Ptr.to 2540 0)) -- :57
+  std.basic_string_view_char_char_traits.basic_string_view_351 result (if (value' != Ptr.null) then value' else (Ptr.to 2840 0)) -- :57
   return ()
 
 /-- `node::ToStringHelper::BaseConvert`, src/debug_utils-inl.h:96 -/
@@ -1636,7 +1636,7 @@ def node.SPrintFImpl_28.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt64
 /-- `node::ToStringHelper::Convert`, src/debug_utils-inl.h:61 -/
 def node.ToStringHelper.Convert_61 (result : Ptr) (value : Bool) : M Unit := do
   let mut value' : Bool := value
-  std.basic_string_char_char_traits_allocator.basic_string_1082 result (if value' then (Ptr.to 3691 0) else (Ptr.to 3692 0)) -- :61
+  std.basic_string_char_char_traits_allocator.basic_string_1082 result (if value' then (Ptr.to 3989 0) else (Ptr.to 3990 0)) -- :61
   return ()
 
 /-- `node::ToStringHelper::BaseConvert`, src/debug_utils-inl.h:96 -/

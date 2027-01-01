@@ -77,10 +77,6 @@ def std.unique_ptr_MacCache_default_delete.reset (through : Through) (this : Ptr
   Std.Owner.reset (Dp := ⟨0, (fun f a0 => do std.default_delete_MacCache.operatorCall through f a0)⟩) this a0
 
 /-- `std::make_unique`, __memory/unique_ptr.h:766 -/
-def std.make_unique_95 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Owner.made (bytes := size_of_node_fs_FileHandle_TransferData) (make := fun p => Std.made_214 p a0) result
-
-/-- `std::make_unique`, __memory/unique_ptr.h:766 -/
 def std.make_unique_105 (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Owner.made (bytes := size_of_node_CallbackQueue_CallbackImpl_23) (make := fun p => Std.made_226 through p a0 a1) result
 

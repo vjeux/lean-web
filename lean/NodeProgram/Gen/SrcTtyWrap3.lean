@@ -14,10 +14,10 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcHandleWrap
 import NodeProgram.Gen.SrcTtyWrap
-import NodeProgram.Gen.SrcEnvInlHeader7
+import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.DepsUvSrcUnixTty3
 import NodeProgram.Gen.SrcStreamWrapHeader
 import NodeProgram.Gen.SrcStreamWrap2
-import NodeProgram.Gen.SrcStreamWrap3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -36,10 +36,10 @@ def node.TTYWrap.TTYWrap_161 (outside : Outside) (through : Through) (this : Ptr
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.LibuvStreamWrap.LibuvStreamWrap_144 outside through this env' t1 (this +ₚ at_node_TTYWrap_handle) node.AsyncWrap.PROVIDER_TTYWRAP
-  store this (Ptr.code 2994)
-  store (this +ₚ 104) (Ptr.code 2995)
+  store this (Ptr.code 3032)
+  store (this +ₚ 104) (Ptr.code 3033)
   let t2 : Ptr ← node.Environment.event_loop env' -- :169
-  let t3 : Int32 ← outside.uv.uv_tty_init t2 (this +ₚ at_node_TTYWrap_handle) fd' (0 : Int32)
+  let t3 : Int32 ← uv_tty_init outside t2 (this +ₚ at_node_TTYWrap_handle) fd' (0 : Int32)
   let t4 : Int32 := t3
   store init_err' t4
   node.LibuvStreamWrap.set_fd this fd' -- :170
@@ -53,13 +53,13 @@ def node.TTYWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Un
   let mut env : Ptr := t1
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :147
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 21789 0)
+    let t3 : Bool ← load Bool (Ptr.to 22016 0)
     if !t3 then
-      store ((Ptr.to 21787 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21788 0)
-      store ((Ptr.to 21787 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 21787 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21790 0)
-      store (Ptr.to 21789 0) true
-    node.Assert outside through (Ptr.to 21787 0)
+      store ((Ptr.to 22014 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22015 0)
+      store ((Ptr.to 22014 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 22014 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22017 0)
+      store (Ptr.to 22016 0) true
+    node.Assert outside through (Ptr.to 22014 0)
     stop (.check "line 147")
   let fd : Ptr ← alloc 4 -- :149
   let t4 : Ptr ← alloc size_of_v8_Maybe_int -- :150
@@ -74,13 +74,13 @@ def node.TTYWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Un
     return ()
   let t9 : Int32 ← load Int32 fd -- :151
   if (!(decide (t9 ≥ (0 : Int32)))) then
-    let t10 : Bool ← load Bool (Ptr.to 21793 0)
+    let t10 : Bool ← load Bool (Ptr.to 22020 0)
     if !t10 then
-      store ((Ptr.to 21791 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21792 0)
-      store ((Ptr.to 21791 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18681 0)
-      store ((Ptr.to 21791 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21790 0)
-      store (Ptr.to 21793 0) true
-    node.Assert outside through (Ptr.to 21791 0)
+      store ((Ptr.to 22018 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22019 0)
+      store ((Ptr.to 22018 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18910 0)
+      store ((Ptr.to 22018 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22017 0)
+      store (Ptr.to 22020 0) true
+    node.Assert outside through (Ptr.to 22018 0)
     stop (.check "line 151")
   let err : Ptr ← alloc 4 -- :153
   store err (0 : Int32)
@@ -95,7 +95,7 @@ def node.TTYWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Un
     let t16 : Ptr ← alloc size_of_v8_Local_Value
     outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (1 : Int32)
     let t17 : Int32 ← load Int32 err
-    node.Environment.CollectUVExceptionInfo outside through t15 env t16 t17 (Ptr.to 21794 0) Ptr.null Ptr.null Ptr.null
+    node.Environment.CollectUVExceptionInfo outside through t15 env t16 t17 (Ptr.to 22021 0) Ptr.null Ptr.null Ptr.null
     node.USE_19 t15
 
 /-- `node::TTYWrap::Initialize`, src/tty_wrap.cc:52 :63 -/
@@ -104,7 +104,7 @@ def node.TTYWrap.Initialize.part_63 (outside : Outside) (through : Through) (env
   let t7 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t7
   v8.Local_Signature.Local_371 t7
-  node.NewFunctionTemplate outside t6 isolate (Ptr.code 2381) t7 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t6 isolate (Ptr.code 2419) t7 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t8 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 t' t6
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :64
   let t10 : Ptr ← alloc size_of_v8_Local_String
@@ -122,13 +122,13 @@ def node.TTYWrap.Initialize.part_63 (outside : Outside) (through : Through) (env
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :68
   v8.Local_FunctionTemplate.Local_360 t16 t'
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 21804 0)
-  node.SetProtoMethodNoSideEffect outside isolate t16 t17 (Ptr.code 2382)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 22031 0)
+  node.SetProtoMethodNoSideEffect outside isolate t16 t17 (Ptr.code 2420)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :70
   v8.Local_FunctionTemplate.Local_360 t18 t'
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 21805 0)
-  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2383)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 22032 0)
+  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 2421)
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :71
   v8.Local_FunctionTemplate.Local_360 t20 t'
   node.Environment.set_tty_constructor_template outside through env t20
@@ -145,7 +145,7 @@ def node.TTYWrap.Initialize (outside : Outside) (through : Through) (target : Pt
   let mut isolate : Ptr := t3
   let ttyString : Ptr ← alloc size_of_v8_Local_String -- :59
   let t4 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_34 outside through ttyString t4 (Ptr.to 21803 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through ttyString t4 (Ptr.to 22030 0)
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :61
   node.Environment.tty_constructor_template t' env
   let t5 : Bool ← api_internal.IndirectHandleBase.IsEmpty t' -- :62
@@ -156,16 +156,16 @@ def node.TTYWrap.Initialize (outside : Outside) (through : Through) (target : Pt
   let t22 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t22 target
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 21806 0)
-  node.SetMethodNoSideEffect_2 outside t21 t22 t23 (Ptr.code 2384)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 22033 0)
+  node.SetMethodNoSideEffect_2 outside t21 t22 t23 (Ptr.code 2422)
   let t24 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :75
   let mut isolate' : Ptr := t24
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_2 outside constant_name isolate' (Ptr.to 21807 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_2 outside constant_name isolate' (Ptr.to 22034 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
-  outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole k.UV_TTY_MODE_NORMAL)
+  outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole k.UV_TTY_MODE_NORMAL_2)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t25 : Ptr ← alloc size_of_v8_Maybe_bool
   let t26 : Ptr ← v8.Local_Object.operatorMinusMore target

@@ -12,6 +12,6 @@ open Node.Cpp
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_4 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_unnamed_FdEntry_ReaderImpl) (make := fun p => discard (std.construct_at_75 outside through p a0 a1)) (ends := Ptr.code 553) (enables := some (40, 0)) result
+  Std.Shared.made (bytes := size_of_node_unnamed_FdEntry_ReaderImpl) (make := fun p => discard (std.construct_at_75 outside through p a0 a1)) (ends := Ptr.code 592) (enables := some (40, 0)) result
 
 end NodeProgram.Gen

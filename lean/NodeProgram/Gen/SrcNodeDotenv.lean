@@ -5,12 +5,12 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMap
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.LibraryOptional2
+import NodeProgram.Gen.DepsUvSrcUnixFs
 import NodeProgram.Gen.SrcUtil3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -108,25 +108,25 @@ def Dotenv.GetDataFromArgs.lambda_25 (this : Ptr) (unnamed' : Ptr) : M Unit := d
 
 /-- `node::Dotenv::GetDataFromArgs::::operator()`, src/node_dotenv.cc:25 -/
 def Dotenv.GetDataFromArgs.operatorCall (this : Ptr) (arg : Ptr) : M Bool := do
-  let t1 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 11192 0) -- :26
+  let t1 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 11484 0) -- :26
   let mut t3 : Bool := t1
   if !t3 then
-    let t2 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 12270 0)
+    let t2 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 12503 0)
     t3 := t2
   let t4 : Bool := t3
   let mut t6 : Bool := t4
   if !t6 then
-    let t5 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 12271 0)
+    let t5 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 12504 0)
     t6 := t5
   let t7 : Bool := t6
   let mut t9 : Bool := t7
   if !t9 then
-    let t8 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 12272 0)
+    let t8 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 12505 0)
     t9 := t8
   let t10 : Bool := t9
   let mut t12 : Bool := t10
   if !t12 then
-    let t11 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 12273 0)
+    let t11 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 12506 0)
     t12 := t11
   let t13 : Bool := t12
   return t13
@@ -136,7 +136,7 @@ def node.Dotenv.AssignNodeOptionsIfAvailable (this : Ptr) (node_options : Ptr) :
   let mut node_options' : Ptr := node_options
   let match_ : Ptr ← alloc size_of_std_map_const_iterator___tree_const_iterator_2 -- :356
   let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t1 (Ptr.to 10091 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t1 (Ptr.to 10384 0)
   std.map.find_1372 match_ (this +ₚ at_node_Dotenv_store) t1
   std.basic_string_char_char_traits_allocator.end_basic_string t1
   let t2 : Ptr ← alloc size_of_std_map_const_iterator___tree_const_iterator_2 -- :358
@@ -145,7 +145,7 @@ def node.Dotenv.AssignNodeOptionsIfAvailable (this : Ptr) (node_options : Ptr) :
   if t3 then
     let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :359
     let t5 : Ptr ← std.map_const_iterator___tree_const_iterator.operatorMinusMore match_
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 t4 (Ptr.to 6325 0) (t5 +ₚ at_std_pair_string_string_second_2)
+    std.basic_string_char_char_traits_allocator.operatorPlus_2 t4 (Ptr.to 6623 0) (t5 +ₚ at_std_pair_string_string_second_2)
     let t6 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 node_options' t4
     std.basic_string_char_char_traits_allocator.end_basic_string t4
 
@@ -153,7 +153,7 @@ def node.Dotenv.AssignNodeOptionsIfAvailable (this : Ptr) (node_options : Ptr) :
 def node.Dotenv.ParseContent.loop_229 (multi_line_value : Ptr) (pos₀ : UInt64) : M UInt64 := do
   let mut pos : UInt64 := pos₀
   for _ in Rounds.mk do -- :229
-    let t64 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 multi_line_value (Ptr.to 9656 0) pos
+    let t64 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 multi_line_value (Ptr.to 9949 0) pos
     let t65 : UInt64 := t64
     pos := t65
     let t66 : UInt64 ← std.basic_string_view.npos_49
@@ -170,14 +170,14 @@ def node.trim_spaces (result : Ptr) (input : Ptr) : M Unit := do
   if t1 then
     std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 214 0)
     return ()
-  let t2 : UInt64 ← std.basic_string_view_char_char_traits.find_first_not_of_618 input (Ptr.to 12269 0) (cast UInt64 (0 : Int32)) -- :125
+  let t2 : UInt64 ← std.basic_string_view_char_char_traits.find_first_not_of_618 input (Ptr.to 12502 0) (cast UInt64 (0 : Int32)) -- :125
   let mut pos_start : UInt64 := t2
   let t3 : UInt64 ← std.basic_string_view.npos_49 -- :126
   if (pos_start == t3) then
     std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 214 0) -- :127
     return ()
   let t4 : UInt64 ← std.basic_string_view.npos_49 -- :130
-  let t5 : UInt64 ← std.basic_string_view_char_char_traits.find_last_not_of_645 input (Ptr.to 12269 0) t4
+  let t5 : UInt64 ← std.basic_string_view_char_char_traits.find_last_not_of_645 input (Ptr.to 12502 0) t4
   let mut pos_end : UInt64 := t5
   let t6 : UInt64 ← std.basic_string_view.npos_49 -- :131
   if (pos_end == t6) then
@@ -187,26 +187,10 @@ def node.trim_spaces (result : Ptr) (input : Ptr) : M Unit := do
   std.basic_string_view_char_char_traits.substr result input pos_start ((pos_end - pos_start) + (cast UInt64 (1 : Int32))) -- :135
   return ()
 
-/-- `node::Dotenv::ParsePath::::operator()`, src/node_dotenv.cc:328 -/
-def Dotenv.ParsePath.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let close_req : Ptr ← alloc size_of_uv_fs_s -- :329
-  let t1 : Int32 ← load Int32 this -- :330
-  let t2 : Int32 ← outside.uv.uv_fs_close Ptr.null close_req t1 Ptr.null
-  if (!((0 : Int32) == t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 12265 0)
-    if !t3 then
-      store ((Ptr.to 12263 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12264 0)
-      store ((Ptr.to 12263 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2349 0)
-      store ((Ptr.to 12263 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12266 0)
-      store (Ptr.to 12265 0) true
-    node.Assert outside through (Ptr.to 12263 0)
-    stop (.check "line 330")
-  outside.uv.uv_fs_req_cleanup close_req -- :331
-
 /-- `node::Dotenv::ParsePath::::operator()`, src/node_dotenv.cc:319 -/
-def Dotenv.ParsePath.operatorCall_2 (outside : Outside) (this : Ptr) : M Unit := do
+def Dotenv.ParsePath.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
-  outside.uv.uv_fs_req_cleanup t1 -- :319
+  uv_fs_req_cleanup outside through t1 -- :319
 
 /-- `node::Dotenv::ParsePath::::(lambda at ../src/node_dotenv.cc:328:35)`, src/node_dotenv.cc:328 -/
 def Dotenv.ParsePath.lambda_328 (this : Ptr) (unnamed' : Ptr) : M Unit := do

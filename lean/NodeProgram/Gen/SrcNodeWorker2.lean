@@ -4,20 +4,17 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibrarySstream
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8ProfilerHeader
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
-import NodeProgram.Gen.DepsV8IncludeV8LockerHeader
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcUtil3
-import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.SrcEnvHeader2
-import NodeProgram.Gen.SrcNodeWorker
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -91,60 +88,28 @@ def StopCpuProfile.operatorCall.operatorCall.part_1043 (outside : Outside) (thro
   let t16 : Ptr ← v8.Local_Value.operatorIs_360 t15 result'
   return none
 
-/-- `node::worker::WorkerThreadData::~WorkerThreadData`, src/node_worker.cc:225 :235 -/
-def worker.WorkerThreadData.end_WorkerThreadData.part_235 (outside : Outside) (through : Through) (this : Ptr) (isolate : Ptr) : M Unit := do
-  let t9 : Bool ← load Bool (this +ₚ at_worker_WorkerThreadData_loop_init_failed) -- :235
-  if (!(!t9)) then
-    let t10 : Bool ← load Bool (Ptr.to 20035 0)
-    if !t10 then
-      store ((Ptr.to 20032 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20033 0)
-      store ((Ptr.to 20032 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20034 0)
-      store ((Ptr.to 20032 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20036 0)
-      store (Ptr.to 20035 0) true
-    node.Assert outside through (Ptr.to 20032 0)
-    stop (.check "line 235")
-  let platform_finished : Ptr ← alloc 1 -- :236
-  store platform_finished false
-  let locker : Ptr ← alloc size_of_v8_Locker -- :241
-  v8.Locker.Locker_114 outside locker isolate
-  let isolate_scope : Ptr ← alloc size_of_v8_Isolate_Scope -- :242
-  Isolate.Scope.Scope_379 outside isolate_scope isolate
-  std.unique_ptr.reset_31 through (this +ₚ at_worker_WorkerThreadData_isolate_data) Ptr.null -- :243
-  Isolate.Scope.end_Scope outside isolate_scope
-  outside.v8.v8_Locker_end_Locker locker
-  let t11 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w) -- :246
-  let t12 : Ptr ← load Ptr (t11 +ₚ at_worker_Worker_platform)
-  let t13 : Ptr ← alloc size_of_node_worker_WorkerThreadData_end_WorkerThreadData
-  let t14 : Ptr ← WorkerThreadData.end_WorkerThreadData.operator_void_CallStarCallvoid_Star t13
-  through.virtual_ZN4node20MultiIsolatePlatform26AddIsolateFinishedCallbackEPN2v87IsolateEPFvPvES4_ t12 isolate t14 platform_finished
-  let t15 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w) -- :250
-  let t16 : Ptr ← load Ptr (t15 +ₚ at_worker_Worker_platform)
-  node.MultiIsolatePlatform.DisposeIsolate outside through t16 isolate
-  worker.WorkerThreadData.end_WorkerThreadData.loop_253 outside this platform_finished -- :253
-  return ()
-
 /-- `node::worker::WorkerThreadData::WorkerThreadData`, src/node_worker.cc:165 :214 -/
 def worker.WorkerThreadData.WorkerThreadData_165.from_214 (outside : Outside) (through : Through) (this : Ptr) (allocator' : Ptr) (params : Ptr) (isolate : Ptr) (locker : Ptr) (isolate_scope : Ptr) (handle_scope : Ptr) : M Unit := do
   let t20 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_worker_WorkerThreadData_isolate_data) -- :214
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 20041 0)
+    let t21 : Bool ← load Bool (Ptr.to 20269 0)
     if !t21 then
-      store ((Ptr.to 20038 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20039 0)
-      store ((Ptr.to 20038 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20040 0)
-      store ((Ptr.to 20038 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20042 0)
-      store (Ptr.to 20041 0) true
-    node.Assert outside through (Ptr.to 20038 0)
+      store ((Ptr.to 20266 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20267 0)
+      store ((Ptr.to 20266 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20268 0)
+      store ((Ptr.to 20266 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20270 0)
+      store (Ptr.to 20269 0) true
+    node.Assert outside through (Ptr.to 20266 0)
     stop (.check "line 214")
   let t22 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_worker_WorkerThreadData_isolate_data) -- :215
   let t23 : Bool ← node.IsolateData.is_building_snapshot t22
   if (!(!t23)) then
-    let t24 : Bool ← load Bool (Ptr.to 20046 0)
+    let t24 : Bool ← load Bool (Ptr.to 20274 0)
     if !t24 then
-      store ((Ptr.to 20043 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20044 0)
-      store ((Ptr.to 20043 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20045 0)
-      store ((Ptr.to 20043 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20042 0)
-      store (Ptr.to 20046 0) true
-    node.Assert outside through (Ptr.to 20043 0)
+      store ((Ptr.to 20271 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20272 0)
+      store ((Ptr.to 20271 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20273 0)
+      store ((Ptr.to 20271 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20270 0)
+      store (Ptr.to 20274 0) true
+    node.Assert outside through (Ptr.to 20271 0)
     stop (.check "line 215")
   let t25 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_worker_WorkerThreadData_isolate_data) -- :216
   let t26 : Ptr ← load Ptr (this +ₚ at_worker_WorkerThreadData_w)

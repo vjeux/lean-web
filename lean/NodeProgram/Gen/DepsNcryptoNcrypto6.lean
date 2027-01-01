@@ -377,7 +377,7 @@ def BignumPointer.isPrime.invoke (a : Int32) (b : Int32) (ctx : Ptr) : M Int32 :
 
 /-- `ncrypto::BignumPointer::isPrime::::operator int (*)(int, int, bn_gencb_st *)`, deps/ncrypto/ncrypto.cc:750 -/
 def BignumPointer.isPrime.operator_int_CallStarCallint__int__bn_gencb_st_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 24) -- :750
+  return (Ptr.code 29) -- :750
 
 /-- `ncrypto::BignumPointer::isPrime::::operator()`, deps/ncrypto/ncrypto.cc:750 -/
 def BignumPointer.isPrime.operatorCall (outside : Outside) (through : Through) (this : Ptr) (a : Int32) (b : Int32) (ctx : Ptr) : M Int32 := do

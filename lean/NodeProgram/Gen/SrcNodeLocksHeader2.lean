@@ -2,7 +2,7 @@
 import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryUnorderedSet
 import NodeProgram.Gen.LibraryUnorderedMap2
-import NodeProgram.Gen.LibraryDeque3
+import NodeProgram.Gen.LibraryDeque4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 

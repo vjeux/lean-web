@@ -215,13 +215,13 @@ def node.http2.kStreamStateNone : M Int32 := do
 def http2.Http2RcBufferPointerTraits.dec (outside : Outside) (through : Through) (buf : Ptr) : M Unit := do
   let mut buf' : Ptr := buf
   if (!(buf' != Ptr.null)) then -- :143
-    let t1 : Bool ← load Bool (Ptr.to 15164 0)
+    let t1 : Bool ← load Bool (Ptr.to 15397 0)
     if !t1 then
-      store ((Ptr.to 15162 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15163 0)
-      store ((Ptr.to 15162 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15155 0)
-      store ((Ptr.to 15162 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15165 0)
-      store (Ptr.to 15164 0) true
-    node.Assert outside through (Ptr.to 15162 0)
+      store ((Ptr.to 15395 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15396 0)
+      store ((Ptr.to 15395 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15388 0)
+      store ((Ptr.to 15395 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15398 0)
+      store (Ptr.to 15397 0) true
+    node.Assert outside through (Ptr.to 15395 0)
     stop (.check "line 143")
   outside.nghttp2.nghttp2_rcbuf_decref buf' -- :144
 
@@ -229,13 +229,13 @@ def http2.Http2RcBufferPointerTraits.dec (outside : Outside) (through : Through)
 def http2.Http2RcBufferPointerTraits.inc (outside : Outside) (through : Through) (buf : Ptr) : M Unit := do
   let mut buf' : Ptr := buf
   if (!(buf' != Ptr.null)) then -- :139
-    let t1 : Bool ← load Bool (Ptr.to 15168 0)
+    let t1 : Bool ← load Bool (Ptr.to 15401 0)
     if !t1 then
-      store ((Ptr.to 15166 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15167 0)
-      store ((Ptr.to 15166 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15155 0)
-      store ((Ptr.to 15166 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15169 0)
-      store (Ptr.to 15168 0) true
-    node.Assert outside through (Ptr.to 15166 0)
+      store ((Ptr.to 15399 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15400 0)
+      store ((Ptr.to 15399 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15388 0)
+      store ((Ptr.to 15399 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15402 0)
+      store (Ptr.to 15401 0) true
+    node.Assert outside through (Ptr.to 15399 0)
     stop (.check "line 139")
   outside.nghttp2.nghttp2_rcbuf_incref buf' -- :140
 
@@ -352,7 +352,7 @@ def http2.Http2Stream.is_writable (this : Ptr) : M Bool := do
 /-- `node::http2::NgHttp2StreamWrite::NgHttp2StreamWrite`, src/node_http2.h:161 -/
 def http2.NgHttp2StreamWrite.NgHttp2StreamWrite_161 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2791)
+  store this (Ptr.code 2829)
   node.BaseObjectPtrImpl_AsyncWrap_0.BaseObjectPtrImpl_235 (this +ₚ at_http2_NgHttp2StreamWrite_req_wrap) (unnamed' +ₚ at_http2_NgHttp2StreamWrite_req_wrap)
   node.BaseObjectPtrImpl_AsyncWrap_0.BaseObjectPtrImpl_235 (this +ₚ at_http2_NgHttp2StreamWrite_buffer_owner) (unnamed' +ₚ at_http2_NgHttp2StreamWrite_buffer_owner)
   node.BaseObjectPtrImpl_Http2Stream_0.BaseObjectPtrImpl_235 (this +ₚ at_http2_NgHttp2StreamWrite_stream) (unnamed' +ₚ at_http2_NgHttp2StreamWrite_stream)
@@ -414,7 +414,7 @@ def http2.Http2Session.underlying_stream (this : Ptr) : M Ptr := do
 /-- `node::http2::NgHttp2StreamWrite::NgHttp2StreamWrite`, src/node_http2.h:169 -/
 def http2.NgHttp2StreamWrite.NgHttp2StreamWrite_169 (this : Ptr) (buf_ : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2791)
+  store this (Ptr.code 2829)
   node.BaseObjectPtrImpl_AsyncWrap_0.BaseObjectPtrImpl_188 (this +ₚ at_http2_NgHttp2StreamWrite_req_wrap)
   node.BaseObjectPtrImpl_AsyncWrap_0.BaseObjectPtrImpl_188 (this +ₚ at_http2_NgHttp2StreamWrite_buffer_owner)
   node.BaseObjectPtrImpl_Http2Stream_0.BaseObjectPtrImpl_188 (this +ₚ at_http2_NgHttp2StreamWrite_stream)
@@ -539,7 +539,7 @@ def node.http2.kDefaultMaxSettings : M UInt64 := do
 /-- `node::http2::Nghttp2Deleter::operator()`, src/node_http2.h:114 -/
 def http2.Nghttp2Deleter.operatorCall_3 (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr
-  through.byPointer_Ptr_Unit (Ptr.code 1142) ptr' -- :114
+  through.byPointer_Ptr_Unit (Ptr.code 1181) ptr' -- :114
 
 /-- `node::http2::Http2Options::connection_window_size`, src/node_http2.h:270 -/
 def http2.Http2Options.connection_window_size (this : Ptr) : M Int32 := do
@@ -579,7 +579,7 @@ def http2.Http2Options.padding_strategy (this : Ptr) : M UInt32 := do
 /-- `node::http2::Nghttp2Deleter::operator()`, src/node_http2.h:114 -/
 def http2.Nghttp2Deleter.operatorCall_2 (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr
-  through.byPointer_Ptr_Unit (Ptr.code 1141) ptr' -- :114
+  through.byPointer_Ptr_Unit (Ptr.code 1180) ptr' -- :114
 
 /-- `node::http2::SessionJSFields::SessionJSFields`, src/node_http2.h:600 -/
 def http2.SessionJSFields.SessionJSFields_600 (this : Ptr) : M Unit := do
@@ -646,13 +646,13 @@ def http2.Http2Session.type (this : Ptr) : M UInt32 := do
 def http2.Http2RcBufferPointerTraits.get_vec (outside : Outside) (through : Through) (result : Ptr) (buf : Ptr) : M Unit := do
   let mut buf' : Ptr := buf
   if (!(buf' != Ptr.null)) then -- :147
-    let t1 : Bool ← load Bool (Ptr.to 15160 0)
+    let t1 : Bool ← load Bool (Ptr.to 15393 0)
     if !t1 then
-      store ((Ptr.to 15158 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15159 0)
-      store ((Ptr.to 15158 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15155 0)
-      store ((Ptr.to 15158 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15161 0)
-      store (Ptr.to 15160 0) true
-    node.Assert outside through (Ptr.to 15158 0)
+      store ((Ptr.to 15391 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15392 0)
+      store ((Ptr.to 15391 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15388 0)
+      store ((Ptr.to 15391 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15394 0)
+      store (Ptr.to 15393 0) true
+    node.Assert outside through (Ptr.to 15391 0)
     stop (.check "line 147")
   outside.nghttp2.nghttp2_rcbuf_get_buf result buf' -- :148
   return ()
@@ -660,7 +660,7 @@ def http2.Http2RcBufferPointerTraits.get_vec (outside : Outside) (through : Thro
 /-- `node::http2::NgHttp2StreamWrite::NgHttp2StreamWrite`, src/node_http2.h:170 -/
 def http2.NgHttp2StreamWrite.NgHttp2StreamWrite_170 (this : Ptr) (req_wrap : Ptr) (buffer_owner : Ptr) (buf_ : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2791)
+  store this (Ptr.code 2829)
   node.BaseObjectPtrImpl_AsyncWrap_0.BaseObjectPtrImpl_235 (this +ₚ at_http2_NgHttp2StreamWrite_req_wrap) req_wrap
   node.BaseObjectPtrImpl_AsyncWrap_0.BaseObjectPtrImpl_235 (this +ₚ at_http2_NgHttp2StreamWrite_buffer_owner) buffer_owner
   node.BaseObjectPtrImpl_Http2Stream_0.BaseObjectPtrImpl_188 (this +ₚ at_http2_NgHttp2StreamWrite_stream)
@@ -768,7 +768,7 @@ def http2.Http2Session.set_receiving (this : Ptr) (on : Bool) : M Unit := do
 /-- `node::http2::NgHttp2StreamWrite::NgHttp2StreamWrite`, src/node_http2.h:176 -/
 def http2.NgHttp2StreamWrite.NgHttp2StreamWrite_176 (this : Ptr) (req_wrap : Ptr) (buffer_owner : Ptr) (stream : Ptr) (buf_ : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2791)
+  store this (Ptr.code 2829)
   node.BaseObjectPtrImpl_AsyncWrap_0.BaseObjectPtrImpl_235 (this +ₚ at_http2_NgHttp2StreamWrite_req_wrap) req_wrap
   node.BaseObjectPtrImpl_AsyncWrap_0.BaseObjectPtrImpl_235 (this +ₚ at_http2_NgHttp2StreamWrite_buffer_owner) buffer_owner
   node.BaseObjectPtrImpl_Http2Stream_0.BaseObjectPtrImpl_235 (this +ₚ at_http2_NgHttp2StreamWrite_stream) stream
@@ -807,7 +807,7 @@ def http2.Http2StreamPerformanceEntryTraits.kType : M UInt32 := do
 /-- `node::http2::Nghttp2Deleter::operator()`, src/node_http2.h:114 -/
 def http2.Nghttp2Deleter.operatorCall (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr
-  through.byPointer_Ptr_Unit (Ptr.code 1140) ptr' -- :114
+  through.byPointer_Ptr_Unit (Ptr.code 1179) ptr' -- :114
 
 /-- `node::http2::Http2Session::custom_settings`, src/node_http2.h:693 -/
 def http2.Http2Session.custom_settings (this : Ptr) (local_ : Bool) : M Ptr := do
@@ -820,7 +820,7 @@ def http2.Http2Settings.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::http2::Http2Settings::MemoryInfoName`, src/node_http2.h:1153 -/
 def http2.Http2Settings.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15150 0) -- :1153
+  return (Ptr.to 15383 0) -- :1153
 
 /-- `node::http2::Http2Ping::SelfSize`, src/node_http2.h:1128 -/
 def http2.Http2Ping.SelfSize (this : Ptr) : M UInt64 := do
@@ -828,7 +828,7 @@ def http2.Http2Ping.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::http2::Http2Ping::MemoryInfoName`, src/node_http2.h:1127 -/
 def http2.Http2Ping.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 14171 0) -- :1127
+  return (Ptr.to 14404 0) -- :1127
 
 /-- `node::http2::Http2Session::SelfSize`, src/node_http2.h:747 -/
 def http2.Http2Session.SelfSize (this : Ptr) : M UInt64 := do
@@ -836,7 +836,7 @@ def http2.Http2Session.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::http2::Http2Session::MemoryInfoName`, src/node_http2.h:746 -/
 def http2.Http2Session.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 14193 0) -- :746
+  return (Ptr.to 14426 0) -- :746
 
 /-- `node::http2::Http2Stream::SelfSize`, src/node_http2.h:488 -/
 def http2.Http2Stream.SelfSize (this : Ptr) : M UInt64 := do
@@ -844,7 +844,7 @@ def http2.Http2Stream.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::http2::Http2Stream::MemoryInfoName`, src/node_http2.h:487 -/
 def http2.Http2Stream.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 14178 0) -- :487
+  return (Ptr.to 14411 0) -- :487
 
 /-- `node::http2::Http2Stream::GetAsyncWrap`, src/node_http2.h:481 -/
 def http2.Http2Stream.GetAsyncWrap (this : Ptr) : M Ptr := do
@@ -873,19 +873,19 @@ def http2.NgHttp2StreamWrite.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::http2::NgHttp2StreamWrite::MemoryInfoName`, src/node_http2.h:186 -/
 def http2.NgHttp2StreamWrite.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15152 0) -- :186
+  return (Ptr.to 15385 0) -- :186
 
 /-- `node::http2::Http2RcBufferPointerTraits::is_static`, src/node_http2.h:150 -/
 def http2.Http2RcBufferPointerTraits.is_static (outside : Outside) (through : Through) (buf : Ptr) : M Bool := do
   let mut buf' : Ptr := buf
   if (!(buf' != Ptr.null)) then -- :151
-    let t1 : Bool ← load Bool (Ptr.to 15156 0)
+    let t1 : Bool ← load Bool (Ptr.to 15389 0)
     if !t1 then
-      store ((Ptr.to 15153 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15154 0)
-      store ((Ptr.to 15153 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15155 0)
-      store ((Ptr.to 15153 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15157 0)
-      store (Ptr.to 15156 0) true
-    node.Assert outside through (Ptr.to 15153 0)
+      store ((Ptr.to 15386 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15387 0)
+      store ((Ptr.to 15386 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15388 0)
+      store ((Ptr.to 15386 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15390 0)
+      store (Ptr.to 15389 0) true
+    node.Assert outside through (Ptr.to 15386 0)
     stop (.check "line 151")
   let t2 : Int32 ← outside.nghttp2.nghttp2_rcbuf_is_static buf' -- :152
   return (isTrue t2)

@@ -4,7 +4,7 @@ import NodeProgram.Gen.SrcAsyncWrapHeader
 import NodeProgram.Gen.SrcBaseObject3
 import NodeProgram.Gen.SrcReqWrapHeader
 import NodeProgram.Gen.SrcReqWrapInlHeader
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -24,8 +24,8 @@ def node.ReqWrap_uv_getnameinfo_s.ReqWrap_18 (outside : Outside) (through : Thro
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 provider' t2
   node.ReqWrapBase.ReqWrapBase_12 outside through (this +ₚ 72) env'
-  store this (Ptr.code 2463)
-  store (this +ₚ 72) (Ptr.code 2464)
+  store this (Ptr.code 2501)
+  store (this +ₚ 72) (Ptr.code 2502)
   store (this +ₚ at_node_ReqWrap_uv_getnameinfo_s_original_callback) Ptr.null
   node.BaseObject.MakeWeak outside through this -- :23
   node.ReqWrap_uv_getnameinfo_s.Reset this -- :24
@@ -39,23 +39,23 @@ def node.ReqWrap_uv_getaddrinfo_s.ReqWrap_18 (outside : Outside) (through : Thro
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 provider' t2
   node.ReqWrapBase.ReqWrapBase_12 outside through (this +ₚ 72) env'
-  store this (Ptr.code 2465)
-  store (this +ₚ 72) (Ptr.code 2466)
+  store this (Ptr.code 2503)
+  store (this +ₚ 72) (Ptr.code 2504)
   store (this +ₚ at_node_ReqWrap_uv_getaddrinfo_s_original_callback) Ptr.null
   node.BaseObject.MakeWeak outside through this -- :23
   node.ReqWrap_uv_getaddrinfo_s.Reset this -- :24
 
 /-- `node::ReqWrap::~ReqWrap`, src/req_wrap-inl.h:28 -/
 def node.ReqWrap_uv_getnameinfo_s.end_ReqWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2463)
-  store (this +ₚ 72) (Ptr.code 2464)
+  store this (Ptr.code 2501)
+  store (this +ₚ 72) (Ptr.code 2502)
   node.ReqWrapBase.end_ReqWrapBase (this +ₚ 72) -- :28
   node.AsyncWrap.end_AsyncWrap outside through this
 
 /-- `node::ReqWrap::~ReqWrap`, src/req_wrap-inl.h:28 -/
 def node.ReqWrap_uv_getaddrinfo_s.end_ReqWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2465)
-  store (this +ₚ 72) (Ptr.code 2466)
+  store this (Ptr.code 2503)
+  store (this +ₚ 72) (Ptr.code 2504)
   node.ReqWrapBase.end_ReqWrapBase (this +ₚ 72) -- :28
   node.AsyncWrap.end_AsyncWrap outside through this
 
@@ -68,16 +68,16 @@ def node.ReqWrap_uv_connect_s.ReqWrap_18 (outside : Outside) (through : Through)
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_3
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 provider' t2
   node.ReqWrapBase.ReqWrapBase_12 outside through (this +ₚ 72) env'
-  store this (Ptr.code 2471)
-  store (this +ₚ 72) (Ptr.code 2472)
+  store this (Ptr.code 2509)
+  store (this +ₚ 72) (Ptr.code 2510)
   store (this +ₚ at_node_ReqWrap_uv_connect_s_original_callback) Ptr.null
   node.BaseObject.MakeWeak outside through this -- :23
   node.ReqWrap_uv_connect_s.Reset this -- :24
 
 /-- `node::ReqWrap::~ReqWrap`, src/req_wrap-inl.h:28 -/
 def node.ReqWrap_uv_connect_s.end_ReqWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2471)
-  store (this +ₚ 72) (Ptr.code 2472)
+  store this (Ptr.code 2509)
+  store (this +ₚ 72) (Ptr.code 2510)
   node.ReqWrapBase.end_ReqWrapBase (this +ₚ 72) -- :28
   node.AsyncWrap.end_AsyncWrap outside through this
 
@@ -90,16 +90,16 @@ def node.ReqWrap_uv_fs_s.ReqWrap_18 (outside : Outside) (through : Through) (thi
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_25
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 provider' t2
   node.ReqWrapBase.ReqWrapBase_12 outside through (this +ₚ 72) env'
-  store this (Ptr.code 2748)
-  store (this +ₚ 72) (Ptr.code 2749)
+  store this (Ptr.code 2786)
+  store (this +ₚ 72) (Ptr.code 2787)
   store (this +ₚ at_node_ReqWrap_uv_fs_s_original_callback) Ptr.null
   node.BaseObject.MakeWeak outside through this -- :23
   node.ReqWrap_uv_fs_s.Reset this -- :24
 
 /-- `node::ReqWrap::~ReqWrap`, src/req_wrap-inl.h:28 -/
 def node.ReqWrap_uv_fs_s.end_ReqWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2748)
-  store (this +ₚ 72) (Ptr.code 2749)
+  store this (Ptr.code 2786)
+  store (this +ₚ 72) (Ptr.code 2787)
   node.ReqWrapBase.end_ReqWrapBase (this +ₚ 72) -- :28
   node.AsyncWrap.end_AsyncWrap outside through this
 
@@ -112,8 +112,8 @@ def node.ReqWrap_uv_write_s.ReqWrap_18 (outside : Outside) (through : Through) (
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_34
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 provider' t2
   node.ReqWrapBase.ReqWrapBase_12 outside through (this +ₚ 72) env'
-  store this (Ptr.code 2977)
-  store (this +ₚ 72) (Ptr.code 2978)
+  store this (Ptr.code 3015)
+  store (this +ₚ 72) (Ptr.code 3016)
   store (this +ₚ at_node_ReqWrap_uv_write_s_original_callback) Ptr.null
   node.BaseObject.MakeWeak outside through this -- :23
   node.ReqWrap_uv_write_s.Reset this -- :24
@@ -127,23 +127,23 @@ def node.ReqWrap_uv_shutdown_s.ReqWrap_18 (outside : Outside) (through : Through
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_34
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 provider' t2
   node.ReqWrapBase.ReqWrapBase_12 outside through (this +ₚ 72) env'
-  store this (Ptr.code 2979)
-  store (this +ₚ 72) (Ptr.code 2980)
+  store this (Ptr.code 3017)
+  store (this +ₚ 72) (Ptr.code 3018)
   store (this +ₚ at_node_ReqWrap_uv_shutdown_s_original_callback) Ptr.null
   node.BaseObject.MakeWeak outside through this -- :23
   node.ReqWrap_uv_shutdown_s.Reset this -- :24
 
 /-- `node::ReqWrap::~ReqWrap`, src/req_wrap-inl.h:28 -/
 def node.ReqWrap_uv_write_s.end_ReqWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2977)
-  store (this +ₚ 72) (Ptr.code 2978)
+  store this (Ptr.code 3015)
+  store (this +ₚ 72) (Ptr.code 3016)
   node.ReqWrapBase.end_ReqWrapBase (this +ₚ 72) -- :28
   node.AsyncWrap.end_AsyncWrap outside through this
 
 /-- `node::ReqWrap::~ReqWrap`, src/req_wrap-inl.h:28 -/
 def node.ReqWrap_uv_shutdown_s.end_ReqWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2979)
-  store (this +ₚ 72) (Ptr.code 2980)
+  store this (Ptr.code 3017)
+  store (this +ₚ 72) (Ptr.code 3018)
   node.ReqWrapBase.end_ReqWrapBase (this +ₚ 72) -- :28
   node.AsyncWrap.end_AsyncWrap outside through this
 
@@ -156,16 +156,16 @@ def node.ReqWrap_uv_udp_send_s.ReqWrap_18 (outside : Outside) (through : Through
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_35
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 provider' t2
   node.ReqWrapBase.ReqWrapBase_12 outside through (this +ₚ 72) env'
-  store this (Ptr.code 3003)
-  store (this +ₚ 72) (Ptr.code 3004)
+  store this (Ptr.code 3041)
+  store (this +ₚ 72) (Ptr.code 3042)
   store (this +ₚ at_node_ReqWrap_uv_udp_send_s_original_callback) Ptr.null
   node.BaseObject.MakeWeak outside through this -- :23
   node.ReqWrap_uv_udp_send_s.Reset this -- :24
 
 /-- `node::ReqWrap::~ReqWrap`, src/req_wrap-inl.h:28 -/
 def node.ReqWrap_uv_udp_send_s.end_ReqWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 3003)
-  store (this +ₚ 72) (Ptr.code 3004)
+  store this (Ptr.code 3041)
+  store (this +ₚ 72) (Ptr.code 3042)
   node.ReqWrapBase.end_ReqWrapBase (this +ₚ 72) -- :28
   node.AsyncWrap.end_AsyncWrap outside through this
 

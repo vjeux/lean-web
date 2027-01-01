@@ -17,9 +17,9 @@ open Node.Cpp
 /-- `node::crypto::SPKAC::RegisterExternalReferences`, src/crypto/crypto_spkac.cc:83 -/
 def crypto.SPKAC.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 379) -- :84
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 380) -- :85
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 381) -- :86
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 418) -- :84
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 419) -- :85
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 420) -- :86
 
 /-- `node::crypto::SPKAC::Initialize`, src/crypto/crypto_spkac.cc:74 -/
 def crypto.SPKAC.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
@@ -31,21 +31,21 @@ def crypto.SPKAC.Initialize (outside : Outside) (through : Through) (env : Ptr) 
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 5898 0)
-  node.SetMethodNoSideEffect_2 outside t1 t2 t3 (Ptr.code 379)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 6196 0)
+  node.SetMethodNoSideEffect_2 outside t1 t2 t3 (Ptr.code 418)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :77
   v8.Local_Context.Local_360 t4 context
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5899 0)
-  node.SetMethodNoSideEffect_2 outside t4 t5 t6 (Ptr.code 380)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6197 0)
+  node.SetMethodNoSideEffect_2 outside t4 t5 t6 (Ptr.code 419)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :79
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 5900 0)
-  node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 381)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6198 0)
+  node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 420)
 
 end NodeProgram.Gen

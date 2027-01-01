@@ -28,9 +28,9 @@ open Node.Cpp
 
 /-- `node::operator<<`, src/node_snapshotable.cc:96 -/
 def node.operatorLessLess_9 (output : Ptr) (info : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 17535 0) -- :97
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 17766 0) -- :97
   let t2 : Ptr ← std.operatorLessLess t1 (info +ₚ at_node_PropInfo_name)
-  let t3 : Ptr ← std.operatorLessLess_2 t2 (Ptr.to 17536 0)
+  let t3 : Ptr ← std.operatorLessLess_2 t2 (Ptr.to 17767 0)
   let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t5 : UInt32 ← load UInt32 (info +ₚ at_node_PropInfo_id)
   std.to_string t4 t5
@@ -40,7 +40,7 @@ def node.operatorLessLess_9 (output : Ptr) (info : Ptr) : M Ptr := do
   let t9 : UInt64 ← load UInt64 (info +ₚ at_node_PropInfo_index)
   std.to_string_2 t8 t9
   let t10 : Ptr ← std.operatorLessLess t7 t8
-  let t11 : Ptr ← std.operatorLessLess_2 t10 (Ptr.to 7377 0)
+  let t11 : Ptr ← std.operatorLessLess_2 t10 (Ptr.to 7675 0)
   std.basic_string_char_char_traits_allocator.end_basic_string t8
   std.basic_string_char_char_traits_allocator.end_basic_string t4
   return output -- :99
@@ -53,22 +53,22 @@ def node.operatorLessLess_10.loop_89 (output : Ptr) (begin1 : Ptr) (end1 : Ptr) 
       break
     let t3 : Ptr ← std.wrap_iter.operatorStar begin1
     let info : Ptr := t3
-    let t4 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7369 0) -- :90
+    let t4 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7667 0) -- :90
     let t5 : Ptr ← node.operatorLessLess_9 t4 info
-    let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 8687 0)
+    let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 8981 0)
     let t7 : Ptr ← std.wrap_iter.operatorPlusPlus_64 begin1
   return ()
 
 /-- `node::operator<<`, src/node_snapshotable.cc:86 -/
 def node.operatorLessLess_10 (output : Ptr) (vec : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7368 0) -- :88
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7666 0) -- :88
   let range1 : Ptr := vec -- :89
   let begin1 : Ptr ← alloc size_of_std_wrap_iter_78
   std.vector_OtherPrimeInfo_allocator.begin_351 begin1 range1
   let end1 : Ptr ← alloc size_of_std_wrap_iter_78
   std.vector_OtherPrimeInfo_allocator.end__357 end1 range1
   node.operatorLessLess_10.loop_89 output begin1 end1 -- :89
-  let t8 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7375 0) -- :92
+  let t8 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7673 0) -- :92
   return output -- :93
 
 /-- `node::operator<<`, src/node_snapshotable.cc:102 :105 -/
@@ -79,53 +79,53 @@ def node.operatorLessLess_8.loop_105 (output : Ptr) (begin1 : Ptr) (end1 : Ptr) 
       break
     let t3 : Ptr ← std.wrap_iter.operatorStar begin1
     let info : Ptr := t3
-    let t4 : Ptr ← std.operatorLessLess_2 output (Ptr.to 17533 0) -- :106
+    let t4 : Ptr ← std.operatorLessLess_2 output (Ptr.to 17764 0) -- :106
     let t5 : Ptr ← std.operatorLessLess t4 info
-    let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 17534 0)
+    let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 17765 0)
     let t7 : Ptr ← std.wrap_iter.operatorPlusPlus_64_2 begin1
   return ()
 
 /-- `node::operator<<`, src/node_snapshotable.cc:102 -/
 def node.operatorLessLess_8 (output : Ptr) (vec : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7368 0) -- :104
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7666 0) -- :104
   let range1 : Ptr := vec -- :105
   let begin1 : Ptr ← alloc size_of_std_wrap_iter_12
   std.vector_OtherPrimeInfo_allocator.begin_351 begin1 range1
   let end1 : Ptr ← alloc size_of_std_wrap_iter_12
   std.vector_OtherPrimeInfo_allocator.end__357 end1 range1
   node.operatorLessLess_8.loop_105 output begin1 end1 -- :105
-  let t8 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7375 0) -- :108
+  let t8 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7673 0) -- :108
   return output -- :109
 
 /-- `node::operator<<`, src/node_snapshotable.cc:112 -/
 def node.operatorLessLess_7 (output : Ptr) (i : Ptr) : M Ptr := do
-  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7368 0) -- :113
-  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 17526 0)
+  let t1 : Ptr ← std.operatorLessLess_2 output (Ptr.to 7666 0) -- :113
+  let t2 : Ptr ← std.operatorLessLess_2 t1 (Ptr.to 17757 0)
   let t3 : Ptr ← node.operatorLessLess_8 t2 (i +ₚ at_node_RealmSerializeInfo_builtins)
-  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 8687 0)
-  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 17527 0)
-  let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 17528 0)
+  let t4 : Ptr ← std.operatorLessLess_2 t3 (Ptr.to 8981 0)
+  let t5 : Ptr ← std.operatorLessLess_2 t4 (Ptr.to 17758 0)
+  let t6 : Ptr ← std.operatorLessLess_2 t5 (Ptr.to 17759 0)
   let t7 : Ptr ← node.operatorLessLess_10 t6 (i +ₚ at_node_RealmSerializeInfo_persistent_values)
-  let t8 : Ptr ← std.operatorLessLess_2 t7 (Ptr.to 8687 0)
-  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 17529 0)
-  let t10 : Ptr ← std.operatorLessLess_2 t9 (Ptr.to 17530 0)
+  let t8 : Ptr ← std.operatorLessLess_2 t7 (Ptr.to 8981 0)
+  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 17760 0)
+  let t10 : Ptr ← std.operatorLessLess_2 t9 (Ptr.to 17761 0)
   let t11 : Ptr ← node.operatorLessLess_10 t10 (i +ₚ at_node_RealmSerializeInfo_native_objects)
-  let t12 : Ptr ← std.operatorLessLess_2 t11 (Ptr.to 8687 0)
-  let t13 : Ptr ← std.operatorLessLess_2 t12 (Ptr.to 17531 0)
+  let t12 : Ptr ← std.operatorLessLess_2 t11 (Ptr.to 8981 0)
+  let t13 : Ptr ← std.operatorLessLess_2 t12 (Ptr.to 17762 0)
   let t14 : UInt64 ← load UInt64 (i +ₚ at_node_RealmSerializeInfo_context)
   let t15 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t13 t14
-  let t16 : Ptr ← std.operatorLessLess_2 t15 (Ptr.to 17532 0)
-  let t17 : Ptr ← std.operatorLessLess_2 t16 (Ptr.to 7375 0)
+  let t16 : Ptr ← std.operatorLessLess_2 t15 (Ptr.to 17763 0)
+  let t17 : Ptr ← std.operatorLessLess_2 t16 (Ptr.to 7673 0)
   return output -- :125
 
 /-- `node::mksnapshot::RegisterExternalReferences`, src/node_snapshotable.cc:1743 -/
 def node.mksnapshot.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1681) -- :1744
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1682) -- :1745
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1683) -- :1746
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1684) -- :1747
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1685) -- :1748
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1720) -- :1744
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1721) -- :1745
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1722) -- :1746
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1723) -- :1747
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1724) -- :1748
 
 /-- `_register_external_reference_mksnapshot`, src/node_snapshotable.cc:1758 -/
 def register_external_reference_mksnapshot (registry : Ptr) : M Unit := do
@@ -139,12 +139,12 @@ def node.SnapshotableObject.SnapshotableObject_1356 (outside : Outside) (through
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_23 outside through this realm' t1
-  store this (Ptr.code 2666)
+  store this (Ptr.code 2704)
   store (this +ₚ at_node_SnapshotableObject_type) type'2
 
 /-- `node::kAnonymousMainPath`, src/node_snapshotable.cc:1657 -/
 def node.kAnonymousMainPath : M Ptr := do
-  return (Ptr.to 17471 0)
+  return (Ptr.to 17702 0)
 
 /-- `node::mksnapshot::CreatePerIsolateProperties`, src/node_snapshotable.cc:1728 -/
 def node.mksnapshot.CreatePerIsolateProperties (outside : Outside) (through : Through) (isolate_data : Ptr) (target : Ptr) : M Unit := do
@@ -156,40 +156,40 @@ def node.mksnapshot.CreatePerIsolateProperties (outside : Outside) (through : Th
   v8.Local_ObjectTemplate.Local_360 t3 target
   v8.Local_Template.Local_380 t2 t3
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 17465 0)
-  node.SetMethod outside isolate t2 t4 (Ptr.code 1681)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 17696 0)
+  node.SetMethod outside isolate t2 t4 (Ptr.code 1720)
   let t5 : Ptr ← alloc size_of_v8_Local_Template -- :1732
   let t6 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t6 target
   v8.Local_Template.Local_380 t5 t6
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 17466 0)
-  node.SetMethod outside isolate t5 t7 (Ptr.code 1682)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 17697 0)
+  node.SetMethod outside isolate t5 t7 (Ptr.code 1721)
   let t8 : Ptr ← alloc size_of_v8_Local_Template -- :1733
   let t9 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t9 target
   v8.Local_Template.Local_380 t8 t9
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 17467 0)
-  node.SetMethod outside isolate t8 t10 (Ptr.code 1683)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 17698 0)
+  node.SetMethod outside isolate t8 t10 (Ptr.code 1722)
   let t11 : Ptr ← alloc size_of_v8_Local_Template -- :1734
   let t12 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t12 target
   v8.Local_Template.Local_380 t11 t12
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17468 0)
-  node.SetMethod outside isolate t11 t13 (Ptr.code 1684)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17699 0)
+  node.SetMethod outside isolate t11 t13 (Ptr.code 1723)
   let t14 : Ptr ← alloc size_of_v8_Local_Template -- :1735
   let t15 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t15 target
   v8.Local_Template.Local_380 t14 t15
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 17469 0)
-  node.SetMethod outside isolate t14 t16 (Ptr.code 1685)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 17700 0)
+  node.SetMethod outside isolate t14 t16 (Ptr.code 1724)
   let t17 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore target -- :1739
   let t18 : Ptr ← alloc size_of_v8_Local_Name
   let t19 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t19 isolate (Ptr.to 17470 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t19 isolate (Ptr.to 17701 0)
   v8.Local_Name.Local_380 t18 t19
   let t20 : Ptr ← alloc size_of_v8_Local_Data
   let t21 : Ptr ← alloc size_of_v8_Local_String
@@ -208,7 +208,7 @@ def register_isolate_mksnapshot (outside : Outside) (through : Through) (isolate
 
 /-- `node::SnapshotData::Check`, src/node_snapshotable.cc:698 -/
 def node.SnapshotData.Check (outside : Outside) (this : Ptr) : M Bool := do
-  let t1 : Ptr ← (pure (Ptr.to 15773 0)) -- :699
+  let t1 : Ptr ← (pure (Ptr.to 16005 0)) -- :699
   let t2 : Bool ← std.operatorIsIs_8 ((this +ₚ at_node_SnapshotData_metadata) +ₚ at_node_SnapshotMetadata_node_version) ((t1 +ₚ at_node_Metadata_versions) +ₚ at_Metadata_Versions_node)
   if (!t2) then
     let t3 : Ptr ← outside.c.place_of_stderr -- :700
@@ -216,10 +216,10 @@ def node.SnapshotData.Check (outside : Outside) (this : Ptr) : M Bool := do
     let t5 : Ptr ← std.basic_string_char_char_traits_allocator.c_str ((this +ₚ at_node_SnapshotData_metadata) +ₚ at_node_SnapshotMetadata_node_version)
     let t6 : Ptr ← alloc 16
     store t6 t5
-    store (t6 +ₚ 8) (Ptr.to 2370 0)
-    let t7 : Int32 ← outside.c.fprintf t4 (Ptr.to 17511 0) t6
+    store (t6 +ₚ 8) (Ptr.to 2670 0)
+    let t7 : Int32 ← outside.c.fprintf t4 (Ptr.to 17742 0) t6
     return false -- :705
-  let t8 : Ptr ← (pure (Ptr.to 15773 0)) -- :708
+  let t8 : Ptr ← (pure (Ptr.to 16005 0)) -- :708
   let t9 : Bool ← std.operatorIsIs_8 ((this +ₚ at_node_SnapshotData_metadata) +ₚ at_node_SnapshotMetadata_node_arch) (t8 +ₚ at_node_Metadata_arch)
   if (!t9) then
     let t10 : Ptr ← outside.c.place_of_stderr -- :709
@@ -227,10 +227,10 @@ def node.SnapshotData.Check (outside : Outside) (this : Ptr) : M Bool := do
     let t12 : Ptr ← std.basic_string_char_char_traits_allocator.c_str ((this +ₚ at_node_SnapshotData_metadata) +ₚ at_node_SnapshotMetadata_node_arch)
     let t13 : Ptr ← alloc 16
     store t13 t12
-    store (t13 +ₚ 8) (Ptr.to 2371 0)
-    let t14 : Int32 ← outside.c.fprintf t11 (Ptr.to 17512 0) t13
+    store (t13 +ₚ 8) (Ptr.to 2671 0)
+    let t14 : Int32 ← outside.c.fprintf t11 (Ptr.to 17743 0) t13
     return false -- :714
-  let t15 : Ptr ← (pure (Ptr.to 15773 0)) -- :717
+  let t15 : Ptr ← (pure (Ptr.to 16005 0)) -- :717
   let t16 : Bool ← std.operatorIsIs_8 ((this +ₚ at_node_SnapshotData_metadata) +ₚ at_node_SnapshotMetadata_node_platform) (t15 +ₚ at_node_Metadata_platform)
   if (!t16) then
     let t17 : Ptr ← outside.c.place_of_stderr -- :718
@@ -238,8 +238,8 @@ def node.SnapshotData.Check (outside : Outside) (this : Ptr) : M Bool := do
     let t19 : Ptr ← std.basic_string_char_char_traits_allocator.c_str ((this +ₚ at_node_SnapshotData_metadata) +ₚ at_node_SnapshotMetadata_node_platform)
     let t20 : Ptr ← alloc 16
     store t20 t19
-    store (t20 +ₚ 8) (Ptr.to 15774 0)
-    let t21 : Int32 ← outside.c.fprintf t18 (Ptr.to 17513 0) t20
+    store (t20 +ₚ 8) (Ptr.to 16006 0)
+    let t21 : Int32 ← outside.c.fprintf t18 (Ptr.to 17744 0) t20
     return false -- :723
   return true -- :727
 
@@ -264,26 +264,26 @@ def node.DeserializeNodeContextData.part_1383 (outside : Outside) (through : Thr
   let mut size' : Int32 := (cast Int32 (8 : UInt64)) -- :1385
   let t2 : Int32 ← load Int32 (payload +ₚ at_v8_StartupData_raw_size) -- :1386
   if (!(t2 == size')) then
-    let t3 : Bool ← load Bool (Ptr.to 17495 0)
+    let t3 : Bool ← load Bool (Ptr.to 17726 0)
     if !t3 then
-      store ((Ptr.to 17492 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17493 0)
-      store ((Ptr.to 17492 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17494 0)
-      store ((Ptr.to 17492 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17496 0)
-      store (Ptr.to 17495 0) true
-    node.Assert outside through (Ptr.to 17492 0)
+      store ((Ptr.to 17723 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17724 0)
+      store ((Ptr.to 17723 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17725 0)
+      store ((Ptr.to 17723 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17727 0)
+      store (Ptr.to 17726 0) true
+    node.Assert outside through (Ptr.to 17723 0)
     stop (.check "line 1386")
   let t4 : Ptr ← load Ptr (payload +ₚ at_v8_StartupData_data) -- :1387
   let t5 : Int32 ← load Int32 (payload +ₚ at_v8_StartupData_raw_size)
   let t6 : Ptr ← Library.memcpy index_64 t4 (cast UInt64 t5)
   let t7 : UInt64 ← load UInt64 index_64 -- :1388
   if (!(t7 == (cast UInt64 index'))) then
-    let t8 : Bool ← load Bool (Ptr.to 17500 0)
+    let t8 : Bool ← load Bool (Ptr.to 17731 0)
     if !t8 then
-      store ((Ptr.to 17497 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17498 0)
-      store ((Ptr.to 17497 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17499 0)
-      store ((Ptr.to 17497 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17496 0)
-      store (Ptr.to 17500 0) true
-    node.Assert outside through (Ptr.to 17497 0)
+      store ((Ptr.to 17728 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17729 0)
+      store ((Ptr.to 17728 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17730 0)
+      store ((Ptr.to 17728 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17727 0)
+      store (Ptr.to 17731 0) true
+    node.Assert outside through (Ptr.to 17728 0)
     stop (.check "line 1388")
   return () -- :1389
 
@@ -295,13 +295,13 @@ def node.DeserializeNodeContextData (outside : Outside) (through : Through) (hol
   if t1 == (32 : Int32) || t1 == (37 : Int32) || t1 == (38 : Int32) || t1 == (39 : Int32) then
     node.DeserializeNodeContextData.part_1383 outside through payload index' -- :1383
   else
-    let t9 : Bool ← load Bool (Ptr.to 17503 0) -- :1392
+    let t9 : Bool ← load Bool (Ptr.to 17734 0) -- :1392
     if !t9 then
-      store ((Ptr.to 17501 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17502 0)
-      store ((Ptr.to 17501 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 17501 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17496 0)
-      store (Ptr.to 17503 0) true
-    node.Assert outside through (Ptr.to 17501 0)
+      store ((Ptr.to 17732 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17733 0)
+      store ((Ptr.to 17732 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 17732 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17727 0)
+      store (Ptr.to 17734 0) true
+    node.Assert outside through (Ptr.to 17732 0)
     stop (.check "line 1392")
 
 end NodeProgram.Gen

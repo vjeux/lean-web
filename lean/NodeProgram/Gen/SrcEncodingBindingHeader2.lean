@@ -13,7 +13,7 @@ open Node.Cpp
 
 /-- `node::encoding_binding::BindingData::~BindingData`, src/encoding_binding.h:15 -/
 def encoding_binding.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2665)
+  store this (Ptr.code 2703)
   node.AliasedBufferBase_unsigned_int_Uint32Array.end_AliasedBufferBase outside (this +ₚ at_encoding_binding_BindingData_encode_into_results_buffer) -- :15
   node.SnapshotableObject.end_SnapshotableObject outside through this
 

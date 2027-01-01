@@ -12,6 +12,6 @@ open Node.Cpp
 
 /-- `_register_async_context_frame`, src/async_context_frame.cc:96 -/
 def register_async_context_frame : M Unit := do
-  node.node_module_register (Ptr.to 695 0) -- :96
+  node.node_module_register (Ptr.to 999 0) -- :96
 
 end NodeProgram.Gen

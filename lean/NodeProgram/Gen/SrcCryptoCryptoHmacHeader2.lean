@@ -20,7 +20,7 @@ open Node.Cpp
 
 /-- `node::crypto::HmacConfig::~HmacConfig`, src/crypto/crypto_hmac.h:42 -/
 def crypto.HmacConfig.end_HmacConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2538)
+  store this (Ptr.code 2576)
   ncrypto.Digest.end_Digest through (this +ₚ at_crypto_HmacConfig_digest) -- :42
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_HmacConfig_signature)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_HmacConfig_data)
@@ -30,7 +30,7 @@ def crypto.HmacConfig.end_HmacConfig (outside : Outside) (through : Through) (th
 /-- `node::crypto::HmacConfig::HmacConfig`, src/crypto/crypto_hmac.h:49 -/
 def crypto.HmacConfig.HmacConfig_49 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2538)
+  store this (Ptr.code 2576)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_HmacConfig_key) Ptr.null
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_HmacConfig_data)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_HmacConfig_signature)
@@ -38,7 +38,7 @@ def crypto.HmacConfig.HmacConfig_49 (through : Through) (this : Ptr) : M Unit :=
 
 /-- `node::crypto::Hmac::~Hmac`, src/crypto/crypto_hmac.h:16 -/
 def crypto.Hmac.end_Hmac (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2539)
+  store this (Ptr.code 2577)
   ncrypto.HMACCtxPointer.end_HMACCtxPointer through (this +ₚ at_crypto_Hmac_ctx) -- :16
   node.BaseObject.end_BaseObject outside through this
 

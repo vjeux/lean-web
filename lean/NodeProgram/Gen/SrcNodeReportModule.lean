@@ -13,26 +13,26 @@ open Node.Cpp
 /-- `node::report::RegisterExternalReferences`, src/node_report_module.cc:231 -/
 def node.report.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1626) -- :232
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1627) -- :233
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1628) -- :234
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1629) -- :235
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1630) -- :236
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1631) -- :237
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1632) -- :238
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1633) -- :239
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1634) -- :240
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1635) -- :241
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1636) -- :242
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1637) -- :243
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1638) -- :244
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1639) -- :245
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1640) -- :246
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1641) -- :247
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1642) -- :248
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1643) -- :249
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1644) -- :250
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1645) -- :251
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1665) -- :232
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1666) -- :233
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1667) -- :234
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1668) -- :235
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1669) -- :236
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1670) -- :237
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1671) -- :238
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1672) -- :239
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1673) -- :240
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1674) -- :241
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1675) -- :242
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1676) -- :243
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1677) -- :244
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1678) -- :245
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1679) -- :246
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1680) -- :247
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1681) -- :248
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1682) -- :249
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1683) -- :250
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1684) -- :251
 
 /-- `_register_external_reference_report`, src/node_report_module.cc:258 -/
 def register_external_reference_report (registry : Ptr) : M Unit := do

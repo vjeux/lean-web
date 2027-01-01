@@ -1,4 +1,6 @@
 functions_of_another = 11
+variable_like_a_function 4 = 1808
+variable_like_its_own 4 = 14
 own_names = 12
 own_classes = 1122
 variables = 44045

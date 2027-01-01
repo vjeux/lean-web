@@ -9,6 +9,7 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcAliasedBufferInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
@@ -24,11 +25,12 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcNodeHttp2
 import NodeProgram.Gen.LibraryQueue2
-import NodeProgram.Gen.SrcAsyncWrap8
 import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcAsyncWrap9
+import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.SrcNodeHttp23
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
-import NodeProgram.Gen.SrcEnvInlHeader6
+import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcBaseObjectInlHeader7
 import NodeProgram.Gen.SrcNodeHttp26
@@ -57,7 +59,7 @@ def node.http2.Initialize.from_3846 (outside : Outside) (through : Through) (tar
   v8.Local_Context.Local_360 t268 context
   let t269 : Ptr ← alloc size_of_v8_Local_Value
   let t270 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_4 outside through t270 isolate (Ptr.to 14208 0)
+  node.FIXED_ONE_BYTE_STRING_4 outside through t270 isolate (Ptr.to 14441 0)
   v8.Local_Value.Local_380_3 t269 t270
   let t271 : Ptr ← alloc size_of_v8_Local_Value
   let t272 : Ptr ← alloc size_of_v8_Local_Array
@@ -70,7 +72,7 @@ def node.http2.Initialize.from_3846 (outside : Outside) (through : Through) (tar
   let context'11 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'11 isolate'11
   let constant_name'10 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474 outside constant_name'10 isolate'11 (Ptr.to 14209 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474 outside constant_name'10 isolate'11 (Ptr.to 14442 0) v8.NewStringType.kInternalized
   let constant_value'10 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'10 isolate'11 (Double.ofWhole k.NGHTTP2_HCAT_REQUEST)
   let mut constant_attributes'10 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -93,7 +95,7 @@ def node.http2.Initialize.from_3846 (outside : Outside) (through : Through) (tar
   let context'12 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'12 isolate'12
   let constant_name'11 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'11 isolate'12 (Ptr.to 14210 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'11 isolate'12 (Ptr.to 14443 0) v8.NewStringType.kInternalized
   let constant_value'11 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'11 isolate'12 (Double.ofWhole k.NGHTTP2_HCAT_RESPONSE)
   let mut constant_attributes'11 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -116,7 +118,7 @@ def node.http2.Initialize.from_3846 (outside : Outside) (through : Through) (tar
   let context'13 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'13 isolate'13
   let constant_name'12 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_30 outside constant_name'12 isolate'13 (Ptr.to 14211 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_30 outside constant_name'12 isolate'13 (Ptr.to 14444 0) v8.NewStringType.kInternalized
   let constant_value'12 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'12 isolate'13 (Double.ofWhole k.NGHTTP2_HCAT_PUSH_RESPONSE)
   let mut constant_attributes'12 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -139,7 +141,7 @@ def node.http2.Initialize.from_3846 (outside : Outside) (through : Through) (tar
   let context'14 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'14 isolate'14
   let constant_name'13 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474 outside constant_name'13 isolate'14 (Ptr.to 14212 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474 outside constant_name'13 isolate'14 (Ptr.to 14445 0) v8.NewStringType.kInternalized
   let constant_value'13 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'13 isolate'14 (Double.ofWhole k.NGHTTP2_HCAT_HEADERS)
   let mut constant_attributes'13 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -162,7 +164,7 @@ def node.http2.Initialize.from_3846 (outside : Outside) (through : Through) (tar
   let context'15 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'15 isolate'15
   let constant_name'14 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474 outside constant_name'14 isolate'15 (Ptr.to 14213 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474 outside constant_name'14 isolate'15 (Ptr.to 14446 0) v8.NewStringType.kInternalized
   let constant_value'14 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'14 isolate'15 (Double.ofWhole k.NGHTTP2_NV_FLAG_NONE)
   let mut constant_attributes'14 : UInt32 := (cast UInt32 (((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)) ||| (cast Int32 v8.DontEnum)))
@@ -176,99 +178,99 @@ def node.http2.Initialize.from_3813 (outside : Outside) (through : Through) (tar
   let t230 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3813
   v8.Local_FunctionTemplate.Local_360 t230 session
   let t231 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t231 (Ptr.to 14185 0)
-  node.SetProtoMethod outside isolate t230 t231 (Ptr.code 1112)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t231 (Ptr.to 14418 0)
+  node.SetProtoMethod outside isolate t230 t231 (Ptr.code 1151)
   let t232 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3814
   v8.Local_FunctionTemplate.Local_360 t232 session
   let t233 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t233 (Ptr.to 14186 0)
-  node.SetProtoMethod outside isolate t232 t233 (Ptr.code 1113)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t233 (Ptr.to 14419 0)
+  node.SetProtoMethod outside isolate t232 t233 (Ptr.code 1152)
   let t234 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3815
   v8.Local_FunctionTemplate.Local_360 t234 session
   let t235 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t235 (Ptr.to 14187 0)
-  node.SetProtoMethod outside isolate t234 t235 (Ptr.code 1114)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t235 (Ptr.to 14420 0)
+  node.SetProtoMethod outside isolate t234 t235 (Ptr.code 1153)
   let t236 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3817
   v8.Local_FunctionTemplate.Local_360 t236 session
   let t237 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t237 (Ptr.to 14188 0)
-  node.SetProtoMethod outside isolate t236 t237 (Ptr.code 1115)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t237 (Ptr.to 14421 0)
+  node.SetProtoMethod outside isolate t236 t237 (Ptr.code 1154)
   let t238 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3819
   v8.Local_FunctionTemplate.Local_360 t238 session
   let t239 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t239 (Ptr.to 14189 0)
-  node.SetProtoMethod outside isolate t238 t239 (Ptr.code 1116)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t239 (Ptr.to 14422 0)
+  node.SetProtoMethod outside isolate t238 t239 (Ptr.code 1155)
   let t240 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3821
   v8.Local_FunctionTemplate.Local_360 t240 session
   let t241 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t241 (Ptr.to 14176 0)
-  node.SetProtoMethod outside isolate t240 t241 (Ptr.code 1117)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t241 (Ptr.to 14409 0)
+  node.SetProtoMethod outside isolate t240 t241 (Ptr.code 1156)
   let t242 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3822
   v8.Local_FunctionTemplate.Local_360 t242 session
   let t243 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t243 (Ptr.to 14190 0)
-  node.SetProtoMethod outside isolate t242 t243 (Ptr.code 1118)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t243 (Ptr.to 14423 0)
+  node.SetProtoMethod outside isolate t242 t243 (Ptr.code 1157)
   let t244 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3827
   v8.Local_FunctionTemplate.Local_360 t244 session
   let t245 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t245 (Ptr.to 14191 0)
-  node.SetProtoMethod outside isolate t244 t245 (Ptr.code 1119)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t245 (Ptr.to 14424 0)
+  node.SetProtoMethod outside isolate t244 t245 (Ptr.code 1158)
   let t246 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3833
   v8.Local_FunctionTemplate.Local_360 t246 session
   let t247 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t247 (Ptr.to 14192 0)
-  node.SetProtoMethod outside isolate t246 t247 (Ptr.code 1120)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t247 (Ptr.to 14425 0)
+  node.SetProtoMethod outside isolate t246 t247 (Ptr.code 1159)
   let t248 : Ptr ← alloc size_of_v8_Local_Context -- :3835
   v8.Local_Context.Local_360 t248 context
   let t249 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t249 target
   let t250 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t250 session
-  node.SetConstructorFunction_4 outside t248 t249 (Ptr.to 14193 0) t250 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t248 t249 (Ptr.to 14426 0) t250 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let constants : Ptr ← alloc size_of_v8_Local_Object -- :3837
   outside.v8.v8_Object_New_2 constants isolate
   let error_code_names : Ptr ← alloc (14 * size_of_v8_Local_Value) -- :3841
   let t251 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_4 outside through t251 isolate (Ptr.to 14194 0)
+  node.FIXED_ONE_BYTE_STRING_4 outside through t251 isolate (Ptr.to 14427 0)
   v8.Local_Value.Local_380_3 error_code_names t251
   let t252 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_20 outside through t252 isolate (Ptr.to 14195 0)
+  node.FIXED_ONE_BYTE_STRING_20 outside through t252 isolate (Ptr.to 14428 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 8) t252
   let t253 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_20 outside through t253 isolate (Ptr.to 14196 0)
+  node.FIXED_ONE_BYTE_STRING_20 outside through t253 isolate (Ptr.to 14429 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 16) t253
   let t254 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_27 outside through t254 isolate (Ptr.to 14197 0)
+  node.FIXED_ONE_BYTE_STRING_27 outside through t254 isolate (Ptr.to 14430 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 24) t254
   let t255 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_28 outside through t255 isolate (Ptr.to 14198 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through t255 isolate (Ptr.to 14431 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 32) t255
   let t256 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_25 outside through t256 isolate (Ptr.to 14199 0)
+  node.FIXED_ONE_BYTE_STRING_25 outside through t256 isolate (Ptr.to 14432 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 40) t256
   let t257 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_28 outside through t257 isolate (Ptr.to 14200 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through t257 isolate (Ptr.to 14433 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 48) t257
   let t258 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_20 outside through t258 isolate (Ptr.to 14201 0)
+  node.FIXED_ONE_BYTE_STRING_20 outside through t258 isolate (Ptr.to 14434 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 56) t258
   let t259 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t259 isolate (Ptr.to 14202 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t259 isolate (Ptr.to 14435 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 64) t259
   let t260 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_21 outside through t260 isolate (Ptr.to 14203 0)
+  node.FIXED_ONE_BYTE_STRING_21 outside through t260 isolate (Ptr.to 14436 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 72) t260
   let t261 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_25 outside through t261 isolate (Ptr.to 14204 0)
+  node.FIXED_ONE_BYTE_STRING_25 outside through t261 isolate (Ptr.to 14437 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 80) t261
   let t262 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_21 outside through t262 isolate (Ptr.to 14205 0)
+  node.FIXED_ONE_BYTE_STRING_21 outside through t262 isolate (Ptr.to 14438 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 88) t262
   let t263 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_22 outside through t263 isolate (Ptr.to 14206 0)
+  node.FIXED_ONE_BYTE_STRING_22 outside through t263 isolate (Ptr.to 14439 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 96) t263
   let t264 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_21 outside through t264 isolate (Ptr.to 14207 0)
+  node.FIXED_ONE_BYTE_STRING_21 outside through t264 isolate (Ptr.to 14440 0)
   v8.Local_Value.Local_380_3 (error_code_names +ₚ 104) t264
   let from_3846 : Unit ← node.http2.Initialize.from_3846 outside through target context env isolate handle_scope constants error_code_names -- :3846
   return from_3846
@@ -281,12 +283,12 @@ def node.http2.Initialize.from_3796 (outside : Outside) (through : Through) (tar
   v8.Local_Object.Local_360 t206 target
   let t207 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t207 stream
-  node.SetConstructorFunction_4 outside t205 t206 (Ptr.to 14178 0) t207 node.SetConstructorFunctionFlag.NONE
+  node.SetConstructorFunction_4 outside t205 t206 (Ptr.to 14411 0) t207 node.SetConstructorFunctionFlag.NONE
   let session : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3799
   let t208 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t208
   v8.Local_Signature.Local_371 t208
-  node.NewFunctionTemplate outside session isolate (Ptr.code 1103) t208 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside session isolate (Ptr.code 1142) t208 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t209 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :3801
   let t210 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore session
   outside.v8.v8_FunctionTemplate_InstanceTemplate t209 t210
@@ -299,43 +301,43 @@ def node.http2.Initialize.from_3796 (outside : Outside) (through : Through) (tar
   let t214 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3804
   v8.Local_FunctionTemplate.Local_360 t214 session
   let t215 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t215 (Ptr.to 14179 0)
-  node.SetProtoMethod outside isolate t214 t215 (Ptr.code 1104)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t215 (Ptr.to 14412 0)
+  node.SetProtoMethod outside isolate t214 t215 (Ptr.code 1143)
   let t216 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3805
   v8.Local_FunctionTemplate.Local_360 t216 session
   let t217 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t217 (Ptr.to 14180 0)
-  node.SetProtoMethod outside isolate t216 t217 (Ptr.code 1105)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t217 (Ptr.to 14413 0)
+  node.SetProtoMethod outside isolate t216 t217 (Ptr.code 1144)
   let t218 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3806
   v8.Local_FunctionTemplate.Local_360 t218 session
   let t219 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t219 (Ptr.to 14181 0)
-  node.SetProtoMethod outside isolate t218 t219 (Ptr.code 1106)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t219 (Ptr.to 14414 0)
+  node.SetProtoMethod outside isolate t218 t219 (Ptr.code 1145)
   let t220 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3807
   v8.Local_FunctionTemplate.Local_360 t220 session
   let t221 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t221 (Ptr.to 14182 0)
-  node.SetProtoMethod outside isolate t220 t221 (Ptr.code 1107)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t221 (Ptr.to 14415 0)
+  node.SetProtoMethod outside isolate t220 t221 (Ptr.code 1146)
   let t222 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3808
   v8.Local_FunctionTemplate.Local_360 t222 session
   let t223 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t223 (Ptr.to 5928 0)
-  node.SetProtoMethod outside isolate t222 t223 (Ptr.code 1108)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t223 (Ptr.to 6226 0)
+  node.SetProtoMethod outside isolate t222 t223 (Ptr.code 1147)
   let t224 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3809
   v8.Local_FunctionTemplate.Local_360 t224 session
   let t225 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t225 (Ptr.to 1024 0)
-  node.SetProtoMethod outside isolate t224 t225 (Ptr.code 1109)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t225 (Ptr.to 1328 0)
+  node.SetProtoMethod outside isolate t224 t225 (Ptr.code 1148)
   let t226 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3810
   v8.Local_FunctionTemplate.Local_360 t226 session
   let t227 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t227 (Ptr.to 14183 0)
-  node.SetProtoMethod outside isolate t226 t227 (Ptr.code 1110)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t227 (Ptr.to 14416 0)
+  node.SetProtoMethod outside isolate t226 t227 (Ptr.code 1149)
   let t228 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :3811
   v8.Local_FunctionTemplate.Local_360 t228 session
   let t229 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t229 (Ptr.to 14184 0)
-  node.SetProtoMethod outside isolate t228 t229 (Ptr.code 1111)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t229 (Ptr.to 14417 0)
+  node.SetProtoMethod outside isolate t228 t229 (Ptr.code 1150)
   let from_3813 : Unit ← node.http2.Initialize.from_3813 outside through target context env isolate handle_scope session -- :3813
   return from_3813
 
@@ -356,29 +358,29 @@ def node.http2.Initialize.from_3753 (outside : Outside) (through : Through) (tar
   let t136 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t136 target
   let t137 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t137 (Ptr.to 14167 0)
-  node.SetMethod_2 outside t135 t136 t137 (Ptr.code 1089)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t137 (Ptr.to 14400 0)
+  node.SetMethod_2 outside t135 t136 t137 (Ptr.code 1128)
   let t138 : Ptr ← alloc size_of_v8_Local_Context -- :3754
   v8.Local_Context.Local_360 t138 context
   let t139 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t139 target
   let t140 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t140 (Ptr.to 14168 0)
-  node.SetMethod_2 outside t138 t139 t140 (Ptr.code 1090)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t140 (Ptr.to 14401 0)
+  node.SetMethod_2 outside t138 t139 t140 (Ptr.code 1129)
   let t141 : Ptr ← alloc size_of_v8_Local_Context -- :3755
   v8.Local_Context.Local_360 t141 context
   let t142 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t142 target
   let t143 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t143 (Ptr.to 14169 0)
-  node.SetMethod_2 outside t141 t142 t143 (Ptr.code 1091)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t143 (Ptr.to 14402 0)
+  node.SetMethod_2 outside t141 t142 t143 (Ptr.code 1130)
   let t144 : Ptr ← alloc size_of_v8_Local_Context -- :3756
   v8.Local_Context.Local_360 t144 context
   let t145 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t145 target
   let t146 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t146 (Ptr.to 14170 0)
-  node.SetMethod_2 outside t144 t145 t146 (Ptr.code 1092)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t146 (Ptr.to 14403 0)
+  node.SetMethod_2 outside t144 t145 t146 (Ptr.code 1131)
   let t147 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :3758
   node.Environment.http2ping_constructor_template t147 env
   let t148 : Bool ← api_internal.IndirectHandleBase.IsEmpty t147
@@ -399,7 +401,7 @@ def node.http2.Initialize.from_3748 (outside : Outside) (through : Through) (tar
   let context'8 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'8 isolate'8
   let constant_name'7 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_41 outside constant_name'7 isolate'8 (Ptr.to 14164 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_41 outside constant_name'7 isolate'8 (Ptr.to 14397 0) v8.NewStringType.kInternalized
   let constant_value'7 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'7 isolate'8 (Double.ofWhole node.http2.kSessionRemoteSettingsIsUpToDate)
   let mut constant_attributes'7 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -422,7 +424,7 @@ def node.http2.Initialize.from_3748 (outside : Outside) (through : Through) (tar
   let context'9 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'9 isolate'9
   let constant_name'8 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'8 isolate'9 (Ptr.to 14165 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'8 isolate'9 (Ptr.to 14398 0) v8.NewStringType.kInternalized
   let constant_value'8 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'8 isolate'9 (Double.ofWhole node.http2.kSessionHasPingListeners)
   let mut constant_attributes'8 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -445,7 +447,7 @@ def node.http2.Initialize.from_3748 (outside : Outside) (through : Through) (tar
   let context'10 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'10 isolate'10
   let constant_name'9 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_30 outside constant_name'9 isolate'10 (Ptr.to 14166 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_30 outside constant_name'9 isolate'10 (Ptr.to 14399 0) v8.NewStringType.kInternalized
   let constant_value'9 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'9 isolate'10 (Double.ofWhole node.http2.kSessionHasAltsvcListeners)
   let mut constant_attributes'9 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -473,7 +475,7 @@ def node.http2.Initialize.from_3744 (outside : Outside) (through : Through) (tar
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_30 outside constant_name'4 isolate'5 (Ptr.to 14161 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_30 outside constant_name'4 isolate'5 (Ptr.to 14394 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'5 (Double.ofWhole node.http2.kSessionMaxRejectedStreams)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -496,7 +498,7 @@ def node.http2.Initialize.from_3744 (outside : Outside) (through : Through) (tar
   let context'6 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'6 isolate'6
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name'5 isolate'6 (Ptr.to 14162 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name'5 isolate'6 (Ptr.to 14395 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'6 (Double.ofWhole node.http2.kSessionUint8FieldCount)
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -519,7 +521,7 @@ def node.http2.Initialize.from_3744 (outside : Outside) (through : Through) (tar
   let context'7 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'7 isolate'7
   let constant_name'6 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_31 outside constant_name'6 isolate'7 (Ptr.to 14163 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_31 outside constant_name'6 isolate'7 (Ptr.to 14396 0) v8.NewStringType.kInternalized
   let constant_value'6 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'6 isolate'7 (Double.ofWhole node.http2.kSessionHasRemoteSettingsListeners)
   let mut constant_attributes'6 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -547,7 +549,7 @@ def node.http2.Initialize.from_3741 (outside : Outside) (through : Through) (tar
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_21 outside constant_name' isolate'2 (Ptr.to 14158 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_21 outside constant_name' isolate'2 (Ptr.to 14391 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole node.http2.kSessionPriorityListenerCount)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -570,7 +572,7 @@ def node.http2.Initialize.from_3741 (outside : Outside) (through : Through) (tar
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_33 outside constant_name'2 isolate'3 (Ptr.to 14159 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_33 outside constant_name'2 isolate'3 (Ptr.to 14392 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'3 (Double.ofWhole node.http2.kSessionFrameErrorListenerCount)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -593,7 +595,7 @@ def node.http2.Initialize.from_3741 (outside : Outside) (through : Through) (tar
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'3 isolate'4 (Ptr.to 14160 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'3 isolate'4 (Ptr.to 14393 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'4 (Double.ofWhole node.http2.kSessionMaxInvalidFrames)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -622,7 +624,7 @@ def node.http2.Initialize.from_3732 (outside : Outside) (through : Through) (tar
   v8.Local_Context.Local_360 t33 context
   let t34 : Ptr ← alloc size_of_v8_Local_Value
   let t35 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t35 isolate (Ptr.to 14154 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t35 isolate (Ptr.to 14387 0)
   v8.Local_Value.Local_380_3 t34 t35
   let t36 : Ptr ← alloc size_of_v8_Local_Value
   let t37 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -636,7 +638,7 @@ def node.http2.Initialize.from_3732 (outside : Outside) (through : Through) (tar
   v8.Local_Context.Local_360 t41 context
   let t42 : Ptr ← alloc size_of_v8_Local_Value
   let t43 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t43 isolate (Ptr.to 14155 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t43 isolate (Ptr.to 14388 0)
   v8.Local_Value.Local_380_3 t42 t43
   let t44 : Ptr ← alloc size_of_v8_Local_Value
   let t45 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -650,7 +652,7 @@ def node.http2.Initialize.from_3732 (outside : Outside) (through : Through) (tar
   v8.Local_Context.Local_360 t49 context
   let t50 : Ptr ← alloc size_of_v8_Local_Value
   let t51 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t51 isolate (Ptr.to 14156 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t51 isolate (Ptr.to 14389 0)
   v8.Local_Value.Local_380_3 t50 t51
   let t52 : Ptr ← alloc size_of_v8_Local_Value
   let t53 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -663,7 +665,7 @@ def node.http2.Initialize.from_3732 (outside : Outside) (through : Through) (tar
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_6 outside constant_name isolate' (Ptr.to 14157 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_6 outside constant_name isolate' (Ptr.to 14390 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole node.http2.kBitfield)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -710,7 +712,7 @@ def node.http2.Initialize (outside : Outside) (through : Through) (target : Ptr)
   v8.Local_Context.Local_360 t9 context
   let t10 : Ptr ← alloc size_of_v8_Local_Value
   let t11 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t11 isolate (Ptr.to 14151 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t11 isolate (Ptr.to 14384 0)
   v8.Local_Value.Local_380_3 t10 t11
   let t12 : Ptr ← alloc size_of_v8_Local_Value
   let t13 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -724,7 +726,7 @@ def node.http2.Initialize (outside : Outside) (through : Through) (target : Ptr)
   v8.Local_Context.Local_360 t17 context
   let t18 : Ptr ← alloc size_of_v8_Local_Value
   let t19 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t19 isolate (Ptr.to 14152 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t19 isolate (Ptr.to 14385 0)
   v8.Local_Value.Local_380_3 t18 t19
   let t20 : Ptr ← alloc size_of_v8_Local_Value
   let t21 : Ptr ← alloc size_of_v8_Local_Float64Array
@@ -738,7 +740,7 @@ def node.http2.Initialize (outside : Outside) (through : Through) (target : Ptr)
   v8.Local_Context.Local_360 t25 context
   let t26 : Ptr ← alloc size_of_v8_Local_Value
   let t27 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t27 isolate (Ptr.to 14153 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t27 isolate (Ptr.to 14386 0)
   v8.Local_Value.Local_380_3 t26 t27
   let t28 : Ptr ← alloc size_of_v8_Local_Value
   let t29 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -755,26 +757,26 @@ def node.http2.SetCallbackFunctions (outside : Outside) (through : Through) (arg
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :3675
   if (!(t2 == (11 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 14572 0)
+    let t3 : Bool ← load Bool (Ptr.to 14805 0)
     if !t3 then
-      store ((Ptr.to 14569 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14570 0)
-      store ((Ptr.to 14569 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14571 0)
-      store ((Ptr.to 14569 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14573 0)
-      store (Ptr.to 14572 0) true
-    node.Assert outside through (Ptr.to 14569 0)
+      store ((Ptr.to 14802 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14803 0)
+      store ((Ptr.to 14802 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14804 0)
+      store ((Ptr.to 14802 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14806 0)
+      store (Ptr.to 14805 0) true
+    node.Assert outside through (Ptr.to 14802 0)
     stop (.check "line 3675")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :3681
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsFunction t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 14576 0)
+    let t7 : Bool ← load Bool (Ptr.to 14809 0)
     if !t7 then
-      store ((Ptr.to 14574 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14575 0)
-      store ((Ptr.to 14574 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6747 0)
-      store ((Ptr.to 14574 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14573 0)
-      store (Ptr.to 14576 0) true
-    node.Assert outside through (Ptr.to 14574 0)
+      store ((Ptr.to 14807 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14808 0)
+      store ((Ptr.to 14807 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
+      store ((Ptr.to 14807 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14806 0)
+      store (Ptr.to 14809 0) true
+    node.Assert outside through (Ptr.to 14807 0)
     stop (.check "line 3681")
   let t8 : Ptr ← alloc size_of_v8_Local_Function
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -786,13 +788,13 @@ def node.http2.SetCallbackFunctions (outside : Outside) (through : Through) (arg
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
   let t12 : Bool ← outside.v8.v8_Value_IsFunction t11
   if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 14579 0)
+    let t13 : Bool ← load Bool (Ptr.to 14812 0)
     if !t13 then
-      store ((Ptr.to 14577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14578 0)
-      store ((Ptr.to 14577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11024 0)
-      store ((Ptr.to 14577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14573 0)
-      store (Ptr.to 14579 0) true
-    node.Assert outside through (Ptr.to 14577 0)
+      store ((Ptr.to 14810 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14811 0)
+      store ((Ptr.to 14810 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11316 0)
+      store ((Ptr.to 14810 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14806 0)
+      store (Ptr.to 14812 0) true
+    node.Assert outside through (Ptr.to 14810 0)
     stop (.check "line 3682")
   let t14 : Ptr ← alloc size_of_v8_Local_Function
   let t15 : Ptr ← alloc size_of_v8_Local_Value
@@ -804,13 +806,13 @@ def node.http2.SetCallbackFunctions (outside : Outside) (through : Through) (arg
   let t17 : Ptr ← v8.Local_Value.operatorMinusMore t16
   let t18 : Bool ← outside.v8.v8_Value_IsFunction t17
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 14583 0)
+    let t19 : Bool ← load Bool (Ptr.to 14816 0)
     if !t19 then
-      store ((Ptr.to 14580 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14581 0)
-      store ((Ptr.to 14580 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14582 0)
-      store ((Ptr.to 14580 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14573 0)
-      store (Ptr.to 14583 0) true
-    node.Assert outside through (Ptr.to 14580 0)
+      store ((Ptr.to 14813 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14814 0)
+      store ((Ptr.to 14813 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14815 0)
+      store ((Ptr.to 14813 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14806 0)
+      store (Ptr.to 14816 0) true
+    node.Assert outside through (Ptr.to 14813 0)
     stop (.check "line 3683")
   let t20 : Ptr ← alloc size_of_v8_Local_Function
   let t21 : Ptr ← alloc size_of_v8_Local_Value
@@ -824,7 +826,7 @@ def node.http2.SetCallbackFunctions (outside : Outside) (through : Through) (arg
 def http2.Http2Ping.Done (outside : Outside) (through : Through) (this : Ptr) (ack : Bool) (payload : Ptr) : M Unit := do
   let mut ack' : Bool := ack
   let mut payload' : Ptr := payload
-  let t1 : UInt64 ← outside.uv.uv_hrtime -- :3641
+  let t1 : UInt64 ← uv_hrtime outside -- :3641
   let t2 : UInt64 ← load UInt64 (this +ₚ at_http2_Http2Ping_startTime)
   let mut duration_ns : UInt64 := (t1 - t2)
   let mut duration_ms : Double := (Double.div (Double.ofWhole duration_ns) (Double.ofFraction (10 * 10 ^ 5) 1)) -- :3642
@@ -875,13 +877,13 @@ def http2.Http2Ping.Done (outside : Outside) (through : Through) (this : Ptr) (a
 def http2.Http2Session.MaybeScheduleWrite (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← http2.Http2Session.is_write_scheduled this -- :1946
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 14890 0)
+    let t2 : Bool ← load Bool (Ptr.to 15123 0)
     if !t2 then
-      store ((Ptr.to 14887 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14888 0)
-      store ((Ptr.to 14887 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14889 0)
-      store ((Ptr.to 14887 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14891 0)
-      store (Ptr.to 14890 0) true
-    node.Assert outside through (Ptr.to 14887 0)
+      store ((Ptr.to 15120 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15121 0)
+      store ((Ptr.to 15120 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15122 0)
+      store ((Ptr.to 15120 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15124 0)
+      store (Ptr.to 15123 0) true
+    node.Assert outside through (Ptr.to 15120 0)
     stop (.check "line 1946")
   let t3 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_http2_Http2Session_session) -- :1947
   if (!t3) then
@@ -893,7 +895,7 @@ def http2.Http2Session.MaybeScheduleWrite (outside : Outside) (through : Through
     let t6 : Ptr ← node.BaseObject.env this
     let t7 : Ptr ← node.Environment.isolate t6
     outside.v8.v8_HandleScope_HandleScope handle_scope t7
-    node.Debug_3 outside through this (Ptr.to 14892 0) -- :1953
+    node.Debug_3 outside through this (Ptr.to 15125 0) -- :1953
     http2.Http2Session.set_write_scheduled this true -- :1954
     let strong_ref : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Http2Session_0 -- :1955
     node.BaseObjectPtrImpl_Http2Session_0.BaseObjectPtrImpl_193 outside through strong_ref this
@@ -901,7 +903,7 @@ def http2.Http2Session.MaybeScheduleWrite (outside : Outside) (through : Through
     let t9 : Ptr ← alloc size_of_node_http2_Http2Session_MaybeScheduleWrite
     store t9 this
     node.BaseObjectPtrImpl_Http2Session_0.BaseObjectPtrImpl_214 outside through (t9 +ₚ 8) strong_ref
-    node.Environment.SetImmediate_43 outside through t8 t9 node.CallbackFlags.kRefed
+    node.Environment.SetImmediate_43 through t8 t9 node.CallbackFlags.kRefed
     Http2Session.MaybeScheduleWrite.lambda outside through t9
     node.BaseObjectPtrImpl_Http2Session_0.end_BaseObjectPtrImpl outside through strong_ref
     outside.v8.v8_HandleScope_end_HandleScope handle_scope
@@ -925,13 +927,13 @@ def http2.Http2Ping.Send (outside : Outside) (through : Through) (this : Ptr) (p
   let mut payload' : Ptr := payload
   let t1 : Bool ← node.BaseObjectPtrImpl.operator_bool_2 (this +ₚ at_http2_Http2Ping_session) -- :3627
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 14620 0)
+    let t2 : Bool ← load Bool (Ptr.to 14853 0)
     if !t2 then
-      store ((Ptr.to 14617 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14618 0)
-      store ((Ptr.to 14617 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14619 0)
-      store ((Ptr.to 14617 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14621 0)
-      store (Ptr.to 14620 0) true
-    node.Assert outside through (Ptr.to 14617 0)
+      store ((Ptr.to 14850 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14851 0)
+      store ((Ptr.to 14850 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14852 0)
+      store ((Ptr.to 14850 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14854 0)
+      store (Ptr.to 14853 0) true
+    node.Assert outside through (Ptr.to 14850 0)
     stop (.check "line 3627")
   let data' : Ptr ← alloc 8 -- :3628
   if (payload' == Ptr.null) then -- :3629
@@ -946,13 +948,13 @@ def http2.Http2Ping.Send (outside : Outside) (through : Through) (this : Ptr) (p
   let t8 : Ptr ← http2.Http2Session.session t7
   let t9 : Int32 ← outside.nghttp2.nghttp2_submit_ping t8 (cast UInt8 k.NGHTTP2_FLAG_NONE) payload'
   if (!(t9 == (0 : Int32))) then
-    let t10 : Bool ← load Bool (Ptr.to 14625 0)
+    let t10 : Bool ← load Bool (Ptr.to 14858 0)
     if !t10 then
-      store ((Ptr.to 14622 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14623 0)
-      store ((Ptr.to 14622 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14624 0)
-      store ((Ptr.to 14622 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14621 0)
-      store (Ptr.to 14625 0) true
-    node.Assert outside through (Ptr.to 14622 0)
+      store ((Ptr.to 14855 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14856 0)
+      store ((Ptr.to 14855 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14857 0)
+      store ((Ptr.to 14855 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14854 0)
+      store (Ptr.to 14858 0) true
+    node.Assert outside through (Ptr.to 14855 0)
     stop (.check "line 3634")
   http2.Http2Scope.end_Http2Scope outside through h2scope
 
@@ -971,13 +973,13 @@ def http2.Http2Settings.Send (outside : Outside) (through : Through) (this : Ptr
   let t8 : UInt64 ← load UInt64 (this +ₚ at_http2_Http2Settings_count)
   let t9 : Int32 ← outside.nghttp2.nghttp2_submit_settings t6 (cast UInt8 k.NGHTTP2_FLAG_NONE) t7 t8
   if (!(t9 == (0 : Int32))) then
-    let t10 : Bool ← load Bool (Ptr.to 15041 0)
+    let t10 : Bool ← load Bool (Ptr.to 15274 0)
     if !t10 then
-      store ((Ptr.to 15038 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15039 0)
-      store ((Ptr.to 15038 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15040 0)
-      store ((Ptr.to 15038 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15042 0)
-      store (Ptr.to 15041 0) true
-    node.Assert outside through (Ptr.to 15038 0)
+      store ((Ptr.to 15271 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15272 0)
+      store ((Ptr.to 15271 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15273 0)
+      store ((Ptr.to 15271 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15275 0)
+      store (Ptr.to 15274 0) true
+    node.Assert outside through (Ptr.to 15271 0)
     stop (.check "line 393")
   http2.Http2Scope.end_Http2Scope outside through h2scope
 
@@ -1084,13 +1086,13 @@ def http2.Http2Session.Settings (outside : Outside) (through : Through) (args : 
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsFunction t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 14629 0)
+    let t9 : Bool ← load Bool (Ptr.to 14862 0)
     if !t9 then
-      store ((Ptr.to 14627 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14628 0)
-      store ((Ptr.to 14627 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6747 0)
-      store ((Ptr.to 14627 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14630 0)
-      store (Ptr.to 14629 0) true
-    node.Assert outside through (Ptr.to 14627 0)
+      store ((Ptr.to 14860 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14861 0)
+      store ((Ptr.to 14860 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
+      store ((Ptr.to 14860 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14863 0)
+      store (Ptr.to 14862 0) true
+    node.Assert outside through (Ptr.to 14860 0)
     stop (.check "line 3531")
   let t10 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :3532
   v8.FunctionCallbackInfo_Value.GetReturnValue t10 args

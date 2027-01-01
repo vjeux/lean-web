@@ -2,16 +2,15 @@
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.DepsUvIncludeUvUnixHeader
-import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcStringBytes3
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcBaseObject3
@@ -20,14 +19,11 @@ import NodeProgram.Gen.SrcStreamBaseInlHeader
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcStreamBase
 import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcStreamBaseHeader
-import NodeProgram.Gen.SrcStreamBase2
-import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.SrcHandleWrapHeader
-import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcStreamBase3
-import NodeProgram.Gen.SrcUtilHeader5
 import NodeProgram.Gen.SrcStreamBaseInlHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -59,180 +55,120 @@ def node.StreamBase.CreateShutdownWrap (outside : Outside) (through : Through) (
   node.BaseObject.MakeWeak outside through (if wrap == Ptr.null then Ptr.null else (wrap +ₚ 16)) -- :1016
   return wrap -- :1017
 
-/-- `node::ReportWritesToJSStreamListener::OnStreamAfterReqFinished`, src/stream_base.cc:882 :907 -/
-def node.ReportWritesToJSStreamListener.OnStreamAfterReqFinished.part_907 (outside : Outside) (through : Through) (status' : Int32) (stream : Ptr) (env : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (req_wrap_obj : Ptr) (msg : Ptr) : M Unit := do
-  let t19 : Ptr ← alloc size_of_v8_Maybe_bool -- :907
-  let t20 : Ptr ← v8.Local_Object.operatorMinusMore req_wrap_obj
-  let t21 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t21 env
-  let t22 : Ptr ← alloc size_of_v8_Local_Value
-  let t23 : Ptr ← alloc size_of_v8_Local_String
-  node.Environment.write_status_string t23 env
-  v8.Local_Value.Local_380_3 t22 t23
-  let t24 : Ptr ← alloc size_of_v8_Local_Value
-  let t25 : Ptr ← alloc size_of_v8_Local_Integer
-  let t26 : Ptr ← node.Environment.isolate env
-  outside.v8.v8_Integer_New t25 t26 status'
-  v8.Local_Value.Local_380_8 t24 t25
-  outside.v8.v8_Object_Set t19 t20 t21 t22 t24
-  let t27 : Bool ← v8.Maybe_bool.IsNothing t19
-  if t27 then
-    Context.Scope.end_Scope outside context_scope -- :912
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  if (msg != Ptr.null) then -- :914
-    let part_915 : (Option Unit) ← node.ReportWritesToJSStreamListener.OnStreamAfterReqFinished.part_915 outside through stream env handle_scope context_scope req_wrap_obj msg -- :915
-    if let some answer := part_915 then
-      return answer
-  Context.Scope.end_Scope outside context_scope -- :924
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope
-  return ()
-
-/-- `node::ReportWritesToJSStreamListener::OnStreamAfterReqFinished`, src/stream_base.cc:882 -/
-def node.ReportWritesToJSStreamListener.OnStreamAfterReqFinished (outside : Outside) (through : Through) (this : Ptr) (req_wrap : Ptr) (status : Int32) : M Unit := do
-  let mut req_wrap' : Ptr := req_wrap
-  let mut status' : Int32 := status
-  let t1 : Ptr ← load Ptr (this +ₚ at_node_StreamListener_stream) -- :884
-  let mut stream : Ptr := t1
-  if (stream == Ptr.null) then -- :885
-    return ()
-  if (req_wrap' == Ptr.null) then -- :886
-    return ()
-  let t2 : Ptr ← node.StreamBase.stream_env stream -- :887
-  let mut env : Ptr := t2
-  let t3 : Bool ← node.Environment.can_call_into_js env -- :888
-  if (!t3) then
-    return ()
-  let t4 : Ptr ← through.virtual_ZN4node9StreamReq12GetAsyncWrapEv req_wrap' -- :889
-  let mut async_wrap : Ptr := t4
-  let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :890
-  let t5 : Ptr ← node.Environment.isolate env
-  outside.v8.v8_HandleScope_HandleScope handle_scope t5
-  let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :891
-  let t6 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t6 env
-  Context.Scope.Scope_423 outside context_scope t6
-  let t7 : Ptr ← node.BaseObject.persistent async_wrap -- :892
-  let t8 : Bool ← api_internal.IndirectHandleBase.IsEmpty t7
-  if (!(!t8)) then
-    let t9 : Bool ← load Bool (Ptr.to 21240 0)
-    if !t9 then
-      store ((Ptr.to 21237 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21238 0)
-      store ((Ptr.to 21237 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21239 0)
-      store ((Ptr.to 21237 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21241 0)
-      store (Ptr.to 21240 0) true
-    node.Assert outside through (Ptr.to 21237 0)
-    stop (.check "line 892")
-  let req_wrap_obj : Ptr ← alloc size_of_v8_Local_Object -- :893
-  node.BaseObject.object_51 outside req_wrap_obj async_wrap
-  let oncomplete : Ptr ← alloc size_of_v8_Local_Value -- :895
-  v8.Local_Value.Local_371 oncomplete
-  let t10 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :896
-  let t11 : Ptr ← v8.Local_Object.operatorMinusMore req_wrap_obj
-  let t12 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t12 env
-  let t13 : Ptr ← alloc size_of_v8_Local_Value
-  let t14 : Ptr ← alloc size_of_v8_Local_String
-  node.Environment.oncomplete_string t14 env
-  v8.Local_Value.Local_380_3 t13 t14
-  outside.v8.v8_Object_Get t10 t11 t12 t13
-  let t15 : Bool ← v8.MaybeLocal_Value.ToLocal t10 oncomplete
-  if (!t15) then
-    Context.Scope.end_Scope outside context_scope -- :898
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let t16 : Ptr ← through.virtual_ZNK4node14StreamResource5ErrorEv stream -- :901
-  let mut msg : Ptr := t16
-  let t17 : Ptr ← v8.Local_Value.operatorMinusMore oncomplete -- :903
-  let t18 : Bool ← outside.v8.v8_Value_IsFunction t17
-  if (!t18) then
-    let part_907 : Unit ← node.ReportWritesToJSStreamListener.OnStreamAfterReqFinished.part_907 outside through status' stream env handle_scope context_scope req_wrap_obj msg -- :907
-    return part_907
-  let from_927 : Unit ← node.ReportWritesToJSStreamListener.OnStreamAfterReqFinished.from_927 outside through status' stream env async_wrap handle_scope context_scope oncomplete msg -- :927
-  return from_927
-
-/-- `node::ReportWritesToJSStreamListener::OnStreamAfterShutdown`, src/stream_base.cc:946 -/
-def node.ReportWritesToJSStreamListener.OnStreamAfterShutdown (outside : Outside) (through : Through) (this : Ptr) (req_wrap : Ptr) (status : Int32) : M Unit := do
-  let mut req_wrap' : Ptr := req_wrap
-  let mut status' : Int32 := status
-  node.ReportWritesToJSStreamListener.OnStreamAfterReqFinished outside through this req_wrap' status' -- :948
-
-/-- `node::ReportWritesToJSStreamListener::OnStreamAfterWrite`, src/stream_base.cc:941 -/
-def node.ReportWritesToJSStreamListener.OnStreamAfterWrite (outside : Outside) (through : Through) (this : Ptr) (req_wrap : Ptr) (status : Int32) : M Unit := do
-  let mut req_wrap' : Ptr := req_wrap
-  let mut status' : Int32 := status
-  node.ReportWritesToJSStreamListener.OnStreamAfterReqFinished outside through this req_wrap' status' -- :943
-
-/-- `node::StreamBase::Writev`, src/stream_base.cc:234 -/
-def node.StreamBase.Writev (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Int32 := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :235
-  let mut env : Ptr := t1
-  let t2 : Ptr ← node.Environment.isolate env -- :236
-  let mut isolate : Ptr := t2
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :237
-  node.Environment.context through context env
-  let t3 : Ptr ← alloc size_of_v8_Local_Value -- :239
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (1 : Int32)
-  let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
-  let t5 : Bool ← outside.v8.v8_Value_IsArray t4
-  if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21299 0)
-    if !t6 then
-      store ((Ptr.to 21297 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21298 0)
-      store ((Ptr.to 21297 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13025 0)
-      store ((Ptr.to 21297 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21300 0)
-      store (Ptr.to 21299 0) true
-    node.Assert outside through (Ptr.to 21297 0)
-    stop (.check "line 239")
-  let t7 : Ptr ← alloc size_of_v8_Local_Value -- :243
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
-  let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
-  let t9 : Bool ← outside.v8.v8_Value_IsObject t8
-  let mut lazy_req : Bool := (!t9)
-  let req_wrap_obj : Ptr ← alloc size_of_v8_Local_Object -- :244
-  v8.Local_Object.Local_371 req_wrap_obj
-  if (!lazy_req) then -- :245
-    let t10 : Ptr ← alloc size_of_v8_Local_Object
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (0 : Int32)
-    v8.Local_Value.As_3 t10 t11
-    let t12 : Ptr ← v8.Local_Object.operatorIs_360_2 req_wrap_obj t10
-  let chunks : Ptr ← alloc size_of_v8_Local_Array -- :246
-  let t13 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (1 : Int32)
-  v8.Local_Value.As_6 chunks t13
-  let t14 : Ptr ← alloc size_of_v8_Local_Value -- :247
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t14 args (2 : Int32)
-  let t15 : Ptr ← v8.Local_Value.operatorMinusMore t14
-  let t16 : Bool ← v8.Value.IsTrue outside t15
-  let mut all_buffers : Bool := t16
-  let mut count' : UInt64 := (default : UInt64) -- :249
-  if all_buffers then -- :250
-    let t17 : Ptr ← v8.Local_Array.operatorMinusMore chunks -- :251
-    let t18 : UInt32 ← outside.v8.v8_Array_Length t17
-    let t19 : UInt64 := (cast UInt64 t18)
-    count' := t19
+/-- `node::StreamBase::WriteString`, src/stream_base.cc:394 :453 -/
+def node.StreamBase.WriteString.from_453 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) (env : Ptr) (isolate : Ptr) (lazy_req : Bool) (req_wrap_obj : Ptr) (string : Ptr) (send_handle_obj : Ptr) (storage_size : Ptr) (data_size₀ : UInt64) (synchronously_written : UInt64) (buf : Ptr) (try_write : Bool) : M Int32 := do
+  let mut data_size : UInt64 := data_size₀
+  let bs : Ptr ← alloc size_of_std_unique_ptr_60 -- :453
+  std.unique_ptr.unique_ptr_196_16 outside bs
+  if try_write then -- :455
+    let t68 : Ptr ← alloc size_of_std_unique_ptr_60 -- :457
+    let t69 : UInt64 ← load UInt64 (buf +ₚ at_uv_buf_t_len)
+    outside.v8.v8_ArrayBuffer_NewBackingStore t68 isolate t69 v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
+    let t70 : Ptr ← std.unique_ptr.operatorIs_239_13 outside bs t68
+    std.unique_ptr.end_unique_ptr_94 outside t68
+    let t71 : Ptr ← std.unique_ptr.operatorMinusMore bs -- :459
+    let t72 : Ptr ← outside.v8.v8_BackingStore_Data t71
+    let t73 : Ptr ← load Ptr (buf +ₚ at_uv_buf_t_base)
+    let t74 : UInt64 ← load UInt64 (buf +ₚ at_uv_buf_t_len)
+    let t75 : Ptr ← Library.memcpy t72 t73 t74
+    let t76 : UInt64 ← load UInt64 (buf +ₚ at_uv_buf_t_len) -- :460
+    let t77 : UInt64 := t76
+    data_size := t77
   else
-    let t20 : Ptr ← v8.Local_Array.operatorMinusMore chunks -- :253
-    let t21 : UInt32 ← outside.v8.v8_Array_Length t20
-    let t22 : UInt32 ← shiftRight t21 (1 : Int32)
-    let t23 : UInt64 := (cast UInt64 t22)
-    count' := t23
-  let bufs : Ptr ← alloc size_of_node_MaybeStackBuffer_uv_buf_t_16 -- :255
-  node.MaybeStackBuffer_uv_buf_t_16.MaybeStackBuffer_505 outside through bufs count'
-  let mut storage_size : UInt64 := (cast UInt64 (0 : Int32)) -- :257
-  let mut offset : UInt64 := (default : UInt64) -- :258
-  if (!all_buffers) then -- :260
-    let part_262 : (Option Int32 × UInt64) ← node.StreamBase.Writev.part_262 outside through isolate context chunks count' bufs storage_size -- :262
-    storage_size := part_262.2
-    if let some answer := part_262.1 then
+    let t78 : Ptr ← alloc size_of_std_unique_ptr_60 -- :463
+    let t79 : UInt64 ← load UInt64 storage_size
+    outside.v8.v8_ArrayBuffer_NewBackingStore t78 isolate t79 v8.BackingStoreInitializationMode.kUninitialized v8.BackingStoreOnFailureMode.kOutOfMemory
+    let t80 : Ptr ← std.unique_ptr.operatorIs_239_13 outside bs t78
+    std.unique_ptr.end_unique_ptr_94 outside t78
+    let t81 : Ptr ← std.unique_ptr.operatorMinusMore bs -- :465
+    let t82 : Ptr ← outside.v8.v8_BackingStore_Data t81
+    let t83 : UInt64 ← load UInt64 storage_size
+    let t84 : Ptr ← alloc size_of_v8_Local_String
+    v8.Local_String.Local_360 t84 string
+    let t85 : UInt64 ← node.unnamed.WriteStringWithoutFlattening outside through isolate t82 t83 t84 (4 : UInt32)
+    let t86 : UInt64 := t85
+    data_size := t86
+  let t87 : UInt64 ← load UInt64 storage_size -- :469
+  if (!(decide (data_size ≤ t87))) then
+    let t88 : Bool ← load Bool (Ptr.to 21559 0)
+    if !t88 then
+      store ((Ptr.to 21556 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21557 0)
+      store ((Ptr.to 21556 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21558 0)
+      store ((Ptr.to 21556 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21551 0)
+      store (Ptr.to 21559 0) true
+    node.Assert outside through (Ptr.to 21556 0)
+    stop (.check "line 469")
+  let t89 : Ptr ← alloc size_of_uv_buf_t -- :471
+  let t90 : Ptr ← std.unique_ptr.operatorMinusMore bs
+  let t91 : Ptr ← outside.v8.v8_BackingStore_Data t90
+  uv_buf_init t89 t91 (cast UInt32 data_size)
+  let t92 : Ptr ← uv_buf_t.operatorIs_117 buf t89
+  let mut send_handle : Ptr := Ptr.null -- :473
+  let t93 : Bool ← through.virtual_ZN4node10StreamBase9IsIPCPipeEv this -- :475
+  let mut t95 : Bool := t93
+  if t95 then
+    let t94 : Bool ← api_internal.IndirectHandleBase.IsEmpty send_handle_obj
+    t95 := (!t94)
+  let t96 : Bool := t95
+  if t96 then
+    let part_476 : (Option Int32 × Ptr) ← node.StreamBase.WriteString.part_476 outside through env lazy_req req_wrap_obj send_handle_obj bs send_handle -- :476
+    send_handle := part_476.2
+    if let some answer := part_476.1 then
       return answer
-  else
-    let part_292 : (Option Int32) ← node.StreamBase.Writev.part_292 outside through context chunks count' bufs -- :292
-    if let some answer := part_292 then
+  let res : Ptr ← alloc size_of_node_StreamWriteResult -- :499
+  let t128 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t128 req_wrap_obj
+  node.StreamBase.Write outside through res this buf (cast UInt64 (1 : Int32)) send_handle t128 try_write
+  let t129 : UInt64 ← load UInt64 (res +ₚ at_node_StreamWriteResult_bytes) -- :500
+  let t130 : UInt64 := (t129 + synchronously_written)
+  store (res +ₚ at_node_StreamWriteResult_bytes) t130
+  let t131 : Ptr ← load Ptr (res +ₚ at_node_StreamWriteResult_wrap) -- :502
+  if (t131 != Ptr.null) then
+    let t132 : Ptr ← load Ptr (res +ₚ at_node_StreamWriteResult_wrap) -- :503
+    let t133 : Ptr ← alloc size_of_std_unique_ptr_60
+    std.unique_ptr.unique_ptr_221_13 outside t133 bs
+    node.WriteWrap.SetBackingStore outside through t132 t133
+    std.unique_ptr.end_unique_ptr_94 outside t133
+  let t134 : Int32 ← node.StreamBase.FinishWrite outside this args res lazy_req -- :505
+  let t135 : Int32 := t134
+  node.StreamWriteResult.end_StreamWriteResult outside through res
+  std.unique_ptr.end_unique_ptr_94 outside bs
+  return t135
+
+/-- `node::StreamBase::WriteString`, src/stream_base.cc:394 :418 -/
+def node.StreamBase.WriteString.from_418 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) (env : Ptr) (isolate : Ptr) (lazy_req : Bool) (req_wrap_obj : Ptr) (string : Ptr) (send_handle_obj : Ptr) (storage_size : Ptr) : M Int32 := do
+  let t37 : UInt64 ← load UInt64 storage_size -- :418
+  if (decide (t37 > (cast UInt64 (2147483647 : Int32)))) then
+    return k.UV_ENOBUFS -- :419
+  let stack_storage : Ptr ← alloc 16384 -- :422
+  let mut data_size : UInt64 := (default : UInt64) -- :423
+  let mut synchronously_written : UInt64 := (cast UInt64 (0 : Int32)) -- :424
+  let buf : Ptr ← alloc size_of_uv_buf_t -- :425
+  let t38 : Bool ← through.virtual_ZNK4node14StreamResource13HasDoTryWriteEv this -- :427
+  let mut t40 : Bool := t38
+  if t40 then
+    let t39 : UInt64 ← load UInt64 storage_size
+    t40 := (decide (t39 ≤ (16384 : UInt64)))
+  let t41 : Bool := t40
+  let mut t46 : Bool := t41
+  if t46 then
+    let t42 : Bool ← through.virtual_ZN4node10StreamBase9IsIPCPipeEv this
+    let mut t44 : Bool := (!t42)
+    if !t44 then
+      let t43 : Bool ← api_internal.IndirectHandleBase.IsEmpty send_handle_obj
+      t44 := t43
+    let t45 : Bool := t44
+    t46 := t45
+  let t47 : Bool := t46
+  let mut try_write : Bool := t47
+  if try_write then -- :429
+    let part_430 : (Option Int32 × UInt64 × UInt64) ← node.StreamBase.WriteString.part_430 outside through this isolate string storage_size stack_storage data_size synchronously_written buf -- :430
+    data_size := part_430.2.1
+    synchronously_written := part_430.2.2
+    if let some answer := part_430.1 then
       return answer
-  let from_302 : Int32 ← node.StreamBase.Writev.from_302 outside through this args isolate context lazy_req req_wrap_obj chunks all_buffers count' bufs storage_size offset -- :302
-  return from_302
+  let from_453 : Int32 ← node.StreamBase.WriteString.from_453 outside through this args env isolate lazy_req req_wrap_obj string send_handle_obj storage_size data_size synchronously_written buf try_write -- :453
+  return from_453
 
 /-- `node::StreamBase::WriteString`, src/stream_base.cc:394 -/
 def node.StreamBase.WriteString (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Int32 := do
@@ -245,13 +181,13 @@ def node.StreamBase.WriteString (outside : Outside) (through : Through) (this : 
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21322 0)
+    let t6 : Bool ← load Bool (Ptr.to 21550 0)
     if !t6 then
-      store ((Ptr.to 21320 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21321 0)
-      store ((Ptr.to 21320 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 21320 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21323 0)
-      store (Ptr.to 21322 0) true
-    node.Assert outside through (Ptr.to 21320 0)
+      store ((Ptr.to 21548 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21549 0)
+      store ((Ptr.to 21548 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
+      store ((Ptr.to 21548 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21551 0)
+      store (Ptr.to 21550 0) true
+    node.Assert outside through (Ptr.to 21548 0)
     stop (.check "line 397")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :399
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
@@ -345,6 +281,71 @@ def node.StreamBase.JSMethod (outside : Outside) (through : Through) (args : Ptr
     outside.v8.v8_ReturnValue_Set t9 ret
   AsyncHooks.DefaultTriggerAsyncIdScope.end_DefaultTriggerAsyncIdScope trigger_scope
 
+/-- `node::StreamBase::WriteString`, src/stream_base.cc:394 :476 -/
+def node.StreamBase.WriteString_2.part_476 (outside : Outside) (through : Through) (env : Ptr) (lazy_req : Bool) (req_wrap_obj : Ptr) (send_handle_obj : Ptr) (bs : Ptr) (send_handle₀ : Ptr) : M (Option Int32 × Ptr) := do
+  let mut send_handle : Ptr := send_handle₀
+  let mut t98 : Bool := lazy_req -- :476
+  if t98 then
+    let t97 : Bool ← api_internal.IndirectHandleBase.IsEmpty req_wrap_obj
+    t98 := t97
+  let t99 : Bool := t98
+  if t99 then
+    let t100 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :478
+    let t101 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+    let t102 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    node.Environment.write_wrap_template t102 env
+    let t103 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t102
+    outside.v8.v8_FunctionTemplate_InstanceTemplate t101 t103
+    let t104 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t101
+    let t105 : Ptr ← alloc size_of_v8_Local_Context
+    node.Environment.context through t105 env
+    outside.v8.v8_ObjectTemplate_NewInstance t100 t104 t105
+    let t106 : Bool ← v8.MaybeLocal_Object.ToLocal t100 req_wrap_obj
+    if (!t106) then
+      let t107 : Int32 := k.UV_EBUSY -- :482
+      std.unique_ptr.end_unique_ptr_94 outside bs
+      return (some t107, send_handle)
+    let t108 : Ptr ← alloc size_of_v8_Local_Object -- :484
+    v8.Local_Object.Local_360 t108 req_wrap_obj
+    node.StreamReq.ResetObject outside t108
+  let wrap : Ptr ← alloc 8 -- :487
+  let t109 : Ptr ← alloc size_of_v8_Local_Value -- :488
+  let t110 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t110 send_handle_obj
+  v8.Local_Value.Local_380_2 t109 t110
+  let t111 : Ptr ← node.BaseObject.FromJSObject_100 outside t109
+  let t112 : Ptr := t111
+  store wrap t112
+  let t113 : Ptr ← load Ptr wrap
+  if (t113 == Ptr.null) then
+    let t114 : Int32 := k.UV_EINVAL
+    std.unique_ptr.end_unique_ptr_94 outside bs
+    return (some t114, send_handle)
+  let t115 : Ptr ← load Ptr wrap -- :489
+  let t116 : Ptr ← node.HandleWrap.GetHandle t115
+  let t117 : Ptr := t116
+  send_handle := t117
+  let t118 : Ptr ← alloc size_of_v8_Maybe_bool -- :492
+  let t119 : Ptr ← v8.Local_Object.operatorMinusMore req_wrap_obj
+  let t120 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t120 env
+  let t121 : Ptr ← alloc size_of_v8_Local_Value
+  let t122 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.handle_string t122 env
+  v8.Local_Value.Local_380_3 t121 t122
+  let t123 : Ptr ← alloc size_of_v8_Local_Value
+  let t124 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t124 send_handle_obj
+  v8.Local_Value.Local_380_2 t123 t124
+  outside.v8.v8_Object_Set t118 t119 t120 t121 t123
+  let t125 : Bool ← v8.Maybe_bool.IsNothing t118
+  if t125 then
+    let t126 : Int32 ← negate (1 : Int32) -- :495
+    let t127 : Int32 := t126
+    std.unique_ptr.end_unique_ptr_94 outside bs
+    return (some t127, send_handle)
+  return (none, send_handle)
+
 /-- `node::StreamBase::WriteString`, src/stream_base.cc:394 :453 -/
 def node.StreamBase.WriteString_2.from_453 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) (env : Ptr) (isolate : Ptr) (lazy_req : Bool) (req_wrap_obj : Ptr) (string : Ptr) (send_handle_obj : Ptr) (storage_size : Ptr) (data_size₀ : UInt64) (synchronously_written : UInt64) (buf : Ptr) (try_write : Bool) : M Int32 := do
   let mut data_size : UInt64 := data_size₀
@@ -380,18 +381,18 @@ def node.StreamBase.WriteString_2.from_453 (outside : Outside) (through : Throug
     data_size := t86
   let t87 : UInt64 ← load UInt64 storage_size -- :469
   if (!(decide (data_size ≤ t87))) then
-    let t88 : Bool ← load Bool (Ptr.to 21338 0)
+    let t88 : Bool ← load Bool (Ptr.to 21566 0)
     if !t88 then
-      store ((Ptr.to 21337 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21329 0)
-      store ((Ptr.to 21337 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21330 0)
-      store ((Ptr.to 21337 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21334 0)
-      store (Ptr.to 21338 0) true
-    node.Assert outside through (Ptr.to 21337 0)
+      store ((Ptr.to 21565 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21557 0)
+      store ((Ptr.to 21565 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21558 0)
+      store ((Ptr.to 21565 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21562 0)
+      store (Ptr.to 21566 0) true
+    node.Assert outside through (Ptr.to 21565 0)
     stop (.check "line 469")
   let t89 : Ptr ← alloc size_of_uv_buf_t -- :471
   let t90 : Ptr ← std.unique_ptr.operatorMinusMore bs
   let t91 : Ptr ← outside.v8.v8_BackingStore_Data t90
-  outside.uv.uv_buf_init t89 t91 (cast UInt32 data_size)
+  uv_buf_init t89 t91 (cast UInt32 data_size)
   let t92 : Ptr ← uv_buf_t.operatorIs_117 buf t89
   let mut send_handle : Ptr := Ptr.null -- :473
   let t93 : Bool ← through.virtual_ZN4node10StreamBase9IsIPCPipeEv this -- :475
@@ -436,7 +437,7 @@ def node.StreamBase.WriteString_2.part_430 (outside : Outside) (through : Throug
   let t51 : UInt64 := t50
   data_size := t51
   let t52 : Ptr ← alloc size_of_uv_buf_t -- :432
-  outside.uv.uv_buf_init t52 stack_storage (cast UInt32 data_size)
+  uv_buf_init t52 stack_storage (cast UInt32 data_size)
   let t53 : Ptr ← uv_buf_t.operatorIs_117 buf t52
   let bufs : Ptr ← alloc 8 -- :434
   store bufs buf
@@ -474,13 +475,13 @@ def node.StreamBase.WriteString_2.part_430 (outside : Outside) (through : Throug
     return (some err, data_size, synchronously_written) -- :446
   let t66 : UInt64 ← load UInt64 count' -- :450
   if (!(t66 == (cast UInt64 (1 : Int32)))) then
-    let t67 : Bool ← load Bool (Ptr.to 21336 0)
+    let t67 : Bool ← load Bool (Ptr.to 21564 0)
     if !t67 then
-      store ((Ptr.to 21335 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21325 0)
-      store ((Ptr.to 21335 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21326 0)
-      store ((Ptr.to 21335 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21334 0)
-      store (Ptr.to 21336 0) true
-    node.Assert outside through (Ptr.to 21335 0)
+      store ((Ptr.to 21563 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21553 0)
+      store ((Ptr.to 21563 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21554 0)
+      store ((Ptr.to 21563 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21562 0)
+      store (Ptr.to 21564 0) true
+    node.Assert outside through (Ptr.to 21563 0)
     stop (.check "line 450")
   return (none, data_size, synchronously_written)
 
@@ -530,13 +531,13 @@ def node.StreamBase.WriteString_2 (outside : Outside) (through : Through) (this 
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21333 0)
+    let t6 : Bool ← load Bool (Ptr.to 21561 0)
     if !t6 then
-      store ((Ptr.to 21332 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21321 0)
-      store ((Ptr.to 21332 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 21332 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21334 0)
-      store (Ptr.to 21333 0) true
-    node.Assert outside through (Ptr.to 21332 0)
+      store ((Ptr.to 21560 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21549 0)
+      store ((Ptr.to 21560 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
+      store ((Ptr.to 21560 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21562 0)
+      store (Ptr.to 21561 0) true
+    node.Assert outside through (Ptr.to 21560 0)
     stop (.check "line 397")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :399
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
@@ -730,18 +731,18 @@ def node.StreamBase.WriteString_3.from_453 (outside : Outside) (through : Throug
     data_size := t86
   let t87 : UInt64 ← load UInt64 storage_size -- :469
   if (!(decide (data_size ≤ t87))) then
-    let t88 : Bool ← load Bool (Ptr.to 21345 0)
+    let t88 : Bool ← load Bool (Ptr.to 21573 0)
     if !t88 then
-      store ((Ptr.to 21344 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21329 0)
-      store ((Ptr.to 21344 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21330 0)
-      store ((Ptr.to 21344 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21341 0)
-      store (Ptr.to 21345 0) true
-    node.Assert outside through (Ptr.to 21344 0)
+      store ((Ptr.to 21572 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21557 0)
+      store ((Ptr.to 21572 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21558 0)
+      store ((Ptr.to 21572 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21569 0)
+      store (Ptr.to 21573 0) true
+    node.Assert outside through (Ptr.to 21572 0)
     stop (.check "line 469")
   let t89 : Ptr ← alloc size_of_uv_buf_t -- :471
   let t90 : Ptr ← std.unique_ptr.operatorMinusMore bs
   let t91 : Ptr ← outside.v8.v8_BackingStore_Data t90
-  outside.uv.uv_buf_init t89 t91 (cast UInt32 data_size)
+  uv_buf_init t89 t91 (cast UInt32 data_size)
   let t92 : Ptr ← uv_buf_t.operatorIs_117 buf t89
   let mut send_handle : Ptr := Ptr.null -- :473
   let t93 : Bool ← through.virtual_ZN4node10StreamBase9IsIPCPipeEv this -- :475
@@ -786,7 +787,7 @@ def node.StreamBase.WriteString_3.part_430 (outside : Outside) (through : Throug
   let t51 : UInt64 := t50
   data_size := t51
   let t52 : Ptr ← alloc size_of_uv_buf_t -- :432
-  outside.uv.uv_buf_init t52 stack_storage (cast UInt32 data_size)
+  uv_buf_init t52 stack_storage (cast UInt32 data_size)
   let t53 : Ptr ← uv_buf_t.operatorIs_117 buf t52
   let bufs : Ptr ← alloc 8 -- :434
   store bufs buf
@@ -824,13 +825,13 @@ def node.StreamBase.WriteString_3.part_430 (outside : Outside) (through : Throug
     return (some err, data_size, synchronously_written) -- :446
   let t66 : UInt64 ← load UInt64 count' -- :450
   if (!(t66 == (cast UInt64 (1 : Int32)))) then
-    let t67 : Bool ← load Bool (Ptr.to 21343 0)
+    let t67 : Bool ← load Bool (Ptr.to 21571 0)
     if !t67 then
-      store ((Ptr.to 21342 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21325 0)
-      store ((Ptr.to 21342 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21326 0)
-      store ((Ptr.to 21342 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21341 0)
-      store (Ptr.to 21343 0) true
-    node.Assert outside through (Ptr.to 21342 0)
+      store ((Ptr.to 21570 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21553 0)
+      store ((Ptr.to 21570 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21554 0)
+      store ((Ptr.to 21570 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21569 0)
+      store (Ptr.to 21571 0) true
+    node.Assert outside through (Ptr.to 21570 0)
     stop (.check "line 450")
   return (none, data_size, synchronously_written)
 
@@ -880,13 +881,13 @@ def node.StreamBase.WriteString_3 (outside : Outside) (through : Through) (this 
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21340 0)
+    let t6 : Bool ← load Bool (Ptr.to 21568 0)
     if !t6 then
-      store ((Ptr.to 21339 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21321 0)
-      store ((Ptr.to 21339 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 21339 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21341 0)
-      store (Ptr.to 21340 0) true
-    node.Assert outside through (Ptr.to 21339 0)
+      store ((Ptr.to 21567 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21549 0)
+      store ((Ptr.to 21567 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
+      store ((Ptr.to 21567 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21569 0)
+      store (Ptr.to 21568 0) true
+    node.Assert outside through (Ptr.to 21567 0)
     stop (.check "line 397")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :399
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
@@ -1080,18 +1081,18 @@ def node.StreamBase.WriteString_4.from_453 (outside : Outside) (through : Throug
     data_size := t86
   let t87 : UInt64 ← load UInt64 storage_size -- :469
   if (!(decide (data_size ≤ t87))) then
-    let t88 : Bool ← load Bool (Ptr.to 21352 0)
+    let t88 : Bool ← load Bool (Ptr.to 21580 0)
     if !t88 then
-      store ((Ptr.to 21351 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21329 0)
-      store ((Ptr.to 21351 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21330 0)
-      store ((Ptr.to 21351 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21348 0)
-      store (Ptr.to 21352 0) true
-    node.Assert outside through (Ptr.to 21351 0)
+      store ((Ptr.to 21579 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21557 0)
+      store ((Ptr.to 21579 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21558 0)
+      store ((Ptr.to 21579 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21576 0)
+      store (Ptr.to 21580 0) true
+    node.Assert outside through (Ptr.to 21579 0)
     stop (.check "line 469")
   let t89 : Ptr ← alloc size_of_uv_buf_t -- :471
   let t90 : Ptr ← std.unique_ptr.operatorMinusMore bs
   let t91 : Ptr ← outside.v8.v8_BackingStore_Data t90
-  outside.uv.uv_buf_init t89 t91 (cast UInt32 data_size)
+  uv_buf_init t89 t91 (cast UInt32 data_size)
   let t92 : Ptr ← uv_buf_t.operatorIs_117 buf t89
   let mut send_handle : Ptr := Ptr.null -- :473
   let t93 : Bool ← through.virtual_ZN4node10StreamBase9IsIPCPipeEv this -- :475
@@ -1136,7 +1137,7 @@ def node.StreamBase.WriteString_4.part_430 (outside : Outside) (through : Throug
   let t51 : UInt64 := t50
   data_size := t51
   let t52 : Ptr ← alloc size_of_uv_buf_t -- :432
-  outside.uv.uv_buf_init t52 stack_storage (cast UInt32 data_size)
+  uv_buf_init t52 stack_storage (cast UInt32 data_size)
   let t53 : Ptr ← uv_buf_t.operatorIs_117 buf t52
   let bufs : Ptr ← alloc 8 -- :434
   store bufs buf
@@ -1174,13 +1175,13 @@ def node.StreamBase.WriteString_4.part_430 (outside : Outside) (through : Throug
     return (some err, data_size, synchronously_written) -- :446
   let t66 : UInt64 ← load UInt64 count' -- :450
   if (!(t66 == (cast UInt64 (1 : Int32)))) then
-    let t67 : Bool ← load Bool (Ptr.to 21350 0)
+    let t67 : Bool ← load Bool (Ptr.to 21578 0)
     if !t67 then
-      store ((Ptr.to 21349 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21325 0)
-      store ((Ptr.to 21349 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21326 0)
-      store ((Ptr.to 21349 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21348 0)
-      store (Ptr.to 21350 0) true
-    node.Assert outside through (Ptr.to 21349 0)
+      store ((Ptr.to 21577 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21553 0)
+      store ((Ptr.to 21577 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21554 0)
+      store ((Ptr.to 21577 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21576 0)
+      store (Ptr.to 21578 0) true
+    node.Assert outside through (Ptr.to 21577 0)
     stop (.check "line 450")
   return (none, data_size, synchronously_written)
 
@@ -1230,13 +1231,13 @@ def node.StreamBase.WriteString_4 (outside : Outside) (through : Through) (this 
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21347 0)
+    let t6 : Bool ← load Bool (Ptr.to 21575 0)
     if !t6 then
-      store ((Ptr.to 21346 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21321 0)
-      store ((Ptr.to 21346 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 21346 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21348 0)
-      store (Ptr.to 21347 0) true
-    node.Assert outside through (Ptr.to 21346 0)
+      store ((Ptr.to 21574 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21549 0)
+      store ((Ptr.to 21574 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
+      store ((Ptr.to 21574 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21576 0)
+      store (Ptr.to 21575 0) true
+    node.Assert outside through (Ptr.to 21574 0)
     stop (.check "line 397")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :399
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)

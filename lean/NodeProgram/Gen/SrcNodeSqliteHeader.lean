@@ -350,7 +350,7 @@ def sqlite.DatabaseLimits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::sqlite::DatabaseLimits::MemoryInfoName`, src/node_sqlite.h:674 -/
 def sqlite.DatabaseLimits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18140 0) -- :674
+  return (Ptr.to 18369 0) -- :674
 
 /-- `node::sqlite::SQLTagStore::SelfSize`, src/node_sqlite.h:537 -/
 def sqlite.SQLTagStore.SelfSize (this : Ptr) : M UInt64 := do
@@ -358,7 +358,7 @@ def sqlite.SQLTagStore.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::sqlite::SQLTagStore::MemoryInfoName`, src/node_sqlite.h:536 -/
 def sqlite.SQLTagStore.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17965 0) -- :536
+  return (Ptr.to 18194 0) -- :536
 
 /-- `node::sqlite::Session::SelfSize`, src/node_sqlite.h:499 -/
 def sqlite.Session.SelfSize (this : Ptr) : M UInt64 := do
@@ -366,7 +366,7 @@ def sqlite.Session.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::sqlite::Session::MemoryInfoName`, src/node_sqlite.h:498 -/
 def sqlite.Session.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17891 0) -- :498
+  return (Ptr.to 18120 0) -- :498
 
 /-- `node::sqlite::StatementIterator::SelfSize`, src/node_sqlite.h:469 -/
 def sqlite.StatementIterator.SelfSize (this : Ptr) : M UInt64 := do
@@ -374,7 +374,7 @@ def sqlite.StatementIterator.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::sqlite::StatementIterator::MemoryInfoName`, src/node_sqlite.h:468 -/
 def sqlite.StatementIterator.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17947 0) -- :468
+  return (Ptr.to 18176 0) -- :468
 
 /-- `node::sqlite::Statement::SelfSize`, src/node_sqlite.h:427 -/
 def sqlite.Statement.SelfSize (this : Ptr) : M UInt64 := do
@@ -382,7 +382,7 @@ def sqlite.Statement.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::sqlite::Statement::MemoryInfoName`, src/node_sqlite.h:426 -/
 def sqlite.Statement.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17890 0) -- :426
+  return (Ptr.to 18119 0) -- :426
 
 /-- `node::sqlite::Database::SelfSize`, src/node_sqlite.h:350 -/
 def sqlite.Database.SelfSize (this : Ptr) : M UInt64 := do
@@ -390,7 +390,7 @@ def sqlite.Database.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::sqlite::Database::MemoryInfoName`, src/node_sqlite.h:349 -/
 def sqlite.Database.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17874 0) -- :349
+  return (Ptr.to 18104 0) -- :349
 
 /-- `node::sqlite::BindingData::SelfSize`, src/node_sqlite.h:214 -/
 def sqlite.BindingData.SelfSize (this : Ptr) : M UInt64 := do
@@ -398,7 +398,7 @@ def sqlite.BindingData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::sqlite::BindingData::MemoryInfoName`, src/node_sqlite.h:213 -/
 def sqlite.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :213
+  return (Ptr.to 7583 0) -- :213
 
 /-- `node::sqlite::FinishBackup`, src/node_sqlite.h:182 -/
 def node.sqlite.FinishBackup (outside : Outside) (backup : Ptr) : M Unit := do

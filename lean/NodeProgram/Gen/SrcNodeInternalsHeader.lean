@@ -39,7 +39,7 @@ def node.InternalCallbackScope.lazy_depth (this : Ptr) : M UInt32 := do
 
 /-- `node::ThreadPoolWork::~ThreadPoolWork`, src/node_internals.h:322 -/
 def node.ThreadPoolWork.end_ThreadPoolWork (this : Ptr) : M Unit := do
-  store this (Ptr.code 2491)
+  store this (Ptr.code 2529)
 
 /-- `node::DiagnosticFilename::~DiagnosticFilename`, src/node_internals.h:426 -/
 def node.DiagnosticFilename.end_DiagnosticFilename (this : Ptr) : M Unit := do

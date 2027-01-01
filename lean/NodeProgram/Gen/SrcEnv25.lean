@@ -2,11 +2,11 @@
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryOstreamBasicOstreamHeader
 import NodeProgram.Gen.SrcEnv
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcDebugUtilsHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
@@ -48,7 +48,7 @@ def node.IsolateData.DeserializeProperties.from_450_2 (outside : Outside) (throu
     let t354 : Ptr ← outside.c.place_of_stderr
     let t355 : Ptr ← load Ptr t354
     let t356 : Ptr ← alloc 0
-    let t357 : Int32 ← outside.c.fprintf t355 (Ptr.to 8177 0) t356
+    let t357 : Int32 ← outside.c.fprintf t355 (Ptr.to 8471 0) t356
   let t358 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t359 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t359 field'28
@@ -68,7 +68,7 @@ def node.IsolateData.DeserializeProperties.from_450_2 (outside : Outside) (throu
     let t366 : Ptr ← outside.c.place_of_stderr
     let t367 : Ptr ← load Ptr t366
     let t368 : Ptr ← alloc 0
-    let t369 : Int32 ← outside.c.fprintf t367 (Ptr.to 8178 0) t368
+    let t369 : Int32 ← outside.c.fprintf t367 (Ptr.to 8472 0) t368
   let t370 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t371 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t371 field'29
@@ -88,7 +88,7 @@ def node.IsolateData.DeserializeProperties.from_450_2 (outside : Outside) (throu
     let t378 : Ptr ← outside.c.place_of_stderr
     let t379 : Ptr ← load Ptr t378
     let t380 : Ptr ← alloc 0
-    let t381 : Int32 ← outside.c.fprintf t379 (Ptr.to 8179 0) t380
+    let t381 : Int32 ← outside.c.fprintf t379 (Ptr.to 8473 0) t380
   let t382 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t383 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t383 field'30
@@ -108,7 +108,7 @@ def node.IsolateData.DeserializeProperties.from_450_2 (outside : Outside) (throu
     let t390 : Ptr ← outside.c.place_of_stderr
     let t391 : Ptr ← load Ptr t390
     let t392 : Ptr ← alloc 0
-    let t393 : Int32 ← outside.c.fprintf t391 (Ptr.to 8180 0) t392
+    let t393 : Int32 ← outside.c.fprintf t391 (Ptr.to 8474 0) t392
   let t394 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t395 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t395 field'31
@@ -128,7 +128,7 @@ def node.IsolateData.DeserializeProperties.from_450_2 (outside : Outside) (throu
     let t402 : Ptr ← outside.c.place_of_stderr
     let t403 : Ptr ← load Ptr t402
     let t404 : Ptr ← alloc 0
-    let t405 : Int32 ← outside.c.fprintf t403 (Ptr.to 8181 0) t404
+    let t405 : Int32 ← outside.c.fprintf t403 (Ptr.to 8475 0) t404
   let t406 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t407 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t407 field'32
@@ -148,7 +148,7 @@ def node.IsolateData.DeserializeProperties.from_450_2 (outside : Outside) (throu
     let t414 : Ptr ← outside.c.place_of_stderr
     let t415 : Ptr ← load Ptr t414
     let t416 : Ptr ← alloc 0
-    let t417 : Int32 ← outside.c.fprintf t415 (Ptr.to 8182 0) t416
+    let t417 : Int32 ← outside.c.fprintf t415 (Ptr.to 8476 0) t416
   let t418 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t419 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t419 field'33
@@ -174,7 +174,7 @@ def node.IsolateData.DeserializeProperties.from_450 (outside : Outside) (through
     let t282 : Ptr ← outside.c.place_of_stderr
     let t283 : Ptr ← load Ptr t282
     let t284 : Ptr ← alloc 0
-    let t285 : Int32 ← outside.c.fprintf t283 (Ptr.to 8171 0) t284
+    let t285 : Int32 ← outside.c.fprintf t283 (Ptr.to 8465 0) t284
   let t286 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t287 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t287 field'22
@@ -194,7 +194,7 @@ def node.IsolateData.DeserializeProperties.from_450 (outside : Outside) (through
     let t294 : Ptr ← outside.c.place_of_stderr
     let t295 : Ptr ← load Ptr t294
     let t296 : Ptr ← alloc 0
-    let t297 : Int32 ← outside.c.fprintf t295 (Ptr.to 8172 0) t296
+    let t297 : Int32 ← outside.c.fprintf t295 (Ptr.to 8466 0) t296
   let t298 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t299 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t299 field'23
@@ -214,7 +214,7 @@ def node.IsolateData.DeserializeProperties.from_450 (outside : Outside) (through
     let t306 : Ptr ← outside.c.place_of_stderr
     let t307 : Ptr ← load Ptr t306
     let t308 : Ptr ← alloc 0
-    let t309 : Int32 ← outside.c.fprintf t307 (Ptr.to 8173 0) t308
+    let t309 : Int32 ← outside.c.fprintf t307 (Ptr.to 8467 0) t308
   let t310 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t311 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t311 field'24
@@ -234,7 +234,7 @@ def node.IsolateData.DeserializeProperties.from_450 (outside : Outside) (through
     let t318 : Ptr ← outside.c.place_of_stderr
     let t319 : Ptr ← load Ptr t318
     let t320 : Ptr ← alloc 0
-    let t321 : Int32 ← outside.c.fprintf t319 (Ptr.to 8174 0) t320
+    let t321 : Int32 ← outside.c.fprintf t319 (Ptr.to 8468 0) t320
   let t322 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t323 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t323 field'25
@@ -254,7 +254,7 @@ def node.IsolateData.DeserializeProperties.from_450 (outside : Outside) (through
     let t330 : Ptr ← outside.c.place_of_stderr
     let t331 : Ptr ← load Ptr t330
     let t332 : Ptr ← alloc 0
-    let t333 : Int32 ← outside.c.fprintf t331 (Ptr.to 8175 0) t332
+    let t333 : Int32 ← outside.c.fprintf t331 (Ptr.to 8469 0) t332
   let t334 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t335 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t335 field'26
@@ -274,7 +274,7 @@ def node.IsolateData.DeserializeProperties.from_450 (outside : Outside) (through
     let t342 : Ptr ← outside.c.place_of_stderr
     let t343 : Ptr ← load Ptr t342
     let t344 : Ptr ← alloc 0
-    let t345 : Int32 ← outside.c.fprintf t343 (Ptr.to 8176 0) t344
+    let t345 : Int32 ← outside.c.fprintf t343 (Ptr.to 8470 0) t344
   let t346 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t347 : Ptr ← alloc size_of_v8_Local_Symbol
   v8.Local_Symbol.Local_360 t347 field'27
@@ -298,7 +298,7 @@ def node.IsolateData.DeserializeProperties.from_0_2 (outside : Outside) (through
     let t222 : Ptr ← outside.c.place_of_stderr
     let t223 : Ptr ← load Ptr t222
     let t224 : Ptr ← alloc 0
-    let t225 : Int32 ← outside.c.fprintf t223 (Ptr.to 8166 0) t224
+    let t225 : Int32 ← outside.c.fprintf t223 (Ptr.to 8460 0) t224
   let t226 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t227 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t227 field'17
@@ -318,7 +318,7 @@ def node.IsolateData.DeserializeProperties.from_0_2 (outside : Outside) (through
     let t234 : Ptr ← outside.c.place_of_stderr
     let t235 : Ptr ← load Ptr t234
     let t236 : Ptr ← alloc 0
-    let t237 : Int32 ← outside.c.fprintf t235 (Ptr.to 8167 0) t236
+    let t237 : Int32 ← outside.c.fprintf t235 (Ptr.to 8461 0) t236
   let t238 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t239 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t239 field'18
@@ -338,7 +338,7 @@ def node.IsolateData.DeserializeProperties.from_0_2 (outside : Outside) (through
     let t246 : Ptr ← outside.c.place_of_stderr
     let t247 : Ptr ← load Ptr t246
     let t248 : Ptr ← alloc 0
-    let t249 : Int32 ← outside.c.fprintf t247 (Ptr.to 8168 0) t248
+    let t249 : Int32 ← outside.c.fprintf t247 (Ptr.to 8462 0) t248
   let t250 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t251 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t251 field'19
@@ -358,7 +358,7 @@ def node.IsolateData.DeserializeProperties.from_0_2 (outside : Outside) (through
     let t258 : Ptr ← outside.c.place_of_stderr
     let t259 : Ptr ← load Ptr t258
     let t260 : Ptr ← alloc 0
-    let t261 : Int32 ← outside.c.fprintf t259 (Ptr.to 8169 0) t260
+    let t261 : Int32 ← outside.c.fprintf t259 (Ptr.to 8463 0) t260
   let t262 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t263 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t263 field'20
@@ -378,7 +378,7 @@ def node.IsolateData.DeserializeProperties.from_0_2 (outside : Outside) (through
     let t270 : Ptr ← outside.c.place_of_stderr
     let t271 : Ptr ← load Ptr t270
     let t272 : Ptr ← alloc 0
-    let t273 : Int32 ← outside.c.fprintf t271 (Ptr.to 8170 0) t272
+    let t273 : Int32 ← outside.c.fprintf t271 (Ptr.to 8464 0) t272
   let t274 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t275 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t275 field'21
@@ -402,7 +402,7 @@ def node.IsolateData.DeserializeProperties.from_0 (outside : Outside) (through :
     let t150 : Ptr ← outside.c.place_of_stderr
     let t151 : Ptr ← load Ptr t150
     let t152 : Ptr ← alloc 0
-    let t153 : Int32 ← outside.c.fprintf t151 (Ptr.to 8160 0) t152
+    let t153 : Int32 ← outside.c.fprintf t151 (Ptr.to 8454 0) t152
   let t154 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t155 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t155 field'11
@@ -422,7 +422,7 @@ def node.IsolateData.DeserializeProperties.from_0 (outside : Outside) (through :
     let t162 : Ptr ← outside.c.place_of_stderr
     let t163 : Ptr ← load Ptr t162
     let t164 : Ptr ← alloc 0
-    let t165 : Int32 ← outside.c.fprintf t163 (Ptr.to 8161 0) t164
+    let t165 : Int32 ← outside.c.fprintf t163 (Ptr.to 8455 0) t164
   let t166 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t167 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t167 field'12
@@ -442,7 +442,7 @@ def node.IsolateData.DeserializeProperties.from_0 (outside : Outside) (through :
     let t174 : Ptr ← outside.c.place_of_stderr
     let t175 : Ptr ← load Ptr t174
     let t176 : Ptr ← alloc 0
-    let t177 : Int32 ← outside.c.fprintf t175 (Ptr.to 8162 0) t176
+    let t177 : Int32 ← outside.c.fprintf t175 (Ptr.to 8456 0) t176
   let t178 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t179 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t179 field'13
@@ -462,7 +462,7 @@ def node.IsolateData.DeserializeProperties.from_0 (outside : Outside) (through :
     let t186 : Ptr ← outside.c.place_of_stderr
     let t187 : Ptr ← load Ptr t186
     let t188 : Ptr ← alloc 0
-    let t189 : Int32 ← outside.c.fprintf t187 (Ptr.to 8163 0) t188
+    let t189 : Int32 ← outside.c.fprintf t187 (Ptr.to 8457 0) t188
   let t190 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t191 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t191 field'14
@@ -482,7 +482,7 @@ def node.IsolateData.DeserializeProperties.from_0 (outside : Outside) (through :
     let t198 : Ptr ← outside.c.place_of_stderr
     let t199 : Ptr ← load Ptr t198
     let t200 : Ptr ← alloc 0
-    let t201 : Int32 ← outside.c.fprintf t199 (Ptr.to 8164 0) t200
+    let t201 : Int32 ← outside.c.fprintf t199 (Ptr.to 8458 0) t200
   let t202 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t203 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t203 field'15
@@ -502,7 +502,7 @@ def node.IsolateData.DeserializeProperties.from_0 (outside : Outside) (through :
     let t210 : Ptr ← outside.c.place_of_stderr
     let t211 : Ptr ← load Ptr t210
     let t212 : Ptr ← alloc 0
-    let t213 : Int32 ← outside.c.fprintf t211 (Ptr.to 8165 0) t212
+    let t213 : Int32 ← outside.c.fprintf t211 (Ptr.to 8459 0) t212
   let t214 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t215 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t215 field'16
@@ -528,7 +528,7 @@ def node.IsolateData.DeserializeProperties.from_449 (outside : Outside) (through
     let t78 : Ptr ← outside.c.place_of_stderr
     let t79 : Ptr ← load Ptr t78
     let t80 : Ptr ← alloc 0
-    let t81 : Int32 ← outside.c.fprintf t79 (Ptr.to 8154 0) t80
+    let t81 : Int32 ← outside.c.fprintf t79 (Ptr.to 8448 0) t80
   let t82 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t83 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t83 field'5
@@ -548,7 +548,7 @@ def node.IsolateData.DeserializeProperties.from_449 (outside : Outside) (through
     let t90 : Ptr ← outside.c.place_of_stderr
     let t91 : Ptr ← load Ptr t90
     let t92 : Ptr ← alloc 0
-    let t93 : Int32 ← outside.c.fprintf t91 (Ptr.to 8155 0) t92
+    let t93 : Int32 ← outside.c.fprintf t91 (Ptr.to 8449 0) t92
   let t94 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t95 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t95 field'6
@@ -568,7 +568,7 @@ def node.IsolateData.DeserializeProperties.from_449 (outside : Outside) (through
     let t102 : Ptr ← outside.c.place_of_stderr
     let t103 : Ptr ← load Ptr t102
     let t104 : Ptr ← alloc 0
-    let t105 : Int32 ← outside.c.fprintf t103 (Ptr.to 8156 0) t104
+    let t105 : Int32 ← outside.c.fprintf t103 (Ptr.to 8450 0) t104
   let t106 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t107 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t107 field'7
@@ -588,7 +588,7 @@ def node.IsolateData.DeserializeProperties.from_449 (outside : Outside) (through
     let t114 : Ptr ← outside.c.place_of_stderr
     let t115 : Ptr ← load Ptr t114
     let t116 : Ptr ← alloc 0
-    let t117 : Int32 ← outside.c.fprintf t115 (Ptr.to 8157 0) t116
+    let t117 : Int32 ← outside.c.fprintf t115 (Ptr.to 8451 0) t116
   let t118 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t119 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t119 field'8
@@ -608,7 +608,7 @@ def node.IsolateData.DeserializeProperties.from_449 (outside : Outside) (through
     let t126 : Ptr ← outside.c.place_of_stderr
     let t127 : Ptr ← load Ptr t126
     let t128 : Ptr ← alloc 0
-    let t129 : Int32 ← outside.c.fprintf t127 (Ptr.to 8158 0) t128
+    let t129 : Int32 ← outside.c.fprintf t127 (Ptr.to 8452 0) t128
   let t130 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t131 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t131 field'9
@@ -628,7 +628,7 @@ def node.IsolateData.DeserializeProperties.from_449 (outside : Outside) (through
     let t138 : Ptr ← outside.c.place_of_stderr
     let t139 : Ptr ← load Ptr t138
     let t140 : Ptr ← alloc 0
-    let t141 : Int32 ← outside.c.fprintf t139 (Ptr.to 8159 0) t140
+    let t141 : Int32 ← outside.c.fprintf t139 (Ptr.to 8453 0) t140
   let t142 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t143 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t143 field'10
@@ -648,13 +648,13 @@ def node.IsolateData.DeserializeProperties (outside : Outside) (through : Throug
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :427
   let t2 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   outside.v8.v8_HandleScope_HandleScope handle_scope t2
-  let t3 : Ptr ← (pure (Ptr.to 6985 0)) -- :429
+  let t3 : Ptr ← (pure (Ptr.to 7283 0)) -- :429
   let t4 : Bool ← node.EnabledDebugList.enabled t3 node.DebugCategory.MKSNAPSHOT
   if t4 then
     let t5 : Ptr ← outside.c.place_of_stderr -- :430
     let t6 : Ptr ← load Ptr t5
     let t7 : Ptr ← alloc 0
-    let t8 : Int32 ← outside.c.fprintf t6 (Ptr.to 8148 0) t7
+    let t8 : Int32 ← outside.c.fprintf t6 (Ptr.to 8442 0) t7
     let t9 : Ptr ← outside.cpp.place_of_cerr -- :431
     let t10 : Ptr ← node.operatorLessLess_4 t9 info'
     let t11 : Ptr ← std.operatorLessLess_2 t10 (Ptr.to 280 0)
@@ -673,7 +673,7 @@ def node.IsolateData.DeserializeProperties (outside : Outside) (through : Throug
     let t18 : Ptr ← outside.c.place_of_stderr
     let t19 : Ptr ← load Ptr t18
     let t20 : Ptr ← alloc 0
-    let t21 : Int32 ← outside.c.fprintf t19 (Ptr.to 8149 0) t20
+    let t21 : Int32 ← outside.c.fprintf t19 (Ptr.to 8443 0) t20
   let t22 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t23 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t23 field
@@ -693,7 +693,7 @@ def node.IsolateData.DeserializeProperties (outside : Outside) (through : Throug
     let t30 : Ptr ← outside.c.place_of_stderr
     let t31 : Ptr ← load Ptr t30
     let t32 : Ptr ← alloc 0
-    let t33 : Int32 ← outside.c.fprintf t31 (Ptr.to 8150 0) t32
+    let t33 : Int32 ← outside.c.fprintf t31 (Ptr.to 8444 0) t32
   let t34 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t35 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t35 field'
@@ -713,7 +713,7 @@ def node.IsolateData.DeserializeProperties (outside : Outside) (through : Throug
     let t42 : Ptr ← outside.c.place_of_stderr
     let t43 : Ptr ← load Ptr t42
     let t44 : Ptr ← alloc 0
-    let t45 : Int32 ← outside.c.fprintf t43 (Ptr.to 8151 0) t44
+    let t45 : Int32 ← outside.c.fprintf t43 (Ptr.to 8445 0) t44
   let t46 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t47 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t47 field'2
@@ -733,7 +733,7 @@ def node.IsolateData.DeserializeProperties (outside : Outside) (through : Throug
     let t54 : Ptr ← outside.c.place_of_stderr
     let t55 : Ptr ← load Ptr t54
     let t56 : Ptr ← alloc 0
-    let t57 : Int32 ← outside.c.fprintf t55 (Ptr.to 8152 0) t56
+    let t57 : Int32 ← outside.c.fprintf t55 (Ptr.to 8446 0) t56
   let t58 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t59 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t59 field'3
@@ -753,7 +753,7 @@ def node.IsolateData.DeserializeProperties (outside : Outside) (through : Throug
     let t66 : Ptr ← outside.c.place_of_stderr
     let t67 : Ptr ← load Ptr t66
     let t68 : Ptr ← alloc 0
-    let t69 : Int32 ← outside.c.fprintf t67 (Ptr.to 8153 0) t68
+    let t69 : Int32 ← outside.c.fprintf t67 (Ptr.to 8447 0) t68
   let t70 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t71 : Ptr ← alloc size_of_v8_Local_Private
   v8.Local_Private.Local_360 t71 field'4
@@ -772,11 +772,11 @@ def node.IsolateData.IsolateData_635.from_647 (outside : Outside) (through : Thr
   let t6 : Int32 ← add (cast Int32 t5) (1 : Int32)
   let mut non_cppgc_id : UInt16 := (cast UInt16 t6)
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :658
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 7313 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 7611 0)
   let it : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_6 -- :659
-  std.unordered_map.find_1393_4 it (Ptr.to 7314 0) cppgc_id
+  std.unordered_map.find_1393_4 it (Ptr.to 7612 0) cppgc_id
   let t7 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_6 -- :660
-  std.unordered_map.end__1224 t7 (Ptr.to 7314 0)
+  std.unordered_map.end__1224 t7 (Ptr.to 7612 0)
   let t8 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t7
   if t8 then
     let pair' : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_5 -- :661
@@ -786,7 +786,7 @@ def node.IsolateData.IsolateData_635.from_647 (outside : Outside) (through : Thr
     store (t10 +ₚ at_node_PerIsolateWrapperData_cppgc_id) t11
     store (t10 +ₚ at_node_PerIsolateWrapperData_non_cppgc_id) non_cppgc_id
     store t9 t10
-    std.unordered_map.emplace_5 pair' (Ptr.to 7314 0) cppgc_id t9
+    std.unordered_map.emplace_5 pair' (Ptr.to 7612 0) cppgc_id t9
     let t12 : Ptr ← std.hash_map_iterator___hash_iterator.operatorIs_928 it (pair' +ₚ at_std_pair___hash_map_iterator_bool_first_2) -- :663
   let t13 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :665
   let t14 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (t13 +ₚ at_std_pair_unsigned_short_unique_ptr_second)

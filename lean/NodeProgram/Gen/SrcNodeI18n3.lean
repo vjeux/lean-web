@@ -14,9 +14,9 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcNodeI18nHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
-import NodeProgram.Gen.SrcStringBytes4
 import NodeProgram.Gen.SrcNodeI18n
-import NodeProgram.Gen.SrcUtilHeader5
+import NodeProgram.Gen.SrcUtilHeader4
+import NodeProgram.Gen.SrcNodeI18n2
 import NodeProgram.Gen.SrcNodeErrorsHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -27,41 +27,6 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
-
-/-- `node::i18n::ConverterObject::Decode`, src/node_i18n.cc:419 :487 -/
-def i18n.ConverterObject.Decode.part_487 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (converter : Ptr) (result' : Ptr) (limit : UInt64) (cleanup : Ptr) (target : Ptr) : M (Option Unit) := do
-  let mut omit_initial_bom : Bool := false -- :487
-  if (decide (limit > (cast UInt64 (0 : Int32)))) then -- :488
-    let part_489 : Bool ← i18n.ConverterObject.Decode.part_489 outside through converter result' target omit_initial_bom -- :489
-    omit_initial_bom := part_489
-  let t85 : Ptr ← node.MaybeStackBuffer_char16_t_1024.out_415 result' -- :502
-  let mut output : Ptr := t85
-  let mut beginning : UInt64 := (cast UInt64 (0 : Int32)) -- :503
-  let t86 : UInt64 ← node.MaybeStackBuffer_char16_t_1024.length result' -- :504
-  let mut length : UInt64 := (t86 * (2 : UInt64))
-  if omit_initial_bom then -- :506
-    let t87 : UInt64 := (beginning + (cast UInt64 (2 : Int32))) -- :508
-    beginning := t87
-    let t88 : UInt64 := (length - (cast UInt64 (2 : Int32))) -- :509
-    length := t88
-  let t89 : Ptr ← forward output (toInt beginning) 1 -- :512
-  let mut value : Ptr := t89
-  let ret : Ptr ← alloc size_of_v8_Local_Value -- :518
-  v8.Local_Value.Local_371 ret
-  let t90 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :519
-  let t91 : Ptr ← node.Environment.isolate env
-  node.StringBytes.Encode_568 outside through t90 t91 value length node.UCS2
-  let t92 : Bool ← v8.MaybeLocal_Value.ToLocal t90 ret
-  if t92 then
-    let t93 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :521
-    v8.FunctionCallbackInfo_Value.GetReturnValue t93 args
-    let t94 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t94 ret
-    outside.v8.v8_ReturnValue_Set_2 t93 t94
-    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_36 outside cleanup -- :522
-    node.MaybeStackBuffer_char16_t_1024.end_MaybeStackBuffer result'
-    return some ()
-  return none
 
 /-- `node::i18n::ConverterObject::Decode`, src/node_i18n.cc:419 :477 -/
 def i18n.ConverterObject.Decode.from_477 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (converter : Ptr) (from_encoding : Ptr) (status : Ptr) (result' : Ptr) (flush : Ptr) (limit : UInt64) (cleanup : Ptr) (source : Ptr) (source_length : UInt64) (target : Ptr) : M Unit := do
@@ -81,7 +46,7 @@ def i18n.ConverterObject.Decode.from_477 (outside : Outside) (through : Through)
       return answer
   let t95 : Ptr ← node.Environment.isolate env -- :526
   let t96 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t96 (Ptr.to 15445 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t96 (Ptr.to 15677 0)
   let t97 : Ptr ← alloc 8
   let t98 : Ptr ← alloc size_of_node_Utf8Value
   let t99 : Ptr ← node.Environment.isolate env
@@ -105,13 +70,13 @@ def i18n.ConverterObject.Decode.from_441 (outside : Outside) (through : Through)
   let t32 : Ptr ← v8.Local_Value.operatorMinusMore t31
   let t33 : Bool ← outside.v8.v8_Value_IsString t32
   if (!t33) then
-    let t34 : Bool ← load Bool (Ptr.to 15444 0)
+    let t34 : Bool ← load Bool (Ptr.to 15676 0)
     if !t34 then
-      store ((Ptr.to 15442 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15443 0)
-      store ((Ptr.to 15442 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10384 0)
-      store ((Ptr.to 15442 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15440 0)
-      store (Ptr.to 15444 0) true
-    node.Assert outside through (Ptr.to 15442 0)
+      store ((Ptr.to 15674 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15675 0)
+      store ((Ptr.to 15674 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10676 0)
+      store ((Ptr.to 15674 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15672 0)
+      store (Ptr.to 15676 0) true
+    node.Assert outside through (Ptr.to 15674 0)
     stop (.check "line 441")
   let from_encoding : Ptr ← alloc size_of_v8_Local_String -- :442
   let t35 : Ptr ← alloc size_of_v8_Local_Value
@@ -171,13 +136,13 @@ def i18n.ConverterObject.Decode (outside : Outside) (through : Through) (args : 
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :422
   if (!(decide (t2 ≥ (4 : Int32)))) then
-    let t3 : Bool ← load Bool (Ptr.to 15439 0)
+    let t3 : Bool ← load Bool (Ptr.to 15671 0)
     if !t3 then
-      store ((Ptr.to 15437 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15438 0)
-      store ((Ptr.to 15437 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4758 0)
-      store ((Ptr.to 15437 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15440 0)
-      store (Ptr.to 15439 0) true
-    node.Assert outside through (Ptr.to 15437 0)
+      store ((Ptr.to 15669 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15670 0)
+      store ((Ptr.to 15669 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5056 0)
+      store ((Ptr.to 15669 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15672 0)
+      store (Ptr.to 15671 0) true
+    node.Assert outside through (Ptr.to 15669 0)
     stop (.check "line 422")
   let converter : Ptr ← alloc 8 -- :424
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :425
@@ -215,7 +180,7 @@ def i18n.ConverterObject.Decode (outside : Outside) (through : Through) (args : 
   if (!t22) then
     let t23 : Ptr ← node.Environment.isolate env -- :429
     let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 15441 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 15673 0)
     node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t23 t24
     return ()
   let input : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :435

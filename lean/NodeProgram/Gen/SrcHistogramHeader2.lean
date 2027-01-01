@@ -17,23 +17,23 @@ open Node.Cpp
 
 /-- `node::IterationHistogram::~IterationHistogram`, src/histogram.h:545 -/
 def node.IterationHistogram.end_IterationHistogram (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2695)
+  store this (Ptr.code 2733)
   node.HistogramImpl.end_HistogramImpl through (this +ₚ 104) -- :545
   node.HandleWrap.end_HandleWrap outside through this
 
 /-- `node::IntervalHistogram::~IntervalHistogram`, src/histogram.h:484 -/
 def node.IntervalHistogram.end_IntervalHistogram (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2696)
+  store this (Ptr.code 2734)
   node.HistogramImpl.end_HistogramImpl through (this +ₚ 104) -- :484
   node.HandleWrap.end_HandleWrap outside through this
 
 /-- `node::HandleHistogramMixin::Stop`, src/histogram.h:466 -/
-def node.HandleHistogramMixin_IntervalHistogram.Stop_ (outside : Outside) (args : Ptr) : M Unit := do
+def node.HandleHistogramMixin_IntervalHistogram.Stop_ (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_Local_Value -- :467
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.FunctionCallbackInfo_Value.This t2 args
   v8.Local_Value.Local_380_2 t1 t2
-  node.StopHandleHistogram_2 outside t1
+  node.StopHandleHistogram_2 outside through t1
 
 /-- `node::HandleHistogramMixin::Start`, src/histogram.h:462 -/
 def node.HandleHistogramMixin_IntervalHistogram.Start (outside : Outside) (through : Through) (args : Ptr) : M Unit := do

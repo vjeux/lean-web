@@ -66,13 +66,13 @@ def node.InternalCallbackScope.Close.from_235 (outside : Outside) (through : Thr
   node.Environment.tick_callback_function through tick_callback t75
   let t76 : Bool ← api_internal.IndirectHandleBase.IsEmpty tick_callback -- :248
   if (!(!t76)) then
-    let t77 : Bool ← load Bool (Ptr.to 405 0)
+    let t77 : Bool ← load Bool (Ptr.to 709 0)
     if !t77 then
-      store ((Ptr.to 402 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 403 0)
-      store ((Ptr.to 402 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 404 0)
-      store ((Ptr.to 402 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 397 0)
-      store (Ptr.to 405 0) true
-    node.Assert outside through (Ptr.to 402 0)
+      store ((Ptr.to 706 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 707 0)
+      store ((Ptr.to 706 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 708 0)
+      store ((Ptr.to 706 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 701 0)
+      store (Ptr.to 709 0) true
+    node.Assert outside through (Ptr.to 706 0)
     stop (.check "line 248")
   let t78 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :250
   let t79 : Ptr ← v8.Local_Function.operatorMinusMore tick_callback
@@ -197,13 +197,13 @@ def node.InternalCallbackScope.InternalCallbackScope_70.from_104 (outside : Outs
     let t23 : Ptr ← load Ptr isolate -- :111
     let t24 : Ptr ← node.Environment.GetCurrent_188 outside t23
     if (!(t24 == env')) then
-      let t25 : Bool ← load Bool (Ptr.to 421 0)
+      let t25 : Bool ← load Bool (Ptr.to 725 0)
       if !t25 then
-        store ((Ptr.to 418 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 419 0)
-        store ((Ptr.to 418 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 420 0)
-        store ((Ptr.to 418 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 417 0)
-        store (Ptr.to 421 0) true
-      node.Assert outside through (Ptr.to 418 0)
+        store ((Ptr.to 722 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 723 0)
+        store ((Ptr.to 722 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 724 0)
+        store ((Ptr.to 722 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 721 0)
+        store (Ptr.to 725 0) true
+      node.Assert outside through (Ptr.to 722 0)
       stop (.check "line 111")
   let t26 : Ptr ← load Ptr isolate -- :114
   outside.v8.v8_Isolate_SetIdle t26 false
@@ -271,13 +271,13 @@ def node.InternalCallbackScope.InternalCallbackScope_70 (outside : Outside) (thr
   v8.Global_Value.Global_354 (this +ₚ at_node_InternalCallbackScope_prior_context_frame)
   std.optional.optional_670 outside (this +ₚ at_node_InternalCallbackScope_allow_js)
   if (!(env' != Ptr.null)) then -- :80
-    let t1 : Bool ← load Bool (Ptr.to 416 0)
+    let t1 : Bool ← load Bool (Ptr.to 720 0)
     if !t1 then
-      store ((Ptr.to 414 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 415 0)
-      store ((Ptr.to 414 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 414 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 417 0)
-      store (Ptr.to 416 0) true
-    node.Assert outside through (Ptr.to 414 0)
+      store ((Ptr.to 718 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 719 0)
+      store ((Ptr.to 718 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 718 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 721 0)
+      store (Ptr.to 720 0) true
+    node.Assert outside through (Ptr.to 718 0)
     stop (.check "line 80")
   let object : Ptr ← alloc size_of_std_variant_2 -- :82
   std.variant.variant_1181 object
@@ -307,7 +307,7 @@ def node.InternalCallbackScope.InternalCallbackScope_70 (outside : Outside) (thr
   let isolate : Ptr ← alloc 8 -- :100
   let t15 : Ptr ← node.Environment.isolate env'
   store isolate t15
-  let t16 : Ptr ← (pure (Ptr.to 7315 0)) -- :101
+  let t16 : Ptr ← (pure (Ptr.to 7613 0)) -- :101
   let t17 : Int32 ← load Int32 t16
   if (decide (t17 > (0 : Int32))) then
     let t18 : Ptr ← std.optional.emplace_765 outside (this +ₚ at_node_InternalCallbackScope_allow_js) isolate
@@ -376,13 +376,13 @@ def node.InternalMakeCallback_2 (outside : Outside) (through : Through) (result 
   let mut argv' : Ptr := argv
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty recv -- :264
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 391 0)
+    let t2 : Bool ← load Bool (Ptr.to 695 0)
     if !t2 then
-      store ((Ptr.to 388 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 389 0)
-      store ((Ptr.to 388 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 390 0)
-      store ((Ptr.to 388 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 392 0)
-      store (Ptr.to 391 0) true
-    node.Assert outside through (Ptr.to 388 0)
+      store ((Ptr.to 692 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 693 0)
+      store ((Ptr.to 692 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 694 0)
+      store ((Ptr.to 692 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 696 0)
+      store (Ptr.to 695 0) true
+    node.Assert outside through (Ptr.to 692 0)
     stop (.check "line 264")
   let hook_cb : Ptr ← alloc size_of_v8_Local_Function -- :270
   node.Environment.async_hooks_callback_trampoline through hook_cb env'
@@ -475,13 +475,13 @@ def node.MakeSyncCallback (outside : Outside) (through : Through) (result : Ptr)
   let t5 : Ptr ← node.Environment.GetCurrent_195 outside t4
   let mut env : Ptr := t5
   if (!(env != Ptr.null)) then -- :424
-    let t6 : Bool ← load Bool (Ptr.to 378 0)
+    let t6 : Bool ← load Bool (Ptr.to 682 0)
     if !t6 then
-      store ((Ptr.to 375 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 376 0)
-      store ((Ptr.to 375 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 375 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 379 0)
-      store (Ptr.to 378 0) true
-    node.Assert outside through (Ptr.to 375 0)
+      store ((Ptr.to 679 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 680 0)
+      store ((Ptr.to 679 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 679 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 683 0)
+      store (Ptr.to 682 0) true
+    node.Assert outside through (Ptr.to 679 0)
     stop (.check "line 424")
   let t7 : Bool ← node.Environment.can_call_into_js env -- :425
   if (!t7) then
@@ -541,13 +541,13 @@ def node.InternalMakeCallback (outside : Outside) (through : Through) (result : 
   let t5 : Ptr ← node.Environment.GetCurrent_195 outside t4
   let mut env : Ptr := t5
   if (!(env != Ptr.null)) then -- :391
-    let t6 : Bool ← load Bool (Ptr.to 382 0)
+    let t6 : Bool ← load Bool (Ptr.to 686 0)
     if !t6 then
-      store ((Ptr.to 380 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 381 0)
-      store ((Ptr.to 380 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 380 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 383 0)
-      store (Ptr.to 382 0) true
-    node.Assert outside through (Ptr.to 380 0)
+      store ((Ptr.to 684 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 685 0)
+      store ((Ptr.to 684 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 684 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 687 0)
+      store (Ptr.to 686 0) true
+    node.Assert outside through (Ptr.to 684 0)
     stop (.check "line 391")
   let env_context : Ptr ← alloc size_of_v8_Local_Context -- :394
   node.Environment.context through env_context env
@@ -631,13 +631,13 @@ def node.MakeCallback_2 (outside : Outside) (through : Through) (result : Ptr) (
   let t5 : Ptr ← node.Environment.GetCurrent_195 outside t4
   let mut env : Ptr := t5
   if (!(env != Ptr.null)) then -- :346
-    let t6 : Bool ← load Bool (Ptr.to 386 0)
+    let t6 : Bool ← load Bool (Ptr.to 690 0)
     if !t6 then
-      store ((Ptr.to 384 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 385 0)
-      store ((Ptr.to 384 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 384 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 387 0)
-      store (Ptr.to 386 0) true
-    node.Assert outside through (Ptr.to 384 0)
+      store ((Ptr.to 688 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 689 0)
+      store ((Ptr.to 688 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 688 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 691 0)
+      store (Ptr.to 690 0) true
+    node.Assert outside through (Ptr.to 688 0)
     stop (.check "line 346")
   let t7 : Bool ← node.Environment.can_call_into_js env -- :347
   if (!t7) then

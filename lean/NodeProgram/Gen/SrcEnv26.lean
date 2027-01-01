@@ -398,7 +398,7 @@ def node.IsolateData.IsolateData_635 (outside : Outside) (through : Through) (th
   let mut node_allocator' : Ptr := node_allocator
   let mut snapshot_data' : Ptr := snapshot_data
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2674)
+  store this (Ptr.code 2712)
   store (this +ₚ at_node_IsolateData_max_young_gen_size) (cast UInt64 (1 : Int32))
   std.unordered_map.unordered_map_1100 (this +ₚ at_node_IsolateData_static_str_map)
   v8.Eternal_Private.Eternal_47 (this +ₚ at_node_IsolateData_arrow_message_private_symbol)
@@ -525,7 +525,7 @@ def node.IsolateData.CreateIsolateData (outside : Outside) (through : Through) (
   let t1 : Bool ← std.operatorIsIs_5 options Ptr.null -- :628
   if t1 then
     let t2 : Ptr ← alloc size_of_std_shared_ptr_PerIsolateOptions -- :629
-    let t3 : Ptr ← (pure (Ptr.to 15984 0))
+    let t3 : Ptr ← (pure (Ptr.to 16215 0))
     let t4 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t3
     let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t4 +ₚ at_node_PerProcessOptions_per_isolate)
     node.PerIsolateOptions.Clone through t2 t5

@@ -28,7 +28,7 @@ import NodeProgram.Gen.SrcCryptoCryptoKeys3
 import NodeProgram.Gen.SrcCryptoCryptoPkcs12Header
 import NodeProgram.Gen.SrcCryptoCryptoX5092
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader8
-import NodeProgram.Gen.SrcCryptoCryptoContext4
+import NodeProgram.Gen.SrcCryptoCryptoContext3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -138,7 +138,7 @@ def crypto.unnamed.ParsePKCS12.part_100 (outside : Outside) (through : Through) 
   let t11 : Bool ← node.Buffer.HasInstance outside t10
   if (!t11) then
     let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 5374 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 5672 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t12
     std.basic_string_char_char_traits_allocator.end_basic_string pass_storage
     ncrypto.BIOPointer.end_BIOPointer through bio
@@ -156,10 +156,10 @@ def crypto.unnamed.ParsePKCS12.part_100 (outside : Outside) (through : Through) 
     let t17 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 pass_storage
     let t18 : UInt64 ← outside.v8.v8_ArrayBufferView_CopyContents t16 t17 len
   let t19 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3518 pass_storage (0 : Int8) (cast UInt64 (0 : Int32)) -- :110
-  let t20 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+  let t20 : UInt64 ← load UInt64 (Ptr.to 5673 0)
   if (t19 != t20) then
     let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :111
-    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 5376 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 5674 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t21
     std.basic_string_char_char_traits_allocator.end_basic_string pass_storage
     ncrypto.BIOPointer.end_BIOPointer through bio
@@ -176,7 +176,7 @@ def crypto.unnamed.ParsePKCS12.part_120 (outside : Outside) (through : Through) 
   let t27 : Int32 := t26
   if t27 == (0 : Int32) then
     let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :122
-    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 5377 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 5675 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t28
     ncrypto.Result.end_Result_2 outside through parsed
     std.basic_string_char_char_traits_allocator.end_basic_string pass_storage
@@ -184,7 +184,7 @@ def crypto.unnamed.ParsePKCS12.part_120 (outside : Outside) (through : Through) 
     return some ()
   else if t27 == (1 : Int32) then
     let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :125
-    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 5378 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 5676 0)
     node.THROW_ERR_CRYPTO_UNSUPPORTED_OPERATION outside through env t29
     ncrypto.Result.end_Result_2 outside through parsed
     std.basic_string_char_char_traits_allocator.end_basic_string pass_storage
@@ -194,7 +194,7 @@ def crypto.unnamed.ParsePKCS12.part_120 (outside : Outside) (through : Through) 
     let t30 : Ptr ← alloc 4 -- :130
     store t30 (0 : Int32)
     let t31 : UInt64 ← std.optional_unsigned_long.value_or_857 (parsed +ₚ at_ncrypto_Result_openssl_error_3) t30
-    node.crypto.ThrowCryptoError outside through env t31 (Ptr.to 5379 0)
+    node.crypto.ThrowCryptoError outside through env t31 (Ptr.to 5677 0)
     ncrypto.Result.end_Result_2 outside through parsed
     std.basic_string_char_char_traits_allocator.end_basic_string pass_storage
     ncrypto.BIOPointer.end_BIOPointer through bio
@@ -369,13 +369,13 @@ def crypto.unnamed.ParsePKCS12 (outside : Outside) (through : Through) (args : P
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :87
   if (!(decide (t2 ≥ (2 : Int32)))) then
-    let t3 : Bool ← load Bool (Ptr.to 5371 0)
+    let t3 : Bool ← load Bool (Ptr.to 5669 0)
     if !t3 then
-      store ((Ptr.to 5368 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5369 0)
-      store ((Ptr.to 5368 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5370 0)
-      store ((Ptr.to 5368 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5372 0)
-      store (Ptr.to 5371 0) true
-    node.Assert outside through (Ptr.to 5368 0)
+      store ((Ptr.to 5666 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5667 0)
+      store ((Ptr.to 5666 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5668 0)
+      store ((Ptr.to 5666 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5670 0)
+      store (Ptr.to 5669 0) true
+    node.Assert outside through (Ptr.to 5666 0)
     stop (.check "line 87")
   let bio : Ptr ← alloc size_of_ncrypto_BIOPointer -- :89
   let t4 : Ptr ← alloc size_of_v8_Local_Value
@@ -384,7 +384,7 @@ def crypto.unnamed.ParsePKCS12 (outside : Outside) (through : Through) (args : P
   let t5 : Bool ← ncrypto.BIOPointer.operator_bool bio -- :90
   if (!t5) then
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :91
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5373 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5671 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t6
     ncrypto.BIOPointer.end_BIOPointer through bio
     return ()

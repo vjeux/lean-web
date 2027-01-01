@@ -19,7 +19,7 @@ open Node.Cpp
 /-- `node::RegisterConfigExternalReferences`, src/node_config.cc:105 -/
 def node.RegisterConfigExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 872) -- :106
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 911) -- :106
 
 /-- `_register_external_reference_config`, src/node_config.cc:112 -/
 def register_external_reference_config (registry : Ptr) : M Unit := do
@@ -34,7 +34,7 @@ def node.InitConfig.from_100 (outside : Outside) (through : Through) (target : P
   v8.Local_Context.Local_360 t69 context
   let t70 : Ptr ← alloc size_of_v8_Local_Name
   let t71 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t71 isolate (Ptr.to 6872 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t71 isolate (Ptr.to 7170 0)
   v8.Local_Name.Local_380 t70 t71
   let t72 : Ptr ← alloc size_of_v8_Local_Value
   let t73 : Ptr ← alloc size_of_v8_Local_Number
@@ -47,8 +47,8 @@ def node.InitConfig.from_100 (outside : Outside) (through : Through) (target : P
   let t75 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t75 target
   let t76 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t76 (Ptr.to 11168 0)
-  node.SetMethodNoSideEffect_2 outside t74 t75 t76 (Ptr.code 872)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t76 (Ptr.to 11460 0)
+  node.SetMethodNoSideEffect_2 outside t74 t75 t76 (Ptr.code 911)
   return ()
 
 /-- `node::InitConfig`, src/node_config.cc:42 :71 -/
@@ -59,7 +59,7 @@ def node.InitConfig.from_71 (outside : Outside) (through : Through) (target : Pt
   v8.Local_Context.Local_360 t34 context
   let t35 : Ptr ← alloc size_of_v8_Local_Name
   let t36 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t36 isolate (Ptr.to 11163 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t36 isolate (Ptr.to 11455 0)
   v8.Local_Name.Local_380 t35 t36
   let t37 : Ptr ← alloc size_of_v8_Local_Value
   let t38 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -73,7 +73,7 @@ def node.InitConfig.from_71 (outside : Outside) (through : Through) (target : Pt
   v8.Local_Context.Local_360 t41 context
   let t42 : Ptr ← alloc size_of_v8_Local_Name
   let t43 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t43 isolate (Ptr.to 11164 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t43 isolate (Ptr.to 11456 0)
   v8.Local_Name.Local_380 t42 t43
   let t44 : Ptr ← alloc size_of_v8_Local_Value
   let t45 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -87,7 +87,7 @@ def node.InitConfig.from_71 (outside : Outside) (through : Through) (target : Pt
   v8.Local_Context.Local_360 t48 context
   let t49 : Ptr ← alloc size_of_v8_Local_Name
   let t50 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t50 isolate (Ptr.to 11165 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t50 isolate (Ptr.to 11457 0)
   v8.Local_Name.Local_380 t49 t50
   let t51 : Ptr ← alloc size_of_v8_Local_Value
   let t52 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -101,7 +101,7 @@ def node.InitConfig.from_71 (outside : Outside) (through : Through) (target : Pt
   v8.Local_Context.Local_360 t55 context
   let t56 : Ptr ← alloc size_of_v8_Local_Name
   let t57 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t57 isolate (Ptr.to 11166 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t57 isolate (Ptr.to 11458 0)
   v8.Local_Name.Local_380 t56 t57
   let t58 : Ptr ← alloc size_of_v8_Local_Value
   let t59 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -115,7 +115,7 @@ def node.InitConfig.from_71 (outside : Outside) (through : Through) (target : Pt
   v8.Local_Context.Local_360 t62 context
   let t63 : Ptr ← alloc size_of_v8_Local_Name
   let t64 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_4 outside through t64 isolate (Ptr.to 11167 0)
+  node.FIXED_ONE_BYTE_STRING_4 outside through t64 isolate (Ptr.to 11459 0)
   v8.Local_Name.Local_380 t63 t64
   let t65 : Ptr ← alloc size_of_v8_Local_Value
   let t66 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -141,7 +141,7 @@ def node.InitConfig (outside : Outside) (through : Through) (target : Ptr) (unus
   v8.Local_Context.Local_360 t6 context
   let t7 : Ptr ← alloc size_of_v8_Local_Name
   let t8 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t8 isolate (Ptr.to 11159 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t8 isolate (Ptr.to 11451 0)
   v8.Local_Name.Local_380 t7 t8
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   let t10 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -155,7 +155,7 @@ def node.InitConfig (outside : Outside) (through : Through) (target : Ptr) (unus
   v8.Local_Context.Local_360 t13 context
   let t14 : Ptr ← alloc size_of_v8_Local_Name
   let t15 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t15 isolate (Ptr.to 11160 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t15 isolate (Ptr.to 11452 0)
   v8.Local_Name.Local_380 t14 t15
   let t16 : Ptr ← alloc size_of_v8_Local_Value
   let t17 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -169,7 +169,7 @@ def node.InitConfig (outside : Outside) (through : Through) (target : Ptr) (unus
   v8.Local_Context.Local_360 t20 context
   let t21 : Ptr ← alloc size_of_v8_Local_Name
   let t22 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t22 isolate (Ptr.to 11161 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t22 isolate (Ptr.to 11453 0)
   v8.Local_Name.Local_380 t21 t22
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   let t24 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -183,7 +183,7 @@ def node.InitConfig (outside : Outside) (through : Through) (target : Ptr) (unus
   v8.Local_Context.Local_360 t27 context
   let t28 : Ptr ← alloc size_of_v8_Local_Name
   let t29 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t29 isolate (Ptr.to 11162 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t29 isolate (Ptr.to 11454 0)
   v8.Local_Name.Local_380 t28 t29
   let t30 : Ptr ← alloc size_of_v8_Local_Value
   let t31 : Ptr ← alloc size_of_v8_Local_Boolean

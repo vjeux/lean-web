@@ -11,8 +11,8 @@ import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcNodeUrlPattern
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcNodeUrlPattern2
-import NodeProgram.Gen.SrcNodeUrlPattern4
 import NodeProgram.Gen.LibraryOptional9
+import NodeProgram.Gen.SrcNodeUrlPattern4
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader4
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -89,7 +89,7 @@ def url_pattern.URLPattern.Exec_618 (outside : Outside) (through : Through) (arg
   let t10 : Bool ← v8.MaybeLocal_Value.ToLocal t8 result'
   if (!t10) then
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :629
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 18505 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 18734 0)
     node.THROW_ERR_OPERATION_FAILED outside through env t11
     unnamed.URLPatternMatchArgs.end_URLPatternMatchArgs match_args -- :630
     return ()
@@ -103,14 +103,14 @@ def url_pattern.URLPattern.Exec_618 (outside : Outside) (through : Through) (arg
 /-- `node::url_pattern::URLPattern::MemoryInfo`, src/node_url_pattern.cc:170 -/
 def url_pattern.URLPattern.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline_2 outside through tracker' (this +ₚ at_url_pattern_URLPattern_url_pattern) (Ptr.to 18515 0) -- :171
-  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8073 0) (this +ₚ at_url_pattern_URLPattern_protocol) Ptr.null -- :174
-  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8129 0) (this +ₚ at_url_pattern_URLPattern_username) Ptr.null
-  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8057 0) (this +ₚ at_url_pattern_URLPattern_password) Ptr.null
-  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 1643 0) (this +ₚ at_url_pattern_URLPattern_hostname) Ptr.null
-  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 1620 0) (this +ₚ at_url_pattern_URLPattern_port) Ptr.null
-  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8059 0) (this +ₚ at_url_pattern_URLPattern_pathname) Ptr.null
-  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8090 0) (this +ₚ at_url_pattern_URLPattern_search) Ptr.null
-  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 7972 0) (this +ₚ at_url_pattern_URLPattern_hash) Ptr.null
+  node.MemoryTracker.TraitTrackInline_2 outside through tracker' (this +ₚ at_url_pattern_URLPattern_url_pattern) (Ptr.to 18744 0) -- :171
+  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8368 0) (this +ₚ at_url_pattern_URLPattern_protocol) Ptr.null -- :174
+  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8423 0) (this +ₚ at_url_pattern_URLPattern_username) Ptr.null
+  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8353 0) (this +ₚ at_url_pattern_URLPattern_password) Ptr.null
+  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 1947 0) (this +ₚ at_url_pattern_URLPattern_hostname) Ptr.null
+  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 1924 0) (this +ₚ at_url_pattern_URLPattern_port) Ptr.null
+  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8355 0) (this +ₚ at_url_pattern_URLPattern_pathname) Ptr.null
+  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8385 0) (this +ₚ at_url_pattern_URLPattern_search) Ptr.null
+  node.MemoryTracker.TrackField_244_10 outside through tracker' (Ptr.to 8269 0) (this +ₚ at_url_pattern_URLPattern_hash) Ptr.null
 
 end NodeProgram.Gen

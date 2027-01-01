@@ -65,13 +65,13 @@ def node.MaybeStackBuffer_Value_16.AllocateSufficientStorage (outside : Outside)
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_16.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 426 0)
+    let t2 : Bool ← load Bool (Ptr.to 730 0)
     if !t2 then
-      store ((Ptr.to 423 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 424 0)
-      store ((Ptr.to 423 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 425 0)
-      store ((Ptr.to 423 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 427 0)
-      store (Ptr.to 426 0) true
-    node.Assert outside through (Ptr.to 423 0)
+      store ((Ptr.to 727 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 727 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 727 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 731 0)
+      store (Ptr.to 730 0) true
+    node.Assert outside through (Ptr.to 727 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_16.capacity this
@@ -124,13 +124,13 @@ def node.MaybeStackBuffer_Value_8.AllocateSufficientStorage (outside : Outside) 
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_8.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 2206 0)
+    let t2 : Bool ← load Bool (Ptr.to 2506 0)
     if !t2 then
-      store ((Ptr.to 2205 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 424 0)
-      store ((Ptr.to 2205 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 425 0)
-      store ((Ptr.to 2205 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2207 0)
-      store (Ptr.to 2206 0) true
-    node.Assert outside through (Ptr.to 2205 0)
+      store ((Ptr.to 2505 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 2505 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 2505 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2507 0)
+      store (Ptr.to 2506 0) true
+    node.Assert outside through (Ptr.to 2505 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_8.capacity this
@@ -183,13 +183,13 @@ def node.MaybeStackBuffer_Value_128.AllocateSufficientStorage (outside : Outside
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_128.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 4372 0)
+    let t2 : Bool ← load Bool (Ptr.to 4670 0)
     if !t2 then
-      store ((Ptr.to 4371 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 424 0)
-      store ((Ptr.to 4371 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 425 0)
-      store ((Ptr.to 4371 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4373 0)
-      store (Ptr.to 4372 0) true
-    node.Assert outside through (Ptr.to 4371 0)
+      store ((Ptr.to 4669 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 4669 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 4669 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4671 0)
+      store (Ptr.to 4670 0) true
+    node.Assert outside through (Ptr.to 4669 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_128.capacity this
@@ -301,13 +301,13 @@ def node.MaybeStackBuffer_Value_64.AllocateSufficientStorage (outside : Outside)
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_64.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 12236 0)
+    let t2 : Bool ← load Bool (Ptr.to 12469 0)
     if !t2 then
-      store ((Ptr.to 12235 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 424 0)
-      store ((Ptr.to 12235 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 425 0)
-      store ((Ptr.to 12235 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12237 0)
-      store (Ptr.to 12236 0) true
-    node.Assert outside through (Ptr.to 12235 0)
+      store ((Ptr.to 12468 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 12468 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 12468 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12470 0)
+      store (Ptr.to 12469 0) true
+    node.Assert outside through (Ptr.to 12468 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_64.capacity this
@@ -360,13 +360,13 @@ def node.MaybeStackBuffer_Value_256.AllocateSufficientStorage (outside : Outside
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_256.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 12342 0)
+    let t2 : Bool ← load Bool (Ptr.to 12575 0)
     if !t2 then
-      store ((Ptr.to 12341 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 424 0)
-      store ((Ptr.to 12341 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 425 0)
-      store ((Ptr.to 12341 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12343 0)
-      store (Ptr.to 12342 0) true
-    node.Assert outside through (Ptr.to 12341 0)
+      store ((Ptr.to 12574 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 12574 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 12574 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12576 0)
+      store (Ptr.to 12575 0) true
+    node.Assert outside through (Ptr.to 12574 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_256.capacity this
@@ -445,13 +445,13 @@ def node.MaybeStackBuffer_Value_32.AllocateSufficientStorage (outside : Outside)
   store at_storage storage
   let t1 : Bool ← node.MaybeStackBuffer_Value_32.IsInvalidated this -- :556
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 15232 0)
+    let t2 : Bool ← load Bool (Ptr.to 15465 0)
     if !t2 then
-      store ((Ptr.to 15231 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 424 0)
-      store ((Ptr.to 15231 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 425 0)
-      store ((Ptr.to 15231 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15233 0)
-      store (Ptr.to 15232 0) true
-    node.Assert outside through (Ptr.to 15231 0)
+      store ((Ptr.to 15464 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 728 0)
+      store ((Ptr.to 15464 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 15464 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15466 0)
+      store (Ptr.to 15465 0) true
+    node.Assert outside through (Ptr.to 15464 0)
     stop (.check "line 556")
   let t3 : UInt64 ← load UInt64 at_storage -- :557
   let t4 : UInt64 ← node.MaybeStackBuffer_Value_32.capacity this

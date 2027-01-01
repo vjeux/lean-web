@@ -55,13 +55,13 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_351 (outside : Out
       break
     let arg : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :356
     options_parser.ArgsInfo.pop_first arg args
-    let t17 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 11192 0) -- :358
+    let t17 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 11484 0) -- :358
     if t17 then
       if ((cast Int32 required_env_settings') == (cast Int32 node.kAllowedInEnvvar)) then -- :359
         let t18 : Ptr ← load Ptr at_errors -- :360
         let t19 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
         let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-        std.basic_string_char_char_traits_allocator.basic_string_1082 t20 (Ptr.to 11192 0)
+        std.basic_string_char_char_traits_allocator.basic_string_1082 t20 (Ptr.to 11484 0)
         node.options_parser.NotAllowedInEnvErr t19 t20
         std.vector_string_allocator.push_back_454 t18 t19
         std.basic_string_char_char_traits_allocator.end_basic_string t19
@@ -81,19 +81,19 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_351 (outside : Out
       let t28 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3518 arg (61 : Int8) (cast UInt64 (0 : Int32))
       t27 := t28
     else
-      let t29 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      let t29 : UInt64 ← load UInt64 (Ptr.to 5673 0)
       t27 := t29
     let t30 : UInt64 := t27
     let mut equals_index : UInt64 := t30
     let name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :369
-    let t31 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+    let t31 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (equals_index == t31) then
       std.basic_string_char_char_traits_allocator.basic_string_1022 name arg
     else
       std.basic_string_char_char_traits_allocator.substr name arg (cast UInt64 (0 : Int32)) equals_index
     let original_name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :375
     std.basic_string_char_char_traits_allocator.basic_string_1022 original_name name
-    let t32 : UInt64 ← load UInt64 (Ptr.to 5375 0) -- :376
+    let t32 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :376
     if (equals_index != t32) then
       let t33 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1381 original_name (61 : Int8) -- :377
     let missing_argument : Ptr ← alloc size_of_node_options_parser_OptionsParser_Parse -- :379
@@ -103,7 +103,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_351 (outside : Out
     let loop_384 : UInt64 ← options_parser.OptionsParser_PerProcessOptions.Parse.loop_384 name i -- :384
     i := loop_384
     let mut is_negation : Bool := false -- :390
-    let t41 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 name (Ptr.to 11193 0) (cast UInt64 (0 : Int32)) -- :391
+    let t41 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 name (Ptr.to 11485 0) (cast UInt64 (0 : Int32)) -- :391
     if (t41 == (cast UInt64 (0 : Int32))) then
       let t42 : Ptr ← std.basic_string_char_char_traits_allocator.erase_3279 name (cast UInt64 (2 : Int32)) (cast UInt64 (3 : Int32)) -- :392
       let t43 : Bool := true -- :393
@@ -135,7 +135,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_351 (outside : Out
     let implied_name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :438
     std.basic_string_char_char_traits_allocator.basic_string_1022 implied_name name
     if is_negation then -- :439
-      let t99 : Ptr ← std.basic_string_char_char_traits_allocator.insert_3117 implied_name (cast UInt64 (2 : Int32)) (Ptr.to 16597 0) -- :441
+      let t99 : Ptr ← std.basic_string_char_char_traits_allocator.insert_3117 implied_name (cast UInt64 (2 : Int32)) (Ptr.to 16828 0) -- :441
     let unnamed' : Ptr ← alloc size_of_std_pair_31 -- :443
     std.unordered_multimap.equal_range_2178 unnamed' (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_implications) implied_name
     let t100 : Ptr ← std.get_17 unnamed'
@@ -150,12 +150,12 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_351 (outside : Out
     let t106 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_12
     std.hash_map_const_iterator___hash_const_iterator.hash_map_const_iterator_979 t106 l
     ranges.subrange.subrange_95 t104 t105 t106
-    std.ranges.operatorOr t103 t104 (Ptr.to 16599 0)
+    std.ranges.operatorOr t103 t104 (Ptr.to 16830 0)
     let t107 : Ptr ← alloc size_of_node_options_parser_OptionsParser_Parse
     store t107 at_v8_args
     store (t107 +ₚ 8) at_options
     let t108 : Ptr ← alloc size_of_std_identity
-    ranges.for_each.operatorCall_63 through t102 (Ptr.to 16598 0) t103 t107 t108
+    ranges.for_each.operatorCall_63 through t102 (Ptr.to 16829 0) t103 t107 t108
     std.basic_string_char_char_traits_allocator.end_basic_string implied_name
     let t109 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8 -- :455
     std.unordered_map.end__1226 t109 (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_options)
@@ -203,12 +203,12 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_351 (outside : Out
       t126 := ((cast Int32 t125) != (cast Int32 node.options_parser.kV8Option))
     let t127 : Bool := t126
     if t127 then
-      let t128 : Bool ← std_char_char_traits_allocator.operatorIsIs name (Ptr.to 16118 0) -- :472
+      let t128 : Bool ← std_char_char_traits_allocator.operatorIsIs name (Ptr.to 16349 0) -- :472
       let mut optional_value : Bool := t128
-      let t129 : UInt64 ← load UInt64 (Ptr.to 5375 0) -- :473
+      let t129 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :473
       if (equals_index != t129) then
         let t130 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :474
-        let t131 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+        let t131 : UInt64 ← load UInt64 (Ptr.to 5673 0)
         std.basic_string_char_char_traits_allocator.substr t130 arg (equals_index + (cast UInt64 (1 : Int32))) t131
         let t132 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 value t130
         std.basic_string_char_char_traits_allocator.end_basic_string t130
@@ -276,7 +276,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_351 (outside : Out
             let t157 : Bool := t156
             if t157 then
               let t158 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :492
-              let t159 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+              let t159 : UInt64 ← load UInt64 (Ptr.to 5673 0)
               std.basic_string_char_char_traits_allocator.substr t158 value (cast UInt64 (1 : Int32)) t159
               let t160 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 value t158
               std.basic_string_char_char_traits_allocator.end_basic_string t158
@@ -374,13 +374,13 @@ def options_parser.OptionsParser_DebugOptions.Implies (outside : Outside) (throu
   std.unordered_map.end__1224 t2 (this +ₚ at_options_parser_OptionsParser_DebugOptions_options)
   let t3 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t2
   if (!(!t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 16650 0)
+    let t4 : Bool ← load Bool (Ptr.to 16881 0)
     if !t4 then
-      store ((Ptr.to 16649 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16615 0)
-      store ((Ptr.to 16649 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16607 0)
-      store ((Ptr.to 16649 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16651 0)
-      store (Ptr.to 16650 0) true
-    node.Assert outside through (Ptr.to 16649 0)
+      store ((Ptr.to 16880 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16846 0)
+      store ((Ptr.to 16880 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16838 0)
+      store ((Ptr.to 16880 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16882 0)
+      store (Ptr.to 16881 0) true
+    node.Assert outside through (Ptr.to 16880 0)
     stop (.check "line 187")
   let t5 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :188
   let t6 : UInt32 ← load UInt32 ((t5 +ₚ at_std_pair_string_OptionInfo_second_4) +ₚ at_OptionsParser_OptionInfo_type)
@@ -391,13 +391,13 @@ def options_parser.OptionsParser_DebugOptions.Implies (outside : Outside) (throu
     t9 := ((cast Int32 t8) == (cast Int32 node.options_parser.kV8Option))
   let t10 : Bool := t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 16653 0)
+    let t11 : Bool ← load Bool (Ptr.to 16884 0)
     if !t11 then
-      store ((Ptr.to 16652 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16619 0)
-      store ((Ptr.to 16652 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16620 0)
-      store ((Ptr.to 16652 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16651 0)
-      store (Ptr.to 16653 0) true
-    node.Assert outside through (Ptr.to 16652 0)
+      store ((Ptr.to 16883 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16850 0)
+      store ((Ptr.to 16883 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16851 0)
+      store ((Ptr.to 16883 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16882 0)
+      store (Ptr.to 16884 0) true
+    node.Assert outside through (Ptr.to 16883 0)
     stop (.check "line 188")
   let t12 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_28 -- :189
   let t13 : Ptr ← alloc size_of_node_options_parser_OptionsParser_Implication
@@ -423,7 +423,7 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_497 (outside : Out
       break -- :500
     if on || t162 == (3 : Int32) then
       on := true
-      let t165 : Bool ← std_char_char_traits_allocator.operatorIsIs name (Ptr.to 16028 0) -- :503
+      let t165 : Bool ← std_char_char_traits_allocator.operatorIsIs name (Ptr.to 16259 0) -- :503
       if t165 then
         let t166 : Ptr ← load Ptr at_v8_args -- :504
         std.vector_string_allocator.push_back_452 t166 arg
@@ -468,7 +468,7 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_497 (outside : Out
       if t187 then
         let t188 : Ptr ← load Ptr at_errors -- :519
         let t189 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-        std.basic_string_char_char_traits_allocator.operatorPlus_2 t189 (Ptr.to 16600 0) name
+        std.basic_string_char_char_traits_allocator.operatorPlus_2 t189 (Ptr.to 16831 0) name
         std.vector_string_allocator.push_back_454 t188 t189
         std.basic_string_char_char_traits_allocator.end_basic_string t189
         break -- :520
@@ -522,13 +522,13 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_497 (outside : Out
       break -- :540
     if on || !(t162 == (2 : Int32) || t162 == (3 : Int32) || t162 == (4 : Int32) || t162 == (5 : Int32) || t162 == (7 : Int32) || t162 == (6 : Int32) || t162 == (0 : Int32) || t162 == (1 : Int32)) then
       on := true
-      let t209 : Bool ← load Bool (Ptr.to 16626 0) -- :542
+      let t209 : Bool ← load Bool (Ptr.to 16857 0) -- :542
       if !t209 then
-        store ((Ptr.to 16625 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16602 0)
-        store ((Ptr.to 16625 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-        store ((Ptr.to 16625 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16627 0)
-        store (Ptr.to 16626 0) true
-      node.Assert outside through (Ptr.to 16625 0)
+        store ((Ptr.to 16856 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16833 0)
+        store ((Ptr.to 16856 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+        store ((Ptr.to 16856 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16858 0)
+        store (Ptr.to 16857 0) true
+      node.Assert outside through (Ptr.to 16856 0)
       stop (.check "line 542")
     break
   return on
@@ -571,13 +571,13 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_351 (outside : Out
       break
     let arg : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :356
     options_parser.ArgsInfo.pop_first arg args
-    let t17 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 11192 0) -- :358
+    let t17 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 11484 0) -- :358
     if t17 then
       if ((cast Int32 required_env_settings') == (cast Int32 node.kAllowedInEnvvar)) then -- :359
         let t18 : Ptr ← load Ptr at_errors -- :360
         let t19 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
         let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-        std.basic_string_char_char_traits_allocator.basic_string_1082 t20 (Ptr.to 11192 0)
+        std.basic_string_char_char_traits_allocator.basic_string_1082 t20 (Ptr.to 11484 0)
         node.options_parser.NotAllowedInEnvErr t19 t20
         std.vector_string_allocator.push_back_454 t18 t19
         std.basic_string_char_char_traits_allocator.end_basic_string t19
@@ -597,19 +597,19 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_351 (outside : Out
       let t28 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3518 arg (61 : Int8) (cast UInt64 (0 : Int32))
       t27 := t28
     else
-      let t29 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      let t29 : UInt64 ← load UInt64 (Ptr.to 5673 0)
       t27 := t29
     let t30 : UInt64 := t27
     let mut equals_index : UInt64 := t30
     let name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :369
-    let t31 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+    let t31 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (equals_index == t31) then
       std.basic_string_char_char_traits_allocator.basic_string_1022 name arg
     else
       std.basic_string_char_char_traits_allocator.substr name arg (cast UInt64 (0 : Int32)) equals_index
     let original_name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :375
     std.basic_string_char_char_traits_allocator.basic_string_1022 original_name name
-    let t32 : UInt64 ← load UInt64 (Ptr.to 5375 0) -- :376
+    let t32 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :376
     if (equals_index != t32) then
       let t33 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1381 original_name (61 : Int8) -- :377
     let missing_argument : Ptr ← alloc size_of_node_options_parser_OptionsParser_Parse -- :379
@@ -619,7 +619,7 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_351 (outside : Out
     let loop_384 : UInt64 ← options_parser.OptionsParser_PerIsolateOptions.Parse.loop_384 name i -- :384
     i := loop_384
     let mut is_negation : Bool := false -- :390
-    let t41 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 name (Ptr.to 11193 0) (cast UInt64 (0 : Int32)) -- :391
+    let t41 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 name (Ptr.to 11485 0) (cast UInt64 (0 : Int32)) -- :391
     if (t41 == (cast UInt64 (0 : Int32))) then
       let t42 : Ptr ← std.basic_string_char_char_traits_allocator.erase_3279 name (cast UInt64 (2 : Int32)) (cast UInt64 (3 : Int32)) -- :392
       let t43 : Bool := true -- :393
@@ -651,7 +651,7 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_351 (outside : Out
     let implied_name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :438
     std.basic_string_char_char_traits_allocator.basic_string_1022 implied_name name
     if is_negation then -- :439
-      let t99 : Ptr ← std.basic_string_char_char_traits_allocator.insert_3117 implied_name (cast UInt64 (2 : Int32)) (Ptr.to 16597 0) -- :441
+      let t99 : Ptr ← std.basic_string_char_char_traits_allocator.insert_3117 implied_name (cast UInt64 (2 : Int32)) (Ptr.to 16828 0) -- :441
     let unnamed' : Ptr ← alloc size_of_std_pair_32 -- :443
     std.unordered_multimap.equal_range_2178 unnamed' (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_implications) implied_name
     let t100 : Ptr ← std.get_17 unnamed'
@@ -666,12 +666,12 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_351 (outside : Out
     let t106 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_14
     std.hash_map_const_iterator___hash_const_iterator.hash_map_const_iterator_979 t106 l
     ranges.subrange.subrange_95 t104 t105 t106
-    std.ranges.operatorOr t103 t104 (Ptr.to 16599 0)
+    std.ranges.operatorOr t103 t104 (Ptr.to 16830 0)
     let t107 : Ptr ← alloc size_of_node_options_parser_OptionsParser_Parse
     store t107 at_v8_args
     store (t107 +ₚ 8) at_options
     let t108 : Ptr ← alloc size_of_std_identity
-    ranges.for_each.operatorCall_63_2 through t102 (Ptr.to 16598 0) t103 t107 t108
+    ranges.for_each.operatorCall_63_2 through t102 (Ptr.to 16829 0) t103 t107 t108
     std.basic_string_char_char_traits_allocator.end_basic_string implied_name
     let t109 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_13 -- :455
     std.unordered_map.end__1226 t109 (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_options)
@@ -719,12 +719,12 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_351 (outside : Out
       t126 := ((cast Int32 t125) != (cast Int32 node.options_parser.kV8Option))
     let t127 : Bool := t126
     if t127 then
-      let t128 : Bool ← std_char_char_traits_allocator.operatorIsIs name (Ptr.to 16118 0) -- :472
+      let t128 : Bool ← std_char_char_traits_allocator.operatorIsIs name (Ptr.to 16349 0) -- :472
       let mut optional_value : Bool := t128
-      let t129 : UInt64 ← load UInt64 (Ptr.to 5375 0) -- :473
+      let t129 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :473
       if (equals_index != t129) then
         let t130 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :474
-        let t131 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+        let t131 : UInt64 ← load UInt64 (Ptr.to 5673 0)
         std.basic_string_char_char_traits_allocator.substr t130 arg (equals_index + (cast UInt64 (1 : Int32))) t131
         let t132 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 value t130
         std.basic_string_char_char_traits_allocator.end_basic_string t130
@@ -792,7 +792,7 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_351 (outside : Out
             let t157 : Bool := t156
             if t157 then
               let t158 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :492
-              let t159 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+              let t159 : UInt64 ← load UInt64 (Ptr.to 5673 0)
               std.basic_string_char_char_traits_allocator.substr t158 value (cast UInt64 (1 : Int32)) t159
               let t160 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 value t158
               std.basic_string_char_char_traits_allocator.end_basic_string t158

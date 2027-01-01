@@ -42,26 +42,26 @@ open Node.Cpp
 def modules.BindingData.GetNearestParentPackageJSON (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :501
   if (!(decide (t1 ≥ (1 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 15893 0)
+    let t2 : Bool ← load Bool (Ptr.to 16124 0)
     if !t2 then
-      store ((Ptr.to 15891 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15892 0)
-      store ((Ptr.to 15891 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3325 0)
-      store ((Ptr.to 15891 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15894 0)
-      store (Ptr.to 15893 0) true
-    node.Assert outside through (Ptr.to 15891 0)
+      store ((Ptr.to 16122 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16123 0)
+      store ((Ptr.to 16122 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
+      store ((Ptr.to 16122 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16125 0)
+      store (Ptr.to 16124 0) true
+    node.Assert outside through (Ptr.to 16122 0)
     stop (.check "line 501")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :502
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 15897 0)
+    let t6 : Bool ← load Bool (Ptr.to 16128 0)
     if !t6 then
-      store ((Ptr.to 15895 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15896 0)
-      store ((Ptr.to 15895 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 15895 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15894 0)
-      store (Ptr.to 15897 0) true
-    node.Assert outside through (Ptr.to 15895 0)
+      store ((Ptr.to 16126 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16127 0)
+      store ((Ptr.to 16126 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 16126 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16125 0)
+      store (Ptr.to 16128 0) true
+    node.Assert outside through (Ptr.to 16126 0)
     stop (.check "line 502")
   let t7 : Ptr ← node.Realm.GetCurrent_28 outside args -- :504
   let mut realm : Ptr := t7
@@ -89,7 +89,7 @@ def modules.BindingData.ParsePackageJSONBinding.from_351 (outside : Outside) (th
   std.basic_string_char_char_traits_allocator.basic_string_1006 (package_config +ₚ at_BindingData_PackageConfig_file_path)
   std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_name)
   std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_main)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (package_config +ₚ at_BindingData_PackageConfig_type) (Ptr.to 9537 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (package_config +ₚ at_BindingData_PackageConfig_type) (Ptr.to 9830 0)
   std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_exports)
   std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_imports)
   std.optional_string.optional_670 (package_config +ₚ at_BindingData_PackageConfig_scripts)
@@ -155,13 +155,13 @@ def modules.BindingData.ParsePackageJSONBinding.from_338 (outside : Outside) (th
 def modules.BindingData.ParsePackageJSONBinding (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :329
   if (!(decide (t1 ≥ (2 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 15902 0)
+    let t2 : Bool ← load Bool (Ptr.to 16133 0)
     if !t2 then
-      store ((Ptr.to 15900 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15901 0)
-      store ((Ptr.to 15900 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5370 0)
-      store ((Ptr.to 15900 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15903 0)
-      store (Ptr.to 15902 0) true
-    node.Assert outside through (Ptr.to 15900 0)
+      store ((Ptr.to 16131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16132 0)
+      store ((Ptr.to 16131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5668 0)
+      store ((Ptr.to 16131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16134 0)
+      store (Ptr.to 16133 0) true
+    node.Assert outside through (Ptr.to 16131 0)
     stop (.check "line 329")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :330
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
@@ -176,26 +176,26 @@ def modules.BindingData.ParsePackageJSONBinding (outside : Outside) (through : T
     t9 := t8
   let t10 : Bool := t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 15907 0)
+    let t11 : Bool ← load Bool (Ptr.to 16138 0)
     if !t11 then
-      store ((Ptr.to 15904 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15905 0)
-      store ((Ptr.to 15904 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15906 0)
-      store ((Ptr.to 15904 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15903 0)
-      store (Ptr.to 15907 0) true
-    node.Assert outside through (Ptr.to 15904 0)
+      store ((Ptr.to 16135 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16136 0)
+      store ((Ptr.to 16135 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16137 0)
+      store ((Ptr.to 16135 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16134 0)
+      store (Ptr.to 16138 0) true
+    node.Assert outside through (Ptr.to 16135 0)
     stop (.check "line 330")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :331
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 15910 0)
+    let t15 : Bool ← load Bool (Ptr.to 16141 0)
     if !t15 then
-      store ((Ptr.to 15908 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15909 0)
-      store ((Ptr.to 15908 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 15908 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15903 0)
-      store (Ptr.to 15910 0) true
-    node.Assert outside through (Ptr.to 15908 0)
+      store ((Ptr.to 16139 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16140 0)
+      store ((Ptr.to 16139 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
+      store ((Ptr.to 16139 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16134 0)
+      store (Ptr.to 16141 0) true
+    node.Assert outside through (Ptr.to 16139 0)
     stop (.check "line 331")
   let t16 : Ptr ← node.Realm.GetCurrent_28 outside args -- :333
   let mut realm : Ptr := t16
@@ -262,26 +262,26 @@ def modules.BindingData.ReadPackageJSON.from_310 (outside : Outside) (through : 
 def modules.BindingData.ReadPackageJSON (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :289
   if (!(decide (t1 ≥ (1 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 15920 0)
+    let t2 : Bool ← load Bool (Ptr.to 16151 0)
     if !t2 then
-      store ((Ptr.to 15918 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15919 0)
-      store ((Ptr.to 15918 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3325 0)
-      store ((Ptr.to 15918 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15921 0)
-      store (Ptr.to 15920 0) true
-    node.Assert outside through (Ptr.to 15918 0)
+      store ((Ptr.to 16149 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16150 0)
+      store ((Ptr.to 16149 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
+      store ((Ptr.to 16149 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16152 0)
+      store (Ptr.to 16151 0) true
+    node.Assert outside through (Ptr.to 16149 0)
     stop (.check "line 289")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :290
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 15924 0)
+    let t6 : Bool ← load Bool (Ptr.to 16155 0)
     if !t6 then
-      store ((Ptr.to 15922 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15923 0)
-      store ((Ptr.to 15922 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 15922 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15921 0)
-      store (Ptr.to 15924 0) true
-    node.Assert outside through (Ptr.to 15922 0)
+      store ((Ptr.to 16153 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16154 0)
+      store ((Ptr.to 16153 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 16153 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16152 0)
+      store (Ptr.to 16155 0) true
+    node.Assert outside through (Ptr.to 16153 0)
     stop (.check "line 290")
   let t7 : Ptr ← node.Realm.GetCurrent_28 outside args -- :292
   let mut realm : Ptr := t7
@@ -390,7 +390,7 @@ def modules.BindingData.GetPackageScopeConfig.loop_579 (outside : Outside) (thro
     std.basic_string_char_char_traits_allocator.basic_string_1174 last_pathname t56
     let t58 : Ptr ← alloc size_of_tl_expected_url_aggregator_errors -- :614
     let t59 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t59 (Ptr.to 15969 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t59 (Ptr.to 16200 0)
     let t60 : Ptr ← outside.ada.tl_expected_value package_json_url
     outside.ada.ada_parse t58 t59 t60
     let t61 : Ptr ← tl.expected_url_aggregator_errors.operatorIs_3655 outside package_json_url t58
@@ -399,7 +399,7 @@ def modules.BindingData.GetPackageScopeConfig.loop_579 (outside : Outside) (thro
     if (!t62) then
       let t63 : Ptr ← node.Realm.env realm -- :616
       let t64 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t64 (Ptr.to 15969 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t64 (Ptr.to 16200 0)
       let t65 : Ptr ← alloc size_of_std_optional_string
       std.optional_string.optional_690_6 t65 last_href
       node.url.ThrowInvalidURL outside through t63 t64 t65
@@ -435,7 +435,7 @@ def modules.BindingData.GetPackageScopeConfig.loop_579 (outside : Outside) (thro
 /-- `node::modules::BindingData::GetPackageScopeConfig`, src/node_modules.cc:555 :574 -/
 def modules.BindingData.GetPackageScopeConfig.from_574 (outside : Outside) (through : Through) (args : Ptr) (realm : Ptr) (resolved : Ptr) (package_json_url_base : Ptr) (package_json_url : Ptr) : M Unit := do
   let node_modules_package_path : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :574
-  std.basic_string_view_char_char_traits.basic_string_view_351 node_modules_package_path (Ptr.to 15968 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 node_modules_package_path (Ptr.to 16199 0)
   let error_context : Ptr ← alloc size_of_node_modules_BindingData_ErrorContext -- :575
   zero 73 error_context
   BindingData.ErrorContext.ErrorContext_42 error_context
@@ -454,26 +454,26 @@ def modules.BindingData.GetPackageScopeConfig.from_574 (outside : Outside) (thro
 def modules.BindingData.GetPackageScopeConfig (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :557
   if (!(decide (t1 ≥ (1 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 15962 0)
+    let t2 : Bool ← load Bool (Ptr.to 16193 0)
     if !t2 then
-      store ((Ptr.to 15960 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15961 0)
-      store ((Ptr.to 15960 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3325 0)
-      store ((Ptr.to 15960 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15963 0)
-      store (Ptr.to 15962 0) true
-    node.Assert outside through (Ptr.to 15960 0)
+      store ((Ptr.to 16191 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16192 0)
+      store ((Ptr.to 16191 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
+      store ((Ptr.to 16191 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16194 0)
+      store (Ptr.to 16193 0) true
+    node.Assert outside through (Ptr.to 16191 0)
     stop (.check "line 557")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :558
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 15966 0)
+    let t6 : Bool ← load Bool (Ptr.to 16197 0)
     if !t6 then
-      store ((Ptr.to 15964 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15965 0)
-      store ((Ptr.to 15964 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 15964 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15963 0)
-      store (Ptr.to 15966 0) true
-    node.Assert outside through (Ptr.to 15964 0)
+      store ((Ptr.to 16195 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16196 0)
+      store ((Ptr.to 16195 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 16195 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16194 0)
+      store (Ptr.to 16197 0) true
+    node.Assert outside through (Ptr.to 16195 0)
     stop (.check "line 558")
   let t7 : Ptr ← node.Realm.GetCurrent_28 outside args -- :560
   let mut realm : Ptr := t7
@@ -502,14 +502,14 @@ def modules.BindingData.GetPackageScopeConfig (outside : Outside) (through : Thr
     return ()
   let package_json_url : Ptr ← alloc size_of_tl_expected_url_aggregator_errors -- :567
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 15967 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 16198 0)
   let t17 : Ptr ← outside.ada.tl_expected_value package_json_url_base
   outside.ada.ada_parse package_json_url t16 t17
   let t18 : Bool ← outside.ada.tl_expected_operator_bool package_json_url -- :569
   if (!t18) then
     let t19 : Ptr ← node.Realm.env realm -- :570
     let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 15967 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 16198 0)
     let t21 : Ptr ← alloc size_of_std_optional_string
     let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     node.MaybeStackBuffer_char_1024.ToString t22 resolved
@@ -610,7 +610,7 @@ def modules.BindingData.GetPackageScopeConfig_2.loop_579 (outside : Outside) (th
     std.basic_string_char_char_traits_allocator.basic_string_1174 last_pathname t52
     let t54 : Ptr ← alloc size_of_tl_expected_url_aggregator_errors -- :614
     let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 15969 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 16200 0)
     let t56 : Ptr ← outside.ada.tl_expected_value package_json_url
     outside.ada.ada_parse t54 t55 t56
     let t57 : Ptr ← tl.expected_url_aggregator_errors.operatorIs_3655 outside package_json_url t54
@@ -619,7 +619,7 @@ def modules.BindingData.GetPackageScopeConfig_2.loop_579 (outside : Outside) (th
     if (!t58) then
       let t59 : Ptr ← node.Realm.env realm -- :616
       let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 15969 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 16200 0)
       let t61 : Ptr ← alloc size_of_std_optional_string
       std.optional_string.optional_690_6 t61 last_href
       node.url.ThrowInvalidURL outside through t59 t60 t61
@@ -655,7 +655,7 @@ def modules.BindingData.GetPackageScopeConfig_2.loop_579 (outside : Outside) (th
 /-- `node::modules::BindingData::GetPackageScopeConfig`, src/node_modules.cc:555 :574 -/
 def modules.BindingData.GetPackageScopeConfig_2.from_574 (outside : Outside) (through : Through) (args : Ptr) (realm : Ptr) (resolved : Ptr) (package_json_url_base : Ptr) (package_json_url : Ptr) : M Unit := do
   let node_modules_package_path : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :574
-  std.basic_string_view_char_char_traits.basic_string_view_351 node_modules_package_path (Ptr.to 15968 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 node_modules_package_path (Ptr.to 16199 0)
   let error_context : Ptr ← alloc size_of_node_modules_BindingData_ErrorContext -- :575
   zero 73 error_context
   BindingData.ErrorContext.ErrorContext_42 error_context
@@ -671,26 +671,26 @@ def modules.BindingData.GetPackageScopeConfig_2.from_574 (outside : Outside) (th
 def modules.BindingData.GetPackageScopeConfig_2 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :557
   if (!(decide (t1 ≥ (1 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 15971 0)
+    let t2 : Bool ← load Bool (Ptr.to 16202 0)
     if !t2 then
-      store ((Ptr.to 15970 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15961 0)
-      store ((Ptr.to 15970 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3325 0)
-      store ((Ptr.to 15970 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15972 0)
-      store (Ptr.to 15971 0) true
-    node.Assert outside through (Ptr.to 15970 0)
+      store ((Ptr.to 16201 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16192 0)
+      store ((Ptr.to 16201 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
+      store ((Ptr.to 16201 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16203 0)
+      store (Ptr.to 16202 0) true
+    node.Assert outside through (Ptr.to 16201 0)
     stop (.check "line 557")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :558
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 15974 0)
+    let t6 : Bool ← load Bool (Ptr.to 16205 0)
     if !t6 then
-      store ((Ptr.to 15973 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15965 0)
-      store ((Ptr.to 15973 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 15973 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15972 0)
-      store (Ptr.to 15974 0) true
-    node.Assert outside through (Ptr.to 15973 0)
+      store ((Ptr.to 16204 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16196 0)
+      store ((Ptr.to 16204 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 16204 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16203 0)
+      store (Ptr.to 16205 0) true
+    node.Assert outside through (Ptr.to 16204 0)
     stop (.check "line 558")
   let t7 : Ptr ← node.Realm.GetCurrent_28 outside args -- :560
   let mut realm : Ptr := t7
@@ -719,14 +719,14 @@ def modules.BindingData.GetPackageScopeConfig_2 (outside : Outside) (through : T
     return ()
   let package_json_url : Ptr ← alloc size_of_tl_expected_url_aggregator_errors -- :567
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 15967 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 16198 0)
   let t17 : Ptr ← outside.ada.tl_expected_value package_json_url_base
   outside.ada.ada_parse package_json_url t16 t17
   let t18 : Bool ← outside.ada.tl_expected_operator_bool package_json_url -- :569
   if (!t18) then
     let t19 : Ptr ← node.Realm.env realm -- :570
     let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 15967 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 16198 0)
     let t21 : Ptr ← alloc size_of_std_optional_string
     let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     node.MaybeStackBuffer_char_1024.ToString t22 resolved

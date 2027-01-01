@@ -12,7 +12,7 @@ open Node.Cpp
 
 /-- `node::crypto::AESCipherTraits::JobName`, src/crypto/crypto_aes.h:79 -/
 def crypto.AESCipherTraits.JobName : M Ptr := do
-  return (Ptr.to 2743 0)
+  return (Ptr.to 3043 0)
 
 /-- `node::crypto::AESCipherConfig::SelfSize`, src/crypto/crypto_aes.h:75 -/
 def crypto.AESCipherConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -20,6 +20,6 @@ def crypto.AESCipherConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::AESCipherConfig::MemoryInfoName`, src/crypto/crypto_aes.h:74 -/
 def crypto.AESCipherConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2702 0) -- :74
+  return (Ptr.to 3002 0) -- :74
 
 end NodeProgram.Gen

@@ -13,7 +13,7 @@ open Node.Cpp
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 0) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 5) pointer' -- :312
 
 /-- `ncrypto::EnginePointer::setFinishOnExit`, deps/ncrypto/ncrypto.h:2188 -/
 def ncrypto.EnginePointer.setFinishOnExit (this : Ptr) : M Unit := do
@@ -44,7 +44,7 @@ def ncrypto.DataPointer.operator_bool (this : Ptr) : M Bool := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_27 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 52) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 57) pointer' -- :312
 
 /-- `ncrypto::EVPKeyCtxPointer::get`, deps/ncrypto/ncrypto.h:1193 -/
 def ncrypto.EVPKeyCtxPointer.get (this : Ptr) : M Ptr := do
@@ -74,12 +74,12 @@ def ncrypto.KeyAlgorithm.name (this : Ptr) : M Ptr := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_35 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 60) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 65) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_33 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 58) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 63) pointer' -- :312
 
 /-- `ncrypto::DataPointer::size`, deps/ncrypto/ncrypto.h:868 -/
 def ncrypto.DataPointer.size (this : Ptr) : M UInt64 := do
@@ -94,7 +94,7 @@ def ncrypto.X509Name.operator_const_X509_name_st_Star (this : Ptr) : M Ptr := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_22 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 47) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 52) pointer' -- :312
 
 /-- `ncrypto::DataPointer::operator Buffer`, deps/ncrypto/ncrypto.h:883 -/
 def ncrypto.DataPointer.operator_Buffer_2 (result : Ptr) (this : Ptr) : M Unit := do
@@ -132,12 +132,12 @@ def ncrypto.EVPMacCtxPointer.get (this : Ptr) : M Ptr := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_20 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 45) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 50) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_21 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 46) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 51) pointer' -- :312
 
 /-- `ncrypto::EVPMacCtxPointer::operator bool`, deps/ncrypto/ncrypto.h:2117 -/
 def ncrypto.EVPMacCtxPointer.operator_bool (this : Ptr) : M Bool := do
@@ -173,7 +173,7 @@ def ncrypto.EVPMacPointer.operatorIsIs (this : Ptr) (unnamed' : Ptr) : M Bool :=
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_23 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 48) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 53) pointer' -- :312
 
 /-- `ncrypto::ECDSASigPointer::operator bool`, deps/ncrypto/ncrypto.h:1797 -/
 def ncrypto.ECDSASigPointer.operator_bool (this : Ptr) : M Bool := do
@@ -203,7 +203,7 @@ def ncrypto.BignumPointer.operator_bool (this : Ptr) : M Bool := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_32 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 57) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 62) pointer' -- :312
 
 /-- `ncrypto::BignumPointer::get`, deps/ncrypto/ncrypto.h:991 -/
 def ncrypto.BignumPointer.get (this : Ptr) : M Ptr := do
@@ -213,12 +213,12 @@ def ncrypto.BignumPointer.get (this : Ptr) : M Ptr := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_31 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 56) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 61) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_30 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 55) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 60) pointer' -- :312
 
 /-- `ncrypto::ECPointPointer::operator bool`, deps/ncrypto/ncrypto.h:1851 -/
 def ncrypto.ECPointPointer.operator_bool (this : Ptr) : M Bool := do
@@ -245,17 +245,17 @@ def EVPKeyPointer.AsymmetricKeyEncodingConfig.AsymmetricKeyEncodingConfig_1295 (
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_34 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 59) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 64) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_29 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 54) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 59) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_11 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 36) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 41) pointer' -- :312
 
 /-- `ncrypto::ECPointPointer::get`, deps/ncrypto/ncrypto.h:1852 -/
 def ncrypto.ECPointPointer.get (this : Ptr) : M Ptr := do
@@ -287,7 +287,7 @@ def ncrypto.Cipher.get (this : Ptr) : M Ptr := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_2 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 27) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 32) pointer' -- :312
 
 /-- `ncrypto::DataPointer::get`, deps/ncrypto/ncrypto.h:864 -/
 def ncrypto.DataPointer.get (this : Ptr) : M Ptr := do
@@ -314,27 +314,27 @@ def ncrypto.Buffer_void.Buffer_359 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_15 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 40) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 45) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_12 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 37) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 42) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_10 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 35) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 40) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_9 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 34) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 39) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_18 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 43) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 48) pointer' -- :312
 
 /-- `ncrypto::Buffer::Buffer`, deps/ncrypto/ncrypto.h:359 -/
 def ncrypto.Buffer_unsigned_char.Buffer_359 (this : Ptr) : M Unit := do
@@ -349,7 +349,7 @@ def ncrypto.CipherCtxPointer.get (this : Ptr) : M Ptr := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_28 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 53) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 58) pointer' -- :312
 
 /-- `ncrypto::CipherCtxPointer::operator bool`, deps/ncrypto/ncrypto.h:1065 -/
 def ncrypto.CipherCtxPointer.operator_bool (this : Ptr) : M Bool := do
@@ -359,7 +359,7 @@ def ncrypto.CipherCtxPointer.operator_bool (this : Ptr) : M Bool := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_26 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 51) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 56) pointer' -- :312
 
 /-- `ncrypto::SSLCtxPointer::operator bool`, deps/ncrypto/ncrypto.h:1556 -/
 def ncrypto.SSLCtxPointer.operator_bool (this : Ptr) : M Bool := do
@@ -374,7 +374,7 @@ def ncrypto.SSLCtxPointer.get (this : Ptr) : M Ptr := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_25 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 50) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 55) pointer' -- :312
 
 /-- `ncrypto::SSLPointer::operator bool`, deps/ncrypto/ncrypto.h:1589 -/
 def ncrypto.SSLPointer.operator_bool (this : Ptr) : M Bool := do
@@ -403,7 +403,7 @@ def ncrypto.X509View.X509View_1686 (this : Ptr) (cert : Ptr) : M Unit := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_24 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 49) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 54) pointer' -- :312
 
 /-- `ncrypto::X509Pointer::operator bool`, deps/ncrypto/ncrypto.h:1770 -/
 def ncrypto.X509Pointer.operator_bool (this : Ptr) : M Bool := do
@@ -423,17 +423,17 @@ def ncrypto.X509View.operator_x509_st_Star (this : Ptr) : M Ptr := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_13 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 38) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 43) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_14 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 39) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 44) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_36 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 61) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 66) pointer' -- :312
 
 /-- `ncrypto::Result::operator bool`, deps/ncrypto/ncrypto.h:304 -/
 def ncrypto.Result.operator_bool (this : Ptr) : M Bool := do
@@ -448,12 +448,12 @@ def ncrypto.X509Pointer.get (this : Ptr) : M Ptr := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_4 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 29) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 34) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_3 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 28) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 33) pointer' -- :312
 
 /-- `ncrypto::DataPointer::operator Buffer`, deps/ncrypto/ncrypto.h:883 -/
 def ncrypto.DataPointer.operator_Buffer (result : Ptr) (this : Ptr) : M Unit := do
@@ -472,7 +472,7 @@ def EVPKeyPointer.RawJwkData.RawJwkData_1388 (this : Ptr) : M Unit := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_5 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 30) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 35) pointer' -- :312
 
 /-- `ncrypto::DHPointer::operator bool`, deps/ncrypto/ncrypto.h:1462 -/
 def ncrypto.DHPointer.operator_bool (this : Ptr) : M Bool := do
@@ -492,12 +492,12 @@ def ncrypto.DHPointer.operator_bool (this : Ptr) : M Bool := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_6 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 31) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 36) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_19 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 44) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 49) pointer' -- :312
 
 /-- `ncrypto::KDF::operator bool`, deps/ncrypto/ncrypto.h:2266 -/
 def ncrypto.KDF.operator_bool (this : Ptr) : M Bool := do
@@ -507,12 +507,12 @@ def ncrypto.KDF.operator_bool (this : Ptr) : M Bool := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_7 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 32) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 37) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_8 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 33) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 38) pointer' -- :312
 
 /-- `ncrypto::X509View::get`, deps/ncrypto/ncrypto.h:1691 -/
 def ncrypto.X509View.get (this : Ptr) : M Ptr := do
@@ -533,7 +533,7 @@ def ncrypto.Rsa.operator_bool (this : Ptr) : M Bool := do
 def ncrypto.StackOfXASN1Deleter.operatorCall (outside : Outside) (this : Ptr) (p : Ptr) : M Unit := do
   let mut p' : Ptr := p
   let t1 : Ptr ← outside.openssl.ossl_check_ASN1_OBJECT_sk_type p' -- :352
-  let t2 : Ptr ← outside.openssl.ossl_check_ASN1_OBJECT_freefunc_type (Ptr.code 26)
+  let t2 : Ptr ← outside.openssl.ossl_check_ASN1_OBJECT_freefunc_type (Ptr.code 31)
   outside.openssl.OPENSSL_sk_pop_free t1 t2
 
 /-- `ncrypto::EVPKeyPointer::operator==`, deps/ncrypto/ncrypto.h:1355 -/
@@ -567,17 +567,17 @@ def ncrypto.kX509NameFlagsMultiline : M Int32 := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_16 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 41) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 46) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_17 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 42) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 47) pointer' -- :312
 
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_38 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 246) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 285) pointer' -- :312
 
 /-- `ncrypto::Buffer::operator=`, deps/ncrypto/ncrypto.h:359 -/
 def ncrypto.Buffer_unsigned_char.operatorIs_359 (this : Ptr) (unnamed' : Ptr) : M Ptr := do
@@ -664,7 +664,7 @@ def ncrypto.Buffer_char.Buffer_359_2 (this : Ptr) (unnamed' : Ptr) : M Unit := d
 def ncrypto.StackOfX509Deleter.operatorCall (outside : Outside) (this : Ptr) (p : Ptr) : M Unit := do
   let mut p' : Ptr := p
   let t1 : Ptr ← outside.openssl.ossl_check_X509_sk_type p' -- :1540
-  let t2 : Ptr ← outside.openssl.ossl_check_X509_freefunc_type (Ptr.code 49)
+  let t2 : Ptr ← outside.openssl.ossl_check_X509_freefunc_type (Ptr.code 54)
   outside.openssl.OPENSSL_sk_pop_free t1 t2
 
 /-- `ncrypto::X509Name::operator bool`, deps/ncrypto/ncrypto.h:1636 -/
@@ -675,7 +675,7 @@ def ncrypto.X509Name.operator_bool (this : Ptr) : M Bool := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_37 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 199) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 238) pointer' -- :312
 
 /-- `ncrypto::X509Pointer::operator==`, deps/ncrypto/ncrypto.h:1769 -/
 def ncrypto.X509Pointer.operatorIsIs (this : Ptr) (unnamed' : Ptr) : M Bool := do
@@ -742,7 +742,7 @@ def ncrypto.ECGroupPointer.operator_bool (this : Ptr) : M Bool := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_39 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 347) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 386) pointer' -- :312
 
 /-- `ncrypto::EVPKeyCtxPointer::kDefaultRsaExponent`, deps/ncrypto/ncrypto.h:1228 -/
 def ncrypto.EVPKeyCtxPointer.kDefaultRsaExponent : M Int32 := do
@@ -782,7 +782,7 @@ def ncrypto.SSLCtxPointer.setStatusCallback (outside : Outside) (this : Ptr) (ca
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_40 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 450) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 489) pointer' -- :312
 
 /-- `ncrypto::Buffer::Buffer`, deps/ncrypto/ncrypto.h:359 -/
 def ncrypto.Buffer_unsigned_char.Buffer_359_3 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -799,6 +799,6 @@ def ncrypto.Buffer_unsigned_char.Buffer_359_4 (this : Ptr) : M Unit := do
 /-- `ncrypto::FunctionDeleter::operator()`, deps/ncrypto/ncrypto.h:312 -/
 def ncrypto.FunctionDeleter.operatorCall_41 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 25) pointer' -- :312
+  through.byPointer_Ptr_Unit (Ptr.code 30) pointer' -- :312
 
 end NodeProgram.Gen

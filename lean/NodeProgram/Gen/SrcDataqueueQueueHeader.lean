@@ -14,27 +14,27 @@ open Node.Cpp
 /-- `node::DataQueue::Entry::Entry`, src/dataqueue/queue.h:160 -/
 def DataQueue.Entry.Entry_160 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2659)
+  store this (Ptr.code 2697)
 
 /-- `node::DataQueue::~DataQueue`, src/dataqueue/queue.h:127 -/
 def node.DataQueue.end_DataQueue (this : Ptr) : M Unit := do
-  store this (Ptr.code 2658)
+  store this (Ptr.code 2696)
   node.MemoryRetainer.end_MemoryRetainer this -- :127
 
 /-- `node::DataQueue::DataQueue`, src/dataqueue/queue.h:127 -/
 def node.DataQueue.DataQueue_127 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2658)
+  store this (Ptr.code 2696)
 
 /-- `node::DataQueue::Entry::~Entry`, src/dataqueue/queue.h:160 -/
 def DataQueue.Entry.end_Entry (this : Ptr) : M Unit := do
-  store this (Ptr.code 2659)
+  store this (Ptr.code 2697)
   node.MemoryRetainer.end_MemoryRetainer this -- :160
 
 /-- `node::DataQueue::Reader::~Reader`, src/dataqueue/queue.h:138 -/
 def DataQueue.Reader.end_Reader (this : Ptr) : M Unit := do
-  store this (Ptr.code 2660)
-  store (this +ₚ 8) (Ptr.code 2661)
+  store this (Ptr.code 2698)
+  store (this +ₚ 8) (Ptr.code 2699)
   bob.Source_Vec.end_Source (this +ₚ 8) -- :138
   node.MemoryRetainer.end_MemoryRetainer this
 
@@ -42,8 +42,8 @@ def DataQueue.Reader.end_Reader (this : Ptr) : M Unit := do
 def DataQueue.Reader.Reader_138 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
   bob.Source_Vec.Source_68 (this +ₚ 8)
-  store this (Ptr.code 2660)
-  store (this +ₚ 8) (Ptr.code 2661)
+  store this (Ptr.code 2698)
+  store (this +ₚ 8) (Ptr.code 2699)
 
 /-- `node::DataQueue::BackpressureListener::BeforePull`, src/dataqueue/queue.h:154 -/
 def DataQueue.BackpressureListener.BeforePull (this : Ptr) : M Unit := do

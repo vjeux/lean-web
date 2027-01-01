@@ -12,14 +12,10 @@ open Node.Cpp
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_2 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_crypto_KeyObjectData_Data) (make := fun p => discard (std.construct_at_57 outside through p a0)) (ends := Ptr.code 335) (enables := none) result
-
-/-- `std::make_shared`, __memory/shared_ptr.h:740 -/
-def std.make_shared_23 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : Ptr) (a5 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_fs_unnamed_ReadDirRecursiveRequest) (make := fun p => discard (std.construct_at_187 outside through p a0 a1 a2 a3 a4 a5)) (ends := Ptr.code 1055) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_crypto_KeyObjectData_Data) (make := fun p => discard (std.construct_at_57 outside through p a0)) (ends := Ptr.code 374) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_46 (outside : Outside) (through : Through) (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_SocketAddressBlockList) (make := fun p => discard (std.construct_at_307 outside through p)) (ends := Ptr.code 1715) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_SocketAddressBlockList) (make := fun p => discard (std.construct_at_307 outside through p)) (ends := Ptr.code 1754) (enables := none) result
 
 end NodeProgram.Gen

@@ -3,6 +3,7 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.SrcEnv
 import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcEnvInlHeader
@@ -11,18 +12,21 @@ import NodeProgram.Gen.DepsV8IncludeV8ProfilerHeader
 import NodeProgram.Gen.LibraryAlgorithmMaxHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader3
 import NodeProgram.Gen.SrcEnv2
+import NodeProgram.Gen.DepsUvIncludeUvUnixHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.SrcEnv3
+import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 import NodeProgram.Gen.SrcDebugUtilsInlHeader9
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
+import NodeProgram.Gen.DepsUvSrcUnixLinux4
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcNodeProfiling2
 import NodeProgram.Gen.SrcHeapUtils2
-import NodeProgram.Gen.SrcEnv7
 import NodeProgram.Gen.SrcDebugUtilsInlHeader16
+import NodeProgram.Gen.SrcNodeFileUtils2
 import NodeProgram.Gen.SrcDiagnosticfilenameInlHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -34,6 +38,58 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+/-- `node::Environment::HeapProfileNearHeapLimitCallback`, src/env.cc:2531 :2578 -/
+def node.Environment.HeapProfileNearHeapLimitCallback.from_2578 (outside : Outside) (through : Through) (env : Ptr) (new_limit : UInt64) (reset_in_callback : Ptr) (restore_initial_limit : Ptr) (uninstall_callback : Ptr) (dir : Ptr) (name : Ptr) (filename : Ptr) (profile : Ptr) : M UInt64 := do
+  let buffer : Ptr ← alloc size_of_uv_buf_t -- :2578
+  let t22 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 profile
+  let t23 : UInt64 ← std.basic_string_char_char_traits_allocator.size profile
+  uv_buf_init buffer t22 (cast UInt32 t23)
+  let t24 : Ptr ← std.basic_string_char_char_traits_allocator.c_str filename -- :2579
+  let t25 : Ptr ← alloc size_of_uv_buf_t
+  uv_buf_t.uv_buf_t_117 t25 buffer
+  let t26 : Int32 ← node.WriteFileSync_2 outside through t24 t25
+  let mut err : Int32 := t26
+  if (err != (0 : Int32)) then -- :2580
+    let t27 : Ptr ← outside.c.place_of_stderr -- :2581
+    let t28 : Ptr ← load Ptr t27
+    let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 7631 0)
+    let t30 : Ptr ← alloc 8
+    let t31 : Ptr ← uv_strerror through err
+    store t30 t31
+    node.FPrintF outside through t28 t29 filename t30
+    Environment.HeapProfileNearHeapLimitCallback.operatorCall outside uninstall_callback -- :2585
+    let t32 : UInt64 := new_limit -- :2586
+    std.basic_string_char_char_traits_allocator.end_basic_string profile
+    std.basic_string_char_char_traits_allocator.end_basic_string filename
+    node.DiagnosticFilename.end_DiagnosticFilename name
+    std.basic_string_char_char_traits_allocator.end_basic_string dir
+    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_17 outside restore_initial_limit
+    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_18 reset_in_callback
+    return t32
+  let t33 : UInt32 ← load UInt32 (env +ₚ at_node_Environment_heap_limit_profile_taken) -- :2589
+  let t34 : UInt32 := (t33 + (cast UInt32 (1 : Int32)))
+  store (env +ₚ at_node_Environment_heap_limit_profile_taken) t34
+  let t35 : Ptr ← outside.c.place_of_stderr -- :2590
+  let t36 : Ptr ← load Ptr t35
+  let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 7632 0)
+  node.FPrintF_30 outside through t36 t37 filename
+  node.Debug_26 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7633 0) (env +ₚ at_node_Environment_heap_limit_profile_taken) (env +ₚ at_node_Environment_heap_profile_near_heap_limit) -- :2592
+  let t38 : UInt32 ← load UInt32 (env +ₚ at_node_Environment_heap_limit_profile_taken) -- :2598
+  let t39 : UInt32 ← load UInt32 (env +ₚ at_node_Environment_heap_profile_near_heap_limit)
+  if (t38 == t39) then
+    node.Debug_28 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7634 0) -- :2599
+    Environment.HeapProfileNearHeapLimitCallback.operatorCall outside uninstall_callback -- :2602
+  let t40 : UInt64 := new_limit -- :2606
+  std.basic_string_char_char_traits_allocator.end_basic_string profile
+  std.basic_string_char_char_traits_allocator.end_basic_string filename
+  node.DiagnosticFilename.end_DiagnosticFilename name
+  std.basic_string_char_char_traits_allocator.end_basic_string dir
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_17 outside restore_initial_limit
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_18 reset_in_callback
+  return t40
+
 /-- `node::Environment::HeapProfileNearHeapLimitCallback`, src/env.cc:2531 -/
 def node.Environment.HeapProfileNearHeapLimitCallback (outside : Outside) (through : Through) (data' : Ptr) (current_heap_limit : UInt64) (initial_heap_limit : UInt64) : M UInt64 := do
   let mut data'2 : Ptr := data'
@@ -44,7 +100,7 @@ def node.Environment.HeapProfileNearHeapLimitCallback (outside : Outside) (throu
   store t1 current_heap_limit'
   let t2 : Ptr ← alloc 8
   store t2 initial_heap_limit'
-  node.Debug_31 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7328 0) (env +ₚ at_node_Environment_is_in_heap_profile_near_heap_limit_callback) t1 t2
+  node.Debug_31 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7626 0) (env +ₚ at_node_Environment_is_in_heap_profile_near_heap_limit_callback) t1 t2
   let t3 : Ptr ← node.Environment.isolate_data env -- :2544
   let t4 : UInt64 ← load UInt64 (t3 +ₚ at_node_IsolateData_max_young_gen_size)
   let mut max_young_gen_size : UInt64 := t4
@@ -77,7 +133,7 @@ def node.Environment.HeapProfileNearHeapLimitCallback (outside : Outside) (throu
     let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 dir t12
     std.basic_string_char_char_traits_allocator.end_basic_string t12
   let name : Ptr ← alloc size_of_node_DiagnosticFilename -- :2564
-  node.DiagnosticFilename.DiagnosticFilename_11 outside name env (Ptr.to 7329 0) (Ptr.to 7330 0)
+  node.DiagnosticFilename.DiagnosticFilename_11 outside name env (Ptr.to 7627 0) (Ptr.to 7628 0)
   let filename : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2565
   let t14 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t15 : Int8 ← node.kPathSeparator_2
@@ -88,13 +144,13 @@ def node.Environment.HeapProfileNearHeapLimitCallback (outside : Outside) (throu
   let t17 : Ptr ← alloc 8 -- :2567
   let t18 : Ptr ← node.DiagnosticFilename.operatorStar name
   store t17 t18
-  node.Debug_29 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7331 0) t17
+  node.Debug_29 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7629 0) t17
   let profile : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2569
   std.basic_string_char_char_traits_allocator.basic_string_1006 profile
   let t19 : Ptr ← node.Environment.isolate env -- :2570
   let t20 : Bool ← node.SerializeHeapProfile outside through t19 profile
   if (!t20) then
-    node.Debug_28 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7332 0) -- :2571
+    node.Debug_28 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7630 0) -- :2571
     Environment.HeapProfileNearHeapLimitCallback.operatorCall outside uninstall_callback -- :2574
     let t21 : UInt64 := new_limit -- :2575
     std.basic_string_char_char_traits_allocator.end_basic_string profile
@@ -112,7 +168,7 @@ def node.Environment.HeapSnapshotNearHeapLimitCallback.from_2461 (outside : Outs
   let t28 : UInt64 ← load UInt64 estimated_overhead -- :2461
   let t29 : UInt64 ← load UInt64 available
   if (decide (t28 > t29)) then
-    node.Debug_28 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7343 0) -- :2462
+    node.Debug_28 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7641 0) -- :2462
     node.Environment.RemoveHeapSnapshotNearHeapLimitCallback outside env (cast UInt64 (0 : Int32)) -- :2465
     return new_limit -- :2468
   let dir : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2471
@@ -128,7 +184,7 @@ def node.Environment.HeapSnapshotNearHeapLimitCallback.from_2461 (outside : Outs
     let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 dir t33
     std.basic_string_char_char_traits_allocator.end_basic_string t33
   let name : Ptr ← alloc size_of_node_DiagnosticFilename -- :2475
-  node.DiagnosticFilename.DiagnosticFilename_11 outside name env (Ptr.to 7329 0) (Ptr.to 7344 0)
+  node.DiagnosticFilename.DiagnosticFilename_11 outside name env (Ptr.to 7627 0) (Ptr.to 7642 0)
   let filename : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2476
   let t35 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t36 : Int8 ← node.kPathSeparator_2
@@ -150,7 +206,7 @@ def node.Environment.HeapSnapshotNearHeapLimitCallback.from_2461 (outside : Outs
     node.Environment.RemoveHeapSnapshotNearHeapLimitCallback outside env (cast UInt64 (0 : Int32)) -- :2484
     let t44 : Ptr ← alloc size_of_node_Environment_HeapSnapshotNearHeapLimitCallback -- :2486
     std.basic_string_char_char_traits_allocator.basic_string_1042 t44 filename
-    node.Environment.SetImmediate_36 outside through env t44 node.CallbackFlags.kRefed
+    node.Environment.SetImmediate_36 through env t44 node.CallbackFlags.kRefed
     Environment.HeapSnapshotNearHeapLimitCallback.lambda t44
     let t45 : UInt64 := new_limit -- :2491
     std.basic_string_char_char_traits_allocator.end_basic_string filename
@@ -162,7 +218,7 @@ def node.Environment.HeapSnapshotNearHeapLimitCallback.from_2461 (outside : Outs
   let t47 : Ptr ← alloc 8 -- :2497
   let t48 : Ptr ← node.DiagnosticFilename.operatorStar name
   store t47 t48
-  node.Debug_29 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7345 0) t47
+  node.Debug_29 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7643 0) t47
   let options : Ptr ← alloc size_of_v8_HeapProfiler_HeapSnapshotOptions -- :2499
   HeapProfiler.HeapSnapshotOptions.HeapSnapshotOptions_1129 options
   let t49 : Int32 := HeapProfiler.NumericsMode.kExposeNumericValues -- :2500
@@ -177,16 +233,16 @@ def node.Environment.HeapSnapshotNearHeapLimitCallback.from_2461 (outside : Outs
   let t54 : UInt32 ← load UInt32 (env +ₚ at_node_Environment_heap_limit_snapshot_taken) -- :2503
   let t55 : UInt32 := (t54 + (cast UInt32 (1 : Int32)))
   store (env +ₚ at_node_Environment_heap_limit_snapshot_taken) t55
-  node.Debug_26 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7346 0) (env +ₚ at_node_Environment_heap_limit_snapshot_taken) (env +ₚ at_node_Environment_heap_snapshot_near_heap_limit) -- :2505
+  node.Debug_26 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7644 0) (env +ₚ at_node_Environment_heap_limit_snapshot_taken) (env +ₚ at_node_Environment_heap_snapshot_near_heap_limit) -- :2505
   let t56 : UInt32 ← load UInt32 (env +ₚ at_node_Environment_heap_limit_snapshot_taken) -- :2512
   let t57 : UInt32 ← load UInt32 (env +ₚ at_node_Environment_heap_snapshot_near_heap_limit)
   if (t56 == t57) then
-    node.Debug_28 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7336 0) -- :2513
+    node.Debug_28 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7634 0) -- :2513
     node.Environment.RemoveHeapSnapshotNearHeapLimitCallback outside env (cast UInt64 (0 : Int32)) -- :2516
   let t58 : Ptr ← outside.c.place_of_stderr -- :2519
   let t59 : Ptr ← load Ptr t58
   let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 7347 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 7645 0)
   node.FPrintF_30 outside through t59 t60 filename
   let t61 : Ptr ← node.Environment.isolate env -- :2522
   outside.v8.v8_Isolate_AutomaticallyRestoreInitialHeapLimit t61 (Double.ofFraction 94999999999999996 (10 ^ 17))
@@ -208,7 +264,7 @@ def node.Environment.HeapSnapshotNearHeapLimitCallback (outside : Outside) (thro
   store t1 current_heap_limit'
   let t2 : Ptr ← alloc 8
   store t2 initial_heap_limit'
-  node.Debug_31 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7337 0) (env +ₚ at_node_Environment_is_in_heapsnapshot_heap_limit_callback) t1 t2
+  node.Debug_31 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7635 0) (env +ₚ at_node_Environment_is_in_heapsnapshot_heap_limit_callback) t1 t2
   let t3 : Ptr ← node.Environment.isolate_data env -- :2400
   let t4 : UInt64 ← load UInt64 (t3 +ₚ at_node_IsolateData_max_young_gen_size)
   let mut max_young_gen_size : UInt64 := t4
@@ -232,19 +288,19 @@ def node.Environment.HeapSnapshotNearHeapLimitCallback (outside : Outside) (thro
   store t23 old_gen_size
   let t24 : Ptr ← alloc 8
   store t24 (young_gen_size + old_gen_size)
-  node.Debug_37 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7340 0) t21 t22 t23 t24
+  node.Debug_37 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7638 0) t21 t22 t23 t24
   let available : Ptr ← alloc 8 -- :2427
-  let t25 : UInt64 ← outside.uv.uv_get_available_memory
+  let t25 : UInt64 ← uv_get_available_memory outside
   store available t25
   let estimated_overhead : Ptr ← alloc 8 -- :2430
   store estimated_overhead max_young_gen_size
-  node.Debug_35 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7341 0) available estimated_overhead -- :2431
+  node.Debug_35 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7639 0) available estimated_overhead -- :2431
   let mut new_limit : UInt64 := (current_heap_limit' + max_young_gen_size) -- :2448
   let t26 : Bool ← load Bool (env +ₚ at_node_Environment_is_in_heapsnapshot_heap_limit_callback) -- :2449
   if t26 then
     let t27 : Ptr ← alloc 8 -- :2450
     store t27 new_limit
-    node.Debug_33 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7342 0) t27
+    node.Debug_33 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 7640 0) t27
     return new_limit -- :2455
   let from_2461 : UInt64 ← node.Environment.HeapSnapshotNearHeapLimitCallback.from_2461 outside through env available estimated_overhead new_limit -- :2461
   return from_2461

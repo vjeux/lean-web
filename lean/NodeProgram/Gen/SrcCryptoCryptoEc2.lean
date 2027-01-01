@@ -60,7 +60,7 @@ def node.crypto.ImportJWKEcKey.part_601 (outside : Outside) (through : Through) 
   ncrypto.BignumPointer.end_BignumPointer through t67
   if t69 then
     let t70 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :603
-    std.basic_string_view_char_char_traits.basic_string_view_351 t70 (Ptr.to 4077 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t70 (Ptr.to 4375 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t70
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :604
     crypto.ByteSource.end_ByteSource outside d
@@ -72,7 +72,7 @@ def node.crypto.ImportJWKEcKey.part_601 (outside : Outside) (through : Through) 
   let t71 : Bool ← ncrypto.ECKeyPointer.checkPrivateKey outside through ec -- :607
   if (!t71) then
     let t72 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :608
-    std.basic_string_view_char_char_traits.basic_string_view_351 t72 (Ptr.to 4077 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t72 (Ptr.to 4375 0)
     node.THROW_ERR_CRYPTO_INVALID_JWK outside through env' t72
     crypto.KeyObjectData.KeyObjectData_1049 result Ptr.null -- :609
     crypto.ByteSource.end_ByteSource outside d
@@ -131,13 +131,13 @@ def crypto.EcKeyGenTraits.AdditionalConfig (outside : Outside) (through : Throug
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 4082 0)
+    let t6 : Bool ← load Bool (Ptr.to 4380 0)
     if !t6 then
-      store ((Ptr.to 4079 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4080 0)
-      store ((Ptr.to 4079 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4081 0)
-      store ((Ptr.to 4079 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4083 0)
-      store (Ptr.to 4082 0) true
-    node.Assert outside through (Ptr.to 4079 0)
+      store ((Ptr.to 4377 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4378 0)
+      store ((Ptr.to 4377 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4379 0)
+      store ((Ptr.to 4377 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4381 0)
+      store (Ptr.to 4380 0) true
+    node.Assert outside through (Ptr.to 4377 0)
     stop (.check "line 449")
   let curve_name : Ptr ← alloc size_of_node_Utf8Value -- :451
   let t7 : Ptr ← node.Environment.isolate env
@@ -266,23 +266,23 @@ def crypto.ECDH.IsKeyPairValid (outside : Outside) (through : Through) (this : P
 def crypto.ECDH.IsKeyValidForCurve (outside : Outside) (through : Through) (this : Ptr) (private_key : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr (this +ₚ at_crypto_ECDH_group) -- :339
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 4105 0)
+    let t2 : Bool ← load Bool (Ptr.to 4403 0)
     if !t2 then
-      store ((Ptr.to 4102 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4103 0)
-      store ((Ptr.to 4102 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4104 0)
-      store ((Ptr.to 4102 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4106 0)
-      store (Ptr.to 4105 0) true
-    node.Assert outside through (Ptr.to 4102 0)
+      store ((Ptr.to 4400 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4401 0)
+      store ((Ptr.to 4400 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4402 0)
+      store ((Ptr.to 4400 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4404 0)
+      store (Ptr.to 4403 0) true
+    node.Assert outside through (Ptr.to 4400 0)
     stop (.check "line 339")
   let t3 : Bool ← ncrypto.BignumPointer.operator_bool private_key -- :340
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 4110 0)
+    let t4 : Bool ← load Bool (Ptr.to 4408 0)
     if !t4 then
-      store ((Ptr.to 4107 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4108 0)
-      store ((Ptr.to 4107 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4109 0)
-      store ((Ptr.to 4107 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4106 0)
-      store (Ptr.to 4110 0) true
-    node.Assert outside through (Ptr.to 4107 0)
+      store ((Ptr.to 4405 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4406 0)
+      store ((Ptr.to 4405 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4407 0)
+      store ((Ptr.to 4405 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4404 0)
+      store (Ptr.to 4408 0) true
+    node.Assert outside through (Ptr.to 4405 0)
     stop (.check "line 340")
   let t5 : Ptr ← ncrypto.BignumPointer.One outside -- :343
   let t6 : Int32 ← ncrypto.BignumPointer.operatorLessIsMore_697 outside private_key t5
@@ -292,13 +292,13 @@ def crypto.ECDH.IsKeyValidForCurve (outside : Outside) (through : Through) (this
   ncrypto.BignumPointer.New outside through order
   let t7 : Bool ← ncrypto.BignumPointer.operator_bool order -- :347
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 4113 0)
+    let t8 : Bool ← load Bool (Ptr.to 4411 0)
     if !t8 then
-      store ((Ptr.to 4111 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4112 0)
-      store ((Ptr.to 4111 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 122 0)
-      store ((Ptr.to 4111 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4106 0)
-      store (Ptr.to 4113 0) true
-    node.Assert outside through (Ptr.to 4111 0)
+      store ((Ptr.to 4409 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4410 0)
+      store ((Ptr.to 4409 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 122 0)
+      store ((Ptr.to 4409 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4404 0)
+      store (Ptr.to 4411 0) true
+    node.Assert outside through (Ptr.to 4409 0)
     stop (.check "line 347")
   let t9 : Ptr ← load Ptr (this +ₚ at_crypto_ECDH_group) -- :348
   let t10 : Ptr ← ncrypto.BignumPointer.get order
@@ -331,13 +331,13 @@ def crypto.ECDH.SetPublicKey (outside : Outside) (through : Through) (args : Ptr
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
   let t8 : Bool ← node.crypto.IsAnyBufferSource outside t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 4116 0)
+    let t9 : Bool ← load Bool (Ptr.to 4414 0)
     if !t9 then
-      store ((Ptr.to 4114 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4115 0)
-      store ((Ptr.to 4114 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4095 0)
-      store ((Ptr.to 4114 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4117 0)
-      store (Ptr.to 4116 0) true
-    node.Assert outside through (Ptr.to 4114 0)
+      store ((Ptr.to 4412 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4413 0)
+      store ((Ptr.to 4412 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4393 0)
+      store ((Ptr.to 4412 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4415 0)
+      store (Ptr.to 4414 0) true
+    node.Assert outside through (Ptr.to 4412 0)
     stop (.check "line 321")
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :323
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
@@ -350,7 +350,7 @@ def crypto.ECDH.SetPublicKey (outside : Outside) (through : Through) (args : Ptr
   let t13 : Bool ← ncrypto.ECPointPointer.operator_bool pub -- :326
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :327
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 4098 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 4396 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t14
     ncrypto.ECPointPointer.end_ECPointPointer through pub
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
@@ -362,7 +362,7 @@ def crypto.ECDH.SetPublicKey (outside : Outside) (through : Through) (args : Ptr
   let t18 : Bool ← ncrypto.ECKeyPointer.setPublicKey outside through (t17 +ₚ at_crypto_ECDH_key) pub
   if (!t18) then
     let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :333
-    std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 4118 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 4416 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t19
     ncrypto.ECPointPointer.end_ECPointPointer through pub
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
@@ -380,13 +380,13 @@ def crypto.ECDH.SetPrivateKey.from_291 (outside : Outside) (through : Through) (
   let t23 : Ptr ← ncrypto.ECKeyPointer.getPrivateKey new_key -- :294
   let mut priv_key : Ptr := t23
   if (!(priv_key != Ptr.null)) then -- :295
-    let t24 : Bool ← load Bool (Ptr.to 4130 0)
+    let t24 : Bool ← load Bool (Ptr.to 4428 0)
     if !t24 then
-      store ((Ptr.to 4127 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4128 0)
-      store ((Ptr.to 4127 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4129 0)
-      store ((Ptr.to 4127 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4125 0)
-      store (Ptr.to 4130 0) true
-    node.Assert outside through (Ptr.to 4127 0)
+      store ((Ptr.to 4425 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4426 0)
+      store ((Ptr.to 4425 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4427 0)
+      store ((Ptr.to 4425 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4423 0)
+      store (Ptr.to 4428 0) true
+    node.Assert outside through (Ptr.to 4425 0)
     stop (.check "line 295")
   let pub : Ptr ← alloc size_of_ncrypto_ECPointPointer -- :297
   let t25 : Ptr ← load Ptr ecdh
@@ -394,20 +394,20 @@ def crypto.ECDH.SetPrivateKey.from_291 (outside : Outside) (through : Through) (
   ncrypto.ECPointPointer.New outside through pub t26
   let t27 : Bool ← ncrypto.ECPointPointer.operator_bool pub -- :298
   if (!t27) then
-    let t28 : Bool ← load Bool (Ptr.to 4133 0)
+    let t28 : Bool ← load Bool (Ptr.to 4431 0)
     if !t28 then
-      store ((Ptr.to 4131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4132 0)
-      store ((Ptr.to 4131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 123 0)
-      store ((Ptr.to 4131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4125 0)
-      store (Ptr.to 4133 0) true
-    node.Assert outside through (Ptr.to 4131 0)
+      store ((Ptr.to 4429 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4430 0)
+      store ((Ptr.to 4429 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 123 0)
+      store ((Ptr.to 4429 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4423 0)
+      store (Ptr.to 4431 0) true
+    node.Assert outside through (Ptr.to 4429 0)
     stop (.check "line 298")
   let t29 : Ptr ← load Ptr ecdh -- :300
   let t30 : Ptr ← load Ptr (t29 +ₚ at_crypto_ECDH_group)
   let t31 : Bool ← ncrypto.ECPointPointer.mul_ outside pub t30 priv_key
   if (!t31) then
     let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :301
-    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 4134 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 4432 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t32
     ncrypto.ECPointPointer.end_ECPointPointer through pub
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
@@ -417,7 +417,7 @@ def crypto.ECDH.SetPrivateKey.from_291 (outside : Outside) (through : Through) (
   let t33 : Bool ← ncrypto.ECKeyPointer.setPublicKey outside through new_key pub -- :305
   if (!t33) then
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :306
-    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 4135 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 4433 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t34
     ncrypto.ECPointPointer.end_ECPointPointer through pub
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
@@ -462,7 +462,7 @@ def crypto.ECDH.SetPrivateKey (outside : Outside) (through : Through) (args : Pt
   let t8 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 priv_buffer -- :266
   if (!t8) then
     let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3171 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3471 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t9
     return ()
   let priv : Ptr ← alloc size_of_ncrypto_BignumPointer -- :269
@@ -472,7 +472,7 @@ def crypto.ECDH.SetPrivateKey (outside : Outside) (through : Through) (args : Pt
   let t12 : Bool ← ncrypto.BignumPointer.operator_bool priv -- :270
   if (!t12) then
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :271
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 4119 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 4417 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t13
     ncrypto.BignumPointer.end_BignumPointer through priv
     return ()
@@ -480,7 +480,7 @@ def crypto.ECDH.SetPrivateKey (outside : Outside) (through : Through) (args : Pt
   let t15 : Bool ← crypto.ECDH.IsKeyValidForCurve outside through t14 priv
   if (!t15) then
     let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :276
-    std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 4120 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 4418 0)
     node.THROW_ERR_CRYPTO_INVALID_KEYTYPE outside through env t16
     ncrypto.BignumPointer.end_BignumPointer through priv
     return ()
@@ -489,20 +489,20 @@ def crypto.ECDH.SetPrivateKey (outside : Outside) (through : Through) (args : Pt
   ncrypto.ECKeyPointer.clone outside through new_key (t17 +ₚ at_crypto_ECDH_key)
   let t18 : Bool ← ncrypto.ECKeyPointer.operator_bool new_key -- :281
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 4124 0)
+    let t19 : Bool ← load Bool (Ptr.to 4422 0)
     if !t19 then
-      store ((Ptr.to 4121 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4122 0)
-      store ((Ptr.to 4121 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4123 0)
-      store ((Ptr.to 4121 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4125 0)
-      store (Ptr.to 4124 0) true
-    node.Assert outside through (Ptr.to 4121 0)
+      store ((Ptr.to 4419 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4420 0)
+      store ((Ptr.to 4419 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4421 0)
+      store ((Ptr.to 4419 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4423 0)
+      store (Ptr.to 4422 0) true
+    node.Assert outside through (Ptr.to 4419 0)
     stop (.check "line 281")
   let t20 : Bool ← ncrypto.ECKeyPointer.setPrivateKey outside through new_key priv -- :283
   let mut result' : Bool := t20
   ncrypto.BignumPointer.reset_619 through priv Ptr.null -- :284
   if (!result') then -- :286
     let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :287
-    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 4126 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 4424 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t21
     ncrypto.ECKeyPointer.end_ECKeyPointer through new_key
     ncrypto.BignumPointer.end_BignumPointer through priv
@@ -561,13 +561,13 @@ def crypto.ECDH.ComputeSecret (outside : Outside) (through : Through) (args : Pt
   outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
   let t3 : Bool ← node.crypto.IsAnyBufferSource outside t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 4152 0)
+    let t4 : Bool ← load Bool (Ptr.to 4450 0)
     if !t4 then
-      store ((Ptr.to 4150 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4151 0)
-      store ((Ptr.to 4150 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4095 0)
-      store ((Ptr.to 4150 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4153 0)
-      store (Ptr.to 4152 0) true
-    node.Assert outside through (Ptr.to 4150 0)
+      store ((Ptr.to 4448 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4449 0)
+      store ((Ptr.to 4448 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4393 0)
+      store ((Ptr.to 4448 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4451 0)
+      store (Ptr.to 4450 0) true
+    node.Assert outside through (Ptr.to 4448 0)
     stop (.check "line 174")
   let ecdh : Ptr ← alloc 8 -- :176
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :177
@@ -600,7 +600,7 @@ def crypto.ECDH.ComputeSecret (outside : Outside) (through : Through) (args : Pt
     v8.FunctionCallbackInfo_Value.GetReturnValue t16 args
     let t17 : Ptr ← alloc size_of_v8_Local_String
     let t18 : Ptr ← node.Environment.isolate env
-    node.FIXED_ONE_BYTE_STRING_33 outside through t17 t18 (Ptr.to 4154 0)
+    node.FIXED_ONE_BYTE_STRING_33 outside through t17 t18 (Ptr.to 4452 0)
     outside.v8.v8_ReturnValue_Set_6 t16 t17
     ncrypto.ECPointPointer.end_ECPointPointer through pub -- :189
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
@@ -611,7 +611,7 @@ def crypto.ECDH.ComputeSecret (outside : Outside) (through : Through) (args : Pt
   let t20 : Bool ← ncrypto.DataPointer.operator_bool secret -- :193
   if (!t20) then
     let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :194
-    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 4155 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 4453 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t21
     ncrypto.DataPointer.end_DataPointer outside secret
     ncrypto.ECPointPointer.end_ECPointPointer through pub
@@ -644,7 +644,7 @@ def crypto.ECDH.GenerateKeys (outside : Outside) (through : Through) (args : Ptr
   let t11 : Bool ← ncrypto.ECKeyPointer.generate outside through (t10 +ₚ at_crypto_ECDH_key)
   if (!t11) then
     let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :139
-    std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 4157 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 4455 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t12
     return ()
   let t13 : Ptr ← load Ptr ecdh -- :141
@@ -661,13 +661,13 @@ def crypto.ECDH.New (outside : Outside) (through : Through) (args : Ptr) : M Uni
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsString t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4160 0)
+    let t5 : Bool ← load Bool (Ptr.to 4458 0)
     if !t5 then
-      store ((Ptr.to 4158 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4159 0)
-      store ((Ptr.to 4158 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 4158 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4161 0)
-      store (Ptr.to 4160 0) true
-    node.Assert outside through (Ptr.to 4158 0)
+      store ((Ptr.to 4456 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4457 0)
+      store ((Ptr.to 4456 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 4456 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4459 0)
+      store (Ptr.to 4458 0) true
+    node.Assert outside through (Ptr.to 4456 0)
     stop (.check "line 115")
   let curve : Ptr ← alloc size_of_node_Utf8Value -- :116
   let t6 : Ptr ← node.Environment.isolate env
@@ -687,7 +687,7 @@ def crypto.ECDH.New (outside : Outside) (through : Through) (args : Ptr) : M Uni
   let t10 : Bool ← ncrypto.ECKeyPointer.operator_bool key -- :123
   if (!t10) then
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :124
-    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 4162 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 4460 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env t11
     ncrypto.ECKeyPointer.end_ECKeyPointer through key
     node.Utf8Value.end_Utf8Value curve

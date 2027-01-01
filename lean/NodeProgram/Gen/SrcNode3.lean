@@ -6,9 +6,11 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
+import NodeProgram.Gen.SrcNode
 import NodeProgram.Gen.LibraryVectorVectorHeader
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcApiEnvironment
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
@@ -24,12 +26,15 @@ import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.SrcNode2
 import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryAlgorithmRangesFindHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.SrcInspectorAgentHeader
+import NodeProgram.Gen.DepsUvSrcUnixTty2
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcEnvHeader2
 import NodeProgram.Gen.SrcNodeI18n
 import NodeProgram.Gen.SrcNodeOptions
+import NodeProgram.Gen.DepsUvSrcUnixProctitle2
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.LibraryAlgorithmRangesNoneOfHeader
 import NodeProgram.Gen.SrcNodeRevertHeader
@@ -39,6 +44,7 @@ import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcNodePerf
 import NodeProgram.Gen.SrcNodeDotenv
 import NodeProgram.Gen.LibraryOptional6
+import NodeProgram.Gen.DepsUvSrcUvCommon4
 import NodeProgram.Gen.SrcNodeRealm2
 import NodeProgram.Gen.SrcEnv6
 import NodeProgram.Gen.SrcNodeCredentials3
@@ -67,13 +73,13 @@ def node.StartExecution_2 (outside : Outside) (through : Through) (result : Ptr)
   let t1 : Ptr ← node.Environment.isolate env'
   v8.EscapableHandleScope.EscapableHandleScope_840 outside scope t1
   if (!(main_script_id' != Ptr.null)) then -- :254
-    let t2 : Bool ← load Bool (Ptr.to 10240 0)
+    let t2 : Bool ← load Bool (Ptr.to 10532 0)
     if !t2 then
-      store ((Ptr.to 10237 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10238 0)
-      store ((Ptr.to 10237 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10239 0)
-      store ((Ptr.to 10237 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10241 0)
-      store (Ptr.to 10240 0) true
-    node.Assert outside through (Ptr.to 10237 0)
+      store ((Ptr.to 10529 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10530 0)
+      store ((Ptr.to 10529 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10531 0)
+      store ((Ptr.to 10529 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10533 0)
+      store (Ptr.to 10532 0) true
+    node.Assert outside through (Ptr.to 10529 0)
     stop (.check "line 254")
   let t3 : Ptr ← node.Environment.principal_realm env' -- :255
   let mut realm : Ptr := t3
@@ -92,7 +98,7 @@ def node.StartExecution.from_383 (outside : Outside) (through : Through) (result
   let t83 : Bool := t82
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t80
   if t83 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10209 0) -- :384
+    node.StartExecution_2 outside through result env' (Ptr.to 10501 0) -- :384
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
@@ -103,7 +109,7 @@ def node.StartExecution.from_383 (outside : Outside) (through : Through) (result
   let t87 : Bool := t86
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t84
   if t87 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10210 0) -- :388
+    node.StartExecution_2 outside through result env' (Ptr.to 10502 0) -- :388
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
@@ -114,7 +120,7 @@ def node.StartExecution.from_383 (outside : Outside) (through : Through) (result
   let t91 : Bool := t90
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t88
   if t91 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10211 0) -- :392
+    node.StartExecution_2 outside through result env' (Ptr.to 10503 0) -- :392
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
@@ -125,14 +131,14 @@ def node.StartExecution.from_383 (outside : Outside) (through : Through) (result
   let t95 : Bool := t94
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t92
   if t95 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10212 0) -- :396
+    node.StartExecution_2 outside through result env' (Ptr.to 10504 0) -- :396
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
   let t96 : Bool ← std.basic_string_char_char_traits_allocator.empty first_argv -- :402
   let mut t98 : Bool := (!t96)
   if t98 then
-    let t97 : Bool ← std_char_char_traits_allocator.operatorIsIs first_argv (Ptr.to 7467 0)
+    let t97 : Bool ← std_char_char_traits_allocator.operatorIsIs first_argv (Ptr.to 7765 0)
     t98 := (!t97)
   let t99 : Bool := t98
   let mut t101 : Ptr := Ptr.null
@@ -149,7 +155,7 @@ def node.StartExecution.from_383 (outside : Outside) (through : Through) (result
   if t101 != Ptr.null then
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through t101
   if t106 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10213 0) -- :403
+    node.StartExecution_2 outside through result env' (Ptr.to 10505 0) -- :403
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
@@ -159,17 +165,17 @@ def node.StartExecution.from_383 (outside : Outside) (through : Through) (result
   let t109 : Bool ← loadBits Bool 1 1 (t108 +ₚ at_node_EnvironmentOptions_force_repl)
   let mut t111 : Bool := t109
   if !t111 then
-    let t110 : UInt32 ← outside.uv.uv_guess_handle (0 : Int32)
-    t111 := ((cast Int32 t110) == (cast Int32 k.UV_TTY))
+    let t110 : UInt32 ← uv_guess_handle outside (0 : Int32)
+    t111 := ((cast Int32 t110) == (cast Int32 k.UV_TTY_2))
   let t112 : Bool := t111
   let t113 : Bool := t112
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t107
   if t113 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10214 0) -- :407
+    node.StartExecution_2 outside through result env' (Ptr.to 10506 0) -- :407
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
-  node.StartExecution_2 outside through result env' (Ptr.to 10215 0) -- :410
+  node.StartExecution_2 outside through result env' (Ptr.to 10507 0) -- :410
   std.basic_string_char_char_traits_allocator.end_basic_string first_argv
   node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
   return ()
@@ -178,7 +184,7 @@ def node.StartExecution.from_383 (outside : Outside) (through : Through) (result
 def node.StartExecution.from_357 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (callback_scope : Ptr) : M Unit := do
   let t56 : Ptr ← node.Environment.worker_context env' -- :357
   if (t56 != Ptr.null) then
-    node.StartExecution_2 outside through result env' (Ptr.to 10204 0) -- :358
+    node.StartExecution_2 outside through result env' (Ptr.to 10496 0) -- :358
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
   let first_argv : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :361
@@ -189,17 +195,17 @@ def node.StartExecution.from_357 (outside : Outside) (through : Through) (result
     let t59 : Ptr ← node.Environment.argv env' -- :363
     let t60 : Ptr ← std.vector_string_allocator.operatorAt_406 t59 (cast UInt64 (1 : Int32))
     let t61 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 first_argv t60
-  let t62 : Bool ← std_char_char_traits_allocator.operatorIsIs first_argv (Ptr.to 7468 0) -- :366
+  let t62 : Bool ← std_char_char_traits_allocator.operatorIsIs first_argv (Ptr.to 7766 0) -- :366
   if t62 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10205 0) -- :367
+    node.StartExecution_2 outside through result env' (Ptr.to 10497 0) -- :367
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
-  let t63 : Ptr ← (pure (Ptr.to 15984 0)) -- :370
+  let t63 : Ptr ← (pure (Ptr.to 16215 0)) -- :370
   let t64 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t63
   let t65 : Bool ← loadBits Bool 4 1 (t64 +ₚ at_node_PerProcessOptions_print_help)
   if t65 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10206 0) -- :371
+    node.StartExecution_2 outside through result env' (Ptr.to 10498 0) -- :371
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
@@ -210,7 +216,7 @@ def node.StartExecution.from_357 (outside : Outside) (through : Through) (result
   let t69 : Bool := t68
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t66
   if t69 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10207 0) -- :375
+    node.StartExecution_2 outside through result env' (Ptr.to 10499 0) -- :375
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
@@ -233,7 +239,7 @@ def node.StartExecution.from_357 (outside : Outside) (through : Through) (result
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through t74
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t70
   if t79 then
-    node.StartExecution_2 outside through result env' (Ptr.to 10208 0) -- :380
+    node.StartExecution_2 outside through result env' (Ptr.to 10500 0) -- :380
     std.basic_string_char_char_traits_allocator.end_basic_string first_argv
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
     return ()
@@ -245,13 +251,13 @@ def node.StartExecution.from_325 (outside : Outside) (through : Through) (result
   let t27 : Ptr ← node.Environment.isolate_data env' -- :325
   let t28 : Bool ← node.IsolateData.is_building_snapshot t27
   if (!(!t28)) then
-    let t29 : Bool ← load Bool (Ptr.to 10194 0)
+    let t29 : Bool ← load Bool (Ptr.to 10486 0)
     if !t29 then
-      store ((Ptr.to 10191 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10192 0)
-      store ((Ptr.to 10191 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10193 0)
-      store ((Ptr.to 10191 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10195 0)
-      store (Ptr.to 10194 0) true
-    node.Assert outside through (Ptr.to 10191 0)
+      store ((Ptr.to 10483 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10484 0)
+      store ((Ptr.to 10483 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10485 0)
+      store ((Ptr.to 10483 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10487 0)
+      store (Ptr.to 10486 0) true
+    node.Assert outside through (Ptr.to 10483 0)
     stop (.check "line 325")
   let t30 : Bool ← outside.nodessingleexecutables.node_sea_IsSingleExecutable -- :329
   let mut t32 : Bool := t30
@@ -271,13 +277,13 @@ def node.StartExecution.from_325 (outside : Outside) (through : Through) (result
       t38 := (!t37)
     let t39 : Bool := t38
     if (!t39) then
-      let t40 : Bool ← load Bool (Ptr.to 10199 0)
+      let t40 : Bool ← load Bool (Ptr.to 10491 0)
       if !t40 then
-        store ((Ptr.to 10196 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10197 0)
-        store ((Ptr.to 10196 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10198 0)
-        store ((Ptr.to 10196 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10195 0)
-        store (Ptr.to 10199 0) true
-      node.Assert outside through (Ptr.to 10196 0)
+        store ((Ptr.to 10488 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10489 0)
+        store ((Ptr.to 10488 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10490 0)
+        store ((Ptr.to 10488 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10487 0)
+        store (Ptr.to 10491 0) true
+      node.Assert outside through (Ptr.to 10488 0)
       stop (.check "line 334")
   let t41 : Ptr ← alloc size_of_std_shared_ptr_EnvironmentOptions -- :342
   node.Environment.options t41 env'
@@ -299,20 +305,20 @@ def node.StartExecution.from_325 (outside : Outside) (through : Through) (result
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t41
   if t50 then
     let t51 : Ptr ← alloc size_of_v8_Maybe_void -- :343
-    node.Dotenv.SetEnvironment outside through t51 (Ptr.to 10016 0) env'
+    node.Dotenv.SetEnvironment outside through t51 (Ptr.to 10309 0) env'
   let t52 : Ptr ← alloc size_of_v8_Local_Function -- :350
   node.Environment.snapshot_deserialize_main through t52 env'
   let t53 : Bool ← api_internal.IndirectHandleBase.IsEmpty t52
   if (!t53) then
     let t54 : Bool ← node.Environment.is_main_thread env' -- :353
     if (!t54) then
-      let t55 : Bool ← load Bool (Ptr.to 10203 0)
+      let t55 : Bool ← load Bool (Ptr.to 10495 0)
       if !t55 then
-        store ((Ptr.to 10200 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10201 0)
-        store ((Ptr.to 10200 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10202 0)
-        store ((Ptr.to 10200 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10195 0)
-        store (Ptr.to 10203 0) true
-      node.Assert outside through (Ptr.to 10200 0)
+        store ((Ptr.to 10492 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10493 0)
+        store ((Ptr.to 10492 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10494 0)
+        store ((Ptr.to 10492 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10487 0)
+        store (Ptr.to 10495 0) true
+      node.Assert outside through (Ptr.to 10492 0)
       stop (.check "line 353")
     node.Environment.RunSnapshotDeserializeMain outside through result env' -- :354
     node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
@@ -325,35 +331,35 @@ def node.CallbackInfoFromArray.from_275 (outside : Outside) (through : Through) 
   let t24 : Ptr ← v8.Local_Value.operatorMinusMore process_obj -- :275
   let t25 : Bool ← outside.v8.v8_Value_IsObject t24
   if (!t25) then
-    let t26 : Bool ← load Bool (Ptr.to 10228 0)
+    let t26 : Bool ← load Bool (Ptr.to 10520 0)
     if !t26 then
-      store ((Ptr.to 10225 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10226 0)
-      store ((Ptr.to 10225 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10227 0)
-      store ((Ptr.to 10225 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10220 0)
-      store (Ptr.to 10228 0) true
-    node.Assert outside through (Ptr.to 10225 0)
+      store ((Ptr.to 10517 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10518 0)
+      store ((Ptr.to 10517 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10519 0)
+      store ((Ptr.to 10517 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10512 0)
+      store (Ptr.to 10520 0) true
+    node.Assert outside through (Ptr.to 10517 0)
     stop (.check "line 275")
   let t27 : Ptr ← v8.Local_Value.operatorMinusMore require_fn -- :276
   let t28 : Bool ← outside.v8.v8_Value_IsFunction t27
   if (!t28) then
-    let t29 : Bool ← load Bool (Ptr.to 10232 0)
+    let t29 : Bool ← load Bool (Ptr.to 10524 0)
     if !t29 then
-      store ((Ptr.to 10229 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10230 0)
-      store ((Ptr.to 10229 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10231 0)
-      store ((Ptr.to 10229 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10220 0)
-      store (Ptr.to 10232 0) true
-    node.Assert outside through (Ptr.to 10229 0)
+      store ((Ptr.to 10521 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10522 0)
+      store ((Ptr.to 10521 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10523 0)
+      store ((Ptr.to 10521 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10512 0)
+      store (Ptr.to 10524 0) true
+    node.Assert outside through (Ptr.to 10521 0)
     stop (.check "line 276")
   let t30 : Ptr ← v8.Local_Value.operatorMinusMore run_module -- :277
   let t31 : Bool ← outside.v8.v8_Value_IsFunction t30
   if (!t31) then
-    let t32 : Bool ← load Bool (Ptr.to 10236 0)
+    let t32 : Bool ← load Bool (Ptr.to 10528 0)
     if !t32 then
-      store ((Ptr.to 10233 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10234 0)
-      store ((Ptr.to 10233 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10235 0)
-      store ((Ptr.to 10233 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10220 0)
-      store (Ptr.to 10236 0) true
-    node.Assert outside through (Ptr.to 10233 0)
+      store ((Ptr.to 10525 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10526 0)
+      store ((Ptr.to 10525 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10527 0)
+      store ((Ptr.to 10525 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10512 0)
+      store (Ptr.to 10528 0) true
+    node.Assert outside through (Ptr.to 10525 0)
     stop (.check "line 277")
   let info : Ptr ← alloc size_of_node_StartExecutionCallbackInfoWithModule -- :278
   node.StartExecutionCallbackInfoWithModule.StartExecutionCallbackInfoWithModule_635 info
@@ -377,26 +383,26 @@ def node.CallbackInfoFromArray (outside : Outside) (through : Through) (result :
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore result' -- :265
   let t2 : Bool ← outside.v8.v8_Value_IsArray t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 10219 0)
+    let t3 : Bool ← load Bool (Ptr.to 10511 0)
     if !t3 then
-      store ((Ptr.to 10216 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10217 0)
-      store ((Ptr.to 10216 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10218 0)
-      store ((Ptr.to 10216 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10220 0)
-      store (Ptr.to 10219 0) true
-    node.Assert outside through (Ptr.to 10216 0)
+      store ((Ptr.to 10508 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10509 0)
+      store ((Ptr.to 10508 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10510 0)
+      store ((Ptr.to 10508 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10512 0)
+      store (Ptr.to 10511 0) true
+    node.Assert outside through (Ptr.to 10508 0)
     stop (.check "line 265")
   let args : Ptr ← alloc size_of_v8_Local_Array -- :266
   v8.Local_Value.As_6 args result'
   let t4 : Ptr ← v8.Local_Array.operatorMinusMore args -- :267
   let t5 : UInt32 ← outside.v8.v8_Array_Length t4
   if (!(t5 == (cast UInt32 (3 : Int32)))) then
-    let t6 : Bool ← load Bool (Ptr.to 10224 0)
+    let t6 : Bool ← load Bool (Ptr.to 10516 0)
     if !t6 then
-      store ((Ptr.to 10221 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10222 0)
-      store ((Ptr.to 10221 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10223 0)
-      store ((Ptr.to 10221 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10220 0)
-      store (Ptr.to 10224 0) true
-    node.Assert outside through (Ptr.to 10221 0)
+      store ((Ptr.to 10513 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10514 0)
+      store ((Ptr.to 10513 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10515 0)
+      store ((Ptr.to 10513 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10512 0)
+      store (Ptr.to 10516 0) true
+    node.Assert outside through (Ptr.to 10513 0)
     stop (.check "line 267")
   let process_obj : Ptr ← alloc size_of_v8_Local_Value -- :268
   v8.Local_Value.Local_371 process_obj
@@ -451,7 +457,7 @@ def node.StartExecution.part_297 (outside : Outside) (through : Through) (result
   let t9 : Bool ← node.IsolateData.is_building_snapshot t8
   if t9 then
     let t10 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :301
-    node.StartExecution_2 outside through t10 env' (Ptr.to 10188 0)
+    node.StartExecution_2 outside through t10 env' (Ptr.to 10480 0)
     let t11 : Bool ← v8.MaybeLocal_Value.ToLocal t10 result'
     if (!t11) then
       zero size_of_v8_MaybeLocal_Value result -- :302
@@ -461,7 +467,7 @@ def node.StartExecution.part_297 (outside : Outside) (through : Through) (result
       return ()
   else
     let t12 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :305
-    node.StartExecution_2 outside through t12 env' (Ptr.to 10189 0)
+    node.StartExecution_2 outside through t12 env' (Ptr.to 10481 0)
     let t13 : Bool ← v8.MaybeLocal_Value.ToLocal t12 result'
     if (!t13) then
       zero size_of_v8_MaybeLocal_Value result -- :306
@@ -491,11 +497,11 @@ def node.StartExecution.part_297 (outside : Outside) (through : Through) (result
   if t20 then
     let t21 : Ptr ← node.Environment.inspector_agent env' -- :316
     let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t22 (Ptr.to 10190 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t22 (Ptr.to 10482 0)
     outside.inspector.node_inspector_Agent_PauseOnNextJavascriptStatement t21 t22
     std.basic_string_char_char_traits_allocator.end_basic_string t22
   let t23 : Ptr ← node.Environment.performance_state env' -- :320
-  let t24 : UInt64 ← outside.uv.uv_hrtime
+  let t24 : UInt64 ← uv_hrtime outside
   performance.PerformanceState.Mark outside through t23 node.performance.NODE_PERFORMANCE_MILESTONE_BOOTSTRAP_COMPLETE t24
   let t25 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :322
   let t26 : Ptr ← std.optional.value_838_2 info
@@ -541,7 +547,7 @@ def node.Environment.WaitForInspectorFrontendByOptions (outside : Outside) (this
   if t5 then
     let t6 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_Environment_inspector_agent) -- :231
     let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t7 (Ptr.to 10242 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t7 (Ptr.to 10534 0)
     outside.inspector.node_inspector_Agent_PauseOnNextJavascriptStatement t6 t7
     std.basic_string_char_char_traits_allocator.end_basic_string t7
   return () -- :234
@@ -576,13 +582,13 @@ def node.Environment.InitializeInspector (outside : Outside) (through : Through)
   let t14 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_Environment_inspector_agent) -- :205
   let t15 : Bool ← inspector.Agent.IsListening t14
   if (!(!t15)) then
-    let t16 : Bool ← load Bool (Ptr.to 10246 0)
+    let t16 : Bool ← load Bool (Ptr.to 10538 0)
     if !t16 then
-      store ((Ptr.to 10243 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10244 0)
-      store ((Ptr.to 10243 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10245 0)
-      store ((Ptr.to 10243 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10247 0)
-      store (Ptr.to 10246 0) true
-    node.Assert outside through (Ptr.to 10243 0)
+      store ((Ptr.to 10535 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10536 0)
+      store ((Ptr.to 10535 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10537 0)
+      store ((Ptr.to 10535 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10539 0)
+      store (Ptr.to 10538 0) true
+    node.Assert outside through (Ptr.to 10535 0)
     stop (.check "line 205")
   let t17 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_Environment_inspector_agent) -- :209
   let t18 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_Environment_options)
@@ -613,9 +619,9 @@ def node.Environment.InitializeInspector (outside : Outside) (through : Through)
 def node.CheckGlobalBenchOptions (outside : Outside) (errors' : Ptr) : M Unit := do
   let mut errors'2 : Ptr := errors'
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :735
-  let t1 : Ptr ← (pure (Ptr.to 15983 0))
+  let t1 : Ptr ← (pure (Ptr.to 16214 0))
   MutexBase.ScopedLock.ScopedLock_297 outside lock t1
-  let t2 : Ptr ← (pure (Ptr.to 15984 0)) -- :736
+  let t2 : Ptr ← (pure (Ptr.to 16215 0)) -- :736
   let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t2
   let t4 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t3 +ₚ at_node_PerProcessOptions_per_isolate)
   let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t4 +ₚ at_node_PerIsolateOptions_per_env)
@@ -624,21 +630,21 @@ def node.CheckGlobalBenchOptions (outside : Outside) (errors' : Ptr) : M Unit :=
 
 /-- `node::InitializeNodeWithArgsInternal`, src/node.cc:872 :1081 -/
 def node.InitializeNodeWithArgsInternal.part_1081 (outside : Outside) (through : Through) (errors'2 : Ptr) (node_options : Ptr) (node_options_from_dotenv : Ptr) (env_files : Ptr) (node_options_from_config : Ptr) : M (Option Int32) := do
-  let t122 : Ptr ← (pure (Ptr.to 15984 0)) -- :1081
+  let t122 : Ptr ← (pure (Ptr.to 16215 0)) -- :1081
   let t123 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t122
   let t124 : Bool ← std.basic_string_char_char_traits_allocator.empty (t123 +ₚ at_node_PerProcessOptions_icu_data_dir)
   if t124 then
-    let t125 : Ptr ← (pure (Ptr.to 15984 0)) -- :1082
+    let t125 : Ptr ← (pure (Ptr.to 16215 0)) -- :1082
     let t126 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t125
-    let t127 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 10098 0) (t126 +ₚ at_node_PerProcessOptions_icu_data_dir) Ptr.null
+    let t127 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 10391 0) (t126 +ₚ at_node_PerProcessOptions_icu_data_dir) Ptr.null
   let icu_error : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1105
   std.basic_string_char_char_traits_allocator.basic_string_1006 icu_error
-  let t128 : Ptr ← (pure (Ptr.to 15984 0)) -- :1106
+  let t128 : Ptr ← (pure (Ptr.to 16215 0)) -- :1106
   let t129 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t128
   let t130 : Bool ← node.i18n.InitializeICUDirectory outside (t129 +ₚ at_node_PerProcessOptions_icu_data_dir) icu_error
   if (!t130) then
     let t131 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1108
-    std.basic_string_char_char_traits_allocator.operatorPlus_3 t131 icu_error (Ptr.to 10099 0)
+    std.basic_string_char_char_traits_allocator.operatorPlus_3 t131 icu_error (Ptr.to 10392 0)
     std.vector_string_allocator.push_back_454 errors'2 t131
     std.basic_string_char_char_traits_allocator.end_basic_string t131
     let t132 : Int32 := node.ExitCode.kInvalidCommandLineArgument -- :1113
@@ -648,7 +654,7 @@ def node.InitializeNodeWithArgsInternal.part_1081 (outside : Outside) (through :
     std.basic_string_char_char_traits_allocator.end_basic_string node_options_from_dotenv
     std.basic_string_char_char_traits_allocator.end_basic_string node_options
     return some t132
-  let t133 : Ptr ← (pure (Ptr.to 15773 0)) -- :1115
+  let t133 : Ptr ← (pure (Ptr.to 16005 0)) -- :1115
   Metadata.Versions.InitializeIntlVersions outside (t133 +ₚ at_node_Metadata_versions)
   std.basic_string_char_char_traits_allocator.end_basic_string icu_error
   return none
@@ -663,19 +669,19 @@ def node.InitializeNodeWithArgsInternal.from_1071 (outside : Outside) (through :
     std.basic_string_char_char_traits_allocator.end_basic_string node_options_from_dotenv
     std.basic_string_char_char_traits_allocator.end_basic_string node_options
     return t114
-  let t115 : Ptr ← (pure (Ptr.to 15984 0)) -- :1075
+  let t115 : Ptr ← (pure (Ptr.to 16215 0)) -- :1075
   let t116 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t115
   let t117 : Bool ← std.basic_string_char_char_traits_allocator.empty (t116 +ₚ at_node_PerProcessOptions_title)
   if (!t117) then
-    let t118 : Ptr ← (pure (Ptr.to 15984 0)) -- :1076
+    let t118 : Ptr ← (pure (Ptr.to 16215 0)) -- :1076
     let t119 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t118
     let t120 : Ptr ← std.basic_string_char_char_traits_allocator.c_str (t119 +ₚ at_node_PerProcessOptions_title)
-    let t121 : Int32 ← outside.uv.uv_set_process_title t120
+    let t121 : Int32 ← uv_set_process_title outside t120
   if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoICU))) then -- :1079
     let part_1081 : (Option Int32) ← node.InitializeNodeWithArgsInternal.part_1081 outside through errors'2 node_options node_options_from_dotenv env_files node_options_from_config -- :1081
     if let some answer := part_1081 then
       return answer
-  let t134 : Ptr ← (pure (Ptr.to 10292 0)) -- :1130
+  let t134 : Ptr ← (pure (Ptr.to 10584 0)) -- :1130
   let t135 : Bool := true
   store t134 t135
   let t136 : Int32 := node.ExitCode.kNoFailure -- :1131
@@ -689,32 +695,32 @@ def node.InitializeNodeWithArgsInternal.from_1071 (outside : Outside) (through :
 def node.ProcessGlobalArgsInternal.from_785 (outside : Outside) (through : Through) (errors'2 : Ptr) (v8_args : Ptr) (lock : Ptr) (revert_error : Ptr) : M Int32 := do
   let t30 : Ptr ← alloc size_of_std_wrap_iter_2 -- :785
   let t31 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62 t30 (Ptr.to 10103 0) v8_args (Ptr.to 10104 0) t31
+  ranges.find.operatorCall_62 t30 (Ptr.to 10396 0) v8_args (Ptr.to 10397 0) t31
   let t32 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.end__354 t32 v8_args
   let t33 : Bool ← std.operatorIsIs_2 t30 t32
   if t33 then
-    let t34 : Ptr ← std.vector_string_allocator.emplace_back_9 v8_args (Ptr.to 10105 0) -- :787
-  let t35 : Ptr ← (pure (Ptr.to 15984 0)) -- :790
+    let t34 : Ptr ← std.vector_string_allocator.emplace_back_9 v8_args (Ptr.to 10398 0) -- :787
+  let t35 : Ptr ← (pure (Ptr.to 16215 0)) -- :790
   let t36 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t35
   let t37 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t36 +ₚ at_node_PerProcessOptions_per_isolate)
   let t38 : Bool ← std.basic_string_char_char_traits_allocator.empty (t37 +ₚ at_node_PerIsolateOptions_max_old_space_size_percentage)
   if (!t38) then
     let t39 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :792
-    let t40 : Ptr ← (pure (Ptr.to 15984 0))
+    let t40 : Ptr ← (pure (Ptr.to 16215 0))
     let t41 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t40
     let t42 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t41 +ₚ at_node_PerProcessOptions_per_isolate)
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 t39 (Ptr.to 10106 0) (t42 +ₚ at_node_PerIsolateOptions_max_old_space_size)
+    std.basic_string_char_char_traits_allocator.operatorPlus_2 t39 (Ptr.to 10399 0) (t42 +ₚ at_node_PerIsolateOptions_max_old_space_size)
     let t43 : Ptr ← std.vector_string_allocator.emplace_back_3 v8_args t39
     std.basic_string_char_char_traits_allocator.end_basic_string t39
   let env_opts : Ptr ← alloc size_of_std_shared_ptr_EnvironmentOptions -- :797
-  let t44 : Ptr ← (pure (Ptr.to 15984 0))
+  let t44 : Ptr ← (pure (Ptr.to 16215 0))
   let t45 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t44
   let t46 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t45 +ₚ at_node_PerProcessOptions_per_isolate)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 env_opts (t46 +ₚ at_node_PerIsolateOptions_per_env)
   let t47 : Ptr ← alloc size_of_std_wrap_iter_2 -- :798
   let t48 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_2 t47 (Ptr.to 10103 0) v8_args (Ptr.to 10107 0) t48
+  ranges.find.operatorCall_62_2 t47 (Ptr.to 10396 0) v8_args (Ptr.to 10400 0) t48
   let t49 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.end__354 t49 v8_args
   let t50 : Bool ← std.operatorIsIs_2 t47 t49
@@ -722,7 +728,7 @@ def node.ProcessGlobalArgsInternal.from_785 (outside : Outside) (through : Throu
   if !t55 then
     let t51 : Ptr ← alloc size_of_std_wrap_iter_2
     let t52 : Ptr ← alloc size_of_std_identity
-    ranges.find.operatorCall_62_2 t51 (Ptr.to 10103 0) v8_args (Ptr.to 10108 0) t52
+    ranges.find.operatorCall_62_2 t51 (Ptr.to 10396 0) v8_args (Ptr.to 10401 0) t52
     let t53 : Ptr ← alloc size_of_std_wrap_iter_2
     std.vector_export_entry_allocator.end__354 t53 v8_args
     let t54 : Bool ← std.operatorIsIs_2 t51 t53
@@ -734,28 +740,28 @@ def node.ProcessGlobalArgsInternal.from_785 (outside : Outside) (through : Throu
     storeBits 0 1 (t57 +ₚ at_node_EnvironmentOptions_abort_on_uncaught_exception) t58
   let t59 : Ptr ← alloc size_of_std_wrap_iter_2 -- :805
   let t60 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_3 t59 (Ptr.to 10103 0) v8_args (Ptr.to 10109 0) t60
+  ranges.find.operatorCall_62_3 t59 (Ptr.to 10396 0) v8_args (Ptr.to 10402 0) t60
   let t61 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.end__354 t61 v8_args
   let t62 : Bool ← std.operatorIsIs_2 t59 t61
   if t62 then
-    let t63 : Ptr ← std.vector_string_allocator.emplace_back_10 v8_args (Ptr.to 10110 0) -- :807
+    let t63 : Ptr ← std.vector_string_allocator.emplace_back_10 v8_args (Ptr.to 10403 0) -- :807
   let t64 : Ptr ← alloc size_of_node_ProcessGlobalArgsInternal -- :817
   let t65 : Ptr ← alloc size_of_std_identity
-  let t66 : Bool ← ranges.none_of.operatorCall_57 (Ptr.to 10111 0) v8_args t64 t65
+  let t66 : Bool ← ranges.none_of.operatorCall_57 (Ptr.to 10404 0) v8_args t64 t65
   if t66 then
-    let t67 : Ptr ← std.vector_string_allocator.emplace_back_11 v8_args (Ptr.to 10112 0) -- :821
+    let t67 : Ptr ← std.vector_string_allocator.emplace_back_11 v8_args (Ptr.to 10405 0) -- :821
   let t68 : Ptr ← alloc size_of_std_wrap_iter_2 -- :828
   let t69 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_4 t68 (Ptr.to 10103 0) v8_args (Ptr.to 10113 0) t69
+  ranges.find.operatorCall_62_4 t68 (Ptr.to 10396 0) v8_args (Ptr.to 10406 0) t69
   let t70 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.end__354 t70 v8_args
   let t71 : Bool ← std.operatorIsIs_2 t68 t70
   if (!t71) then
-    let t72 : Ptr ← outside.uv.uv_default_loop -- :829
+    let t72 : Ptr ← uv_default_loop outside through -- :829
     let t73 : Ptr ← alloc 8
     store t73 (27 : Int32)
-    let t74 : Int32 ← outside.uv.uv_loop_configure t72 k.UV_LOOP_BLOCK_SIGNAL t73
+    let t74 : Int32 ← uv_loop_configure t72 k.UV_LOOP_BLOCK_SIGNAL_2 t73
   let from_833 : Int32 ← node.ProcessGlobalArgsInternal.from_833 outside through errors'2 v8_args lock revert_error env_opts -- :833
   return from_833
 
@@ -784,37 +790,37 @@ def node.ProcessGlobalArgsInternal.loop_766 (outside : Outside) (errors'2 : Ptr)
 
 /-- `node::InitializeOncePerProcessInternal`, src/node.cc:1174 :1376 -/
 def node.InitializeOncePerProcessInternal.part_1376 (outside : Outside) (through : Through) : M Unit := do
-  node.per_process.Debug_2 outside through node.DebugCategory.BOOTSTRAP (Ptr.to 10059 0) -- :1377
+  node.per_process.Debug_2 outside through node.DebugCategory.BOOTSTRAP (Ptr.to 10352 0) -- :1377
   let sa : Ptr ← alloc size_of_sigaction -- :1389
   let t121 : Ptr ← Library.memset sa (0 : Int32) (152 : UInt64) -- :1390
-  let t122 : Ptr := (Ptr.code 774) -- :1391
+  let t122 : Ptr := (Ptr.code 813) -- :1391
   store ((sa +ₚ at_sigaction___sigaction_handler) +ₚ at_sigaction_sa_sigaction) t122
   let t123 : Int32 := (4 : Int32) -- :1392
   store (sa +ₚ at_sigaction_sa_flags) t123
   let t124 : Int32 ← outside.c.sigaction (11 : Int32) sa Ptr.null -- :1393
   if (!(t124 == (0 : Int32))) then
-    let t125 : Bool ← load Bool (Ptr.to 10063 0)
+    let t125 : Bool ← load Bool (Ptr.to 10356 0)
     if !t125 then
-      store ((Ptr.to 10060 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10061 0)
-      store ((Ptr.to 10060 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10062 0)
-      store ((Ptr.to 10060 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10050 0)
-      store (Ptr.to 10063 0) true
-    node.Assert outside through (Ptr.to 10060 0)
+      store ((Ptr.to 10353 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10354 0)
+      store ((Ptr.to 10353 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10355 0)
+      store ((Ptr.to 10353 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10343 0)
+      store (Ptr.to 10356 0) true
+    node.Assert outside through (Ptr.to 10353 0)
     stop (.check "line 1393")
   let t126 : UInt32 ← std.memory_order_seq_cst_27 -- :1400
-  std.atomic_base_bool_0.store__57 (Ptr.to 10022 0) true t126
+  std.atomic_base_bool_0.store__57 (Ptr.to 10315 0) true t126
   let t127 : Bool ← outside.v8.v8_V8_EnableWebAssemblyTrapHandler false -- :1401
   return ()
 
 /-- `node::InitializeOncePerProcessInternal`, src/node.cc:1174 :1213 -/
 def node.InitializeOncePerProcessInternal.part_1213 (outside : Outside) (result : Ptr) : M (Option Unit) := do
-  let t29 : Ptr ← (pure (Ptr.to 15984 0)) -- :1213
+  let t29 : Ptr ← (pure (Ptr.to 16215 0)) -- :1213
   let t30 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t29
   let t31 : Bool ← loadBits Bool 6 1 (t30 +ₚ at_node_PerProcessOptions_print_version)
   if t31 then
     let t32 : Ptr ← alloc 8 -- :1214
-    store t32 (Ptr.to 2370 0)
-    let t33 : Int32 ← outside.c.printf (Ptr.to 9964 0) t32
+    store t32 (Ptr.to 2670 0)
+    let t33 : Int32 ← outside.c.printf (Ptr.to 10257 0) t32
     let t34 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1215
     let t35 : Int32 := node.ExitCode.kNoFailure
     store (t34 +ₚ at_node_InitializationResultImpl_exit_code) t35
@@ -822,7 +828,7 @@ def node.InitializeOncePerProcessInternal.part_1213 (outside : Outside) (result 
     let t37 : Bool := true
     store (t36 +ₚ at_node_InitializationResultImpl_early_return) t37
     return some () -- :1217
-  let t38 : Ptr ← (pure (Ptr.to 15984 0)) -- :1220
+  let t38 : Ptr ← (pure (Ptr.to 16215 0)) -- :1220
   let t39 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t38
   let t40 : Bool ← loadBits Bool 3 1 (t39 +ₚ at_node_PerProcessOptions_print_bash_completion)
   if t40 then
@@ -831,7 +837,7 @@ def node.InitializeOncePerProcessInternal.part_1213 (outside : Outside) (result 
     let t41 : Ptr ← std.basic_string_char_char_traits_allocator.c_str completion -- :1222
     let t42 : Ptr ← alloc 8
     store t42 t41
-    let t43 : Int32 ← outside.c.printf (Ptr.to 9964 0) t42
+    let t43 : Int32 ← outside.c.printf (Ptr.to 10257 0) t42
     let t44 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1223
     let t45 : Int32 := node.ExitCode.kNoFailure
     store (t44 +ₚ at_node_InitializationResultImpl_exit_code) t45
@@ -840,11 +846,11 @@ def node.InitializeOncePerProcessInternal.part_1213 (outside : Outside) (result 
     store (t46 +ₚ at_node_InitializationResultImpl_early_return) t47
     std.basic_string_char_char_traits_allocator.end_basic_string completion -- :1225
     return some ()
-  let t48 : Ptr ← (pure (Ptr.to 15984 0)) -- :1228
+  let t48 : Ptr ← (pure (Ptr.to 16215 0)) -- :1228
   let t49 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t48
   let t50 : Bool ← loadBits Bool 5 1 (t49 +ₚ at_node_PerProcessOptions_print_v8_help)
   if t50 then
-    outside.v8.v8_V8_SetFlagsFromString (Ptr.to 10044 0) (cast UInt64 (6 : Int32)) -- :1229
+    outside.v8.v8_V8_SetFlagsFromString (Ptr.to 10337 0) (cast UInt64 (6 : Int32)) -- :1229
     let t51 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result -- :1230
     let t52 : Int32 := node.ExitCode.kNoFailure
     store (t51 +ₚ at_node_InitializationResultImpl_exit_code) t52
@@ -854,19 +860,122 @@ def node.InitializeOncePerProcessInternal.part_1213 (outside : Outside) (result 
     return some () -- :1232
   return none
 
+/-- `node::PlatformInit`, src/node.cc:536 :603 -/
+def node.PlatformInit.loop_603 (outside : Outside) (through : Through) (begin2'₀ : Ptr) (end2' : Ptr) : M Ptr := do
+  let mut begin2' : Ptr := begin2'₀
+  for _ in Rounds.mk do -- :603
+    if !(begin2' != end2') then
+      break
+    let s' : Ptr := begin2'
+    let t44 : Int ← Node.Cpp.distance s' (Ptr.to 10317 0) 216 -- :604
+    let mut fd' : Int32 := (cast Int32 (ofInt t44 : Int64))
+    let mut err'2 : Int32 := (default : Int32) -- :605
+    node.PlatformInit.loop_607 outside s' fd' -- :607
+    let t54 : Int32 ← load Int32 (s' +ₚ at_node_flags) -- :610
+    let t55 : Int32 ← negate (1 : Int32)
+    if (!(t54 != t55)) then
+      let t56 : Bool ← load Bool (Ptr.to 10445 0)
+      if !t56 then
+        store ((Ptr.to 10442 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10443 0)
+        store ((Ptr.to 10442 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10444 0)
+        store ((Ptr.to 10442 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10433 0)
+        store (Ptr.to 10445 0) true
+      node.Assert outside through (Ptr.to 10442 0)
+      stop (.check "line 610")
+    let t57 : UInt32 ← uv_guess_handle outside fd' -- :612
+    if ((cast Int32 t57) != (cast Int32 k.UV_TTY_2)) then
+      let t58 : Ptr := begin2'
+      let t59 : Ptr ← forward t58 1 216
+      let t60 : Ptr := t59
+      begin2' := t60
+      continue
+    let t61 : Bool := true -- :613
+    store (s' +ₚ at_node_isatty) t61
+    let loop_615 : Int32 ← node.PlatformInit.loop_615 outside s' fd' err'2 -- :615
+    err'2 := loop_615
+    if (!(err'2 == (0 : Int32))) then -- :618
+      let t69 : Bool ← load Bool (Ptr.to 10448 0)
+      if !t69 then
+        store ((Ptr.to 10446 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10447 0)
+        store ((Ptr.to 10446 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1903 0)
+        store ((Ptr.to 10446 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10433 0)
+        store (Ptr.to 10448 0) true
+      node.Assert outside through (Ptr.to 10446 0)
+      stop (.check "line 618")
+    let t70 : Ptr := begin2'
+    let t71 : Ptr ← forward t70 1 216
+    let t72 : Ptr := t71
+    begin2' := t72
+  return begin2'
+
+/-- `node::PlatformInit`, src/node.cc:536 :603 -/
+def node.PlatformInit.part_603 (outside : Outside) (through : Through) : M Unit := do
+  let range2' : Ptr := (Ptr.to 10317 0) -- :603
+  let mut begin2' : Ptr := range2'
+  let t43 : Ptr ← forward range2' (toInt (3 : Int64)) 216
+  let mut end2' : Ptr := t43
+  let loop_603 : Ptr ← node.PlatformInit.loop_603 outside through begin2' end2' -- :603
+  begin2' := loop_603
+  return ()
+
+/-- `node::PlatformInit`, src/node.cc:536 :587 -/
+def node.PlatformInit.from_587 (outside : Outside) (through : Through) (flags'2 : UInt32) : M Unit := do
+  if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoDefaultSignalHandling))) then -- :587
+    let sigmask : Ptr ← alloc size_of_sigset_t -- :589
+    let t39 : Int32 ← outside.c.sigemptyset sigmask -- :590
+    let t40 : Int32 ← outside.c.sigaddset sigmask (10 : Int32) -- :591
+    let t41 : Int32 ← outside.c.pthread_sigmask (2 : Int32) sigmask Ptr.null -- :592
+    let mut err' : Int32 := t41
+    if (!(err' == (0 : Int32))) then -- :593
+      let t42 : Bool ← load Bool (Ptr.to 10441 0)
+      if !t42 then
+        store ((Ptr.to 10439 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10440 0)
+        store ((Ptr.to 10439 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1903 0)
+        store ((Ptr.to 10439 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10433 0)
+        store (Ptr.to 10441 0) true
+      node.Assert outside through (Ptr.to 10439 0)
+      stop (.check "line 593")
+    node.ResetSignalHandlers outside through -- :596
+  if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoStdioInitialization))) then -- :599
+    node.PlatformInit.part_603 outside through -- :603
+  let from_622 : Unit ← node.PlatformInit.from_622 outside through flags'2 -- :622
+  return from_622
+
+/-- `node::PlatformInit`, src/node.cc:536 -/
+def node.PlatformInit (outside : Outside) (through : Through) (flags' : UInt32) : M Unit := do
+  let mut flags'2 : UInt32 := flags'
+  let t1 : Bool ← std.atomic_base_unsigned_int_0.is_lock_free_50 (Ptr.to 10318 0) -- :539
+  if (!t1) then
+    let t2 : Bool ← load Bool (Ptr.to 10432 0)
+    if !t2 then
+      store ((Ptr.to 10429 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10430 0)
+      store ((Ptr.to 10429 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10431 0)
+      store ((Ptr.to 10429 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10433 0)
+      store (Ptr.to 10432 0) true
+    node.Assert outside through (Ptr.to 10429 0)
+    stop (.check "line 539")
+  let t3 : UInt32 ← std.memory_order_seq_cst_27 -- :540
+  std.atomic_base_unsigned_int_0.store__57 (Ptr.to 10318 0) flags'2 t3
+  if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoStdioInitialization))) then -- :542
+    let t4 : Int32 ← outside.c.atexit (Ptr.code 814) -- :543
+  if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoStdioInitialization))) then -- :547
+    node.PlatformInit.part_550 outside through -- :550
+  let from_587 : Unit ← node.PlatformInit.from_587 outside through flags'2 -- :587
+  return from_587
+
 /-- `node::InitializeOncePerProcessInternal::::operator()`, src/node.cc:1327 -/
 def node.InitializeOncePerProcessInternal.operatorCall (outside : Outside) (through : Through) (this : Ptr) (buffer : Ptr) (length : UInt64) : M Bool := do
   let mut buffer' : Ptr := buffer
   let mut length' : UInt64 := length
   let t1 : Bool ← ncrypto.CSPRNG outside buffer' length' -- :1332
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 10040 0)
+    let t2 : Bool ← load Bool (Ptr.to 10333 0)
     if !t2 then
-      store ((Ptr.to 10037 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10038 0)
-      store ((Ptr.to 10037 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10039 0)
-      store ((Ptr.to 10037 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10041 0)
-      store (Ptr.to 10040 0) true
-    node.Assert outside through (Ptr.to 10037 0)
+      store ((Ptr.to 10330 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10331 0)
+      store ((Ptr.to 10330 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10332 0)
+      store ((Ptr.to 10330 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10334 0)
+      store (Ptr.to 10333 0) true
+    node.Assert outside through (Ptr.to 10330 0)
     stop (.check "line 1332")
   return true -- :1333
 

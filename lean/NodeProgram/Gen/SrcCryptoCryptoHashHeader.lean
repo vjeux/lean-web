@@ -12,7 +12,7 @@ open Node.Cpp
 
 /-- `node::crypto::HashTraits::JobName`, src/crypto/crypto_hash.h:84 -/
 def crypto.HashTraits.JobName : M Ptr := do
-  return (Ptr.to 4339 0)
+  return (Ptr.to 4637 0)
 
 /-- `node::crypto::HashConfig::SelfSize`, src/crypto/crypto_hash.h:79 -/
 def crypto.HashConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -20,7 +20,7 @@ def crypto.HashConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::HashConfig::MemoryInfoName`, src/crypto/crypto_hash.h:78 -/
 def crypto.HashConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4329 0) -- :78
+  return (Ptr.to 4627 0) -- :78
 
 /-- `node::crypto::Hash::SelfSize`, src/crypto/crypto_hash.h:40 -/
 def crypto.Hash.SelfSize (this : Ptr) : M UInt64 := do
@@ -28,7 +28,7 @@ def crypto.Hash.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::Hash::MemoryInfoName`, src/crypto/crypto_hash.h:39 -/
 def crypto.Hash.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4264 0) -- :39
+  return (Ptr.to 4562 0) -- :39
 
 /-- `node::crypto::HashTraits::Provider`, src/crypto/crypto_hash.h:85 -/
 def crypto.HashTraits.Provider : M UInt32 := do

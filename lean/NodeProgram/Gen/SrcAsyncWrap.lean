@@ -20,7 +20,7 @@ def EmitDestroy.operatorCall.invoke (arg : Ptr) : M Unit := do
 
 /-- `node::AsyncWrap::EmitDestroy::::operator()::::operator void (*)(void *)`, src/async_wrap.cc:613 -/
 def EmitDestroy.operatorCall.operator_void_CallStarCallvoid_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 79) -- :613
+  return (Ptr.code 118) -- :613
 
 /-- `node::AsyncWrap::IsDoneInitializing`, src/async_wrap.cc:572 -/
 def node.AsyncWrap.IsDoneInitializing (this : Ptr) : M Bool := do

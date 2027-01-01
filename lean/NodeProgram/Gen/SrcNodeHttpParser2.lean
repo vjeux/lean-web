@@ -23,8 +23,8 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcNodeRealmInlHeader4
 import NodeProgram.Gen.SrcAsyncWrap7
-import NodeProgram.Gen.SrcAsyncWrap8
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap9
+import NodeProgram.Gen.SrcAsyncWrap11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -44,65 +44,65 @@ def node.http_parser.CreatePerIsolateProperties.from_1508 (outside : Outside) (t
   let t143 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1509
   v8.Local_FunctionTemplate.Local_360 t143 t'
   let t144 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t144 (Ptr.to 3574 0)
-  node.SetProtoMethod outside isolate t143 t144 (Ptr.code 1149)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t144 (Ptr.to 3874 0)
+  node.SetProtoMethod outside isolate t143 t144 (Ptr.code 1188)
   let t145 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1510
   v8.Local_FunctionTemplate.Local_360 t145 t'
   let t146 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t146 (Ptr.to 15321 0)
-  node.SetProtoMethod outside isolate t145 t146 (Ptr.code 1150)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t146 (Ptr.to 15554 0)
+  node.SetProtoMethod outside isolate t145 t146 (Ptr.code 1189)
   let t147 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1511
   v8.Local_FunctionTemplate.Local_360 t147 t'
   let t148 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t148 (Ptr.to 15322 0)
-  node.SetProtoMethod outside isolate t147 t148 (Ptr.code 1151)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t148 (Ptr.to 15555 0)
+  node.SetProtoMethod outside isolate t147 t148 (Ptr.code 1190)
   let t149 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1512
   v8.Local_FunctionTemplate.Local_360 t149 t'
   let t150 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t150 (Ptr.to 15323 0)
-  node.SetProtoMethod outside isolate t149 t150 (Ptr.code 1152)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t150 (Ptr.to 15556 0)
+  node.SetProtoMethod outside isolate t149 t150 (Ptr.code 1191)
   let t151 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1513
   v8.Local_FunctionTemplate.Local_360 t151 t'
   let t152 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t152 (Ptr.to 15324 0)
-  node.SetProtoMethod outside isolate t151 t152 (Ptr.code 1153)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t152 (Ptr.to 15557 0)
+  node.SetProtoMethod outside isolate t151 t152 (Ptr.code 1192)
   let t153 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1514
   v8.Local_FunctionTemplate.Local_360 t153 t'
   let t154 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t154 (Ptr.to 15325 0)
-  node.SetProtoMethod outside isolate t153 t154 (Ptr.code 1154)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t154 (Ptr.to 15558 0)
+  node.SetProtoMethod outside isolate t153 t154 (Ptr.code 1193)
   let t155 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1515
   v8.Local_FunctionTemplate.Local_360 t155 t'
   let t156 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t156 (Ptr.to 15326 0)
-  node.SetProtoMethod outside isolate t155 t156 (Ptr.code 1155)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t156 (Ptr.to 15559 0)
+  node.SetProtoMethod outside isolate t155 t156 (Ptr.code 1194)
   let t157 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1516
   v8.Local_FunctionTemplate.Local_360 t157 t'
   let t158 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t158 (Ptr.to 15327 0)
-  node.SetProtoMethod outside isolate t157 t158 (Ptr.code 1156)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t158 (Ptr.to 15560 0)
+  node.SetProtoMethod outside isolate t157 t158 (Ptr.code 1195)
   let t159 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1517
   v8.Local_FunctionTemplate.Local_360 t159 t'
   let t160 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t160 (Ptr.to 14182 0)
-  node.SetProtoMethod outside isolate t159 t160 (Ptr.code 1157)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t160 (Ptr.to 14415 0)
+  node.SetProtoMethod outside isolate t159 t160 (Ptr.code 1196)
   let t161 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1518
   v8.Local_FunctionTemplate.Local_360 t161 t'
   let t162 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t162 (Ptr.to 15328 0)
-  node.SetProtoMethod outside isolate t161 t162 (Ptr.code 1158)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t162 (Ptr.to 15561 0)
+  node.SetProtoMethod outside isolate t161 t162 (Ptr.code 1197)
   let t163 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1519
   v8.Local_FunctionTemplate.Local_360 t163 t'
   let t164 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t164 (Ptr.to 15329 0)
-  node.SetProtoMethod outside isolate t163 t164 (Ptr.code 1159)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t164 (Ptr.to 15562 0)
+  node.SetProtoMethod outside isolate t163 t164 (Ptr.code 1198)
   let t165 : Ptr ← alloc size_of_v8_Local_Template -- :1521
   let t166 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t166 target
   v8.Local_Template.Local_380 t165 t166
   let t167 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t167 t'
-  node.SetConstructorFunction_2 outside isolate t165 (Ptr.to 15330 0) t167 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_2 outside isolate t165 (Ptr.to 15563 0) t167 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let from_1523 : Unit ← node.http_parser.CreatePerIsolateProperties.from_1523 outside target isolate -- :1523
   return from_1523
 
@@ -111,7 +111,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1486 (outside : Outside) (t
   let t105 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1486
   let t106 : Ptr ← alloc size_of_v8_Local_Name
   let t107 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_21 outside through t107 isolate (Ptr.to 15315 0)
+  node.FIXED_ONE_BYTE_STRING_21 outside through t107 isolate (Ptr.to 15548 0)
   v8.Local_Name.Local_380 t106 t107
   let t108 : Ptr ← alloc size_of_v8_Local_Data
   let t109 : Ptr ← alloc size_of_v8_Local_Integer
@@ -122,7 +122,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1486 (outside : Outside) (t
   let t111 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1488
   let t112 : Ptr ← alloc size_of_v8_Local_Name
   let t113 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_38 outside through t113 isolate (Ptr.to 15316 0)
+  node.FIXED_ONE_BYTE_STRING_38 outside through t113 isolate (Ptr.to 15549 0)
   v8.Local_Name.Local_380 t112 t113
   let t114 : Ptr ← alloc size_of_v8_Local_Data
   let t115 : Ptr ← alloc size_of_v8_Local_Integer
@@ -133,7 +133,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1486 (outside : Outside) (t
   let t117 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1490
   let t118 : Ptr ← alloc size_of_v8_Local_Name
   let t119 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_27 outside through t119 isolate (Ptr.to 15317 0)
+  node.FIXED_ONE_BYTE_STRING_27 outside through t119 isolate (Ptr.to 15550 0)
   v8.Local_Name.Local_380 t118 t119
   let t120 : Ptr ← alloc size_of_v8_Local_Data
   let t121 : Ptr ← alloc size_of_v8_Local_Integer
@@ -144,7 +144,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1486 (outside : Outside) (t
   let t123 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1492
   let t124 : Ptr ← alloc size_of_v8_Local_Name
   let t125 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_32 outside through t125 isolate (Ptr.to 15318 0)
+  node.FIXED_ONE_BYTE_STRING_32 outside through t125 isolate (Ptr.to 15551 0)
   v8.Local_Name.Local_380 t124 t125
   let t126 : Ptr ← alloc size_of_v8_Local_Data
   let t127 : Ptr ← alloc size_of_v8_Local_Integer
@@ -155,7 +155,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1486 (outside : Outside) (t
   let t129 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1498
   let t130 : Ptr ← alloc size_of_v8_Local_Name
   let t131 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_27 outside through t131 isolate (Ptr.to 15319 0)
+  node.FIXED_ONE_BYTE_STRING_27 outside through t131 isolate (Ptr.to 15552 0)
   v8.Local_Name.Local_380 t130 t131
   let t132 : Ptr ← alloc size_of_v8_Local_Data
   let t133 : Ptr ← alloc size_of_v8_Local_Integer
@@ -166,7 +166,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1486 (outside : Outside) (t
   let t135 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1505
   let t136 : Ptr ← alloc size_of_v8_Local_Name
   let t137 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t137 isolate (Ptr.to 15320 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t137 isolate (Ptr.to 15553 0)
   v8.Local_Name.Local_380 t136 t137
   let t138 : Ptr ← alloc size_of_v8_Local_Data
   let t139 : Ptr ← alloc size_of_v8_Local_Integer
@@ -182,7 +182,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1474 (outside : Outside) (t
   let t69 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1474
   let t70 : Ptr ← alloc size_of_v8_Local_Name
   let t71 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t71 isolate (Ptr.to 15309 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t71 isolate (Ptr.to 15542 0)
   v8.Local_Name.Local_380 t70 t71
   let t72 : Ptr ← alloc size_of_v8_Local_Data
   let t73 : Ptr ← alloc size_of_v8_Local_Integer
@@ -193,7 +193,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1474 (outside : Outside) (t
   let t75 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1476
   let t76 : Ptr ← alloc size_of_v8_Local_Name
   let t77 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_25 outside through t77 isolate (Ptr.to 15310 0)
+  node.FIXED_ONE_BYTE_STRING_25 outside through t77 isolate (Ptr.to 15543 0)
   v8.Local_Name.Local_380 t76 t77
   let t78 : Ptr ← alloc size_of_v8_Local_Data
   let t79 : Ptr ← alloc size_of_v8_Local_Integer
@@ -204,7 +204,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1474 (outside : Outside) (t
   let t81 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1478
   let t82 : Ptr ← alloc size_of_v8_Local_Name
   let t83 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_24 outside through t83 isolate (Ptr.to 15311 0)
+  node.FIXED_ONE_BYTE_STRING_24 outside through t83 isolate (Ptr.to 15544 0)
   v8.Local_Name.Local_380 t82 t83
   let t84 : Ptr ← alloc size_of_v8_Local_Data
   let t85 : Ptr ← alloc size_of_v8_Local_Integer
@@ -215,7 +215,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1474 (outside : Outside) (t
   let t87 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1480
   let t88 : Ptr ← alloc size_of_v8_Local_Name
   let t89 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_28 outside through t89 isolate (Ptr.to 15312 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through t89 isolate (Ptr.to 15545 0)
   v8.Local_Name.Local_380 t88 t89
   let t90 : Ptr ← alloc size_of_v8_Local_Data
   let t91 : Ptr ← alloc size_of_v8_Local_Integer
@@ -226,7 +226,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1474 (outside : Outside) (t
   let t93 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1482
   let t94 : Ptr ← alloc size_of_v8_Local_Name
   let t95 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t95 isolate (Ptr.to 15313 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t95 isolate (Ptr.to 15546 0)
   v8.Local_Name.Local_380 t94 t95
   let t96 : Ptr ← alloc size_of_v8_Local_Data
   let t97 : Ptr ← alloc size_of_v8_Local_Integer
@@ -237,7 +237,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1474 (outside : Outside) (t
   let t99 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1484
   let t100 : Ptr ← alloc size_of_v8_Local_Name
   let t101 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_20 outside through t101 isolate (Ptr.to 15314 0)
+  node.FIXED_ONE_BYTE_STRING_20 outside through t101 isolate (Ptr.to 15547 0)
   v8.Local_Name.Local_380 t100 t101
   let t102 : Ptr ← alloc size_of_v8_Local_Data
   let t103 : Ptr ← alloc size_of_v8_Local_Integer
@@ -253,7 +253,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1461 (outside : Outside) (t
   let t34 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1461
   let t35 : Ptr ← alloc size_of_v8_Local_Name
   let t36 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t36 isolate (Ptr.to 15303 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t36 isolate (Ptr.to 15536 0)
   v8.Local_Name.Local_380 t35 t36
   let t37 : Ptr ← alloc size_of_v8_Local_Data
   let t38 : Ptr ← alloc size_of_v8_Local_Integer
@@ -264,7 +264,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1461 (outside : Outside) (t
   let t40 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1463
   let t41 : Ptr ← alloc size_of_v8_Local_Name
   let t42 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t42 isolate (Ptr.to 15304 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t42 isolate (Ptr.to 15537 0)
   v8.Local_Name.Local_380 t41 t42
   let t43 : Ptr ← alloc size_of_v8_Local_Data
   let t44 : Ptr ← alloc size_of_v8_Local_Integer
@@ -275,7 +275,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1461 (outside : Outside) (t
   let t46 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1465
   let t47 : Ptr ← alloc size_of_v8_Local_Name
   let t48 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t48 isolate (Ptr.to 15305 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t48 isolate (Ptr.to 15538 0)
   v8.Local_Name.Local_380 t47 t48
   let t49 : Ptr ← alloc size_of_v8_Local_Data
   let t50 : Ptr ← alloc size_of_v8_Local_Integer
@@ -286,7 +286,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1461 (outside : Outside) (t
   let t52 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1467
   let t53 : Ptr ← alloc size_of_v8_Local_Name
   let t54 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t54 isolate (Ptr.to 15306 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t54 isolate (Ptr.to 15539 0)
   v8.Local_Name.Local_380 t53 t54
   let t55 : Ptr ← alloc size_of_v8_Local_Data
   let t56 : Ptr ← alloc size_of_v8_Local_Integer
@@ -297,7 +297,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1461 (outside : Outside) (t
   let t58 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1469
   let t59 : Ptr ← alloc size_of_v8_Local_Name
   let t60 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t60 isolate (Ptr.to 15307 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t60 isolate (Ptr.to 15540 0)
   v8.Local_Name.Local_380 t59 t60
   let t61 : Ptr ← alloc size_of_v8_Local_Data
   let t62 : Ptr ← alloc size_of_v8_Local_Integer
@@ -307,7 +307,7 @@ def node.http_parser.CreatePerIsolateProperties.from_1461 (outside : Outside) (t
   let t63 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1472
   let t64 : Ptr ← alloc size_of_v8_Local_Name
   let t65 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_14 outside through t65 isolate (Ptr.to 15308 0)
+  node.FIXED_ONE_BYTE_STRING_14 outside through t65 isolate (Ptr.to 15541 0)
   v8.Local_Name.Local_380 t64 t65
   let t66 : Ptr ← alloc size_of_v8_Local_Data
   let t67 : Ptr ← alloc size_of_v8_Local_Integer
@@ -327,7 +327,7 @@ def node.http_parser.CreatePerIsolateProperties (outside : Outside) (through : T
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside t' isolate (Ptr.code 1148) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t' isolate (Ptr.code 1187) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1449
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -336,7 +336,7 @@ def node.http_parser.CreatePerIsolateProperties (outside : Outside) (through : T
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1451
   let t7 : Ptr ← alloc size_of_v8_Local_Name
   let t8 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t8 isolate (Ptr.to 15298 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t8 isolate (Ptr.to 15531 0)
   v8.Local_Name.Local_380 t7 t8
   let t9 : Ptr ← alloc size_of_v8_Local_Data
   let t10 : Ptr ← alloc size_of_v8_Local_Integer
@@ -346,7 +346,7 @@ def node.http_parser.CreatePerIsolateProperties (outside : Outside) (through : T
   let t11 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1453
   let t12 : Ptr ← alloc size_of_v8_Local_Name
   let t13 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t13 isolate (Ptr.to 15299 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t13 isolate (Ptr.to 15532 0)
   v8.Local_Name.Local_380 t12 t13
   let t14 : Ptr ← alloc size_of_v8_Local_Data
   let t15 : Ptr ← alloc size_of_v8_Local_Integer
@@ -356,7 +356,7 @@ def node.http_parser.CreatePerIsolateProperties (outside : Outside) (through : T
   let t16 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1455
   let t17 : Ptr ← alloc size_of_v8_Local_Name
   let t18 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t18 isolate (Ptr.to 15300 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t18 isolate (Ptr.to 15533 0)
   v8.Local_Name.Local_380 t17 t18
   let t19 : Ptr ← alloc size_of_v8_Local_Data
   let t20 : Ptr ← alloc size_of_v8_Local_Integer
@@ -367,7 +367,7 @@ def node.http_parser.CreatePerIsolateProperties (outside : Outside) (through : T
   let t22 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1457
   let t23 : Ptr ← alloc size_of_v8_Local_Name
   let t24 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t24 isolate (Ptr.to 15301 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t24 isolate (Ptr.to 15534 0)
   v8.Local_Name.Local_380 t23 t24
   let t25 : Ptr ← alloc size_of_v8_Local_Data
   let t26 : Ptr ← alloc size_of_v8_Local_Integer
@@ -378,7 +378,7 @@ def node.http_parser.CreatePerIsolateProperties (outside : Outside) (through : T
   let t28 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :1459
   let t29 : Ptr ← alloc size_of_v8_Local_Name
   let t30 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_17 outside through t30 isolate (Ptr.to 15302 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t30 isolate (Ptr.to 15535 0)
   v8.Local_Name.Local_380 t29 t30
   let t31 : Ptr ← alloc size_of_v8_Local_Data
   let t32 : Ptr ← alloc size_of_v8_Local_Integer
@@ -398,7 +398,7 @@ def register_isolate_http_parser (outside : Outside) (through : Through) (isolat
 
 /-- `_register_http_parser`, src/node_http_parser.cc:1599 -/
 def register_http_parser : M Unit := do
-  node.node_module_register (Ptr.to 15277 0) -- :1599
+  node.node_module_register (Ptr.to 15510 0) -- :1599
 
 /-- `node::http_parser::CreatePerContextProperties`, src/node_http_parser.cc:1534 -/
 def node.http_parser.CreatePerContextProperties (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
@@ -423,102 +423,102 @@ def node.http_parser.CreatePerContextProperties (outside : Outside) (through : T
   v8.LocalVector_Value.LocalVector_626 all_methods_val isolate
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :1549
   let t8 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t8 isolate (Ptr.to 14442 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t8 isolate (Ptr.to 14675 0)
   v8.Local_Value.Local_380_3 t7 t8
   v8.LocalVector_Value.push_back methods_val t7
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   let t10 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_34 outside through t10 isolate (Ptr.to 14444 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through t10 isolate (Ptr.to 14677 0)
   v8.Local_Value.Local_380_3 t9 t10
   v8.LocalVector_Value.push_back methods_val t9
   let t11 : Ptr ← alloc size_of_v8_Local_Value
   let t12 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t12 isolate (Ptr.to 14446 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t12 isolate (Ptr.to 14679 0)
   v8.Local_Value.Local_380_3 t11 t12
   v8.LocalVector_Value.push_back methods_val t11
   let t13 : Ptr ← alloc size_of_v8_Local_Value
   let t14 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t14 isolate (Ptr.to 14474 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t14 isolate (Ptr.to 14707 0)
   v8.Local_Value.Local_380_3 t13 t14
   v8.LocalVector_Value.push_back methods_val t13
   let t15 : Ptr ← alloc size_of_v8_Local_Value
   let t16 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_34 outside through t16 isolate (Ptr.to 14482 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through t16 isolate (Ptr.to 14715 0)
   v8.Local_Value.Local_380_3 t15 t16
   v8.LocalVector_Value.push_back methods_val t15
   let t17 : Ptr ← alloc size_of_v8_Local_Value
   let t18 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t18 isolate (Ptr.to 14438 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t18 isolate (Ptr.to 14671 0)
   v8.Local_Value.Local_380_3 t17 t18
   v8.LocalVector_Value.push_back methods_val t17
   let t19 : Ptr ← alloc size_of_v8_Local_Value
   let t20 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t20 isolate (Ptr.to 14468 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t20 isolate (Ptr.to 14701 0)
   v8.Local_Value.Local_380_3 t19 t20
   v8.LocalVector_Value.push_back methods_val t19
   let t21 : Ptr ← alloc size_of_v8_Local_Value
   let t22 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t22 isolate (Ptr.to 14490 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t22 isolate (Ptr.to 14723 0)
   v8.Local_Value.Local_380_3 t21 t22
   v8.LocalVector_Value.push_back methods_val t21
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   let t24 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t24 isolate (Ptr.to 14440 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t24 isolate (Ptr.to 14673 0)
   v8.Local_Value.Local_380_3 t23 t24
   v8.LocalVector_Value.push_back methods_val t23
   let t25 : Ptr ← alloc size_of_v8_Local_Value
   let t26 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t26 isolate (Ptr.to 14452 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t26 isolate (Ptr.to 14685 0)
   v8.Local_Value.Local_380_3 t25 t26
   v8.LocalVector_Value.push_back methods_val t25
   let t27 : Ptr ← alloc size_of_v8_Local_Value
   let t28 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t28 isolate (Ptr.to 14460 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t28 isolate (Ptr.to 14693 0)
   v8.Local_Value.Local_380_3 t27 t28
   v8.LocalVector_Value.push_back methods_val t27
   let t29 : Ptr ← alloc size_of_v8_Local_Value
   let t30 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t30 isolate (Ptr.to 14466 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t30 isolate (Ptr.to 14699 0)
   v8.Local_Value.Local_380_3 t29 t30
   v8.LocalVector_Value.push_back methods_val t29
   let t31 : Ptr ← alloc size_of_v8_Local_Value
   let t32 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t32 isolate (Ptr.to 14478 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t32 isolate (Ptr.to 14711 0)
   v8.Local_Value.Local_380_3 t31 t32
   v8.LocalVector_Value.push_back methods_val t31
   let t33 : Ptr ← alloc size_of_v8_Local_Value
   let t34 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t34 isolate (Ptr.to 14480 0)
+  node.FIXED_ONE_BYTE_STRING outside through t34 isolate (Ptr.to 14713 0)
   v8.Local_Value.Local_380_3 t33 t34
   v8.LocalVector_Value.push_back methods_val t33
   let t35 : Ptr ← alloc size_of_v8_Local_Value
   let t36 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t36 isolate (Ptr.to 14488 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t36 isolate (Ptr.to 14721 0)
   v8.Local_Value.Local_380_3 t35 t36
   v8.LocalVector_Value.push_back methods_val t35
   let t37 : Ptr ← alloc size_of_v8_Local_Value
   let t38 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t38 isolate (Ptr.to 14498 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t38 isolate (Ptr.to 14731 0)
   v8.Local_Value.Local_380_3 t37 t38
   v8.LocalVector_Value.push_back methods_val t37
   let t39 : Ptr ← alloc size_of_v8_Local_Value
   let t40 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t40 isolate (Ptr.to 14432 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t40 isolate (Ptr.to 14665 0)
   v8.Local_Value.Local_380_3 t39 t40
   v8.LocalVector_Value.push_back methods_val t39
   let t41 : Ptr ← alloc size_of_v8_Local_Value
   let t42 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t42 isolate (Ptr.to 14484 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t42 isolate (Ptr.to 14717 0)
   v8.Local_Value.Local_380_3 t41 t42
   v8.LocalVector_Value.push_back methods_val t41
   let t43 : Ptr ← alloc size_of_v8_Local_Value
   let t44 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t44 isolate (Ptr.to 14492 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t44 isolate (Ptr.to 14725 0)
   v8.Local_Value.Local_380_3 t43 t44
   v8.LocalVector_Value.push_back methods_val t43
   let t45 : Ptr ← alloc size_of_v8_Local_Value
   let t46 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_34 outside through t46 isolate (Ptr.to 14428 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through t46 isolate (Ptr.to 14661 0)
   v8.Local_Value.Local_380_3 t45 t46
   v8.LocalVector_Value.push_back methods_val t45
   let t47 : Ptr ← alloc size_of_v8_Local_Value
@@ -527,8 +527,8 @@ def node.http_parser.CreatePerContextProperties (outside : Outside) (through : T
 
 /-- `node::http_parser::Parser::~Parser`, src/node_http_parser.cc:305 -/
 def http_parser.Parser.end_Parser (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2807)
-  store (this +ₚ 72) (Ptr.code 2808)
+  store this (Ptr.code 2845)
+  store (this +ₚ 72) (Ptr.code 2846)
   node.BaseObjectPtrImpl_BindingData_0.end_BaseObjectPtrImpl_2 outside through (this +ₚ at_http_parser_Parser_binding_data) -- :305
   http_parser.ParserListNode.end_ParserListNode (this +ₚ at_http_parser_Parser_active_node)
   http_parser.ParserListNode.end_ParserListNode (this +ₚ at_http_parser_Parser_all_node)
@@ -783,7 +783,7 @@ def Parser.Proxy.Raw_3 (outside : Outside) (through : Through) (p : Ptr) : M Int
     return (0 : Int32) -- :1202
   let t4 : Bool ← http_parser.Parser.IsInCurrentBuffer_1221 parser' -- :1204
   if (!t4) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15342 0) -- :1205
+    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
     return (cast Int32 k.HPE_USER) -- :1207
   let t5 : Int32 ← http_parser.Parser.on_message_complete outside through parser' -- :1209
   let mut rv : Int32 := t5
@@ -807,7 +807,7 @@ def http_parser.Parser.on_body (outside : Outside) (through : Through) (this : P
     t4 := (!t3)
   let t5 : Bool := t4
   if t5 then
-    outside.llhttp.llhttp_set_error_reason (this +ₚ at_http_parser_Parser_parser) (Ptr.to 15391 0) -- :528
+    outside.llhttp.llhttp_set_error_reason (this +ₚ at_http_parser_Parser_parser) (Ptr.to 15623 0) -- :528
     return (cast Int32 k.HPE_USER) -- :529
   let t6 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_pending_body_len) -- :532
   if (t6 == (cast UInt64 (0 : Int32))) then
@@ -853,7 +853,7 @@ def Parser.Proxy.Raw_4 (outside : Outside) (through : Through) (p : Ptr) (args :
   let t5 : UInt64 ← load UInt64 at_args'
   let t6 : Bool ← http_parser.Parser.IsInCurrentBuffer_1224 parser' t4 t5
   if (!t6) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15342 0) -- :1205
+    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
     return (cast Int32 k.HPE_USER) -- :1207
   let t7 : Ptr ← load Ptr at_args -- :1209
   let t8 : UInt64 ← load UInt64 at_args'
@@ -1060,7 +1060,7 @@ def Parser.Proxy.Raw_5 (outside : Outside) (through : Through) (p : Ptr) : M Int
     return (0 : Int32) -- :1202
   let t4 : Bool ← http_parser.Parser.IsInCurrentBuffer_1221 parser' -- :1204
   if (!t4) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15342 0) -- :1205
+    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
     return (cast Int32 k.HPE_USER) -- :1207
   let t5 : Int32 ← http_parser.Parser.on_headers_complete outside through parser' -- :1209
   let mut rv : Int32 := t5
@@ -1140,24 +1140,24 @@ def http_parser.Parser.on_header_value (outside : Outside) (through : Through) (
   let t8 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_num_values) -- :422
   let t9 : UInt64 ← node.arraysize_33 (this +ₚ at_http_parser_Parser_values)
   if (!(decide (t8 < t9))) then
-    let t10 : Bool ← load Bool (Ptr.to 15395 0)
+    let t10 : Bool ← load Bool (Ptr.to 15627 0)
     if !t10 then
-      store ((Ptr.to 15392 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15393 0)
-      store ((Ptr.to 15392 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15394 0)
-      store ((Ptr.to 15392 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15396 0)
-      store (Ptr.to 15395 0) true
-    node.Assert outside through (Ptr.to 15392 0)
+      store ((Ptr.to 15624 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15625 0)
+      store ((Ptr.to 15624 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15626 0)
+      store ((Ptr.to 15624 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15628 0)
+      store (Ptr.to 15627 0) true
+    node.Assert outside through (Ptr.to 15624 0)
     stop (.check "line 422")
   let t11 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_num_values) -- :423
   let t12 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_num_fields)
   if (!(t11 == t12)) then
-    let t13 : Bool ← load Bool (Ptr.to 15400 0)
+    let t13 : Bool ← load Bool (Ptr.to 15632 0)
     if !t13 then
-      store ((Ptr.to 15397 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15398 0)
-      store ((Ptr.to 15397 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15399 0)
-      store ((Ptr.to 15397 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15396 0)
-      store (Ptr.to 15400 0) true
-    node.Assert outside through (Ptr.to 15397 0)
+      store ((Ptr.to 15629 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15630 0)
+      store ((Ptr.to 15629 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15631 0)
+      store ((Ptr.to 15629 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15628 0)
+      store (Ptr.to 15632 0) true
+    node.Assert outside through (Ptr.to 15629 0)
     stop (.check "line 423")
   let t14 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_num_values) -- :425
   let t15 : Ptr ← forward (this +ₚ at_http_parser_Parser_values) (toInt (t14 - (cast UInt64 (1 : Int32)))) 24
@@ -1182,7 +1182,7 @@ def Parser.Proxy.Raw_7 (outside : Outside) (through : Through) (p : Ptr) (args :
   let t5 : UInt64 ← load UInt64 at_args'
   let t6 : Bool ← http_parser.Parser.IsInCurrentBuffer_1224 parser' t4 t5
   if (!t6) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15342 0) -- :1205
+    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
     return (cast Int32 k.HPE_USER) -- :1207
   let t7 : Ptr ← load Ptr at_args -- :1209
   let t8 : UInt64 ← load UInt64 at_args'

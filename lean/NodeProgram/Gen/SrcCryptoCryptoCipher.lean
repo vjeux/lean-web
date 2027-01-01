@@ -28,20 +28,20 @@ open Node.Cpp
 /-- `node::crypto::CipherBase::RegisterExternalReferences`, src/crypto/crypto_cipher.cc:285 -/
 def crypto.CipherBase.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 174) -- :287
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 175) -- :289
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 176) -- :290
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 177) -- :291
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 178) -- :292
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 179) -- :293
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 180) -- :294
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 181) -- :296
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 182) -- :297
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 183) -- :299
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 184) -- :301
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 185) -- :303
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 186) -- :305
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 187) -- :308
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 213) -- :287
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 214) -- :289
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 215) -- :290
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 216) -- :291
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 217) -- :292
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 218) -- :293
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 219) -- :294
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 220) -- :296
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 221) -- :297
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 222) -- :299
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 223) -- :301
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 224) -- :303
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 225) -- :305
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 226) -- :308
 
 /-- `node::crypto::CipherBase::Final`, src/crypto/crypto_cipher.cc:818 :857 -/
 def crypto.CipherBase.Final_818.part_857 (outside : Outside) (this : Ptr) (out' : Ptr) (out_len : Ptr) : M Unit := do
@@ -75,30 +75,30 @@ def CipherBase.Update.invoke (cipher : Ptr) (args : Ptr) (data' : Ptr) (size' : 
 
 /-- `node::crypto::CipherBase::Update::::operator void (*)(node::crypto::CipherBase *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_cipher.cc:776 -/
 def CipherBase.Update.operator_void_CallStarCallnode__crypto__CipherBase_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 173) -- :776
+  return (Ptr.code 212) -- :776
 
 /-- `node::crypto::CipherBase::CheckCCMMessageLength`, src/crypto/crypto_cipher.cc:552 -/
 def crypto.CipherBase.CheckCCMMessageLength (outside : Outside) (through : Through) (this : Ptr) (message_len : Int32) : M Bool := do
   let mut message_len' : Int32 := message_len
   let t1 : Bool ← ncrypto.CipherCtxPointer.operator_bool (this +ₚ at_crypto_CipherBase_ctx) -- :553
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 3128 0)
+    let t2 : Bool ← load Bool (Ptr.to 3428 0)
     if !t2 then
-      store ((Ptr.to 3126 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3127 0)
-      store ((Ptr.to 3126 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3123 0)
-      store ((Ptr.to 3126 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3129 0)
-      store (Ptr.to 3128 0) true
-    node.Assert outside through (Ptr.to 3126 0)
+      store ((Ptr.to 3426 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3427 0)
+      store ((Ptr.to 3426 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3423 0)
+      store ((Ptr.to 3426 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3429 0)
+      store (Ptr.to 3428 0) true
+    node.Assert outside through (Ptr.to 3426 0)
     stop (.check "line 553")
   let t3 : Bool ← ncrypto.CipherCtxPointer.isCcmMode outside (this +ₚ at_crypto_CipherBase_ctx) -- :554
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 3133 0)
+    let t4 : Bool ← load Bool (Ptr.to 3433 0)
     if !t4 then
-      store ((Ptr.to 3130 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3131 0)
-      store ((Ptr.to 3130 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3132 0)
-      store ((Ptr.to 3130 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3129 0)
-      store (Ptr.to 3133 0) true
-    node.Assert outside through (Ptr.to 3130 0)
+      store ((Ptr.to 3430 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3431 0)
+      store ((Ptr.to 3430 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3432 0)
+      store ((Ptr.to 3430 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3429 0)
+      store (Ptr.to 3433 0) true
+    node.Assert outside through (Ptr.to 3430 0)
     stop (.check "line 554")
   let t5 : Int32 ← load Int32 (this +ₚ at_crypto_CipherBase_max_message_size) -- :556
   if (decide (message_len' > t5)) then
@@ -138,42 +138,42 @@ def crypto.CipherBase.Initialize.from_258 (outside : Outside) (target : Ptr) (co
   let t28 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t28 target
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 3193 0)
-  node.SetMethod_2 outside t27 t28 t29 (Ptr.code 183)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 3493 0)
+  node.SetMethod_2 outside t27 t28 t29 (Ptr.code 222)
   let t30 : Ptr ← alloc size_of_v8_Local_Context -- :263
   v8.Local_Context.Local_360 t30 context
   let t31 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t31 target
   let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 3194 0)
-  node.SetMethod_2 outside t30 t31 t32 (Ptr.code 184)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 3494 0)
+  node.SetMethod_2 outside t30 t31 t32 (Ptr.code 223)
   let t33 : Ptr ← alloc size_of_v8_Local_Context -- :268
   v8.Local_Context.Local_360 t33 context
   let t34 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t34 target
   let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 3195 0)
-  node.SetMethod_2 outside t33 t34 t35 (Ptr.code 185)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 3495 0)
+  node.SetMethod_2 outside t33 t34 t35 (Ptr.code 224)
   let t36 : Ptr ← alloc size_of_v8_Local_Context -- :273
   v8.Local_Context.Local_360 t36 context
   let t37 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t37 target
   let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 3196 0)
-  node.SetMethod_2 outside t36 t37 t38 (Ptr.code 186)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 3496 0)
+  node.SetMethod_2 outside t36 t37 t38 (Ptr.code 225)
   let t39 : Ptr ← alloc size_of_v8_Local_Context -- :279
   v8.Local_Context.Local_360 t39 context
   let t40 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t40 target
   let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 3197 0)
-  node.SetMethodNoSideEffect_2 outside t39 t40 t41 (Ptr.code 187)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 3497 0)
+  node.SetMethodNoSideEffect_2 outside t39 t40 t41 (Ptr.code 226)
   let t42 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :281
   let mut isolate' : Ptr := t42
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name isolate' (Ptr.to 3198 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name isolate' (Ptr.to 3498 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole node.crypto.kWebCryptoCipherEncrypt)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -196,7 +196,7 @@ def crypto.CipherBase.Initialize.from_258 (outside : Outside) (target : Ptr) (co
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name' isolate'2 (Ptr.to 3199 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name' isolate'2 (Ptr.to 3499 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole node.crypto.kWebCryptoCipherDecrypt)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -227,7 +227,7 @@ def crypto.CipherBase.Initialize (outside : Outside) (through : Through) (env : 
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside t' isolate (Ptr.code 174) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t' isolate (Ptr.code 213) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :245
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -236,54 +236,54 @@ def crypto.CipherBase.Initialize (outside : Outside) (through : Through) (env : 
   let t6 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :247
   v8.Local_FunctionTemplate.Local_360 t6 t'
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 3184 0)
-  node.SetProtoMethod outside isolate t6 t7 (Ptr.code 175)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 3484 0)
+  node.SetProtoMethod outside isolate t6 t7 (Ptr.code 214)
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :248
   v8.Local_FunctionTemplate.Local_360 t8 t'
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3185 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 176)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3485 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 215)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :249
   v8.Local_FunctionTemplate.Local_360 t10 t'
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 3186 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 177)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 3486 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 216)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :250
   v8.Local_FunctionTemplate.Local_360 t12 t'
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3187 0)
-  node.SetProtoMethodNoSideEffect outside isolate t12 t13 (Ptr.code 178)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3487 0)
+  node.SetProtoMethodNoSideEffect outside isolate t12 t13 (Ptr.code 217)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :251
   v8.Local_FunctionTemplate.Local_360 t14 t'
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 3188 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 179)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 3488 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 218)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :252
   v8.Local_FunctionTemplate.Local_360 t16 t'
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3189 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 180)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3489 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 219)
   let t18 : Ptr ← alloc size_of_v8_Local_Context -- :253
   v8.Local_Context.Local_360 t18 context
   let t19 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t19 target
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t20 t'
-  node.SetConstructorFunction_4 outside t18 t19 (Ptr.to 3190 0) t20 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t18 t19 (Ptr.to 3490 0) t20 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t21 : Ptr ← alloc size_of_v8_Local_Context -- :255
   v8.Local_Context.Local_360 t21 context
   let t22 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t22 target
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3191 0)
-  node.SetMethodNoSideEffect_2 outside t21 t22 t23 (Ptr.code 181)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 3491 0)
+  node.SetMethodNoSideEffect_2 outside t21 t22 t23 (Ptr.code 220)
   let t24 : Ptr ← alloc size_of_v8_Local_Context -- :256
   v8.Local_Context.Local_360 t24 context
   let t25 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t25 target
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 3192 0)
-  node.SetMethodNoSideEffect_2 outside t24 t25 t26 (Ptr.code 182)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 3492 0)
+  node.SetMethodNoSideEffect_2 outside t24 t25 t26 (Ptr.code 221)
   let from_258 : Unit ← crypto.CipherBase.Initialize.from_258 outside target context -- :258
   return from_258
 

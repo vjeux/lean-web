@@ -42,13 +42,13 @@ def StringBytes.Encode.operatorCall_7 (outside : Outside) (through : Through) (t
   let mut written : UInt64 := t3
   let t4 : UInt64 ← load UInt64 (this +ₚ 16) -- :690
   if (!(written == t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 21528 0)
+    let t5 : Bool ← load Bool (Ptr.to 21755 0)
     if !t5 then
-      store ((Ptr.to 21526 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21527 0)
-      store ((Ptr.to 21526 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21507 0)
-      store ((Ptr.to 21526 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21529 0)
-      store (Ptr.to 21528 0) true
-    node.Assert outside through (Ptr.to 21526 0)
+      store ((Ptr.to 21753 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21754 0)
+      store ((Ptr.to 21753 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21734 0)
+      store ((Ptr.to 21753 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21756 0)
+      store (Ptr.to 21755 0) true
+    node.Assert outside through (Ptr.to 21753 0)
     stop (.check "line 690")
 
 /-- `node::(anonymous namespace)::ExternString::NewExternal`, src/string_bytes.cc:192 -/
@@ -75,13 +75,13 @@ def StringBytes.Encode.operatorCall_2 (outside : Outside) (through : Through) (t
   let mut written : UInt64 := t4
   let t5 : UInt64 ← load UInt64 (this +ₚ 16) -- :733
   if (!(written == t5)) then
-    let t6 : Bool ← load Bool (Ptr.to 21513 0)
+    let t6 : Bool ← load Bool (Ptr.to 21740 0)
     if !t6 then
-      store ((Ptr.to 21510 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21511 0)
-      store ((Ptr.to 21510 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21512 0)
-      store ((Ptr.to 21510 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21514 0)
-      store (Ptr.to 21513 0) true
-    node.Assert outside through (Ptr.to 21510 0)
+      store ((Ptr.to 21737 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21738 0)
+      store ((Ptr.to 21737 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21739 0)
+      store ((Ptr.to 21737 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21741 0)
+      store (Ptr.to 21740 0) true
+    node.Assert outside through (Ptr.to 21737 0)
     stop (.check "line 733")
 
 /-- `node::StringBytes::Encode::::operator()`, src/string_bytes.cc:721 -/
@@ -93,13 +93,13 @@ def StringBytes.Encode.operatorCall_3 (outside : Outside) (through : Through) (t
   let mut written : UInt64 := t3
   let t4 : UInt64 ← load UInt64 (this +ₚ 16) -- :724
   if (!(written == t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 21517 0)
+    let t5 : Bool ← load Bool (Ptr.to 21744 0)
     if !t5 then
-      store ((Ptr.to 21515 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21516 0)
-      store ((Ptr.to 21515 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21512 0)
-      store ((Ptr.to 21515 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21514 0)
-      store (Ptr.to 21517 0) true
-    node.Assert outside through (Ptr.to 21515 0)
+      store ((Ptr.to 21742 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21743 0)
+      store ((Ptr.to 21742 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21739 0)
+      store ((Ptr.to 21742 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21741 0)
+      store (Ptr.to 21744 0) true
+    node.Assert outside through (Ptr.to 21742 0)
     stop (.check "line 724")
 
 /-- `node::StringBytes::Encode::::operator()`, src/string_bytes.cc:711 -/
@@ -111,13 +111,13 @@ def StringBytes.Encode.operatorCall_6 (outside : Outside) (through : Through) (t
   let mut written : UInt64 := t3
   let t4 : UInt64 ← load UInt64 (this +ₚ 16) -- :713
   if (!(written == t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 21525 0)
+    let t5 : Bool ← load Bool (Ptr.to 21752 0)
     if !t5 then
-      store ((Ptr.to 21523 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21524 0)
-      store ((Ptr.to 21523 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21512 0)
-      store ((Ptr.to 21523 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21514 0)
-      store (Ptr.to 21525 0) true
-    node.Assert outside through (Ptr.to 21523 0)
+      store ((Ptr.to 21750 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21751 0)
+      store ((Ptr.to 21750 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21739 0)
+      store ((Ptr.to 21750 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21741 0)
+      store (Ptr.to 21752 0) true
+    node.Assert outside through (Ptr.to 21750 0)
     stop (.check "line 713")
 
 /-- `node::StringBytes::StorageSize`, src/string_bytes.cc:459 :493 -/
@@ -135,13 +135,13 @@ def node.StringBytes.StorageSize.part_493 (outside : Outside) (through : Through
     let t21 : UInt64 := t20
     store data_size t21
   else
-    let t22 : Bool ← load Bool (Ptr.to 21536 0) -- :506
+    let t22 : Bool ← load Bool (Ptr.to 21763 0) -- :506
     if !t22 then
-      store ((Ptr.to 21534 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21535 0)
-      store ((Ptr.to 21534 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21520 0)
-      store ((Ptr.to 21534 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21537 0)
-      store (Ptr.to 21536 0) true
-    node.Assert outside through (Ptr.to 21534 0)
+      store ((Ptr.to 21761 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21762 0)
+      store ((Ptr.to 21761 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21747 0)
+      store ((Ptr.to 21761 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21764 0)
+      store (Ptr.to 21763 0) true
+    node.Assert outside through (Ptr.to 21761 0)
     stop (.check "line 506")
   return ()
 
@@ -288,13 +288,13 @@ def node.StringBytes.WriteUCS2 (outside : Outside) (through : Through) (isolate 
   let t8 : UInt64 ← numberOf aligned_dst -- :255
   let t9 : UInt64 ← remainder t8 (2 : UInt64)
   if (!(t9 == (cast UInt64 (0 : Int32)))) then
-    let t10 : Bool ← load Bool (Ptr.to 21549 0)
+    let t10 : Bool ← load Bool (Ptr.to 21776 0)
     if !t10 then
-      store ((Ptr.to 21546 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21547 0)
-      store ((Ptr.to 21546 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21548 0)
-      store ((Ptr.to 21546 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21550 0)
-      store (Ptr.to 21549 0) true
-    node.Assert outside through (Ptr.to 21546 0)
+      store ((Ptr.to 21773 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21774 0)
+      store ((Ptr.to 21773 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21775 0)
+      store ((Ptr.to 21773 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21777 0)
+      store (Ptr.to 21776 0) true
+    node.Assert outside through (Ptr.to 21773 0)
     stop (.check "line 255")
   if (aligned_dst == dst) then -- :256
     let t11 : Ptr ← v8.Local_String.operatorMinusMore str -- :257
@@ -395,13 +395,13 @@ def StringBytes.EncodeValidUtf8.operatorCall (outside : Outside) (through : Thro
   let mut written : UInt64 := t3
   let t4 : UInt64 ← load UInt64 (this +ₚ 16) -- :789
   if (!(written == t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 21508 0)
+    let t5 : Bool ← load Bool (Ptr.to 21735 0)
     if !t5 then
-      store ((Ptr.to 21505 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21506 0)
-      store ((Ptr.to 21505 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21507 0)
-      store ((Ptr.to 21505 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21509 0)
-      store (Ptr.to 21508 0) true
-    node.Assert outside through (Ptr.to 21505 0)
+      store ((Ptr.to 21732 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21733 0)
+      store ((Ptr.to 21732 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21734 0)
+      store ((Ptr.to 21732 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21736 0)
+      store (Ptr.to 21735 0) true
+    node.Assert outside through (Ptr.to 21732 0)
     stop (.check "line 789")
 
 end NodeProgram.Gen

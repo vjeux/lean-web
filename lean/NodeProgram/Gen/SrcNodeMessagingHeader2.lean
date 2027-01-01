@@ -17,7 +17,7 @@ open Node.Cpp
 
 /-- `node::worker::Message::~Message`, src/node_messaging.h:52 -/
 def worker.Message.end_Message (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2825)
+  store this (Ptr.code 2863)
   std.optional_SharedValueConveyor.end_optional outside (this +ₚ at_worker_Message_shared_value_conveyor) -- :52
   std.vector.end_vector_13 outside through (this +ₚ at_worker_Message_wasm_modules)
   std.vector_unique_ptr_allocator.end_vector_7 through (this +ₚ at_worker_Message_transferables)

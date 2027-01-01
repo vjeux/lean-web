@@ -49,7 +49,7 @@ def tracing.EnvironmentArgs.Cast (through : Through) (result : Ptr) (this : Ptr)
   let traced_value : Ptr ← alloc size_of_std_unique_ptr_175 -- :223
   tracing.TracedValue.Create through traced_value
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore traced_value -- :224
-  tracing.TracedValue.BeginArray_148 t1 (Ptr.to 7463 0)
+  tracing.TracedValue.BeginArray_148 t1 (Ptr.to 7761 0)
   let range2 : Ptr := (this +ₚ at_tracing_EnvironmentArgs_args) -- :225
   let begin2 : Ptr ← alloc size_of_std_wrap_iter_12
   std.span.begin begin2 range2
@@ -59,7 +59,7 @@ def tracing.EnvironmentArgs.Cast (through : Through) (result : Ptr) (this : Ptr)
   let t6 : Ptr ← std.unique_ptr.operatorMinusMore traced_value -- :226
   tracing.TracedValue.EndArray t6
   let t7 : Ptr ← std.unique_ptr.operatorMinusMore traced_value -- :227
-  tracing.TracedValue.BeginArray_148 t7 (Ptr.to 21781 0)
+  tracing.TracedValue.BeginArray_148 t7 (Ptr.to 22008 0)
   let range2' : Ptr := (this +ₚ at_tracing_EnvironmentArgs_exec_args) -- :228
   let begin2' : Ptr ← alloc size_of_std_wrap_iter_12
   std.span.begin begin2' range2'
@@ -77,9 +77,9 @@ def tracing.ProcessMeta.Cast (through : Through) (result : Ptr) (this : Ptr) : M
   let trace_process : Ptr ← alloc size_of_std_unique_ptr_175 -- :241
   tracing.TracedValue.Create through trace_process
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore trace_process -- :242
-  tracing.TracedValue.BeginDictionary_142 t1 (Ptr.to 17135 0)
+  tracing.TracedValue.BeginDictionary_142 t1 (Ptr.to 17366 0)
   let t2 : Ptr ← alloc size_of_std_array_pair_31 -- :243
-  let t3 : Ptr ← (pure (Ptr.to 15773 0))
+  let t3 : Ptr ← (pure (Ptr.to 16005 0))
   Metadata.Versions.pairs t2 (t3 +ₚ at_node_Metadata_versions)
   let range2 : Ptr := t2
   let t4 : Ptr ← std.array_OptionNamespaces_5.begin_213 range2
@@ -91,23 +91,23 @@ def tracing.ProcessMeta.Cast (through : Through) (result : Ptr) (this : Ptr) : M
   let t12 : Ptr ← std.unique_ptr.operatorMinusMore trace_process -- :246
   tracing.TracedValue.EndDictionary t12
   let t13 : Ptr ← std.unique_ptr.operatorMinusMore trace_process -- :248
-  let t14 : Ptr ← (pure (Ptr.to 15773 0))
+  let t14 : Ptr ← (pure (Ptr.to 16005 0))
   let t15 : Ptr ← std.basic_string_char_char_traits_allocator.c_str (t14 +ₚ at_node_Metadata_arch)
-  tracing.TracedValue.SetString_137 t13 (Ptr.to 17136 0) t15
+  tracing.TracedValue.SetString_137 t13 (Ptr.to 17367 0) t15
   let t16 : Ptr ← std.unique_ptr.operatorMinusMore trace_process -- :249
-  let t17 : Ptr ← (pure (Ptr.to 15773 0))
+  let t17 : Ptr ← (pure (Ptr.to 16005 0))
   let t18 : Ptr ← std.basic_string_char_char_traits_allocator.c_str (t17 +ₚ at_node_Metadata_platform)
-  tracing.TracedValue.SetString_137 t16 (Ptr.to 7800 0) t18
+  tracing.TracedValue.SetString_137 t16 (Ptr.to 8098 0) t18
   let t19 : Ptr ← std.unique_ptr.operatorMinusMore trace_process -- :251
-  tracing.TracedValue.BeginDictionary_142 t19 (Ptr.to 17137 0)
+  tracing.TracedValue.BeginDictionary_142 t19 (Ptr.to 17368 0)
   let t20 : Ptr ← std.unique_ptr.operatorMinusMore trace_process -- :252
-  let t21 : Ptr ← (pure (Ptr.to 15773 0))
+  let t21 : Ptr ← (pure (Ptr.to 16005 0))
   let t22 : Ptr ← std.basic_string_char_char_traits_allocator.c_str ((t21 +ₚ at_node_Metadata_release) +ₚ at_Metadata_Release_name)
-  tracing.TracedValue.SetString_137 t20 (Ptr.to 1770 0) t22
+  tracing.TracedValue.SetString_137 t20 (Ptr.to 2074 0) t22
   let t23 : Ptr ← std.unique_ptr.operatorMinusMore trace_process -- :254
-  let t24 : Ptr ← (pure (Ptr.to 15773 0))
+  let t24 : Ptr ← (pure (Ptr.to 16005 0))
   let t25 : Ptr ← std.basic_string_char_char_traits_allocator.c_str ((t24 +ₚ at_node_Metadata_release) +ₚ at_Metadata_Release_lts)
-  tracing.TracedValue.SetString_137 t23 (Ptr.to 17138 0) t25
+  tracing.TracedValue.SetString_137 t23 (Ptr.to 17369 0) t25
   let t26 : Ptr ← std.unique_ptr.operatorMinusMore trace_process -- :256
   tracing.TracedValue.EndDictionary t26
   std.unique_ptr.unique_ptr_229_3 through result trace_process -- :258

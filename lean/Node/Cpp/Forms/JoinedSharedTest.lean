@@ -195,6 +195,52 @@ def sample.Shape.name (this : Ptr) : M Ptr := do
 def unnamed.Own.f (this : Ptr) : M Int32 := do
   return (11 : Int32) -- :10
 
+/-- `own_here`, joined/shared/one.cc:40 -/
+def own_here (n : Int32) : M Int32 := do
+  let mut n' : Int32 := n
+  let t1 : Int32 ← add n' (1 : Int32) -- :40
+  return t1
+
+/-- `variable_like_its_own`, joined/shared/one.cc:41 -/
+def variable_like_its_own (n : Int32) : M Int32 := do
+  let mut n' : Int32 := n
+  let t1 : Int32 ← own_here n' -- :41
+  let mut r : Int32 := t1
+  let t2 : Int32 ← mul r (2 : Int32)
+  let mut own_here' : Int32 := t2
+  let t3 : Int32 ← add own_here' (3 : Int32)
+  let t4 : Int32 := t3
+  r := t4
+  let t5 : Int32 ← own_here (0 : Int32)
+  let t6 : Int32 ← add r t5
+  return t6
+
+/-- `sample::log_of_ends`, joined/shared/one.cc:6 -/
+def sample.log_of_ends : M Int32 := do
+  let t1 : Int32 ← load Int32 (Ptr.to 2 0) -- :6
+  return t1
+
+/-- `by_file`, joined/shared/two.cc:33 -/
+def by_file (n : Int32) : M Int32 := do
+  let mut n' : Int32 := n
+  let t1 : Int32 ← add n' (5 : Int32) -- :33
+  return t1
+
+/-- `twice`, joined/shared/two.cc:34 -/
+def twice (n : Int32) : M Int32 := do
+  let mut n' : Int32 := n
+  let t1 : Int32 ← by_file n' -- :34
+  let t2 : Int32 ← mul t1 (2 : Int32)
+  return t2
+
+/-- `used_there`, joined/shared/two.cc:35 -/
+def used_there (n : Int32) : M Int32 := do
+  let mut n' : Int32 := n
+  let t1 : Int32 ← twice n' -- :35
+  let t2 : Int32 ← by_file n'
+  let t3 : Int32 ← add t1 t2
+  return t3
+
 /-- `sample::length_there`, joined/shared/two.cc:28 :28 -/
 def sample.length_there.loop_28 (s' : Ptr) (n₀ : Int32) : M Int32 := do
   let mut n : Int32 := n₀
@@ -454,6 +500,16 @@ def called.virtual_ZN6sample12_GLOBAL__N_13Own1fEv_joinedSlashsharedSlashone_cc 
     return (← unnamed.Own.f object)
   undefined "a virtual function of an object that has none"
 
+/-- `variable_like_a_function`, joined/shared/one.cc:39 -/
+def variable_like_a_function (by_file'' : Int32) : M Int32 := do
+  let mut by_file' : Int32 := by_file''
+  let t1 : Int32 ← mul by_file' (2 : Int32) -- :39
+  let mut twice' : Int32 := t1
+  let t2 : Int32 ← used_there (1 : Int32)
+  let t3 : Int32 ← mul t2 (100 : Int32)
+  let t4 : Int32 ← add twice' t3
+  return t4
+
 /-- `arrays`, joined/shared/one.cc:38 -/
 def arrays : M Int32 := do
   let t1 : Ptr ← forward (Ptr.to 5 0) (toInt (2 : Int32)) 4 -- :38
@@ -470,11 +526,6 @@ def arrays : M Int32 := do
   let t11 : Int32 ← load Int32 t10
   let t12 : Int32 ← add t9 t11
   return t12
-
-/-- `sample::log_of_ends`, joined/shared/one.cc:6 -/
-def sample.log_of_ends : M Int32 := do
-  let t1 : Int32 ← load Int32 (Ptr.to 2 0) -- :6
-  return t1
 
 /-- `noted`, joined/shared/one.cc:34 -/
 def noted : M Int32 := do
@@ -826,6 +877,8 @@ def begin_ (outside : Outside) : M Unit := do
 /-- The calls, each with what the compiled program gives. -/
 def calls (outside : Outside) : List (String × M String × String) := let through := through outside; [
   ("functions_of_another", do return shown (← functions_of_another), "0 11")
+  , ("variable_like_a_function 4", do return shown (← variable_like_a_function (4 : Int32)), "0 1808")
+  , ("variable_like_its_own 4", do return shown (← variable_like_its_own (4 : Int32)), "0 14")
   , ("own_names", do return shown (← own_names), "0 12")
   , ("own_classes", do return shown (← own_classes through), "0 1122")
   , ("variables", do return shown (← variables_2), "0 44045")

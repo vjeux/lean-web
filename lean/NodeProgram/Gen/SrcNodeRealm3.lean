@@ -44,20 +44,20 @@ def node.Realm.CreateProperties.from_88 (outside : Outside) (through : Through) 
   let t73 : Ptr ← alloc size_of_v8_Local_Value
   let t74 : Ptr ← alloc size_of_v8_Local_String
   let t75 : Ptr ← node.Realm.isolate this
-  node.FIXED_ONE_BYTE_STRING_13 outside through t74 t75 (Ptr.to 17305 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t74 t75 (Ptr.to 17536 0)
   v8.Local_Value.Local_380_3 t73 t74
   outside.v8.v8_Object_Get t69 t71 t72 t73
   v8.MaybeLocal_Value.ToLocalChecked outside ctor'3 t69
   let t76 : Ptr ← v8.Local_Value.operatorMinusMore ctor'3
   let t77 : Bool ← outside.v8.v8_Value_IsObject t76
   if (!t77) then
-    let t78 : Bool ← load Bool (Ptr.to 17308 0)
+    let t78 : Bool ← load Bool (Ptr.to 17539 0)
     if !t78 then
-      store ((Ptr.to 17306 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17307 0)
-      store ((Ptr.to 17306 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17294 0)
-      store ((Ptr.to 17306 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17290 0)
-      store (Ptr.to 17308 0) true
-    node.Assert outside through (Ptr.to 17306 0)
+      store ((Ptr.to 17537 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17538 0)
+      store ((Ptr.to 17537 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17525 0)
+      store ((Ptr.to 17537 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17539 0) true
+    node.Assert outside through (Ptr.to 17537 0)
     stop (.check "line 88")
   let prototype'2 : Ptr ← alloc size_of_v8_Local_Value
   let t79 : Ptr ← alloc size_of_v8_MaybeLocal_Value
@@ -75,13 +75,13 @@ def node.Realm.CreateProperties.from_88 (outside : Outside) (through : Through) 
   let t85 : Ptr ← v8.Local_Value.operatorMinusMore prototype'2
   let t86 : Bool ← outside.v8.v8_Value_IsObject t85
   if (!t86) then
-    let t87 : Bool ← load Bool (Ptr.to 17310 0)
+    let t87 : Bool ← load Bool (Ptr.to 17541 0)
     if !t87 then
-      store ((Ptr.to 17309 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17307 0)
-      store ((Ptr.to 17309 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17297 0)
-      store ((Ptr.to 17309 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17290 0)
-      store (Ptr.to 17310 0) true
-    node.Assert outside through (Ptr.to 17309 0)
+      store ((Ptr.to 17540 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17538 0)
+      store ((Ptr.to 17540 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17528 0)
+      store ((Ptr.to 17540 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17541 0) true
+    node.Assert outside through (Ptr.to 17540 0)
     stop (.check "line 88")
   let t88 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Value.As_3 t88 prototype'2
@@ -96,20 +96,20 @@ def node.Realm.CreateProperties.from_88 (outside : Outside) (through : Through) 
   let t93 : Ptr ← alloc size_of_v8_Local_Value
   let t94 : Ptr ← alloc size_of_v8_Local_String
   let t95 : Ptr ← node.Realm.isolate this
-  node.FIXED_ONE_BYTE_STRING_13 outside through t94 t95 (Ptr.to 17311 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t94 t95 (Ptr.to 17542 0)
   v8.Local_Value.Local_380_3 t93 t94
   outside.v8.v8_Object_Get t89 t91 t92 t93
   v8.MaybeLocal_Value.ToLocalChecked outside ctor'4 t89
   let t96 : Ptr ← v8.Local_Value.operatorMinusMore ctor'4
   let t97 : Bool ← outside.v8.v8_Value_IsObject t96
   if (!t97) then
-    let t98 : Bool ← load Bool (Ptr.to 17314 0)
+    let t98 : Bool ← load Bool (Ptr.to 17545 0)
     if !t98 then
-      store ((Ptr.to 17312 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17313 0)
-      store ((Ptr.to 17312 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17294 0)
-      store ((Ptr.to 17312 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17290 0)
-      store (Ptr.to 17314 0) true
-    node.Assert outside through (Ptr.to 17312 0)
+      store ((Ptr.to 17543 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17544 0)
+      store ((Ptr.to 17543 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17525 0)
+      store ((Ptr.to 17543 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17545 0) true
+    node.Assert outside through (Ptr.to 17543 0)
     stop (.check "line 89")
   let prototype'3 : Ptr ← alloc size_of_v8_Local_Value
   let t99 : Ptr ← alloc size_of_v8_MaybeLocal_Value
@@ -127,13 +127,13 @@ def node.Realm.CreateProperties.from_88 (outside : Outside) (through : Through) 
   let t105 : Ptr ← v8.Local_Value.operatorMinusMore prototype'3
   let t106 : Bool ← outside.v8.v8_Value_IsObject t105
   if (!t106) then
-    let t107 : Bool ← load Bool (Ptr.to 17316 0)
+    let t107 : Bool ← load Bool (Ptr.to 17547 0)
     if !t107 then
-      store ((Ptr.to 17315 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17313 0)
-      store ((Ptr.to 17315 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17297 0)
-      store ((Ptr.to 17315 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17290 0)
-      store (Ptr.to 17316 0) true
-    node.Assert outside through (Ptr.to 17315 0)
+      store ((Ptr.to 17546 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17544 0)
+      store ((Ptr.to 17546 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17528 0)
+      store ((Ptr.to 17546 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17547 0) true
+    node.Assert outside through (Ptr.to 17546 0)
     stop (.check "line 89")
   let t108 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Value.As_3 t108 prototype'3
@@ -170,20 +170,20 @@ def node.Realm.CreateProperties.from_68 (outside : Outside) (through : Through) 
   let t33 : Ptr ← alloc size_of_v8_Local_Value
   let t34 : Ptr ← alloc size_of_v8_Local_String
   let t35 : Ptr ← node.Realm.isolate this
-  node.FIXED_ONE_BYTE_STRING_16 outside through t34 t35 (Ptr.to 17291 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t34 t35 (Ptr.to 17522 0)
   v8.Local_Value.Local_380_3 t33 t34
   outside.v8.v8_Object_Get t29 t31 t32 t33
   v8.MaybeLocal_Value.ToLocalChecked outside ctor' t29
   let t36 : Ptr ← v8.Local_Value.operatorMinusMore ctor'
   let t37 : Bool ← outside.v8.v8_Value_IsObject t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 17295 0)
+    let t38 : Bool ← load Bool (Ptr.to 17526 0)
     if !t38 then
-      store ((Ptr.to 17292 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17293 0)
-      store ((Ptr.to 17292 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17294 0)
-      store ((Ptr.to 17292 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17290 0)
-      store (Ptr.to 17295 0) true
-    node.Assert outside through (Ptr.to 17292 0)
+      store ((Ptr.to 17523 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17524 0)
+      store ((Ptr.to 17523 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17525 0)
+      store ((Ptr.to 17523 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17526 0) true
+    node.Assert outside through (Ptr.to 17523 0)
     stop (.check "line 86")
   let prototype : Ptr ← alloc size_of_v8_Local_Value
   let t39 : Ptr ← alloc size_of_v8_MaybeLocal_Value
@@ -201,13 +201,13 @@ def node.Realm.CreateProperties.from_68 (outside : Outside) (through : Through) 
   let t45 : Ptr ← v8.Local_Value.operatorMinusMore prototype
   let t46 : Bool ← outside.v8.v8_Value_IsObject t45
   if (!t46) then
-    let t47 : Bool ← load Bool (Ptr.to 17298 0)
+    let t47 : Bool ← load Bool (Ptr.to 17529 0)
     if !t47 then
-      store ((Ptr.to 17296 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17293 0)
-      store ((Ptr.to 17296 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17297 0)
-      store ((Ptr.to 17296 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17290 0)
-      store (Ptr.to 17298 0) true
-    node.Assert outside through (Ptr.to 17296 0)
+      store ((Ptr.to 17527 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17524 0)
+      store ((Ptr.to 17527 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17528 0)
+      store ((Ptr.to 17527 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17529 0) true
+    node.Assert outside through (Ptr.to 17527 0)
     stop (.check "line 86")
   let t48 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Value.As_3 t48 prototype
@@ -222,20 +222,20 @@ def node.Realm.CreateProperties.from_68 (outside : Outside) (through : Through) 
   let t53 : Ptr ← alloc size_of_v8_Local_Value
   let t54 : Ptr ← alloc size_of_v8_Local_String
   let t55 : Ptr ← node.Realm.isolate this
-  node.FIXED_ONE_BYTE_STRING_16 outside through t54 t55 (Ptr.to 17299 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t54 t55 (Ptr.to 17530 0)
   v8.Local_Value.Local_380_3 t53 t54
   outside.v8.v8_Object_Get t49 t51 t52 t53
   v8.MaybeLocal_Value.ToLocalChecked outside ctor'2 t49
   let t56 : Ptr ← v8.Local_Value.operatorMinusMore ctor'2
   let t57 : Bool ← outside.v8.v8_Value_IsObject t56
   if (!t57) then
-    let t58 : Bool ← load Bool (Ptr.to 17302 0)
+    let t58 : Bool ← load Bool (Ptr.to 17533 0)
     if !t58 then
-      store ((Ptr.to 17300 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17301 0)
-      store ((Ptr.to 17300 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17294 0)
-      store ((Ptr.to 17300 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17290 0)
-      store (Ptr.to 17302 0) true
-    node.Assert outside through (Ptr.to 17300 0)
+      store ((Ptr.to 17531 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17532 0)
+      store ((Ptr.to 17531 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17525 0)
+      store ((Ptr.to 17531 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17533 0) true
+    node.Assert outside through (Ptr.to 17531 0)
     stop (.check "line 87")
   let prototype' : Ptr ← alloc size_of_v8_Local_Value
   let t59 : Ptr ← alloc size_of_v8_MaybeLocal_Value
@@ -253,13 +253,13 @@ def node.Realm.CreateProperties.from_68 (outside : Outside) (through : Through) 
   let t65 : Ptr ← v8.Local_Value.operatorMinusMore prototype'
   let t66 : Bool ← outside.v8.v8_Value_IsObject t65
   if (!t66) then
-    let t67 : Bool ← load Bool (Ptr.to 17304 0)
+    let t67 : Bool ← load Bool (Ptr.to 17535 0)
     if !t67 then
-      store ((Ptr.to 17303 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17301 0)
-      store ((Ptr.to 17303 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17297 0)
-      store ((Ptr.to 17303 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17290 0)
-      store (Ptr.to 17304 0) true
-    node.Assert outside through (Ptr.to 17303 0)
+      store ((Ptr.to 17534 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17532 0)
+      store ((Ptr.to 17534 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17528 0)
+      store ((Ptr.to 17534 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17535 0) true
+    node.Assert outside through (Ptr.to 17534 0)
     stop (.check "line 87")
   let t68 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Value.As_3 t68 prototype'
@@ -323,13 +323,13 @@ def node.Realm.CreateProperties (outside : Outside) (through : Through) (this : 
   let t24 : Ptr ← v8.Local_Value.operatorMinusMore primordials -- :67
   let t25 : Bool ← outside.v8.v8_Value_IsObject t24
   if (!t25) then
-    let t26 : Bool ← load Bool (Ptr.to 17289 0)
+    let t26 : Bool ← load Bool (Ptr.to 17520 0)
     if !t26 then
-      store ((Ptr.to 17286 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17287 0)
-      store ((Ptr.to 17286 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17288 0)
-      store ((Ptr.to 17286 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17290 0)
-      store (Ptr.to 17289 0) true
-    node.Assert outside through (Ptr.to 17286 0)
+      store ((Ptr.to 17517 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17518 0)
+      store ((Ptr.to 17517 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17519 0)
+      store ((Ptr.to 17517 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17521 0)
+      store (Ptr.to 17520 0) true
+    node.Assert outside through (Ptr.to 17517 0)
     stop (.check "line 67")
   let from_68 : Unit ← node.Realm.CreateProperties.from_68 outside through this handle_scope ctx try_catch primordials -- :68
   return from_68
@@ -339,7 +339,7 @@ def node.Realm.Realm_23 (outside : Outside) (through : Through) (this : Ptr) (en
   let mut env' : Ptr := env
   let mut kind' : UInt32 := kind
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2858)
+  store this (Ptr.code 2896)
   std.set.set_618 (this +ₚ at_node_Realm_internal_bindings)
   std.set.set_618 (this +ₚ at_node_Realm_builtins_with_cache)
   std.set.set_618 (this +ₚ at_node_Realm_builtins_without_cache)
@@ -437,7 +437,7 @@ def node.PrincipalRealm.PrincipalRealm_307 (outside : Outside) (through : Throug
   let t1 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t1 context
   node.Realm.Realm_23 outside through this env' t1 node.Realm.kPrincipal
-  store this (Ptr.code 2857)
+  store this (Ptr.code 2895)
   if (realm_info' == Ptr.null) then -- :314
     node.Realm.CreateProperties outside through this -- :315
 
@@ -448,18 +448,18 @@ def node.Realm.RunBootstrapping (outside : Outside) (through : Through) (result 
   v8.EscapableHandleScope.EscapableHandleScope_840 outside scope t1
   let t2 : Bool ← node.Realm.has_run_bootstrapping_code this -- :193
   if (!(!t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 17215 0)
+    let t3 : Bool ← load Bool (Ptr.to 17446 0)
     if !t3 then
-      store ((Ptr.to 17212 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17213 0)
-      store ((Ptr.to 17212 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17214 0)
-      store ((Ptr.to 17212 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17216 0)
-      store (Ptr.to 17215 0) true
-    node.Assert outside through (Ptr.to 17212 0)
+      store ((Ptr.to 17443 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17444 0)
+      store ((Ptr.to 17443 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17445 0)
+      store ((Ptr.to 17443 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17447 0)
+      store (Ptr.to 17446 0) true
+    node.Assert outside through (Ptr.to 17443 0)
     stop (.check "line 193")
   let result' : Ptr ← alloc size_of_v8_Local_Value -- :195
   v8.Local_Value.Local_371 result'
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :196
-  node.Realm.ExecuteBootstrapper outside through t4 this (Ptr.to 17217 0)
+  node.Realm.ExecuteBootstrapper outside through t4 this (Ptr.to 17448 0)
   let t5 : Bool ← v8.MaybeLocal_Value.ToLocal t4 result'
   let mut t8 : Bool := (!t5)
   if !t8 then
@@ -484,26 +484,26 @@ def node.Realm.RunBootstrapping (outside : Outside) (through : Through) (result 
 
 /-- `node::Realm::~Realm`, src/node_realm.cc:29 -/
 def node.Realm.end_Realm (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2858)
+  store this (Ptr.code 2896)
   let t1 : Int64 ← load Int64 (this +ₚ at_node_Realm_base_object_count) -- :30
   if (!(t1 == (cast Int64 (0 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 17385 0)
+    let t2 : Bool ← load Bool (Ptr.to 17616 0)
     if !t2 then
-      store ((Ptr.to 17382 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17383 0)
-      store ((Ptr.to 17382 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17384 0)
-      store ((Ptr.to 17382 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17386 0)
-      store (Ptr.to 17385 0) true
-    node.Assert outside through (Ptr.to 17382 0)
+      store ((Ptr.to 17613 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17614 0)
+      store ((Ptr.to 17613 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17615 0)
+      store ((Ptr.to 17613 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17617 0)
+      store (Ptr.to 17616 0) true
+    node.Assert outside through (Ptr.to 17613 0)
     stop (.check "line 30")
   let t3 : Bool ← node.ListHead.IsEmpty_2 (this +ₚ at_node_Realm_cppgc_wrapper_list) -- :31
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 17390 0)
+    let t4 : Bool ← load Bool (Ptr.to 17621 0)
     if !t4 then
-      store ((Ptr.to 17387 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17388 0)
-      store ((Ptr.to 17387 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17389 0)
-      store ((Ptr.to 17387 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17386 0)
-      store (Ptr.to 17390 0) true
-    node.Assert outside through (Ptr.to 17387 0)
+      store ((Ptr.to 17618 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17619 0)
+      store ((Ptr.to 17618 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17620 0)
+      store ((Ptr.to 17618 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17617 0)
+      store (Ptr.to 17621 0) true
+    node.Assert outside through (Ptr.to 17618 0)
     stop (.check "line 31")
   node.CppgcWrapperList.end_CppgcWrapperList (this +ₚ at_node_Realm_cppgc_wrapper_list)
   node.BaseObjectList.end_BaseObjectList (this +ₚ at_node_Realm_base_object_list)
@@ -580,7 +580,7 @@ def node.Realm.end_Realm (outside : Outside) (through : Through) (this : Ptr) : 
 
 /-- `node::PrincipalRealm::~PrincipalRealm`, src/node_realm.cc:319 -/
 def node.PrincipalRealm.end_PrincipalRealm (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2857)
+  store this (Ptr.code 2895)
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :322
   let t1 : Ptr ← node.Realm.isolate this
   outside.v8.v8_HandleScope_HandleScope handle_scope t1

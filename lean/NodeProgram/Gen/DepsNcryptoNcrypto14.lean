@@ -223,7 +223,7 @@ def ncrypto.MacCache.insert.from_8496 (outside : Outside) (through : Through) (r
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :8500
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
   let t39 : Ptr ← ncrypto.EVPMacPointer.get mac -- :8501
-  let t40 : Int32 ← outside.openssl.EVP_MAC_names_do_all t39 (Ptr.code 1) aliases
+  let t40 : Int32 ← outside.openssl.EVP_MAC_names_do_all t39 (Ptr.code 6) aliases
   if (t40 != (1 : Int32)) then
     store (result +ₚ at_MacCache_Result_mac) Ptr.null -- :8502
     let t41 : Int32 ← negate (1 : Int32)

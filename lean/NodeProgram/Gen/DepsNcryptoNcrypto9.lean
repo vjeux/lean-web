@@ -267,7 +267,7 @@ def ncrypto.X509Pointer.Parse (outside : Outside) (through : Through) (result : 
     return ()
   let pem : Ptr ← alloc size_of_ncrypto_X509Pointer -- :1928
   let t9 : Ptr ← ncrypto.BIOPointer.get bio
-  let t10 : Ptr ← outside.openssl.PEM_read_bio_X509_AUX t9 Ptr.null (Ptr.code 20) Ptr.null
+  let t10 : Ptr ← outside.openssl.PEM_read_bio_X509_AUX t9 Ptr.null (Ptr.code 25) Ptr.null
   ncrypto.X509Pointer.X509Pointer_1397 through pem t10
   let t11 : Bool ← ncrypto.X509Pointer.operator_bool pem -- :1930
   if t11 then

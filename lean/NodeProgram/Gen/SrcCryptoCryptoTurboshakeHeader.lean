@@ -12,11 +12,11 @@ open Node.Cpp
 
 /-- `node::crypto::KangarooTwelveTraits::JobName`, src/crypto/crypto_turboshake.h:75 -/
 def crypto.KangarooTwelveTraits.JobName : M Ptr := do
-  return (Ptr.to 6422 0)
+  return (Ptr.to 6720 0)
 
 /-- `node::crypto::TurboShakeTraits::JobName`, src/crypto/crypto_turboshake.h:31 -/
 def crypto.TurboShakeTraits.JobName : M Ptr := do
-  return (Ptr.to 6453 0)
+  return (Ptr.to 6751 0)
 
 /-- `node::crypto::KangarooTwelveConfig::SelfSize`, src/crypto/crypto_turboshake.h:70 -/
 def crypto.KangarooTwelveConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -24,7 +24,7 @@ def crypto.KangarooTwelveConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::KangarooTwelveConfig::MemoryInfoName`, src/crypto/crypto_turboshake.h:69 -/
 def crypto.KangarooTwelveConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 6402 0) -- :69
+  return (Ptr.to 6700 0) -- :69
 
 /-- `node::crypto::TurboShakeConfig::SelfSize`, src/crypto/crypto_turboshake.h:26 -/
 def crypto.TurboShakeConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -32,7 +32,7 @@ def crypto.TurboShakeConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::TurboShakeConfig::MemoryInfoName`, src/crypto/crypto_turboshake.h:25 -/
 def crypto.TurboShakeConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 6403 0) -- :25
+  return (Ptr.to 6701 0) -- :25
 
 /-- `node::crypto::KangarooTwelveTraits::Provider`, src/crypto/crypto_turboshake.h:76 -/
 def crypto.KangarooTwelveTraits.Provider : M UInt32 := do

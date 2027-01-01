@@ -19,7 +19,7 @@ open Node.Cpp
 def node.StreamBase.StreamBase_97 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
   node.StreamResource.StreamResource_231 this
-  store this (Ptr.code 2479)
+  store this (Ptr.code 2517)
   store (this +ₚ at_node_StreamBase_env) env'
   node.EmitToJSStreamListener.EmitToJSStreamListener_200 (this +ₚ at_node_StreamBase_default_listener)
   node.StreamResource.PushStreamListener outside through this (this +ₚ at_node_StreamBase_default_listener) -- :98

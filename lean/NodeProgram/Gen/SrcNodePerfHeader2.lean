@@ -12,7 +12,7 @@ import NodeProgram.Gen.SrcAliasedBufferInlHeader2
 import NodeProgram.Gen.SrcNodePerfHeader
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcNodePerf2
-import NodeProgram.Gen.SrcNodeHttp25
+import NodeProgram.Gen.SrcNodeHttp24
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 

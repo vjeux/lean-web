@@ -2,50 +2,49 @@
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryString2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8ScriptHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
-import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcCppgcHelpersInlHeader
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
-import NodeProgram.Gen.SrcUtilHeader3
+import NodeProgram.Gen.DepsV8IncludeV8MessageHeader2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
-import NodeProgram.Gen.SrcNodeRealmInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.LibraryOptional2
-import NodeProgram.Gen.LibraryArray
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
-import NodeProgram.Gen.SrcUtil2
+import NodeProgram.Gen.DepsV8IncludeV8SnapshotHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
+import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
-import NodeProgram.Gen.SrcUtil3
+import NodeProgram.Gen.DepsV8IncludeV8ScriptHeader2
 import NodeProgram.Gen.SrcNodeContextify
 import NodeProgram.Gen.SrcNodeContextifyHeader
 import NodeProgram.Gen.SrcNodeErrors5
-import NodeProgram.Gen.SrcNodeUrl
-import NodeProgram.Gen.LibraryOptional5
+import NodeProgram.Gen.SrcCompileCache
+import NodeProgram.Gen.LibraryVectorVectorHeader4
+import NodeProgram.Gen.SrcModuleWrap
+import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcModuleWrap2
+import NodeProgram.Gen.SrcUtilInlHeader7
 import NodeProgram.Gen.DepsV8IncludeV8ObjectHeader2
-import NodeProgram.Gen.LibraryOptional7
+import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader2
 import NodeProgram.Gen.DepsV8IncludeCppgcVisitorHeader
-import NodeProgram.Gen.LibraryOptional8
 import NodeProgram.Gen.SrcNodeErrorsHeader5
 import NodeProgram.Gen.SrcNodeContextify2
-import NodeProgram.Gen.SrcModuleWrap3
+import NodeProgram.Gen.SrcCompileCache4
 import NodeProgram.Gen.SrcCppgcHelpersInlHeader3
 import NodeProgram.Gen.SrcCppgcHelpersHeader3
+import NodeProgram.Gen.DepsV8IncludeCppgcAllocationHeader
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -56,506 +55,71 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::contextify::ShouldRetryAsESM`, src/node_contextify.cc:1871 :1907 -/
-def node.contextify.ShouldRetryAsESM.from_1907 (outside : Outside) (through : Through) (code : Ptr) (resource_name : Ptr) (realm' : Ptr) (isolate : Ptr) (message_value : Ptr) (maybe_valid_in_esm : Bool) : M Bool := do
-  if (!maybe_valid_in_esm) then -- :1907
-    let t31 : Bool := false -- :1908
-    node.Utf8Value.end_Utf8Value message_value
-    return t31
-  let cache_rejected : Ptr ← alloc 1 -- :1911
-  store cache_rejected false
-  let try_catch : Ptr ← alloc size_of_node_errors_TryCatchScope -- :1912
-  let t32 : Ptr ← node.Realm.env realm'
-  errors.TryCatchScope.TryCatchScope_320 outside try_catch t32 TryCatchScope.CatchMode.kNormal
-  let no_abort_scope : Ptr ← alloc size_of_node_ShouldNotAbortOnUncaughtScope -- :1913
-  let t33 : Ptr ← node.Realm.env realm'
-  node.ShouldNotAbortOnUncaughtScope.ShouldNotAbortOnUncaughtScope_388 no_abort_scope t33
-  let module_ : Ptr ← alloc size_of_v8_Local_Module -- :1914
-  v8.Local_Module.Local_371 module_
-  let hdo : Ptr ← alloc size_of_v8_Local_PrimitiveArray -- :1915
-  let t34 : Ptr ← alloc size_of_v8_Local_Symbol
-  let t35 : Ptr ← node.Realm.isolate_data realm'
-  node.IsolateData.source_text_module_default_hdo t34 t35
-  loader.ModuleWrap.GetHostDefinedOptions outside hdo isolate t34
-  let t36 : Ptr ← alloc size_of_v8_MaybeLocal_Module -- :1917
-  let t37 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t37 code
-  let t38 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t38 resource_name
-  let t39 : Ptr ← alloc size_of_v8_Local_PrimitiveArray
-  v8.Local_PrimitiveArray.Local_360 t39 hdo
-  let t40 : Ptr ← alloc size_of_std_optional_4
-  let t41 : Ptr ← alloc size_of_std_nullopt_t
-  std.nullopt_t.nullopt_t_274 t41 (Ptr.to 9 0)
-  std.optional.optional_673 t40 t41
-  loader.ModuleWrap.CompileSourceTextModule outside through t36 realm' t37 t38 (0 : Int32) (0 : Int32) t39 t40 cache_rejected
-  let t42 : Bool ← v8.MaybeLocal_Module.ToLocal t36 module_
-  if t42 then
-    let t43 : Bool := true -- :1920
-    node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
-    errors.TryCatchScope.end_TryCatchScope outside through try_catch
-    node.Utf8Value.end_Utf8Value message_value
-    return t43
-  let t44 : Bool := false -- :1923
-  node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
-  errors.TryCatchScope.end_TryCatchScope outside through try_catch
-  node.Utf8Value.end_Utf8Value message_value
-  return t44
-
-/-- `node::contextify::ShouldRetryAsESM`, src/node_contextify.cc:1871 -/
-def node.contextify.ShouldRetryAsESM (outside : Outside) (through : Through) (realm : Ptr) (message : Ptr) (code : Ptr) (resource_name : Ptr) : M Bool := do
-  let mut realm' : Ptr := realm
-  let t1 : Ptr ← node.Realm.isolate realm' -- :1875
+/-- `node::contextify::CompileFunctionForCJSLoader`, src/node_contextify.cc:1650 -/
+def node.contextify.CompileFunctionForCJSLoader_2 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (context : Ptr) (code : Ptr) (filename : Ptr) (cache_rejected : Ptr) (is_cjs_scope : Bool) (cached_data' : Ptr) (host_defined_option_symbol : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let mut cache_rejected' : Ptr := cache_rejected
+  let mut is_cjs_scope' : Bool := is_cjs_scope
+  let mut cached_data'2 : Ptr := cached_data'
+  let t1 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :1659
   let mut isolate : Ptr := t1
-  let message_value : Ptr ← alloc size_of_node_Utf8Value -- :1877
-  let t2 : Ptr ← alloc size_of_v8_Local_Value
-  let t3 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t3 message
-  v8.Local_Value.Local_380_3 t2 t3
-  node.Utf8Value.Utf8Value_141 outside through message_value isolate t2
-  let message_view : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1878
-  node.MaybeStackBuffer_char_1024.ToStringView message_view message_value
-  let range2 : Ptr := (Ptr.to 11495 0) -- :1882
-  let t4 : Ptr ← std.array_RsaOtherPrimeParamNames_8.begin_220 range2
-  let mut begin2 : Ptr := t4
-  let t5 : Ptr ← std.array_string_view_3.end__234 range2
-  let mut end2 : Ptr := t5
-  let loop_1882 : (Option Bool × Ptr) ← node.contextify.ShouldRetryAsESM.loop_1882 message_value message_view begin2 end2 -- :1882
-  begin2 := loop_1882.2
-  if let some answer := loop_1882.1 then
-    return answer
-  let mut maybe_valid_in_esm : Bool := false -- :1890
-  let range2' : Ptr := (Ptr.to 11496 0) -- :1891
-  let t13 : Ptr ← std.array_RsaOtherPrimeParamNames_8.begin_220 range2'
-  let mut begin2' : Ptr := t13
-  let t14 : Ptr ← std.array_string_view_6.end__234 range2'
-  let mut end2' : Ptr := t14
-  let loop_1891 : (Bool × Ptr) ← node.contextify.ShouldRetryAsESM.loop_1891 message_view maybe_valid_in_esm begin2' end2' -- :1891
-  maybe_valid_in_esm := loop_1891.1
-  begin2' := loop_1891.2
-  let range2'2 : Ptr := (Ptr.to 11497 0) -- :1898
-  let t22 : Ptr ← std.array_RsaOtherPrimeParamNames_8.begin_220 range2'2
-  let mut begin2'2 : Ptr := t22
-  let t23 : Ptr ← std.array_string_view_2.end__234 range2'2
-  let mut end2'2 : Ptr := t23
-  let loop_1898 : (Bool × Ptr) ← node.contextify.ShouldRetryAsESM.loop_1898 message_view maybe_valid_in_esm begin2'2 end2'2 -- :1898
-  maybe_valid_in_esm := loop_1898.1
-  begin2'2 := loop_1898.2
-  let from_1907 : Bool ← node.contextify.ShouldRetryAsESM.from_1907 outside through code resource_name realm' isolate message_value maybe_valid_in_esm -- :1907
-  return from_1907
-
-/-- `node::contextify::ContainsModuleSyntax`, src/node_contextify.cc:1926 :1950 -/
-def node.contextify.ContainsModuleSyntax.from_1950 (outside : Outside) (through : Through) (args : Ptr) (context : Ptr) (realm : Ptr) (env : Ptr) (code : Ptr) (filename : Ptr) (resource_name : Ptr) : M Unit := do
-  let t23 : Ptr ← alloc size_of_v8_Local_Value -- :1950
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t23 args (3 : Int32)
-  let t24 : Ptr ← v8.Local_Value.operatorMinusMore t23
-  let t25 : Bool ← outside.v8.v8_Value_IsString t24
-  let mut cjs_var : Bool := (!t25)
-  let cache_rejected : Ptr ← alloc 1 -- :1952
-  store cache_rejected false
-  let message : Ptr ← alloc size_of_v8_Local_String -- :1953
-  v8.Local_String.Local_371 message
-  let fn' : Ptr ← alloc size_of_v8_Local_Function -- :1955
-  v8.Local_Function.Local_371 fn'
-  let try_catch : Ptr ← alloc size_of_node_errors_TryCatchScope -- :1956
-  errors.TryCatchScope.TryCatchScope_320 outside try_catch env TryCatchScope.CatchMode.kNormal
-  let no_abort_scope : Ptr ← alloc size_of_node_ShouldNotAbortOnUncaughtScope -- :1957
-  node.ShouldNotAbortOnUncaughtScope.ShouldNotAbortOnUncaughtScope_388 no_abort_scope env
-  let t26 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :1958
-  let t27 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t27 context
-  let t28 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t28 code
-  let t29 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t29 filename
-  let t30 : Ptr ← alloc size_of_v8_Local_Symbol
-  node.Environment.vm_dynamic_import_default_internal t30 env
-  node.contextify.CompileFunctionForCJSLoader_2 outside through t26 env t27 t28 t29 cache_rejected cjs_var Ptr.null t30
-  let t31 : Bool ← v8.MaybeLocal_Function.ToLocal_2 t26 fn'
-  if t31 then
-    let t32 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1967
-    v8.FunctionCallbackInfo_Value.GetReturnValue t32 args
-    outside.v8.v8_ReturnValue_Set_4 t32 false
-    node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope -- :1968
-    errors.TryCatchScope.end_TryCatchScope outside through try_catch
-    return ()
-  let t33 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :1970
-  if (!t33) then
-    let t34 : Bool ← load Bool (Ptr.to 11530 0)
-    if !t34 then
-      store ((Ptr.to 11528 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11529 0)
-      store ((Ptr.to 11528 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2771 0)
-      store ((Ptr.to 11528 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11521 0)
-      store (Ptr.to 11530 0) true
-    node.Assert outside through (Ptr.to 11528 0)
-    stop (.check "line 1970")
-  let t35 : Ptr ← alloc size_of_v8_Local_String -- :1971
-  let t36 : Ptr ← alloc size_of_v8_Local_Message
-  outside.v8.v8_TryCatch_Message t36 try_catch
-  let t37 : Ptr ← v8.Local_Message.operatorMinusMore t36
-  outside.v8.v8_Message_Get t35 t37
-  let t38 : Ptr ← v8.Local_String.operatorIs_360 message t35
-  node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
-  errors.TryCatchScope.end_TryCatchScope outside through try_catch
-  let t39 : Ptr ← alloc size_of_v8_Local_String -- :1974
-  v8.Local_String.Local_360 t39 message
-  let t40 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t40 code
-  let t41 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t41 resource_name
-  let t42 : Bool ← node.contextify.ShouldRetryAsESM outside through realm t39 t40 t41
-  let mut result' : Bool := t42
-  let t43 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1975
-  v8.FunctionCallbackInfo_Value.GetReturnValue t43 args
-  outside.v8.v8_ReturnValue_Set_4 t43 result'
-  return ()
-
-/-- `node::contextify::ContainsModuleSyntax`, src/node_contextify.cc:1926 -/
-def node.contextify.ContainsModuleSyntax (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :1927
-  let mut isolate : Ptr := t1
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :1928
-  outside.v8.v8_Isolate_GetCurrentContext context isolate
-  let t2 : Ptr ← alloc size_of_v8_Local_Context -- :1929
-  v8.Local_Context.Local_360 t2 context
-  let t3 : Ptr ← node.Realm.GetCurrent_20 outside t2
-  let mut realm : Ptr := t3
-  let t4 : Ptr ← node.Realm.env realm -- :1930
-  let mut env : Ptr := t4
-  let t5 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1932
-  if (!(decide (t5 ≥ (2 : Int32)))) then
-    let t6 : Bool ← load Bool (Ptr.to 11520 0)
-    if !t6 then
-      store ((Ptr.to 11518 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11519 0)
-      store ((Ptr.to 11518 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5370 0)
-      store ((Ptr.to 11518 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11521 0)
-      store (Ptr.to 11520 0) true
-    node.Assert outside through (Ptr.to 11518 0)
-    stop (.check "line 1932")
-  let t7 : Ptr ← alloc size_of_v8_Local_Value -- :1935
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
-  let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
-  let t9 : Bool ← outside.v8.v8_Value_IsString t8
-  if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 11524 0)
-    if !t10 then
-      store ((Ptr.to 11522 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11523 0)
-      store ((Ptr.to 11522 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 11522 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11521 0)
-      store (Ptr.to 11524 0) true
-    node.Assert outside through (Ptr.to 11522 0)
-    stop (.check "line 1935")
-  let code : Ptr ← alloc size_of_v8_Local_String -- :1936
-  let t11 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (0 : Int32)
-  v8.Local_Value.As_7 code t11
-  let t12 : Ptr ← alloc size_of_v8_Local_Value -- :1939
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
-  let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
-  let t14 : Bool ← outside.v8.v8_Value_IsString t13
-  if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 11527 0)
-    if !t15 then
-      store ((Ptr.to 11525 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11526 0)
-      store ((Ptr.to 11525 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 11525 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11521 0)
-      store (Ptr.to 11527 0) true
-    node.Assert outside through (Ptr.to 11525 0)
-    stop (.check "line 1939")
-  let filename : Ptr ← alloc size_of_v8_Local_String -- :1940
-  let t16 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (1 : Int32)
-  v8.Local_Value.As_7 filename t16
-  let resource_name : Ptr ← alloc size_of_v8_Local_String -- :1943
-  v8.Local_String.Local_360 resource_name filename
-  let t17 : Ptr ← alloc size_of_v8_Local_Value -- :1944
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t17 args (2 : Int32)
-  let t18 : Ptr ← v8.Local_Value.operatorMinusMore t17
-  let t19 : Bool ← outside.v8.v8_Value_IsString t18
+  let scope : Ptr ← alloc size_of_v8_EscapableHandleScope -- :1660
+  v8.EscapableHandleScope.EscapableHandleScope_840 outside scope isolate
+  let hdo : Ptr ← alloc size_of_v8_Local_PrimitiveArray -- :1662
+  let t2 : Ptr ← alloc size_of_v8_Local_Symbol
+  v8.Local_Symbol.Local_360 t2 host_defined_option_symbol
+  loader.ModuleWrap.GetHostDefinedOptions outside hdo isolate t2
+  let origin : Ptr ← alloc size_of_v8_ScriptOrigin -- :1664
+  let t3 : Ptr ← alloc size_of_v8_Local_Value
+  let t4 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t4 filename
+  v8.Local_Value.Local_380_3 t3 t4
+  let t5 : Int32 ← negate (1 : Int32)
+  let t6 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t6
+  v8.Local_Value.Local_371 t6
+  let t7 : Ptr ← alloc size_of_v8_Local_Data
+  let t8 : Ptr ← alloc size_of_v8_Local_PrimitiveArray
+  v8.Local_PrimitiveArray.Local_360 t8 hdo
+  v8.Local_Data.Local_380_7 t7 t8
+  v8.ScriptOrigin.ScriptOrigin_65 outside origin t3 (0 : Int32) (0 : Int32) true t5 t6 false false false t7
+  let mut cache_entry : Ptr := Ptr.null -- :1675
+  let mut t10 : Bool := (cached_data'2 == Ptr.null) -- :1676
+  if t10 then
+    let t9 : Bool ← node.Environment.use_compile_cache env'
+    t10 := t9
+  let t11 : Bool := t10
+  if t11 then
+    let t12 : Ptr ← node.Environment.compile_cache_handler env' -- :1677
+    let t13 : Ptr ← alloc size_of_v8_Local_String
+    v8.Local_String.Local_360 t13 code
+    let t14 : Ptr ← alloc size_of_v8_Local_String
+    v8.Local_String.Local_360 t14 filename
+    let t15 : Ptr ← node.CompileCacheHandler.GetOrInsert outside through t12 t13 t14 node.CachedCodeType.kCommonJS
+    let t16 : Ptr := t15
+    cache_entry := t16
+  let mut t18 : Bool := (cache_entry != Ptr.null) -- :1680
+  if t18 then
+    let t17 : Bool ← std.operatorIsIs_3 (cache_entry +ₚ at_node_CompileCacheEntry_cache) Ptr.null
+    t18 := (!t17)
+  let t19 : Bool := t18
   if t19 then
-    let t20 : Ptr ← alloc size_of_v8_Local_String -- :1945
-    let t21 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t21 args (2 : Int32)
-    v8.Local_Value.As_7 t20 t21
-    let t22 : Ptr ← v8.Local_String.operatorIs_360 resource_name t20
-  let from_1950 : Unit ← node.contextify.ContainsModuleSyntax.from_1950 outside through args context realm env code filename resource_name -- :1950
-  return from_1950
-
-/-- `node::contextify::CompileFunctionForCJSLoader`, src/node_contextify.cc:1740 :1811 -/
-def node.contextify.CompileFunctionForCJSLoader.part_1811 (outside : Outside) (through : Through) (code : Ptr) (filename : Ptr) (should_detect_module : Bool) (isolate : Ptr) (context : Ptr) (realm : Ptr) (env : Ptr) (cjs_exception : Ptr) (cjs_message : Ptr) (can_parse_as_esm₀ : Bool) : M (Option Unit × Bool) := do
-  let mut can_parse_as_esm : Bool := can_parse_as_esm₀
-  let filename_utf8 : Ptr ← alloc size_of_node_Utf8Value -- :1811
-  let t71 : Ptr ← alloc size_of_v8_Local_Value
-  let t72 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t72 filename
-  v8.Local_Value.Local_380_3 t71 t72
-  node.Utf8Value.Utf8Value_141 outside through filename_utf8 isolate t71
-  let url' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1812
-  let t73 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  node.MaybeStackBuffer_char_1024.ToStringView t73 filename_utf8
-  node.url.FromFilePath outside url' t73
-  let url_value : Ptr ← alloc size_of_v8_Local_Value -- :1813
-  v8.Local_Value.Local_371 url_value
-  let t74 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1814
-  let t75 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t75 context
-  let t76 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view t76 url'
-  node.ToV8Value_8 outside through t74 t75 t76 Ptr.null
-  let t77 : Bool ← v8.MaybeLocal_Value.ToLocal t74 url_value
-  if (!t77) then
-    std.basic_string_char_char_traits_allocator.end_basic_string url' -- :1815
-    node.Utf8Value.end_Utf8Value filename_utf8
-    return (some (), can_parse_as_esm)
-  let t78 : Ptr ← alloc size_of_v8_Local_String -- :1817
-  let t79 : Ptr ← v8.Local_Message.operatorMinusMore cjs_message
-  outside.v8.v8_Message_Get t78 t79
-  let t80 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t80 code
-  let t81 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_Value.As_7 t81 url_value
-  let t82 : Bool ← node.contextify.ShouldRetryAsESM outside through realm t78 t80 t81
-  let t83 : Bool := t82
-  can_parse_as_esm := t83
-  if (!can_parse_as_esm) then -- :1819
-    let t84 : Ptr ← alloc size_of_v8_Local_Value -- :1821
-    let t85 : Ptr ← alloc size_of_v8_Local_Value
-    v8.Local_Value.Local_360_2 t85 cjs_exception
-    outside.v8.v8_Isolate_ThrowException t84 isolate t85
-    std.basic_string_char_char_traits_allocator.end_basic_string url' -- :1822
-    node.Utf8Value.end_Utf8Value filename_utf8
-    return (some (), can_parse_as_esm)
-  if (!should_detect_module) then -- :1825
-    let part_1826 : Unit ← node.contextify.CompileFunctionForCJSLoader.part_1826 outside through filename isolate env cjs_exception filename_utf8 url' -- :1826
-    return (some part_1826, can_parse_as_esm)
-  std.basic_string_char_char_traits_allocator.end_basic_string url'
-  node.Utf8Value.end_Utf8Value filename_utf8
-  return (none, can_parse_as_esm)
-
-/-- `node::contextify::CompileFunctionForCJSLoader`, src/node_contextify.cc:1740 :1787 -/
-def node.contextify.CompileFunctionForCJSLoader.from_1787 (outside : Outside) (through : Through) (args : Ptr) (code : Ptr) (filename : Ptr) (should_detect_module : Bool) (isolate : Ptr) (context : Ptr) (realm : Ptr) (env : Ptr) (host_defined_option_symbol : Ptr) (cache_rejected : Ptr) (fn' : Ptr) (cjs_exception : Ptr) (cjs_message : Ptr) (cached_data' : Ptr) : M Unit := do
-  let no_abort_scope : Ptr ← alloc size_of_node_ShouldNotAbortOnUncaughtScope -- :1788
-  let t53 : Ptr ← node.Realm.env realm
-  node.ShouldNotAbortOnUncaughtScope.ShouldNotAbortOnUncaughtScope_388 no_abort_scope t53
-  let try_catch : Ptr ← alloc size_of_node_errors_TryCatchScope -- :1789
-  errors.TryCatchScope.TryCatchScope_320 outside try_catch env TryCatchScope.CatchMode.kNormal
-  let t54 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :1790
-  let t55 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t55 context
-  let t56 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t56 code
-  let t57 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t57 filename
-  let t58 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t58 host_defined_option_symbol
-  node.contextify.CompileFunctionForCJSLoader_2 outside through t54 env t55 t56 t57 cache_rejected true cached_data' t58
-  let t59 : Bool ← v8.MaybeLocal_Function.ToLocal_2 t54 fn'
-  if (!t59) then
-    node.contextify.CompileFunctionForCJSLoader.part_1798 outside through env cjs_exception cjs_message try_catch -- :1798
-  errors.TryCatchScope.end_TryCatchScope outside through try_catch
-  node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
-  let mut can_parse_as_esm : Bool := false -- :1807
-  let t70 : Bool ← api_internal.IndirectHandleBase.IsEmpty cjs_exception -- :1808
-  if (!t70) then
-    let part_1811 : (Option Unit × Bool) ← node.contextify.CompileFunctionForCJSLoader.part_1811 outside through code filename should_detect_module isolate context realm env cjs_exception cjs_message can_parse_as_esm -- :1811
-    can_parse_as_esm := part_1811.2
-    if let some answer := part_1811.1 then
-      return answer
-  let from_1841 : Unit ← node.contextify.CompileFunctionForCJSLoader.from_1841 outside through args isolate env cache_rejected fn' can_parse_as_esm -- :1841
-  return from_1841
-
-/-- `node::contextify::CompileFunctionForCJSLoader`, src/node_contextify.cc:1740 :1748 -/
-def node.contextify.CompileFunctionForCJSLoader.from_1748 (outside : Outside) (through : Through) (args : Ptr) (code : Ptr) (filename : Ptr) : M Unit := do
-  let t19 : Ptr ← alloc size_of_v8_Local_Boolean -- :1748
-  let t20 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t20 args (2 : Int32)
-  v8.Local_Value.As_18 t19 t20
-  let t21 : Ptr ← v8.Local_Boolean.operatorMinusMore t19
-  let t22 : Bool ← outside.v8.v8_Boolean_Value t21
-  let mut is_sea_main : Bool := t22
-  let t23 : Ptr ← alloc size_of_v8_Local_Boolean -- :1749
-  let t24 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t24 args (3 : Int32)
-  v8.Local_Value.As_18 t23 t24
-  let t25 : Ptr ← v8.Local_Boolean.operatorMinusMore t23
-  let t26 : Bool ← outside.v8.v8_Boolean_Value t25
-  let mut should_detect_module : Bool := t26
-  let t27 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :1751
-  let mut isolate : Ptr := t27
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :1752
-  outside.v8.v8_Isolate_GetCurrentContext context isolate
-  let t28 : Ptr ← alloc size_of_v8_Local_Context -- :1753
-  v8.Local_Context.Local_360 t28 context
-  let t29 : Ptr ← node.Realm.GetCurrent_20 outside t28
-  let mut realm : Ptr := t29
-  let t30 : Ptr ← node.Realm.env realm -- :1754
-  let mut env : Ptr := t30
-  let host_defined_option_symbol : Ptr ← alloc size_of_v8_Local_Symbol -- :1756
-  node.Environment.vm_dynamic_import_default_internal host_defined_option_symbol env
-  let t31 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1758
-  let mut t36 : Bool := (decide (t31 > (4 : Int32)))
-  if t36 then
-    let t32 : Ptr ← alloc size_of_v8_Local_Boolean
-    let t33 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t33 args (4 : Int32)
-    v8.Local_Value.As_18 t32 t33
-    let t34 : Ptr ← v8.Local_Boolean.operatorMinusMore t32
-    let t35 : Bool ← outside.v8.v8_Boolean_Value t34
-    t36 := t35
-  let t37 : Bool := t36
-  if t37 then
-    let t38 : Ptr ← alloc size_of_v8_Local_Symbol -- :1759
-    node.Environment.embedder_module_hdo t38 env
-    let t39 : Ptr ← v8.Local_Symbol.operatorIs_360_2 host_defined_option_symbol t38
-  let cache_rejected : Ptr ← alloc 1 -- :1762
-  store cache_rejected false
-  let fn' : Ptr ← alloc size_of_v8_Local_Function -- :1763
-  v8.Local_Function.Local_371 fn'
-  let cjs_exception : Ptr ← alloc size_of_v8_Local_Value -- :1764
-  v8.Local_Value.Local_371 cjs_exception
-  let cjs_message : Ptr ← alloc size_of_v8_Local_Message -- :1765
-  v8.Local_Message.Local_371 cjs_message
-  let mut cached_data' : Ptr := Ptr.null -- :1767
-  if is_sea_main then -- :1769
-    let part_1770 : (Option Unit × Ptr) ← node.contextify.CompileFunctionForCJSLoader.part_1770 outside through filename context cached_data' -- :1770
-    cached_data' := part_1770.2
-    if let some answer := part_1770.1 then
-      return answer
-  let from_1787 : Unit ← node.contextify.CompileFunctionForCJSLoader.from_1787 outside through args code filename should_detect_module isolate context realm env host_defined_option_symbol cache_rejected fn' cjs_exception cjs_message cached_data' -- :1787
-  return from_1787
-
-/-- `node::contextify::CompileFunctionForCJSLoader`, src/node_contextify.cc:1740 -/
-def node.contextify.CompileFunctionForCJSLoader (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :1742
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t1 args (0 : Int32)
-  let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
-  let t3 : Bool ← outside.v8.v8_Value_IsString t2
-  if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 11533 0)
-    if !t4 then
-      store ((Ptr.to 11531 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11532 0)
-      store ((Ptr.to 11531 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 11531 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11534 0)
-      store (Ptr.to 11533 0) true
-    node.Assert outside through (Ptr.to 11531 0)
-    stop (.check "line 1742")
-  let t5 : Ptr ← alloc size_of_v8_Local_Value -- :1743
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
-  let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
-  let t7 : Bool ← outside.v8.v8_Value_IsString t6
-  if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 11537 0)
-    if !t8 then
-      store ((Ptr.to 11535 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11536 0)
-      store ((Ptr.to 11535 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 11535 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11534 0)
-      store (Ptr.to 11537 0) true
-    node.Assert outside through (Ptr.to 11535 0)
-    stop (.check "line 1743")
-  let t9 : Ptr ← alloc size_of_v8_Local_Value -- :1744
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (2 : Int32)
-  let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
-  let t11 : Bool ← outside.v8.v8_Value_IsBoolean t10
-  if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 11540 0)
-    if !t12 then
-      store ((Ptr.to 11538 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11539 0)
-      store ((Ptr.to 11538 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6237 0)
-      store ((Ptr.to 11538 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11534 0)
-      store (Ptr.to 11540 0) true
-    node.Assert outside through (Ptr.to 11538 0)
-    stop (.check "line 1744")
-  let t13 : Ptr ← alloc size_of_v8_Local_Value -- :1745
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (3 : Int32)
-  let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
-  let t15 : Bool ← outside.v8.v8_Value_IsBoolean t14
-  if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 11543 0)
-    if !t16 then
-      store ((Ptr.to 11541 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11542 0)
-      store ((Ptr.to 11541 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4794 0)
-      store ((Ptr.to 11541 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11534 0)
-      store (Ptr.to 11543 0) true
-    node.Assert outside through (Ptr.to 11541 0)
-    stop (.check "line 1745")
-  let code : Ptr ← alloc size_of_v8_Local_String -- :1746
-  let t17 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t17 args (0 : Int32)
-  v8.Local_Value.As_7 code t17
-  let filename : Ptr ← alloc size_of_v8_Local_String -- :1747
-  let t18 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (1 : Int32)
-  v8.Local_Value.As_7 filename t18
-  let from_1748 : Unit ← node.contextify.CompileFunctionForCJSLoader.from_1748 outside through args code filename -- :1748
-  return from_1748
-
-/-- `node::contextify::ContextifyFunction::CompileFunction`, src/node_contextify.cc:1373 :1392 -/
-def contextify.ContextifyFunction.CompileFunction.from_1392 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (context : Ptr) (code : Ptr) (filename : Ptr) (line_offset : Int32) : M Unit := do
-  let t21 : Ptr ← alloc size_of_v8_Local_Value -- :1392
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t21 args (3 : Int32)
-  let t22 : Ptr ← v8.Local_Value.operatorMinusMore t21
-  let t23 : Bool ← outside.v8.v8_Value_IsNumber t22
-  if (!t23) then
-    let t24 : Bool ← load Bool (Ptr.to 11571 0)
-    if !t24 then
-      store ((Ptr.to 11569 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11570 0)
-      store ((Ptr.to 11569 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9926 0)
-      store ((Ptr.to 11569 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11562 0)
-      store (Ptr.to 11571 0) true
-    node.Assert outside through (Ptr.to 11569 0)
-    stop (.check "line 1392")
-  let t25 : Ptr ← alloc size_of_v8_Local_Int32 -- :1393
-  let t26 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t26 args (3 : Int32)
-  v8.Local_Value.As_5 t25 t26
-  let t27 : Ptr ← v8.Local_Int32.operatorMinusMore t25
-  let t28 : Int32 ← outside.v8.v8_Int32_Value t27
-  let mut column_offset : Int32 := t28
-  let cached_data_buf : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :1396
-  v8.Local_ArrayBufferView.Local_371 cached_data_buf
-  let t29 : Ptr ← alloc size_of_v8_Local_Value -- :1397
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t29 args (4 : Int32)
-  let t30 : Ptr ← v8.Local_Value.operatorMinusMore t29
-  let t31 : Bool ← outside.v8.v8_Value_IsUndefined t30
-  if (!t31) then
-    let t32 : Ptr ← alloc size_of_v8_Local_Value -- :1398
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t32 args (4 : Int32)
-    let t33 : Ptr ← v8.Local_Value.operatorMinusMore t32
-    let t34 : Bool ← outside.v8.v8_Value_IsArrayBufferView t33
-    if (!t34) then
-      let t35 : Bool ← load Bool (Ptr.to 11575 0)
-      if !t35 then
-        store ((Ptr.to 11572 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11573 0)
-        store ((Ptr.to 11572 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11574 0)
-        store ((Ptr.to 11572 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11562 0)
-        store (Ptr.to 11575 0) true
-      node.Assert outside through (Ptr.to 11572 0)
-      stop (.check "line 1398")
-    let t36 : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :1399
-    let t37 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t37 args (4 : Int32)
-    v8.Local_Value.As_10 t36 t37
-    let t38 : Ptr ← v8.Local_ArrayBufferView.operatorIs_360 cached_data_buf t36
-  let t39 : Ptr ← alloc size_of_v8_Local_Value -- :1403
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t39 args (5 : Int32)
-  let t40 : Ptr ← v8.Local_Value.operatorMinusMore t39
-  let t41 : Bool ← outside.v8.v8_Value_IsBoolean t40
-  if (!t41) then
-    let t42 : Bool ← load Bool (Ptr.to 11579 0)
-    if !t42 then
-      store ((Ptr.to 11576 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11577 0)
-      store ((Ptr.to 11576 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11578 0)
-      store ((Ptr.to 11576 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11562 0)
-      store (Ptr.to 11579 0) true
-    node.Assert outside through (Ptr.to 11576 0)
-    stop (.check "line 1403")
-  let t43 : Ptr ← alloc size_of_v8_Local_Value -- :1404
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t43 args (5 : Int32)
-  let t44 : Ptr ← v8.Local_Value.operatorMinusMore t43
-  let t45 : Bool ← v8.Value.IsTrue outside t44
-  let mut produce_cached_data : Bool := t45
-  let from_1407 : Unit ← contextify.ContextifyFunction.CompileFunction.from_1407 outside through args env isolate context code filename line_offset column_offset cached_data_buf produce_cached_data -- :1407
-  return from_1407
+    let t20 : Ptr ← node.CompileCacheEntry.CopyCache outside cache_entry -- :1682
+    let t21 : Ptr := t20
+    cached_data'2 := t21
+  let source : Ptr ← alloc size_of_v8_ScriptCompiler_Source -- :1685
+  let t22 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t22 code
+  ScriptCompiler.Source.Source_934 outside source t22 origin cached_data'2 Ptr.null
+  let mut options : UInt32 := (default : UInt32) -- :1686
+  if (cached_data'2 == Ptr.null) then -- :1687
+    let t23 : UInt32 := v8.ScriptCompiler.kNoCompileOptions -- :1688
+    options := t23
+  else
+    let t24 : UInt32 := v8.ScriptCompiler.kConsumeCodeCache -- :1690
+    options := t24
+  let from_1693 : Unit ← node.contextify.CompileFunctionForCJSLoader_2.from_1693 outside through result context env' cache_rejected' is_cjs_scope' isolate scope cache_entry source options -- :1693
+  return from_1693
 
 /-- `node::contextify::ContextifyFunction::CompileFunction`, src/node_contextify.cc:1373 -/
 def contextify.ContextifyFunction.CompileFunction (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -570,13 +134,13 @@ def contextify.ContextifyFunction.CompileFunction (outside : Outside) (through :
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 11561 0)
+    let t6 : Bool ← load Bool (Ptr.to 11795 0)
     if !t6 then
-      store ((Ptr.to 11559 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11560 0)
-      store ((Ptr.to 11559 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 11559 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11562 0)
-      store (Ptr.to 11561 0) true
-    node.Assert outside through (Ptr.to 11559 0)
+      store ((Ptr.to 11793 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11794 0)
+      store ((Ptr.to 11793 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 11793 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11796 0)
+      store (Ptr.to 11795 0) true
+    node.Assert outside through (Ptr.to 11793 0)
     stop (.check "line 1380")
   let code : Ptr ← alloc size_of_v8_Local_String -- :1381
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -587,13 +151,13 @@ def contextify.ContextifyFunction.CompileFunction (outside : Outside) (through :
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsString t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 11565 0)
+    let t11 : Bool ← load Bool (Ptr.to 11799 0)
     if !t11 then
-      store ((Ptr.to 11563 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11564 0)
-      store ((Ptr.to 11563 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 11563 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11562 0)
-      store (Ptr.to 11565 0) true
-    node.Assert outside through (Ptr.to 11563 0)
+      store ((Ptr.to 11797 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11798 0)
+      store ((Ptr.to 11797 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
+      store ((Ptr.to 11797 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11796 0)
+      store (Ptr.to 11799 0) true
+    node.Assert outside through (Ptr.to 11797 0)
     stop (.check "line 1384")
   let filename : Ptr ← alloc size_of_v8_Local_String -- :1385
   let t12 : Ptr ← alloc size_of_v8_Local_Value
@@ -604,13 +168,13 @@ def contextify.ContextifyFunction.CompileFunction (outside : Outside) (through :
   let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
   let t15 : Bool ← outside.v8.v8_Value_IsNumber t14
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 11568 0)
+    let t16 : Bool ← load Bool (Ptr.to 11802 0)
     if !t16 then
-      store ((Ptr.to 11566 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11567 0)
-      store ((Ptr.to 11566 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10380 0)
-      store ((Ptr.to 11566 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11562 0)
-      store (Ptr.to 11568 0) true
-    node.Assert outside through (Ptr.to 11566 0)
+      store ((Ptr.to 11800 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11801 0)
+      store ((Ptr.to 11800 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10672 0)
+      store ((Ptr.to 11800 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11796 0)
+      store (Ptr.to 11802 0) true
+    node.Assert outside through (Ptr.to 11800 0)
     stop (.check "line 1388")
   let t17 : Ptr ← alloc size_of_v8_Local_Int32 -- :1389
   let t18 : Ptr ← alloc size_of_v8_Local_Value
@@ -624,9 +188,9 @@ def contextify.ContextifyFunction.CompileFunction (outside : Outside) (through :
 
 /-- `node::contextify::ContextifyScript::~ContextifyScript`, src/node_contextify.cc:1359 -/
 def contextify.ContextifyScript.end_ContextifyScript (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2716)
-  store (this +ₚ 8) (Ptr.code 2717)
-  store ((this +ₚ 8) +ₚ 8) (Ptr.code 2718)
+  store this (Ptr.code 2754)
+  store (this +ₚ 8) (Ptr.code 2755)
+  store ((this +ₚ 8) +ₚ 8) (Ptr.code 2756)
   node.CppgcMixin.end_CppgcMixin outside (this +ₚ 8) -- :1359
   Object.Wrappable.end_Wrappable this
 
@@ -640,11 +204,11 @@ def contextify.ContextifyScript.Trace (through : Through) (this : Ptr) (visitor 
 def contextify.ContextifyScript.EvalMachine.part_1266 (outside : Outside) (through : Through) (env' : Ptr) (display_errors' : Bool) (context_scope : Ptr) (try_catch : Ptr) : M (Option Bool) := do
   let t17 : Ptr ← node.Environment.permission env' -- :1266
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 11612 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 11846 0)
   let t19 : Bool ← permission.Permission.is_granted outside through t17 env' permission.PermissionScope.kInspector t18
   if (!t19) then
     let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1270
-    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 11612 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 11846 0)
     permission.Permission.ThrowAccessDenied outside through env' permission.PermissionScope.kInspector t20
     if display_errors' then -- :1274
       node.errors.DecorateErrorStack_2 outside through env' try_catch -- :1276
@@ -656,7 +220,7 @@ def contextify.ContextifyScript.EvalMachine.part_1266 (outside : Outside) (throu
     return some t22
   let t23 : Ptr ← node.Environment.inspector_agent env' -- :1281
   let t24 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t24 (Ptr.to 10190 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t24 (Ptr.to 10482 0)
   outside.inspector.node_inspector_Agent_PauseOnNextJavascriptStatement t23 t24
   std.basic_string_char_char_traits_allocator.end_basic_string t24
   return none
@@ -724,121 +288,21 @@ def contextify.ContextifyScript.EvalMachine.from_1316 (outside : Outside) (throu
   Context.Scope.end_Scope outside context_scope
   return t66
 
-/-- `node::contextify::ContextifyScript::EvalMachine`, src/node_contextify.cc:1239 :1285 -/
-def contextify.ContextifyScript.EvalMachine.from_1285 (outside : Outside) (through : Through) (context : Ptr) (args : Ptr) (env' : Ptr) (at_timeout : Ptr) (display_errors' : Bool) (break_on_sigint' : Bool) (mtask_queue' : Ptr) (context_scope : Ptr) (try_catch : Ptr) (script : Ptr) : M Bool := do
-  let result' : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1285
-  v8.MaybeLocal_Value.MaybeLocal_739 result'
-  let timed_out : Ptr ← alloc 1 -- :1286
-  store timed_out false
-  let received_signal : Ptr ← alloc 1 -- :1287
-  store received_signal false
-  let wd : Ptr ← alloc size_of_std_optional_Watchdog -- :1289
-  let t25 : Int64 ← load Int64 at_timeout
-  let t26 : Int32 ← negate (1 : Int32)
-  if (t25 != (cast Int64 t26)) then
-    let t27 : Ptr ← alloc 8
-    let t28 : Ptr ← node.Environment.isolate env'
-    store t27 t28
-    let t29 : Ptr ← alloc 8
-    store t29 timed_out
-    std.make_optional outside through wd t27 at_timeout t29
-  else
-    let t30 : Ptr ← alloc size_of_std_nullopt_t
-    std.nullopt_t.nullopt_t_274 t30 (Ptr.to 9 0)
-    std.optional_Watchdog.optional_673 outside through wd t30
-  let swd : Ptr ← alloc size_of_std_optional_SigintWatchdog -- :1292
-  if break_on_sigint' then
-    let t31 : Ptr ← alloc 8
-    let t32 : Ptr ← node.Environment.isolate env'
-    store t31 t32
-    let t33 : Ptr ← alloc 8
-    store t33 received_signal
-    std.make_optional_2 outside through swd t31 t33
-  else
-    let t34 : Ptr ← alloc size_of_std_nullopt_t
-    std.nullopt_t.nullopt_t_274 t34 (Ptr.to 9 0)
-    std.optional_SigintWatchdog.optional_673 outside through swd t34
-  let t35 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :1296
-  let t36 : Ptr ← v8.Local_Script.operatorMinusMore script
-  let t37 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t37 context
-  outside.v8.v8_Script_Run t35 t36 t37
-  let t38 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 result' t35
-  let t39 : Bool ← v8.MaybeLocal_Value.IsEmpty result' -- :1297
-  if ((!t39) && (mtask_queue' != Ptr.null)) then
-    let t40 : Ptr ← node.Environment.isolate env' -- :1298
-    through.virtual_ZN2v814MicrotaskQueue17PerformCheckpointEPNS_7IsolateE mtask_queue' t40
-  std.optional_SigintWatchdog.end_optional outside through swd
-  std.optional_Watchdog.end_optional outside through wd
-  let t41 : Bool ← load Bool timed_out -- :1302
-  let mut t43 : Bool := t41
-  if !t43 then
-    let t42 : Bool ← load Bool received_signal
-    t43 := t42
-  let t44 : Bool := t43
-  if t44 then
-    let part_1303 : (Option Bool) ← contextify.ContextifyScript.EvalMachine.part_1303 outside through env' at_timeout context_scope try_catch timed_out received_signal -- :1303
-    if let some answer := part_1303 then
-      return answer
-  let from_1316 : Bool ← contextify.ContextifyScript.EvalMachine.from_1316 outside through args env' display_errors' context_scope try_catch result' timed_out received_signal -- :1316
-  return from_1316
-
-/-- `node::contextify::ContextifyScript::EvalMachine`, src/node_contextify.cc:1239 -/
-def contextify.ContextifyScript.EvalMachine (outside : Outside) (through : Through) (context : Ptr) (env : Ptr) (timeout : Int64) (display_errors : Bool) (break_on_sigint : Bool) (break_on_first_line : Bool) (mtask_queue : Ptr) (args : Ptr) : M Bool := do
+/-- `node::contextify::ContextifyScript::InstanceOf`, src/node_contextify.cc:1155 -/
+def contextify.ContextifyScript.InstanceOf (outside : Outside) (env : Ptr) (value : Ptr) : M Bool := do
   let mut env' : Ptr := env
-  let at_timeout : Ptr ← alloc 8
-  store at_timeout timeout
-  let mut display_errors' : Bool := display_errors
-  let mut break_on_sigint' : Bool := break_on_sigint
-  let mut break_on_first_line' : Bool := break_on_first_line
-  let mut mtask_queue' : Ptr := mtask_queue
-  let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :1247
-  let t1 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t1 context
-  Context.Scope.Scope_423 outside context_scope t1
-  let t2 : Bool ← node.Environment.can_call_into_js env' -- :1249
-  if (!t2) then
-    let t3 : Bool := false -- :1250
-    Context.Scope.end_Scope outside context_scope
-    return t3
-  let t4 : Ptr ← alloc size_of_v8_Local_Value -- :1251
-  let t5 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t5 args
-  v8.Local_Value.Local_380_2 t4 t5
-  let t6 : Bool ← contextify.ContextifyScript.InstanceOf outside env' t4
-  if (!t6) then
-    let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1252
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 11611 0)
-    node.THROW_ERR_INVALID_THIS outside through env' t7
-    let t8 : Bool := false -- :1255
-    Context.Scope.end_Scope outside context_scope
-    return t8
-  let try_catch : Ptr ← alloc size_of_node_errors_TryCatchScope -- :1258
-  errors.TryCatchScope.TryCatchScope_320 outside try_catch env' TryCatchScope.CatchMode.kNormal
-  let wrapped_script : Ptr ← alloc 8 -- :1259
-  let t9 : Ptr ← alloc size_of_v8_Local_Object -- :1260
-  v8.FunctionCallbackInfo_Value.This t9 args
-  let t10 : Ptr ← node.CppgcMixin.Unwrap outside t9
-  let t11 : Ptr := t10
-  store wrapped_script t11
-  let t12 : Ptr ← load Ptr wrapped_script
-  if (t12 == Ptr.null) then
-    let t13 : Bool := false
-    errors.TryCatchScope.end_TryCatchScope outside through try_catch
-    Context.Scope.end_Scope outside context_scope
-    return t13
-  let script : Ptr ← alloc size_of_v8_Local_Script -- :1261
-  let t14 : Ptr ← alloc size_of_v8_Local_UnboundScript
-  let t15 : Ptr ← load Ptr wrapped_script
-  contextify.ContextifyScript.unbound_script outside t14 t15
-  let t16 : Ptr ← v8.Local_UnboundScript.operatorMinusMore t14
-  outside.v8.v8_UnboundScript_BindToCurrentContext script t16
-  if break_on_first_line' then -- :1265
-    let part_1266 : (Option Bool) ← contextify.ContextifyScript.EvalMachine.part_1266 outside through env' display_errors' context_scope try_catch -- :1266
-    if let some answer := part_1266 then
-      return answer
-  let from_1285 : Bool ← contextify.ContextifyScript.EvalMachine.from_1285 outside through context args env' at_timeout display_errors' break_on_sigint' mtask_queue' context_scope try_catch script -- :1285
-  return from_1285
+  let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty value -- :1157
+  let mut t6 : Bool := (!t1)
+  if t6 then
+    let t2 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+    node.Environment.script_context_constructor_template t2 env'
+    let t3 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t2
+    let t4 : Ptr ← alloc size_of_v8_Local_Value
+    v8.Local_Value.Local_360_2 t4 value
+    let t5 : Bool ← outside.v8.v8_FunctionTemplate_HasInstance t3 t4
+    t6 := t5
+  let t7 : Bool := t6
+  return t7
 
 /-- `node::contextify::ContextifyScript::RunInContext`, src/node_contextify.cc:1184 :1196 -/
 def contextify.ContextifyScript.RunInContext.part_1196 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (microtask_queue₀ : Ptr) : M (Option Unit × Ptr) := do
@@ -850,23 +314,23 @@ def contextify.ContextifyScript.RunInContext.part_1196 (outside : Outside) (thro
   let t21 : Ptr ← contextify.ContextifyContext.ContextFromContextifiedSandbox outside through env sandbox -- :1198
   let mut contextify_context : Ptr := t21
   if (!(contextify_context != Ptr.null)) then -- :1200
-    let t22 : Bool ← load Bool (Ptr.to 11623 0)
+    let t22 : Bool ← load Bool (Ptr.to 11857 0)
     if !t22 then
-      store ((Ptr.to 11621 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11622 0)
-      store ((Ptr.to 11621 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9914 0)
-      store ((Ptr.to 11621 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11616 0)
-      store (Ptr.to 11623 0) true
-    node.Assert outside through (Ptr.to 11621 0)
+      store ((Ptr.to 11855 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11856 0)
+      store ((Ptr.to 11855 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10207 0)
+      store ((Ptr.to 11855 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11850 0)
+      store (Ptr.to 11857 0) true
+    node.Assert outside through (Ptr.to 11855 0)
     stop (.check "line 1200")
   let t23 : Ptr ← node.CppgcMixin.env (if contextify_context == Ptr.null then Ptr.null else (contextify_context +ₚ 8)) -- :1201
   if (!(t23 == env)) then
-    let t24 : Bool ← load Bool (Ptr.to 11627 0)
+    let t24 : Bool ← load Bool (Ptr.to 11861 0)
     if !t24 then
-      store ((Ptr.to 11624 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11625 0)
-      store ((Ptr.to 11624 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11626 0)
-      store ((Ptr.to 11624 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11616 0)
-      store (Ptr.to 11627 0) true
-    node.Assert outside through (Ptr.to 11624 0)
+      store ((Ptr.to 11858 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11859 0)
+      store ((Ptr.to 11858 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11860 0)
+      store ((Ptr.to 11858 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11850 0)
+      store (Ptr.to 11861 0) true
+    node.Assert outside through (Ptr.to 11858 0)
     stop (.check "line 1201")
   let t25 : Ptr ← alloc size_of_v8_Local_Context -- :1203
   contextify.ContextifyContext.context outside t25 contextify_context
@@ -879,187 +343,6 @@ def contextify.ContextifyScript.RunInContext.part_1196 (outside : Outside) (thro
   microtask_queue := t29
   return (none, microtask_queue)
 
-/-- `node::contextify::ContextifyScript::RunInContext`, src/node_contextify.cc:1184 :1220 -/
-def contextify.ContextifyScript.RunInContext.from_1220 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (microtask_queue : Ptr) (trace_event_unique_tracer1211 : Ptr) (timeout : Ptr) : M Unit := do
-  let t57 : Ptr ← alloc size_of_v8_Local_Value -- :1220
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t57 args (2 : Int32)
-  let t58 : Ptr ← v8.Local_Value.operatorMinusMore t57
-  let t59 : Bool ← v8.Value.IsTrue outside t58
-  let mut display_errors : Bool := t59
-  let t60 : Ptr ← alloc size_of_v8_Local_Value -- :1222
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t60 args (3 : Int32)
-  let t61 : Ptr ← v8.Local_Value.operatorMinusMore t60
-  let t62 : Bool ← outside.v8.v8_Value_IsBoolean t61
-  if (!t62) then
-    let t63 : Bool ← load Bool (Ptr.to 11640 0)
-    if !t63 then
-      store ((Ptr.to 11638 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11639 0)
-      store ((Ptr.to 11638 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4794 0)
-      store ((Ptr.to 11638 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11616 0)
-      store (Ptr.to 11640 0) true
-    node.Assert outside through (Ptr.to 11638 0)
-    stop (.check "line 1222")
-  let t64 : Ptr ← alloc size_of_v8_Local_Value -- :1223
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t64 args (3 : Int32)
-  let t65 : Ptr ← v8.Local_Value.operatorMinusMore t64
-  let t66 : Bool ← v8.Value.IsTrue outside t65
-  let mut break_on_sigint : Bool := t66
-  let t67 : Ptr ← alloc size_of_v8_Local_Value -- :1225
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t67 args (4 : Int32)
-  let t68 : Ptr ← v8.Local_Value.operatorMinusMore t67
-  let t69 : Bool ← outside.v8.v8_Value_IsBoolean t68
-  if (!t69) then
-    let t70 : Bool ← load Bool (Ptr.to 11643 0)
-    if !t70 then
-      store ((Ptr.to 11641 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11642 0)
-      store ((Ptr.to 11641 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9410 0)
-      store ((Ptr.to 11641 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11616 0)
-      store (Ptr.to 11643 0) true
-    node.Assert outside through (Ptr.to 11641 0)
-    stop (.check "line 1225")
-  let t71 : Ptr ← alloc size_of_v8_Local_Value -- :1226
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t71 args (4 : Int32)
-  let t72 : Ptr ← v8.Local_Value.operatorMinusMore t71
-  let t73 : Bool ← v8.Value.IsTrue outside t72
-  let mut break_on_first_line : Bool := t73
-  let t74 : Ptr ← alloc size_of_v8_Local_Context -- :1229
-  v8.Local_Context.Local_360 t74 context
-  let t75 : Int64 ← load Int64 timeout
-  let t76 : Bool ← contextify.ContextifyScript.EvalMachine outside through t74 env t75 display_errors break_on_sigint break_on_first_line microtask_queue args
-  tracing.ScopedTracer.end_ScopedTracer through trace_event_unique_tracer1211
-  return ()
-
-/-- `node::contextify::ContextifyScript::RunInContext`, src/node_contextify.cc:1184 :1211 -/
-def contextify.ContextifyScript.RunInContext.from_1211 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (microtask_queue : Ptr) : M Unit := do
-  let t32 : Bool ← load Bool (Ptr.to 11629 0) -- :1211
-  if !t32 then
-    std.atomic_long.atomic_241 (Ptr.to 11628 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 11629 0) true
-  let mut trace_event_unique_category_group_enabled1211 : Ptr := (default : Ptr)
-  let t33 : UInt32 ← std.memory_order_seq_cst_28
-  let t34 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 11628 0) t33
-  let t35 : Ptr := (pointerOf (cast UInt64 t34))
-  trace_event_unique_category_group_enabled1211 := t35
-  if (!(trace_event_unique_category_group_enabled1211 != Ptr.null)) then
-    let t36 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 11630 0)
-    let t37 : Ptr := t36
-    trace_event_unique_category_group_enabled1211 := t37
-    let t38 : UInt64 ← numberOf trace_event_unique_category_group_enabled1211
-    let t39 : UInt32 ← std.memory_order_seq_cst_28
-    std.atomic_base_long_0.store__57 (Ptr.to 11628 0) (cast Int64 t38) t39
-  let trace_event_unique_tracer1211 : Ptr ← alloc size_of_node_tracing_ScopedTracer
-  tracing.ScopedTracer.ScopedTracer_662 trace_event_unique_tracer1211
-  let t40 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1211
-  if (isTrue ((cast Int32 t40) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let t41 : UInt64 ← node.tracing.kNoId_22
-    let t42 : UInt64 ← node.tracing.kNoId_22
-    let t43 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled1211 (Ptr.to 11631 0) Ptr.null t41 t42 (cast UInt32 (0 : Int32))
-    let mut h : UInt64 := t43
-    tracing.ScopedTracer.Initialize trace_event_unique_tracer1211 trace_event_unique_category_group_enabled1211 (Ptr.to 11631 0) h
-  let t44 : Ptr ← alloc size_of_v8_Local_Value -- :1213
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t44 args (1 : Int32)
-  let t45 : Ptr ← v8.Local_Value.operatorMinusMore t44
-  let t46 : Bool ← outside.v8.v8_Value_IsNumber t45
-  if (!t46) then
-    let t47 : Bool ← load Bool (Ptr.to 11634 0)
-    if !t47 then
-      store ((Ptr.to 11632 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11633 0)
-      store ((Ptr.to 11632 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 997 0)
-      store ((Ptr.to 11632 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11616 0)
-      store (Ptr.to 11634 0) true
-    node.Assert outside through (Ptr.to 11632 0)
-    stop (.check "line 1213")
-  let timeout : Ptr ← alloc 8 -- :1214
-  let t48 : Ptr ← alloc size_of_v8_Maybe_long -- :1215
-  let t49 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t49 args (1 : Int32)
-  let t50 : Ptr ← v8.Local_Value.operatorMinusMore t49
-  let t51 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t51 env
-  outside.v8.v8_Value_IntegerValue t48 t50 t51
-  let t52 : Bool ← v8.Maybe_long.To t48 timeout
-  if (!t52) then
-    tracing.ScopedTracer.end_ScopedTracer through trace_event_unique_tracer1211 -- :1216
-    return ()
-  let t53 : Ptr ← alloc size_of_v8_Local_Value -- :1219
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t53 args (2 : Int32)
-  let t54 : Ptr ← v8.Local_Value.operatorMinusMore t53
-  let t55 : Bool ← outside.v8.v8_Value_IsBoolean t54
-  if (!t55) then
-    let t56 : Bool ← load Bool (Ptr.to 11637 0)
-    if !t56 then
-      store ((Ptr.to 11635 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11636 0)
-      store ((Ptr.to 11635 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6237 0)
-      store ((Ptr.to 11635 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11616 0)
-      store (Ptr.to 11637 0) true
-    node.Assert outside through (Ptr.to 11635 0)
-    stop (.check "line 1219")
-  let from_1220 : Unit ← contextify.ContextifyScript.RunInContext.from_1220 outside through args env context microtask_queue trace_event_unique_tracer1211 timeout -- :1220
-  return from_1220
-
-/-- `node::contextify::ContextifyScript::RunInContext`, src/node_contextify.cc:1184 -/
-def contextify.ContextifyScript.RunInContext (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1185
-  let mut env : Ptr := t1
-  let wrapped_script : Ptr ← alloc 8 -- :1186
-  let t2 : Ptr ← alloc size_of_v8_Local_Object -- :1187
-  v8.FunctionCallbackInfo_Value.This t2 args
-  let t3 : Ptr ← node.CppgcMixin.Unwrap outside t2
-  let t4 : Ptr := t3
-  store wrapped_script t4
-  let t5 : Ptr ← load Ptr wrapped_script
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1189
-  if (!(t6 == (5 : Int32))) then
-    let t7 : Bool ← load Bool (Ptr.to 11615 0)
-    if !t7 then
-      store ((Ptr.to 11613 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11614 0)
-      store ((Ptr.to 11613 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10669 0)
-      store ((Ptr.to 11613 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11616 0)
-      store (Ptr.to 11615 0) true
-    node.Assert outside through (Ptr.to 11613 0)
-    stop (.check "line 1189")
-  let t8 : Ptr ← alloc size_of_v8_Local_Value -- :1190
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
-  let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
-  let t10 : Bool ← outside.v8.v8_Value_IsObject t9
-  let mut t14 : Bool := t10
-  if !t14 then
-    let t11 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (0 : Int32)
-    let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
-    let t13 : Bool ← outside.v8.v8_Value_IsNull t12
-    t14 := t13
-  let t15 : Bool := t14
-  if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 11620 0)
-    if !t16 then
-      store ((Ptr.to 11617 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11618 0)
-      store ((Ptr.to 11617 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11619 0)
-      store ((Ptr.to 11617 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11616 0)
-      store (Ptr.to 11620 0) true
-    node.Assert outside through (Ptr.to 11617 0)
-    stop (.check "line 1190")
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :1192
-  v8.Local_Context.Local_371 context
-  let mut microtask_queue : Ptr := Ptr.null -- :1193
-  let t17 : Ptr ← alloc size_of_v8_Local_Value -- :1195
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t17 args (0 : Int32)
-  let t18 : Ptr ← v8.Local_Value.operatorMinusMore t17
-  let t19 : Bool ← outside.v8.v8_Value_IsObject t18
-  if t19 then
-    let part_1196 : (Option Unit × Ptr) ← contextify.ContextifyScript.RunInContext.part_1196 outside through args env context microtask_queue -- :1196
-    microtask_queue := part_1196.2
-    if let some answer := part_1196.1 then
-      return answer
-  else
-    let t30 : Ptr ← alloc size_of_v8_Local_Context -- :1208
-    node.Environment.context through t30 env
-    let t31 : Ptr ← v8.Local_Context.operatorIs_360_2 context t30
-  let from_1211 : Unit ← contextify.ContextifyScript.RunInContext.from_1211 outside through args env context microtask_queue -- :1211
-  return from_1211
-
 /-- `node::contextify::ContextifyScript::New`, src/node_contextify.cc:967 :1006 -/
 def contextify.ContextifyScript.New_967.part_1006 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (parsing_context : Ptr) : M Unit := do
   let t57 : Ptr ← alloc size_of_v8_Local_Value -- :1006
@@ -1067,13 +350,13 @@ def contextify.ContextifyScript.New_967.part_1006 (outside : Outside) (through :
   let t58 : Ptr ← v8.Local_Value.operatorMinusMore t57
   let t59 : Bool ← outside.v8.v8_Value_IsObject t58
   if (!t59) then
-    let t60 : Bool ← load Bool (Ptr.to 11678 0)
+    let t60 : Bool ← load Bool (Ptr.to 11912 0)
     if !t60 then
-      store ((Ptr.to 11676 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11677 0)
-      store ((Ptr.to 11676 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11582 0)
-      store ((Ptr.to 11676 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11649 0)
-      store (Ptr.to 11678 0) true
-    node.Assert outside through (Ptr.to 11676 0)
+      store ((Ptr.to 11910 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11911 0)
+      store ((Ptr.to 11910 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11816 0)
+      store ((Ptr.to 11910 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11912 0) true
+    node.Assert outside through (Ptr.to 11910 0)
     stop (.check "line 1006")
   let t61 : Ptr ← alloc size_of_v8_Local_Object -- :1007
   let t62 : Ptr ← alloc size_of_v8_Local_Value
@@ -1082,13 +365,13 @@ def contextify.ContextifyScript.New_967.part_1006 (outside : Outside) (through :
   let t63 : Ptr ← contextify.ContextifyContext.ContextFromContextifiedSandbox outside through env t61
   let mut sandbox : Ptr := t63
   if (!(sandbox != Ptr.null)) then -- :1010
-    let t64 : Bool ← load Bool (Ptr.to 11681 0)
+    let t64 : Bool ← load Bool (Ptr.to 11915 0)
     if !t64 then
-      store ((Ptr.to 11679 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11680 0)
-      store ((Ptr.to 11679 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11586 0)
-      store ((Ptr.to 11679 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11649 0)
-      store (Ptr.to 11681 0) true
-    node.Assert outside through (Ptr.to 11679 0)
+      store ((Ptr.to 11913 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11914 0)
+      store ((Ptr.to 11913 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11820 0)
+      store ((Ptr.to 11913 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11915 0) true
+    node.Assert outside through (Ptr.to 11913 0)
     stop (.check "line 1010")
   let t65 : Ptr ← alloc size_of_v8_Local_Context -- :1011
   contextify.ContextifyContext.context outside t65 sandbox
@@ -1103,13 +386,13 @@ def contextify.ContextifyScript.New_967.from_1003 (outside : Outside) (through :
   let t47 : Ptr ← v8.Local_Value.operatorMinusMore t46
   let t48 : Bool ← outside.v8.v8_Value_IsBoolean t47
   if (!t48) then
-    let t49 : Bool ← load Bool (Ptr.to 11675 0)
+    let t49 : Bool ← load Bool (Ptr.to 11909 0)
     if !t49 then
-      store ((Ptr.to 11673 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11674 0)
-      store ((Ptr.to 11673 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11578 0)
-      store ((Ptr.to 11673 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11649 0)
-      store (Ptr.to 11675 0) true
-    node.Assert outside through (Ptr.to 11673 0)
+      store ((Ptr.to 11907 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11908 0)
+      store ((Ptr.to 11907 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11812 0)
+      store ((Ptr.to 11907 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11909 0) true
+    node.Assert outside through (Ptr.to 11907 0)
     stop (.check "line 1003")
   let t50 : Ptr ← alloc size_of_v8_Local_Value -- :1004
   outside.v8.v8_FunctionCallbackInfo_operatorAt t50 args (5 : Int32)
@@ -1128,13 +411,13 @@ def contextify.ContextifyScript.New_967.from_1003 (outside : Outside) (through :
   let t68 : Ptr ← v8.Local_Value.operatorMinusMore t67
   let t69 : Bool ← outside.v8.v8_Value_IsSymbol t68
   if (!t69) then
-    let t70 : Bool ← load Bool (Ptr.to 11685 0)
+    let t70 : Bool ← load Bool (Ptr.to 11919 0)
     if !t70 then
-      store ((Ptr.to 11682 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11683 0)
-      store ((Ptr.to 11682 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11684 0)
-      store ((Ptr.to 11682 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11649 0)
-      store (Ptr.to 11685 0) true
-    node.Assert outside through (Ptr.to 11682 0)
+      store ((Ptr.to 11916 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11917 0)
+      store ((Ptr.to 11916 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11918 0)
+      store ((Ptr.to 11916 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11919 0) true
+    node.Assert outside through (Ptr.to 11916 0)
     stop (.check "line 1013")
   let t71 : Ptr ← alloc size_of_v8_Local_Symbol -- :1014
   let t72 : Ptr ← alloc size_of_v8_Local_Value
@@ -1149,26 +432,26 @@ def contextify.ContextifyScript.New_967.part_994 (outside : Outside) (through : 
   let mut column_offset : Int32 := column_offset₀
   let mut produce_cached_data : Bool := produce_cached_data₀
   if (!(argc == (8 : Int32))) then -- :994
-    let t17 : Bool ← load Bool (Ptr.to 11663 0)
+    let t17 : Bool ← load Bool (Ptr.to 11897 0)
     if !t17 then
-      store ((Ptr.to 11660 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11661 0)
-      store ((Ptr.to 11660 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11662 0)
-      store ((Ptr.to 11660 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11649 0)
-      store (Ptr.to 11663 0) true
-    node.Assert outside through (Ptr.to 11660 0)
+      store ((Ptr.to 11894 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11895 0)
+      store ((Ptr.to 11894 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11896 0)
+      store ((Ptr.to 11894 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11897 0) true
+    node.Assert outside through (Ptr.to 11894 0)
     stop (.check "line 994")
   let t18 : Ptr ← alloc size_of_v8_Local_Value -- :995
   outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (2 : Int32)
   let t19 : Ptr ← v8.Local_Value.operatorMinusMore t18
   let t20 : Bool ← outside.v8.v8_Value_IsNumber t19
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 11666 0)
+    let t21 : Bool ← load Bool (Ptr.to 11900 0)
     if !t21 then
-      store ((Ptr.to 11664 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11665 0)
-      store ((Ptr.to 11664 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10380 0)
-      store ((Ptr.to 11664 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11649 0)
-      store (Ptr.to 11666 0) true
-    node.Assert outside through (Ptr.to 11664 0)
+      store ((Ptr.to 11898 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11899 0)
+      store ((Ptr.to 11898 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10672 0)
+      store ((Ptr.to 11898 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11900 0) true
+    node.Assert outside through (Ptr.to 11898 0)
     stop (.check "line 995")
   let t22 : Ptr ← alloc size_of_v8_Local_Int32 -- :996
   let t23 : Ptr ← alloc size_of_v8_Local_Value
@@ -1183,13 +466,13 @@ def contextify.ContextifyScript.New_967.part_994 (outside : Outside) (through : 
   let t28 : Ptr ← v8.Local_Value.operatorMinusMore t27
   let t29 : Bool ← outside.v8.v8_Value_IsNumber t28
   if (!t29) then
-    let t30 : Bool ← load Bool (Ptr.to 11669 0)
+    let t30 : Bool ← load Bool (Ptr.to 11903 0)
     if !t30 then
-      store ((Ptr.to 11667 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11668 0)
-      store ((Ptr.to 11667 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9926 0)
-      store ((Ptr.to 11667 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11649 0)
-      store (Ptr.to 11669 0) true
-    node.Assert outside through (Ptr.to 11667 0)
+      store ((Ptr.to 11901 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11902 0)
+      store ((Ptr.to 11901 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10219 0)
+      store ((Ptr.to 11901 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11903 0) true
+    node.Assert outside through (Ptr.to 11901 0)
     stop (.check "line 997")
   let t31 : Ptr ← alloc size_of_v8_Local_Int32 -- :998
   let t32 : Ptr ← alloc size_of_v8_Local_Value
@@ -1209,13 +492,13 @@ def contextify.ContextifyScript.New_967.part_994 (outside : Outside) (through : 
     let t40 : Ptr ← v8.Local_Value.operatorMinusMore t39
     let t41 : Bool ← outside.v8.v8_Value_IsArrayBufferView t40
     if (!t41) then
-      let t42 : Bool ← load Bool (Ptr.to 11672 0)
+      let t42 : Bool ← load Bool (Ptr.to 11906 0)
       if !t42 then
-        store ((Ptr.to 11670 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11671 0)
-        store ((Ptr.to 11670 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11574 0)
-        store ((Ptr.to 11670 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11649 0)
-        store (Ptr.to 11672 0) true
-      node.Assert outside through (Ptr.to 11670 0)
+        store ((Ptr.to 11904 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11905 0)
+        store ((Ptr.to 11904 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11808 0)
+        store ((Ptr.to 11904 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+        store (Ptr.to 11906 0) true
+      node.Assert outside through (Ptr.to 11904 0)
       stop (.check "line 1000")
     let t43 : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :1001
     let t44 : Ptr ← alloc size_of_v8_Local_Value
@@ -1234,31 +517,769 @@ def contextify.ContextifyScript.New_967.part_1065 (outside : Outside) (through :
   if (!t120) then
     let t121 : Ptr ← alloc size_of_v8_Local_Value -- :1068
     outside.v8.v8_TryCatch_ReThrow t121 try_catch
-  let t122 : Bool ← load Bool (Ptr.to 11690 0) -- :1069
+  let t122 : Bool ← load Bool (Ptr.to 11924 0) -- :1069
   if !t122 then
-    std.atomic_long.atomic_241 (Ptr.to 11689 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 11690 0) true
+    std.atomic_long.atomic_241 (Ptr.to 11923 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 11924 0) true
   let mut trace_event_unique_category_group_enabled1070 : Ptr := (default : Ptr)
   let t123 : UInt32 ← std.memory_order_seq_cst_28
-  let t124 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 11689 0) t123
+  let t124 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 11923 0) t123
   let t125 : Ptr := (pointerOf (cast UInt64 t124))
   trace_event_unique_category_group_enabled1070 := t125
   if (!(trace_event_unique_category_group_enabled1070 != Ptr.null)) then
-    let t126 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 11630 0)
+    let t126 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 11864 0)
     let t127 : Ptr := t126
     trace_event_unique_category_group_enabled1070 := t127
     let t128 : UInt64 ← numberOf trace_event_unique_category_group_enabled1070
     let t129 : UInt32 ← std.memory_order_seq_cst_28
-    std.atomic_base_long_0.store__57 (Ptr.to 11689 0) (cast Int64 t128) t129
+    std.atomic_base_long_0.store__57 (Ptr.to 11923 0) (cast Int64 t128) t129
   let t130 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1070
   if (isTrue ((cast Int32 t130) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t131 : UInt64 ← node.tracing.kNoId_22
     let t132 : UInt64 ← node.tracing.kNoId_22
-    let t133 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled1070 (Ptr.to 11688 0) Ptr.null t131 t132 (cast UInt32 (0 : Int32))
+    let t133 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled1070 (Ptr.to 11922 0) Ptr.null t131 t132 (cast UInt32 (0 : Int32))
   Context.Scope.end_Scope outside scope -- :1071
   node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
   errors.TryCatchScope.end_TryCatchScope outside through try_catch
   ScriptCompiler.Source.end_Source outside source
   return ()
+
+/-- `node::contextify::ContextifyScript::New`, src/node_contextify.cc:967 :1103 -/
+def contextify.ContextifyScript.New_967.from_1103 (outside : Outside) (through : Through) (env : Ptr) (source : Ptr) (try_catch : Ptr) (no_abort_scope : Ptr) (scope : Ptr) (v8_script : Ptr) (new_cached_data : Ptr) (self : Ptr) : M Unit := do
+  let t158 : Ptr ← alloc size_of_v8_Maybe_bool -- :1103
+  let t159 : Ptr ← v8.Local_Object.operatorMinusMore self
+  let t160 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t160 env
+  let t161 : Ptr ← alloc size_of_v8_Local_Value
+  let t162 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.source_map_url_string t162 env
+  v8.Local_Value.Local_380_3 t161 t162
+  let t163 : Ptr ← alloc size_of_v8_Local_Value
+  let t164 : Ptr ← v8.Local_UnboundScript.operatorMinusMore v8_script
+  outside.v8.v8_UnboundScript_GetSourceMappingURL t163 t164
+  outside.v8.v8_Object_Set t158 t159 t160 t161 t163
+  let t165 : Bool ← v8.Maybe_bool.IsNothing t158
+  if t165 then
+    std.unique_ptr_CachedData_default_delete.end_unique_ptr outside new_cached_data -- :1107
+    Context.Scope.end_Scope outside scope
+    node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
+    errors.TryCatchScope.end_TryCatchScope outside through try_catch
+    ScriptCompiler.Source.end_Source outside source
+    return ()
+  let t166 : Bool ← load Bool (Ptr.to 11926 0) -- :1110
+  if !t166 then
+    std.atomic_long.atomic_241 (Ptr.to 11925 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 11926 0) true
+  let mut trace_event_unique_category_group_enabled1110 : Ptr := (default : Ptr)
+  let t167 : UInt32 ← std.memory_order_seq_cst_28
+  let t168 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 11925 0) t167
+  let t169 : Ptr := (pointerOf (cast UInt64 t168))
+  trace_event_unique_category_group_enabled1110 := t169
+  if (!(trace_event_unique_category_group_enabled1110 != Ptr.null)) then
+    let t170 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 11864 0)
+    let t171 : Ptr := t170
+    trace_event_unique_category_group_enabled1110 := t171
+    let t172 : UInt64 ← numberOf trace_event_unique_category_group_enabled1110
+    let t173 : UInt32 ← std.memory_order_seq_cst_28
+    std.atomic_base_long_0.store__57 (Ptr.to 11925 0) (cast Int64 t172) t173
+  let t174 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1110
+  if (isTrue ((cast Int32 t174) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+    let t175 : UInt64 ← node.tracing.kNoId_22
+    let t176 : UInt64 ← node.tracing.kNoId_22
+    let t177 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled1110 (Ptr.to 11922 0) Ptr.null t175 t176 (cast UInt32 (0 : Int32))
+  std.unique_ptr_CachedData_default_delete.end_unique_ptr outside new_cached_data
+  Context.Scope.end_Scope outside scope
+  node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
+  errors.TryCatchScope.end_TryCatchScope outside through try_catch
+  ScriptCompiler.Source.end_Source outside source
+  return ()
+
+/-- `node::contextify::ContextifyScript::New`, src/node_contextify.cc:967 :1074 -/
+def contextify.ContextifyScript.New_967.from_1074 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (context : Ptr) (produce_cached_data : Bool) (id_symbol : Ptr) (contextify_script : Ptr) (source : Ptr) (compile_options : UInt32) (try_catch : Ptr) (no_abort_scope : Ptr) (scope : Ptr) (v8_script : Ptr) : M Unit := do
+  let t134 : Ptr ← alloc size_of_v8_Local_UnboundScript -- :1074
+  v8.Local_UnboundScript.Local_360 t134 v8_script
+  contextify.ContextifyScript.set_unbound_script outside contextify_script t134
+  let new_cached_data : Ptr ← alloc size_of_std_unique_ptr_CachedData_default_delete -- :1076
+  std.unique_ptr_CachedData_default_delete.unique_ptr_196 outside new_cached_data
+  if produce_cached_data then -- :1077
+    let t135 : Ptr ← alloc size_of_v8_Local_UnboundScript -- :1078
+    v8.Local_UnboundScript.Local_360 t135 v8_script
+    let t136 : Ptr ← outside.v8.v8_ScriptCompiler_CreateCodeCache_2 t135
+    std.unique_ptr_CachedData_default_delete.reset outside new_cached_data t136
+  let self : Ptr ← alloc size_of_v8_Local_Object -- :1081
+  v8.FunctionCallbackInfo_Value.This self args
+  let t137 : Ptr ← alloc size_of_v8_Maybe_bool -- :1083
+  let t138 : Ptr ← alloc size_of_v8_Local_Object
+  node.CppgcMixin.object_50 outside t138 (if contextify_script == Ptr.null then Ptr.null else (contextify_script +ₚ 8))
+  let t139 : Ptr ← v8.Local_Object.operatorMinusMore t138
+  let t140 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t140 context
+  let t141 : Ptr ← alloc size_of_v8_Local_Private
+  node.Environment.host_defined_option_symbol t141 env
+  let t142 : Ptr ← alloc size_of_v8_Local_Value
+  let t143 : Ptr ← alloc size_of_v8_Local_Symbol
+  v8.Local_Symbol.Local_360 t143 id_symbol
+  v8.Local_Value.Local_380_9 t142 t143
+  outside.v8.v8_Object_SetPrivate t137 t139 t140 t141 t142
+  let t144 : Bool ← v8.Maybe_bool.IsNothing t137
+  if t144 then
+    std.unique_ptr_CachedData_default_delete.end_unique_ptr outside new_cached_data -- :1086
+    Context.Scope.end_Scope outside scope
+    node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
+    errors.TryCatchScope.end_TryCatchScope outside through try_catch
+    ScriptCompiler.Source.end_Source outside source
+    return ()
+  let t145 : Ptr ← alloc size_of_v8_Maybe_void -- :1088
+  let t146 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t146 self
+  let t147 : Ptr ← alloc size_of_std_unique_ptr_CachedData_default_delete
+  std.unique_ptr_CachedData_default_delete.unique_ptr_221 outside t147 new_cached_data
+  node.contextify.StoreCodeCacheResult outside through t145 env t146 compile_options source produce_cached_data t147
+  let t148 : Bool ← v8.Maybe_void.IsNothing t145
+  let t149 : Bool := t148
+  std.unique_ptr_CachedData_default_delete.end_unique_ptr outside t147
+  if t149 then
+    std.unique_ptr_CachedData_default_delete.end_unique_ptr outside new_cached_data -- :1095
+    Context.Scope.end_Scope outside scope
+    node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
+    errors.TryCatchScope.end_TryCatchScope outside through try_catch
+    ScriptCompiler.Source.end_Source outside source
+    return ()
+  let t150 : Ptr ← alloc size_of_v8_Maybe_bool -- :1097
+  let t151 : Ptr ← v8.Local_Object.operatorMinusMore self
+  let t152 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t152 env
+  let t153 : Ptr ← alloc size_of_v8_Local_Value
+  let t154 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.source_url_string t154 env
+  v8.Local_Value.Local_380_3 t153 t154
+  let t155 : Ptr ← alloc size_of_v8_Local_Value
+  let t156 : Ptr ← v8.Local_UnboundScript.operatorMinusMore v8_script
+  outside.v8.v8_UnboundScript_GetSourceURL t155 t156
+  outside.v8.v8_Object_Set t150 t151 t152 t153 t155
+  let t157 : Bool ← v8.Maybe_bool.IsNothing t150
+  if t157 then
+    std.unique_ptr_CachedData_default_delete.end_unique_ptr outside new_cached_data -- :1101
+    Context.Scope.end_Scope outside scope
+    node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
+    errors.TryCatchScope.end_TryCatchScope outside through try_catch
+    ScriptCompiler.Source.end_Source outside source
+    return ()
+  let from_1103 : Unit ← contextify.ContextifyScript.New_967.from_1103 outside through env source try_catch no_abort_scope scope v8_script new_cached_data self -- :1103
+  return from_1103
+
+/-- `node::contextify::ContextifyScript::New`, src/node_contextify.cc:967 :1039 -/
+def contextify.ContextifyScript.New_967.from_1039 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (context : Ptr) (code : Ptr) (filename : Ptr) (line_offset : Int32) (column_offset : Int32) (produce_cached_data : Bool) (parsing_context : Ptr) (id_symbol : Ptr) (contextify_script : Ptr) (cached_data' : Ptr) (host_defined_options : Ptr) : M Unit := do
+  let origin : Ptr ← alloc size_of_v8_ScriptOrigin -- :1039
+  let t109 : Ptr ← alloc size_of_v8_Local_Value
+  let t110 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t110 filename
+  v8.Local_Value.Local_380_3 t109 t110
+  let t111 : Int32 ← negate (1 : Int32)
+  let t112 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t112
+  v8.Local_Value.Local_371 t112
+  let t113 : Ptr ← alloc size_of_v8_Local_Data
+  let t114 : Ptr ← alloc size_of_v8_Local_PrimitiveArray
+  v8.Local_PrimitiveArray.Local_360 t114 host_defined_options
+  v8.Local_Data.Local_380_7 t113 t114
+  v8.ScriptOrigin.ScriptOrigin_65 outside origin t109 line_offset column_offset true t111 t112 false false false t113
+  let source : Ptr ← alloc size_of_v8_ScriptCompiler_Source -- :1049
+  let t115 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t115 code
+  ScriptCompiler.Source.Source_934 outside source t115 origin cached_data' Ptr.null
+  let mut compile_options : UInt32 := v8.ScriptCompiler.kNoCompileOptions -- :1050
+  let t116 : Ptr ← ScriptCompiler.Source.GetCachedData source -- :1053
+  if (t116 != Ptr.null) then
+    let t117 : UInt32 := v8.ScriptCompiler.kConsumeCodeCache -- :1054
+    compile_options := t117
+  let try_catch : Ptr ← alloc size_of_node_errors_TryCatchScope -- :1056
+  errors.TryCatchScope.TryCatchScope_320 outside try_catch env TryCatchScope.CatchMode.kNormal
+  let no_abort_scope : Ptr ← alloc size_of_node_ShouldNotAbortOnUncaughtScope -- :1057
+  node.ShouldNotAbortOnUncaughtScope.ShouldNotAbortOnUncaughtScope_388 no_abort_scope env
+  let scope : Ptr ← alloc size_of_v8_Context_Scope -- :1058
+  let t118 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t118 parsing_context
+  Context.Scope.Scope_423 outside scope t118
+  let maybe_v8_script : Ptr ← alloc size_of_v8_MaybeLocal_UnboundScript -- :1060
+  outside.v8.v8_ScriptCompiler_CompileUnboundScript maybe_v8_script isolate source compile_options v8.ScriptCompiler.kNoCacheNoReason
+  let v8_script : Ptr ← alloc size_of_v8_Local_UnboundScript -- :1063
+  v8.Local_UnboundScript.Local_371 v8_script
+  let t119 : Bool ← v8.MaybeLocal_UnboundScript.ToLocal maybe_v8_script v8_script -- :1064
+  if (!t119) then
+    let part_1065 : Unit ← contextify.ContextifyScript.New_967.part_1065 outside through env source try_catch no_abort_scope scope -- :1065
+    return part_1065
+  let from_1074 : Unit ← contextify.ContextifyScript.New_967.from_1074 outside through args env context produce_cached_data id_symbol contextify_script source compile_options try_catch no_abort_scope scope v8_script -- :1074
+  return from_1074
+
+/-- `node::contextify::ContextifyScript::New`, src/node_contextify.cc:960 -/
+def contextify.ContextifyScript.New_960 (outside : Outside) (through : Through) (env : Ptr) (object : Ptr) : M Ptr := do
+  let at_env : Ptr ← alloc 8
+  store at_env env
+  let t1 : Ptr ← load Ptr at_env -- :963
+  let t2 : Ptr ← node.Environment.cppgc_allocation_handle outside t1
+  let t3 : Ptr ← cppgc.MakeGarbageCollected outside through t2 at_env object
+  return t3
+
+/-- `node::contextify::ContextifyScript::New`, src/node_contextify.cc:967 :1017 -/
+def contextify.ContextifyScript.New_967.from_1017 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (context : Ptr) (code : Ptr) (filename : Ptr) (line_offset : Int32) (column_offset : Int32) (cached_data_buf : Ptr) (produce_cached_data : Bool) (parsing_context : Ptr) (id_symbol : Ptr) : M Unit := do
+  let t74 : Ptr ← alloc size_of_v8_Local_Object -- :1017
+  v8.FunctionCallbackInfo_Value.This t74 args
+  let t75 : Ptr ← contextify.ContextifyScript.New_960 outside through env t74
+  let mut contextify_script : Ptr := t75
+  let t76 : Ptr ← alloc size_of_node_contextify_ContextifyScript_New -- :1019
+  let t77 : Bool ← ContextifyScript.New.operatorCall through t76
+  if t77 then
+    contextify.ContextifyScript.New_967.part_1020 outside through isolate filename -- :1020
+  let mut cached_data' : Ptr := Ptr.null -- :1027
+  let t94 : Bool ← api_internal.IndirectHandleBase.IsEmpty cached_data_buf -- :1028
+  if (!t94) then
+    let t95 : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :1029
+    let t96 : Ptr ← v8.Local_ArrayBufferView.operatorMinusMore cached_data_buf
+    outside.v8.v8_ArrayBufferView_Buffer t95 t96
+    let t97 : Ptr ← v8.Local_ArrayBuffer.operatorMinusMore t95
+    let t98 : Ptr ← outside.v8.v8_ArrayBuffer_Data t97
+    let mut data' : Ptr := t98
+    let t99 : Ptr ← alloc size_of_v8_ScriptCompiler_CachedData -- :1030
+    let t100 : Ptr ← v8.Local_ArrayBufferView.operatorMinusMore cached_data_buf
+    let t101 : UInt64 ← outside.v8.v8_ArrayBufferView_ByteOffset t100
+    let t102 : Ptr ← forward data' (toInt t101) 1
+    let t103 : Ptr ← v8.Local_ArrayBufferView.operatorMinusMore cached_data_buf
+    let t104 : UInt64 ← outside.v8.v8_ArrayBufferView_ByteLength t103
+    outside.v8.v8_ScriptCompiler_CachedData_CachedData t99 t102 (cast Int32 t104) ScriptCompiler.CachedData.BufferNotOwned
+    let t105 : Ptr := t99
+    cached_data' := t105
+  let host_defined_options : Ptr ← alloc size_of_v8_Local_PrimitiveArray -- :1034
+  outside.v8.v8_PrimitiveArray_New host_defined_options isolate node.loader.kLength
+  let t106 : Ptr ← v8.Local_PrimitiveArray.operatorMinusMore host_defined_options -- :1036
+  let t107 : Ptr ← alloc size_of_v8_Local_Primitive
+  let t108 : Ptr ← alloc size_of_v8_Local_Symbol
+  v8.Local_Symbol.Local_360 t108 id_symbol
+  v8.Local_Primitive.Local_380 t107 t108
+  outside.v8.v8_PrimitiveArray_Set t106 isolate node.loader.kID t107
+  let from_1039 : Unit ← contextify.ContextifyScript.New_967.from_1039 outside through args env isolate context code filename line_offset column_offset produce_cached_data parsing_context id_symbol contextify_script cached_data' host_defined_options -- :1039
+  return from_1039
+
+/-- `node::contextify::ContextifyScript::New`, src/node_contextify.cc:967 :983 -/
+def contextify.ContextifyScript.New_967.from_983 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (context : Ptr) (argc : Int32) (code : Ptr) (filename : Ptr) : M Unit := do
+  let mut line_offset : Int32 := (0 : Int32) -- :983
+  let mut column_offset : Int32 := (0 : Int32) -- :984
+  let cached_data_buf : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :985
+  v8.Local_ArrayBufferView.Local_371 cached_data_buf
+  let mut produce_cached_data : Bool := false -- :986
+  let parsing_context : Ptr ← alloc size_of_v8_Local_Context -- :987
+  v8.Local_Context.Local_360 parsing_context context
+  let id_symbol : Ptr ← alloc size_of_v8_Local_Symbol -- :989
+  v8.Local_Symbol.Local_371 id_symbol
+  if (decide (argc > (2 : Int32))) then -- :990
+    let part_994 : (Int32 × Int32 × Bool) ← contextify.ContextifyScript.New_967.part_994 outside through args env argc line_offset column_offset cached_data_buf produce_cached_data parsing_context id_symbol -- :994
+    line_offset := part_994.1
+    column_offset := part_994.2.1
+    produce_cached_data := part_994.2.2
+  let from_1017 : Unit ← contextify.ContextifyScript.New_967.from_1017 outside through args env isolate context code filename line_offset column_offset cached_data_buf produce_cached_data parsing_context id_symbol -- :1017
+  return from_1017
+
+/-- `node::contextify::ContextifyScript::New`, src/node_contextify.cc:967 -/
+def contextify.ContextifyScript.New_967 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :968
+  let mut env : Ptr := t1
+  let t2 : Ptr ← node.Environment.isolate env -- :969
+  let mut isolate : Ptr := t2
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :970
+  node.Environment.context through context env
+  let t3 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :972
+  if (!t3) then
+    let t4 : Bool ← load Bool (Ptr.to 11882 0)
+    if !t4 then
+      store ((Ptr.to 11880 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11881 0)
+      store ((Ptr.to 11880 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 11880 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11882 0) true
+    node.Assert outside through (Ptr.to 11880 0)
+    stop (.check "line 972")
+  let t5 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :974
+  let mut argc : Int32 := t5
+  if (!(decide (argc ≥ (2 : Int32)))) then -- :975
+    let t6 : Bool ← load Bool (Ptr.to 11887 0)
+    if !t6 then
+      store ((Ptr.to 11884 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11885 0)
+      store ((Ptr.to 11884 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11886 0)
+      store ((Ptr.to 11884 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11887 0) true
+    node.Assert outside through (Ptr.to 11884 0)
+    stop (.check "line 975")
+  let t7 : Ptr ← alloc size_of_v8_Local_Value -- :977
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
+  let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
+  let t9 : Bool ← outside.v8.v8_Value_IsString t8
+  if (!t9) then
+    let t10 : Bool ← load Bool (Ptr.to 11890 0)
+    if !t10 then
+      store ((Ptr.to 11888 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11889 0)
+      store ((Ptr.to 11888 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 11888 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11890 0) true
+    node.Assert outside through (Ptr.to 11888 0)
+    stop (.check "line 977")
+  let code : Ptr ← alloc size_of_v8_Local_String -- :978
+  let t11 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (0 : Int32)
+  v8.Local_Value.As_7 code t11
+  let t12 : Ptr ← alloc size_of_v8_Local_Value -- :980
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
+  let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
+  let t14 : Bool ← outside.v8.v8_Value_IsString t13
+  if (!t14) then
+    let t15 : Bool ← load Bool (Ptr.to 11893 0)
+    if !t15 then
+      store ((Ptr.to 11891 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11892 0)
+      store ((Ptr.to 11891 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
+      store ((Ptr.to 11891 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11883 0)
+      store (Ptr.to 11893 0) true
+    node.Assert outside through (Ptr.to 11891 0)
+    stop (.check "line 980")
+  let filename : Ptr ← alloc size_of_v8_Local_String -- :981
+  let t16 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (1 : Int32)
+  v8.Local_Value.As_7 filename t16
+  let from_983 : Unit ← contextify.ContextifyScript.New_967.from_983 outside through args env isolate context argc code filename -- :983
+  return from_983
+
+/-- `node::contextify::ContextifyContext::IndexedPropertyDeleterCallback`, src/node_contextify.cc:916 -/
+def contextify.ContextifyContext.IndexedPropertyDeleterCallback (outside : Outside) (through : Through) (index : UInt32) (args : Ptr) : M UInt32 := do
+  let mut index' : UInt32 := index
+  let t1 : Ptr ← contextify.ContextifyContext.Get_484_2 outside args -- :918
+  let mut ctx : Ptr := t1
+  let t2 : Bool ← contextify.ContextifyContext.IsStillInitializing ctx -- :921
+  if t2 then
+    return v8.Intercepted.kNo -- :922
+  let success : Ptr ← alloc size_of_v8_Maybe_bool -- :925
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  contextify.ContextifyContext.sandbox outside through t3 ctx
+  let t4 : Ptr ← v8.Local_Object.operatorMinusMore t3
+  let t5 : Ptr ← alloc size_of_v8_Local_Context
+  contextify.ContextifyContext.context outside t5 ctx
+  outside.v8.v8_Object_Delete_2 success t4 t5 index'
+  let t6 : Ptr ← alloc 1 -- :927
+  store t6 false
+  let t7 : Bool ← v8.Maybe_bool.FromMaybe success t6
+  if t7 then
+    return v8.Intercepted.kNo -- :928
+  let t8 : Ptr ← alloc size_of_v8_ReturnValue_Boolean -- :933
+  v8.PropertyCallbackInfo_Boolean.GetReturnValue t8 args
+  outside.v8.v8_ReturnValue_Set_5_3 t8 false
+  return v8.Intercepted.kYes -- :934
+
+/-- `node::contextify::ContextifyContext::PropertySetterCallback`, src/node_contextify.cc:598 :649 -/
+def contextify.ContextifyContext.PropertySetterCallback.part_649 (outside : Outside) (context : Ptr) (desc : Ptr) : M (Option UInt32) := do
+  let t46 : Ptr ← alloc size_of_v8_Local_Context -- :650
+  v8.Local_Context.Local_360 t46 context
+  let t47 : Ptr ← node.Environment.GetCurrent_195 outside t46
+  let mut env : Ptr := t47
+  let desc_obj : Ptr ← alloc size_of_v8_Local_Object -- :651
+  v8.Local_Value.As_3 desc_obj desc
+  let t48 : Ptr ← alloc size_of_v8_Maybe_bool -- :655
+  let t49 : Ptr ← v8.Local_Object.operatorMinusMore desc_obj
+  let t50 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t50 context
+  let t51 : Ptr ← alloc size_of_v8_Local_Name
+  let t52 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.get_string t52 env
+  v8.Local_Name.Local_380 t51 t52
+  outside.v8.v8_Object_HasOwnProperty t48 t49 t50 t51
+  let t53 : Ptr ← alloc 1
+  store t53 false
+  let t54 : Bool ← v8.Maybe_bool.FromMaybe t48 t53
+  let mut t62 : Bool := t54
+  if !t62 then
+    let t55 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t56 : Ptr ← v8.Local_Object.operatorMinusMore desc_obj
+    let t57 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t57 context
+    let t58 : Ptr ← alloc size_of_v8_Local_Name
+    let t59 : Ptr ← alloc size_of_v8_Local_String
+    node.Environment.set_string t59 env
+    v8.Local_Name.Local_380 t58 t59
+    outside.v8.v8_Object_HasOwnProperty t55 t56 t57 t58
+    let t60 : Ptr ← alloc 1
+    store t60 false
+    let t61 : Bool ← v8.Maybe_bool.FromMaybe t55 t60
+    t62 := t61
+  let t63 : Bool := t62
+  if t63 then
+    return some v8.Intercepted.kYes -- :657
+  return none
+
+/-- `node::contextify::ContextifyContext::PropertySetterCallback`, src/node_contextify.cc:598 :644 -/
+def contextify.ContextifyContext.PropertySetterCallback.from_644 (outside : Outside) (through : Through) (property' : Ptr) (ctx : Ptr) (context : Ptr) (is_declared_on_sandbox : Bool) : M UInt32 := do
+  let desc : Ptr ← alloc size_of_v8_Local_Value -- :644
+  v8.Local_Value.Local_371 desc
+  let mut t40 : Bool := is_declared_on_sandbox -- :645
+  if t40 then
+    let t34 : Ptr ← alloc size_of_v8_MaybeLocal_Value
+    let t35 : Ptr ← alloc size_of_v8_Local_Object
+    contextify.ContextifyContext.sandbox outside through t35 ctx
+    let t36 : Ptr ← v8.Local_Object.operatorMinusMore t35
+    let t37 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t37 context
+    let t38 : Ptr ← alloc size_of_v8_Local_Name
+    v8.Local_Name.Local_360 t38 property'
+    outside.v8.v8_Object_GetOwnPropertyDescriptor t34 t36 t37 t38
+    let t39 : Bool ← v8.MaybeLocal_Value.ToLocal t34 desc
+    t40 := t39
+  let t41 : Bool := t40
+  let mut t44 : Bool := t41
+  if t44 then
+    let t42 : Ptr ← v8.Local_Value.operatorMinusMore desc
+    let t43 : Bool ← outside.v8.v8_Value_IsUndefined t42
+    t44 := (!t43)
+  let t45 : Bool := t44
+  if t45 then
+    let part_649 : (Option UInt32) ← contextify.ContextifyContext.PropertySetterCallback.part_649 outside context desc -- :649
+    if let some answer := part_649 then
+      return answer
+  return v8.Intercepted.kNo -- :660
+
+/-- `node::contextify::ContextifyContext::PropertyGetterCallback`, src/node_contextify.cc:559 :585 -/
+def contextify.ContextifyContext.PropertyGetterCallback.part_585 (outside : Outside) (through : Through) (args : Ptr) (ctx : Ptr) (sandbox : Ptr) (try_catch : Ptr) (rv : Ptr) : M UInt32 := do
+  let t15 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :585
+  let mut t17 : Bool := t15
+  if t17 then
+    let t16 : Bool ← outside.v8.v8_TryCatch_HasTerminated try_catch
+    t17 := (!t16)
+  let t18 : Bool := t17
+  if t18 then
+    let t19 : Ptr ← alloc size_of_v8_Local_Value -- :586
+    outside.v8.v8_TryCatch_ReThrow t19 try_catch
+  let t20 : Bool ← outside.v8.v8_Local_operatorIsIs_6 rv sandbox -- :588
+  if t20 then
+    let t21 : Ptr ← alloc size_of_v8_Local_Value -- :589
+    let t22 : Ptr ← alloc size_of_v8_Local_Object
+    contextify.ContextifyContext.global_proxy outside t22 ctx
+    v8.Local_Value.Local_380_2 t21 t22
+    let t23 : Ptr ← v8.Local_Value.operatorIs_360_2 rv t21
+  let t24 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :591
+  v8.PropertyCallbackInfo_Value.GetReturnValue t24 args
+  let t25 : Ptr ← alloc size_of_v8_Local_Value
+  v8.Local_Value.Local_360_2 t25 rv
+  outside.v8.v8_ReturnValue_Set_2 t24 t25
+  let t26 : UInt32 := v8.Intercepted.kYes -- :592
+  errors.TryCatchScope.end_TryCatchScope outside through try_catch
+  return t26
+
+/-- `node::contextify::ContextifyContext::PropertyQueryCallback`, src/node_contextify.cc:511 :539 -/
+def contextify.ContextifyContext.PropertyQueryCallback.part_539 (outside : Outside) (property' : Ptr) (args : Ptr) (ctx : Ptr) (context : Ptr) (attr : Ptr) (maybe_has : Ptr) : M (Option UInt32) := do
+  let t16 : Ptr ← alloc size_of_v8_Maybe_bool -- :540
+  let t17 : Ptr ← alloc size_of_v8_Local_Object
+  contextify.ContextifyContext.global_proxy outside t17 ctx
+  let t18 : Ptr ← v8.Local_Object.operatorMinusMore t17
+  let t19 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t19 context
+  let t20 : Ptr ← alloc size_of_v8_Local_Name
+  v8.Local_Name.Local_360 t20 property'
+  outside.v8.v8_Object_HasRealNamedProperty t16 t18 t19 t20
+  let t21 : Ptr ← v8.Maybe_bool.operatorIs_39 maybe_has t16
+  let t22 : Bool ← v8.Maybe_bool.IsNothing maybe_has -- :541
+  if t22 then
+    return some v8.Intercepted.kNo -- :542
+  else
+    let t23 : Bool ← v8.Maybe_bool.FromJust_90 outside maybe_has -- :543
+    if t23 then
+      let maybe_attr' : Ptr ← alloc size_of_v8_Maybe_PropertyAttribute -- :544
+      let t24 : Ptr ← alloc size_of_v8_Local_Object
+      contextify.ContextifyContext.global_proxy outside t24 ctx
+      let t25 : Ptr ← v8.Local_Object.operatorMinusMore t24
+      let t26 : Ptr ← alloc size_of_v8_Local_Context
+      v8.Local_Context.Local_360 t26 context
+      let t27 : Ptr ← alloc size_of_v8_Local_Name
+      v8.Local_Name.Local_360 t27 property'
+      outside.v8.v8_Object_GetRealNamedPropertyAttributes maybe_attr' t25 t26 t27
+      let t28 : Bool ← v8.Maybe_PropertyAttribute.To maybe_attr' attr -- :547
+      if (!t28) then
+        return some v8.Intercepted.kNo -- :548
+      let t29 : Ptr ← alloc size_of_v8_ReturnValue_Integer -- :550
+      v8.PropertyCallbackInfo_Integer.GetReturnValue t29 args
+      let t30 : UInt32 ← load UInt32 attr
+      outside.v8.v8_ReturnValue_Set_7_3 t29 (cast Int32 t30)
+      return some v8.Intercepted.kYes -- :551
+  return none
+
+/-- `node::contextify::ContextifyContext::PropertyQueryCallback`, src/node_contextify.cc:511 :531 -/
+def contextify.ContextifyContext.PropertyQueryCallback.part_531 (outside : Outside) (property' : Ptr) (args : Ptr) (ctx : Ptr) (context : Ptr) (sandbox : Ptr) (attr : Ptr) (maybe_has : Ptr) : M (Option UInt32) := do
+  let t7 : Bool ← v8.Maybe_bool.FromJust_90 outside maybe_has -- :531
+  if t7 then
+    let maybe_attr : Ptr ← alloc size_of_v8_Maybe_bool -- :532
+    let t8 : Ptr ← v8.Local_Object.operatorMinusMore sandbox
+    let t9 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t9 context
+    let t10 : Ptr ← alloc size_of_v8_Local_Value
+    let t11 : Ptr ← alloc size_of_v8_Local_Name
+    v8.Local_Name.Local_360 t11 property'
+    v8.Local_Value.Local_380_13 t10 t11
+    outside.v8.v8_Object_GetPropertyAttributes maybe_attr t8 t9 t10 attr
+    let t12 : Ptr ← alloc 1 -- :534
+    store t12 false
+    let t13 : Bool ← v8.Maybe_bool.FromMaybe maybe_attr t12
+    if (!t13) then
+      return some v8.Intercepted.kNo -- :535
+    let t14 : Ptr ← alloc size_of_v8_ReturnValue_Integer -- :537
+    v8.PropertyCallbackInfo_Integer.GetReturnValue t14 args
+    let t15 : UInt32 ← load UInt32 attr
+    outside.v8.v8_ReturnValue_Set_7_3 t14 (cast Int32 t15)
+    return some v8.Intercepted.kYes -- :538
+  else
+    let part_539 : (Option UInt32) ← contextify.ContextifyContext.PropertyQueryCallback.part_539 outside property' args ctx context attr maybe_has -- :539
+    if let some answer := part_539 then
+      return some answer
+  return none
+
+/-- `node::contextify::ContextifyContext::IndexedPropertyEnumeratorCallback`, src/node_contextify.cc:793 :831 -/
+def contextify.ContextifyContext.IndexedPropertyEnumeratorCallback.loop_831 (outside : Outside) (isolate : Ptr) (properties : Ptr) (properties_vec : Ptr) (indices : Ptr) (i₀ : UInt32) : M UInt32 := do
+  let mut i : UInt32 := i₀
+  for _ in Rounds.mk do -- :831
+    let t13 : Ptr ← v8.Local_Array.operatorMinusMore properties
+    let t14 : UInt32 ← outside.v8.v8_Array_Length t13
+    if !(decide (i < t14)) then
+      break
+    let prop : Ptr ← alloc size_of_v8_Local_Value -- :832
+    let t15 : Ptr ← std.vector_Global_allocator.operatorAt_402 outside properties_vec (cast UInt64 i)
+    outside.v8.v8_PersistentBase_Get prop t15 isolate
+    let t16 : Ptr ← v8.Local_Value.operatorMinusMore prop -- :833
+    let t17 : Bool ← outside.v8.v8_Value_IsNumber t16
+    if (!t17) then
+      let t18 : UInt32 := i -- :834
+      let t19 : UInt32 := (t18 + (1 : UInt32))
+      i := t19
+      continue
+    v8.LocalVector_Value.push_back indices prop -- :836
+    let t20 : UInt32 := i
+    let t21 : UInt32 := (t20 + (1 : UInt32))
+    i := t21
+  return i
+
+/-- `node::contextify::ContextifyContext::IndexedPropertyEnumeratorCallback`, src/node_contextify.cc:793 -/
+def contextify.ContextifyContext.IndexedPropertyEnumeratorCallback (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← v8.PropertyCallbackInfo_Array.GetIsolate args -- :801
+  let mut isolate : Ptr := t1
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :802
+  outside.v8.v8_HandleScope_HandleScope scope isolate
+  let t2 : Ptr ← contextify.ContextifyContext.Get_484 outside args -- :803
+  let mut ctx : Ptr := t2
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :804
+  contextify.ContextifyContext.context outside context ctx
+  let t3 : Bool ← contextify.ContextifyContext.IsStillInitializing ctx -- :807
+  if t3 then
+    outside.v8.v8_HandleScope_end_HandleScope scope
+    return ()
+  node.per_process.Debug_2 outside through node.DebugCategory.CONTEXTIFY (Ptr.to 11929 0) -- :809
+  let properties : Ptr ← alloc size_of_v8_Local_Array -- :812
+  v8.Local_Array.Local_371 properties
+  let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Array -- :815
+  let t5 : Ptr ← alloc size_of_v8_Local_Object
+  contextify.ContextifyContext.sandbox outside through t5 ctx
+  let t6 : Ptr ← v8.Local_Object.operatorMinusMore t5
+  let t7 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t7 context
+  outside.v8.v8_Object_GetPropertyNames t4 t6 t7 v8.KeyCollectionMode.kOwnOnly v8.SKIP_SYMBOLS v8.IndexFilter.kIncludeIndices v8.KeyConversionMode.kKeepNumbers
+  let t8 : Bool ← v8.MaybeLocal_Array.ToLocal t4 properties
+  if (!t8) then
+    outside.v8.v8_HandleScope_end_HandleScope scope -- :822
+    return ()
+  let properties_vec : Ptr ← alloc size_of_std_vector_Global_allocator -- :824
+  std.vector_Global_allocator.vector_133 outside properties_vec
+  let t9 : Ptr ← alloc size_of_v8_Maybe_void -- :825
+  let t10 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t10 context
+  let t11 : Ptr ← alloc size_of_v8_Local_Array
+  v8.Local_Array.Local_360 t11 properties
+  node.FromV8Array outside t9 t10 t11 properties_vec
+  let t12 : Bool ← v8.Maybe_void.IsNothing t9
+  if t12 then
+    std.vector_Global_allocator.end_vector outside properties_vec -- :826
+    outside.v8.v8_HandleScope_end_HandleScope scope
+    return ()
+  let indices : Ptr ← alloc size_of_v8_LocalVector_Value -- :830
+  v8.LocalVector_Value.LocalVector_626 indices isolate
+  let mut i : UInt32 := (cast UInt32 (0 : Int32)) -- :831
+  let loop_831 : UInt32 ← contextify.ContextifyContext.IndexedPropertyEnumeratorCallback.loop_831 outside isolate properties properties_vec indices i -- :831
+  i := loop_831
+  let t22 : Ptr ← alloc size_of_v8_ReturnValue_Array -- :839
+  v8.PropertyCallbackInfo_Array.GetReturnValue t22 args
+  let t23 : Ptr ← alloc size_of_v8_Local_Array
+  let t24 : Ptr ← v8.PropertyCallbackInfo_Array.GetIsolate args
+  let t25 : Ptr ← v8.LocalVector_Value.data_659 indices
+  let t26 : UInt64 ← v8.LocalVector_Value.size indices
+  outside.v8.v8_Array_New_2 t23 t24 t25 t26
+  outside.v8.v8_ReturnValue_Set_6_4 t22 t23
+  v8.LocalVector_Value.end_LocalVector indices
+  std.vector_Global_allocator.end_vector outside properties_vec
+  outside.v8.v8_HandleScope_end_HandleScope scope
+
+/-- `node::contextify::ContextifyContext::PropertyEnumeratorCallback`, src/node_contextify.cc:762 -/
+def contextify.ContextifyContext.PropertyEnumeratorCallback (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← contextify.ContextifyContext.Get_484 outside args -- :771
+  let mut ctx : Ptr := t1
+  let t2 : Bool ← contextify.ContextifyContext.IsStillInitializing ctx -- :774
+  if t2 then
+    return ()
+  node.per_process.Debug_2 outside through node.DebugCategory.CONTEXTIFY (Ptr.to 11930 0) -- :776
+  let properties : Ptr ← alloc size_of_v8_Local_Array -- :778
+  v8.Local_Array.Local_371 properties
+  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Array -- :780
+  let t4 : Ptr ← alloc size_of_v8_Local_Object
+  contextify.ContextifyContext.sandbox outside through t4 ctx
+  let t5 : Ptr ← v8.Local_Object.operatorMinusMore t4
+  let t6 : Ptr ← alloc size_of_v8_Local_Context
+  contextify.ContextifyContext.context outside t6 ctx
+  outside.v8.v8_Object_GetPropertyNames t3 t5 t6 v8.KeyCollectionMode.kOwnOnly v8.ALL_PROPERTIES v8.IndexFilter.kSkipIndices v8.KeyConversionMode.kKeepNumbers
+  let t7 : Bool ← v8.MaybeLocal_Array.ToLocal t3 properties
+  if (!t7) then
+    return () -- :787
+  let t8 : Ptr ← alloc size_of_v8_ReturnValue_Array -- :789
+  v8.PropertyCallbackInfo_Array.GetReturnValue t8 args
+  let t9 : Ptr ← alloc size_of_v8_Local_Array
+  v8.Local_Array.Local_360 t9 properties
+  outside.v8.v8_ReturnValue_Set_6_4 t8 t9
+
+/-- `node::contextify::ContextifyContext::MakeContext`, src/node_contextify.cc:413 :420 -/
+def contextify.ContextifyContext.MakeContext.part_420 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (sandbox : Ptr) : M Unit := do
+  let t7 : Ptr ← alloc size_of_v8_Local_Object -- :420
+  let t8 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
+  v8.Local_Value.As_3 t7 t8
+  let t9 : Ptr ← v8.Local_Object.operatorIs_360_2 sandbox t7
+  let t10 : Ptr ← alloc size_of_v8_Maybe_bool -- :422
+  let t11 : Ptr ← v8.Local_Object.operatorMinusMore sandbox
+  let t12 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t12 env
+  let t13 : Ptr ← alloc size_of_v8_Local_Private
+  node.Environment.contextify_context_private_symbol t13 env
+  outside.v8.v8_Object_HasPrivate t10 t11 t12 t13
+  let t14 : Bool ← v8.Maybe_bool.FromJust_99 outside t10
+  if (!(!t14)) then
+    let t15 : Bool ← load Bool (Ptr.to 11945 0)
+    if !t15 then
+      store ((Ptr.to 11942 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11943 0)
+      store ((Ptr.to 11942 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11944 0)
+      store ((Ptr.to 11942 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11941 0)
+      store (Ptr.to 11945 0) true
+    node.Assert outside through (Ptr.to 11942 0)
+    stop (.check "line 422")
+  return ()
+
+/-- `node::contextify::ContextifyContext::CreateV8Context`, src/node_contextify.cc:238 :247 -/
+def contextify.ContextifyContext.CreateV8Context.part_247 (outside : Outside) (through : Through) (result : Ptr) (object_template : Ptr) (isolate' : Ptr) (queue'2 : Ptr) (scope : Ptr) (ctx : Ptr) : M (Option Unit) := do
+  let t2 : Ptr ← alloc size_of_v8_Local_Context -- :247
+  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_ObjectTemplate
+  let t4 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  v8.Local_ObjectTemplate.Local_360 t4 object_template
+  v8.MaybeLocal_ObjectTemplate.MaybeLocal_745 t3 t4
+  let t5 : Ptr ← alloc size_of_v8_MaybeLocal_Value
+  zero size_of_v8_MaybeLocal_Value t5
+  v8.MaybeLocal_Value.MaybeLocal_739 t5
+  let t6 : Ptr ← alloc size_of_v8_DeserializeInternalFieldsCallback
+  v8.DeserializeInternalFieldsCallback.DeserializeInternalFieldsCallback_94 t6 Ptr.null Ptr.null
+  let t7 : Ptr ← alloc size_of_v8_DeserializeContextDataCallback
+  v8.DeserializeContextDataCallback.DeserializeContextDataCallback_109 t7 Ptr.null Ptr.null
+  let t8 : Ptr ← alloc size_of_v8_DeserializeAPIWrapperCallback
+  v8.DeserializeAPIWrapperCallback.DeserializeAPIWrapperCallback_119 t8 Ptr.null Ptr.null
+  outside.v8.v8_Context_New t2 isolate' Ptr.null t3 t5 t6 queue'2 t7 t8
+  let t9 : Ptr ← v8.Local_Context.operatorIs_360_2 ctx t2
+  let t10 : Bool ← api_internal.IndirectHandleBase.IsEmpty ctx -- :254
+  let mut t14 : Bool := t10
+  if !t14 then
+    let t11 : Ptr ← alloc size_of_v8_Maybe_void
+    let t12 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t12 ctx
+    node.InitializeBaseContextForSnapshot outside through t11 t12
+    let t13 : Bool ← v8.Maybe_void.IsNothing t11
+    t14 := t13
+  let t15 : Bool := t14
+  if t15 then
+    zero size_of_v8_MaybeLocal_Context result -- :255
+    v8.MaybeLocal_Context.MaybeLocal_739 result
+    v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+    return some ()
+  return none
+
+/-- `node::contextify::ContextifyContext::CreateV8Context`, src/node_contextify.cc:238 -/
+def contextify.ContextifyContext.CreateV8Context (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (object_template : Ptr) (snapshot_data : Ptr) (queue' : Ptr) : M Unit := do
+  let mut isolate' : Ptr := isolate
+  let mut snapshot_data' : Ptr := snapshot_data
+  let mut queue'2 : Ptr := queue'
+  let scope : Ptr ← alloc size_of_v8_EscapableHandleScope -- :243
+  v8.EscapableHandleScope.EscapableHandleScope_840 outside scope isolate'
+  let ctx : Ptr ← alloc size_of_v8_Local_Context -- :245
+  v8.Local_Context.Local_371 ctx
+  let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty object_template -- :246
+  if (t1 || (snapshot_data' == Ptr.null)) then
+    let part_247 : (Option Unit) ← contextify.ContextifyContext.CreateV8Context.part_247 outside through result object_template isolate' queue'2 scope ctx -- :247
+    if let some answer := part_247 then
+      return answer
+  else
+    let t16 : Ptr ← alloc size_of_v8_MaybeLocal_Context -- :257
+    let t17 : UInt64 ← node.SnapshotData.kNodeVMContextIndex_2
+    let t18 : Ptr ← alloc size_of_v8_DeserializeInternalFieldsCallback
+    v8.DeserializeInternalFieldsCallback.DeserializeInternalFieldsCallback_94 t18 Ptr.null Ptr.null
+    let t19 : Ptr ← alloc size_of_v8_MaybeLocal_Value
+    zero size_of_v8_MaybeLocal_Value t19
+    v8.MaybeLocal_Value.MaybeLocal_739 t19
+    let t20 : Ptr ← alloc size_of_v8_DeserializeContextDataCallback
+    v8.DeserializeContextDataCallback.DeserializeContextDataCallback_109 t20 Ptr.null Ptr.null
+    let t21 : Ptr ← alloc size_of_v8_DeserializeAPIWrapperCallback
+    v8.DeserializeAPIWrapperCallback.DeserializeAPIWrapperCallback_119 t21 Ptr.null Ptr.null
+    outside.v8.v8_Context_FromSnapshot t16 isolate' t17 t18 Ptr.null t19 queue'2 t20 t21
+    let t22 : Bool ← v8.MaybeLocal_Context.ToLocal t16 ctx
+    if (!t22) then
+      zero size_of_v8_MaybeLocal_Context result -- :266
+      v8.MaybeLocal_Context.MaybeLocal_739 result
+      v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+      return ()
+  let t23 : Ptr ← alloc size_of_v8_Local_Context -- :269
+  let t24 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t24 ctx
+  v8.EscapableHandleScope.Escape_9 outside t23 scope t24
+  v8.MaybeLocal_Context.MaybeLocal_745 result t23
+  v8.EscapableHandleScope.end_EscapableHandleScope outside scope
+  return ()
+
+/-- `node::contextify::ContextifyContext::New`, src/node_contextify.cc:272 :376 -/
+def contextify.ContextifyContext.New_272.from_376 (outside : Outside) (v8_context : Ptr) (sandbox_obj : Ptr) (at_env : Ptr) (at_options : Ptr) (scope : Ptr) (name_val : Ptr) (info : Ptr) (result' : Ptr) : M Ptr := do
+  let t112 : Bool ← api_internal.IndirectHandleBase.IsEmpty sandbox_obj -- :376
+  let mut t122 : Bool := (!t112)
+  if t122 then
+    let t113 : Ptr ← alloc size_of_v8_Maybe_bool
+    let t114 : Ptr ← v8.Local_Object.operatorMinusMore sandbox_obj
+    let t115 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t115 v8_context
+    let t116 : Ptr ← alloc size_of_v8_Local_Private
+    let t117 : Ptr ← load Ptr at_env
+    node.Environment.host_defined_option_symbol t116 t117
+    let t118 : Ptr ← alloc size_of_v8_Local_Value
+    let t119 : Ptr ← alloc size_of_v8_Local_Symbol
+    let t120 : Ptr ← load Ptr at_options
+    v8.Local_Symbol.Local_360 t119 (t120 +ₚ at_contextify_ContextOptions_host_defined_options_id)
+    v8.Local_Value.Local_380_9 t118 t119
+    outside.v8.v8_Object_SetPrivate t113 t114 t115 t116 t118
+    let t121 : Bool ← v8.Maybe_bool.IsNothing t113
+    t122 := t121
+  let t123 : Bool := t122
+  if t123 then
+    let t124 : Ptr := Ptr.null -- :382
+    node.ContextInfo.end_ContextInfo info
+    node.Utf8Value.end_Utf8Value name_val
+    outside.v8.v8_HandleScope_end_HandleScope scope
+    return t124
+  let t125 : Ptr := result' -- :384
+  node.ContextInfo.end_ContextInfo info
+  node.Utf8Value.end_Utf8Value name_val
+  outside.v8.v8_HandleScope_end_HandleScope scope
+  return t125
+
+/-- `node::contextify::ContextifyContext::Trace`, src/node_contextify.cc:170 -/
+def contextify.ContextifyContext.Trace (through : Through) (this : Ptr) (visitor : Ptr) : M Unit := do
+  let mut visitor' : Ptr := visitor
+  node.CppgcMixin.Trace through (this +ₚ 8) visitor' -- :171
+  cppgc.Visitor.Trace_169_2 through visitor' (this +ₚ at_contextify_ContextifyContext_context) -- :172
 
 end NodeProgram.Gen

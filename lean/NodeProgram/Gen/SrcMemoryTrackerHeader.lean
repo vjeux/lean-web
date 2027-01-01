@@ -12,11 +12,11 @@ open Node.Cpp
 
 /-- `node::MemoryRetainer::MemoryRetainer`, src/memory_tracker.h:123 -/
 def node.MemoryRetainer.MemoryRetainer_123 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2440)
+  store this (Ptr.code 2478)
 
 /-- `node::MemoryRetainer::~MemoryRetainer`, src/memory_tracker.h:125 -/
 def node.MemoryRetainer.end_MemoryRetainer (this : Ptr) : M Unit := do
-  store this (Ptr.code 2440)
+  store this (Ptr.code 2478)
 
 /-- `node::MemoryRetainer::GetDetachedness`, src/memory_tracker.h:142 -/
 def node.MemoryRetainer.GetDetachedness (this : Ptr) : M UInt8 := do
@@ -42,7 +42,7 @@ def node.MemoryTracker.isolate (this : Ptr) : M Ptr := do
 
 /-- `node::MemoryRetainer::MemoryRetainer`, src/memory_tracker.h:123 -/
 def node.MemoryRetainer.MemoryRetainer_123_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
-  store this (Ptr.code 2440)
+  store this (Ptr.code 2478)
 
 /-- `node::MemoryRetainer::operator=`, src/memory_tracker.h:123 -/
 def node.MemoryRetainer.operatorIs (this : Ptr) (unnamed' : Ptr) : M Ptr := do

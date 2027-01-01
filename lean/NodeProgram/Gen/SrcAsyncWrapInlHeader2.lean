@@ -5,7 +5,7 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcBaseObject4
 import NodeProgram.Gen.SrcAsyncWrap7
-import NodeProgram.Gen.SrcAsyncWrap8
+import NodeProgram.Gen.SrcAsyncWrap9
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 

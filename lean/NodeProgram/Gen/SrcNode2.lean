@@ -3,11 +3,12 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.SrcNodeErrors
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
+import NodeProgram.Gen.DepsUvSrcUnixTty
 import NodeProgram.Gen.SrcNode
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeInternalsHeader
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
@@ -35,13 +36,13 @@ def node.ResetStdio.part_696 (outside : Outside) (through : Through) (s : Ptr) (
   err := loop_700
   let t45 : Int32 ← negate (1 : Int32) -- :703
   if (!(err != t45)) then
-    let t46 : Bool ← load Bool (Ptr.to 10127 0)
+    let t46 : Bool ← load Bool (Ptr.to 10420 0)
     if !t46 then
-      store ((Ptr.to 10124 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10125 0)
-      store ((Ptr.to 10124 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10126 0)
-      store ((Ptr.to 10124 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10119 0)
-      store (Ptr.to 10127 0) true
-    node.Assert outside through (Ptr.to 10124 0)
+      store ((Ptr.to 10417 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10418 0)
+      store ((Ptr.to 10417 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10419 0)
+      store ((Ptr.to 10417 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10412 0)
+      store (Ptr.to 10420 0) true
+    node.Assert outside through (Ptr.to 10417 0)
     stop (.check "line 703")
   return flags'
 
@@ -53,25 +54,25 @@ def node.ResetStdio.part_707 (outside : Outside) (through : Through) (s : Ptr) (
   let t49 : Int32 ← outside.c.sigaddset sa (22 : Int32) -- :713
   let t50 : Int32 ← outside.c.pthread_sigmask (0 : Int32) sa Ptr.null -- :715
   if (!((0 : Int32) == t50)) then
-    let t51 : Bool ← load Bool (Ptr.to 10131 0)
+    let t51 : Bool ← load Bool (Ptr.to 10424 0)
     if !t51 then
-      store ((Ptr.to 10128 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10129 0)
-      store ((Ptr.to 10128 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10130 0)
-      store ((Ptr.to 10128 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10119 0)
-      store (Ptr.to 10131 0) true
-    node.Assert outside through (Ptr.to 10128 0)
+      store ((Ptr.to 10421 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10422 0)
+      store ((Ptr.to 10421 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10423 0)
+      store ((Ptr.to 10421 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10412 0)
+      store (Ptr.to 10424 0) true
+    node.Assert outside through (Ptr.to 10421 0)
     stop (.check "line 715")
   let loop_716 : Int32 ← node.ResetStdio.loop_716 outside s fd err' -- :716
   err' := loop_716
   let t59 : Int32 ← outside.c.pthread_sigmask (1 : Int32) sa Ptr.null -- :719
   if (!((0 : Int32) == t59)) then
-    let t60 : Bool ← load Bool (Ptr.to 10135 0)
+    let t60 : Bool ← load Bool (Ptr.to 10428 0)
     if !t60 then
-      store ((Ptr.to 10132 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10133 0)
-      store ((Ptr.to 10132 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10134 0)
-      store ((Ptr.to 10132 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10119 0)
-      store (Ptr.to 10135 0) true
-    node.Assert outside through (Ptr.to 10132 0)
+      store ((Ptr.to 10425 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10426 0)
+      store ((Ptr.to 10425 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10427 0)
+      store ((Ptr.to 10425 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10412 0)
+      store (Ptr.to 10428 0) true
+    node.Assert outside through (Ptr.to 10425 0)
     stop (.check "line 719")
   return ()
 
@@ -99,22 +100,22 @@ def node.ResetStdio.loop_675 (outside : Outside) (through : Through) (begin1₀ 
     if !(begin1 != end1) then
       break
     let s : Ptr := begin1
-    let t5 : Int ← Node.Cpp.distance s (Ptr.to 10024 0) 216 -- :676
+    let t5 : Int ← Node.Cpp.distance s (Ptr.to 10317 0) 216 -- :676
     let mut fd : Int32 := (cast Int32 (ofInt t5 : Int64))
     let tmp : Ptr ← alloc size_of_stat -- :678
     let t6 : Int32 ← negate (1 : Int32) -- :679
-    let t7 : Int32 ← outside.c.fstat fd tmp
+    let t7 : Int32 ← outside.c.fstat_2 fd tmp
     if (t6 == t7) then
       let t8 : Ptr ← outside.c.errno_location -- :680
       let t9 : Int32 ← load Int32 t8
       if (!(t9 == (9 : Int32))) then
-        let t10 : Bool ← load Bool (Ptr.to 10118 0)
+        let t10 : Bool ← load Bool (Ptr.to 10411 0)
         if !t10 then
-          store ((Ptr.to 10115 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10116 0)
-          store ((Ptr.to 10115 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10117 0)
-          store ((Ptr.to 10115 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10119 0)
-          store (Ptr.to 10118 0) true
-        node.Assert outside through (Ptr.to 10115 0)
+          store ((Ptr.to 10408 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10409 0)
+          store ((Ptr.to 10408 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10410 0)
+          store ((Ptr.to 10408 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10412 0)
+          store (Ptr.to 10411 0) true
+        node.Assert outside through (Ptr.to 10408 0)
         stop (.check "line 680")
       let t11 : Ptr := begin1 -- :681
       let t12 : Ptr ← forward t11 1 216
@@ -141,13 +142,13 @@ def node.ResetStdio.loop_675 (outside : Outside) (through : Through) (begin1₀ 
     flags' := loop_689
     let t31 : Int32 ← negate (1 : Int32) -- :692
     if (!(flags' != t31)) then
-      let t32 : Bool ← load Bool (Ptr.to 10123 0)
+      let t32 : Bool ← load Bool (Ptr.to 10416 0)
       if !t32 then
-        store ((Ptr.to 10120 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10121 0)
-        store ((Ptr.to 10120 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10122 0)
-        store ((Ptr.to 10120 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10119 0)
-        store (Ptr.to 10123 0) true
-      node.Assert outside through (Ptr.to 10120 0)
+        store ((Ptr.to 10413 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10414 0)
+        store ((Ptr.to 10413 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10415 0)
+        store ((Ptr.to 10413 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10412 0)
+        store (Ptr.to 10416 0) true
+      node.Assert outside through (Ptr.to 10413 0)
       stop (.check "line 692")
     let from_695 : Ptr ← node.ResetStdio.from_695 outside through begin1 s fd flags' -- :695
     begin1 := from_695
@@ -156,11 +157,11 @@ def node.ResetStdio.loop_675 (outside : Outside) (through : Through) (begin1₀ 
 /-- `node::ResetStdio`, src/node.cc:667 -/
 def node.ResetStdio (outside : Outside) (through : Through) : M Unit := do
   let t1 : UInt32 ← std.memory_order_seq_cst_27 -- :668
-  let t2 : UInt32 ← std.atomic_base_unsigned_int_0.load__65 (Ptr.to 10025 0) t1
+  let t2 : UInt32 ← std.atomic_base_unsigned_int_0.load__65 (Ptr.to 10318 0) t1
   if (isTrue (t2 &&& node.ProcessInitializationFlags.kNoStdioInitialization)) then
     return () -- :670
-  let t3 : Int32 ← outside.uv.uv_tty_reset_mode -- :673
-  let range1 : Ptr := (Ptr.to 10024 0) -- :675
+  let t3 : Int32 ← uv_tty_reset_mode outside -- :673
+  let range1 : Ptr := (Ptr.to 10317 0) -- :675
   let mut begin1 : Ptr := range1
   let t4 : Ptr ← forward range1 (toInt (3 : Int64)) 216
   let mut end1 : Ptr := t4
@@ -172,7 +173,7 @@ def node.ResetStdio (outside : Outside) (through : Through) : M Unit := do
 def node.Environment.InitializeDiagnostics (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Environment_isolate) -- :239
   let t2 : Ptr ← outside.v8.v8_Isolate_GetHeapProfiler t1
-  outside.v8.v8_HeapProfiler_AddBuildEmbedderGraphCallback t2 (Ptr.code 627) this
+  outside.v8.v8_HeapProfiler_AddBuildEmbedderGraphCallback t2 (Ptr.code 666) this
   let t3 : UInt32 ← load UInt32 (this +ₚ at_node_Environment_heap_snapshot_near_heap_limit) -- :241
   if (decide (t3 > (cast UInt32 (0 : Int32)))) then
     node.Environment.AddHeapSnapshotNearHeapLimitCallback outside this -- :242
@@ -185,31 +186,31 @@ def node.Environment.InitializeDiagnostics (outside : Outside) (this : Ptr) : M 
   let t8 : Bool ← loadBits Bool 4 1 (t7 +ₚ at_node_EnvironmentOptions_trace_promises)
   if t8 then
     let t9 : Ptr ← load Ptr (this +ₚ at_node_Environment_isolate) -- :247
-    outside.v8.v8_Isolate_SetPromiseHook t9 (Ptr.code 777)
+    outside.v8.v8_Isolate_SetPromiseHook t9 (Ptr.code 816)
 
 /-- `node::RegisterSignalHandler`, src/node.cc:458 :466 -/
 def node.RegisterSignalHandler.part_466 (outside : Outside) (through : Through) (handler' : Ptr) (reset_handler' : Bool) : M Unit := do
-  let t6 : Bool ← std.atomic_base.is_lock_free_50 (Ptr.to 10023 0) -- :466
+  let t6 : Bool ← std.atomic_base.is_lock_free_50 (Ptr.to 10316 0) -- :466
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 10174 0)
+    let t7 : Bool ← load Bool (Ptr.to 10466 0)
     if !t7 then
-      store ((Ptr.to 10171 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10172 0)
-      store ((Ptr.to 10171 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10173 0)
-      store ((Ptr.to 10171 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10170 0)
-      store (Ptr.to 10174 0) true
-    node.Assert outside through (Ptr.to 10171 0)
+      store ((Ptr.to 10463 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10464 0)
+      store ((Ptr.to 10463 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10465 0)
+      store ((Ptr.to 10463 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10462 0)
+      store (Ptr.to 10466 0) true
+    node.Assert outside through (Ptr.to 10463 0)
     stop (.check "line 466")
   if (!(!reset_handler')) then -- :467
-    let t8 : Bool ← load Bool (Ptr.to 10178 0)
+    let t8 : Bool ← load Bool (Ptr.to 10470 0)
     if !t8 then
-      store ((Ptr.to 10175 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10176 0)
-      store ((Ptr.to 10175 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10177 0)
-      store ((Ptr.to 10175 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10170 0)
-      store (Ptr.to 10178 0) true
-    node.Assert outside through (Ptr.to 10175 0)
+      store ((Ptr.to 10467 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10468 0)
+      store ((Ptr.to 10467 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10469 0)
+      store ((Ptr.to 10467 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10462 0)
+      store (Ptr.to 10470 0) true
+    node.Assert outside through (Ptr.to 10467 0)
     stop (.check "line 467")
   let t9 : UInt32 ← std.memory_order_seq_cst_27 -- :468
-  std.atomic_base.store__57 (Ptr.to 10023 0) handler' t9
+  std.atomic_base.store__57 (Ptr.to 10316 0) handler' t9
   return () -- :469
 
 /-- `node::RegisterSignalHandler`, src/node.cc:458 -/
@@ -218,18 +219,18 @@ def node.RegisterSignalHandler (outside : Outside) (through : Through) (signal :
   let mut handler' : Ptr := handler
   let mut reset_handler' : Bool := reset_handler
   if (!(handler' != Ptr.null)) then -- :461
-    let t1 : Bool ← load Bool (Ptr.to 10169 0)
+    let t1 : Bool ← load Bool (Ptr.to 10461 0)
     if !t1 then
-      store ((Ptr.to 10166 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10167 0)
-      store ((Ptr.to 10166 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10168 0)
-      store ((Ptr.to 10166 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10170 0)
-      store (Ptr.to 10169 0) true
-    node.Assert outside through (Ptr.to 10166 0)
+      store ((Ptr.to 10458 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10459 0)
+      store ((Ptr.to 10458 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10460 0)
+      store ((Ptr.to 10458 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10462 0)
+      store (Ptr.to 10461 0) true
+    node.Assert outside through (Ptr.to 10458 0)
     stop (.check "line 461")
   let mut t4 : Bool := (signal' == (11 : Int32)) -- :465
   if t4 then
     let t2 : UInt32 ← std.memory_order_seq_cst_27
-    let t3 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 10022 0) t2
+    let t3 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 10315 0) t2
     t4 := t3
   let t5 : Bool := t4
   if t5 then
@@ -244,13 +245,13 @@ def node.RegisterSignalHandler (outside : Outside) (through : Through) (signal :
   let t14 : Int32 ← outside.c.sigfillset (sa +ₚ at_sigaction_sa_mask) -- :485
   let t15 : Int32 ← outside.c.sigaction signal' sa Ptr.null -- :486
   if (!(t15 == (0 : Int32))) then
-    let t16 : Bool ← load Bool (Ptr.to 10182 0)
+    let t16 : Bool ← load Bool (Ptr.to 10474 0)
     if !t16 then
-      store ((Ptr.to 10179 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10180 0)
-      store ((Ptr.to 10179 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10181 0)
-      store ((Ptr.to 10179 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10170 0)
-      store (Ptr.to 10182 0) true
-    node.Assert outside through (Ptr.to 10179 0)
+      store ((Ptr.to 10471 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10472 0)
+      store ((Ptr.to 10471 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10473 0)
+      store ((Ptr.to 10471 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10462 0)
+      store (Ptr.to 10474 0) true
+    node.Assert outside through (Ptr.to 10471 0)
     stop (.check "line 486")
 
 /-- `node::ProcessGlobalArgsInternal`, src/node.cc:747 :843 -/
@@ -265,7 +266,7 @@ def node.ProcessGlobalArgsInternal.loop_843 (errors'2 : Ptr) (v8_args_as_char_pt
     let t90 : Ptr ← std.vector.operatorAt_402_2 v8_args_as_char_ptr i'
     let t91 : Ptr ← load Ptr t90
     std.basic_string_char_char_traits_allocator.basic_string_1082 t89 t91
-    std.operatorPlus_4 t88 (Ptr.to 10114 0) t89
+    std.operatorPlus_4 t88 (Ptr.to 10407 0) t89
     std.vector_string_allocator.push_back_454 errors'2 t88
     std.basic_string_char_char_traits_allocator.end_basic_string t88
     std.basic_string_char_char_traits_allocator.end_basic_string t89
@@ -345,7 +346,7 @@ def node.InitializeNodeWithArgsInternal.part_1063 (exec_argv' : Ptr) (errors'2 :
   seen := loop_1064
   if (decide (seen > (cast UInt64 (1 : Int32)))) then -- :1067
     let t112 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1068
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t112 (Ptr.to 10097 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t112 (Ptr.to 10390 0)
     std.vector_string_allocator.push_back_454 errors'2 t112
     std.basic_string_char_char_traits_allocator.end_basic_string t112
   return ()
@@ -357,7 +358,7 @@ def node.InitializeNodeWithArgsInternal.part_964 (outside : Outside) (through : 
     let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t47 : Ptr ← std.optional_string_view.operatorStar_812 config_path
     std.basic_string_char_char_traits_allocator.basic_string_1174 t46 t47
-    std.operatorPlus_3 t45 t46 (Ptr.to 10086 0)
+    std.operatorPlus_3 t45 t46 (Ptr.to 10379 0)
     std.vector_string_allocator.push_back_454 errors'2 t45
     std.basic_string_char_char_traits_allocator.end_basic_string t45
     std.basic_string_char_char_traits_allocator.end_basic_string t46
@@ -366,86 +367,28 @@ def node.InitializeNodeWithArgsInternal.part_964 (outside : Outside) (through : 
     let t49 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t50 : Ptr ← std.optional_string_view.operatorStar_812 config_path
     std.basic_string_char_char_traits_allocator.basic_string_1174 t49 t50
-    std.operatorPlus_3 t48 t49 (Ptr.to 10081 0)
+    std.operatorPlus_3 t48 t49 (Ptr.to 10374 0)
     std.vector_string_allocator.push_back_454 errors'2 t48
     std.basic_string_char_char_traits_allocator.end_basic_string t48
     std.basic_string_char_char_traits_allocator.end_basic_string t49
   else
-    let t51 : Bool ← load Bool (Ptr.to 10089 0) -- :970
+    let t51 : Bool ← load Bool (Ptr.to 10382 0) -- :970
     if !t51 then
-      store ((Ptr.to 10087 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10088 0)
-      store ((Ptr.to 10087 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 10087 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10070 0)
-      store (Ptr.to 10089 0) true
-    node.Assert outside through (Ptr.to 10087 0)
+      store ((Ptr.to 10380 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10381 0)
+      store ((Ptr.to 10380 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 10380 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10363 0)
+      store (Ptr.to 10382 0) true
+    node.Assert outside through (Ptr.to 10380 0)
     stop (.check "line 970")
   return ()
 
 /-- `node::PlatformInit`, src/node.cc:536 :622 -/
 def node.PlatformInit.from_622 (outside : Outside) (through : Through) (flags'2 : UInt32) : M Unit := do
   if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoDefaultSignalHandling))) then -- :622
-    node.RegisterSignalHandler outside through (2 : Int32) (Ptr.code 776) true -- :623
-    node.RegisterSignalHandler outside through (15 : Int32) (Ptr.code 776) true -- :624
+    node.RegisterSignalHandler outside through (2 : Int32) (Ptr.code 815) true -- :623
+    node.RegisterSignalHandler outside through (15 : Int32) (Ptr.code 815) true -- :624
   if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoAdjustResourceLimits))) then -- :627
     node.PlatformInit.part_629 outside -- :629
-  return ()
-
-/-- `node::PlatformInit`, src/node.cc:536 :603 -/
-def node.PlatformInit.loop_603 (outside : Outside) (through : Through) (begin2'₀ : Ptr) (end2' : Ptr) : M Ptr := do
-  let mut begin2' : Ptr := begin2'₀
-  for _ in Rounds.mk do -- :603
-    if !(begin2' != end2') then
-      break
-    let s' : Ptr := begin2'
-    let t44 : Int ← Node.Cpp.distance s' (Ptr.to 10024 0) 216 -- :604
-    let mut fd' : Int32 := (cast Int32 (ofInt t44 : Int64))
-    let mut err'2 : Int32 := (default : Int32) -- :605
-    node.PlatformInit.loop_607 outside s' fd' -- :607
-    let t54 : Int32 ← load Int32 (s' +ₚ at_node_flags) -- :610
-    let t55 : Int32 ← negate (1 : Int32)
-    if (!(t54 != t55)) then
-      let t56 : Bool ← load Bool (Ptr.to 10153 0)
-      if !t56 then
-        store ((Ptr.to 10150 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10151 0)
-        store ((Ptr.to 10150 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10152 0)
-        store ((Ptr.to 10150 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10140 0)
-        store (Ptr.to 10153 0) true
-      node.Assert outside through (Ptr.to 10150 0)
-      stop (.check "line 610")
-    let t57 : UInt32 ← outside.uv.uv_guess_handle fd' -- :612
-    if ((cast Int32 t57) != (cast Int32 k.UV_TTY)) then
-      let t58 : Ptr := begin2'
-      let t59 : Ptr ← forward t58 1 216
-      let t60 : Ptr := t59
-      begin2' := t60
-      continue
-    let t61 : Bool := true -- :613
-    store (s' +ₚ at_node_isatty) t61
-    let loop_615 : Int32 ← node.PlatformInit.loop_615 outside s' fd' err'2 -- :615
-    err'2 := loop_615
-    if (!(err'2 == (0 : Int32))) then -- :618
-      let t69 : Bool ← load Bool (Ptr.to 10156 0)
-      if !t69 then
-        store ((Ptr.to 10154 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10155 0)
-        store ((Ptr.to 10154 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1599 0)
-        store ((Ptr.to 10154 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10140 0)
-        store (Ptr.to 10156 0) true
-      node.Assert outside through (Ptr.to 10154 0)
-      stop (.check "line 618")
-    let t70 : Ptr := begin2'
-    let t71 : Ptr ← forward t70 1 216
-    let t72 : Ptr := t71
-    begin2' := t72
-  return begin2'
-
-/-- `node::PlatformInit`, src/node.cc:536 :603 -/
-def node.PlatformInit.part_603 (outside : Outside) (through : Through) : M Unit := do
-  let range2' : Ptr := (Ptr.to 10024 0) -- :603
-  let mut begin2' : Ptr := range2'
-  let t43 : Ptr ← forward range2' (toInt (3 : Int64)) 216
-  let mut end2' : Ptr := t43
-  let loop_603 : Ptr ← node.PlatformInit.loop_603 outside through begin2' end2' -- :603
-  begin2' := loop_603
   return ()
 
 /-- `node::ResetSignalHandlers`, src/node.cc:499 :508 -/
@@ -466,13 +409,13 @@ def node.ResetSignalHandlers.loop_508 (outside : Outside) (through : Through) (a
       let old : Ptr ← alloc size_of_sigaction -- :519
       let t7 : Int32 ← outside.c.sigaction (cast Int32 nr) Ptr.null old -- :520
       if (!((0 : Int32) == t7)) then
-        let t8 : Bool ← load Bool (Ptr.to 10160 0)
+        let t8 : Bool ← load Bool (Ptr.to 10452 0)
         if !t8 then
-          store ((Ptr.to 10157 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10158 0)
-          store ((Ptr.to 10157 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10159 0)
-          store ((Ptr.to 10157 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10161 0)
-          store (Ptr.to 10160 0) true
-        node.Assert outside through (Ptr.to 10157 0)
+          store ((Ptr.to 10449 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10450 0)
+          store ((Ptr.to 10449 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10451 0)
+          store ((Ptr.to 10449 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10453 0)
+          store (Ptr.to 10452 0) true
+        node.Assert outside through (Ptr.to 10449 0)
         stop (.check "line 520")
       let t9 : Int32 ← load Int32 (old +ₚ at_sigaction_sa_flags) -- :521
       let mut t11 : Bool := (isTrue (t9 &&& (4 : Int32)))
@@ -486,13 +429,13 @@ def node.ResetSignalHandlers.loop_508 (outside : Outside) (through : Through) (a
         continue
     let t14 : Int32 ← outside.c.sigaction (cast Int32 nr) act Ptr.null -- :523
     if (!((0 : Int32) == t14)) then
-      let t15 : Bool ← load Bool (Ptr.to 10165 0)
+      let t15 : Bool ← load Bool (Ptr.to 10457 0)
       if !t15 then
-        store ((Ptr.to 10162 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10163 0)
-        store ((Ptr.to 10162 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10164 0)
-        store ((Ptr.to 10162 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10161 0)
-        store (Ptr.to 10165 0) true
-      node.Assert outside through (Ptr.to 10162 0)
+        store ((Ptr.to 10454 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10455 0)
+        store ((Ptr.to 10454 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10456 0)
+        store ((Ptr.to 10454 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10453 0)
+        store (Ptr.to 10457 0) true
+      node.Assert outside through (Ptr.to 10454 0)
       stop (.check "line 523")
     let t16 : UInt32 := (nr + (cast UInt32 (1 : Int32)))
     nr := t16
@@ -506,42 +449,19 @@ def node.ResetSignalHandlers (outside : Outside) (through : Through) : M Unit :=
   let loop_508 : UInt32 ← node.ResetSignalHandlers.loop_508 outside through act nr -- :508
   nr := loop_508
 
-/-- `node::PlatformInit`, src/node.cc:536 :587 -/
-def node.PlatformInit.from_587 (outside : Outside) (through : Through) (flags'2 : UInt32) : M Unit := do
-  if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoDefaultSignalHandling))) then -- :587
-    let sigmask : Ptr ← alloc size_of_sigset_t -- :589
-    let t39 : Int32 ← outside.c.sigemptyset sigmask -- :590
-    let t40 : Int32 ← outside.c.sigaddset sigmask (10 : Int32) -- :591
-    let t41 : Int32 ← outside.c.pthread_sigmask (2 : Int32) sigmask Ptr.null -- :592
-    let mut err' : Int32 := t41
-    if (!(err' == (0 : Int32))) then -- :593
-      let t42 : Bool ← load Bool (Ptr.to 10149 0)
-      if !t42 then
-        store ((Ptr.to 10147 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10148 0)
-        store ((Ptr.to 10147 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1599 0)
-        store ((Ptr.to 10147 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10140 0)
-        store (Ptr.to 10149 0) true
-      node.Assert outside through (Ptr.to 10147 0)
-      stop (.check "line 593")
-    node.ResetSignalHandlers outside through -- :596
-  if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoStdioInitialization))) then -- :599
-    node.PlatformInit.part_603 outside through -- :603
-  let from_622 : Unit ← node.PlatformInit.from_622 outside through flags'2 -- :622
-  return from_622
-
 /-- `node::PlatformInit`, src/node.cc:536 :575 -/
 def node.PlatformInit.part_575 (outside : Outside) (through : Through) (fd : Int32) (null_fd : Int32) : M Unit := do
   let mut err : Int32 := (default : Int32) -- :575
   let loop_577 : Int32 ← node.PlatformInit.loop_577 outside fd null_fd err -- :577
   err := loop_577
   if (!(err == (0 : Int32))) then -- :580
-    let t33 : Bool ← load Bool (Ptr.to 10145 0)
+    let t33 : Bool ← load Bool (Ptr.to 10437 0)
     if !t33 then
-      store ((Ptr.to 10143 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10144 0)
-      store ((Ptr.to 10143 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1599 0)
-      store ((Ptr.to 10143 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10140 0)
-      store (Ptr.to 10145 0) true
-    node.Assert outside through (Ptr.to 10143 0)
+      store ((Ptr.to 10435 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10436 0)
+      store ((Ptr.to 10435 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1903 0)
+      store ((Ptr.to 10435 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10433 0)
+      store (Ptr.to 10437 0) true
+    node.Assert outside through (Ptr.to 10435 0)
     stop (.check "line 580")
   return ()
 
@@ -552,9 +472,9 @@ def node.PlatformInit.loop_555 (outside : Outside) (through : Through) (begin2�
     if !(begin2 != end2) then
       break
     let s : Ptr := begin2
-    let t12 : Int ← Node.Cpp.distance s (Ptr.to 10024 0) 216 -- :556
+    let t12 : Int ← Node.Cpp.distance s (Ptr.to 10317 0) 216 -- :556
     let mut fd : Int32 := (cast Int32 (ofInt t12 : Int64))
-    let t13 : Int32 ← outside.c.fstat fd (s +ₚ at_node_stat) -- :557
+    let t13 : Int32 ← outside.c.fstat_2 fd (s +ₚ at_node_stat) -- :557
     if (t13 == (0 : Int32)) then
       let t14 : Ptr := begin2
       let t15 : Ptr ← forward t14 1 216
@@ -565,17 +485,17 @@ def node.PlatformInit.loop_555 (outside : Outside) (through : Through) (begin2�
     let t18 : Int32 ← load Int32 t17
     if (t18 != (9 : Int32)) then
       let t19 : Ptr ← node.GetAbortHandler
-      through.byPointer_Ptr_Ptr_Unit t19 (Ptr.to 10141 0) Ptr.null
+      through.byPointer_Ptr_Ptr_Unit t19 (Ptr.to 10434 0) Ptr.null
       stop (.check "line 561")
     let mut null_fd : Int32 := (default : Int32) -- :568
     let loop_570 : Int32 ← node.PlatformInit.loop_570 outside null_fd -- :570
     null_fd := loop_570
     if (null_fd != fd) then -- :574
       node.PlatformInit.part_575 outside through fd null_fd -- :575
-    let t34 : Int32 ← outside.c.fstat fd (s +ₚ at_node_stat) -- :583
+    let t34 : Int32 ← outside.c.fstat_2 fd (s +ₚ at_node_stat) -- :583
     if (decide (t34 < (0 : Int32))) then
       let t35 : Ptr ← node.GetAbortHandler
-      through.byPointer_Ptr_Ptr_Unit t35 (Ptr.to 10146 0) Ptr.null
+      through.byPointer_Ptr_Ptr_Unit t35 (Ptr.to 10438 0) Ptr.null
       stop (.check "line 583")
     let t36 : Ptr := begin2
     let t37 : Ptr ← forward t36 1 216
@@ -591,7 +511,7 @@ def node.PlatformInit.part_550 (outside : Outside) (through : Through) : M Unit 
   let t8 : Ptr ← outside.c.place_of_stderr -- :551
   let t9 : Ptr ← load Ptr t8
   let t10 : Int32 ← outside.c.setvbuf t9 Ptr.null (2 : Int32) (cast UInt64 (0 : Int32))
-  let range2 : Ptr := (Ptr.to 10024 0) -- :555
+  let range2 : Ptr := (Ptr.to 10317 0) -- :555
   let mut begin2 : Ptr := range2
   let t11 : Ptr ← forward range2 (toInt (3 : Int64)) 216
   let mut end2 : Ptr := t11
@@ -599,32 +519,10 @@ def node.PlatformInit.part_550 (outside : Outside) (through : Through) : M Unit 
   begin2 := loop_555
   return ()
 
-/-- `node::PlatformInit`, src/node.cc:536 -/
-def node.PlatformInit (outside : Outside) (through : Through) (flags' : UInt32) : M Unit := do
-  let mut flags'2 : UInt32 := flags'
-  let t1 : Bool ← std.atomic_base_unsigned_int_0.is_lock_free_50 (Ptr.to 10025 0) -- :539
-  if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 10139 0)
-    if !t2 then
-      store ((Ptr.to 10136 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10137 0)
-      store ((Ptr.to 10136 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10138 0)
-      store ((Ptr.to 10136 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10140 0)
-      store (Ptr.to 10139 0) true
-    node.Assert outside through (Ptr.to 10136 0)
-    stop (.check "line 539")
-  let t3 : UInt32 ← std.memory_order_seq_cst_27 -- :540
-  std.atomic_base_unsigned_int_0.store__57 (Ptr.to 10025 0) flags'2 t3
-  if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoStdioInitialization))) then -- :542
-    let t4 : Int32 ← outside.c.atexit (Ptr.code 775) -- :543
-  if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoStdioInitialization))) then -- :547
-    node.PlatformInit.part_550 outside through -- :550
-  let from_587 : Unit ← node.PlatformInit.from_587 outside through flags'2 -- :587
-  return from_587
-
 /-- `node::TrapWebAssemblyOrContinue`, src/node.cc:432 :438 -/
 def node.TrapWebAssemblyOrContinue.part_438 (outside : Outside) (through : Through) (signo' : Int32) (info' : Ptr) (ucontext' : Ptr) : M Unit := do
   let t2 : UInt32 ← std.memory_order_seq_cst_27 -- :438
-  let t3 : Ptr ← std.atomic_base.load__65 (Ptr.to 10023 0) t2
+  let t3 : Ptr ← std.atomic_base.load__65 (Ptr.to 10316 0) t2
   let mut prev' : Ptr := t3
   if (prev' != Ptr.null) then -- :440
     through.byPointer_Int32_Ptr_Ptr_Unit prev' signo' info' ucontext' -- :441
@@ -635,13 +533,13 @@ def node.TrapWebAssemblyOrContinue.part_438 (outside : Outside) (through : Throu
     store ((sa +ₚ at_sigaction___sigaction_handler) +ₚ at_sigaction_sa_handler) t5
     let t6 : Int32 ← outside.c.sigaction signo' sa Ptr.null -- :447
     if (!(t6 == (0 : Int32))) then
-      let t7 : Bool ← load Bool (Ptr.to 10186 0)
+      let t7 : Bool ← load Bool (Ptr.to 10478 0)
       if !t7 then
-        store ((Ptr.to 10183 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10184 0)
-        store ((Ptr.to 10183 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10185 0)
-        store ((Ptr.to 10183 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10187 0)
-        store (Ptr.to 10186 0) true
-      node.Assert outside through (Ptr.to 10183 0)
+        store ((Ptr.to 10475 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10476 0)
+        store ((Ptr.to 10475 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10477 0)
+        store ((Ptr.to 10475 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10479 0)
+        store (Ptr.to 10478 0) true
+      node.Assert outside through (Ptr.to 10475 0)
       stop (.check "line 447")
     node.ResetStdio outside through -- :449
     let t8 : Int32 ← outside.c.raise signo' -- :450

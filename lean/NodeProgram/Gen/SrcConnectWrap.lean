@@ -18,7 +18,7 @@ def node.ConnectWrap.ConnectWrap_11 (outside : Outside) (through : Through) (thi
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 req_wrap_obj
   node.ReqWrap_uv_connect_s.ReqWrap_18 outside through this env' t1 provider'
-  store this (Ptr.code 2469)
-  store (this +ₚ 72) (Ptr.code 2470)
+  store this (Ptr.code 2507)
+  store (this +ₚ 72) (Ptr.code 2508)
 
 end NodeProgram.Gen

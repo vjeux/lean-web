@@ -5,9 +5,9 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
-import NodeProgram.Gen.SrcNodeFileInlHeader
-import NodeProgram.Gen.SrcNodeFile5
-import NodeProgram.Gen.SrcNodeFile11
+import NodeProgram.Gen.SrcNodeFileInlHeader3
+import NodeProgram.Gen.SrcNodeFile8
+import NodeProgram.Gen.SrcNodeFile12
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -37,7 +37,7 @@ def node.fs.MkstempResult (outside : Outside) (through : Through) (result : Ptr)
     t5 := (!t4)
   let t6 : Bool := t5
   if t6 then
-    node.fs.CloseMkstempFd outside fd' -- :482
+    node.fs.CloseMkstempFd outside through fd' -- :482
     zero size_of_v8_MaybeLocal_Value result -- :483
     v8.MaybeLocal_Value.MaybeLocal_739 result
     return ()
@@ -79,13 +79,13 @@ def node.fs.ResolveOrReject_2 (outside : Outside) (through : Through) (req_wrap 
   if (!t4) then
     let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
     if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 13830 0)
+      let t6 : Bool ← load Bool (Ptr.to 14063 0)
       if !t6 then
-        store ((Ptr.to 13829 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12204 0)
-        store ((Ptr.to 13829 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-        store ((Ptr.to 13829 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13831 0)
-        store (Ptr.to 13830 0) true
-      node.Assert outside through (Ptr.to 13829 0)
+        store ((Ptr.to 14062 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12437 0)
+        store ((Ptr.to 14062 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+        store ((Ptr.to 14062 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14064 0)
+        store (Ptr.to 14063 0) true
+      node.Assert outside through (Ptr.to 14062 0)
       stop (.check "line 439")
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
     outside.v8.v8_TryCatch_Exception t7 try_catch

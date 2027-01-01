@@ -6,7 +6,6 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
@@ -15,21 +14,24 @@ import NodeProgram.Gen.SrcNodeErrorsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.LibraryVariant
+import NodeProgram.Gen.LibraryLimits
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.LibraryMathTraitsHeader
 import NodeProgram.Gen.SrcNodeSqliteHeader
+import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcNodeSqlite
 import NodeProgram.Gen.SrcNodeSqlite2
-import NodeProgram.Gen.SrcEnvInlHeader6
-import NodeProgram.Gen.SrcThreadpoolworkInlHeader2
 import NodeProgram.Gen.SrcNodeSqlite3
+import NodeProgram.Gen.SrcThreadpoolworkInlHeader2
 import NodeProgram.Gen.SrcNodeSqliteHeader2
 import NodeProgram.Gen.SrcNodeSqlite5
 import NodeProgram.Gen.SrcNodeSqlite6
 import NodeProgram.Gen.SrcNodeSqliteHeader3
+import NodeProgram.Gen.SrcNodeSqlite7
 import NodeProgram.Gen.SrcNodeSqlite12
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -40,6 +42,41 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+/-- `node::sqlite::DatabaseLimits::LimitsSetter`, src/node_sqlite.cc:948 :981 -/
+def sqlite.DatabaseLimits.LimitsSetter.from_981 (outside : Outside) (through : Through) (value : Ptr) (limits : Ptr) (isolate : Ptr) (prop_name : Ptr) (limit_info : Ptr) : M UInt32 := do
+  let t30 : Ptr ← v8.Local_Value.operatorMinusMore value -- :981
+  let t31 : Bool ← outside.v8.v8_Value_IsNumber t30
+  if (!t31) then
+    let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :982
+    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 18325 0)
+    node.THROW_ERR_INVALID_ARG_TYPE_2 outside through isolate t32
+    let t33 : UInt32 := v8.Intercepted.kYes -- :984
+    node.Utf8Value.end_Utf8Value prop_name
+    return t33
+  let t34 : Ptr ← alloc size_of_v8_Local_Number -- :987
+  v8.Local_Value.As_4 t34 value
+  let t35 : Ptr ← v8.Local_Number.operatorMinusMore t34
+  let t36 : Double ← outside.v8.v8_Number_Value t35
+  let mut num_value : Double := t36
+  let mut new_value : Int32 := (default : Int32) -- :988
+  let t37 : Bool ← std.math.isinf num_value -- :990
+  if (t37 && (Double.lt (Double.ofWhole (0 : Int32)) num_value)) then
+    let t38 : Int32 ← std.numeric_limits_int.max -- :992
+    let t39 : Int32 := t38
+    new_value := t39
+  else
+    let part_993 : (Option UInt32 × Int32) ← sqlite.DatabaseLimits.LimitsSetter.part_993 outside through value isolate prop_name new_value -- :993
+    new_value := part_993.2
+    if let some answer := part_993.1 then
+      return answer
+  let t50 : Ptr ← load Ptr limits -- :1005
+  let t51 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore_2 (t50 +ₚ at_sqlite_DatabaseLimits_database)
+  let t52 : Int32 ← load Int32 (limit_info +ₚ at_sqlite_LimitInfo_sqlite_limit_id)
+  sqlite.Database.SetLimit outside t51 t52 new_value
+  let t53 : UInt32 := v8.Intercepted.kYes -- :1006
+  node.Utf8Value.end_Utf8Value prop_name
+  return t53
 
 /-- `node::sqlite::DatabaseLimits::LimitsSetter`, src/node_sqlite.cc:948 -/
 def sqlite.DatabaseLimits.LimitsSetter (outside : Outside) (through : Through) (property' : Ptr) (value : Ptr) (info : Ptr) : M UInt32 := do
@@ -71,7 +108,7 @@ def sqlite.DatabaseLimits.LimitsSetter (outside : Outside) (through : Through) (
   node.Utf8Value.Utf8Value_141 outside through prop_name isolate t11
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :963
   node.MaybeStackBuffer_char_1024.ToStringView t13 prop_name
-  let t14 : Ptr ← node.sqlite.FindByJsName_2 (Ptr.to 17870 0) t13
+  let t14 : Ptr ← node.sqlite.FindByJsName_2 (Ptr.to 18100 0) t13
   let mut limit_info : Ptr := t14
   if (limit_info == Ptr.null) then -- :966
     let t15 : UInt32 := v8.Intercepted.kNo -- :967
@@ -88,7 +125,7 @@ def sqlite.DatabaseLimits.LimitsSetter (outside : Outside) (through : Through) (
   let t22 : Bool := t21
   if t22 then
     let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :971
-    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 17939 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 18168 0)
     node.THROW_ERR_INVALID_STATE outside through env t23
     let t24 : UInt32 := v8.Intercepted.kYes -- :972
     node.Utf8Value.end_Utf8Value prop_name
@@ -98,7 +135,7 @@ def sqlite.DatabaseLimits.LimitsSetter (outside : Outside) (through : Through) (
   let t27 : Bool ← sqlite.Database.IsInAuthorizerCallback t26
   if t27 then
     let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :976
-    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 17944 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 18173 0)
     node.THROW_ERR_INVALID_STATE outside through env t28
     let t29 : UInt32 := v8.Intercepted.kYes -- :978
     node.Utf8Value.end_Utf8Value prop_name
@@ -136,7 +173,7 @@ def sqlite.DatabaseLimits.LimitsGetter (outside : Outside) (through : Through) (
   node.Utf8Value.Utf8Value_141 outside through prop_name isolate t11
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :930
   node.MaybeStackBuffer_char_1024.ToStringView t13 prop_name
-  let t14 : Ptr ← node.sqlite.FindByJsName_2 (Ptr.to 17870 0) t13
+  let t14 : Ptr ← node.sqlite.FindByJsName_2 (Ptr.to 18100 0) t13
   let mut limit_info : Ptr := t14
   if (limit_info == Ptr.null) then -- :933
     let t15 : UInt32 := v8.Intercepted.kNo -- :934
@@ -153,7 +190,7 @@ def sqlite.DatabaseLimits.LimitsGetter (outside : Outside) (through : Through) (
   let t22 : Bool := t21
   if t22 then
     let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :938
-    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 17939 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 18168 0)
     node.THROW_ERR_INVALID_STATE outside through env t23
     let t24 : UInt32 := v8.Intercepted.kYes -- :939
     node.Utf8Value.end_Utf8Value prop_name
@@ -249,13 +286,13 @@ def sqlite.UserDefinedFunction.xFunc.loop_839_2 (outside : Outside) (through : T
       break
     if on || !(t8 == (1 : Int32) || t8 == (2 : Int32) || t8 == (3 : Int32) || t8 == (5 : Int32) || t8 == (4 : Int32)) then
       on := true
-      let t36 : Bool ← load Bool (Ptr.to 18100 0)
+      let t36 : Bool ← load Bool (Ptr.to 18329 0)
       if !t36 then
-        store ((Ptr.to 18098 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18099 0)
-        store ((Ptr.to 18098 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17979 0)
-        store ((Ptr.to 18098 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18101 0)
-        store (Ptr.to 18100 0) true
-      node.Assert outside through (Ptr.to 18098 0)
+        store ((Ptr.to 18327 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18328 0)
+        store ((Ptr.to 18327 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18208 0)
+        store ((Ptr.to 18327 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18330 0)
+        store (Ptr.to 18329 0) true
+      node.Assert outside through (Ptr.to 18327 0)
       stop (.check "line 839")
     break
   return on
@@ -337,7 +374,7 @@ def sqlite.UserDefinedFunction.xFunc.from_858 (outside : Outside) (through : Thr
   let t50 : Bool ← sqlite.Database.IsOpen t49
   if (!t50) then
     let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :862
-    std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 17939 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 18168 0)
     node.THROW_ERR_INVALID_STATE outside through env t51
     v8.LocalVector_Value.end_LocalVector js_argv -- :863
     sqlite.CallbackDepthGuard.end_CallbackDepthGuard outside through guard
@@ -387,114 +424,6 @@ def sqlite.UserDefinedFunction.xFunc (outside : Outside) (through : Through) (ct
     return answer
   let from_858 : Unit ← sqlite.UserDefinedFunction.xFunc.from_858 outside through ctx' argc' self guard env isolate recv fn' js_argv -- :858
   return from_858
-
-/-- `node::sqlite::BackupJob::AfterThreadPoolWork`, src/node_sqlite.cc:681 :725 -/
-def sqlite.BackupJob.AfterThreadPoolWork.from_725 (outside : Outside) (through : Through) (this : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (callback_scope : Ptr) (resolver : Ptr) (fn' : Ptr) (argv : Ptr) : M (Option Unit) := do
-  let try_catch : Ptr ← alloc size_of_v8_TryCatch -- :725
-  let t68 : Ptr ← sqlite.BackupJob.env this
-  let t69 : Ptr ← node.Environment.isolate t68
-  outside.v8.v8_TryCatch_TryCatch try_catch t69
-  let t70 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :726
-  let t71 : Ptr ← v8.Local_Function.operatorMinusMore fn'
-  let t72 : Ptr ← alloc size_of_v8_Local_Context
-  let t73 : Ptr ← sqlite.BackupJob.env this
-  node.Environment.context through t72 t73
-  let t74 : Ptr ← alloc size_of_v8_Local_Value
-  let t75 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t76 : Ptr ← sqlite.BackupJob.env this
-  let t77 : Ptr ← node.Environment.isolate t76
-  outside.v8.v8_Null t75 t77
-  v8.Local_Value.Local_380 t74 t75
-  outside.v8.v8_Function_Call t70 t71 t72 t74 (1 : Int32) argv
-  node.USE_2 t70
-  let t78 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :727
-  if t78 then
-    let t79 : Ptr ← alloc size_of_v8_Local_Resolver -- :728
-    v8.Local_Resolver.Local_360 t79 resolver
-    let t80 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-    let t81 : Ptr ← alloc size_of_v8_Local_Value
-    outside.v8.v8_TryCatch_Exception t81 try_catch
-    v8.MaybeLocal_Value.MaybeLocal_745_2 t80 t81
-    let t82 : Ptr ← alloc size_of_v8_Local_Value
-    zero size_of_v8_Local_Value t82
-    v8.Local_Value.Local_371 t82
-    sqlite.BackupJob.Settle outside through this t79 t80 t82
-    outside.v8.v8_TryCatch_end_TryCatch try_catch -- :729
-    node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope
-    Context.Scope.end_Scope outside context_scope
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return some ()
-  outside.v8.v8_TryCatch_end_TryCatch try_catch
-  return none
-
-/-- `node::sqlite::BackupJob::AfterThreadPoolWork`, src/node_sqlite.cc:681 :709 -/
-def sqlite.BackupJob.AfterThreadPoolWork.part_709 (outside : Outside) (through : Through) (this : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (callback_scope : Ptr) (resolver : Ptr) (total_pages : Int32) (remaining_pages : Int32) (fn' : Ptr) : M (Option Unit) := do
-  let progress_info : Ptr ← alloc size_of_v8_Local_Object -- :709
-  let t36 : Ptr ← sqlite.BackupJob.env this
-  let t37 : Ptr ← node.Environment.isolate t36
-  outside.v8.v8_Object_New_2 progress_info t37
-  let t38 : Ptr ← alloc size_of_v8_Maybe_bool -- :710
-  let t39 : Ptr ← v8.Local_Object.operatorMinusMore progress_info
-  let t40 : Ptr ← alloc size_of_v8_Local_Context
-  let t41 : Ptr ← sqlite.BackupJob.env this
-  node.Environment.context through t40 t41
-  let t42 : Ptr ← alloc size_of_v8_Local_Value
-  let t43 : Ptr ← alloc size_of_v8_Local_String
-  let t44 : Ptr ← sqlite.BackupJob.env this
-  node.Environment.total_pages_string t43 t44
-  v8.Local_Value.Local_380_3 t42 t43
-  let t45 : Ptr ← alloc size_of_v8_Local_Value
-  let t46 : Ptr ← alloc size_of_v8_Local_Integer
-  let t47 : Ptr ← sqlite.BackupJob.env this
-  let t48 : Ptr ← node.Environment.isolate t47
-  outside.v8.v8_Integer_New t46 t48 total_pages
-  v8.Local_Value.Local_380_8 t45 t46
-  outside.v8.v8_Object_Set t38 t39 t40 t42 t45
-  let t49 : Bool ← v8.Maybe_bool.IsNothing t38
-  let mut t62 : Bool := t49
-  if !t62 then
-    let t50 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t51 : Ptr ← v8.Local_Object.operatorMinusMore progress_info
-    let t52 : Ptr ← alloc size_of_v8_Local_Context
-    let t53 : Ptr ← sqlite.BackupJob.env this
-    node.Environment.context through t52 t53
-    let t54 : Ptr ← alloc size_of_v8_Local_Value
-    let t55 : Ptr ← alloc size_of_v8_Local_String
-    let t56 : Ptr ← sqlite.BackupJob.env this
-    node.Environment.remaining_pages_string t55 t56
-    v8.Local_Value.Local_380_3 t54 t55
-    let t57 : Ptr ← alloc size_of_v8_Local_Value
-    let t58 : Ptr ← alloc size_of_v8_Local_Integer
-    let t59 : Ptr ← sqlite.BackupJob.env this
-    let t60 : Ptr ← node.Environment.isolate t59
-    outside.v8.v8_Integer_New t58 t60 remaining_pages
-    v8.Local_Value.Local_380_8 t57 t58
-    outside.v8.v8_Object_Set t50 t51 t52 t54 t57
-    let t61 : Bool ← v8.Maybe_bool.IsNothing t50
-    t62 := t61
-  let t63 : Bool := t62
-  if t63 then
-    let t64 : Ptr ← alloc size_of_v8_Local_Resolver -- :720
-    v8.Local_Resolver.Local_360 t64 resolver
-    let t65 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-    zero size_of_v8_MaybeLocal_Value t65
-    v8.MaybeLocal_Value.MaybeLocal_739 t65
-    let t66 : Ptr ← alloc size_of_v8_Local_Value
-    zero size_of_v8_Local_Value t66
-    v8.Local_Value.Local_371 t66
-    sqlite.BackupJob.Settle outside through this t64 t65 t66
-    node.InternalCallbackScope.end_InternalCallbackScope outside through callback_scope -- :721
-    Context.Scope.end_Scope outside context_scope
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return some ()
-  let argv : Ptr ← alloc (1 * size_of_v8_Local_Value) -- :724
-  let t67 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t67 progress_info
-  v8.Local_Value.Local_380_2 argv t67
-  let from_725 : (Option Unit) ← sqlite.BackupJob.AfterThreadPoolWork.from_725 outside through this handle_scope context_scope callback_scope resolver fn' argv -- :725
-  if let some answer := from_725 then
-    return some answer
-  return none
 
 /-- `node::sqlite::BackupJob::AfterThreadPoolWork`, src/node_sqlite.cc:681 :706 -/
 def sqlite.BackupJob.AfterThreadPoolWork.part_706 (outside : Outside) (through : Through) (this : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (callback_scope : Ptr) (resolver : Ptr) (total_pages : Int32) (remaining_pages : Int32) : M Unit := do
@@ -560,15 +489,6 @@ def sqlite.BackupJob.AfterThreadPoolWork.from_703 (outside : Outside) (through :
     return part_706
   let from_738 : Unit ← sqlite.BackupJob.AfterThreadPoolWork.from_738 outside through this isolate handle_scope context_scope callback_scope resolver total_pages -- :738
   return from_738
-
-/-- `node::sqlite::CreateSQLiteError`, src/node_sqlite.cc:315 -/
-def node.sqlite.CreateSQLiteError_2 (outside : Outside) (through : Through) (result : Ptr) (isolate : Ptr) (errcode : Int32) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  let mut errcode' : Int32 := errcode
-  let t1 : Ptr ← outside.sqlite.sqlite3_errstr errcode' -- :316
-  let mut errstr : Ptr := t1
-  sqlite.unnamed.CreateSQLiteErrorImpl outside through result isolate' errstr errstr errcode' -- :317
-  return ()
 
 /-- `node::sqlite::BackupJob::AfterThreadPoolWork`, src/node_sqlite.cc:681 -/
 def sqlite.BackupJob.AfterThreadPoolWork (outside : Outside) (through : Through) (this : Ptr) (status : Int32) : M Unit := do
@@ -644,13 +564,5 @@ def sqlite.BackupJob.AfterThreadPoolWork (outside : Outside) (through : Through)
     return ()
   let from_703 : Unit ← sqlite.BackupJob.AfterThreadPoolWork.from_703 outside through this isolate handle_scope context_scope callback_scope resolver -- :703
   return from_703
-
-/-- `node::sqlite::BackupJob::DoThreadPoolWork`, src/node_sqlite.cc:677 -/
-def sqlite.BackupJob.DoThreadPoolWork (outside : Outside) (this : Ptr) : M Unit := do
-  let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_sqlite_BackupJob_backup) -- :678
-  let t2 : Int32 ← load Int32 (this +ₚ at_sqlite_BackupJob_pages)
-  let t3 : Int32 ← outside.sqlite.sqlite3_backup_step t1 t2
-  let t4 : Int32 := t3
-  store (this +ₚ at_sqlite_BackupJob_backup_status) t4
 
 end NodeProgram.Gen

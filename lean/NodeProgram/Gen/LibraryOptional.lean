@@ -645,14 +645,6 @@ def std.optional_string.optional_690_7 (this : Ptr) (a0 : Ptr) : M Unit := do
 def std.optional_char.optional_690_8 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Optional.ofValue (Tp := Std.Element.plain 1 "Int8") (make := fun p => Std.made_331 p a0) this a0
 
-/-- `std::optional::value_or`, optional:864 -/
-def std.optional_string.value_or_864 (result : Ptr) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Optional.valueOrInto (Tp := element_std_basic_string_char_char_traits_allocator_126) (isMove := true) (make_other := fun p => Std.made_339 p a0) result this
-
-/-- `std::operator==`, optional:995 -/
-def std.operatorIsIs_14 (a0 : Ptr) (a1 : Ptr) : M Bool := do
-  return (← Std.Optional.equal (Tp := element_std_basic_string_char_char_traits_allocator_126) (Same := Std.StringOf.equal 1) a0 a1)
-
 /-- `std::optional::optional`, optional:670 -/
 def std.optional_unsigned_long.optional_670 (this : Ptr) : M Unit := do
   Std.Optional.empty (Tp := Std.Element.plain 8 "UInt64") this

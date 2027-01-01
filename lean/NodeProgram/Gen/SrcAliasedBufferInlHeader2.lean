@@ -118,7 +118,7 @@ def node.AliasedBufferBase_int_Int32Array.AliasedBufferBase_16 (outside : Outsid
   let mut count'2 : UInt64 := count'
   let mut index' : Ptr := index
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2683)
+  store this (Ptr.code 2721)
   store (this +ₚ at_node_AliasedBufferBase_int_Int32Array_isolate) isolate'
   store (this +ₚ at_node_AliasedBufferBase_int_Int32Array_count) count'2
   store (this +ₚ at_node_AliasedBufferBase_int_Int32Array_byte_offset) (cast UInt64 (0 : Int32))
@@ -126,13 +126,13 @@ def node.AliasedBufferBase_int_Int32Array.AliasedBufferBase_16 (outside : Outsid
   v8.Global_Int32Array.Global_354 (this +ₚ at_node_AliasedBufferBase_int_Int32Array_js_array)
   store (this +ₚ at_node_AliasedBufferBase_int_Int32Array_index) index'
   if (!(decide (count'2 > (cast UInt64 (0 : Int32))))) then -- :19
-    let t1 : Bool ← load Bool (Ptr.to 9135 0)
+    let t1 : Bool ← load Bool (Ptr.to 9429 0)
     if !t1 then
-      store ((Ptr.to 9134 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7302 0)
-      store ((Ptr.to 9134 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7303 0)
-      store ((Ptr.to 9134 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9136 0)
-      store (Ptr.to 9135 0) true
-    node.Assert outside through (Ptr.to 9134 0)
+      store ((Ptr.to 9428 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7600 0)
+      store ((Ptr.to 9428 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7601 0)
+      store ((Ptr.to 9428 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9430 0)
+      store (Ptr.to 9429 0) true
+    node.Assert outside through (Ptr.to 9428 0)
     stop (.check "line 19")
   if (index' != Ptr.null) then -- :20
     return () -- :22
@@ -167,7 +167,7 @@ def node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_16 (outsid
   let mut count'2 : UInt64 := count'
   let mut index' : Ptr := index
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2667)
+  store this (Ptr.code 2705)
   store (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_isolate) isolate'
   store (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_count) count'2
   store (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_byte_offset) (cast UInt64 (0 : Int32))
@@ -175,13 +175,13 @@ def node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_16 (outsid
   v8.Global_Uint32Array.Global_354 (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_js_array)
   store (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_index) index'
   if (!(decide (count'2 > (cast UInt64 (0 : Int32))))) then -- :19
-    let t1 : Bool ← load Bool (Ptr.to 7304 0)
+    let t1 : Bool ← load Bool (Ptr.to 7602 0)
     if !t1 then
-      store ((Ptr.to 7301 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7302 0)
-      store ((Ptr.to 7301 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7303 0)
-      store ((Ptr.to 7301 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7305 0)
-      store (Ptr.to 7304 0) true
-    node.Assert outside through (Ptr.to 7301 0)
+      store ((Ptr.to 7599 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7600 0)
+      store ((Ptr.to 7599 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7601 0)
+      store ((Ptr.to 7599 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7603 0)
+      store (Ptr.to 7602 0) true
+    node.Assert outside through (Ptr.to 7599 0)
     stop (.check "line 19")
   if (index' != Ptr.null) then -- :20
     return () -- :22
@@ -216,7 +216,7 @@ def node.AliasedBufferBase_double_Float64Array.AliasedBufferBase_16 (outside : O
   let mut count'2 : UInt64 := count'
   let mut index' : Ptr := index
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2682)
+  store this (Ptr.code 2720)
   store (this +ₚ at_node_AliasedBufferBase_double_Float64Array_isolate) isolate'
   store (this +ₚ at_node_AliasedBufferBase_double_Float64Array_count) count'2
   store (this +ₚ at_node_AliasedBufferBase_double_Float64Array_byte_offset) (cast UInt64 (0 : Int32))
@@ -224,13 +224,13 @@ def node.AliasedBufferBase_double_Float64Array.AliasedBufferBase_16 (outside : O
   v8.Global_Float64Array.Global_354 (this +ₚ at_node_AliasedBufferBase_double_Float64Array_js_array)
   store (this +ₚ at_node_AliasedBufferBase_double_Float64Array_index) index'
   if (!(decide (count'2 > (cast UInt64 (0 : Int32))))) then -- :19
-    let t1 : Bool ← load Bool (Ptr.to 9132 0)
+    let t1 : Bool ← load Bool (Ptr.to 9426 0)
     if !t1 then
-      store ((Ptr.to 9131 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7302 0)
-      store ((Ptr.to 9131 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7303 0)
-      store ((Ptr.to 9131 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9133 0)
-      store (Ptr.to 9132 0) true
-    node.Assert outside through (Ptr.to 9131 0)
+      store ((Ptr.to 9425 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7600 0)
+      store ((Ptr.to 9425 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7601 0)
+      store ((Ptr.to 9425 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9427 0)
+      store (Ptr.to 9426 0) true
+    node.Assert outside through (Ptr.to 9425 0)
     stop (.check "line 19")
   if (index' != Ptr.null) then -- :20
     return () -- :22
@@ -274,7 +274,7 @@ def node.AliasedBufferBase.AliasedBufferBase_39 (outside : Outside) (through : T
   let mut count'2 : UInt64 := count'
   let mut index' : Ptr := index
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2681)
+  store this (Ptr.code 2719)
   store (this +ₚ at_node_AliasedBufferBase_isolate) isolate'
   store (this +ₚ at_node_AliasedBufferBase_count) count'2
   store (this +ₚ at_node_AliasedBufferBase_byte_offset) byte_offset'
@@ -289,25 +289,25 @@ def node.AliasedBufferBase.AliasedBufferBase_39 (outside : Outside) (through : T
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :54
   node.AliasedBufferBase_unsigned_char_Uint8Array.GetArrayBuffer outside ab backing_buffer
   if (!((byte_offset' &&& ((8 : UInt64) - (cast UInt64 (1 : Int32)))) == (cast UInt64 (0 : Int32)))) then -- :57
-    let t2 : Bool ← load Bool (Ptr.to 16855 0)
+    let t2 : Bool ← load Bool (Ptr.to 17086 0)
     if !t2 then
-      store ((Ptr.to 16854 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15241 0)
-      store ((Ptr.to 16854 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15242 0)
-      store ((Ptr.to 16854 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16856 0)
-      store (Ptr.to 16855 0) true
-    node.Assert outside through (Ptr.to 16854 0)
+      store ((Ptr.to 17085 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15474 0)
+      store ((Ptr.to 17085 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15475 0)
+      store ((Ptr.to 17085 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17087 0)
+      store (Ptr.to 17086 0) true
+    node.Assert outside through (Ptr.to 17085 0)
     stop (.check "line 57")
   let t3 : UInt64 ← node.MultiplyWithOverflowCheck outside through (8 : UInt64) count'2 -- :59
   let t4 : Ptr ← v8.Local_ArrayBuffer.operatorMinusMore ab
   let t5 : UInt64 ← outside.v8.v8_ArrayBuffer_ByteLength t4
   if (!(decide (t3 ≤ (t5 - byte_offset')))) then
-    let t6 : Bool ← load Bool (Ptr.to 16858 0)
+    let t6 : Bool ← load Bool (Ptr.to 17089 0)
     if !t6 then
-      store ((Ptr.to 16857 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15246 0)
-      store ((Ptr.to 16857 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15247 0)
-      store ((Ptr.to 16857 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16856 0)
-      store (Ptr.to 16858 0) true
-    node.Assert outside through (Ptr.to 16857 0)
+      store ((Ptr.to 17088 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15479 0)
+      store ((Ptr.to 17088 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15480 0)
+      store ((Ptr.to 17088 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17087 0)
+      store (Ptr.to 17089 0) true
+    node.Assert outside through (Ptr.to 17088 0)
     stop (.check "line 59")
   let t7 : Ptr ← node.AliasedBufferBase_unsigned_char_Uint8Array.GetNativeBuffer backing_buffer -- :62
   let t8 : Ptr ← forward t7 (toInt byte_offset') 1
@@ -332,7 +332,7 @@ def node.AliasedBufferBase_double_Float64Array.AliasedBufferBase_39 (outside : O
   let mut count'2 : UInt64 := count'
   let mut index' : Ptr := index
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2682)
+  store this (Ptr.code 2720)
   store (this +ₚ at_node_AliasedBufferBase_double_Float64Array_isolate) isolate'
   store (this +ₚ at_node_AliasedBufferBase_double_Float64Array_count) count'2
   store (this +ₚ at_node_AliasedBufferBase_double_Float64Array_byte_offset) byte_offset'
@@ -347,25 +347,25 @@ def node.AliasedBufferBase_double_Float64Array.AliasedBufferBase_39 (outside : O
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :54
   node.AliasedBufferBase_unsigned_char_Uint8Array.GetArrayBuffer outside ab backing_buffer
   if (!((byte_offset' &&& ((8 : UInt64) - (cast UInt64 (1 : Int32)))) == (cast UInt64 (0 : Int32)))) then -- :57
-    let t2 : Bool ← load Bool (Ptr.to 15243 0)
+    let t2 : Bool ← load Bool (Ptr.to 15476 0)
     if !t2 then
-      store ((Ptr.to 15240 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15241 0)
-      store ((Ptr.to 15240 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15242 0)
-      store ((Ptr.to 15240 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15244 0)
-      store (Ptr.to 15243 0) true
-    node.Assert outside through (Ptr.to 15240 0)
+      store ((Ptr.to 15473 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15474 0)
+      store ((Ptr.to 15473 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15475 0)
+      store ((Ptr.to 15473 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15477 0)
+      store (Ptr.to 15476 0) true
+    node.Assert outside through (Ptr.to 15473 0)
     stop (.check "line 57")
   let t3 : UInt64 ← node.MultiplyWithOverflowCheck outside through (8 : UInt64) count'2 -- :59
   let t4 : Ptr ← v8.Local_ArrayBuffer.operatorMinusMore ab
   let t5 : UInt64 ← outside.v8.v8_ArrayBuffer_ByteLength t4
   if (!(decide (t3 ≤ (t5 - byte_offset')))) then
-    let t6 : Bool ← load Bool (Ptr.to 15248 0)
+    let t6 : Bool ← load Bool (Ptr.to 15481 0)
     if !t6 then
-      store ((Ptr.to 15245 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15246 0)
-      store ((Ptr.to 15245 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15247 0)
-      store ((Ptr.to 15245 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15244 0)
-      store (Ptr.to 15248 0) true
-    node.Assert outside through (Ptr.to 15245 0)
+      store ((Ptr.to 15478 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15479 0)
+      store ((Ptr.to 15478 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15480 0)
+      store ((Ptr.to 15478 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15477 0)
+      store (Ptr.to 15481 0) true
+    node.Assert outside through (Ptr.to 15478 0)
     stop (.check "line 59")
   let t7 : Ptr ← node.AliasedBufferBase_unsigned_char_Uint8Array.GetNativeBuffer backing_buffer -- :62
   let t8 : Ptr ← forward t7 (toInt byte_offset') 1
@@ -389,7 +389,7 @@ def node.AliasedBufferBase_unsigned_char_Uint8Array.AliasedBufferBase_16 (outsid
   let mut count'2 : UInt64 := count'
   let mut index' : Ptr := index
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2684)
+  store this (Ptr.code 2722)
   store (this +ₚ at_node_AliasedBufferBase_unsigned_char_Uint8Array_isolate) isolate'
   store (this +ₚ at_node_AliasedBufferBase_unsigned_char_Uint8Array_count) count'2
   store (this +ₚ at_node_AliasedBufferBase_unsigned_char_Uint8Array_byte_offset) (cast UInt64 (0 : Int32))
@@ -397,13 +397,13 @@ def node.AliasedBufferBase_unsigned_char_Uint8Array.AliasedBufferBase_16 (outsid
   v8.Global_Uint8Array.Global_354 (this +ₚ at_node_AliasedBufferBase_unsigned_char_Uint8Array_js_array)
   store (this +ₚ at_node_AliasedBufferBase_unsigned_char_Uint8Array_index) index'
   if (!(decide (count'2 > (cast UInt64 (0 : Int32))))) then -- :19
-    let t1 : Bool ← load Bool (Ptr.to 9138 0)
+    let t1 : Bool ← load Bool (Ptr.to 9432 0)
     if !t1 then
-      store ((Ptr.to 9137 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7302 0)
-      store ((Ptr.to 9137 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7303 0)
-      store ((Ptr.to 9137 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9139 0)
-      store (Ptr.to 9138 0) true
-    node.Assert outside through (Ptr.to 9137 0)
+      store ((Ptr.to 9431 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7600 0)
+      store ((Ptr.to 9431 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7601 0)
+      store ((Ptr.to 9431 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9433 0)
+      store (Ptr.to 9432 0) true
+    node.Assert outside through (Ptr.to 9431 0)
     stop (.check "line 19")
   if (index' != Ptr.null) then -- :20
     return () -- :22
@@ -439,7 +439,7 @@ def node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_39 (outsid
   let mut count'2 : UInt64 := count'
   let mut index' : Ptr := index
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2667)
+  store this (Ptr.code 2705)
   store (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_isolate) isolate'
   store (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_count) count'2
   store (this +ₚ at_node_AliasedBufferBase_unsigned_int_Uint32Array_byte_offset) byte_offset'
@@ -454,25 +454,25 @@ def node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_39 (outsid
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :54
   node.AliasedBufferBase_unsigned_char_Uint8Array.GetArrayBuffer outside ab backing_buffer
   if (!((byte_offset' &&& ((4 : UInt64) - (cast UInt64 (1 : Int32)))) == (cast UInt64 (0 : Int32)))) then -- :57
-    let t2 : Bool ← load Bool (Ptr.to 15250 0)
+    let t2 : Bool ← load Bool (Ptr.to 15483 0)
     if !t2 then
-      store ((Ptr.to 15249 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15241 0)
-      store ((Ptr.to 15249 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15242 0)
-      store ((Ptr.to 15249 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15251 0)
-      store (Ptr.to 15250 0) true
-    node.Assert outside through (Ptr.to 15249 0)
+      store ((Ptr.to 15482 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15474 0)
+      store ((Ptr.to 15482 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15475 0)
+      store ((Ptr.to 15482 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15484 0)
+      store (Ptr.to 15483 0) true
+    node.Assert outside through (Ptr.to 15482 0)
     stop (.check "line 57")
   let t3 : UInt64 ← node.MultiplyWithOverflowCheck outside through (4 : UInt64) count'2 -- :59
   let t4 : Ptr ← v8.Local_ArrayBuffer.operatorMinusMore ab
   let t5 : UInt64 ← outside.v8.v8_ArrayBuffer_ByteLength t4
   if (!(decide (t3 ≤ (t5 - byte_offset')))) then
-    let t6 : Bool ← load Bool (Ptr.to 15253 0)
+    let t6 : Bool ← load Bool (Ptr.to 15486 0)
     if !t6 then
-      store ((Ptr.to 15252 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15246 0)
-      store ((Ptr.to 15252 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15247 0)
-      store ((Ptr.to 15252 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15251 0)
-      store (Ptr.to 15253 0) true
-    node.Assert outside through (Ptr.to 15252 0)
+      store ((Ptr.to 15485 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15479 0)
+      store ((Ptr.to 15485 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15480 0)
+      store ((Ptr.to 15485 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15484 0)
+      store (Ptr.to 15486 0) true
+    node.Assert outside through (Ptr.to 15485 0)
     stop (.check "line 59")
   let t7 : Ptr ← node.AliasedBufferBase_unsigned_char_Uint8Array.GetNativeBuffer backing_buffer -- :62
   let t8 : Ptr ← forward t7 (toInt byte_offset') 1
@@ -506,7 +506,7 @@ def node.AliasedBufferBase_long_BigInt64Array.AliasedBufferBase_16 (outside : Ou
   let mut count'2 : UInt64 := count'
   let mut index' : Ptr := index
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2752)
+  store this (Ptr.code 2790)
   store (this +ₚ at_node_AliasedBufferBase_long_BigInt64Array_isolate) isolate'
   store (this +ₚ at_node_AliasedBufferBase_long_BigInt64Array_count) count'2
   store (this +ₚ at_node_AliasedBufferBase_long_BigInt64Array_byte_offset) (cast UInt64 (0 : Int32))
@@ -514,13 +514,13 @@ def node.AliasedBufferBase_long_BigInt64Array.AliasedBufferBase_16 (outside : Ou
   v8.Global_BigInt64Array.Global_354 (this +ₚ at_node_AliasedBufferBase_long_BigInt64Array_js_array)
   store (this +ₚ at_node_AliasedBufferBase_long_BigInt64Array_index) index'
   if (!(decide (count'2 > (cast UInt64 (0 : Int32))))) then -- :19
-    let t1 : Bool ← load Bool (Ptr.to 12251 0)
+    let t1 : Bool ← load Bool (Ptr.to 12484 0)
     if !t1 then
-      store ((Ptr.to 12250 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7302 0)
-      store ((Ptr.to 12250 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7303 0)
-      store ((Ptr.to 12250 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12252 0)
-      store (Ptr.to 12251 0) true
-    node.Assert outside through (Ptr.to 12250 0)
+      store ((Ptr.to 12483 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7600 0)
+      store ((Ptr.to 12483 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7601 0)
+      store ((Ptr.to 12483 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12485 0)
+      store (Ptr.to 12484 0) true
+    node.Assert outside through (Ptr.to 12483 0)
     stop (.check "line 19")
   if (index' != Ptr.null) then -- :20
     return () -- :22

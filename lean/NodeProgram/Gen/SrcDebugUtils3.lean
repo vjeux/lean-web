@@ -5,13 +5,15 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcUtilInlHeader2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcDebugUtils
 import NodeProgram.Gen.SrcDebugUtilsHeader
+import NodeProgram.Gen.DepsUvSrcUvDataGetterSetters
 import NodeProgram.Gen.SrcNodeErrors2
 import NodeProgram.Gen.SrcUtilInlHeader5
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
+import NodeProgram.Gen.DepsUvSrcUvCommon2
 import NodeProgram.Gen.SrcNodeErrors3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -45,7 +47,7 @@ def node.DumpJavaScriptBacktrace (outside : Outside) (through : Through) (fp : P
   if t8 then
     return () -- :338
   let t9 : Ptr ← alloc 0 -- :341
-  let t10 : Int32 ← outside.c.fprintf fp' (Ptr.to 6998 0) t9
+  let t10 : Int32 ← outside.c.fprintf fp' (Ptr.to 7296 0) t9
   let t11 : Ptr ← alloc size_of_v8_Local_StackTrace -- :342
   v8.Local_StackTrace.Local_360 t11 stack'
   node.PrintStackTrace outside through isolate t11 node.StackTracePrefix.kNumber
@@ -71,7 +73,7 @@ def node.DumpNativeBacktrace.loop_322 (outside : Outside) (through : Through) (f
     store t11 i
     store (t11 +ₚ 8) frame
     store (t11 +ₚ 16) t10
-    let t12 : Int32 ← outside.c.fprintf fp' (Ptr.to 7000 0) t11
+    let t12 : Int32 ← outside.c.fprintf fp' (Ptr.to 7298 0) t11
     std.basic_string_char_char_traits_allocator.end_basic_string t9
     NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo s
     let t13 : Int32 ← add i (1 : Int32)
@@ -91,7 +93,7 @@ def node.NativeSymbolDebuggingContext.New (outside : Outside) (through : Through
 def node.DumpNativeBacktrace (outside : Outside) (through : Through) (fp : Ptr) : M Unit := do
   let mut fp' : Ptr := fp
   let t1 : Ptr ← alloc 0 -- :318
-  let t2 : Int32 ← outside.c.fprintf fp' (Ptr.to 6999 0) t1
+  let t2 : Int32 ← outside.c.fprintf fp' (Ptr.to 7297 0) t1
   let sym_ctx : Ptr ← alloc size_of_std_unique_ptr_78 -- :319
   node.NativeSymbolDebuggingContext.New outside through sym_ctx
   let frames : Ptr ← alloc 2048 -- :320
@@ -117,732 +119,732 @@ def node.EnabledDebugList.Parse_71.loop_73 (this : Ptr) (debug_categories : Ptr)
     std.basic_string_char_char_traits_allocator.substr t3 debug_categories (cast UInt64 (0 : Int32)) comma_pos
     node.ToLower_2 wanted t3
     std.basic_string_char_char_traits_allocator.end_basic_string t3
-    let t4 : Bool ← load Bool (Ptr.to 7004 0) -- :84
+    let t4 : Bool ← load Bool (Ptr.to 7302 0) -- :84
     if !t4 then
-      node.ToLower_20 (Ptr.to 7003 0) (Ptr.to 731 0)
-      store (Ptr.to 7004 0) true
-    let t5 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7003 0) wanted (cast UInt64 (0 : Int32))
-    let t6 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_20 (Ptr.to 7301 0) (Ptr.to 1035 0)
+      store (Ptr.to 7302 0) true
+    let t5 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7301 0) wanted (cast UInt64 (0 : Int32))
+    let t6 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t5 != t6) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.NONE
-    let t7 : Bool ← load Bool (Ptr.to 7006 0)
+    let t7 : Bool ← load Bool (Ptr.to 7304 0)
     if !t7 then
-      node.ToLower_19 (Ptr.to 7005 0) (Ptr.to 734 0)
-      store (Ptr.to 7006 0) true
-    let t8 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7005 0) wanted (cast UInt64 (0 : Int32))
-    let t9 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_19 (Ptr.to 7303 0) (Ptr.to 1038 0)
+      store (Ptr.to 7304 0) true
+    let t8 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7303 0) wanted (cast UInt64 (0 : Int32))
+    let t9 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t8 != t9) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.DIRHANDLE
-    let t10 : Bool ← load Bool (Ptr.to 7008 0)
+    let t10 : Bool ← load Bool (Ptr.to 7306 0)
     if !t10 then
-      node.ToLower_18 (Ptr.to 7007 0) (Ptr.to 737 0)
-      store (Ptr.to 7008 0) true
-    let t11 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7007 0) wanted (cast UInt64 (0 : Int32))
-    let t12 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_18 (Ptr.to 7305 0) (Ptr.to 1041 0)
+      store (Ptr.to 7306 0) true
+    let t11 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7305 0) wanted (cast UInt64 (0 : Int32))
+    let t12 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t11 != t12) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.DNSCHANNEL
-    let t13 : Bool ← load Bool (Ptr.to 7010 0)
+    let t13 : Bool ← load Bool (Ptr.to 7308 0)
     if !t13 then
-      node.ToLower_17 (Ptr.to 7009 0) (Ptr.to 740 0)
-      store (Ptr.to 7010 0) true
-    let t14 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7009 0) wanted (cast UInt64 (0 : Int32))
-    let t15 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_17 (Ptr.to 7307 0) (Ptr.to 1044 0)
+      store (Ptr.to 7308 0) true
+    let t14 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7307 0) wanted (cast UInt64 (0 : Int32))
+    let t15 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t14 != t15) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.ELDHISTOGRAM
-    let t16 : Bool ← load Bool (Ptr.to 7012 0)
+    let t16 : Bool ← load Bool (Ptr.to 7310 0)
     if !t16 then
-      node.ToLower_18 (Ptr.to 7011 0) (Ptr.to 743 0)
-      store (Ptr.to 7012 0) true
-    let t17 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7011 0) wanted (cast UInt64 (0 : Int32))
-    let t18 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_18 (Ptr.to 7309 0) (Ptr.to 1047 0)
+      store (Ptr.to 7310 0) true
+    let t17 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7309 0) wanted (cast UInt64 (0 : Int32))
+    let t18 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t17 != t18) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.FILEHANDLE
-    let t19 : Bool ← load Bool (Ptr.to 7014 0)
+    let t19 : Bool ← load Bool (Ptr.to 7312 0)
     if !t19 then
-      node.ToLower_16 (Ptr.to 7013 0) (Ptr.to 746 0)
-      store (Ptr.to 7014 0) true
-    let t20 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7013 0) wanted (cast UInt64 (0 : Int32))
-    let t21 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_16 (Ptr.to 7311 0) (Ptr.to 1050 0)
+      store (Ptr.to 7312 0) true
+    let t20 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7311 0) wanted (cast UInt64 (0 : Int32))
+    let t21 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t20 != t21) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.FILEHANDLECLOSEREQ
-    let t22 : Bool ← load Bool (Ptr.to 7016 0)
+    let t22 : Bool ← load Bool (Ptr.to 7314 0)
     if !t22 then
-      node.ToLower_18 (Ptr.to 7015 0) (Ptr.to 749 0)
-      store (Ptr.to 7016 0) true
-    let t23 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7015 0) wanted (cast UInt64 (0 : Int32))
-    let t24 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_18 (Ptr.to 7313 0) (Ptr.to 1053 0)
+      store (Ptr.to 7314 0) true
+    let t23 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7313 0) wanted (cast UInt64 (0 : Int32))
+    let t24 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t23 != t24) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.BLOBREADER
-    let t25 : Bool ← load Bool (Ptr.to 7018 0)
+    let t25 : Bool ← load Bool (Ptr.to 7316 0)
     if !t25 then
-      node.ToLower_15 (Ptr.to 7017 0) (Ptr.to 752 0)
-      store (Ptr.to 7018 0) true
-    let t26 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7017 0) wanted (cast UInt64 (0 : Int32))
-    let t27 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7315 0) (Ptr.to 1056 0)
+      store (Ptr.to 7316 0) true
+    let t26 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7315 0) wanted (cast UInt64 (0 : Int32))
+    let t27 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t26 != t27) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.FSEVENTWRAP
-    let t28 : Bool ← load Bool (Ptr.to 7020 0)
+    let t28 : Bool ← load Bool (Ptr.to 7318 0)
     if !t28 then
-      node.ToLower_14 (Ptr.to 7019 0) (Ptr.to 755 0)
-      store (Ptr.to 7020 0) true
-    let t29 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7019 0) wanted (cast UInt64 (0 : Int32))
-    let t30 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7317 0) (Ptr.to 1059 0)
+      store (Ptr.to 7318 0) true
+    let t29 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7317 0) wanted (cast UInt64 (0 : Int32))
+    let t30 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t29 != t30) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.FSREQCALLBACK
-    let t31 : Bool ← load Bool (Ptr.to 7022 0)
+    let t31 : Bool ← load Bool (Ptr.to 7320 0)
     if !t31 then
-      node.ToLower_17 (Ptr.to 7021 0) (Ptr.to 758 0)
-      store (Ptr.to 7022 0) true
-    let t32 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7021 0) wanted (cast UInt64 (0 : Int32))
-    let t33 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_17 (Ptr.to 7319 0) (Ptr.to 1062 0)
+      store (Ptr.to 7320 0) true
+    let t32 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7319 0) wanted (cast UInt64 (0 : Int32))
+    let t33 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t32 != t33) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.FSREQPROMISE
-    let t34 : Bool ← load Bool (Ptr.to 7024 0)
+    let t34 : Bool ← load Bool (Ptr.to 7322 0)
     if !t34 then
-      node.ToLower_16 (Ptr.to 7023 0) (Ptr.to 761 0)
-      store (Ptr.to 7024 0) true
-    let t35 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7023 0) wanted (cast UInt64 (0 : Int32))
-    let t36 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_16 (Ptr.to 7321 0) (Ptr.to 1065 0)
+      store (Ptr.to 7322 0) true
+    let t35 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7321 0) wanted (cast UInt64 (0 : Int32))
+    let t36 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t35 != t36) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.GETADDRINFOREQWRAP
-    let t37 : Bool ← load Bool (Ptr.to 7026 0)
+    let t37 : Bool ← load Bool (Ptr.to 7324 0)
     if !t37 then
-      node.ToLower_16 (Ptr.to 7025 0) (Ptr.to 764 0)
-      store (Ptr.to 7026 0) true
-    let t38 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7025 0) wanted (cast UInt64 (0 : Int32))
-    let t39 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_16 (Ptr.to 7323 0) (Ptr.to 1068 0)
+      store (Ptr.to 7324 0) true
+    let t38 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7323 0) wanted (cast UInt64 (0 : Int32))
+    let t39 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t38 != t39) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.GETNAMEINFOREQWRAP
-    let t40 : Bool ← load Bool (Ptr.to 7028 0)
+    let t40 : Bool ← load Bool (Ptr.to 7326 0)
     if !t40 then
-      node.ToLower_17 (Ptr.to 7027 0) (Ptr.to 767 0)
-      store (Ptr.to 7028 0) true
-    let t41 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7027 0) wanted (cast UInt64 (0 : Int32))
-    let t42 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_17 (Ptr.to 7325 0) (Ptr.to 1071 0)
+      store (Ptr.to 7326 0) true
+    let t41 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7325 0) wanted (cast UInt64 (0 : Int32))
+    let t42 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t41 != t42) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.HEAPSNAPSHOT
-    let t43 : Bool ← load Bool (Ptr.to 7030 0)
+    let t43 : Bool ← load Bool (Ptr.to 7328 0)
     if !t43 then
-      node.ToLower_17 (Ptr.to 7029 0) (Ptr.to 770 0)
-      store (Ptr.to 7030 0) true
-    let t44 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7029 0) wanted (cast UInt64 (0 : Int32))
-    let t45 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_17 (Ptr.to 7327 0) (Ptr.to 1074 0)
+      store (Ptr.to 7328 0) true
+    let t44 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7327 0) wanted (cast UInt64 (0 : Int32))
+    let t45 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t44 != t45) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.HTTP2SESSION
-    let t46 : Bool ← load Bool (Ptr.to 7032 0)
+    let t46 : Bool ← load Bool (Ptr.to 7330 0)
     if !t46 then
-      node.ToLower_15 (Ptr.to 7031 0) (Ptr.to 773 0)
-      store (Ptr.to 7032 0) true
-    let t47 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7031 0) wanted (cast UInt64 (0 : Int32))
-    let t48 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7329 0) (Ptr.to 1077 0)
+      store (Ptr.to 7330 0) true
+    let t47 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7329 0) wanted (cast UInt64 (0 : Int32))
+    let t48 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t47 != t48) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.HTTP2STREAM
-    let t49 : Bool ← load Bool (Ptr.to 7034 0)
+    let t49 : Bool ← load Bool (Ptr.to 7332 0)
     if !t49 then
-      node.ToLower_19 (Ptr.to 7033 0) (Ptr.to 776 0)
-      store (Ptr.to 7034 0) true
-    let t50 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7033 0) wanted (cast UInt64 (0 : Int32))
-    let t51 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_19 (Ptr.to 7331 0) (Ptr.to 1080 0)
+      store (Ptr.to 7332 0) true
+    let t50 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7331 0) wanted (cast UInt64 (0 : Int32))
+    let t51 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t50 != t51) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.HTTP2PING
-    let t52 : Bool ← load Bool (Ptr.to 7036 0)
+    let t52 : Bool ← load Bool (Ptr.to 7334 0)
     if !t52 then
-      node.ToLower_14 (Ptr.to 7035 0) (Ptr.to 779 0)
-      store (Ptr.to 7036 0) true
-    let t53 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7035 0) wanted (cast UInt64 (0 : Int32))
-    let t54 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7333 0) (Ptr.to 1083 0)
+      store (Ptr.to 7334 0) true
+    let t53 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7333 0) wanted (cast UInt64 (0 : Int32))
+    let t54 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t53 != t54) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.HTTP2SETTINGS
-    let t55 : Bool ← load Bool (Ptr.to 7038 0)
+    let t55 : Bool ← load Bool (Ptr.to 7336 0)
     if !t55 then
-      node.ToLower_13 (Ptr.to 7037 0) (Ptr.to 782 0)
-      store (Ptr.to 7038 0) true
-    let t56 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7037 0) wanted (cast UInt64 (0 : Int32))
-    let t57 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_13 (Ptr.to 7335 0) (Ptr.to 1086 0)
+      store (Ptr.to 7336 0) true
+    let t56 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7335 0) wanted (cast UInt64 (0 : Int32))
+    let t57 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t56 != t57) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.HTTPINCOMINGMESSAGE
-    let t58 : Bool ← load Bool (Ptr.to 7040 0)
+    let t58 : Bool ← load Bool (Ptr.to 7338 0)
     if !t58 then
-      node.ToLower_12 (Ptr.to 7039 0) (Ptr.to 785 0)
-      store (Ptr.to 7040 0) true
-    let t59 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7039 0) wanted (cast UInt64 (0 : Int32))
-    let t60 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_12 (Ptr.to 7337 0) (Ptr.to 1089 0)
+      store (Ptr.to 7338 0) true
+    let t59 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7337 0) wanted (cast UInt64 (0 : Int32))
+    let t60 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t59 != t60) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.HTTPCLIENTREQUEST
-    let t61 : Bool ← load Bool (Ptr.to 7042 0)
+    let t61 : Bool ← load Bool (Ptr.to 7340 0)
     if !t61 then
-      node.ToLower_11 (Ptr.to 7041 0) (Ptr.to 788 0)
-      store (Ptr.to 7042 0) true
-    let t62 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7041 0) wanted (cast UInt64 (0 : Int32))
-    let t63 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_11 (Ptr.to 7339 0) (Ptr.to 1092 0)
+      store (Ptr.to 7340 0) true
+    let t62 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7339 0) wanted (cast UInt64 (0 : Int32))
+    let t63 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t62 != t63) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.LOCKS
-    let t64 : Bool ← load Bool (Ptr.to 7044 0)
+    let t64 : Bool ← load Bool (Ptr.to 7342 0)
     if !t64 then
-      node.ToLower_14 (Ptr.to 7043 0) (Ptr.to 791 0)
-      store (Ptr.to 7044 0) true
-    let t65 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7043 0) wanted (cast UInt64 (0 : Int32))
-    let t66 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7341 0) (Ptr.to 1095 0)
+      store (Ptr.to 7342 0) true
+    let t65 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7341 0) wanted (cast UInt64 (0 : Int32))
+    let t66 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t65 != t66) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.DTLS_ENDPOINT
-    let t67 : Bool ← load Bool (Ptr.to 7046 0)
+    let t67 : Bool ← load Bool (Ptr.to 7344 0)
     if !t67 then
-      node.ToLower_17 (Ptr.to 7045 0) (Ptr.to 794 0)
-      store (Ptr.to 7046 0) true
-    let t68 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7045 0) wanted (cast UInt64 (0 : Int32))
-    let t69 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_17 (Ptr.to 7343 0) (Ptr.to 1098 0)
+      store (Ptr.to 7344 0) true
+    let t68 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7343 0) wanted (cast UInt64 (0 : Int32))
+    let t69 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t68 != t69) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.DTLS_SESSION
-    let t70 : Bool ← load Bool (Ptr.to 7048 0)
+    let t70 : Bool ← load Bool (Ptr.to 7346 0)
     if !t70 then
-      node.ToLower_10 (Ptr.to 7047 0) (Ptr.to 797 0)
-      store (Ptr.to 7048 0) true
-    let t71 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7047 0) wanted (cast UInt64 (0 : Int32))
-    let t72 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_10 (Ptr.to 7345 0) (Ptr.to 1101 0)
+      store (Ptr.to 7346 0) true
+    let t71 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7345 0) wanted (cast UInt64 (0 : Int32))
+    let t72 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t71 != t72) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.JSSTREAM
-    let t73 : Bool ← load Bool (Ptr.to 7050 0)
+    let t73 : Bool ← load Bool (Ptr.to 7348 0)
     if !t73 then
-      node.ToLower_15 (Ptr.to 7049 0) (Ptr.to 800 0)
-      store (Ptr.to 7050 0) true
-    let t74 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7049 0) wanted (cast UInt64 (0 : Int32))
-    let t75 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7347 0) (Ptr.to 1104 0)
+      store (Ptr.to 7348 0) true
+    let t74 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7347 0) wanted (cast UInt64 (0 : Int32))
+    let t75 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t74 != t75) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.MESSAGEPORT
-    let t76 : Bool ← load Bool (Ptr.to 7052 0)
+    let t76 : Bool ← load Bool (Ptr.to 7350 0)
     if !t76 then
-      node.ToLower_9 (Ptr.to 7051 0) (Ptr.to 803 0)
-      store (Ptr.to 7052 0) true
-    let t77 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7051 0) wanted (cast UInt64 (0 : Int32))
-    let t78 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_9 (Ptr.to 7349 0) (Ptr.to 1107 0)
+      store (Ptr.to 7350 0) true
+    let t77 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7349 0) wanted (cast UInt64 (0 : Int32))
+    let t78 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t77 != t78) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PIPECONNECTWRAP
-    let t79 : Bool ← load Bool (Ptr.to 7054 0)
+    let t79 : Bool ← load Bool (Ptr.to 7352 0)
     if !t79 then
-      node.ToLower_8 (Ptr.to 7053 0) (Ptr.to 806 0)
-      store (Ptr.to 7054 0) true
-    let t80 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7053 0) wanted (cast UInt64 (0 : Int32))
-    let t81 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_8 (Ptr.to 7351 0) (Ptr.to 1110 0)
+      store (Ptr.to 7352 0) true
+    let t80 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7351 0) wanted (cast UInt64 (0 : Int32))
+    let t81 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t80 != t81) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PIPESERVERWRAP
-    let t82 : Bool ← load Bool (Ptr.to 7056 0)
+    let t82 : Bool ← load Bool (Ptr.to 7354 0)
     if !t82 then
-      node.ToLower_10 (Ptr.to 7055 0) (Ptr.to 809 0)
-      store (Ptr.to 7056 0) true
-    let t83 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7055 0) wanted (cast UInt64 (0 : Int32))
-    let t84 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_10 (Ptr.to 7353 0) (Ptr.to 1113 0)
+      store (Ptr.to 7354 0) true
+    let t83 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7353 0) wanted (cast UInt64 (0 : Int32))
+    let t84 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t83 != t84) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PIPEWRAP
-    let t85 : Bool ← load Bool (Ptr.to 7058 0)
+    let t85 : Bool ← load Bool (Ptr.to 7356 0)
     if !t85 then
-      node.ToLower_15 (Ptr.to 7057 0) (Ptr.to 812 0)
-      store (Ptr.to 7058 0) true
-    let t86 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7057 0) wanted (cast UInt64 (0 : Int32))
-    let t87 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7355 0) (Ptr.to 1116 0)
+      store (Ptr.to 7356 0) true
+    let t86 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7355 0) wanted (cast UInt64 (0 : Int32))
+    let t87 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t86 != t87) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PROCESSWRAP
-    let t88 : Bool ← load Bool (Ptr.to 7060 0)
+    let t88 : Bool ← load Bool (Ptr.to 7358 0)
     if !t88 then
-      node.ToLower_7 (Ptr.to 7059 0) (Ptr.to 815 0)
-      store (Ptr.to 7060 0) true
-    let t89 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7059 0) wanted (cast UInt64 (0 : Int32))
-    let t90 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_7 (Ptr.to 7357 0) (Ptr.to 1119 0)
+      store (Ptr.to 7358 0) true
+    let t89 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7357 0) wanted (cast UInt64 (0 : Int32))
+    let t90 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t89 != t90) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PROMISE
-    let t91 : Bool ← load Bool (Ptr.to 7062 0)
+    let t91 : Bool ← load Bool (Ptr.to 7360 0)
     if !t91 then
-      node.ToLower_19 (Ptr.to 7061 0) (Ptr.to 818 0)
-      store (Ptr.to 7062 0) true
-    let t92 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7061 0) wanted (cast UInt64 (0 : Int32))
-    let t93 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_19 (Ptr.to 7359 0) (Ptr.to 1122 0)
+      store (Ptr.to 7360 0) true
+    let t92 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7359 0) wanted (cast UInt64 (0 : Int32))
+    let t93 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t92 != t93) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.QUERYWRAP
-    let t94 : Bool ← load Bool (Ptr.to 7064 0)
+    let t94 : Bool ← load Bool (Ptr.to 7362 0)
     if !t94 then
-      node.ToLower_14 (Ptr.to 7063 0) (Ptr.to 821 0)
-      store (Ptr.to 7064 0) true
-    let t95 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7063 0) wanted (cast UInt64 (0 : Int32))
-    let t96 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7361 0) (Ptr.to 1125 0)
+      store (Ptr.to 7362 0) true
+    let t95 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7361 0) wanted (cast UInt64 (0 : Int32))
+    let t96 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t95 != t96) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.QUIC_ENDPOINT
-    let t97 : Bool ← load Bool (Ptr.to 7066 0)
+    let t97 : Bool ← load Bool (Ptr.to 7364 0)
     if !t97 then
-      node.ToLower_8 (Ptr.to 7065 0) (Ptr.to 824 0)
-      store (Ptr.to 7066 0) true
-    let t98 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7065 0) wanted (cast UInt64 (0 : Int32))
-    let t99 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_8 (Ptr.to 7363 0) (Ptr.to 1128 0)
+      store (Ptr.to 7364 0) true
+    let t98 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7363 0) wanted (cast UInt64 (0 : Int32))
+    let t99 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t98 != t99) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.QUIC_LOGSTREAM
-    let t100 : Bool ← load Bool (Ptr.to 7068 0)
+    let t100 : Bool ← load Bool (Ptr.to 7366 0)
     if !t100 then
-      node.ToLower_17 (Ptr.to 7067 0) (Ptr.to 827 0)
-      store (Ptr.to 7068 0) true
-    let t101 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7067 0) wanted (cast UInt64 (0 : Int32))
-    let t102 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_17 (Ptr.to 7365 0) (Ptr.to 1131 0)
+      store (Ptr.to 7366 0) true
+    let t101 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7365 0) wanted (cast UInt64 (0 : Int32))
+    let t102 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t101 != t102) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.QUIC_SESSION
-    let t103 : Bool ← load Bool (Ptr.to 7070 0)
+    let t103 : Bool ← load Bool (Ptr.to 7368 0)
     if !t103 then
-      node.ToLower_15 (Ptr.to 7069 0) (Ptr.to 830 0)
-      store (Ptr.to 7070 0) true
-    let t104 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7069 0) wanted (cast UInt64 (0 : Int32))
-    let t105 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7367 0) (Ptr.to 1134 0)
+      store (Ptr.to 7368 0) true
+    let t104 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7367 0) wanted (cast UInt64 (0 : Int32))
+    let t105 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t104 != t105) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.QUIC_STREAM
-    let t106 : Bool ← load Bool (Ptr.to 7072 0)
+    let t106 : Bool ← load Bool (Ptr.to 7370 0)
     if !t106 then
-      node.ToLower_10 (Ptr.to 7071 0) (Ptr.to 833 0)
-      store (Ptr.to 7072 0) true
-    let t107 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7071 0) wanted (cast UInt64 (0 : Int32))
-    let t108 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_10 (Ptr.to 7369 0) (Ptr.to 1137 0)
+      store (Ptr.to 7370 0) true
+    let t107 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7369 0) wanted (cast UInt64 (0 : Int32))
+    let t108 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t107 != t108) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.QUIC_UDP
-    let t109 : Bool ← load Bool (Ptr.to 7074 0)
+    let t109 : Bool ← load Bool (Ptr.to 7372 0)
     if !t109 then
-      node.ToLower_17 (Ptr.to 7073 0) (Ptr.to 836 0)
-      store (Ptr.to 7074 0) true
-    let t110 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7073 0) wanted (cast UInt64 (0 : Int32))
-    let t111 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_17 (Ptr.to 7371 0) (Ptr.to 1140 0)
+      store (Ptr.to 7372 0) true
+    let t110 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7371 0) wanted (cast UInt64 (0 : Int32))
+    let t111 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t110 != t111) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.SHUTDOWNWRAP
-    let t112 : Bool ← load Bool (Ptr.to 7076 0)
+    let t112 : Bool ← load Bool (Ptr.to 7374 0)
     if !t112 then
-      node.ToLower_18 (Ptr.to 7075 0) (Ptr.to 839 0)
-      store (Ptr.to 7076 0) true
-    let t113 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7075 0) wanted (cast UInt64 (0 : Int32))
-    let t114 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_18 (Ptr.to 7373 0) (Ptr.to 1143 0)
+      store (Ptr.to 7374 0) true
+    let t113 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7373 0) wanted (cast UInt64 (0 : Int32))
+    let t114 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t113 != t114) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.SIGNALWRAP
-    let t115 : Bool ← load Bool (Ptr.to 7078 0)
+    let t115 : Bool ← load Bool (Ptr.to 7376 0)
     if !t115 then
-      node.ToLower_15 (Ptr.to 7077 0) (Ptr.to 842 0)
-      store (Ptr.to 7078 0) true
-    let t116 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7077 0) wanted (cast UInt64 (0 : Int32))
-    let t117 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7375 0) (Ptr.to 1146 0)
+      store (Ptr.to 7376 0) true
+    let t116 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7375 0) wanted (cast UInt64 (0 : Int32))
+    let t117 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t116 != t117) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.STATWATCHER
-    let t118 : Bool ← load Bool (Ptr.to 7080 0)
+    let t118 : Bool ← load Bool (Ptr.to 7378 0)
     if !t118 then
-      node.ToLower_18 (Ptr.to 7079 0) (Ptr.to 845 0)
-      store (Ptr.to 7080 0) true
-    let t119 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7079 0) wanted (cast UInt64 (0 : Int32))
-    let t120 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_18 (Ptr.to 7377 0) (Ptr.to 1149 0)
+      store (Ptr.to 7378 0) true
+    let t119 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7377 0) wanted (cast UInt64 (0 : Int32))
+    let t120 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t119 != t120) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.STREAMPIPE
-    let t121 : Bool ← load Bool (Ptr.to 7082 0)
+    let t121 : Bool ← load Bool (Ptr.to 7380 0)
     if !t121 then
-      node.ToLower_8 (Ptr.to 7081 0) (Ptr.to 848 0)
-      store (Ptr.to 7082 0) true
-    let t122 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7081 0) wanted (cast UInt64 (0 : Int32))
-    let t123 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_8 (Ptr.to 7379 0) (Ptr.to 1152 0)
+      store (Ptr.to 7380 0) true
+    let t122 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7379 0) wanted (cast UInt64 (0 : Int32))
+    let t123 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t122 != t123) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.TCPCONNECTWRAP
-    let t124 : Bool ← load Bool (Ptr.to 7084 0)
+    let t124 : Bool ← load Bool (Ptr.to 7382 0)
     if !t124 then
-      node.ToLower_14 (Ptr.to 7083 0) (Ptr.to 851 0)
-      store (Ptr.to 7084 0) true
-    let t125 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7083 0) wanted (cast UInt64 (0 : Int32))
-    let t126 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7381 0) (Ptr.to 1155 0)
+      store (Ptr.to 7382 0) true
+    let t125 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7381 0) wanted (cast UInt64 (0 : Int32))
+    let t126 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t125 != t126) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.TCPSERVERWRAP
-    let t127 : Bool ← load Bool (Ptr.to 7086 0)
+    let t127 : Bool ← load Bool (Ptr.to 7384 0)
     if !t127 then
-      node.ToLower_7 (Ptr.to 7085 0) (Ptr.to 854 0)
-      store (Ptr.to 7086 0) true
-    let t128 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7085 0) wanted (cast UInt64 (0 : Int32))
-    let t129 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_7 (Ptr.to 7383 0) (Ptr.to 1158 0)
+      store (Ptr.to 7384 0) true
+    let t128 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7383 0) wanted (cast UInt64 (0 : Int32))
+    let t129 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t128 != t129) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.TCPWRAP
-    let t130 : Bool ← load Bool (Ptr.to 7088 0)
+    let t130 : Bool ← load Bool (Ptr.to 7386 0)
     if !t130 then
-      node.ToLower_7 (Ptr.to 7087 0) (Ptr.to 857 0)
-      store (Ptr.to 7088 0) true
-    let t131 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7087 0) wanted (cast UInt64 (0 : Int32))
-    let t132 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_7 (Ptr.to 7385 0) (Ptr.to 1161 0)
+      store (Ptr.to 7386 0) true
+    let t131 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7385 0) wanted (cast UInt64 (0 : Int32))
+    let t132 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t131 != t132) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.TTYWRAP
-    let t133 : Bool ← load Bool (Ptr.to 7090 0)
+    let t133 : Bool ← load Bool (Ptr.to 7388 0)
     if !t133 then
-      node.ToLower_15 (Ptr.to 7089 0) (Ptr.to 860 0)
-      store (Ptr.to 7090 0) true
-    let t134 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7089 0) wanted (cast UInt64 (0 : Int32))
-    let t135 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7387 0) (Ptr.to 1164 0)
+      store (Ptr.to 7388 0) true
+    let t134 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7387 0) wanted (cast UInt64 (0 : Int32))
+    let t135 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t134 != t135) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.UDPSENDWRAP
-    let t136 : Bool ← load Bool (Ptr.to 7092 0)
+    let t136 : Bool ← load Bool (Ptr.to 7390 0)
     if !t136 then
-      node.ToLower_7 (Ptr.to 7091 0) (Ptr.to 863 0)
-      store (Ptr.to 7092 0) true
-    let t137 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7091 0) wanted (cast UInt64 (0 : Int32))
-    let t138 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_7 (Ptr.to 7389 0) (Ptr.to 1167 0)
+      store (Ptr.to 7390 0) true
+    let t137 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7389 0) wanted (cast UInt64 (0 : Int32))
+    let t138 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t137 != t138) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.UDPWRAP
-    let t139 : Bool ← load Bool (Ptr.to 7094 0)
+    let t139 : Bool ← load Bool (Ptr.to 7392 0)
     if !t139 then
-      node.ToLower_8 (Ptr.to 7093 0) (Ptr.to 866 0)
-      store (Ptr.to 7094 0) true
-    let t140 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7093 0) wanted (cast UInt64 (0 : Int32))
-    let t141 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_8 (Ptr.to 7391 0) (Ptr.to 1170 0)
+      store (Ptr.to 7392 0) true
+    let t140 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7391 0) wanted (cast UInt64 (0 : Int32))
+    let t141 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t140 != t141) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.SIGINTWATCHDOG
-    let t142 : Bool ← load Bool (Ptr.to 7096 0)
+    let t142 : Bool ← load Bool (Ptr.to 7394 0)
     if !t142 then
-      node.ToLower_6 (Ptr.to 7095 0) (Ptr.to 869 0)
-      store (Ptr.to 7096 0) true
-    let t143 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7095 0) wanted (cast UInt64 (0 : Int32))
-    let t144 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_6 (Ptr.to 7393 0) (Ptr.to 1173 0)
+      store (Ptr.to 7394 0) true
+    let t143 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7393 0) wanted (cast UInt64 (0 : Int32))
+    let t144 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t143 != t144) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.WORKER
-    let t145 : Bool ← load Bool (Ptr.to 7098 0)
+    let t145 : Bool ← load Bool (Ptr.to 7396 0)
     if !t145 then
-      node.ToLower_5 (Ptr.to 7097 0) (Ptr.to 872 0)
-      store (Ptr.to 7098 0) true
-    let t146 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7097 0) wanted (cast UInt64 (0 : Int32))
-    let t147 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_5 (Ptr.to 7395 0) (Ptr.to 1176 0)
+      store (Ptr.to 7396 0) true
+    let t146 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7395 0) wanted (cast UInt64 (0 : Int32))
+    let t147 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t146 != t147) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.WORKERCPUPROFILE
-    let t148 : Bool ← load Bool (Ptr.to 7100 0)
+    let t148 : Bool ← load Bool (Ptr.to 7398 0)
     if !t148 then
-      node.ToLower_8 (Ptr.to 7099 0) (Ptr.to 875 0)
-      store (Ptr.to 7100 0) true
-    let t149 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7099 0) wanted (cast UInt64 (0 : Int32))
-    let t150 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_8 (Ptr.to 7397 0) (Ptr.to 1179 0)
+      store (Ptr.to 7398 0) true
+    let t149 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7397 0) wanted (cast UInt64 (0 : Int32))
+    let t150 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t149 != t150) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.WORKERCPUUSAGE
-    let t151 : Bool ← load Bool (Ptr.to 7102 0)
+    let t151 : Bool ← load Bool (Ptr.to 7400 0)
     if !t151 then
-      node.ToLower_12 (Ptr.to 7101 0) (Ptr.to 878 0)
-      store (Ptr.to 7102 0) true
-    let t152 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7101 0) wanted (cast UInt64 (0 : Int32))
-    let t153 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_12 (Ptr.to 7399 0) (Ptr.to 1182 0)
+      store (Ptr.to 7400 0) true
+    let t152 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7399 0) wanted (cast UInt64 (0 : Int32))
+    let t153 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t152 != t153) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.WORKERHEAPPROFILE
-    let t154 : Bool ← load Bool (Ptr.to 7104 0)
+    let t154 : Bool ← load Bool (Ptr.to 7402 0)
     if !t154 then
-      node.ToLower_16 (Ptr.to 7103 0) (Ptr.to 881 0)
-      store (Ptr.to 7104 0) true
-    let t155 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7103 0) wanted (cast UInt64 (0 : Int32))
-    let t156 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_16 (Ptr.to 7401 0) (Ptr.to 1185 0)
+      store (Ptr.to 7402 0) true
+    let t155 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7401 0) wanted (cast UInt64 (0 : Int32))
+    let t156 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t155 != t156) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.WORKERHEAPSNAPSHOT
-    let t157 : Bool ← load Bool (Ptr.to 7106 0)
+    let t157 : Bool ← load Bool (Ptr.to 7404 0)
     if !t157 then
-      node.ToLower_4 (Ptr.to 7105 0) (Ptr.to 884 0)
-      store (Ptr.to 7106 0) true
-    let t158 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7105 0) wanted (cast UInt64 (0 : Int32))
-    let t159 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_4 (Ptr.to 7403 0) (Ptr.to 1188 0)
+      store (Ptr.to 7404 0) true
+    let t158 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7403 0) wanted (cast UInt64 (0 : Int32))
+    let t159 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t158 != t159) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.WORKERHEAPSTATISTICS
-    let t160 : Bool ← load Bool (Ptr.to 7108 0)
+    let t160 : Bool ← load Bool (Ptr.to 7406 0)
     if !t160 then
-      node.ToLower_19 (Ptr.to 7107 0) (Ptr.to 887 0)
-      store (Ptr.to 7108 0) true
-    let t161 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7107 0) wanted (cast UInt64 (0 : Int32))
-    let t162 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_19 (Ptr.to 7405 0) (Ptr.to 1191 0)
+      store (Ptr.to 7406 0) true
+    let t161 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7405 0) wanted (cast UInt64 (0 : Int32))
+    let t162 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t161 != t162) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.WRITEWRAP
-    let t163 : Bool ← load Bool (Ptr.to 7110 0)
+    let t163 : Bool ← load Bool (Ptr.to 7408 0)
     if !t163 then
-      node.ToLower_20 (Ptr.to 7109 0) (Ptr.to 890 0)
-      store (Ptr.to 7110 0) true
-    let t164 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7109 0) wanted (cast UInt64 (0 : Int32))
-    let t165 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_20 (Ptr.to 7407 0) (Ptr.to 1194 0)
+      store (Ptr.to 7408 0) true
+    let t164 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7407 0) wanted (cast UInt64 (0 : Int32))
+    let t165 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t164 != t165) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.ZLIB
-    let t166 : Bool ← load Bool (Ptr.to 7112 0)
+    let t166 : Bool ← load Bool (Ptr.to 7410 0)
     if !t166 then
-      node.ToLower_12 (Ptr.to 7111 0) (Ptr.to 893 0)
-      store (Ptr.to 7112 0) true
-    let t167 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7111 0) wanted (cast UInt64 (0 : Int32))
-    let t168 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_12 (Ptr.to 7409 0) (Ptr.to 1197 0)
+      store (Ptr.to 7410 0) true
+    let t167 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7409 0) wanted (cast UInt64 (0 : Int32))
+    let t168 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t167 != t168) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.CHECKPRIMEREQUEST
-    let t169 : Bool ← load Bool (Ptr.to 7114 0)
+    let t169 : Bool ← load Bool (Ptr.to 7412 0)
     if !t169 then
-      node.ToLower_14 (Ptr.to 7113 0) (Ptr.to 896 0)
-      store (Ptr.to 7114 0) true
-    let t170 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7113 0) wanted (cast UInt64 (0 : Int32))
-    let t171 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7411 0) (Ptr.to 1200 0)
+      store (Ptr.to 7412 0) true
+    let t170 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7411 0) wanted (cast UInt64 (0 : Int32))
+    let t171 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t170 != t171) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PBKDF2REQUEST
-    let t172 : Bool ← load Bool (Ptr.to 7116 0)
+    let t172 : Bool ← load Bool (Ptr.to 7414 0)
     if !t172 then
-      node.ToLower_12 (Ptr.to 7115 0) (Ptr.to 899 0)
-      store (Ptr.to 7116 0) true
-    let t173 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7115 0) wanted (cast UInt64 (0 : Int32))
-    let t174 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_12 (Ptr.to 7413 0) (Ptr.to 1203 0)
+      store (Ptr.to 7414 0) true
+    let t173 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7413 0) wanted (cast UInt64 (0 : Int32))
+    let t174 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t173 != t174) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.KEYPAIRGENREQUEST
-    let t175 : Bool ← load Bool (Ptr.to 7118 0)
+    let t175 : Bool ← load Bool (Ptr.to 7416 0)
     if !t175 then
-      node.ToLower_14 (Ptr.to 7117 0) (Ptr.to 902 0)
-      store (Ptr.to 7118 0) true
-    let t176 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7117 0) wanted (cast UInt64 (0 : Int32))
-    let t177 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7415 0) (Ptr.to 1206 0)
+      store (Ptr.to 7416 0) true
+    let t176 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7415 0) wanted (cast UInt64 (0 : Int32))
+    let t177 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t176 != t177) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.KEYGENREQUEST
-    let t178 : Bool ← load Bool (Ptr.to 7120 0)
+    let t178 : Bool ← load Bool (Ptr.to 7418 0)
     if !t178 then
-      node.ToLower_5 (Ptr.to 7119 0) (Ptr.to 905 0)
-      store (Ptr.to 7120 0) true
-    let t179 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7119 0) wanted (cast UInt64 (0 : Int32))
-    let t180 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_5 (Ptr.to 7417 0) (Ptr.to 1209 0)
+      store (Ptr.to 7418 0) true
+    let t179 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7417 0) wanted (cast UInt64 (0 : Int32))
+    let t180 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t179 != t180) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.KEYEXPORTREQUEST
-    let t181 : Bool ← load Bool (Ptr.to 7122 0)
+    let t181 : Bool ← load Bool (Ptr.to 7420 0)
     if !t181 then
-      node.ToLower_14 (Ptr.to 7121 0) (Ptr.to 908 0)
-      store (Ptr.to 7122 0) true
-    let t182 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7121 0) wanted (cast UInt64 (0 : Int32))
-    let t183 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7419 0) (Ptr.to 1212 0)
+      store (Ptr.to 7420 0) true
+    let t182 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7419 0) wanted (cast UInt64 (0 : Int32))
+    let t183 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t182 != t183) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.ARGON2REQUEST
-    let t184 : Bool ← load Bool (Ptr.to 7124 0)
+    let t184 : Bool ← load Bool (Ptr.to 7422 0)
     if !t184 then
-      node.ToLower_14 (Ptr.to 7123 0) (Ptr.to 911 0)
-      store (Ptr.to 7124 0) true
-    let t185 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7123 0) wanted (cast UInt64 (0 : Int32))
-    let t186 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7421 0) (Ptr.to 1215 0)
+      store (Ptr.to 7422 0) true
+    let t185 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7421 0) wanted (cast UInt64 (0 : Int32))
+    let t186 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t185 != t186) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.CIPHERREQUEST
-    let t187 : Bool ← load Bool (Ptr.to 7126 0)
+    let t187 : Bool ← load Bool (Ptr.to 7424 0)
     if !t187 then
-      node.ToLower_12 (Ptr.to 7125 0) (Ptr.to 914 0)
-      store (Ptr.to 7126 0) true
-    let t188 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7125 0) wanted (cast UInt64 (0 : Int32))
-    let t189 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_12 (Ptr.to 7423 0) (Ptr.to 1218 0)
+      store (Ptr.to 7424 0) true
+    let t188 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7423 0) wanted (cast UInt64 (0 : Int32))
+    let t189 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t188 != t189) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.DERIVEBITSREQUEST
-    let t190 : Bool ← load Bool (Ptr.to 7128 0)
+    let t190 : Bool ← load Bool (Ptr.to 7426 0)
     if !t190 then
-      node.ToLower_15 (Ptr.to 7127 0) (Ptr.to 917 0)
-      store (Ptr.to 7128 0) true
-    let t191 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7127 0) wanted (cast UInt64 (0 : Int32))
-    let t192 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7425 0) (Ptr.to 1221 0)
+      store (Ptr.to 7426 0) true
+    let t191 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7425 0) wanted (cast UInt64 (0 : Int32))
+    let t192 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t191 != t192) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.HASHREQUEST
-    let t193 : Bool ← load Bool (Ptr.to 7130 0)
+    let t193 : Bool ← load Bool (Ptr.to 7428 0)
     if !t193 then
-      node.ToLower_16 (Ptr.to 7129 0) (Ptr.to 920 0)
-      store (Ptr.to 7130 0) true
-    let t194 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7129 0) wanted (cast UInt64 (0 : Int32))
-    let t195 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_16 (Ptr.to 7427 0) (Ptr.to 1224 0)
+      store (Ptr.to 7428 0) true
+    let t194 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7427 0) wanted (cast UInt64 (0 : Int32))
+    let t195 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t194 != t195) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.RANDOMBYTESREQUEST
-    let t196 : Bool ← load Bool (Ptr.to 7132 0)
+    let t196 : Bool ← load Bool (Ptr.to 7430 0)
     if !t196 then
-      node.ToLower_16 (Ptr.to 7131 0) (Ptr.to 923 0)
-      store (Ptr.to 7132 0) true
-    let t197 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7131 0) wanted (cast UInt64 (0 : Int32))
-    let t198 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_16 (Ptr.to 7429 0) (Ptr.to 1227 0)
+      store (Ptr.to 7430 0) true
+    let t197 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7429 0) wanted (cast UInt64 (0 : Int32))
+    let t198 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t197 != t198) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.RANDOMPRIMEREQUEST
-    let t199 : Bool ← load Bool (Ptr.to 7134 0)
+    let t199 : Bool ← load Bool (Ptr.to 7432 0)
     if !t199 then
-      node.ToLower_14 (Ptr.to 7133 0) (Ptr.to 926 0)
-      store (Ptr.to 7134 0) true
-    let t200 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7133 0) wanted (cast UInt64 (0 : Int32))
-    let t201 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7431 0) (Ptr.to 1230 0)
+      store (Ptr.to 7432 0) true
+    let t200 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7431 0) wanted (cast UInt64 (0 : Int32))
+    let t201 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t200 != t201) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.SCRYPTREQUEST
-    let t202 : Bool ← load Bool (Ptr.to 7136 0)
+    let t202 : Bool ← load Bool (Ptr.to 7434 0)
     if !t202 then
-      node.ToLower_15 (Ptr.to 7135 0) (Ptr.to 929 0)
-      store (Ptr.to 7136 0) true
-    let t203 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7135 0) wanted (cast UInt64 (0 : Int32))
-    let t204 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7433 0) (Ptr.to 1233 0)
+      store (Ptr.to 7434 0) true
+    let t203 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7433 0) wanted (cast UInt64 (0 : Int32))
+    let t204 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t203 != t204) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.SIGNREQUEST
-    let t205 : Bool ← load Bool (Ptr.to 7138 0)
+    let t205 : Bool ← load Bool (Ptr.to 7436 0)
     if !t205 then
-      node.ToLower_7 (Ptr.to 7137 0) (Ptr.to 932 0)
-      store (Ptr.to 7138 0) true
-    let t206 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7137 0) wanted (cast UInt64 (0 : Int32))
-    let t207 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_7 (Ptr.to 7435 0) (Ptr.to 1236 0)
+      store (Ptr.to 7436 0) true
+    let t206 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7435 0) wanted (cast UInt64 (0 : Int32))
+    let t207 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t206 != t207) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.TLSWRAP
-    let t208 : Bool ← load Bool (Ptr.to 7140 0)
+    let t208 : Bool ← load Bool (Ptr.to 7438 0)
     if !t208 then
-      node.ToLower_14 (Ptr.to 7139 0) (Ptr.to 935 0)
-      store (Ptr.to 7140 0) true
-    let t209 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7139 0) wanted (cast UInt64 (0 : Int32))
-    let t210 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7437 0) (Ptr.to 1239 0)
+      store (Ptr.to 7438 0) true
+    let t209 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7437 0) wanted (cast UInt64 (0 : Int32))
+    let t210 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t209 != t210) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.VERIFYREQUEST
-    let t211 : Bool ← load Bool (Ptr.to 7142 0)
+    let t211 : Bool ← load Bool (Ptr.to 7440 0)
     if !t211 then
-      node.ToLower_19 (Ptr.to 7141 0) (Ptr.to 7143 0)
-      store (Ptr.to 7142 0) true
-    let t212 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7141 0) wanted (cast UInt64 (0 : Int32))
-    let t213 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_19 (Ptr.to 7439 0) (Ptr.to 7441 0)
+      store (Ptr.to 7440 0) true
+    let t212 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7439 0) wanted (cast UInt64 (0 : Int32))
+    let t213 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t212 != t213) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.BOOTSTRAP
-    let t214 : Bool ← load Bool (Ptr.to 7145 0)
+    let t214 : Bool ← load Bool (Ptr.to 7443 0)
     if !t214 then
-      node.ToLower_6 (Ptr.to 7144 0) (Ptr.to 7146 0)
-      store (Ptr.to 7145 0) true
-    let t215 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7144 0) wanted (cast UInt64 (0 : Int32))
-    let t216 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_6 (Ptr.to 7442 0) (Ptr.to 7444 0)
+      store (Ptr.to 7443 0) true
+    let t215 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7442 0) wanted (cast UInt64 (0 : Int32))
+    let t216 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t215 != t216) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.CRYPTO
-    let t217 : Bool ← load Bool (Ptr.to 7148 0)
+    let t217 : Bool ← load Bool (Ptr.to 7446 0)
     if !t217 then
-      node.ToLower_14 (Ptr.to 7147 0) (Ptr.to 7149 0)
-      store (Ptr.to 7148 0) true
-    let t218 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7147 0) wanted (cast UInt64 (0 : Int32))
-    let t219 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_14 (Ptr.to 7445 0) (Ptr.to 7447 0)
+      store (Ptr.to 7446 0) true
+    let t218 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7445 0) wanted (cast UInt64 (0 : Int32))
+    let t219 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t218 != t219) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.COMPILE_CACHE
-    let t220 : Bool ← load Bool (Ptr.to 7151 0)
+    let t220 : Bool ← load Bool (Ptr.to 7449 0)
     if !t220 then
-      node.ToLower_18 (Ptr.to 7150 0) (Ptr.to 7152 0)
-      store (Ptr.to 7151 0) true
-    let t221 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7150 0) wanted (cast UInt64 (0 : Int32))
-    let t222 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_18 (Ptr.to 7448 0) (Ptr.to 7450 0)
+      store (Ptr.to 7449 0) true
+    let t221 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7448 0) wanted (cast UInt64 (0 : Int32))
+    let t222 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t221 != t222) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.CONTEXTIFY
-    let t223 : Bool ← load Bool (Ptr.to 7154 0)
+    let t223 : Bool ← load Bool (Ptr.to 7452 0)
     if !t223 then
-      node.ToLower_15 (Ptr.to 7153 0) (Ptr.to 7155 0)
-      store (Ptr.to 7154 0) true
-    let t224 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7153 0) wanted (cast UInt64 (0 : Int32))
-    let t225 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_15 (Ptr.to 7451 0) (Ptr.to 7453 0)
+      store (Ptr.to 7452 0) true
+    let t224 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7451 0) wanted (cast UInt64 (0 : Int32))
+    let t225 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t224 != t225) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.DIAGNOSTICS
-    let t226 : Bool ← load Bool (Ptr.to 7157 0)
+    let t226 : Bool ← load Bool (Ptr.to 7455 0)
     if !t226 then
-      node.ToLower_5 (Ptr.to 7156 0) (Ptr.to 7158 0)
-      store (Ptr.to 7157 0) true
-    let t227 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7156 0) wanted (cast UInt64 (0 : Int32))
-    let t228 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_5 (Ptr.to 7454 0) (Ptr.to 7456 0)
+      store (Ptr.to 7455 0) true
+    let t227 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7454 0) wanted (cast UInt64 (0 : Int32))
+    let t228 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t227 != t228) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.INSPECTOR_SERVER
-    let t229 : Bool ← load Bool (Ptr.to 7160 0)
+    let t229 : Bool ← load Bool (Ptr.to 7458 0)
     if !t229 then
-      node.ToLower_5 (Ptr.to 7159 0) (Ptr.to 7161 0)
-      store (Ptr.to 7160 0) true
-    let t230 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7159 0) wanted (cast UInt64 (0 : Int32))
-    let t231 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_5 (Ptr.to 7457 0) (Ptr.to 7459 0)
+      store (Ptr.to 7458 0) true
+    let t230 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7457 0) wanted (cast UInt64 (0 : Int32))
+    let t231 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t230 != t231) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.INSPECTOR_CLIENT
-    let t232 : Bool ← load Bool (Ptr.to 7163 0)
+    let t232 : Bool ← load Bool (Ptr.to 7461 0)
     if !t232 then
-      node.ToLower_16 (Ptr.to 7162 0) (Ptr.to 7164 0)
-      store (Ptr.to 7163 0) true
-    let t233 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7162 0) wanted (cast UInt64 (0 : Int32))
-    let t234 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_16 (Ptr.to 7460 0) (Ptr.to 7462 0)
+      store (Ptr.to 7461 0) true
+    let t233 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7460 0) wanted (cast UInt64 (0 : Int32))
+    let t234 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t233 != t234) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.INSPECTOR_PROFILER
-    let t235 : Bool ← load Bool (Ptr.to 7166 0)
+    let t235 : Bool ← load Bool (Ptr.to 7464 0)
     if !t235 then
-      node.ToLower_18 (Ptr.to 7165 0) (Ptr.to 7167 0)
-      store (Ptr.to 7166 0) true
-    let t236 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7165 0) wanted (cast UInt64 (0 : Int32))
-    let t237 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_18 (Ptr.to 7463 0) (Ptr.to 7465 0)
+      store (Ptr.to 7464 0) true
+    let t236 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7463 0) wanted (cast UInt64 (0 : Int32))
+    let t237 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t236 != t237) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.CODE_CACHE
-    let t238 : Bool ← load Bool (Ptr.to 7169 0)
+    let t238 : Bool ← load Bool (Ptr.to 7467 0)
     if !t238 then
-      node.ToLower_6 (Ptr.to 7168 0) (Ptr.to 7170 0)
-      store (Ptr.to 7169 0) true
-    let t239 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7168 0) wanted (cast UInt64 (0 : Int32))
-    let t240 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_6 (Ptr.to 7466 0) (Ptr.to 7468 0)
+      store (Ptr.to 7467 0) true
+    let t239 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7466 0) wanted (cast UInt64 (0 : Int32))
+    let t240 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t239 != t240) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.NGTCP2
-    let t241 : Bool ← load Bool (Ptr.to 7172 0)
+    let t241 : Bool ← load Bool (Ptr.to 7470 0)
     if !t241 then
-      node.ToLower_7 (Ptr.to 7171 0) (Ptr.to 7173 0)
-      store (Ptr.to 7172 0) true
-    let t242 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7171 0) wanted (cast UInt64 (0 : Int32))
-    let t243 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_7 (Ptr.to 7469 0) (Ptr.to 7471 0)
+      store (Ptr.to 7470 0) true
+    let t242 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7469 0) wanted (cast UInt64 (0 : Int32))
+    let t243 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t242 != t243) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.NGHTTP3
-    let t244 : Bool ← load Bool (Ptr.to 7175 0)
+    let t244 : Bool ← load Bool (Ptr.to 7473 0)
     if !t244 then
-      node.ToLower_3 (Ptr.to 7174 0) (Ptr.to 7176 0)
-      store (Ptr.to 7175 0) true
-    let t245 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7174 0) wanted (cast UInt64 (0 : Int32))
-    let t246 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_3 (Ptr.to 7472 0) (Ptr.to 7474 0)
+      store (Ptr.to 7473 0) true
+    let t245 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7472 0) wanted (cast UInt64 (0 : Int32))
+    let t246 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t245 != t246) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.SEA
-    let t247 : Bool ← load Bool (Ptr.to 7178 0)
+    let t247 : Bool ← load Bool (Ptr.to 7476 0)
     if !t247 then
-      node.ToLower_20 (Ptr.to 7177 0) (Ptr.to 7179 0)
-      store (Ptr.to 7178 0) true
-    let t248 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7177 0) wanted (cast UInt64 (0 : Int32))
-    let t249 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_20 (Ptr.to 7475 0) (Ptr.to 7477 0)
+      store (Ptr.to 7476 0) true
+    let t248 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7475 0) wanted (cast UInt64 (0 : Int32))
+    let t249 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t248 != t249) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.WASI
-    let t250 : Bool ← load Bool (Ptr.to 7181 0)
+    let t250 : Bool ← load Bool (Ptr.to 7479 0)
     if !t250 then
-      node.ToLower_6 (Ptr.to 7180 0) (Ptr.to 7182 0)
-      store (Ptr.to 7181 0) true
-    let t251 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7180 0) wanted (cast UInt64 (0 : Int32))
-    let t252 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_6 (Ptr.to 7478 0) (Ptr.to 7480 0)
+      store (Ptr.to 7479 0) true
+    let t251 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7478 0) wanted (cast UInt64 (0 : Int32))
+    let t252 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t251 != t252) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.MODULE
-    let t253 : Bool ← load Bool (Ptr.to 7184 0)
+    let t253 : Bool ← load Bool (Ptr.to 7482 0)
     if !t253 then
-      node.ToLower_18 (Ptr.to 7183 0) (Ptr.to 7185 0)
-      store (Ptr.to 7184 0) true
-    let t254 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7183 0) wanted (cast UInt64 (0 : Int32))
-    let t255 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_18 (Ptr.to 7481 0) (Ptr.to 7483 0)
+      store (Ptr.to 7482 0) true
+    let t254 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7481 0) wanted (cast UInt64 (0 : Int32))
+    let t255 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t254 != t255) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.MKSNAPSHOT
-    let t256 : Bool ← load Bool (Ptr.to 7187 0)
+    let t256 : Bool ← load Bool (Ptr.to 7485 0)
     if !t256 then
-      node.ToLower_9 (Ptr.to 7186 0) (Ptr.to 7188 0)
-      store (Ptr.to 7187 0) true
-    let t257 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7186 0) wanted (cast UInt64 (0 : Int32))
-    let t258 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_9 (Ptr.to 7484 0) (Ptr.to 7486 0)
+      store (Ptr.to 7485 0) true
+    let t257 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7484 0) wanted (cast UInt64 (0 : Int32))
+    let t258 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t257 != t258) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.SNAPSHOT_SERDES
-    let t259 : Bool ← load Bool (Ptr.to 7190 0)
+    let t259 : Bool ← load Bool (Ptr.to 7488 0)
     if !t259 then
-      node.ToLower_10 (Ptr.to 7189 0) (Ptr.to 7191 0)
-      store (Ptr.to 7190 0) true
-    let t260 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7189 0) wanted (cast UInt64 (0 : Int32))
-    let t261 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_10 (Ptr.to 7487 0) (Ptr.to 7489 0)
+      store (Ptr.to 7488 0) true
+    let t260 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7487 0) wanted (cast UInt64 (0 : Int32))
+    let t261 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t260 != t261) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PERFETTO
-    let t262 : Bool ← load Bool (Ptr.to 7193 0)
+    let t262 : Bool ← load Bool (Ptr.to 7491 0)
     if !t262 then
-      node.ToLower_5 (Ptr.to 7192 0) (Ptr.to 7194 0)
-      store (Ptr.to 7193 0) true
-    let t263 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7192 0) wanted (cast UInt64 (0 : Int32))
-    let t264 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_5 (Ptr.to 7490 0) (Ptr.to 7492 0)
+      store (Ptr.to 7491 0) true
+    let t263 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7490 0) wanted (cast UInt64 (0 : Int32))
+    let t264 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t263 != t264) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PERMISSION_MODEL
-    let t265 : Bool ← load Bool (Ptr.to 7196 0)
+    let t265 : Bool ← load Bool (Ptr.to 7494 0)
     if !t265 then
-      node.ToLower_5 (Ptr.to 7195 0) (Ptr.to 7197 0)
-      store (Ptr.to 7196 0) true
-    let t266 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7195 0) wanted (cast UInt64 (0 : Int32))
-    let t267 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_5 (Ptr.to 7493 0) (Ptr.to 7495 0)
+      store (Ptr.to 7494 0) true
+    let t266 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7493 0) wanted (cast UInt64 (0 : Int32))
+    let t267 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t266 != t267) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PLATFORM_MINIMAL
-    let t268 : Bool ← load Bool (Ptr.to 7199 0)
+    let t268 : Bool ← load Bool (Ptr.to 7497 0)
     if !t268 then
-      node.ToLower_5 (Ptr.to 7198 0) (Ptr.to 7200 0)
-      store (Ptr.to 7199 0) true
-    let t269 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7198 0) wanted (cast UInt64 (0 : Int32))
-    let t270 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_5 (Ptr.to 7496 0) (Ptr.to 7498 0)
+      store (Ptr.to 7497 0) true
+    let t269 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7496 0) wanted (cast UInt64 (0 : Int32))
+    let t270 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t269 != t270) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.PLATFORM_VERBOSE
-    let t271 : Bool ← load Bool (Ptr.to 7202 0)
+    let t271 : Bool ← load Bool (Ptr.to 7500 0)
     if !t271 then
-      node.ToLower_20 (Ptr.to 7201 0) (Ptr.to 7203 0)
-      store (Ptr.to 7202 0) true
-    let t272 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7201 0) wanted (cast UInt64 (0 : Int32))
-    let t273 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      node.ToLower_20 (Ptr.to 7499 0) (Ptr.to 7501 0)
+      store (Ptr.to 7500 0) true
+    let t272 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3496 (Ptr.to 7499 0) wanted (cast UInt64 (0 : Int32))
+    let t273 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     if (t272 != t273) then
       node.EnabledDebugList.set_enabled this node.DebugCategory.QUIC
-    let t274 : UInt64 ← load UInt64 (Ptr.to 5375 0) -- :87
+    let t274 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :87
     if (comma_pos == t274) then
       std.basic_string_char_char_traits_allocator.end_basic_string wanted
       break
     let t275 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :89
-    let t276 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+    let t276 : UInt64 ← load UInt64 (Ptr.to 5673 0)
     std.basic_string_char_char_traits_allocator.substr t275 debug_categories (comma_pos + (cast UInt64 (1 : Int32))) t276
     let t277 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 debug_categories t275
     std.basic_string_char_char_traits_allocator.end_basic_string t275
@@ -857,6 +859,73 @@ def node.EnabledDebugList.Parse_71 (this : Ptr) (cats : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.end_basic_string debug_categories
   return ()
 
+/-- `node::PrintLibuvHandleInformation::::operator()`, src/debug_utils.cc:367 -/
+def node.PrintLibuvHandleInformation.operatorCall (outside : Outside) (through : Through) (this : Ptr) (handle' : Ptr) (arg : Ptr) : M Unit := do
+  let mut handle'2 : Ptr := handle'
+  let mut arg' : Ptr := arg
+  let mut info : Ptr := arg' -- :368
+  let t1 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (info +ₚ at_PrintLibuvHandleInformation_Info_ctx) -- :369
+  let mut sym_ctx : Ptr := t1
+  let t2 : Ptr ← load Ptr (info +ₚ at_PrintLibuvHandleInformation_Info_stream) -- :370
+  let mut stream : Ptr := t2
+  let t3 : UInt64 ← load UInt64 (info +ₚ at_PrintLibuvHandleInformation_Info_num_handles) -- :371
+  let t4 : UInt64 := (t3 + (1 : UInt64))
+  store (info +ₚ at_PrintLibuvHandleInformation_Info_num_handles) t4
+  let t5 : UInt32 ← load UInt32 (handle'2 +ₚ at_uv_handle_s_type) -- :373
+  let t6 : Ptr ← uv_handle_type_name t5
+  let t7 : Int32 ← uv_is_active handle'2
+  let t9 : Ptr ← alloc 24
+  store t9 handle'2
+  store (t9 +ₚ 8) t6
+  store (t9 +ₚ 16) (if (isTrue t7) then (Ptr.to 7285 0) else (Ptr.to 214 0))
+  let t10 : Int32 ← outside.c.fprintf stream (Ptr.to 7284 0) t9
+  let t11 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_close_cb) -- :376
+  let mut close_cb : Ptr := t11
+  let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :377
+  let t13 : Ptr ← alloc size_of_node_NativeSymbolDebuggingContext_SymbolInfo
+  through.virtual_ZN4node28NativeSymbolDebuggingContext12LookupSymbolEPv t13 sym_ctx close_cb
+  NativeSymbolDebuggingContext.SymbolInfo.Display t12 t13
+  let t14 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t12
+  let t15 : Ptr ← alloc 16
+  store t15 close_cb
+  store (t15 +ₚ 8) t14
+  let t16 : Int32 ← outside.c.fprintf stream (Ptr.to 7286 0) t15
+  std.basic_string_char_char_traits_allocator.end_basic_string t12
+  NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo t13
+  let t17 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data) -- :380
+  let t18 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
+  let t19 : Ptr ← alloc size_of_node_NativeSymbolDebuggingContext_SymbolInfo
+  let t20 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data)
+  through.virtual_ZN4node28NativeSymbolDebuggingContext12LookupSymbolEPv t19 sym_ctx t20
+  NativeSymbolDebuggingContext.SymbolInfo.Display t18 t19
+  let t21 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t18
+  let t22 : Ptr ← alloc 16
+  store t22 t17
+  store (t22 +ₚ 8) t21
+  let t23 : Int32 ← outside.c.fprintf stream (Ptr.to 7287 0) t22
+  std.basic_string_char_char_traits_allocator.end_basic_string t18
+  NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo t19
+  let mut first_field : Ptr := Ptr.null -- :386
+  let t24 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data) -- :390
+  let t25 : Bool ← through.virtual_ZN4node28NativeSymbolDebuggingContext8IsMappedEPv sym_ctx t24
+  if t25 then
+    let t26 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data) -- :391
+    let t27 : Ptr ← load Ptr t26
+    let t28 : Ptr := t27
+    first_field := t28
+  if (first_field != Ptr.null) then -- :393
+    let t29 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :394
+    let t30 : Ptr ← alloc size_of_node_NativeSymbolDebuggingContext_SymbolInfo
+    through.virtual_ZN4node28NativeSymbolDebuggingContext12LookupSymbolEPv t30 sym_ctx first_field
+    NativeSymbolDebuggingContext.SymbolInfo.Display t29 t30
+    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.c_str t29
+    let t32 : Ptr ← alloc 16
+    store t32 first_field
+    store (t32 +ₚ 8) t31
+    let t33 : Int32 ← outside.c.fprintf stream (Ptr.to 7288 0) t32
+    std.basic_string_char_char_traits_allocator.end_basic_string t29
+    NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo t30
+
 /-- `node::PrintLibuvHandleInformation`, src/debug_utils.cc:356 -/
 def node.PrintLibuvHandleInformation (outside : Outside) (through : Through) (loop : Ptr) (stream : Ptr) : M Unit := do
   let mut loop' : Ptr := loop
@@ -867,36 +936,15 @@ def node.PrintLibuvHandleInformation (outside : Outside) (through : Through) (lo
   store (info +ₚ at_PrintLibuvHandleInformation_Info_num_handles) (cast UInt64 (0 : Int32))
   let t1 : Ptr ← alloc 8 -- :365
   store t1 loop'
-  let t2 : Int32 ← outside.c.fprintf stream' (Ptr.to 6991 0) t1
+  let t2 : Int32 ← outside.c.fprintf stream' (Ptr.to 7289 0) t1
   let t3 : Ptr ← alloc size_of_node_PrintLibuvHandleInformation -- :367
   let t4 : Ptr ← node.PrintLibuvHandleInformation.operator_void_CallStarCalluv_handle_s_Star__void_Star t3
-  outside.uv.uv_walk loop' t4 info
+  uv_walk through loop' t4 info
   let t5 : UInt64 ← load UInt64 (info +ₚ at_PrintLibuvHandleInformation_Info_num_handles) -- :399
   let t6 : Ptr ← alloc 16
   store t6 loop'
   store (t6 +ₚ 8) t5
-  let t7 : Int32 ← outside.c.fprintf stream' (Ptr.to 6992 0) t6
+  let t7 : Int32 ← outside.c.fprintf stream' (Ptr.to 7290 0) t6
   PrintLibuvHandleInformation.Info.end_Info through info
-
-/-- `node::CheckedUvLoopClose`, src/debug_utils.cc:346 -/
-def node.CheckedUvLoopClose (outside : Outside) (through : Through) (loop : Ptr) : M Unit := do
-  let mut loop' : Ptr := loop
-  let t1 : Int32 ← outside.uv.uv_loop_close loop' -- :347
-  if (t1 == (0 : Int32)) then
-    return ()
-  let t2 : Ptr ← outside.c.place_of_stderr -- :349
-  let t3 : Ptr ← load Ptr t2
-  node.PrintLibuvHandleInformation outside through loop' t3
-  let t4 : Ptr ← outside.c.place_of_stderr -- :351
-  let t5 : Ptr ← load Ptr t4
-  let t6 : Int32 ← outside.c.fflush t5
-  let t7 : Bool ← load Bool (Ptr.to 6996 0) -- :353
-  if !t7 then
-    store ((Ptr.to 6993 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6994 0)
-    store ((Ptr.to 6993 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6995 0)
-    store ((Ptr.to 6993 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6997 0)
-    store (Ptr.to 6996 0) true
-  node.Assert outside through (Ptr.to 6993 0)
-  stop (.check "line 353")
 
 end NodeProgram.Gen

@@ -49,3 +49,4 @@ inline int shared_static(int by) { struct Kept { int v; Kept(int x) : v(x) { not
 int shared_static_there(int by);
 extern int table[4];
 }
+int used_there(int n);

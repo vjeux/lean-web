@@ -42,9 +42,9 @@ def diagnostics_channel.BindingData.BindingData_28 (outside : Outside) (through 
   v8.Local_Object.Local_360 t1 wrap
   let t2 : UInt8 ← diagnostics_channel.BindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 2740)
+  store this (Ptr.code 2778)
   let t3 : Ptr ← node.Realm.isolate realm'
-  let t5 : UInt64 ← load UInt64 (if (info' == Ptr.null) then (Ptr.to 12079 0) else (info' +ₚ at_BindingData_InternalFieldInfo_subscribers_capacity))
+  let t5 : UInt64 ← load UInt64 (if (info' == Ptr.null) then (Ptr.to 12313 0) else (info' +ₚ at_BindingData_InternalFieldInfo_subscribers_capacity))
   node.AliasedBufferBase_unsigned_int_Uint32Array.AliasedBufferBase_16 outside through (this +ₚ at_diagnostics_channel_BindingData_subscribers) t3 t5 (if (info' == Ptr.null) then Ptr.null else (info' +ₚ at_BindingData_InternalFieldInfo_subscribers))
   store (this +ₚ at_diagnostics_channel_BindingData_next_channel_index) (cast UInt32 (0 : Int32))
   std.unordered_map.unordered_map_1100 (this +ₚ at_diagnostics_channel_BindingData_channel_indices)
@@ -61,7 +61,7 @@ def diagnostics_channel.BindingData.BindingData_28 (outside : Outside) (through 
     let t10 : Ptr ← alloc size_of_v8_Local_Value
     let t11 : Ptr ← alloc size_of_v8_Local_String
     let t12 : Ptr ← node.Realm.isolate realm'
-    node.FIXED_ONE_BYTE_STRING_13 outside through t11 t12 (Ptr.to 12078 0)
+    node.FIXED_ONE_BYTE_STRING_13 outside through t11 t12 (Ptr.to 12312 0)
     v8.Local_Value.Local_380_3 t10 t11
     let t13 : Ptr ← alloc size_of_v8_Local_Value
     let t14 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -83,7 +83,7 @@ def diagnostics_channel.BindingData.Serialize (this : Ptr) (index : Int32) : M P
 
 /-- `node::diagnostics_channel::BindingData::~BindingData`, src/node_diagnostics_channel.cc:58 -/
 def diagnostics_channel.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2740)
+  store this (Ptr.code 2778)
   diagnostics_channel.BindingData.DetachChannels this -- :59
   std.unordered_map.end_unordered_map_11 through (this +ₚ at_diagnostics_channel_BindingData_channel_status_callbacks)
   std.vector.end_vector_10 outside through (this +ₚ at_diagnostics_channel_BindingData_channels)

@@ -5,14 +5,13 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeInternalsHeader
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcApiEnvironment
 import NodeProgram.Gen.SrcNodeHeader
-import NodeProgram.Gen.LibraryAlgorithmMinHeader
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
@@ -76,31 +75,31 @@ def node.SetProcessExitHandler.lambda_1222_2 (through : Through) (this : Ptr) (u
 
 /-- `node::AllocateEnvironmentThreadId`, src/api/environment.cc:1177 -/
 def node.AllocateEnvironmentThreadId (result : Ptr) : M Unit := do
-  let t1 : UInt64 ← std.atomic_base.operatorPlusPlus_184 (Ptr.to 471 0) (0 : Int32) -- :1178
+  let t1 : UInt64 ← std.atomic_base.operatorPlusPlus_184 (Ptr.to 775 0) (0 : Int32) -- :1178
   store (result +ₚ at_node_ThreadId_id) t1
   return ()
 
 /-- `node::InitializeContextRuntime`, src/api/environment.cc:855 :911 -/
 def node.InitializeContextRuntime.part_911 (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (handle_scope : Ptr) (prototype : Ptr) (proto_string : Ptr) : M (Option Unit) := do
-  let t37 : Ptr ← (pure (Ptr.to 15984 0)) -- :911
+  let t37 : Ptr ← (pure (Ptr.to 16215 0)) -- :911
   let t38 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t37
-  let t39 : Bool ← std_char_char_traits_allocator.operatorIsIs (t38 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 545 0)
+  let t39 : Bool ← std_char_char_traits_allocator.operatorIsIs (t38 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 849 0)
   if t39 then
     let part_912 : (Option Unit) ← node.InitializeContextRuntime.part_912 outside result context handle_scope prototype proto_string -- :912
     if let some answer := part_912 then
       return some answer
   else
-    let t52 : Ptr ← (pure (Ptr.to 15984 0)) -- :926
+    let t52 : Ptr ← (pure (Ptr.to 16215 0)) -- :926
     let t53 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t52
     let t54 : Bool ← std_char_char_traits_allocator.operatorIsIs (t53 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 214 0)
     if (!t54) then
-      let t55 : Bool ← load Bool (Ptr.to 549 0) -- :928
+      let t55 : Bool ← load Bool (Ptr.to 853 0) -- :928
       if !t55 then
-        store ((Ptr.to 546 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 547 0)
-        store ((Ptr.to 546 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 548 0)
-        store ((Ptr.to 546 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 550 0)
-        store (Ptr.to 549 0) true
-      node.Assert outside through (Ptr.to 546 0)
+        store ((Ptr.to 850 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 851 0)
+        store ((Ptr.to 850 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 852 0)
+        store ((Ptr.to 850 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 854 0)
+        store (Ptr.to 853 0) true
+      node.Assert outside through (Ptr.to 850 0)
       stop (.check "line 928")
   return none
 
@@ -110,10 +109,10 @@ def node.InitializeContextRuntime.from_899 (outside : Outside) (through : Throug
   v8.Local_Value.As_3 t26 prototype_v
   let t27 : Ptr ← v8.Local_Object.operatorIs_360_2 prototype t26
   let proto_string : Ptr ← alloc size_of_v8_Local_String -- :902
-  node.FIXED_ONE_BYTE_STRING outside through proto_string isolate (Ptr.to 543 0)
-  let t28 : Ptr ← (pure (Ptr.to 15984 0)) -- :905
+  node.FIXED_ONE_BYTE_STRING outside through proto_string isolate (Ptr.to 847 0)
+  let t28 : Ptr ← (pure (Ptr.to 16215 0)) -- :905
   let t29 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t28
-  let t30 : Bool ← std_char_char_traits_allocator.operatorIsIs (t29 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 544 0)
+  let t30 : Bool ← std_char_char_traits_allocator.operatorIsIs (t29 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 848 0)
   if t30 then
     let t31 : Ptr ← alloc size_of_v8_Maybe_bool -- :906
     let t32 : Ptr ← v8.Local_Object.operatorMinusMore prototype
@@ -154,7 +153,7 @@ def node.InitializeContextRuntime (outside : Outside) (through : Through) (resul
   outside.v8.v8_Boolean_New t7 isolate is_code_generation_from_strings_allowed
   v8.Local_Value.Local_380_6 t6 t7
   outside.v8.v8_Context_SetEmbedderData t5 (cast Int32 node.kAllowCodeGenerationFromStrings) t6
-  let t8 : Ptr ← (pure (Ptr.to 15984 0)) -- :872
+  let t8 : Ptr ← (pure (Ptr.to 16215 0)) -- :872
   let t9 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t8
   let t10 : Bool ← std_char_char_traits_allocator.operatorIsIs (t9 +ₚ at_node_PerProcessOptions_disable_proto) (Ptr.to 214 0)
   if t10 then
@@ -164,9 +163,9 @@ def node.InitializeContextRuntime (outside : Outside) (through : Through) (resul
   let prototype : Ptr ← alloc size_of_v8_Local_Object -- :878
   v8.Local_Object.Local_371 prototype
   let object_string : Ptr ← alloc size_of_v8_Local_String -- :880
-  node.FIXED_ONE_BYTE_STRING_2 outside through object_string isolate (Ptr.to 541 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through object_string isolate (Ptr.to 845 0)
   let prototype_string : Ptr ← alloc size_of_v8_Local_String -- :882
-  node.FIXED_ONE_BYTE_STRING outside through prototype_string isolate (Ptr.to 542 0)
+  node.FIXED_ONE_BYTE_STRING outside through prototype_string isolate (Ptr.to 846 0)
   let object_v : Ptr ← alloc size_of_v8_Local_Value -- :885
   v8.Local_Value.Local_371 object_v
   let t11 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :886
@@ -218,9 +217,9 @@ def node.InitializeBaseContextForSnapshot (outside : Outside) (through : Through
   v8.Local_Context.Local_360 t2 context
   Context.Scope.Scope_423 outside context_scope t2
   let intl_string : Ptr ← alloc size_of_v8_Local_String -- :942
-  node.FIXED_ONE_BYTE_STRING_6 outside through intl_string isolate (Ptr.to 539 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through intl_string isolate (Ptr.to 843 0)
   let break_iter_string : Ptr ← alloc size_of_v8_Local_String -- :943
-  node.FIXED_ONE_BYTE_STRING_3 outside through break_iter_string isolate (Ptr.to 540 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through break_iter_string isolate (Ptr.to 844 0)
   let intl_v : Ptr ← alloc size_of_v8_Local_Value -- :946
   v8.Local_Value.Local_371 intl_v
   let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :947
@@ -368,67 +367,67 @@ def node.InitializePerIsolateSymbols.from_1011 (outside : Outside) (result : Ptr
   let t55 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.onpskexchange_symbol t55 isolate_data'
   v8.Local_Data.Local_380 t54 t55
-  v8.Template.Set_1059 outside t53 isolate (Ptr.to 502 0) t54 v8.None
+  v8.Template.Set_1059 outside t53 isolate (Ptr.to 806 0) t54 v8.None
   let t56 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t57 : Ptr ← alloc size_of_v8_Local_Data
   let t58 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.resource_symbol t58 isolate_data'
   v8.Local_Data.Local_380 t57 t58
-  v8.Template.Set_1059 outside t56 isolate (Ptr.to 503 0) t57 v8.None
+  v8.Template.Set_1059 outside t56 isolate (Ptr.to 807 0) t57 v8.None
   let t59 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t60 : Ptr ← alloc size_of_v8_Local_Data
   let t61 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.trigger_async_id_symbol t61 isolate_data'
   v8.Local_Data.Local_380 t60 t61
-  v8.Template.Set_1059 outside t59 isolate (Ptr.to 504 0) t60 v8.None
+  v8.Template.Set_1059 outside t59 isolate (Ptr.to 808 0) t60 v8.None
   let t62 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t63 : Ptr ← alloc size_of_v8_Local_Data
   let t64 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.builtin_source_text_module_hdo t64 isolate_data'
   v8.Local_Data.Local_380 t63 t64
-  v8.Template.Set_1059 outside t62 isolate (Ptr.to 505 0) t63 v8.None
+  v8.Template.Set_1059 outside t62 isolate (Ptr.to 809 0) t63 v8.None
   let t65 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t66 : Ptr ← alloc size_of_v8_Local_Data
   let t67 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.embedder_module_hdo t67 isolate_data'
   v8.Local_Data.Local_380 t66 t67
-  v8.Template.Set_1059 outside t65 isolate (Ptr.to 506 0) t66 v8.None
+  v8.Template.Set_1059 outside t65 isolate (Ptr.to 810 0) t66 v8.None
   let t68 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t69 : Ptr ← alloc size_of_v8_Local_Data
   let t70 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.source_text_module_default_hdo t70 isolate_data'
   v8.Local_Data.Local_380 t69 t70
-  v8.Template.Set_1059 outside t68 isolate (Ptr.to 507 0) t69 v8.None
+  v8.Template.Set_1059 outside t68 isolate (Ptr.to 811 0) t69 v8.None
   let t71 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t72 : Ptr ← alloc size_of_v8_Local_Data
   let t73 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_context_no_contextify t73 isolate_data'
   v8.Local_Data.Local_380 t72 t73
-  v8.Template.Set_1059 outside t71 isolate (Ptr.to 508 0) t72 v8.None
+  v8.Template.Set_1059 outside t71 isolate (Ptr.to 812 0) t72 v8.None
   let t74 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t75 : Ptr ← alloc size_of_v8_Local_Data
   let t76 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_dynamic_import_default_internal t76 isolate_data'
   v8.Local_Data.Local_380 t75 t76
-  v8.Template.Set_1059 outside t74 isolate (Ptr.to 509 0) t75 v8.None
+  v8.Template.Set_1059 outside t74 isolate (Ptr.to 813 0) t75 v8.None
   let t77 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t78 : Ptr ← alloc size_of_v8_Local_Data
   let t79 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_dynamic_import_main_context_default t79 isolate_data'
   v8.Local_Data.Local_380 t78 t79
-  v8.Template.Set_1059 outside t77 isolate (Ptr.to 510 0) t78 v8.None
+  v8.Template.Set_1059 outside t77 isolate (Ptr.to 814 0) t78 v8.None
   let t80 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t81 : Ptr ← alloc size_of_v8_Local_Data
   let t82 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_dynamic_import_missing_flag t82 isolate_data'
   v8.Local_Data.Local_380 t81 t82
-  v8.Template.Set_1059 outside t80 isolate (Ptr.to 511 0) t81 v8.None
+  v8.Template.Set_1059 outside t80 isolate (Ptr.to 815 0) t81 v8.None
   let t83 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t84 : Ptr ← alloc size_of_v8_Local_Data
   let t85 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.vm_dynamic_import_no_callback t85 isolate_data'
   v8.Local_Data.Local_380 t84 t85
-  v8.Template.Set_1059 outside t83 isolate (Ptr.to 512 0) t84 v8.None
+  v8.Template.Set_1059 outside t83 isolate (Ptr.to 816 0) t84 v8.None
   let from_1014 : Unit ← node.InitializePerIsolateSymbols.from_1014 outside result context isolate scope context_scope per_isolate_symbols -- :1014
   return from_1014
 
@@ -436,13 +435,13 @@ def node.InitializePerIsolateSymbols.from_1011 (outside : Outside) (result : Ptr
 def node.InitializePerIsolateSymbols (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (isolate_data : Ptr) : M Unit := do
   let mut isolate_data' : Ptr := isolate_data
   if (!(isolate_data' != Ptr.null)) then -- :1001
-    let t1 : Bool ← load Bool (Ptr.to 484 0)
+    let t1 : Bool ← load Bool (Ptr.to 788 0)
     if !t1 then
-      store ((Ptr.to 481 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 482 0)
-      store ((Ptr.to 481 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 483 0)
-      store ((Ptr.to 481 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 485 0)
-      store (Ptr.to 484 0) true
-    node.Assert outside through (Ptr.to 481 0)
+      store ((Ptr.to 785 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 786 0)
+      store ((Ptr.to 785 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 787 0)
+      store ((Ptr.to 785 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 789 0)
+      store (Ptr.to 788 0) true
+    node.Assert outside through (Ptr.to 785 0)
     stop (.check "line 1001")
   let t2 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :1002
   let mut isolate : Ptr := t2
@@ -462,97 +461,97 @@ def node.InitializePerIsolateSymbols (outside : Outside) (through : Through) (re
   let t7 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.fs_use_promises_symbol t7 isolate_data'
   v8.Local_Data.Local_380 t6 t7
-  v8.Template.Set_1059 outside t5 isolate (Ptr.to 486 0) t6 v8.None
+  v8.Template.Set_1059 outside t5 isolate (Ptr.to 790 0) t6 v8.None
   let t8 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t9 : Ptr ← alloc size_of_v8_Local_Data
   let t10 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.async_id_symbol t10 isolate_data'
   v8.Local_Data.Local_380 t9 t10
-  v8.Template.Set_1059 outside t8 isolate (Ptr.to 487 0) t9 v8.None
+  v8.Template.Set_1059 outside t8 isolate (Ptr.to 791 0) t9 v8.None
   let t11 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t12 : Ptr ← alloc size_of_v8_Local_Data
   let t13 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.ffi_sb_shared_buffer_symbol t13 isolate_data'
   v8.Local_Data.Local_380 t12 t13
-  v8.Template.Set_1059 outside t11 isolate (Ptr.to 488 0) t12 v8.None
+  v8.Template.Set_1059 outside t11 isolate (Ptr.to 792 0) t12 v8.None
   let t14 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t15 : Ptr ← alloc size_of_v8_Local_Data
   let t16 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.ffi_sb_invoke_slow_symbol t16 isolate_data'
   v8.Local_Data.Local_380 t15 t16
-  v8.Template.Set_1059 outside t14 isolate (Ptr.to 489 0) t15 v8.None
+  v8.Template.Set_1059 outside t14 isolate (Ptr.to 793 0) t15 v8.None
   let t17 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t18 : Ptr ← alloc size_of_v8_Local_Data
   let t19 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.ffi_sb_arguments_symbol t19 isolate_data'
   v8.Local_Data.Local_380 t18 t19
-  v8.Template.Set_1059 outside t17 isolate (Ptr.to 490 0) t18 v8.None
+  v8.Template.Set_1059 outside t17 isolate (Ptr.to 794 0) t18 v8.None
   let t20 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t21 : Ptr ← alloc size_of_v8_Local_Data
   let t22 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.ffi_sb_return_symbol t22 isolate_data'
   v8.Local_Data.Local_380 t21 t22
-  v8.Template.Set_1059 outside t20 isolate (Ptr.to 491 0) t21 v8.None
+  v8.Template.Set_1059 outside t20 isolate (Ptr.to 795 0) t21 v8.None
   let t23 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t24 : Ptr ← alloc size_of_v8_Local_Data
   let t25 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.constructor_key_symbol t25 isolate_data'
   v8.Local_Data.Local_380 t24 t25
-  v8.Template.Set_1059 outside t23 isolate (Ptr.to 492 0) t24 v8.None
+  v8.Template.Set_1059 outside t23 isolate (Ptr.to 796 0) t24 v8.None
   let t26 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t27 : Ptr ← alloc size_of_v8_Local_Data
   let t28 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.handle_onclose_symbol t28 isolate_data'
   v8.Local_Data.Local_380 t27 t28
-  v8.Template.Set_1059 outside t26 isolate (Ptr.to 493 0) t27 v8.None
+  v8.Template.Set_1059 outside t26 isolate (Ptr.to 797 0) t27 v8.None
   let t29 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t30 : Ptr ← alloc size_of_v8_Local_Data
   let t31 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.no_message_symbol t31 isolate_data'
   v8.Local_Data.Local_380 t30 t31
-  v8.Template.Set_1059 outside t29 isolate (Ptr.to 494 0) t30 v8.None
+  v8.Template.Set_1059 outside t29 isolate (Ptr.to 798 0) t30 v8.None
   let t32 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t33 : Ptr ← alloc size_of_v8_Local_Data
   let t34 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.messaging_deserialize_symbol t34 isolate_data'
   v8.Local_Data.Local_380 t33 t34
-  v8.Template.Set_1059 outside t32 isolate (Ptr.to 495 0) t33 v8.None
+  v8.Template.Set_1059 outside t32 isolate (Ptr.to 799 0) t33 v8.None
   let t35 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t36 : Ptr ← alloc size_of_v8_Local_Data
   let t37 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.imported_cjs_symbol t37 isolate_data'
   v8.Local_Data.Local_380 t36 t37
-  v8.Template.Set_1059 outside t35 isolate (Ptr.to 496 0) t36 v8.None
+  v8.Template.Set_1059 outside t35 isolate (Ptr.to 800 0) t36 v8.None
   let t38 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t39 : Ptr ← alloc size_of_v8_Local_Data
   let t40 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.messaging_transfer_symbol t40 isolate_data'
   v8.Local_Data.Local_380 t39 t40
-  v8.Template.Set_1059 outside t38 isolate (Ptr.to 497 0) t39 v8.None
+  v8.Template.Set_1059 outside t38 isolate (Ptr.to 801 0) t39 v8.None
   let t41 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t42 : Ptr ← alloc size_of_v8_Local_Data
   let t43 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.messaging_clone_symbol t43 isolate_data'
   v8.Local_Data.Local_380 t42 t43
-  v8.Template.Set_1059 outside t41 isolate (Ptr.to 498 0) t42 v8.None
+  v8.Template.Set_1059 outside t41 isolate (Ptr.to 802 0) t42 v8.None
   let t44 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t45 : Ptr ← alloc size_of_v8_Local_Data
   let t46 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.messaging_transfer_list_symbol t46 isolate_data'
   v8.Local_Data.Local_380 t45 t46
-  v8.Template.Set_1059 outside t44 isolate (Ptr.to 499 0) t45 v8.None
+  v8.Template.Set_1059 outside t44 isolate (Ptr.to 803 0) t45 v8.None
   let t47 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t48 : Ptr ← alloc size_of_v8_Local_Data
   let t49 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.oninit_symbol t49 isolate_data'
   v8.Local_Data.Local_380 t48 t49
-  v8.Template.Set_1059 outside t47 isolate (Ptr.to 500 0) t48 v8.None
+  v8.Template.Set_1059 outside t47 isolate (Ptr.to 804 0) t48 v8.None
   let t50 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let t51 : Ptr ← alloc size_of_v8_Local_Data
   let t52 : Ptr ← alloc size_of_v8_Local_Symbol
   node.IsolateData.owner_symbol t52 isolate_data'
   v8.Local_Data.Local_380 t51 t52
-  v8.Template.Set_1059 outside t50 isolate (Ptr.to 501 0) t51 v8.None
+  v8.Template.Set_1059 outside t50 isolate (Ptr.to 805 0) t51 v8.None
   let t53 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore per_isolate_symbols
   let from_1011 : Unit ← node.InitializePerIsolateSymbols.from_1011 outside result context isolate_data' isolate scope context_scope per_isolate_symbols t53 -- :1011
   return from_1011
@@ -563,37 +562,37 @@ def node.InitializePrivateSymbols.from_986 (outside : Outside) (result : Ptr) (c
   let t55 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.napi_type_tag t55 isolate_data'
   v8.Local_Data.Local_380_2 t54 t55
-  v8.Template.Set_1059 outside t53 isolate (Ptr.to 533 0) t54 v8.None
+  v8.Template.Set_1059 outside t53 isolate (Ptr.to 837 0) t54 v8.None
   let t56 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t57 : Ptr ← alloc size_of_v8_Local_Data
   let t58 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.napi_wrapper t58 isolate_data'
   v8.Local_Data.Local_380_2 t57 t58
-  v8.Template.Set_1059 outside t56 isolate (Ptr.to 534 0) t57 v8.None
+  v8.Template.Set_1059 outside t56 isolate (Ptr.to 838 0) t57 v8.None
   let t59 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t60 : Ptr ← alloc size_of_v8_Local_Data
   let t61 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.untransferable_object_private_symbol t61 isolate_data'
   v8.Local_Data.Local_380_2 t60 t61
-  v8.Template.Set_1059 outside t59 isolate (Ptr.to 535 0) t60 v8.None
+  v8.Template.Set_1059 outside t59 isolate (Ptr.to 839 0) t60 v8.None
   let t62 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t63 : Ptr ← alloc size_of_v8_Local_Data
   let t64 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.exit_info_private_symbol t64 isolate_data'
   v8.Local_Data.Local_380_2 t63 t64
-  v8.Template.Set_1059 outside t62 isolate (Ptr.to 536 0) t63 v8.None
+  v8.Template.Set_1059 outside t62 isolate (Ptr.to 840 0) t63 v8.None
   let t65 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t66 : Ptr ← alloc size_of_v8_Local_Data
   let t67 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.promise_trace_id t67 isolate_data'
   v8.Local_Data.Local_380_2 t66 t67
-  v8.Template.Set_1059 outside t65 isolate (Ptr.to 537 0) t66 v8.None
+  v8.Template.Set_1059 outside t65 isolate (Ptr.to 841 0) t66 v8.None
   let t68 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t69 : Ptr ← alloc size_of_v8_Local_Data
   let t70 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.source_map_data_private_symbol t70 isolate_data'
   v8.Local_Data.Local_380_2 t69 t70
-  v8.Template.Set_1059 outside t68 isolate (Ptr.to 538 0) t69 v8.None
+  v8.Template.Set_1059 outside t68 isolate (Ptr.to 842 0) t69 v8.None
   let private_symbols_object : Ptr ← alloc size_of_v8_Local_Object -- :989
   v8.Local_Object.Local_371 private_symbols_object
   let t71 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :990
@@ -635,13 +634,13 @@ def node.InitializePrivateSymbols.from_986 (outside : Outside) (result : Ptr) (c
 def node.InitializePrivateSymbols (outside : Outside) (through : Through) (result : Ptr) (context : Ptr) (isolate_data : Ptr) : M Unit := do
   let mut isolate_data' : Ptr := isolate_data
   if (!(isolate_data' != Ptr.null)) then -- :977
-    let t1 : Bool ← load Bool (Ptr.to 515 0)
+    let t1 : Bool ← load Bool (Ptr.to 819 0)
     if !t1 then
-      store ((Ptr.to 513 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 514 0)
-      store ((Ptr.to 513 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 483 0)
-      store ((Ptr.to 513 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 516 0)
-      store (Ptr.to 515 0) true
-    node.Assert outside through (Ptr.to 513 0)
+      store ((Ptr.to 817 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 818 0)
+      store ((Ptr.to 817 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 787 0)
+      store ((Ptr.to 817 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 820 0)
+      store (Ptr.to 819 0) true
+    node.Assert outside through (Ptr.to 817 0)
     stop (.check "line 977")
   let t2 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :978
   let mut isolate : Ptr := t2
@@ -661,97 +660,97 @@ def node.InitializePrivateSymbols (outside : Outside) (through : Through) (resul
   let t7 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.arrow_message_private_symbol t7 isolate_data'
   v8.Local_Data.Local_380_2 t6 t7
-  v8.Template.Set_1059 outside t5 isolate (Ptr.to 517 0) t6 v8.None
+  v8.Template.Set_1059 outside t5 isolate (Ptr.to 821 0) t6 v8.None
   let t8 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t9 : Ptr ← alloc size_of_v8_Local_Data
   let t10 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.contextify_context_private_symbol t10 isolate_data'
   v8.Local_Data.Local_380_2 t9 t10
-  v8.Template.Set_1059 outside t8 isolate (Ptr.to 518 0) t9 v8.None
+  v8.Template.Set_1059 outside t8 isolate (Ptr.to 822 0) t9 v8.None
   let t11 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t12 : Ptr ← alloc size_of_v8_Local_Data
   let t13 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.decorated_private_symbol t13 isolate_data'
   v8.Local_Data.Local_380_2 t12 t13
-  v8.Template.Set_1059 outside t11 isolate (Ptr.to 519 0) t12 v8.None
+  v8.Template.Set_1059 outside t11 isolate (Ptr.to 823 0) t12 v8.None
   let t14 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t15 : Ptr ← alloc size_of_v8_Local_Data
   let t16 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.empty_context_frame_sentinel_symbol t16 isolate_data'
   v8.Local_Data.Local_380_2 t15 t16
-  v8.Template.Set_1059 outside t14 isolate (Ptr.to 520 0) t15 v8.None
+  v8.Template.Set_1059 outside t14 isolate (Ptr.to 824 0) t15 v8.None
   let t17 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t18 : Ptr ← alloc size_of_v8_Local_Data
   let t19 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.ffi_pointer_address_private_symbol t19 isolate_data'
   v8.Local_Data.Local_380_2 t18 t19
-  v8.Template.Set_1059 outside t17 isolate (Ptr.to 521 0) t18 v8.None
+  v8.Template.Set_1059 outside t17 isolate (Ptr.to 825 0) t18 v8.None
   let t20 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t21 : Ptr ← alloc size_of_v8_Local_Data
   let t22 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.transfer_mode_private_symbol t22 isolate_data'
   v8.Local_Data.Local_380_2 t21 t22
-  v8.Template.Set_1059 outside t20 isolate (Ptr.to 522 0) t21 v8.None
+  v8.Template.Set_1059 outside t20 isolate (Ptr.to 826 0) t21 v8.None
   let t23 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t24 : Ptr ← alloc size_of_v8_Local_Data
   let t25 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.host_defined_option_symbol t25 isolate_data'
   v8.Local_Data.Local_380_2 t24 t25
-  v8.Template.Set_1059 outside t23 isolate (Ptr.to 523 0) t24 v8.None
+  v8.Template.Set_1059 outside t23 isolate (Ptr.to 827 0) t24 v8.None
   let t26 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t27 : Ptr ← alloc size_of_v8_Local_Data
   let t28 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.js_transferable_wrapper_private_symbol t28 isolate_data'
   v8.Local_Data.Local_380_2 t27 t28
-  v8.Template.Set_1059 outside t26 isolate (Ptr.to 524 0) t27 v8.None
+  v8.Template.Set_1059 outside t26 isolate (Ptr.to 828 0) t27 v8.None
   let t29 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t30 : Ptr ← alloc size_of_v8_Local_Data
   let t31 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.entry_point_module_private_symbol t31 isolate_data'
   v8.Local_Data.Local_380_2 t30 t31
-  v8.Template.Set_1059 outside t29 isolate (Ptr.to 525 0) t30 v8.None
+  v8.Template.Set_1059 outside t29 isolate (Ptr.to 829 0) t30 v8.None
   let t32 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t33 : Ptr ← alloc size_of_v8_Local_Data
   let t34 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.entry_point_promise_private_symbol t34 isolate_data'
   v8.Local_Data.Local_380_2 t33 t34
-  v8.Template.Set_1059 outside t32 isolate (Ptr.to 526 0) t33 v8.None
+  v8.Template.Set_1059 outside t32 isolate (Ptr.to 830 0) t33 v8.None
   let t35 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t36 : Ptr ← alloc size_of_v8_Local_Data
   let t37 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.module_source_private_symbol t37 isolate_data'
   v8.Local_Data.Local_380_2 t36 t37
-  v8.Template.Set_1059 outside t35 isolate (Ptr.to 527 0) t36 v8.None
+  v8.Template.Set_1059 outside t35 isolate (Ptr.to 831 0) t36 v8.None
   let t38 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t39 : Ptr ← alloc size_of_v8_Local_Data
   let t40 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.module_export_names_private_symbol t40 isolate_data'
   v8.Local_Data.Local_380_2 t39 t40
-  v8.Template.Set_1059 outside t38 isolate (Ptr.to 528 0) t39 v8.None
+  v8.Template.Set_1059 outside t38 isolate (Ptr.to 832 0) t39 v8.None
   let t41 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t42 : Ptr ← alloc size_of_v8_Local_Data
   let t43 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.module_circular_visited_private_symbol t43 isolate_data'
   v8.Local_Data.Local_380_2 t42 t43
-  v8.Template.Set_1059 outside t41 isolate (Ptr.to 529 0) t42 v8.None
+  v8.Template.Set_1059 outside t41 isolate (Ptr.to 833 0) t42 v8.None
   let t44 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t45 : Ptr ← alloc size_of_v8_Local_Data
   let t46 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.module_export_private_symbol t46 isolate_data'
   v8.Local_Data.Local_380_2 t45 t46
-  v8.Template.Set_1059 outside t44 isolate (Ptr.to 530 0) t45 v8.None
+  v8.Template.Set_1059 outside t44 isolate (Ptr.to 834 0) t45 v8.None
   let t47 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t48 : Ptr ← alloc size_of_v8_Local_Data
   let t49 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.module_first_parent_private_symbol t49 isolate_data'
   v8.Local_Data.Local_380_2 t48 t49
-  v8.Template.Set_1059 outside t47 isolate (Ptr.to 531 0) t48 v8.None
+  v8.Template.Set_1059 outside t47 isolate (Ptr.to 835 0) t48 v8.None
   let t50 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let t51 : Ptr ← alloc size_of_v8_Local_Data
   let t52 : Ptr ← alloc size_of_v8_Local_Private
   node.IsolateData.module_last_parent_private_symbol t52 isolate_data'
   v8.Local_Data.Local_380_2 t51 t52
-  v8.Template.Set_1059 outside t50 isolate (Ptr.to 532 0) t51 v8.None
+  v8.Template.Set_1059 outside t50 isolate (Ptr.to 836 0) t51 v8.None
   let t53 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore private_symbols
   let from_986 : Unit ← node.InitializePrivateSymbols.from_986 outside result context isolate_data' isolate scope context_scope private_symbols t53 -- :986
   return from_986
@@ -802,42 +801,14 @@ def node.StartExecutionCallbackInfoWithModule.StartExecutionCallbackInfoWithModu
 /-- `node::InspectorParentHandleImpl::InspectorParentHandleImpl`, src/api/environment.cc:432 -/
 def node.InspectorParentHandleImpl.InspectorParentHandleImpl_432 (outside : Outside) (this : Ptr) (impl' : Ptr) : M Unit := do
   node.InspectorParentHandle.InspectorParentHandle_691 this
-  store this (Ptr.code 2427)
+  store this (Ptr.code 2465)
   std.unique_ptr.unique_ptr_221_7 outside (this +ₚ at_node_InspectorParentHandleImpl_impl) impl'
 
 /-- `node::InspectorParentHandleImpl::~InspectorParentHandleImpl`, src/api/environment.cc:429 -/
 def node.InspectorParentHandleImpl.end_InspectorParentHandleImpl (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2427)
+  store this (Ptr.code 2465)
   std.unique_ptr.end_unique_ptr_37 outside (this +ₚ at_node_InspectorParentHandleImpl_impl) -- :429
   node.InspectorParentHandle.end_InspectorParentHandle this
-
-/-- `node::SetIsolateCreateParamsForNode`, src/api/environment.cc:210 -/
-def node.SetIsolateCreateParamsForNode (outside : Outside) (params : Ptr) : M Unit := do
-  let mut params' : Ptr := params
-  let constrained_memory : Ptr ← alloc 8 -- :211
-  let t1 : UInt64 ← outside.uv.uv_get_constrained_memory
-  store constrained_memory t1
-  let t2 : UInt64 ← load UInt64 constrained_memory -- :212
-  let mut t3 : UInt64 := (default : UInt64)
-  if (decide (t2 > (cast UInt64 (0 : Int32)))) then
-    let t4 : Ptr ← alloc 8
-    let t5 : UInt64 ← outside.uv.uv_get_total_memory
-    store t4 t5
-    let t6 : Ptr ← std.min t4 constrained_memory
-    let t7 : UInt64 ← load UInt64 t6
-    t3 := t7
-  else
-    let t8 : UInt64 ← outside.uv.uv_get_total_memory
-    t3 := t8
-  let t9 : UInt64 := t3
-  let mut total_memory : UInt64 := t9
-  let mut t11 : Bool := (decide (total_memory > (cast UInt64 (0 : Int32)))) -- :215
-  if t11 then
-    let t10 : UInt64 ← v8.ResourceConstraints.max_old_generation_size_in_bytes (params' +ₚ at_Isolate_CreateParams_constraints)
-    t11 := (t10 == (cast UInt64 (0 : Int32)))
-  let t12 : Bool := t11
-  if t12 then
-    outside.v8.v8_ResourceConstraints_ConfigureDefaults (params' +ₚ at_Isolate_CreateParams_constraints) total_memory (cast UInt64 (0 : Int32)) -- :220
 
 /-- `node::SetIsolateMiscHandlers`, src/api/environment.cc:256 -/
 def node.SetIsolateMiscHandlers (outside : Outside) (isolate : Ptr) (s : Ptr) : M Unit := do
@@ -850,11 +821,11 @@ def node.SetIsolateMiscHandlers (outside : Outside) (isolate : Ptr) (s : Ptr) : 
     let t4 : Ptr ← load Ptr (s +ₚ at_node_IsolateSettings_allow_wasm_code_generation_callback)
     t3 := t4
   else
-    t3 := (Ptr.code 68)
+    t3 := (Ptr.code 107)
   let t5 : Ptr := t3
   let mut allow_wasm_codegen_cb : Ptr := t5
   outside.v8.v8_Isolate_SetAllowWasmCodeGenerationCallback isolate' allow_wasm_codegen_cb -- :261
-  let mut modify_code_generation_from_strings_callback : Ptr := (Ptr.code 69) -- :263
+  let mut modify_code_generation_from_strings_callback : Ptr := (Ptr.code 108) -- :263
   let t6 : Ptr ← load Ptr (s +ₚ at_node_IsolateSettings_modify_code_generation_from_strings_callback) -- :265
   if (t6 != Ptr.null) then
     let t7 : Ptr ← load Ptr (s +ₚ at_node_IsolateSettings_modify_code_generation_from_strings_callback) -- :266
@@ -863,16 +834,16 @@ def node.SetIsolateMiscHandlers (outside : Outside) (isolate : Ptr) (s : Ptr) : 
   outside.v8.v8_Isolate_SetModifyCodeGenerationFromStringsCallback isolate' modify_code_generation_from_strings_callback -- :269
   let t9 : UInt64 ← load UInt64 (s +ₚ at_node_IsolateSettings_flags) -- :272
   if ((t9 &&& (cast UInt64 node.SHOULD_NOT_SET_WASM_STREAMING_CALLBACK)) == (cast UInt64 (0 : Int32))) then
-    outside.v8.v8_Isolate_SetWasmStreamingCallback isolate' (Ptr.code 70) -- :273
+    outside.v8.v8_Isolate_SetWasmStreamingCallback isolate' (Ptr.code 109) -- :273
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :276
-  let t10 : Ptr ← (pure (Ptr.to 15983 0))
+  let t10 : Ptr ← (pure (Ptr.to 16214 0))
   MutexBase.ScopedLock.ScopedLock_297 outside lock t10
-  let t11 : Ptr ← (pure (Ptr.to 15984 0)) -- :277
+  let t11 : Ptr ← (pure (Ptr.to 16215 0)) -- :277
   let t12 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t11
   let t13 : Ptr ← node.PerProcessOptions.get_per_isolate_options t12
   let t14 : Bool ← loadBits Bool 3 1 (t13 +ₚ at_node_PerIsolateOptions_experimental_shadow_realm)
   if t14 then
-    outside.v8.v8_Isolate_SetHostCreateShadowRealmContextCallback isolate' (Ptr.code 71) -- :279
+    outside.v8.v8_Isolate_SetHostCreateShadowRealmContextCallback isolate' (Ptr.code 110) -- :279
   let t15 : UInt64 ← load UInt64 (s +ₚ at_node_IsolateSettings_flags) -- :283
   if ((t15 &&& (cast UInt64 node.SHOULD_NOT_SET_PROMISE_REJECTION_CALLBACK)) == (cast UInt64 (0 : Int32))) then
     let t16 : Ptr ← load Ptr (s +ₚ at_node_IsolateSettings_promise_reject_callback) -- :284
@@ -881,7 +852,7 @@ def node.SetIsolateMiscHandlers (outside : Outside) (isolate : Ptr) (s : Ptr) : 
       let t18 : Ptr ← load Ptr (s +ₚ at_node_IsolateSettings_promise_reject_callback)
       t17 := t18
     else
-      t17 := (Ptr.code 72)
+      t17 := (Ptr.code 111)
     let t19 : Ptr := t17
     let mut promise_reject_cb : Ptr := t19
     outside.v8.v8_Isolate_SetPromiseRejectCallback isolate' promise_reject_cb -- :286
@@ -903,25 +874,40 @@ def node.SetIsolateUpForNode (outside : Outside) (isolate : Ptr) (settings : Ptr
 def node.UseFirstSnapshot (outside : Outside) (params : Ptr) : M Unit := do
   let mut params' : Ptr := params
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :327
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 467 0)
-  let t1 : Bool ← load Bool (Ptr.to 468 0) -- :328
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 771 0)
+  let t1 : Bool ← load Bool (Ptr.to 772 0) -- :328
   if (!t1) then
     let t2 : Bool := true -- :329
-    store (Ptr.to 468 0) t2
+    store (Ptr.to 772 0) t2
     let t3 : Ptr ← load Ptr (params' +ₚ at_Isolate_CreateParams_snapshot_blob) -- :330
     if (t3 != Ptr.null) then
       let t4 : Ptr ← load Ptr (params' +ₚ at_Isolate_CreateParams_snapshot_blob) -- :331
-      let t5 : Ptr ← v8.StartupData.operatorIs_21 (Ptr.to 469 0) t4
+      let t5 : Ptr ← v8.StartupData.operatorIs_21 (Ptr.to 773 0) t4
     let t6 : Ptr ← load Ptr (params' +ₚ at_Isolate_CreateParams_external_references) -- :333
     let t7 : Ptr := t6
-    store (Ptr.to 470 0) t7
-  let t8 : Ptr ← load Ptr ((Ptr.to 469 0) +ₚ at_v8_StartupData_data) -- :335
-  let t10 : Ptr := (if (t8 != Ptr.null) then (Ptr.to 469 0) else Ptr.null)
+    store (Ptr.to 774 0) t7
+  let t8 : Ptr ← load Ptr ((Ptr.to 773 0) +ₚ at_v8_StartupData_data) -- :335
+  let t10 : Ptr := (if (t8 != Ptr.null) then (Ptr.to 773 0) else Ptr.null)
   store (params' +ₚ at_Isolate_CreateParams_snapshot_blob) t10
   let t11 : Ptr ← node.first_external_references -- :337
   let t12 : Ptr := t11
   store (params' +ₚ at_Isolate_CreateParams_external_references) t12
   MutexBase.ScopedLock.end_ScopedLock outside lock
+
+/-- `node::IsFirstSnapshotBlob`, src/api/environment.cc:340 -/
+def node.IsFirstSnapshotBlob (outside : Outside) (data' : Ptr) : M Bool := do
+  let mut data'2 : Ptr := data'
+  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :341
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 771 0)
+  let t1 : Bool ← load Bool (Ptr.to 772 0) -- :342
+  let mut t3 : Bool := t1
+  if t3 then
+    let t2 : Ptr ← load Ptr ((Ptr.to 773 0) +ₚ at_v8_StartupData_data)
+    t3 := (data'2 == t2)
+  let t4 : Bool := t3
+  let t5 : Bool := t4
+  MutexBase.ScopedLock.end_ScopedLock outside lock
+  return t5
 
 /-- `node::DebuggingArrayBufferAllocator::RegisterPointerInternal`, src/api/environment.cc:188 -/
 def node.DebuggingArrayBufferAllocator.RegisterPointerInternal (outside : Outside) (through : Through) (this : Ptr) (data' : Ptr) (size' : UInt64) : M Unit := do
@@ -933,13 +919,13 @@ def node.DebuggingArrayBufferAllocator.RegisterPointerInternal (outside : Outsid
     return ()
   let t2 : UInt64 ← std.unordered_map.count_1406 (this +ₚ at_node_DebuggingArrayBufferAllocator_allocations) at_data -- :191
   if (!(t2 == (cast UInt64 (0 : Int32)))) then
-    let t3 : Bool ← load Bool (Ptr.to 581 0)
+    let t3 : Bool ← load Bool (Ptr.to 885 0)
     if !t3 then
-      store ((Ptr.to 578 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 579 0)
-      store ((Ptr.to 578 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 580 0)
-      store ((Ptr.to 578 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 582 0)
-      store (Ptr.to 581 0) true
-    node.Assert outside through (Ptr.to 578 0)
+      store ((Ptr.to 882 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 883 0)
+      store ((Ptr.to 882 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 884 0)
+      store ((Ptr.to 882 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 886 0)
+      store (Ptr.to 885 0) true
+    node.Assert outside through (Ptr.to 882 0)
     stop (.check "line 191")
   let t4 : Ptr ← std.unordered_map.operatorAt_1741 (this +ₚ at_node_DebuggingArrayBufferAllocator_allocations) at_data -- :192
   let t5 : UInt64 := size'2
@@ -959,25 +945,25 @@ def node.DebuggingArrayBufferAllocator.UnregisterPointerInternal (outside : Outs
   std.unordered_map.end__1224 t2 (this +ₚ at_node_DebuggingArrayBufferAllocator_allocations)
   let t3 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t2
   if (!(!t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 586 0)
+    let t4 : Bool ← load Bool (Ptr.to 890 0)
     if !t4 then
-      store ((Ptr.to 583 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 584 0)
-      store ((Ptr.to 583 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 585 0)
-      store ((Ptr.to 583 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 587 0)
-      store (Ptr.to 586 0) true
-    node.Assert outside through (Ptr.to 583 0)
+      store ((Ptr.to 887 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 888 0)
+      store ((Ptr.to 887 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 889 0)
+      store ((Ptr.to 887 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 891 0)
+      store (Ptr.to 890 0) true
+    node.Assert outside through (Ptr.to 887 0)
     stop (.check "line 179")
   if (decide (size'2 > (cast UInt64 (0 : Int32)))) then -- :180
     let t5 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :183
     let t6 : UInt64 ← load UInt64 (t5 +ₚ at_std_pair_second)
     if (!(t6 == size'2)) then
-      let t7 : Bool ← load Bool (Ptr.to 591 0)
+      let t7 : Bool ← load Bool (Ptr.to 895 0)
       if !t7 then
-        store ((Ptr.to 588 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 589 0)
-        store ((Ptr.to 588 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 590 0)
-        store ((Ptr.to 588 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 587 0)
-        store (Ptr.to 591 0) true
-      node.Assert outside through (Ptr.to 588 0)
+        store ((Ptr.to 892 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 893 0)
+        store ((Ptr.to 892 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 894 0)
+        store ((Ptr.to 892 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 891 0)
+        store (Ptr.to 895 0) true
+      node.Assert outside through (Ptr.to 892 0)
       stop (.check "line 183")
   let t8 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_2 -- :185
   let t9 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_2
@@ -1073,16 +1059,16 @@ def node.DebuggingArrayBufferAllocator.Allocate (outside : Outside) (through : T
 
 /-- `node::DebuggingArrayBufferAllocator::~DebuggingArrayBufferAllocator`, src/api/environment.cc:139 -/
 def node.DebuggingArrayBufferAllocator.end_DebuggingArrayBufferAllocator (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2428)
+  store this (Ptr.code 2466)
   let t1 : Bool ← std.unordered_map.empty (this +ₚ at_node_DebuggingArrayBufferAllocator_allocations) -- :140
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 595 0)
+    let t2 : Bool ← load Bool (Ptr.to 899 0)
     if !t2 then
-      store ((Ptr.to 592 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 593 0)
-      store ((Ptr.to 592 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 594 0)
-      store ((Ptr.to 592 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 596 0)
-      store (Ptr.to 595 0) true
-    node.Assert outside through (Ptr.to 592 0)
+      store ((Ptr.to 896 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 897 0)
+      store ((Ptr.to 896 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 898 0)
+      store ((Ptr.to 896 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 900 0)
+      store (Ptr.to 899 0) true
+    node.Assert outside through (Ptr.to 896 0)
     stop (.check "line 140")
   std.unordered_map.end_unordered_map_2 (this +ₚ at_node_DebuggingArrayBufferAllocator_allocations)
   node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_node_DebuggingArrayBufferAllocator_mutex)

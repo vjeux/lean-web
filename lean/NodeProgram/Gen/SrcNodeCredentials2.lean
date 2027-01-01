@@ -11,6 +11,7 @@ import NodeProgram.Gen.SrcNodeCredentials
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcNodeExternalReferenceHeader
 import NodeProgram.Gen.SrcUtil2
+import NodeProgram.Gen.DepsUvSrcVersion
 import NodeProgram.Gen.SrcEnvInlHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -25,19 +26,19 @@ open Node.Cpp
 /-- `node::credentials::RegisterExternalReferences`, src/node_credentials.cc:477 -/
 def node.credentials.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 909) -- :478
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 910) -- :479
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 911) -- :482
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 912) -- :483
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 913) -- :484
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 914) -- :485
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 915) -- :486
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 916) -- :488
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 917) -- :489
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 918) -- :490
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 919) -- :491
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 920) -- :492
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 921) -- :493
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 948) -- :478
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 949) -- :479
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 950) -- :482
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 951) -- :483
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 952) -- :484
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 953) -- :485
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 954) -- :486
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 955) -- :488
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 956) -- :489
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 957) -- :490
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 958) -- :491
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 959) -- :492
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 960) -- :493
 
 /-- `_register_external_reference_credentials`, src/node_credentials.cc:530 -/
 def register_external_reference_credentials (registry : Ptr) : M Unit := do
@@ -51,43 +52,43 @@ def node.credentials.Initialize.part_516 (outside : Outside) (target : Ptr) (con
   let t34 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t34 target
   let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 11827 0)
-  node.SetMethod_2 outside t33 t34 t35 (Ptr.code 916)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 12061 0)
+  node.SetMethod_2 outside t33 t34 t35 (Ptr.code 955)
   let t36 : Ptr ← alloc size_of_v8_Local_Context -- :517
   v8.Local_Context.Local_360 t36 context
   let t37 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t37 target
   let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 11828 0)
-  node.SetMethod_2 outside t36 t37 t38 (Ptr.code 917)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 12062 0)
+  node.SetMethod_2 outside t36 t37 t38 (Ptr.code 956)
   let t39 : Ptr ← alloc size_of_v8_Local_Context -- :518
   v8.Local_Context.Local_360 t39 context
   let t40 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t40 target
   let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 11829 0)
-  node.SetMethod_2 outside t39 t40 t41 (Ptr.code 918)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 12063 0)
+  node.SetMethod_2 outside t39 t40 t41 (Ptr.code 957)
   let t42 : Ptr ← alloc size_of_v8_Local_Context -- :519
   v8.Local_Context.Local_360 t42 context
   let t43 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t43 target
   let t44 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t44 (Ptr.to 11830 0)
-  node.SetMethod_2 outside t42 t43 t44 (Ptr.code 919)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t44 (Ptr.to 12064 0)
+  node.SetMethod_2 outside t42 t43 t44 (Ptr.code 958)
   let t45 : Ptr ← alloc size_of_v8_Local_Context -- :520
   v8.Local_Context.Local_360 t45 context
   let t46 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t46 target
   let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 11831 0)
-  node.SetMethod_2 outside t45 t46 t47 (Ptr.code 920)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 12065 0)
+  node.SetMethod_2 outside t45 t46 t47 (Ptr.code 959)
   let t48 : Ptr ← alloc size_of_v8_Local_Context -- :521
   v8.Local_Context.Local_360 t48 context
   let t49 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t49 target
   let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 11832 0)
-  node.SetMethod_2 outside t48 t49 t50 (Ptr.code 921)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 12066 0)
+  node.SetMethod_2 outside t48 t49 t50 (Ptr.code 960)
   return ()
 
 /-- `node::credentials::Initialize`, src/node_credentials.cc:497 :513 -/
@@ -97,8 +98,8 @@ def node.credentials.Initialize.from_513 (outside : Outside) (target : Ptr) (con
   let t30 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t30 target
   let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 11826 0)
-  node.SetMethodNoSideEffect_2 outside t29 t30 t31 (Ptr.code 915)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 12060 0)
+  node.SetMethodNoSideEffect_2 outside t29 t30 t31 (Ptr.code 954)
   let t32 : Bool ← node.Environment.owns_process_state env -- :515
   if t32 then
     node.credentials.Initialize.part_516 outside target context -- :516
@@ -112,15 +113,15 @@ def node.credentials.Initialize (outside : Outside) (through : Through) (target 
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 11819 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 909)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 12053 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 948)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :502
   v8.Local_Context.Local_360 t4 context
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 11820 0)
-  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 910)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 12054 0)
+  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 949)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :505
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← node.Environment.GetCurrent_195 outside t7
@@ -133,7 +134,7 @@ def node.credentials.Initialize (outside : Outside) (through : Through) (target 
   v8.Local_Context.Local_360 t12 context
   let t13 : Ptr ← alloc size_of_v8_Local_Name
   let t14 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_27 outside through t14 isolate (Ptr.to 11821 0)
+  node.FIXED_ONE_BYTE_STRING_27 outside through t14 isolate (Ptr.to 12055 0)
   v8.Local_Name.Local_380 t13 t14
   let t15 : Ptr ← alloc size_of_v8_Local_Value
   let t16 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -146,29 +147,29 @@ def node.credentials.Initialize (outside : Outside) (through : Through) (target 
   let t18 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t18 target
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 11822 0)
-  node.SetMethodNoSideEffect_2 outside t17 t18 t19 (Ptr.code 911)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 12056 0)
+  node.SetMethodNoSideEffect_2 outside t17 t18 t19 (Ptr.code 950)
   let t20 : Ptr ← alloc size_of_v8_Local_Context -- :510
   v8.Local_Context.Local_360 t20 context
   let t21 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t21 target
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 11823 0)
-  node.SetMethodNoSideEffect_2 outside t20 t21 t22 (Ptr.code 912)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 12057 0)
+  node.SetMethodNoSideEffect_2 outside t20 t21 t22 (Ptr.code 951)
   let t23 : Ptr ← alloc size_of_v8_Local_Context -- :511
   v8.Local_Context.Local_360 t23 context
   let t24 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t24 target
   let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 11824 0)
-  node.SetMethodNoSideEffect_2 outside t23 t24 t25 (Ptr.code 913)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 12058 0)
+  node.SetMethodNoSideEffect_2 outside t23 t24 t25 (Ptr.code 952)
   let t26 : Ptr ← alloc size_of_v8_Local_Context -- :512
   v8.Local_Context.Local_360 t26 context
   let t27 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t27 target
   let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 11825 0)
-  node.SetMethodNoSideEffect_2 outside t26 t27 t28 (Ptr.code 914)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 12059 0)
+  node.SetMethodNoSideEffect_2 outside t26 t27 t28 (Ptr.code 953)
   let from_513 : Unit ← node.credentials.Initialize.from_513 outside target context env -- :513
   return from_513
 
@@ -193,6 +194,12 @@ def node.credentials.gid_by_name (outside : Outside) (through : Through) (isolat
     let t9 : UInt32 := t8
     node.Utf8Value.end_Utf8Value name
     return t9
+
+/-- `node::credentials::UvMightBeUsingIoUring`, src/node_credentials.cc:240 -/
+def node.credentials.UvMightBeUsingIoUring : M Bool := do
+  let t1 : UInt32 ← uv_version -- :245
+  let mut version : UInt32 := t1
+  return ((decide (version ≥ (77056 : UInt32))) && (decide (version < (78080 : UInt32)))) -- :246
 
 /-- `node::credentials::SetGroups`, src/node_credentials.cc:395 :407 -/
 def node.credentials.SetGroups.loop_407 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (groups_list : Ptr) (size' : UInt64) (groups : Ptr) (i₀ : UInt64) : M (Option Unit × UInt64) := do
@@ -262,13 +269,13 @@ def node.credentials.GetEGid (outside : Outside) (through : Through) (args : Ptr
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :284
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 11898 0)
+    let t3 : Bool ← load Bool (Ptr.to 12132 0)
     if !t3 then
-      store ((Ptr.to 11896 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11897 0)
-      store ((Ptr.to 11896 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1851 0)
-      store ((Ptr.to 11896 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11899 0)
-      store (Ptr.to 11898 0) true
-    node.Assert outside through (Ptr.to 11896 0)
+      store ((Ptr.to 12130 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12131 0)
+      store ((Ptr.to 12130 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
+      store ((Ptr.to 12130 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12133 0)
+      store (Ptr.to 12132 0) true
+    node.Assert outside through (Ptr.to 12130 0)
     stop (.check "line 284")
   let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :286
   v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
@@ -281,13 +288,13 @@ def node.credentials.GetEUid (outside : Outside) (through : Through) (args : Ptr
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :277
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 11902 0)
+    let t3 : Bool ← load Bool (Ptr.to 12136 0)
     if !t3 then
-      store ((Ptr.to 11900 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11901 0)
-      store ((Ptr.to 11900 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1851 0)
-      store ((Ptr.to 11900 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11903 0)
-      store (Ptr.to 11902 0) true
-    node.Assert outside through (Ptr.to 11900 0)
+      store ((Ptr.to 12134 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12135 0)
+      store ((Ptr.to 12134 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
+      store ((Ptr.to 12134 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12137 0)
+      store (Ptr.to 12136 0) true
+    node.Assert outside through (Ptr.to 12134 0)
     stop (.check "line 277")
   let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :279
   v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
@@ -300,13 +307,13 @@ def node.credentials.GetGid (outside : Outside) (through : Through) (args : Ptr)
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :270
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 11906 0)
+    let t3 : Bool ← load Bool (Ptr.to 12140 0)
     if !t3 then
-      store ((Ptr.to 11904 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11905 0)
-      store ((Ptr.to 11904 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1851 0)
-      store ((Ptr.to 11904 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11907 0)
-      store (Ptr.to 11906 0) true
-    node.Assert outside through (Ptr.to 11904 0)
+      store ((Ptr.to 12138 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12139 0)
+      store ((Ptr.to 12138 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
+      store ((Ptr.to 12138 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12141 0)
+      store (Ptr.to 12140 0) true
+    node.Assert outside through (Ptr.to 12138 0)
     stop (.check "line 270")
   let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :272
   v8.FunctionCallbackInfo_Value.GetReturnValue t4 args
@@ -319,13 +326,13 @@ def node.credentials.GetUid (outside : Outside) (through : Through) (args : Ptr)
   let mut env : Ptr := t1
   let t2 : Bool ← node.Environment.has_run_bootstrapping_code env -- :263
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 11910 0)
+    let t3 : Bool ← load Bool (Ptr.to 12144 0)
     if !t3 then
-      store ((Ptr.to 11908 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11909 0)
-      store ((Ptr.to 11908 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1851 0)
-      store ((Ptr.to 11908 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11911 0)
-      store (Ptr.to 11910 0) true
-    node.Assert outside through (Ptr.to 11908 0)
+      store ((Ptr.to 12142 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12143 0)
+      store ((Ptr.to 12142 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
+      store ((Ptr.to 12142 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12145 0)
+      store (Ptr.to 12144 0) true
+    node.Assert outside through (Ptr.to 12142 0)
     stop (.check "line 263")
   let t4 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :265
   v8.FunctionCallbackInfo_Value.GetReturnValue t4 args

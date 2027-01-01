@@ -41,7 +41,7 @@ def crypto.SPKAC.ExportChallenge (outside : Outside) (through : Through) (args :
   let t5 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 input -- :56
   if (!t5) then
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :57
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5901 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6199 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t6
     return ()
   let cert : Ptr ← alloc size_of_node_crypto_ByteSource -- :60
@@ -90,7 +90,7 @@ def crypto.SPKAC.ExportPublicKey (outside : Outside) (through : Through) (args :
   let t5 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 input -- :40
   if (!t5) then
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5901 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6199 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t6
     return ()
   let bio : Ptr ← alloc size_of_ncrypto_BIOPointer -- :43
@@ -136,7 +136,7 @@ def crypto.SPKAC.VerifySpkac (outside : Outside) (through : Through) (args : Ptr
   let t5 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 input -- :28
   if (!t5) then
     let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 5901 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6199 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t6
     return ()
   let t7 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :31

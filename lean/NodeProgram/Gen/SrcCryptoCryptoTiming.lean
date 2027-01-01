@@ -17,8 +17,8 @@ open Node.Cpp
 /-- `node::crypto::Timing::RegisterExternalReferences`, src/crypto/crypto_timing.cc:94 -/
 def crypto.Timing.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 382) -- :95
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 5902 0) -- :96
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 421) -- :95
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 6200 0) -- :96
 
 /-- `node::crypto::Timing::Initialize`, src/crypto/crypto_timing.cc:87 -/
 def crypto.Timing.Initialize (outside : Outside) (through : Through) (env : Ptr) (target : Ptr) : M Unit := do
@@ -28,7 +28,7 @@ def crypto.Timing.Initialize (outside : Outside) (through : Through) (env : Ptr)
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 5903 0)
-  node.SetFastMethodNoSideEffect_4 outside t1 t2 t3 (Ptr.code 382) (Ptr.to 5902 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 6201 0)
+  node.SetFastMethodNoSideEffect_4 outside t1 t2 t3 (Ptr.code 421) (Ptr.to 6200 0)
 
 end NodeProgram.Gen

@@ -51,7 +51,7 @@ def node.GetValidFileMode.from_854 (outside : Outside) (through : Through) (resu
   let t40 : Bool := t39
   if t40 then
     let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :860
-    std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 21985 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 22212 0)
     node.THROW_ERR_OUT_OF_RANGE_6 outside through env' t41 min' max'
     v8.Nothing_4 result -- :862
     return ()
@@ -78,7 +78,7 @@ def node.GetValidFileMode (outside : Outside) (through : Through) (result : Ptr)
     let t9 : Bool := t8
     if t9 then
       let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :833
-      std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 21978 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 22205 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env' t10
       v8.Nothing_4 result -- :834
       return ()
@@ -87,7 +87,7 @@ def node.GetValidFileMode (outside : Outside) (through : Through) (result : Ptr)
     let t12 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t11
     if (!t12) then
       let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :837
-      std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 21979 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 22206 0)
       node.THROW_ERR_INVALID_ARG_TYPE outside through env' t13
       v8.Nothing_4 result -- :838
       return ()
@@ -100,13 +100,13 @@ def node.GetValidFileMode (outside : Outside) (through : Through) (result : Ptr)
   let def_ : Ptr ← alloc 4 -- :843
   store def_ (0 : Int32)
   if (!((type'2 == k.UV_FS_ACCESS) || (type'2 == k.UV_FS_COPYFILE))) then -- :845
-    let t16 : Bool ← load Bool (Ptr.to 21983 0)
+    let t16 : Bool ← load Bool (Ptr.to 22210 0)
     if !t16 then
-      store ((Ptr.to 21980 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21981 0)
-      store ((Ptr.to 21980 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21982 0)
-      store ((Ptr.to 21980 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21984 0)
-      store (Ptr.to 21983 0) true
-    node.Assert outside through (Ptr.to 21980 0)
+      store ((Ptr.to 22207 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22208 0)
+      store ((Ptr.to 22207 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22209 0)
+      store ((Ptr.to 22207 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22211 0)
+      store (Ptr.to 22210 0) true
+    node.Assert outside through (Ptr.to 22207 0)
     stop (.check "line 845")
   if (type'2 == k.UV_FS_COPYFILE) then -- :847
     node.GetValidFileMode.part_848 outside input min' max' def_ -- :848
@@ -125,7 +125,7 @@ def node.DetermineSpecificErrorType.part_776 (outside : Outside) (through : Thro
   v8.Local_Value.Local_380_3 t80 t81
   node.Utf8Value.Utf8Value_141 outside through type' t79 t80
   let t84 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :777
-  std.basic_string_view_char_char_traits.basic_string_view_351 t84 (Ptr.to 21997 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t84 (Ptr.to 22224 0)
   let t85 : Ptr ← alloc 8
   let t86 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 type'
   store t85 t86
@@ -203,7 +203,7 @@ def node.DetermineSpecificErrorType (outside : Outside) (through : Through) (res
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore input -- :731
   let t2 : Bool ← outside.v8.v8_Value_IsFunction t1
   if t2 then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 7965 0) -- :732
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 8262 0) -- :732
     return ()
   else
     let part_733 : (Option Unit) ← node.DetermineSpecificErrorType.part_733 outside through result input env' -- :733
@@ -239,7 +239,7 @@ def node.GetValidatedFd.part_799 (outside : Outside) (through : Through) (result
   let t27 : Bool := t26
   if t27 then
     let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :805
-    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 21987 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 22214 0)
     let t29 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     std.to_string_3 t29 (2147483647 : Int32)
     let t30 : Ptr ← alloc 8
@@ -249,7 +249,7 @@ def node.GetValidatedFd.part_799 (outside : Outside) (through : Through) (result
     std.basic_string_char_char_traits_allocator.end_basic_string t29
   else
     let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :811
-    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 21988 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 22215 0)
     let t33 : Ptr ← alloc 8
     let t34 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 utf8_value
     store t33 t34
@@ -275,7 +275,7 @@ def node.GetValidatedFd (outside : Outside) (through : Through) (result : Ptr) (
     v8.Local_Value.Local_360_2 t7 input
     node.DetermineSpecificErrorType outside through error_type env' t7
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :788
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 21986 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 22213 0)
     let t9 : Ptr ← alloc 8
     let t10 : Ptr ← std.basic_string_char_char_traits_allocator.c_str error_type
     store t9 t10

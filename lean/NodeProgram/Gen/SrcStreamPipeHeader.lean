@@ -14,21 +14,21 @@ open Node.Cpp
 /-- `node::StreamPipe::ReadableListener::ReadableListener`, src/stream_pipe.h:51 -/
 def StreamPipe.ReadableListener.ReadableListener_51 (this : Ptr) : M Unit := do
   node.StreamListener.StreamListener_119 this
-  store this (Ptr.code 2969)
+  store this (Ptr.code 3007)
 
 /-- `node::StreamPipe::WritableListener::WritableListener`, src/stream_pipe.h:58 -/
 def StreamPipe.WritableListener.WritableListener_58 (this : Ptr) : M Unit := do
   node.StreamListener.StreamListener_119 this
-  store this (Ptr.code 2968)
+  store this (Ptr.code 3006)
 
 /-- `node::StreamPipe::ReadableListener::~ReadableListener`, src/stream_pipe.h:51 -/
 def StreamPipe.ReadableListener.end_ReadableListener (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2969)
+  store this (Ptr.code 3007)
   node.StreamListener.end_StreamListener outside through this -- :51
 
 /-- `node::StreamPipe::WritableListener::~WritableListener`, src/stream_pipe.h:58 -/
 def StreamPipe.WritableListener.end_WritableListener (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2968)
+  store this (Ptr.code 3006)
   node.StreamListener.end_StreamListener outside through this -- :58
 
 /-- `node::StreamPipe::SelfSize`, src/stream_pipe.h:27 -/
@@ -37,7 +37,7 @@ def node.StreamPipe.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::StreamPipe::MemoryInfoName`, src/stream_pipe.h:26 -/
 def node.StreamPipe.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21368 0) -- :26
+  return (Ptr.to 21596 0) -- :26
 
 /-- `node::StreamPipe::MemoryInfo`, src/stream_pipe.h:25 -/
 def node.StreamPipe.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

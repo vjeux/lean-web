@@ -46,12 +46,12 @@ def node.credentials.HasOnly (outside : Outside) (capability : Int32) : M Bool :
 
 /-- `node::linux_at_secure`, src/node_credentials.cc:33 -/
 def node.linux_at_secure (outside : Outside) : M Bool := do
-  let t1 : Bool ← load Bool (Ptr.to 11921 0) -- :39
+  let t1 : Bool ← load Bool (Ptr.to 12155 0) -- :39
   if !t1 then
     let t2 : UInt64 ← outside.c.getauxval (cast UInt64 (23 : Int32))
-    store (Ptr.to 11920 0) (isTrue t2)
-    store (Ptr.to 11921 0) true
-  let t3 : Bool ← load Bool (Ptr.to 11920 0) -- :40
+    store (Ptr.to 12154 0) (isTrue t2)
+    store (Ptr.to 12155 0) true
+  let t3 : Bool ← load Bool (Ptr.to 12154 0) -- :40
   return t3
 
 /-- `node::credentials::gid_not_found`, src/node_credentials.cc:149 -/
@@ -113,12 +113,6 @@ def node.credentials.name_by_uid (outside : Outside) (uid : UInt32) : M Ptr := d
     let t13 : Int32 := (2 : Int32)
     store t12 t13
   return Ptr.null -- :181
-
-/-- `node::credentials::UvMightBeUsingIoUring`, src/node_credentials.cc:240 -/
-def node.credentials.UvMightBeUsingIoUring (outside : Outside) : M Bool := do
-  let t1 : UInt32 ← outside.uv.uv_version -- :245
-  let mut version : UInt32 := t1
-  return ((decide (version ≥ (77056 : UInt32))) && (decide (version < (78080 : UInt32)))) -- :246
 
 /-- `node::credentials::uid_not_found`, src/node_credentials.cc:148 -/
 def node.credentials.uid_not_found : M UInt32 := do

@@ -12,7 +12,7 @@ open Node.Cpp
 
 /-- `node::crypto::Argon2Traits::JobName`, src/crypto/crypto_argon2.h:50 -/
 def crypto.Argon2Traits.JobName : M Ptr := do
-  return (Ptr.to 2900 0)
+  return (Ptr.to 3200 0)
 
 /-- `node::crypto::Argon2Config::SelfSize`, src/crypto/crypto_argon2.h:45 -/
 def crypto.Argon2Config.SelfSize (this : Ptr) : M UInt64 := do
@@ -20,7 +20,7 @@ def crypto.Argon2Config.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::Argon2Config::MemoryInfoName`, src/crypto/crypto_argon2.h:44 -/
 def crypto.Argon2Config.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2883 0) -- :44
+  return (Ptr.to 3183 0) -- :44
 
 /-- `node::crypto::Argon2Traits::Provider`, src/crypto/crypto_argon2.h:51 -/
 def crypto.Argon2Traits.Provider : M UInt32 := do

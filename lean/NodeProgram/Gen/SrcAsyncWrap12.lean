@@ -2,15 +2,31 @@
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
+import NodeProgram.Gen.SrcAliasedBufferInlHeader
+import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
+import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.SrcAsyncWrapHeader
+import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
+import NodeProgram.Gen.SrcNodeRealmInlHeader2
+import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.LibraryVariant
+import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8WeakCallbackInfoHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.SrcEnv3
+import NodeProgram.Gen.SrcEnv4
+import NodeProgram.Gen.SrcApiCallback2
+import NodeProgram.Gen.SrcAsyncWrapInlHeader
+import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcAsyncWrap7
-import NodeProgram.Gen.SrcEnvInlHeader7
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader10
+import NodeProgram.Gen.SrcAsyncWrap11
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
+import NodeProgram.Gen.SrcEnvInlHeader8
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -20,6 +36,1064 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+/-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :0 -/
+def node.AsyncWrap.CreatePerContextProperties.from_0_2 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) (async_providers : Ptr) (t363 : Ptr) (t364 : Ptr) (t365 : Ptr) (t366 : Ptr) : M Unit := do
+  let t368 : Ptr ← alloc size_of_v8_Local_Value
+  let t369 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t369 isolate (cast Int32 node.AsyncWrap.PROVIDER_PIPESERVERWRAP)
+  v8.Local_Value.Local_380_8 t368 t369
+  outside.v8.v8_Object_DefineOwnProperty t363 t364 t365 t366 t368 ReadOnlyDontDelete
+  let t370 : Bool ← v8.Maybe_bool.FromJust_99 outside t363
+  let t371 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t372 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t373 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t373 context
+  let t374 : Ptr ← alloc size_of_v8_Local_Name
+  let t375 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_15 outside through t375 isolate (Ptr.to 1113 0)
+  v8.Local_Name.Local_380 t374 t375
+  let t376 : Ptr ← alloc size_of_v8_Local_Value
+  let t377 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t377 isolate (cast Int32 node.AsyncWrap.PROVIDER_PIPEWRAP)
+  v8.Local_Value.Local_380_8 t376 t377
+  outside.v8.v8_Object_DefineOwnProperty t371 t372 t373 t374 t376 ReadOnlyDontDelete
+  let t378 : Bool ← v8.Maybe_bool.FromJust_99 outside t371
+  let t379 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t380 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t381 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t381 context
+  let t382 : Ptr ← alloc size_of_v8_Local_Name
+  let t383 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_13 outside through t383 isolate (Ptr.to 1116 0)
+  v8.Local_Name.Local_380 t382 t383
+  let t384 : Ptr ← alloc size_of_v8_Local_Value
+  let t385 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t385 isolate (cast Int32 node.AsyncWrap.PROVIDER_PROCESSWRAP)
+  v8.Local_Value.Local_380_8 t384 t385
+  outside.v8.v8_Object_DefineOwnProperty t379 t380 t381 t382 t384 ReadOnlyDontDelete
+  let t386 : Bool ← v8.Maybe_bool.FromJust_99 outside t379
+  let t387 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t388 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t389 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t389 context
+  let t390 : Ptr ← alloc size_of_v8_Local_Name
+  let t391 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_16 outside through t391 isolate (Ptr.to 1119 0)
+  v8.Local_Name.Local_380 t390 t391
+  let t392 : Ptr ← alloc size_of_v8_Local_Value
+  let t393 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t393 isolate (cast Int32 node.AsyncWrap.PROVIDER_PROMISE)
+  v8.Local_Value.Local_380_8 t392 t393
+  outside.v8.v8_Object_DefineOwnProperty t387 t388 t389 t390 t392 ReadOnlyDontDelete
+  let t394 : Bool ← v8.Maybe_bool.FromJust_99 outside t387
+  let t395 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t396 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t397 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t397 context
+  let t398 : Ptr ← alloc size_of_v8_Local_Name
+  let t399 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING outside through t399 isolate (Ptr.to 1122 0)
+  v8.Local_Name.Local_380 t398 t399
+  let t400 : Ptr ← alloc size_of_v8_Local_Value
+  let t401 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t401 isolate (cast Int32 node.AsyncWrap.PROVIDER_QUERYWRAP)
+  v8.Local_Value.Local_380_8 t400 t401
+  outside.v8.v8_Object_DefineOwnProperty t395 t396 t397 t398 t400 ReadOnlyDontDelete
+  let t402 : Bool ← v8.Maybe_bool.FromJust_99 outside t395
+  let t403 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t404 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t405 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t405 context
+  let t406 : Ptr ← alloc size_of_v8_Local_Name
+  let t407 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_18 outside through t407 isolate (Ptr.to 1125 0)
+  v8.Local_Name.Local_380 t406 t407
+  let t408 : Ptr ← alloc size_of_v8_Local_Value
+  let t409 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t409 isolate (cast Int32 node.AsyncWrap.PROVIDER_QUIC_ENDPOINT)
+  v8.Local_Value.Local_380_8 t408 t409
+  outside.v8.v8_Object_DefineOwnProperty t403 t404 t405 t406 t408 ReadOnlyDontDelete
+  let t410 : Bool ← v8.Maybe_bool.FromJust_99 outside t403
+  let t411 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t412 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t413 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t413 context
+  let t414 : Ptr ← alloc size_of_v8_Local_Name
+  let t415 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_11 outside through t415 isolate (Ptr.to 1128 0)
+  v8.Local_Name.Local_380 t414 t415
+  let t416 : Ptr ← alloc size_of_v8_Local_Value
+  let t417 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t417 isolate (cast Int32 node.AsyncWrap.PROVIDER_QUIC_LOGSTREAM)
+  v8.Local_Value.Local_380_8 t416 t417
+  outside.v8.v8_Object_DefineOwnProperty t411 t412 t413 t414 t416 ReadOnlyDontDelete
+  let t418 : Bool ← v8.Maybe_bool.FromJust_99 outside t411
+  let t419 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t420 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t421 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t421 context
+  let t422 : Ptr ← alloc size_of_v8_Local_Name
+  let t423 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_14 outside through t423 isolate (Ptr.to 1131 0)
+  v8.Local_Name.Local_380 t422 t423
+  let t424 : Ptr ← alloc size_of_v8_Local_Value
+  let t425 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t425 isolate (cast Int32 node.AsyncWrap.PROVIDER_QUIC_SESSION)
+  v8.Local_Value.Local_380_8 t424 t425
+  outside.v8.v8_Object_DefineOwnProperty t419 t420 t421 t422 t424 ReadOnlyDontDelete
+  let t426 : Bool ← v8.Maybe_bool.FromJust_99 outside t419
+  let t427 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t428 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t429 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t429 context
+  let t430 : Ptr ← alloc size_of_v8_Local_Name
+  let t431 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_13 outside through t431 isolate (Ptr.to 1134 0)
+  v8.Local_Name.Local_380 t430 t431
+  let t432 : Ptr ← alloc size_of_v8_Local_Value
+  let t433 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t433 isolate (cast Int32 node.AsyncWrap.PROVIDER_QUIC_STREAM)
+  v8.Local_Value.Local_380_8 t432 t433
+  outside.v8.v8_Object_DefineOwnProperty t427 t428 t429 t430 t432 ReadOnlyDontDelete
+  let t434 : Bool ← v8.Maybe_bool.FromJust_99 outside t427
+  let t435 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t436 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let from_0_3 : Unit ← node.AsyncWrap.CreatePerContextProperties.from_0_3 outside through target context realm isolate scope ReadOnlyDontDelete async_providers t435 t436 -- :0
+  return from_0_3
+
+/-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :0 -/
+def node.AsyncWrap.CreatePerContextProperties.from_0 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) (async_providers : Ptr) : M Unit := do
+  let t299 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t300 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t301 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t301 context
+  let t302 : Ptr ← alloc size_of_v8_Local_Name
+  let t303 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_19 outside through t303 isolate (Ptr.to 1086 0)
+  v8.Local_Name.Local_380 t302 t303
+  let t304 : Ptr ← alloc size_of_v8_Local_Value
+  let t305 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t305 isolate (cast Int32 node.AsyncWrap.PROVIDER_HTTPINCOMINGMESSAGE)
+  v8.Local_Value.Local_380_8 t304 t305
+  outside.v8.v8_Object_DefineOwnProperty t299 t300 t301 t302 t304 ReadOnlyDontDelete
+  let t306 : Bool ← v8.Maybe_bool.FromJust_99 outside t299
+  let t307 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t308 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t309 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t309 context
+  let t310 : Ptr ← alloc size_of_v8_Local_Name
+  let t311 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_24 outside through t311 isolate (Ptr.to 1089 0)
+  v8.Local_Name.Local_380 t310 t311
+  let t312 : Ptr ← alloc size_of_v8_Local_Value
+  let t313 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t313 isolate (cast Int32 node.AsyncWrap.PROVIDER_HTTPCLIENTREQUEST)
+  v8.Local_Value.Local_380_8 t312 t313
+  outside.v8.v8_Object_DefineOwnProperty t307 t308 t309 t310 t312 ReadOnlyDontDelete
+  let t314 : Bool ← v8.Maybe_bool.FromJust_99 outside t307
+  let t315 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t316 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t317 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t317 context
+  let t318 : Ptr ← alloc size_of_v8_Local_Name
+  let t319 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_7 outside through t319 isolate (Ptr.to 1092 0)
+  v8.Local_Name.Local_380 t318 t319
+  let t320 : Ptr ← alloc size_of_v8_Local_Value
+  let t321 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t321 isolate (cast Int32 node.AsyncWrap.PROVIDER_LOCKS)
+  v8.Local_Value.Local_380_8 t320 t321
+  outside.v8.v8_Object_DefineOwnProperty t315 t316 t317 t318 t320 ReadOnlyDontDelete
+  let t322 : Bool ← v8.Maybe_bool.FromJust_99 outside t315
+  let t323 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t324 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t325 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t325 context
+  let t326 : Ptr ← alloc size_of_v8_Local_Name
+  let t327 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_18 outside through t327 isolate (Ptr.to 1095 0)
+  v8.Local_Name.Local_380 t326 t327
+  let t328 : Ptr ← alloc size_of_v8_Local_Value
+  let t329 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t329 isolate (cast Int32 node.AsyncWrap.PROVIDER_DTLS_ENDPOINT)
+  v8.Local_Value.Local_380_8 t328 t329
+  outside.v8.v8_Object_DefineOwnProperty t323 t324 t325 t326 t328 ReadOnlyDontDelete
+  let t330 : Bool ← v8.Maybe_bool.FromJust_99 outside t323
+  let t331 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t332 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t333 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t333 context
+  let t334 : Ptr ← alloc size_of_v8_Local_Name
+  let t335 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_14 outside through t335 isolate (Ptr.to 1098 0)
+  v8.Local_Name.Local_380 t334 t335
+  let t336 : Ptr ← alloc size_of_v8_Local_Value
+  let t337 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t337 isolate (cast Int32 node.AsyncWrap.PROVIDER_DTLS_SESSION)
+  v8.Local_Value.Local_380_8 t336 t337
+  outside.v8.v8_Object_DefineOwnProperty t331 t332 t333 t334 t336 ReadOnlyDontDelete
+  let t338 : Bool ← v8.Maybe_bool.FromJust_99 outside t331
+  let t339 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t340 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t341 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t341 context
+  let t342 : Ptr ← alloc size_of_v8_Local_Name
+  let t343 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_15 outside through t343 isolate (Ptr.to 1101 0)
+  v8.Local_Name.Local_380 t342 t343
+  let t344 : Ptr ← alloc size_of_v8_Local_Value
+  let t345 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t345 isolate (cast Int32 node.AsyncWrap.PROVIDER_JSSTREAM)
+  v8.Local_Value.Local_380_8 t344 t345
+  outside.v8.v8_Object_DefineOwnProperty t339 t340 t341 t342 t344 ReadOnlyDontDelete
+  let t346 : Bool ← v8.Maybe_bool.FromJust_99 outside t339
+  let t347 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t348 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t349 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t349 context
+  let t350 : Ptr ← alloc size_of_v8_Local_Name
+  let t351 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_13 outside through t351 isolate (Ptr.to 1104 0)
+  v8.Local_Name.Local_380 t350 t351
+  let t352 : Ptr ← alloc size_of_v8_Local_Value
+  let t353 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t353 isolate (cast Int32 node.AsyncWrap.PROVIDER_MESSAGEPORT)
+  v8.Local_Value.Local_380_8 t352 t353
+  outside.v8.v8_Object_DefineOwnProperty t347 t348 t349 t350 t352 ReadOnlyDontDelete
+  let t354 : Bool ← v8.Maybe_bool.FromJust_99 outside t347
+  let t355 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t356 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t357 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t357 context
+  let t358 : Ptr ← alloc size_of_v8_Local_Name
+  let t359 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_3 outside through t359 isolate (Ptr.to 1107 0)
+  v8.Local_Name.Local_380 t358 t359
+  let t360 : Ptr ← alloc size_of_v8_Local_Value
+  let t361 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t361 isolate (cast Int32 node.AsyncWrap.PROVIDER_PIPECONNECTWRAP)
+  v8.Local_Value.Local_380_8 t360 t361
+  outside.v8.v8_Object_DefineOwnProperty t355 t356 t357 t358 t360 ReadOnlyDontDelete
+  let t362 : Bool ← v8.Maybe_bool.FromJust_99 outside t355
+  let t363 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t364 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t365 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t365 context
+  let t366 : Ptr ← alloc size_of_v8_Local_Name
+  let t367 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_11 outside through t367 isolate (Ptr.to 1110 0)
+  v8.Local_Name.Local_380 t366 t367
+  let from_0_2 : Unit ← node.AsyncWrap.CreatePerContextProperties.from_0_2 outside through target context realm isolate scope ReadOnlyDontDelete async_providers t363 t364 t365 t366 -- :0
+  return from_0_2
+
+/-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :496 -/
+def node.AsyncWrap.CreatePerContextProperties.from_496 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) (async_providers : Ptr) (t227 : Ptr) (t228 : Ptr) (t229 : Ptr) (t230 : Ptr) (t231 : Ptr) : M Unit := do
+  node.FIXED_ONE_BYTE_STRING_18 outside through t231 isolate (Ptr.to 1059 0)
+  v8.Local_Name.Local_380 t230 t231
+  let t232 : Ptr ← alloc size_of_v8_Local_Value
+  let t233 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t233 isolate (cast Int32 node.AsyncWrap.PROVIDER_FSREQCALLBACK)
+  v8.Local_Value.Local_380_8 t232 t233
+  outside.v8.v8_Object_DefineOwnProperty t227 t228 t229 t230 t232 ReadOnlyDontDelete
+  let t234 : Bool ← v8.Maybe_bool.FromJust_99 outside t227
+  let t235 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t236 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t237 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t237 context
+  let t238 : Ptr ← alloc size_of_v8_Local_Name
+  let t239 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_14 outside through t239 isolate (Ptr.to 1062 0)
+  v8.Local_Name.Local_380 t238 t239
+  let t240 : Ptr ← alloc size_of_v8_Local_Value
+  let t241 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t241 isolate (cast Int32 node.AsyncWrap.PROVIDER_FSREQPROMISE)
+  v8.Local_Value.Local_380_8 t240 t241
+  outside.v8.v8_Object_DefineOwnProperty t235 t236 t237 t238 t240 ReadOnlyDontDelete
+  let t242 : Bool ← v8.Maybe_bool.FromJust_99 outside t235
+  let t243 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t244 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t245 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t245 context
+  let t246 : Ptr ← alloc size_of_v8_Local_Name
+  let t247 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_17 outside through t247 isolate (Ptr.to 1065 0)
+  v8.Local_Name.Local_380 t246 t247
+  let t248 : Ptr ← alloc size_of_v8_Local_Value
+  let t249 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t249 isolate (cast Int32 node.AsyncWrap.PROVIDER_GETADDRINFOREQWRAP)
+  v8.Local_Value.Local_380_8 t248 t249
+  outside.v8.v8_Object_DefineOwnProperty t243 t244 t245 t246 t248 ReadOnlyDontDelete
+  let t250 : Bool ← v8.Maybe_bool.FromJust_99 outside t243
+  let t251 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t252 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t253 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t253 context
+  let t254 : Ptr ← alloc size_of_v8_Local_Name
+  let t255 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_17 outside through t255 isolate (Ptr.to 1068 0)
+  v8.Local_Name.Local_380 t254 t255
+  let t256 : Ptr ← alloc size_of_v8_Local_Value
+  let t257 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t257 isolate (cast Int32 node.AsyncWrap.PROVIDER_GETNAMEINFOREQWRAP)
+  v8.Local_Value.Local_380_8 t256 t257
+  outside.v8.v8_Object_DefineOwnProperty t251 t252 t253 t254 t256 ReadOnlyDontDelete
+  let t258 : Bool ← v8.Maybe_bool.FromJust_99 outside t251
+  let t259 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t260 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t261 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t261 context
+  let t262 : Ptr ← alloc size_of_v8_Local_Name
+  let t263 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_14 outside through t263 isolate (Ptr.to 1071 0)
+  v8.Local_Name.Local_380 t262 t263
+  let t264 : Ptr ← alloc size_of_v8_Local_Value
+  let t265 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t265 isolate (cast Int32 node.AsyncWrap.PROVIDER_HEAPSNAPSHOT)
+  v8.Local_Value.Local_380_8 t264 t265
+  outside.v8.v8_Object_DefineOwnProperty t259 t260 t261 t262 t264 ReadOnlyDontDelete
+  let t266 : Bool ← v8.Maybe_bool.FromJust_99 outside t259
+  let t267 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t268 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t269 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t269 context
+  let t270 : Ptr ← alloc size_of_v8_Local_Name
+  let t271 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_14 outside through t271 isolate (Ptr.to 1074 0)
+  v8.Local_Name.Local_380 t270 t271
+  let t272 : Ptr ← alloc size_of_v8_Local_Value
+  let t273 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t273 isolate (cast Int32 node.AsyncWrap.PROVIDER_HTTP2SESSION)
+  v8.Local_Value.Local_380_8 t272 t273
+  outside.v8.v8_Object_DefineOwnProperty t267 t268 t269 t270 t272 ReadOnlyDontDelete
+  let t274 : Bool ← v8.Maybe_bool.FromJust_99 outside t267
+  let t275 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t276 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t277 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t277 context
+  let t278 : Ptr ← alloc size_of_v8_Local_Name
+  let t279 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_13 outside through t279 isolate (Ptr.to 1077 0)
+  v8.Local_Name.Local_380 t278 t279
+  let t280 : Ptr ← alloc size_of_v8_Local_Value
+  let t281 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t281 isolate (cast Int32 node.AsyncWrap.PROVIDER_HTTP2STREAM)
+  v8.Local_Value.Local_380_8 t280 t281
+  outside.v8.v8_Object_DefineOwnProperty t275 t276 t277 t278 t280 ReadOnlyDontDelete
+  let t282 : Bool ← v8.Maybe_bool.FromJust_99 outside t275
+  let t283 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t284 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t285 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t285 context
+  let t286 : Ptr ← alloc size_of_v8_Local_Name
+  let t287 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING outside through t287 isolate (Ptr.to 1080 0)
+  v8.Local_Name.Local_380 t286 t287
+  let t288 : Ptr ← alloc size_of_v8_Local_Value
+  let t289 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t289 isolate (cast Int32 node.AsyncWrap.PROVIDER_HTTP2PING)
+  v8.Local_Value.Local_380_8 t288 t289
+  outside.v8.v8_Object_DefineOwnProperty t283 t284 t285 t286 t288 ReadOnlyDontDelete
+  let t290 : Bool ← v8.Maybe_bool.FromJust_99 outside t283
+  let t291 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t292 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t293 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t293 context
+  let t294 : Ptr ← alloc size_of_v8_Local_Name
+  let t295 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_18 outside through t295 isolate (Ptr.to 1083 0)
+  v8.Local_Name.Local_380 t294 t295
+  let t296 : Ptr ← alloc size_of_v8_Local_Value
+  let t297 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t297 isolate (cast Int32 node.AsyncWrap.PROVIDER_HTTP2SETTINGS)
+  v8.Local_Value.Local_380_8 t296 t297
+  outside.v8.v8_Object_DefineOwnProperty t291 t292 t293 t294 t296 ReadOnlyDontDelete
+  let t298 : Bool ← v8.Maybe_bool.FromJust_99 outside t291
+  let from_0 : Unit ← node.AsyncWrap.CreatePerContextProperties.from_0 outside through target context realm isolate scope ReadOnlyDontDelete async_providers -- :0
+  return from_0
+
+/-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :492 -/
+def node.AsyncWrap.CreatePerContextProperties.from_492 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) : M Unit := do
+  let async_providers : Ptr ← alloc size_of_v8_Local_Object -- :492
+  outside.v8.v8_Object_New_2 async_providers isolate
+  let t163 : Ptr ← alloc size_of_v8_Maybe_bool -- :496
+  let t164 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t165 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t165 context
+  let t166 : Ptr ← alloc size_of_v8_Local_Name
+  let t167 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_6 outside through t167 isolate (Ptr.to 1035 0)
+  v8.Local_Name.Local_380 t166 t167
+  let t168 : Ptr ← alloc size_of_v8_Local_Value
+  let t169 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t169 isolate (cast Int32 node.AsyncWrap.PROVIDER_NONE)
+  v8.Local_Value.Local_380_8 t168 t169
+  outside.v8.v8_Object_DefineOwnProperty t163 t164 t165 t166 t168 ReadOnlyDontDelete
+  let t170 : Bool ← v8.Maybe_bool.FromJust_99 outside t163
+  let t171 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t172 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t173 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t173 context
+  let t174 : Ptr ← alloc size_of_v8_Local_Name
+  let t175 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING outside through t175 isolate (Ptr.to 1038 0)
+  v8.Local_Name.Local_380 t174 t175
+  let t176 : Ptr ← alloc size_of_v8_Local_Value
+  let t177 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t177 isolate (cast Int32 node.AsyncWrap.PROVIDER_DIRHANDLE)
+  v8.Local_Value.Local_380_8 t176 t177
+  outside.v8.v8_Object_DefineOwnProperty t171 t172 t173 t174 t176 ReadOnlyDontDelete
+  let t178 : Bool ← v8.Maybe_bool.FromJust_99 outside t171
+  let t179 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t180 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t181 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t181 context
+  let t182 : Ptr ← alloc size_of_v8_Local_Name
+  let t183 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_12 outside through t183 isolate (Ptr.to 1041 0)
+  v8.Local_Name.Local_380 t182 t183
+  let t184 : Ptr ← alloc size_of_v8_Local_Value
+  let t185 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t185 isolate (cast Int32 node.AsyncWrap.PROVIDER_DNSCHANNEL)
+  v8.Local_Value.Local_380_8 t184 t185
+  outside.v8.v8_Object_DefineOwnProperty t179 t180 t181 t182 t184 ReadOnlyDontDelete
+  let t186 : Bool ← v8.Maybe_bool.FromJust_99 outside t179
+  let t187 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t188 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t189 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t189 context
+  let t190 : Ptr ← alloc size_of_v8_Local_Name
+  let t191 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_14 outside through t191 isolate (Ptr.to 1044 0)
+  v8.Local_Name.Local_380 t190 t191
+  let t192 : Ptr ← alloc size_of_v8_Local_Value
+  let t193 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t193 isolate (cast Int32 node.AsyncWrap.PROVIDER_ELDHISTOGRAM)
+  v8.Local_Value.Local_380_8 t192 t193
+  outside.v8.v8_Object_DefineOwnProperty t187 t188 t189 t190 t192 ReadOnlyDontDelete
+  let t194 : Bool ← v8.Maybe_bool.FromJust_99 outside t187
+  let t195 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t196 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t197 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t197 context
+  let t198 : Ptr ← alloc size_of_v8_Local_Name
+  let t199 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_12 outside through t199 isolate (Ptr.to 1047 0)
+  v8.Local_Name.Local_380 t198 t199
+  let t200 : Ptr ← alloc size_of_v8_Local_Value
+  let t201 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t201 isolate (cast Int32 node.AsyncWrap.PROVIDER_FILEHANDLE)
+  v8.Local_Value.Local_380_8 t200 t201
+  outside.v8.v8_Object_DefineOwnProperty t195 t196 t197 t198 t200 ReadOnlyDontDelete
+  let t202 : Bool ← v8.Maybe_bool.FromJust_99 outside t195
+  let t203 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t204 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t205 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t205 context
+  let t206 : Ptr ← alloc size_of_v8_Local_Name
+  let t207 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_17 outside through t207 isolate (Ptr.to 1050 0)
+  v8.Local_Name.Local_380 t206 t207
+  let t208 : Ptr ← alloc size_of_v8_Local_Value
+  let t209 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t209 isolate (cast Int32 node.AsyncWrap.PROVIDER_FILEHANDLECLOSEREQ)
+  v8.Local_Value.Local_380_8 t208 t209
+  outside.v8.v8_Object_DefineOwnProperty t203 t204 t205 t206 t208 ReadOnlyDontDelete
+  let t210 : Bool ← v8.Maybe_bool.FromJust_99 outside t203
+  let t211 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t212 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t213 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t213 context
+  let t214 : Ptr ← alloc size_of_v8_Local_Name
+  let t215 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_12 outside through t215 isolate (Ptr.to 1053 0)
+  v8.Local_Name.Local_380 t214 t215
+  let t216 : Ptr ← alloc size_of_v8_Local_Value
+  let t217 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t217 isolate (cast Int32 node.AsyncWrap.PROVIDER_BLOBREADER)
+  v8.Local_Value.Local_380_8 t216 t217
+  outside.v8.v8_Object_DefineOwnProperty t211 t212 t213 t214 t216 ReadOnlyDontDelete
+  let t218 : Bool ← v8.Maybe_bool.FromJust_99 outside t211
+  let t219 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t220 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t221 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t221 context
+  let t222 : Ptr ← alloc size_of_v8_Local_Name
+  let t223 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_13 outside through t223 isolate (Ptr.to 1056 0)
+  v8.Local_Name.Local_380 t222 t223
+  let t224 : Ptr ← alloc size_of_v8_Local_Value
+  let t225 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t225 isolate (cast Int32 node.AsyncWrap.PROVIDER_FSEVENTWRAP)
+  v8.Local_Value.Local_380_8 t224 t225
+  outside.v8.v8_Object_DefineOwnProperty t219 t220 t221 t222 t224 ReadOnlyDontDelete
+  let t226 : Bool ← v8.Maybe_bool.FromJust_99 outside t219
+  let t227 : Ptr ← alloc size_of_v8_Maybe_bool
+  let t228 : Ptr ← v8.Local_Object.operatorMinusMore async_providers
+  let t229 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t229 context
+  let t230 : Ptr ← alloc size_of_v8_Local_Name
+  let t231 : Ptr ← alloc size_of_v8_Local_String
+  let from_496 : Unit ← node.AsyncWrap.CreatePerContextProperties.from_496 outside through target context realm isolate scope ReadOnlyDontDelete async_providers t227 t228 t229 t230 t231 -- :496
+  return from_496
+
+/-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :485 -/
+def node.AsyncWrap.CreatePerContextProperties.from_485 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) (constants : Ptr) : M Unit := do
+  let t123 : Ptr ← alloc size_of_v8_Maybe_bool -- :485
+  let t124 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t125 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t125 context
+  let t126 : Ptr ← alloc size_of_v8_Local_Name
+  let t127 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_20 outside through t127 isolate (Ptr.to 1263 0)
+  v8.Local_Name.Local_380 t126 t127
+  let t128 : Ptr ← alloc size_of_v8_Local_Value
+  let t129 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t129 isolate (cast Int32 node.AsyncHooks.kDefaultTriggerAsyncId)
+  v8.Local_Value.Local_380_8 t128 t129
+  outside.v8.v8_Object_DefineOwnProperty t123 t124 t125 t126 t128 ReadOnlyDontDelete
+  let t130 : Bool ← v8.Maybe_bool.FromJust_99 outside t123
+  let t131 : Ptr ← alloc size_of_v8_Maybe_bool -- :486
+  let t132 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t133 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t133 context
+  let t134 : Ptr ← alloc size_of_v8_Local_Name
+  let t135 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_22 outside through t135 isolate (Ptr.to 1264 0)
+  v8.Local_Name.Local_380 t134 t135
+  let t136 : Ptr ← alloc size_of_v8_Local_Value
+  let t137 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t137 isolate (cast Int32 node.AsyncHooks.kUsesExecutionAsyncResource)
+  v8.Local_Value.Local_380_8 t136 t137
+  outside.v8.v8_Object_DefineOwnProperty t131 t132 t133 t134 t136 ReadOnlyDontDelete
+  let t138 : Bool ← v8.Maybe_bool.FromJust_99 outside t131
+  let t139 : Ptr ← alloc size_of_v8_Maybe_bool -- :487
+  let t140 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t141 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t141 context
+  let t142 : Ptr ← alloc size_of_v8_Local_Name
+  let t143 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_14 outside through t143 isolate (Ptr.to 1265 0)
+  v8.Local_Name.Local_380 t142 t143
+  let t144 : Ptr ← alloc size_of_v8_Local_Value
+  let t145 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t145 isolate (cast Int32 node.AsyncHooks.kStackLength)
+  v8.Local_Value.Local_380_8 t144 t145
+  outside.v8.v8_Object_DefineOwnProperty t139 t140 t141 t142 t144 ReadOnlyDontDelete
+  let t146 : Bool ← v8.Maybe_bool.FromJust_99 outside t139
+  let t147 : Ptr ← alloc size_of_v8_Maybe_bool -- :488
+  let t148 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t149 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t149 context
+  let t150 : Ptr ← alloc size_of_v8_Local_Name
+  let t151 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_13 outside through t151 isolate (Ptr.to 1266 0)
+  v8.Local_Name.Local_380 t150 t151
+  let t152 : Ptr ← alloc size_of_v8_Local_Value
+  let t153 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t153 isolate (cast Int32 node.AsyncHooks.kLazyScopes)
+  v8.Local_Value.Local_380_8 t152 t153
+  outside.v8.v8_Object_DefineOwnProperty t147 t148 t149 t150 t152 ReadOnlyDontDelete
+  let t154 : Bool ← v8.Maybe_bool.FromJust_99 outside t147
+  let t155 : Ptr ← alloc size_of_v8_Maybe_bool -- :490
+  let t156 : Ptr ← v8.Local_Object.operatorMinusMore target
+  let t157 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t157 context
+  let t158 : Ptr ← alloc size_of_v8_Local_Name
+  let t159 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING outside through t159 isolate (Ptr.to 1267 0)
+  v8.Local_Name.Local_380 t158 t159
+  let t160 : Ptr ← alloc size_of_v8_Local_Value
+  let t161 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t161 constants
+  v8.Local_Value.Local_380_2 t160 t161
+  outside.v8.v8_Object_DefineOwnProperty t155 t156 t157 t158 t160 ReadOnlyDontDelete
+  let t162 : Bool ← v8.Maybe_bool.FromJust_99 outside t155
+  let from_492 : Unit ← node.AsyncWrap.CreatePerContextProperties.from_492 outside through target context realm isolate scope ReadOnlyDontDelete -- :492
+  return from_492
+
+/-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :480 -/
+def node.AsyncWrap.CreatePerContextProperties.from_480 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) (constants : Ptr) : M Unit := do
+  let t83 : Ptr ← alloc size_of_v8_Maybe_bool -- :480
+  let t84 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t85 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t85 context
+  let t86 : Ptr ← alloc size_of_v8_Local_Name
+  let t87 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_16 outside through t87 isolate (Ptr.to 1258 0)
+  v8.Local_Name.Local_380 t86 t87
+  let t88 : Ptr ← alloc size_of_v8_Local_Value
+  let t89 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t89 isolate (cast Int32 node.AsyncHooks.kTotals)
+  v8.Local_Value.Local_380_8 t88 t89
+  outside.v8.v8_Object_DefineOwnProperty t83 t84 t85 t86 t88 ReadOnlyDontDelete
+  let t90 : Bool ← v8.Maybe_bool.FromJust_99 outside t83
+  let t91 : Ptr ← alloc size_of_v8_Maybe_bool -- :481
+  let t92 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t93 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t93 context
+  let t94 : Ptr ← alloc size_of_v8_Local_Name
+  let t95 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_2 outside through t95 isolate (Ptr.to 1259 0)
+  v8.Local_Name.Local_380 t94 t95
+  let t96 : Ptr ← alloc size_of_v8_Local_Value
+  let t97 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t97 isolate (cast Int32 node.AsyncHooks.kCheck)
+  v8.Local_Value.Local_380_8 t96 t97
+  outside.v8.v8_Object_DefineOwnProperty t91 t92 t93 t94 t96 ReadOnlyDontDelete
+  let t98 : Bool ← v8.Maybe_bool.FromJust_99 outside t91
+  let t99 : Ptr ← alloc size_of_v8_Maybe_bool -- :482
+  let t100 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t101 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t101 context
+  let t102 : Ptr ← alloc size_of_v8_Local_Name
+  let t103 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_24 outside through t103 isolate (Ptr.to 1260 0)
+  v8.Local_Name.Local_380 t102 t103
+  let t104 : Ptr ← alloc size_of_v8_Local_Value
+  let t105 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t105 isolate (cast Int32 node.AsyncHooks.kExecutionAsyncId)
+  v8.Local_Value.Local_380_8 t104 t105
+  outside.v8.v8_Object_DefineOwnProperty t99 t100 t101 t102 t104 ReadOnlyDontDelete
+  let t106 : Bool ← v8.Maybe_bool.FromJust_99 outside t99
+  let t107 : Ptr ← alloc size_of_v8_Maybe_bool -- :483
+  let t108 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t109 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t109 context
+  let t110 : Ptr ← alloc size_of_v8_Local_Name
+  let t111 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_3 outside through t111 isolate (Ptr.to 1261 0)
+  v8.Local_Name.Local_380 t110 t111
+  let t112 : Ptr ← alloc size_of_v8_Local_Value
+  let t113 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t113 isolate (cast Int32 node.AsyncHooks.kTriggerAsyncId)
+  v8.Local_Value.Local_380_8 t112 t113
+  outside.v8.v8_Object_DefineOwnProperty t107 t108 t109 t110 t112 ReadOnlyDontDelete
+  let t114 : Bool ← v8.Maybe_bool.FromJust_99 outside t107
+  let t115 : Ptr ← alloc size_of_v8_Maybe_bool -- :484
+  let t116 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t117 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t117 context
+  let t118 : Ptr ← alloc size_of_v8_Local_Name
+  let t119 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_3 outside through t119 isolate (Ptr.to 1262 0)
+  v8.Local_Name.Local_380 t118 t119
+  let t120 : Ptr ← alloc size_of_v8_Local_Value
+  let t121 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t121 isolate (cast Int32 node.AsyncHooks.kAsyncIdCounter)
+  v8.Local_Value.Local_380_8 t120 t121
+  outside.v8.v8_Object_DefineOwnProperty t115 t116 t117 t118 t120 ReadOnlyDontDelete
+  let t122 : Bool ← v8.Maybe_bool.FromJust_99 outside t115
+  let from_485 : Unit ← node.AsyncWrap.CreatePerContextProperties.from_485 outside through target context realm isolate scope ReadOnlyDontDelete constants -- :485
+  return from_485
+
+/-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 :470 -/
+def node.AsyncWrap.CreatePerContextProperties.from_470 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (realm : Ptr) (isolate : Ptr) (scope : Ptr) (ReadOnlyDontDelete : UInt32) : M Unit := do
+  let constants : Ptr ← alloc size_of_v8_Local_Object -- :470
+  outside.v8.v8_Object_New_2 constants isolate
+  let t43 : Ptr ← alloc size_of_v8_Maybe_bool -- :475
+  let t44 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t45 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t45 context
+  let t46 : Ptr ← alloc size_of_v8_Local_Name
+  let t47 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_7 outside through t47 isolate (Ptr.to 1253 0)
+  v8.Local_Name.Local_380 t46 t47
+  let t48 : Ptr ← alloc size_of_v8_Local_Value
+  let t49 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t49 isolate (cast Int32 node.AsyncHooks.kInit)
+  v8.Local_Value.Local_380_8 t48 t49
+  outside.v8.v8_Object_DefineOwnProperty t43 t44 t45 t46 t48 ReadOnlyDontDelete
+  let t50 : Bool ← v8.Maybe_bool.FromJust_99 outside t43
+  let t51 : Ptr ← alloc size_of_v8_Maybe_bool -- :476
+  let t52 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t53 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t53 context
+  let t54 : Ptr ← alloc size_of_v8_Local_Name
+  let t55 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_16 outside through t55 isolate (Ptr.to 1254 0)
+  v8.Local_Name.Local_380 t54 t55
+  let t56 : Ptr ← alloc size_of_v8_Local_Value
+  let t57 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t57 isolate (cast Int32 node.AsyncHooks.kBefore)
+  v8.Local_Value.Local_380_8 t56 t57
+  outside.v8.v8_Object_DefineOwnProperty t51 t52 t53 t54 t56 ReadOnlyDontDelete
+  let t58 : Bool ← v8.Maybe_bool.FromJust_99 outside t51
+  let t59 : Ptr ← alloc size_of_v8_Maybe_bool -- :477
+  let t60 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t61 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t61 context
+  let t62 : Ptr ← alloc size_of_v8_Local_Name
+  let t63 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_2 outside through t63 isolate (Ptr.to 1255 0)
+  v8.Local_Name.Local_380 t62 t63
+  let t64 : Ptr ← alloc size_of_v8_Local_Value
+  let t65 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t65 isolate (cast Int32 node.AsyncHooks.kAfter)
+  v8.Local_Value.Local_380_8 t64 t65
+  outside.v8.v8_Object_DefineOwnProperty t59 t60 t61 t62 t64 ReadOnlyDontDelete
+  let t66 : Bool ← v8.Maybe_bool.FromJust_99 outside t59
+  let t67 : Ptr ← alloc size_of_v8_Maybe_bool -- :478
+  let t68 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t69 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t69 context
+  let t70 : Ptr ← alloc size_of_v8_Local_Name
+  let t71 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_15 outside through t71 isolate (Ptr.to 1256 0)
+  v8.Local_Name.Local_380 t70 t71
+  let t72 : Ptr ← alloc size_of_v8_Local_Value
+  let t73 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t73 isolate (cast Int32 node.AsyncHooks.kDestroy)
+  v8.Local_Value.Local_380_8 t72 t73
+  outside.v8.v8_Object_DefineOwnProperty t67 t68 t69 t70 t72 ReadOnlyDontDelete
+  let t74 : Bool ← v8.Maybe_bool.FromJust_99 outside t67
+  let t75 : Ptr ← alloc size_of_v8_Maybe_bool -- :479
+  let t76 : Ptr ← v8.Local_Object.operatorMinusMore constants
+  let t77 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t77 context
+  let t78 : Ptr ← alloc size_of_v8_Local_Name
+  let t79 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_3 outside through t79 isolate (Ptr.to 1257 0)
+  v8.Local_Name.Local_380 t78 t79
+  let t80 : Ptr ← alloc size_of_v8_Local_Value
+  let t81 : Ptr ← alloc size_of_v8_Local_Integer
+  outside.v8.v8_Integer_New t81 isolate (cast Int32 node.AsyncHooks.kPromiseResolve)
+  v8.Local_Value.Local_380_8 t80 t81
+  outside.v8.v8_Object_DefineOwnProperty t75 t76 t77 t78 t80 ReadOnlyDontDelete
+  let t82 : Bool ← v8.Maybe_bool.FromJust_99 outside t75
+  let from_480 : Unit ← node.AsyncWrap.CreatePerContextProperties.from_480 outside through target context realm isolate scope ReadOnlyDontDelete constants -- :480
+  return from_480
+
+/-- `node::AsyncWrap::CreatePerContextProperties`, src/async_wrap.cc:422 -/
+def node.AsyncWrap.CreatePerContextProperties (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
+  let mut priv' : Ptr := priv
+  let t1 : Ptr ← alloc size_of_v8_Local_Context -- :426
+  v8.Local_Context.Local_360 t1 context
+  let t2 : Ptr ← node.Realm.GetCurrent_20 outside t1
+  let mut realm : Ptr := t2
+  let t3 : Ptr ← node.Realm.env realm -- :427
+  let mut env : Ptr := t3
+  let t4 : Ptr ← node.Realm.isolate realm -- :428
+  let mut isolate : Ptr := t4
+  let scope : Ptr ← alloc size_of_v8_HandleScope -- :429
+  outside.v8.v8_HandleScope_HandleScope scope isolate
+  let mut ReadOnlyDontDelete : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete))) -- :431
+  let t5 : Ptr ← alloc size_of_v8_Maybe_bool -- :444
+  let t6 : Ptr ← v8.Local_Object.operatorMinusMore target
+  let t7 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t7 context
+  let t8 : Ptr ← alloc size_of_v8_Local_Name
+  let t9 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_24 outside through t9 isolate (Ptr.to 1250 0)
+  v8.Local_Name.Local_380 t8 t9
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  let t11 : Ptr ← alloc size_of_v8_Local_Uint32Array
+  let t12 : Ptr ← node.Environment.async_hooks env
+  let t13 : Ptr ← node.AsyncHooks.fields t12
+  node.AliasedBufferBase_unsigned_int_Uint32Array.GetJSArray outside t11 t13
+  v8.Local_Value.Local_380_11 t10 t11
+  outside.v8.v8_Object_DefineOwnProperty t5 t6 t7 t8 t10 ReadOnlyDontDelete
+  let t14 : Bool ← v8.Maybe_bool.FromJust_99 outside t5
+  let t15 : Ptr ← alloc size_of_v8_Maybe_bool -- :458
+  let t16 : Ptr ← v8.Local_Object.operatorMinusMore target
+  let t17 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t17 context
+  let t18 : Ptr ← alloc size_of_v8_Local_Name
+  let t19 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_3 outside through t19 isolate (Ptr.to 1251 0)
+  v8.Local_Name.Local_380 t18 t19
+  let t20 : Ptr ← alloc size_of_v8_Local_Value
+  let t21 : Ptr ← alloc size_of_v8_Local_Float64Array
+  let t22 : Ptr ← node.Environment.async_hooks env
+  let t23 : Ptr ← node.AsyncHooks.async_id_fields t22
+  node.AliasedBufferBase_double_Float64Array.GetJSArray outside t21 t23
+  v8.Local_Value.Local_380_10 t20 t21
+  outside.v8.v8_Object_DefineOwnProperty t15 t16 t17 t18 t20 ReadOnlyDontDelete
+  let t24 : Bool ← v8.Maybe_bool.FromJust_99 outside t15
+  let t25 : Ptr ← alloc size_of_v8_Maybe_bool -- :462
+  let t26 : Ptr ← v8.Local_Object.operatorMinusMore target
+  let t27 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t27 context
+  let t28 : Ptr ← alloc size_of_v8_Local_Name
+  let t29 : Ptr ← alloc size_of_v8_Local_String
+  node.FIXED_ONE_BYTE_STRING_21 outside through t29 isolate (Ptr.to 1252 0)
+  v8.Local_Name.Local_380 t28 t29
+  let t30 : Ptr ← alloc size_of_v8_Local_Value
+  let t31 : Ptr ← alloc size_of_v8_Local_Array
+  let t32 : Ptr ← node.Environment.async_hooks env
+  node.AsyncHooks.js_execution_async_resources outside t31 t32
+  v8.Local_Value.Local_380_7 t30 t31
+  outside.v8.v8_Object_DefineOwnProperty t25 t26 t27 t28 t30 ReadOnlyDontDelete
+  let t33 : Bool ← v8.Maybe_bool.FromJust_99 outside t25
+  let t34 : Ptr ← alloc size_of_v8_Maybe_bool -- :466
+  let t35 : Ptr ← v8.Local_Object.operatorMinusMore target
+  let t36 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t36 context
+  let t37 : Ptr ← alloc size_of_v8_Local_Value
+  let t38 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.async_ids_stack_string t38 env
+  v8.Local_Value.Local_380_3 t37 t38
+  let t39 : Ptr ← alloc size_of_v8_Local_Value
+  let t40 : Ptr ← alloc size_of_v8_Local_Float64Array
+  let t41 : Ptr ← node.Environment.async_hooks env
+  let t42 : Ptr ← node.AsyncHooks.async_ids_stack t41
+  node.AliasedBufferBase_double_Float64Array.GetJSArray outside t40 t42
+  v8.Local_Value.Local_380_10 t39 t40
+  outside.v8.v8_Object_Set t34 t35 t36 t37 t39
+  v8.Maybe_bool.Check outside t34
+  let from_470 : Unit ← node.AsyncWrap.CreatePerContextProperties.from_470 outside through target context realm isolate scope ReadOnlyDontDelete -- :470
+  return from_470
+
+/-- `node::AsyncWrap::AsyncReset`, src/async_wrap.cc:321 -/
+def node.AsyncWrap.AsyncReset_321 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :322
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t1 args (0 : Int32)
+  let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
+  let t3 : Bool ← outside.v8.v8_Value_IsObject t2
+  if (!t3) then
+    let t4 : Bool ← load Bool (Ptr.to 1293 0)
+    if !t4 then
+      store ((Ptr.to 1290 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1291 0)
+      store ((Ptr.to 1290 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 1290 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1294 0)
+      store (Ptr.to 1293 0) true
+    node.Assert outside through (Ptr.to 1290 0)
+    stop (.check "line 322")
+  let wrap : Ptr ← alloc 8 -- :324
+  let t5 : Ptr ← alloc size_of_v8_Local_Value -- :325
+  let t6 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t6 args
+  v8.Local_Value.Local_380_2 t5 t6
+  let t7 : Ptr ← node.BaseObject.FromJSObject_100 outside t5
+  let t8 : Ptr := t7
+  store wrap t8
+  let t9 : Ptr ← load Ptr wrap
+  if (t9 == Ptr.null) then
+    return ()
+  let resource : Ptr ← alloc size_of_v8_Local_Object -- :327
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
+  v8.Local_Value.As_3 resource t10
+  let t11 : Ptr ← alloc size_of_v8_Local_Value -- :328
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
+  let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
+  let t13 : Bool ← outside.v8.v8_Value_IsNumber t12
+  let mut t14 : Double := (default : Double)
+  if t13 then
+    let t15 : Ptr ← alloc size_of_v8_Local_Number
+    let t16 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (1 : Int32)
+    v8.Local_Value.As_4 t15 t16
+    let t17 : Ptr ← v8.Local_Number.operatorMinusMore t15
+    let t18 : Double ← outside.v8.v8_Number_Value t17
+    t14 := t18
+  else
+    let t19 : Double ← node.AsyncWrap.kInvalidAsyncId
+    t14 := t19
+  let t20 : Double := t14
+  let mut execution_async_id : Double := t20
+  let t21 : Ptr ← load Ptr wrap -- :330
+  let t22 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t22 resource
+  node.AsyncWrap.AsyncReset_625 outside through t21 t22 execution_async_id
+
+/-- `node::AsyncWrap::ExecutionAsyncResource`, src/async_wrap.cc:305 -/
+def node.AsyncWrap.ExecutionAsyncResource (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :307
+  let mut env : Ptr := t1
+  let index : Ptr ← alloc 4 -- :308
+  let t2 : Ptr ← alloc size_of_v8_Maybe_unsigned_int -- :309
+  let t3 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
+  let t5 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t5 env
+  outside.v8.v8_Value_Uint32Value t2 t4 t5
+  let t6 : Bool ← v8.Maybe_unsigned_int.To t2 index
+  if (!t6) then
+    return ()
+  let t7 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :310
+  v8.FunctionCallbackInfo_Value.GetReturnValue t7 args
+  let t8 : Ptr ← alloc size_of_v8_Local_Object
+  let t9 : Ptr ← node.Environment.async_hooks env
+  let t10 : UInt32 ← load UInt32 index
+  node.AsyncHooks.native_execution_async_resource outside t8 t9 (cast UInt64 t10)
+  outside.v8.v8_ReturnValue_Set_3 t7 t8
+
+/-- `node::LazyExecutionAsyncResource`, src/async_wrap.cc:295 -/
+def node.LazyExecutionAsyncResource (outside : Outside) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :297
+  let mut env : Ptr := t1
+  let t2 : Ptr ← alloc size_of_v8_Local_Uint32 -- :298
+  let t3 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
+  v8.Local_Value.As_2 t2 t3
+  let t4 : Ptr ← v8.Local_Uint32.operatorMinusMore t2
+  let t5 : UInt32 ← outside.v8.v8_Uint32_Value t4
+  let mut depth : UInt32 := t5
+  let t6 : Ptr ← node.Environment.async_hooks env -- :299
+  let t7 : Ptr ← load Ptr (t6 +ₚ at_node_AsyncHooks_lazy_top)
+  let mut scope : Ptr := t7
+  let mut t9 : Bool := (scope != Ptr.null) -- :300
+  if t9 then
+    let t8 : UInt32 ← node.InternalCallbackScope.lazy_depth scope
+    t9 := (t8 == depth)
+  let t10 : Bool := t9
+  if t10 then
+    let t11 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :301
+    v8.FunctionCallbackInfo_Value.GetReturnValue t11 args
+    let t12 : Ptr ← alloc size_of_v8_Local_Object
+    let t13 : Ptr ← node.Environment.isolate env
+    node.InternalCallbackScope.lazy_resource outside t12 scope t13
+    outside.v8.v8_ReturnValue_Set_3 t11 t12
+
+/-- `node::AsyncWrap::PopAsyncContext`, src/async_wrap.cc:287 -/
+def node.AsyncWrap.PopAsyncContext (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :288
+  let mut env : Ptr := t1
+  let t2 : Ptr ← alloc size_of_v8_Maybe_double -- :289
+  let t3 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
+  let t5 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t5 env
+  outside.v8.v8_Value_NumberValue t2 t4 t5
+  let t6 : Double ← v8.Maybe_double.FromJust_99 outside t2
+  let mut async_id : Double := t6
+  let t7 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :290
+  v8.FunctionCallbackInfo_Value.GetReturnValue t7 args
+  let t8 : Ptr ← node.Environment.async_hooks env
+  let t9 : Bool ← node.AsyncHooks.pop_async_context outside through t8 async_id
+  outside.v8.v8_ReturnValue_Set_4 t7 t9
+
+/-- `node::AsyncWrap::PushAsyncContext`, src/async_wrap.cc:277 -/
+def node.AsyncWrap.PushAsyncContext (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :278
+  let mut env : Ptr := t1
+  let t2 : Ptr ← alloc size_of_v8_Maybe_double -- :281
+  let t3 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
+  let t5 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t5 env
+  outside.v8.v8_Value_NumberValue t2 t4 t5
+  let t6 : Double ← v8.Maybe_double.FromJust_99 outside t2
+  let mut async_id : Double := t6
+  let t7 : Ptr ← alloc size_of_v8_Maybe_double -- :282
+  let t8 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (1 : Int32)
+  let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
+  let t10 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t10 env
+  outside.v8.v8_Value_NumberValue t7 t9 t10
+  let t11 : Double ← v8.Maybe_double.FromJust_99 outside t7
+  let mut trigger_async_id : Double := t11
+  let t12 : Ptr ← node.Environment.async_hooks env -- :283
+  let t13 : Ptr ← alloc size_of_std_variant_2
+  std.variant.variant_1181 t13
+  node.AsyncHooks.push_async_context outside through t12 async_id trigger_async_id t13
+
+/-- `node::AsyncWrap::GetAsyncId`, src/async_wrap.cc:269 -/
+def node.AsyncWrap.GetAsyncId (outside : Outside) (args : Ptr) : M Unit := do
+  let wrap : Ptr ← alloc 8 -- :270
+  let t1 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :271
+  v8.FunctionCallbackInfo_Value.GetReturnValue t1 args
+  let t2 : Double ← node.AsyncWrap.kInvalidAsyncId
+  v8.ReturnValue_Value.Set_437 outside t1 t2
+  let t3 : Ptr ← alloc size_of_v8_Local_Value -- :272
+  let t4 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t4 args
+  v8.Local_Value.Local_380_2 t3 t4
+  let t5 : Ptr ← node.BaseObject.FromJSObject_100 outside t3
+  let t6 : Ptr := t5
+  store wrap t6
+  let t7 : Ptr ← load Ptr wrap
+  if (t7 == Ptr.null) then
+    return ()
+  let t8 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :273
+  v8.FunctionCallbackInfo_Value.GetReturnValue t8 args
+  let t9 : Ptr ← load Ptr wrap
+  let t10 : Double ← node.AsyncWrap.get_async_id t9
+  v8.ReturnValue_Value.Set_437 outside t8 t10
+
+/-- `node::RegisterDestroyHook`, src/async_wrap.cc:252 -/
+def node.RegisterDestroyHook (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :253
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t1 args (0 : Int32)
+  let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
+  let t3 : Bool ← outside.v8.v8_Value_IsObject t2
+  if (!t3) then
+    let t4 : Bool ← load Bool (Ptr.to 1297 0)
+    if !t4 then
+      store ((Ptr.to 1295 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1296 0)
+      store ((Ptr.to 1295 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 1295 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1298 0)
+      store (Ptr.to 1297 0) true
+    node.Assert outside through (Ptr.to 1295 0)
+    stop (.check "line 253")
+  let t5 : Ptr ← alloc size_of_v8_Local_Value -- :254
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
+  let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
+  let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
+  if (!t7) then
+    let t8 : Bool ← load Bool (Ptr.to 1302 0)
+    if !t8 then
+      store ((Ptr.to 1299 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1300 0)
+      store ((Ptr.to 1299 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1301 0)
+      store ((Ptr.to 1299 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1298 0)
+      store (Ptr.to 1302 0) true
+    node.Assert outside through (Ptr.to 1299 0)
+    stop (.check "line 254")
+  let t9 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :255
+  let mut t13 : Bool := (t9 == (2 : Int32))
+  if !t13 then
+    let t10 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (2 : Int32)
+    let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
+    let t12 : Bool ← outside.v8.v8_Value_IsObject t11
+    t13 := t12
+  let t14 : Bool := t13
+  if (!t14) then
+    let t15 : Bool ← load Bool (Ptr.to 1306 0)
+    if !t15 then
+      store ((Ptr.to 1303 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1304 0)
+      store ((Ptr.to 1303 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1305 0)
+      store ((Ptr.to 1303 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1298 0)
+      store (Ptr.to 1306 0) true
+    node.Assert outside through (Ptr.to 1303 0)
+    stop (.check "line 255")
+  let t16 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :257
+  let mut isolate : Ptr := t16
+  let t17 : Ptr ← alloc size_of_node_DestroyParam -- :258
+  zero size_of_node_DestroyParam t17
+  node.DestroyParam.DestroyParam_217 t17
+  let mut p : Ptr := t17
+  let t18 : Ptr ← alloc size_of_v8_Local_Number -- :259
+  let t19 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t19 args (1 : Int32)
+  v8.Local_Value.As_4 t18 t19
+  let t20 : Ptr ← v8.Local_Number.operatorMinusMore t18
+  let t21 : Double ← outside.v8.v8_Number_Value t20
+  let t22 : Double := t21
+  store (p +ₚ at_node_DestroyParam_asyncId) t22
+  let t23 : Ptr ← node.Environment.GetCurrent_203 outside args -- :260
+  let t24 : Ptr := t23
+  store (p +ₚ at_node_DestroyParam_env) t24
+  let t25 : Ptr ← alloc size_of_v8_Local_Object -- :261
+  let t26 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t26 args (0 : Int32)
+  v8.Local_Value.As_3 t25 t26
+  v8.PersistentBase_Object.Reset_461 outside (p +ₚ at_node_DestroyParam_target) isolate t25
+  let t27 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :262
+  if (decide (t27 > (2 : Int32))) then
+    let t28 : Ptr ← alloc size_of_v8_Local_Object -- :263
+    let t29 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t29 args (2 : Int32)
+    v8.Local_Value.As_3 t28 t29
+    v8.PersistentBase_Object.Reset_461 outside (p +ₚ at_node_DestroyParam_propBag) isolate t28
+  v8.PersistentBase_Object.SetWeak_484 outside (p +ₚ at_node_DestroyParam_target) p (Ptr.code 135) v8.WeakCallbackType.kParameter -- :265
+  let t30 : Ptr ← load Ptr (p +ₚ at_node_DestroyParam_env) -- :266
+  node.Environment.AddCleanupHook outside through t30 (Ptr.code 136) p
 
 /-- `node::AsyncWrap::WeakCallback`, src/async_wrap.cc:229 -/
 def node.AsyncWrap.WeakCallback (outside : Outside) (through : Through) (info : Ptr) : M Unit := do
@@ -38,7 +1112,7 @@ def node.AsyncWrap.WeakCallback (outside : Outside) (through : Through) (info : 
   let t5 : Ptr ← std.unique_ptr.operatorMinusMore p -- :237
   let t6 : Ptr ← load Ptr (t5 +ₚ at_node_DestroyParam_env)
   let t7 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get p
-  node.Environment.RemoveCleanupHook t6 (Ptr.code 97) t7
+  node.Environment.RemoveCleanupHook t6 (Ptr.code 136) t7
   let t8 : Bool ← api_internal.IndirectHandleBase.IsEmpty prop_bag -- :239
   let mut t19 : Bool := (!t8)
   if t19 then
@@ -78,174 +1152,70 @@ def node.AsyncWrap.WeakCallback (outside : Outside) (through : Through) (info : 
   std.unique_ptr.end_unique_ptr_43 outside p
   outside.v8.v8_HandleScope_end_HandleScope scope
 
-/-- `node::SetupHooks`, src/async_wrap.cc:170 :195 -/
-def node.SetupHooks.from_195 (outside : Outside) (through : Through) (env : Ptr) (fn_obj : Ptr) : M Unit := do
-  let v'2 : Ptr ← alloc size_of_v8_Local_Value -- :195
-  let t30 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-  let t31 : Ptr ← v8.Local_Object.operatorMinusMore fn_obj
-  let t32 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t32 env
-  let t33 : Ptr ← alloc size_of_v8_Local_Value
-  let t34 : Ptr ← alloc size_of_v8_Local_String
-  let t35 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_7 outside through t34 t35 (Ptr.to 1020 0)
-  v8.Local_Value.Local_380_3 t33 t34
-  outside.v8.v8_Object_Get t30 t31 t32 t33
-  v8.MaybeLocal_Value.ToLocalChecked outside v'2 t30
-  let t36 : Ptr ← v8.Local_Value.operatorMinusMore v'2
-  let t37 : Bool ← outside.v8.v8_Value_IsFunction t36
-  if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 1023 0)
-    if !t38 then
-      store ((Ptr.to 1021 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1022 0)
-      store ((Ptr.to 1021 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1014 0)
-      store ((Ptr.to 1021 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1006 0)
-      store (Ptr.to 1023 0) true
-    node.Assert outside through (Ptr.to 1021 0)
-    stop (.check "line 195")
-  let t39 : Ptr ← alloc size_of_v8_Local_Function
-  v8.Local_Value.As t39 v'2
-  node.Environment.set_async_hooks_after_function through env t39
-  let v'3 : Ptr ← alloc size_of_v8_Local_Value -- :196
-  let t40 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-  let t41 : Ptr ← v8.Local_Object.operatorMinusMore fn_obj
-  let t42 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t42 env
-  let t43 : Ptr ← alloc size_of_v8_Local_Value
-  let t44 : Ptr ← alloc size_of_v8_Local_String
-  let t45 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_16 outside through t44 t45 (Ptr.to 1024 0)
-  v8.Local_Value.Local_380_3 t43 t44
-  outside.v8.v8_Object_Get t40 t41 t42 t43
-  v8.MaybeLocal_Value.ToLocalChecked outside v'3 t40
-  let t46 : Ptr ← v8.Local_Value.operatorMinusMore v'3
-  let t47 : Bool ← outside.v8.v8_Value_IsFunction t46
-  if (!t47) then
-    let t48 : Bool ← load Bool (Ptr.to 1027 0)
-    if !t48 then
-      store ((Ptr.to 1025 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1026 0)
-      store ((Ptr.to 1025 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1014 0)
-      store ((Ptr.to 1025 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1006 0)
-      store (Ptr.to 1027 0) true
-    node.Assert outside through (Ptr.to 1025 0)
-    stop (.check "line 196")
-  let t49 : Ptr ← alloc size_of_v8_Local_Function
-  v8.Local_Value.As t49 v'3
-  node.Environment.set_async_hooks_destroy_function through env t49
-  let v'4 : Ptr ← alloc size_of_v8_Local_Value -- :197
-  let t50 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-  let t51 : Ptr ← v8.Local_Object.operatorMinusMore fn_obj
-  let t52 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t52 env
-  let t53 : Ptr ← alloc size_of_v8_Local_Value
-  let t54 : Ptr ← alloc size_of_v8_Local_String
-  let t55 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_3 outside through t54 t55 (Ptr.to 1028 0)
-  v8.Local_Value.Local_380_3 t53 t54
-  outside.v8.v8_Object_Get t50 t51 t52 t53
-  v8.MaybeLocal_Value.ToLocalChecked outside v'4 t50
-  let t56 : Ptr ← v8.Local_Value.operatorMinusMore v'4
-  let t57 : Bool ← outside.v8.v8_Value_IsFunction t56
-  if (!t57) then
-    let t58 : Bool ← load Bool (Ptr.to 1031 0)
-    if !t58 then
-      store ((Ptr.to 1029 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1030 0)
-      store ((Ptr.to 1029 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1014 0)
-      store ((Ptr.to 1029 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1006 0)
-      store (Ptr.to 1031 0) true
-    node.Assert outside through (Ptr.to 1029 0)
-    stop (.check "line 197")
-  let t59 : Ptr ← alloc size_of_v8_Local_Function
-  v8.Local_Value.As t59 v'4
-  node.Environment.set_async_hooks_promise_resolve_function through env t59
-  return ()
-
-/-- `node::SetupHooks`, src/async_wrap.cc:170 -/
-def node.SetupHooks (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :171
+/-- `node::GetPromiseHooks`, src/async_wrap.cc:211 -/
+def node.GetPromiseHooks (outside : Outside) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :212
   let mut env : Ptr := t1
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :173
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
-  let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
-  let t4 : Bool ← outside.v8.v8_Value_IsObject t3
-  if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 1005 0)
-    if !t5 then
-      store ((Ptr.to 1003 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1004 0)
-      store ((Ptr.to 1003 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 1003 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1006 0)
-      store (Ptr.to 1005 0) true
-    node.Assert outside through (Ptr.to 1003 0)
-    stop (.check "line 173")
-  let t6 : Ptr ← alloc size_of_v8_Local_Function -- :179
-  node.Environment.async_hooks_init_function through t6 env
-  let t7 : Bool ← api_internal.IndirectHandleBase.IsEmpty t6
-  if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 1010 0)
-    if !t8 then
-      store ((Ptr.to 1007 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1008 0)
-      store ((Ptr.to 1007 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1009 0)
-      store ((Ptr.to 1007 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1006 0)
-      store (Ptr.to 1010 0) true
-    node.Assert outside through (Ptr.to 1007 0)
-    stop (.check "line 179")
-  let fn_obj : Ptr ← alloc size_of_v8_Local_Object -- :181
-  let t9 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
-  v8.Local_Value.As_3 fn_obj t9
-  let v : Ptr ← alloc size_of_v8_Local_Value -- :193
-  let t10 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-  let t11 : Ptr ← v8.Local_Object.operatorMinusMore fn_obj
-  let t12 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t12 env
+  let t2 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :213
+  v8.FunctionCallbackInfo_Value.GetReturnValue t2 args
+  let t3 : Ptr ← alloc size_of_v8_Local_Array
+  let t4 : Ptr ← node.Environment.async_hooks env
+  let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  node.AsyncHooks.GetPromiseHooks outside t3 t4 t5
+  outside.v8.v8_ReturnValue_Set_5 t2 t3
+
+/-- `node::SetPromiseHooks`, src/async_wrap.cc:201 -/
+def node.SetPromiseHooks (outside : Outside) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :202
+  let mut env : Ptr := t1
+  let t2 : Ptr ← alloc size_of_v8_Local_Function -- :204
+  let t3 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
+  let t5 : Bool ← outside.v8.v8_Value_IsFunction t4
+  if t5 then
+    let t6 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
+    v8.Local_Value.As t2 t6
+  else
+    zero size_of_v8_Local_Function t2
+    v8.Local_Function.Local_371 t2
+  let t7 : Ptr ← alloc size_of_v8_Local_Function
+  let t8 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (1 : Int32)
+  let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
+  let t10 : Bool ← outside.v8.v8_Value_IsFunction t9
+  if t10 then
+    let t11 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
+    v8.Local_Value.As t7 t11
+  else
+    zero size_of_v8_Local_Function t7
+    v8.Local_Function.Local_371 t7
+  let t12 : Ptr ← alloc size_of_v8_Local_Function
   let t13 : Ptr ← alloc size_of_v8_Local_Value
-  let t14 : Ptr ← alloc size_of_v8_Local_String
-  let t15 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_6 outside through t14 t15 (Ptr.to 1011 0)
-  v8.Local_Value.Local_380_3 t13 t14
-  outside.v8.v8_Object_Get t10 t11 t12 t13
-  v8.MaybeLocal_Value.ToLocalChecked outside v t10
-  let t16 : Ptr ← v8.Local_Value.operatorMinusMore v
-  let t17 : Bool ← outside.v8.v8_Value_IsFunction t16
-  if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 1015 0)
-    if !t18 then
-      store ((Ptr.to 1012 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1013 0)
-      store ((Ptr.to 1012 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1014 0)
-      store ((Ptr.to 1012 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1006 0)
-      store (Ptr.to 1015 0) true
-    node.Assert outside through (Ptr.to 1012 0)
-    stop (.check "line 193")
-  let t19 : Ptr ← alloc size_of_v8_Local_Function
-  v8.Local_Value.As t19 v
-  node.Environment.set_async_hooks_init_function through env t19
-  let v' : Ptr ← alloc size_of_v8_Local_Value -- :194
-  let t20 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-  let t21 : Ptr ← v8.Local_Object.operatorMinusMore fn_obj
-  let t22 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t22 env
-  let t23 : Ptr ← alloc size_of_v8_Local_Value
-  let t24 : Ptr ← alloc size_of_v8_Local_String
-  let t25 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_2 outside through t24 t25 (Ptr.to 1016 0)
-  v8.Local_Value.Local_380_3 t23 t24
-  outside.v8.v8_Object_Get t20 t21 t22 t23
-  v8.MaybeLocal_Value.ToLocalChecked outside v' t20
-  let t26 : Ptr ← v8.Local_Value.operatorMinusMore v'
-  let t27 : Bool ← outside.v8.v8_Value_IsFunction t26
-  if (!t27) then
-    let t28 : Bool ← load Bool (Ptr.to 1019 0)
-    if !t28 then
-      store ((Ptr.to 1017 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1018 0)
-      store ((Ptr.to 1017 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1014 0)
-      store ((Ptr.to 1017 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1006 0)
-      store (Ptr.to 1019 0) true
-    node.Assert outside through (Ptr.to 1017 0)
-    stop (.check "line 194")
-  let t29 : Ptr ← alloc size_of_v8_Local_Function
-  v8.Local_Value.As t29 v'
-  node.Environment.set_async_hooks_before_function through env t29
-  let from_195 : Unit ← node.SetupHooks.from_195 outside through env fn_obj -- :195
-  return from_195
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (2 : Int32)
+  let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
+  let t15 : Bool ← outside.v8.v8_Value_IsFunction t14
+  if t15 then
+    let t16 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (2 : Int32)
+    v8.Local_Value.As t12 t16
+  else
+    zero size_of_v8_Local_Function t12
+    v8.Local_Function.Local_371 t12
+  let t17 : Ptr ← alloc size_of_v8_Local_Function
+  let t18 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (3 : Int32)
+  let t19 : Ptr ← v8.Local_Value.operatorMinusMore t18
+  let t20 : Bool ← outside.v8.v8_Value_IsFunction t19
+  if t20 then
+    let t21 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t21 args (3 : Int32)
+    v8.Local_Value.As t17 t21
+  else
+    zero size_of_v8_Local_Function t17
+    v8.Local_Function.Local_371 t17
+  node.Environment.ResetPromiseHooks outside env t2 t7 t12 t17
 
 end NodeProgram.Gen

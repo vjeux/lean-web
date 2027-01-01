@@ -52,17 +52,17 @@ def NativeSymbolDebuggingContext.SymbolInfo.Display (result : Ptr) (this : Ptr) 
   let t1 : Ptr ← std.operatorLessLess oss (this +ₚ at_NativeSymbolDebuggingContext_SymbolInfo_name) -- :304
   let t2 : UInt64 ← load UInt64 (this +ₚ at_NativeSymbolDebuggingContext_SymbolInfo_dis) -- :305
   if (t2 != (cast UInt64 (0 : Int32))) then
-    let t3 : Ptr ← std.operatorLessLess_2 oss (Ptr.to 5991 0) -- :306
+    let t3 : Ptr ← std.operatorLessLess_2 oss (Ptr.to 6289 0) -- :306
     let t4 : UInt64 ← load UInt64 (this +ₚ at_NativeSymbolDebuggingContext_SymbolInfo_dis)
     let t5 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t3 t4
   let t6 : Bool ← std.basic_string_char_char_traits_allocator.empty (this +ₚ at_NativeSymbolDebuggingContext_SymbolInfo_filename) -- :308
   if (!t6) then
-    let t7 : Ptr ← std.operatorLessLess_2 oss (Ptr.to 7001 0) -- :309
+    let t7 : Ptr ← std.operatorLessLess_2 oss (Ptr.to 7299 0) -- :309
     let t8 : Ptr ← std.operatorLessLess t7 (this +ₚ at_NativeSymbolDebuggingContext_SymbolInfo_filename)
     let t9 : Ptr ← std.operatorLessLess_3 t8 (93 : Int8)
   let t10 : UInt64 ← load UInt64 (this +ₚ at_NativeSymbolDebuggingContext_SymbolInfo_line) -- :311
   if (t10 != (cast UInt64 (0 : Int32))) then
-    let t11 : Ptr ← std.operatorLessLess_2 oss (Ptr.to 7002 0) -- :312
+    let t11 : Ptr ← std.operatorLessLess_2 oss (Ptr.to 7300 0) -- :312
     let t12 : UInt64 ← load UInt64 (this +ₚ at_NativeSymbolDebuggingContext_SymbolInfo_line)
     let t13 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t11 t12
   std.basic_ostringstream_char_char_traits_allocator.str_1097 result oss -- :314
@@ -76,7 +76,7 @@ def node.PrintLibuvHandleInformation.invoke (handle' : Ptr) (arg : Ptr) : M Unit
 
 /-- `node::PrintLibuvHandleInformation::::operator void (*)(uv_handle_s *, void *)`, src/debug_utils.cc:367 -/
 def node.PrintLibuvHandleInformation.operator_void_CallStarCalluv_handle_s_Star__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 611) -- :367
+  return (Ptr.code 650) -- :367
 
 /-- `node::PrintLibuvHandleInformation::Info::~Info`, src/debug_utils.cc:357 -/
 def PrintLibuvHandleInformation.Info.end_Info (through : Through) (this : Ptr) : M Unit := do

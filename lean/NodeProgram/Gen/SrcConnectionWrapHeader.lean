@@ -12,14 +12,14 @@ open Node.Cpp
 
 /-- `node::ConnectionWrap::~ConnectionWrap`, src/connection_wrap.h:13 -/
 def node.ConnectionWrap_TCPWrap_uv_tcp_s.end_ConnectionWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2473)
-  store (this +ₚ 104) (Ptr.code 2474)
+  store this (Ptr.code 2511)
+  store (this +ₚ 104) (Ptr.code 2512)
   node.LibuvStreamWrap.end_LibuvStreamWrap outside through this -- :13
 
 /-- `node::ConnectionWrap::~ConnectionWrap`, src/connection_wrap.h:13 -/
 def node.ConnectionWrap_PipeWrap_uv_pipe_s.end_ConnectionWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2475)
-  store (this +ₚ 104) (Ptr.code 2476)
+  store this (Ptr.code 2513)
+  store (this +ₚ 104) (Ptr.code 2514)
   node.LibuvStreamWrap.end_LibuvStreamWrap outside through this -- :13
 
 end NodeProgram.Gen

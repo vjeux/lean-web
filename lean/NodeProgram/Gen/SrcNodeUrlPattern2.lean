@@ -6,9 +6,12 @@ import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
 import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.SrcUtilInlHeader4
+import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.DepsAdaAdaHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
@@ -17,6 +20,7 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.LibraryOptional3
 import NodeProgram.Gen.DepsAdaAdaHeader2
@@ -25,10 +29,9 @@ import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcNodeUrlPattern
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
-import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.LibraryOptional5
 import NodeProgram.Gen.LibraryVariant3
-import NodeProgram.Gen.SrcNodeErrorsHeader4
+import NodeProgram.Gen.SrcEnvInlHeader5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -41,7 +44,218 @@ open Node.Cpp
 
 /-- `_register_url_pattern`, src/node_url_pattern.cc:726 -/
 def register_url_pattern : M Unit := do
-  node.node_module_register (Ptr.to 18503 0) -- :726
+  node.node_module_register (Ptr.to 18732 0) -- :726
+
+/-- `node::url_pattern::Initialize`, src/node_url_pattern.cc:676 :708 -/
+def node.url_pattern.Initialize.from_708 (outside : Outside) (target : Ptr) (context : Ptr) (env : Ptr) (isolate : Ptr) (attributes : UInt32) (ctor_tmpl : Ptr) (prototype_template : Ptr) (signature : Ptr) (t44 : Ptr) (t45 : Ptr) (t47 : Ptr) (t50 : Ptr) : M Unit := do
+  outside.v8.v8_Template_SetAccessorProperty t44 t45 t47 t50 attributes
+  let t51 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template
+  let t52 : Ptr ← alloc size_of_v8_Local_Name
+  let t53 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.pathname_string t53 env
+  v8.Local_Name.Local_380 t52 t53
+  let t54 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t55 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t55
+  v8.Local_Value.Local_371 t55
+  let t56 : Ptr ← alloc size_of_v8_Local_Signature
+  v8.Local_Signature.Local_360 t56 signature
+  outside.v8.v8_FunctionTemplate_New t54 isolate (Ptr.code 1987) t55 t56 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t57 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  zero size_of_v8_Local_FunctionTemplate t57
+  v8.Local_FunctionTemplate.Local_371 t57
+  outside.v8.v8_Template_SetAccessorProperty t51 t52 t54 t57 attributes
+  let t58 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template
+  let t59 : Ptr ← alloc size_of_v8_Local_Name
+  let t60 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.search_string t60 env
+  v8.Local_Name.Local_380 t59 t60
+  let t61 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t62 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t62
+  v8.Local_Value.Local_371 t62
+  let t63 : Ptr ← alloc size_of_v8_Local_Signature
+  v8.Local_Signature.Local_360 t63 signature
+  outside.v8.v8_FunctionTemplate_New t61 isolate (Ptr.code 1988) t62 t63 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t64 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  zero size_of_v8_Local_FunctionTemplate t64
+  v8.Local_FunctionTemplate.Local_371 t64
+  outside.v8.v8_Template_SetAccessorProperty t58 t59 t61 t64 attributes
+  let t65 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template
+  let t66 : Ptr ← alloc size_of_v8_Local_Name
+  let t67 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.hash_string t67 env
+  v8.Local_Name.Local_380 t66 t67
+  let t68 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t69 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t69
+  v8.Local_Value.Local_371 t69
+  let t70 : Ptr ← alloc size_of_v8_Local_Signature
+  v8.Local_Signature.Local_360 t70 signature
+  outside.v8.v8_FunctionTemplate_New t68 isolate (Ptr.code 1989) t69 t70 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t71 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  zero size_of_v8_Local_FunctionTemplate t71
+  v8.Local_FunctionTemplate.Local_371 t71
+  outside.v8.v8_Template_SetAccessorProperty t65 t66 t68 t71 attributes
+  let t72 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template -- :712
+  let t73 : Ptr ← alloc size_of_v8_Local_Name
+  let t74 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.has_regexp_groups_string t74 env
+  v8.Local_Name.Local_380 t73 t74
+  let t75 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t76 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t76
+  v8.Local_Value.Local_371 t76
+  let t77 : Ptr ← alloc size_of_v8_Local_Signature
+  v8.Local_Signature.Local_360 t77 signature
+  outside.v8.v8_FunctionTemplate_New t75 isolate (Ptr.code 1990) t76 t77 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t78 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  zero size_of_v8_Local_FunctionTemplate t78
+  v8.Local_FunctionTemplate.Local_371 t78
+  outside.v8.v8_Template_SetAccessorProperty t72 t73 t75 t78 attributes
+  let t79 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :719
+  v8.Local_FunctionTemplate.Local_360 t79 ctor_tmpl
+  let t80 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t80 (Ptr.to 18105 0)
+  node.SetProtoMethodNoSideEffect outside isolate t79 t80 (Ptr.code 1991)
+  let t81 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :720
+  v8.Local_FunctionTemplate.Local_360 t81 ctor_tmpl
+  let t82 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t82 (Ptr.to 11532 0)
+  node.SetProtoMethodNoSideEffect outside isolate t81 t82 (Ptr.code 1992)
+  let t83 : Ptr ← alloc size_of_v8_Local_Context -- :721
+  v8.Local_Context.Local_360 t83 context
+  let t84 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t84 target
+  let t85 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  v8.Local_FunctionTemplate.Local_360 t85 ctor_tmpl
+  node.SetConstructorFunction_4 outside t83 t84 (Ptr.to 18733 0) t85 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  return ()
+
+/-- `node::url_pattern::Initialize`, src/node_url_pattern.cc:676 -/
+def node.url_pattern.Initialize (outside : Outside) (through : Through) (target : Ptr) (unused : Ptr) (context : Ptr) (priv : Ptr) : M Unit := do
+  let mut priv' : Ptr := priv
+  let t1 : Ptr ← alloc size_of_v8_Local_Context -- :680
+  v8.Local_Context.Local_360 t1 context
+  let t2 : Ptr ← node.Environment.GetCurrent_195 outside t1
+  let mut env : Ptr := t2
+  let t3 : Ptr ← node.Environment.isolate env -- :681
+  let mut isolate : Ptr := t3
+  let mut attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete))) -- :682
+  let ctor_tmpl : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :683
+  let t4 : Ptr ← alloc size_of_v8_Local_Signature
+  zero size_of_v8_Local_Signature t4
+  v8.Local_Signature.Local_371 t4
+  node.NewFunctionTemplate outside ctor_tmpl isolate (Ptr.code 1981) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  let instance_template : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :684
+  let t5 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ctor_tmpl
+  outside.v8.v8_FunctionTemplate_InstanceTemplate instance_template t5
+  let prototype_template : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :685
+  let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ctor_tmpl
+  outside.v8.v8_FunctionTemplate_PrototypeTemplate prototype_template t6
+  let url_pattern_string : Ptr ← alloc size_of_v8_Local_String -- :686
+  node.FIXED_ONE_BYTE_STRING_12 outside through url_pattern_string isolate (Ptr.to 18733 0)
+  let t7 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ctor_tmpl -- :688
+  let t8 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t8 url_pattern_string
+  outside.v8.v8_FunctionTemplate_SetClassName t7 t8
+  let t9 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template -- :689
+  let t10 : Ptr ← alloc size_of_v8_Local_Name
+  let t11 : Ptr ← alloc size_of_v8_Local_Symbol
+  outside.v8.v8_Symbol_GetToStringTag t11 isolate
+  v8.Local_Name.Local_380_2 t10 t11
+  let t12 : Ptr ← alloc size_of_v8_Local_Data
+  let t13 : Ptr ← alloc size_of_v8_Local_String
+  v8.Local_String.Local_360 t13 url_pattern_string
+  v8.Local_Data.Local_380_13 t12 t13
+  outside.v8.v8_Template_Set t9 t10 t12 (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontEnum)))
+  let signature : Ptr ← alloc size_of_v8_Local_Signature -- :696
+  let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  v8.Local_FunctionTemplate.Local_360 t14 ctor_tmpl
+  outside.v8.v8_Signature_New signature isolate t14
+  let t15 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore instance_template -- :698
+  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t15 (cast Int32 node.BaseObject.kInternalFieldCount)
+  let t16 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template -- :708
+  let t17 : Ptr ← alloc size_of_v8_Local_Name
+  let t18 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.protocol_string t18 env
+  v8.Local_Name.Local_380 t17 t18
+  let t19 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t20 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t20
+  v8.Local_Value.Local_371 t20
+  let t21 : Ptr ← alloc size_of_v8_Local_Signature
+  v8.Local_Signature.Local_360 t21 signature
+  outside.v8.v8_FunctionTemplate_New t19 isolate (Ptr.code 1982) t20 t21 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  zero size_of_v8_Local_FunctionTemplate t22
+  v8.Local_FunctionTemplate.Local_371 t22
+  outside.v8.v8_Template_SetAccessorProperty t16 t17 t19 t22 attributes
+  let t23 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template
+  let t24 : Ptr ← alloc size_of_v8_Local_Name
+  let t25 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.username_string t25 env
+  v8.Local_Name.Local_380 t24 t25
+  let t26 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t27 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t27
+  v8.Local_Value.Local_371 t27
+  let t28 : Ptr ← alloc size_of_v8_Local_Signature
+  v8.Local_Signature.Local_360 t28 signature
+  outside.v8.v8_FunctionTemplate_New t26 isolate (Ptr.code 1983) t27 t28 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t29 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  zero size_of_v8_Local_FunctionTemplate t29
+  v8.Local_FunctionTemplate.Local_371 t29
+  outside.v8.v8_Template_SetAccessorProperty t23 t24 t26 t29 attributes
+  let t30 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template
+  let t31 : Ptr ← alloc size_of_v8_Local_Name
+  let t32 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.password_string t32 env
+  v8.Local_Name.Local_380 t31 t32
+  let t33 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t34 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t34
+  v8.Local_Value.Local_371 t34
+  let t35 : Ptr ← alloc size_of_v8_Local_Signature
+  v8.Local_Signature.Local_360 t35 signature
+  outside.v8.v8_FunctionTemplate_New t33 isolate (Ptr.code 1984) t34 t35 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  zero size_of_v8_Local_FunctionTemplate t36
+  v8.Local_FunctionTemplate.Local_371 t36
+  outside.v8.v8_Template_SetAccessorProperty t30 t31 t33 t36 attributes
+  let t37 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template
+  let t38 : Ptr ← alloc size_of_v8_Local_Name
+  let t39 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.hostname_string t39 env
+  v8.Local_Name.Local_380 t38 t39
+  let t40 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t41 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t41
+  v8.Local_Value.Local_371 t41
+  let t42 : Ptr ← alloc size_of_v8_Local_Signature
+  v8.Local_Signature.Local_360 t42 signature
+  outside.v8.v8_FunctionTemplate_New t40 isolate (Ptr.code 1985) t41 t42 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t43 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  zero size_of_v8_Local_FunctionTemplate t43
+  v8.Local_FunctionTemplate.Local_371 t43
+  outside.v8.v8_Template_SetAccessorProperty t37 t38 t40 t43 attributes
+  let t44 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore prototype_template
+  let t45 : Ptr ← alloc size_of_v8_Local_Name
+  let t46 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.port_string t46 env
+  v8.Local_Name.Local_380 t45 t46
+  let t47 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t48 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t48
+  v8.Local_Value.Local_371 t48
+  let t49 : Ptr ← alloc size_of_v8_Local_Signature
+  v8.Local_Signature.Local_360 t49 signature
+  outside.v8.v8_FunctionTemplate_New t47 isolate (Ptr.code 1986) t48 t49 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t50 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  zero size_of_v8_Local_FunctionTemplate t50
+  v8.Local_FunctionTemplate.Local_371 t50
+  let from_708 : Unit ← node.url_pattern.Initialize.from_708 outside target context env isolate attributes ctor_tmpl prototype_template signature t44 t45 t47 t50 -- :708
+  return from_708
 
 /-- `node::url_pattern::URLPattern::Hash`, src/node_url_pattern.cc:530 -/
 def url_pattern.URLPattern.Hash_530 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
@@ -530,7 +744,7 @@ def url_pattern.URLPattern.Test_551 (outside : Outside) (through : Through) (thi
     let t7 : Bool ← load Bool t6
     return t7
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :557
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 18509 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 18738 0)
   node.THROW_ERR_OPERATION_FAILED outside through env' t8
   return false -- :558
 
@@ -586,6 +800,224 @@ def URLPattern.URLPatternInit.FromJsObject.loop_384 (outside : Outside) (through
     let t19 : Ptr := t18
     begin2 := t19
   return (back, begin2)
+
+/-- `node::url_pattern::URLPattern::URLPatternInit::FromJsObject`, src/node_url_pattern.cc:347 -/
+def URLPattern.URLPatternInit.FromJsObject (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let init : Ptr ← alloc size_of_ada_url_pattern_init -- :349
+  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_protocol)
+  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_username)
+  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_password)
+  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_hostname)
+  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_port)
+  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_pathname)
+  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_search)
+  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_hash)
+  std.optional_string.optional_670 (init +ₚ at_ada_url_pattern_init_base_url)
+  let components : Ptr ← alloc (9 * size_of_v8_Local_String) -- :350
+  node.Environment.base_url_string components env'
+  node.Environment.hash_string (components +ₚ 8) env'
+  node.Environment.hostname_string (components +ₚ 16) env'
+  node.Environment.password_string (components +ₚ 24) env'
+  node.Environment.pathname_string (components +ₚ 32) env'
+  node.Environment.port_string (components +ₚ 40) env'
+  node.Environment.protocol_string (components +ₚ 48) env'
+  node.Environment.search_string (components +ₚ 56) env'
+  node.Environment.username_string (components +ₚ 64) env'
+  let t1 : Ptr ← node.Environment.isolate env' -- :361
+  let mut isolate : Ptr := t1
+  let set_parameter : Ptr ← alloc size_of_node_url_pattern_URLPattern_URLPatternInit_FromJsObject -- :362
+  store set_parameter init
+  let value : Ptr ← alloc size_of_v8_Local_Value -- :383
+  v8.Local_Value.Local_371 value
+  let range2 : Ptr := components -- :384
+  let mut begin2 : Ptr := range2
+  let t2 : Ptr ← forward range2 (toInt (9 : Int64)) 8
+  let mut end2 : Ptr := t2
+  let loop_384 : (Option Unit × Ptr) ← URLPattern.URLPatternInit.FromJsObject.loop_384 outside through result obj env' init isolate set_parameter value begin2 end2 -- :384
+  begin2 := loop_384.2
+  if let some answer := loop_384.1 then
+    return answer
+  std.optional_url_pattern_init.optional_690 result init -- :397
+  ada.url_pattern_init.end_url_pattern_init init
+  return ()
+
+/-- `node::url_pattern::(anonymous namespace)::ParseURLPatternMatchArgs`, src/node_url_pattern.cc:583 :592 -/
+def url_pattern.unnamed.ParseURLPatternMatchArgs.part_592 (outside : Outside) (through : Through) (args : Ptr) (env' : Ptr) (out' : Ptr) : M (Option Bool) := do
+  let t20 : Ptr ← alloc size_of_v8_Local_Value -- :592
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t20 args (0 : Int32)
+  let t21 : Ptr ← v8.Local_Value.operatorMinusMore t20
+  let t22 : Bool ← outside.v8.v8_Value_IsObject t21
+  if t22 then
+    let maybeInput : Ptr ← alloc size_of_std_optional_url_pattern_init -- :593
+    let t23 : Ptr ← alloc size_of_v8_Local_Object
+    let t24 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t24 args (0 : Int32)
+    v8.Local_Value.As_3 t23 t24
+    URLPattern.URLPatternInit.FromJsObject outside through maybeInput env' t23
+    let t25 : Bool ← std.optional_storage_base_url_pattern_init_0.has_value maybeInput -- :595
+    if (!t25) then
+      let t26 : Bool := false
+      std.optional_url_pattern_init.end_optional maybeInput
+      return some t26
+    let t27 : Ptr ← std.optional_url_pattern_init.operatorStar_812 maybeInput -- :596
+    let t28 : Ptr ← std.variant.operatorIs_1248_4 (out' +ₚ at_unnamed_URLPatternMatchArgs_input) t27
+    std.optional_url_pattern_init.end_optional maybeInput
+  else
+    let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :598
+    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 18735 0)
+    node.THROW_ERR_INVALID_ARG_TYPE outside through env' t29
+    return some false -- :600
+  return none
+
+/-- `node::url_pattern::(anonymous namespace)::ParseURLPatternMatchArgs`, src/node_url_pattern.cc:583 :588 -/
+def url_pattern.unnamed.ParseURLPatternMatchArgs.part_588 (outside : Outside) (through : Through) (args : Ptr) (env' : Ptr) (out' : Ptr) : M (Option Bool) := do
+  let t9 : Ptr ← alloc size_of_v8_Local_Value -- :588
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
+  let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
+  let t11 : Bool ← outside.v8.v8_Value_IsString t10
+  if t11 then
+    let input_value : Ptr ← alloc size_of_node_Utf8Value -- :589
+    let t12 : Ptr ← node.Environment.isolate env'
+    let t13 : Ptr ← alloc size_of_v8_Local_Value
+    let t14 : Ptr ← alloc size_of_v8_Local_String
+    let t15 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (0 : Int32)
+    v8.Local_Value.As_7 t14 t15
+    v8.Local_Value.Local_380_3 t13 t14
+    node.Utf8Value.Utf8Value_141 outside through input_value t12 t13
+    let t16 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :590
+    node.MaybeStackBuffer_char_1024.ToString t16 input_value
+    let t17 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (out' +ₚ at_unnamed_URLPatternMatchArgs_input_storage) t16
+    std.basic_string_char_char_traits_allocator.end_basic_string t16
+    let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :591
+    std.basic_string_char_char_traits_allocator.operator_basic_string_view t18 (out' +ₚ at_unnamed_URLPatternMatchArgs_input_storage)
+    let t19 : Ptr ← std.variant.operatorIs_1248_5 (out' +ₚ at_unnamed_URLPatternMatchArgs_input) t18
+    node.Utf8Value.end_Utf8Value input_value
+  else
+    let part_592 : (Option Bool) ← url_pattern.unnamed.ParseURLPatternMatchArgs.part_592 outside through args env' out' -- :592
+    if let some answer := part_592 then
+      return some answer
+  return none
+
+/-- `node::url_pattern::(anonymous namespace)::ParseURLPatternMatchArgs`, src/node_url_pattern.cc:583 -/
+def url_pattern.unnamed.ParseURLPatternMatchArgs (outside : Outside) (through : Through) (env : Ptr) (args : Ptr) (out : Ptr) : M Bool := do
+  let mut env' : Ptr := env
+  let mut out' : Ptr := out
+  let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :586
+  let mut t5 : Bool := (t1 == (0 : Int32))
+  if !t5 then
+    let t2 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
+    let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
+    let t4 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t3
+    t5 := t4
+  let t6 : Bool := t5
+  if t6 then
+    let t7 : Ptr ← alloc size_of_ada_url_pattern_init -- :587
+    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_protocol)
+    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_username)
+    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_password)
+    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_hostname)
+    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_port)
+    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_pathname)
+    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_search)
+    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_hash)
+    std.optional_string.optional_670 (t7 +ₚ at_ada_url_pattern_init_base_url)
+    let t8 : Ptr ← std.variant.operatorIs_1248_4 (out' +ₚ at_unnamed_URLPatternMatchArgs_input) t7
+    ada.url_pattern_init.end_url_pattern_init t7
+  else
+    let part_588 : (Option Bool) ← url_pattern.unnamed.ParseURLPatternMatchArgs.part_588 outside through args env' out' -- :588
+    if let some answer := part_588 then
+      return answer
+  let from_603 : Bool ← url_pattern.unnamed.ParseURLPatternMatchArgs.from_603 outside through args env' out' -- :603
+  return from_603
+
+/-- `node::url_pattern::URLPattern::Test`, src/node_url_pattern.cc:635 -/
+def url_pattern.URLPattern.Test_635 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let url_pattern' : Ptr ← alloc 8 -- :636
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :637
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store url_pattern' t4
+  let t5 : Ptr ← load Ptr url_pattern'
+  if (t5 == Ptr.null) then
+    return ()
+  let t6 : Ptr ← node.Environment.GetCurrent_203 outside args -- :638
+  let mut env : Ptr := t6
+  let match_args : Ptr ← alloc size_of_node_url_pattern_unnamed_URLPatternMatchArgs -- :640
+  unnamed.URLPatternMatchArgs.URLPatternMatchArgs_568 match_args
+  let t7 : Bool ← url_pattern.unnamed.ParseURLPatternMatchArgs outside through env args match_args -- :641
+  if (!t7) then
+    unnamed.URLPatternMatchArgs.end_URLPatternMatchArgs match_args
+    return ()
+  let base_url : Ptr ← alloc size_of_std_optional_string_view -- :643
+  unnamed.URLPatternMatchArgs.base_url_view base_url match_args
+  let t8 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :644
+  v8.FunctionCallbackInfo_Value.GetReturnValue t8 args
+  let t9 : Ptr ← load Ptr url_pattern'
+  let t10 : Bool ← url_pattern.URLPattern.Test_551 outside through t9 env (match_args +ₚ at_unnamed_URLPatternMatchArgs_input) base_url
+  outside.v8.v8_ReturnValue_Set_4 t8 t10
+  unnamed.URLPatternMatchArgs.end_URLPatternMatchArgs match_args
+
+/-- `node::url_pattern::URLPattern::URLPatternComponentResult::ToJSObject`, src/node_url_pattern.cc:400 :424 -/
+def URLPattern.URLPatternComponentResult.ToJSObject.from_424 (outside : Outside) (through : Through) (result : Ptr) (result' : Ptr) (env' : Ptr) (isolate : Ptr) (group_names : Ptr) (group_values : Ptr) : M Unit := do
+  let parsed_group : Ptr ← alloc size_of_v8_Local_Object -- :424
+  let t23 : Ptr ← alloc size_of_v8_Local_Value
+  let t24 : Ptr ← alloc size_of_v8_Local_Object
+  outside.v8.v8_Object_New_2 t24 isolate
+  v8.Local_Value.Local_380_2 t23 t24
+  let t25 : Ptr ← v8.LocalVector_Name.data_659 group_names
+  let t26 : Ptr ← v8.LocalVector_Value.data_659 group_values
+  let t27 : UInt64 ← v8.LocalVector_Name.size group_names
+  outside.v8.v8_Object_New parsed_group isolate t23 t25 t26 t27
+  let input : Ptr ← alloc size_of_v8_Local_Value -- :430
+  v8.Local_Value.Local_371 input
+  let t28 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :431
+  let t29 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t29 env'
+  let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_char_char_traits_allocator.operator_basic_string_view t30 (result' +ₚ at_ada_url_pattern_component_result_input)
+  node.ToV8Value_8 outside through t28 t29 t30 Ptr.null
+  let t31 : Bool ← v8.MaybeLocal_Value.ToLocal t28 input
+  if (!t31) then
+    zero size_of_v8_MaybeLocal_Object result -- :432
+    v8.MaybeLocal_Object.MaybeLocal_739 result
+    v8.LocalVector_Value.end_LocalVector group_values
+    v8.LocalVector_Name.end_LocalVector group_names
+    return ()
+  let tmpl : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :435
+  node.Environment.urlpatterncomponentresult_template tmpl env'
+  let t32 : Bool ← api_internal.IndirectHandleBase.IsEmpty tmpl -- :436
+  if t32 then
+    let t33 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :441
+    let t34 : Ptr ← alloc size_of_v8_MemorySpan_string_view
+    v8.MemorySpan_string_view.MemorySpan_117_5 t34 (Ptr.to 18740 0)
+    outside.v8.v8_DictionaryTemplate_New t33 isolate t34
+    let t35 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t33
+    let t36 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :442
+    v8.Local_DictionaryTemplate.Local_360 t36 tmpl
+    node.Environment.set_urlpatterncomponentresult_template outside through env' t36
+  let values : Ptr ← alloc (2 * size_of_v8_MaybeLocal_Value) -- :444
+  let t37 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t37 parsed_group
+  v8.MaybeLocal_Value.MaybeLocal_745_7 values t37
+  let t38 : Ptr ← alloc size_of_v8_Local_Value
+  v8.Local_Value.Local_360_2 t38 input
+  v8.MaybeLocal_Value.MaybeLocal_745_2 (values +ₚ 8) t38
+  let t39 : Ptr ← alloc size_of_v8_Local_Context -- :445
+  node.Environment.context through t39 env'
+  let t40 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
+  v8.Local_DictionaryTemplate.Local_360 t40 tmpl
+  let t41 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
+  v8.MemorySpan_MaybeLocal.MemorySpan_117_5 t41 values
+  node.NewDictionaryInstance outside result t39 t40 t41
+  v8.LocalVector_Value.end_LocalVector group_values
+  v8.LocalVector_Name.end_LocalVector group_names
+  return ()
 
 /-- `node::url_pattern::URLPattern::URLPatternComponentResult::ToJSObject`, src/node_url_pattern.cc:400 :408 -/
 def URLPattern.URLPatternComponentResult.ToJSObject.loop_408 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (isolate : Ptr) (context : Ptr) (group_names : Ptr) (group_values : Ptr) (begin2 : Ptr) (end2 : Ptr) : M (Option Unit) := do
@@ -648,6 +1080,63 @@ def URLPattern.URLPatternComponentResult.ToJSObject.loop_408 (outside : Outside)
     let t22 : Ptr ← std.hash_map_const_iterator___hash_const_iterator.operatorPlusPlus_1001 begin2
   return back
 
+/-- `node::url_pattern::URLPattern::URLPatternComponentResult::ToJSObject`, src/node_url_pattern.cc:400 -/
+def URLPattern.URLPatternComponentResult.ToJSObject (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (result' : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← node.Environment.isolate env' -- :402
+  let mut isolate : Ptr := t1
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :403
+  node.Environment.context through context env'
+  let group_names : Ptr ← alloc size_of_v8_LocalVector_Name -- :404
+  v8.LocalVector_Name.LocalVector_626 group_names isolate
+  let group_values : Ptr ← alloc size_of_v8_LocalVector_Value -- :405
+  v8.LocalVector_Value.LocalVector_626 group_values isolate
+  let t2 : UInt64 ← std.unordered_map.size (result' +ₚ at_ada_url_pattern_component_result_groups) -- :406
+  v8.LocalVector_Name.reserve group_names t2
+  let t3 : UInt64 ← std.unordered_map.size (result' +ₚ at_ada_url_pattern_component_result_groups) -- :407
+  v8.LocalVector_Value.reserve group_values t3
+  let range2 : Ptr := (result' +ₚ at_ada_url_pattern_component_result_groups) -- :408
+  let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_18
+  std.unordered_map.begin_1225 begin2 range2
+  let end2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_18
+  std.unordered_map.end__1226 end2 range2
+  let loop_408 : (Option Unit) ← URLPattern.URLPatternComponentResult.ToJSObject.loop_408 outside through result env' isolate context group_names group_values begin2 end2 -- :408
+  if let some answer := loop_408 then
+    return answer
+  let from_424 : Unit ← URLPattern.URLPatternComponentResult.ToJSObject.from_424 outside through result result' env' isolate group_names group_values -- :424
+  return from_424
+
+/-- `node::url_pattern::URLPattern::URLPatternOptions::FromJsObject`, src/node_url_pattern.cc:497 -/
+def URLPattern.URLPatternOptions.FromJsObject (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let options : Ptr ← alloc size_of_ada_url_pattern_options -- :499
+  store (options +ₚ at_ada_url_pattern_options_ignore_case) false
+  let ignore_case : Ptr ← alloc size_of_v8_Local_Value -- :500
+  v8.Local_Value.Local_371 ignore_case
+  let t1 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :501
+  let t2 : Ptr ← v8.Local_Object.operatorMinusMore obj
+  let t3 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t3 env'
+  let t4 : Ptr ← alloc size_of_v8_Local_Value
+  let t5 : Ptr ← alloc size_of_v8_Local_String
+  node.Environment.ignore_case_string t5 env'
+  v8.Local_Value.Local_380_3 t4 t5
+  outside.v8.v8_Object_Get t1 t2 t3 t4
+  let t6 : Bool ← v8.MaybeLocal_Value.ToLocal t1 ignore_case
+  if t6 then
+    let t7 : Ptr ← v8.Local_Value.operatorMinusMore ignore_case -- :504
+    let t8 : Ptr ← node.Environment.isolate env'
+    let t9 : Bool ← outside.v8.v8_Value_BooleanValue t7 t8
+    let t10 : Bool := t9
+    store (options +ₚ at_ada_url_pattern_options_ignore_case) t10
+  else
+    let t11 : Ptr ← alloc size_of_std_nullopt_t -- :509
+    std.nullopt_t.nullopt_t_274 t11 (Ptr.to 9 0)
+    std.optional_url_pattern_options.optional_673 result t11
+    return ()
+  std.optional_url_pattern_options.optional_690 result options -- :512
+  return ()
+
 /-- `node::url_pattern::URLPattern::URLPatternInit::ToJsObject::::operator()`, src/node_url_pattern.cc:327 -/
 def URLPatternInit.ToJsObject.operatorCall (outside : Outside) (through : Through) (this : Ptr) (val : Ptr) : M Bool := do
   let t1 : Ptr ← load Ptr this
@@ -679,6 +1168,99 @@ def URLPatternInit.ToJsObject.operatorCall (outside : Outside) (through : Throug
   store t4 t18
   return true -- :335
 
+/-- `node::url_pattern::URLPattern::URLPatternInit::ToJsObject`, src/node_url_pattern.cc:302 -/
+def URLPattern.URLPatternInit.ToJsObject (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (init : Ptr) : M Unit := do
+  let mut env' : Ptr := env
+  let t1 : Ptr ← node.Environment.isolate env' -- :304
+  let mut isolate : Ptr := t1
+  let context : Ptr ← alloc size_of_v8_Local_Context -- :305
+  node.Environment.context through context env'
+  let tmpl : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :307
+  node.Environment.urlpatterninit_template tmpl env'
+  let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty tmpl -- :308
+  if t2 then
+    let t3 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :320
+    let t4 : Ptr ← alloc size_of_v8_MemorySpan_string_view
+    v8.MemorySpan_string_view.MemorySpan_117_9 t4 (Ptr.to 18741 0)
+    outside.v8.v8_DictionaryTemplate_New t3 isolate t4
+    let t5 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t3
+    let t6 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :321
+    v8.Local_DictionaryTemplate.Local_360 t6 tmpl
+    node.Environment.set_urlpatterninit_template outside through env' t6
+  let values : Ptr ← alloc (9 * size_of_v8_MaybeLocal_Value) -- :324
+  v8.MaybeLocal_Value.MaybeLocal_739 values
+  v8.MaybeLocal_Value.MaybeLocal_739 (values +ₚ 8)
+  v8.MaybeLocal_Value.MaybeLocal_739 (values +ₚ 16)
+  v8.MaybeLocal_Value.MaybeLocal_739 (values +ₚ 24)
+  v8.MaybeLocal_Value.MaybeLocal_739 (values +ₚ 32)
+  v8.MaybeLocal_Value.MaybeLocal_739 (values +ₚ 40)
+  v8.MaybeLocal_Value.MaybeLocal_739 (values +ₚ 48)
+  v8.MaybeLocal_Value.MaybeLocal_739 (values +ₚ 56)
+  v8.MaybeLocal_Value.MaybeLocal_739 (values +ₚ 64)
+  let idx : Ptr ← alloc 4 -- :325
+  store idx (0 : Int32)
+  let temp : Ptr ← alloc size_of_v8_Local_Value -- :326
+  v8.Local_Value.Local_371 temp
+  let trySet : Ptr ← alloc size_of_node_url_pattern_URLPattern_URLPatternInit_ToJsObject -- :327
+  store trySet context
+  store (trySet +ₚ 8) temp
+  store (trySet +ₚ 16) values
+  store (trySet +ₚ 24) idx
+  let t7 : Bool ← URLPatternInit.ToJsObject.operatorCall outside through trySet (init +ₚ at_ada_url_pattern_init_base_url) -- :338
+  let mut t9 : Bool := (!t7)
+  if !t9 then
+    let t8 : Bool ← URLPatternInit.ToJsObject.operatorCall outside through trySet (init +ₚ at_ada_url_pattern_init_hash)
+    t9 := (!t8)
+  let t10 : Bool := t9
+  let mut t12 : Bool := t10
+  if !t12 then
+    let t11 : Bool ← URLPatternInit.ToJsObject.operatorCall outside through trySet (init +ₚ at_ada_url_pattern_init_hostname)
+    t12 := (!t11)
+  let t13 : Bool := t12
+  let mut t15 : Bool := t13
+  if !t15 then
+    let t14 : Bool ← URLPatternInit.ToJsObject.operatorCall outside through trySet (init +ₚ at_ada_url_pattern_init_password)
+    t15 := (!t14)
+  let t16 : Bool := t15
+  let mut t18 : Bool := t16
+  if !t18 then
+    let t17 : Bool ← URLPatternInit.ToJsObject.operatorCall outside through trySet (init +ₚ at_ada_url_pattern_init_pathname)
+    t18 := (!t17)
+  let t19 : Bool := t18
+  let mut t21 : Bool := t19
+  if !t21 then
+    let t20 : Bool ← URLPatternInit.ToJsObject.operatorCall outside through trySet (init +ₚ at_ada_url_pattern_init_port)
+    t21 := (!t20)
+  let t22 : Bool := t21
+  let mut t24 : Bool := t22
+  if !t24 then
+    let t23 : Bool ← URLPatternInit.ToJsObject.operatorCall outside through trySet (init +ₚ at_ada_url_pattern_init_protocol)
+    t24 := (!t23)
+  let t25 : Bool := t24
+  let mut t27 : Bool := t25
+  if !t27 then
+    let t26 : Bool ← URLPatternInit.ToJsObject.operatorCall outside through trySet (init +ₚ at_ada_url_pattern_init_search)
+    t27 := (!t26)
+  let t28 : Bool := t27
+  let mut t30 : Bool := t28
+  if !t30 then
+    let t29 : Bool ← URLPatternInit.ToJsObject.operatorCall outside through trySet (init +ₚ at_ada_url_pattern_init_username)
+    t30 := (!t29)
+  let t31 : Bool := t30
+  if t31 then
+    zero size_of_v8_MaybeLocal_Value result -- :342
+    v8.MaybeLocal_Value.MaybeLocal_739 result
+    return ()
+  let t32 : Ptr ← alloc size_of_v8_Local_Object -- :344
+  let t33 : Ptr ← v8.Local_DictionaryTemplate.operatorMinusMore tmpl
+  let t34 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t34 context
+  let t35 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
+  v8.MemorySpan_MaybeLocal.MemorySpan_117_9 t35 values
+  outside.v8.v8_DictionaryTemplate_NewInstance t32 t33 t34 t35
+  v8.MaybeLocal_Value.MaybeLocal_745_7 result t32
+  return ()
+
 /-- `node::url_pattern::URLPattern::New`, src/node_url_pattern.cc:178 :188 -/
 def url_pattern.URLPattern.New.part_188 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) : M Unit := do
   let init : Ptr ← alloc size_of_ada_url_pattern_init -- :188
@@ -698,13 +1280,13 @@ def url_pattern.URLPattern.New.part_188 (outside : Outside) (through : Through) 
   std.variant.end_variant t4
   let t5 : Bool ← outside.ada.tl_expected_operator_bool_3_2 url_pattern' -- :190
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 18516 0)
+    let t6 : Bool ← load Bool (Ptr.to 18745 0)
     if !t6 then
-      store ((Ptr.to 18513 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18514 0)
-      store ((Ptr.to 18513 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18515 0)
-      store ((Ptr.to 18513 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18517 0)
-      store (Ptr.to 18516 0) true
-    node.Assert outside through (Ptr.to 18513 0)
+      store ((Ptr.to 18742 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18743 0)
+      store ((Ptr.to 18742 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18744 0)
+      store ((Ptr.to 18742 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
+      store (Ptr.to 18745 0) true
+    node.Assert outside through (Ptr.to 18742 0)
     stop (.check "line 190")
   let t7 : Ptr ← alloc size_of_node_url_pattern_URLPattern -- :191
   let t8 : Ptr ← alloc size_of_v8_Local_Object
@@ -715,190 +1297,10 @@ def url_pattern.URLPattern.New.part_188 (outside : Outside) (through : Through) 
   ada.url_pattern_init.end_url_pattern_init init
   return ()
 
-/-- `node::url_pattern::URLPattern::New`, src/node_url_pattern.cc:178 :236 -/
-def url_pattern.URLPattern.New.part_236 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (init' : Ptr) (input : Ptr) (base_url : Ptr) : M (Option Unit) := do
-  let t43 : Ptr ← alloc size_of_v8_Local_Value -- :236
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t43 args (1 : Int32)
-  let t44 : Ptr ← v8.Local_Value.operatorMinusMore t43
-  let t45 : Bool ← outside.v8.v8_Value_IsNull t44
-  if t45 then
-    let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :237
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t46 (Ptr.to 18507 0)
-    let t47 : Ptr ← std.optional_string.operatorIs_741_4 base_url t46
-    std.basic_string_char_char_traits_allocator.end_basic_string t46
-  else
-    let t48 : Ptr ← alloc size_of_v8_Local_Value -- :238
-    outside.v8.v8_FunctionCallbackInfo_operatorAt t48 args (1 : Int32)
-    let t49 : Ptr ← v8.Local_Value.operatorMinusMore t48
-    let t50 : Bool ← outside.v8.v8_Value_IsUndefined t49
-    if t50 then
-      let t51 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :239
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t51 (Ptr.to 18527 0)
-      let t52 : Ptr ← std.optional_string.operatorIs_741_4 base_url t51
-      std.basic_string_char_char_traits_allocator.end_basic_string t51
-    else
-      let t53 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :241
-      std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 18528 0)
-      node.THROW_ERR_INVALID_ARG_TYPE outside through env t53
-      std.optional_string.end_optional base_url -- :242
-      std.optional_string.end_optional input
-      std.optional_url_pattern_init.end_optional init'
-      return some ()
-  return none
-
-/-- `node::url_pattern::URLPattern::New`, src/node_url_pattern.cc:178 :277 -/
-def url_pattern.URLPattern.New.from_277 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (init' : Ptr) (input : Ptr) (base_url : Ptr) (options : Ptr) : M Unit := do
-  let t92 : Bool ← std.optional_storage_base_url_pattern_init_0.has_value init' -- :277
-  let mut t94 : Bool := (!t92)
-  if !t94 then
-    let t93 : Bool ← std.optional_storage_base_string_0.has_value input
-    t94 := (!t93)
-  let t95 : Bool := t94
-  if (!t95) then
-    let t96 : Bool ← load Bool (Ptr.to 18544 0)
-    if !t96 then
-      store ((Ptr.to 18541 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18542 0)
-      store ((Ptr.to 18541 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18543 0)
-      store ((Ptr.to 18541 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18517 0)
-      store (Ptr.to 18544 0) true
-    node.Assert outside through (Ptr.to 18541 0)
-    stop (.check "line 277")
-  let base_url_view : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :279
-  std.basic_string_view_char_char_traits.basic_string_view_310 base_url_view
-  let t97 : Bool ← std.optional_string.operator_bool base_url -- :280
-  if t97 then
-    let t98 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    let t99 : Ptr ← std.optional_string.operatorMinusMore_802 base_url
-    let t100 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 t99
-    let t101 : Ptr ← std.optional_string.operatorMinusMore_802 base_url
-    let t102 : UInt64 ← std.basic_string_char_char_traits_allocator.size t101
-    std.basic_string_view_char_char_traits.basic_string_view_316 t98 t100 t102
-    let t103 : Ptr ← std.basic_string_view_char_char_traits.operatorIs base_url_view t98
-  let arg0 : Ptr ← alloc size_of_std_variant_3 -- :282
-  std.variant.variant_1181_2 arg0
-  let t104 : Bool ← std.optional_storage_base_url_pattern_init_0.has_value init' -- :283
-  if t104 then
-    let t105 : Ptr ← std.optional_url_pattern_init.operatorStar_812 init' -- :284
-    let t106 : Ptr ← std.variant.operatorIs_1248_4 arg0 t105
-  else
-    let t107 : Ptr ← std.optional_string.operatorStar_812 input -- :286
-    let t108 : Ptr ← std.variant.operatorIs_1248_6 arg0 t107
-  let url_pattern'2 : Ptr ← alloc size_of_tl_expected_url_pattern_errors -- :289
-  let t109 : Bool ← std.optional_string.operator_bool base_url
-  let t111 : Bool ← std.optional_storage_base_url_pattern_options_0.has_value options
-  let mut t112 : Ptr := (default : Ptr)
-  if t111 then
-    let t113 : Ptr ← std.optional_url_pattern_options.value_838 options
-    t112 := t113
-  else
-    t112 := Ptr.null
-  let t114 : Ptr := t112
-  outside.ada.ada_parse_url_pattern url_pattern'2 arg0 (if t109 then base_url_view else Ptr.null) t114
-  let t115 : Bool ← outside.ada.tl_expected_operator_bool_3_2 url_pattern'2 -- :294
-  if (!t115) then
-    let t116 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :295
-    std.basic_string_view_char_char_traits.basic_string_view_351 t116 (Ptr.to 18545 0)
-    node.THROW_ERR_INVALID_URL_PATTERN outside through env t116
-    tl.expected_url_pattern_errors.end_expected outside url_pattern'2 -- :296
-    std.variant.end_variant arg0
-    std.optional_string.end_optional base_url
-    std.optional_string.end_optional input
-    std.optional_url_pattern_init.end_optional init'
-    return ()
-  let t117 : Ptr ← alloc size_of_node_url_pattern_URLPattern -- :299
-  let t118 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t118 args
-  let t119 : Ptr ← outside.ada.tl_expected_operatorStar_2_2 url_pattern'2
-  url_pattern.URLPattern.URLPattern_163 outside through t117 env t118 t119
-  tl.expected_url_pattern_errors.end_expected outside url_pattern'2
-  std.variant.end_variant arg0
-  std.optional_string.end_optional base_url
-  std.optional_string.end_optional input
-  std.optional_url_pattern_init.end_optional init'
-  return ()
-
 /-- `node::MemoryRetainerTraits::MemoryInfo`, src/node_url_pattern.cc:39 -/
 def node.MemoryRetainerTraits.MemoryInfo (through : Through) (tracker : Ptr) (value : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_230 through tracker' (Ptr.to 18547 0) (value +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_pattern) Ptr.null -- :40
-  node.MemoryTracker.TrackField_169_4 through tracker' (Ptr.to 18548 0) (value +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list) Ptr.null Ptr.null true -- :41
-
-/-- `node::url_pattern::URLPatternRegexProvider::regex_match`, src/node_url_pattern.cc:101 -/
-def url_pattern.URLPatternRegexProvider.regex_match (outside : Outside) (through : Through) (input : Ptr) (pattern' : Ptr) : M Bool := do
-  let t1 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :103
-  let mut isolate : Ptr := t1
-  let t2 : Ptr ← node.Environment.GetCurrent_188 outside isolate -- :104
-  let mut env : Ptr := t2
-  let local_input : Ptr ← alloc size_of_v8_Local_String -- :105
-  v8.Local_String.Local_371 local_input
-  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :106
-  let t4 : Ptr ← std.basic_string_view_char_char_traits.data input
-  let t5 : UInt64 ← std.basic_string_view_char_char_traits.size input
-  outside.v8.v8_String_NewFromUtf8 t3 isolate t4 v8.NewStringType.kNormal (cast Int32 t5)
-  let t6 : Bool ← v8.MaybeLocal_String.ToLocal_2 t3 local_input
-  if (!t6) then
-    return false -- :109
-  let result_object : Ptr ← alloc size_of_v8_Local_Object -- :111
-  v8.Local_Object.Local_371 result_object
-  let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :112
-  let t8 : Ptr ← alloc size_of_v8_Local_RegExp
-  outside.v8.v8_PersistentBase_Get_2_7 t8 pattern' isolate
-  let t9 : Ptr ← v8.Local_RegExp.operatorMinusMore t8
-  let t10 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t10 env
-  let t11 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t11 local_input
-  outside.v8.v8_RegExp_Exec t7 t9 t10 t11
-  let t12 : Bool ← v8.MaybeLocal_Object.ToLocal t7 result_object
-  if (!t12) then
-    return false -- :115
-  let t13 : Ptr ← v8.Local_Object.operatorMinusMore result_object -- :118
-  let t14 : Bool ← outside.v8.v8_Value_IsNull t13
-  return (!t14)
-
-/-- `node::url_pattern::URLPatternRegexProvider::create_instance`, src/node_url_pattern.cc:77 -/
-def url_pattern.URLPatternRegexProvider.create_instance (outside : Outside) (through : Through) (result : Ptr) (pattern' : Ptr) (ignore_case : Bool) : M Unit := do
-  let mut ignore_case' : Bool := ignore_case
-  let t1 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :79
-  let mut isolate : Ptr := t1
-  let t2 : Ptr ← node.Environment.GetCurrent_188 outside isolate -- :80
-  let mut env : Ptr := t2
-  let mut flags : Int32 := ((cast Int32 v8.RegExp.kUnicodeSets) ||| (cast Int32 v8.RegExp.kDotAll)) -- :81
-  if ignore_case' then -- :82
-    let t3 : Int32 := (flags ||| (cast Int32 v8.RegExp.kIgnoreCase)) -- :83
-    flags := t3
-  let local_pattern : Ptr ← alloc size_of_v8_Local_String -- :86
-  v8.Local_String.Local_371 local_pattern
-  let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :87
-  let t5 : Ptr ← std.basic_string_view_char_char_traits.data pattern'
-  let t6 : UInt64 ← std.basic_string_view_char_char_traits.size pattern'
-  outside.v8.v8_String_NewFromUtf8 t4 isolate t5 v8.NewStringType.kNormal (cast Int32 t6)
-  let t7 : Bool ← v8.MaybeLocal_String.ToLocal_2 t4 local_pattern
-  if (!t7) then
-    let t8 : Ptr ← alloc size_of_std_nullopt_t -- :90
-    std.nullopt_t.nullopt_t_274 t8 (Ptr.to 9 0)
-    std.optional_Global.optional_673 outside result t8
-    return ()
-  let regexp : Ptr ← alloc size_of_v8_Local_RegExp -- :92
-  v8.Local_RegExp.Local_371 regexp
-  let t9 : Ptr ← alloc size_of_v8_MaybeLocal_RegExp -- :93
-  let t10 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t10 env
-  let t11 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t11 local_pattern
-  outside.v8.v8_RegExp_New t9 t10 t11 (cast UInt32 flags)
-  let t12 : Bool ← v8.MaybeLocal_RegExp.ToLocal t9 regexp
-  if (!t12) then
-    let t13 : Ptr ← alloc size_of_std_nullopt_t -- :96
-    std.nullopt_t.nullopt_t_274 t13 (Ptr.to 9 0)
-    std.optional_Global.optional_673 outside result t13
-    return ()
-  let t14 : Ptr ← alloc size_of_v8_Global_RegExp -- :98
-  let t15 : Ptr ← alloc size_of_v8_Local_RegExp
-  v8.Local_RegExp.Local_360 t15 regexp
-  v8.Global_RegExp.Global_363 outside t14 isolate t15
-  std.optional_Global.optional_690 outside result t14
-  v8.Global_RegExp.end_Global outside t14
-  return ()
+  node.MemoryTracker.TrackField_230 through tracker' (Ptr.to 18776 0) (value +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_pattern) Ptr.null -- :40
+  node.MemoryTracker.TrackField_169_4 through tracker' (Ptr.to 18777 0) (value +ₚ at_ada_url_pattern_component_URLPatternRegexProvider_group_name_list) Ptr.null Ptr.null true -- :41
 
 end NodeProgram.Gen

@@ -87,7 +87,7 @@ def node.InitializePrimordials.from_1047 (outside : Outside) (through : Through)
   let builtin_loader : Ptr ← alloc size_of_node_builtins_BuiltinLoader -- :1070
   builtins.BuiltinLoader.BuiltinLoader_58 outside through builtin_loader
   builtins.BuiltinLoader.SetEagerCompile builtin_loader -- :1072
-  let mut module_ : Ptr := (Ptr.to 477 0) -- :1074
+  let mut module_ : Ptr := (Ptr.to 781 0) -- :1074
   let loop_1074 : (Option Unit × Ptr) ← node.InitializePrimordials.loop_1074 outside through result context context_scope exports primordials private_symbols per_isolate_symbols builtin_loader module_ -- :1074
   module_ := loop_1074.2
   if let some answer := loop_1074.1 then
@@ -131,13 +131,13 @@ def node.InitializePrimordials (outside : Outside) (through : Through) (result :
   outside.v8.v8_Object_Has t6 t7 t8 t9
   let t11 : Bool ← v8.Maybe_bool.FromJust_99 outside t6
   if (!(!t11)) then
-    let t12 : Bool ← load Bool (Ptr.to 475 0)
+    let t12 : Bool ← load Bool (Ptr.to 779 0)
     if !t12 then
-      store ((Ptr.to 472 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 473 0)
-      store ((Ptr.to 472 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 474 0)
-      store ((Ptr.to 472 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 476 0)
-      store (Ptr.to 475 0) true
-    node.Assert outside through (Ptr.to 472 0)
+      store ((Ptr.to 776 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 777 0)
+      store ((Ptr.to 776 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 778 0)
+      store ((Ptr.to 776 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 780 0)
+      store (Ptr.to 779 0) true
+    node.Assert outside through (Ptr.to 776 0)
     stop (.check "line 1038")
   let primordials : Ptr ← alloc size_of_v8_Local_Object -- :1040
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -179,7 +179,7 @@ def node.GetPerContextExports (outside : Outside) (through : Through) (result : 
   outside.v8.v8_Context_Global global t2
   let key : Ptr ← alloc size_of_v8_Local_Private -- :814
   let t3 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_5 outside through t3 isolate (Ptr.to 551 0)
+  node.FIXED_ONE_BYTE_STRING_5 outside through t3 isolate (Ptr.to 855 0)
   outside.v8.v8_Private_ForApi key isolate t3
   let existing_value : Ptr ← alloc size_of_v8_Local_Value -- :817
   v8.Local_Value.Local_371 existing_value
@@ -207,13 +207,13 @@ def node.GetPerContextExports (outside : Outside) (through : Through) (result : 
     v8.EscapableHandleScope.end_EscapableHandleScope outside handle_scope
     return ()
   if (!(isolate_data' != Ptr.null)) then -- :825
-    let t13 : Bool ← load Bool (Ptr.to 554 0)
+    let t13 : Bool ← load Bool (Ptr.to 858 0)
     if !t13 then
-      store ((Ptr.to 552 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 553 0)
-      store ((Ptr.to 552 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 483 0)
-      store ((Ptr.to 552 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 555 0)
-      store (Ptr.to 554 0) true
-    node.Assert outside through (Ptr.to 552 0)
+      store ((Ptr.to 856 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 857 0)
+      store ((Ptr.to 856 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 787 0)
+      store ((Ptr.to 856 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 859 0)
+      store (Ptr.to 858 0) true
+    node.Assert outside through (Ptr.to 856 0)
     stop (.check "line 825")
   let exports : Ptr ← alloc size_of_v8_Local_Object -- :826
   outside.v8.v8_Object_New_2 exports isolate

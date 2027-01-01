@@ -10,798 +10,11 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- The places from 15600 on. -/
-def cells_78 : List (Option (Array Byte)) := [
-  Node.Cpp.text 1 "setDeserializerCreateObjectFunction",
-  Node.Cpp.text 1 "broadcastChannel",
-  Node.Cpp.text 1 "structuredClone",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:1696",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::worker::(anonymous namespace)::ExposeLazyDOMExceptionProperty(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:1697",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:1673",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::worker::(anonymous namespace)::BroadcastChannel(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:1599",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::worker::(anonymous namespace)::SetDeserializerCreateObjectFunction(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:1574",
-  Node.Cpp.text 1 "!data->group_",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::worker::SiblingGroup::Entangle(std::initializer_list<MessagePortData *>)",
-  Node.Cpp.text 1 "Source MessagePort is not entangled with this group.",
-  Node.Cpp.text 1 "Transferables cannot be used with multiple destinations.",
-  Node.Cpp.text 1 "The target port was posted to itself, and the communication channel was lost",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:1470",
-  Node.Cpp.text 1 "!env->messaging_deserialize_create_object().IsEmpty()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "virtual BaseObjectPtr<BaseObject> node::worker::JSTransferable::Data::Deserialize(Environment *, Local<Context>, std::unique_ptr<TransferData>)",
-  Node.Cpp.text 1 "postMessage",
-  Node.Cpp.text 1 "emit_message_fn",
-  Node.Cpp.text 1 "The \"port\" argument must be a MessagePort instance",
-  Node.Cpp.text 1 "Invalid context argument",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:1141",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::worker::MessagePort::Stop(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.text 1 "Stop receiving messages",
-  Node.Cpp.text 1 "Start receiving messages",
-  Node.Cpp.text 1 "Not enough arguments to MessagePort.postMessage",
-  Node.Cpp.text 1 "Optional transferList argument must be an iterable",
-  Node.Cpp.text 1 "Optional options.transfer argument must be an iterable",
-  Node.Cpp.text 1 "MessagePortData is not entangled.",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:911",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "std::unique_ptr<MessagePortData> node::worker::MessagePort::Detach()",
-  Node.Cpp.text 1 "MessagePort::OnClose()",
-  Node.Cpp.text 1 "Running MessagePort::OnMessage()",
-  Node.Cpp.text 1 "MessagePort drains queue because !can_call_into_js()",
-  Node.Cpp.text 1 "MessagePort has message",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:753",
-  Node.Cpp.text 1 "(port) != nullptr",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static MessagePort *node::worker::MessagePort::New(Environment *, Local<Context>, std::unique_ptr<MessagePortData>, std::shared_ptr<SiblingGroup>)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:760",
-  Node.Cpp.text 1 "!sibling_group",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "Closing message port, data set = %d",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:714",
-  Node.Cpp.text 1 "(uv_async_send(&async_)) == (0)",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::worker::MessagePort::TriggerAsync()",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:683",
-  Node.Cpp.text 1 "(uv_async_init(env->event_loop(), &async_, onmessage)) == (0)",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "node::worker::MessagePort::MessagePort(Environment *, Local<Context>, Local<Object>)",
-  Node.Cpp.text 1 "Created message port",
-  Node.Cpp.text 1 "Adding message to incoming queue",
-  Node.Cpp.text 1 "incoming_messages",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:632",
-  Node.Cpp.text 1 "(owner_) == nullptr",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "virtual node::worker::MessagePortData::~MessagePortData()",
-  Node.Cpp.text 1 "array_buffers_",
-  Node.Cpp.text 1 "shared_array_buffers",
-  Node.Cpp.text 1 "transferables",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:483",
-  Node.Cpp.text 1 "main_message_buf_.is_empty()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "Maybe<bool> node::worker::Message::Serialize(Environment *, Local<Context>, Local<Value>, const TransferList &, Local<Object>)",
-  Node.Cpp.text 1 "Transfer list contains duplicate ArrayBuffer",
-  Node.Cpp.text 1 "Transfer list contains source port",
-  Node.Cpp.text 1 "MessagePort in transfer list is already detached",
-  Node.Cpp.text 1 "Transfer list contains duplicate ",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:615",
-  Node.Cpp.text 1 "(data.first) != nullptr",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "The transfer list is invalid.",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:406",
-  Node.Cpp.text 1 "(first_cloned_object_index_) == ((18446744073709551615UL))",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::worker::(anonymous namespace)::SerializerDelegate::AddHostObject(BaseObjectPtr<BaseObject>)",
-  Node.Cpp.text 1 "DataCloneError",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:282",
-  Node.Cpp.text 1 "domexception_ctor_val->IsFunction()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "MaybeLocal<Function> node::worker::(anonymous namespace)::GetDOMException(Local<Context>)",
-  Node.Cpp.text 1 "emitMessage",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:268",
-  Node.Cpp.text 1 "emit_message_val->IsFunction()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "MaybeLocal<Function> node::worker::(anonymous namespace)::GetEmitMessageFunction(Local<Context>, IsolateData *)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:145",
-  Node.Cpp.text 1 "!IsCloseMessage()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "MaybeLocal<Value> node::worker::Message::Deserialize(Environment *, Local<Context>, Local<Value> *)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:124",
-  Node.Cpp.text 1 "shared_value_conveyor_.has_value()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "virtual const SharedValueConveyor *node::worker::(anonymous namespace)::DeserializerDelegate::GetSharedValueConveyor(Isolate *)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:118",
-  Node.Cpp.text 1 "(transfer_id) < (wasm_modules_.size())",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "virtual MaybeLocal<WasmModuleObject> node::worker::(anonymous namespace)::DeserializerDelegate::GetWasmModuleFromId(Isolate *, uint32_t)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:112",
-  Node.Cpp.text 1 "(clone_id) < (shared_array_buffers_.size())",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "virtual MaybeLocal<SharedArrayBuffer> node::worker::(anonymous namespace)::DeserializerDelegate::GetSharedArrayBufferFromId(Isolate *, uint32_t)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:93",
-  Node.Cpp.text 1 "(id) < (host_objects_.size())",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "virtual MaybeLocal<Object> node::worker::(anonymous namespace)::DeserializerDelegate::ReadHostObject(Isolate *)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_messaging.cc:106",
-  Node.Cpp.text 1 "object->IsObject()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "Cannot call constructor without `new`",
-  Node.Cpp.text 1 "Constructor cannot be called",
-  Node.Cpp.text 1 "Cannot send data on closed MessagePort",
-  Node.Cpp.text 1 "ERR_CONSTRUCT_CALL_INVALID",
-  Node.Cpp.text 1 "ERR_CONSTRUCT_CALL_REQUIRED",
-  Node.Cpp.text 1 "ERR_CLOSED_MESSAGE_PORT",
-  Node.Cpp.text 1 "JSTransferableTransferData",
-  Node.Cpp.text 1 "MessagePortData",
-  Node.Cpp.text 1 "Message",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/util.h:554",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "const V &node::MaybeStackBuffer<v8::Value, 8>::operator[](size_t) const [T = v8::Value, kStackStorageSize = 8]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "v8::Local<v8::String> node::FIXED_ONE_BYTE_STRING(v8::Isolate *, const char (&)[N]) [N = 49UL]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "v8::Local<v8::String> node::FIXED_ONE_BYTE_STRING(v8::Isolate *, const char (&)[N]) [N = 45UL]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "v8::Local<v8::String> node::FIXED_ONE_BYTE_STRING(v8::Isolate *, const char (&)[N]) [N = 24UL]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::worker::MessagePort, false>::BaseObjectPtrImpl(T *) [T = node::worker::MessagePort, kIsWeak = false]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::worker::JSTransferable, false>::BaseObjectPtrImpl(T *) [T = node::worker::JSTransferable, kIsWeak = false]",
-  Node.Cpp.text 1 "../src/node_messaging.cc",
-  Node.Cpp.zeros size_of_node_Metadata,
-  Node.Cpp.text 1 "linux",
-  Node.Cpp.text 1 "Lithium",
-  Node.Cpp.text 1 "https://nodejs.org/download/release/v26.15.1/node-v26.15.1.tar.gz",
-  Node.Cpp.text 1 "https://nodejs.org/download/release/v26.15.1/node-v26.15.1-headers.tar.gz",
-  Node.Cpp.text 1 "v8",
-  Node.Cpp.text 1 "uv",
-  Node.Cpp.text 1 "ares",
-  Node.Cpp.text 1 "nghttp2",
-  Node.Cpp.text 1 "napi",
-  Node.Cpp.text 1 "llhttp",
-  Node.Cpp.text 1 "uvwasi",
-  Node.Cpp.text 1 "acorn",
-  Node.Cpp.text 1 "simdjson",
-  Node.Cpp.text 1 "simdutf",
-  Node.Cpp.text 1 "ada",
-  Node.Cpp.text 1 "nbytes",
-  Node.Cpp.text 1 "ngtcp2",
-  Node.Cpp.text 1 "nghttp3",
-  Node.Cpp.text 1 "amaro",
-  Node.Cpp.text 1 "undici",
-  Node.Cpp.text 1 "merve",
-  Node.Cpp.text 1 "openssl",
-  Node.Cpp.text 1 "ncrypto",
-  Node.Cpp.text 1 "cldr",
-  Node.Cpp.text 1 "tz",
-  Node.Cpp.text 1 "unicode"]
-
-/-- The places from 15800 on. -/
-def cells_79 : List (Option (Array Byte)) := [
-  Node.Cpp.text 1 "libffi",
-  Node.Cpp.text 1 "lief",
-  Node.Cpp.text 1 "26.15.1",
-  Node.Cpp.text 1 "1.4-02826db",
-  Node.Cpp.text 1 "1.34.9",
-  Node.Cpp.text 1 "147",
-  Node.Cpp.text 1 "1.71.0",
-  Node.Cpp.text 1 "10",
-  Node.Cpp.text 1 ".",
-  Node.Cpp.text 1 "9.5.0",
-  Node.Cpp.text 1 "8.14.1",
-  Node.Cpp.text 1 "8.19.0",
-  Node.Cpp.text 1 "1.2.2",
-  Node.Cpp.text 1 "0.0.23",
-  Node.Cpp.text 1 "1.6.0",
-  Node.Cpp.text 1 "1.3.0",
-  Node.Cpp.text 1 "0.0.1",
-  Node.Cpp.text 1 "78.3",
-  Node.Cpp.text 1 "17.0",
-  Node.Cpp.text 1 "5.3.0",
-  Node.Cpp.text 1 "7.7.0",
-  Node.Cpp.text 1 "3.54.1",
-  Node.Cpp.text 1 "3.8.2",
-  Node.Cpp.text 1 "4.1.1",
-  Node.Cpp.text 1 "0.1.5",
-  Node.Cpp.text 1 "0.0.0",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 15982 0)), (32, bytesOf (Ptr.code 1233)), (40, bytesOf (Ptr.to 10324 0))],
-  Node.Cpp.text 1 "FAILED",
-  Node.Cpp.text 1 "ENABLED",
-  Node.Cpp.text 1 "ALREADY_ENABLED",
-  Node.Cpp.text 1 "DISABLED",
-  Node.Cpp.text 1 "compileCacheStatus",
-  Node.Cpp.text 1 "kCommonJS",
-  Node.Cpp.text 1 "kESM",
-  Node.Cpp.text 1 "kStrippedTypeScript",
-  Node.Cpp.text 1 "cachedCodeTypes",
-  Node.Cpp.text 1 "kModule",
-  Node.Cpp.text 1 "moduleFormats",
-  Node.Cpp.text 1 "readPackageJSON",
-  Node.Cpp.text 1 "parsePackageJSON",
-  Node.Cpp.text 1 "getNearestParentPackageJSONType",
-  Node.Cpp.text 1 "getNearestParentPackageJSON",
-  Node.Cpp.text 1 "getRootPackageJSON",
-  Node.Cpp.text 1 "getPackageScopeConfig",
-  Node.Cpp.text 1 "getPackageType",
-  Node.Cpp.text 1 "enableCompileCache",
-  Node.Cpp.text 1 "getCompileCacheDir",
-  Node.Cpp.text 1 "flushCompileCache",
-  Node.Cpp.text 1 "getCompileCacheEntry",
-  Node.Cpp.text 1 "saveCompileCacheEntry",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:768",
-  Node.Cpp.text 1 "args[0]->IsExternal()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::modules::SaveCompileCacheEntry(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:769",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:708",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::modules::GetCompileCacheEntry(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:709",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:710",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "external",
-  Node.Cpp.text 1 "[compile cache] retrieving transpile cache for %s %s...",
-  Node.Cpp.text 1 "failed\n",
-  Node.Cpp.text 1 "transpiled",
-  Node.Cpp.text 1 "[compile cache] no transpile cache for %s %s\n",
-  Node.Cpp.text 1 "cacheDir should be a string",
-  Node.Cpp.text 1 "keepDeserializedCache should be a boolean",
-  Node.Cpp.text 1 "[compile cache] module.flushCompileCache() requested.\n",
-  Node.Cpp.text 1 "[compile cache] module.flushCompileCache() finished.\n",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:534",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::modules::BindingData::GetNearestParentPackageJSONType(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:535",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:517",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::modules::BindingData::GetRootPackageJSON(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:518",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:501",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::modules::BindingData::GetNearestParentPackageJSON(const v8::FunctionCallbackInfo<v8::Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:502",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "node_modules",
-  Node.Cpp.text 1 "package.json",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:329",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::modules::BindingData::ParsePackageJSONBinding(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:330",
-  Node.Cpp.text 1 "args[0]->IsString() || args[0]->IsArrayBufferView()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:331",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:340",
-  Node.Cpp.text 1 "args[3]->IsUndefined() || args[3]->IsString()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:341",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:289",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::modules::BindingData::ReadPackageJSON(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:290",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:299",
-  Node.Cpp.text 1 "args[2]->IsUndefined() || args[2]->IsString()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:300",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "Cannot read package config %s: %s.",
-  Node.Cpp.text 1 "Invalid package config %s.",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:110",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "auto node::modules::BindingData::ParsePackageJSON(Realm *, PackageConfig *, ErrorContext *)::(anonymous class)::operator()() const",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:112",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "Invalid package config %s while importing \"%s\" from %s.",
-  Node.Cpp.text 1 "imports",
-  Node.Cpp.text 1 "commonjs",
-  Node.Cpp.text 1 "private",
-  Node.Cpp.text 1 "scripts",
-  Node.Cpp.text 1 "ERR_INVALID_PACKAGE_CONFIG",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = const char *, Args = <const char *, const char *>]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::modules::BindingData, Args = <>]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "T *node::Realm::AddBindingData(v8::Local<v8::Object>, Args &&...) [T = node::modules::BindingData, Args = <>]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:557",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::modules::BindingData::GetPackageScopeConfig(const FunctionCallbackInfo<Value> &) [return_only_type = true]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:558",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "./package.json",
-  Node.Cpp.text 1 "/node_modules/package.json",
-  Node.Cpp.text 1 "../package.json",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "static void node::modules::BindingData::GetPackageScopeConfig(const FunctionCallbackInfo<Value> &) [return_only_type = false]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_modules.cc:635",
-  Node.Cpp.text 1 "package_json_url_as_path",
-  Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::modules::BindingData, true>::BaseObjectPtrImpl(T *) [T = node::modules::BindingData, kIsWeak = true]",
-  Node.Cpp.text 1 "../src/node_modules.cc",
-  Node.Cpp.zeros size_of_node_MutexBase_LibuvMutexTraits,
-  Node.Cpp.zeros size_of_std_shared_ptr_PerProcessOptions,
-  Node.Cpp.zeros size_of_node_options_parser_DebugOptionsParser,
-  Node.Cpp.zeros size_of_node_options_parser_EnvironmentOptionsParser,
-  Node.Cpp.zeros size_of_node_options_parser_PerIsolateOptionsParser,
-  Node.Cpp.zeros size_of_node_options_parser_PerProcessOptionsParser,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 16654 0)), (32, bytesOf (Ptr.code 1540)), (40, bytesOf (Ptr.to 4245 0))],
-  Node.Cpp.text 1 "invalid value for NODE_OPTIONS (invalid escape)\n",
-  Node.Cpp.text 1 "invalid value for NODE_OPTIONS (unterminated string)\n",
-  Node.Cpp.text 1 "NODE_PENDING_DEPRECATION",
-  Node.Cpp.text 1 "NODE_PRESERVE_SYMLINKS",
-  Node.Cpp.text 1 "NODE_PRESERVE_SYMLINKS_MAIN",
-  Node.Cpp.text 1 "NODE_USE_ENV_PROXY",
-  Node.Cpp.text 1 "NODE_USE_SYSTEM_CA",
-  Node.Cpp.text 1 "NODE_REDIRECT_WARNINGS",
-  Node.Cpp.text 1 "getCLIOptionsValues",
-  Node.Cpp.text 1 "getCLIOptionsInfo"]
-
 /--  -/
-def data_16039 : Option (Array Byte) := Node.Cpp.text 1 "' -- \"${cur_word}\") )\n    return 0\n  else\n    COMPREPLY=( $(compgen -f \"${cur_word}\") )\n    return 0\n  fi\n}\ncomplete -o filenames -o nospace -o bashdefault -F _node_complete node node_g"
+def data_16674 : Option (Array Byte) := Node.Cpp.text 1 "define unhandled rejections behavior. Options are 'strict' (always raise an error), 'throw' (raise an error unless 'unhandledRejection' hook is set), 'warn' (log a warning), 'none' (silence warnings), 'warn-with-error-code' (log a warning and set exit code 1 unless 'unhandledRejection' hook is set). (default: throw)"
 
-/--  -/
-def data_16166 : Option (Array Byte) := Node.Cpp.text 1 "Print pending top-level await. If --require-module is true, evaluate asynchronous graphs loaded by `require()` but do not run the microtasks, in order to find and print top-level await in the graph"
-
-/--  -/
-def data_16176 : Option (Array Byte) := Node.Cpp.text 1 "set default value of verbatim in dns.lookup. Options are 'ipv4first' (IPv4 addresses are placed before IPv6 addresses) 'ipv6first' (IPv6 addresses are placed before IPv4 addresses) 'verbatim' (addresses are in the order the DNS resolver returned)"
-
-/-- The places from 16000 on. -/
-def cells_80 : List (Option (Array Byte)) := [
-  Node.Cpp.text 1 "getOptionsAsFlags",
-  Node.Cpp.text 1 "getEmbedderOptions",
-  Node.Cpp.text 1 "getEnvOptionsInputType",
-  Node.Cpp.text 1 "getNamespaceOptionsInputType",
-  Node.Cpp.text 1 "parseNodeOptionsEnvVar",
-  Node.Cpp.text 1 "kAllowedInEnvvar",
-  Node.Cpp.text 1 "kDisallowedInEnvvar",
-  Node.Cpp.text 1 "envSettings",
-  Node.Cpp.text 1 "kNoOp",
-  Node.Cpp.text 1 "kV8Option",
-  Node.Cpp.text 1 "kBoolean",
-  Node.Cpp.text 1 "kInteger",
-  Node.Cpp.text 1 "kUInteger",
-  Node.Cpp.text 1 "kString",
-  Node.Cpp.text 1 "kHostPort",
-  Node.Cpp.text 1 "kStringList",
-  Node.Cpp.text 1 "types",
-  Node.Cpp.text 1 "Should not query options before bootstrapping is done",
-  Node.Cpp.text 1 "--force-fips",
-  Node.Cpp.text 1 ":",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_options.cc:2465",
-  Node.Cpp.text 1 "ToV8Value(context, flags).ToLocal(&result)",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::options_parser::GetOptionsAsFlags(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.text 1 "shouldNotRegisterESMLoader",
-  Node.Cpp.text 1 "noGlobalSearchPaths",
-  Node.Cpp.text 1 "hasEmbedderPreload",
-  Node.Cpp.text 1 "--stack-trace-limit",
-  Node.Cpp.text 1 "--no",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_options.cc:2124",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "void node::options_parser::GetCLIOptionsValues(const FunctionCallbackInfo<Value> &)",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_options.cc:2126",
-  Node.Cpp.text 1 "!value.IsEmpty()",
-  Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "_node_complete() {\n  local cur_word options\n  cur_word=\"${COMP_WORDS[COMP_CWORD]}\"\n  if [[ \"${cur_word}\" == -* ]] ; then\n    COMPREPLY=( $(compgen -W '",
-  data_16039,
-  Node.Cpp.text 1 "must be 0 or in range 1024 to 65535.",
-  Node.Cpp.text 1 "--title",
-  Node.Cpp.text 1 "the process title to use on startup",
-  Node.Cpp.text 1 "--trace-event-categories",
-  Node.Cpp.text 1 "comma separated list of trace event categories to record",
-  Node.Cpp.text 1 "--trace-event-file-pattern",
-  Node.Cpp.text 1 "Template string specifying the filepath for the trace-events data, it supports ${rotation} and ${pid}.",
-  Node.Cpp.text 1 "--trace-events-enabled",
-  Node.Cpp.text 1 "v8,node,node.async_hooks",
-  Node.Cpp.text 1 "--v8-pool-size",
-  Node.Cpp.text 1 "set V8's thread pool size",
-  Node.Cpp.text 1 "--zero-fill-buffers",
-  Node.Cpp.text 1 "automatically zero-fill all newly allocated Buffer instances",
-  Node.Cpp.text 1 "--debug-arraybuffer-allocations",
-  Node.Cpp.text 1 "--disable-proto",
-  Node.Cpp.text 1 "disable Object.prototype.__proto__",
-  Node.Cpp.text 1 "--node-snapshot",
-  Node.Cpp.text 1 "--snapshot-blob",
-  Node.Cpp.text 1 "Path to the snapshot blob that's either the result of snapshotbuilding, or the blob that is used to restore the application state",
-  Node.Cpp.text 1 "--security-revert",
-  Node.Cpp.text 1 "--security-reverts",
-  Node.Cpp.text 1 "--completion-bash",
-  Node.Cpp.text 1 "print source-able bash completion script",
-  Node.Cpp.text 1 "print node command line options",
-  Node.Cpp.text 1 "-h",
-  Node.Cpp.text 1 "--version",
-  Node.Cpp.text 1 "print Node.js version",
-  Node.Cpp.text 1 "-v",
-  Node.Cpp.text 1 "--v8-options",
-  Node.Cpp.text 1 "print V8 command line options",
-  Node.Cpp.text 1 "--report-compact",
-  Node.Cpp.text 1 "output compact single-line JSON",
-  Node.Cpp.text 1 "--report-dir",
-  Node.Cpp.text 1 "define custom report pathname. (default: current working directory)",
-  Node.Cpp.text 1 "--report-directory",
-  Node.Cpp.text 1 "--report-filename",
-  Node.Cpp.text 1 "define custom report file name. (default: YYYYMMDD.HHMMSS.PID.SEQUENCE#.txt)",
-  Node.Cpp.text 1 "--report-on-fatalerror",
-  Node.Cpp.text 1 "generate diagnostic report on fatal (internal) errors",
-  Node.Cpp.text 1 "--report-on-process-timeout",
-  Node.Cpp.text 1 "generate diagnostic report when --process-timeout expires",
-  Node.Cpp.text 1 "--icu-data-dir",
-  Node.Cpp.text 1 "set ICU data load path to dir (overrides NODE_ICU_DATA) (note: linked-in ICU data is present)",
-  Node.Cpp.text 1 "--openssl-config",
-  Node.Cpp.text 1 "load OpenSSL configuration from the specified file (overrides OPENSSL_CONF)",
-  Node.Cpp.text 1 "--tls-cipher-list",
-  Node.Cpp.text 1 "use an alternative default TLS cipher list",
-  Node.Cpp.text 1 "--use-openssl-ca",
-  Node.Cpp.text 1 "use OpenSSL's default CA store",
-  Node.Cpp.text 1 "--use-bundled-ca",
-  Node.Cpp.text 1 "use bundled CA store (default)",
-  Node.Cpp.text 1 "[ssl_openssl_cert_store]",
-  Node.Cpp.text 1 "--enable-fips",
-  Node.Cpp.text 1 "enable FIPS crypto at startup",
-  Node.Cpp.text 1 "--enable-fips-indicator-events",
-  Node.Cpp.text 1 "publish FIPS indicator results to the crypto.fips.indicator diagnostics channel",
-  Node.Cpp.text 1 "force FIPS crypto (optional mode: provider or strict)",
-  Node.Cpp.text 1 "[force_fips_crypto_policy]",
-  Node.Cpp.text 1 "--force-fips=",
-  Node.Cpp.text 1 "--secure-heap",
-  Node.Cpp.text 1 "total size of the OpenSSL secure heap",
-  Node.Cpp.text 1 "--secure-heap-min",
-  Node.Cpp.text 1 "minimum allocation size from the OpenSSL secure heap",
-  Node.Cpp.text 1 "--openssl-legacy-provider",
-  Node.Cpp.text 1 "enable OpenSSL 3.0 legacy provider",
-  Node.Cpp.text 1 "--openssl-shared-config",
-  Node.Cpp.text 1 "enable OpenSSL shared configuration",
-  Node.Cpp.text 1 "--use-largepages",
-  Node.Cpp.text 1 "This option is no longer supported and a no-op. It still accepts these values for compatibility: 'off' (default), 'on' (report a warning to stderr), or 'silent' (same as 'off').",
-  Node.Cpp.text 1 "--trace-sigint",
-  Node.Cpp.text 1 "enable printing JavaScript stacktrace on SIGINT",
-  Node.Cpp.text 1 "--process-timeout",
-  Node.Cpp.text 1 "print why the process is still running and exit with code 124 if it has not exited after the given duration (e.g. 30s)",
-  Node.Cpp.text 1 "--node-memory-debug",
-  Node.Cpp.text 1 "Run with extra debug checks for memory leaks in Node.js itself",
-  Node.Cpp.text 1 "--verify-base-objects",
-  Node.Cpp.text 1 "--experimental-sea-config",
-  Node.Cpp.text 1 "Generate a blob that can be embedded into the single executable application",
-  Node.Cpp.text 1 "--run",
-  Node.Cpp.text 1 "Run a script specified in package.json",
-  Node.Cpp.text 1 "--disable-wasm-trap-handler",
-  Node.Cpp.text 1 "Disable trap-handler-based WebAssembly bound checks. V8 will insert inline bound checks when compiling WebAssembly which may slow down performance.",
-  Node.Cpp.text 1 "--build-sea",
-  Node.Cpp.text 1 "Build a Node.js single executable application",
-  Node.Cpp.text 1 "--worker-snapshot",
-  Node.Cpp.text 1 "start worker threads from the bootstrapped context in the built-in startup snapshot",
-  Node.Cpp.text 1 "--track-heap-objects",
-  Node.Cpp.text 1 "track heap object allocations for heap snapshots",
-  Node.Cpp.text 1 "aborting instead of exiting causes a core file to be generated for analysis",
-  Node.Cpp.text 1 "--interpreted-frames-native-stack",
-  Node.Cpp.text 1 "help system profilers to translate JavaScript interpreted frames",
-  Node.Cpp.text 1 "--max-heap-size",
-  Node.Cpp.text 1 "--max-old-space-size",
-  Node.Cpp.text 1 "--max-old-space-size-percentage",
-  Node.Cpp.text 1 "set V8's max old space size as a percentage of available memory (e.g., '50%'). Takes precedence over --max-old-space-size.",
-  Node.Cpp.text 1 "--max-semi-space-size",
-  Node.Cpp.text 1 "--perf-basic-prof",
-  Node.Cpp.text 1 "--perf-basic-prof-only-functions",
-  Node.Cpp.text 1 "--perf-prof",
-  Node.Cpp.text 1 "--perf-prof-unwinding-info",
-  Node.Cpp.text 1 "--disallow-code-generation-from-strings",
-  Node.Cpp.text 1 "disallow eval and friends",
-  Node.Cpp.text 1 "--jitless",
-  Node.Cpp.text 1 "disable runtime allocation of executable memory",
-  Node.Cpp.text 1 "--report-uncaught-exception",
-  Node.Cpp.text 1 "generate diagnostic report on uncaught exceptions",
-  Node.Cpp.text 1 "--report-on-signal",
-  Node.Cpp.text 1 "generate diagnostic report upon receiving signals",
-  Node.Cpp.text 1 "--report-signal",
-  Node.Cpp.text 1 "causes diagnostic report to be produced on provided signal, unsupported in Windows. (default: SIGUSR2)",
-  Node.Cpp.text 1 "--enable-etw-stack-walking",
-  Node.Cpp.text 1 "provides heap data to ETW Windows native tracing",
-  Node.Cpp.text 1 "--experimental-top-level-await",
-  Node.Cpp.text 1 "--experimental-shadow-realm",
-  Node.Cpp.text 1 "--harmony-shadow-realm",
-  Node.Cpp.text 1 "--no-harmony-shadow-realm",
-  Node.Cpp.text 1 "--build-snapshot",
-  Node.Cpp.text 1 "Generate a snapshot blob when the process exits.",
-  Node.Cpp.text 1 "--build-snapshot-config",
-  Node.Cpp.text 1 "Generate a snapshot blob when the process exits using aJSON configuration in the specified path.",
-  Node.Cpp.text 1 "--conditions",
-  Node.Cpp.text 1 "additional user conditions for conditional exports and imports",
-  Node.Cpp.text 1 "-C",
-  Node.Cpp.text 1 "--experimental-detect-module",
-  Node.Cpp.text 1 "when ambiguous modules fail to evaluate because they contain ES module syntax, try again to evaluate them as ES modules",
-  Node.Cpp.text 1 "--experimental-print-required-tla",
-  data_16166,
-  Node.Cpp.text 1 "--require-module",
-  Node.Cpp.text 1 "Allow loading synchronous ES Modules in require().",
-  Node.Cpp.text 1 "--experimental-require-module",
-  Node.Cpp.text 1 "Legacy alias for --require-module",
-  Node.Cpp.text 1 "--diagnostic-dir",
-  Node.Cpp.text 1 "set dir for all output files (default: current working directory)",
-  Node.Cpp.text 1 "--disable-sigusr1",
-  Node.Cpp.text 1 "Disable inspector thread to be listening for SIGUSR1 signal",
-  Node.Cpp.text 1 "--dns-result-order",
-  data_16176,
-  Node.Cpp.text 1 "--network-family-autoselection",
-  Node.Cpp.text 1 "Disable network address family autodetection algorithm",
-  Node.Cpp.text 1 "--network-family-autoselection-attempt-timeout",
-  Node.Cpp.text 1 "Sets the default value for the network family autoselection attempt timeout.",
-  Node.Cpp.text 1 "--enable-network-family-autoselection",
-  Node.Cpp.text 1 "--enable-source-maps",
-  Node.Cpp.text 1 "Source Map V3 support for stack traces",
-  Node.Cpp.text 1 "--entry-url",
-  Node.Cpp.text 1 "Treat the entrypoint as a URL",
-  Node.Cpp.text 1 "--experimental-addon-modules",
-  Node.Cpp.text 1 "experimental import support for addons",
-  Node.Cpp.text 1 "--experimental-bench",
-  Node.Cpp.text 1 "experimental node:bench module and benchmark runner",
-  Node.Cpp.text 1 "--experimental-abortcontroller",
-  Node.Cpp.text 1 "--experimental-eventsource",
-  Node.Cpp.text 1 "experimental EventSource API",
-  Node.Cpp.text 1 "--experimental-fetch",
-  Node.Cpp.text 1 "--experimental-ffi",
-  Node.Cpp.text 1 "experimental node:ffi module",
-  Node.Cpp.text 1 "--experimental-web-worker",
-  Node.Cpp.text 1 "experimental Web Worker API",
-  Node.Cpp.text 1 "--experimental-websocket",
-  Node.Cpp.text 1 "experimental WebSocket API"]
-
-/--  -/
-def data_16208 : Option (Array Byte) := Node.Cpp.text 1 "mount a directory or archive as a virtual file system and run the entry point and module resolution against it instead of the real file system (may be given once; requires --experimental-vfs)"
-
-/-- The places from 16200 on. -/
-def cells_81 : List (Option (Array Byte)) := [
-  Node.Cpp.text 1 "--experimental-global-customevent",
-  Node.Cpp.text 1 "--experimental-sqlite",
-  Node.Cpp.text 1 "experimental node:sqlite module",
-  Node.Cpp.text 1 "--experimental-stream-iter",
-  Node.Cpp.text 1 "experimental iterable streams API (node:stream/iter)",
-  Node.Cpp.text 1 "--experimental-dtls",
-  Node.Cpp.text 1 "--experimental-vfs",
-  Node.Cpp.text 1 "experimental node:vfs module",
-  data_16208,
-  Node.Cpp.text 1 "[vfs_load_set]",
-  Node.Cpp.text 1 "[sea_vfs_archive]",
-  Node.Cpp.text 1 "--experimental-quic",
-  Node.Cpp.text 1 "--experimental-webstorage",
-  Node.Cpp.text 1 "experimental Web Storage API",
-  Node.Cpp.text 1 "--webstorage",
-  Node.Cpp.text 1 "--localstorage-file",
-  Node.Cpp.text 1 "file used to persist localStorage data",
-  Node.Cpp.text 1 "--experimental-global-navigator",
-  Node.Cpp.text 1 "expose experimental Navigator API on the global scope",
-  Node.Cpp.text 1 "--experimental-global-webcrypto",
-  Node.Cpp.text 1 "--experimental-json-modules",
-  Node.Cpp.text 1 "--experimental-loader",
-  Node.Cpp.text 1 "use the specified module as a custom loader",
-  Node.Cpp.text 1 "--loader",
-  Node.Cpp.text 1 "--experimental-modules",
-  Node.Cpp.text 1 "--experimental-wasm-modules",
-  Node.Cpp.text 1 "--experimental-import-text",
-  Node.Cpp.text 1 "experimental support for importing source as text with import attributes",
-  Node.Cpp.text 1 "--experimental-import-meta-resolve",
-  Node.Cpp.text 1 "experimental ES Module import.meta.resolve() parentURL support",
-  Node.Cpp.text 1 "--permission",
-  Node.Cpp.text 1 "enable the permission system",
-  Node.Cpp.text 1 "--permission-audit",
-  Node.Cpp.text 1 "enable audit only for the permission system",
-  Node.Cpp.text 1 "--allow-fs-read",
-  Node.Cpp.text 1 "allow permissions to read the filesystem",
-  Node.Cpp.text 1 "--allow-fs-write",
-  Node.Cpp.text 1 "allow permissions to write in the filesystem",
-  Node.Cpp.text 1 "--allow-fs-vfs",
-  Node.Cpp.text 1 "allow mounting a virtual file system when any permissions are set",
-  Node.Cpp.text 1 "--allow-addons",
-  Node.Cpp.text 1 "allow use of addons when any permissions are set",
-  Node.Cpp.text 1 "--allow-child-process",
-  Node.Cpp.text 1 "allow use of child process when any permissions are set",
-  Node.Cpp.text 1 "--allow-ffi",
-  Node.Cpp.text 1 "allow use of FFI when any permissions are set",
-  Node.Cpp.text 1 "--allow-inspector",
-  Node.Cpp.text 1 "allow use of inspector when any permissions are set",
-  Node.Cpp.text 1 "--allow-net",
-  Node.Cpp.text 1 "allow use of network when any permissions are set",
-  Node.Cpp.text 1 "--allow-wasi",
-  Node.Cpp.text 1 "allow wasi when any permissions are set",
-  Node.Cpp.text 1 "--allow-worker",
-  Node.Cpp.text 1 "allow worker threads when any permissions are set",
-  Node.Cpp.text 1 "--experimental-repl-await",
-  Node.Cpp.text 1 "experimental await keyword support in REPL",
-  Node.Cpp.text 1 "--allow-openssl-store",
-  Node.Cpp.text 1 "allow use of OpenSSL STORE loaders when any permissions are set",
-  Node.Cpp.text 1 "--experimental-vm-modules",
-  Node.Cpp.text 1 "experimental ES Module support in vm module",
-  Node.Cpp.text 1 "--experimental-worker",
-  Node.Cpp.text 1 "--experimental-report",
-  Node.Cpp.text 1 "--experimental-wasi-unstable-preview1",
-  Node.Cpp.text 1 "--expose-gc",
-  Node.Cpp.text 1 "expose gc extension",
-  Node.Cpp.text 1 "--async-context-frame",
-  Node.Cpp.text 1 "Improve AsyncLocalStorage performance with AsyncContextFrame",
-  Node.Cpp.text 1 "--expose-internals",
-  Node.Cpp.text 1 "--frozen-intrinsics",
-  Node.Cpp.text 1 "experimental frozen intrinsics support",
-  Node.Cpp.text 1 "--heapsnapshot-signal",
-  Node.Cpp.text 1 "Generate heap snapshot on specified signal",
-  Node.Cpp.text 1 "--heapsnapshot-near-heap-limit",
-  Node.Cpp.text 1 "Generate heap snapshots whenever V8 is approaching the heap limit. No more than the specified number of heap snapshots will be generated.",
-  Node.Cpp.text 1 "--http-parser",
-  Node.Cpp.text 1 "--insecure-http-parser",
-  Node.Cpp.text 1 "use an insecure HTTP parser that accepts invalid HTTP headers",
-  Node.Cpp.text 1 "--input-type",
-  Node.Cpp.text 1 "set module type for string input",
-  Node.Cpp.text 1 "--experimental-specifier-resolution",
-  Node.Cpp.text 1 "--es-module-specifier-resolution",
-  Node.Cpp.text 1 "--deprecation",
-  Node.Cpp.text 1 "silence deprecation warnings",
-  Node.Cpp.text 1 "--force-async-hooks-checks",
-  Node.Cpp.text 1 "disable checks for async_hooks",
-  Node.Cpp.text 1 "--force-node-api-uncaught-exceptions-policy",
-  Node.Cpp.text 1 "enforces 'uncaughtException' event on Node API asynchronous callbacks",
-  Node.Cpp.text 1 "--addons",
-  Node.Cpp.text 1 "disable loading native addons",
-  Node.Cpp.text 1 "--global-search-paths",
-  Node.Cpp.text 1 "disable global module search paths",
-  Node.Cpp.text 1 "--warnings",
-  Node.Cpp.text 1 "silence all process warnings",
-  Node.Cpp.text 1 "--disable-warning",
-  Node.Cpp.text 1 "silence specific process warnings",
-  Node.Cpp.text 1 "--force-context-aware",
-  Node.Cpp.text 1 "disable loading non-context-aware addons",
-  Node.Cpp.text 1 "--pending-deprecation",
-  Node.Cpp.text 1 "emit pending deprecation warnings",
-  Node.Cpp.text 1 "--use-env-proxy",
-  Node.Cpp.text 1 "parse proxy settings from HTTP_PROXY/HTTPS_PROXY/NO_PROXYenvironment variables and apply the setting in global HTTP/HTTPS clients",
-  Node.Cpp.text 1 "--preserve-symlinks",
-  Node.Cpp.text 1 "preserve symbolic links when resolving",
-  Node.Cpp.text 1 "--preserve-symlinks-main",
-  Node.Cpp.text 1 "preserve symbolic links when resolving the main module",
-  Node.Cpp.text 1 "Generate V8 profiler output.",
-  Node.Cpp.text 1 "--prof-process",
-  Node.Cpp.text 1 "process V8 profiler output generated using --prof",
-  Node.Cpp.text 1 "--cpu-prof",
-  Node.Cpp.text 1 "Start the V8 CPU profiler on start up, and write the CPU profile to disk before exit. If --cpu-prof-dir is not specified, write the profile to the current working directory.",
-  Node.Cpp.text 1 "--cpu-prof-name",
-  Node.Cpp.text 1 "specified file name of the V8 CPU profile generated with --cpu-prof",
-  Node.Cpp.text 1 "--cpu-prof-interval",
-  Node.Cpp.text 1 "specified sampling interval in microseconds for the V8 CPU profile generated with --cpu-prof. (default: 1000)",
-  Node.Cpp.text 1 "--cpu-prof-dir",
-  Node.Cpp.text 1 "Directory where the V8 profiles generated by --cpu-prof will be placed. Does not affect --prof.",
-  Node.Cpp.text 1 "--experimental-network-inspection",
-  Node.Cpp.text 1 "experimental network inspection support",
-  Node.Cpp.text 1 "--experimental-storage-inspection",
-  Node.Cpp.text 1 "experimental storage inspection support",
-  Node.Cpp.text 1 "--experimental-worker-inspection",
-  Node.Cpp.text 1 "experimental worker inspection support",
-  Node.Cpp.text 1 "--experimental-inspector-network-resource",
-  Node.Cpp.text 1 "experimental load network resources via the inspector",
-  Node.Cpp.text 1 "--heap-prof",
-  Node.Cpp.text 1 "Start the V8 heap profiler on start up, and write the heap profile to disk before exit. If --heap-prof-dir is not specified, write the profile to the current working directory.",
-  Node.Cpp.text 1 "--heap-prof-name",
-  Node.Cpp.text 1 "specified file name of the V8 heap profile generated with --heap-prof",
-  Node.Cpp.text 1 "--heap-prof-dir",
-  Node.Cpp.text 1 "Directory where the V8 heap profiles generated by --heap-prof will be placed.",
-  Node.Cpp.text 1 "--heap-prof-interval",
-  Node.Cpp.text 1 "specified sampling interval in bytes for the V8 heap profile generated with --heap-prof. (default: 512 * 1024)",
-  Node.Cpp.text 1 "--max-http-header-size",
-  Node.Cpp.text 1 "set the maximum size of HTTP headers (default: 16384 (16KB))",
-  Node.Cpp.text 1 "--redirect-warnings",
-  Node.Cpp.text 1 "write warnings to file instead of stderr",
-  Node.Cpp.text 1 "[has_env_file_string]",
-  Node.Cpp.text 1 "set environment variables from supplied file",
-  Node.Cpp.text 1 "set config file path",
-  Node.Cpp.text 1 "--experimental-package-map",
-  Node.Cpp.text 1 "use the specified file for package map resolution",
-  Node.Cpp.text 1 "[has_bench_options]",
-  Node.Cpp.text 1 "--bench",
-  Node.Cpp.text 1 "launch benchmark runner on startup",
-  Node.Cpp.text 1 "--bench-isolation",
-  Node.Cpp.text 1 "configures the type of benchmark isolation used in the benchmark runner",
-  Node.Cpp.text 1 "--bench-name-pattern",
-  Node.Cpp.text 1 "run benchmarks whose name matches this regular expression",
-  Node.Cpp.text 1 "--bench-reporter",
-  Node.Cpp.text 1 "report benchmark output using the given reporter",
-  Node.Cpp.text 1 "--bench-reporter-destination",
-  Node.Cpp.text 1 "report the given benchmark reporter to the given destination",
-  Node.Cpp.text 1 "[has_bench_samples]",
-  Node.Cpp.text 1 "--bench-samples",
-  Node.Cpp.text 1 "specify the number of measured benchmark samples",
-  Node.Cpp.text 1 "[has_bench_warmup]",
-  Node.Cpp.text 1 "--bench-warmup",
-  Node.Cpp.text 1 "specify the number of unreported benchmark warmup samples",
-  Node.Cpp.text 1 "--test",
-  Node.Cpp.text 1 "launch test runner on startup",
-  Node.Cpp.text 1 "--test-concurrency",
-  Node.Cpp.text 1 "specify test runner concurrency",
-  Node.Cpp.text 1 "--test-force-exit",
-  Node.Cpp.text 1 "force test runner to exit upon completion",
-  Node.Cpp.text 1 "--test-timeout",
-  Node.Cpp.text 1 "specify test runner timeout",
-  Node.Cpp.text 1 "--test-update-snapshots",
-  Node.Cpp.text 1 "regenerate test snapshots",
-  Node.Cpp.text 1 "--experimental-test-coverage",
+/-- The places from 16600 on. -/
+def cells_83 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "enable code coverage in the test runner",
   Node.Cpp.text 1 "--test-coverage-branches",
   Node.Cpp.text 1 "the branch coverage minimum threshold",
@@ -832,13 +45,7 @@ def cells_81 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "--experimental-test-tag-filter",
   Node.Cpp.text 1 "run tests matching the given tag filter expression",
   Node.Cpp.text 1 "--test-coverage-include",
-  Node.Cpp.text 1 "include files in coverage report that match this glob pattern"]
-
-/--  -/
-def data_16443 : Option (Array Byte) := Node.Cpp.text 1 "define unhandled rejections behavior. Options are 'strict' (always raise an error), 'throw' (raise an error unless 'unhandledRejection' hook is set), 'warn' (log a warning), 'none' (silence warnings), 'warn-with-error-code' (log a warning and set exit code 1 unless 'unhandledRejection' hook is set). (default: throw)"
-
-/-- The places from 16400 on. -/
-def cells_82 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "include files in coverage report that match this glob pattern",
   Node.Cpp.text 1 "--test-coverage-include-all",
   Node.Cpp.text 1 "include source files that were never loaded in the coverage report",
   Node.Cpp.text 1 "--test-coverage-exclude",
@@ -882,7 +89,7 @@ def cells_82 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "--extra-info-on-fatal-exception",
   Node.Cpp.text 1 "hide extra information on fatal exception that causes exit",
   Node.Cpp.text 1 "--unhandled-rejections",
-  data_16443,
+  data_16674,
   Node.Cpp.text 1 "--watch",
   Node.Cpp.text 1 "run in watch mode",
   Node.Cpp.text 1 "--watch-path",
@@ -1007,7 +214,16 @@ def cells_82 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "--report-on-process-timeout must be used with --process-timeout",
   Node.Cpp.text 1 "either --process-timeout or ",
   Node.Cpp.text 1 " can be used, not both",
-  Node.Cpp.text 1 "--process-timeout cannot be used with `node inspect`",
+  Node.Cpp.text 1 "--process-timeout cannot be used with `node inspect`"]
+
+/--  -/
+def data_16835 : Option (Array Byte) := Node.Cpp.text 1 "void node::options_parser::OptionsParser<node::PerProcessOptions>::Parse(std::vector<std::string> *const, std::vector<std::string> *const, std::vector<std::string> *const, Options *const, OptionEnvvarSettings, std::vector<std::string> *const) const [Options = node::PerProcessOptions]"
+
+/--  -/
+def data_16858 : Option (Array Byte) := Node.Cpp.text 1 "void node::options_parser::OptionsParser<node::PerIsolateOptions>::Parse(std::vector<std::string> *const, std::vector<std::string> *const, std::vector<std::string> *const, Options *const, OptionEnvvarSettings, std::vector<std::string> *const) const [Options = node::PerIsolateOptions]"
+
+/-- The places from 16800 on. -/
+def cells_84 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "either --process-timeout or --run can be used, not both",
   Node.Cpp.text 1 "either --process-timeout or --build-snapshot can be used, not both",
   Node.Cpp.text 1 "invalid value for --process-timeout: '",
@@ -1038,21 +254,12 @@ def cells_82 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 " <arg>",
   Node.Cpp.text 1 "no-",
   Node.Cpp.zeros size_of_std_ranges_for_each,
-  Node.Cpp.zeros size_of_std_ranges_views_elements_fn_1]
-
-/--  -/
-def data_16604 : Option (Array Byte) := Node.Cpp.text 1 "void node::options_parser::OptionsParser<node::PerProcessOptions>::Parse(std::vector<std::string> *const, std::vector<std::string> *const, std::vector<std::string> *const, Options *const, OptionEnvvarSettings, std::vector<std::string> *const) const [Options = node::PerProcessOptions]"
-
-/--  -/
-def data_16627 : Option (Array Byte) := Node.Cpp.text 1 "void node::options_parser::OptionsParser<node::PerIsolateOptions>::Parse(std::vector<std::string> *const, std::vector<std::string> *const, std::vector<std::string> *const, Options *const, OptionEnvvarSettings, std::vector<std::string> *const) const [Options = node::PerIsolateOptions]"
-
-/-- The places from 16600 on. -/
-def cells_83 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_std_ranges_views_elements_fn_1,
   Node.Cpp.text 1 "invalid value for ",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_options-inl.h:542",
   Node.Cpp.zeros 1,
-  data_16604,
+  data_16835,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_options-inl.h:197",
   Node.Cpp.text 1 "(it) != (options_.end())",
@@ -1075,7 +282,7 @@ def cells_83 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "virtual void *node::options_parser::OptionsParser<node::PerIsolateOptions>::BitFieldOptionField::LookupImpl(Options *) const [Options = node::PerIsolateOptions]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_16627,
+  data_16858,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::options_parser::OptionsParser<node::PerIsolateOptions>::ImpliesNot(const char *, const char *) [Options = node::PerIsolateOptions]",
@@ -1107,7 +314,7 @@ def cells_83 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 16739 0)), (32, bytesOf (Ptr.code 1557)), (40, bytesOf (Ptr.to 11261 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 16970 0)), (32, bytesOf (Ptr.code 1596)), (40, bytesOf (Ptr.to 11553 0))],
   Node.Cpp.text 1 "getHostname",
   Node.Cpp.text 1 "getLoadAvg",
   Node.Cpp.text 1 "getUptime",
@@ -1192,7 +399,7 @@ def cells_83 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 8,
   Node.Cpp.zeros 8,
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 16859 0)), (32, bytesOf (Ptr.code 1571)), (40, bytesOf (Ptr.to 10325 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17090 0)), (32, bytesOf (Ptr.code 1610)), (40, bytesOf (Ptr.to 10617 0))],
   Node.Cpp.text 1 "observerCounts",
   Node.Cpp.text 1 "milestones",
   Node.Cpp.text 1 "uvMetricsBuffer",
@@ -1216,7 +423,13 @@ def cells_83 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "NODE_PERFORMANCE_ENTRY_TYPE_DNS",
   Node.Cpp.text 1 "NODE_PERFORMANCE_ENTRY_TYPE_QUIC",
   Node.Cpp.text 1 "NODE_PERFORMANCE_MILESTONE_TIME_ORIGIN_TIMESTAMP",
-  Node.Cpp.text 1 "NODE_PERFORMANCE_MILESTONE_TIME_ORIGIN",
+  Node.Cpp.text 1 "NODE_PERFORMANCE_MILESTONE_TIME_ORIGIN"]
+
+/--  -/
+def data_17087 : Option (Array Byte) := Node.Cpp.text 1 "node::AliasedBufferBase<unsigned long, v8::BigUint64Array>::AliasedBufferBase(v8::Isolate *, const size_t, const size_t, const AliasedBufferBase<uint8_t, v8::Uint8Array> &, const AliasedBufferIndex *) [NativeT = unsigned long, V8T = v8::BigUint64Array]"
+
+/-- The places from 17000 on. -/
+def cells_85 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "NODE_PERFORMANCE_MILESTONE_ENVIRONMENT",
   Node.Cpp.text 1 "NODE_PERFORMANCE_MILESTONE_NODE_START",
   Node.Cpp.text 1 "NODE_PERFORMANCE_MILESTONE_V8_START",
@@ -1247,13 +460,7 @@ def cells_83 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/--  -/
-def data_16856 : Option (Array Byte) := Node.Cpp.text 1 "node::AliasedBufferBase<unsigned long, v8::BigUint64Array>::AliasedBufferBase(v8::Isolate *, const size_t, const size_t, const AliasedBufferBase<uint8_t, v8::Uint8Array> &, const AliasedBufferIndex *) [NativeT = unsigned long, V8T = v8::BigUint64Array]"
-
-/-- The places from 16800 on. -/
-def cells_84 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_perf.cc:323",
   Node.Cpp.text 1 "(interval) > (0)",
   Node.Cpp.zeros 1,
@@ -1310,7 +517,7 @@ def cells_84 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "const char *node::performance::GetPerformanceMilestoneName(PerformanceMilestone)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_16856,
+  data_17087,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "../src/node_perf.cc",
@@ -1422,7 +629,16 @@ def cells_84 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_v8_HighAllocationThroughputObserver,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros 4,
-  Node.Cpp.zeros 4,
+  Node.Cpp.zeros 4]
+
+/--  -/
+def data_17341 : Option (Array Byte) := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::process::BindingData, Args = <node::process::BindingData::InternalFieldInfo *>]"
+
+/--  -/
+def data_17359 : Option (Array Byte) := Node.Cpp.text 1 "process ->SetNativeDataProperty( context, FIXED_ONE_BYTE_STRING(isolate, \"title\"), ProcessTitleGetter, env->owns_process_state() ? ProcessTitleSetter : nullptr, Local<Value>(), None, SideEffectType::kHasNoSideEffect) .FromJust()"
+
+/-- The places from 17200 on. -/
+def cells_86 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 4,
   Node.Cpp.zeros 4,
   Node.Cpp.zeros 8,
@@ -1448,21 +664,12 @@ def cells_84 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_MutexBase_LibuvMutexTraits,
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17120 0)), (32, bytesOf (Ptr.code 1620)), (40, bytesOf (Ptr.to 10326 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17351 0)), (32, bytesOf (Ptr.code 1659)), (40, bytesOf (Ptr.to 10618 0))],
   Node.Cpp.text 1 "_debugProcess",
   Node.Cpp.text 1 "abort",
   Node.Cpp.text 1 "causeSegfault",
   Node.Cpp.text 1 "chdir",
-  Node.Cpp.text 1 "umask"]
-
-/--  -/
-def data_17110 : Option (Array Byte) := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::process::BindingData, Args = <node::process::BindingData::InternalFieldInfo *>]"
-
-/--  -/
-def data_17128 : Option (Array Byte) := Node.Cpp.text 1 "process ->SetNativeDataProperty( context, FIXED_ONE_BYTE_STRING(isolate, \"title\"), ProcessTitleGetter, env->owns_process_state() ? ProcessTitleSetter : nullptr, Local<Value>(), None, SideEffectType::kHasNoSideEffect) .FromJust()"
-
-/-- The places from 17000 on. -/
-def cells_85 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "umask",
   Node.Cpp.text 1 "memoryUsage",
   Node.Cpp.text 1 "constrainedMemory",
   Node.Cpp.text 1 "availableMemory",
@@ -1573,7 +780,7 @@ def cells_85 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_process_methods.cc:73",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_17110,
+  data_17341,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "T *node::Realm::AddBindingData(v8::Local<v8::Object>, Args &&...) [T = node::process::BindingData, Args = <node::process::BindingData::InternalFieldInfo *>]",
@@ -1591,7 +798,7 @@ def cells_85 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "title",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_process_object.cc:177",
-  data_17128,
+  data_17359,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "argv",
   Node.Cpp.text 1 "execArgv",
@@ -1631,7 +838,10 @@ def cells_85 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_profiling.cc:89",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_profiling.cc:93",
+  Node.Cpp.text 1 "../src/node_profiling.cc:93"]
+
+/-- The places from 17400 on. -/
+def cells_87 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "samples",
   Node.Cpp.text 1 "objectSize",
@@ -1662,10 +872,7 @@ def cells_85 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "\nBuiltins with cache:\n",
   Node.Cpp.text 1 "\nStatic bindings (need to be registered):\n",
   Node.Cpp.text 1 "%s:%s\n",
-  Node.Cpp.text 1 "End of the Realm.\n"]
-
-/-- The places from 17200 on. -/
-def cells_86 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "End of the Realm.\n",
   Node.Cpp.zeros size_of_std_atomic_long,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node,node.realm",
@@ -1834,7 +1041,10 @@ def cells_86 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "primordials_safe_weak_set_prototype_object",
   Node.Cpp.text 1 "promise_reject_callback",
   Node.Cpp.text 1 "snapshot_serialize_callback",
-  Node.Cpp.text 1 "snapshot_deserialize_callback",
+  Node.Cpp.text 1 "snapshot_deserialize_callback"]
+
+/-- The places from 17600 on. -/
+def cells_88 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "snapshot_deserialize_main",
   Node.Cpp.text 1 "source_map_cache_getter",
   Node.Cpp.text 1 "tick_callback_function",
@@ -1858,17 +1068,14 @@ def cells_86 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "cppgc_wrapper_list_.IsEmpty()",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "PrincipalRealm",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17393 0)), (32, bytesOf (Ptr.code 1646)), (40, bytesOf (Ptr.to 17394 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17624 0)), (32, bytesOf (Ptr.code 1685)), (40, bytesOf (Ptr.to 17625 0))],
   Node.Cpp.text 1 "../src/node_report_module.cc",
   Node.Cpp.text 1 "report",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17408 0)), (32, bytesOf (Ptr.code 1658)), (40, bytesOf (Ptr.to 17409 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17639 0)), (32, bytesOf (Ptr.code 1697)), (40, bytesOf (Ptr.to 17640 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_sea.cc:1026",
   Node.Cpp.text 1 "!env->snapshot_deserialize_main().IsEmpty()",
-  Node.Cpp.zeros 1]
-
-/-- The places from 17400 on. -/
-def cells_87 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "bool node::sea::MaybeLoadSingleExecutableApplication(Environment *)",
   Node.Cpp.zeros size_of_std_vector_10,
   Node.Cpp.zeros 1,
@@ -1879,7 +1086,7 @@ def cells_87 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "--node-options=",
   Node.Cpp.text 1 "../src/node_sea.cc",
   Node.Cpp.text 1 "sea",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17460 0)), (32, bytesOf (Ptr.code 1678)), (40, bytesOf (Ptr.to 17461 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17691 0)), (32, bytesOf (Ptr.code 1717)), (40, bytesOf (Ptr.to 17692 0))],
   Node.Cpp.text 1 "writeHeader",
   Node.Cpp.text 1 "writeValue",
   Node.Cpp.text 1 "releaseBuffer",
@@ -1933,7 +1140,7 @@ def cells_87 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "serdes",
   Node.Cpp.text 1 "internal/bootstrap/shadow_realm",
   Node.Cpp.text 1 "ShadowRealm",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17675 0)), (32, bytesOf (Ptr.code 1696)), (40, bytesOf (Ptr.to 10323 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17906 0)), (32, bytesOf (Ptr.code 1735)), (40, bytesOf (Ptr.to 10615 0))],
   Node.Cpp.text 1 "runEmbedderPreload",
   Node.Cpp.text 1 "compileSerializeMain",
   Node.Cpp.text 1 "setSerializeCallback",
@@ -2037,7 +1244,13 @@ def cells_87 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = const char (&)[21], Args = <>]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/--  -/
+def data_17896 : Option (Array Byte) := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::mksnapshot::BindingData, Args = <node::mksnapshot::BindingData::InternalFieldInfo *>]"
+
+/-- The places from 17800 on. -/
+def cells_89 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -2068,13 +1281,7 @@ def cells_87 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1]
-
-/--  -/
-def data_17665 : Option (Array Byte) := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::mksnapshot::BindingData, Args = <node::mksnapshot::BindingData::InternalFieldInfo *>]"
-
-/-- The places from 17600 on. -/
-def cells_88 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = v8::Object *, Args = <const char (&)[24]>]",
@@ -2140,7 +1347,7 @@ def cells_88 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_17665,
+  data_17896,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "T *node::Realm::AddBindingData(v8::Local<v8::Object>, Args &&...) [T = node::mksnapshot::BindingData, Args = <node::mksnapshot::BindingData::InternalFieldInfo *>]",
@@ -2155,7 +1362,7 @@ def cells_88 : List (Option (Array Byte)) := [
   Node.Cpp.numbers 12 1 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255],
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 17868 0)), (32, bytesOf (Ptr.code 1722)), (40, bytesOf (Ptr.to 17869 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18098 0)), (32, bytesOf (Ptr.code 1761)), (40, bytesOf (Ptr.to 18099 0))],
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_sockaddr.cc:1252",
   Node.Cpp.zeros 1,
@@ -2187,7 +1394,6 @@ def cells_88 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "removeAddress",
   Node.Cpp.text 1 "removeRange",
   Node.Cpp.text 1 "removeSubnet",
-  Node.Cpp.text 1 "check",
   Node.Cpp.text 1 "checkString",
   Node.Cpp.text 1 "getRules",
   Node.Cpp.text 1 "getSize",
@@ -2244,7 +1450,10 @@ def cells_88 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_sockaddr.cc:899",
-  Node.Cpp.zeros 1,
+  Node.Cpp.zeros 1]
+
+/-- The places from 18000 on. -/
+def cells_90 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "static void node::SocketAddressBlockListWrap::AddRange(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_sockaddr.cc:900",
@@ -2274,10 +1483,7 @@ def cells_88 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "rules",
   Node.Cpp.text 1 "address_rules",
   Node.Cpp.text 1 "subnet_rules",
-  Node.Cpp.text 1 "Address: "]
-
-/-- The places from 17800 on. -/
-def cells_89 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "Address: ",
   Node.Cpp.text 1 "Subnet: ",
   Node.Cpp.text 1 "Range: ",
   Node.Cpp.text 1 "::ffff:",
@@ -2350,10 +1556,9 @@ def cells_89 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "block_list",
   Node.Cpp.zeros size_of_std_array_LimitInfo_11,
   Node.Cpp.zeros size_of_std_array_StatusInfo_9,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18198 0)), (32, bytesOf (Ptr.code 1823)), (40, bytesOf (Ptr.to 11103 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18427 0)), (32, bytesOf (Ptr.code 1861)), (40, bytesOf (Ptr.to 11395 0))],
   Node.Cpp.text 1 "sqlite.db.query",
   Node.Cpp.text 1 "Database",
-  Node.Cpp.text 1 "prepare",
   Node.Cpp.text 1 "exec",
   Node.Cpp.text 1 "createTagStore",
   Node.Cpp.text 1 "aggregate",
@@ -2448,7 +1653,10 @@ def cells_89 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "db",
   Node.Cpp.text 1 "The \"returnArrays\" argument must be a boolean.",
   Node.Cpp.text 1 "The \"readBigInts\" argument must be a boolean.",
-  Node.Cpp.text 1 "The \"enabled\" argument must be a boolean.",
+  Node.Cpp.text 1 "The \"enabled\" argument must be a boolean."]
+
+/-- The places from 18200 on. -/
+def cells_91 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "The \"allowBareNamedParameters\" argument must be a boolean.",
   Node.Cpp.text 1 "The \"counter\" argument must be a string.",
   Node.Cpp.text 1 "The \"counter\" argument is not a valid statistic name.",
@@ -2477,10 +1685,7 @@ def cells_89 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "The \"path\" argument must be a string.",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_sqlite.cc:3316",
-  Node.Cpp.zeros 1]
-
-/-- The places from 18000 on. -/
-def cells_90 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.text 1 "static void node::sqlite::Database::LoadExtension(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.text 1 "The \"active\" argument must be a boolean.",
   Node.Cpp.text 1 "The \"allow\" argument must be a boolean.",
@@ -2651,7 +1856,16 @@ def cells_90 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::sqlite::Database, false>::BaseObjectPtrImpl(T *) [T = node::sqlite::Database, kIsWeak = false]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::diagnostics_channel::Channel, true>::BaseObjectPtrImpl(T *) [T = node::diagnostics_channel::Channel, kIsWeak = true]",
+  Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::diagnostics_channel::Channel, true>::BaseObjectPtrImpl(T *) [T = node::diagnostics_channel::Channel, kIsWeak = true]"]
+
+/-- `kPermissionIoMethods`, src/node_sqlite_vfs.cc:116 -/
+def data_18429 : Option (Array Byte) := Node.Cpp.made size_of_sqlite3_io_methods [(0, digits 3 4), (8, bytesOf (Ptr.code 1878)), (16, bytesOf (Ptr.code 1879)), (24, bytesOf (Ptr.code 1880)), (32, bytesOf (Ptr.code 1881)), (40, bytesOf (Ptr.code 1882)), (48, bytesOf (Ptr.code 1883)), (56, bytesOf (Ptr.code 1884)), (64, bytesOf (Ptr.code 1885)), (72, bytesOf (Ptr.code 1886)), (80, bytesOf (Ptr.code 1887)), (88, bytesOf (Ptr.code 1888)), (96, bytesOf (Ptr.code 1889)), (104, bytesOf (Ptr.code 1890)), (112, bytesOf (Ptr.code 1891)), (120, bytesOf (Ptr.code 1892)), (128, bytesOf (Ptr.code 1893)), (136, bytesOf (Ptr.code 1894)), (144, bytesOf (Ptr.code 1895))]
+
+/--  -/
+def data_18548 : Option (Array Byte) := Node.Cpp.text 1 "node::task_runner::ProcessRunner::ProcessRunner(std::shared_ptr<InitializationResultImpl>, const std::filesystem::path &, std::string_view, std::string_view, std::string_view, const PositionalArgs &)"
+
+/-- The places from 18400 on. -/
+def cells_92 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::BaseObjectPtrImpl<node::sqlite::Session, false>::BaseObjectPtrImpl(T *) [T = node::sqlite::Session, kIsWeak = false]",
@@ -2680,17 +1894,8 @@ def cells_90 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "filterHit",
   Node.Cpp.text 1 "memused",
   Node.Cpp.text 1 "../src/node_sqlite.cc",
-  Node.Cpp.zeros size_of_std_atomic_unsigned_long]
-
-/-- `kPermissionIoMethods`, src/node_sqlite_vfs.cc:116 -/
-def data_18200 : Option (Array Byte) := Node.Cpp.made size_of_sqlite3_io_methods [(0, digits 3 4), (8, bytesOf (Ptr.code 1840)), (16, bytesOf (Ptr.code 1841)), (24, bytesOf (Ptr.code 1842)), (32, bytesOf (Ptr.code 1843)), (40, bytesOf (Ptr.code 1844)), (48, bytesOf (Ptr.code 1845)), (56, bytesOf (Ptr.code 1846)), (64, bytesOf (Ptr.code 1847)), (72, bytesOf (Ptr.code 1848)), (80, bytesOf (Ptr.code 1849)), (88, bytesOf (Ptr.code 1850)), (96, bytesOf (Ptr.code 1851)), (104, bytesOf (Ptr.code 1852)), (112, bytesOf (Ptr.code 1853)), (120, bytesOf (Ptr.code 1854)), (128, bytesOf (Ptr.code 1855)), (136, bytesOf (Ptr.code 1856)), (144, bytesOf (Ptr.code 1857))]
-
-/--  -/
-def data_18319 : Option (Array Byte) := Node.Cpp.text 1 "node::task_runner::ProcessRunner::ProcessRunner(std::shared_ptr<InitializationResultImpl>, const std::filesystem::path &, std::string_view, std::string_view, std::string_view, const PositionalArgs &)"
-
-/-- The places from 18200 on. -/
-def cells_91 : List (Option (Array Byte)) := [
-  data_18200,
+  Node.Cpp.zeros size_of_std_atomic_unsigned_long,
+  data_18429,
   Node.Cpp.text 1 "memdb",
   Node.Cpp.text 1 "node-permission-",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -2732,11 +1937,11 @@ def cells_91 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "node::StatWatcher::StatWatcher(fs::BindingData *, Local<Object>, bool)",
   Node.Cpp.text 1 "StatWatcher",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18243 0)), (32, bytesOf (Ptr.code 1861)), (40, bytesOf (Ptr.to 18244 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18472 0)), (32, bytesOf (Ptr.code 1899)), (40, bytesOf (Ptr.to 18473 0))],
   Node.Cpp.text 1 "../src/node_symbols.cc",
   Node.Cpp.text 1 "symbols",
   Node.Cpp.zeros 8,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18285 0)), (32, bytesOf (Ptr.code 1866)), (40, bytesOf (Ptr.to 18286 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18514 0)), (32, bytesOf (Ptr.code 1904)), (40, bytesOf (Ptr.to 18515 0))],
   Node.Cpp.text 1 "enqueueMicrotask",
   Node.Cpp.text 1 "setTickCallback",
   Node.Cpp.text 1 "runMicrotasks",
@@ -2809,9 +2014,9 @@ def cells_91 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_task_runner.cc:87",
   Node.Cpp.zeros 1,
-  data_18319,
+  data_18548,
   Node.Cpp.numbers 25 1 [91, 9, 10, 13, 32, 34, 35, 36, 38, 39, 40, 41, 42, 59, 60, 62, 37, 63, 92, 92, 96, 124, 126, 93, 0],
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18339 0)), (32, bytesOf (Ptr.code 1878)), (40, bytesOf (Ptr.to 11048 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18568 0)), (32, bytesOf (Ptr.code 1916)), (40, bytesOf (Ptr.to 11340 0))],
   Node.Cpp.text 1 "hasAgent",
   Node.Cpp.text 1 "getEnabledCategories",
   Node.Cpp.text 1 "setTraceCategoryStateUpdateHandler",
@@ -2856,11 +2061,14 @@ def cells_91 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18393 0)), (32, bytesOf (Ptr.code 1931)), (40, bytesOf (Ptr.to 16016 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18622 0)), (32, bytesOf (Ptr.code 1969)), (40, bytesOf (Ptr.to 16247 0))],
   Node.Cpp.text 1 "isArgumentsObject",
   Node.Cpp.text 1 "isArrayBuffer",
   Node.Cpp.text 1 "isAsyncFunction",
-  Node.Cpp.text 1 "isBigIntObject",
+  Node.Cpp.text 1 "isBigIntObject"]
+
+/-- The places from 18600 on. -/
+def cells_93 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "isBooleanObject",
   Node.Cpp.text 1 "isDate",
   Node.Cpp.text 1 "isExternal",
@@ -2887,12 +2095,9 @@ def cells_91 : List (Option (Array Byte)) := [
   Node.Cpp.zeros (8 * size_of_std_basic_string_view_char_char_traits),
   Node.Cpp.zeros size_of_std_array_array_127,
   Node.Cpp.zeros (2 * size_of_v8_CFunction),
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18500 0)), (32, bytesOf (Ptr.code 1942)), (40, bytesOf (Ptr.to 8127 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18729 0)), (32, bytesOf (Ptr.code 1980)), (40, bytesOf (Ptr.to 8421 0))],
   Node.Cpp.text 1 "File URL host must be \"localhost\" or empty on ",
-  Node.Cpp.text 1 "File URL path must not include encoded / characters"]
-
-/-- The places from 18400 on. -/
-def cells_92 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "File URL path must not include encoded / characters",
   Node.Cpp.text 1 "25",
   Node.Cpp.text 1 "domainToASCII",
   Node.Cpp.text 1 "domainToUnicode",
@@ -2996,7 +2201,7 @@ def cells_92 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_url.cc",
   Node.Cpp.numbers 16 2 [80, 0, 443, 80, 21, 443],
   Node.Cpp.zeros 64,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18575 0)), (32, bytesOf (Ptr.code 1958)), (40, bytesOf (Ptr.to 18515 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18804 0)), (32, bytesOf (Ptr.code 1996)), (40, bytesOf (Ptr.to 18744 0))],
   Node.Cpp.text 1 "URLPattern",
   Node.Cpp.text 1 "Failed to exec URLPattern",
   Node.Cpp.text 1 "URLPattern input needs to be a string or an object",
@@ -3063,7 +2268,10 @@ def cells_92 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "void node::MemoryTracker::TraitTrack(const T &, const char *) [T = ada::url_pattern<node::url_pattern::URLPatternRegexProvider>]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/-- The places from 18800 on. -/
+def cells_94 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "void node::MemoryTracker::TraitTrack(const T &, const char *) [T = ada::url_pattern_component<node::url_pattern::URLPatternRegexProvider>]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3071,7 +2279,7 @@ def cells_92 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_url_pattern.cc",
   Node.Cpp.text 1 "inputs",
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18716 0)), (32, bytesOf (Ptr.code 1978)), (40, bytesOf (Ptr.to 18717 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18945 0)), (32, bytesOf (Ptr.code 2016)), (40, bytesOf (Ptr.to 18946 0))],
   Node.Cpp.text 1 "growable",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_util.cc:549",
@@ -3092,10 +2300,7 @@ def cells_92 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "SKIP_STRINGS",
   Node.Cpp.text 1 "SKIP_SYMBOLS",
   Node.Cpp.text 1 "kDisallowCloneAndTransfer",
-  Node.Cpp.text 1 "kTransferable"]
-
-/-- The places from 18600 on. -/
-def cells_93 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "kTransferable",
   Node.Cpp.text 1 "kCloneable",
   Node.Cpp.text 1 "isInsideNodeModules",
   Node.Cpp.text 1 "defineLazyProperties",
@@ -3216,7 +2421,7 @@ def cells_93 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "util",
   Node.Cpp.text 1 "scriptName",
   Node.Cpp.zeros size_of_v8_CFunction,
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 18882 0)), (32, bytesOf (Ptr.code 1999)), (40, bytesOf (Ptr.to 15778 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 19111 0)), (32, bytesOf (Ptr.code 2037)), (40, bytesOf (Ptr.to 16010 0))],
   Node.Cpp.text 1 "cachedDataVersionTag",
   Node.Cpp.text 1 "setHeapSnapshotNearHeapLimit",
   Node.Cpp.text 1 "setHeapProfileNearHeapLimit",
@@ -3266,7 +2471,13 @@ def cells_93 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "startTime",
   Node.Cpp.text 1 "statistics",
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node_v8.cc:672",
+  Node.Cpp.text 1 "../src/node_v8.cc:672"]
+
+/--  -/
+def data_19101 : Option (Array Byte) := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::v8_utils::BindingData, Args = <node::v8_utils::BindingData::InternalFieldInfo *>]"
+
+/-- The places from 19000 on. -/
+def cells_95 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "static void node::v8_utils::GCProfiler::New(const FunctionCallbackInfo<Value> &)",
   Node.Cpp.text 1 "cost",
@@ -3295,13 +2506,7 @@ def cells_93 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "totalGlobalHandlesSize",
   Node.Cpp.text 1 "usedGlobalHandlesSize",
   Node.Cpp.text 1 "usedHeapSize",
-  Node.Cpp.text 1 "heapSizeLimit"]
-
-/--  -/
-def data_18872 : Option (Array Byte) := Node.Cpp.text 1 "static void node::Realm::DeserializeBindingData(v8::Local<v8::Context>, v8::Local<v8::Object>, Args &&...) [T = node::v8_utils::BindingData, Args = <node::v8_utils::BindingData::InternalFieldInfo *>]"
-
-/-- The places from 18800 on. -/
-def cells_94 : List (Option (Array Byte)) := [
+  Node.Cpp.text 1 "heapSizeLimit",
   Node.Cpp.text 1 "mallocedMemory",
   Node.Cpp.text 1 "externalMemory",
   Node.Cpp.text 1 "peakMallocedMemory",
@@ -3374,7 +2579,7 @@ def cells_94 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "T node::FromV8Value(v8::Local<v8::Value>) [T = unsigned char, loose = false]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_18872,
+  data_19101,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "T *node::Realm::AddBindingData(v8::Local<v8::Object>, Args &&...) [T = node::v8_utils::BindingData, Args = <node::v8_utils::BindingData::InternalFieldInfo *>]",
@@ -3395,7 +2600,7 @@ def cells_94 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "free_list_stats",
   Node.Cpp.text 1 "space_statistics",
   Node.Cpp.text 1 "type_names",
-  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 19577 0)), (32, bytesOf (Ptr.code 2144)), (40, bytesOf (Ptr.to 11107 0))],
+  Node.Cpp.made size_of_node_node_module [(0, digits 147 4), (4, digits 4 4), (16, bytesOf (Ptr.to 19806 0)), (32, bytesOf (Ptr.code 2182)), (40, bytesOf (Ptr.to 11399 0))],
   Node.Cpp.text 1 "args_get",
   Node.Cpp.text 1 "args_sizes_get",
   Node.Cpp.text 1 "clock_res_get",
@@ -3472,7 +2677,25 @@ def cells_94 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "fd_sync(%d)\n",
   Node.Cpp.text 1 "fd_seek(%d, %d, %d, %d)\n",
   Node.Cpp.text 1 "fd_renumber(%d, %d)\n",
-  Node.Cpp.text 1 "uvwasi_fd_readdir(%d, %d, %d, %d, %d)\n",
+  Node.Cpp.text 1 "uvwasi_fd_readdir(%d, %d, %d, %d, %d)\n"]
+
+/--  -/
+def data_19335 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned long &, unsigned long &, unsigned int &, unsigned int &>]"
+
+/--  -/
+def data_19342 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned int &, unsigned long &, unsigned long &, unsigned int &, unsigned int &>]"
+
+/--  -/
+def data_19349 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned int &, unsigned int &, unsigned long &, unsigned long &, unsigned int &, unsigned int &>]"
+
+/--  -/
+def data_19363 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned int &, unsigned int &, unsigned int &, unsigned int &>]"
+
+/--  -/
+def data_19384 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned int &, unsigned long &, unsigned long &, unsigned int &>]"
+
+/-- The places from 19200 on. -/
+def cells_96 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "fd_read(%d, %d, %d, %d)\n",
   Node.Cpp.text 1 "uvwasi_fd_pwrite(%d, %d, %d, %d, %d)\n",
   Node.Cpp.text 1 "fd_prestat_dir_name(%d, %d, %d)\n",
@@ -3501,25 +2724,7 @@ def cells_94 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_wasi.cc:121",
   Node.Cpp.zeros 1,
-  Node.Cpp.zeros size_of_node_AssertionInfo]
-
-/--  -/
-def data_19106 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned long &, unsigned long &, unsigned int &, unsigned int &>]"
-
-/--  -/
-def data_19113 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned int &, unsigned long &, unsigned long &, unsigned int &, unsigned int &>]"
-
-/--  -/
-def data_19120 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned int &, unsigned int &, unsigned long &, unsigned long &, unsigned int &, unsigned int &>]"
-
-/--  -/
-def data_19134 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned int &, unsigned int &, unsigned int &, unsigned int &>]"
-
-/--  -/
-def data_19155 : Option (Array Byte) := Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <unsigned int &, unsigned int &, unsigned int &, unsigned long &, unsigned long &, unsigned int &>]"
-
-/-- The places from 19000 on. -/
-def cells_95 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_wasi.cc:122",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3626,21 +2831,21 @@ def cells_95 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19106,
+  data_19335,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19113,
+  data_19342,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19120,
+  data_19349,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3654,7 +2859,7 @@ def cells_95 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19134,
+  data_19363,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3675,7 +2880,7 @@ def cells_95 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19155,
+  data_19384,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3690,7 +2895,154 @@ def cells_95 : List (Option (Array Byte)) := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned int &, Args = <long &, unsigned int &, unsigned int &>]",
-  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/--  -/
+def data_19456 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::SockShutdown, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::SockShutdown, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19460 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::SockShutdown, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::SockShutdown, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19463 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockSend, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockSend, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19466 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockSend, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockSend, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19469 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockRecv, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockRecv, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19472 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockRecv, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockRecv, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19475 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockAccept, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockAccept, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19478 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockAccept, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockAccept, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19481 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory), &node::wasi::WASI::SchedYield, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory), F = &node::wasi::WASI::SchedYield, R = unsigned int, Args = <>]"
+
+/--  -/
+def data_19484 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory), &node::wasi::WASI::SchedYield, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory), F = &node::wasi::WASI::SchedYield, R = unsigned int, Args = <>]"
+
+/--  -/
+def data_19487 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::RandomGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::RandomGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19490 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::RandomGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::RandomGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19493 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::ProcRaise, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::ProcRaise, R = unsigned int, Args = <unsigned int>]"
+
+/--  -/
+def data_19496 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::ProcRaise, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::ProcRaise, R = unsigned int, Args = <unsigned int>]"
+
+/--  -/
+def data_19499 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<void (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::ProcExit, void, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = void (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::ProcExit, R = void, Args = <unsigned int>]"
+
+/--  -/
+def data_19502 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<void (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::ProcExit, void, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = void (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::ProcExit, R = void, Args = <unsigned int>]"
+
+/--  -/
+def data_19505 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PollOneoff, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PollOneoff, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19508 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PollOneoff, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PollOneoff, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19511 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathUnlinkFile, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathUnlinkFile, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19514 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathUnlinkFile, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathUnlinkFile, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19517 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathSymlink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathSymlink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19520 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathSymlink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathSymlink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19523 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathRename, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathRename, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19526 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathRename, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathRename, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19529 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathRemoveDirectory, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathRemoveDirectory, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19532 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathRemoveDirectory, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathRemoveDirectory, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19535 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathReadlink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathReadlink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19538 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathReadlink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathReadlink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19541 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int), &node::wasi::WASI::PathOpen, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int), F = &node::wasi::WASI::PathOpen, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19544 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int), &node::wasi::WASI::PathOpen, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int), F = &node::wasi::WASI::PathOpen, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19547 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathLink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathLink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19550 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathLink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathLink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19553 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int), &node::wasi::WASI::PathFilestatSetTimes, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int), F = &node::wasi::WASI::PathFilestatSetTimes, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19556 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int), &node::wasi::WASI::PathFilestatSetTimes, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int), F = &node::wasi::WASI::PathFilestatSetTimes, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19559 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathFilestatGet, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathFilestatGet, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19562 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathFilestatGet, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathFilestatGet, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19565 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathCreateDirectory, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathCreateDirectory, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19568 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathCreateDirectory, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathCreateDirectory, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19571 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdWrite, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdWrite, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19574 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdWrite, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdWrite, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19577 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdTell, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdTell, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19580 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdTell, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdTell, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19583 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::FdSync, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::FdSync, R = unsigned int, Args = <unsigned int>]"
+
+/--  -/
+def data_19586 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::FdSync, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::FdSync, R = unsigned int, Args = <unsigned int>]"
+
+/--  -/
+def data_19589 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, long, unsigned int, unsigned int), &node::wasi::WASI::FdSeek, unsigned int, unsigned int, long, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, long, unsigned int, unsigned int), F = &node::wasi::WASI::FdSeek, R = unsigned int, Args = <unsigned int, long, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19592 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, long, unsigned int, unsigned int), &node::wasi::WASI::FdSeek, unsigned int, unsigned int, long, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, long, unsigned int, unsigned int), F = &node::wasi::WASI::FdSeek, R = unsigned int, Args = <unsigned int, long, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19595 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdRenumber, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdRenumber, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19598 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdRenumber, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdRenumber, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/-- The places from 19400 on. -/
+def cells_97 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
@@ -3719,184 +3071,7 @@ def cells_95 : List (Option (Array Byte)) := [
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::string node::SPrintFImpl(std::string_view, Arg &&, Args &&...) [Arg = unsigned long &, Args = <unsigned long &, unsigned int &>]",
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.zeros 1]
-
-/--  -/
-def data_19227 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::SockShutdown, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::SockShutdown, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/--  -/
-def data_19231 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::SockShutdown, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::SockShutdown, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/--  -/
-def data_19234 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockSend, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockSend, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19237 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockSend, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockSend, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19240 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockRecv, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockRecv, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19243 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockRecv, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockRecv, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19246 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockAccept, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockAccept, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19249 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::SockAccept, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::SockAccept, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19252 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory), &node::wasi::WASI::SchedYield, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory), F = &node::wasi::WASI::SchedYield, R = unsigned int, Args = <>]"
-
-/--  -/
-def data_19255 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory), &node::wasi::WASI::SchedYield, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory), F = &node::wasi::WASI::SchedYield, R = unsigned int, Args = <>]"
-
-/--  -/
-def data_19258 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::RandomGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::RandomGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/--  -/
-def data_19261 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::RandomGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::RandomGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/--  -/
-def data_19264 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::ProcRaise, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::ProcRaise, R = unsigned int, Args = <unsigned int>]"
-
-/--  -/
-def data_19267 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::ProcRaise, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::ProcRaise, R = unsigned int, Args = <unsigned int>]"
-
-/--  -/
-def data_19270 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<void (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::ProcExit, void, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = void (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::ProcExit, R = void, Args = <unsigned int>]"
-
-/--  -/
-def data_19273 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<void (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::ProcExit, void, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = void (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::ProcExit, R = void, Args = <unsigned int>]"
-
-/--  -/
-def data_19276 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PollOneoff, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PollOneoff, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19279 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PollOneoff, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PollOneoff, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19282 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathUnlinkFile, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathUnlinkFile, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19285 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathUnlinkFile, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathUnlinkFile, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19288 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathSymlink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathSymlink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19291 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathSymlink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathSymlink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19294 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathRename, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathRename, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19297 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathRename, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathRename, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19300 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathRemoveDirectory, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathRemoveDirectory, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19303 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathRemoveDirectory, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathRemoveDirectory, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19306 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathReadlink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathReadlink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19309 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathReadlink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathReadlink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19312 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int), &node::wasi::WASI::PathOpen, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int), F = &node::wasi::WASI::PathOpen, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19315 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int), &node::wasi::WASI::PathOpen, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int), F = &node::wasi::WASI::PathOpen, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19318 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathLink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathLink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19321 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathLink, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathLink, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19324 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int), &node::wasi::WASI::PathFilestatSetTimes, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int), F = &node::wasi::WASI::PathFilestatSetTimes, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>]"
-
-/--  -/
-def data_19327 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int), &node::wasi::WASI::PathFilestatSetTimes, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int), F = &node::wasi::WASI::PathFilestatSetTimes, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>]"
-
-/--  -/
-def data_19330 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathFilestatGet, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathFilestatGet, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19333 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathFilestatGet, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathFilestatGet, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19336 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathCreateDirectory, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathCreateDirectory, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19339 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::PathCreateDirectory, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::PathCreateDirectory, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19342 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdWrite, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdWrite, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19345 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdWrite, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdWrite, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19348 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdTell, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdTell, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/--  -/
-def data_19351 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdTell, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdTell, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/--  -/
-def data_19354 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::FdSync, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::FdSync, R = unsigned int, Args = <unsigned int>]"
-
-/--  -/
-def data_19357 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::FdSync, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::FdSync, R = unsigned int, Args = <unsigned int>]"
-
-/--  -/
-def data_19360 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, long, unsigned int, unsigned int), &node::wasi::WASI::FdSeek, unsigned int, unsigned int, long, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, long, unsigned int, unsigned int), F = &node::wasi::WASI::FdSeek, R = unsigned int, Args = <unsigned int, long, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19363 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, long, unsigned int, unsigned int), &node::wasi::WASI::FdSeek, unsigned int, unsigned int, long, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, long, unsigned int, unsigned int), F = &node::wasi::WASI::FdSeek, R = unsigned int, Args = <unsigned int, long, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19366 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdRenumber, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdRenumber, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/--  -/
-def data_19369 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdRenumber, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdRenumber, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/--  -/
-def data_19372 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdReaddir, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdReaddir, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
-
-/--  -/
-def data_19375 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdReaddir, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdReaddir, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
-
-/--  -/
-def data_19378 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdRead, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdRead, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19381 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdRead, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdRead, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19384 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdPwrite, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdPwrite, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
-
-/--  -/
-def data_19387 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdPwrite, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdPwrite, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
-
-/--  -/
-def data_19390 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdPrestatDirName, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdPrestatDirName, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19393 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdPrestatDirName, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdPrestatDirName, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
-
-/--  -/
-def data_19396 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdPrestatGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdPrestatGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/--  -/
-def data_19399 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdPrestatGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdPrestatGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
-
-/-- The places from 19200 on. -/
-def cells_96 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
@@ -3924,178 +3099,484 @@ def cells_96 : List (Option (Array Byte)) := [
   Node.Cpp.text 1 "../src/node_wasi.cc:414",
   Node.Cpp.text 1 "(mem_data) != nullptr",
   Node.Cpp.zeros 1,
-  data_19227,
+  data_19456,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node_wasi.cc:288",
   Node.Cpp.zeros 1,
-  data_19231,
+  data_19460,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19234,
+  data_19463,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19237,
+  data_19466,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19240,
+  data_19469,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19243,
+  data_19472,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19246,
+  data_19475,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19249,
+  data_19478,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19252,
+  data_19481,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19255,
+  data_19484,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19258,
+  data_19487,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19261,
+  data_19490,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19264,
+  data_19493,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19267,
+  data_19496,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19270,
+  data_19499,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19273,
+  data_19502,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19276,
+  data_19505,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19279,
+  data_19508,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19282,
+  data_19511,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19285,
+  data_19514,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19288,
+  data_19517,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19291,
+  data_19520,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19294,
+  data_19523,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19297,
+  data_19526,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19300,
+  data_19529,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19303,
+  data_19532,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19306,
+  data_19535,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19309,
+  data_19538,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19312,
+  data_19541,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19315,
+  data_19544,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19318,
+  data_19547,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19321,
+  data_19550,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19324,
+  data_19553,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19327,
+  data_19556,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19330,
+  data_19559,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19333,
+  data_19562,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19336,
+  data_19565,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19339,
+  data_19568,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19342,
+  data_19571,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19345,
+  data_19574,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19348,
+  data_19577,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19351,
+  data_19580,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19354,
+  data_19583,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19357,
+  data_19586,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19360,
+  data_19589,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19363,
+  data_19592,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19366,
+  data_19595,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19369,
+  data_19598,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
+
+/--  -/
+def data_19601 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdReaddir, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdReaddir, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19604 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdReaddir, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdReaddir, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19607 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdRead, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdRead, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19610 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdRead, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdRead, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19613 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdPwrite, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdPwrite, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19616 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdPwrite, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdPwrite, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19619 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdPrestatDirName, unsigned int, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdPrestatDirName, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19622 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), &node::wasi::WASI::FdPrestatDirName, unsigned int, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int), F = &node::wasi::WASI::FdPrestatDirName, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int>]"
+
+/--  -/
+def data_19625 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdPrestatGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdPrestatGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19628 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdPrestatGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdPrestatGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19631 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdPread, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdPread, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19634 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::FdPread, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::FdPread, R = unsigned int, Args = <unsigned int, unsigned int, unsigned int, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19637 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long, unsigned int), &node::wasi::WASI::FdFilestatSetTimes, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long, unsigned int), F = &node::wasi::WASI::FdFilestatSetTimes, R = unsigned int, Args = <unsigned int, unsigned long, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19640 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long, unsigned int), &node::wasi::WASI::FdFilestatSetTimes, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long, unsigned int), F = &node::wasi::WASI::FdFilestatSetTimes, R = unsigned int, Args = <unsigned int, unsigned long, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19643 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long), &node::wasi::WASI::FdFilestatSetSize, unsigned int, unsigned int, unsigned long>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long), F = &node::wasi::WASI::FdFilestatSetSize, R = unsigned int, Args = <unsigned int, unsigned long>]"
+
+/--  -/
+def data_19646 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long), &node::wasi::WASI::FdFilestatSetSize, unsigned int, unsigned int, unsigned long>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long), F = &node::wasi::WASI::FdFilestatSetSize, R = unsigned int, Args = <unsigned int, unsigned long>]"
+
+/--  -/
+def data_19649 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdFilestatGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdFilestatGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19652 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdFilestatGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdFilestatGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19655 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long), &node::wasi::WASI::FdFdstatSetRights, unsigned int, unsigned int, unsigned long, unsigned long>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long), F = &node::wasi::WASI::FdFdstatSetRights, R = unsigned int, Args = <unsigned int, unsigned long, unsigned long>]"
+
+/--  -/
+def data_19658 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long), &node::wasi::WASI::FdFdstatSetRights, unsigned int, unsigned int, unsigned long, unsigned long>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long), F = &node::wasi::WASI::FdFdstatSetRights, R = unsigned int, Args = <unsigned int, unsigned long, unsigned long>]"
+
+/--  -/
+def data_19661 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdFdstatSetFlags, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdFdstatSetFlags, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19664 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdFdstatSetFlags, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdFdstatSetFlags, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19667 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdFdstatGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdFdstatGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19670 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::FdFdstatGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::FdFdstatGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19673 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::FdDatasync, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::FdDatasync, R = unsigned int, Args = <unsigned int>]"
+
+/--  -/
+def data_19676 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::FdDatasync, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::FdDatasync, R = unsigned int, Args = <unsigned int>]"
+
+/--  -/
+def data_19679 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::FdClose, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::FdClose, R = unsigned int, Args = <unsigned int>]"
+
+/--  -/
+def data_19682 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), &node::wasi::WASI::FdClose, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int), F = &node::wasi::WASI::FdClose, R = unsigned int, Args = <unsigned int>]"
+
+/--  -/
+def data_19685 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long), &node::wasi::WASI::FdAllocate, unsigned int, unsigned int, unsigned long, unsigned long>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long), F = &node::wasi::WASI::FdAllocate, R = unsigned int, Args = <unsigned int, unsigned long, unsigned long>]"
+
+/--  -/
+def data_19688 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long), &node::wasi::WASI::FdAllocate, unsigned int, unsigned int, unsigned long, unsigned long>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long), F = &node::wasi::WASI::FdAllocate, R = unsigned int, Args = <unsigned int, unsigned long, unsigned long>]"
+
+/--  -/
+def data_19691 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long, unsigned int), &node::wasi::WASI::FdAdvise, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long, unsigned int), F = &node::wasi::WASI::FdAdvise, R = unsigned int, Args = <unsigned int, unsigned long, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19694 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long, unsigned int), &node::wasi::WASI::FdAdvise, unsigned int, unsigned int, unsigned long, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned long, unsigned int), F = &node::wasi::WASI::FdAdvise, R = unsigned int, Args = <unsigned int, unsigned long, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19697 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::EnvironSizesGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::EnvironSizesGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19700 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::EnvironSizesGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::EnvironSizesGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19703 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::EnvironGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::EnvironGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19706 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::EnvironGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::EnvironGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19709 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::ClockTimeGet, unsigned int, unsigned int, unsigned long, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::ClockTimeGet, R = unsigned int, Args = <unsigned int, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19712 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned int), &node::wasi::WASI::ClockTimeGet, unsigned int, unsigned int, unsigned long, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned long, unsigned int), F = &node::wasi::WASI::ClockTimeGet, R = unsigned int, Args = <unsigned int, unsigned long, unsigned int>]"
+
+/--  -/
+def data_19715 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::ClockResGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::ClockResGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19718 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::ClockResGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::ClockResGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19721 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::ArgsSizesGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::ArgsSizesGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19724 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::ArgsSizesGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::ArgsSizesGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19727 : Option (Array Byte) := Node.Cpp.text 1 "static void node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::ArgsGet, unsigned int, unsigned int, unsigned int>::SlowCallback(const FunctionCallbackInfo<Value> &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::ArgsGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/--  -/
+def data_19730 : Option (Array Byte) := Node.Cpp.text 1 "static R node::wasi::WASI::WasiFunction<unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), &node::wasi::WASI::ArgsGet, unsigned int, unsigned int, unsigned int>::FastCallback(Local<Object>, Args..., FastApiCallbackOptions &) [FT = unsigned int (*)(node::wasi::WASI &, node::wasi::WasmMemory, unsigned int, unsigned int), F = &node::wasi::WASI::ArgsGet, R = unsigned int, Args = <unsigned int, unsigned int>]"
+
+/-- The places from 19600 on. -/
+def cells_98 : List (Option (Array Byte)) := [
+  Node.Cpp.zeros 1,
+  data_19601,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19372,
+  data_19604,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19375,
+  data_19607,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19378,
+  data_19610,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19381,
+  data_19613,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19384,
+  data_19616,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19387,
+  data_19619,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19390,
+  data_19622,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19393,
+  data_19625,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19396,
+  data_19628,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
-  data_19399]
+  data_19631,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19634,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19637,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19640,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19643,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19646,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19649,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19652,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19655,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19658,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19661,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19664,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19667,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19670,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19673,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19676,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19679,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19682,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19685,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19688,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19691,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19694,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19697,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19700,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19703,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19706,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19709,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19712,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19715,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19718,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19721,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19724,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19727,
+  Node.Cpp.zeros size_of_node_AssertionInfo,
+  Node.Cpp.zeros 1,
+  data_19730,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_47,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_58,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_69,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_75,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_76,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_77,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_78,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_79,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_80,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_48,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_49,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_50,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_51,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_52,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_53,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_54,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_55,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_56,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_57,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_59,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_60,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_61,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_62,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_63,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_64,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_65,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_66,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_67,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_68,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_70,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_71,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_72,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_73,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_v8_internal_CFunctionInfoImpl_74,
+  Node.Cpp.zeros 1,
+  Node.Cpp.zeros size_of_node_AssertionInfo]
 
 end NodeProgram.Gen

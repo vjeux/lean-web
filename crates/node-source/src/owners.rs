@@ -5,7 +5,6 @@ use std::collections::{BTreeSet, HashMap};
 
 use anyhow::{Result, bail};
 
-use crate::config;
 use crate::functions::{Program, owner_of};
 
 /// Whose a name is.
@@ -51,13 +50,6 @@ impl<'p> Owners<'p> {
         }
         let plain = one.split('@').next().unwrap_or(&one);
         let needed = self.needed.get(plain);
-        // A library in C that is Lean by itself: `deps/uv/src/unix/fs.c`.
-        if let Some(Some(file)) = needed
-            && !config::is_of_the_program(file)
-            && let Some(library) = file.split('/').nth(1)
-        {
-            return Ok(Whose::Of(library.to_string()));
-        }
         let owner = match owner_of(plain, &self.of_c) {
             Some("C's library") => "c",
             // Its headers are Lean by hand, or from themselves where something calls it.
@@ -113,7 +105,6 @@ mod tests {
             of_files: BTreeMap::from([
                 ("src/a.cc".to_string(), names(&["_ZN4node1AC2Ev", "_Z9U_SUCCESS10UErrorCode"])),
                 ("deps/uv/src/unix/fs.c".to_string(), names(&["uv_fs_open"])),
-                ("deps/histogram/src/hdr_histogram.c".to_string(), names(&["hdr_init"])),
             ]),
             of_others: of_others.iter().map(|name| (name.to_string(), "src/a.cc".to_string())).collect(),
             closed: names(&["_ZN4node6ReportEv", "_ZN4nodeL3ownEv@src/a.cc"]),
@@ -123,7 +114,6 @@ mod tests {
         let of = |name: &str| owners.whose(name).map_err(|why| why.to_string());
         let somebody = |word: &str| Ok(Whose::Of(word.to_string()));
         assert_eq!((of("puts"), of("_ZN2v85Value8IsStringEv")), (somebody("c"), somebody("v8")));
-        assert_eq!((of("uv_fs_open"), of("hdr_init")), (somebody("uv"), somebody("histogram")));
         assert_eq!(
             (of("_Z9U_SUCCESS10UErrorCode"), of("EVP_sha256")),
             (somebody("icu"), somebody("openssl"))
@@ -137,8 +127,10 @@ mod tests {
         assert_eq!(of("_ZN4node1AaSERKS0_"), Ok(Whose::Nobody));
         assert_eq!(of("_ZNKSt3__114default_deleteIN4node1AEEclB8ne200100EPS2_"), Ok(Whose::Nobody));
         // What it needs, and nobody has.
-        let why = of("_ZN4node1AC1Ev").unwrap_err();
-        assert!(why.ends_with("which src/a.cc has, and it is not in Lean"), "{why}");
+        for (name, file) in [("_ZN4node1AC1Ev", "src/a.cc"), ("uv_fs_open", "deps/uv/src/unix/fs.c")] {
+            let why = of(name).unwrap_err();
+            assert!(why.ends_with(&format!("which {file} has, and it is not in Lean")), "{why}");
+        }
         assert!(of("whatever").unwrap_err().ends_with("does not say whose it is"));
     }
 }

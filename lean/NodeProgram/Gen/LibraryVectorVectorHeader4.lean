@@ -314,6 +314,10 @@ def std.vector_unique_ptr_allocator.reserve_2 (through : Through) (this : Ptr) (
 def std.vector_unique_ptr_allocator.push_back_454_4 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Vector.pushBackMoved (Tp := element_std_unique_ptr_2_3 through) this a0
 
+/-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
+def std.vector_unique_ptr_allocator.emplace_back_5 (through : Through) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
+  return (← Std.Vector.emplaceBack (Tp := element_std_unique_ptr_3_2 through) (make := fun p => discard (std.construct_at_287 through p a0 a1)) this)
+
 /-- `std::vector::~vector`, __vector/vector.h:259 -/
 def std.vector_unique_ptr_allocator.end_vector_8 (through : Through) (this : Ptr) : M Unit := do
   Std.Vector.finish (Tp := element_std_unique_ptr_6 through) this
@@ -425,6 +429,10 @@ def std.vector_Entry_allocator.end_vector_2 (this : Ptr) : M Unit := do
 /-- `std::vector::vector`, __vector/vector.h:133 -/
 def std.vector_Entry_allocator.vector_133_2 (this : Ptr) : M Unit := do
   Std.Vector.empty (Tp := element_node_unnamed_ResourceList_Entry) this
+
+/-- `std::vector::insert`, __vector/vector.h:1205 -/
+def std.vector_string_allocator.insert_1205 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Vector.insertMoved (Tp := element_std_basic_string_char_char_traits_allocator_126) result this a0 a1
 
 /-- `std::vector::emplace_back`, __vector/vector.h:1130 -/
 def std.vector_pair_allocator.emplace_back_5 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do

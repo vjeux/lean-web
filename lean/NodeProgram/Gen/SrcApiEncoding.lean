@@ -61,29 +61,29 @@ def node.ParseEncoding_3.part_25 (encoding'2 : Ptr) : M (Option UInt32) := do
     if t18 then
       return some node.UTF8 -- :29
     let t19 : Ptr ← forward encoding'2 (toInt skip) 1 -- :30
-    let t20 : Int32 ← Library.strncmp t19 (Ptr.to 447 0) (cast UInt64 (5 : Int32))
+    let t20 : Int32 ← Library.strncmp t19 (Ptr.to 751 0) (cast UInt64 (5 : Int32))
     if (t20 == (0 : Int32)) then
       return some node.UCS2 -- :31
   else
     let part_33 : (Option UInt32) ← node.ParseEncoding_3.part_33 encoding'2 -- :33
     if let some answer := part_33 then
       return some answer
-  let t36 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 448 0) -- :38
+  let t36 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 752 0) -- :38
   if t36 then
     return some node.UTF8 -- :39
-  let t37 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 449 0) -- :40
+  let t37 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 753 0) -- :40
   if t37 then
     return some node.UTF8 -- :41
-  let t38 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 450 0) -- :42
+  let t38 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 754 0) -- :42
   if t38 then
     return some node.UCS2 -- :43
-  let t39 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 451 0) -- :44
+  let t39 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 755 0) -- :44
   if t39 then
     return some node.UCS2 -- :45
-  let t40 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 452 0) -- :46
+  let t40 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 756 0) -- :46
   if t40 then
     return some node.UCS2 -- :47
-  let t41 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 453 0) -- :48
+  let t41 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 757 0) -- :48
   if t41 then
     return some node.UCS2 -- :49
   return none -- :50
@@ -94,7 +94,7 @@ def node.ParseEncoding_3.part_66_2 (encoding'2 : Ptr) : M (Option UInt32) := do
   let t48 : Int8 ← load Int8 t47
   if ((cast Int32 t48) == (cast Int32 (105 : Int8))) then
     let t49 : Ptr ← forward encoding'2 (toInt (2 : Int32)) 1 -- :67
-    let t50 : Int32 ← Library.strncmp t49 (Ptr.to 456 0) (cast UInt64 (5 : Int32))
+    let t50 : Int32 ← Library.strncmp t49 (Ptr.to 760 0) (cast UInt64 (5 : Int32))
     if (t50 == (0 : Int32)) then
       return some node.LATIN1 -- :68
   else
@@ -102,7 +102,7 @@ def node.ParseEncoding_3.part_66_2 (encoding'2 : Ptr) : M (Option UInt32) := do
     let t52 : Int8 ← load Int8 t51
     if ((cast Int32 t52) == (cast Int32 (117 : Int8))) then
       let t53 : Ptr ← forward encoding'2 (toInt (2 : Int32)) 1 -- :71
-      let t54 : Int32 ← Library.strncmp t53 (Ptr.to 457 0) (cast UInt64 (5 : Int32))
+      let t54 : Int32 ← Library.strncmp t53 (Ptr.to 761 0) (cast UInt64 (5 : Int32))
       if (t54 == (0 : Int32)) then
         return some node.BUFFER -- :72
     else
@@ -110,23 +110,23 @@ def node.ParseEncoding_3.part_66_2 (encoding'2 : Ptr) : M (Option UInt32) := do
       let t56 : Int8 ← load Int8 t55
       if ((cast Int32 t56) == (cast Int32 (97 : Int8))) then
         let t57 : Ptr ← forward encoding'2 (toInt (2 : Int32)) 1 -- :75
-        let t58 : Int32 ← Library.strncmp t57 (Ptr.to 458 0) (cast UInt64 (5 : Int32))
+        let t58 : Int32 ← Library.strncmp t57 (Ptr.to 762 0) (cast UInt64 (5 : Int32))
         if (t58 == (0 : Int32)) then
           return some node.BASE64 -- :76
         let t59 : Ptr ← forward encoding'2 (toInt (2 : Int32)) 1 -- :77
-        let t60 : Int32 ← Library.strncmp t59 (Ptr.to 459 0) (cast UInt64 (8 : Int32))
+        let t60 : Int32 ← Library.strncmp t59 (Ptr.to 763 0) (cast UInt64 (8 : Int32))
         if (t60 == (0 : Int32)) then
           return some node.BASE64URL -- :78
-  let t61 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 460 0) -- :80
+  let t61 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 764 0) -- :80
   if t61 then
     return some node.LATIN1 -- :81
-  let t62 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 461 0) -- :82
+  let t62 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 765 0) -- :82
   if t62 then
     return some node.BUFFER -- :83
-  let t63 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 462 0) -- :84
+  let t63 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 766 0) -- :84
   if t63 then
     return some node.BASE64 -- :85
-  let t64 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 463 0) -- :86
+  let t64 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 767 0) -- :86
   if t64 then
     return some node.BASE64URL -- :87
   return none -- :88
@@ -138,10 +138,10 @@ def node.ParseEncoding_3.part_93 (encoding'2 : Ptr) (t3 : Int32) : M (Option UIn
     let t66 : Int8 ← load Int8 t65
     if ((cast Int32 t66) == (cast Int32 (115 : Int8))) then
       let t67 : Ptr ← forward encoding'2 (toInt (2 : Int32)) 1 -- :94
-      let t68 : Int32 ← Library.strncmp t67 (Ptr.to 464 0) (cast UInt64 (4 : Int32))
+      let t68 : Int32 ← Library.strncmp t67 (Ptr.to 768 0) (cast UInt64 (4 : Int32))
       if (t68 == (0 : Int32)) then
         return some node.ASCII -- :95
-    let t69 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 465 0) -- :97
+    let t69 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 769 0) -- :97
     if t69 then
       return some node.ASCII -- :98
   else if t3 == (104 : Int32) || t3 == (72 : Int32) then
@@ -158,7 +158,7 @@ def node.ParseEncoding_3.part_93 (encoding'2 : Ptr) (t3 : Int32) : M (Option UIn
       let t77 : Bool := t76
       if t77 then
         return some node.HEX -- :106
-    let t78 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 466 0) -- :107
+    let t78 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 770 0) -- :107
     if t78 then
       return some node.HEX -- :108
   return none
@@ -182,10 +182,10 @@ def node.ParseEncoding_3.part_55 (encoding'2 : Ptr) (t3 : Int32) : M (Option UIn
     let t43 : Int8 ← load Int8 t42
     if ((cast Int32 t43) == (cast Int32 (97 : Int8))) then
       let t44 : Ptr ← forward encoding'2 (toInt (2 : Int32)) 1 -- :56
-      let t45 : Int32 ← Library.strncmp t44 (Ptr.to 454 0) (cast UInt64 (5 : Int32))
+      let t45 : Int32 ← Library.strncmp t44 (Ptr.to 758 0) (cast UInt64 (5 : Int32))
       if (t45 == (0 : Int32)) then
         return some node.LATIN1 -- :57
-    let t46 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 455 0) -- :59
+    let t46 : Bool ← node.StringEqualNoCase encoding'2 (Ptr.to 759 0) -- :59
     if t46 then
       return some node.LATIN1 -- :60
   else

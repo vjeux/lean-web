@@ -23,7 +23,7 @@ def WASI.WasiFunction.SetFunction_15 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_27 outside c_function (Ptr.code 2076) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_27 outside c_function (Ptr.code 2114) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -32,7 +32,7 @@ def WASI.WasiFunction.SetFunction_15 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2077) t2 t3 (cast Int32 (9 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2115) t2 t3 (cast Int32 (9 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -72,7 +72,7 @@ def WASI.WasiFunction.SetFunction_16 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_28 outside c_function (Ptr.code 2078) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_28 outside c_function (Ptr.code 2116) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -81,7 +81,7 @@ def WASI.WasiFunction.SetFunction_16 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2079) t2 t3 (cast Int32 (7 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2117) t2 t3 (cast Int32 (7 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -121,7 +121,7 @@ def WASI.WasiFunction.SetFunction_17 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_29 outside c_function (Ptr.code 2080) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_29 outside c_function (Ptr.code 2118) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -130,7 +130,7 @@ def WASI.WasiFunction.SetFunction_17 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2081) t2 t3 (cast Int32 (7 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2119) t2 t3 (cast Int32 (7 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -170,7 +170,7 @@ def WASI.WasiFunction.SetFunction_23 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_31 outside c_function (Ptr.code 2092) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_31 outside c_function (Ptr.code 2130) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -179,7 +179,7 @@ def WASI.WasiFunction.SetFunction_23 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2093) t2 t3 (cast Int32 (4 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2131) t2 t3 (cast Int32 (4 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -219,7 +219,7 @@ def WASI.WasiFunction.SetFunction_25 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_34 outside c_function (Ptr.code 2096) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_34 outside c_function (Ptr.code 2134) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -228,7 +228,7 @@ def WASI.WasiFunction.SetFunction_25 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2097) t2 t3 (cast Int32 (5 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2135) t2 t3 (cast Int32 (5 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -268,7 +268,7 @@ def WASI.WasiFunction.SetFunction_27 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_34 outside c_function (Ptr.code 2100) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_34 outside c_function (Ptr.code 2138) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -277,7 +277,7 @@ def WASI.WasiFunction.SetFunction_27 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2101) t2 t3 (cast Int32 (5 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2139) t2 t3 (cast Int32 (5 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -317,7 +317,7 @@ def WASI.WasiFunction.SetFunction_30 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_34 outside c_function (Ptr.code 2106) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_34 outside c_function (Ptr.code 2144) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -326,7 +326,7 @@ def WASI.WasiFunction.SetFunction_30 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2107) t2 t3 (cast Int32 (5 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2145) t2 t3 (cast Int32 (5 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -366,7 +366,7 @@ def WASI.WasiFunction.SetFunction_31 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_38 outside c_function (Ptr.code 2108) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_38 outside c_function (Ptr.code 2146) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -375,7 +375,7 @@ def WASI.WasiFunction.SetFunction_31 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2109) t2 t3 (cast Int32 (4 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2147) t2 t3 (cast Int32 (4 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -414,64 +414,64 @@ def node.wasi.SetFunction_31 (outside : Outside) (f : Ptr) (env : Ptr) (name : P
 def node.wasi.InitializePreview1.from_1328 (outside : Outside) (target : Ptr) (context : Ptr) (env : Ptr) (isolate : Ptr) (tmpl : Ptr) : M Unit := do
   let t23 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1328
   v8.Local_FunctionTemplate.Local_360 t23 tmpl
-  node.wasi.SetFunction_31 outside (Ptr.code 2016) env (Ptr.to 18909 0) t23
+  node.wasi.SetFunction_31 outside (Ptr.code 2054) env (Ptr.to 19138 0) t23
   let t24 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1329
   v8.Local_FunctionTemplate.Local_360 t24 tmpl
-  node.wasi.SetFunction_30 outside (Ptr.code 2017) env (Ptr.to 18910 0) t24
+  node.wasi.SetFunction_30 outside (Ptr.code 2055) env (Ptr.to 19139 0) t24
   let t25 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1330
   v8.Local_FunctionTemplate.Local_360 t25 tmpl
-  node.wasi.SetFunction_29 outside (Ptr.code 2018) env (Ptr.to 18911 0) t25
+  node.wasi.SetFunction_29 outside (Ptr.code 2056) env (Ptr.to 19140 0) t25
   let t26 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1331
   v8.Local_FunctionTemplate.Local_360 t26 tmpl
-  node.wasi.SetFunction_28 outside (Ptr.code 2019) env (Ptr.to 18912 0) t26
+  node.wasi.SetFunction_28 outside (Ptr.code 2057) env (Ptr.to 19141 0) t26
   let t27 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1332
   v8.Local_FunctionTemplate.Local_360 t27 tmpl
-  node.wasi.SetFunction_27 outside (Ptr.code 2020) env (Ptr.to 18913 0) t27
+  node.wasi.SetFunction_27 outside (Ptr.code 2058) env (Ptr.to 19142 0) t27
   let t28 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1333
   v8.Local_FunctionTemplate.Local_360 t28 tmpl
-  node.wasi.SetFunction_26 outside (Ptr.code 2021) env (Ptr.to 18914 0) t28
+  node.wasi.SetFunction_26 outside (Ptr.code 2059) env (Ptr.to 19143 0) t28
   let t29 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1334
   v8.Local_FunctionTemplate.Local_360 t29 tmpl
-  node.wasi.SetFunction_25 outside (Ptr.code 2022) env (Ptr.to 18915 0) t29
+  node.wasi.SetFunction_25 outside (Ptr.code 2060) env (Ptr.to 19144 0) t29
   let t30 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1335
   v8.Local_FunctionTemplate.Local_360 t30 tmpl
-  node.wasi.SetFunction_24 outside (Ptr.code 2023) env (Ptr.to 18916 0) t30
+  node.wasi.SetFunction_24 outside (Ptr.code 2061) env (Ptr.to 19145 0) t30
   let t31 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1336
   v8.Local_FunctionTemplate.Local_360 t31 tmpl
-  node.wasi.SetFunction_23 outside (Ptr.code 2024) env (Ptr.to 18917 0) t31
+  node.wasi.SetFunction_23 outside (Ptr.code 2062) env (Ptr.to 19146 0) t31
   let t32 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1337
   v8.Local_FunctionTemplate.Local_360 t32 tmpl
-  node.wasi.SetFunction_22 outside (Ptr.code 2025) env (Ptr.to 18918 0) t32
+  node.wasi.SetFunction_22 outside (Ptr.code 2063) env (Ptr.to 19147 0) t32
   let t33 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1338
   v8.Local_FunctionTemplate.Local_360 t33 tmpl
-  node.wasi.SetFunction_21 outside (Ptr.code 2026) env (Ptr.to 18919 0) t33
+  node.wasi.SetFunction_21 outside (Ptr.code 2064) env (Ptr.to 19148 0) t33
   let t34 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1339
   v8.Local_FunctionTemplate.Local_360 t34 tmpl
-  node.wasi.SetFunction_20 outside (Ptr.code 2027) env (Ptr.to 18920 0) t34
+  node.wasi.SetFunction_20 outside (Ptr.code 2065) env (Ptr.to 19149 0) t34
   let t35 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1340
   v8.Local_FunctionTemplate.Local_360 t35 tmpl
-  node.wasi.SetFunction_19 outside (Ptr.code 2028) env (Ptr.to 18921 0) t35
+  node.wasi.SetFunction_19 outside (Ptr.code 2066) env (Ptr.to 19150 0) t35
   let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1341
   v8.Local_FunctionTemplate.Local_360 t36 tmpl
-  node.wasi.SetFunction_18 outside (Ptr.code 2029) env (Ptr.to 18922 0) t36
+  node.wasi.SetFunction_18 outside (Ptr.code 2067) env (Ptr.to 19151 0) t36
   let t37 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1342
   v8.Local_FunctionTemplate.Local_360 t37 tmpl
-  node.wasi.SetFunction_17 outside (Ptr.code 2030) env (Ptr.to 18923 0) t37
+  node.wasi.SetFunction_17 outside (Ptr.code 2068) env (Ptr.to 19152 0) t37
   let t38 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1343
   v8.Local_FunctionTemplate.Local_360 t38 tmpl
-  node.wasi.SetFunction_16 outside (Ptr.code 2031) env (Ptr.to 18924 0) t38
+  node.wasi.SetFunction_16 outside (Ptr.code 2069) env (Ptr.to 19153 0) t38
   let t39 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1344
   v8.Local_FunctionTemplate.Local_360 t39 tmpl
-  node.wasi.SetFunction_15 outside (Ptr.code 2032) env (Ptr.to 18925 0) t39
+  node.wasi.SetFunction_15 outside (Ptr.code 2070) env (Ptr.to 19154 0) t39
   let t40 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1345
   v8.Local_FunctionTemplate.Local_360 t40 tmpl
-  node.wasi.SetFunction_14 outside (Ptr.code 2033) env (Ptr.to 18926 0) t40
+  node.wasi.SetFunction_14 outside (Ptr.code 2071) env (Ptr.to 19155 0) t40
   let t41 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1346
   v8.Local_FunctionTemplate.Local_360 t41 tmpl
-  node.wasi.SetFunction_13 outside (Ptr.code 2034) env (Ptr.to 18927 0) t41
+  node.wasi.SetFunction_13 outside (Ptr.code 2072) env (Ptr.to 19156 0) t41
   let t42 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1347
   v8.Local_FunctionTemplate.Local_360 t42 tmpl
-  node.wasi.SetFunction_12 outside (Ptr.code 2035) env (Ptr.to 18928 0) t42
+  node.wasi.SetFunction_12 outside (Ptr.code 2073) env (Ptr.to 19157 0) t42
   let from_1348 : Unit ← node.wasi.InitializePreview1.from_1348 outside target context env isolate tmpl -- :1348
   return from_1348
 
@@ -480,7 +480,7 @@ def WASI.WasiFunction.SetFunction_32 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_35 outside c_function (Ptr.code 2110) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_35 outside c_function (Ptr.code 2148) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -489,7 +489,7 @@ def WASI.WasiFunction.SetFunction_32 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2111) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2149) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -529,7 +529,7 @@ def WASI.WasiFunction.SetFunction_34 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_37 outside c_function (Ptr.code 2114) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_37 outside c_function (Ptr.code 2152) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -538,7 +538,7 @@ def WASI.WasiFunction.SetFunction_34 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2115) t2 t3 (cast Int32 (3 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2153) t2 t3 (cast Int32 (3 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -578,7 +578,7 @@ def WASI.WasiFunction.SetFunction_35 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2116) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2154) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -587,7 +587,7 @@ def WASI.WasiFunction.SetFunction_35 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2117) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2155) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -627,7 +627,7 @@ def WASI.WasiFunction.SetFunction_36 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2118) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2156) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -636,7 +636,7 @@ def WASI.WasiFunction.SetFunction_36 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2119) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2157) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -676,7 +676,7 @@ def WASI.WasiFunction.SetFunction_37 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_36 outside c_function (Ptr.code 2120) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_36 outside c_function (Ptr.code 2158) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -685,7 +685,7 @@ def WASI.WasiFunction.SetFunction_37 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2121) t2 t3 (cast Int32 (1 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2159) t2 t3 (cast Int32 (1 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -725,7 +725,7 @@ def WASI.WasiFunction.SetFunction_38 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_36 outside c_function (Ptr.code 2122) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_36 outside c_function (Ptr.code 2160) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -734,7 +734,7 @@ def WASI.WasiFunction.SetFunction_38 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2123) t2 t3 (cast Int32 (1 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2161) t2 t3 (cast Int32 (1 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -774,7 +774,7 @@ def WASI.WasiFunction.SetFunction_39 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_37 outside c_function (Ptr.code 2124) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_37 outside c_function (Ptr.code 2162) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -783,7 +783,7 @@ def WASI.WasiFunction.SetFunction_39 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2125) t2 t3 (cast Int32 (3 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2163) t2 t3 (cast Int32 (3 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -823,7 +823,7 @@ def WASI.WasiFunction.SetFunction_40 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_38 outside c_function (Ptr.code 2126) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_38 outside c_function (Ptr.code 2164) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -832,7 +832,7 @@ def WASI.WasiFunction.SetFunction_40 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2127) t2 t3 (cast Int32 (4 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2165) t2 t3 (cast Int32 (4 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -872,7 +872,7 @@ def WASI.WasiFunction.SetFunction_41 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2128) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2166) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -881,7 +881,7 @@ def WASI.WasiFunction.SetFunction_41 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2129) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2167) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -921,7 +921,7 @@ def WASI.WasiFunction.SetFunction_42 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2130) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2168) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -930,7 +930,7 @@ def WASI.WasiFunction.SetFunction_42 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2131) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2169) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -970,7 +970,7 @@ def WASI.WasiFunction.SetFunction_43 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_39 outside c_function (Ptr.code 2132) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_39 outside c_function (Ptr.code 2170) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -979,7 +979,7 @@ def WASI.WasiFunction.SetFunction_43 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2133) t2 t3 (cast Int32 (3 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2171) t2 t3 (cast Int32 (3 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -1019,7 +1019,7 @@ def WASI.WasiFunction.SetFunction_44 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2134) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2172) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -1028,7 +1028,7 @@ def WASI.WasiFunction.SetFunction_44 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2135) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2173) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -1068,7 +1068,7 @@ def WASI.WasiFunction.SetFunction_45 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2136) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2174) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -1077,7 +1077,7 @@ def WASI.WasiFunction.SetFunction_45 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2137) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2175) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -1117,7 +1117,7 @@ def WASI.WasiFunction.SetFunction_46 (outside : Outside) (env : Ptr) (name : Ptr
   let mut env' : Ptr := env
   let mut name' : Ptr := name
   let c_function : Ptr ← alloc size_of_v8_CFunction -- :238
-  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2138) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_40 outside c_function (Ptr.code 2176) CFunctionInfo.Int64Representation.kNumber
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :239
   let t1 : Ptr ← node.Environment.isolate env'
   let t2 : Ptr ← alloc size_of_v8_Local_Value
@@ -1126,7 +1126,7 @@ def WASI.WasiFunction.SetFunction_46 (outside : Outside) (env : Ptr) (name : Ptr
   let t3 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t3
   v8.Local_Signature.Local_371 t3
-  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2139) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New t' t1 (Ptr.code 2177) t2 t3 (cast Int32 (2 : UInt64)) v8.ConstructorBehavior.kThrow v8.SideEffectType.kHasSideEffect c_function (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let mut type' : Int32 := v8.NewStringType.kInternalized -- :248
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :249
   let t4 : Ptr ← alloc size_of_v8_MaybeLocal_String
@@ -1174,7 +1174,7 @@ def node.wasi.InitializePreview1 (outside : Outside) (target : Ptr) (unused : Pt
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside tmpl isolate (Ptr.code 2000) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside tmpl isolate (Ptr.code 2038) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1308
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore tmpl
   outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
@@ -1182,49 +1182,49 @@ def node.wasi.InitializePreview1 (outside : Outside) (target : Ptr) (unused : Pt
   outside.v8.v8_ObjectTemplate_SetInternalFieldCount t7 (cast Int32 node.BaseObject.kInternalFieldCount)
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1313
   v8.Local_FunctionTemplate.Local_360 t8 tmpl
-  node.wasi.SetFunction_46 outside (Ptr.code 2001) env (Ptr.to 18894 0) t8
+  node.wasi.SetFunction_46 outside (Ptr.code 2039) env (Ptr.to 19123 0) t8
   let t9 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1314
   v8.Local_FunctionTemplate.Local_360 t9 tmpl
-  node.wasi.SetFunction_45 outside (Ptr.code 2002) env (Ptr.to 18895 0) t9
+  node.wasi.SetFunction_45 outside (Ptr.code 2040) env (Ptr.to 19124 0) t9
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1315
   v8.Local_FunctionTemplate.Local_360 t10 tmpl
-  node.wasi.SetFunction_44 outside (Ptr.code 2003) env (Ptr.to 18896 0) t10
+  node.wasi.SetFunction_44 outside (Ptr.code 2041) env (Ptr.to 19125 0) t10
   let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1316
   v8.Local_FunctionTemplate.Local_360 t11 tmpl
-  node.wasi.SetFunction_43 outside (Ptr.code 2004) env (Ptr.to 18897 0) t11
+  node.wasi.SetFunction_43 outside (Ptr.code 2042) env (Ptr.to 19126 0) t11
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1317
   v8.Local_FunctionTemplate.Local_360 t12 tmpl
-  node.wasi.SetFunction_42 outside (Ptr.code 2005) env (Ptr.to 18898 0) t12
+  node.wasi.SetFunction_42 outside (Ptr.code 2043) env (Ptr.to 19127 0) t12
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1318
   v8.Local_FunctionTemplate.Local_360 t13 tmpl
-  node.wasi.SetFunction_41 outside (Ptr.code 2006) env (Ptr.to 18899 0) t13
+  node.wasi.SetFunction_41 outside (Ptr.code 2044) env (Ptr.to 19128 0) t13
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1319
   v8.Local_FunctionTemplate.Local_360 t14 tmpl
-  node.wasi.SetFunction_40 outside (Ptr.code 2007) env (Ptr.to 18900 0) t14
+  node.wasi.SetFunction_40 outside (Ptr.code 2045) env (Ptr.to 19129 0) t14
   let t15 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1320
   v8.Local_FunctionTemplate.Local_360 t15 tmpl
-  node.wasi.SetFunction_39 outside (Ptr.code 2008) env (Ptr.to 18901 0) t15
+  node.wasi.SetFunction_39 outside (Ptr.code 2046) env (Ptr.to 19130 0) t15
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1321
   v8.Local_FunctionTemplate.Local_360 t16 tmpl
-  node.wasi.SetFunction_38 outside (Ptr.code 2009) env (Ptr.to 18902 0) t16
+  node.wasi.SetFunction_38 outside (Ptr.code 2047) env (Ptr.to 19131 0) t16
   let t17 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1322
   v8.Local_FunctionTemplate.Local_360 t17 tmpl
-  node.wasi.SetFunction_37 outside (Ptr.code 2010) env (Ptr.to 18903 0) t17
+  node.wasi.SetFunction_37 outside (Ptr.code 2048) env (Ptr.to 19132 0) t17
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1323
   v8.Local_FunctionTemplate.Local_360 t18 tmpl
-  node.wasi.SetFunction_36 outside (Ptr.code 2011) env (Ptr.to 18904 0) t18
+  node.wasi.SetFunction_36 outside (Ptr.code 2049) env (Ptr.to 19133 0) t18
   let t19 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1324
   v8.Local_FunctionTemplate.Local_360 t19 tmpl
-  node.wasi.SetFunction_35 outside (Ptr.code 2012) env (Ptr.to 18905 0) t19
+  node.wasi.SetFunction_35 outside (Ptr.code 2050) env (Ptr.to 19134 0) t19
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1325
   v8.Local_FunctionTemplate.Local_360 t20 tmpl
-  node.wasi.SetFunction_34 outside (Ptr.code 2013) env (Ptr.to 18906 0) t20
+  node.wasi.SetFunction_34 outside (Ptr.code 2051) env (Ptr.to 19135 0) t20
   let t21 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1326
   v8.Local_FunctionTemplate.Local_360 t21 tmpl
-  node.wasi.SetFunction_33 outside (Ptr.code 2014) env (Ptr.to 18907 0) t21
+  node.wasi.SetFunction_33 outside (Ptr.code 2052) env (Ptr.to 19136 0) t21
   let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1327
   v8.Local_FunctionTemplate.Local_360 t22 tmpl
-  node.wasi.SetFunction_32 outside (Ptr.code 2015) env (Ptr.to 18908 0) t22
+  node.wasi.SetFunction_32 outside (Ptr.code 2053) env (Ptr.to 19137 0) t22
   let from_1328 : Unit ← node.wasi.InitializePreview1.from_1328 outside target context env isolate tmpl -- :1328
   return from_1328
 
@@ -1238,7 +1238,7 @@ def wasi.unnamed.CallAndSetReturn_38 (outside : Outside) (through : Through) (un
   let t3 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (cast Int32 (0 : UInt64))
   let t4 : UInt32 ← wasi.unnamed.ConvertType_3 outside t3
-  let t5 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32 (Ptr.code 2009) wasi'2 t2 t4
+  let t5 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32 (Ptr.code 2047) wasi'2 t2 t4
   outside.v8.v8_ReturnValue_Set_5_2 t1 t5
 
 /-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:339 -/

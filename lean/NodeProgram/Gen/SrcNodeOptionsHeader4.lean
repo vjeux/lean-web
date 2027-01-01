@@ -12,28 +12,28 @@ open Node.Cpp
 
 /-- `node::options_parser::OptionsParser::~OptionsParser`, src/node_options.h:554 -/
 def options_parser.OptionsParser_PerProcessOptions.end_OptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2831)
+  store this (Ptr.code 2869)
   std.unordered_multimap.end_unordered_multimap_3 through (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_implications) -- :554
   std.unordered_map.end_unordered_map_18 (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_aliases)
   std.unordered_map.end_unordered_map_19 through (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_options)
 
 /-- `node::options_parser::OptionsParser::~OptionsParser`, src/node_options.h:554 -/
 def options_parser.OptionsParser_PerIsolateOptions.end_OptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2838)
+  store this (Ptr.code 2876)
   std.unordered_multimap.end_unordered_multimap_4 through (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_implications) -- :554
   std.unordered_map.end_unordered_map_18 (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_aliases)
   std.unordered_map.end_unordered_map_20 through (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_options)
 
 /-- `node::options_parser::OptionsParser::~OptionsParser`, src/node_options.h:554 -/
 def options_parser.OptionsParser_EnvironmentOptions.end_OptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2839)
+  store this (Ptr.code 2877)
   std.unordered_multimap.end_unordered_multimap_5 through (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_implications) -- :554
   std.unordered_map.end_unordered_map_18 (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_aliases)
   std.unordered_map.end_unordered_map_21 through (this +ₚ at_options_parser_OptionsParser_EnvironmentOptions_options)
 
 /-- `node::options_parser::OptionsParser::~OptionsParser`, src/node_options.h:554 -/
 def options_parser.OptionsParser_DebugOptions.end_OptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2841)
+  store this (Ptr.code 2879)
   std.unordered_multimap.end_unordered_multimap_6 through (this +ₚ at_options_parser_OptionsParser_DebugOptions_implications) -- :554
   std.unordered_map.end_unordered_map_18 (this +ₚ at_options_parser_OptionsParser_DebugOptions_aliases)
   std.unordered_map.end_unordered_map_22 through (this +ₚ at_options_parser_OptionsParser_DebugOptions_options)

@@ -24,7 +24,7 @@ def url.BindingData.binding_type_int : M UInt8 := do
 
 /-- `node::url::BindingData::MemoryInfoName`, src/node_url.h:47 -/
 def url.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :47
+  return (Ptr.to 7583 0) -- :47
 
 /-- `node::url::BindingData::SelfSize`, src/node_url.h:46 -/
 def url.BindingData.SelfSize (this : Ptr) : M UInt64 := do

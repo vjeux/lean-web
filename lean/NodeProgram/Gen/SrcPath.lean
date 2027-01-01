@@ -95,10 +95,10 @@ def node.NormalizeString.loop_29 (result : Ptr) (path' : Ptr) (separator : Ptr) 
           let t20 : Bool := t19
           if t20 then
             if (decide (len > (2 : Int32))) then -- :45
-              let t21 : UInt64 ← load UInt64 (Ptr.to 5375 0) -- :46
+              let t21 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :46
               let t22 : UInt64 ← std.basic_string_char_char_traits_allocator.find_last_of_3620 result separator t21
               let mut lastSlashIndex : UInt64 := t22
-              let t23 : UInt64 ← load UInt64 (Ptr.to 5375 0) -- :47
+              let t23 : UInt64 ← load UInt64 (Ptr.to 5673 0) -- :47
               if (lastSlashIndex == t23) then
                 let t24 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 result (Ptr.to 214 0) -- :48
                 let t25 : Int32 := (0 : Int32) -- :49
@@ -112,7 +112,7 @@ def node.NormalizeString.loop_29 (result : Ptr) (path' : Ptr) (separator : Ptr) 
                 let t29 : Int32 := (cast Int32 t28)
                 len := t29
                 let t30 : Int32 ← sub len (1 : Int32) -- :53
-                let t31 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+                let t31 : UInt64 ← load UInt64 (Ptr.to 5673 0)
                 let t32 : UInt64 ← std.basic_string_char_char_traits_allocator.find_last_of_3620 result separator t31
                 let t33 : Int32 := (cast Int32 ((cast UInt64 t30) - t32))
                 lastSegmentLength := t33
@@ -220,7 +220,7 @@ def node.PathResolve.loop_254 (paths : Ptr) (resolvedPath : Ptr) (resolvedAbsolu
       let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
       let t9 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
       std.basic_string_char_char_traits_allocator.basic_string_1022 t9 path'
-      std.operatorPlus_3 t8 t9 (Ptr.to 3646 0)
+      std.operatorPlus_3 t8 t9 (Ptr.to 470 0)
       std.operatorPlus_2 t7 t8 resolvedPath
       let t10 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 resolvedPath t7
       std.basic_string_char_char_traits_allocator.end_basic_string t7
@@ -242,7 +242,7 @@ def node.PathResolve.loop_254 (paths : Ptr) (resolvedPath : Ptr) (resolvedAbsolu
 
 /-- `node::IsAbsoluteFilePath`, src/path.cc:343 -/
 def node.IsAbsoluteFilePath (path' : Ptr) : M Bool := do
-  let t1 : Bool ← std.basic_string_view_char_char_traits.starts_with_660 path' (Ptr.to 18482 0) -- :344
+  let t1 : Bool ← std.basic_string_view_char_char_traits.starts_with_660 path' (Ptr.to 18711 0) -- :344
   if t1 then
     return true -- :345
   let t2 : UInt64 ← std.basic_string_view_char_char_traits.size path' -- :351

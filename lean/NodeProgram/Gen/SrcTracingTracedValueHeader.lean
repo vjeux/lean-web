@@ -37,7 +37,7 @@ def tracing.AsyncWrapArgs.AsyncWrapArgs_62 (this : Ptr) (execution_async_id : In
 
 /-- `node::tracing::TracedValue::~TracedValue`, src/tracing/traced_value.h:119 -/
 def tracing.TracedValue.end_TracedValue (this : Ptr) : M Unit := do
-  store this (Ptr.code 2992)
+  store this (Ptr.code 3030)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_tracing_TracedValue_data) -- :119
   v8.ConvertableToTraceFormat.end_ConvertableToTraceFormat this
 

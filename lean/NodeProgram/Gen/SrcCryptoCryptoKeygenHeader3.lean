@@ -27,7 +27,7 @@ def crypto.KeyGenJob_KeyPairGenTraits.Initialize_5 (outside : Outside) (through 
   let mut env' : Ptr := env
   let t1 : Ptr ← alloc size_of_v8_Local_Object -- :93
   v8.Local_Object.Local_360 t1 target
-  crypto.CryptoJob_KeyPairGenTraits.Initialize_5 outside through (Ptr.code 362) env' t1
+  crypto.CryptoJob_KeyPairGenTraits.Initialize_5 outside through (Ptr.code 401) env' t1
 
 /-- `node::crypto::KeyPairGenTraits::AdditionalConfig`, src/crypto/crypto_keygen.h:223 -/
 def crypto.KeyPairGenTraits_RsaKeyGenTraits.AdditionalConfig (outside : Outside) (through : Through) (result : Ptr) (mode : UInt32) (args : Ptr) (offset : Ptr) (params : Ptr) : M Unit := do

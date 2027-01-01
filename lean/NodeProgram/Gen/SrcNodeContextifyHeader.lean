@@ -37,13 +37,13 @@ def contextify.ContextifyContext.sandbox (outside : Outside) (through : Through)
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore result' -- :120
   let t4 : Bool ← outside.v8.v8_Value_IsUndefined t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 11752 0)
+    let t5 : Bool ← load Bool (Ptr.to 11986 0)
     if !t5 then
-      store ((Ptr.to 11749 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11750 0)
-      store ((Ptr.to 11749 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11751 0)
-      store ((Ptr.to 11749 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11753 0)
-      store (Ptr.to 11752 0) true
-    node.Assert outside through (Ptr.to 11749 0)
+      store ((Ptr.to 11983 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11984 0)
+      store ((Ptr.to 11983 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11985 0)
+      store ((Ptr.to 11983 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11987 0)
+      store (Ptr.to 11986 0) true
+    node.Assert outside through (Ptr.to 11983 0)
     stop (.check "line 120")
   v8.Local_Value.As_3 result result' -- :121
   return ()
@@ -76,11 +76,11 @@ def contextify.ContextifyScript.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit
 
 /-- `node::contextify::ContextifyScript::MemoryInfoName`, src/node_contextify.h:194 -/
 def contextify.ContextifyScript.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 11693 0) -- :194
+  return (Ptr.to 11927 0) -- :194
 
 /-- `node::contextify::ContextifyScript::GetHumanReadableName`, src/node_contextify.h:194 -/
 def contextify.ContextifyScript.GetHumanReadableName (this : Ptr) : M Ptr := do
-  return (Ptr.to 11748 0) -- :194
+  return (Ptr.to 11982 0) -- :194
 
 /-- `node::contextify::ContextifyContext::MemoryInfo`, src/node_contextify.h:80 -/
 def contextify.ContextifyContext.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -88,10 +88,10 @@ def contextify.ContextifyContext.MemoryInfo (this : Ptr) (tracker : Ptr) : M Uni
 
 /-- `node::contextify::ContextifyContext::MemoryInfoName`, src/node_contextify.h:78 -/
 def contextify.ContextifyContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 11754 0) -- :78
+  return (Ptr.to 11988 0) -- :78
 
 /-- `node::contextify::ContextifyContext::GetHumanReadableName`, src/node_contextify.h:78 -/
 def contextify.ContextifyContext.GetHumanReadableName (this : Ptr) : M Ptr := do
-  return (Ptr.to 11755 0) -- :78
+  return (Ptr.to 11989 0) -- :78
 
 end NodeProgram.Gen

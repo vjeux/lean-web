@@ -25,6 +25,6 @@ def node.CleanupQueue.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
 
 /-- `node::CleanupQueue::MemoryInfoName`, src/cleanup_queue.h:24 -/
 def node.CleanupQueue.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9130 0) -- :24
+  return (Ptr.to 9424 0) -- :24
 
 end NodeProgram.Gen

@@ -339,9 +339,9 @@ def sample.lambda_constant : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :35
   store (Ptr.to 0 0) t1
   let t2 : Int32 ← sample.next
-  let mut k : Int32 := t2
+  let mut k' : Int32 := t2
   let f : Ptr ← alloc size_of_sample_lambda_constant
-  store f k
+  store f k'
   let t3 : Int32 ← sample.lambda_constant.operatorCall f
   let t4 : Int32 ← mul t3 (10 : Int32)
   let t5 : Int32 ← load Int32 (Ptr.to 0 0)
@@ -349,13 +349,13 @@ def sample.lambda_constant : M Int32 := do
   return t6
 
 /-- `sample::local_constant`, forms/read-2.cc:34 :34 -/
-def sample.local_constant.loop_34 (k : Int32) (s₀ : Int32) (i₀ : Int32) : M (Int32 × Int32) := do
+def sample.local_constant.loop_34 (k' : Int32) (s₀ : Int32) (i₀ : Int32) : M (Int32 × Int32) := do
   let mut s : Int32 := s₀
   let mut i : Int32 := i₀
   for _ in Rounds.mk do -- :34
     if !(decide (i < (3 : Int32))) then
       break
-    let t3 : Int32 ← add s k
+    let t3 : Int32 ← add s k'
     let t4 : Int32 := t3
     s := t4
     let t5 : Int32 := i
@@ -369,10 +369,10 @@ def sample.local_constant : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :34
   store (Ptr.to 0 0) t1
   let t2 : Int32 ← sample.next
-  let mut k : Int32 := t2
+  let mut k' : Int32 := t2
   let mut s : Int32 := (0 : Int32)
   let mut i : Int32 := (0 : Int32)
-  let loop_34 : (Int32 × Int32) ← sample.local_constant.loop_34 k s i -- :34
+  let loop_34 : (Int32 × Int32) ← sample.local_constant.loop_34 k' s i -- :34
   s := loop_34.1
   i := loop_34.2
   let t8 : Int32 ← mul s (10 : Int32)
@@ -502,9 +502,9 @@ def sample.nonmember_order : M Int32 := do
   return t11
 
 /-- `sample::Z::Z`, forms/read-2.cc:18 -/
-def sample.Z.Z_18 (this : Ptr) (k : Int32) : M Unit := do
-  let mut k' : Int32 := k
-  store (this +ₚ at_sample_Z_n) k'
+def sample.Z.Z_18 (this : Ptr) (k' : Int32) : M Unit := do
+  let mut k'2 : Int32 := k'
+  store (this +ₚ at_sample_Z_n) k'2
 
 /-- `sample::Z::~Z`, forms/read-2.cc:18 -/
 def sample.Z.end_Z (this : Ptr) : M Unit := do
@@ -520,34 +520,34 @@ def sample.Z.operator_bool (this : Ptr) : M Bool := do
   return (decide (t1 > (0 : Int32)))
 
 /-- `sample::for_order`, forms/read-2.cc:18 :18 -/
-def sample.for_order.loop_18 (k₀ : Int32) : M Int32 := do
-  let mut k : Int32 := k₀
+def sample.for_order.loop_18 (k'₀ : Int32) : M Int32 := do
+  let mut k' : Int32 := k'₀
   for _ in Rounds.mk do -- :18
     let z : Ptr ← alloc size_of_sample_Z
-    sample.Z.Z_18 z k
+    sample.Z.Z_18 z k'
     let t2 : Bool ← sample.Z.operator_bool z
     if !t2 then
       sample.Z.end_Z z
       break
-    let t3 : Int32 := k
+    let t3 : Int32 := k'
     let t4 : Int32 ← sub t3 (1 : Int32)
     let t5 : Int32 := t4
-    k := t5
+    k' := t5
     let t6 : Int32 ← load Int32 (Ptr.to 6 0)
     let t7 : Int32 ← mul t6 (10 : Int32)
     let t8 : Int32 ← add t7 (2 : Int32)
     let t9 : Int32 := t8
     store (Ptr.to 6 0) t9
     sample.Z.end_Z z
-  return k
+  return k'
 
 /-- `sample::for_order`, forms/read-2.cc:18 -/
 def sample.for_order : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :18
   store (Ptr.to 6 0) t1
-  let mut k : Int32 := (1 : Int32)
-  let loop_18 : Int32 ← sample.for_order.loop_18 k -- :18
-  k := loop_18
+  let mut k' : Int32 := (1 : Int32)
+  let loop_18 : Int32 ← sample.for_order.loop_18 k' -- :18
+  k' := loop_18
   let t10 : Int32 ← load Int32 (Ptr.to 6 0)
   return t10
 
@@ -608,9 +608,9 @@ def sample.align_place : M Int32 := do
 /-- `sample::hole`, forms/read-2.cc:8 -/
 def sample.hole (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
-  let mut k : UInt32 := (cast UInt32 n') -- :8
+  let mut k' : UInt32 := (cast UInt32 n') -- :8
   let h : Ptr ← alloc size_of_sample_Hole
-  storeBits 0 3 (h +ₚ at_sample_Hole_a) (k &&& (cast UInt32 (7 : Int32)))
+  storeBits 0 3 (h +ₚ at_sample_Hole_a) (k' &&& (cast UInt32 (7 : Int32)))
   storeBits 0 8 (h +ₚ at_sample_Hole_b) (cast UInt32 (2 : Int32))
   storeBits 0 8 (h +ₚ at_sample_Hole_c) (cast UInt32 (3 : Int32))
   let t1 : UInt32 ← loadBits UInt32 0 3 (h +ₚ at_sample_Hole_a)

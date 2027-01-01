@@ -4,8 +4,8 @@ import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.SrcDebugUtilsHeader
 import NodeProgram.Gen.LibraryAlgorithmFindHeader
@@ -63,9 +63,9 @@ def unnamed.PrintTree.part_91 (outside : Outside) (through : Through) (branch_pr
   if (decide (depth' > (cast UInt64 (0 : Int32)))) then -- :95
     let t11 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 next_branch_prefix branch_prefix -- :96
     if is_last' then -- :97
-      let t12 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 next_branch_prefix (Ptr.to 20845 0) -- :98
+      let t12 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 next_branch_prefix (Ptr.to 21073 0) -- :98
     else
-      let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 next_branch_prefix (Ptr.to 20846 0) -- :100
+      let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 next_branch_prefix (Ptr.to 21074 0) -- :100
   let range2 : Ptr := (node'2 +ₚ at_RadixTree_Node_children) -- :104
   let begin2 : Ptr ← alloc size_of_std_wrap_iter_88
   std.vector_OtherPrimeInfo_allocator.begin_351 begin2 range2
@@ -100,7 +100,7 @@ def unnamed.PrintTree (outside : Outside) (through : Through) (node' : Ptr) (dep
       else
         let t7 : Ptr ← k.kBoxDrawingsLightVerticalAndRight -- :82
         let t8 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 indent t7
-    node.per_process.Debug_19 outside through node.DebugCategory.PERMISSION_MODEL (Ptr.to 20844 0) indent (node'2 +ₚ at_RadixTree_Node_prefix) -- :86
+    node.per_process.Debug_19 outside through node.DebugCategory.PERMISSION_MODEL (Ptr.to 21072 0) indent (node'2 +ₚ at_RadixTree_Node_prefix) -- :86
     std.basic_string_char_char_traits_allocator.end_basic_string indent
   let t9 : Bool ← std.vector_double_allocator.empty (node'2 +ₚ at_RadixTree_Node_children) -- :90
   if (!t9) then
@@ -122,10 +122,10 @@ def FSPermission.RadixTree.Insert (outside : Outside) (through : Through) (this 
   current_node := loop_312.1
   parent_node_prefix_len := loop_312.2.1
   i := loop_312.2.2
-  let t14 : Ptr ← (pure (Ptr.to 6985 0)) -- :327
+  let t14 : Ptr ← (pure (Ptr.to 7283 0)) -- :327
   let t15 : Bool ← node.EnabledDebugList.enabled t14 node.DebugCategory.PERMISSION_MODEL
   if t15 then
-    node.per_process.Debug_18 outside through node.DebugCategory.PERMISSION_MODEL (Ptr.to 20841 0) path' -- :329
+    node.per_process.Debug_18 outside through node.DebugCategory.PERMISSION_MODEL (Ptr.to 21069 0) path' -- :329
     let t16 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_FSPermission_RadixTree_root_node) -- :330
     let t17 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     std.basic_string_char_char_traits_allocator.basic_string_1082 t17 (Ptr.to 214 0)
@@ -151,7 +151,7 @@ def unnamed.is_tree_granted (outside : Outside) (through : Through) (env : Ptr) 
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t4 resolved_param
   let t5 : Bool ← FSPermission.RadixTree.Lookup_278 through granted_tree' t4 true
   store is_granted t5
-  node.Debug_128 outside through env' node.DebugCategory.PERMISSION_MODEL (Ptr.to 20847 0) is_granted param -- :54
+  node.Debug_128 outside through env' node.DebugCategory.PERMISSION_MODEL (Ptr.to 21075 0) is_granted param -- :54
   let t6 : Bool ← load Bool is_granted -- :60
   let t7 : Bool := t6
   std.basic_string_char_char_traits_allocator.end_basic_string resolved_param
@@ -251,7 +251,7 @@ def permission.FSPermission.is_granted (outside : Outside) (through : Through) (
 def permission.FSPermission.GrantAccess (outside : Outside) (through : Through) (this : Ptr) (perm : Int32) (res : Ptr) : M Unit := do
   let mut perm' : Int32 := perm
   let path' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :220
-  unnamed.WildcardIfDir outside path' res
+  unnamed.WildcardIfDir outside through path' res
   if (perm' == permission.PermissionScope.kFileSystemRead) then -- :223
     let t1 : Ptr ← alloc size_of_std_wrap_iter_2 -- :224
     let t2 : Ptr ← alloc size_of_std_wrap_iter_2
@@ -425,7 +425,7 @@ def permission.FSPermission.Apply.loop_124 (outside : Outside) (through : Throug
       break
     let t2 : Ptr ← std.wrap_iter.operatorStar begin2
     let res : Ptr := t2
-    let t3 : Bool ← std_char_char_traits_allocator.operatorIsIs res (Ptr.to 7466 0) -- :125
+    let t3 : Bool ← std_char_char_traits_allocator.operatorIsIs res (Ptr.to 7764 0) -- :125
     if t3 then
       if (scope' == permission.PermissionScope.kFileSystemRead) then -- :126
         let t4 : Bool := (inBits 1 false) -- :127

@@ -13,7 +13,6 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcNodeHttp2StateHeader2
 import NodeProgram.Gen.SrcNodeLocksHeader
 import NodeProgram.Gen.SrcNodeSqlite
-import NodeProgram.Gen.SrcHistogram3
 import NodeProgram.Gen.SrcNodeBlob2
 import NodeProgram.Gen.SrcNodeSockaddr
 import NodeProgram.Gen.SrcNodeModules2
@@ -21,15 +20,16 @@ import NodeProgram.Gen.SrcNodeSqlite2
 import NodeProgram.Gen.SrcTimers2
 import NodeProgram.Gen.SrcNodeSnapshotable2
 import NodeProgram.Gen.SrcNodeFile6
-import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcNodeWorker3
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel4
 import NodeProgram.Gen.SrcEncodingBinding3
+import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcHistogram4
 import NodeProgram.Gen.SrcNodeBlob3
-import NodeProgram.Gen.SrcNodeHttp24
+import NodeProgram.Gen.SrcNodeFile11
+import NodeProgram.Gen.SrcNodeHttp25
 import NodeProgram.Gen.SrcNodeProcessMethods3
-import NodeProgram.Gen.SrcNodeSqlite3
+import NodeProgram.Gen.SrcNodeSqlite4
 import NodeProgram.Gen.SrcNodeV83
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -74,19 +74,6 @@ def node.MakeBaseObject (outside : Outside) (through : Through) (result : Ptr) (
   v8.Local_Object.Local_360 t3 args'2
   unnamed.HeapSnapshotStream.HeapSnapshotStream_277 outside through t1 t2 args' t3
   node.BaseObjectPtrImpl_HeapSnapshotStream_0.BaseObjectPtrImpl_193 outside through result t1
-  return ()
-
-/-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
-def node.MakeBaseObject_4 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_node_HistogramBase -- :313
-  let t2 : Ptr ← load Ptr args
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t3 args'
-  let t4 : Ptr ← alloc size_of_std_shared_ptr_Histogram
-  std.shared_ptr_Data.shared_ptr_484 t4 args'2
-  node.HistogramBase.HistogramBase_2101 outside through t1 t2 t3 t4
-  node.BaseObjectPtrImpl_HistogramBase_0.BaseObjectPtrImpl_193 outside through result t1
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t4
   return ()
 
 /-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
@@ -193,6 +180,23 @@ def node.MakeWeakBaseObject_7 (outside : Outside) (through : Through) (result : 
   node.BaseObject.MakeWeak outside through target -- :318
   node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_5 outside through result target -- :319
   return ()
+
+/-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
+def node.MakeBaseObject_8 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_fs_FileHandleReadWrap -- :313
+  let t2 : Ptr ← load Ptr args
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t3 args'
+  fs.FileHandleReadWrap.FileHandleReadWrap_607 outside through t1 t2 t3
+  node.BaseObjectPtrImpl_FileHandleReadWrap_0.BaseObjectPtrImpl_193 outside through result t1
+  return ()
+
+/-- `node::MakeDetachedBaseObject`, src/base_object-inl.h:323 -/
+def node.MakeDetachedBaseObject_2 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
+  node.MakeBaseObject_8 outside through result args args' -- :324
+  let t1 : Ptr ← node.BaseObjectPtrImpl_FileHandleReadWrap_0.operatorMinusMore result -- :325
+  node.BaseObject.Detach outside through t1
+  return () -- :326
 
 /-- `node::MakeWeakBaseObject`, src/base_object-inl.h:316 -/
 def node.MakeWeakBaseObject_8 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
@@ -340,22 +344,6 @@ def node.MakeWeakBaseObject_15 (outside : Outside) (through : Through) (result :
   return ()
 
 /-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
-def node.MakeBaseObject_15 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_node_sqlite_Session -- :313
-  let t2 : Ptr ← load Ptr args
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t3 args'
-  let t4 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Database_0
-  node.BaseObjectPtrImpl_Database_0.BaseObjectPtrImpl_235 t4 args'2
-  let t5 : Ptr ← alloc size_of_std_unique_ptr_143
-  std.unique_ptr.unique_ptr_221_29 through t5 args'3
-  sqlite.Session.Session_4917 outside through t1 t2 t3 t4 t5
-  node.BaseObjectPtrImpl_Session_0.BaseObjectPtrImpl_193 outside through result t1
-  std.unique_ptr.end_unique_ptr_50 through t5
-  node.BaseObjectPtrImpl_Database_0.end_BaseObjectPtrImpl outside through t4
-  return ()
-
-/-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
 def node.MakeBaseObject_16 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_node_sqlite_StatementIterator -- :313
   let t2 : Ptr ← load Ptr args
@@ -395,6 +383,19 @@ def node.MakeBaseObject_18 (outside : Outside) (through : Through) (result : Ptr
   let t5 : Int32 ← load Int32 args'3
   sqlite.SQLTagStore.SQLTagStore_4382 outside through t1 t2 t3 t4 t5
   node.BaseObjectPtrImpl_SQLTagStore_0.BaseObjectPtrImpl_193 outside through result t1
+  node.BaseObjectPtrImpl.end_BaseObjectPtrImpl_15 t4
+  return ()
+
+/-- `node::MakeBaseObject`, src/base_object-inl.h:312 -/
+def node.MakeBaseObject_19 (outside : Outside) (through : Through) (result : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let t1 : Ptr ← alloc size_of_node_sqlite_DatabaseLimits -- :313
+  let t2 : Ptr ← load Ptr args
+  let t3 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t3 args'
+  let t4 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_15
+  node.BaseObjectPtrImpl.BaseObjectPtrImpl_235_3 t4 args'2
+  sqlite.DatabaseLimits.DatabaseLimits_881 outside through t1 t2 t3 t4
+  node.BaseObjectPtrImpl_DatabaseLimits_0.BaseObjectPtrImpl_193 outside through result t1
   node.BaseObjectPtrImpl.end_BaseObjectPtrImpl_15 t4
   return ()
 

@@ -140,13 +140,13 @@ def diagnostics_channel.Channel.Get.part_262 (outside : Outside) (through : Thro
 
 /-- `_register_diagnostics_channel`, src/node_diagnostics_channel.cc:322 -/
 def register_diagnostics_channel : M Unit := do
-  node.node_module_register (Ptr.to 12056 0) -- :322
+  node.node_module_register (Ptr.to 12290 0) -- :322
 
 /-- `node::diagnostics_channel::Channel::MemoryInfo`, src/node_diagnostics_channel.cc:202 -/
 def diagnostics_channel.Channel.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_244 outside through tracker' (Ptr.to 12058 0) (this +ₚ at_diagnostics_channel_Channel_js_channel) Ptr.null -- :203
-  node.MemoryTracker.TrackField_244_4 outside through tracker' (Ptr.to 12059 0) (this +ₚ at_diagnostics_channel_Channel_publish_fn) Ptr.null -- :204
+  node.MemoryTracker.TrackField_244 outside through tracker' (Ptr.to 12292 0) (this +ₚ at_diagnostics_channel_Channel_js_channel) Ptr.null -- :203
+  node.MemoryTracker.TrackField_244_4 outside through tracker' (Ptr.to 12293 0) (this +ₚ at_diagnostics_channel_Channel_publish_fn) Ptr.null -- :204
 
 /-- `node::diagnostics_channel::BindingData::LinkNativeChannel`, src/node_diagnostics_channel.cc:85 :98 -/
 def diagnostics_channel.BindingData.LinkNativeChannel.part_98 (outside : Outside) (through : Through) (binding' : Ptr) (isolate : Ptr) (context : Ptr) (channel_ptr : Ptr) : M Unit := do
@@ -217,6 +217,6 @@ def diagnostics_channel.BindingData.LinkNativeChannel.loop_96 (outside : Outside
 /-- `node::diagnostics_channel::BindingData::MemoryInfo`, src/node_diagnostics_channel.cc:62 -/
 def diagnostics_channel.BindingData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 12078 0) (this +ₚ at_diagnostics_channel_BindingData_subscribers) Ptr.null -- :63
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 12312 0) (this +ₚ at_diagnostics_channel_BindingData_subscribers) Ptr.null -- :63
 
 end NodeProgram.Gen

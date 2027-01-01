@@ -12,14 +12,14 @@ open Node.Cpp
 
 /-- `node::tracing::TraceEventHelper::GetTracingController`, src/tracing/trace_event_helper.cc:13 -/
 def tracing.TraceEventHelper.GetTracingController : M Ptr := do
-  let t1 : Ptr ← load Ptr (Ptr.to 21778 0) -- :14
+  let t1 : Ptr ← load Ptr (Ptr.to 22005 0) -- :14
   return t1
 
 /-- `node::tracing::TraceEventHelper::SetTracingController`, src/tracing/trace_event_helper.cc:17 -/
 def tracing.TraceEventHelper.SetTracingController (controller : Ptr) : M Unit := do
   let mut controller' : Ptr := controller
   let t1 : Ptr := controller' -- :18
-  store (Ptr.to 21778 0) t1
+  store (Ptr.to 22005 0) t1
 
 /-- `node::SetTracingController`, src/tracing/trace_event_helper.cc:47 -/
 def node.SetTracingController (controller : Ptr) : M Unit := do

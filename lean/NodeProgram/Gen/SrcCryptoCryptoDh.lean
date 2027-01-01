@@ -30,17 +30,17 @@ open Node.Cpp
 /-- `node::crypto::DiffieHellman::RegisterExternalReferences`, src/crypto/crypto_dh.cc:564 -/
 def crypto.DiffieHellman.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 249) -- :566
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 250) -- :567
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 251) -- :569
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 252) -- :570
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 253) -- :571
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 254) -- :572
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 255) -- :573
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 256) -- :574
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 257) -- :575
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 258) -- :576
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 259) -- :578
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 288) -- :566
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 289) -- :567
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 290) -- :569
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 291) -- :570
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 292) -- :571
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 293) -- :572
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 294) -- :573
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 295) -- :574
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 296) -- :575
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 297) -- :576
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 298) -- :578
   crypto.KeyGenJob_KeyPairGenTraits.RegisterExternalReferences registry' -- :580
   crypto.DeriveBitsJob_DHBitsTraits.RegisterExternalReferences registry' -- :581
 
@@ -60,7 +60,7 @@ def crypto.DHBitsTraits.EncodeOutput (outside : Outside) (through : Through) (re
 
 /-- `node::crypto::(anonymous namespace)::DataPointerToBuffer::::operator void (*)(void *, unsigned long, void *)`, src/crypto/crypto_dh.cc:66 -/
 def unnamed.DataPointerToBuffer.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 260) -- :66
+  return (Ptr.code 299) -- :66
 
 /-- `node::crypto::(anonymous namespace)::DataPointerToBuffer`, src/crypto/crypto_dh.cc:58 -/
 def crypto.unnamed.DataPointerToBuffer (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (data' : Ptr) : M Unit := do
@@ -111,7 +111,7 @@ def crypto.DiffieHellman.DiffieHellman_48 (outside : Outside) (through : Through
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2505)
+  store this (Ptr.code 2543)
   ncrypto.DHPointer.DHPointer_2349 through (this +ₚ at_crypto_DiffieHellman_dh) dh
   node.BaseObject.MakeWeak outside through this -- :50
 
@@ -119,7 +119,7 @@ def crypto.DiffieHellman.DiffieHellman_48 (outside : Outside) (through : Through
 def crypto.unnamed.PutDhError (outside : Outside) (reason : Int32) : M Unit := do
   let mut reason' : Int32 := reason
   outside.openssl.ERR_new -- :85
-  outside.openssl.ERR_set_debug (Ptr.to 3889 0) (85 : Int32) (Ptr.to 195 0)
+  outside.openssl.ERR_set_debug (Ptr.to 4187 0) (85 : Int32) (Ptr.to 195 0)
   let t1 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (5 : Int32) reason' Ptr.null t1
 
@@ -140,6 +140,6 @@ def crypto.DiffieHellman.MemoryInfo (through : Through) (this : Ptr) (tracker : 
   else
     t2 := (cast UInt64 (0 : Int32))
   let t4 : UInt64 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3890 0) t4 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 4188 0) t4 Ptr.null
 
 end NodeProgram.Gen

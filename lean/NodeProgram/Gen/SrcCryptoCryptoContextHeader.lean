@@ -61,7 +61,7 @@ def crypto.SecureContext.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::SecureContext::MemoryInfoName`, src/crypto/crypto_context.h:121 -/
 def crypto.SecureContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 3545 0) -- :121
+  return (Ptr.to 3845 0) -- :121
 
 /-- `node::crypto::SecureContext::ctx`, src/crypto/crypto_context.h:64 -/
 def crypto.SecureContext.ctx_64 (this : Ptr) : M Ptr := do

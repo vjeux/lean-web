@@ -31,8 +31,8 @@ open Node.Cpp
 /-- `node::RegisterStringDecoderExternalReferences`, src/string_decoder.cc:330 -/
 def node.RegisterStringDecoderExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2347) -- :332
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2348) -- :333
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2385) -- :332
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2386) -- :333
 
 /-- `_register_external_reference_string_decoder`, src/string_decoder.cc:340 -/
 def register_external_reference_string_decoder (registry : Ptr) : M Unit := do
@@ -47,7 +47,7 @@ def node.unnamed.InitializeStringDecoder.from_320 (outside : Outside) (through :
   v8.Local_Context.Local_360 t109 context
   let t110 : Ptr ← alloc size_of_v8_Local_Value
   let t111 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t111 isolate (Ptr.to 21574 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t111 isolate (Ptr.to 21801 0)
   v8.Local_Value.Local_380_3 t110 t111
   let t112 : Ptr ← alloc size_of_v8_Local_Value
   let t113 : Ptr ← alloc size_of_v8_Local_Integer
@@ -60,15 +60,15 @@ def node.unnamed.InitializeStringDecoder.from_320 (outside : Outside) (through :
   let t115 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t115 target
   let t116 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t116 (Ptr.to 15431 0)
-  node.SetMethod_2 outside t114 t115 t116 (Ptr.code 2347)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t116 (Ptr.to 15663 0)
+  node.SetMethod_2 outside t114 t115 t116 (Ptr.code 2385)
   let t117 : Ptr ← alloc size_of_v8_Local_Context -- :325
   v8.Local_Context.Local_360 t117 context
   let t118 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t118 target
   let t119 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t119 (Ptr.to 21575 0)
-  node.SetMethod_2 outside t117 t118 t119 (Ptr.code 2348)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t119 (Ptr.to 21802 0)
+  node.SetMethod_2 outside t117 t118 t119 (Ptr.code 2386)
   return ()
 
 /-- `node::(anonymous namespace)::InitializeStringDecoder`, src/string_decoder.cc:283 :310 -/
@@ -79,7 +79,7 @@ def node.unnamed.InitializeStringDecoder.from_310 (outside : Outside) (through :
   v8.Local_Context.Local_360 t72 context
   let t73 : Ptr ← alloc size_of_v8_Local_Value
   let t74 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t74 isolate (Ptr.to 463 0)
+  node.FIXED_ONE_BYTE_STRING outside through t74 isolate (Ptr.to 767 0)
   v8.Local_Value.Local_380_3 t73 t74
   outside.v8.v8_Object_Set_2 t70 t71 t72 (cast UInt32 (cast Int32 node.BASE64URL)) t73
   let t75 : Bool ← v8.Maybe_bool.FromJust_99 outside t70
@@ -89,7 +89,7 @@ def node.unnamed.InitializeStringDecoder.from_310 (outside : Outside) (through :
   v8.Local_Context.Local_360 t78 context
   let t79 : Ptr ← alloc size_of_v8_Local_Value
   let t80 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t80 isolate (Ptr.to 452 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t80 isolate (Ptr.to 756 0)
   v8.Local_Value.Local_380_3 t79 t80
   outside.v8.v8_Object_Set_2 t76 t77 t78 (cast UInt32 (cast Int32 node.UCS2)) t79
   let t81 : Bool ← v8.Maybe_bool.FromJust_99 outside t76
@@ -99,7 +99,7 @@ def node.unnamed.InitializeStringDecoder.from_310 (outside : Outside) (through :
   v8.Local_Context.Local_360 t84 context
   let t85 : Ptr ← alloc size_of_v8_Local_Value
   let t86 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_34 outside through t86 isolate (Ptr.to 466 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through t86 isolate (Ptr.to 770 0)
   v8.Local_Value.Local_380_3 t85 t86
   outside.v8.v8_Object_Set_2 t82 t83 t84 (cast UInt32 (cast Int32 node.HEX)) t85
   let t87 : Bool ← v8.Maybe_bool.FromJust_99 outside t82
@@ -109,7 +109,7 @@ def node.unnamed.InitializeStringDecoder.from_310 (outside : Outside) (through :
   v8.Local_Context.Local_360 t90 context
   let t91 : Ptr ← alloc size_of_v8_Local_Value
   let t92 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t92 isolate (Ptr.to 461 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t92 isolate (Ptr.to 765 0)
   v8.Local_Value.Local_380_3 t91 t92
   outside.v8.v8_Object_Set_2 t88 t89 t90 (cast UInt32 (cast Int32 node.BUFFER)) t91
   let t93 : Bool ← v8.Maybe_bool.FromJust_99 outside t88
@@ -119,7 +119,7 @@ def node.unnamed.InitializeStringDecoder.from_310 (outside : Outside) (through :
   v8.Local_Context.Local_360 t96 context
   let t97 : Ptr ← alloc size_of_v8_Local_Value
   let t98 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t98 isolate (Ptr.to 455 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t98 isolate (Ptr.to 759 0)
   v8.Local_Value.Local_380_3 t97 t98
   outside.v8.v8_Object_Set_2 t94 t95 t96 (cast UInt32 (cast Int32 node.LATIN1)) t97
   let t99 : Bool ← v8.Maybe_bool.FromJust_99 outside t94
@@ -129,7 +129,7 @@ def node.unnamed.InitializeStringDecoder.from_310 (outside : Outside) (through :
   v8.Local_Context.Local_360 t102 context
   let t103 : Ptr ← alloc size_of_v8_Local_Value
   let t104 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t104 isolate (Ptr.to 21573 0)
+  node.FIXED_ONE_BYTE_STRING outside through t104 isolate (Ptr.to 21800 0)
   v8.Local_Value.Local_380_3 t103 t104
   let t105 : Ptr ← alloc size_of_v8_Local_Value
   let t106 : Ptr ← alloc size_of_v8_Local_Array
@@ -148,7 +148,7 @@ def node.unnamed.InitializeStringDecoder.from_299 (outside : Outside) (through :
   v8.Local_Context.Local_360 t38 context
   let t39 : Ptr ← alloc size_of_v8_Local_Value
   let t40 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t40 isolate (Ptr.to 21571 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t40 isolate (Ptr.to 21798 0)
   v8.Local_Value.Local_380_3 t39 t40
   let t41 : Ptr ← alloc size_of_v8_Local_Value
   let t42 : Ptr ← alloc size_of_v8_Local_Integer
@@ -162,7 +162,7 @@ def node.unnamed.InitializeStringDecoder.from_299 (outside : Outside) (through :
   v8.Local_Context.Local_360 t46 context
   let t47 : Ptr ← alloc size_of_v8_Local_Value
   let t48 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t48 isolate (Ptr.to 21572 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t48 isolate (Ptr.to 21799 0)
   v8.Local_Value.Local_380_3 t47 t48
   let t49 : Ptr ← alloc size_of_v8_Local_Value
   let t50 : Ptr ← alloc size_of_v8_Local_Integer
@@ -178,7 +178,7 @@ def node.unnamed.InitializeStringDecoder.from_299 (outside : Outside) (through :
   v8.Local_Context.Local_360 t54 context
   let t55 : Ptr ← alloc size_of_v8_Local_Value
   let t56 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t56 isolate (Ptr.to 465 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t56 isolate (Ptr.to 769 0)
   v8.Local_Value.Local_380_3 t55 t56
   outside.v8.v8_Object_Set_2 t52 t53 t54 (cast UInt32 (cast Int32 node.ASCII)) t55
   let t57 : Bool ← v8.Maybe_bool.FromJust_99 outside t52
@@ -188,7 +188,7 @@ def node.unnamed.InitializeStringDecoder.from_299 (outside : Outside) (through :
   v8.Local_Context.Local_360 t60 context
   let t61 : Ptr ← alloc size_of_v8_Local_Value
   let t62 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t62 isolate (Ptr.to 448 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t62 isolate (Ptr.to 752 0)
   v8.Local_Value.Local_380_3 t61 t62
   outside.v8.v8_Object_Set_2 t58 t59 t60 (cast UInt32 (cast Int32 node.UTF8)) t61
   let t63 : Bool ← v8.Maybe_bool.FromJust_99 outside t58
@@ -198,7 +198,7 @@ def node.unnamed.InitializeStringDecoder.from_299 (outside : Outside) (through :
   v8.Local_Context.Local_360 t66 context
   let t67 : Ptr ← alloc size_of_v8_Local_Value
   let t68 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t68 isolate (Ptr.to 462 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t68 isolate (Ptr.to 766 0)
   v8.Local_Value.Local_380_3 t67 t68
   outside.v8.v8_Object_Set_2 t64 t65 t66 (cast UInt32 (cast Int32 node.BASE64)) t67
   let t69 : Bool ← v8.Maybe_bool.FromJust_99 outside t64
@@ -220,7 +220,7 @@ def node.unnamed.InitializeStringDecoder (outside : Outside) (through : Through)
   v8.Local_Context.Local_360 t6 context
   let t7 : Ptr ← alloc size_of_v8_Local_Value
   let t8 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_27 outside through t8 isolate (Ptr.to 21567 0)
+  node.FIXED_ONE_BYTE_STRING_27 outside through t8 isolate (Ptr.to 21794 0)
   v8.Local_Value.Local_380_3 t7 t8
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   let t10 : Ptr ← alloc size_of_v8_Local_Integer
@@ -234,7 +234,7 @@ def node.unnamed.InitializeStringDecoder (outside : Outside) (through : Through)
   v8.Local_Context.Local_360 t14 context
   let t15 : Ptr ← alloc size_of_v8_Local_Value
   let t16 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_28 outside through t16 isolate (Ptr.to 21568 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through t16 isolate (Ptr.to 21795 0)
   v8.Local_Value.Local_380_3 t15 t16
   let t17 : Ptr ← alloc size_of_v8_Local_Value
   let t18 : Ptr ← alloc size_of_v8_Local_Integer
@@ -248,7 +248,7 @@ def node.unnamed.InitializeStringDecoder (outside : Outside) (through : Through)
   v8.Local_Context.Local_360 t22 context
   let t23 : Ptr ← alloc size_of_v8_Local_Value
   let t24 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t24 isolate (Ptr.to 21569 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t24 isolate (Ptr.to 21796 0)
   v8.Local_Value.Local_380_3 t23 t24
   let t25 : Ptr ← alloc size_of_v8_Local_Value
   let t26 : Ptr ← alloc size_of_v8_Local_Integer
@@ -262,7 +262,7 @@ def node.unnamed.InitializeStringDecoder (outside : Outside) (through : Through)
   v8.Local_Context.Local_360 t30 context
   let t31 : Ptr ← alloc size_of_v8_Local_Value
   let t32 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_11 outside through t32 isolate (Ptr.to 21570 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t32 isolate (Ptr.to 21797 0)
   v8.Local_Value.Local_380_3 t31 t32
   let t33 : Ptr ← alloc size_of_v8_Local_Value
   let t34 : Ptr ← alloc size_of_v8_Local_Integer
@@ -277,23 +277,23 @@ def node.unnamed.InitializeStringDecoder (outside : Outside) (through : Through)
 def node.StringDecoder.FlushData.part_230 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t8 : UInt32 ← node.StringDecoder.MissingBytes this -- :230
   if (!(t8 == (cast UInt32 (0 : Int32)))) then
-    let t9 : Bool ← load Bool (Ptr.to 21592 0)
+    let t9 : Bool ← load Bool (Ptr.to 21819 0)
     if !t9 then
-      store ((Ptr.to 21589 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21590 0)
-      store ((Ptr.to 21589 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21591 0)
-      store ((Ptr.to 21589 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21593 0)
-      store (Ptr.to 21592 0) true
-    node.Assert outside through (Ptr.to 21589 0)
+      store ((Ptr.to 21816 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21817 0)
+      store ((Ptr.to 21816 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21818 0)
+      store ((Ptr.to 21816 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21820 0)
+      store (Ptr.to 21819 0) true
+    node.Assert outside through (Ptr.to 21816 0)
     stop (.check "line 230")
   let t10 : UInt32 ← node.StringDecoder.BufferedBytes this -- :231
   if (!(t10 == (cast UInt32 (0 : Int32)))) then
-    let t11 : Bool ← load Bool (Ptr.to 21597 0)
+    let t11 : Bool ← load Bool (Ptr.to 21824 0)
     if !t11 then
-      store ((Ptr.to 21594 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21595 0)
-      store ((Ptr.to 21594 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21596 0)
-      store ((Ptr.to 21594 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21593 0)
-      store (Ptr.to 21597 0) true
-    node.Assert outside through (Ptr.to 21594 0)
+      store ((Ptr.to 21821 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21822 0)
+      store ((Ptr.to 21821 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21823 0)
+      store ((Ptr.to 21821 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21820 0)
+      store (Ptr.to 21824 0) true
+    node.Assert outside through (Ptr.to 21821 0)
     stop (.check "line 231")
   return ()
 
@@ -394,13 +394,13 @@ def node.unnamed.FlushData (outside : Outside) (through : Through) (args : Ptr) 
   let t2 : Ptr ← node.Buffer.Data_2 outside through t1
   let mut decoder : Ptr := t2
   if (!(decoder != Ptr.null)) then -- :276
-    let t3 : Bool ← load Bool (Ptr.to 21579 0)
+    let t3 : Bool ← load Bool (Ptr.to 21806 0)
     if !t3 then
-      store ((Ptr.to 21576 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21577 0)
-      store ((Ptr.to 21576 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21578 0)
-      store ((Ptr.to 21576 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21580 0)
-      store (Ptr.to 21579 0) true
-    node.Assert outside through (Ptr.to 21576 0)
+      store ((Ptr.to 21803 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21804 0)
+      store ((Ptr.to 21803 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21805 0)
+      store ((Ptr.to 21803 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21807 0)
+      store (Ptr.to 21806 0) true
+    node.Assert outside through (Ptr.to 21803 0)
     stop (.check "line 276")
   let ret : Ptr ← alloc size_of_v8_Local_String -- :277
   v8.Local_String.Local_371 ret
@@ -429,13 +429,13 @@ def node.StringDecoder.DecodeData.part_222 (outside : Outside) (through : Throug
     t174 := ((cast Int32 t173) == (cast Int32 node.LATIN1))
   let t175 : Bool := t174
   if (!t175) then
-    let t176 : Bool ← load Bool (Ptr.to 21606 0)
+    let t176 : Bool ← load Bool (Ptr.to 21833 0)
     if !t176 then
-      store ((Ptr.to 21603 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21604 0)
-      store ((Ptr.to 21603 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21605 0)
-      store ((Ptr.to 21603 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21602 0)
-      store (Ptr.to 21606 0) true
-    node.Assert outside through (Ptr.to 21603 0)
+      store ((Ptr.to 21830 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21831 0)
+      store ((Ptr.to 21830 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21832 0)
+      store ((Ptr.to 21830 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21829 0)
+      store (Ptr.to 21833 0) true
+    node.Assert outside through (Ptr.to 21830 0)
     stop (.check "line 223")
   let t177 : UInt64 ← load UInt64 nread -- :224
   let t178 : UInt32 ← node.StringDecoder.Encoding this
@@ -705,13 +705,13 @@ def node.StringDecoder.DecodeData.part_74 (outside : Outside) (through : Through
   let t13 : UInt32 ← node.StringDecoder.MissingBytes this -- :74
   let t14 : UInt32 ← node.StringDecoder.BufferedBytes this
   if (!(decide ((t13 + t14) ≤ node.StringDecoder.kIncompleteCharactersEnd))) then
-    let t15 : Bool ← load Bool (Ptr.to 21601 0)
+    let t15 : Bool ← load Bool (Ptr.to 21828 0)
     if !t15 then
-      store ((Ptr.to 21598 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21599 0)
-      store ((Ptr.to 21598 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21600 0)
-      store ((Ptr.to 21598 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21602 0)
-      store (Ptr.to 21601 0) true
-    node.Assert outside through (Ptr.to 21598 0)
+      store ((Ptr.to 21825 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21826 0)
+      store ((Ptr.to 21825 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21827 0)
+      store ((Ptr.to 21825 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21829 0)
+      store (Ptr.to 21828 0) true
+    node.Assert outside through (Ptr.to 21825 0)
     stop (.check "line 74")
   let t16 : UInt32 ← node.StringDecoder.Encoding this -- :76
   if ((cast Int32 t16) == (cast Int32 node.UTF8)) then
@@ -816,26 +816,26 @@ def node.unnamed.DecodeData (outside : Outside) (through : Through) (args : Ptr)
   let t2 : Ptr ← node.Buffer.Data_2 outside through t1
   let mut decoder : Ptr := t2
   if (!(decoder != Ptr.null)) then -- :260
-    let t3 : Bool ← load Bool (Ptr.to 21583 0)
+    let t3 : Bool ← load Bool (Ptr.to 21810 0)
     if !t3 then
-      store ((Ptr.to 21581 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21582 0)
-      store ((Ptr.to 21581 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21578 0)
-      store ((Ptr.to 21581 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21584 0)
-      store (Ptr.to 21583 0) true
-    node.Assert outside through (Ptr.to 21581 0)
+      store ((Ptr.to 21808 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21809 0)
+      store ((Ptr.to 21808 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21805 0)
+      store ((Ptr.to 21808 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21811 0)
+      store (Ptr.to 21810 0) true
+    node.Assert outside through (Ptr.to 21808 0)
     stop (.check "line 260")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :262
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (1 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsArrayBufferView t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 21588 0)
+    let t7 : Bool ← load Bool (Ptr.to 21815 0)
     if !t7 then
-      store ((Ptr.to 21585 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21586 0)
-      store ((Ptr.to 21585 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21587 0)
-      store ((Ptr.to 21585 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21584 0)
-      store (Ptr.to 21588 0) true
-    node.Assert outside through (Ptr.to 21585 0)
+      store ((Ptr.to 21812 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21813 0)
+      store ((Ptr.to 21812 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21814 0)
+      store ((Ptr.to 21812 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21811 0)
+      store (Ptr.to 21815 0) true
+    node.Assert outside through (Ptr.to 21812 0)
     stop (.check "line 262")
   let content : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :263
   let t8 : Ptr ← alloc size_of_v8_Local_ArrayBufferView

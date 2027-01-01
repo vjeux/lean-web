@@ -16,11 +16,11 @@ open Node.Cpp
 def node.CppgcWrapperList.CppgcWrapperList_50 (this : Ptr) : M Unit := do
   node.ListHead.ListHead_272_4 this
   node.MemoryRetainer.MemoryRetainer_123 (this +ₚ 16)
-  store (this +ₚ 16) (Ptr.code 2483)
+  store (this +ₚ 16) (Ptr.code 2521)
 
 /-- `node::CppgcWrapperList::~CppgcWrapperList`, src/node_realm.h:50 -/
 def node.CppgcWrapperList.end_CppgcWrapperList (this : Ptr) : M Unit := do
-  store (this +ₚ 16) (Ptr.code 2483)
+  store (this +ₚ 16) (Ptr.code 2521)
   node.MemoryRetainer.end_MemoryRetainer (this +ₚ 16) -- :50
   node.ListHead.end_ListHead_2 this
 
@@ -30,7 +30,7 @@ def node.CppgcWrapperList.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::CppgcWrapperList::MemoryInfoName`, src/node_realm.h:57 -/
 def node.CppgcWrapperList.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2607 0) -- :57
+  return (Ptr.to 2907 0) -- :57
 
 /-- `node::PrincipalRealm::SelfSize`, src/node_realm.h:212 -/
 def node.PrincipalRealm.SelfSize (this : Ptr) : M UInt64 := do
@@ -38,6 +38,6 @@ def node.PrincipalRealm.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::PrincipalRealm::MemoryInfoName`, src/node_realm.h:211 -/
 def node.PrincipalRealm.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17391 0) -- :211
+  return (Ptr.to 17622 0) -- :211
 
 end NodeProgram.Gen

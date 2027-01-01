@@ -48,13 +48,13 @@ def node.MaybeStackBuffer_char_1024.SetLength (outside : Outside) (through : Thr
   let mut length' : UInt64 := length
   let t1 : UInt64 ← node.MaybeStackBuffer_char_1024.capacity this -- :456
   if (!(decide (length' ≤ t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 3249 0)
+    let t2 : Bool ← load Bool (Ptr.to 3549 0)
     if !t2 then
-      store ((Ptr.to 3246 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3247 0)
-      store ((Ptr.to 3246 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3248 0)
-      store ((Ptr.to 3246 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3250 0)
-      store (Ptr.to 3249 0) true
-    node.Assert outside through (Ptr.to 3246 0)
+      store ((Ptr.to 3546 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3547 0)
+      store ((Ptr.to 3546 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3548 0)
+      store ((Ptr.to 3546 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3550 0)
+      store (Ptr.to 3549 0) true
+    node.Assert outside through (Ptr.to 3546 0)
     stop (.check "line 456")
   let t3 : UInt64 := length' -- :457
   store (this +ₚ at_node_MaybeStackBuffer_char_1024_length) t3
@@ -64,13 +64,13 @@ def node.MaybeStackBuffer_char_1024.SetLengthAndZeroTerminate (outside : Outside
   let mut length' : UInt64 := length
   let t1 : UInt64 ← node.MaybeStackBuffer_char_1024.capacity this -- :462
   if (!(decide ((length' + (cast UInt64 (1 : Int32))) ≤ t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 11000 0)
+    let t2 : Bool ← load Bool (Ptr.to 11292 0)
     if !t2 then
-      store ((Ptr.to 10997 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10998 0)
-      store ((Ptr.to 10997 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10999 0)
-      store ((Ptr.to 10997 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11001 0)
-      store (Ptr.to 11000 0) true
-    node.Assert outside through (Ptr.to 10997 0)
+      store ((Ptr.to 11289 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11290 0)
+      store ((Ptr.to 11289 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11291 0)
+      store ((Ptr.to 11289 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11293 0)
+      store (Ptr.to 11292 0) true
+    node.Assert outside through (Ptr.to 11289 0)
     stop (.check "line 462")
   node.MaybeStackBuffer_char_1024.SetLength outside through this length' -- :463
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_1024_buf) -- :466
@@ -266,10 +266,10 @@ def node.MaybeStackBuffer_Local_256.MaybeStackBuffer_505 (outside : Outside) (th
   node.MaybeStackBuffer_Local_256.AllocateSufficientStorage outside through this storage' -- :506
 
 /-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
-def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_24 (outside : Outside) (this : Ptr) : M Unit := do
+def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_24 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← load Bool (this +ₚ at_node_OnScopeLeaveImpl_active_24) -- :711
   if t1 then
-    RealEnvStore.Pairs.operatorCall outside (this +ₚ at_node_OnScopeLeaveImpl_fn_24)
+    RealEnvStore.Pairs.operatorCall outside through (this +ₚ at_node_OnScopeLeaveImpl_fn_24)
 
 /-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
 def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_24 (this : Ptr) (fn' : Ptr) : M Unit := do
@@ -282,10 +282,10 @@ def node.OnScopeLeave_24 (result : Ptr) (fn' : Ptr) : M Unit := do
   return ()
 
 /-- `node::OnScopeLeaveImpl::~OnScopeLeaveImpl`, src/util.h:711 -/
-def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_25 (outside : Outside) (this : Ptr) : M Unit := do
+def node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_25 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← load Bool (this +ₚ at_node_OnScopeLeaveImpl_active_25) -- :711
   if t1 then
-    RealEnvStore.Enumerate.operatorCall outside (this +ₚ at_node_OnScopeLeaveImpl_fn_25)
+    RealEnvStore.Enumerate.operatorCall outside through (this +ₚ at_node_OnScopeLeaveImpl_fn_25)
 
 /-- `node::OnScopeLeaveImpl::OnScopeLeaveImpl`, src/util.h:710 -/
 def node.OnScopeLeaveImpl.OnScopeLeaveImpl_710_25 (this : Ptr) (fn' : Ptr) : M Unit := do
@@ -302,13 +302,13 @@ def node.MaybeStackBuffer_char_1024.operatorAt_433 (outside : Outside) (through 
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_char_1024.length this -- :434
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 12352 0)
+    let t2 : Bool ← load Bool (Ptr.to 12585 0)
     if !t2 then
-      store ((Ptr.to 12350 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12351 0)
-      store ((Ptr.to 12350 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 12350 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12353 0)
-      store (Ptr.to 12352 0) true
-    node.Assert outside through (Ptr.to 12350 0)
+      store ((Ptr.to 12583 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12584 0)
+      store ((Ptr.to 12583 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 12583 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12586 0)
+      store (Ptr.to 12585 0) true
+    node.Assert outside through (Ptr.to 12583 0)
     stop (.check "line 434")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_1024_buf) -- :435
   let t4 : Ptr ← forward t3 (toInt index') 1
@@ -319,13 +319,13 @@ def node.MaybeStackBuffer_Value_32.SetLength (outside : Outside) (through : Thro
   let mut length' : UInt64 := length
   let t1 : UInt64 ← node.MaybeStackBuffer_Value_32.capacity this -- :572
   if (!(decide (length' ≤ t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 15229 0)
+    let t2 : Bool ← load Bool (Ptr.to 15462 0)
     if !t2 then
-      store ((Ptr.to 15228 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12338 0)
-      store ((Ptr.to 15228 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3248 0)
-      store ((Ptr.to 15228 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15230 0)
-      store (Ptr.to 15229 0) true
-    node.Assert outside through (Ptr.to 15228 0)
+      store ((Ptr.to 15461 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12571 0)
+      store ((Ptr.to 15461 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3548 0)
+      store ((Ptr.to 15461 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15463 0)
+      store (Ptr.to 15462 0) true
+    node.Assert outside through (Ptr.to 15461 0)
     stop (.check "line 572")
   let t3 : UInt64 := length' -- :573
   store (this +ₚ at_node_MaybeStackBuffer_Value_32_length) t3
@@ -340,13 +340,13 @@ def node.MaybeStackBuffer_char16_t_1024.SetLength (outside : Outside) (through :
   let mut length' : UInt64 := length
   let t1 : UInt64 ← node.MaybeStackBuffer_char16_t_1024.capacity this -- :456
   if (!(decide (length' ≤ t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 15489 0)
+    let t2 : Bool ← load Bool (Ptr.to 15721 0)
     if !t2 then
-      store ((Ptr.to 15488 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3247 0)
-      store ((Ptr.to 15488 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3248 0)
-      store ((Ptr.to 15488 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15490 0)
-      store (Ptr.to 15489 0) true
-    node.Assert outside through (Ptr.to 15488 0)
+      store ((Ptr.to 15720 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3547 0)
+      store ((Ptr.to 15720 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3548 0)
+      store ((Ptr.to 15720 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15722 0)
+      store (Ptr.to 15721 0) true
+    node.Assert outside through (Ptr.to 15720 0)
     stop (.check "line 456")
   let t3 : UInt64 := length' -- :457
   store (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_length) t3
@@ -356,13 +356,13 @@ def node.MaybeStackBuffer_char16_t_1024.operatorAt_428 (outside : Outside) (thro
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_char16_t_1024.length this -- :429
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 15495 0)
+    let t2 : Bool ← load Bool (Ptr.to 15727 0)
     if !t2 then
-      store ((Ptr.to 15494 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11926 0)
-      store ((Ptr.to 15494 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 15494 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15496 0)
-      store (Ptr.to 15495 0) true
-    node.Assert outside through (Ptr.to 15494 0)
+      store ((Ptr.to 15726 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12160 0)
+      store ((Ptr.to 15726 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 15726 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15728 0)
+      store (Ptr.to 15727 0) true
+    node.Assert outside through (Ptr.to 15726 0)
     stop (.check "line 429")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_buf) -- :430
   let t4 : Ptr ← forward t3 (toInt index') 2
@@ -372,13 +372,13 @@ def node.MaybeStackBuffer_char16_t_1024.operatorAt_428 (outside : Outside) (thro
 def node.MaybeStackBuffer_char_1024.Release (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← node.MaybeStackBuffer_char_1024.IsAllocated this -- :493
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 15498 0)
+    let t2 : Bool ← load Bool (Ptr.to 15730 0)
     if !t2 then
-      store ((Ptr.to 15497 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15484 0)
-      store ((Ptr.to 15497 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15485 0)
-      store ((Ptr.to 15497 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15499 0)
-      store (Ptr.to 15498 0) true
-    node.Assert outside through (Ptr.to 15497 0)
+      store ((Ptr.to 15729 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15716 0)
+      store ((Ptr.to 15729 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15717 0)
+      store ((Ptr.to 15729 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15731 0)
+      store (Ptr.to 15730 0) true
+    node.Assert outside through (Ptr.to 15729 0)
     stop (.check "line 493")
   let t3 : Ptr := (this +ₚ at_node_MaybeStackBuffer_char_1024_buf_st) -- :494
   store (this +ₚ at_node_MaybeStackBuffer_char_1024_buf) t3
@@ -392,13 +392,13 @@ def node.MaybeStackBuffer_char_1024.Release (outside : Outside) (through : Throu
 def node.MaybeStackBuffer_char16_t_1024.Release (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Bool ← node.MaybeStackBuffer_char16_t_1024.IsAllocated this -- :493
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 15486 0)
+    let t2 : Bool ← load Bool (Ptr.to 15718 0)
     if !t2 then
-      store ((Ptr.to 15483 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15484 0)
-      store ((Ptr.to 15483 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15485 0)
-      store ((Ptr.to 15483 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15487 0)
-      store (Ptr.to 15486 0) true
-    node.Assert outside through (Ptr.to 15483 0)
+      store ((Ptr.to 15715 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15716 0)
+      store ((Ptr.to 15715 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15717 0)
+      store ((Ptr.to 15715 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15719 0)
+      store (Ptr.to 15718 0) true
+    node.Assert outside through (Ptr.to 15715 0)
     stop (.check "line 493")
   let t3 : Ptr := (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_buf_st) -- :494
   store (this +ₚ at_node_MaybeStackBuffer_char16_t_1024_buf) t3
@@ -419,13 +419,13 @@ def node.MaybeStackBuffer_char_1024.operatorAt_428 (outside : Outside) (through 
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_char_1024.length this -- :429
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 15501 0)
+    let t2 : Bool ← load Bool (Ptr.to 15733 0)
     if !t2 then
-      store ((Ptr.to 15500 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11926 0)
-      store ((Ptr.to 15500 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 15500 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15502 0)
-      store (Ptr.to 15501 0) true
-    node.Assert outside through (Ptr.to 15500 0)
+      store ((Ptr.to 15732 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12160 0)
+      store ((Ptr.to 15732 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 15732 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15734 0)
+      store (Ptr.to 15733 0) true
+    node.Assert outside through (Ptr.to 15732 0)
     stop (.check "line 429")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_char_1024_buf) -- :430
   let t4 : Ptr ← forward t3 (toInt index') 1
@@ -437,13 +437,13 @@ def node.FIXED_ONE_BYTE_STRING_40 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((45 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 15761 0)
+    let t3 : Bool ← load Bool (Ptr.to 15993 0)
     if !t3 then
-      store ((Ptr.to 15760 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 15760 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 15760 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15762 0)
-      store (Ptr.to 15761 0) true
-    node.Assert outside through (Ptr.to 15760 0)
+      store ((Ptr.to 15992 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 15992 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 15992 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15994 0)
+      store (Ptr.to 15993 0) true
+    node.Assert outside through (Ptr.to 15992 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((45 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -453,13 +453,13 @@ def node.MaybeStackBuffer_Value_8.operatorAt_553 (outside : Outside) (through : 
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_Value_8.length this -- :554
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 15755 0)
+    let t2 : Bool ← load Bool (Ptr.to 15987 0)
     if !t2 then
-      store ((Ptr.to 15753 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15754 0)
-      store ((Ptr.to 15753 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 15753 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15756 0)
-      store (Ptr.to 15755 0) true
-    node.Assert outside through (Ptr.to 15753 0)
+      store ((Ptr.to 15985 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15986 0)
+      store ((Ptr.to 15985 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 15985 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15988 0)
+      store (Ptr.to 15987 0) true
+    node.Assert outside through (Ptr.to 15985 0)
     stop (.check "line 554")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_Value_8_buf) -- :555
   let t4 : Ptr ← forward t3 (toInt index') 8
@@ -471,13 +471,13 @@ def node.FIXED_ONE_BYTE_STRING_39 (outside : Outside) (through : Through) (resul
   let t1 : Ptr ← forward data' (toInt ((49 : UInt64) - (cast UInt64 (1 : Int32)))) 1 -- :371
   let t2 : Int8 ← load Int8 t1
   if (!((cast Int32 t2) == (cast Int32 (0 : Int8)))) then
-    let t3 : Bool ← load Bool (Ptr.to 15758 0)
+    let t3 : Bool ← load Bool (Ptr.to 15990 0)
     if !t3 then
-      store ((Ptr.to 15757 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 615 0)
-      store ((Ptr.to 15757 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 616 0)
-      store ((Ptr.to 15757 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15759 0)
-      store (Ptr.to 15758 0) true
-    node.Assert outside through (Ptr.to 15757 0)
+      store ((Ptr.to 15989 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 919 0)
+      store ((Ptr.to 15989 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 920 0)
+      store ((Ptr.to 15989 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15991 0)
+      store (Ptr.to 15990 0) true
+    node.Assert outside through (Ptr.to 15989 0)
     stop (.check "line 371")
   node.OneByteString outside result isolate' data' (cast Int32 ((49 : UInt64) - (cast UInt64 (1 : Int32)))) v8.NewStringType.kInternalized -- :372
   return ()
@@ -525,13 +525,13 @@ def node.MaybeStackBuffer_bool_32.operatorAt_428 (outside : Outside) (through : 
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_bool_32.length this -- :429
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 18145 0)
+    let t2 : Bool ← load Bool (Ptr.to 18374 0)
     if !t2 then
-      store ((Ptr.to 18144 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11926 0)
-      store ((Ptr.to 18144 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 18144 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18146 0)
-      store (Ptr.to 18145 0) true
-    node.Assert outside through (Ptr.to 18144 0)
+      store ((Ptr.to 18373 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12160 0)
+      store ((Ptr.to 18373 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 18373 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18375 0)
+      store (Ptr.to 18374 0) true
+    node.Assert outside through (Ptr.to 18373 0)
     stop (.check "line 429")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_bool_32_buf) -- :430
   let t4 : Ptr ← forward t3 (toInt index') 1
@@ -540,12 +540,12 @@ def node.MaybeStackBuffer_bool_32.operatorAt_428 (outside : Outside) (through : 
 /-- `node::JSONOutputStream::JSONOutputStream`, src/util.h:1123 -/
 def node.JSONOutputStream.JSONOutputStream_1123 (this : Ptr) : M Unit := do
   v8.OutputStream.OutputStream_201 this
-  store this (Ptr.code 2894)
+  store this (Ptr.code 2932)
   std.basic_ostringstream_char_char_traits_allocator.basic_ostringstream_1019 (this +ₚ at_node_JSONOutputStream_out_stream)
 
 /-- `node::JSONOutputStream::~JSONOutputStream`, src/util.h:1121 -/
 def node.JSONOutputStream.end_JSONOutputStream (this : Ptr) : M Unit := do
-  store this (Ptr.code 2894)
+  store this (Ptr.code 2932)
   std.basic_ostringstream_char_char_traits_allocator.end_basic_ostringstream (this +ₚ at_node_JSONOutputStream_out_stream) -- :1121
   v8.OutputStream.end_OutputStream this
 
@@ -566,13 +566,13 @@ def node.MaybeStackBuffer_uv_buf_t_16.operatorAt_428 (outside : Outside) (throug
   let mut index' : UInt64 := index
   let t1 : UInt64 ← node.MaybeStackBuffer_uv_buf_t_16.length this -- :429
   if (!(decide (index' < t1))) then
-    let t2 : Bool ← load Bool (Ptr.to 21362 0)
+    let t2 : Bool ← load Bool (Ptr.to 21590 0)
     if !t2 then
-      store ((Ptr.to 21361 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11926 0)
-      store ((Ptr.to 21361 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 430 0)
-      store ((Ptr.to 21361 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21363 0)
-      store (Ptr.to 21362 0) true
-    node.Assert outside through (Ptr.to 21361 0)
+      store ((Ptr.to 21589 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12160 0)
+      store ((Ptr.to 21589 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 734 0)
+      store ((Ptr.to 21589 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21591 0)
+      store (Ptr.to 21590 0) true
+    node.Assert outside through (Ptr.to 21589 0)
     stop (.check "line 429")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_MaybeStackBuffer_uv_buf_t_16_buf) -- :430
   let t4 : Ptr ← forward t3 (toInt index') 16

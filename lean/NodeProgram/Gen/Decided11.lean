@@ -4,9 +4,7 @@ import NodeProgram.Gen.DepsV8IncludeV8ArrayBufferHeader
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader
 import NodeProgram.Gen.SrcApiEnvironment
 import NodeProgram.Gen.SrcNodeHeader
-import NodeProgram.Gen.DepsUvIncludeUvHeader
 import NodeProgram.Gen.Decided7
-import NodeProgram.Gen.SrcDataqueueQueueHeader
 import NodeProgram.Gen.SrcNodeHttpCommonHeader
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
@@ -24,10 +22,10 @@ import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.LibraryUtilityPairHeader5
 import NodeProgram.Gen.SrcNodeEnvVar3
 import NodeProgram.Gen.SrcNodeBuiltinsHeader3
+import NodeProgram.Gen.SrcNodeMetadata2
 import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcPermissionFsPermission
 import NodeProgram.Gen.SrcMemoryTrackerHeader2
-import NodeProgram.Gen.SrcDataqueueQueue2
 import NodeProgram.Gen.SrcNodeBlobHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader2
 import NodeProgram.Gen.SrcNodeHttpCommonInlHeader
@@ -157,124 +155,6 @@ def element_std_vector : Std.Element :=
 def element_std_vector_2_2 : Std.Element :=
   Std.Element.mk size_of_std_vector_2 false (fun p => std.vector.vector_133_2 p) (fun p q => std.vector.vector_261 p q) (fun p q => std.vector.vector_289_2 p q) (fun p q => discard (std.vector.operatorIs_270 p q)) (fun p q => discard (std.vector.operatorIs_298_2 p q)) (fun p => std.vector.end_vector_2 p)
 
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_127 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr args
-  let t2 : Ptr ← alloc size_of_std_shared_ptr_BufferValue
-  std.shared_ptr_Data.shared_ptr_484 t2 args'
-  let t3 : Ptr ← alloc size_of_uv_stat_t
-  uv_stat_t t3 args'2
-  let t4 : Int32 ← load Int32 args'3
-  let t5 : UInt64 ← load UInt64 args'4
-  unnamed.FdEntry.FdEntry_889 outside through p t1 t2 t3 (cast UInt64 t4) t5
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t2
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_121 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_shared_ptr_DataQueue
-  std.shared_ptr_Data.shared_ptr_484 t1 args
-  unnamed.DataQueueEntry.DataQueueEntry_773 outside through p t1
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t1
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_122 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_shared_ptr_BackingStore
-  std.shared_ptr_Data.shared_ptr_484 t1 args
-  let t2 : UInt64 ← load UInt64 args'
-  let t3 : UInt64 ← load UInt64 args'2
-  unnamed.InMemoryEntry.InMemoryEntry_696 outside through p t1 t2 t3
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t1
-
-/-- `the end of a shared node::(anonymous namespace)::DataQueueImpl`, made here -/
-def Std.ended_14 (through : Through) (p : Ptr) : M Unit := do
-  unnamed.DataQueueImpl.end_DataQueueImpl through p
-  free p
-
-/-- `node::(anonymous namespace)::FdEntry::ReaderImpl::PendingPull`, as an element -/
-def element_node_unnamed_FdEntry_ReaderImpl_PendingPull (through : Through) : Std.Element :=
-  Std.Element.mk size_of_node_unnamed_FdEntry_ReaderImpl_PendingPull false (fun _ => Std.noSuch "`PendingPull` without a value") (fun _ _ => Std.noSuch "`node::(anonymous namespace)::FdEntry::ReaderImpl::PendingPull::PendingPull`, which nobody uses") (fun p q => ReaderImpl.PendingPull.PendingPull_1068 p q) (fun _ _ => Std.noSuch "`node::(anonymous namespace)::FdEntry::ReaderImpl::PendingPull::operator=`, which nobody uses") (fun _ _ => Std.noSuch "`node::(anonymous namespace)::FdEntry::ReaderImpl::PendingPull::operator=`, which nobody uses") (fun p => ReaderImpl.PendingPull.end_PendingPull through p)
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_126 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : Ptr) (args'4 : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr args
-  let t2 : Ptr ← alloc size_of_std_shared_ptr_BufferValue
-  std.shared_ptr_EnvironmentOptions.shared_ptr_473 t2 args'
-  let t3 : Ptr ← alloc size_of_uv_stat_t
-  uv_stat_t t3 args'2
-  let t4 : UInt64 ← load UInt64 args'3
-  let t5 : UInt64 ← load UInt64 args'4
-  unnamed.FdEntry.FdEntry_889 outside through p t1 t2 t3 t4 t5
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t2
-
-/-- `the end of a shared node::(anonymous namespace)::DataQueueEntry::ReaderImpl`, made here -/
-def Std.ended_18 (through : Through) (p : Ptr) : M Unit := do
-  DataQueueEntry.ReaderImpl.end_ReaderImpl through p
-  free p
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_129 (p : Ptr) : M Unit := do
-  zero size_of_node_unnamed_EmptyEntry p
-  unnamed.EmptyEntry.EmptyEntry_617 p
-
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_130 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_shared_ptr_BackingStore
-  std.shared_ptr_EnvironmentOptions.shared_ptr_473 t1 args
-  let t2 : UInt64 ← load UInt64 args'
-  let t3 : UInt64 ← load UInt64 args'2
-  unnamed.InMemoryEntry.InMemoryEntry_696 outside through p t1 t2 t3
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t1
-
-/-- `the end of a shared node::(anonymous namespace)::InMemoryEntry::InMemoryReader`, made here -/
-def Std.ended_19 (p : Ptr) : M Unit := do
-  InMemoryEntry.InMemoryReader.end_InMemoryReader p
-  free p
-
-/-- `the end of a shared node::(anonymous namespace)::EmptyEntry::EmptyReader`, made here -/
-def Std.ended_20 (p : Ptr) : M Unit := do
-  EmptyEntry.EmptyReader.end_EmptyReader p
-  free p
-
-/-- `the end of a shared node::(anonymous namespace)::IdempotentDataQueueReader`, made here -/
-def Std.ended_21 (through : Through) (p : Ptr) : M Unit := do
-  unnamed.IdempotentDataQueueReader.end_IdempotentDataQueueReader through p
-  free p
-
-/-- `the end of a shared node::(anonymous namespace)::NonIdempotentDataQueueReader`, made here -/
-def Std.ended_22 (through : Through) (p : Ptr) : M Unit := do
-  unnamed.NonIdempotentDataQueueReader.end_NonIdempotentDataQueueReader through p
-  free p
-
-/-- `node::(anonymous namespace)::NonIdempotentDataQueueReader::Pull::type`, as an element -/
-def element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_6 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_node_unnamed_NonIdempotentDataQueueReader_Pull_type_2 false (fun _ => Std.noSuch "`` without a value") (fun p q => NonIdempotentDataQueueReader.Pull.lambda_472_2 through p q) (fun p q => NonIdempotentDataQueueReader.Pull.lambda_472 p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun p => NonIdempotentDataQueueReader.Pull.lambda through p)
-
-/-- `the target of a function`, made here -/
-def Std.targetCopied_28 (through : Through) (p : Ptr) : M Ptr := do
-  let q : Ptr ← alloc (Std.Element.size (element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_6 through))
-  Std.Element.copy (element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_6 through) q p
-  return q
-
-/-- `the target of a function`, made here -/
-def Std.targetEnded_28 (through : Through) (p : Ptr) : M Unit := do
-  Std.Element.finish (element_node_unnamed_NonIdempotentDataQueueReader_Pull_type_6 through) p
-  free p
-
-/-- `node::(anonymous namespace)::IdempotentDataQueueReader::Pull::type`, as an element -/
-def element_node_unnamed_IdempotentDataQueueReader_Pull_type_4 (through : Through) : Std.Element :=
-  Std.Element.mk size_of_node_unnamed_IdempotentDataQueueReader_Pull_type_2 false (fun _ => Std.noSuch "`` without a value") (fun p q => IdempotentDataQueueReader.Pull.lambda_296_2 through p q) (fun p q => IdempotentDataQueueReader.Pull.lambda_296 p q) (fun _ _ => Std.noSuch "`` has none for `assign`") (fun _ _ => Std.noSuch "`` has none for `moveAssign`") (fun p => IdempotentDataQueueReader.Pull.lambda through p)
-
-/-- `the target of a function`, made here -/
-def Std.targetCopied_33 (through : Through) (p : Ptr) : M Ptr := do
-  let q : Ptr ← alloc (Std.Element.size (element_node_unnamed_IdempotentDataQueueReader_Pull_type_4 through))
-  Std.Element.copy (element_node_unnamed_IdempotentDataQueueReader_Pull_type_4 through) q p
-  return q
-
-/-- `the target of a function`, made here -/
-def Std.targetEnded_33 (through : Through) (p : Ptr) : M Unit := do
-  Std.Element.finish (element_node_unnamed_IdempotentDataQueueReader_Pull_type_4 through) p
-  free p
-
 /-- `node::BlobBindingData::StoredDataObject`, as an element -/
 def element_node_BlobBindingData_StoredDataObject (outside : Outside) (through : Through) : Std.Element :=
   Std.Element.mk size_of_node_BlobBindingData_StoredDataObject false (element_node_BlobBindingData_StoredDataObject.fresh) (fun p q => BlobBindingData.StoredDataObject.StoredDataObject_130 outside through p q) (fun _ _ => Std.noSuch "`node::BlobBindingData::StoredDataObject::StoredDataObject`, which nobody uses") (fun p q => discard (BlobBindingData.StoredDataObject.operatorIs_130 outside through p q)) (fun _ _ => Std.noSuch "`node::BlobBindingData::StoredDataObject::operator=`, which nobody uses") (fun p => BlobBindingData.StoredDataObject.end_StoredDataObject outside through p)
@@ -288,67 +168,67 @@ def Std.made_185 (through : Through) (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `fast_copy`, made here -/
 def begin_fast_copy (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_19 outside (Ptr.to 10458 0) (Ptr.code 839) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_19 outside (Ptr.to 10750 0) (Ptr.code 878) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_byte_length_utf8`, made here -/
 def begin_fast_byte_length_utf8 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_18 outside (Ptr.to 10459 0) (Ptr.code 840) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_18 outside (Ptr.to 10751 0) (Ptr.code 879) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_compare`, made here -/
 def begin_fast_compare (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_17 outside (Ptr.to 10460 0) (Ptr.code 841) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_17 outside (Ptr.to 10752 0) (Ptr.code 880) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_index_of_number`, made here -/
 def begin_fast_index_of_number (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_16 outside (Ptr.to 10461 0) (Ptr.code 842) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_16 outside (Ptr.to 10753 0) (Ptr.code 881) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_swap16`, made here -/
 def begin_fast_swap16 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_15 outside (Ptr.to 10462 0) (Ptr.code 843) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_15 outside (Ptr.to 10754 0) (Ptr.code 882) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_swap32`, made here -/
 def begin_fast_swap32 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_15 outside (Ptr.to 10463 0) (Ptr.code 844) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_15 outside (Ptr.to 10755 0) (Ptr.code 883) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_swap64`, made here -/
 def begin_fast_swap64 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_15 outside (Ptr.to 10464 0) (Ptr.code 845) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_15 outside (Ptr.to 10756 0) (Ptr.code 884) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_utf8`, made here -/
 def begin_fast_is_utf8 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_14 outside (Ptr.to 10465 0) (Ptr.code 846) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_14 outside (Ptr.to 10757 0) (Ptr.code 885) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_ascii`, made here -/
 def begin_fast_is_ascii (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_14 outside (Ptr.to 10466 0) (Ptr.code 847) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_14 outside (Ptr.to 10758 0) (Ptr.code 886) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_latin1`, made here -/
 def begin_fast_is_latin1 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 10467 0) (Ptr.code 848) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 10759 0) (Ptr.code 887) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_mask`, made here -/
 def begin_fast_mask (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_12 outside (Ptr.to 10468 0) (Ptr.code 849) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_12 outside (Ptr.to 10760 0) (Ptr.code 888) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_string_length_utf8`, made here -/
 def begin_fast_string_length_utf8 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_11 outside (Ptr.to 10469 0) (Ptr.code 850) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_11 outside (Ptr.to 10761 0) (Ptr.code 889) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_copy_array_buffer`, made here -/
 def begin_fast_copy_array_buffer (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_10 outside (Ptr.to 10470 0) (Ptr.code 851) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_10 outside (Ptr.to 10762 0) (Ptr.code 890) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_write_string_ascii`, made here -/
 def begin_fast_write_string_ascii (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_9 outside (Ptr.to 10471 0) (Ptr.code 852) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_9 outside (Ptr.to 10763 0) (Ptr.code 891) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_write_string_latin1`, made here -/
 def begin_fast_write_string_latin1 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_9 outside (Ptr.to 10472 0) (Ptr.code 853) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_9 outside (Ptr.to 10764 0) (Ptr.code 892) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_write_string_utf8`, made here -/
 def begin_fast_write_string_utf8 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_9 outside (Ptr.to 10473 0) (Ptr.code 854) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_9 outside (Ptr.to 10765 0) (Ptr.code 893) CFunctionInfo.Int64Representation.kNumber
 
 /-- `the end of a shared node::builtins::BuiltinLoader::BuiltinCodeCache`, made here -/
 def Std.ended_35 (outside : Outside) (p : Ptr) : M Unit := do
@@ -366,8 +246,12 @@ def element_node_NgHeader_Http2HeaderTraits (outside : Outside) (through : Throu
 
 /-- `callback_struct_saved`, made here -/
 def begin_callback_struct_saved (outside : Outside) (through : Through) : M Unit := do
-  Http2Session.Callbacks.Callbacks_520 outside through (Ptr.to 14142 0) false
-  Http2Session.Callbacks.Callbacks_520 outside through ((Ptr.to 14142 0) +ₚ 8) true
+  Http2Session.Callbacks.Callbacks_520 outside through (Ptr.to 14375 0) false
+  Http2Session.Callbacks.Callbacks_520 outside through ((Ptr.to 14375 0) +ₚ 8) true
+
+/-- `metadata`, made here -/
+def begin_metadata (outside : Outside) : M Unit := do
+  node.Metadata.Metadata_222 outside (Ptr.to 16005 0)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_string_optional : Std.Element :=
@@ -375,20 +259,20 @@ def element_std_pair_string_optional : Std.Element :=
 
 /-- `fast_get_available_parallelism`, made here -/
 def begin_fast_get_available_parallelism (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_20 outside (Ptr.to 16658 0) (Ptr.code 1556) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_20 outside (Ptr.to 16889 0) (Ptr.code 1595) CFunctionInfo.Int64Representation.kNumber
 
 /-- `debug_symbols_generated`, made here -/
 def begin_debug_symbols_generated : M Unit := do
   let t1 : Int32 ← node.GenDebugSymbols
-  store (Ptr.to 16983 0) t1
+  store (Ptr.to 17214 0) t1
 
 /-- `fast_check_`, made here -/
 def begin_fast_check_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_22 outside (Ptr.to 17678 0) (Ptr.code 1720) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_22 outside (Ptr.to 17909 0) (Ptr.code 1759) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_check_string_`, made here -/
 def begin_fast_check_string_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_21 outside (Ptr.to 17679 0) (Ptr.code 1721) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_21 outside (Ptr.to 17910 0) (Ptr.code 1760) CFunctionInfo.Int64Representation.kNumber
 
 /-- `std::pair`, as an element -/
 def element_std_pair_string___list_iterator : Std.Element :=
@@ -401,112 +285,112 @@ def Std.called_284 (outside : Outside) (through : Through) (result : Ptr) (t1' :
 
 /-- `fast_is_ArgumentsObject_`, made here -/
 def begin_fast_is_ArgumentsObject_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18340 0) (Ptr.code 1905) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18569 0) (Ptr.code 1943) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_ArrayBuffer_`, made here -/
 def begin_fast_is_ArrayBuffer_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18341 0) (Ptr.code 1906) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18570 0) (Ptr.code 1944) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_AsyncFunction_`, made here -/
 def begin_fast_is_AsyncFunction_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18342 0) (Ptr.code 1907) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18571 0) (Ptr.code 1945) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_BigIntObject_`, made here -/
 def begin_fast_is_BigIntObject_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18343 0) (Ptr.code 1908) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18572 0) (Ptr.code 1946) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_BooleanObject_`, made here -/
 def begin_fast_is_BooleanObject_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18344 0) (Ptr.code 1909) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18573 0) (Ptr.code 1947) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_Date_`, made here -/
 def begin_fast_is_Date_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18345 0) (Ptr.code 1910) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18574 0) (Ptr.code 1948) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_External_`, made here -/
 def begin_fast_is_External_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18346 0) (Ptr.code 1911) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18575 0) (Ptr.code 1949) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_GeneratorFunction_`, made here -/
 def begin_fast_is_GeneratorFunction_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18347 0) (Ptr.code 1912) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18576 0) (Ptr.code 1950) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_GeneratorObject_`, made here -/
 def begin_fast_is_GeneratorObject_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18348 0) (Ptr.code 1913) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18577 0) (Ptr.code 1951) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_Map_`, made here -/
 def begin_fast_is_Map_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18349 0) (Ptr.code 1914) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18578 0) (Ptr.code 1952) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_MapIterator_`, made here -/
 def begin_fast_is_MapIterator_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18350 0) (Ptr.code 1915) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18579 0) (Ptr.code 1953) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_ModuleNamespaceObject_`, made here -/
 def begin_fast_is_ModuleNamespaceObject_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18351 0) (Ptr.code 1916) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18580 0) (Ptr.code 1954) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_NativeError_`, made here -/
 def begin_fast_is_NativeError_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18352 0) (Ptr.code 1917) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18581 0) (Ptr.code 1955) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_NumberObject_`, made here -/
 def begin_fast_is_NumberObject_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18353 0) (Ptr.code 1918) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18582 0) (Ptr.code 1956) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_Promise_`, made here -/
 def begin_fast_is_Promise_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18354 0) (Ptr.code 1919) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18583 0) (Ptr.code 1957) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_Proxy_`, made here -/
 def begin_fast_is_Proxy_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18355 0) (Ptr.code 1920) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18584 0) (Ptr.code 1958) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_RegExp_`, made here -/
 def begin_fast_is_RegExp_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18356 0) (Ptr.code 1921) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18585 0) (Ptr.code 1959) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_Set_`, made here -/
 def begin_fast_is_Set_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18357 0) (Ptr.code 1922) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18586 0) (Ptr.code 1960) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_SetIterator_`, made here -/
 def begin_fast_is_SetIterator_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18358 0) (Ptr.code 1923) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18587 0) (Ptr.code 1961) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_SharedArrayBuffer_`, made here -/
 def begin_fast_is_SharedArrayBuffer_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18359 0) (Ptr.code 1924) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18588 0) (Ptr.code 1962) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_StringObject_`, made here -/
 def begin_fast_is_StringObject_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18360 0) (Ptr.code 1925) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18589 0) (Ptr.code 1963) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_SymbolObject_`, made here -/
 def begin_fast_is_SymbolObject_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18361 0) (Ptr.code 1926) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18590 0) (Ptr.code 1964) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_WeakMap_`, made here -/
 def begin_fast_is_WeakMap_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18362 0) (Ptr.code 1927) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18591 0) (Ptr.code 1965) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_WeakSet_`, made here -/
 def begin_fast_is_WeakSet_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18363 0) (Ptr.code 1928) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18592 0) (Ptr.code 1966) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_any_array_buffer_`, made here -/
 def begin_fast_is_any_array_buffer_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18364 0) (Ptr.code 1929) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18593 0) (Ptr.code 1967) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_boxed_primitive_`, made here -/
 def begin_fast_is_boxed_primitive_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18365 0) (Ptr.code 1930) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18594 0) (Ptr.code 1968) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_can_parse_methods_`, made here -/
 def begin_fast_can_parse_methods_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_14 outside (Ptr.to 18396 0) (Ptr.code 1940) CFunctionInfo.Int64Representation.kNumber
-  v8.CFunction.Make_405 outside ((Ptr.to 18396 0) +ₚ 16) (Ptr.code 1941) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_14 outside (Ptr.to 18625 0) (Ptr.code 1978) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405 outside ((Ptr.to 18625 0) +ₚ 16) (Ptr.code 1979) CFunctionInfo.Int64Representation.kNumber
 
 /-- `std::variant`, as an element -/
 def element_std_variant : Std.Element :=
@@ -514,11 +398,11 @@ def element_std_variant : Std.Element :=
 
 /-- `fast_guess_handle_type_`, made here -/
 def begin_fast_guess_handle_type_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_23 outside (Ptr.to 18577 0) (Ptr.code 1977) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_23 outside (Ptr.to 18806 0) (Ptr.code 2015) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_is_string_one_byte_representation_`, made here -/
 def begin_fast_is_string_one_byte_representation_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_13 outside (Ptr.to 18719 0) (Ptr.code 1998) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_13 outside (Ptr.to 18948 0) (Ptr.code 2036) CFunctionInfo.Int64Representation.kNumber
 
 /-- `how the library calls what it is given`, made here -/
 def Std.called_322 (f : Ptr) (a0 : Ptr) : M Bool := do
@@ -527,238 +411,193 @@ def Std.called_322 (f : Ptr) (a0 : Ptr) : M Bool := do
 
 /-- `fast_has_methods_`, made here -/
 def begin_fast_has_methods_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_14 outside (Ptr.to 20867 0) (Ptr.code 2276) CFunctionInfo.Int64Representation.kNumber
-  v8.CFunction.Make_405 outside ((Ptr.to 20867 0) +ₚ 16) (Ptr.code 2277) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_14 outside (Ptr.to 21095 0) (Ptr.code 2314) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405 outside ((Ptr.to 21095 0) +ₚ 16) (Ptr.code 2315) CFunctionInfo.Int64Representation.kNumber
 
 /-- `a virtual call of `v8::ArrayBuffer::Allocator::AllocateUninitialized``, made here -/
 def called.virtual_ZN2v811ArrayBuffer9Allocator21AllocateUninitializedEm (outside : Outside) (through : Through) (object : Ptr) (a0 : UInt64) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2428 then
+  if t0 == Ptr.code 2466 then
     return (← node.DebuggingArrayBufferAllocator.AllocateUninitialized outside through object a0)
-  if t0 == Ptr.code 2429 then
+  if t0 == Ptr.code 2467 then
     return (← node.NodeArrayBufferAllocator.AllocateUninitialized through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::ArrayBuffer::Allocator::Free``, made here -/
 def called.virtual_ZN2v811ArrayBuffer9Allocator4FreeEPvm (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (a1 : UInt64) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2428 then
+  if t0 == Ptr.code 2466 then
     return (← node.DebuggingArrayBufferAllocator.Free outside through object a0 a1)
-  if t0 == Ptr.code 2429 then
+  if t0 == Ptr.code 2467 then
     return (← node.NodeArrayBufferAllocator.Free through object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::ArrayBuffer::Allocator::Allocate``, made here -/
 def called.virtual_ZN2v811ArrayBuffer9Allocator8AllocateEm (outside : Outside) (through : Through) (object : Ptr) (a0 : UInt64) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2428 then
+  if t0 == Ptr.code 2466 then
     return (← node.DebuggingArrayBufferAllocator.Allocate outside through object a0)
-  if t0 == Ptr.code 2429 then
+  if t0 == Ptr.code 2467 then
     return (← node.NodeArrayBufferAllocator.Allocate through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::ArrayBuffer::Allocator::~Allocator``, made here -/
 def called.virtual_ZN2v811ArrayBuffer9AllocatorD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2428 then
+  if t0 == Ptr.code 2466 then
     return (← node.DebuggingArrayBufferAllocator.end_DebuggingArrayBufferAllocator outside through object)
-  if t0 == Ptr.code 2429 then
+  if t0 == Ptr.code 2467 then
     return (← node.NodeArrayBufferAllocator.end_NodeArrayBufferAllocator through object)
-  if t0 == Ptr.code 2431 then
+  if t0 == Ptr.code 2469 then
     return (← node.ArrayBufferAllocator.end_ArrayBufferAllocator object)
-  if t0 == Ptr.code 2432 then
+  if t0 == Ptr.code 2470 then
     return (← ArrayBuffer.Allocator.end_Allocator object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::IsolateData::~IsolateData``, made here -/
 def called.virtual_ZN4node11IsolateDataD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2674 then
+  if t0 == Ptr.code 2712 then
     return (← node.IsolateData.end_IsolateData outside through object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::(anonymous namespace)::EmptyEntry::~EmptyEntry``, made here -/
-def called.virtual_ZN4node12_GLOBAL__N_110EmptyEntryD1Ev_srcSlashdataqueueSlashqueue_cc (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2649 then
-    return (← unnamed.EmptyEntry.end_EmptyEntry object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::(anonymous namespace)::InMemoryEntry::~InMemoryEntry``, made here -/
-def called.virtual_ZN4node12_GLOBAL__N_113InMemoryEntryD1Ev_srcSlashdataqueueSlashqueue_cc (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2646 then
-    return (← unnamed.InMemoryEntry.end_InMemoryEntry through object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::(anonymous namespace)::DataQueueEntry::~DataQueueEntry``, made here -/
-def called.virtual_ZN4node12_GLOBAL__N_114DataQueueEntryD1Ev_srcSlashdataqueueSlashqueue_cc (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2643 then
-    return (← unnamed.DataQueueEntry.end_DataQueueEntry through object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::(anonymous namespace)::FdEntry::~FdEntry``, made here -/
-def called.virtual_ZN4node12_GLOBAL__N_17FdEntryD1Ev_srcSlashdataqueueSlashqueue_cc (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2639 then
-    return (← unnamed.FdEntry.end_FdEntry through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::ArrayBufferAllocator::~ArrayBufferAllocator``, made here -/
 def called.virtual_ZN4node20ArrayBufferAllocatorD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2428 then
+  if t0 == Ptr.code 2466 then
     return (← node.DebuggingArrayBufferAllocator.end_DebuggingArrayBufferAllocator outside through object)
-  if t0 == Ptr.code 2429 then
+  if t0 == Ptr.code 2467 then
     return (← node.NodeArrayBufferAllocator.end_NodeArrayBufferAllocator through object)
-  if t0 == Ptr.code 2431 then
+  if t0 == Ptr.code 2469 then
     return (← node.ArrayBufferAllocator.end_ArrayBufferAllocator object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::InspectorParentHandle::~InspectorParentHandle``, made here -/
 def called.virtual_ZN4node21InspectorParentHandleD1Ev (outside : Outside) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2427 then
+  if t0 == Ptr.code 2465 then
     return (← node.InspectorParentHandleImpl.end_InspectorParentHandleImpl outside object)
-  if t0 == Ptr.code 2430 then
+  if t0 == Ptr.code 2468 then
     return (← node.InspectorParentHandle.end_InspectorParentHandle object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NodeArrayBufferAllocator::~NodeArrayBufferAllocator``, made here -/
 def called.virtual_ZN4node24NodeArrayBufferAllocatorD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2428 then
+  if t0 == Ptr.code 2466 then
     return (← node.DebuggingArrayBufferAllocator.end_DebuggingArrayBufferAllocator outside through object)
-  if t0 == Ptr.code 2429 then
+  if t0 == Ptr.code 2467 then
     return (← node.NodeArrayBufferAllocator.end_NodeArrayBufferAllocator through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::InspectorParentHandleImpl::~InspectorParentHandleImpl``, made here -/
 def called.virtual_ZN4node25InspectorParentHandleImplD1Ev (outside : Outside) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2427 then
+  if t0 == Ptr.code 2465 then
     return (← node.InspectorParentHandleImpl.end_InspectorParentHandleImpl outside object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::DebuggingArrayBufferAllocator::~DebuggingArrayBufferAllocator``, made here -/
 def called.virtual_ZN4node29DebuggingArrayBufferAllocatorD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2428 then
+  if t0 == Ptr.code 2466 then
     return (← node.DebuggingArrayBufferAllocator.end_DebuggingArrayBufferAllocator outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::Blob::BlobTransferData::~BlobTransferData``, made here -/
 def called.virtual_ZN4node4Blob16BlobTransferDataD1Ev (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2714 then
+  if t0 == Ptr.code 2752 then
     return (← Blob.BlobTransferData.end_BlobTransferData through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::KVStore::Set``, made here -/
 def called.virtual_ZN4node7KVStore3SetEPN2v87IsolateENS1_5LocalINS1_6StringEEES6_ (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2753 then
+  if t0 == Ptr.code 2791 then
     return (← node.MapKVStore.Set outside through object a0 a1 a2)
-  if t0 == Ptr.code 2754 then
+  if t0 == Ptr.code 2792 then
     return (← node.RealEnvStore.Set outside through object a0 a1 a2)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::KVStore::Delete``, made here -/
 def called.virtual_ZN4node7KVStore6DeleteEPN2v87IsolateENS1_5LocalINS1_6StringEEE (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2753 then
+  if t0 == Ptr.code 2791 then
     return (← node.MapKVStore.Delete outside through object a0 a1)
-  if t0 == Ptr.code 2754 then
+  if t0 == Ptr.code 2792 then
     return (← node.RealEnvStore.Delete outside through object a0 a1)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::DataQueue::Entry::~Entry``, made here -/
-def called.virtual_ZN4node9DataQueue5EntryD1Ev (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2639 then
-    return (← unnamed.FdEntry.end_FdEntry through object)
-  if t0 == Ptr.code 2643 then
-    return (← unnamed.DataQueueEntry.end_DataQueueEntry through object)
-  if t0 == Ptr.code 2646 then
-    return (← unnamed.InMemoryEntry.end_InMemoryEntry through object)
-  if t0 == Ptr.code 2649 then
-    return (← unnamed.EmptyEntry.end_EmptyEntry object)
-  if t0 == Ptr.code 2657 then
-    return (← unnamed.EntryImpl.end_EntryImpl object)
-  if t0 == Ptr.code 2659 then
-    return (← DataQueue.Entry.end_Entry object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NgHeaderBase::name``, made here -/
 def called.virtual_ZNK4node12NgHeaderBaseINS_5http212Http2SessionEE4nameEv (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2792 then
+  if t0 == Ptr.code 2830 then
     return (← node.NgHeader_Http2HeaderTraits.name outside through result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NgHeaderBase::value``, made here -/
 def called.virtual_ZNK4node12NgHeaderBaseINS_5http212Http2SessionEE5valueEv (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2792 then
+  if t0 == Ptr.code 2830 then
     return (← node.NgHeader_Http2HeaderTraits.value outside through result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MemoryRetainer::WrappedObject``, made here -/
 def called.virtual_ZNK4node14MemoryRetainer13WrappedObjectEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2433 || t0 == Ptr.code 2437 || t0 == Ptr.code 2442 || t0 == Ptr.code 2443 || t0 == Ptr.code 2445 || t0 == Ptr.code 2448 || t0 == Ptr.code 2449 || t0 == Ptr.code 2450 || t0 == Ptr.code 2451 || t0 == Ptr.code 2452 || t0 == Ptr.code 2453 || t0 == Ptr.code 2454 || t0 == Ptr.code 2455 || t0 == Ptr.code 2456 || t0 == Ptr.code 2457 || t0 == Ptr.code 2458 || t0 == Ptr.code 2459 || t0 == Ptr.code 2460 || t0 == Ptr.code 2461 || t0 == Ptr.code 2463 || t0 == Ptr.code 2465 || t0 == Ptr.code 2469 || t0 == Ptr.code 2471 || t0 == Ptr.code 2473 || t0 == Ptr.code 2475 || t0 == Ptr.code 2477 || t0 == Ptr.code 2482 || t0 == Ptr.code 2485 || t0 == Ptr.code 2488 || t0 == Ptr.code 2493 || t0 == Ptr.code 2495 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2504 || t0 == Ptr.code 2505 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2519 || t0 == Ptr.code 2521 || t0 == Ptr.code 2523 || t0 == Ptr.code 2526 || t0 == Ptr.code 2528 || t0 == Ptr.code 2531 || t0 == Ptr.code 2532 || t0 == Ptr.code 2534 || t0 == Ptr.code 2539 || t0 == Ptr.code 2540 || t0 == Ptr.code 2542 || t0 == Ptr.code 2544 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2556 || t0 == Ptr.code 2558 || t0 == Ptr.code 2560 || t0 == Ptr.code 2562 || t0 == Ptr.code 2564 || t0 == Ptr.code 2565 || t0 == Ptr.code 2567 || t0 == Ptr.code 2572 || t0 == Ptr.code 2574 || t0 == Ptr.code 2576 || t0 == Ptr.code 2581 || t0 == Ptr.code 2583 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2591 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2609 || t0 == Ptr.code 2611 || t0 == Ptr.code 2613 || t0 == Ptr.code 2626 || t0 == Ptr.code 2628 || t0 == Ptr.code 2630 || t0 == Ptr.code 2632 || t0 == Ptr.code 2635 || t0 == Ptr.code 2665 || t0 == Ptr.code 2666 || t0 == Ptr.code 2686 || t0 == Ptr.code 2687 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2704 || t0 == Ptr.code 2706 || t0 == Ptr.code 2710 || t0 == Ptr.code 2712 || t0 == Ptr.code 2713 || t0 == Ptr.code 2727 || t0 == Ptr.code 2729 || t0 == Ptr.code 2731 || t0 == Ptr.code 2733 || t0 == Ptr.code 2735 || t0 == Ptr.code 2737 || t0 == Ptr.code 2739 || t0 == Ptr.code 2740 || t0 == Ptr.code 2741 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2746 || t0 == Ptr.code 2748 || t0 == Ptr.code 2757 || t0 == Ptr.code 2758 || t0 == Ptr.code 2760 || t0 == Ptr.code 2762 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2770 || t0 == Ptr.code 2774 || t0 == Ptr.code 2781 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2789 || t0 == Ptr.code 2798 || t0 == Ptr.code 2807 || t0 == Ptr.code 2809 || t0 == Ptr.code 2810 || t0 == Ptr.code 2811 || t0 == Ptr.code 2817 || t0 == Ptr.code 2820 || t0 == Ptr.code 2821 || t0 == Ptr.code 2826 || t0 == Ptr.code 2856 || t0 == Ptr.code 2859 || t0 == Ptr.code 2861 || t0 == Ptr.code 2865 || t0 == Ptr.code 2866 || t0 == Ptr.code 2867 || t0 == Ptr.code 2875 || t0 == Ptr.code 2876 || t0 == Ptr.code 2877 || t0 == Ptr.code 2878 || t0 == Ptr.code 2879 || t0 == Ptr.code 2880 || t0 == Ptr.code 2882 || t0 == Ptr.code 2884 || t0 == Ptr.code 2890 || t0 == Ptr.code 2891 || t0 == Ptr.code 2892 || t0 == Ptr.code 2893 || t0 == Ptr.code 2895 || t0 == Ptr.code 2898 || t0 == Ptr.code 2899 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2910 || t0 == Ptr.code 2926 || t0 == Ptr.code 2928 || t0 == Ptr.code 2930 || t0 == Ptr.code 2932 || t0 == Ptr.code 2934 || t0 == Ptr.code 2936 || t0 == Ptr.code 2938 || t0 == Ptr.code 2940 || t0 == Ptr.code 2942 || t0 == Ptr.code 2944 || t0 == Ptr.code 2957 || t0 == Ptr.code 2959 || t0 == Ptr.code 2960 || t0 == Ptr.code 2967 || t0 == Ptr.code 2977 || t0 == Ptr.code 2979 || t0 == Ptr.code 2985 || t0 == Ptr.code 2987 || t0 == Ptr.code 2994 || t0 == Ptr.code 2996 || t0 == Ptr.code 3001 || t0 == Ptr.code 3003 then
+  if t0 == Ptr.code 2471 || t0 == Ptr.code 2475 || t0 == Ptr.code 2480 || t0 == Ptr.code 2481 || t0 == Ptr.code 2483 || t0 == Ptr.code 2486 || t0 == Ptr.code 2487 || t0 == Ptr.code 2488 || t0 == Ptr.code 2489 || t0 == Ptr.code 2490 || t0 == Ptr.code 2491 || t0 == Ptr.code 2492 || t0 == Ptr.code 2493 || t0 == Ptr.code 2494 || t0 == Ptr.code 2495 || t0 == Ptr.code 2496 || t0 == Ptr.code 2497 || t0 == Ptr.code 2498 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2507 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2520 || t0 == Ptr.code 2523 || t0 == Ptr.code 2526 || t0 == Ptr.code 2531 || t0 == Ptr.code 2533 || t0 == Ptr.code 2537 || t0 == Ptr.code 2539 || t0 == Ptr.code 2541 || t0 == Ptr.code 2542 || t0 == Ptr.code 2543 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2553 || t0 == Ptr.code 2557 || t0 == Ptr.code 2559 || t0 == Ptr.code 2561 || t0 == Ptr.code 2564 || t0 == Ptr.code 2566 || t0 == Ptr.code 2569 || t0 == Ptr.code 2570 || t0 == Ptr.code 2572 || t0 == Ptr.code 2577 || t0 == Ptr.code 2578 || t0 == Ptr.code 2580 || t0 == Ptr.code 2582 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2594 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2603 || t0 == Ptr.code 2605 || t0 == Ptr.code 2610 || t0 == Ptr.code 2612 || t0 == Ptr.code 2614 || t0 == Ptr.code 2619 || t0 == Ptr.code 2621 || t0 == Ptr.code 2623 || t0 == Ptr.code 2625 || t0 == Ptr.code 2627 || t0 == Ptr.code 2629 || t0 == Ptr.code 2634 || t0 == Ptr.code 2636 || t0 == Ptr.code 2638 || t0 == Ptr.code 2640 || t0 == Ptr.code 2644 || t0 == Ptr.code 2645 || t0 == Ptr.code 2646 || t0 == Ptr.code 2647 || t0 == Ptr.code 2649 || t0 == Ptr.code 2651 || t0 == Ptr.code 2664 || t0 == Ptr.code 2666 || t0 == Ptr.code 2668 || t0 == Ptr.code 2670 || t0 == Ptr.code 2673 || t0 == Ptr.code 2703 || t0 == Ptr.code 2704 || t0 == Ptr.code 2724 || t0 == Ptr.code 2725 || t0 == Ptr.code 2733 || t0 == Ptr.code 2734 || t0 == Ptr.code 2735 || t0 == Ptr.code 2736 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2748 || t0 == Ptr.code 2750 || t0 == Ptr.code 2751 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2769 || t0 == Ptr.code 2771 || t0 == Ptr.code 2773 || t0 == Ptr.code 2775 || t0 == Ptr.code 2777 || t0 == Ptr.code 2778 || t0 == Ptr.code 2779 || t0 == Ptr.code 2780 || t0 == Ptr.code 2782 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2795 || t0 == Ptr.code 2796 || t0 == Ptr.code 2798 || t0 == Ptr.code 2800 || t0 == Ptr.code 2803 || t0 == Ptr.code 2805 || t0 == Ptr.code 2808 || t0 == Ptr.code 2812 || t0 == Ptr.code 2819 || t0 == Ptr.code 2822 || t0 == Ptr.code 2824 || t0 == Ptr.code 2827 || t0 == Ptr.code 2836 || t0 == Ptr.code 2845 || t0 == Ptr.code 2847 || t0 == Ptr.code 2848 || t0 == Ptr.code 2849 || t0 == Ptr.code 2855 || t0 == Ptr.code 2858 || t0 == Ptr.code 2859 || t0 == Ptr.code 2864 || t0 == Ptr.code 2894 || t0 == Ptr.code 2897 || t0 == Ptr.code 2899 || t0 == Ptr.code 2903 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2913 || t0 == Ptr.code 2914 || t0 == Ptr.code 2915 || t0 == Ptr.code 2916 || t0 == Ptr.code 2917 || t0 == Ptr.code 2918 || t0 == Ptr.code 2920 || t0 == Ptr.code 2922 || t0 == Ptr.code 2928 || t0 == Ptr.code 2929 || t0 == Ptr.code 2930 || t0 == Ptr.code 2931 || t0 == Ptr.code 2933 || t0 == Ptr.code 2936 || t0 == Ptr.code 2937 || t0 == Ptr.code 2942 || t0 == Ptr.code 2943 || t0 == Ptr.code 2944 || t0 == Ptr.code 2945 || t0 == Ptr.code 2946 || t0 == Ptr.code 2947 || t0 == Ptr.code 2948 || t0 == Ptr.code 2964 || t0 == Ptr.code 2966 || t0 == Ptr.code 2968 || t0 == Ptr.code 2970 || t0 == Ptr.code 2972 || t0 == Ptr.code 2974 || t0 == Ptr.code 2976 || t0 == Ptr.code 2978 || t0 == Ptr.code 2980 || t0 == Ptr.code 2982 || t0 == Ptr.code 2995 || t0 == Ptr.code 2997 || t0 == Ptr.code 2998 || t0 == Ptr.code 3005 || t0 == Ptr.code 3015 || t0 == Ptr.code 3017 || t0 == Ptr.code 3023 || t0 == Ptr.code 3025 || t0 == Ptr.code 3032 || t0 == Ptr.code 3034 || t0 == Ptr.code 3039 || t0 == Ptr.code 3041 then
     return (← node.BaseObject.WrappedObject outside result object)
-  if t0 == Ptr.code 2439 || t0 == Ptr.code 2483 then
+  if t0 == Ptr.code 2477 || t0 == Ptr.code 2521 then
     return (← node.MemoryRetainer.WrappedObject result ((object -ₚ 16) +ₚ 16))
-  if t0 == Ptr.code 2440 || t0 == Ptr.code 2462 || t0 == Ptr.code 2484 || t0 == Ptr.code 2487 || t0 == Ptr.code 2490 || t0 == Ptr.code 2492 || t0 == Ptr.code 2497 || t0 == Ptr.code 2498 || t0 == Ptr.code 2506 || t0 == Ptr.code 2507 || t0 == Ptr.code 2508 || t0 == Ptr.code 2517 || t0 == Ptr.code 2518 || t0 == Ptr.code 2524 || t0 == Ptr.code 2525 || t0 == Ptr.code 2530 || t0 == Ptr.code 2536 || t0 == Ptr.code 2537 || t0 == Ptr.code 2538 || t0 == Ptr.code 2546 || t0 == Ptr.code 2553 || t0 == Ptr.code 2554 || t0 == Ptr.code 2555 || t0 == Ptr.code 2566 || t0 == Ptr.code 2568 || t0 == Ptr.code 2569 || t0 == Ptr.code 2570 || t0 == Ptr.code 2571 || t0 == Ptr.code 2577 || t0 == Ptr.code 2578 || t0 == Ptr.code 2579 || t0 == Ptr.code 2580 || t0 == Ptr.code 2593 || t0 == Ptr.code 2594 || t0 == Ptr.code 2595 || t0 == Ptr.code 2604 || t0 == Ptr.code 2605 || t0 == Ptr.code 2624 || t0 == Ptr.code 2625 || t0 == Ptr.code 2636 || t0 == Ptr.code 2637 || t0 == Ptr.code 2638 || t0 == Ptr.code 2639 || t0 == Ptr.code 2640 || t0 == Ptr.code 2643 || t0 == Ptr.code 2644 || t0 == Ptr.code 2646 || t0 == Ptr.code 2647 || t0 == Ptr.code 2649 || t0 == Ptr.code 2650 || t0 == Ptr.code 2652 || t0 == Ptr.code 2654 || t0 == Ptr.code 2656 || t0 == Ptr.code 2657 || t0 == Ptr.code 2658 || t0 == Ptr.code 2659 || t0 == Ptr.code 2660 || t0 == Ptr.code 2667 || t0 == Ptr.code 2668 || t0 == Ptr.code 2669 || t0 == Ptr.code 2670 || t0 == Ptr.code 2671 || t0 == Ptr.code 2674 || t0 == Ptr.code 2676 || t0 == Ptr.code 2681 || t0 == Ptr.code 2682 || t0 == Ptr.code 2683 || t0 == Ptr.code 2684 || t0 == Ptr.code 2700 || t0 == Ptr.code 2701 || t0 == Ptr.code 2707 || t0 == Ptr.code 2711 || t0 == Ptr.code 2714 || t0 == Ptr.code 2752 || t0 == Ptr.code 2769 || t0 == Ptr.code 2776 || t0 == Ptr.code 2791 || t0 == Ptr.code 2792 || t0 == Ptr.code 2793 || t0 == Ptr.code 2795 || t0 == Ptr.code 2816 || t0 == Ptr.code 2819 || t0 == Ptr.code 2822 || t0 == Ptr.code 2825 || t0 == Ptr.code 2857 || t0 == Ptr.code 2858 || t0 == Ptr.code 2863 || t0 == Ptr.code 2868 || t0 == Ptr.code 2869 || t0 == Ptr.code 2870 || t0 == Ptr.code 2871 || t0 == Ptr.code 2872 || t0 == Ptr.code 2873 || t0 == Ptr.code 2874 || t0 == Ptr.code 2946 || t0 == Ptr.code 2947 || t0 == Ptr.code 2948 || t0 == Ptr.code 2949 || t0 == Ptr.code 2950 || t0 == Ptr.code 2951 || t0 == Ptr.code 2952 || t0 == Ptr.code 2984 then
+  if t0 == Ptr.code 2478 || t0 == Ptr.code 2500 || t0 == Ptr.code 2522 || t0 == Ptr.code 2525 || t0 == Ptr.code 2528 || t0 == Ptr.code 2530 || t0 == Ptr.code 2535 || t0 == Ptr.code 2536 || t0 == Ptr.code 2544 || t0 == Ptr.code 2545 || t0 == Ptr.code 2546 || t0 == Ptr.code 2555 || t0 == Ptr.code 2556 || t0 == Ptr.code 2562 || t0 == Ptr.code 2563 || t0 == Ptr.code 2568 || t0 == Ptr.code 2574 || t0 == Ptr.code 2575 || t0 == Ptr.code 2576 || t0 == Ptr.code 2584 || t0 == Ptr.code 2591 || t0 == Ptr.code 2592 || t0 == Ptr.code 2593 || t0 == Ptr.code 2604 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2609 || t0 == Ptr.code 2615 || t0 == Ptr.code 2616 || t0 == Ptr.code 2617 || t0 == Ptr.code 2618 || t0 == Ptr.code 2631 || t0 == Ptr.code 2632 || t0 == Ptr.code 2633 || t0 == Ptr.code 2642 || t0 == Ptr.code 2643 || t0 == Ptr.code 2662 || t0 == Ptr.code 2663 || t0 == Ptr.code 2674 || t0 == Ptr.code 2675 || t0 == Ptr.code 2676 || t0 == Ptr.code 2677 || t0 == Ptr.code 2678 || t0 == Ptr.code 2681 || t0 == Ptr.code 2682 || t0 == Ptr.code 2684 || t0 == Ptr.code 2685 || t0 == Ptr.code 2687 || t0 == Ptr.code 2688 || t0 == Ptr.code 2690 || t0 == Ptr.code 2692 || t0 == Ptr.code 2694 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2705 || t0 == Ptr.code 2706 || t0 == Ptr.code 2707 || t0 == Ptr.code 2708 || t0 == Ptr.code 2709 || t0 == Ptr.code 2712 || t0 == Ptr.code 2714 || t0 == Ptr.code 2719 || t0 == Ptr.code 2720 || t0 == Ptr.code 2721 || t0 == Ptr.code 2722 || t0 == Ptr.code 2738 || t0 == Ptr.code 2739 || t0 == Ptr.code 2745 || t0 == Ptr.code 2749 || t0 == Ptr.code 2752 || t0 == Ptr.code 2790 || t0 == Ptr.code 2807 || t0 == Ptr.code 2814 || t0 == Ptr.code 2829 || t0 == Ptr.code 2830 || t0 == Ptr.code 2831 || t0 == Ptr.code 2833 || t0 == Ptr.code 2854 || t0 == Ptr.code 2857 || t0 == Ptr.code 2860 || t0 == Ptr.code 2863 || t0 == Ptr.code 2895 || t0 == Ptr.code 2896 || t0 == Ptr.code 2901 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2910 || t0 == Ptr.code 2911 || t0 == Ptr.code 2912 || t0 == Ptr.code 2984 || t0 == Ptr.code 2985 || t0 == Ptr.code 2986 || t0 == Ptr.code 2987 || t0 == Ptr.code 2988 || t0 == Ptr.code 2989 || t0 == Ptr.code 2990 || t0 == Ptr.code 3022 then
     return (← node.MemoryRetainer.WrappedObject result object)
-  if t0 == Ptr.code 2718 || t0 == Ptr.code 2721 then
+  if t0 == Ptr.code 2756 || t0 == Ptr.code 2759 then
     return (← node.MemoryRetainer.WrappedObject result (((object -ₚ 16) +ₚ 8) +ₚ 8))
-  if t0 == Ptr.code 2723 then
+  if t0 == Ptr.code 2761 then
     return (← node.MemoryRetainer.WrappedObject result ((object -ₚ 8) +ₚ 8))
-  if t0 == Ptr.code 2778 || t0 == Ptr.code 2966 || t0 == Ptr.code 2975 then
+  if t0 == Ptr.code 2816 || t0 == Ptr.code 3004 || t0 == Ptr.code 3013 then
     return (← node.BaseObject.WrappedObject outside result ((object -ₚ 16) +ₚ 16))
-  if t0 == Ptr.code 2964 || t0 == Ptr.code 2972 then
+  if t0 == Ptr.code 3002 || t0 == Ptr.code 3010 then
     return (← node.BaseObject.WrappedObject outside result ((object -ₚ 24) +ₚ 24))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::http2::Http2Session::diagnostic_name``, made here -/
 def called.virtual_ZNK4node5http212Http2Session15diagnostic_nameEv (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2786 then
+  if t0 == Ptr.code 2824 then
     return (← http2.Http2Session.diagnostic_name through result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::KVStore::Get``, made here -/
 def called.virtual_ZNK4node7KVStore3GetEPN2v87IsolateENS1_5LocalINS1_6StringEEE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2753 then
+  if t0 == Ptr.code 2791 then
     return (← node.MapKVStore.Get_316 outside through result object a0 a1)
-  if t0 == Ptr.code 2754 then
+  if t0 == Ptr.code 2792 then
     return (← node.RealEnvStore.Get_130 outside through result object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::KVStore::Pairs``, made here -/
 def called.virtual_ZNK4node7KVStore5PairsEPN2v87IsolateE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2753 || t0 == Ptr.code 2755 then
+  if t0 == Ptr.code 2791 || t0 == Ptr.code 2793 then
     return (← node.KVStore.Pairs outside through result object a0)
-  if t0 == Ptr.code 2754 then
+  if t0 == Ptr.code 2792 then
     return (← node.RealEnvStore.Pairs outside through result object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NgHeader::flags``, made here -/
 def called.virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE5flagsEv (object : Ptr) : M UInt8 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2792 then
+  if t0 == Ptr.code 2830 then
     return (← node.NgHeader_Http2HeaderTraits.flags object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NgHeader::length``, made here -/
 def called.virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE6lengthEv (outside : Outside) (through : Through) (object : Ptr) : M UInt64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2792 then
+  if t0 == Ptr.code 2830 then
     return (← node.NgHeader_Http2HeaderTraits.length outside through object)
   undefined "a virtual function of an object that has none"
 

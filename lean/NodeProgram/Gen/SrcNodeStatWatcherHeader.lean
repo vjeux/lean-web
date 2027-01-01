@@ -13,7 +13,7 @@ open Node.Cpp
 
 /-- `node::StatWatcher::~StatWatcher`, src/node_stat_watcher.h:40 -/
 def node.StatWatcher.end_StatWatcher (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2884)
+  store this (Ptr.code 2922)
   node.BaseObjectPtrImpl_BindingData_0.end_BaseObjectPtrImpl outside through (this +ₚ at_node_StatWatcher_binding_data) -- :40
   node.HandleWrap.end_HandleWrap outside through this
 
@@ -23,7 +23,7 @@ def node.StatWatcher.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::StatWatcher::MemoryInfoName`, src/node_stat_watcher.h:55 -/
 def node.StatWatcher.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18241 0) -- :55
+  return (Ptr.to 18470 0) -- :55
 
 /-- `node::StatWatcher::MemoryInfo`, src/node_stat_watcher.h:54 -/
 def node.StatWatcher.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

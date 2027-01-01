@@ -31,7 +31,7 @@ def node.EnvDefiner.part_609 (outside : Outside) (through : Through) (property' 
   let t17 : Bool := t16
   if t17 then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :612
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 12277 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 12510 0)
     node.THROW_ERR_INVALID_OBJECT_DEFINE_PROPERTY outside through env t18
     return v8.Intercepted.kYes -- :617
   else
@@ -57,7 +57,7 @@ def node.EnvDefiner.part_600 (outside : Outside) (through : Through) (property' 
   let t9 : Bool := t8
   if t9 then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :603
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 12277 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 12510 0)
     node.THROW_ERR_INVALID_OBJECT_DEFINE_PROPERTY outside through env t10
     return v8.Intercepted.kYes -- :608
   else
@@ -81,12 +81,12 @@ def node.EnvDefiner (outside : Outside) (through : Through) (property' : Ptr) (d
     let t25 : Bool := t24
     if t25 then
       let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :623
-      std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 12278 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 12511 0)
       node.THROW_ERR_INVALID_OBJECT_DEFINE_PROPERTY outside through env t26
       return v8.Intercepted.kYes -- :627
     else
       let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :629
-      std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 12277 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 12510 0)
       node.THROW_ERR_INVALID_OBJECT_DEFINE_PROPERTY outside through env t27
       return v8.Intercepted.kYes -- :634
 

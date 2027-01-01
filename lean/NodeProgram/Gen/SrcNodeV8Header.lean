@@ -24,7 +24,7 @@ def v8_utils.GCProfiler.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::v8_utils::GCProfiler::MemoryInfoName`, src/node_v8.h:60 -/
 def v8_utils.GCProfiler.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 18763 0) -- :60
+  return (Ptr.to 18992 0) -- :60
 
 /-- `node::v8_utils::GCProfiler::MemoryInfo`, src/node_v8.h:59 -/
 def v8_utils.GCProfiler.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -32,7 +32,7 @@ def v8_utils.GCProfiler.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
 
 /-- `node::v8_utils::BindingData::MemoryInfoName`, src/node_v8.h:40 -/
 def v8_utils.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :40
+  return (Ptr.to 7583 0) -- :40
 
 /-- `node::v8_utils::BindingData::SelfSize`, src/node_v8.h:39 -/
 def v8_utils.BindingData.SelfSize (this : Ptr) : M UInt64 := do

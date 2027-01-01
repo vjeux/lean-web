@@ -26,7 +26,7 @@ import NodeProgram.Gen.SrcCaresWrap2
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcReqWrapInlHeader2
 import NodeProgram.Gen.SrcCaresWrapHeader2
-import NodeProgram.Gen.SrcEnvInlHeader6
+import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcCaresWrapHeader3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -55,22 +55,22 @@ def cares_wrap.QueryWrap_ATraits.AresQuery (outside : Outside) (through : Throug
     return () -- :262
   let t5 : Ptr ← node.BaseObjectPtrImpl_ChannelWrap_0.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_ATraits_channel) -- :265
   cares_wrap.ChannelWrap.EnsureServers outside through t5
-  let t6 : Bool ← load Bool (Ptr.to 2158 0) -- :266
+  let t6 : Bool ← load Bool (Ptr.to 2462 0) -- :266
   if !t6 then
-    std.atomic_long.atomic_241 (Ptr.to 2157 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2158 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2461 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2462 0) true
   let mut trace_event_unique_category_group_enabled268 : Ptr := (default : Ptr)
   let t7 : UInt32 ← std.memory_order_seq_cst_6
-  let t8 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2157 0) t7
+  let t8 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2461 0) t7
   let t9 : Ptr := (pointerOf (cast UInt64 t8))
   trace_event_unique_category_group_enabled268 := t9
   if (!(trace_event_unique_category_group_enabled268 != Ptr.null)) then
-    let t10 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t10 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t11 : Ptr := t10
     trace_event_unique_category_group_enabled268 := t11
     let t12 : UInt64 ← numberOf trace_event_unique_category_group_enabled268
     let t13 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2157 0) (cast Int64 t12) t13
+    std.atomic_base_long_0.store__57 (Ptr.to 2461 0) (cast Int64 t12) t13
   let t14 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled268
   if (isTrue ((cast Int32 t14) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -85,11 +85,11 @@ def cares_wrap.QueryWrap_ATraits.AresQuery (outside : Outside) (through : Throug
     let t20 : UInt32 ← load UInt32 trace_event_flags
     let t21 : Ptr ← alloc size_of_node_tracing_TraceStringWithCopy
     tracing.TraceStringWithCopy.TraceStringWithCopy_434 t21 name'
-    let t22 : UInt64 ← node.tracing.AddTraceEvent_9 through (98 : Int8) trace_event_unique_category_group_enabled268 t16 t17 t18 t19 t20 (Ptr.to 1770 0) t21
+    let t22 : UInt64 ← node.tracing.AddTraceEvent_9 through (98 : Int8) trace_event_unique_category_group_enabled268 t16 t17 t18 t19 t20 (Ptr.to 2074 0) t21
   let t23 : Ptr ← node.BaseObjectPtrImpl_ChannelWrap_0.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_ATraits_channel) -- :269
   let t24 : Ptr ← cares_wrap.ChannelWrap.cares_channel t23
   let t25 : Ptr ← cares_wrap.QueryWrap_ATraits.MakeCallbackPointer outside through this
-  let t26 : UInt32 ← outside.cares.ares_query_dnsrec t24 name' dnsclass' type'2 (Ptr.code 149) t25 Ptr.null
+  let t26 : UInt32 ← outside.cares.ares_query_dnsrec t24 name' dnsclass' type'2 (Ptr.code 188) t25 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueuePermissionModelResponseCallback`, src/cares_wrap.h:374 -/
 def cares_wrap.QueryWrap_ReverseTraits.QueuePermissionModelResponseCallback (outside : Outside) (through : Through) (this : Ptr) (resource : Ptr) : M Unit := do
@@ -103,7 +103,7 @@ def cares_wrap.QueryWrap_ReverseTraits.QueuePermissionModelResponseCallback (out
   store t2 this
   node.BaseObjectPtrImpl_QueryWrap_0.BaseObjectPtrImpl_214 outside through (t2 +ₚ 8) strong_ref
   std.basic_string_char_char_traits_allocator.basic_string_1022 (t2 +ₚ 16) res
-  node.Environment.SetImmediate_3 outside through t1 t2 node.CallbackFlags.kRefed
+  node.Environment.SetImmediate_3 through t1 t2 node.CallbackFlags.kRefed
   QueryWrap.QueuePermissionModelResponseCallback.lambda_14 outside through t2
   let t3 : Ptr ← node.BaseObjectPtrImpl_ChannelWrap_0.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_channel) -- :384
   cares_wrap.ChannelWrap.set_query_last_ok t3 true
@@ -135,22 +135,22 @@ def cares_wrap.QueryWrap_ReverseTraits.CallOnComplete (outside : Outside) (throu
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 2164 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2468 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 2163 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2164 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2467 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2468 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2163 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2467 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2163 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2467 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -194,22 +194,22 @@ def cares_wrap.QueryWrap_SoaTraits.CallOnComplete (outside : Outside) (through :
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 1955 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2259 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 1954 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 1955 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2258 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2259 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1954 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2258 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 1954 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2258 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -253,22 +253,22 @@ def cares_wrap.QueryWrap_NaptrTraits.CallOnComplete (outside : Outside) (through
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 2031 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2335 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 2030 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2031 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2334 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2335 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2030 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2334 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2030 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2334 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -312,22 +312,22 @@ def cares_wrap.QueryWrap_PtrTraits.CallOnComplete (outside : Outside) (through :
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 1993 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2297 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 1992 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 1993 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2296 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2297 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1992 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2296 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 1992 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2296 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -371,22 +371,22 @@ def cares_wrap.QueryWrap_SrvTraits.CallOnComplete (outside : Outside) (through :
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 1974 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2278 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 1973 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 1974 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2277 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2278 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1973 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2277 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 1973 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2277 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -430,22 +430,22 @@ def cares_wrap.QueryWrap_TxtTraits.CallOnComplete (outside : Outside) (through :
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 1908 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2212 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 1907 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 1908 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2211 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2212 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1907 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2211 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 1907 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2211 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -489,22 +489,22 @@ def cares_wrap.QueryWrap_TlsaTraits.CallOnComplete (outside : Outside) (through 
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 1936 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2240 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 1935 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 1936 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2239 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2240 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1935 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2239 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 1935 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2239 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -548,22 +548,22 @@ def cares_wrap.QueryWrap_NsTraits.CallOnComplete (outside : Outside) (through : 
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 2012 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2316 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 2011 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2012 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2315 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2316 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2011 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2315 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2011 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2315 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -607,22 +607,22 @@ def cares_wrap.QueryWrap_MxTraits.CallOnComplete (outside : Outside) (through : 
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 2050 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2354 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 2049 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2050 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2353 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2354 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2049 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2353 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2049 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2353 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -666,22 +666,22 @@ def cares_wrap.QueryWrap_CnameTraits.CallOnComplete (outside : Outside) (through
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 2069 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2373 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 2068 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2069 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2372 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2373 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2068 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2372 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2068 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2372 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -725,22 +725,22 @@ def cares_wrap.QueryWrap_CaaTraits.CallOnComplete (outside : Outside) (through :
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 2088 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2392 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 2087 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2088 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2391 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2392 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2087 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2391 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2087 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2391 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -784,22 +784,22 @@ def cares_wrap.QueryWrap_AaaaTraits.CallOnComplete (outside : Outside) (through 
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 2107 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2411 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 2106 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2107 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2410 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2411 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2106 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2410 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2106 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2410 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -843,22 +843,22 @@ def cares_wrap.QueryWrap_ATraits.CallOnComplete (outside : Outside) (through : T
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 2145 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2449 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 2144 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2145 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2448 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2449 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2144 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2448 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2144 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2448 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -902,22 +902,22 @@ def cares_wrap.QueryWrap_AnyTraits.CallOnComplete (outside : Outside) (through :
   let t8 : UInt64 ← node.arraysize_3 argv -- :411
   let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty extra
   let mut argc : Int32 := (cast Int32 (t8 - (cast UInt64 t9)))
-  let t10 : Bool ← load Bool (Ptr.to 2126 0) -- :412
+  let t10 : Bool ← load Bool (Ptr.to 2430 0) -- :412
   if !t10 then
-    std.atomic_long.atomic_241 (Ptr.to 2125 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 2126 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2429 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2430 0) true
   let mut trace_event_unique_category_group_enabled413 : Ptr := (default : Ptr)
   let t11 : UInt32 ← std.memory_order_seq_cst_6
-  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2125 0) t11
+  let t12 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2429 0) t11
   let t13 : Ptr := (pointerOf (cast UInt64 t12))
   trace_event_unique_category_group_enabled413 := t13
   if (!(trace_event_unique_category_group_enabled413 != Ptr.null)) then
-    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t14 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t15 : Ptr := t14
     trace_event_unique_category_group_enabled413 := t15
     let t16 : UInt64 ← numberOf trace_event_unique_category_group_enabled413
     let t17 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 2125 0) (cast Int64 t16) t17
+    std.atomic_base_long_0.store__57 (Ptr.to 2429 0) (cast Int64 t16) t17
   let t18 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled413
   if (isTrue ((cast Int32 t18) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -945,13 +945,13 @@ def cares_wrap.QueryWrap_TxtTraits.ParseError (outside : Outside) (through : Thr
   store at_status status
   let t1 : Int32 ← load Int32 at_status -- :281
   if (!(t1 != (cast Int32 k.ARES_SUCCESS))) then
-    let t2 : Bool ← load Bool (Ptr.to 1922 0)
+    let t2 : Bool ← load Bool (Ptr.to 2226 0)
     if !t2 then
-      store ((Ptr.to 1919 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1920 0)
-      store ((Ptr.to 1919 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1921 0)
-      store ((Ptr.to 1919 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1923 0)
-      store (Ptr.to 1922 0) true
-    node.Assert outside through (Ptr.to 1919 0)
+      store ((Ptr.to 2223 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2224 0)
+      store ((Ptr.to 2223 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2225 0)
+      store ((Ptr.to 2223 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2227 0)
+      store (Ptr.to 2226 0) true
+    node.Assert outside through (Ptr.to 2223 0)
     stop (.check "line 281")
   let handle_scope : Ptr ← alloc size_of_v8_HandleScope -- :282
   let t3 : Ptr ← node.BaseObject.env this
@@ -972,22 +972,22 @@ def cares_wrap.QueryWrap_TxtTraits.ParseError (outside : Outside) (through : Thr
   let t12 : Int32 ← negate (1 : Int32)
   node.OneByteString outside t9 t11 code t12 v8.NewStringType.kNormal
   v8.Local_Value.Local_380_3 arg t9
-  let t13 : Bool ← load Bool (Ptr.to 1925 0) -- :286
+  let t13 : Bool ← load Bool (Ptr.to 2229 0) -- :286
   if !t13 then
-    std.atomic_long.atomic_241 (Ptr.to 1924 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 1925 0) true
+    std.atomic_long.atomic_241 (Ptr.to 2228 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 2229 0) true
   let mut trace_event_unique_category_group_enabled288 : Ptr := (default : Ptr)
   let t14 : UInt32 ← std.memory_order_seq_cst_6
-  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1924 0) t14
+  let t15 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 2228 0) t14
   let t16 : Ptr := (pointerOf (cast UInt64 t15))
   trace_event_unique_category_group_enabled288 := t16
   if (!(trace_event_unique_category_group_enabled288 != Ptr.null)) then
-    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1550 0)
+    let t17 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1854 0)
     let t18 : Ptr := t17
     trace_event_unique_category_group_enabled288 := t18
     let t19 : UInt64 ← numberOf trace_event_unique_category_group_enabled288
     let t20 : UInt32 ← std.memory_order_seq_cst_6
-    std.atomic_base_long_0.store__57 (Ptr.to 1924 0) (cast Int64 t19) t20
+    std.atomic_base_long_0.store__57 (Ptr.to 2228 0) (cast Int64 t19) t20
   let t21 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled288
   if (isTrue ((cast Int32 t21) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let trace_event_flags : Ptr ← alloc 4
@@ -1000,7 +1000,7 @@ def cares_wrap.QueryWrap_TxtTraits.ParseError (outside : Outside) (through : Thr
     let t25 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
     let t26 : UInt64 ← node.tracing.kNoId_3
     let t27 : UInt32 ← load UInt32 trace_event_flags
-    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 1926 0) at_status
+    let t28 : UInt64 ← node.tracing.AddTraceEvent_8 through (101 : Int8) trace_event_unique_category_group_enabled288 t23 t24 t25 t26 t27 (Ptr.to 2230 0) at_status
   let t29 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :289
   let t30 : Ptr ← alloc size_of_v8_Local_String
   let t31 : Ptr ← node.BaseObject.env this
@@ -1018,7 +1018,7 @@ def cares_wrap.QueryWrap_TxtTraits.QueueResponseCallback (outside : Outside) (th
   let t2 : Ptr ← alloc size_of_node_cares_wrap_QueryWrap_QueueResponseCallback
   store t2 this
   node.BaseObjectPtrImpl_QueryWrap_0.BaseObjectPtrImpl_214_6 outside through (t2 +ₚ 8) strong_ref
-  node.Environment.SetImmediate_12 outside through t1 t2 node.CallbackFlags.kRefed
+  node.Environment.SetImmediate_12 through t1 t2 node.CallbackFlags.kRefed
   QueryWrap.QueueResponseCallback.lambda outside through t2
   let t3 : Ptr ← node.BaseObjectPtrImpl_ChannelWrap_0.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_channel) -- :397
   cares_wrap.ChannelWrap.set_query_last_ok t3 (status' != (cast Int32 k.ARES_ECONNREFUSED))
@@ -1101,14 +1101,14 @@ def cares_wrap.QueryWrap_TxtTraits.Callback_326 (outside : Outside) (through : T
 
 /-- `node::cares_wrap::GetNameInfoReqWrap::~GetNameInfoReqWrap`, src/cares_wrap.h:215 -/
 def cares_wrap.GetNameInfoReqWrap.end_GetNameInfoReqWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2443)
-  store (this +ₚ 72) (Ptr.code 2444)
+  store this (Ptr.code 2481)
+  store (this +ₚ 72) (Ptr.code 2482)
   node.ReqWrap_uv_getnameinfo_s.end_ReqWrap outside through this -- :215
 
 /-- `node::cares_wrap::GetAddrInfoReqWrap::~GetAddrInfoReqWrap`, src/cares_wrap.h:199 -/
 def cares_wrap.GetAddrInfoReqWrap.end_GetAddrInfoReqWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2445)
-  store (this +ₚ 72) (Ptr.code 2446)
+  store this (Ptr.code 2483)
+  store (this +ₚ 72) (Ptr.code 2484)
   node.ReqWrap_uv_getaddrinfo_s.end_ReqWrap outside through this -- :199
 
 end NodeProgram.Gen

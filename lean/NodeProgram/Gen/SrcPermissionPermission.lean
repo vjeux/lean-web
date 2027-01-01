@@ -13,22 +13,22 @@ open Node.Cpp
 /-- `node::permission::(anonymous namespace)::GetDiagnosticsChannelName`, src/permission/permission.cc:39 :50 -/
 def permission.unnamed.GetDiagnosticsChannelName.part_50 (result : Ptr) (t1 : Int32) : M Unit := do
   if t1 == (7 : Int32) then
-    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 20920 0) -- :50
+    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 21148 0) -- :50
     return ()
   else if t1 == (6 : Int32) then
-    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 20921 0) -- :52
+    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 21149 0) -- :52
     return ()
   else if t1 == (4 : Int32) then
-    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 20922 0) -- :54
+    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 21150 0) -- :54
     return ()
   else if t1 == (8 : Int32) then
-    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 20923 0) -- :56
+    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 21151 0) -- :56
     return ()
   else if t1 == (9 : Int32) then
-    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 20924 0) -- :58
+    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 21152 0) -- :58
     return ()
   else if t1 == (10 : Int32) then
-    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 20925 0) -- :60
+    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 21153 0) -- :60
     return ()
   else
     std.basic_string_view_char_char_traits.basic_string_view_310 result -- :62
@@ -37,7 +37,7 @@ def permission.unnamed.GetDiagnosticsChannelName.part_50 (result : Ptr) (t1 : In
 /-- `node::permission::(anonymous namespace)::GetDiagnosticsChannelName`, src/permission/permission.cc:39 :48 -/
 def permission.unnamed.GetDiagnosticsChannelName.part_48 (result : Ptr) (t1 : Int32) : M Unit := do
   if t1 == (5 : Int32) then
-    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 20919 0) -- :48
+    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 21147 0) -- :48
     return ()
   else
     let part_50 : Unit ← permission.unnamed.GetDiagnosticsChannelName.part_50 result t1 -- :50
@@ -46,7 +46,7 @@ def permission.unnamed.GetDiagnosticsChannelName.part_48 (result : Ptr) (t1 : In
 /-- `node::permission::(anonymous namespace)::GetDiagnosticsChannelName`, src/permission/permission.cc:39 :46 -/
 def permission.unnamed.GetDiagnosticsChannelName.part_46 (result : Ptr) (t1 : Int32) : M Unit := do
   if t1 == (3 : Int32) then
-    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 20918 0) -- :46
+    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 21146 0) -- :46
     return ()
   else
     let part_48 : Unit ← permission.unnamed.GetDiagnosticsChannelName.part_48 result t1 -- :48
@@ -57,7 +57,7 @@ def permission.unnamed.GetDiagnosticsChannelName (result : Ptr) (scope : Int32) 
   let mut scope' : Int32 := scope
   let t1 : Int32 := scope' -- :40
   if t1 == (0 : Int32) || t1 == (1 : Int32) || t1 == (2 : Int32) then
-    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 20917 0) -- :44
+    std.basic_string_view_char_char_traits.basic_string_view_351 result (Ptr.to 21145 0) -- :44
     return ()
   else
     let part_46 : Unit ← permission.unnamed.GetDiagnosticsChannelName.part_46 result t1 -- :46
@@ -80,34 +80,34 @@ def permission.Permission.EnableWarningOnly (this : Ptr) : M Unit := do
 /-- `node::permission::GetErrorFlagSuggestion`, src/permission/permission.cc:250 :258 -/
 def node.permission.GetErrorFlagSuggestion.part_258_6 (t1 : Int32) : M Ptr := do
   if t1 == (6 : Int32) then
-    let t20 : Ptr ← forward (Ptr.to 16246 0) (toInt (0 : Int32)) 1
+    let t20 : Ptr ← forward (Ptr.to 16477 0) (toInt (0 : Int32)) 1
     let t21 : Int8 ← load Int8 t20
-    return (if ((cast Int32 t21) != (cast Int32 (0 : Int8))) then (Ptr.to 20892 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t21) != (cast Int32 (0 : Int8))) then (Ptr.to 21120 0) else (Ptr.to 214 0))
   else if t1 == (7 : Int32) then
-    let t23 : Ptr ← forward (Ptr.to 16248 0) (toInt (0 : Int32)) 1
+    let t23 : Ptr ← forward (Ptr.to 16479 0) (toInt (0 : Int32)) 1
     let t24 : Int8 ← load Int8 t23
-    return (if ((cast Int32 t24) != (cast Int32 (0 : Int8))) then (Ptr.to 20893 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t24) != (cast Int32 (0 : Int8))) then (Ptr.to 21121 0) else (Ptr.to 214 0))
   else if t1 == (8 : Int32) then
-    let t26 : Ptr ← forward (Ptr.to 16240 0) (toInt (0 : Int32)) 1
+    let t26 : Ptr ← forward (Ptr.to 16471 0) (toInt (0 : Int32)) 1
     let t27 : Int8 ← load Int8 t26
-    return (if ((cast Int32 t27) != (cast Int32 (0 : Int8))) then (Ptr.to 20894 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t27) != (cast Int32 (0 : Int8))) then (Ptr.to 21122 0) else (Ptr.to 214 0))
   else if t1 == (9 : Int32) then
-    let t29 : Ptr ← forward (Ptr.to 16244 0) (toInt (0 : Int32)) 1
+    let t29 : Ptr ← forward (Ptr.to 16475 0) (toInt (0 : Int32)) 1
     let t30 : Int8 ← load Int8 t29
-    return (if ((cast Int32 t30) != (cast Int32 (0 : Int8))) then (Ptr.to 20895 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t30) != (cast Int32 (0 : Int8))) then (Ptr.to 21123 0) else (Ptr.to 214 0))
   else if t1 == (10 : Int32) then
-    let t32 : Ptr ← forward (Ptr.to 16256 0) (toInt (0 : Int32)) 1
+    let t32 : Ptr ← forward (Ptr.to 16487 0) (toInt (0 : Int32)) 1
     let t33 : Int8 ← load Int8 t32
-    return (if ((cast Int32 t33) != (cast Int32 (0 : Int8))) then (Ptr.to 20896 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t33) != (cast Int32 (0 : Int8))) then (Ptr.to 21124 0) else (Ptr.to 214 0))
   else
     return (Ptr.to 214 0) -- :258
 
 /-- `node::permission::GetErrorFlagSuggestion`, src/permission/permission.cc:250 :258 -/
 def node.permission.GetErrorFlagSuggestion.part_258_5 (t1 : Int32) : M Ptr := do
   if t1 == (5 : Int32) then
-    let t17 : Ptr ← forward (Ptr.to 16252 0) (toInt (0 : Int32)) 1
+    let t17 : Ptr ← forward (Ptr.to 16483 0) (toInt (0 : Int32)) 1
     let t18 : Int8 ← load Int8 t17
-    return (if ((cast Int32 t18) != (cast Int32 (0 : Int8))) then (Ptr.to 20891 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t18) != (cast Int32 (0 : Int8))) then (Ptr.to 21119 0) else (Ptr.to 214 0))
   else
     let part_258_6 : Ptr ← node.permission.GetErrorFlagSuggestion.part_258_6 t1 -- :258
     return part_258_6
@@ -115,9 +115,9 @@ def node.permission.GetErrorFlagSuggestion.part_258_5 (t1 : Int32) : M Ptr := do
 /-- `node::permission::GetErrorFlagSuggestion`, src/permission/permission.cc:250 :258 -/
 def node.permission.GetErrorFlagSuggestion.part_258_4 (t1 : Int32) : M Ptr := do
   if t1 == (4 : Int32) then
-    let t14 : Ptr ← forward (Ptr.to 16250 0) (toInt (0 : Int32)) 1
+    let t14 : Ptr ← forward (Ptr.to 16481 0) (toInt (0 : Int32)) 1
     let t15 : Int8 ← load Int8 t14
-    return (if ((cast Int32 t15) != (cast Int32 (0 : Int8))) then (Ptr.to 20890 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t15) != (cast Int32 (0 : Int8))) then (Ptr.to 21118 0) else (Ptr.to 214 0))
   else
     let part_258_5 : Ptr ← node.permission.GetErrorFlagSuggestion.part_258_5 t1 -- :258
     return part_258_5
@@ -125,9 +125,9 @@ def node.permission.GetErrorFlagSuggestion.part_258_4 (t1 : Int32) : M Ptr := do
 /-- `node::permission::GetErrorFlagSuggestion`, src/permission/permission.cc:250 :258 -/
 def node.permission.GetErrorFlagSuggestion.part_258_3 (t1 : Int32) : M Ptr := do
   if t1 == (3 : Int32) then
-    let t11 : Ptr ← forward (Ptr.to 16242 0) (toInt (0 : Int32)) 1
+    let t11 : Ptr ← forward (Ptr.to 16473 0) (toInt (0 : Int32)) 1
     let t12 : Int8 ← load Int8 t11
-    return (if ((cast Int32 t12) != (cast Int32 (0 : Int8))) then (Ptr.to 20889 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t12) != (cast Int32 (0 : Int8))) then (Ptr.to 21117 0) else (Ptr.to 214 0))
   else
     let part_258_4 : Ptr ← node.permission.GetErrorFlagSuggestion.part_258_4 t1 -- :258
     return part_258_4
@@ -135,9 +135,9 @@ def node.permission.GetErrorFlagSuggestion.part_258_3 (t1 : Int32) : M Ptr := do
 /-- `node::permission::GetErrorFlagSuggestion`, src/permission/permission.cc:250 :258 -/
 def node.permission.GetErrorFlagSuggestion.part_258_2 (t1 : Int32) : M Ptr := do
   if t1 == (2 : Int32) then
-    let t8 : Ptr ← forward (Ptr.to 16236 0) (toInt (0 : Int32)) 1
+    let t8 : Ptr ← forward (Ptr.to 16467 0) (toInt (0 : Int32)) 1
     let t9 : Int8 ← load Int8 t8
-    return (if ((cast Int32 t9) != (cast Int32 (0 : Int8))) then (Ptr.to 20888 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t9) != (cast Int32 (0 : Int8))) then (Ptr.to 21116 0) else (Ptr.to 214 0))
   else
     let part_258_3 : Ptr ← node.permission.GetErrorFlagSuggestion.part_258_3 t1 -- :258
     return part_258_3
@@ -145,9 +145,9 @@ def node.permission.GetErrorFlagSuggestion.part_258_2 (t1 : Int32) : M Ptr := do
 /-- `node::permission::GetErrorFlagSuggestion`, src/permission/permission.cc:250 :258 -/
 def node.permission.GetErrorFlagSuggestion.part_258 (t1 : Int32) : M Ptr := do
   if t1 == (1 : Int32) then
-    let t5 : Ptr ← forward (Ptr.to 16234 0) (toInt (0 : Int32)) 1
+    let t5 : Ptr ← forward (Ptr.to 16465 0) (toInt (0 : Int32)) 1
     let t6 : Int8 ← load Int8 t5
-    return (if ((cast Int32 t6) != (cast Int32 (0 : Int8))) then (Ptr.to 20887 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t6) != (cast Int32 (0 : Int8))) then (Ptr.to 21115 0) else (Ptr.to 214 0))
   else
     let part_258_2 : Ptr ← node.permission.GetErrorFlagSuggestion.part_258_2 t1 -- :258
     return part_258_2
@@ -159,7 +159,7 @@ def node.permission.GetErrorFlagSuggestion (perm : Int32) : M Ptr := do
   if t1 == (0 : Int32) then
     let t2 : Ptr ← forward (Ptr.to 214 0) (toInt (0 : Int32)) 1 -- :255
     let t3 : Int8 ← load Int8 t2
-    return (if ((cast Int32 t3) != (cast Int32 (0 : Int8))) then (Ptr.to 20886 0) else (Ptr.to 214 0))
+    return (if ((cast Int32 t3) != (cast Int32 (0 : Int8))) then (Ptr.to 21114 0) else (Ptr.to 214 0))
   else
     let part_258 : Ptr ← node.permission.GetErrorFlagSuggestion.part_258 t1 -- :258
     return part_258
@@ -169,77 +169,77 @@ def permission.Permission.StringToPermission (perm : Ptr) : M Int32 := do
   let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :221
   std.basic_string_view_char_char_traits.basic_string_view_312 t1 perm
   let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 10318 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 10610 0)
   let t3 : Bool ← std.operatorIsIs t1 t2
   if t3 then
     return permission.PermissionScope.kFileSystem
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t4 perm
   let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 20897 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 21125 0)
   let t6 : Bool ← std.operatorIsIs t4 t5
   if t6 then
     return permission.PermissionScope.kFileSystemRead
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t7 perm
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20898 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 21126 0)
   let t9 : Bool ← std.operatorIsIs t7 t8
   if t9 then
     return permission.PermissionScope.kFileSystemWrite
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t10 perm
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 20899 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 21127 0)
   let t12 : Bool ← std.operatorIsIs t10 t11
   if t12 then
     return permission.PermissionScope.kChildProcess
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t13 perm
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 11107 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 11399 0)
   let t15 : Bool ← std.operatorIsIs t13 t14
   if t15 then
     return permission.PermissionScope.kWASI
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t16 perm
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 10328 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 10620 0)
   let t18 : Bool ← std.operatorIsIs t16 t17
   if t18 then
     return permission.PermissionScope.kWorkerThreads
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t19 perm
   let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 20900 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 21128 0)
   let t21 : Bool ← std.operatorIsIs t19 t20
   if t21 then
     return permission.PermissionScope.kInspector
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t22 perm
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 15173 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 15406 0)
   let t24 : Bool ← std.operatorIsIs t22 t23
   if t24 then
     return permission.PermissionScope.kNet
   let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t25 perm
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 20901 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 21129 0)
   let t27 : Bool ← std.operatorIsIs t25 t26
   if t27 then
     return permission.PermissionScope.kAddon
   let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t28 perm
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 11101 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 11393 0)
   let t30 : Bool ← std.operatorIsIs t28 t29
   if t30 then
     return permission.PermissionScope.kFFI
   let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_312 t31 perm
   let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 20902 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 21130 0)
   let t33 : Bool ← std.operatorIsIs t31 t32
   if t33 then
     return permission.PermissionScope.kOpenSSLStore

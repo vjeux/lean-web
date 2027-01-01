@@ -24,8 +24,8 @@ open Node.Cpp
 /-- `node::ipc_serdes::RegisterExternalReferences`, src/node_ipc_serdes.cc:375 -/
 def node.ipc_serdes.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1190) -- :376
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1191) -- :377
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1229) -- :376
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1230) -- :377
 
 /-- `_register_external_reference_ipc_serdes`, src/node_ipc_serdes.cc:384 -/
 def register_external_reference_ipc_serdes (registry : Ptr) : M Unit := do
@@ -40,28 +40,28 @@ def node.ipc_serdes.Initialize (outside : Outside) (target : Ptr) (unused : Ptr)
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 15505 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 1190)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 15737 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 1229)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :372
   v8.Local_Context.Local_360 t4 context
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 15506 0)
-  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 1191)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 15738 0)
+  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 1230)
 
 /-- `node::ipc_serdes::IPCDeserializerDelegate::IPCDeserializerDelegate`, src/node_ipc_serdes.cc:243 -/
 def ipc_serdes.IPCDeserializerDelegate.IPCDeserializerDelegate_243 (this : Ptr) (env : Ptr) (ab : Ptr) : M Unit := do
   let mut env' : Ptr := env
   ValueDeserializer.Delegate.Delegate_217 this
-  store this (Ptr.code 2812)
+  store this (Ptr.code 2850)
   store (this +ₚ at_ipc_serdes_IPCDeserializerDelegate_env) env'
   v8.Local_ArrayBuffer.Local_360 (this +ₚ at_ipc_serdes_IPCDeserializerDelegate_ab) ab
   store (this +ₚ at_ipc_serdes_IPCDeserializerDelegate_deserializer) Ptr.null
 
 /-- `node::ipc_serdes::IPCDeserializerDelegate::~IPCDeserializerDelegate`, src/node_ipc_serdes.cc:241 -/
 def ipc_serdes.IPCDeserializerDelegate.end_IPCDeserializerDelegate (this : Ptr) : M Unit := do
-  store this (Ptr.code 2812)
+  store this (Ptr.code 2850)
   ValueDeserializer.Delegate.end_Delegate this -- :241
 
 /-- `node::ipc_serdes::IPCDeserializerDelegate::set_deserializer`, src/node_ipc_serdes.cc:246 -/
@@ -83,13 +83,13 @@ def node.ipc_serdes.Deserialize (outside : Outside) (through : Through) (args : 
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsArrayBufferView t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 15509 0)
+    let t6 : Bool ← load Bool (Ptr.to 15741 0)
     if !t6 then
-      store ((Ptr.to 15507 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15508 0)
-      store ((Ptr.to 15507 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3330 0)
-      store ((Ptr.to 15507 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15510 0)
-      store (Ptr.to 15509 0) true
-    node.Assert outside through (Ptr.to 15507 0)
+      store ((Ptr.to 15739 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15740 0)
+      store ((Ptr.to 15739 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3630 0)
+      store ((Ptr.to 15739 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15742 0)
+      store (Ptr.to 15741 0) true
+    node.Assert outside through (Ptr.to 15739 0)
     stop (.check "line 347")
   let view : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :348
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -145,14 +145,14 @@ def node.ipc_serdes.Deserialize (outside : Outside) (through : Through) (args : 
 def ipc_serdes.IPCSerializerDelegate.IPCSerializerDelegate_168 (this : Ptr) (env : Ptr) (buffer_constructor : Ptr) : M Unit := do
   let mut env' : Ptr := env
   ValueSerializer.Delegate.Delegate_67 this
-  store this (Ptr.code 2813)
+  store this (Ptr.code 2851)
   store (this +ₚ at_ipc_serdes_IPCSerializerDelegate_env) env'
   v8.Local_Value.Local_360_2 (this +ₚ at_ipc_serdes_IPCSerializerDelegate_buffer_constructor) buffer_constructor
   store (this +ₚ at_ipc_serdes_IPCSerializerDelegate_serializer) Ptr.null
 
 /-- `node::ipc_serdes::IPCSerializerDelegate::~IPCSerializerDelegate`, src/node_ipc_serdes.cc:166 -/
 def ipc_serdes.IPCSerializerDelegate.end_IPCSerializerDelegate (this : Ptr) : M Unit := do
-  store this (Ptr.code 2813)
+  store this (Ptr.code 2851)
   ValueSerializer.Delegate.end_Delegate this -- :166
 
 /-- `node::ipc_serdes::IPCSerializerDelegate::set_serializer`, src/node_ipc_serdes.cc:171 -/

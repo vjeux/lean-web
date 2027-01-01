@@ -19,7 +19,7 @@ def node.async_context.async_context_1477 (this : Ptr) (unnamed' : Ptr) : M Unit
 
 /-- `node::InspectorParentHandle::InspectorParentHandle`, src/node.h:691 -/
 def node.InspectorParentHandle.InspectorParentHandle_691 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2430)
+  store this (Ptr.code 2468)
 
 /-- `node::ThreadId::ThreadId`, src/node.h:601 -/
 def node.ThreadId.ThreadId_601 (this : Ptr) (unnamed' : Ptr) : M Unit := do
@@ -28,28 +28,28 @@ def node.ThreadId.ThreadId_601 (this : Ptr) (unnamed' : Ptr) : M Unit := do
 
 /-- `node::InspectorParentHandle::~InspectorParentHandle`, src/node.h:692 -/
 def node.InspectorParentHandle.end_InspectorParentHandle (this : Ptr) : M Unit := do
-  store this (Ptr.code 2430)
+  store this (Ptr.code 2468)
 
 /-- `node::ArrayBufferAllocator::ArrayBufferAllocator`, src/node.h:356 -/
 def node.ArrayBufferAllocator.ArrayBufferAllocator_356 (this : Ptr) : M Unit := do
   ArrayBuffer.Allocator.Allocator_153 this
-  store this (Ptr.code 2431)
+  store this (Ptr.code 2469)
 
 /-- `node::ArrayBufferAllocator::~ArrayBufferAllocator`, src/node.h:356 -/
 def node.ArrayBufferAllocator.end_ArrayBufferAllocator (this : Ptr) : M Unit := do
-  store this (Ptr.code 2431)
+  store this (Ptr.code 2469)
   ArrayBuffer.Allocator.end_Allocator this -- :356
 
 /-- `node::InitializationResult::InitializationResult`, src/node.h:291 -/
 def node.InitializationResult.InitializationResult_291 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2709)
+  store this (Ptr.code 2747)
 
 /-- `node::InitializationResult::~InitializationResult`, src/node.h:268 -/
 def node.InitializationResult.end_InitializationResult (this : Ptr) : M Unit := do
-  store this (Ptr.code 2709)
+  store this (Ptr.code 2747)
 
 /-- `node::IsolatePlatformDelegate::IsolatePlatformDelegate`, src/node.h:375 -/
 def node.IsolatePlatformDelegate.IsolatePlatformDelegate_375 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2850)
+  store this (Ptr.code 2888)
 
 end NodeProgram.Gen

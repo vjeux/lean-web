@@ -17,7 +17,7 @@ open Node.Cpp
 /-- `node::internal_only_v8::RegisterExternalReferences`, src/internal_only_v8.cc:76 -/
 def node.internal_only_v8.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 734) -- :77
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 773) -- :77
 
 /-- `_register_external_reference_internal_only_v8`, src/internal_only_v8.cc:85 -/
 def register_external_reference_internal_only_v8 (registry : Ptr) : M Unit := do
@@ -32,19 +32,19 @@ def node.internal_only_v8.Initialize (outside : Outside) (target : Ptr) (unused 
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 9610 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 734)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 9903 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 773)
 
 /-- `node::internal_only_v8::PrototypeChainHas::PrototypeChainHas`, src/internal_only_v8.cc:22 -/
 def internal_only_v8.PrototypeChainHas.PrototypeChainHas_22 (this : Ptr) (context : Ptr) (search' : Ptr) : M Unit := do
   v8.QueryObjectPredicate.QueryObjectPredicate_984 this
-  store this (Ptr.code 2702)
+  store this (Ptr.code 2740)
   v8.Local_Context.Local_360 (this +ₚ at_internal_only_v8_PrototypeChainHas_context) context
   v8.Local_Object.Local_360 (this +ₚ at_internal_only_v8_PrototypeChainHas_search) search'
 
 /-- `node::internal_only_v8::PrototypeChainHas::~PrototypeChainHas`, src/internal_only_v8.cc:20 -/
 def internal_only_v8.PrototypeChainHas.end_PrototypeChainHas (this : Ptr) : M Unit := do
-  store this (Ptr.code 2702)
+  store this (Ptr.code 2740)
   v8.QueryObjectPredicate.end_QueryObjectPredicate this -- :20
 
 /-- `node::internal_only_v8::PrototypeChainHas::Filter`, src/internal_only_v8.cc:28 :36 -/

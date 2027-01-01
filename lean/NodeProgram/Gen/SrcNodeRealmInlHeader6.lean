@@ -39,13 +39,13 @@ def node.Realm.AddBindingData_2 (outside : Outside) (through : Through) (this : 
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 7281 0)
+    let t5 : Bool ← load Bool (Ptr.to 7579 0)
     if !t5 then
-      store ((Ptr.to 7280 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 7280 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 7280 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7282 0)
-      store (Ptr.to 7281 0) true
-    node.Assert outside through (Ptr.to 7280 0)
+      store ((Ptr.to 7578 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 7578 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 7578 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7580 0)
+      store (Ptr.to 7579 0) true
+    node.Assert outside through (Ptr.to 7578 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219 outside through t6 item
@@ -65,13 +65,13 @@ def node.Realm.AddBindingData (outside : Outside) (through : Through) (this : Pt
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 7278 0)
+    let t5 : Bool ← load Bool (Ptr.to 7576 0)
     if !t5 then
-      store ((Ptr.to 7275 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 7275 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 7275 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7279 0)
-      store (Ptr.to 7278 0) true
-    node.Assert outside through (Ptr.to 7275 0)
+      store ((Ptr.to 7573 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 7573 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 7573 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7577 0)
+      store (Ptr.to 7576 0) true
+    node.Assert outside through (Ptr.to 7573 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219 outside through t6 item
@@ -93,13 +93,13 @@ def node.Realm.DeserializeBindingData (outside : Outside) (through : Through) (c
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData outside through realm t4 args
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 7273 0)
+    let t6 : Bool ← load Bool (Ptr.to 7571 0)
     if !t6 then
-      store ((Ptr.to 7270 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 7270 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 7270 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7274 0)
-      store (Ptr.to 7273 0) true
-    node.Assert outside through (Ptr.to 7270 0)
+      store ((Ptr.to 7568 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 7568 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 7568 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7572 0)
+      store (Ptr.to 7571 0) true
+    node.Assert outside through (Ptr.to 7568 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -114,13 +114,13 @@ def node.Realm.AddBindingData_3 (outside : Outside) (through : Through) (this : 
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 10446 0)
+    let t5 : Bool ← load Bool (Ptr.to 10738 0)
     if !t5 then
-      store ((Ptr.to 10445 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 10445 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 10445 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10447 0)
-      store (Ptr.to 10446 0) true
-    node.Assert outside through (Ptr.to 10445 0)
+      store ((Ptr.to 10737 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 10737 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 10737 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10739 0)
+      store (Ptr.to 10738 0) true
+    node.Assert outside through (Ptr.to 10737 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_2 outside through t6 item
@@ -142,13 +142,13 @@ def node.Realm.DeserializeBindingData_2 (outside : Outside) (through : Through) 
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData_3 outside through realm t4
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 10443 0)
+    let t6 : Bool ← load Bool (Ptr.to 10735 0)
     if !t6 then
-      store ((Ptr.to 10442 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 10442 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 10442 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10444 0)
-      store (Ptr.to 10443 0) true
-    node.Assert outside through (Ptr.to 10442 0)
+      store ((Ptr.to 10734 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 10734 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 10734 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10736 0)
+      store (Ptr.to 10735 0) true
+    node.Assert outside through (Ptr.to 10734 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -163,13 +163,13 @@ def node.Realm.AddBindingData_5 (outside : Outside) (through : Through) (this : 
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 12087 0)
+    let t5 : Bool ← load Bool (Ptr.to 12321 0)
     if !t5 then
-      store ((Ptr.to 12086 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 12086 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 12086 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12088 0)
-      store (Ptr.to 12087 0) true
-    node.Assert outside through (Ptr.to 12086 0)
+      store ((Ptr.to 12320 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 12320 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 12320 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12322 0)
+      store (Ptr.to 12321 0) true
+    node.Assert outside through (Ptr.to 12320 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_3 outside through t6 item
@@ -189,13 +189,13 @@ def node.Realm.AddBindingData_4 (outside : Outside) (through : Through) (this : 
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 12084 0)
+    let t5 : Bool ← load Bool (Ptr.to 12318 0)
     if !t5 then
-      store ((Ptr.to 12083 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 12083 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 12083 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12085 0)
-      store (Ptr.to 12084 0) true
-    node.Assert outside through (Ptr.to 12083 0)
+      store ((Ptr.to 12317 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 12317 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 12317 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12319 0)
+      store (Ptr.to 12318 0) true
+    node.Assert outside through (Ptr.to 12317 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_3 outside through t6 item
@@ -217,13 +217,13 @@ def node.Realm.DeserializeBindingData_3 (outside : Outside) (through : Through) 
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData_4 outside through realm t4 args
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 12081 0)
+    let t6 : Bool ← load Bool (Ptr.to 12315 0)
     if !t6 then
-      store ((Ptr.to 12080 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 12080 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 12080 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12082 0)
-      store (Ptr.to 12081 0) true
-    node.Assert outside through (Ptr.to 12080 0)
+      store ((Ptr.to 12314 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 12314 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 12314 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12316 0)
+      store (Ptr.to 12315 0) true
+    node.Assert outside through (Ptr.to 12314 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -238,13 +238,13 @@ def node.Realm.AddBindingData_7 (outside : Outside) (through : Through) (this : 
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 14100 0)
+    let t5 : Bool ← load Bool (Ptr.to 14333 0)
     if !t5 then
-      store ((Ptr.to 14099 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 14099 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 14099 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14101 0)
-      store (Ptr.to 14100 0) true
-    node.Assert outside through (Ptr.to 14099 0)
+      store ((Ptr.to 14332 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 14332 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 14332 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14334 0)
+      store (Ptr.to 14333 0) true
+    node.Assert outside through (Ptr.to 14332 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_4 outside through t6 item
@@ -264,13 +264,13 @@ def node.Realm.AddBindingData_6 (outside : Outside) (through : Through) (this : 
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 14097 0)
+    let t5 : Bool ← load Bool (Ptr.to 14330 0)
     if !t5 then
-      store ((Ptr.to 14096 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 14096 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 14096 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14098 0)
-      store (Ptr.to 14097 0) true
-    node.Assert outside through (Ptr.to 14096 0)
+      store ((Ptr.to 14329 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 14329 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 14329 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14331 0)
+      store (Ptr.to 14330 0) true
+    node.Assert outside through (Ptr.to 14329 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_4 outside through t6 item
@@ -292,13 +292,13 @@ def node.Realm.DeserializeBindingData_4 (outside : Outside) (through : Through) 
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData_6 outside through realm t4 args
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 14094 0)
+    let t6 : Bool ← load Bool (Ptr.to 14327 0)
     if !t6 then
-      store ((Ptr.to 14093 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 14093 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 14093 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14095 0)
-      store (Ptr.to 14094 0) true
-    node.Assert outside through (Ptr.to 14093 0)
+      store ((Ptr.to 14326 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 14326 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 14326 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14328 0)
+      store (Ptr.to 14327 0) true
+    node.Assert outside through (Ptr.to 14326 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -313,13 +313,13 @@ def node.Realm.AddBindingData_8 (outside : Outside) (through : Through) (this : 
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 15220 0)
+    let t5 : Bool ← load Bool (Ptr.to 15453 0)
     if !t5 then
-      store ((Ptr.to 15219 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 15219 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 15219 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15221 0)
-      store (Ptr.to 15220 0) true
-    node.Assert outside through (Ptr.to 15219 0)
+      store ((Ptr.to 15452 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 15452 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 15452 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15454 0)
+      store (Ptr.to 15453 0) true
+    node.Assert outside through (Ptr.to 15452 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_5 outside through t6 item
@@ -339,13 +339,13 @@ def node.Realm.AddBindingData_10 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 15958 0)
+    let t5 : Bool ← load Bool (Ptr.to 16189 0)
     if !t5 then
-      store ((Ptr.to 15957 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 15957 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 15957 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15959 0)
-      store (Ptr.to 15958 0) true
-    node.Assert outside through (Ptr.to 15957 0)
+      store ((Ptr.to 16188 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 16188 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 16188 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16190 0)
+      store (Ptr.to 16189 0) true
+    node.Assert outside through (Ptr.to 16188 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_7 outside through t6 item
@@ -367,13 +367,13 @@ def node.Realm.DeserializeBindingData_5 (outside : Outside) (through : Through) 
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData_10 outside through realm t4
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 15955 0)
+    let t6 : Bool ← load Bool (Ptr.to 16186 0)
     if !t6 then
-      store ((Ptr.to 15954 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 15954 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 15954 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15956 0)
-      store (Ptr.to 15955 0) true
-    node.Assert outside through (Ptr.to 15954 0)
+      store ((Ptr.to 16185 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 16185 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 16185 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16187 0)
+      store (Ptr.to 16186 0) true
+    node.Assert outside through (Ptr.to 16185 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -388,13 +388,13 @@ def node.Realm.AddBindingData_12 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 17115 0)
+    let t5 : Bool ← load Bool (Ptr.to 17346 0)
     if !t5 then
-      store ((Ptr.to 17114 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 17114 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 17114 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17116 0)
-      store (Ptr.to 17115 0) true
-    node.Assert outside through (Ptr.to 17114 0)
+      store ((Ptr.to 17345 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 17345 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 17345 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17347 0)
+      store (Ptr.to 17346 0) true
+    node.Assert outside through (Ptr.to 17345 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_8 outside through t6 item
@@ -414,13 +414,13 @@ def node.Realm.AddBindingData_11 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 17112 0)
+    let t5 : Bool ← load Bool (Ptr.to 17343 0)
     if !t5 then
-      store ((Ptr.to 17111 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 17111 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 17111 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17113 0)
-      store (Ptr.to 17112 0) true
-    node.Assert outside through (Ptr.to 17111 0)
+      store ((Ptr.to 17342 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 17342 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 17342 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17344 0)
+      store (Ptr.to 17343 0) true
+    node.Assert outside through (Ptr.to 17342 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_8 outside through t6 item
@@ -442,13 +442,13 @@ def node.Realm.DeserializeBindingData_6 (outside : Outside) (through : Through) 
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData_11 outside through realm t4 args
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 17109 0)
+    let t6 : Bool ← load Bool (Ptr.to 17340 0)
     if !t6 then
-      store ((Ptr.to 17108 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 17108 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 17108 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17110 0)
-      store (Ptr.to 17109 0) true
-    node.Assert outside through (Ptr.to 17108 0)
+      store ((Ptr.to 17339 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 17339 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 17339 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17341 0)
+      store (Ptr.to 17340 0) true
+    node.Assert outside through (Ptr.to 17339 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -463,13 +463,13 @@ def node.Realm.AddBindingData_14 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 17670 0)
+    let t5 : Bool ← load Bool (Ptr.to 17901 0)
     if !t5 then
-      store ((Ptr.to 17669 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 17669 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 17669 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17671 0)
-      store (Ptr.to 17670 0) true
-    node.Assert outside through (Ptr.to 17669 0)
+      store ((Ptr.to 17900 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 17900 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 17900 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17902 0)
+      store (Ptr.to 17901 0) true
+    node.Assert outside through (Ptr.to 17900 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_9 outside through t6 item
@@ -489,13 +489,13 @@ def node.Realm.AddBindingData_13 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 17667 0)
+    let t5 : Bool ← load Bool (Ptr.to 17898 0)
     if !t5 then
-      store ((Ptr.to 17666 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 17666 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 17666 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17668 0)
-      store (Ptr.to 17667 0) true
-    node.Assert outside through (Ptr.to 17666 0)
+      store ((Ptr.to 17897 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 17897 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 17897 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17899 0)
+      store (Ptr.to 17898 0) true
+    node.Assert outside through (Ptr.to 17897 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_9 outside through t6 item
@@ -517,13 +517,13 @@ def node.Realm.DeserializeBindingData_7 (outside : Outside) (through : Through) 
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData_13 outside through realm t4 args
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 17664 0)
+    let t6 : Bool ← load Bool (Ptr.to 17895 0)
     if !t6 then
-      store ((Ptr.to 17663 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 17663 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 17663 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17665 0)
-      store (Ptr.to 17664 0) true
-    node.Assert outside through (Ptr.to 17663 0)
+      store ((Ptr.to 17894 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 17894 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 17894 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17896 0)
+      store (Ptr.to 17895 0) true
+    node.Assert outside through (Ptr.to 17894 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -538,13 +538,13 @@ def node.Realm.AddBindingData_15 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 18138 0)
+    let t5 : Bool ← load Bool (Ptr.to 18367 0)
     if !t5 then
-      store ((Ptr.to 18137 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 18137 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 18137 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18139 0)
-      store (Ptr.to 18138 0) true
-    node.Assert outside through (Ptr.to 18137 0)
+      store ((Ptr.to 18366 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 18366 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 18366 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18368 0)
+      store (Ptr.to 18367 0) true
+    node.Assert outside through (Ptr.to 18366 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268_2 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_10 outside through t6 item
@@ -564,13 +564,13 @@ def node.Realm.AddBindingData_16 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 18491 0)
+    let t5 : Bool ← load Bool (Ptr.to 18720 0)
     if !t5 then
-      store ((Ptr.to 18490 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 18490 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 18490 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18492 0)
-      store (Ptr.to 18491 0) true
-    node.Assert outside through (Ptr.to 18490 0)
+      store ((Ptr.to 18719 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 18719 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 18719 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18721 0)
+      store (Ptr.to 18720 0) true
+    node.Assert outside through (Ptr.to 18719 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_12 outside through t6 item
@@ -592,13 +592,13 @@ def node.Realm.DeserializeBindingData_8 (outside : Outside) (through : Through) 
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData_16 outside through realm t4
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 18488 0)
+    let t6 : Bool ← load Bool (Ptr.to 18717 0)
     if !t6 then
-      store ((Ptr.to 18487 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 18487 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 18487 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18489 0)
-      store (Ptr.to 18488 0) true
-    node.Assert outside through (Ptr.to 18487 0)
+      store ((Ptr.to 18716 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 18716 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 18716 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18718 0)
+      store (Ptr.to 18717 0) true
+    node.Assert outside through (Ptr.to 18716 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -613,13 +613,13 @@ def node.Realm.AddBindingData_18 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 18877 0)
+    let t5 : Bool ← load Bool (Ptr.to 19106 0)
     if !t5 then
-      store ((Ptr.to 18876 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 18876 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 18876 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18878 0)
-      store (Ptr.to 18877 0) true
-    node.Assert outside through (Ptr.to 18876 0)
+      store ((Ptr.to 19105 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 19105 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 19105 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19107 0)
+      store (Ptr.to 19106 0) true
+    node.Assert outside through (Ptr.to 19105 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_13 outside through t6 item
@@ -639,13 +639,13 @@ def node.Realm.AddBindingData_17 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 18874 0)
+    let t5 : Bool ← load Bool (Ptr.to 19103 0)
     if !t5 then
-      store ((Ptr.to 18873 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 18873 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 18873 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18875 0)
-      store (Ptr.to 18874 0) true
-    node.Assert outside through (Ptr.to 18873 0)
+      store ((Ptr.to 19102 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 19102 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 19102 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19104 0)
+      store (Ptr.to 19103 0) true
+    node.Assert outside through (Ptr.to 19102 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_13 outside through t6 item
@@ -667,13 +667,13 @@ def node.Realm.DeserializeBindingData_9 (outside : Outside) (through : Through) 
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData_17 outside through realm t4 args
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 18871 0)
+    let t6 : Bool ← load Bool (Ptr.to 19100 0)
     if !t6 then
-      store ((Ptr.to 18870 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 18870 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 18870 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18872 0)
-      store (Ptr.to 18871 0) true
-    node.Assert outside through (Ptr.to 18870 0)
+      store ((Ptr.to 19099 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 19099 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 19099 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19101 0)
+      store (Ptr.to 19100 0) true
+    node.Assert outside through (Ptr.to 19099 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 
@@ -688,13 +688,13 @@ def node.Realm.AddBindingData_19 (outside : Outside) (through : Through) (this :
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 21721 0)
+    let t5 : Bool ← load Bool (Ptr.to 21948 0)
     if !t5 then
-      store ((Ptr.to 21720 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 21720 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 21720 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21722 0)
-      store (Ptr.to 21721 0) true
-    node.Assert outside through (Ptr.to 21720 0)
+      store ((Ptr.to 21947 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 21947 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 21947 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21949 0)
+      store (Ptr.to 21948 0) true
+    node.Assert outside through (Ptr.to 21947 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_14 outside through t6 item
@@ -716,13 +716,13 @@ def node.Realm.DeserializeBindingData_10 (outside : Outside) (through : Through)
   v8.Local_Object.Local_360 t4 holder
   let t5 : Ptr ← node.Realm.AddBindingData_19 outside through realm t4
   if (!(t5 != Ptr.null)) then
-    let t6 : Bool ← load Bool (Ptr.to 21718 0)
+    let t6 : Bool ← load Bool (Ptr.to 21945 0)
     if !t6 then
-      store ((Ptr.to 21717 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7271 0)
-      store ((Ptr.to 21717 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7272 0)
-      store ((Ptr.to 21717 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21719 0)
-      store (Ptr.to 21718 0) true
-    node.Assert outside through (Ptr.to 21717 0)
+      store ((Ptr.to 21944 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7569 0)
+      store ((Ptr.to 21944 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7570 0)
+      store ((Ptr.to 21944 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21946 0)
+      store (Ptr.to 21945 0) true
+    node.Assert outside through (Ptr.to 21944 0)
     stop (.check "line 117")
   outside.v8.v8_HandleScope_end_HandleScope scope
 

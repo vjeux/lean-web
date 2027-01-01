@@ -79,8 +79,8 @@ def crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork (outside : Outside) (thro
 
 /-- `node::crypto::KeyGenJob::~KeyGenJob`, src/crypto/crypto_keygen.h:44 -/
 def crypto.KeyGenJob_SecretKeyGenTraits.end_KeyGenJob (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2556)
-  store (this +ₚ 72) (Ptr.code 2557)
+  store this (Ptr.code 2594)
+  store (this +ₚ 72) (Ptr.code 2595)
   crypto.WebCryptoKeyGenConfig.end_WebCryptoKeyGenConfig outside (this +ₚ at_crypto_KeyGenJob_SecretKeyGenTraits_webcrypto_config) -- :44
   crypto.CryptoJob_SecretKeyGenTraits.end_CryptoJob outside through this
 

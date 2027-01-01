@@ -18,7 +18,7 @@ open Node.Cpp
 
 /-- `node::crypto::HKDFConfig::~HKDFConfig`, src/crypto/crypto_hkdf.h:14 -/
 def crypto.HKDFConfig.end_HKDFConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2537)
+  store this (Ptr.code 2575)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_HKDFConfig_info) -- :14
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_HKDFConfig_salt)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_HKDFConfig_key_data)
@@ -32,16 +32,16 @@ def crypto.HKDFConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::HKDFConfig::MemoryInfoName`, src/crypto/crypto_hkdf.h:29 -/
 def crypto.HKDFConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4399 0) -- :29
+  return (Ptr.to 4697 0) -- :29
 
 /-- `node::crypto::HKDFTraits::JobName`, src/crypto/crypto_hkdf.h:35 -/
 def crypto.HKDFTraits.JobName : M Ptr := do
-  return (Ptr.to 12024 0)
+  return (Ptr.to 12258 0)
 
 /-- `node::crypto::HKDFConfig::HKDFConfig`, src/crypto/crypto_hkdf.h:22 -/
 def crypto.HKDFConfig.HKDFConfig_22_2 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2537)
+  store this (Ptr.code 2575)
   ncrypto.Digest.Digest_367 through (this +ₚ at_crypto_HKDFConfig_digest)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_HKDFConfig_key) Ptr.null
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_HKDFConfig_key_data)

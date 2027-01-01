@@ -15,11 +15,10 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcNodeSqliteHeader
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader3
-import NodeProgram.Gen.SrcNodeSqlite
 import NodeProgram.Gen.SrcNodeSqlite2
-import NodeProgram.Gen.SrcNodeSqliteHeader2
 import NodeProgram.Gen.SrcUtilHeader6
-import NodeProgram.Gen.SrcNodeSqlite6
+import NodeProgram.Gen.SrcNodeSqliteHeader2
+import NodeProgram.Gen.SrcNodeSqlite5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -29,6 +28,68 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+/-- `node::sqlite::CustomAggregate::GetAggregate`, src/node_sqlite.cc:585 :592 -/
+def sqlite.CustomAggregate.GetAggregate.part_592 (outside : Outside) (through : Through) (this : Ptr) (ctx' : Ptr) (isolate : Ptr) (start_v : Ptr) : M (Option Ptr) := do
+  let fn' : Ptr ← alloc size_of_v8_Local_Function -- :592
+  v8.Local_Value.As fn' start_v
+  let retval : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :593
+  let t7 : Ptr ← v8.Local_Function.operatorMinusMore fn'
+  let t8 : Ptr ← alloc size_of_v8_Local_Context
+  let t9 : Ptr ← load Ptr (this +ₚ at_sqlite_CustomAggregate_env)
+  node.Environment.context through t8 t9
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  let t11 : Ptr ← alloc size_of_v8_Local_Primitive
+  outside.v8.v8_Null t11 isolate
+  v8.Local_Value.Local_380 t10 t11
+  outside.v8.v8_Function_Call retval t7 t8 t10 (0 : Int32) Ptr.null
+  let t12 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore_2 (this +ₚ at_sqlite_CustomAggregate_db) -- :595
+  let t13 : Bool ← sqlite.Database.IsOpen t12
+  if (!t13) then
+    let t14 : Ptr ← load Ptr (this +ₚ at_sqlite_CustomAggregate_env) -- :596
+    let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 18168 0)
+    node.THROW_ERR_INVALID_STATE outside through t14 t15
+    return some Ptr.null -- :597
+  let t16 : Bool ← v8.MaybeLocal_Value.ToLocal retval start_v -- :599
+  if (!t16) then
+    let t17 : Ptr ← node.BaseObjectPtrImpl.operatorMinusMore_2 (this +ₚ at_sqlite_CustomAggregate_db) -- :600
+    sqlite.Database.SetIgnoreNextSQLiteError t17 true
+    outside.sqlite.sqlite3_result_error ctx' (Ptr.to 214 0) (0 : Int32) -- :601
+    return some Ptr.null -- :602
+  return none
+
+/-- `node::sqlite::CustomAggregate::GetAggregate`, src/node_sqlite.cc:585 :589 -/
+def sqlite.CustomAggregate.GetAggregate.part_589 (outside : Outside) (through : Through) (this : Ptr) (ctx' : Ptr) (agg : Ptr) : M (Option Ptr) := do
+  let t3 : Ptr ← load Ptr (this +ₚ at_sqlite_CustomAggregate_env) -- :589
+  let t4 : Ptr ← node.Environment.isolate t3
+  let mut isolate : Ptr := t4
+  let start_v : Ptr ← alloc size_of_v8_Local_Value -- :590
+  outside.v8.v8_Local_New_3 start_v isolate (this +ₚ at_sqlite_CustomAggregate_start)
+  let t5 : Ptr ← v8.Local_Value.operatorMinusMore start_v -- :591
+  let t6 : Bool ← outside.v8.v8_Value_IsFunction t5
+  if t6 then
+    let part_592 : (Option Ptr) ← sqlite.CustomAggregate.GetAggregate.part_592 outside through this ctx' isolate start_v -- :592
+    if let some answer := part_592 then
+      return some answer
+  let t18 : Ptr ← load Ptr (this +ₚ at_sqlite_CustomAggregate_env) -- :606
+  let t19 : Ptr ← node.Environment.isolate t18
+  v8.PersistentBase_Value.Reset_461 outside (agg +ₚ at_CustomAggregate_aggregate_data_value) t19 start_v
+  let t20 : Bool := true -- :607
+  store (agg +ₚ at_CustomAggregate_aggregate_data_initialized) t20
+  return none
+
+/-- `node::sqlite::CustomAggregate::GetAggregate`, src/node_sqlite.cc:585 -/
+def sqlite.CustomAggregate.GetAggregate (outside : Outside) (through : Through) (this : Ptr) (ctx : Ptr) : M Ptr := do
+  let mut ctx' : Ptr := ctx
+  let t1 : Ptr ← outside.sqlite.sqlite3_aggregate_context ctx' (cast Int32 (16 : UInt64)) -- :586
+  let mut agg : Ptr := t1
+  let t2 : Bool ← load Bool (agg +ₚ at_CustomAggregate_aggregate_data_initialized) -- :588
+  if (!t2) then
+    let part_589 : (Option Ptr) ← sqlite.CustomAggregate.GetAggregate.part_589 outside through this ctx' agg -- :589
+    if let some answer := part_589 then
+      return answer
+  return agg -- :610
 
 /-- `node::sqlite::CustomAggregate::xValueBase`, src/node_sqlite.cc:532 :553 -/
 def sqlite.CustomAggregate.xValueBase.part_553 (outside : Outside) (through : Through) (ctx' : Ptr) (self : Ptr) (guard : Ptr) (env : Ptr) (isolate : Ptr) (agg : Ptr) (result' : Ptr) : M (Option Unit) := do
@@ -56,7 +117,7 @@ def sqlite.CustomAggregate.xValueBase.part_553 (outside : Outside) (through : Th
     let t18 : Bool ← sqlite.Database.IsOpen t17
     if (!t18) then
       let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :562
-      std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 17939 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 18168 0)
       node.THROW_ERR_INVALID_STATE outside through env t19
       sqlite.CallbackDepthGuard.end_CallbackDepthGuard outside through guard -- :563
       return some ()
@@ -137,13 +198,13 @@ def sqlite.CustomAggregate.xStepBase.loop_495_2 (outside : Outside) (through : T
       break
     if on || !(t11 == (1 : Int32) || t11 == (2 : Int32) || t11 == (3 : Int32) || t11 == (5 : Int32) || t11 == (4 : Int32)) then
       on := true
-      let t39 : Bool ← load Bool (Ptr.to 18110 0)
+      let t39 : Bool ← load Bool (Ptr.to 18339 0)
       if !t39 then
-        store ((Ptr.to 18108 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18109 0)
-        store ((Ptr.to 18108 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17979 0)
-        store ((Ptr.to 18108 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18111 0)
-        store (Ptr.to 18110 0) true
-      node.Assert outside through (Ptr.to 18108 0)
+        store ((Ptr.to 18337 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18338 0)
+        store ((Ptr.to 18337 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18208 0)
+        store ((Ptr.to 18337 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18340 0)
+        store (Ptr.to 18339 0) true
+      node.Assert outside through (Ptr.to 18337 0)
       stop (.check "line 495")
     break
   return on
@@ -238,7 +299,7 @@ def sqlite.CustomAggregate.xStepBase.from_514 (outside : Outside) (through : Thr
   let t59 : Bool ← sqlite.Database.IsOpen t58
   if (!t59) then
     let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :525
-    std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 17939 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 18168 0)
     node.THROW_ERR_INVALID_STATE outside through env t60
     v8.LocalVector_Value.end_LocalVector js_argv -- :526
     sqlite.CallbackDepthGuard.end_CallbackDepthGuard outside through guard
@@ -268,14 +329,14 @@ def sqlite.Session.Changeset (outside : Outside) (through : Through) (args : Ptr
   let t9 : Bool ← sqlite.Database.IsOpen t8
   if (!t9) then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 17939 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18168 0)
     node.THROW_ERR_INVALID_STATE outside through env t10
     return ()
   let t11 : Ptr ← load Ptr session -- :4979
   let t12 : Bool ← std.unique_ptr.operator_bool (t11 +ₚ at_sqlite_Session_session)
   if (!t12) then
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17940 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18169 0)
     node.THROW_ERR_INVALID_STATE outside through env t13
     return ()
   let t14 : Ptr ← load Ptr session -- :4980
@@ -283,7 +344,7 @@ def sqlite.Session.Changeset (outside : Outside) (through : Through) (args : Ptr
   let t16 : Bool ← sqlite.Database.IsInAuthorizerCallback t15
   if t16 then
     let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 17944 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 18173 0)
     node.THROW_ERR_INVALID_STATE outside through env t17
     return ()
   let t18 : Ptr ← load Ptr session -- :4982
@@ -297,7 +358,7 @@ def sqlite.Session.Changeset (outside : Outside) (through : Through) (args : Ptr
   let pChangeset : Ptr ← alloc 8 -- :4987
   let t21 : Ptr ← load Ptr session -- :4988
   let t22 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (t21 +ₚ at_sqlite_Session_session)
-  let t23 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1816) t22 nChangeset pChangeset
+  let t23 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1854) t22 nChangeset pChangeset
   let mut r : Int32 := t23
   let mut r_ : Int32 := r -- :4990
   if (r_ != (0 : Int32)) then
@@ -358,14 +419,14 @@ def sqlite.Session.Changeset_2 (outside : Outside) (through : Through) (args : P
   let t9 : Bool ← sqlite.Database.IsOpen t8
   if (!t9) then
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 17939 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 18168 0)
     node.THROW_ERR_INVALID_STATE outside through env t10
     return ()
   let t11 : Ptr ← load Ptr session -- :4979
   let t12 : Bool ← std.unique_ptr.operator_bool (t11 +ₚ at_sqlite_Session_session)
   if (!t12) then
     let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 17940 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 18169 0)
     node.THROW_ERR_INVALID_STATE outside through env t13
     return ()
   let t14 : Ptr ← load Ptr session -- :4980
@@ -373,7 +434,7 @@ def sqlite.Session.Changeset_2 (outside : Outside) (through : Through) (args : P
   let t16 : Bool ← sqlite.Database.IsInAuthorizerCallback t15
   if t16 then
     let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 17944 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 18173 0)
     node.THROW_ERR_INVALID_STATE outside through env t17
     return ()
   let t18 : Ptr ← load Ptr session -- :4982
@@ -387,7 +448,7 @@ def sqlite.Session.Changeset_2 (outside : Outside) (through : Through) (args : P
   let pChangeset : Ptr ← alloc 8 -- :4987
   let t21 : Ptr ← load Ptr session -- :4988
   let t22 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (t21 +ₚ at_sqlite_Session_session)
-  let t23 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1817) t22 nChangeset pChangeset
+  let t23 : Int32 ← through.byPointer_Ptr_Ptr_Ptr_Int32 (Ptr.code 1855) t22 nChangeset pChangeset
   let mut r : Int32 := t23
   let mut r_ : Int32 := r -- :4990
   if (r_ != (0 : Int32)) then

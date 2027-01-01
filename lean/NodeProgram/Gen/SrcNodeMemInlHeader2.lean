@@ -100,13 +100,13 @@ def mem.NgLibMemoryManager_Http2Session_nghttp2_mem.FreeImpl (outside : Outside)
     return ()
   let t1 : Ptr ← mem.NgLibMemoryManager_Http2Session_nghttp2_mem.ReallocImpl outside through ptr' (cast UInt64 (0 : Int32)) user_data' -- :83
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 15216 0)
+    let t2 : Bool ← load Bool (Ptr.to 15449 0)
     if !t2 then
-      store ((Ptr.to 15213 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15214 0)
-      store ((Ptr.to 15213 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15215 0)
-      store ((Ptr.to 15213 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15217 0)
-      store (Ptr.to 15216 0) true
-    node.Assert outside through (Ptr.to 15213 0)
+      store ((Ptr.to 15446 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15447 0)
+      store ((Ptr.to 15446 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15448 0)
+      store ((Ptr.to 15446 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15450 0)
+      store (Ptr.to 15449 0) true
+    node.Assert outside through (Ptr.to 15446 0)
     stop (.check "line 83")
 
 /-- `node::mem::NgLibMemoryManager::StopTrackingMemory`, src/node_mem-inl.h:98 -/
@@ -211,13 +211,13 @@ def mem.NgLibMemoryManager_WASI_uvwasi_mem_s.FreeImpl (outside : Outside) (throu
     return ()
   let t1 : Ptr ← mem.NgLibMemoryManager_WASI_uvwasi_mem_s.ReallocImpl outside through ptr' (cast UInt64 (0 : Int32)) user_data' -- :83
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 19571 0)
+    let t2 : Bool ← load Bool (Ptr.to 19800 0)
     if !t2 then
-      store ((Ptr.to 19570 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15214 0)
-      store ((Ptr.to 19570 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15215 0)
-      store ((Ptr.to 19570 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19572 0)
-      store (Ptr.to 19571 0) true
-    node.Assert outside through (Ptr.to 19570 0)
+      store ((Ptr.to 19799 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15447 0)
+      store ((Ptr.to 19799 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15448 0)
+      store ((Ptr.to 19799 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19801 0)
+      store (Ptr.to 19800 0) true
+    node.Assert outside through (Ptr.to 19799 0)
     stop (.check "line 83")
 
 /-- `node::mem::NgLibMemoryManager::StopTrackingMemory`, src/node_mem-inl.h:98 -/

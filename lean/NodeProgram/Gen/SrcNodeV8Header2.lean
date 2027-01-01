@@ -13,7 +13,7 @@ open Node.Cpp
 
 /-- `node::v8_utils::BindingData::~BindingData`, src/node_v8.h:20 -/
 def v8_utils.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2893)
+  store this (Ptr.code 2931)
   node.AliasedBufferBase_double_Float64Array.end_AliasedBufferBase outside (this +ₚ at_v8_utils_BindingData_heap_code_statistics_buffer) -- :20
   node.AliasedBufferBase_double_Float64Array.end_AliasedBufferBase outside (this +ₚ at_v8_utils_BindingData_heap_space_statistics_buffer)
   node.AliasedBufferBase_double_Float64Array.end_AliasedBufferBase outside (this +ₚ at_v8_utils_BindingData_heap_statistics_buffer)

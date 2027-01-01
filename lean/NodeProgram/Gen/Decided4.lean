@@ -13,6 +13,7 @@ import NodeProgram.Gen.SrcNode
 import NodeProgram.Gen.LibraryFilesystemPathHeader
 import NodeProgram.Gen.SrcEnv
 import NodeProgram.Gen.DepsV8IncludeV8FastApiCallsHeader
+import NodeProgram.Gen.SrcNodePlatform
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -154,7 +155,7 @@ def element_ncrypto_DataPointer.fresh_7 (p : Ptr) : M Unit := do
 
 /-- `fast_timing_safe_equal`, made here -/
 def begin_fast_timing_safe_equal (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405 outside (Ptr.to 5902 0) (Ptr.code 383) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405 outside (Ptr.to 6200 0) (Ptr.code 422) CFunctionInfo.Int64Representation.kNumber
 
 /-- `v8::internal::LocalUnchecked`, as an element -/
 def element_v8_internal_LocalUnchecked_Value_9 : Std.Element :=
@@ -200,91 +201,91 @@ def Std.made_165 (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `fast_reset_`, made here -/
 def begin_fast_reset_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 9257 0) (Ptr.code 712) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 9551 0) (Ptr.code 751) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_count_`, made here -/
 def begin_fast_get_count_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9258 0) (Ptr.code 713) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9552 0) (Ptr.code 752) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_min_`, made here -/
 def begin_fast_get_min_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9259 0) (Ptr.code 714) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9553 0) (Ptr.code 753) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_max_`, made here -/
 def begin_fast_get_max_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9260 0) (Ptr.code 715) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9554 0) (Ptr.code 754) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_mean_`, made here -/
 def begin_fast_get_mean_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9261 0) (Ptr.code 716) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9555 0) (Ptr.code 755) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_exceeds_`, made here -/
 def begin_fast_get_exceeds_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9262 0) (Ptr.code 717) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9556 0) (Ptr.code 756) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_stddev_`, made here -/
 def begin_fast_get_stddev_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9263 0) (Ptr.code 718) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9557 0) (Ptr.code 757) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_percentile_`, made here -/
 def begin_fast_get_percentile_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_6 outside (Ptr.to 9264 0) (Ptr.code 719) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_6 outside (Ptr.to 9558 0) (Ptr.code 758) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_skewness_`, made here -/
 def begin_fast_get_skewness_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9265 0) (Ptr.code 720) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9559 0) (Ptr.code 759) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_kurtosis_`, made here -/
 def begin_fast_get_kurtosis_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9266 0) (Ptr.code 721) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9560 0) (Ptr.code 760) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_cdf_`, made here -/
 def begin_fast_get_cdf_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_5 outside (Ptr.to 9267 0) (Ptr.code 722) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_5 outside (Ptr.to 9561 0) (Ptr.code 761) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_count_at_`, made here -/
 def begin_fast_get_count_at_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_5 outside (Ptr.to 9268 0) (Ptr.code 723) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_5 outside (Ptr.to 9562 0) (Ptr.code 762) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_ewma_mean_`, made here -/
 def begin_fast_get_ewma_mean_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9269 0) (Ptr.code 724) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9563 0) (Ptr.code 763) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_ewma_stddev_`, made here -/
 def begin_fast_get_ewma_stddev_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9270 0) (Ptr.code 725) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9564 0) (Ptr.code 764) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_ewma_error_rate_`, made here -/
 def begin_fast_get_ewma_error_rate_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 9271 0) (Ptr.code 726) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 9565 0) (Ptr.code 765) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_record_`, made here -/
 def begin_fast_record_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_4 outside (Ptr.to 9272 0) (Ptr.code 727) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_4 outside (Ptr.to 9566 0) (Ptr.code 766) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_record_delta_`, made here -/
 def begin_fast_record_delta_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 9273 0) (Ptr.code 728) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 9567 0) (Ptr.code 767) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_record_`, made here -/
 def begin_fast_record__2 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_3 outside (Ptr.to 9274 0) (Ptr.code 729) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_3 outside (Ptr.to 9568 0) (Ptr.code 768) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_start_`, made here -/
 def begin_fast_start_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_2 outside (Ptr.to 9275 0) (Ptr.code 730) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_2 outside (Ptr.to 9569 0) (Ptr.code 769) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_stop_`, made here -/
 def begin_fast_stop_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 9276 0) (Ptr.code 731) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 9570 0) (Ptr.code 770) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_start_`, made here -/
 def begin_fast_start__2 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_2 outside (Ptr.to 9277 0) (Ptr.code 732) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_2 outside (Ptr.to 9571 0) (Ptr.code 771) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_stop_`, made here -/
 def begin_fast_stop__2 (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 9278 0) (Ptr.code 733) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 9572 0) (Ptr.code 772) CFunctionInfo.Int64Representation.kNumber
 
 /-- `v8::internal::LocalUnchecked`, as an element -/
 def element_v8_internal_LocalUnchecked_Value_13 : Std.Element :=
@@ -302,6 +303,10 @@ def element_v8_internal_LocalUnchecked_Value_15 : Std.Element :=
 def Std.called_167 (f : Ptr) (a0 : Ptr) : M Bool := do
   let t1 : Bool ← node.ProcessGlobalArgsInternal.operatorCall f a0
   return t1
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_293 (p : Ptr) (args : Ptr) : M Unit := do
+  unnamed.PlatformWorkerData.PlatformWorkerData_20 p args
 
 /-- `std::filesystem::path`, as an element -/
 def element_std_filesystem_path : Std.Element :=
@@ -714,11 +719,11 @@ def element_std_basic_string_char_char_traits_allocator_94 : Std.Element :=
 
 /-- `fast_get_free_memory`, made here -/
 def begin_fast_get_free_memory (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 16656 0) (Ptr.code 1554) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 16887 0) (Ptr.code 1593) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_get_total_memory`, made here -/
 def begin_fast_get_total_memory (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 16657 0) (Ptr.code 1555) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 16888 0) (Ptr.code 1594) CFunctionInfo.Int64Representation.kNumber
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_95 : Std.Element :=
@@ -726,11 +731,16 @@ def element_std_basic_string_char_char_traits_allocator_95 : Std.Element :=
 
 /-- `fast_performance_now`, made here -/
 def begin_fast_performance_now (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_7 outside (Ptr.to 16743 0) (Ptr.code 1570) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_7 outside (Ptr.to 16974 0) (Ptr.code 1609) CFunctionInfo.Int64Representation.kNumber
 
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_Task_default_delete (through : Through) : Std.Element :=
   Std.Element.mk size_of_std_unique_ptr_Task_default_delete false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr_Task_default_delete.unique_ptr_221 through p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr_Task_default_delete.operatorIs_239 through p q)) (fun p => std.unique_ptr_Task_default_delete.end_unique_ptr through p)
+
+/-- `how the library calls what it is given`, made here -/
+def Std.called_266 (f : Ptr) (a0 : Ptr) : M Bool := do
+  let t1 : Bool ← PerIsolatePlatformData.DeleteFromScheduledTasks.operatorCall f a0
+  return t1
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_285 (p : Ptr) (args : Ptr) : M Unit := do
@@ -772,11 +782,11 @@ def element_v8_internal_LocalUnchecked_Value_31 : Std.Element :=
 
 /-- `fast_hrtime_`, made here -/
 def begin_fast_hrtime_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 16992 0) (Ptr.code 1618) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 17223 0) (Ptr.code 1657) CFunctionInfo.Int64Representation.kNumber
 
 /-- `fast_hrtime_bigint_`, made here -/
 def begin_fast_hrtime_bigint_ (outside : Outside) : M Unit := do
-  v8.CFunction.Make_405_8 outside (Ptr.to 16993 0) (Ptr.code 1619) CFunctionInfo.Int64Representation.kNumber
+  v8.CFunction.Make_405_8 outside (Ptr.to 17224 0) (Ptr.code 1658) CFunctionInfo.Int64Representation.kNumber
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_100 : Std.Element :=
@@ -834,19 +844,19 @@ def element_std_basic_string_char_char_traits_allocator_109 : Std.Element :=
 
 /-- `unordered`, made here -/
 def begin_unordered : M Unit := do
-  std.partial_ordering.partial_ordering_55 (Ptr.to 17803 0) std.PartialOrdResult.unordered
+  std.partial_ordering.partial_ordering_55 (Ptr.to 18033 0) std.PartialOrdResult.unordered
 
 /-- `equivalent`, made here -/
 def begin_equivalent : M Unit := do
-  std.partial_ordering.partial_ordering_55 (Ptr.to 17804 0) std.PartialOrdResult.equiv
+  std.partial_ordering.partial_ordering_55 (Ptr.to 18034 0) std.PartialOrdResult.equiv
 
 /-- `less`, made here -/
 def begin_less : M Unit := do
-  std.partial_ordering.partial_ordering_55 (Ptr.to 17805 0) std.PartialOrdResult.less
+  std.partial_ordering.partial_ordering_55 (Ptr.to 18035 0) std.PartialOrdResult.less
 
 /-- `greater`, made here -/
 def begin_greater : M Unit := do
-  std.partial_ordering.partial_ordering_55 (Ptr.to 17806 0) std.PartialOrdResult.greater
+  std.partial_ordering.partial_ordering_55 (Ptr.to 18036 0) std.PartialOrdResult.greater
 
 /-- `how the library moves an element`, made here -/
 def Std.moved_5 (to_ : Ptr) (from_ : Ptr) : M Unit := do
@@ -1029,17 +1039,46 @@ def element_v8_internal_LocalUnchecked_Value_38 : Std.Element :=
 def element_std_basic_string_char_char_traits_allocator_125 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
-/-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_126 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
-
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_339 (p : Ptr) (v : Ptr) : M Unit := do
   std.basic_string_char_char_traits_allocator.basic_string_1082 p v
 
+/-- `the end of a shared node::ArrayBufferAllocator`, made here -/
+def Std.ended_78 (through : Through) (p : Ptr) : M Unit := do
+  (fun f a0 => do std.default_delete_ArrayBufferAllocator.operatorCall through f a0) Ptr.null p
+
 /-- `what `std::cbegin` calls`, made here -/
 def Std.called_315 (c : Ptr) : M Ptr := do
   let t1 : Ptr ← std.begin c -- :59
+  return t1
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_317 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.end_ c -- :64
+  return t1
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_365 (through : Through) (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  std.unique_ptr_Node_default_delete.unique_ptr_221 through p u2
+
+/-- `what `std::cbegin` calls`, made here -/
+def Std.called_324 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.begin_3 c -- :59
+  return t1
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_326 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.end__3 c -- :64
+  return t1
+
+/-- `what `std::cbegin` calls`, made here -/
+def Std.called_332 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.begin c -- :59
+  return t1
+
+/-- `what `std::cend` calls`, made here -/
+def Std.called_334 (c : Ptr) : M Ptr := do
+  let t1 : Ptr ← std.end_ c -- :64
   return t1
 
 end NodeProgram.Gen

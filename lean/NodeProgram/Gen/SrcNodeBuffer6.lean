@@ -35,7 +35,7 @@ def Buffer.unnamed.StringSlice (outside : Outside) (through : Through) (args : P
   let t4 : Bool ← node.Buffer.HasInstance outside t3
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10549 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10841 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t5
     return ()
   let buffer : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :569
@@ -69,7 +69,7 @@ def Buffer.unnamed.StringSlice (outside : Outside) (through : Through) (args : P
   let t13 : Bool ← v8.Maybe_bool.FromJust_90 outside m
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t14
     return ()
   let m' : Ptr ← alloc size_of_v8_Maybe_bool -- :581
@@ -82,7 +82,7 @@ def Buffer.unnamed.StringSlice (outside : Outside) (through : Through) (args : P
   let t17 : Bool ← v8.Maybe_bool.FromJust_90 outside m'
   if (!t17) then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t18
     return ()
   let t19 : UInt64 ← load UInt64 end_' -- :582
@@ -109,7 +109,7 @@ def Buffer.unnamed.StringSlice_2.from_583 (outside : Outside) (through : Through
   let t25 : Bool ← v8.Maybe_bool.FromJust_90 outside m'2
   if (!t25) then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     return ()
   let t27 : UInt64 ← load UInt64 end_' -- :584
@@ -163,7 +163,7 @@ def Buffer.unnamed.StringSlice_2 (outside : Outside) (through : Through) (args :
   let t4 : Bool ← node.Buffer.HasInstance outside t3
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10549 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10841 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t5
     return ()
   let buffer : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :569
@@ -197,7 +197,7 @@ def Buffer.unnamed.StringSlice_2 (outside : Outside) (through : Through) (args :
   let t13 : Bool ← v8.Maybe_bool.FromJust_90 outside m
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t14
     return ()
   let m' : Ptr ← alloc size_of_v8_Maybe_bool -- :581
@@ -210,7 +210,7 @@ def Buffer.unnamed.StringSlice_2 (outside : Outside) (through : Through) (args :
   let t17 : Bool ← v8.Maybe_bool.FromJust_90 outside m'
   if (!t17) then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t18
     return ()
   let t19 : UInt64 ← load UInt64 end_' -- :582
@@ -237,7 +237,7 @@ def Buffer.unnamed.StringSlice_3.from_583 (outside : Outside) (through : Through
   let t25 : Bool ← v8.Maybe_bool.FromJust_90 outside m'2
   if (!t25) then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     return ()
   let t27 : UInt64 ← load UInt64 end_' -- :584
@@ -291,7 +291,7 @@ def Buffer.unnamed.StringSlice_3 (outside : Outside) (through : Through) (args :
   let t4 : Bool ← node.Buffer.HasInstance outside t3
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10549 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10841 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t5
     return ()
   let buffer : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :569
@@ -325,7 +325,7 @@ def Buffer.unnamed.StringSlice_3 (outside : Outside) (through : Through) (args :
   let t13 : Bool ← v8.Maybe_bool.FromJust_90 outside m
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t14
     return ()
   let m' : Ptr ← alloc size_of_v8_Maybe_bool -- :581
@@ -338,7 +338,7 @@ def Buffer.unnamed.StringSlice_3 (outside : Outside) (through : Through) (args :
   let t17 : Bool ← v8.Maybe_bool.FromJust_90 outside m'
   if (!t17) then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t18
     return ()
   let t19 : UInt64 ← load UInt64 end_' -- :582
@@ -365,7 +365,7 @@ def Buffer.unnamed.StringSlice_4.from_583 (outside : Outside) (through : Through
   let t25 : Bool ← v8.Maybe_bool.FromJust_90 outside m'2
   if (!t25) then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     return ()
   let t27 : UInt64 ← load UInt64 end_' -- :584
@@ -419,7 +419,7 @@ def Buffer.unnamed.StringSlice_4 (outside : Outside) (through : Through) (args :
   let t4 : Bool ← node.Buffer.HasInstance outside t3
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10549 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10841 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t5
     return ()
   let buffer : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :569
@@ -453,7 +453,7 @@ def Buffer.unnamed.StringSlice_4 (outside : Outside) (through : Through) (args :
   let t13 : Bool ← v8.Maybe_bool.FromJust_90 outside m
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t14
     return ()
   let m' : Ptr ← alloc size_of_v8_Maybe_bool -- :581
@@ -466,7 +466,7 @@ def Buffer.unnamed.StringSlice_4 (outside : Outside) (through : Through) (args :
   let t17 : Bool ← v8.Maybe_bool.FromJust_90 outside m'
   if (!t17) then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t18
     return ()
   let t19 : UInt64 ← load UInt64 end_' -- :582
@@ -493,7 +493,7 @@ def Buffer.unnamed.StringSlice_5.from_583 (outside : Outside) (through : Through
   let t25 : Bool ← v8.Maybe_bool.FromJust_90 outside m'2
   if (!t25) then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     return ()
   let t27 : UInt64 ← load UInt64 end_' -- :584
@@ -547,7 +547,7 @@ def Buffer.unnamed.StringSlice_5 (outside : Outside) (through : Through) (args :
   let t4 : Bool ← node.Buffer.HasInstance outside t3
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10549 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10841 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t5
     return ()
   let buffer : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :569
@@ -581,7 +581,7 @@ def Buffer.unnamed.StringSlice_5 (outside : Outside) (through : Through) (args :
   let t13 : Bool ← v8.Maybe_bool.FromJust_90 outside m
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t14
     return ()
   let m' : Ptr ← alloc size_of_v8_Maybe_bool -- :581
@@ -594,7 +594,7 @@ def Buffer.unnamed.StringSlice_5 (outside : Outside) (through : Through) (args :
   let t17 : Bool ← v8.Maybe_bool.FromJust_90 outside m'
   if (!t17) then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t18
     return ()
   let t19 : UInt64 ← load UInt64 end_' -- :582
@@ -621,7 +621,7 @@ def Buffer.unnamed.StringSlice_6.from_583 (outside : Outside) (through : Through
   let t25 : Bool ← v8.Maybe_bool.FromJust_90 outside m'2
   if (!t25) then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     return ()
   let t27 : UInt64 ← load UInt64 end_' -- :584
@@ -675,7 +675,7 @@ def Buffer.unnamed.StringSlice_6 (outside : Outside) (through : Through) (args :
   let t4 : Bool ← node.Buffer.HasInstance outside t3
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10549 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10841 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t5
     return ()
   let buffer : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :569
@@ -709,7 +709,7 @@ def Buffer.unnamed.StringSlice_6 (outside : Outside) (through : Through) (args :
   let t13 : Bool ← v8.Maybe_bool.FromJust_90 outside m
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t14
     return ()
   let m' : Ptr ← alloc size_of_v8_Maybe_bool -- :581
@@ -722,7 +722,7 @@ def Buffer.unnamed.StringSlice_6 (outside : Outside) (through : Through) (args :
   let t17 : Bool ← v8.Maybe_bool.FromJust_90 outside m'
   if (!t17) then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t18
     return ()
   let t19 : UInt64 ← load UInt64 end_' -- :582
@@ -749,7 +749,7 @@ def Buffer.unnamed.StringSlice_7.from_583 (outside : Outside) (through : Through
   let t25 : Bool ← v8.Maybe_bool.FromJust_90 outside m'2
   if (!t25) then
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t26
     return ()
   let t27 : UInt64 ← load UInt64 end_' -- :584
@@ -803,7 +803,7 @@ def Buffer.unnamed.StringSlice_7 (outside : Outside) (through : Through) (args :
   let t4 : Bool ← node.Buffer.HasInstance outside t3
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10549 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 10841 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t5
     return ()
   let buffer : Ptr ← alloc size_of_node_ArrayBufferViewContents_char_64 -- :569
@@ -837,7 +837,7 @@ def Buffer.unnamed.StringSlice_7 (outside : Outside) (through : Through) (args :
   let t13 : Bool ← v8.Maybe_bool.FromJust_90 outside m
   if (!t13) then
     let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t14
     return ()
   let m' : Ptr ← alloc size_of_v8_Maybe_bool -- :581
@@ -850,7 +850,7 @@ def Buffer.unnamed.StringSlice_7 (outside : Outside) (through : Through) (args :
   let t17 : Bool ← v8.Maybe_bool.FromJust_90 outside m'
   if (!t17) then
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10559 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10851 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t18
     return ()
   let t19 : UInt64 ← load UInt64 end_' -- :582

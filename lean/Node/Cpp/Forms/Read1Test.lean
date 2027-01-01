@@ -180,9 +180,9 @@ def sample.abs_zero : M Int32 := do
   return (cast Int32 (Double.lt (Double.ofWhole (0 : Int32)) (Double.div (Double.ofFraction (1 * 10 ^ 0) 1) a)))
 
 /-- `sample::Z::Z`, forms/read-1.cc:44 -/
-def sample.Z.Z_44 (this : Ptr) (k : Int32) : M Unit := do
-  let mut k' : Int32 := k
-  store (this +ₚ at_sample_Z_n) k'
+def sample.Z.Z_44 (this : Ptr) (k' : Int32) : M Unit := do
+  let mut k'2 : Int32 := k'
+  store (this +ₚ at_sample_Z_n) k'2
 
 /-- `sample::Z::~Z`, forms/read-1.cc:44 -/
 def sample.Z.end_Z (this : Ptr) : M Unit := do
@@ -197,29 +197,29 @@ def sample.Z.operator_bool (this : Ptr) : M Bool := do
   return (decide (t1 > (0 : Int32)))
 
 /-- `sample::condition_ends`, forms/read-1.cc:45 :45 -/
-def sample.condition_ends.loop_45 (k₀ : Int32) : M Int32 := do
-  let mut k : Int32 := k₀
+def sample.condition_ends.loop_45 (k'₀ : Int32) : M Int32 := do
+  let mut k' : Int32 := k'₀
   for _ in Rounds.mk do -- :45
     let z : Ptr ← alloc size_of_sample_Z
-    sample.Z.Z_44 z k
+    sample.Z.Z_44 z k'
     let t2 : Bool ← sample.Z.operator_bool z
     if !t2 then
       sample.Z.end_Z z
       break
-    let t3 : Int32 := k
+    let t3 : Int32 := k'
     let t4 : Int32 ← sub t3 (1 : Int32)
     let t5 : Int32 := t4
-    k := t5
+    k' := t5
     sample.Z.end_Z z
-  return k
+  return k'
 
 /-- `sample::condition_ends`, forms/read-1.cc:45 -/
 def sample.condition_ends : M Int32 := do
   let t1 : Int32 := (0 : Int32) -- :45
   store (Ptr.to 0 0) t1
-  let mut k : Int32 := (2 : Int32)
-  let loop_45 : Int32 ← sample.condition_ends.loop_45 k -- :45
-  k := loop_45
+  let mut k' : Int32 := (2 : Int32)
+  let loop_45 : Int32 ← sample.condition_ends.loop_45 k' -- :45
+  k' := loop_45
   let t6 : Int32 ← load Int32 (Ptr.to 0 0)
   return t6
 
@@ -271,11 +271,11 @@ def sample.right_first : M Int32 := do
   return t11
 
 /-- `sample::N::f`, forms/read-1.cc:36 -/
-def sample.N.f (this : Ptr) (k : Int32) : M Int32 := do
-  let mut k' : Int32 := k
+def sample.N.f (this : Ptr) (k' : Int32) : M Int32 := do
+  let mut k'2 : Int32 := k'
   let t1 : Int32 ← load Int32 (this +ₚ at_sample_N_v) -- :36
   let t2 : Int32 ← mul t1 (10 : Int32)
-  let t3 : Int32 ← add t2 k'
+  let t3 : Int32 ← add t2 k'2
   return t3
 
 /-- `sample::object_first`, forms/read-1.cc:37 -/
@@ -356,9 +356,9 @@ def sample.packed : M Int32 := do
 /-- `sample::hole`, forms/read-1.cc:18 -/
 def sample.hole (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
-  let mut k : UInt32 := (cast UInt32 n') -- :18
+  let mut k' : UInt32 := (cast UInt32 n') -- :18
   let h : Ptr ← alloc size_of_sample_Hole
-  storeBits 0 3 (h +ₚ at_sample_Hole_a) (k &&& (cast UInt32 (7 : Int32)))
+  storeBits 0 3 (h +ₚ at_sample_Hole_a) (k' &&& (cast UInt32 (7 : Int32)))
   storeBits 0 8 (h +ₚ at_sample_Hole_b) (cast UInt32 (9 : Int32))
   let t1 : UInt32 ← loadBits UInt32 0 3 (h +ₚ at_sample_Hole_a)
   let t2 : Int32 ← mul (cast Int32 t1) (100 : Int32)

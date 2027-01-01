@@ -2,8 +2,10 @@
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
@@ -29,13 +31,13 @@ def node.HandleWrap.OnClose_135 (outside : Outside) (through : Through) (handle'
   let mut handle'2 : Ptr := handle'
   let t1 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data) -- :136
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 9187 0)
+    let t2 : Bool ← load Bool (Ptr.to 9481 0)
     if !t2 then
-      store ((Ptr.to 9184 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9185 0)
-      store ((Ptr.to 9184 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9186 0)
-      store ((Ptr.to 9184 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9188 0)
-      store (Ptr.to 9187 0) true
-    node.Assert outside through (Ptr.to 9184 0)
+      store ((Ptr.to 9478 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9479 0)
+      store ((Ptr.to 9478 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9480 0)
+      store ((Ptr.to 9478 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9482 0)
+      store (Ptr.to 9481 0) true
+    node.Assert outside through (Ptr.to 9478 0)
     stop (.check "line 136")
   let wrap : Ptr ← alloc size_of_node_BaseObjectPtrImpl_HandleWrap_0 -- :137
   let t3 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data)
@@ -55,13 +57,13 @@ def node.HandleWrap.OnClose_135 (outside : Outside) (through : Through) (handle'
   let t9 : Ptr ← node.BaseObjectPtrImpl_HandleWrap_0.operatorMinusMore wrap -- :144
   let t10 : UInt32 ← load UInt32 (t9 +ₚ at_node_HandleWrap_state)
   if (!((cast Int32 t10) == (cast Int32 node.HandleWrap.kClosing))) then
-    let t11 : Bool ← load Bool (Ptr.to 9192 0)
+    let t11 : Bool ← load Bool (Ptr.to 9486 0)
     if !t11 then
-      store ((Ptr.to 9189 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9190 0)
-      store ((Ptr.to 9189 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9191 0)
-      store ((Ptr.to 9189 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9188 0)
-      store (Ptr.to 9192 0) true
-    node.Assert outside through (Ptr.to 9189 0)
+      store ((Ptr.to 9483 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9484 0)
+      store ((Ptr.to 9483 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9485 0)
+      store ((Ptr.to 9483 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9482 0)
+      store (Ptr.to 9486 0) true
+    node.Assert outside through (Ptr.to 9483 0)
     stop (.check "line 144")
   let t12 : Ptr ← node.BaseObjectPtrImpl_HandleWrap_0.operatorMinusMore wrap -- :146
   let t13 : UInt32 := node.HandleWrap.kClosed
@@ -107,13 +109,13 @@ def node.HandleWrap.IsNotIndicativeOfMemoryLeakAtExit (outside : Outside) (throu
   let t1 : Bool ← node.BaseObject.IsWeakOrDetached outside through this -- :103
   let mut t3 : Bool := t1
   if !t3 then
-    let t2 : Bool ← node.HandleWrap.HasRef_70 outside through this
+    let t2 : Bool ← node.HandleWrap.HasRef_70 through this
     t3 := (!t2)
   let t4 : Bool := t3
   let mut t7 : Bool := t4
   if !t7 then
     let t5 : Ptr ← node.HandleWrap.GetHandle this
-    let t6 : Int32 ← outside.uv.uv_is_active t5
+    let t6 : Int32 ← uv_is_active t5
     t7 := (!(isTrue t6))
   let t8 : Bool := t7
   return t8
@@ -134,7 +136,7 @@ def node.HandleWrap.HasRef_58 (outside : Outside) (through : Through) (args : Pt
   let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :61
   v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
   let t7 : Ptr ← load Ptr wrap
-  let t8 : Bool ← node.HandleWrap.HasRef_70 outside through t7
+  let t8 : Bool ← node.HandleWrap.HasRef_70 through t7
   outside.v8.v8_ReturnValue_Set_4 t6 t8
 
 /-- `node::HandleWrap::Unref`, src/handle_wrap.cc:49 -/
@@ -155,7 +157,7 @@ def node.HandleWrap.Unref (outside : Outside) (through : Through) (args : Ptr) :
   if t7 then
     let t8 : Ptr ← load Ptr wrap -- :54
     let t9 : Ptr ← node.HandleWrap.GetHandle t8
-    outside.uv.uv_unref t9
+    uv_unref t9
 
 /-- `node::HandleWrap::Ref`, src/handle_wrap.cc:40 -/
 def node.HandleWrap.Ref (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -175,6 +177,6 @@ def node.HandleWrap.Ref (outside : Outside) (through : Through) (args : Ptr) : M
   if t7 then
     let t8 : Ptr ← load Ptr wrap -- :45
     let t9 : Ptr ← node.HandleWrap.GetHandle t8
-    outside.uv.uv_ref t9
+    uv_ref t9
 
 end NodeProgram.Gen

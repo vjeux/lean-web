@@ -158,8 +158,4 @@ def std.vector_unique_ptr_allocator.end_vector_10 (through : Through) (this : Pt
 def std.vector_string_allocator.vector_144 (this : Ptr) (a0 : UInt64) : M Unit := do
   Std.Vector.ofCount (Tp := element_std_basic_string_char_char_traits_allocator_99) this a0
 
-/-- `std::vector::insert`, __vector/vector.h:1205 -/
-def std.vector_string_allocator.insert_1205 (result : Ptr) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Vector.insertMoved (Tp := element_std_basic_string_char_char_traits_allocator_126) result this a0 a1
-
 end NodeProgram.Gen

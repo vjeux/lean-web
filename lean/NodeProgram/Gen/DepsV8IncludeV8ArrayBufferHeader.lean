@@ -32,11 +32,11 @@ def v8.ArrayBuffer.kMaxByteLength_5 : M UInt64 := do
 
 /-- `v8::ArrayBuffer::Allocator::Allocator`, deps/v8/include/v8-array-buffer.h:153 -/
 def ArrayBuffer.Allocator.Allocator_153 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2432)
+  store this (Ptr.code 2470)
 
 /-- `v8::ArrayBuffer::Allocator::~Allocator`, deps/v8/include/v8-array-buffer.h:155 -/
 def ArrayBuffer.Allocator.end_Allocator (this : Ptr) : M Unit := do
-  store this (Ptr.code 2432)
+  store this (Ptr.code 2470)
 
 /-- `v8::ArrayBuffer::Allocator::GetPageAllocator`, deps/v8/include/v8-array-buffer.h:198 -/
 def ArrayBuffer.Allocator.GetPageAllocator (this : Ptr) : M Ptr := do

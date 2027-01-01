@@ -23,7 +23,7 @@ def unnamed.ExternString.ExternString_126 (outside : Outside) (through : Through
   let mut data'2 : Ptr := data'
   let mut length' : UInt64 := length
   String.ExternalStringResource.ExternalStringResource_374 this
-  store this (Ptr.code 2981)
+  store this (Ptr.code 3019)
   store (this +ₚ at_unnamed_ExternString_isolate) isolate'
   std.make_unique_149 (this +ₚ at_unnamed_ExternString_external_memory_accounter)
   store (this +ₚ at_unnamed_ExternString_data) data'2
@@ -97,7 +97,7 @@ def unnamed.ExternString.ExternString_126_2 (outside : Outside) (through : Throu
   let mut data'2 : Ptr := data'
   let mut length' : UInt64 := length
   String.ExternalOneByteStringResource.ExternalOneByteStringResource_427 this
-  store this (Ptr.code 2982)
+  store this (Ptr.code 3020)
   store (this +ₚ at_unnamed_ExternString_isolate_2) isolate'
   std.make_unique_149 (this +ₚ at_unnamed_ExternString_external_memory_accounter_2)
   store (this +ₚ at_unnamed_ExternString_data_2) data'2
@@ -138,12 +138,12 @@ def node.StringBytes.Write.loop_297 (buf' : Ptr) (nbytes' : UInt64) (input_view 
   return i
 
 /-- `node::StringBytes::Encode::::operator()`, src/string_bytes.cc:742 :743 -/
-def StringBytes.Encode.operatorCall.loop_743 (this : Ptr) (dst' : Ptr) (i₀ : UInt64) (k₀ : UInt64) : M (UInt64 × UInt64) := do
+def StringBytes.Encode.operatorCall.loop_743 (this : Ptr) (dst' : Ptr) (i₀ : UInt64) (k'₀ : UInt64) : M (UInt64 × UInt64) := do
   let mut i : UInt64 := i₀
-  let mut k : UInt64 := k₀
+  let mut k' : UInt64 := k'₀
   for _ in Rounds.mk do -- :743
     let t1 : UInt64 ← load UInt64 (this +ₚ 8)
-    if !(decide (k < t1)) then
+    if !(decide (k' < t1)) then
       break
     let t2 : Ptr ← load Ptr this -- :746
     let t3 : Ptr ← forward t2 (toInt (i + (cast UInt64 (1 : Int32)))) 1
@@ -154,23 +154,23 @@ def StringBytes.Encode.operatorCall.loop_743 (this : Ptr) (dst' : Ptr) (i₀ : U
     let t7 : Int8 ← load Int8 t6
     let mut lo : UInt8 := (cast UInt8 t7)
     let t8 : Int32 ← shiftLeft (cast Int32 (cast UInt16 hi)) (8 : Int32) -- :748
-    let t9 : Ptr ← forward dst' (toInt k) 2
+    let t9 : Ptr ← forward dst' (toInt k') 2
     let t10 : UInt16 := (cast UInt16 (t8 ||| (cast Int32 lo)))
     store t9 t10
     let t11 : UInt64 := (i + (cast UInt64 (2 : Int32)))
     i := t11
-    let t12 : UInt64 := (k + (cast UInt64 (1 : Int32)))
-    k := t12
-  return (i, k)
+    let t12 : UInt64 := (k' + (cast UInt64 (1 : Int32)))
+    k' := t12
+  return (i, k')
 
 /-- `node::StringBytes::Encode::::operator()`, src/string_bytes.cc:742 -/
 def StringBytes.Encode.operatorCall (this : Ptr) (dst : Ptr) : M Unit := do
   let mut dst' : Ptr := dst
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :743
-  let mut k : UInt64 := (cast UInt64 (0 : Int32))
-  let loop_743 : (UInt64 × UInt64) ← StringBytes.Encode.operatorCall.loop_743 this dst' i k -- :743
+  let mut k' : UInt64 := (cast UInt64 (0 : Int32))
+  let loop_743 : (UInt64 × UInt64) ← StringBytes.Encode.operatorCall.loop_743 this dst' i k' -- :743
   i := loop_743.1
-  k := loop_743.2
+  k' := loop_743.2
 
 /-- `node::(anonymous namespace)::ExternString::isolate`, src/string_bytes.cc:123 -/
 def unnamed.ExternString.isolate (this : Ptr) : M Ptr := do
@@ -189,7 +189,7 @@ def unnamed.ExternString.data (this : Ptr) : M Ptr := do
 
 /-- `node::(anonymous namespace)::ExternString::~ExternString`, src/string_bytes.cc:60 -/
 def unnamed.ExternString.end_ExternString (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2981)
+  store this (Ptr.code 3019)
   let t1 : Ptr ← load Ptr (this +ₚ at_unnamed_ExternString_data) -- :61
   Library.free t1
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_unnamed_ExternString_external_memory_accounter) -- :62
@@ -216,7 +216,7 @@ def unnamed.ExternString.data_2 (this : Ptr) : M Ptr := do
 
 /-- `node::(anonymous namespace)::ExternString::~ExternString`, src/string_bytes.cc:60 -/
 def unnamed.ExternString.end_ExternString_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2982)
+  store this (Ptr.code 3020)
   let t1 : Ptr ← load Ptr (this +ₚ at_unnamed_ExternString_data_2) -- :61
   Library.free t1
   let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_unnamed_ExternString_external_memory_accounter_2) -- :62

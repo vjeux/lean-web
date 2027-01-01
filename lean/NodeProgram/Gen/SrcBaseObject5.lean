@@ -26,7 +26,7 @@ def node.BaseObjectList.MemoryInfo.loop_178 (outside : Outside) (through : Throu
       let t5 : Bool ← outside.v8.v8_PersistentBase_IsWeak t4
       let mut t6 : Ptr := (default : Ptr)
       if t5 then
-        let t7 : Ptr ← load Ptr (Ptr.to 1444 0)
+        let t7 : Ptr ← load Ptr (Ptr.to 1748 0)
         t6 := t7
       else
         t6 := Ptr.null

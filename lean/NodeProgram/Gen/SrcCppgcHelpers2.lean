@@ -23,7 +23,7 @@ def node.CppgcWrapperList.MemoryInfo.loop_16 (outside : Outside) (through : Thro
     let t3 : Ptr ← internal.BasicPersistent.Get (node' +ₚ at_node_CppgcWrapperListNode_persistent) -- :17
     let mut ptr : Ptr := t3
     if (ptr != Ptr.null) then -- :18
-      let t4 : Ptr ← load Ptr (Ptr.to 1444 0) -- :22
+      let t4 : Ptr ← load Ptr (Ptr.to 1748 0) -- :22
       node.MemoryTracker.Track_298 outside through tracker' ptr t4
     let t5 : Ptr ← ListHead.Iterator.operatorPlusPlus_2 begin1
   return ()

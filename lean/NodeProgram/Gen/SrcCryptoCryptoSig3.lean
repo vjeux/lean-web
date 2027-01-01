@@ -49,7 +49,7 @@ def crypto.SignTraits.AdditionalConfig.part_669 (outside : Outside) (through : T
   let t30 : Bool ← ncrypto.Digest.operator_bool (params' +ₚ at_crypto_SignConfiguration_digest) -- :671
   if (!t30) then
     let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :672
-    std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 4242 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 4540 0)
     node.THROW_ERR_CRYPTO_INVALID_DIGEST_2 outside through env t31 digest
     v8.Nothing_3 result -- :673
     node.Utf8Value.end_Utf8Value digest
@@ -67,7 +67,7 @@ def crypto.SignTraits.AdditionalConfig.part_697 (outside : Outside) (through : T
   let t62 : UInt64 ← crypto.ArrayBufferOrViewContents_char.size context_string -- :698
   if (decide (t62 > (cast UInt64 (255 : Int32)))) then
     let t63 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :699
-    std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 5791 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 6089 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t63
     v8.Nothing_3 result -- :700
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
@@ -89,22 +89,22 @@ def crypto.SignTraits.AdditionalConfig.part_697 (outside : Outside) (through : T
 def crypto.SignConfiguration.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_SignConfiguration_key) Ptr.null -- :630
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_data) (Ptr.to 1389 0) -- :631
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_signature) (Ptr.to 4417 0) -- :632
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_context_string) (Ptr.to 5792 0) -- :633
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_data) (Ptr.to 1693 0) -- :631
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_signature) (Ptr.to 4715 0) -- :632
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SignConfiguration_context_string) (Ptr.to 6090 0) -- :633
 
 /-- `node::crypto::SignBase::Init`, src/crypto/crypto_sig.cc:317 -/
 def crypto.SignBase.Init (outside : Outside) (through : Through) (this : Ptr) (digest : Ptr) : M Int32 := do
   let mut digest' : Ptr := digest
   let t1 : Bool ← ncrypto.EVPMDCtxPointer.operatorIsIs (this +ₚ at_crypto_SignBase_mdctx) Ptr.null -- :318
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 5808 0)
+    let t2 : Bool ← load Bool (Ptr.to 6106 0)
     if !t2 then
-      store ((Ptr.to 5805 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5806 0)
-      store ((Ptr.to 5805 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5807 0)
-      store ((Ptr.to 5805 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5809 0)
-      store (Ptr.to 5808 0) true
-    node.Assert outside through (Ptr.to 5805 0)
+      store ((Ptr.to 6103 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6104 0)
+      store ((Ptr.to 6103 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6105 0)
+      store ((Ptr.to 6103 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6107 0)
+      store (Ptr.to 6106 0) true
+    node.Assert outside through (Ptr.to 6103 0)
     stop (.check "line 318")
   let md : Ptr ← alloc size_of_ncrypto_Digest -- :319
   let t3 : Ptr ← node.BaseObject.env this

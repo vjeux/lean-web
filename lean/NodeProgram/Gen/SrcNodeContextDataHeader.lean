@@ -22,7 +22,7 @@ def node.ContextEmbedderTag.IsNodeContext (outside : Outside) (context : Ptr) : 
     return false -- :149
   let t4 : Ptr ← v8.Local_Context.operatorMinusMore context -- :151
   let t5 : Ptr ← outside.v8.v8_Context_GetAlignedPointerFromEmbedderData t4 (cast Int32 node.kContextTag) node.kPerContextData
-  let t6 : Ptr ← load Ptr (Ptr.to 422 0)
+  let t6 : Ptr ← load Ptr (Ptr.to 726 0)
   if (t5 != t6) then
     return false -- :155
   return true -- :157
@@ -30,7 +30,7 @@ def node.ContextEmbedderTag.IsNodeContext (outside : Outside) (context : Ptr) : 
 /-- `node::ContextEmbedderTag::TagNodeContext`, src/node_context_data.h:134 -/
 def node.ContextEmbedderTag.TagNodeContext (outside : Outside) (context : Ptr) : M Unit := do
   let t1 : Ptr ← v8.Local_Context.operatorMinusMore context -- :137
-  let t2 : Ptr ← load Ptr (Ptr.to 422 0)
+  let t2 : Ptr ← load Ptr (Ptr.to 726 0)
   outside.v8.v8_Context_SetAlignedPointerInEmbedderData t1 (cast Int32 node.kContextTag) t2 node.kPerContextData
 
 end NodeProgram.Gen

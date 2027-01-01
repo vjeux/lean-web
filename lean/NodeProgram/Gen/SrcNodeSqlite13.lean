@@ -5,10 +5,10 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.SrcNodeSqliteHeader2
-import NodeProgram.Gen.SrcNodeSqlite4
-import NodeProgram.Gen.SrcNodeSqlite5
 import NodeProgram.Gen.SrcNodeSqliteHeader3
+import NodeProgram.Gen.SrcNodeSqlite7
 import NodeProgram.Gen.SrcNodeSqlite8
 
 /-! Node's C++, function by function (spec 021 FR25). -/

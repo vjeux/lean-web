@@ -9,12 +9,9 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryAlgorithmMinHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.LibraryAlgorithmMaxHeader
-import NodeProgram.Gen.SrcNodeErrorsHeader
-import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.DepsHistogramSrcHdrHistogram
 import NodeProgram.Gen.LibraryAlgorithmClampHeader
-import NodeProgram.Gen.SrcEnvInlHeader2
-import NodeProgram.Gen.SrcBaseObjectInlHeader4
+import NodeProgram.Gen.SrcHistogram
 import NodeProgram.Gen.SrcHistogramHeader
 import NodeProgram.Gen.SrcHistogram2
 import NodeProgram.Gen.SrcHistogram3
@@ -24,7 +21,6 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader7
 import NodeProgram.Gen.SrcHistogram6
 import NodeProgram.Gen.LibraryAlgorithmCountIfHeader
 import NodeProgram.Gen.LibraryAlgorithmLowerBoundHeader
-import NodeProgram.Gen.SrcHistogram7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -93,59 +89,8 @@ def node.IntervalHistogram.Create (outside : Outside) (through : Through) (resul
   node.MakeBaseObject_3 outside through result at_env obj at_type at_interval at_on_interval histogram -- :2647
   return ()
 
-/-- `node::SlidingWindowHistogram::Snapshot`, src/histogram.cc:2547 -/
-def node.SlidingWindowHistogram.Snapshot (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2548
-  let mut env : Ptr := t1
-  let histogram : Ptr ← alloc 8 -- :2549
-  let t2 : Ptr ← alloc size_of_v8_Local_Value -- :2550
-  let t3 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t3 args
-  v8.Local_Value.Local_380_2 t2 t3
-  let t4 : Ptr ← node.BaseObject.FromJSObject_100 outside t2
-  let t5 : Ptr := t4
-  store histogram t5
-  let t6 : Ptr ← load Ptr histogram
-  if (t6 == Ptr.null) then
-    return ()
-  let snapshot : Ptr ← alloc size_of_std_shared_ptr_Histogram -- :2552
-  let t7 : Ptr ← load Ptr histogram
-  node.SlidingWindowHistogram.CreateSnapshot outside through snapshot t7
-  let t8 : Bool ← std.shared_ptr_Data.operator_bool snapshot -- :2553
-  if (!t8) then
-    node.THROW_ERR_MEMORY_ALLOCATION_FAILED outside through env
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through snapshot
-    return ()
-  let result' : Ptr ← alloc size_of_node_BaseObjectPtrImpl_HistogramBase_0 -- :2555
-  let t9 : Ptr ← alloc size_of_std_shared_ptr_Histogram
-  std.shared_ptr_Data.shared_ptr_484 t9 snapshot
-  node.HistogramBase.Create_2225 outside through result' env t9
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t9
-  let t10 : Bool ← node.BaseObjectPtrImpl_HistogramBase_0.operator_bool result' -- :2557
-  if t10 then
-    let t11 : Ptr ← alloc size_of_v8_ReturnValue_Value
-    v8.FunctionCallbackInfo_Value.GetReturnValue t11 args
-    let t12 : Ptr ← alloc size_of_v8_Local_Object
-    let t13 : Ptr ← node.BaseObjectPtrImpl_HistogramBase_0.operatorMinusMore result'
-    node.BaseObject.object_51 outside t12 t13
-    outside.v8.v8_ReturnValue_Set_3 t11 t12
-  node.BaseObjectPtrImpl_HistogramBase_0.end_BaseObjectPtrImpl outside through result'
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through snapshot
-
-/-- `node::HistogramBase::HistogramTransferData::Deserialize`, src/histogram.cc:2328 -/
-def HistogramBase.HistogramTransferData.Deserialize (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) (context : Ptr) (self : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← alloc size_of_node_BaseObjectPtrImpl_HistogramBase_0 -- :2332
-  let t2 : Ptr ← alloc size_of_std_shared_ptr_Histogram
-  std.shared_ptr_Data.shared_ptr_484 t2 (this +ₚ at_HistogramBase_HistogramTransferData_histogram)
-  node.HistogramBase.Create_2225 outside through t1 env' t2
-  node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_209 outside through result t1
-  node.BaseObjectPtrImpl_HistogramBase_0.end_BaseObjectPtrImpl outside through t1
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t2
-  return ()
-
 /-- `node::Histogram::BuildRecordedSnapshot`, src/histogram.cc:199 -/
-def node.Histogram.BuildRecordedSnapshot (outside : Outside) (result : Ptr) (histogram : Ptr) : M Unit := do
+def node.Histogram.BuildRecordedSnapshot (through : Through) (result : Ptr) (histogram : Ptr) : M Unit := do
   let mut histogram' : Ptr := histogram
   Histogram.RecordedSnapshot.RecordedSnapshot_47 result -- :201
   let t1 : Int64 ← load Int64 (histogram' +ₚ at_hdr_histogram_total_count) -- :202
@@ -163,8 +108,8 @@ def node.Histogram.BuildRecordedSnapshot (outside : Outside) (result : Ptr) (his
   let mut occupied : UInt64 := (cast UInt64 t9)
   std.vector_RecordedBucket_allocator.reserve (result +ₚ at_Histogram_RecordedSnapshot_buckets) occupied -- :209
   let iter : Ptr ← alloc size_of_hdr_iter -- :210
-  outside.histogram.hdr_iter_recorded_init iter histogram' -- :211
-  node.Histogram.BuildRecordedSnapshot.loop_212 outside result histogram' iter -- :212
+  hdr_iter_recorded_init iter histogram' -- :211
+  node.Histogram.BuildRecordedSnapshot.loop_212 through result histogram' iter -- :212
   return () -- :221
 
 /-- `node::(anonymous namespace)::QrdeQuantile`, src/histogram.cc:770 :783 -/
@@ -329,7 +274,7 @@ def unnamed.QrdeJob.DoThreadPoolWork (outside : Outside) (through : Through) (th
     let t3 : Ptr ← alloc size_of_std_shared_ptr_RecordedSnapshot -- :985
     let t4 : Ptr ← alloc size_of_node_Histogram_RecordedSnapshot
     let t5 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get ((this +ₚ at_unnamed_QrdeJob_snapshot_source) +ₚ at_Histogram_RecordedSnapshotSource_histogram)
-    node.Histogram.BuildRecordedSnapshot outside t4 t5
+    node.Histogram.BuildRecordedSnapshot through t4 t5
     std.make_shared_13 t3 t4
     let t6 : Ptr ← std.shared_ptr_Data.operatorIs_572 through (this +ₚ at_unnamed_QrdeJob_snapshot) t3
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through t3

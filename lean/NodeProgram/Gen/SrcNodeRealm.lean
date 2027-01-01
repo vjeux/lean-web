@@ -26,12 +26,12 @@ def Realm.VerifyNoStrongBaseObjects.operatorCall (outside : Outside) (through : 
   let t4 : Ptr ← through.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv obj'
   let t5 : Ptr ← alloc 8
   store t5 t4
-  let t6 : Int32 ← outside.c.fprintf t3 (Ptr.to 17190 0) t5
+  let t6 : Int32 ← outside.c.fprintf t3 (Ptr.to 17421 0) t5
   let t7 : Ptr ← outside.c.place_of_stderr -- :288
   let t8 : Ptr ← load Ptr t7
   let t9 : Int32 ← outside.c.fflush t8
   let t10 : Ptr ← node.GetAbortHandler -- :289
-  through.byPointer_Ptr_Ptr_Unit t10 (Ptr.to 17191 0) Ptr.null
+  through.byPointer_Ptr_Ptr_Unit t10 (Ptr.to 17422 0) Ptr.null
   stop (.check "line 289")
 
 /-- `node::Realm::PrintInfoForSnapshot::::operator()`, src/node_realm.cc:240 -/
@@ -39,14 +39,14 @@ def Realm.PrintInfoForSnapshot.operatorCall (outside : Outside) (through : Throu
   let mut obj' : Ptr := obj
   let t1 : Ptr ← load Ptr this
   let t2 : Ptr ← outside.cpp.place_of_cerr -- :241
-  let t3 : Ptr ← std.operatorLessLess_2 t2 (Ptr.to 17192 0)
+  let t3 : Ptr ← std.operatorLessLess_2 t2 (Ptr.to 17423 0)
   let t4 : UInt64 ← load UInt64 t1
   let t5 : UInt64 := (t4 + (1 : UInt64))
   store t1 t5
   let t6 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_146 t3 t4
-  let t7 : Ptr ← std.operatorLessLess_2 t6 (Ptr.to 6325 0)
+  let t7 : Ptr ← std.operatorLessLess_2 t6 (Ptr.to 6623 0)
   let t8 : Ptr ← std.basic_ostream_char_char_traits.operatorLessLess_152 t7 obj'
-  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 638 0)
+  let t9 : Ptr ← std.operatorLessLess_2 t8 (Ptr.to 942 0)
   let t10 : Ptr ← through.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv obj'
   let t11 : Ptr ← std.operatorLessLess_2 t9 t10
   let t12 : Ptr ← std.operatorLessLess_2 t11 (Ptr.to 280 0)
@@ -57,25 +57,25 @@ def node.Realm.DoneBootstrapping.part_215 (outside : Outside) (through : Through
   let t3 : Ptr ← node.Environment.req_wrap_queue t2
   let t4 : Bool ← node.ListHead.IsEmpty_4 t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 17206 0)
+    let t5 : Bool ← load Bool (Ptr.to 17437 0)
     if !t5 then
-      store ((Ptr.to 17203 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17204 0)
-      store ((Ptr.to 17203 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17205 0)
-      store ((Ptr.to 17203 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17207 0)
-      store (Ptr.to 17206 0) true
-    node.Assert outside through (Ptr.to 17203 0)
+      store ((Ptr.to 17434 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17435 0)
+      store ((Ptr.to 17434 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17436 0)
+      store ((Ptr.to 17434 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17438 0)
+      store (Ptr.to 17437 0) true
+    node.Assert outside through (Ptr.to 17434 0)
     stop (.check "line 215")
   let t6 : Ptr ← load Ptr (this +ₚ at_node_Realm_env) -- :216
   let t7 : Ptr ← node.Environment.handle_wrap_queue t6
   let t8 : Bool ← node.ListHead.IsEmpty_5 t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 17211 0)
+    let t9 : Bool ← load Bool (Ptr.to 17442 0)
     if !t9 then
-      store ((Ptr.to 17208 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17209 0)
-      store ((Ptr.to 17208 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17210 0)
-      store ((Ptr.to 17208 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17207 0)
-      store (Ptr.to 17211 0) true
-    node.Assert outside through (Ptr.to 17208 0)
+      store ((Ptr.to 17439 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17440 0)
+      store ((Ptr.to 17439 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17441 0)
+      store ((Ptr.to 17439 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17438 0)
+      store (Ptr.to 17442 0) true
+    node.Assert outside through (Ptr.to 17439 0)
     stop (.check "line 216")
   return ()
 

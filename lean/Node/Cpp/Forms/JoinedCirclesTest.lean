@@ -164,9 +164,9 @@ def cells_0 : List (Option (Array Byte)) := [
 def variables : Store := (List.flatten [cells_0]).toArray
 
 /-- `sample::helper::::operator()`, joined/circles/two.cc:9 -/
-def sample.helper.operatorCall_2 (this : Ptr) (k : Int32) : M Int32 := do
-  let mut k' : Int32 := k
-  let t1 : Int32 ← mul k' (2 : Int32) -- :9
+def sample.helper.operatorCall_2 (this : Ptr) (k' : Int32) : M Int32 := do
+  let mut k'2 : Int32 := k'
+  let t1 : Int32 ← mul k'2 (2 : Int32) -- :9
   return t1
 
 /-- `sample::through_table`, joined/circles/two.cc:8 -/
@@ -336,9 +336,9 @@ def sample.local_ (through : Through) (n : Int32) : M Int32 := do
   return t2
 
 /-- `sample::helper::::operator()`, joined/circles/one.cc:13 -/
-def sample.helper.operatorCall (this : Ptr) (k : Int32) : M Int32 := do
-  let mut k' : Int32 := k
-  let t1 : Int32 ← add k' (1 : Int32) -- :13
+def sample.helper.operatorCall (this : Ptr) (k' : Int32) : M Int32 := do
+  let mut k'2 : Int32 := k'
+  let t1 : Int32 ← add k'2 (1 : Int32) -- :13
   return t1
 
 /-- `tables`, joined/circles/one.cc:30 -/

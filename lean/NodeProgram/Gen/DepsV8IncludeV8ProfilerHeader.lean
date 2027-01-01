@@ -12,11 +12,11 @@ open Node.Cpp
 
 /-- `v8::EmbedderGraph::Node::Node`, deps/v8/include/v8-profiler.h:886 -/
 def EmbedderGraph.Node.Node_886 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2441)
+  store this (Ptr.code 2479)
 
 /-- `v8::EmbedderGraph::Node::~Node`, deps/v8/include/v8-profiler.h:887 -/
 def EmbedderGraph.Node.end_Node (this : Ptr) : M Unit := do
-  store this (Ptr.code 2441)
+  store this (Ptr.code 2479)
 
 /-- `v8::EmbedderGraph::Node::GetAddress`, deps/v8/include/v8-profiler.h:925 -/
 def EmbedderGraph.Node.GetAddress (this : Ptr) : M Ptr := do
@@ -69,19 +69,19 @@ def HeapProfiler.HeapSnapshotOptions.HeapSnapshotOptions_1129 (this : Ptr) : M U
 
 /-- `v8::OutputStream::OutputStream`, deps/v8/include/v8-profiler.h:201 -/
 def v8.OutputStream.OutputStream_201 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2694)
+  store this (Ptr.code 2732)
 
 /-- `v8::OutputStream::~OutputStream`, deps/v8/include/v8-profiler.h:204 -/
 def v8.OutputStream.end_OutputStream (this : Ptr) : M Unit := do
-  store this (Ptr.code 2694)
+  store this (Ptr.code 2732)
 
 /-- `v8::EmbedderGraph::EmbedderGraph`, deps/v8/include/v8-profiler.h:869 -/
 def v8.EmbedderGraph.EmbedderGraph_869 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2693)
+  store this (Ptr.code 2731)
 
 /-- `v8::EmbedderGraph::~EmbedderGraph`, deps/v8/include/v8-profiler.h:981 -/
 def v8.EmbedderGraph.end_EmbedderGraph (this : Ptr) : M Unit := do
-  store this (Ptr.code 2693)
+  store this (Ptr.code 2731)
 
 /-- `v8::EmbedderGraph::AddNativeSize`, deps/v8/include/v8-profiler.h:979 -/
 def v8.EmbedderGraph.AddNativeSize (this : Ptr) (size' : UInt64) : M Unit := do
@@ -99,11 +99,11 @@ def v8.OutputStream.GetChunkSize (this : Ptr) : M Int32 := do
 
 /-- `v8::QueryObjectPredicate::QueryObjectPredicate`, deps/v8/include/v8-profiler.h:984 -/
 def v8.QueryObjectPredicate.QueryObjectPredicate_984 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2703)
+  store this (Ptr.code 2741)
 
 /-- `v8::QueryObjectPredicate::~QueryObjectPredicate`, deps/v8/include/v8-profiler.h:986 -/
 def v8.QueryObjectPredicate.end_QueryObjectPredicate (this : Ptr) : M Unit := do
-  store this (Ptr.code 2703)
+  store this (Ptr.code 2741)
 
 /-- `v8::CpuProfilingOptions::kNoSampleLimit`, deps/v8/include/v8-profiler.h:380 -/
 def v8.CpuProfilingOptions.kNoSampleLimit : M UInt32 := do

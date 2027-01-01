@@ -64,13 +64,13 @@ open Node.Cpp
 def crypto.CipherBase.IsAuthenticatedMode (outside : Outside) (through : Through) (this : Ptr) : M Bool := do
   let t1 : Bool ← ncrypto.CipherCtxPointer.operator_bool (this +ₚ at_crypto_CipherBase_ctx) -- :566
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 3124 0)
+    let t2 : Bool ← load Bool (Ptr.to 3424 0)
     if !t2 then
-      store ((Ptr.to 3121 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3122 0)
-      store ((Ptr.to 3121 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3123 0)
-      store ((Ptr.to 3121 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3125 0)
-      store (Ptr.to 3124 0) true
-    node.Assert outside through (Ptr.to 3121 0)
+      store ((Ptr.to 3421 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3422 0)
+      store ((Ptr.to 3421 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3423 0)
+      store ((Ptr.to 3421 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3425 0)
+      store (Ptr.to 3424 0) true
+    node.Assert outside through (Ptr.to 3421 0)
     stop (.check "line 566")
   let t3 : Ptr ← alloc size_of_ncrypto_Cipher -- :567
   ncrypto.Cipher.FromCtx outside through t3 (this +ₚ at_crypto_CipherBase_ctx)
@@ -98,13 +98,13 @@ def crypto.CipherBase.Final_818.part_849 (outside : Outside) (through : Through)
   let t47 : Ptr ← std.unique_ptr.operatorMinusMore out'
   let t48 : UInt64 ← outside.v8.v8_BackingStore_ByteLength t47
   if (!(decide ((cast UInt64 t46) ≤ t48))) then
-    let t49 : Bool ← load Bool (Ptr.to 3081 0)
+    let t49 : Bool ← load Bool (Ptr.to 3381 0)
     if !t49 then
-      store ((Ptr.to 3078 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3079 0)
-      store ((Ptr.to 3078 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3080 0)
-      store ((Ptr.to 3078 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3082 0)
-      store (Ptr.to 3081 0) true
-    node.Assert outside through (Ptr.to 3078 0)
+      store ((Ptr.to 3378 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3379 0)
+      store ((Ptr.to 3378 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3380 0)
+      store ((Ptr.to 3378 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3382 0)
+      store (Ptr.to 3381 0) true
+    node.Assert outside through (Ptr.to 3378 0)
     stop (.check "line 854")
   let t50 : Int32 ← load Int32 out_len -- :855
   if (t50 == (0 : Int32)) then
@@ -130,13 +130,13 @@ def crypto.CipherBase.Final_818.part_849 (outside : Outside) (through : Through)
     let t75 : UInt32 ← load UInt32 (this +ₚ at_crypto_CipherBase_auth_tag_len) -- :867
     let t76 : UInt32 ← crypto.CipherBase.kNoAuthTagLength
     if (!(t75 != t76)) then
-      let t77 : Bool ← load Bool (Ptr.to 3086 0)
+      let t77 : Bool ← load Bool (Ptr.to 3386 0)
       if !t77 then
-        store ((Ptr.to 3083 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3084 0)
-        store ((Ptr.to 3083 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3085 0)
-        store ((Ptr.to 3083 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3082 0)
-        store (Ptr.to 3086 0) true
-      node.Assert outside through (Ptr.to 3083 0)
+        store ((Ptr.to 3383 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3384 0)
+        store ((Ptr.to 3383 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3385 0)
+        store ((Ptr.to 3383 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3382 0)
+        store (Ptr.to 3386 0) true
+      node.Assert outside through (Ptr.to 3383 0)
       stop (.check "line 867")
     let t78 : UInt32 ← load UInt32 (this +ₚ at_crypto_CipherBase_auth_tag_len) -- :868
     let t79 : Bool ← ncrypto.CipherCtxPointer.getAeadTag outside (this +ₚ at_crypto_CipherBase_ctx) (cast UInt64 t78) (this +ₚ at_crypto_CipherBase_auth_tag)
@@ -256,7 +256,7 @@ def crypto.CipherBase.Final_881 (outside : Outside) (through : Through) (args : 
   let t12 : Bool ← crypto.CipherBase.Final_818 outside through t11 out
   let mut r : Bool := t12
   if (!r) then -- :897
-    let mut msg : Ptr := (if is_auth_mode then (Ptr.to 3076 0) else (Ptr.to 3077 0)) -- :898
+    let mut msg : Ptr := (if is_auth_mode then (Ptr.to 3376 0) else (Ptr.to 3377 0)) -- :898
     let t14 : UInt64 ← ncrypto.MarkPopErrorOnReturn.peekError outside mark_pop_error_on_return -- :902
     node.crypto.ThrowCryptoError outside through env t14 msg
     std.unique_ptr.end_unique_ptr_94 outside out
@@ -405,13 +405,13 @@ def crypto.CipherBase.Update_691.from_720 (outside : Outside) (through : Through
   let t49 : Ptr ← std.unique_ptr.operatorMinusMore out'
   let t50 : UInt64 ← outside.v8.v8_BackingStore_ByteLength t49
   if (!(decide ((cast UInt64 t48) ≤ t50))) then
-    let t51 : Bool ← load Bool (Ptr.to 3097 0)
+    let t51 : Bool ← load Bool (Ptr.to 3397 0)
     if !t51 then
-      store ((Ptr.to 3094 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3095 0)
-      store ((Ptr.to 3094 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3096 0)
-      store ((Ptr.to 3094 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3093 0)
-      store (Ptr.to 3097 0) true
-    node.Assert outside through (Ptr.to 3094 0)
+      store ((Ptr.to 3394 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3395 0)
+      store ((Ptr.to 3394 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3396 0)
+      store ((Ptr.to 3394 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3393 0)
+      store (Ptr.to 3397 0) true
+    node.Assert outside through (Ptr.to 3394 0)
     stop (.check "line 754")
   let from_755 : UInt32 ← crypto.CipherBase.Update_691.from_755 outside this out' mark_pop_error_on_return buf_len r pending_auth_failed -- :755
   return from_755
@@ -465,13 +465,13 @@ def crypto.CipherBase.Update_691 (outside : Outside) (through : Through) (this :
   let t19 : Int32 ← ncrypto.CipherCtxPointer.getBlockSize outside (this +ₚ at_crypto_CipherBase_ctx) -- :715
   let mut block_size : Int32 := t19
   if (!(decide (block_size > (0 : Int32)))) then -- :716
-    let t20 : Bool ← load Bool (Ptr.to 3092 0)
+    let t20 : Bool ← load Bool (Ptr.to 3392 0)
     if !t20 then
-      store ((Ptr.to 3089 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3090 0)
-      store ((Ptr.to 3089 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3091 0)
-      store ((Ptr.to 3089 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3093 0)
-      store (Ptr.to 3092 0) true
-    node.Assert outside through (Ptr.to 3089 0)
+      store ((Ptr.to 3389 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3390 0)
+      store ((Ptr.to 3389 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3391 0)
+      store ((Ptr.to 3389 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3393 0)
+      store (Ptr.to 3392 0) true
+    node.Assert outside through (Ptr.to 3389 0)
     stop (.check "line 716")
   if (decide ((len' + (cast UInt64 block_size)) > (cast UInt64 (2147483647 : Int32)))) then -- :717
     let t21 : UInt32 := crypto.CipherBase.kErrorState
@@ -495,7 +495,7 @@ def CipherBase.Update.operatorCall (outside : Outside) (through : Through) (this
   let mut env : Ptr := t1
   if (decide (size'2 > (cast UInt64 (2147483647 : Int32)))) then -- :784
     let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :785
-    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3087 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3387 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t2
     std.unique_ptr.end_unique_ptr_94 outside out
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
@@ -505,7 +505,7 @@ def CipherBase.Update.operatorCall (outside : Outside) (through : Through) (this
   if ((cast Int32 r) != (cast Int32 crypto.CipherBase.kSuccess)) then -- :789
     if ((cast Int32 r) == (cast Int32 crypto.CipherBase.kErrorState)) then -- :790
       let t4 : UInt64 ← ncrypto.MarkPopErrorOnReturn.peekError outside mark_pop_error_on_return -- :791
-      node.crypto.ThrowCryptoError outside through env t4 (Ptr.to 3088 0)
+      node.crypto.ThrowCryptoError outside through env t4 (Ptr.to 3388 0)
     std.unique_ptr.end_unique_ptr_94 outside out -- :795
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return ()
@@ -543,7 +543,7 @@ def crypto.CipherBase.SetAAD_631.part_646 (outside : Outside) (through : Through
   if (decide (plaintext_len' < (0 : Int32))) then -- :646
     let t17 : Ptr ← node.BaseObject.env this -- :647
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 3106 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 3406 0)
     node.THROW_ERR_MISSING_ARGS outside through t17 t18
     let t19 : Bool := false -- :649
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
@@ -636,26 +636,26 @@ def crypto.CipherBase.SetAAD_675 (outside : Outside) (through : Through) (args :
   let mut env : Ptr := t6
   let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :680
   if (!(t7 == (2 : Int32))) then
-    let t8 : Bool ← load Bool (Ptr.to 3100 0)
+    let t8 : Bool ← load Bool (Ptr.to 3400 0)
     if !t8 then
-      store ((Ptr.to 3098 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3099 0)
-      store ((Ptr.to 3098 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1553 0)
-      store ((Ptr.to 3098 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3101 0)
-      store (Ptr.to 3100 0) true
-    node.Assert outside through (Ptr.to 3098 0)
+      store ((Ptr.to 3398 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3399 0)
+      store ((Ptr.to 3398 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1857 0)
+      store ((Ptr.to 3398 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3401 0)
+      store (Ptr.to 3400 0) true
+    node.Assert outside through (Ptr.to 3398 0)
     stop (.check "line 680")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :681
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (1 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsInt32 t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 3104 0)
+    let t12 : Bool ← load Bool (Ptr.to 3404 0)
     if !t12 then
-      store ((Ptr.to 3102 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3103 0)
-      store ((Ptr.to 3102 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1815 0)
-      store ((Ptr.to 3102 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3101 0)
-      store (Ptr.to 3104 0) true
-    node.Assert outside through (Ptr.to 3102 0)
+      store ((Ptr.to 3402 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3403 0)
+      store ((Ptr.to 3402 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 3402 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3401 0)
+      store (Ptr.to 3404 0) true
+    node.Assert outside through (Ptr.to 3402 0)
     stop (.check "line 681")
   let t13 : Ptr ← alloc size_of_v8_Local_Int32 -- :682
   let t14 : Ptr ← alloc size_of_v8_Local_Value
@@ -671,7 +671,7 @@ def crypto.CipherBase.SetAAD_675 (outside : Outside) (through : Through) (args :
   let t18 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 buf -- :685
   if (!t18) then
     let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :686
-    std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 3105 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 3405 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t19
     return ()
   let t20 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :688
@@ -715,13 +715,13 @@ def crypto.CipherBase.GetAuthTag (outside : Outside) (through : Through) (args :
   let t18 : UInt32 ← load UInt32 (t17 +ₚ at_crypto_CipherBase_auth_tag_len)
   let t19 : UInt32 ← crypto.CipherBase.kNoAuthTagLength
   if (!(t18 != t19)) then
-    let t20 : Bool ← load Bool (Ptr.to 3119 0)
+    let t20 : Bool ← load Bool (Ptr.to 3419 0)
     if !t20 then
-      store ((Ptr.to 3117 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3118 0)
-      store ((Ptr.to 3117 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3109 0)
-      store ((Ptr.to 3117 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3120 0)
-      store (Ptr.to 3119 0) true
-    node.Assert outside through (Ptr.to 3117 0)
+      store ((Ptr.to 3417 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3418 0)
+      store ((Ptr.to 3417 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3409 0)
+      store ((Ptr.to 3417 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3420 0)
+      store (Ptr.to 3419 0) true
+    node.Assert outside through (Ptr.to 3417 0)
     stop (.check "line 581")
   let ret : Ptr ← alloc size_of_v8_Local_Value -- :582
   v8.Local_Value.Local_371 ret
@@ -749,19 +749,19 @@ def crypto.CipherBase.InitAuthenticated.part_500 (outside : Outside) (through : 
   if t16 then
     let t17 : Ptr ← node.BaseObject.env this -- :501
     let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 3139 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 3439 0)
     node.THROW_ERR_CRYPTO_UNSUPPORTED_OPERATION outside through t17 t18
     let t19 : Bool := false -- :503
     ncrypto.MarkPopErrorOnReturn.end_MarkPopErrorOnReturn outside mark_pop_error_on_return
     return some t19
   if (!((decide (iv_len' ≥ (7 : Int32))) && (decide (iv_len' ≤ (13 : Int32))))) then -- :507
-    let t20 : Bool ← load Bool (Ptr.to 3143 0)
+    let t20 : Bool ← load Bool (Ptr.to 3443 0)
     if !t20 then
-      store ((Ptr.to 3140 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3141 0)
-      store ((Ptr.to 3140 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3142 0)
-      store ((Ptr.to 3140 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3138 0)
-      store (Ptr.to 3143 0) true
-    node.Assert outside through (Ptr.to 3140 0)
+      store ((Ptr.to 3440 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3441 0)
+      store ((Ptr.to 3440 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3442 0)
+      store ((Ptr.to 3440 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3438 0)
+      store (Ptr.to 3443 0) true
+    node.Assert outside through (Ptr.to 3440 0)
     stop (.check "line 507")
   let t21 : Int32 := (2147483647 : Int32) -- :508
   store (this +ₚ at_crypto_CipherBase_max_message_size) t21
@@ -792,13 +792,13 @@ def crypto.CipherBase.New.part_341 (outside : Outside) (through : Through) (args
     t42 := (t40 == t41)
   let t43 : Bool := t42
   if (!t43) then
-    let t44 : Bool ← load Bool (Ptr.to 3175 0)
+    let t44 : Bool ← load Bool (Ptr.to 3475 0)
     if !t44 then
-      store ((Ptr.to 3172 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3173 0)
-      store ((Ptr.to 3172 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3174 0)
-      store ((Ptr.to 3172 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3166 0)
-      store (Ptr.to 3175 0) true
-    node.Assert outside through (Ptr.to 3172 0)
+      store ((Ptr.to 3472 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3473 0)
+      store ((Ptr.to 3472 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3474 0)
+      store ((Ptr.to 3472 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3466 0)
+      store (Ptr.to 3475 0) true
+    node.Assert outside through (Ptr.to 3472 0)
     stop (.check "line 342")
   let t45 : UInt32 ← crypto.CipherBase.kNoAuthTagLength -- :343
   let t46 : UInt32 := t45
@@ -812,7 +812,7 @@ def crypto.CipherBase.CipherBase_223 (outside : Outside) (through : Through) (th
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2503)
+  store this (Ptr.code 2541)
   ncrypto.CipherCtxPointer.CipherCtxPointer_5976 through (this +ₚ at_crypto_CipherBase_ctx) Ptr.null
   store (this +ₚ at_crypto_CipherBase_kind) kind'
   store (this +ₚ at_crypto_CipherBase_auth_tag_state) crypto.CipherBase.kAuthTagUnknown
@@ -834,7 +834,7 @@ def crypto.CipherBase.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr
   else
     t2 := (cast UInt64 (0 : Int32))
   let t4 : UInt64 := t2
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3200 0) t4 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 3500 0) t4 Ptr.null
 
 /-- `node::crypto::CipherBase::GetCiphers::::operator()`, src/crypto/crypto_cipher.cc:197 -/
 def CipherBase.GetCiphers.operatorCall (this : Ptr) (name : Ptr) : M Unit := do
@@ -938,7 +938,7 @@ def crypto.CipherBase.GetSSLCiphers (outside : Outside) (through : Through) (arg
   if (!t3) then
     let t4 : Ptr ← load Ptr env -- :176
     let t5 : UInt64 ← ncrypto.ClearErrorOnReturn.peekError outside clear_error_on_return
-    node.crypto.ThrowCryptoError outside through t4 t5 (Ptr.to 3201 0)
+    node.crypto.ThrowCryptoError outside through t4 t5 (Ptr.to 3501 0)
     ncrypto.SSLCtxPointer.end_SSLCtxPointer through ctx
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
     return ()
@@ -948,7 +948,7 @@ def crypto.CipherBase.GetSSLCiphers (outside : Outside) (through : Through) (arg
   if (!t6) then
     let t7 : Ptr ← load Ptr env -- :182
     let t8 : UInt64 ← ncrypto.ClearErrorOnReturn.peekError outside clear_error_on_return
-    node.crypto.ThrowCryptoError outside through t7 t8 (Ptr.to 3202 0)
+    node.crypto.ThrowCryptoError outside through t7 t8 (Ptr.to 3502 0)
     ncrypto.SSLPointer.end_SSLPointer through ssl
     ncrypto.SSLCtxPointer.end_SSLCtxPointer through ctx
     ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
@@ -1085,7 +1085,7 @@ def crypto.unnamed.GetCipherInfo.part_99 (outside : Outside) (through : Through)
   if (!t50) then
     let t51 : Ptr ← load Ptr env -- :101
     let t52 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 3155 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t52 (Ptr.to 3455 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through t51 t52
     ncrypto.CipherCtxPointer.end_CipherCtxPointer through ctx
     ncrypto.Cipher.end_Cipher through cipher
@@ -1268,7 +1268,7 @@ def crypto.unnamed.GetCipherInfo (outside : Outside) (through : Through) (args :
     let t5 : Ptr ← load Ptr env
     let t6 : Ptr ← node.Environment.isolate t5
     let t7 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_7 t7 (Ptr.to 3203 0)
+    v8.MemorySpan_string_view.MemorySpan_117_7 t7 (Ptr.to 3503 0)
     outside.v8.v8_DictionaryTemplate_New t4 t6 t7
     let t8 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t4
     let t9 : Ptr ← load Ptr env -- :62
@@ -1319,13 +1319,13 @@ def crypto.unnamed.GetCipherInfo (outside : Outside) (through : Through) (args :
     t35 := t34
   let t36 : Bool := t35
   if (!t36) then
-    let t37 : Bool ← load Bool (Ptr.to 3207 0)
+    let t37 : Bool ← load Bool (Ptr.to 3507 0)
     if !t37 then
-      store ((Ptr.to 3204 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3205 0)
-      store ((Ptr.to 3204 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3206 0)
-      store ((Ptr.to 3204 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3208 0)
-      store (Ptr.to 3207 0) true
-    node.Assert outside through (Ptr.to 3204 0)
+      store ((Ptr.to 3504 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3505 0)
+      store ((Ptr.to 3504 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3506 0)
+      store ((Ptr.to 3504 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3508 0)
+      store (Ptr.to 3507 0) true
+    node.Assert outside through (Ptr.to 3504 0)
     stop (.check "line 73")
   let from_75 : Unit ← crypto.unnamed.GetCipherInfo.from_75 outside through args env tmpl values -- :75
   return from_75

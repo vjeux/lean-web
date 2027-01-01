@@ -97,7 +97,7 @@ def crypto.PBKDF2Traits.AdditionalConfig.from_95 (outside : Outside) (through : 
   let t48 : Int32 ← load Int32 (params' +ₚ at_crypto_PBKDF2Config_iterations) -- :95
   if (decide (t48 < (0 : Int32))) then
     let t49 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :96
-    std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 5364 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 5662 0)
     let t50 : Ptr ← alloc 4
     store t50 (2147483647 : Int32)
     node.THROW_ERR_OUT_OF_RANGE_3 outside through env t49 t50
@@ -114,7 +114,7 @@ def crypto.PBKDF2Traits.AdditionalConfig.from_95 (outside : Outside) (through : 
   let t56 : Int32 ← load Int32 (params' +ₚ at_crypto_PBKDF2Config_length) -- :101
   if (decide (t56 < (0 : Int32))) then
     let t57 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :102
-    std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 5365 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 5663 0)
     let t58 : Ptr ← alloc 4
     store t58 (2147483647 : Int32)
     node.THROW_ERR_OUT_OF_RANGE_3 outside through env t57 t58
@@ -133,7 +133,7 @@ def crypto.PBKDF2Traits.AdditionalConfig.from_95 (outside : Outside) (through : 
   let t64 : Bool ← ncrypto.Digest.operator_bool (params' +ₚ at_crypto_PBKDF2Config_digest) -- :108
   if (!t64) then
     let t65 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :109
-    std.basic_string_view_char_char_traits.basic_string_view_351 t65 (Ptr.to 4242 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t65 (Ptr.to 4540 0)
     node.THROW_ERR_CRYPTO_INVALID_DIGEST_2 outside through env t65 name
     v8.Nothing_3 result -- :110
     node.Utf8Value.end_Utf8Value name
@@ -147,7 +147,7 @@ def crypto.PBKDF2Traits.AdditionalConfig.from_83 (outside : Outside) (through : 
   let t26 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 salt -- :83
   if (!t26) then
     let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :84
-    std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 2860 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 3160 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t27
     v8.Nothing_3 result -- :85
     return ()
@@ -164,39 +164,39 @@ def crypto.PBKDF2Traits.AdditionalConfig.from_83 (outside : Outside) (through : 
   let t32 : Ptr ← v8.Local_Value.operatorMinusMore t31
   let t33 : Bool ← outside.v8.v8_Value_IsInt32 t32
   if (!t33) then
-    let t34 : Bool ← load Bool (Ptr.to 5355 0)
+    let t34 : Bool ← load Bool (Ptr.to 5653 0)
     if !t34 then
-      store ((Ptr.to 5352 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5353 0)
-      store ((Ptr.to 5352 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5354 0)
-      store ((Ptr.to 5352 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5351 0)
-      store (Ptr.to 5355 0) true
-    node.Assert outside through (Ptr.to 5352 0)
+      store ((Ptr.to 5650 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5651 0)
+      store ((Ptr.to 5650 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5652 0)
+      store ((Ptr.to 5650 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5649 0)
+      store (Ptr.to 5653 0) true
+    node.Assert outside through (Ptr.to 5650 0)
     stop (.check "line 90")
   let t35 : Ptr ← alloc size_of_v8_Local_Value -- :91
   outside.v8.v8_FunctionCallbackInfo_operatorAt t35 args (cast Int32 (offset' + (cast UInt32 (3 : Int32))))
   let t36 : Ptr ← v8.Local_Value.operatorMinusMore t35
   let t37 : Bool ← outside.v8.v8_Value_IsInt32 t36
   if (!t37) then
-    let t38 : Bool ← load Bool (Ptr.to 5359 0)
+    let t38 : Bool ← load Bool (Ptr.to 5657 0)
     if !t38 then
-      store ((Ptr.to 5356 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5357 0)
-      store ((Ptr.to 5356 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5358 0)
-      store ((Ptr.to 5356 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5351 0)
-      store (Ptr.to 5359 0) true
-    node.Assert outside through (Ptr.to 5356 0)
+      store ((Ptr.to 5654 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5655 0)
+      store ((Ptr.to 5654 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5656 0)
+      store ((Ptr.to 5654 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5649 0)
+      store (Ptr.to 5657 0) true
+    node.Assert outside through (Ptr.to 5654 0)
     stop (.check "line 91")
   let t39 : Ptr ← alloc size_of_v8_Local_Value -- :92
   outside.v8.v8_FunctionCallbackInfo_operatorAt t39 args (cast Int32 (offset' + (cast UInt32 (4 : Int32))))
   let t40 : Ptr ← v8.Local_Value.operatorMinusMore t39
   let t41 : Bool ← outside.v8.v8_Value_IsString t40
   if (!t41) then
-    let t42 : Bool ← load Bool (Ptr.to 5363 0)
+    let t42 : Bool ← load Bool (Ptr.to 5661 0)
     if !t42 then
-      store ((Ptr.to 5360 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5361 0)
-      store ((Ptr.to 5360 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5362 0)
-      store ((Ptr.to 5360 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5351 0)
-      store (Ptr.to 5363 0) true
-    node.Assert outside through (Ptr.to 5360 0)
+      store ((Ptr.to 5658 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5659 0)
+      store ((Ptr.to 5658 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5660 0)
+      store ((Ptr.to 5658 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5649 0)
+      store (Ptr.to 5661 0) true
+    node.Assert outside through (Ptr.to 5658 0)
     stop (.check "line 92")
   let t43 : Ptr ← alloc size_of_v8_Local_Int32 -- :94
   let t44 : Ptr ← alloc size_of_v8_Local_Value
@@ -227,13 +227,13 @@ def crypto.PBKDF2Traits.AdditionalConfig (outside : Outside) (through : Through)
     t6 := t5
   let t7 : Bool := t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 5350 0)
+    let t8 : Bool ← load Bool (Ptr.to 5648 0)
     if !t8 then
-      store ((Ptr.to 5348 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5349 0)
-      store ((Ptr.to 5348 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2856 0)
-      store ((Ptr.to 5348 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5351 0)
-      store (Ptr.to 5350 0) true
-    node.Assert outside through (Ptr.to 5348 0)
+      store ((Ptr.to 5646 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5647 0)
+      store ((Ptr.to 5646 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3156 0)
+      store ((Ptr.to 5646 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5649 0)
+      store (Ptr.to 5648 0) true
+    node.Assert outside through (Ptr.to 5646 0)
     stop (.check "line 66")
   let salt : Ptr ← alloc size_of_node_crypto_ArrayBufferOrViewContents_char -- :68
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -267,7 +267,7 @@ def crypto.PBKDF2Traits.AdditionalConfig (outside : Outside) (through : Through)
     let t21 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 pass -- :76
     if (!t21) then
       let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :77
-      std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 2859 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 3159 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t22
       v8.Nothing_3 result -- :78
       return ()
@@ -304,7 +304,7 @@ def crypto.PBKDF2Config.MemoryInfo (outside : Outside) (through : Through) (this
 /-- `node::crypto::PBKDF2Config::PBKDF2Config`, src/crypto/crypto_pbkdf2.cc:24 -/
 def crypto.PBKDF2Config.PBKDF2Config_24 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2577)
+  store this (Ptr.code 2615)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_PBKDF2Config_key) (other +ₚ at_crypto_PBKDF2Config_key)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_PBKDF2Config_pass) (other +ₚ at_crypto_PBKDF2Config_pass)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_PBKDF2Config_salt) (other +ₚ at_crypto_PBKDF2Config_salt)

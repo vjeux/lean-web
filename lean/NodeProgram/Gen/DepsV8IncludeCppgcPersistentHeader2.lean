@@ -18,7 +18,7 @@ def internal.BasicPersistent.IsValid (this : Ptr) : M Bool := do
   let mut t4 : Bool := (t1 != Ptr.null)
   if t4 then
     let t2 : Ptr ← internal.PersistentBase.GetValue this
-    let t3 : Ptr ← internal.SentinelPointer.operator_const_void_Star (Ptr.to 11494 0)
+    let t3 : Ptr ← internal.SentinelPointer.operator_const_void_Star (Ptr.to 11728 0)
     t4 := (t2 != t3)
   let t5 : Bool := t4
   return t5

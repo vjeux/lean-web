@@ -6,6 +6,7 @@ import NodeProgram.Gen.LibraryIteratorAccessHeader2
 import NodeProgram.Gen.DepsV8IncludeV8PrimitiveHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcStringBytes
+import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcDebugUtils
@@ -27,8 +28,8 @@ import NodeProgram.Gen.SrcNodeRealm
 import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.SrcBaseObjectInlHeader2
 import NodeProgram.Gen.SrcNodeOptionsHeader2
+import NodeProgram.Gen.LibraryMemoryUniquePtrHeader3
 import NodeProgram.Gen.SrcCppgcHelpersHeader
-import NodeProgram.Gen.SrcDataqueueQueue
 import NodeProgram.Gen.LibraryUtilityPairHeader2
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
@@ -45,6 +46,7 @@ import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.SrcCaresWrapHeader
 import NodeProgram.Gen.SrcNodeMessagingHeader
 import NodeProgram.Gen.SrcNodeDotenvHeader
+import NodeProgram.Gen.SrcNodePlatform2
 import NodeProgram.Gen.LibraryRangesElementsViewHeader
 import NodeProgram.Gen.SrcNodeHttpCommonHeader
 import NodeProgram.Gen.DepsAdaAdaHeader2
@@ -144,12 +146,12 @@ def element_node_Dotenv_env_file_data : Std.Element :=
 
 /-- `dotenv_file`, made here -/
 def begin_dotenv_file : M Unit := do
-  zero size_of_node_Dotenv (Ptr.to 10016 0)
-  node.Dotenv.Dotenv_21 (Ptr.to 10016 0)
+  zero size_of_node_Dotenv (Ptr.to 10309 0)
+  node.Dotenv.Dotenv_21 (Ptr.to 10309 0)
 
 /-- `keys`, made here -/
 def begin_keys : M Unit := do
-  elements.fn_0.fn_393 (Ptr.to 11111 0) (Ptr.to 11149 0)
+  elements.fn_0.fn_393 (Ptr.to 11403 0) (Ptr.to 11441 0)
 
 /-- `node::BaseObjectPtrImpl`, as an element -/
 def element_node_BaseObjectPtrImpl_FileHandleReadWrap_0 (outside : Outside) (through : Through) : Std.Element :=
@@ -177,7 +179,16 @@ def element_node_BaseObjectPtrImpl_BaseObject_0_2 (outside : Outside) (through :
 
 /-- `values`, made here -/
 def begin_values : M Unit := do
-  elements.fn_1.fn_393 (Ptr.to 16599 0) (Ptr.to 16655 0)
+  elements.fn_1.fn_393 (Ptr.to 16830 0) (Ptr.to 16886 0)
+
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_295 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
+  let t1 : Ptr ← load Ptr args
+  let t2 : Ptr ← alloc size_of_std_unique_ptr_129
+  std.unique_ptr.unique_ptr_221_25 through t2 args'
+  let t3 : Double ← load Double args'2
+  DelayedTaskScheduler.ScheduleTask.ScheduleTask_197 through p t1 t2 t3
+  std.unique_ptr.end_unique_ptr_138 through t2
 
 /-- `std::pair`, as an element -/
 def element_std_pair_41 : Std.Element :=
@@ -190,25 +201,25 @@ def element_std_pair_SocketAddress_bool : Std.Element :=
 /-- `kStatusMapping`, made here -/
 def begin_kStatusMapping : M Unit := do
   let t1 : Ptr ← alloc (9 * size_of_node_sqlite_StatusInfo)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (t1 +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18190 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (t1 +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18419 0)
   store (t1 +ₚ at_sqlite_StatusInfo_sqlite_status_id) (1 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 24) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18191 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 24) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18420 0)
   store ((t1 +ₚ 24) +ₚ at_sqlite_StatusInfo_sqlite_status_id) (2 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 48) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18192 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 48) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18421 0)
   store ((t1 +ₚ 48) +ₚ at_sqlite_StatusInfo_sqlite_status_id) (3 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 72) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18193 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 72) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18422 0)
   store ((t1 +ₚ 72) +ₚ at_sqlite_StatusInfo_sqlite_status_id) (4 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 96) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18194 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 96) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18423 0)
   store ((t1 +ₚ 96) +ₚ at_sqlite_StatusInfo_sqlite_status_id) (5 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 120) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 2742 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 120) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 3042 0)
   store ((t1 +ₚ 120) +ₚ at_sqlite_StatusInfo_sqlite_status_id) (6 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 144) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18195 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 144) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18424 0)
   store ((t1 +ₚ 144) +ₚ at_sqlite_StatusInfo_sqlite_status_id) (7 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 168) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18196 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 168) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18425 0)
   store ((t1 +ₚ 168) +ₚ at_sqlite_StatusInfo_sqlite_status_id) (8 : Int32)
-  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 192) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18197 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 ((t1 +ₚ 192) +ₚ at_sqlite_StatusInfo_js_name) (Ptr.to 18426 0)
   store ((t1 +ₚ 192) +ₚ at_sqlite_StatusInfo_sqlite_status_id) (99 : Int32)
-  std.to_array (Ptr.to 17871 0) t1
+  std.to_array (Ptr.to 18101 0) t1
 
 /-- `ada::url_pattern_init`, made here -/
 def element_ada_url_pattern_init.fresh (p : Ptr) : M Unit := do
@@ -242,10 +253,6 @@ def Std.made_326 (p : Ptr) (args : Ptr) : M Unit := do
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_44 (p : Ptr) (v : Ptr) : M Unit := do
   discard (ada.url_pattern_init.operatorIs_4724 p v)
-
-/-- `std::pair`, as an element -/
-def element_std_pair_BuiltinSourceType_vector_119 : Std.Element :=
-  Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun _ => Std.noSuch "`pair` without a value") (fun p q => std.pair_BuiltinSourceType_vector.pair_79 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair p)
 
 /-- `std::pair`, as an element -/
 def element_std_pair_BuiltinSourceType_vector_120 : Std.Element :=
@@ -318,21 +325,9 @@ def element_std_pair_BuiltinSourceType_vector_128 : Std.Element :=
 def element_std_pair_BuiltinSourceType_vector_129 : Std.Element :=
   Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun _ => Std.noSuch "`pair` without a value") (fun p q => std.pair_BuiltinSourceType_vector.pair_79 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair p)
 
-/-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_132 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
-
-/-- `std::vector`, as an element -/
-def element_std_vector_string_allocator_130 : Std.Element :=
-  Std.Element.mk size_of_std_vector_string_allocator false (fun p => std.vector_string_allocator.vector_133 p) (fun p q => std.vector_string_allocator.vector_261 p q) (fun p q => std.vector_string_allocator.vector_289 p q) (fun p q => discard (std.vector_string_allocator.operatorIs_270 p q)) (fun p q => discard (std.vector_string_allocator.operatorIs_298 p q)) (fun p => std.vector_string_allocator.end_vector p)
-
 /-- `std::pair`, as an element -/
 def element_std_pair_BuiltinSourceType_vector_130 : Std.Element :=
   Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun _ => Std.noSuch "`pair` without a value") (fun p q => std.pair_BuiltinSourceType_vector.pair_79 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair p)
-
-/-- `std::basic_string`, as an element -/
-def element_std_basic_string_char_char_traits_allocator_133 : Std.Element :=
-  Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
 
 /-- `std::vector`, as an element -/
 def element_std_vector_string_allocator_131 : Std.Element :=
@@ -502,6 +497,10 @@ def element_std_vector_string_allocator_142 : Std.Element :=
 def element_std_pair_BuiltinSourceType_vector_142 : Std.Element :=
   Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun _ => Std.noSuch "`pair` without a value") (fun p q => std.pair_BuiltinSourceType_vector.pair_79 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair p)
 
+/-- `the end of a shared v8::BackingStore`, made here -/
+def Std.ended_85 (outside : Outside) (p : Ptr) : M Unit := do
+  (fun f a0 => do std.default_delete_BackingStore.operatorCall outside f a0) Ptr.null p
+
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_146 : Std.Element :=
   Std.Element.mk size_of_std_basic_string_char_char_traits_allocator false (fun p => std.basic_string_char_char_traits_allocator.basic_string_1006 p) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1022 p q) (fun p q => std.basic_string_char_char_traits_allocator.basic_string_1042 p q) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_2682 p q)) (fun p q => discard (std.basic_string_char_char_traits_allocator.operatorIs_1250 p q)) (fun p => std.basic_string_char_char_traits_allocator.end_basic_string p)
@@ -533,7 +532,7 @@ def element_std_pair_BuiltinSourceType_vector_144 : Std.Element :=
 
 /-- `seq`, made here -/
 def begin_seq : M Unit := do
-  std.atomic_int.atomic_241 (Ptr.to 21977 0) (0 : Int32)
+  std.atomic_int.atomic_241 (Ptr.to 22204 0) (0 : Int32)
 
 /-- `std::basic_string`, as an element -/
 def element_std_basic_string_char_char_traits_allocator_148 : Std.Element :=
@@ -550,320 +549,370 @@ def element_std_pair_BuiltinSourceType_vector_145 : Std.Element :=
 /-- `a virtual call of `v8::EmbedderGraph::Node::IsRootNode``, made here -/
 def called.virtual_ZN2v813EmbedderGraph4Node10IsRootNodeEv (through : Through) (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2438 then
+  if t0 == Ptr.code 2476 then
     return (← node.MemoryRetainerNode.IsRootNode through object)
-  if t0 == Ptr.code 2441 || t0 == Ptr.code 2692 then
+  if t0 == Ptr.code 2479 || t0 == Ptr.code 2730 then
     return (← EmbedderGraph.Node.IsRootNode object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::EmbedderGraph::Node::NamePrefix``, made here -/
 def called.virtual_ZN2v813EmbedderGraph4Node10NamePrefixEv (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2438 then
+  if t0 == Ptr.code 2476 then
     return (← node.MemoryRetainerNode.NamePrefix object)
-  if t0 == Ptr.code 2441 || t0 == Ptr.code 2692 then
+  if t0 == Ptr.code 2479 || t0 == Ptr.code 2730 then
     return (← EmbedderGraph.Node.NamePrefix object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::EmbedderGraph::Node::WrapperNode``, made here -/
 def called.virtual_ZN2v813EmbedderGraph4Node11WrapperNodeEv (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2438 || t0 == Ptr.code 2441 || t0 == Ptr.code 2692 then
+  if t0 == Ptr.code 2476 || t0 == Ptr.code 2479 || t0 == Ptr.code 2730 then
     return (← EmbedderGraph.Node.WrapperNode object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::TracingController::AddTraceEvent``, made here -/
 def called.virtual_ZN2v817TracingController13AddTraceEventEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEj (outside : Outside) (object : Ptr) (a0 : Int8) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : UInt64) (a5 : UInt64) (a6 : Int32) (a7 : Ptr) (a8 : Ptr) (a9 : Ptr) (a10 : Ptr) (a11 : UInt32) : M UInt64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2853 then
+  if t0 == Ptr.code 2891 then
     return (← v8.TracingController.AddTraceEvent object a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11)
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← outside.v8.v8_platform_tracing_TracingController_AddTraceEvent object a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::TracingController::GetCategoryGroupEnabled``, made here -/
 def called.virtual_ZN2v817TracingController23GetCategoryGroupEnabledEPKc (outside : Outside) (object : Ptr) (a0 : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2853 then
+  if t0 == Ptr.code 2891 then
     return (← v8.TracingController.GetCategoryGroupEnabled object a0)
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← outside.v8.v8_platform_tracing_TracingController_GetCategoryGroupEnabled object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::TracingController::RemoveTraceStateObserver``, made here -/
 def called.virtual_ZN2v817TracingController24RemoveTraceStateObserverEPNS0_18TraceStateObserverE (outside : Outside) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2853 then
+  if t0 == Ptr.code 2891 then
     return (← v8.TracingController.RemoveTraceStateObserver object a0)
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← outside.v8.v8_platform_tracing_TracingController_RemoveTraceStateObserver object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::TracingController::UpdateTraceEventDuration``, made here -/
 def called.virtual_ZN2v817TracingController24UpdateTraceEventDurationEPKhPKcm (outside : Outside) (object : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : UInt64) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2853 then
+  if t0 == Ptr.code 2891 then
     return (← v8.TracingController.UpdateTraceEventDuration object a0 a1 a2)
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← outside.v8.v8_platform_tracing_TracingController_UpdateTraceEventDuration object a0 a1 a2)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::TracingController::AddTraceEventWithTimestamp``, made here -/
 def called.virtual_ZN2v817TracingController26AddTraceEventWithTimestampEcPKhPKcS4_mmiPS4_S2_PKmPNSt3__110unique_ptrINS_24ConvertableToTraceFormatENS8_14default_deleteISA_EEEEjl (outside : Outside) (object : Ptr) (a0 : Int8) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : UInt64) (a5 : UInt64) (a6 : Int32) (a7 : Ptr) (a8 : Ptr) (a9 : Ptr) (a10 : Ptr) (a11 : UInt32) (a12 : Int64) : M UInt64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2853 then
+  if t0 == Ptr.code 2891 then
     return (← v8.TracingController.AddTraceEventWithTimestamp object a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12)
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← outside.v8.v8_platform_tracing_TracingController_AddTraceEventWithTimestamp object a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `v8::Task::~Task``, made here -/
+def called.virtual_ZN2v84TaskD1Ev (through : Through) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2885 then
+    return (← DelayedTaskScheduler.ScheduleTask.end_ScheduleTask through object)
+  if t0 == Ptr.code 2886 then
+    return (← DelayedTaskScheduler.StopTask.end_StopTask object)
+  if t0 == Ptr.code 2893 then
+    return (← v8.Task.end_Task object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::String::ExternalStringResourceBase::~ExternalStringResourceBase``, made here -/
 def called.virtual_ZN2v86String26ExternalStringResourceBaseD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2794 then
+  if t0 == Ptr.code 2832 then
     return (← NgRcBufPointer.External.end_External outside through object)
-  if t0 == Ptr.code 2805 then
+  if t0 == Ptr.code 2843 then
     return (← String.ExternalOneByteStringResource.end_ExternalOneByteStringResource object)
-  if t0 == Ptr.code 2806 then
+  if t0 == Ptr.code 2844 then
     return (← String.ExternalStringResourceBase.end_ExternalStringResourceBase object)
-  if t0 == Ptr.code 2981 then
+  if t0 == Ptr.code 3019 then
     return (← unnamed.ExternString.end_ExternString outside through object)
-  if t0 == Ptr.code 2982 then
+  if t0 == Ptr.code 3020 then
     return (← unnamed.ExternString.end_ExternString_2 outside through object)
-  if t0 == Ptr.code 2983 then
+  if t0 == Ptr.code 3021 then
     return (← String.ExternalStringResource.end_ExternalStringResource object)
   undefined "a virtual function of an object that has none"
 
-/-- `a virtual call of `v8::JSVisitor::Visit``, made here -/
-def called.virtual_ZN2v89JSVisitor5VisitERKNS_19TracedReferenceBaseE (object : Ptr) (a0 : Ptr) : M Unit := do
+/-- `a virtual call of `v8::Platform::GetPageAllocator``, made here -/
+def called.virtual_ZN2v88Platform16GetPageAllocatorEv (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2882 then
+    return (← node.NodePlatform.GetPageAllocator object)
+  if t0 == Ptr.code 2887 || t0 == Ptr.code 2889 then
+    return (← v8.Platform.GetPageAllocator object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `v8::Platform::CurrentClockTimeMillis``, made here -/
+def called.virtual_ZN2v88Platform22CurrentClockTimeMillisEv (outside : Outside) (object : Ptr) : M Double := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2882 then
+    return (← node.NodePlatform.CurrentClockTimeMillis outside object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::CppgcMixin::Clean``, made here -/
 def called.virtual_ZN4node10CppgcMixin5CleanEPNS_5RealmE (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2717 || t0 == Ptr.code 2720 then
+  if t0 == Ptr.code 2755 || t0 == Ptr.code 2758 then
     return (← node.CppgcMixin.Clean ((object -ₚ 8) +ₚ 8) a0)
-  if t0 == Ptr.code 2722 then
+  if t0 == Ptr.code 2760 then
     return (← node.CppgcMixin.Clean object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::cares_wrap::NodeAresTask::~NodeAresTask``, made here -/
 def called.virtual_ZN4node10cares_wrap12NodeAresTaskD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2462 then
+  if t0 == Ptr.code 2500 then
     return (← cares_wrap.NodeAresTask.end_NodeAresTask object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::UDPListener::OnAfterBind``, made here -/
 def called.virtual_ZN4node11UDPListener11OnAfterBindEv (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2998 then
+  if t0 == Ptr.code 3036 then
     return (← node.UDPListener.OnAfterBind ((object -ₚ 120) +ₚ 120))
-  if t0 == Ptr.code 3000 then
+  if t0 == Ptr.code 3038 then
     return (← node.UDPListener.OnAfterBind object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::(anonymous namespace)::ExternString::~ExternString``, made here -/
 def called.virtual_ZN4node12_GLOBAL__N_112ExternStringIN2v86String22ExternalStringResourceEtED1Ev_srcSlashstring_bytes_cc (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2981 then
+  if t0 == Ptr.code 3019 then
     return (← unnamed.ExternString.end_ExternString outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::(anonymous namespace)::ExternString::~ExternString``, made here -/
 def called.virtual_ZN4node12_GLOBAL__N_112ExternStringIN2v86String29ExternalOneByteStringResourceEcED1Ev_srcSlashstring_bytes_cc (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2982 then
+  if t0 == Ptr.code 3020 then
     return (← unnamed.ExternString.end_ExternString_2 outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NgRcBufPointer::External::~External``, made here -/
 def called.virtual_ZN4node14NgRcBufPointerINS_5http226Http2RcBufferPointerTraitsEE8ExternalD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2794 then
+  if t0 == Ptr.code 2832 then
     return (← NgRcBufPointer.External.end_External outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NgRcBufPointer::~NgRcBufPointer``, made here -/
 def called.virtual_ZN4node14NgRcBufPointerINS_5http226Http2RcBufferPointerTraitsEED1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2795 then
+  if t0 == Ptr.code 2833 then
     return (← node.NgRcBufPointer.end_NgRcBufPointer outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::options_parser::OptionsParser::BaseOptionField::SetBool``, made here -/
 def called.virtual_ZN4node14options_parser13OptionsParserINS_12DebugOptionsEE15BaseOptionField7SetBoolEPS2_b (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Bool) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2833 then
+  if t0 == Ptr.code 2871 then
     return (← OptionsParser.BitFieldOptionField.SetBool_4 through object a0 a1)
-  if t0 == Ptr.code 2836 || t0 == Ptr.code 2837 || t0 == Ptr.code 2842 then
+  if t0 == Ptr.code 2874 || t0 == Ptr.code 2875 || t0 == Ptr.code 2880 then
     return (← OptionsParser.BaseOptionField.SetBool_4 through object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::JSONOutputStream::~JSONOutputStream``, made here -/
 def called.virtual_ZN4node16JSONOutputStreamD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2894 then
+  if t0 == Ptr.code 2932 then
     return (← node.JSONOutputStream.end_JSONOutputStream object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PerIsolateOptions::~PerIsolateOptions``, made here -/
 def called.virtual_ZN4node17PerIsolateOptionsD1Ev (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2679 then
+  if t0 == Ptr.code 2717 then
     return (← node.PerIsolateOptions.end_PerIsolateOptions through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::EnvironmentOptions::~EnvironmentOptions``, made here -/
 def called.virtual_ZN4node18EnvironmentOptionsD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2672 then
+  if t0 == Ptr.code 2710 then
     return (← node.EnvironmentOptions.end_EnvironmentOptions object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::ArrayBufferAllocator::GetImpl``, made here -/
 def called.virtual_ZN4node20ArrayBufferAllocator7GetImplEv (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2428 || t0 == Ptr.code 2429 then
+  if t0 == Ptr.code 2466 || t0 == Ptr.code 2467 then
     return (← node.NodeArrayBufferAllocator.GetImpl object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::MultiIsolatePlatform::AddIsolateFinishedCallback``, made here -/
+def called.virtual_ZN4node20MultiIsolatePlatform26AddIsolateFinishedCallbackEPN2v87IsolateEPFvPvES4_ (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2882 then
+    return (← node.NodePlatform.AddIsolateFinishedCallback outside through object a0 a1 a2)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::SocketAddressBlockList::SocketAddressMaskRule::~SocketAddressMaskRule``, made here -/
 def called.virtual_ZN4node22SocketAddressBlockList21SocketAddressMaskRuleD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2868 then
+  if t0 == Ptr.code 2906 then
     return (← SocketAddressBlockList.SocketAddressMaskRule.end_SocketAddressMaskRule object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::SocketAddressBlockList::SocketAddressRangeRule::~SocketAddressRangeRule``, made here -/
 def called.virtual_ZN4node22SocketAddressBlockList22SocketAddressRangeRuleD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2869 then
+  if t0 == Ptr.code 2907 then
     return (← SocketAddressBlockList.SocketAddressRangeRule.end_SocketAddressRangeRule object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::SocketAddressBlockList::Rule::~Rule``, made here -/
 def called.virtual_ZN4node22SocketAddressBlockList4RuleD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2868 then
+  if t0 == Ptr.code 2906 then
     return (← SocketAddressBlockList.SocketAddressMaskRule.end_SocketAddressMaskRule object)
-  if t0 == Ptr.code 2869 then
+  if t0 == Ptr.code 2907 then
     return (← SocketAddressBlockList.SocketAddressRangeRule.end_SocketAddressRangeRule object)
-  if t0 == Ptr.code 2873 then
+  if t0 == Ptr.code 2911 then
     return (← SocketAddressBlockList.Rule.end_Rule object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::IsolatePlatformDelegate::IdleTasksEnabled``, made here -/
 def called.virtual_ZN4node23IsolatePlatformDelegate16IdleTasksEnabledEv (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2845 then
+  if t0 == Ptr.code 2883 then
     return (← node.PerIsolatePlatformData.IdleTasksEnabled object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::IsolatePlatformDelegate::GetForegroundTaskRunner``, made here -/
+def called.virtual_ZN4node23IsolatePlatformDelegate23GetForegroundTaskRunnerEv (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2883 then
+    return (← node.PerIsolatePlatformData.GetForegroundTaskRunner through result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::ScheduleTask::~ScheduleTask``, made here -/
+def called.virtual_ZN4node23WorkerThreadsTaskRunner20DelayedTaskScheduler12ScheduleTaskD1Ev (through : Through) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2885 then
+    return (← DelayedTaskScheduler.ScheduleTask.end_ScheduleTask through object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::~StopTask``, made here -/
+def called.virtual_ZN4node23WorkerThreadsTaskRunner20DelayedTaskScheduler8StopTaskD1Ev (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2886 then
+    return (← DelayedTaskScheduler.StopTask.end_StopTask object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::TrackingTraceStateObserver::~TrackingTraceStateObserver``, made here -/
 def called.virtual_ZN4node26TrackingTraceStateObserverD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2675 then
+  if t0 == Ptr.code 2713 then
     return (← node.TrackingTraceStateObserver.end_TrackingTraceStateObserver object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PosixSymbolDebuggingContext::~PosixSymbolDebuggingContext``, made here -/
 def called.virtual_ZN4node27PosixSymbolDebuggingContextD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2663 then
+  if t0 == Ptr.code 2701 then
     return (← node.PosixSymbolDebuggingContext.end_PosixSymbolDebuggingContext object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NativeSymbolDebuggingContext::LookupSymbol``, made here -/
 def called.virtual_ZN4node28NativeSymbolDebuggingContext12LookupSymbolEPv (outside : Outside) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2663 then
+  if t0 == Ptr.code 2701 then
     return (← node.PosixSymbolDebuggingContext.LookupSymbol outside result object a0)
-  if t0 == Ptr.code 2664 then
+  if t0 == Ptr.code 2702 then
     return (← node.NativeSymbolDebuggingContext.LookupSymbol result object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NativeSymbolDebuggingContext::GetStackTrace``, made here -/
 def called.virtual_ZN4node28NativeSymbolDebuggingContext13GetStackTraceEPPvi (outside : Outside) (object : Ptr) (a0 : Ptr) (a1 : Int32) : M Int32 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2663 then
+  if t0 == Ptr.code 2701 then
     return (← node.PosixSymbolDebuggingContext.GetStackTrace outside object a0 a1)
-  if t0 == Ptr.code 2664 then
+  if t0 == Ptr.code 2702 then
     return (← node.NativeSymbolDebuggingContext.GetStackTrace object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NativeSymbolDebuggingContext::IsMapped``, made here -/
 def called.virtual_ZN4node28NativeSymbolDebuggingContext8IsMappedEPv (outside : Outside) (object : Ptr) (a0 : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2663 then
+  if t0 == Ptr.code 2701 then
     return (← node.PosixSymbolDebuggingContext.IsMapped outside object a0)
-  if t0 == Ptr.code 2664 then
+  if t0 == Ptr.code 2702 then
     return (← node.NativeSymbolDebuggingContext.IsMapped object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NativeSymbolDebuggingContext::~NativeSymbolDebuggingContext``, made here -/
 def called.virtual_ZN4node28NativeSymbolDebuggingContextD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2663 then
+  if t0 == Ptr.code 2701 then
     return (← node.PosixSymbolDebuggingContext.end_PosixSymbolDebuggingContext object)
-  if t0 == Ptr.code 2664 then
+  if t0 == Ptr.code 2702 then
     return (← node.NativeSymbolDebuggingContext.end_NativeSymbolDebuggingContext object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::fs::FileHandle::GetFD``, made here -/
 def called.virtual_ZN4node2fs10FileHandle5GetFDEv (object : Ptr) : M Int32 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2770 then
+  if t0 == Ptr.code 2808 then
     return (← fs.FileHandle.GetFD object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::fs::FileHandle::IsAlive``, made here -/
 def called.virtual_ZN4node2fs10FileHandle7IsAliveEv (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2770 then
+  if t0 == Ptr.code 2808 then
     return (← fs.FileHandle.IsAlive object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::fs::FileHandle::ReadStop``, made here -/
 def called.virtual_ZN4node2fs10FileHandle8ReadStopEv (object : Ptr) : M Int32 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2770 then
+  if t0 == Ptr.code 2808 then
     return (← fs.FileHandle.ReadStop object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::fs::FileHandle::IsClosing``, made here -/
 def called.virtual_ZN4node2fs10FileHandle9IsClosingEv (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2770 then
+  if t0 == Ptr.code 2808 then
     return (← fs.FileHandle.IsClosing object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::fs::(anonymous namespace)::ReadDirRecursiveWork::~ReadDirRecursiveWork``, made here -/
 def called.virtual_ZN4node2fs12_GLOBAL__N_120ReadDirRecursiveWorkD1Ev_srcSlashnode_file_cc (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2764 then
+  if t0 == Ptr.code 2802 then
     return (← unnamed.ReadDirRecursiveWork.end_ReadDirRecursiveWork through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::fs::FSContinuationData::~FSContinuationData``, made here -/
 def called.virtual_ZN4node2fs18FSContinuationDataD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2776 then
+  if t0 == Ptr.code 2814 then
     return (← fs.FSContinuationData.end_FSContinuationData object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::worker::JSTransferable::Data::~Data``, made here -/
 def called.virtual_ZN4node6worker14JSTransferable4DataD1Ev (outside : Outside) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2819 then
+  if t0 == Ptr.code 2857 then
     return (← JSTransferable.Data.end_Data outside object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::KVStore::AssignFromObject``, made here -/
 def called.virtual_ZN4node7KVStore16AssignFromObjectEN2v85LocalINS1_7ContextEEENS2_INS1_6ObjectEEE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2753 || t0 == Ptr.code 2754 || t0 == Ptr.code 2755 then
+  if t0 == Ptr.code 2791 || t0 == Ptr.code 2792 || t0 == Ptr.code 2793 then
     return (← node.KVStore.AssignFromObject outside through result object a0 a1)
   undefined "a virtual function of an object that has none"
 
@@ -880,7 +929,7 @@ def called.virtual_ZN4node7tracing16AsyncTraceWriterD1Ev (object : Ptr) : M Unit
 /-- `a virtual call of `node::tracing::Agent::StartTracing``, made here -/
 def called.virtual_ZN4node7tracing5Agent12StartTracingERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2988 then
+  if t0 == Ptr.code 3026 then
     return (← refused.node_tracing_LegacyTracingAgent_StartTracing object a0)
   undefined "a virtual function of an object that has none"
 
@@ -932,32 +981,32 @@ def called.virtual_ZN8simdjson8internal25dom_parser_implementationD1Ev (object :
 /-- `a virtual call of `v8::String::ExternalStringResource::data``, made here -/
 def called.virtual_ZNK2v86String22ExternalStringResource4dataEv (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2981 then
+  if t0 == Ptr.code 3019 then
     return (← unnamed.ExternString.data object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::String::ExternalStringResource::length``, made here -/
 def called.virtual_ZNK2v86String22ExternalStringResource6lengthEv (object : Ptr) : M UInt64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2981 then
+  if t0 == Ptr.code 3019 then
     return (← unnamed.ExternString.length object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::String::ExternalOneByteStringResource::data``, made here -/
 def called.virtual_ZNK2v86String29ExternalOneByteStringResource4dataEv (outside : Outside) (through : Through) (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2794 then
+  if t0 == Ptr.code 2832 then
     return (← NgRcBufPointer.External.data outside through object)
-  if t0 == Ptr.code 2982 then
+  if t0 == Ptr.code 3020 then
     return (← unnamed.ExternString.data_2 object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::String::ExternalOneByteStringResource::length``, made here -/
 def called.virtual_ZNK2v86String29ExternalOneByteStringResource6lengthEv (outside : Outside) (through : Through) (object : Ptr) : M UInt64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2794 then
+  if t0 == Ptr.code 2832 then
     return (← NgRcBufPointer.External.length outside through object)
-  if t0 == Ptr.code 2982 then
+  if t0 == Ptr.code 3020 then
     return (← unnamed.ExternString.length_2 object)
   undefined "a virtual function of an object that has none"
 
@@ -969,162 +1018,162 @@ def called.virtual_ZNK3ada14url_aggregator10get_originEv (result : Ptr) (object 
 /-- `a virtual call of `node::MapKVStore::Query``, made here -/
 def called.virtual_ZNK4node10MapKVStore5QueryEPKc (outside : Outside) (object : Ptr) (a0 : Ptr) : M Int32 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2753 then
+  if t0 == Ptr.code 2791 then
     return (← node.MapKVStore.Query_339 outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::RealEnvStore::Query``, made here -/
 def called.virtual_ZNK4node12RealEnvStore5QueryEPKc (outside : Outside) (object : Ptr) (a0 : Ptr) : M Int32 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2754 then
+  if t0 == Ptr.code 2792 then
     return (← node.RealEnvStore.Query_163 outside object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::(anonymous namespace)::ExternString::length``, made here -/
 def called.virtual_ZNK4node12_GLOBAL__N_112ExternStringIN2v86String22ExternalStringResourceEtE6lengthEv_srcSlashstring_bytes_cc (object : Ptr) : M UInt64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2981 then
+  if t0 == Ptr.code 3019 then
     return (← unnamed.ExternString.length object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::(anonymous namespace)::ExternString::length``, made here -/
 def called.virtual_ZNK4node12_GLOBAL__N_112ExternStringIN2v86String29ExternalOneByteStringResourceEcE6lengthEv_srcSlashstring_bytes_cc (object : Ptr) : M UInt64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2982 then
+  if t0 == Ptr.code 3020 then
     return (← unnamed.ExternString.length_2 object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::(anonymous namespace)::DataQueueImpl::is_idempotent``, made here -/
-def called.virtual_ZNK4node12_GLOBAL__N_113DataQueueImpl13is_idempotentEv_srcSlashdataqueueSlashqueue_cc (object : Ptr) : M Bool := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2656 then
-    return (← unnamed.DataQueueImpl.is_idempotent object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::(anonymous namespace)::DataQueueImpl::size``, made here -/
-def called.virtual_ZNK4node12_GLOBAL__N_113DataQueueImpl4sizeEv_srcSlashdataqueueSlashqueue_cc (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2656 then
-    return (← unnamed.DataQueueImpl.size result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::(anonymous namespace)::DataQueueImpl::is_capped``, made here -/
-def called.virtual_ZNK4node12_GLOBAL__N_113DataQueueImpl9is_cappedEv_srcSlashdataqueueSlashqueue_cc (object : Ptr) : M Bool := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2656 then
-    return (← unnamed.DataQueueImpl.is_capped object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::message_port``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm12message_portEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.message_port result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::process_object``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm14process_objectEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.process_object result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::async_hooks_binding``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm19async_hooks_bindingEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.async_hooks_binding result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::builtin_module_require``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm22builtin_module_requireEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.builtin_module_require result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::tick_callback_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm22tick_callback_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.tick_callback_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::buffer_prototype_object``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm23buffer_prototype_objectEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.buffer_prototype_object result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::promise_reject_callback``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm23promise_reject_callbackEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.promise_reject_callback result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::timers_callback_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm24timers_callback_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.timers_callback_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::udp_constructor_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm24udp_constructor_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.udp_constructor_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::async_hooks_init_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm25async_hooks_init_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.async_hooks_init_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::process_emit_warning_sync``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm25process_emit_warning_syncEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.process_emit_warning_sync result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::snapshot_deserialize_main``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm25snapshot_deserialize_mainEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.snapshot_deserialize_main result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::async_hooks_after_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm26async_hooks_after_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.async_hooks_after_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::performance_entry_callback``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm26performance_entry_callbackEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.performance_entry_callback result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::async_hooks_before_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm27async_hooks_before_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.async_hooks_before_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::get_source_map_error_source``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm27get_source_map_error_sourceEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.get_source_map_error_source result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::immediate_callback_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm27immediate_callback_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.immediate_callback_function result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::snapshot_serialize_callback``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm27snapshot_serialize_callbackEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.snapshot_serialize_callback result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::async_hooks_destroy_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm28async_hooks_destroy_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.async_hooks_destroy_function result object)
   undefined "a virtual function of an object that has none"
 
 end NodeProgram.Gen

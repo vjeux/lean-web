@@ -42,7 +42,7 @@ open Node.Cpp
 
 /-- `_register_buffer`, src/node_buffer.cc:2195 -/
 def register_buffer : M Unit := do
-  node.node_module_register (Ptr.to 10474 0) -- :2195
+  node.node_module_register (Ptr.to 10766 0) -- :2195
 
 /-- `node::Buffer::(anonymous namespace)::Initialize`, src/node_buffer.cc:2021 :2100 -/
 def Buffer.unnamed.Initialize.from_2100 (outside : Outside) (target : Ptr) (context : Ptr) : M Unit := do
@@ -51,43 +51,43 @@ def Buffer.unnamed.Initialize.from_2100 (outside : Outside) (target : Ptr) (cont
   let t117 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t117 target
   let t118 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t118 (Ptr.to 10509 0)
-  node.SetMethod_2 outside t116 t117 t118 (Ptr.code 827)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t118 (Ptr.to 10801 0)
+  node.SetMethod_2 outside t116 t117 t118 (Ptr.code 866)
   let t119 : Ptr ← alloc size_of_v8_Local_Context -- :2101
   v8.Local_Context.Local_360 t119 context
   let t120 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t120 target
   let t121 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t121 (Ptr.to 10510 0)
-  node.SetMethod_2 outside t119 t120 t121 (Ptr.code 828)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t121 (Ptr.to 10802 0)
+  node.SetMethod_2 outside t119 t120 t121 (Ptr.code 867)
   let t122 : Ptr ← alloc size_of_v8_Local_Context -- :2103
   v8.Local_Context.Local_360 t122 context
   let t123 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t123 target
   let t124 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t124 (Ptr.to 10511 0)
-  node.SetFastMethod outside t122 t123 t124 (Ptr.code 820) (Ptr.to 10471 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t124 (Ptr.to 10803 0)
+  node.SetFastMethod outside t122 t123 t124 (Ptr.code 859) (Ptr.to 10763 0)
   let t125 : Ptr ← alloc size_of_v8_Local_Context -- :2108
   v8.Local_Context.Local_360 t125 context
   let t126 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t126 target
   let t127 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t127 (Ptr.to 10512 0)
-  node.SetFastMethod outside t125 t126 t127 (Ptr.code 821) (Ptr.to 10472 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t127 (Ptr.to 10804 0)
+  node.SetFastMethod outside t125 t126 t127 (Ptr.code 860) (Ptr.to 10764 0)
   let t128 : Ptr ← alloc size_of_v8_Local_Context -- :2113
   v8.Local_Context.Local_360 t128 context
   let t129 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t129 target
   let t130 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t130 (Ptr.to 10513 0)
-  node.SetFastMethod outside t128 t129 t130 (Ptr.code 822) (Ptr.to 10473 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t130 (Ptr.to 10805 0)
+  node.SetFastMethod outside t128 t129 t130 (Ptr.code 861) (Ptr.to 10765 0)
   let t131 : Ptr ← alloc size_of_v8_Local_Context -- :2119
   v8.Local_Context.Local_360 t131 context
   let t132 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t132 target
   let t133 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t133 (Ptr.to 10514 0)
-  node.SetMethod_2 outside t131 t132 t133 (Ptr.code 835)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t133 (Ptr.to 10806 0)
+  node.SetMethod_2 outside t131 t132 t133 (Ptr.code 874)
   return ()
 
 /-- `node::Buffer::(anonymous namespace)::Initialize`, src/node_buffer.cc:2021 :2089 -/
@@ -97,64 +97,64 @@ def Buffer.unnamed.Initialize.from_2089 (outside : Outside) (target : Ptr) (cont
   let t90 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t90 target
   let t91 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t91 (Ptr.to 10500 0)
-  node.SetMethodNoSideEffect_2 outside t89 t90 t91 (Ptr.code 813)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t91 (Ptr.to 10792 0)
+  node.SetMethodNoSideEffect_2 outside t89 t90 t91 (Ptr.code 852)
   let t92 : Ptr ← alloc size_of_v8_Local_Context -- :2090
   v8.Local_Context.Local_360 t92 context
   let t93 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t93 target
   let t94 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t94 (Ptr.to 10501 0)
-  node.SetMethodNoSideEffect_2 outside t92 t93 t94 (Ptr.code 814)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t94 (Ptr.to 10793 0)
+  node.SetMethodNoSideEffect_2 outside t92 t93 t94 (Ptr.code 853)
   let t95 : Ptr ← alloc size_of_v8_Local_Context -- :2091
   v8.Local_Context.Local_360 t95 context
   let t96 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t96 target
   let t97 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t97 (Ptr.to 10502 0)
-  node.SetMethodNoSideEffect_2 outside t95 t96 t97 (Ptr.code 815)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t97 (Ptr.to 10794 0)
+  node.SetMethodNoSideEffect_2 outside t95 t96 t97 (Ptr.code 854)
   let t98 : Ptr ← alloc size_of_v8_Local_Context -- :2093
   v8.Local_Context.Local_360 t98 context
   let t99 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t99 target
   let t100 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t100 (Ptr.to 10503 0)
-  node.SetMethodNoSideEffect_2 outside t98 t99 t100 (Ptr.code 816)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t100 (Ptr.to 10795 0)
+  node.SetMethodNoSideEffect_2 outside t98 t99 t100 (Ptr.code 855)
   let t101 : Ptr ← alloc size_of_v8_Local_Context -- :2094
   v8.Local_Context.Local_360 t101 context
   let t102 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t102 target
   let t103 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t103 (Ptr.to 10504 0)
-  node.SetMethodNoSideEffect_2 outside t101 t102 t103 (Ptr.code 817)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t103 (Ptr.to 10796 0)
+  node.SetMethodNoSideEffect_2 outside t101 t102 t103 (Ptr.code 856)
   let t104 : Ptr ← alloc size_of_v8_Local_Context -- :2095
   v8.Local_Context.Local_360 t104 context
   let t105 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t105 target
   let t106 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t106 (Ptr.to 10505 0)
-  node.SetMethodNoSideEffect_2 outside t104 t105 t106 (Ptr.code 818)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t106 (Ptr.to 10797 0)
+  node.SetMethodNoSideEffect_2 outside t104 t105 t106 (Ptr.code 857)
   let t107 : Ptr ← alloc size_of_v8_Local_Context -- :2096
   v8.Local_Context.Local_360 t107 context
   let t108 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t108 target
   let t109 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t109 (Ptr.to 10506 0)
-  node.SetMethodNoSideEffect_2 outside t107 t108 t109 (Ptr.code 819)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t109 (Ptr.to 10798 0)
+  node.SetMethodNoSideEffect_2 outside t107 t108 t109 (Ptr.code 858)
   let t110 : Ptr ← alloc size_of_v8_Local_Context -- :2098
   v8.Local_Context.Local_360 t110 context
   let t111 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t111 target
   let t112 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t112 (Ptr.to 10507 0)
-  node.SetMethod_2 outside t110 t111 t112 (Ptr.code 824)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t112 (Ptr.to 10799 0)
+  node.SetMethod_2 outside t110 t111 t112 (Ptr.code 863)
   let t113 : Ptr ← alloc size_of_v8_Local_Context -- :2099
   v8.Local_Context.Local_360 t113 context
   let t114 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t114 target
   let t115 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t115 (Ptr.to 10508 0)
-  node.SetMethod_2 outside t113 t114 t115 (Ptr.code 825)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t115 (Ptr.to 10800 0)
+  node.SetMethod_2 outside t113 t114 t115 (Ptr.code 864)
   let from_2100 : Unit ← Buffer.unnamed.Initialize.from_2100 outside target context -- :2100
   return from_2100
 
@@ -165,50 +165,50 @@ def Buffer.unnamed.Initialize.from_2063 (outside : Outside) (through : Through) 
   let t56 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t56 target
   let t57 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 10492 0)
-  node.SetFastMethod outside t55 t56 t57 (Ptr.code 807) (Ptr.to 10464 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 10784 0)
+  node.SetFastMethod outside t55 t56 t57 (Ptr.code 846) (Ptr.to 10756 0)
   let t58 : Ptr ← alloc size_of_v8_Local_Context -- :2065
   v8.Local_Context.Local_360 t58 context
   let t59 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t59 target
   let t60 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 10493 0)
-  node.SetFastMethodNoSideEffect_4 outside t58 t59 t60 (Ptr.code 808) (Ptr.to 10465 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t60 (Ptr.to 10785 0)
+  node.SetFastMethodNoSideEffect_4 outside t58 t59 t60 (Ptr.code 847) (Ptr.to 10757 0)
   let t61 : Ptr ← alloc size_of_v8_Local_Context -- :2066
   v8.Local_Context.Local_360 t61 context
   let t62 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t62 target
   let t63 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 10494 0)
-  node.SetFastMethodNoSideEffect_4 outside t61 t62 t63 (Ptr.code 809) (Ptr.to 10466 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 10786 0)
+  node.SetFastMethodNoSideEffect_4 outside t61 t62 t63 (Ptr.code 848) (Ptr.to 10758 0)
   let t64 : Ptr ← alloc size_of_v8_Local_Context -- :2068
   v8.Local_Context.Local_360 t64 context
   let t65 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t65 target
   let t66 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 10495 0)
-  node.SetFastMethodNoSideEffect_4 outside t64 t65 t66 (Ptr.code 810) (Ptr.to 10467 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 10787 0)
+  node.SetFastMethodNoSideEffect_4 outside t64 t65 t66 (Ptr.code 849) (Ptr.to 10759 0)
   let t67 : Ptr ← alloc size_of_v8_Local_Context -- :2070
   v8.Local_Context.Local_360 t67 context
   let t68 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t68 target
   let t69 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t69 (Ptr.to 10496 0)
-  node.SetFastMethod outside t67 t68 t69 (Ptr.code 811) (Ptr.to 10468 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t69 (Ptr.to 10788 0)
+  node.SetFastMethod outside t67 t68 t69 (Ptr.code 850) (Ptr.to 10760 0)
   let t70 : Ptr ← alloc size_of_v8_Local_Context -- :2071
   v8.Local_Context.Local_360 t70 context
   let t71 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t71 target
   let t72 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t72 (Ptr.to 10497 0)
-  node.SetFastMethodNoSideEffect_4 outside t70 t71 t72 (Ptr.code 812) (Ptr.to 10469 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t72 (Ptr.to 10789 0)
+  node.SetFastMethodNoSideEffect_4 outside t70 t71 t72 (Ptr.code 851) (Ptr.to 10761 0)
   let t73 : Ptr ← alloc size_of_v8_Maybe_bool -- :2077
   let t74 : Ptr ← v8.Local_Object.operatorMinusMore target
   let t75 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t75 context
   let t76 : Ptr ← alloc size_of_v8_Local_Value
   let t77 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_12 outside through t77 isolate (Ptr.to 10498 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t77 isolate (Ptr.to 10790 0)
   v8.Local_Value.Local_380_3 t76 t77
   let t78 : Ptr ← alloc size_of_v8_Local_Value
   let t79 : Ptr ← alloc size_of_v8_Local_Number
@@ -223,7 +223,7 @@ def Buffer.unnamed.Initialize.from_2063 (outside : Outside) (through : Through) 
   v8.Local_Context.Local_360 t83 context
   let t84 : Ptr ← alloc size_of_v8_Local_Value
   let t85 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_4 outside through t85 isolate (Ptr.to 10499 0)
+  node.FIXED_ONE_BYTE_STRING_4 outside through t85 isolate (Ptr.to 10791 0)
   v8.Local_Value.Local_380_3 t84 t85
   let t86 : Ptr ← alloc size_of_v8_Local_Value
   let t87 : Ptr ← alloc size_of_v8_Local_Integer
@@ -242,64 +242,64 @@ def Buffer.unnamed.Initialize.from_2042 (outside : Outside) (through : Through) 
   let t29 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t29 target
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 10483 0)
-  node.SetMethod_2 outside t28 t29 t30 (Ptr.code 801)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 10775 0)
+  node.SetMethod_2 outside t28 t29 t30 (Ptr.code 840)
   let t31 : Ptr ← alloc size_of_v8_Local_Context -- :2043
   v8.Local_Context.Local_360 t31 context
   let t32 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t32 target
   let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 10484 0)
-  node.SetMethodNoSideEffect_2 outside t31 t32 t33 (Ptr.code 802)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 10776 0)
+  node.SetMethodNoSideEffect_2 outside t31 t32 t33 (Ptr.code 841)
   let t34 : Ptr ← alloc size_of_v8_Local_Context -- :2044
   v8.Local_Context.Local_360 t34 context
   let t35 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t35 target
   let t36 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 10485 0)
-  node.SetFastMethodNoSideEffect_4 outside t34 t35 t36 (Ptr.code 803) (Ptr.to 10461 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t36 (Ptr.to 10777 0)
+  node.SetFastMethodNoSideEffect_4 outside t34 t35 t36 (Ptr.code 842) (Ptr.to 10753 0)
   let t37 : Ptr ← alloc size_of_v8_Local_Context -- :2049
   v8.Local_Context.Local_360 t37 context
   let t38 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t38 target
   let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 10486 0)
-  node.SetMethodNoSideEffect_2 outside t37 t38 t39 (Ptr.code 804)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 10778 0)
+  node.SetMethodNoSideEffect_2 outside t37 t38 t39 (Ptr.code 843)
   let t40 : Ptr ← alloc size_of_v8_Local_Context -- :2051
   v8.Local_Context.Local_360 t40 context
   let t41 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t41 target
   let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 10487 0)
-  node.SetFastMethod outside t40 t41 t42 (Ptr.code 830) (Ptr.to 10470 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 10779 0)
+  node.SetFastMethod outside t40 t41 t42 (Ptr.code 869) (Ptr.to 10762 0)
   let t43 : Ptr ← alloc size_of_v8_Local_Context -- :2056
   v8.Local_Context.Local_360 t43 context
   let t44 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t44 target
   let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 10488 0)
-  node.SetMethodNoSideEffect_2 outside t43 t44 t45 (Ptr.code 831)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 10780 0)
+  node.SetMethodNoSideEffect_2 outside t43 t44 t45 (Ptr.code 870)
   let t46 : Ptr ← alloc size_of_v8_Local_Context -- :2058
   v8.Local_Context.Local_360 t46 context
   let t47 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t47 target
   let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 10489 0)
-  node.SetMethodNoSideEffect_2 outside t46 t47 t48 (Ptr.code 832)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 10781 0)
+  node.SetMethodNoSideEffect_2 outside t46 t47 t48 (Ptr.code 871)
   let t49 : Ptr ← alloc size_of_v8_Local_Context -- :2061
   v8.Local_Context.Local_360 t49 context
   let t50 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t50 target
   let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 10490 0)
-  node.SetFastMethod outside t49 t50 t51 (Ptr.code 805) (Ptr.to 10462 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 10782 0)
+  node.SetFastMethod outside t49 t50 t51 (Ptr.code 844) (Ptr.to 10754 0)
   let t52 : Ptr ← alloc size_of_v8_Local_Context -- :2062
   v8.Local_Context.Local_360 t52 context
   let t53 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t53 target
   let t54 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 10491 0)
-  node.SetFastMethod outside t52 t53 t54 (Ptr.code 806) (Ptr.to 10463 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 10783 0)
+  node.SetFastMethod outside t52 t53 t54 (Ptr.code 845) (Ptr.to 10755 0)
   let from_2063 : Unit ← Buffer.unnamed.Initialize.from_2063 outside through target context isolate -- :2063
   return from_2063
 
@@ -317,57 +317,57 @@ def Buffer.unnamed.Initialize (outside : Outside) (through : Through) (target : 
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 10475 0)
-  node.SetMethodNoSideEffect_2 outside t4 t5 t6 (Ptr.code 833)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 10767 0)
+  node.SetMethodNoSideEffect_2 outside t4 t5 t6 (Ptr.code 872)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :2029
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 10476 0)
-  node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 834)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 10768 0)
+  node.SetMethodNoSideEffect_2 outside t7 t8 t9 (Ptr.code 873)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :2031
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 10477 0)
-  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 795)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 10769 0)
+  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 834)
   let t13 : Ptr ← alloc size_of_v8_Local_Context -- :2033
   v8.Local_Context.Local_360 t13 context
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 10478 0)
-  node.SetMethodNoSideEffect_2 outside t13 t14 t15 (Ptr.code 796)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 10770 0)
+  node.SetMethodNoSideEffect_2 outside t13 t14 t15 (Ptr.code 835)
   let t16 : Ptr ← alloc size_of_v8_Local_Context -- :2034
   v8.Local_Context.Local_360 t16 context
   let t17 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t17 target
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10479 0)
-  node.SetFastMethodNoSideEffect_4 outside t16 t17 t18 (Ptr.code 797) (Ptr.to 10459 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 10771 0)
+  node.SetFastMethodNoSideEffect_4 outside t16 t17 t18 (Ptr.code 836) (Ptr.to 10751 0)
   let t19 : Ptr ← alloc size_of_v8_Local_Context -- :2039
   v8.Local_Context.Local_360 t19 context
   let t20 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t20 target
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 10480 0)
-  node.SetFastMethod outside t19 t20 t21 (Ptr.code 798) (Ptr.to 10458 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 10772 0)
+  node.SetFastMethod outside t19 t20 t21 (Ptr.code 837) (Ptr.to 10750 0)
   let t22 : Ptr ← alloc size_of_v8_Local_Context -- :2040
   v8.Local_Context.Local_360 t22 context
   let t23 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t23 target
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 10481 0)
-  node.SetFastMethodNoSideEffect_4 outside t22 t23 t24 (Ptr.code 799) (Ptr.to 10460 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 10773 0)
+  node.SetFastMethodNoSideEffect_4 outside t22 t23 t24 (Ptr.code 838) (Ptr.to 10752 0)
   let t25 : Ptr ← alloc size_of_v8_Local_Context -- :2041
   v8.Local_Context.Local_360 t25 context
   let t26 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t26 target
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 10482 0)
-  node.SetMethodNoSideEffect_2 outside t25 t26 t27 (Ptr.code 800)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 10774 0)
+  node.SetMethodNoSideEffect_2 outside t25 t26 t27 (Ptr.code 839)
   let from_2042 : Unit ← Buffer.unnamed.Initialize.from_2042 outside through target context isolate -- :2042
   return from_2042
 
@@ -382,13 +382,13 @@ def Buffer.unnamed.FastWriteString (outside : Outside) (through : Through) (rece
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore dst_obj -- :2002
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBufferView t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 10518 0)
+    let t4 : Bool ← load Bool (Ptr.to 10810 0)
     if !t4 then
-      store ((Ptr.to 10515 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10516 0)
-      store ((Ptr.to 10515 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10517 0)
-      store ((Ptr.to 10515 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10519 0)
-      store (Ptr.to 10518 0) true
-    node.Assert outside through (Ptr.to 10515 0)
+      store ((Ptr.to 10807 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10808 0)
+      store ((Ptr.to 10807 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10809 0)
+      store ((Ptr.to 10807 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10811 0)
+      store (Ptr.to 10810 0) true
+    node.Assert outside through (Ptr.to 10807 0)
     stop (.check "line 2002")
   let dst : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   v8.Local_Value.As_10 dst dst_obj
@@ -407,32 +407,32 @@ def Buffer.unnamed.FastWriteString (outside : Outside) (through : Through) (rece
   let mut dst_data : Ptr := t13
   if (decide (dst_length > (cast UInt64 (0 : Int32)))) then
     if (!(dst_data != Ptr.null)) then
-      let t14 : Bool ← load Bool (Ptr.to 10522 0)
+      let t14 : Bool ← load Bool (Ptr.to 10814 0)
       if !t14 then
-        store ((Ptr.to 10520 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10516 0)
-        store ((Ptr.to 10520 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10521 0)
-        store ((Ptr.to 10520 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10519 0)
-        store (Ptr.to 10522 0) true
-      node.Assert outside through (Ptr.to 10520 0)
+        store ((Ptr.to 10812 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10808 0)
+        store ((Ptr.to 10812 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10813 0)
+        store ((Ptr.to 10812 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10811 0)
+        store (Ptr.to 10814 0) true
+      node.Assert outside through (Ptr.to 10812 0)
       stop (.check "line 2002")
   if (!(decide ((cast UInt64 offset') ≤ dst_length))) then -- :2003
-    let t15 : Bool ← load Bool (Ptr.to 10526 0)
+    let t15 : Bool ← load Bool (Ptr.to 10818 0)
     if !t15 then
-      store ((Ptr.to 10523 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10524 0)
-      store ((Ptr.to 10523 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10525 0)
-      store ((Ptr.to 10523 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10519 0)
-      store (Ptr.to 10526 0) true
-    node.Assert outside through (Ptr.to 10523 0)
+      store ((Ptr.to 10815 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10816 0)
+      store ((Ptr.to 10815 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10817 0)
+      store ((Ptr.to 10815 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10811 0)
+      store (Ptr.to 10818 0) true
+    node.Assert outside through (Ptr.to 10815 0)
     stop (.check "line 2003")
   let t16 : UInt32 ← std.numeric_limits_unsigned_int.max -- :2004
   if (!(decide ((dst_length - (cast UInt64 offset')) ≤ (cast UInt64 t16)))) then
-    let t17 : Bool ← load Bool (Ptr.to 10530 0)
+    let t17 : Bool ← load Bool (Ptr.to 10822 0)
     if !t17 then
-      store ((Ptr.to 10527 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10528 0)
-      store ((Ptr.to 10527 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10529 0)
-      store ((Ptr.to 10527 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10519 0)
-      store (Ptr.to 10530 0) true
-    node.Assert outside through (Ptr.to 10527 0)
+      store ((Ptr.to 10819 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10820 0)
+      store ((Ptr.to 10819 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10821 0)
+      store ((Ptr.to 10819 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10811 0)
+      store (Ptr.to 10822 0) true
+    node.Assert outside through (Ptr.to 10819 0)
     stop (.check "line 2004")
   let t18 : Ptr ← load Ptr (src +ₚ at_v8_FastOneByteString_data) -- :2007
   let t19 : UInt32 ← load UInt32 (src +ₚ at_v8_FastOneByteString_length)
@@ -457,13 +457,13 @@ def Buffer.unnamed.FastWriteString_2 (outside : Outside) (through : Through) (re
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore dst_obj -- :2002
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBufferView t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 10532 0)
+    let t4 : Bool ← load Bool (Ptr.to 10824 0)
     if !t4 then
-      store ((Ptr.to 10531 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10516 0)
-      store ((Ptr.to 10531 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10517 0)
-      store ((Ptr.to 10531 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10533 0)
-      store (Ptr.to 10532 0) true
-    node.Assert outside through (Ptr.to 10531 0)
+      store ((Ptr.to 10823 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10808 0)
+      store ((Ptr.to 10823 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10809 0)
+      store ((Ptr.to 10823 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10825 0)
+      store (Ptr.to 10824 0) true
+    node.Assert outside through (Ptr.to 10823 0)
     stop (.check "line 2002")
   let dst : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   v8.Local_Value.As_10 dst dst_obj
@@ -482,32 +482,32 @@ def Buffer.unnamed.FastWriteString_2 (outside : Outside) (through : Through) (re
   let mut dst_data : Ptr := t13
   if (decide (dst_length > (cast UInt64 (0 : Int32)))) then
     if (!(dst_data != Ptr.null)) then
-      let t14 : Bool ← load Bool (Ptr.to 10535 0)
+      let t14 : Bool ← load Bool (Ptr.to 10827 0)
       if !t14 then
-        store ((Ptr.to 10534 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10516 0)
-        store ((Ptr.to 10534 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10521 0)
-        store ((Ptr.to 10534 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10533 0)
-        store (Ptr.to 10535 0) true
-      node.Assert outside through (Ptr.to 10534 0)
+        store ((Ptr.to 10826 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10808 0)
+        store ((Ptr.to 10826 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10813 0)
+        store ((Ptr.to 10826 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10825 0)
+        store (Ptr.to 10827 0) true
+      node.Assert outside through (Ptr.to 10826 0)
       stop (.check "line 2002")
   if (!(decide ((cast UInt64 offset') ≤ dst_length))) then -- :2003
-    let t15 : Bool ← load Bool (Ptr.to 10537 0)
+    let t15 : Bool ← load Bool (Ptr.to 10829 0)
     if !t15 then
-      store ((Ptr.to 10536 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10524 0)
-      store ((Ptr.to 10536 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10525 0)
-      store ((Ptr.to 10536 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10533 0)
-      store (Ptr.to 10537 0) true
-    node.Assert outside through (Ptr.to 10536 0)
+      store ((Ptr.to 10828 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10816 0)
+      store ((Ptr.to 10828 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10817 0)
+      store ((Ptr.to 10828 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10825 0)
+      store (Ptr.to 10829 0) true
+    node.Assert outside through (Ptr.to 10828 0)
     stop (.check "line 2003")
   let t16 : UInt32 ← std.numeric_limits_unsigned_int.max -- :2004
   if (!(decide ((dst_length - (cast UInt64 offset')) ≤ (cast UInt64 t16)))) then
-    let t17 : Bool ← load Bool (Ptr.to 10539 0)
+    let t17 : Bool ← load Bool (Ptr.to 10831 0)
     if !t17 then
-      store ((Ptr.to 10538 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10528 0)
-      store ((Ptr.to 10538 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10529 0)
-      store ((Ptr.to 10538 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10533 0)
-      store (Ptr.to 10539 0) true
-    node.Assert outside through (Ptr.to 10538 0)
+      store ((Ptr.to 10830 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10820 0)
+      store ((Ptr.to 10830 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10821 0)
+      store ((Ptr.to 10830 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10825 0)
+      store (Ptr.to 10831 0) true
+    node.Assert outside through (Ptr.to 10830 0)
     stop (.check "line 2004")
   let t18 : Ptr ← load Ptr (src +ₚ at_v8_FastOneByteString_data) -- :2007
   let t19 : UInt32 ← load UInt32 (src +ₚ at_v8_FastOneByteString_length)
@@ -532,13 +532,13 @@ def Buffer.unnamed.FastWriteString_3 (outside : Outside) (through : Through) (re
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore dst_obj -- :2002
   let t3 : Bool ← outside.v8.v8_Value_IsArrayBufferView t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 10541 0)
+    let t4 : Bool ← load Bool (Ptr.to 10833 0)
     if !t4 then
-      store ((Ptr.to 10540 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10516 0)
-      store ((Ptr.to 10540 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10517 0)
-      store ((Ptr.to 10540 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10542 0)
-      store (Ptr.to 10541 0) true
-    node.Assert outside through (Ptr.to 10540 0)
+      store ((Ptr.to 10832 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10808 0)
+      store ((Ptr.to 10832 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10809 0)
+      store ((Ptr.to 10832 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10834 0)
+      store (Ptr.to 10833 0) true
+    node.Assert outside through (Ptr.to 10832 0)
     stop (.check "line 2002")
   let dst : Ptr ← alloc size_of_v8_Local_ArrayBufferView
   v8.Local_Value.As_10 dst dst_obj
@@ -557,32 +557,32 @@ def Buffer.unnamed.FastWriteString_3 (outside : Outside) (through : Through) (re
   let mut dst_data : Ptr := t13
   if (decide (dst_length > (cast UInt64 (0 : Int32)))) then
     if (!(dst_data != Ptr.null)) then
-      let t14 : Bool ← load Bool (Ptr.to 10544 0)
+      let t14 : Bool ← load Bool (Ptr.to 10836 0)
       if !t14 then
-        store ((Ptr.to 10543 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10516 0)
-        store ((Ptr.to 10543 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10521 0)
-        store ((Ptr.to 10543 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10542 0)
-        store (Ptr.to 10544 0) true
-      node.Assert outside through (Ptr.to 10543 0)
+        store ((Ptr.to 10835 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10808 0)
+        store ((Ptr.to 10835 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10813 0)
+        store ((Ptr.to 10835 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10834 0)
+        store (Ptr.to 10836 0) true
+      node.Assert outside through (Ptr.to 10835 0)
       stop (.check "line 2002")
   if (!(decide ((cast UInt64 offset') ≤ dst_length))) then -- :2003
-    let t15 : Bool ← load Bool (Ptr.to 10546 0)
+    let t15 : Bool ← load Bool (Ptr.to 10838 0)
     if !t15 then
-      store ((Ptr.to 10545 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10524 0)
-      store ((Ptr.to 10545 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10525 0)
-      store ((Ptr.to 10545 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10542 0)
-      store (Ptr.to 10546 0) true
-    node.Assert outside through (Ptr.to 10545 0)
+      store ((Ptr.to 10837 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10816 0)
+      store ((Ptr.to 10837 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10817 0)
+      store ((Ptr.to 10837 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10834 0)
+      store (Ptr.to 10838 0) true
+    node.Assert outside through (Ptr.to 10837 0)
     stop (.check "line 2003")
   let t16 : UInt32 ← std.numeric_limits_unsigned_int.max -- :2004
   if (!(decide ((dst_length - (cast UInt64 offset')) ≤ (cast UInt64 t16)))) then
-    let t17 : Bool ← load Bool (Ptr.to 10548 0)
+    let t17 : Bool ← load Bool (Ptr.to 10840 0)
     if !t17 then
-      store ((Ptr.to 10547 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10528 0)
-      store ((Ptr.to 10547 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10529 0)
-      store ((Ptr.to 10547 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10542 0)
-      store (Ptr.to 10548 0) true
-    node.Assert outside through (Ptr.to 10547 0)
+      store ((Ptr.to 10839 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10820 0)
+      store ((Ptr.to 10839 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10821 0)
+      store ((Ptr.to 10839 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10834 0)
+      store (Ptr.to 10840 0) true
+    node.Assert outside through (Ptr.to 10839 0)
     stop (.check "line 2004")
   let t18 : Ptr ← load Ptr (src +ₚ at_v8_FastOneByteString_data) -- :2007
   let t19 : UInt32 ← load UInt32 (src +ₚ at_v8_FastOneByteString_length)
@@ -760,13 +760,13 @@ def Buffer.unnamed.CheckNumberToSize (outside : Outside) (through : Through) (nu
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore number -- :1831
   let t2 : Bool ← outside.v8.v8_Value_IsNumber t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 10599 0)
+    let t3 : Bool ← load Bool (Ptr.to 10891 0)
     if !t3 then
-      store ((Ptr.to 10596 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10597 0)
-      store ((Ptr.to 10596 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10598 0)
-      store ((Ptr.to 10596 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10600 0)
-      store (Ptr.to 10599 0) true
-    node.Assert outside through (Ptr.to 10596 0)
+      store ((Ptr.to 10888 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10889 0)
+      store ((Ptr.to 10888 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10890 0)
+      store ((Ptr.to 10888 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10892 0)
+      store (Ptr.to 10891 0) true
+    node.Assert outside through (Ptr.to 10888 0)
     stop (.check "line 1831")
   let t4 : Ptr ← alloc size_of_v8_Local_Number -- :1832
   v8.Local_Value.As_4 t4 number
@@ -776,13 +776,13 @@ def Buffer.unnamed.CheckNumberToSize (outside : Outside) (through : Through) (nu
   let t7 : UInt64 ← std.numeric_limits_unsigned_long.max -- :1834
   let mut maxSize : Double := (Double.ofWhole t7)
   if (!((Double.le (Double.ofWhole (0 : Int32)) value) && (Double.lt value maxSize))) then -- :1835
-    let t8 : Bool ← load Bool (Ptr.to 10604 0)
+    let t8 : Bool ← load Bool (Ptr.to 10896 0)
     if !t8 then
-      store ((Ptr.to 10601 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10602 0)
-      store ((Ptr.to 10601 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10603 0)
-      store ((Ptr.to 10601 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10600 0)
-      store (Ptr.to 10604 0) true
-    node.Assert outside through (Ptr.to 10601 0)
+      store ((Ptr.to 10893 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10894 0)
+      store ((Ptr.to 10893 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10895 0)
+      store ((Ptr.to 10893 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10892 0)
+      store (Ptr.to 10896 0) true
+    node.Assert outside through (Ptr.to 10893 0)
     stop (.check "line 1835")
   let t9 : UInt64 ← (Double.toWhole value : M UInt64) -- :1836
   return t9
@@ -793,26 +793,26 @@ def Buffer.unnamed.ArrayBufferAlignedOffset (outside : Outside) (through : Throu
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1890
   if (!(t2 == (2 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 10573 0)
+    let t3 : Bool ← load Bool (Ptr.to 10865 0)
     if !t3 then
-      store ((Ptr.to 10571 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10572 0)
-      store ((Ptr.to 10571 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1553 0)
-      store ((Ptr.to 10571 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10574 0)
-      store (Ptr.to 10573 0) true
-    node.Assert outside through (Ptr.to 10571 0)
+      store ((Ptr.to 10863 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10864 0)
+      store ((Ptr.to 10863 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1857 0)
+      store ((Ptr.to 10863 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10866 0)
+      store (Ptr.to 10865 0) true
+    node.Assert outside through (Ptr.to 10863 0)
     stop (.check "line 1890")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :1891
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsArrayBuffer t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 10578 0)
+    let t7 : Bool ← load Bool (Ptr.to 10870 0)
     if !t7 then
-      store ((Ptr.to 10575 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10576 0)
-      store ((Ptr.to 10575 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10577 0)
-      store ((Ptr.to 10575 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10574 0)
-      store (Ptr.to 10578 0) true
-    node.Assert outside through (Ptr.to 10575 0)
+      store ((Ptr.to 10867 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10868 0)
+      store ((Ptr.to 10867 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10869 0)
+      store ((Ptr.to 10867 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10866 0)
+      store (Ptr.to 10870 0) true
+    node.Assert outside through (Ptr.to 10867 0)
     stop (.check "line 1891")
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :1892
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -823,22 +823,22 @@ def Buffer.unnamed.ArrayBufferAlignedOffset (outside : Outside) (through : Throu
   let t10 : UInt64 ← Buffer.unnamed.CheckNumberToSize outside through t9
   let mut alignment' : UInt64 := t10
   if (!(decide (alignment' > (cast UInt64 (0 : Int32))))) then -- :1897
-    let t11 : Bool ← load Bool (Ptr.to 10582 0)
+    let t11 : Bool ← load Bool (Ptr.to 10874 0)
     if !t11 then
-      store ((Ptr.to 10579 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10580 0)
-      store ((Ptr.to 10579 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10581 0)
-      store ((Ptr.to 10579 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10574 0)
-      store (Ptr.to 10582 0) true
-    node.Assert outside through (Ptr.to 10579 0)
+      store ((Ptr.to 10871 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10872 0)
+      store ((Ptr.to 10871 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10873 0)
+      store ((Ptr.to 10871 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10866 0)
+      store (Ptr.to 10874 0) true
+    node.Assert outside through (Ptr.to 10871 0)
     stop (.check "line 1897")
   if (!((alignment' &&& (alignment' - (cast UInt64 (1 : Int32)))) == (cast UInt64 (0 : Int32)))) then -- :1898
-    let t12 : Bool ← load Bool (Ptr.to 10586 0)
+    let t12 : Bool ← load Bool (Ptr.to 10878 0)
     if !t12 then
-      store ((Ptr.to 10583 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10584 0)
-      store ((Ptr.to 10583 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10585 0)
-      store ((Ptr.to 10583 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10574 0)
-      store (Ptr.to 10586 0) true
-    node.Assert outside through (Ptr.to 10583 0)
+      store ((Ptr.to 10875 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10876 0)
+      store ((Ptr.to 10875 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10877 0)
+      store ((Ptr.to 10875 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10866 0)
+      store (Ptr.to 10878 0) true
+    node.Assert outside through (Ptr.to 10875 0)
     stop (.check "line 1898")
   let t13 : Ptr ← node.Environment.isolate_data env -- :1906
   let t14 : Bool ← node.IsolateData.is_building_snapshot t13
@@ -853,24 +853,24 @@ def Buffer.unnamed.ArrayBufferAlignedOffset (outside : Outside) (through : Throu
   let mut start : UInt64 := t18
   let mut offset : UInt64 := ((alignment' - (start &&& (alignment' - (cast UInt64 (1 : Int32))))) &&& (alignment' - (cast UInt64 (1 : Int32)))) -- :1912
   if (!(((start + offset) &&& (alignment' - (cast UInt64 (1 : Int32)))) == (cast UInt64 (0 : Int32)))) then -- :1913
-    let t19 : Bool ← load Bool (Ptr.to 10590 0)
+    let t19 : Bool ← load Bool (Ptr.to 10882 0)
     if !t19 then
-      store ((Ptr.to 10587 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10588 0)
-      store ((Ptr.to 10587 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10589 0)
-      store ((Ptr.to 10587 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10574 0)
-      store (Ptr.to 10590 0) true
-    node.Assert outside through (Ptr.to 10587 0)
+      store ((Ptr.to 10879 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10880 0)
+      store ((Ptr.to 10879 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10881 0)
+      store ((Ptr.to 10879 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10866 0)
+      store (Ptr.to 10882 0) true
+    node.Assert outside through (Ptr.to 10879 0)
     stop (.check "line 1913")
   let t20 : Ptr ← v8.Local_ArrayBuffer.operatorMinusMore ab -- :1914
   let t21 : UInt64 ← outside.v8.v8_ArrayBuffer_ByteLength t20
   if (!(decide (offset ≤ t21))) then
-    let t22 : Bool ← load Bool (Ptr.to 10594 0)
+    let t22 : Bool ← load Bool (Ptr.to 10886 0)
     if !t22 then
-      store ((Ptr.to 10591 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10592 0)
-      store ((Ptr.to 10591 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10593 0)
-      store ((Ptr.to 10591 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10574 0)
-      store (Ptr.to 10594 0) true
-    node.Assert outside through (Ptr.to 10591 0)
+      store ((Ptr.to 10883 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10884 0)
+      store ((Ptr.to 10883 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10885 0)
+      store ((Ptr.to 10883 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10866 0)
+      store (Ptr.to 10886 0) true
+    node.Assert outside through (Ptr.to 10883 0)
     stop (.check "line 1914")
   let t23 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1916
   v8.FunctionCallbackInfo_Value.GetReturnValue t23 args
@@ -884,7 +884,7 @@ def Buffer.unnamed.AllocateUnsafeArrayBuffer (outside : Outside) (through : Thro
   let mut isolate : Ptr := t1
   let mut t5 : Bool := (size'2 == (cast UInt64 (0 : Int32))) -- :1846
   if !t5 then
-    let t2 : Ptr ← (pure (Ptr.to 15984 0))
+    let t2 : Ptr ← (pure (Ptr.to 16215 0))
     let t3 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t2
     let t4 : Bool ← loadBits Bool 0 1 (t3 +ₚ at_node_PerProcessOptions_zero_fill_all_buffers)
     t5 := t4
@@ -924,7 +924,7 @@ def Buffer.unnamed.CreateUnsafeArrayBuffer (outside : Outside) (through : Throug
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1867
   if (t2 != (1 : Int32)) then
-    node.Environment.ThrowRangeError outside through env (Ptr.to 10595 0) -- :1868
+    node.Environment.ThrowRangeError outside through env (Ptr.to 10887 0) -- :1868
     return () -- :1869
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :1872
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
@@ -1009,13 +1009,13 @@ def Buffer.unnamed.Atob.part_1731 (outside : Outside) (through : Through) (args 
 def Buffer.unnamed.Atob (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1715
   if (!(t1 == (1 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 10645 0)
+    let t2 : Bool ← load Bool (Ptr.to 10937 0)
     if !t2 then
-      store ((Ptr.to 10643 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10644 0)
-      store ((Ptr.to 10643 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3338 0)
-      store ((Ptr.to 10643 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10646 0)
-      store (Ptr.to 10645 0) true
-    node.Assert outside through (Ptr.to 10643 0)
+      store ((Ptr.to 10935 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10936 0)
+      store ((Ptr.to 10935 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 10935 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10938 0)
+      store (Ptr.to 10937 0) true
+    node.Assert outside through (Ptr.to 10935 0)
     stop (.check "line 1715")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1716
   let mut env : Ptr := t3
@@ -1025,7 +1025,7 @@ def Buffer.unnamed.Atob (outside : Outside) (through : Through) (args : Ptr) : M
   let t6 : Bool ← outside.v8.v8_Value_IsString t5
   if (!t6) then
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 10558 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 10850 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t7
     return ()
   let input : Ptr ← alloc size_of_v8_Local_String -- :1719
@@ -1118,13 +1118,13 @@ def Buffer.unnamed.Btoa.part_1675 (outside : Outside) (through : Through) (args 
 def Buffer.unnamed.Btoa (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1660
   if (!(t1 == (1 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 10649 0)
+    let t2 : Bool ← load Bool (Ptr.to 10941 0)
     if !t2 then
-      store ((Ptr.to 10647 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10648 0)
-      store ((Ptr.to 10647 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3338 0)
-      store ((Ptr.to 10647 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10650 0)
-      store (Ptr.to 10649 0) true
-    node.Assert outside through (Ptr.to 10647 0)
+      store ((Ptr.to 10939 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10940 0)
+      store ((Ptr.to 10939 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 10939 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10942 0)
+      store (Ptr.to 10941 0) true
+    node.Assert outside through (Ptr.to 10939 0)
     stop (.check "line 1660")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1661
   let mut env : Ptr := t3
@@ -1134,7 +1134,7 @@ def Buffer.unnamed.Btoa (outside : Outside) (through : Through) (args : Ptr) : M
   let t6 : Bool ← outside.v8.v8_Value_IsString t5
   if (!t6) then
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 10558 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 10850 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env t7
     return ()
   let input : Ptr ← alloc size_of_v8_Local_String -- :1664
@@ -1184,26 +1184,26 @@ def Buffer.unnamed.SetBufferPrototype (outside : Outside) (through : Through) (a
   let mut realm : Ptr := t1
   let t2 : UInt32 ← node.Realm.kind realm -- :1652
   if (!((cast Int32 t2) == (cast Int32 node.Realm.kPrincipal))) then
-    let t3 : Bool ← load Bool (Ptr.to 10654 0)
+    let t3 : Bool ← load Bool (Ptr.to 10946 0)
     if !t3 then
-      store ((Ptr.to 10651 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10652 0)
-      store ((Ptr.to 10651 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10653 0)
-      store ((Ptr.to 10651 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10655 0)
-      store (Ptr.to 10654 0) true
-    node.Assert outside through (Ptr.to 10651 0)
+      store ((Ptr.to 10943 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10944 0)
+      store ((Ptr.to 10943 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10945 0)
+      store ((Ptr.to 10943 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10947 0)
+      store (Ptr.to 10946 0) true
+    node.Assert outside through (Ptr.to 10943 0)
     stop (.check "line 1652")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :1654
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsObject t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 10658 0)
+    let t7 : Bool ← load Bool (Ptr.to 10950 0)
     if !t7 then
-      store ((Ptr.to 10656 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10657 0)
-      store ((Ptr.to 10656 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 10656 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10655 0)
-      store (Ptr.to 10658 0) true
-    node.Assert outside through (Ptr.to 10656 0)
+      store ((Ptr.to 10948 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10949 0)
+      store ((Ptr.to 10948 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 10948 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10947 0)
+      store (Ptr.to 10950 0) true
+    node.Assert outside through (Ptr.to 10948 0)
     stop (.check "line 1654")
   let proto : Ptr ← alloc size_of_v8_Local_Object -- :1655
   let t8 : Ptr ← alloc size_of_v8_Local_Value

@@ -33,7 +33,7 @@ def node.EscapeJsonChars.loop_20 (result : Ptr) (str : Ptr) (last_pos₀ : UInt6
       else
         let mut num : UInt64 := (cast UInt64 ch) -- :28
         if (decide (num < (cast UInt64 (32 : Int32)))) then -- :29
-          let t6 : Ptr ← forward (Ptr.to 9645 0) (toInt num) 16
+          let t6 : Ptr ← forward (Ptr.to 9938 0) (toInt num) 16
           let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1243 replace' t6
     let t8 : Bool ← std.basic_string_char_char_traits_allocator.empty replace' -- :31
     if (!t8) then

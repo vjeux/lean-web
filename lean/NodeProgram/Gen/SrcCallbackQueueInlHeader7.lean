@@ -2,20 +2,19 @@
 import NodeProgram.Gen.SrcCallbackQueueInlHeader
 import NodeProgram.Gen.SrcCaresWrapHeader5
 import NodeProgram.Gen.SrcNodeFile12
-import NodeProgram.Gen.SrcNodeShadowRealm2
+import NodeProgram.Gen.SrcNodeShadowRealm3
 import NodeProgram.Gen.SrcStreamPipe2
 import NodeProgram.Gen.SrcCaresWrapHeader6
 import NodeProgram.Gen.SrcCryptoCryptoTls3
-import NodeProgram.Gen.SrcNodeShadowRealm3
 import NodeProgram.Gen.SrcCaresWrapHeader7
 import NodeProgram.Gen.SrcCryptoCryptoTls4
 import NodeProgram.Gen.SrcCryptoCryptoTls5
 import NodeProgram.Gen.SrcNodeHttp215
 import NodeProgram.Gen.SrcNodeHttp216
-import NodeProgram.Gen.SrcNodeLocks5
+import NodeProgram.Gen.SrcNodeLocks4
 import NodeProgram.Gen.SrcNodePerf3
 import NodeProgram.Gen.SrcNodeWatchdog4
-import NodeProgram.Gen.SrcNodeWorker4
+import NodeProgram.Gen.SrcNodeWorker6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -358,7 +357,7 @@ def CallbackQueue.CallbackImpl.Call_52 (through : Through) (this : Ptr) (args : 
 def CallbackQueue.CallbackImpl.CallbackImpl_82_52 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2864)
+  store this (Ptr.code 2902)
   ShadowRealm.WeakCallback.lambda_63 (this +ₚ at_CallbackQueue_CallbackImpl_callback_26) callback
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
@@ -391,62 +390,6 @@ def CallbackQueue.CallbackImpl.Call_57 (outside : Outside) (through : Through) (
   store at_args args
   let t1 : Ptr ← load Ptr at_args -- :90
   Worker.GetHeapStatistics.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_37) t1
-  return ()
-
-/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
-def CallbackQueue.CallbackImpl.Call_58 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
-  let at_args : Ptr ← alloc 8
-  store at_args args
-  let t1 : Ptr ← load Ptr at_args -- :90
-  GetHeapStatistics.operatorCall.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_38) t1
-  return ()
-
-/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
-def CallbackQueue.CallbackImpl.Call_59 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
-  let at_args : Ptr ← alloc 8
-  store at_args args
-  let t1 : Ptr ← load Ptr at_args -- :90
-  Worker.StopHeapProfile.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_39) t1
-  return ()
-
-/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
-def CallbackQueue.CallbackImpl.Call_61 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
-  let at_args : Ptr ← alloc 8
-  store at_args args
-  let t1 : Ptr ← load Ptr at_args -- :90
-  Worker.StartHeapProfile.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_41) t1
-  return ()
-
-/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
-def CallbackQueue.CallbackImpl.Call_63 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
-  let at_args : Ptr ← alloc 8
-  store at_args args
-  let t1 : Ptr ← load Ptr at_args -- :90
-  Worker.StopCpuProfile.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_43) t1
-  return ()
-
-/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
-def CallbackQueue.CallbackImpl.Call_65 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
-  let at_args : Ptr ← alloc 8
-  store at_args args
-  let t1 : Ptr ← load Ptr at_args -- :90
-  Worker.StartCpuProfile.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_31) t1
-  return ()
-
-/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
-def CallbackQueue.CallbackImpl.Call_67 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
-  let at_args : Ptr ← alloc 8
-  store at_args args
-  let t1 : Ptr ← load Ptr at_args -- :90
-  Worker.CpuUsage.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_33) t1
-  return ()
-
-/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
-def CallbackQueue.CallbackImpl.Call_68 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
-  let at_args : Ptr ← alloc 8
-  store at_args args
-  let t1 : Ptr ← load Ptr at_args -- :90
-  CpuUsage.operatorCall.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_34) t1
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/

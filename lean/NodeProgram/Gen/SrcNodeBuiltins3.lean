@@ -83,7 +83,7 @@ def builtins.BuiltinLoader.GetCacheUsage (outside : Outside) (through : Through)
     v8.Local_Context.Local_360 t8 context
     let t9 : Ptr ← alloc size_of_v8_Local_Value
     let t10 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_24 outside through t10 isolate (Ptr.to 11045 0)
+    node.FIXED_ONE_BYTE_STRING_24 outside through t10 isolate (Ptr.to 11337 0)
     v8.Local_Value.Local_380_3 t9 t10
     let t11 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t11 builtins_with_cache_js
@@ -108,7 +108,7 @@ def builtins.BuiltinLoader.GetCacheUsage (outside : Outside) (through : Through)
     v8.Local_Context.Local_360 t22 context
     let t23 : Ptr ← alloc size_of_v8_Local_Value
     let t24 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_23 outside through t24 isolate (Ptr.to 11046 0)
+    node.FIXED_ONE_BYTE_STRING_23 outside through t24 isolate (Ptr.to 11338 0)
     v8.Local_Value.Local_380_3 t23 t24
     let t25 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t25 builtins_without_cache_js
@@ -133,7 +133,7 @@ def builtins.BuiltinLoader.GetCacheUsage (outside : Outside) (through : Through)
     v8.Local_Context.Local_360 t36 context
     let t37 : Ptr ← alloc size_of_v8_Local_Value
     let t38 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_17 outside through t38 isolate (Ptr.to 11047 0)
+    node.FIXED_ONE_BYTE_STRING_17 outside through t38 isolate (Ptr.to 11339 0)
     v8.Local_Value.Local_380_3 t37 t38
     let t39 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t39 builtins_in_snapshot_js
@@ -230,29 +230,29 @@ def builtins.BuiltinLoader.GetBuiltinCategories_115 (outside : Outside) (result 
   let prefixes : Ptr ← alloc size_of_std_vector_string_view_allocator -- :118
   let t1 : Ptr ← alloc size_of_std_initializer_list_string_view
   let t2 : Ptr ← alloc (4 * size_of_std_basic_string_view_char_char_traits)
-  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 11094 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 16) (Ptr.to 11095 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 32) (Ptr.to 11096 0)
-  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 48) (Ptr.to 11097 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 11386 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 16) (Ptr.to 11387 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 32) (Ptr.to 11388 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 (t2 +ₚ 48) (Ptr.to 11389 0)
   store t1 t2
   store (t1 +ₚ 8) (4 : UInt64)
   std.vector_string_view_allocator.vector_273 prefixes t1
   let t3 : Ptr ← alloc size_of_std_set_string_less_allocator -- :130
   let t4 : Ptr ← alloc size_of_std_initializer_list_string
   let t5 : Ptr ← alloc (13 * size_of_std_basic_string_char_char_traits_allocator)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 11098 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 32) (Ptr.to 11099 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 64) (Ptr.to 11100 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 96) (Ptr.to 11101 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 128) (Ptr.to 11102 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 160) (Ptr.to 11103 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 192) (Ptr.to 11104 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 224) (Ptr.to 11105 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 256) (Ptr.to 11106 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 288) (Ptr.to 11107 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 320) (Ptr.to 11108 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 352) (Ptr.to 11109 0)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 384) (Ptr.to 11110 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 11390 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 32) (Ptr.to 11391 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 64) (Ptr.to 11392 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 96) (Ptr.to 11393 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 128) (Ptr.to 11394 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 160) (Ptr.to 11395 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 192) (Ptr.to 11396 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 224) (Ptr.to 11397 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 256) (Ptr.to 11398 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 288) (Ptr.to 11399 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 320) (Ptr.to 11400 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 352) (Ptr.to 11401 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 (t5 +ₚ 384) (Ptr.to 11402 0)
   store t4 t5
   store (t4 +ₚ 8) (13 : UInt64)
   let t6 : Ptr ← alloc size_of_std_less_string
@@ -300,12 +300,12 @@ def builtins.BuiltinLoader.GetBuiltinCategories_621 (outside : Outside) (through
   let t4 : Bool ← node.Environment.owns_process_state env -- :631
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :632
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 11048 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 11340 0)
     let t6 : UInt64 ← std.set_string_less_allocator.erase_779 (builtin_categories +ₚ at_BuiltinLoader_BuiltinCategories_can_be_required) t5
     std.basic_string_char_char_traits_allocator.end_basic_string t5
     let t7 : Ptr ← alloc size_of_std_pair_23 -- :633
     let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t8 (Ptr.to 11048 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t8 (Ptr.to 11340 0)
     std.set_string_less_allocator.insert_767 t7 (builtin_categories +ₚ at_BuiltinLoader_BuiltinCategories_cannot_be_required) t8
     std.basic_string_char_char_traits_allocator.end_basic_string t8
   let cannot_be_required_js : Ptr ← alloc size_of_v8_Local_Value -- :636
@@ -325,7 +325,7 @@ def builtins.BuiltinLoader.GetBuiltinCategories_621 (outside : Outside) (through
     v8.Local_Context.Local_360 t14 context
     let t15 : Ptr ← alloc size_of_v8_Local_Value
     let t16 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_4 outside through t16 isolate (Ptr.to 11049 0)
+    node.FIXED_ONE_BYTE_STRING_4 outside through t16 isolate (Ptr.to 11341 0)
     v8.Local_Value.Local_380_3 t15 t16
     let t17 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t17 cannot_be_required_js
@@ -350,7 +350,7 @@ def builtins.BuiltinLoader.GetBuiltinCategories_621 (outside : Outside) (through
     v8.Local_Context.Local_360 t28 context
     let t29 : Ptr ← alloc size_of_v8_Local_Value
     let t30 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_18 outside through t30 isolate (Ptr.to 11050 0)
+    node.FIXED_ONE_BYTE_STRING_18 outside through t30 isolate (Ptr.to 11342 0)
     v8.Local_Value.Local_380_3 t29 t30
     let t31 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t31 can_be_required_js

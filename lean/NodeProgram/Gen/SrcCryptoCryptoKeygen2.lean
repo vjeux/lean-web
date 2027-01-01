@@ -105,13 +105,13 @@ def crypto.SecretKeyGenTraits.AdditionalConfig (outside : Outside) (through : Th
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t4 : Bool ← outside.v8.v8_Value_IsUint32 t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4552 0)
+    let t5 : Bool ← load Bool (Ptr.to 4850 0)
     if !t5 then
-      store ((Ptr.to 4550 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4551 0)
-      store ((Ptr.to 4550 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4013 0)
-      store ((Ptr.to 4550 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4553 0)
-      store (Ptr.to 4552 0) true
-    node.Assert outside through (Ptr.to 4550 0)
+      store ((Ptr.to 4848 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4849 0)
+      store ((Ptr.to 4848 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4311 0)
+      store ((Ptr.to 4848 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4851 0)
+      store (Ptr.to 4850 0) true
+    node.Assert outside through (Ptr.to 4848 0)
     stop (.check "line 80")
   let t6 : Ptr ← alloc size_of_v8_Local_Uint32 -- :81
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -143,7 +143,7 @@ def crypto.SecretKeyGenTraits.AdditionalConfig (outside : Outside) (through : Th
 /-- `node::crypto::SecretKeyGenConfig::MemoryInfo`, src/crypto/crypto_keygen.cc:71 -/
 def crypto.SecretKeyGenConfig.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SecretKeyGenConfig_out) (Ptr.to 2704 0) -- :72
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_SecretKeyGenConfig_out) (Ptr.to 3004 0) -- :72
 
 /-- `node::crypto::NamedKeyPairGenTraits::Setup`, src/crypto/crypto_keygen.cc:65 -/
 def crypto.NamedKeyPairGenTraits.Setup (outside : Outside) (through : Through) (result : Ptr) (params : Ptr) : M Unit := do
@@ -176,13 +176,13 @@ def crypto.NamedKeyPairGenTraits.AdditionalConfig (outside : Outside) (through :
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t4 : Bool ← outside.v8.v8_Value_IsString t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4556 0)
+    let t5 : Bool ← load Bool (Ptr.to 4854 0)
     if !t5 then
-      store ((Ptr.to 4554 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4555 0)
-      store ((Ptr.to 4554 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4081 0)
-      store ((Ptr.to 4554 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4557 0)
-      store (Ptr.to 4556 0) true
-    node.Assert outside through (Ptr.to 4554 0)
+      store ((Ptr.to 4852 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4853 0)
+      store ((Ptr.to 4852 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4379 0)
+      store ((Ptr.to 4852 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4855 0)
+      store (Ptr.to 4854 0) true
+    node.Assert outside through (Ptr.to 4852 0)
     stop (.check "line 43")
   let name : Ptr ← alloc size_of_node_Utf8Value -- :44
   let t6 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
@@ -227,7 +227,7 @@ def crypto.NamedKeyPairGenTraits.AdditionalConfig (outside : Outside) (through :
   if t29 then
     let t30 : Ptr ← node.Environment.GetCurrent_203 outside args -- :52
     let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 4558 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 4856 0)
     let t32 : Ptr ← alloc 8
     let t33 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 name
     store t32 t33

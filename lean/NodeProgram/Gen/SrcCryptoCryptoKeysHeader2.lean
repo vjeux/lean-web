@@ -25,7 +25,7 @@ open Node.Cpp
 /-- `node::crypto::KeyObjectData::Data::Data`, src/crypto/crypto_keys.h:122 -/
 def KeyObjectData.Data.Data_122 (through : Through) (this : Ptr) (asymmetric_key : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2569)
+  store this (Ptr.code 2607)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_KeyObjectData_Data_symmetric_key)
   ncrypto.EVPKeyPointer.EVPKeyPointer_3739 through (this +ₚ at_KeyObjectData_Data_asymmetric_key) asymmetric_key
 
@@ -34,7 +34,7 @@ def NativeCryptoKey.CryptoKeyTransferData.CryptoKeyTransferData_306 (outside : O
   let mut usages_mask' : UInt32 := usages_mask
   let mut extractable' : Bool := extractable
   worker.TransferData.TransferData_24 this
-  store this (Ptr.code 2566)
+  store this (Ptr.code 2604)
   crypto.KeyObjectData.addRef through (this +ₚ at_NativeCryptoKey_CryptoKeyTransferData_data) data'
   let t1 : Bool ← crypto.KeyObjectData.operator_bool secondary_data
   if t1 then
@@ -52,7 +52,7 @@ def crypto.NativeCryptoKey.NativeCryptoKey_354 (outside : Outside) (through : Th
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2565)
+  store this (Ptr.code 2603)
   crypto.KeyObjectData.addRef through (this +ₚ at_crypto_NativeCryptoKey_handle_data) handle_data
   let t2 : Bool ← crypto.KeyObjectData.operator_bool secondary_handle_data
   if t2 then
@@ -66,14 +66,14 @@ def crypto.NativeCryptoKey.NativeCryptoKey_354 (outside : Outside) (through : Th
 
 /-- `node::crypto::KeyObjectData::Data::~Data`, src/crypto/crypto_keys.h:117 -/
 def KeyObjectData.Data.end_Data (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2569)
+  store this (Ptr.code 2607)
   ncrypto.EVPKeyPointer.end_EVPKeyPointer through (this +ₚ at_KeyObjectData_Data_asymmetric_key) -- :117
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_KeyObjectData_Data_symmetric_key)
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::crypto::NativeCryptoKey::~NativeCryptoKey`, src/crypto/crypto_keys.h:268 -/
 def crypto.NativeCryptoKey.end_NativeCryptoKey (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2565)
+  store this (Ptr.code 2603)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_NativeCryptoKey_seed_data) -- :268
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_NativeCryptoKey_secondary_handle_data)
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_NativeCryptoKey_handle_data)
@@ -81,7 +81,7 @@ def crypto.NativeCryptoKey.end_NativeCryptoKey (outside : Outside) (through : Th
 
 /-- `node::crypto::NativeCryptoKey::CryptoKeyTransferData::~CryptoKeyTransferData`, src/crypto/crypto_keys.h:304 -/
 def NativeCryptoKey.CryptoKeyTransferData.end_CryptoKeyTransferData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2566)
+  store this (Ptr.code 2604)
   v8.Global_Object.end_Global outside (this +ₚ at_NativeCryptoKey_CryptoKeyTransferData_algorithm) -- :304
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_NativeCryptoKey_CryptoKeyTransferData_seed_data)
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_NativeCryptoKey_CryptoKeyTransferData_secondary_data)
@@ -90,13 +90,13 @@ def NativeCryptoKey.CryptoKeyTransferData.end_CryptoKeyTransferData (outside : O
 
 /-- `node::crypto::NativeKeyObject::~NativeKeyObject`, src/crypto/crypto_keys.h:201 -/
 def crypto.NativeKeyObject.end_NativeKeyObject (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2567)
+  store this (Ptr.code 2605)
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_NativeKeyObject_handle_data) -- :201
   node.BaseObject.end_BaseObject outside through this
 
 /-- `node::crypto::KeyObjectHandle::~KeyObjectHandle`, src/crypto/crypto_keys.h:135 -/
 def crypto.KeyObjectHandle.end_KeyObjectHandle (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2564)
+  store this (Ptr.code 2602)
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_KeyObjectHandle_data) -- :135
   node.BaseObject.end_BaseObject outside through this
 

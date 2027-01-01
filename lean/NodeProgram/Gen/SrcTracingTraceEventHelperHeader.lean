@@ -16,7 +16,7 @@ def tracing.TraceEventHelper.GetCategoryGroupEnabled (through : Through) (group 
   let t1 : Ptr ← tracing.TraceEventHelper.GetTracingController -- :24
   let mut controller : Ptr := t1
   if (controller == Ptr.null) then -- :26
-    return (Ptr.to 662 0) -- :27
+    return (Ptr.to 966 0) -- :27
   let t2 : Ptr ← through.virtual_ZN2v817TracingController23GetCategoryGroupEnabledEPKc controller group' -- :29
   return t2
 

@@ -31,6 +31,11 @@ def function.alloc_func.operatorCall_35 (outside : Outside) (through : Through) 
   return ()
 
 /-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
+def function.alloc_func.operatorCall_36 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) (arg' : Ptr) : M Unit := do
+  std.invoke_r_36 outside through result (this +ₚ at_function_alloc_func___func_36) arg arg' -- :167
+  return ()
+
+/-- `std::__function::__alloc_func::operator()`, __functional/function.h:166 -/
 def function.alloc_func.operatorCall_37 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (arg : Ptr) : M Unit := do
   std.invoke_r_37 outside through result (this +ₚ at_function_alloc_func___func_37) arg -- :167
   return ()

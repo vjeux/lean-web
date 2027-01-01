@@ -21,7 +21,7 @@ open Node.Cpp
 /-- `node::crypto::KEMEncapsulateJob::RegisterExternalReferences`, src/crypto/crypto_kem.cc:102 -/
 def crypto.KEMEncapsulateJob.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  crypto.CryptoJob_KEMEncapsulateTraits.RegisterExternalReferences (Ptr.code 302) registry' -- :104
+  crypto.CryptoJob_KEMEncapsulateTraits.RegisterExternalReferences (Ptr.code 341) registry' -- :104
 
 /-- `node::crypto::RegisterKEMExternalReferences`, src/crypto/crypto_kem.cc:247 -/
 def node.crypto.RegisterKEMExternalReferences (registry : Ptr) : M Unit := do
@@ -56,7 +56,7 @@ def crypto.KEMEncapsulateJob.ToResult.part_151 (outside : Outside) (through : Th
   let t28 : Ptr ← alloc size_of_v8_Local_String
   let t29 : Ptr ← node.Environment.isolate env
   let t30 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t28 t29 (Ptr.to 4473 0) t30 v8.NewStringType.kNormal
+  node.OneByteString outside t28 t29 (Ptr.to 4771 0) t30 v8.NewStringType.kNormal
   v8.Local_Name.Local_380 t27 t28
   let t31 : Ptr ← alloc size_of_v8_Local_Value
   let t32 : Ptr ← alloc size_of_v8_Local_ArrayBuffer
@@ -76,7 +76,7 @@ def crypto.KEMEncapsulateJob.ToResult.part_151 (outside : Outside) (through : Th
     let t39 : Ptr ← alloc size_of_v8_Local_String
     let t40 : Ptr ← node.Environment.isolate env
     let t41 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t39 t40 (Ptr.to 4464 0) t41 v8.NewStringType.kNormal
+    node.OneByteString outside t39 t40 (Ptr.to 4762 0) t41 v8.NewStringType.kNormal
     v8.Local_Name.Local_380 t38 t39
     let t42 : Ptr ← alloc size_of_v8_Local_Value
     let t43 : Ptr ← alloc size_of_v8_Local_ArrayBuffer
@@ -167,7 +167,7 @@ def crypto.KEMEncapsulateJob.ToResult.from_169 (outside : Outside) (through : Th
 /-- `node::crypto::KEMConfiguration::KEMConfiguration`, src/crypto/crypto_kem.cc:29 -/
 def crypto.KEMConfiguration.KEMConfiguration_29 (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2546)
+  store this (Ptr.code 2584)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_KEMConfiguration_key) (other +ₚ at_crypto_KEMConfiguration_key)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_KEMConfiguration_ciphertext) (other +ₚ at_crypto_KEMConfiguration_ciphertext)
 

@@ -34,12 +34,12 @@ def node.http2.Initialize.from_0_11 (outside : Outside) (target : Ptr) (context 
   let constant_name'88 : Ptr ← alloc size_of_v8_Local_String
   let t962 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t963 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t962 isolate'89 (Ptr.to 14286 0) v8.NewStringType.kNormal t963
+  outside.v8.v8_String_NewFromUtf8 t962 isolate'89 (Ptr.to 14519 0) v8.NewStringType.kNormal t963
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'88 t962
   let constant_value'88 : Ptr ← alloc size_of_v8_Local_String
   let t964 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t965 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t964 isolate'89 (Ptr.to 14287 0) v8.NewStringType.kNormal t965
+  outside.v8.v8_String_NewFromUtf8 t964 isolate'89 (Ptr.to 14520 0) v8.NewStringType.kNormal t965
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'88 t964
   let mut constant_attributes'88 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t966 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -61,12 +61,12 @@ def node.http2.Initialize.from_0_11 (outside : Outside) (target : Ptr) (context 
   let constant_name'89 : Ptr ← alloc size_of_v8_Local_String
   let t974 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t975 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t974 isolate'90 (Ptr.to 14288 0) v8.NewStringType.kNormal t975
+  outside.v8.v8_String_NewFromUtf8 t974 isolate'90 (Ptr.to 14521 0) v8.NewStringType.kNormal t975
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'89 t974
   let constant_value'89 : Ptr ← alloc size_of_v8_Local_String
   let t976 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t977 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t976 isolate'90 (Ptr.to 14289 0) v8.NewStringType.kNormal t977
+  outside.v8.v8_String_NewFromUtf8 t976 isolate'90 (Ptr.to 14522 0) v8.NewStringType.kNormal t977
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'89 t976
   let mut constant_attributes'89 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t978 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -88,12 +88,12 @@ def node.http2.Initialize.from_0_11 (outside : Outside) (target : Ptr) (context 
   let constant_name'90 : Ptr ← alloc size_of_v8_Local_String
   let t986 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t987 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t986 isolate'91 (Ptr.to 14290 0) v8.NewStringType.kNormal t987
+  outside.v8.v8_String_NewFromUtf8 t986 isolate'91 (Ptr.to 14523 0) v8.NewStringType.kNormal t987
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'90 t986
   let constant_value'90 : Ptr ← alloc size_of_v8_Local_String
   let t988 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t989 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t988 isolate'91 (Ptr.to 14291 0) v8.NewStringType.kNormal t989
+  outside.v8.v8_String_NewFromUtf8 t988 isolate'91 (Ptr.to 14524 0) v8.NewStringType.kNormal t989
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'90 t988
   let mut constant_attributes'90 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t990 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -115,12 +115,12 @@ def node.http2.Initialize.from_0_11 (outside : Outside) (target : Ptr) (context 
   let constant_name'91 : Ptr ← alloc size_of_v8_Local_String
   let t998 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t999 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t998 isolate'92 (Ptr.to 14292 0) v8.NewStringType.kNormal t999
+  outside.v8.v8_String_NewFromUtf8 t998 isolate'92 (Ptr.to 14525 0) v8.NewStringType.kNormal t999
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'91 t998
   let constant_value'91 : Ptr ← alloc size_of_v8_Local_String
   let t1000 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t1001 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t1000 isolate'92 (Ptr.to 14293 0) v8.NewStringType.kNormal t1001
+  outside.v8.v8_String_NewFromUtf8 t1000 isolate'92 (Ptr.to 14526 0) v8.NewStringType.kNormal t1001
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'91 t1000
   let mut constant_attributes'91 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t1002 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -144,12 +144,12 @@ def node.http2.Initialize.from_0_10 (outside : Outside) (target : Ptr) (context 
   let constant_name'83 : Ptr ← alloc size_of_v8_Local_String
   let t902 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t903 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t902 isolate'84 (Ptr.to 14276 0) v8.NewStringType.kNormal t903
+  outside.v8.v8_String_NewFromUtf8 t902 isolate'84 (Ptr.to 14509 0) v8.NewStringType.kNormal t903
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'83 t902
   let constant_value'83 : Ptr ← alloc size_of_v8_Local_String
   let t904 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t905 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t904 isolate'84 (Ptr.to 14277 0) v8.NewStringType.kNormal t905
+  outside.v8.v8_String_NewFromUtf8 t904 isolate'84 (Ptr.to 14510 0) v8.NewStringType.kNormal t905
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'83 t904
   let mut constant_attributes'83 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t906 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -171,12 +171,12 @@ def node.http2.Initialize.from_0_10 (outside : Outside) (target : Ptr) (context 
   let constant_name'84 : Ptr ← alloc size_of_v8_Local_String
   let t914 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t915 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t914 isolate'85 (Ptr.to 14278 0) v8.NewStringType.kNormal t915
+  outside.v8.v8_String_NewFromUtf8 t914 isolate'85 (Ptr.to 14511 0) v8.NewStringType.kNormal t915
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'84 t914
   let constant_value'84 : Ptr ← alloc size_of_v8_Local_String
   let t916 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t917 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t916 isolate'85 (Ptr.to 14279 0) v8.NewStringType.kNormal t917
+  outside.v8.v8_String_NewFromUtf8 t916 isolate'85 (Ptr.to 14512 0) v8.NewStringType.kNormal t917
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'84 t916
   let mut constant_attributes'84 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t918 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -198,12 +198,12 @@ def node.http2.Initialize.from_0_10 (outside : Outside) (target : Ptr) (context 
   let constant_name'85 : Ptr ← alloc size_of_v8_Local_String
   let t926 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t927 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t926 isolate'86 (Ptr.to 14280 0) v8.NewStringType.kNormal t927
+  outside.v8.v8_String_NewFromUtf8 t926 isolate'86 (Ptr.to 14513 0) v8.NewStringType.kNormal t927
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'85 t926
   let constant_value'85 : Ptr ← alloc size_of_v8_Local_String
   let t928 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t929 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t928 isolate'86 (Ptr.to 14281 0) v8.NewStringType.kNormal t929
+  outside.v8.v8_String_NewFromUtf8 t928 isolate'86 (Ptr.to 14514 0) v8.NewStringType.kNormal t929
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'85 t928
   let mut constant_attributes'85 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t930 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -225,12 +225,12 @@ def node.http2.Initialize.from_0_10 (outside : Outside) (target : Ptr) (context 
   let constant_name'86 : Ptr ← alloc size_of_v8_Local_String
   let t938 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t939 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t938 isolate'87 (Ptr.to 14282 0) v8.NewStringType.kNormal t939
+  outside.v8.v8_String_NewFromUtf8 t938 isolate'87 (Ptr.to 14515 0) v8.NewStringType.kNormal t939
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'86 t938
   let constant_value'86 : Ptr ← alloc size_of_v8_Local_String
   let t940 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t941 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t940 isolate'87 (Ptr.to 14283 0) v8.NewStringType.kNormal t941
+  outside.v8.v8_String_NewFromUtf8 t940 isolate'87 (Ptr.to 14516 0) v8.NewStringType.kNormal t941
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'86 t940
   let mut constant_attributes'86 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t942 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -252,12 +252,12 @@ def node.http2.Initialize.from_0_10 (outside : Outside) (target : Ptr) (context 
   let constant_name'87 : Ptr ← alloc size_of_v8_Local_String
   let t950 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t951 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t950 isolate'88 (Ptr.to 14284 0) v8.NewStringType.kNormal t951
+  outside.v8.v8_String_NewFromUtf8 t950 isolate'88 (Ptr.to 14517 0) v8.NewStringType.kNormal t951
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'87 t950
   let constant_value'87 : Ptr ← alloc size_of_v8_Local_String
   let t952 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t953 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t952 isolate'88 (Ptr.to 14285 0) v8.NewStringType.kNormal t953
+  outside.v8.v8_String_NewFromUtf8 t952 isolate'88 (Ptr.to 14518 0) v8.NewStringType.kNormal t953
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'87 t952
   let mut constant_attributes'87 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let from_0_11 : Unit ← node.http2.Initialize.from_0_11 outside target context env handle_scope constants isolate'88 constant_name'87 constant_value'87 constant_attributes'87 -- :0
@@ -281,12 +281,12 @@ def node.http2.Initialize.from_3871 (outside : Outside) (target : Ptr) (context 
   let constant_name'79 : Ptr ← alloc size_of_v8_Local_String
   let t854 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t855 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t854 isolate'80 (Ptr.to 14268 0) v8.NewStringType.kNormal t855
+  outside.v8.v8_String_NewFromUtf8 t854 isolate'80 (Ptr.to 14501 0) v8.NewStringType.kNormal t855
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'79 t854
   let constant_value'79 : Ptr ← alloc size_of_v8_Local_String
   let t856 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t857 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t856 isolate'80 (Ptr.to 14269 0) v8.NewStringType.kNormal t857
+  outside.v8.v8_String_NewFromUtf8 t856 isolate'80 (Ptr.to 14502 0) v8.NewStringType.kNormal t857
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'79 t856
   let mut constant_attributes'79 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t858 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -308,12 +308,12 @@ def node.http2.Initialize.from_3871 (outside : Outside) (target : Ptr) (context 
   let constant_name'80 : Ptr ← alloc size_of_v8_Local_String
   let t866 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t867 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t866 isolate'81 (Ptr.to 14270 0) v8.NewStringType.kNormal t867
+  outside.v8.v8_String_NewFromUtf8 t866 isolate'81 (Ptr.to 14503 0) v8.NewStringType.kNormal t867
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'80 t866
   let constant_value'80 : Ptr ← alloc size_of_v8_Local_String
   let t868 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t869 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t868 isolate'81 (Ptr.to 14271 0) v8.NewStringType.kNormal t869
+  outside.v8.v8_String_NewFromUtf8 t868 isolate'81 (Ptr.to 14504 0) v8.NewStringType.kNormal t869
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'80 t868
   let mut constant_attributes'80 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t870 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -335,12 +335,12 @@ def node.http2.Initialize.from_3871 (outside : Outside) (target : Ptr) (context 
   let constant_name'81 : Ptr ← alloc size_of_v8_Local_String
   let t878 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t879 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t878 isolate'82 (Ptr.to 14272 0) v8.NewStringType.kNormal t879
+  outside.v8.v8_String_NewFromUtf8 t878 isolate'82 (Ptr.to 14505 0) v8.NewStringType.kNormal t879
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'81 t878
   let constant_value'81 : Ptr ← alloc size_of_v8_Local_String
   let t880 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t881 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t880 isolate'82 (Ptr.to 14273 0) v8.NewStringType.kNormal t881
+  outside.v8.v8_String_NewFromUtf8 t880 isolate'82 (Ptr.to 14506 0) v8.NewStringType.kNormal t881
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'81 t880
   let mut constant_attributes'81 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t882 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -362,12 +362,12 @@ def node.http2.Initialize.from_3871 (outside : Outside) (target : Ptr) (context 
   let constant_name'82 : Ptr ← alloc size_of_v8_Local_String
   let t890 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t891 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t890 isolate'83 (Ptr.to 14274 0) v8.NewStringType.kNormal t891
+  outside.v8.v8_String_NewFromUtf8 t890 isolate'83 (Ptr.to 14507 0) v8.NewStringType.kNormal t891
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'82 t890
   let constant_value'82 : Ptr ← alloc size_of_v8_Local_String
   let t892 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t893 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t892 isolate'83 (Ptr.to 14275 0) v8.NewStringType.kNormal t893
+  outside.v8.v8_String_NewFromUtf8 t892 isolate'83 (Ptr.to 14508 0) v8.NewStringType.kNormal t893
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'82 t892
   let mut constant_attributes'82 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t894 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -395,7 +395,7 @@ def node.http2.Initialize.from_3867 (outside : Outside) (target : Ptr) (context 
   let context'75 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'75 isolate'75
   let constant_name'74 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'74 isolate'75 (Ptr.to 14259 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'74 isolate'75 (Ptr.to 14492 0) v8.NewStringType.kInternalized
   let constant_value'74 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'74 isolate'75 (Double.ofWhole (16 : Int32))
   let mut constant_attributes'74 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -418,12 +418,12 @@ def node.http2.Initialize.from_3867 (outside : Outside) (target : Ptr) (context 
   let constant_name'75 : Ptr ← alloc size_of_v8_Local_String
   let t806 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t807 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t806 isolate'76 (Ptr.to 14260 0) v8.NewStringType.kNormal t807
+  outside.v8.v8_String_NewFromUtf8 t806 isolate'76 (Ptr.to 14493 0) v8.NewStringType.kNormal t807
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'75 t806
   let constant_value'75 : Ptr ← alloc size_of_v8_Local_String
   let t808 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t809 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t808 isolate'76 (Ptr.to 14261 0) v8.NewStringType.kNormal t809
+  outside.v8.v8_String_NewFromUtf8 t808 isolate'76 (Ptr.to 14494 0) v8.NewStringType.kNormal t809
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'75 t808
   let mut constant_attributes'75 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t810 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -445,12 +445,12 @@ def node.http2.Initialize.from_3867 (outside : Outside) (target : Ptr) (context 
   let constant_name'76 : Ptr ← alloc size_of_v8_Local_String
   let t818 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t819 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t818 isolate'77 (Ptr.to 14262 0) v8.NewStringType.kNormal t819
+  outside.v8.v8_String_NewFromUtf8 t818 isolate'77 (Ptr.to 14495 0) v8.NewStringType.kNormal t819
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'76 t818
   let constant_value'76 : Ptr ← alloc size_of_v8_Local_String
   let t820 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t821 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t820 isolate'77 (Ptr.to 14263 0) v8.NewStringType.kNormal t821
+  outside.v8.v8_String_NewFromUtf8 t820 isolate'77 (Ptr.to 14496 0) v8.NewStringType.kNormal t821
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'76 t820
   let mut constant_attributes'76 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t822 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -472,12 +472,12 @@ def node.http2.Initialize.from_3867 (outside : Outside) (target : Ptr) (context 
   let constant_name'77 : Ptr ← alloc size_of_v8_Local_String
   let t830 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t831 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t830 isolate'78 (Ptr.to 14264 0) v8.NewStringType.kNormal t831
+  outside.v8.v8_String_NewFromUtf8 t830 isolate'78 (Ptr.to 14497 0) v8.NewStringType.kNormal t831
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'77 t830
   let constant_value'77 : Ptr ← alloc size_of_v8_Local_String
   let t832 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t833 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t832 isolate'78 (Ptr.to 14265 0) v8.NewStringType.kNormal t833
+  outside.v8.v8_String_NewFromUtf8 t832 isolate'78 (Ptr.to 14498 0) v8.NewStringType.kNormal t833
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'77 t832
   let mut constant_attributes'77 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t834 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -499,12 +499,12 @@ def node.http2.Initialize.from_3867 (outside : Outside) (target : Ptr) (context 
   let constant_name'78 : Ptr ← alloc size_of_v8_Local_String
   let t842 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t843 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t842 isolate'79 (Ptr.to 14266 0) v8.NewStringType.kNormal t843
+  outside.v8.v8_String_NewFromUtf8 t842 isolate'79 (Ptr.to 14499 0) v8.NewStringType.kNormal t843
   v8.MaybeLocal_String.ToLocalChecked outside constant_name'78 t842
   let constant_value'78 : Ptr ← alloc size_of_v8_Local_String
   let t844 : Ptr ← alloc size_of_v8_MaybeLocal_String
   let t845 : Int32 ← negate (1 : Int32)
-  outside.v8.v8_String_NewFromUtf8 t844 isolate'79 (Ptr.to 14267 0) v8.NewStringType.kNormal t845
+  outside.v8.v8_String_NewFromUtf8 t844 isolate'79 (Ptr.to 14500 0) v8.NewStringType.kNormal t845
   v8.MaybeLocal_String.ToLocalChecked outside constant_value'78 t844
   let mut constant_attributes'78 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t846 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -531,7 +531,7 @@ def node.http2.Initialize.from_0_9 (outside : Outside) (target : Ptr) (context :
   let context'71 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'71 isolate'71
   let constant_name'70 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'70 isolate'71 (Ptr.to 14204 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'70 isolate'71 (Ptr.to 14437 0) v8.NewStringType.kInternalized
   let constant_value'70 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'70 isolate'71 (Double.ofWhole k.NGHTTP2_CONNECT_ERROR)
   let mut constant_attributes'70 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -554,7 +554,7 @@ def node.http2.Initialize.from_0_9 (outside : Outside) (target : Ptr) (context :
   let context'72 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'72 isolate'72
   let constant_name'71 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name'71 isolate'72 (Ptr.to 14205 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name'71 isolate'72 (Ptr.to 14438 0) v8.NewStringType.kInternalized
   let constant_value'71 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'71 isolate'72 (Double.ofWhole k.NGHTTP2_ENHANCE_YOUR_CALM)
   let mut constant_attributes'71 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -577,7 +577,7 @@ def node.http2.Initialize.from_0_9 (outside : Outside) (target : Ptr) (context :
   let context'73 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'73 isolate'73
   let constant_name'72 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_32 outside constant_name'72 isolate'73 (Ptr.to 14206 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_32 outside constant_name'72 isolate'73 (Ptr.to 14439 0) v8.NewStringType.kInternalized
   let constant_value'72 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'72 isolate'73 (Double.ofWhole k.NGHTTP2_INADEQUATE_SECURITY)
   let mut constant_attributes'72 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -600,7 +600,7 @@ def node.http2.Initialize.from_0_9 (outside : Outside) (target : Ptr) (context :
   let context'74 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'74 isolate'74
   let constant_name'73 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name'73 isolate'74 (Ptr.to 14207 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name'73 isolate'74 (Ptr.to 14440 0) v8.NewStringType.kInternalized
   let constant_value'73 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'73 isolate'74 (Double.ofWhole k.NGHTTP2_HTTP_1_1_REQUIRED)
   let mut constant_attributes'73 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -644,7 +644,7 @@ def node.http2.Initialize.from_0_8 (outside : Outside) (target : Ptr) (context :
   let context'66 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'66 isolate'66
   let constant_name'65 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'65 isolate'66 (Ptr.to 14199 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'65 isolate'66 (Ptr.to 14432 0) v8.NewStringType.kInternalized
   let constant_value'65 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'65 isolate'66 (Double.ofWhole k.NGHTTP2_STREAM_CLOSED)
   let mut constant_attributes'65 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -667,7 +667,7 @@ def node.http2.Initialize.from_0_8 (outside : Outside) (target : Ptr) (context :
   let context'67 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'67 isolate'67
   let constant_name'66 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'66 isolate'67 (Ptr.to 14200 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'66 isolate'67 (Ptr.to 14433 0) v8.NewStringType.kInternalized
   let constant_value'66 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'66 isolate'67 (Double.ofWhole k.NGHTTP2_FRAME_SIZE_ERROR)
   let mut constant_attributes'66 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -690,7 +690,7 @@ def node.http2.Initialize.from_0_8 (outside : Outside) (target : Ptr) (context :
   let context'68 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'68 isolate'68
   let constant_name'67 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'67 isolate'68 (Ptr.to 14201 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'67 isolate'68 (Ptr.to 14434 0) v8.NewStringType.kInternalized
   let constant_value'67 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'67 isolate'68 (Double.ofWhole k.NGHTTP2_REFUSED_STREAM)
   let mut constant_attributes'67 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -713,7 +713,7 @@ def node.http2.Initialize.from_0_8 (outside : Outside) (target : Ptr) (context :
   let context'69 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'69 isolate'69
   let constant_name'68 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_16 outside constant_name'68 isolate'69 (Ptr.to 14202 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_16 outside constant_name'68 isolate'69 (Ptr.to 14435 0) v8.NewStringType.kInternalized
   let constant_value'68 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'68 isolate'69 (Double.ofWhole k.NGHTTP2_CANCEL)
   let mut constant_attributes'68 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -736,7 +736,7 @@ def node.http2.Initialize.from_0_8 (outside : Outside) (target : Ptr) (context :
   let context'70 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'70 isolate'70
   let constant_name'69 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name'69 isolate'70 (Ptr.to 14203 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name'69 isolate'70 (Ptr.to 14436 0) v8.NewStringType.kInternalized
   let constant_value'69 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'69 isolate'70 (Double.ofWhole k.NGHTTP2_COMPRESSION_ERROR)
   let mut constant_attributes'69 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -751,7 +751,7 @@ def node.http2.Initialize.from_0_7 (outside : Outside) (target : Ptr) (context :
   let context'60 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'60 isolate'60
   let constant_name'59 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name'59 isolate'60 (Ptr.to 14258 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name'59 isolate'60 (Ptr.to 14491 0) v8.NewStringType.kInternalized
   let constant_value'59 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'59 isolate'60 (Double.ofWhole node.http2.PADDING_STRATEGY_CALLBACK)
   let mut constant_attributes'59 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -774,7 +774,7 @@ def node.http2.Initialize.from_0_7 (outside : Outside) (target : Ptr) (context :
   let context'61 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'61 isolate'61
   let constant_name'60 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_18 outside constant_name'60 isolate'61 (Ptr.to 14194 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_18 outside constant_name'60 isolate'61 (Ptr.to 14427 0) v8.NewStringType.kInternalized
   let constant_value'60 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'60 isolate'61 (Double.ofWhole k.NGHTTP2_NO_ERROR)
   let mut constant_attributes'60 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -797,7 +797,7 @@ def node.http2.Initialize.from_0_7 (outside : Outside) (target : Ptr) (context :
   let context'62 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'62 isolate'62
   let constant_name'61 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'61 isolate'62 (Ptr.to 14195 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'61 isolate'62 (Ptr.to 14428 0) v8.NewStringType.kInternalized
   let constant_value'61 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'61 isolate'62 (Double.ofWhole k.NGHTTP2_PROTOCOL_ERROR)
   let mut constant_attributes'61 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -820,7 +820,7 @@ def node.http2.Initialize.from_0_7 (outside : Outside) (target : Ptr) (context :
   let context'63 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'63 isolate'63
   let constant_name'62 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'62 isolate'63 (Ptr.to 14196 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'62 isolate'63 (Ptr.to 14429 0) v8.NewStringType.kInternalized
   let constant_value'62 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'62 isolate'63 (Double.ofWhole k.NGHTTP2_INTERNAL_ERROR)
   let mut constant_attributes'62 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -843,7 +843,7 @@ def node.http2.Initialize.from_0_7 (outside : Outside) (target : Ptr) (context :
   let context'64 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'64 isolate'64
   let constant_name'63 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_30 outside constant_name'63 isolate'64 (Ptr.to 14197 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_30 outside constant_name'63 isolate'64 (Ptr.to 14430 0) v8.NewStringType.kInternalized
   let constant_value'63 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'63 isolate'64 (Double.ofWhole k.NGHTTP2_FLOW_CONTROL_ERROR)
   let mut constant_attributes'63 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -866,7 +866,7 @@ def node.http2.Initialize.from_0_7 (outside : Outside) (target : Ptr) (context :
   let context'65 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'65 isolate'65
   let constant_name'64 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'64 isolate'65 (Ptr.to 14198 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'64 isolate'65 (Ptr.to 14431 0) v8.NewStringType.kInternalized
   let constant_value'64 : Ptr ← alloc size_of_v8_Local_Number
   let from_0_8 : Unit ← node.http2.Initialize.from_0_8 outside target context env handle_scope constants isolate'65 context'65 constant_name'64 constant_value'64 -- :0
   return from_0_8
@@ -881,7 +881,7 @@ def node.http2.Initialize.from_0_6 (outside : Outside) (target : Ptr) (context :
   let context'55 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'55 isolate'55
   let constant_name'54 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_23 outside constant_name'54 isolate'55 (Ptr.to 14253 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_23 outside constant_name'54 isolate'55 (Ptr.to 14486 0) v8.NewStringType.kInternalized
   let constant_value'54 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'54 isolate'55 (Double.ofWhole k.NGHTTP2_SETTINGS_MAX_HEADER_LIST_SIZE)
   let mut constant_attributes'54 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -904,7 +904,7 @@ def node.http2.Initialize.from_0_6 (outside : Outside) (target : Ptr) (context :
   let context'56 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'56 isolate'56
   let constant_name'55 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_34 outside constant_name'55 isolate'56 (Ptr.to 14254 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_34 outside constant_name'55 isolate'56 (Ptr.to 14487 0) v8.NewStringType.kInternalized
   let constant_value'55 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'55 isolate'56 (Double.ofWhole k.NGHTTP2_SETTINGS_ENABLE_CONNECT_PROTOCOL)
   let mut constant_attributes'55 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -927,7 +927,7 @@ def node.http2.Initialize.from_0_6 (outside : Outside) (target : Ptr) (context :
   let context'57 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'57 isolate'57
   let constant_name'56 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'56 isolate'57 (Ptr.to 14255 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'56 isolate'57 (Ptr.to 14488 0) v8.NewStringType.kInternalized
   let constant_value'56 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'56 isolate'57 (Double.ofWhole node.http2.PADDING_STRATEGY_NONE)
   let mut constant_attributes'56 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -950,7 +950,7 @@ def node.http2.Initialize.from_0_6 (outside : Outside) (target : Ptr) (context :
   let context'58 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'58 isolate'58
   let constant_name'57 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_20 outside constant_name'57 isolate'58 (Ptr.to 14256 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_20 outside constant_name'57 isolate'58 (Ptr.to 14489 0) v8.NewStringType.kInternalized
   let constant_value'57 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'57 isolate'58 (Double.ofWhole node.http2.PADDING_STRATEGY_ALIGNED)
   let mut constant_attributes'57 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -973,7 +973,7 @@ def node.http2.Initialize.from_0_6 (outside : Outside) (target : Ptr) (context :
   let context'59 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'59 isolate'59
   let constant_name'58 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474 outside constant_name'58 isolate'59 (Ptr.to 14257 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474 outside constant_name'58 isolate'59 (Ptr.to 14490 0) v8.NewStringType.kInternalized
   let constant_value'58 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'58 isolate'59 (Double.ofWhole node.http2.PADDING_STRATEGY_MAX)
   let mut constant_attributes'58 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))

@@ -68,13 +68,13 @@ def node.ArrayBufferViewContents_char_64.ArrayBufferViewContents_585 (outside : 
   let t1 : Ptr ← v8.Local_Object.operatorMinusMore value -- :587
   let t2 : Bool ← outside.v8.v8_Value_IsArrayBufferView t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 15519 0)
+    let t3 : Bool ← load Bool (Ptr.to 15751 0)
     if !t3 then
-      store ((Ptr.to 15516 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15517 0)
-      store ((Ptr.to 15516 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15518 0)
-      store ((Ptr.to 15516 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15520 0)
-      store (Ptr.to 15519 0) true
-    node.Assert outside through (Ptr.to 15516 0)
+      store ((Ptr.to 15748 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15749 0)
+      store ((Ptr.to 15748 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15750 0)
+      store ((Ptr.to 15748 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15752 0)
+      store (Ptr.to 15751 0) true
+    node.Assert outside through (Ptr.to 15748 0)
     stop (.check "line 587")
   let t4 : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :588
   v8.Local_Object.As_3 t4 value
@@ -85,13 +85,13 @@ def node.MaybeStackBuffer_bool_32.AllocateSufficientStorage (outside : Outside) 
   let mut storage' : UInt64 := storage
   let t1 : Bool ← node.MaybeStackBuffer_bool_32.IsInvalidated this -- :540
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 18142 0)
+    let t2 : Bool ← load Bool (Ptr.to 18371 0)
     if !t2 then
-      store ((Ptr.to 18141 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3252 0)
-      store ((Ptr.to 18141 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 425 0)
-      store ((Ptr.to 18141 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18143 0)
-      store (Ptr.to 18142 0) true
-    node.Assert outside through (Ptr.to 18141 0)
+      store ((Ptr.to 18370 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3552 0)
+      store ((Ptr.to 18370 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 18370 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18372 0)
+      store (Ptr.to 18371 0) true
+    node.Assert outside through (Ptr.to 18370 0)
     stop (.check "line 540")
   let t3 : UInt64 ← node.MaybeStackBuffer_bool_32.capacity this -- :541
   if (decide (storage' > t3)) then
@@ -104,13 +104,13 @@ def node.FromV8Value_2 (outside : Outside) (through : Through) (value : Ptr) : M
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore value -- :690
   let t2 : Bool ← outside.v8.v8_Value_IsUint32 t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 18714 0)
+    let t3 : Bool ← load Bool (Ptr.to 18943 0)
     if !t3 then
-      store ((Ptr.to 18712 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18713 0)
-      store ((Ptr.to 18712 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2665 0)
-      store ((Ptr.to 18712 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18715 0)
-      store (Ptr.to 18714 0) true
-    node.Assert outside through (Ptr.to 18712 0)
+      store ((Ptr.to 18941 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18942 0)
+      store ((Ptr.to 18941 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2965 0)
+      store ((Ptr.to 18941 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18944 0)
+      store (Ptr.to 18943 0) true
+    node.Assert outside through (Ptr.to 18941 0)
     stop (.check "line 690")
   let t4 : Ptr ← alloc size_of_v8_Local_Uint32 -- :691
   v8.Local_Value.As_2 t4 value
@@ -130,13 +130,13 @@ def node.FromV8Value_4 (outside : Outside) (through : Through) (value : Ptr) : M
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore value -- :690
   let t2 : Bool ← outside.v8.v8_Value_IsUint32 t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 18868 0)
+    let t3 : Bool ← load Bool (Ptr.to 19097 0)
     if !t3 then
-      store ((Ptr.to 18867 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18713 0)
-      store ((Ptr.to 18867 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2665 0)
-      store ((Ptr.to 18867 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18869 0)
-      store (Ptr.to 18868 0) true
-    node.Assert outside through (Ptr.to 18867 0)
+      store ((Ptr.to 19096 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18942 0)
+      store ((Ptr.to 19096 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2965 0)
+      store ((Ptr.to 19096 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19098 0)
+      store (Ptr.to 19097 0) true
+    node.Assert outside through (Ptr.to 19096 0)
     stop (.check "line 690")
   let t4 : Ptr ← alloc size_of_v8_Local_Uint32 -- :691
   v8.Local_Value.As_2 t4 value
@@ -166,13 +166,13 @@ def node.Calloc (outside : Outside) (through : Through) (n : UInt64) : M Ptr := 
   let t1 : Ptr ← node.UncheckedCalloc outside through n' -- :306
   let mut ret : Ptr := t1
   if (!((!(decide (n' > (cast UInt64 (0 : Int32))))) || (ret != Ptr.null))) then -- :307
-    let t2 : Bool ← load Bool (Ptr.to 19575 0)
+    let t2 : Bool ← load Bool (Ptr.to 19804 0)
     if !t2 then
-      store ((Ptr.to 19573 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19574 0)
-      store ((Ptr.to 19573 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2221 0)
-      store ((Ptr.to 19573 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19576 0)
-      store (Ptr.to 19575 0) true
-    node.Assert outside through (Ptr.to 19573 0)
+      store ((Ptr.to 19802 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19803 0)
+      store ((Ptr.to 19802 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2521 0)
+      store ((Ptr.to 19802 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19805 0)
+      store (Ptr.to 19804 0) true
+    node.Assert outside through (Ptr.to 19802 0)
     stop (.check "line 307")
   return ret -- :308
 
@@ -188,13 +188,13 @@ def node.FromV8Value_7 (outside : Outside) (through : Through) (value : Ptr) : M
   let t1 : Ptr ← v8.Local_Value.operatorMinusMore value -- :707
   let t2 : Bool ← outside.v8.v8_Value_IsInt32 t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 21048 0)
+    let t3 : Bool ← load Bool (Ptr.to 21276 0)
     if !t3 then
-      store ((Ptr.to 21045 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21046 0)
-      store ((Ptr.to 21045 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21047 0)
-      store ((Ptr.to 21045 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21049 0)
-      store (Ptr.to 21048 0) true
-    node.Assert outside through (Ptr.to 21045 0)
+      store ((Ptr.to 21273 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21274 0)
+      store ((Ptr.to 21273 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21275 0)
+      store ((Ptr.to 21273 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21277 0)
+      store (Ptr.to 21276 0) true
+    node.Assert outside through (Ptr.to 21273 0)
     stop (.check "line 707")
   let t4 : Ptr ← alloc size_of_v8_Local_Int32 -- :711
   v8.Local_Value.As_5 t4 value
@@ -235,13 +235,13 @@ def node.MaybeStackBuffer_uv_buf_t_16.AllocateSufficientStorage (outside : Outsi
   let mut storage' : UInt64 := storage
   let t1 : Bool ← node.MaybeStackBuffer_uv_buf_t_16.IsInvalidated this -- :540
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 21359 0)
+    let t2 : Bool ← load Bool (Ptr.to 21587 0)
     if !t2 then
-      store ((Ptr.to 21358 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3252 0)
-      store ((Ptr.to 21358 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 425 0)
-      store ((Ptr.to 21358 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21360 0)
-      store (Ptr.to 21359 0) true
-    node.Assert outside through (Ptr.to 21358 0)
+      store ((Ptr.to 21586 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3552 0)
+      store ((Ptr.to 21586 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 729 0)
+      store ((Ptr.to 21586 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21588 0)
+      store (Ptr.to 21587 0) true
+    node.Assert outside through (Ptr.to 21586 0)
     stop (.check "line 540")
   let t3 : UInt64 ← node.MaybeStackBuffer_uv_buf_t_16.capacity this -- :541
   if (decide (storage' > t3)) then

@@ -11,11 +11,13 @@ import NodeProgram.Gen.SrcNodeOptionsHeader2
 import NodeProgram.Gen.LibraryCharconvFromCharsIntegralHeader
 import NodeProgram.Gen.LibraryRangesSubrangeHeader
 import NodeProgram.Gen.LibraryLimits
+import NodeProgram.Gen.DepsUvSrcUnixLinux2
 import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.LibraryRangesSplitViewHeader
 import NodeProgram.Gen.LibraryRangesViewInterfaceHeader
 import NodeProgram.Gen.SrcNodeOptions2
 import NodeProgram.Gen.SrcNodeOptionsHeader3
+import NodeProgram.Gen.DepsUvSrcUnixLinux4
 import NodeProgram.Gen.SrcNodeOptionsInlHeader3
 import NodeProgram.Gen.SrcNodeOptionsHeader4
 
@@ -36,26 +38,26 @@ def node.options_parser.Parse_2 (outside : Outside) (through : Through) (args : 
   let mut options' : Ptr := options
   let mut required_env_settings' : UInt32 := required_env_settings
   let mut errors'2 : Ptr := errors'
-  options_parser.OptionsParser_PerIsolateOptions.Parse outside through (Ptr.to 15987 0) args' exec_args' v8_args' options' required_env_settings' errors'2 -- :629
+  options_parser.OptionsParser_PerIsolateOptions.Parse outside through (Ptr.to 16218 0) args' exec_args' v8_args' options' required_env_settings' errors'2 -- :629
 
 /-- `node::options_parser::PerProcessOptionsParser::~PerProcessOptionsParser`, src/node_options.cc:597 -/
 def options_parser.PerProcessOptionsParser.end_PerProcessOptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2827)
+  store this (Ptr.code 2865)
   options_parser.OptionsParser_PerProcessOptions.end_OptionsParser through this -- :597
 
 /-- `node::options_parser::PerIsolateOptionsParser::~PerIsolateOptionsParser`, src/node_options.cc:591 -/
 def options_parser.PerIsolateOptionsParser.end_PerIsolateOptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2828)
+  store this (Ptr.code 2866)
   options_parser.OptionsParser_PerIsolateOptions.end_OptionsParser through this -- :591
 
 /-- `node::options_parser::EnvironmentOptionsParser::~EnvironmentOptionsParser`, src/node_options.cc:582 -/
 def options_parser.EnvironmentOptionsParser.end_EnvironmentOptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2829)
+  store this (Ptr.code 2867)
   options_parser.OptionsParser_EnvironmentOptions.end_OptionsParser through this -- :582
 
 /-- `node::options_parser::DebugOptionsParser::~DebugOptionsParser`, src/node_options.cc:577 -/
 def options_parser.DebugOptionsParser.end_DebugOptionsParser (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2830)
+  store this (Ptr.code 2868)
   options_parser.OptionsParser_DebugOptions.end_OptionsParser through this -- :577
 
 /-- `node::EnvironmentOptions::CheckOptions`, src/node_options.cc:305 :341 -/
@@ -68,25 +70,25 @@ def node.EnvironmentOptions.CheckOptions.from_341 (through : Through) (this : Pt
   let t49 : Bool := t48
   if t49 then
     let t50 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :342
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t50 (Ptr.to 16534 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t50 (Ptr.to 16765 0)
     std.vector_string_allocator.push_back_454 errors'2 t50
     std.basic_string_char_char_traits_allocator.end_basic_string t50
   let t51 : Bool ← loadBits Bool 0 1 (this +ₚ at_node_EnvironmentOptions_use_system_ca) -- :347
   let mut t54 : Bool := t51
   if t54 then
-    let t52 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (Ptr.to 15984 0)
+    let t52 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (Ptr.to 16215 0)
     let t53 : Bool ← loadBits Bool 0 1 (t52 +ₚ at_node_PerProcessOptions_use_openssl_ca)
     t54 := t53
   let t55 : Bool := t54
   if t55 then
     let t56 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :348
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t56 (Ptr.to 16535 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t56 (Ptr.to 16766 0)
     std.vector_string_allocator.push_back_454 errors'2 t56
     std.basic_string_char_char_traits_allocator.end_basic_string t56
   let t57 : Int64 ← load Int64 (this +ₚ at_node_EnvironmentOptions_heap_snapshot_near_heap_limit) -- :353
   if (decide (t57 < (cast Int64 (0 : Int32)))) then
     let t58 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :354
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t58 (Ptr.to 16536 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t58 (Ptr.to 16767 0)
     std.vector_string_allocator.push_back_454 errors'2 t58
     std.basic_string_char_char_traits_allocator.end_basic_string t58
   let t59 : Bool ← std.basic_string_char_char_traits_allocator.empty (this +ₚ at_node_EnvironmentOptions_trace_require_module) -- :357
@@ -97,12 +99,12 @@ def node.EnvironmentOptions.CheckOptions.from_341 (through : Through) (this : Pt
   let t62 : Bool := t61
   let mut t64 : Bool := t62
   if t64 then
-    let t63 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_trace_require_module) (Ptr.to 16537 0)
+    let t63 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_trace_require_module) (Ptr.to 16768 0)
     t64 := (!t63)
   let t65 : Bool := t64
   if t65 then
     let t66 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :359
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t66 (Ptr.to 16538 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t66 (Ptr.to 16769 0)
     std.vector_string_allocator.push_back_454 errors'2 t66
     std.basic_string_char_char_traits_allocator.end_basic_string t66
   let t67 : Bool ← loadBits Bool 6 1 (this +ₚ at_node_EnvironmentOptions_bench_runner) -- :366
@@ -113,7 +115,7 @@ def node.EnvironmentOptions.CheckOptions.from_341 (through : Through) (this : Pt
   let t70 : Bool := t69
   if t70 then
     let t71 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :367
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t71 (Ptr.to 16539 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t71 (Ptr.to 16770 0)
     std.vector_string_allocator.push_back_454 errors'2 t71
     std.basic_string_char_char_traits_allocator.end_basic_string t71
   let t72 : Bool ← loadBits Bool 6 1 (this +ₚ at_node_EnvironmentOptions_bench_runner) -- :370
@@ -137,7 +139,7 @@ def node.EnvironmentOptions.CheckOptions (outside : Outside) (through : Through)
   let t16 : Bool := t15
   if t16 then
     let t17 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :318
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t17 (Ptr.to 16529 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t17 (Ptr.to 16760 0)
     std.vector_string_allocator.push_back_454 errors'2 t17
     std.basic_string_char_char_traits_allocator.end_basic_string t17
   let t18 : Bool ← outside.nodessingleexecutables.node_sea_IsSingleExecutable -- :322
@@ -157,38 +159,38 @@ def node.EnvironmentOptions.CheckOptions (outside : Outside) (through : Through)
   let t27 : Bool := t26
   if t27 then
     let t28 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :326
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t28 (Ptr.to 16530 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t28 (Ptr.to 16761 0)
     std.vector_string_allocator.push_back_454 errors'2 t28
     std.basic_string_char_char_traits_allocator.end_basic_string t28
   let t29 : Bool ← std.basic_string_char_char_traits_allocator.empty (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) -- :332
   let mut t31 : Bool := (!t29)
   if t31 then
-    let t30 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 16531 0)
+    let t30 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 16762 0)
     t31 := (!t30)
   let t32 : Bool := t31
   let mut t34 : Bool := t32
   if t34 then
-    let t33 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 545 0)
+    let t33 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 849 0)
     t34 := (!t33)
   let t35 : Bool := t34
   let mut t37 : Bool := t35
   if t37 then
-    let t36 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 6658 0)
+    let t36 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 6956 0)
     t37 := (!t36)
   let t38 : Bool := t37
   let mut t40 : Bool := t38
   if t40 then
-    let t39 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 16532 0)
+    let t39 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 16763 0)
     t40 := (!t39)
   let t41 : Bool := t40
   let mut t43 : Bool := t41
   if t43 then
-    let t42 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 9537 0)
+    let t42 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_unhandled_rejections) (Ptr.to 9830 0)
     t43 := (!t42)
   let t44 : Bool := t43
   if t44 then
     let t45 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :338
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t45 (Ptr.to 16533 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t45 (Ptr.to 16764 0)
     std.vector_string_allocator.push_back_454 errors'2 t45
     std.basic_string_char_char_traits_allocator.end_basic_string t45
   let from_341 : Unit ← node.EnvironmentOptions.CheckOptions.from_341 through this errors'2 argv' -- :341
@@ -208,16 +210,16 @@ def node.PerIsolateOptions.HandleMaxOldSpaceSizePercentage (outside : Outside) (
   let t4 : Int8 ← load Int8 t3
   if ((((cast Int32 t4) != (cast Int32 (0 : Int8))) || (Double.le percentage (Double.ofFraction (0 * 10 ^ 0) 1))) || (Double.lt (Double.ofFraction (100 * 10 ^ 0) 1) percentage)) then
     let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :247
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 t5 (Ptr.to 16563 0) original_input_for_error
+    std.basic_string_char_char_traits_allocator.operatorPlus_2 t5 (Ptr.to 16794 0) original_input_for_error
     std.vector_string_allocator.push_back_454 errors'2 t5
     std.basic_string_char_char_traits_allocator.end_basic_string t5
     std.basic_string_char_char_traits_allocator.end_basic_string original_input_for_error -- :250
     return ()
   let total_memory : Ptr ← alloc 8 -- :261
-  let t6 : UInt64 ← outside.uv.uv_get_total_memory
+  let t6 : UInt64 ← uv_get_total_memory outside
   store total_memory t6
   let constrained_memory : Ptr ← alloc 8 -- :263
-  let t7 : UInt64 ← outside.uv.uv_get_constrained_memory
+  let t7 : UInt64 ← uv_get_constrained_memory outside
   store constrained_memory t7
   let t8 : UInt64 ← load UInt64 constrained_memory -- :268
   let mut t10 : Bool := (decide (t8 > (cast UInt64 (0 : Int32))))
@@ -229,7 +231,7 @@ def node.PerIsolateOptions.HandleMaxOldSpaceSizePercentage (outside : Outside) (
   let mut available_memory : UInt64 := t13
   if (available_memory == (cast UInt64 (0 : Int32))) then -- :273
     let t14 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :274
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t14 (Ptr.to 16564 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t14 (Ptr.to 16795 0)
     std.vector_string_allocator.push_back_454 errors'2 t14
     std.basic_string_char_char_traits_allocator.end_basic_string t14
     std.basic_string_char_char_traits_allocator.end_basic_string original_input_for_error -- :275
@@ -261,7 +263,7 @@ def node.PerIsolateOptions.CheckOptions (outside : Outside) (through : Through) 
     if (debug_option != Ptr.null) then -- :295
       let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :296
       let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t7 (Ptr.to 16562 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t7 (Ptr.to 16793 0)
       std.operatorPlus_3 t6 t7 debug_option
       std.vector_string_allocator.push_back_454 errors'2 t6
       std.basic_string_char_char_traits_allocator.end_basic_string t6
@@ -276,7 +278,7 @@ def node.PerProcessOptions.CheckOptions.part_159 (this : Ptr) (errors'2 : Ptr) :
   let t21 : Int64 ← sub t20 (cast Int64 (1 : Int32))
   if ((t19 &&& t21) != (cast Int64 (0 : Int32))) then
     let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :160
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t22 (Ptr.to 16575 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t22 (Ptr.to 16806 0)
     std.vector_string_allocator.push_back_454 errors'2 t22
     std.basic_string_char_char_traits_allocator.end_basic_string t22
   let t23 : Ptr ← alloc size_of_std_initializer_list_long -- :161
@@ -303,7 +305,7 @@ def node.PerProcessOptions.CheckOptions.part_159 (this : Ptr) (errors'2 : Ptr) :
   let t36 : Int64 ← sub t35 (cast Int64 (1 : Int32))
   if ((t34 &&& t36) != (cast Int64 (0 : Int32))) then
     let t37 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :168
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t37 (Ptr.to 16576 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t37 (Ptr.to 16807 0)
     std.vector_string_allocator.push_back_454 errors'2 t37
     std.basic_string_char_char_traits_allocator.end_basic_string t37
   return ()
@@ -313,20 +315,20 @@ def node.PerProcessOptions.CheckOptions.from_173 (through : Through) (this : Ptr
   let t38 : Bool ← std.basic_string_char_char_traits_allocator.empty (this +ₚ at_node_PerProcessOptions_build_sea) -- :173
   if (!t38) then
     pure ()
-  let t39 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 11244 0) -- :182
+  let t39 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 11536 0) -- :182
   let mut t41 : Bool := (!t39)
   if t41 then
-    let t40 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 10042 0)
+    let t40 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 10335 0)
     t41 := (!t40)
   let t42 : Bool := t41
   let mut t44 : Bool := t42
   if t44 then
-    let t43 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 16577 0)
+    let t43 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_use_largepages) (Ptr.to 16808 0)
     t44 := (!t43)
   let t45 : Bool := t44
   if t45 then
     let t46 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :185
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t46 (Ptr.to 16578 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t46 (Ptr.to 16809 0)
     std.vector_string_allocator.push_back_454 errors'2 t46
     std.basic_string_char_char_traits_allocator.end_basic_string t46
   let t47 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_PerProcessOptions_per_isolate) -- :187
@@ -354,7 +356,7 @@ def node.unnamed.ParseDurationMilliseconds.from_104 (value : Ptr) (result'2 : Pt
   let mut t43 : Bool := (t39 == (cast UInt64 (0 : Int32)))
   if !t43 then
     let t40 : UInt64 ← load UInt64 amount
-    let t41 : UInt64 ← load UInt64 (Ptr.to 16582 0)
+    let t41 : UInt64 ← load UInt64 (Ptr.to 16813 0)
     let t42 : UInt64 ← quotient t41 multiplier
     t43 := (decide (t40 > t42))
   let t44 : Bool := t43
@@ -395,7 +397,7 @@ def node.unnamed.ParseDurationMilliseconds.part_96 (unit : Ptr) (multiplier₀ :
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :96
   std.basic_string_view_char_char_traits.basic_string_view_312 t21 unit
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 16580 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t22 (Ptr.to 16811 0)
   let t23 : Bool ← std.operatorIsIs t21 t22
   if t23 then
     let t24 : Int32 ← mul (60 : Int32) (1000 : Int32) -- :97
@@ -405,7 +407,7 @@ def node.unnamed.ParseDurationMilliseconds.part_96 (unit : Ptr) (multiplier₀ :
     let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :98
     std.basic_string_view_char_char_traits.basic_string_view_312 t26 unit
     let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 16581 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 16812 0)
     let t28 : Bool ← std.operatorIsIs t26 t27
     if t28 then
       let t29 : Int32 ← mul (60 : Int32) (60 : Int32) -- :99
@@ -422,7 +424,7 @@ def node.unnamed.ParseDurationMilliseconds.part_94 (unit : Ptr) (multiplier₀ :
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :94
   std.basic_string_view_char_char_traits.basic_string_view_312 t17 unit
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 5827 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 6125 0)
   let t19 : Bool ← std.operatorIsIs t17 t18
   if t19 then
     let t20 : UInt64 := (cast UInt64 (1000 : Int32)) -- :95
@@ -449,7 +451,7 @@ def node.unnamed.ParseDurationMilliseconds (value : Ptr) (result' : Ptr) : M Boo
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :92
   std.basic_string_view_char_char_traits.basic_string_view_312 t13 unit
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 16579 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 16810 0)
   let t15 : Bool ← std.operatorIsIs t13 t14
   if t15 then
     let t16 : UInt64 := (cast UInt64 (1 : Int32)) -- :93
@@ -479,8 +481,8 @@ def node.PerProcessOptions.CheckOptions (through : Through) (this : Ptr) (errors
       store (this +ₚ at_node_PerProcessOptions_process_timeout_ms) t5
       let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :126
       let t7 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-      std.basic_string_char_char_traits_allocator.operatorPlus_2 t7 (Ptr.to 16571 0) (this +ₚ at_node_PerProcessOptions_process_timeout)
-      std.operatorPlus_3 t6 t7 (Ptr.to 16572 0)
+      std.basic_string_char_char_traits_allocator.operatorPlus_2 t7 (Ptr.to 16802 0) (this +ₚ at_node_PerProcessOptions_process_timeout)
+      std.operatorPlus_3 t6 t7 (Ptr.to 16803 0)
       std.vector_string_allocator.push_back_454 errors'2 t6
       std.basic_string_char_char_traits_allocator.end_basic_string t6
       std.basic_string_char_char_traits_allocator.end_basic_string t7
@@ -492,18 +494,18 @@ def node.PerProcessOptions.CheckOptions (through : Through) (this : Ptr) (errors
   let t11 : Bool := t10
   if t11 then
     let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :134
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t12 (Ptr.to 16573 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t12 (Ptr.to 16804 0)
     std.vector_string_allocator.push_back_454 errors'2 t12
     std.basic_string_char_char_traits_allocator.end_basic_string t12
-  let t13 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 11245 0) -- :138
+  let t13 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 11537 0) -- :138
   let mut t15 : Bool := (!t13)
   if t15 then
-    let t14 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 6658 0)
+    let t14 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_PerProcessOptions_force_fips_crypto_policy) (Ptr.to 6956 0)
     t15 := (!t14)
   let t16 : Bool := t15
   if t16 then
     let t17 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :140
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t17 (Ptr.to 16574 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t17 (Ptr.to 16805 0)
     std.vector_string_allocator.push_back_454 errors'2 t17
     std.basic_string_char_char_traits_allocator.end_basic_string t17
   let t18 : Int64 ← load Int64 (this +ₚ at_node_PerProcessOptions_secure_heap) -- :158
@@ -528,7 +530,7 @@ def node.DebugOptions.CheckOptions.loop_68 (this : Ptr) (errors'2 : Ptr) (begin1
     let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :70
     std.basic_string_view_char_char_traits.basic_string_view_312 t10 destination
     let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.operator__sv t11 (Ptr.to 16586 0) (6 : UInt64)
+    std.operator__sv t11 (Ptr.to 16817 0) (6 : UInt64)
     let t12 : Bool ← std.operatorIsIs t10 t11
     if t12 then
       let t13 : Bool := (inBits 1 true) -- :71
@@ -537,13 +539,13 @@ def node.DebugOptions.CheckOptions.loop_68 (this : Ptr) (errors'2 : Ptr) (begin1
       let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :72
       std.basic_string_view_char_char_traits.basic_string_view_312 t14 destination
       let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.operator__sv t15 (Ptr.to 15171 0) (4 : UInt64)
+      std.operator__sv t15 (Ptr.to 15404 0) (4 : UInt64)
       let t16 : Bool ← std.operatorIsIs t14 t15
       if t16 then
         let t17 : Bool := (inBits 1 true) -- :73
         storeBits 1 1 ((this +ₚ at_node_DebugOptions_inspect_publish_uid) +ₚ at_node_InspectPublishUid_http) t17
       else
-        let t18 : Ptr ← std.vector_string_allocator.emplace_back_4 errors'2 (Ptr.to 16587 0) -- :75
+        let t18 : Ptr ← std.vector_string_allocator.emplace_back_4 errors'2 (Ptr.to 16818 0) -- :75
     let t19 : Ptr ← split_view.iterator.operatorPlusPlus_149 begin1
   return ()
 
@@ -554,13 +556,13 @@ def node.DebugOptions.CheckOptions (this : Ptr) (errors' : Ptr) (argv : Ptr) : M
   let t1 : Bool ← loadBits Bool 3 1 (this +ₚ at_node_DebugOptions_deprecated_debug) -- :58
   if t1 then
     let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :59
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t2 (Ptr.to 16583 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t2 (Ptr.to 16814 0)
     std.vector_string_allocator.push_back_454 errors'2 t2
     std.basic_string_char_char_traits_allocator.end_basic_string t2
   let entries : Ptr ← alloc size_of_std_ranges_split_view_ref_view_string_view -- :65
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.operator__sv t3 (Ptr.to 16585 0) (1 : UInt64)
-  split_view.fn.operatorCall_204 entries (Ptr.to 16584 0) (this +ₚ at_node_DebugOptions_inspect_publish_uid_string) t3
+  std.operator__sv t3 (Ptr.to 16816 0) (1 : UInt64)
+  split_view.fn.operatorCall_204 entries (Ptr.to 16815 0) (this +ₚ at_node_DebugOptions_inspect_publish_uid_string) t3
   let t4 : Bool := (inBits 1 false) -- :66
   storeBits 0 1 ((this +ₚ at_node_DebugOptions_inspect_publish_uid) +ₚ at_node_InspectPublishUid_console) t4
   let t5 : Bool := (inBits 1 false) -- :67

@@ -9,21 +9,27 @@ import NodeProgram.Gen.LibraryUtilityPairHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcNodeHttp2Header
+import NodeProgram.Gen.SrcAliasedStructHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
+import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcStreamBase
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcNodeHttp2
 import NodeProgram.Gen.LibraryQueue2
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
+import NodeProgram.Gen.SrcNodeHttp22
 import NodeProgram.Gen.LibraryUnorderedMap3
 import NodeProgram.Gen.SrcAliasedStructInlHeader
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
+import NodeProgram.Gen.SrcNodeHttp25
 import NodeProgram.Gen.SrcNodeHttp2Header3
 import NodeProgram.Gen.SrcNodePerfHeader2
 import NodeProgram.Gen.LibraryVectorVectorHeader9
 import NodeProgram.Gen.SrcNodeHttp212
+import NodeProgram.Gen.SrcNodeHttp213
+import NodeProgram.Gen.SrcNodeHttp215
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -33,6 +39,73 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
+
+/-- `node::http2::Http2Session::OnBeginHeadersCallback`, src/node_http2.cc:1109 :1125 -/
+def http2.Http2Session.OnBeginHeadersCallback.part_1125 (outside : Outside) (through : Through) (frame' : Ptr) (session : Ptr) (id' : Ptr) (stream : Ptr) : M (Option Int32) := do
+  let t4 : Bool ← http2.Http2Session.is_closing session -- :1125
+  if t4 then
+    let t5 : Ptr ← http2.Http2Session.session session -- :1126
+    let t6 : Int32 ← load Int32 id'
+    let t7 : Int32 ← outside.nghttp2.nghttp2_submit_rst_stream t5 (cast UInt8 k.NGHTTP2_FLAG_NONE) t6 k.NGHTTP2_REFUSED_STREAM
+    let t8 : Int32 := k.NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE -- :1128
+    node.BaseObjectPtrImpl_Http2Stream_0.end_BaseObjectPtrImpl outside through stream
+    return some t8
+  let t9 : Bool ← http2.Http2Session.CanAddStream outside through session -- :1130
+  let mut t13 : Bool := (!t9)
+  if !t13 then
+    let t10 : Int32 ← load Int32 id'
+    let t11 : UInt32 ← load UInt32 ((frame' +ₚ at_nghttp2_frame_headers) +ₚ at_nghttp2_headers_cat)
+    let t12 : Ptr ← http2.Http2Stream.New outside through session t10 t11 (0 : Int32)
+    t13 := (t12 == Ptr.null)
+  let t14 : Bool := t13
+  if t14 then
+    let t15 : UInt32 ← load UInt32 (session +ₚ at_http2_Http2Session_rejected_stream_count) -- :1133
+    let t16 : UInt32 := (t15 + (1 : UInt32))
+    store (session +ₚ at_http2_Http2Session_rejected_stream_count) t16
+    let t17 : Ptr ← node.AliasedStruct_SessionJSFields.operatorMinusMore_51 (session +ₚ at_http2_Http2Session_js_fields)
+    let t18 : UInt32 ← load UInt32 (t17 +ₚ at_http2_SessionJSFields_max_rejected_streams)
+    if (decide (t15 > t18)) then
+      let t19 : Int32 := k.NGHTTP2_ERR_CALLBACK_FAILURE -- :1135
+      node.BaseObjectPtrImpl_Http2Stream_0.end_BaseObjectPtrImpl outside through stream
+      return some t19
+    let t20 : Ptr ← http2.Http2Session.session session -- :1137
+    let t21 : Int32 ← load Int32 id'
+    let t22 : Int32 ← outside.nghttp2.nghttp2_submit_rst_stream t20 (cast UInt8 k.NGHTTP2_FLAG_NONE) t21 k.NGHTTP2_ENHANCE_YOUR_CALM
+    let t23 : Int32 := k.NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE -- :1142
+    node.BaseObjectPtrImpl_Http2Stream_0.end_BaseObjectPtrImpl outside through stream
+    return some t23
+  let t24 : UInt32 := (cast UInt32 (0 : Int32)) -- :1145
+  store (session +ₚ at_http2_Http2Session_rejected_stream_count) t24
+  return none
+
+/-- `node::http2::Http2Session::OnBeginHeadersCallback`, src/node_http2.cc:1109 -/
+def http2.Http2Session.OnBeginHeadersCallback (outside : Outside) (through : Through) (handle' : Ptr) (frame : Ptr) (user_data : Ptr) : M Int32 := do
+  let mut handle'2 : Ptr := handle'
+  let mut frame' : Ptr := frame
+  let mut user_data' : Ptr := user_data
+  let mut session : Ptr := user_data' -- :1112
+  let id' : Ptr ← alloc 4 -- :1113
+  let t1 : Int32 ← node.http2.GetFrameID frame'
+  store id' t1
+  node.Debug_6 outside through session (Ptr.to 15174 0) id' -- :1114
+  let stream : Ptr ← alloc size_of_node_BaseObjectPtrImpl_Http2Stream_0 -- :1116
+  let t2 : Int32 ← load Int32 id'
+  http2.Http2Session.FindStream outside through stream session t2
+  let t3 : Bool ← node.BaseObjectPtrImpl_Http2Stream_0.operator_bool stream -- :1119
+  if (!t3) then
+    let part_1125 : (Option Int32) ← http2.Http2Session.OnBeginHeadersCallback.part_1125 outside through frame' session id' stream -- :1125
+    if let some answer := part_1125 then
+      return answer
+  else
+    let t25 : Ptr ← node.BaseObjectPtrImpl_Http2Stream_0.operatorMinusMore stream -- :1146
+    let t26 : Bool ← http2.Http2Stream.is_destroyed t25
+    if (!t26) then
+      let t27 : Ptr ← node.BaseObjectPtrImpl_Http2Stream_0.operatorMinusMore stream -- :1147
+      let t28 : UInt32 ← load UInt32 ((frame' +ₚ at_nghttp2_frame_headers) +ₚ at_nghttp2_headers_cat)
+      http2.Http2Stream.StartHeaders outside through t27 t28
+  let t29 : Int32 := (0 : Int32) -- :1149
+  node.BaseObjectPtrImpl_Http2Stream_0.end_BaseObjectPtrImpl outside through stream
+  return t29
 
 /-- `node::http2::Http2Session::FinishClose::::operator()`, src/node_http2.cc:906 -/
 def Http2Session.FinishClose.operatorCall (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
@@ -59,18 +132,18 @@ def Http2Stream.EmitStatistics.operatorCall (outside : Outside) (through : Throu
 /-- `node::http2::Http2Session::MemoryInfo`, src/node_http2.cc:677 -/
 def http2.Http2Session.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_169_19 outside through tracker' (Ptr.to 14987 0) (this +ₚ at_http2_Http2Session_streams) Ptr.null Ptr.null true -- :678
-  node.MemoryTracker.TrackField_191_4 outside through tracker' (Ptr.to 14988 0) (this +ₚ at_http2_Http2Session_outstanding_pings) Ptr.null Ptr.null -- :679
-  node.MemoryTracker.TrackField_191_3 outside through tracker' (Ptr.to 14989 0) (this +ₚ at_http2_Http2Session_outstanding_settings) Ptr.null Ptr.null -- :680
-  node.MemoryTracker.TrackField_169_18 outside through tracker' (Ptr.to 14990 0) (this +ₚ at_http2_Http2Session_outgoing_buffers) Ptr.null Ptr.null true -- :681
+  node.MemoryTracker.TrackField_169_19 outside through tracker' (Ptr.to 15220 0) (this +ₚ at_http2_Http2Session_streams) Ptr.null Ptr.null true -- :678
+  node.MemoryTracker.TrackField_191_4 outside through tracker' (Ptr.to 15221 0) (this +ₚ at_http2_Http2Session_outstanding_pings) Ptr.null Ptr.null -- :679
+  node.MemoryTracker.TrackField_191_3 outside through tracker' (Ptr.to 15222 0) (this +ₚ at_http2_Http2Session_outstanding_settings) Ptr.null Ptr.null -- :680
+  node.MemoryTracker.TrackField_169_18 outside through tracker' (Ptr.to 15223 0) (this +ₚ at_http2_Http2Session_outgoing_buffers) Ptr.null Ptr.null true -- :681
   let t1 : UInt64 ← load UInt64 ((this +ₚ at_http2_Http2Session_stream_buf) +ₚ at_uv_buf_t_len) -- :682
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 14991 0) t1 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 15224 0) t1 Ptr.null
   let t2 : UInt64 ← std.vector_unsigned_char_allocator.size (this +ₚ at_http2_Http2Session_outgoing_storage) -- :683
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 14992 0) t2 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 15225 0) t2 Ptr.null
   let t3 : UInt64 ← std.vector_int_allocator.size (this +ₚ at_http2_Http2Session_pending_rst_streams) -- :684
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 14993 0) (t3 * (4 : UInt64)) Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 15226 0) (t3 * (4 : UInt64)) Ptr.null
   let t4 : UInt64 ← load UInt64 (this +ₚ at_http2_Http2Session_current_nghttp2_memory) -- :686
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 14994 0) t4 Ptr.null
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 15227 0) t4 Ptr.null
 
 /-- `node::http2::Http2Session::~Http2Session`, src/node_http2.cc:641 :646 -/
 def http2.Http2Session.end_Http2Session.loop_646 (outside : Outside) (through : Through) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
@@ -93,20 +166,20 @@ def http2.Http2Session.end_Http2Session.loop_646 (outside : Outside) (through : 
 
 /-- `node::http2::Http2Session::~Http2Session`, src/node_http2.cc:641 -/
 def http2.Http2Session.end_Http2Session (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2786)
-  store (this +ₚ 72) (Ptr.code 2787)
-  store (this +ₚ 96) (Ptr.code 2788)
+  store this (Ptr.code 2824)
+  store (this +ₚ 72) (Ptr.code 2825)
+  store (this +ₚ 96) (Ptr.code 2826)
   let t1 : Bool ← http2.Http2Session.is_in_scope this -- :642
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 14998 0)
+    let t2 : Bool ← load Bool (Ptr.to 15231 0)
     if !t2 then
-      store ((Ptr.to 14995 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14996 0)
-      store ((Ptr.to 14995 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14997 0)
-      store ((Ptr.to 14995 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14999 0)
-      store (Ptr.to 14998 0) true
-    node.Assert outside through (Ptr.to 14995 0)
+      store ((Ptr.to 15228 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15229 0)
+      store ((Ptr.to 15228 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15230 0)
+      store ((Ptr.to 15228 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15232 0)
+      store (Ptr.to 15231 0) true
+    node.Assert outside through (Ptr.to 15228 0)
     stop (.check "line 642")
-  node.Debug_3 outside through this (Ptr.to 15000 0) -- :643
+  node.Debug_3 outside through this (Ptr.to 15233 0) -- :643
   let range2 : Ptr := (this +ₚ at_http2_Http2Session_streams) -- :646
   let begin2 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_16
   std.unordered_map.begin_1223 begin2 range2
@@ -117,13 +190,13 @@ def http2.Http2Session.end_Http2Session (outside : Outside) (through : Through) 
   std.unique_ptr.reset_25 through (this +ₚ at_http2_Http2Session_session) Ptr.null -- :655
   let t10 : UInt64 ← load UInt64 (this +ₚ at_http2_Http2Session_current_nghttp2_memory) -- :656
   if (!(t10 == (cast UInt64 (0 : Int32)))) then
-    let t11 : Bool ← load Bool (Ptr.to 15004 0)
+    let t11 : Bool ← load Bool (Ptr.to 15237 0)
     if !t11 then
-      store ((Ptr.to 15001 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15002 0)
-      store ((Ptr.to 15001 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15003 0)
-      store ((Ptr.to 15001 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14999 0)
-      store (Ptr.to 15004 0) true
-    node.Assert outside through (Ptr.to 15001 0)
+      store ((Ptr.to 15234 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15235 0)
+      store ((Ptr.to 15234 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15236 0)
+      store ((Ptr.to 15234 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15232 0)
+      store (Ptr.to 15237 0) true
+    node.Assert outside through (Ptr.to 15234 0)
     stop (.check "line 656")
   node.BaseObjectPtrImpl_Http2State_0.end_BaseObjectPtrImpl outside through (this +ₚ at_http2_Http2Session_http2_state)
   std.vector_int_allocator.end_vector (this +ₚ at_http2_Http2Session_pending_rst_streams)

@@ -16,9 +16,9 @@ open Node.Cpp
 /-- `node::(anonymous namespace)::FSEventWrap::RegisterExternalReferences`, src/fs_event_wrap.cc:130 -/
 def unnamed.FSEventWrap.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 639) -- :132
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 640) -- :133
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 641) -- :134
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 678) -- :132
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 679) -- :133
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 680) -- :134
 
 /-- `_register_external_reference_fs_event_wrap`, src/fs_event_wrap.cc:267 -/
 def register_external_reference_fs_event_wrap (registry : Ptr) : M Unit := do
@@ -69,7 +69,7 @@ def unnamed.FSEventWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::(anonymous namespace)::FSEventWrap::MemoryInfoName`, src/fs_event_wrap.cc:66 -/
 def unnamed.FSEventWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9177 0) -- :66
+  return (Ptr.to 9471 0) -- :66
 
 /-- `node::(anonymous namespace)::FSEventWrap::MemoryInfo`, src/fs_event_wrap.cc:65 -/
 def unnamed.FSEventWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

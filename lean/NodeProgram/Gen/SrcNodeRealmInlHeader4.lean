@@ -76,13 +76,13 @@ def node.Realm.AddBindingData_9 (outside : Outside) (through : Through) (this : 
   let t3 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :106
   let t4 : Bool ← node.BaseObjectPtrImpl.operator_bool t3
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 15413 0)
+    let t5 : Bool ← load Bool (Ptr.to 15645 0)
     if !t5 then
-      store ((Ptr.to 15412 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7276 0)
-      store ((Ptr.to 15412 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7277 0)
-      store ((Ptr.to 15412 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15414 0)
-      store (Ptr.to 15413 0) true
-    node.Assert outside through (Ptr.to 15412 0)
+      store ((Ptr.to 15644 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7574 0)
+      store ((Ptr.to 15644 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7575 0)
+      store ((Ptr.to 15644 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15646 0)
+      store (Ptr.to 15645 0) true
+    node.Assert outside through (Ptr.to 15644 0)
     stop (.check "line 106")
   let t6 : Ptr ← std.array_BaseObjectPtrImpl_14.operatorAt_268 outside through (this +ₚ at_node_Realm_binding_data_store) binding_index -- :107
   let t7 : Ptr ← node.BaseObjectPtrImpl.operatorIs_219_6 outside through t6 item

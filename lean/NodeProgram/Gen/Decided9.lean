@@ -6,7 +6,6 @@ import NodeProgram.Gen.SrcMemoryTrackerHeader
 import NodeProgram.Gen.SrcBaseObject
 import NodeProgram.Gen.SrcAsyncWrap
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.DepsV8IncludeV8PlatformHeader
 import NodeProgram.Gen.LibraryMap
 import NodeProgram.Gen.SrcEnvHeader
@@ -15,7 +14,6 @@ import NodeProgram.Gen.DepsV8IncludeV8ProfilerHeader
 import NodeProgram.Gen.SrcNodeOptionsHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcNodeRealm
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader3
 import NodeProgram.Gen.SrcCppgcHelpersHeader
 import NodeProgram.Gen.LibraryOptional2
 import NodeProgram.Gen.LibraryUtilityPairHeader2
@@ -29,8 +27,8 @@ import NodeProgram.Gen.LibraryList
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.SrcNodePerfHeader
-import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.SrcNodePlatformHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader3
 import NodeProgram.Gen.SrcNodeEnvVar2
 import NodeProgram.Gen.Decided8
 import NodeProgram.Gen.SrcEnvHeader2
@@ -48,11 +46,11 @@ import NodeProgram.Gen.SrcHandleWrap
 import NodeProgram.Gen.SrcHeapUtils
 import NodeProgram.Gen.SrcNodeLocks
 import NodeProgram.Gen.SrcNodeMessaging
-import NodeProgram.Gen.SrcTcpWrap
 import NodeProgram.Gen.SrcCryptoCryptoTls
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.SrcNodeBindingHeader
+import NodeProgram.Gen.SrcNodePlatform3
 import NodeProgram.Gen.SrcTracingAgentLegacyHeader
 import NodeProgram.Gen.SrcNodeHttp2
 import NodeProgram.Gen.LibraryOptional4
@@ -255,11 +253,6 @@ def element_std_pair_BuiltinSourceType_vector_3 : Std.Element :=
 def element_std_pair_BuiltinSourceType_vector_4 : Std.Element :=
   Std.Element.mk size_of_std_pair_BuiltinSourceType_vector false (fun _ => Std.noSuch "`pair` without a value") (fun p q => std.pair_BuiltinSourceType_vector.pair_79 p q) (fun p q => std.pair_BuiltinSourceType_vector.pair_80 p q) (fun _ _ => Std.noSuch "`pair` has none for `assign`") (fun _ _ => Std.noSuch "`pair` has none for `moveAssign`") (fun p => std.pair_BuiltinSourceType_vector.end_pair p)
 
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_294 (p : Ptr) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr args
-  DelayedTaskScheduler.StopTask.StopTask_179 p t1
-
 /-- `std::unique_ptr`, as an element -/
 def element_std_unique_ptr_4_3 : Std.Element :=
   Std.Element.mk size_of_std_unique_ptr_107 false (fun _ => Std.noSuch "`unique_ptr` without a value") (fun _ _ => Std.noSuch "`unique_ptr` has none for `copy`") (fun p q => std.unique_ptr.unique_ptr_221_18 p q) (fun _ _ => Std.noSuch "`unique_ptr` has none for `assign`") (fun p q => discard (std.unique_ptr.operatorIs_239_24 p q)) (fun p => std.unique_ptr.end_unique_ptr_123 p)
@@ -367,6 +360,11 @@ def Std.called_91 (f : Ptr) (a0 : Ptr) (a1 : Ptr) : M UInt64 := do
 def element_node_binding_DLib : Std.Element :=
   Std.Element.mk size_of_node_binding_DLib false (fun _ => Std.noSuch "`DLib` without a value") (fun _ _ => Std.noSuch "`DLib` has none for `copy`") (fun _ _ => Std.noSuch "`DLib` has none for `move`") (fun _ _ => Std.noSuch "`DLib` has none for `assign`") (fun _ _ => Std.noSuch "`DLib` has none for `moveAssign`") (fun p => binding.DLib.end_DLib p)
 
+/-- `the end of a shared node::ExclusiveAccess`, made here -/
+def Std.ended_25 (outside : Outside) (p : Ptr) : M Unit := do
+  node.ExclusiveAccess_HostPort_MutexBase.end_ExclusiveAccess outside p
+  free p
+
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_156 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args
@@ -383,10 +381,6 @@ def element_node_TaskQueue_Item_2 (through : Through) : Std.Element :=
   Std.Element.mk size_of_node_TaskQueue_Item false (fun _ => Std.noSuch "`node::TaskQueue::Item::Item`, which nobody uses") (fun _ _ => Std.noSuch "`Item` has none for `copy`") (fun p q => TaskQueue.Item.Item_57_2 through p q) (fun _ _ => Std.noSuch "`Item` has none for `assign`") (fun p q => discard (TaskQueue.Item.operatorIs_57_2 through p q)) (fun p => TaskQueue.Item.end_Item_2 through p)
 
 /-- `a part of an object, from its arguments`, made here -/
-def Std.made_293 (p : Ptr) (args : Ptr) : M Unit := do
-  unnamed.PlatformWorkerData.PlatformWorkerData_20 p args
-
-/-- `a part of an object, from its arguments`, made here -/
 def Std.made_292 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr args
   WorkerThreadsTaskRunner.DelayedTaskScheduler.DelayedTaskScheduler_107 outside through p t1
@@ -398,7 +392,7 @@ def Std.made_369 (p : Ptr) (args : Ptr) : M Unit := do
 
 /-- `global_handle_map`, made here -/
 def begin_global_handle_map (outside : Outside) (through : Through) : M Unit := do
-  binding.global_handle_map_t.global_handle_map_t_313 outside through (Ptr.to 10293 0)
+  binding.global_handle_map_t.global_handle_map_t_313 outside through (Ptr.to 10585 0)
 
 /-- `node::(anonymous namespace)::Concat::View`, as an element -/
 def element_node_unnamed_Concat_View (through : Through) : Std.Element :=
@@ -420,7 +414,7 @@ def Std.called_189 (result : Ptr) (f : Ptr) (a0 : Ptr) : M Unit := do
 def begin_system_environment (through : Through) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_shared_ptr_RealEnvStore
   std.make_shared_22 t1
-  std.shared_ptr_DataQueue.shared_ptr_490 (Ptr.to 12276 0) t1
+  std.shared_ptr_DataQueue.shared_ptr_490 (Ptr.to 12509 0) t1
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t1
 
 /-- `a part of an object, from its arguments`, made here -/
@@ -498,20 +492,6 @@ def Std.made_283 (p : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) (args'3 : P
 def element_node_TaskQueue_Item (through : Through) : Std.Element :=
   Std.Element.mk size_of_node_TaskQueue_Item false (fun _ => Std.noSuch "`node::TaskQueue::Item::Item`, which nobody uses") (fun _ _ => Std.noSuch "`Item` has none for `copy`") (fun p q => TaskQueue.Item.Item_57 through p q) (fun _ _ => Std.noSuch "`Item` has none for `assign`") (fun p q => discard (TaskQueue.Item.operatorIs_57 through p q)) (fun p => TaskQueue.Item.end_Item through p)
 
-/-- `a part of an object, from its arguments`, made here -/
-def Std.made_295 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr args
-  let t2 : Ptr ← alloc size_of_std_unique_ptr_129
-  std.unique_ptr.unique_ptr_221_25 through t2 args'
-  let t3 : Double ← load Double args'2
-  DelayedTaskScheduler.ScheduleTask.ScheduleTask_197 through p t1 t2 t3
-  std.unique_ptr.end_unique_ptr_138 through t2
-
-/-- `how the library calls what it is given`, made here -/
-def Std.called_266 (f : Ptr) (a0 : Ptr) : M Bool := do
-  let t1 : Bool ← PerIsolatePlatformData.DeleteFromScheduledTasks.operatorCall f a0
-  return t1
-
 /-- ``second` of a pair, from the arguments`, made here -/
 def Std.assigned_37 (p : Ptr) (obj : Ptr) (new_value : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_nullopt_t
@@ -541,286 +521,215 @@ def Std.made_341 (outside : Outside) (through : Through) (p : Ptr) (args : Ptr) 
 /-- `a virtual call of `v8::EmbedderGraph::Node::SizeInBytes``, made here -/
 def called.virtual_ZN2v813EmbedderGraph4Node11SizeInBytesEv (object : Ptr) : M UInt64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2438 then
+  if t0 == Ptr.code 2476 then
     return (← node.MemoryRetainerNode.SizeInBytes object)
-  if t0 == Ptr.code 2692 then
+  if t0 == Ptr.code 2730 then
     return (← heap.JSGraphJSNode.SizeInBytes object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::EmbedderGraph::Node::IsEmbedderNode``, made here -/
 def called.virtual_ZN2v813EmbedderGraph4Node14IsEmbedderNodeEv (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2438 || t0 == Ptr.code 2441 then
+  if t0 == Ptr.code 2476 || t0 == Ptr.code 2479 then
     return (← EmbedderGraph.Node.IsEmbedderNode object)
-  if t0 == Ptr.code 2692 then
+  if t0 == Ptr.code 2730 then
     return (← heap.JSGraphJSNode.IsEmbedderNode object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::EmbedderGraph::Node::Name``, made here -/
 def called.virtual_ZN2v813EmbedderGraph4Node4NameEv (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2438 then
+  if t0 == Ptr.code 2476 then
     return (← node.MemoryRetainerNode.Name object)
-  if t0 == Ptr.code 2692 then
+  if t0 == Ptr.code 2730 then
     return (← heap.JSGraphJSNode.Name object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::EmbedderGraph::Node::~Node``, made here -/
 def called.virtual_ZN2v813EmbedderGraph4NodeD1Ev (outside : Outside) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2438 then
+  if t0 == Ptr.code 2476 then
     return (← node.MemoryRetainerNode.end_MemoryRetainerNode object)
-  if t0 == Ptr.code 2441 then
+  if t0 == Ptr.code 2479 then
     return (← EmbedderGraph.Node.end_Node object)
-  if t0 == Ptr.code 2692 then
+  if t0 == Ptr.code 2730 then
     return (← heap.JSGraphJSNode.end_JSGraphJSNode outside object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::EmbedderGraph::V8Node``, made here -/
 def called.virtual_ZN2v813EmbedderGraph6V8NodeERKNS_5LocalINS_5ValueEEE (through : Through) (object : Ptr) (a0 : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2691 then
+  if t0 == Ptr.code 2729 then
     return (← heap.JSGraph.V8Node_88 through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::EmbedderGraph::AddNode``, made here -/
 def called.virtual_ZN2v813EmbedderGraph7AddNodeENSt3__110unique_ptrINS0_4NodeENS1_14default_deleteIS3_EEEE (through : Through) (object : Ptr) (a0 : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2691 then
+  if t0 == Ptr.code 2729 then
     return (← heap.JSGraph.AddNode through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `v8::ConvertableToTraceFormat::~ConvertableToTraceFormat``, made here -/
 def called.virtual_ZN2v824ConvertableToTraceFormatD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2992 then
+  if t0 == Ptr.code 3030 then
     return (← tracing.TracedValue.end_TracedValue object)
-  if t0 == Ptr.code 2993 then
+  if t0 == Ptr.code 3031 then
     return (← v8.ConvertableToTraceFormat.end_ConvertableToTraceFormat object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::Task::Run``, made here -/
-def called.virtual_ZN2v84Task3RunEv (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2847 then
-    return (← DelayedTaskScheduler.ScheduleTask.Run outside through object)
-  if t0 == Ptr.code 2848 then
-    return (← DelayedTaskScheduler.StopTask.Run outside through object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::Task::~Task``, made here -/
-def called.virtual_ZN2v84TaskD1Ev (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2847 then
-    return (← DelayedTaskScheduler.ScheduleTask.end_ScheduleTask through object)
-  if t0 == Ptr.code 2848 then
-    return (← DelayedTaskScheduler.StopTask.end_StopTask object)
-  if t0 == Ptr.code 2855 then
-    return (← v8.Task.end_Task object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::Platform::GetPageAllocator``, made here -/
-def called.virtual_ZN2v88Platform16GetPageAllocatorEv (object : Ptr) : M Ptr := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2844 then
-    return (← node.NodePlatform.GetPageAllocator object)
-  if t0 == Ptr.code 2849 || t0 == Ptr.code 2851 then
-    return (← v8.Platform.GetPageAllocator object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `v8::Platform::CurrentClockTimeMillis``, made here -/
-def called.virtual_ZN2v88Platform22CurrentClockTimeMillisEv (outside : Outside) (object : Ptr) : M Double := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2844 then
-    return (← node.NodePlatform.CurrentClockTimeMillis outside object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::BaseObject::OnGCCollect``, made here -/
 def called.virtual_ZN4node10BaseObject11OnGCCollectEv (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2433 || t0 == Ptr.code 2437 || t0 == Ptr.code 2442 || t0 == Ptr.code 2443 || t0 == Ptr.code 2445 || t0 == Ptr.code 2448 || t0 == Ptr.code 2449 || t0 == Ptr.code 2450 || t0 == Ptr.code 2451 || t0 == Ptr.code 2452 || t0 == Ptr.code 2453 || t0 == Ptr.code 2454 || t0 == Ptr.code 2455 || t0 == Ptr.code 2456 || t0 == Ptr.code 2457 || t0 == Ptr.code 2458 || t0 == Ptr.code 2459 || t0 == Ptr.code 2460 || t0 == Ptr.code 2461 || t0 == Ptr.code 2463 || t0 == Ptr.code 2465 || t0 == Ptr.code 2469 || t0 == Ptr.code 2471 || t0 == Ptr.code 2485 || t0 == Ptr.code 2488 || t0 == Ptr.code 2493 || t0 == Ptr.code 2495 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2504 || t0 == Ptr.code 2505 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2519 || t0 == Ptr.code 2521 || t0 == Ptr.code 2523 || t0 == Ptr.code 2526 || t0 == Ptr.code 2528 || t0 == Ptr.code 2531 || t0 == Ptr.code 2532 || t0 == Ptr.code 2534 || t0 == Ptr.code 2539 || t0 == Ptr.code 2540 || t0 == Ptr.code 2542 || t0 == Ptr.code 2544 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2556 || t0 == Ptr.code 2558 || t0 == Ptr.code 2560 || t0 == Ptr.code 2562 || t0 == Ptr.code 2564 || t0 == Ptr.code 2565 || t0 == Ptr.code 2567 || t0 == Ptr.code 2572 || t0 == Ptr.code 2574 || t0 == Ptr.code 2576 || t0 == Ptr.code 2581 || t0 == Ptr.code 2583 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2591 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2609 || t0 == Ptr.code 2611 || t0 == Ptr.code 2613 || t0 == Ptr.code 2626 || t0 == Ptr.code 2628 || t0 == Ptr.code 2630 || t0 == Ptr.code 2632 || t0 == Ptr.code 2635 || t0 == Ptr.code 2665 || t0 == Ptr.code 2666 || t0 == Ptr.code 2687 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2704 || t0 == Ptr.code 2706 || t0 == Ptr.code 2710 || t0 == Ptr.code 2712 || t0 == Ptr.code 2713 || t0 == Ptr.code 2727 || t0 == Ptr.code 2729 || t0 == Ptr.code 2731 || t0 == Ptr.code 2733 || t0 == Ptr.code 2735 || t0 == Ptr.code 2737 || t0 == Ptr.code 2739 || t0 == Ptr.code 2740 || t0 == Ptr.code 2741 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2746 || t0 == Ptr.code 2748 || t0 == Ptr.code 2757 || t0 == Ptr.code 2758 || t0 == Ptr.code 2760 || t0 == Ptr.code 2762 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2770 || t0 == Ptr.code 2774 || t0 == Ptr.code 2781 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2789 || t0 == Ptr.code 2798 || t0 == Ptr.code 2807 || t0 == Ptr.code 2809 || t0 == Ptr.code 2810 || t0 == Ptr.code 2811 || t0 == Ptr.code 2817 || t0 == Ptr.code 2820 || t0 == Ptr.code 2826 || t0 == Ptr.code 2856 || t0 == Ptr.code 2859 || t0 == Ptr.code 2861 || t0 == Ptr.code 2865 || t0 == Ptr.code 2866 || t0 == Ptr.code 2867 || t0 == Ptr.code 2875 || t0 == Ptr.code 2876 || t0 == Ptr.code 2877 || t0 == Ptr.code 2878 || t0 == Ptr.code 2879 || t0 == Ptr.code 2880 || t0 == Ptr.code 2882 || t0 == Ptr.code 2890 || t0 == Ptr.code 2891 || t0 == Ptr.code 2892 || t0 == Ptr.code 2893 || t0 == Ptr.code 2895 || t0 == Ptr.code 2898 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2910 || t0 == Ptr.code 2926 || t0 == Ptr.code 2928 || t0 == Ptr.code 2930 || t0 == Ptr.code 2932 || t0 == Ptr.code 2934 || t0 == Ptr.code 2936 || t0 == Ptr.code 2938 || t0 == Ptr.code 2940 || t0 == Ptr.code 2942 || t0 == Ptr.code 2944 || t0 == Ptr.code 2967 || t0 == Ptr.code 2977 || t0 == Ptr.code 2979 || t0 == Ptr.code 2987 || t0 == Ptr.code 3001 || t0 == Ptr.code 3003 then
+  if t0 == Ptr.code 2471 || t0 == Ptr.code 2475 || t0 == Ptr.code 2480 || t0 == Ptr.code 2481 || t0 == Ptr.code 2483 || t0 == Ptr.code 2486 || t0 == Ptr.code 2487 || t0 == Ptr.code 2488 || t0 == Ptr.code 2489 || t0 == Ptr.code 2490 || t0 == Ptr.code 2491 || t0 == Ptr.code 2492 || t0 == Ptr.code 2493 || t0 == Ptr.code 2494 || t0 == Ptr.code 2495 || t0 == Ptr.code 2496 || t0 == Ptr.code 2497 || t0 == Ptr.code 2498 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2507 || t0 == Ptr.code 2509 || t0 == Ptr.code 2523 || t0 == Ptr.code 2526 || t0 == Ptr.code 2531 || t0 == Ptr.code 2533 || t0 == Ptr.code 2537 || t0 == Ptr.code 2539 || t0 == Ptr.code 2541 || t0 == Ptr.code 2542 || t0 == Ptr.code 2543 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2553 || t0 == Ptr.code 2557 || t0 == Ptr.code 2559 || t0 == Ptr.code 2561 || t0 == Ptr.code 2564 || t0 == Ptr.code 2566 || t0 == Ptr.code 2569 || t0 == Ptr.code 2570 || t0 == Ptr.code 2572 || t0 == Ptr.code 2577 || t0 == Ptr.code 2578 || t0 == Ptr.code 2580 || t0 == Ptr.code 2582 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2594 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2603 || t0 == Ptr.code 2605 || t0 == Ptr.code 2610 || t0 == Ptr.code 2612 || t0 == Ptr.code 2614 || t0 == Ptr.code 2619 || t0 == Ptr.code 2621 || t0 == Ptr.code 2623 || t0 == Ptr.code 2625 || t0 == Ptr.code 2627 || t0 == Ptr.code 2629 || t0 == Ptr.code 2634 || t0 == Ptr.code 2636 || t0 == Ptr.code 2638 || t0 == Ptr.code 2640 || t0 == Ptr.code 2644 || t0 == Ptr.code 2645 || t0 == Ptr.code 2646 || t0 == Ptr.code 2647 || t0 == Ptr.code 2649 || t0 == Ptr.code 2651 || t0 == Ptr.code 2664 || t0 == Ptr.code 2666 || t0 == Ptr.code 2668 || t0 == Ptr.code 2670 || t0 == Ptr.code 2673 || t0 == Ptr.code 2703 || t0 == Ptr.code 2704 || t0 == Ptr.code 2725 || t0 == Ptr.code 2735 || t0 == Ptr.code 2736 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2748 || t0 == Ptr.code 2750 || t0 == Ptr.code 2751 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2769 || t0 == Ptr.code 2771 || t0 == Ptr.code 2773 || t0 == Ptr.code 2775 || t0 == Ptr.code 2777 || t0 == Ptr.code 2778 || t0 == Ptr.code 2779 || t0 == Ptr.code 2780 || t0 == Ptr.code 2782 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2795 || t0 == Ptr.code 2796 || t0 == Ptr.code 2798 || t0 == Ptr.code 2800 || t0 == Ptr.code 2803 || t0 == Ptr.code 2805 || t0 == Ptr.code 2808 || t0 == Ptr.code 2812 || t0 == Ptr.code 2819 || t0 == Ptr.code 2822 || t0 == Ptr.code 2824 || t0 == Ptr.code 2827 || t0 == Ptr.code 2836 || t0 == Ptr.code 2845 || t0 == Ptr.code 2847 || t0 == Ptr.code 2848 || t0 == Ptr.code 2849 || t0 == Ptr.code 2855 || t0 == Ptr.code 2858 || t0 == Ptr.code 2864 || t0 == Ptr.code 2894 || t0 == Ptr.code 2897 || t0 == Ptr.code 2899 || t0 == Ptr.code 2903 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2913 || t0 == Ptr.code 2914 || t0 == Ptr.code 2915 || t0 == Ptr.code 2916 || t0 == Ptr.code 2917 || t0 == Ptr.code 2918 || t0 == Ptr.code 2920 || t0 == Ptr.code 2928 || t0 == Ptr.code 2929 || t0 == Ptr.code 2930 || t0 == Ptr.code 2931 || t0 == Ptr.code 2933 || t0 == Ptr.code 2936 || t0 == Ptr.code 2942 || t0 == Ptr.code 2943 || t0 == Ptr.code 2944 || t0 == Ptr.code 2945 || t0 == Ptr.code 2946 || t0 == Ptr.code 2947 || t0 == Ptr.code 2948 || t0 == Ptr.code 2964 || t0 == Ptr.code 2966 || t0 == Ptr.code 2968 || t0 == Ptr.code 2970 || t0 == Ptr.code 2972 || t0 == Ptr.code 2974 || t0 == Ptr.code 2976 || t0 == Ptr.code 2978 || t0 == Ptr.code 2980 || t0 == Ptr.code 2982 || t0 == Ptr.code 3005 || t0 == Ptr.code 3015 || t0 == Ptr.code 3017 || t0 == Ptr.code 3025 || t0 == Ptr.code 3039 || t0 == Ptr.code 3041 then
     return (← node.BaseObject.OnGCCollect through object)
-  if t0 == Ptr.code 2473 || t0 == Ptr.code 2475 || t0 == Ptr.code 2477 || t0 == Ptr.code 2482 || t0 == Ptr.code 2686 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2821 || t0 == Ptr.code 2884 || t0 == Ptr.code 2899 || t0 == Ptr.code 2957 || t0 == Ptr.code 2959 || t0 == Ptr.code 2960 || t0 == Ptr.code 2985 || t0 == Ptr.code 2994 || t0 == Ptr.code 2996 then
+  if t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2520 || t0 == Ptr.code 2724 || t0 == Ptr.code 2733 || t0 == Ptr.code 2734 || t0 == Ptr.code 2859 || t0 == Ptr.code 2922 || t0 == Ptr.code 2937 || t0 == Ptr.code 2995 || t0 == Ptr.code 2997 || t0 == Ptr.code 2998 || t0 == Ptr.code 3023 || t0 == Ptr.code 3032 || t0 == Ptr.code 3034 then
     return (← node.HandleWrap.OnGCCollect through object)
-  if t0 == Ptr.code 2778 || t0 == Ptr.code 2966 || t0 == Ptr.code 2975 then
+  if t0 == Ptr.code 2816 || t0 == Ptr.code 3004 || t0 == Ptr.code 3013 then
     return (← node.BaseObject.OnGCCollect through ((object -ₚ 16) +ₚ 16))
-  if t0 == Ptr.code 2964 || t0 == Ptr.code 2972 then
+  if t0 == Ptr.code 3002 || t0 == Ptr.code 3010 then
     return (← node.BaseObject.OnGCCollect through ((object -ₚ 24) +ₚ 24))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::StreamBase::GetObject``, made here -/
 def called.virtual_ZN4node10StreamBase9GetObjectEv (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2474 || t0 == Ptr.code 2476 || t0 == Ptr.code 2478 || t0 == Ptr.code 2958 || t0 == Ptr.code 2986 || t0 == Ptr.code 2995 then
+  if t0 == Ptr.code 2512 || t0 == Ptr.code 2514 || t0 == Ptr.code 2516 || t0 == Ptr.code 2996 || t0 == Ptr.code 3024 || t0 == Ptr.code 3033 then
     return (← node.StreamBase.GetObject outside through result ((object -ₚ 104) +ₚ 104))
-  if t0 == Ptr.code 2479 then
+  if t0 == Ptr.code 2517 then
     return (← node.StreamBase.GetObject outside through result object)
-  if t0 == Ptr.code 2614 || t0 == Ptr.code 2688 || t0 == Ptr.code 2705 || t0 == Ptr.code 2771 || t0 == Ptr.code 2785 then
+  if t0 == Ptr.code 2652 || t0 == Ptr.code 2726 || t0 == Ptr.code 2743 || t0 == Ptr.code 2809 || t0 == Ptr.code 2823 then
     return (← node.StreamBase.GetObject outside through result ((object -ₚ 72) +ₚ 72))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::StreamResource::ClearError``, made here -/
 def called.virtual_ZN4node14StreamResource10ClearErrorEv (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2474 || t0 == Ptr.code 2476 || t0 == Ptr.code 2478 || t0 == Ptr.code 2958 || t0 == Ptr.code 2986 || t0 == Ptr.code 2995 then
+  if t0 == Ptr.code 2512 || t0 == Ptr.code 2514 || t0 == Ptr.code 2516 || t0 == Ptr.code 2996 || t0 == Ptr.code 3024 || t0 == Ptr.code 3033 then
     return (← node.StreamResource.ClearError ((object -ₚ 104) +ₚ 104))
-  if t0 == Ptr.code 2479 || t0 == Ptr.code 2616 then
+  if t0 == Ptr.code 2517 || t0 == Ptr.code 2654 then
     return (← node.StreamResource.ClearError object)
-  if t0 == Ptr.code 2614 then
+  if t0 == Ptr.code 2652 then
     return (← crypto.TLSWrap.ClearError (object -ₚ 72))
-  if t0 == Ptr.code 2688 || t0 == Ptr.code 2705 || t0 == Ptr.code 2771 || t0 == Ptr.code 2785 then
+  if t0 == Ptr.code 2726 || t0 == Ptr.code 2743 || t0 == Ptr.code 2809 || t0 == Ptr.code 2823 then
     return (← node.StreamResource.ClearError ((object -ₚ 72) +ₚ 72))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::options_parser::OptionsParser::BaseOptionField::SetBool``, made here -/
 def called.virtual_ZN4node14options_parser13OptionsParserINS_17PerIsolateOptionsEE15BaseOptionField7SetBoolEPS2_b (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Bool) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2832 then
+  if t0 == Ptr.code 2870 then
     return (← Convert.AdaptedField.SetBool_2 through object a0 a1)
-  if t0 == Ptr.code 2833 then
+  if t0 == Ptr.code 2871 then
     return (← OptionsParser.BitFieldOptionField.SetBool_2 through object a0 a1)
-  if t0 == Ptr.code 2835 || t0 == Ptr.code 2836 || t0 == Ptr.code 2837 then
+  if t0 == Ptr.code 2873 || t0 == Ptr.code 2874 || t0 == Ptr.code 2875 then
     return (← OptionsParser.BaseOptionField.SetBool_2 through object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::options_parser::OptionsParser::BaseOptionField::SetBool``, made here -/
 def called.virtual_ZN4node14options_parser13OptionsParserINS_17PerProcessOptionsEE15BaseOptionField7SetBoolEPS2_b (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Bool) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2832 then
+  if t0 == Ptr.code 2870 then
     return (← Convert.AdaptedField.SetBool through object a0 a1)
-  if t0 == Ptr.code 2833 then
+  if t0 == Ptr.code 2871 then
     return (← OptionsParser.BitFieldOptionField.SetBool through object a0 a1)
-  if t0 == Ptr.code 2834 || t0 == Ptr.code 2835 || t0 == Ptr.code 2836 || t0 == Ptr.code 2837 then
+  if t0 == Ptr.code 2872 || t0 == Ptr.code 2873 || t0 == Ptr.code 2874 || t0 == Ptr.code 2875 then
     return (← OptionsParser.BaseOptionField.SetBool through object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::options_parser::OptionsParser::BaseOptionField::SetBool``, made here -/
 def called.virtual_ZN4node14options_parser13OptionsParserINS_18EnvironmentOptionsEE15BaseOptionField7SetBoolEPS2_b (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Bool) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2832 then
+  if t0 == Ptr.code 2870 then
     return (← Convert.AdaptedField.SetBool_3 through object a0 a1)
-  if t0 == Ptr.code 2833 then
+  if t0 == Ptr.code 2871 then
     return (← OptionsParser.BitFieldOptionField.SetBool_3 through object a0 a1)
-  if t0 == Ptr.code 2834 || t0 == Ptr.code 2835 || t0 == Ptr.code 2836 || t0 == Ptr.code 2837 || t0 == Ptr.code 2840 then
+  if t0 == Ptr.code 2872 || t0 == Ptr.code 2873 || t0 == Ptr.code 2874 || t0 == Ptr.code 2875 || t0 == Ptr.code 2878 then
     return (← OptionsParser.BaseOptionField.SetBool_3 through object a0 a1)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MemoryRetainerNode::~MemoryRetainerNode``, made here -/
 def called.virtual_ZN4node18MemoryRetainerNodeD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2438 then
+  if t0 == Ptr.code 2476 then
     return (← node.MemoryRetainerNode.end_MemoryRetainerNode object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::MultiIsolatePlatform::AddIsolateFinishedCallback``, made here -/
-def called.virtual_ZN4node20MultiIsolatePlatform26AddIsolateFinishedCallbackEPN2v87IsolateEPFvPvES4_ (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2844 then
-    return (← node.NodePlatform.AddIsolateFinishedCallback outside through object a0 a1 a2)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::IsolatePlatformDelegate::GetForegroundTaskRunner``, made here -/
-def called.virtual_ZN4node23IsolatePlatformDelegate23GetForegroundTaskRunnerEv (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2845 then
-    return (← node.PerIsolatePlatformData.GetForegroundTaskRunner through result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::ScheduleTask::~ScheduleTask``, made here -/
-def called.virtual_ZN4node23WorkerThreadsTaskRunner20DelayedTaskScheduler12ScheduleTaskD1Ev (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2847 then
-    return (← DelayedTaskScheduler.ScheduleTask.end_ScheduleTask through object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::WorkerThreadsTaskRunner::DelayedTaskScheduler::StopTask::~StopTask``, made here -/
-def called.virtual_ZN4node23WorkerThreadsTaskRunner20DelayedTaskScheduler8StopTaskD1Ev (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2848 then
-    return (← DelayedTaskScheduler.StopTask.end_StopTask object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::heap::JSGraphJSNode::~JSGraphJSNode``, made here -/
 def called.virtual_ZN4node4heap13JSGraphJSNodeD1Ev (outside : Outside) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2692 then
+  if t0 == Ptr.code 2730 then
     return (← heap.JSGraphJSNode.end_JSGraphJSNode outside object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::heap::JSGraph::V8Node``, made here -/
 def called.virtual_ZN4node4heap7JSGraph6V8NodeERKN2v85LocalINS2_5ValueEEE (through : Through) (object : Ptr) (a0 : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2691 then
+  if t0 == Ptr.code 2729 then
     return (← heap.JSGraph.V8Node_88 through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::heap::JSGraph::AddNode``, made here -/
 def called.virtual_ZN4node4heap7JSGraph7AddNodeENSt3__110unique_ptrIN2v813EmbedderGraph4NodeENS2_14default_deleteIS6_EEEE (through : Through) (object : Ptr) (a0 : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2691 then
+  if t0 == Ptr.code 2729 then
     return (← heap.JSGraph.AddNode through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::NativeKeyObject::KeyObjectTransferData::~KeyObjectTransferData``, made here -/
 def called.virtual_ZN4node6crypto15NativeKeyObject21KeyObjectTransferDataD1Ev (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2568 then
+  if t0 == Ptr.code 2606 then
     return (← NativeKeyObject.KeyObjectTransferData.end_KeyObjectTransferData through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::TLSWrap::ClearError``, made here -/
 def called.virtual_ZN4node6crypto7TLSWrap10ClearErrorEv (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2613 then
+  if t0 == Ptr.code 2651 then
     return (← crypto.TLSWrap.ClearError object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::TCPWrap::TransferData::~TransferData``, made here -/
-def called.virtual_ZN4node7TCPWrap12TransferDataD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2984 then
-    return (← TCPWrap.TransferData.end_TransferData outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::tracing::TracedValue::~TracedValue``, made here -/
 def called.virtual_ZN4node7tracing11TracedValueD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2992 then
+  if t0 == Ptr.code 3030 then
     return (← tracing.TracedValue.end_TracedValue object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::tracing::TracingController::CurrentTimestampMicroseconds``, made here -/
 def called.virtual_ZN4node7tracing17TracingController28CurrentTimestampMicrosecondsEv (outside : Outside) (object : Ptr) : M Int64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← tracing.TracingController.CurrentTimestampMicroseconds outside object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::tracing::TracingController::~TracingController``, made here -/
 def called.virtual_ZN4node7tracing17TracingControllerD1Ev (outside : Outside) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2990 then
+  if t0 == Ptr.code 3028 then
     return (← tracing.TracingController.end_TracingController outside object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::tracing::LegacyTracingAgent::GetTracingController``, made here -/
 def called.virtual_ZN4node7tracing18LegacyTracingAgent20GetTracingControllerEv (outside : Outside) (through : Through) (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2988 then
+  if t0 == Ptr.code 3026 then
     return (← tracing.LegacyTracingAgent.GetTracingController outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::tracing::NodeTraceStateObserver::~NodeTraceStateObserver``, made here -/
 def called.virtual_ZN4node7tracing22NodeTraceStateObserverD1Ev (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2989 then
+  if t0 == Ptr.code 3027 then
     return (← tracing.NodeTraceStateObserver.end_NodeTraceStateObserver object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::tracing::Agent::GetTracingController``, made here -/
 def called.virtual_ZN4node7tracing5Agent20GetTracingControllerEv (outside : Outside) (through : Through) (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2988 then
+  if t0 == Ptr.code 3026 then
     let given : Ptr ← tracing.LegacyTracingAgent.GetTracingController outside through object
     return (if given == Ptr.null then Ptr.null else given)
   undefined "a virtual function of an object that has none"
@@ -828,211 +737,280 @@ def called.virtual_ZN4node7tracing5Agent20GetTracingControllerEv (outside : Outs
 /-- `a virtual call of `node::tracing::Agent::AddTraceStateObserver``, made here -/
 def called.virtual_ZN4node7tracing5Agent21AddTraceStateObserverEPN2v817TracingController18TraceStateObserverE (through : Through) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2988 then
+  if t0 == Ptr.code 3026 then
     return (← tracing.LegacyTracingAgent.AddTraceStateObserver through object a0)
-  if t0 == Ptr.code 2991 then
+  if t0 == Ptr.code 3029 then
     return (← tracing.Agent.AddTraceStateObserver object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::tracing::Agent::RemoveTraceStateObserver``, made here -/
 def called.virtual_ZN4node7tracing5Agent24RemoveTraceStateObserverEPN2v817TracingController18TraceStateObserverE (through : Through) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2988 then
+  if t0 == Ptr.code 3026 then
     return (← tracing.LegacyTracingAgent.RemoveTraceStateObserver through object a0)
-  if t0 == Ptr.code 2991 then
+  if t0 == Ptr.code 3029 then
     return (← tracing.Agent.RemoveTraceStateObserver object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::BaseObject::IsDoneInitializing``, made here -/
 def called.virtual_ZNK4node10BaseObject18IsDoneInitializingEv (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2433 || t0 == Ptr.code 2442 || t0 == Ptr.code 2443 || t0 == Ptr.code 2445 || t0 == Ptr.code 2448 || t0 == Ptr.code 2449 || t0 == Ptr.code 2450 || t0 == Ptr.code 2451 || t0 == Ptr.code 2452 || t0 == Ptr.code 2453 || t0 == Ptr.code 2454 || t0 == Ptr.code 2455 || t0 == Ptr.code 2456 || t0 == Ptr.code 2457 || t0 == Ptr.code 2458 || t0 == Ptr.code 2459 || t0 == Ptr.code 2460 || t0 == Ptr.code 2461 || t0 == Ptr.code 2463 || t0 == Ptr.code 2465 || t0 == Ptr.code 2469 || t0 == Ptr.code 2471 || t0 == Ptr.code 2473 || t0 == Ptr.code 2475 || t0 == Ptr.code 2477 || t0 == Ptr.code 2482 || t0 == Ptr.code 2485 || t0 == Ptr.code 2488 || t0 == Ptr.code 2493 || t0 == Ptr.code 2495 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2519 || t0 == Ptr.code 2521 || t0 == Ptr.code 2526 || t0 == Ptr.code 2528 || t0 == Ptr.code 2532 || t0 == Ptr.code 2534 || t0 == Ptr.code 2540 || t0 == Ptr.code 2542 || t0 == Ptr.code 2544 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2556 || t0 == Ptr.code 2558 || t0 == Ptr.code 2560 || t0 == Ptr.code 2562 || t0 == Ptr.code 2572 || t0 == Ptr.code 2574 || t0 == Ptr.code 2581 || t0 == Ptr.code 2583 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2591 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2609 || t0 == Ptr.code 2611 || t0 == Ptr.code 2613 || t0 == Ptr.code 2626 || t0 == Ptr.code 2628 || t0 == Ptr.code 2630 || t0 == Ptr.code 2632 || t0 == Ptr.code 2686 || t0 == Ptr.code 2687 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2704 || t0 == Ptr.code 2712 || t0 == Ptr.code 2727 || t0 == Ptr.code 2729 || t0 == Ptr.code 2731 || t0 == Ptr.code 2733 || t0 == Ptr.code 2735 || t0 == Ptr.code 2737 || t0 == Ptr.code 2741 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2746 || t0 == Ptr.code 2748 || t0 == Ptr.code 2758 || t0 == Ptr.code 2760 || t0 == Ptr.code 2762 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2770 || t0 == Ptr.code 2774 || t0 == Ptr.code 2781 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2789 || t0 == Ptr.code 2807 || t0 == Ptr.code 2821 || t0 == Ptr.code 2884 || t0 == Ptr.code 2899 || t0 == Ptr.code 2905 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2910 || t0 == Ptr.code 2926 || t0 == Ptr.code 2928 || t0 == Ptr.code 2930 || t0 == Ptr.code 2932 || t0 == Ptr.code 2934 || t0 == Ptr.code 2936 || t0 == Ptr.code 2938 || t0 == Ptr.code 2940 || t0 == Ptr.code 2942 || t0 == Ptr.code 2944 || t0 == Ptr.code 2957 || t0 == Ptr.code 2959 || t0 == Ptr.code 2960 || t0 == Ptr.code 2967 || t0 == Ptr.code 2977 || t0 == Ptr.code 2979 || t0 == Ptr.code 2985 || t0 == Ptr.code 2994 || t0 == Ptr.code 2996 || t0 == Ptr.code 3001 || t0 == Ptr.code 3003 then
+  if t0 == Ptr.code 2471 || t0 == Ptr.code 2480 || t0 == Ptr.code 2481 || t0 == Ptr.code 2483 || t0 == Ptr.code 2486 || t0 == Ptr.code 2487 || t0 == Ptr.code 2488 || t0 == Ptr.code 2489 || t0 == Ptr.code 2490 || t0 == Ptr.code 2491 || t0 == Ptr.code 2492 || t0 == Ptr.code 2493 || t0 == Ptr.code 2494 || t0 == Ptr.code 2495 || t0 == Ptr.code 2496 || t0 == Ptr.code 2497 || t0 == Ptr.code 2498 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2507 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2520 || t0 == Ptr.code 2523 || t0 == Ptr.code 2526 || t0 == Ptr.code 2531 || t0 == Ptr.code 2533 || t0 == Ptr.code 2537 || t0 == Ptr.code 2539 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2553 || t0 == Ptr.code 2557 || t0 == Ptr.code 2559 || t0 == Ptr.code 2564 || t0 == Ptr.code 2566 || t0 == Ptr.code 2570 || t0 == Ptr.code 2572 || t0 == Ptr.code 2578 || t0 == Ptr.code 2580 || t0 == Ptr.code 2582 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2594 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2610 || t0 == Ptr.code 2612 || t0 == Ptr.code 2619 || t0 == Ptr.code 2621 || t0 == Ptr.code 2623 || t0 == Ptr.code 2625 || t0 == Ptr.code 2627 || t0 == Ptr.code 2629 || t0 == Ptr.code 2634 || t0 == Ptr.code 2636 || t0 == Ptr.code 2638 || t0 == Ptr.code 2640 || t0 == Ptr.code 2647 || t0 == Ptr.code 2649 || t0 == Ptr.code 2651 || t0 == Ptr.code 2664 || t0 == Ptr.code 2666 || t0 == Ptr.code 2668 || t0 == Ptr.code 2670 || t0 == Ptr.code 2724 || t0 == Ptr.code 2725 || t0 == Ptr.code 2733 || t0 == Ptr.code 2734 || t0 == Ptr.code 2742 || t0 == Ptr.code 2750 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2769 || t0 == Ptr.code 2771 || t0 == Ptr.code 2773 || t0 == Ptr.code 2775 || t0 == Ptr.code 2779 || t0 == Ptr.code 2780 || t0 == Ptr.code 2782 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2796 || t0 == Ptr.code 2798 || t0 == Ptr.code 2800 || t0 == Ptr.code 2803 || t0 == Ptr.code 2805 || t0 == Ptr.code 2808 || t0 == Ptr.code 2812 || t0 == Ptr.code 2819 || t0 == Ptr.code 2822 || t0 == Ptr.code 2824 || t0 == Ptr.code 2827 || t0 == Ptr.code 2845 || t0 == Ptr.code 2859 || t0 == Ptr.code 2922 || t0 == Ptr.code 2937 || t0 == Ptr.code 2943 || t0 == Ptr.code 2944 || t0 == Ptr.code 2945 || t0 == Ptr.code 2946 || t0 == Ptr.code 2947 || t0 == Ptr.code 2948 || t0 == Ptr.code 2964 || t0 == Ptr.code 2966 || t0 == Ptr.code 2968 || t0 == Ptr.code 2970 || t0 == Ptr.code 2972 || t0 == Ptr.code 2974 || t0 == Ptr.code 2976 || t0 == Ptr.code 2978 || t0 == Ptr.code 2980 || t0 == Ptr.code 2982 || t0 == Ptr.code 2995 || t0 == Ptr.code 2997 || t0 == Ptr.code 2998 || t0 == Ptr.code 3005 || t0 == Ptr.code 3015 || t0 == Ptr.code 3017 || t0 == Ptr.code 3023 || t0 == Ptr.code 3032 || t0 == Ptr.code 3034 || t0 == Ptr.code 3039 || t0 == Ptr.code 3041 then
     return (← node.AsyncWrap.IsDoneInitializing object)
-  if t0 == Ptr.code 2437 || t0 == Ptr.code 2503 || t0 == Ptr.code 2504 || t0 == Ptr.code 2505 || t0 == Ptr.code 2523 || t0 == Ptr.code 2531 || t0 == Ptr.code 2539 || t0 == Ptr.code 2564 || t0 == Ptr.code 2565 || t0 == Ptr.code 2567 || t0 == Ptr.code 2576 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2635 || t0 == Ptr.code 2665 || t0 == Ptr.code 2666 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2706 || t0 == Ptr.code 2710 || t0 == Ptr.code 2713 || t0 == Ptr.code 2739 || t0 == Ptr.code 2740 || t0 == Ptr.code 2757 || t0 == Ptr.code 2798 || t0 == Ptr.code 2809 || t0 == Ptr.code 2810 || t0 == Ptr.code 2811 || t0 == Ptr.code 2817 || t0 == Ptr.code 2820 || t0 == Ptr.code 2826 || t0 == Ptr.code 2856 || t0 == Ptr.code 2859 || t0 == Ptr.code 2861 || t0 == Ptr.code 2865 || t0 == Ptr.code 2866 || t0 == Ptr.code 2867 || t0 == Ptr.code 2875 || t0 == Ptr.code 2876 || t0 == Ptr.code 2877 || t0 == Ptr.code 2878 || t0 == Ptr.code 2879 || t0 == Ptr.code 2880 || t0 == Ptr.code 2882 || t0 == Ptr.code 2890 || t0 == Ptr.code 2891 || t0 == Ptr.code 2892 || t0 == Ptr.code 2893 || t0 == Ptr.code 2895 || t0 == Ptr.code 2898 || t0 == Ptr.code 2904 || t0 == Ptr.code 2987 then
+  if t0 == Ptr.code 2475 || t0 == Ptr.code 2541 || t0 == Ptr.code 2542 || t0 == Ptr.code 2543 || t0 == Ptr.code 2561 || t0 == Ptr.code 2569 || t0 == Ptr.code 2577 || t0 == Ptr.code 2602 || t0 == Ptr.code 2603 || t0 == Ptr.code 2605 || t0 == Ptr.code 2614 || t0 == Ptr.code 2644 || t0 == Ptr.code 2645 || t0 == Ptr.code 2646 || t0 == Ptr.code 2673 || t0 == Ptr.code 2703 || t0 == Ptr.code 2704 || t0 == Ptr.code 2735 || t0 == Ptr.code 2736 || t0 == Ptr.code 2744 || t0 == Ptr.code 2748 || t0 == Ptr.code 2751 || t0 == Ptr.code 2777 || t0 == Ptr.code 2778 || t0 == Ptr.code 2795 || t0 == Ptr.code 2836 || t0 == Ptr.code 2847 || t0 == Ptr.code 2848 || t0 == Ptr.code 2849 || t0 == Ptr.code 2855 || t0 == Ptr.code 2858 || t0 == Ptr.code 2864 || t0 == Ptr.code 2894 || t0 == Ptr.code 2897 || t0 == Ptr.code 2899 || t0 == Ptr.code 2903 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2913 || t0 == Ptr.code 2914 || t0 == Ptr.code 2915 || t0 == Ptr.code 2916 || t0 == Ptr.code 2917 || t0 == Ptr.code 2918 || t0 == Ptr.code 2920 || t0 == Ptr.code 2928 || t0 == Ptr.code 2929 || t0 == Ptr.code 2930 || t0 == Ptr.code 2931 || t0 == Ptr.code 2933 || t0 == Ptr.code 2936 || t0 == Ptr.code 2942 || t0 == Ptr.code 3025 then
     return (← node.BaseObject.IsDoneInitializing object)
-  if t0 == Ptr.code 2778 || t0 == Ptr.code 2966 || t0 == Ptr.code 2975 then
+  if t0 == Ptr.code 2816 || t0 == Ptr.code 3004 || t0 == Ptr.code 3013 then
     return (← node.AsyncWrap.IsDoneInitializing ((object -ₚ 16) +ₚ 16))
-  if t0 == Ptr.code 2964 || t0 == Ptr.code 2972 then
+  if t0 == Ptr.code 3002 || t0 == Ptr.code 3010 then
     return (← node.AsyncWrap.IsDoneInitializing ((object -ₚ 24) +ₚ 24))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MapKVStore::Get``, made here -/
 def called.virtual_ZNK4node10MapKVStore3GetEPKc (outside : Outside) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2753 then
+  if t0 == Ptr.code 2791 then
     return (← node.MapKVStore.Get_310 outside result object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::RealEnvStore::Get``, made here -/
 def called.virtual_ZNK4node12RealEnvStore3GetEPKc (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2754 then
+  if t0 == Ptr.code 2792 then
     return (← node.RealEnvStore.Get_109 outside through result object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MemoryRetainer::IsRootNode``, made here -/
 def called.virtual_ZNK4node14MemoryRetainer10IsRootNodeEv (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2433 || t0 == Ptr.code 2437 || t0 == Ptr.code 2440 || t0 == Ptr.code 2442 || t0 == Ptr.code 2443 || t0 == Ptr.code 2445 || t0 == Ptr.code 2448 || t0 == Ptr.code 2449 || t0 == Ptr.code 2450 || t0 == Ptr.code 2451 || t0 == Ptr.code 2452 || t0 == Ptr.code 2453 || t0 == Ptr.code 2454 || t0 == Ptr.code 2455 || t0 == Ptr.code 2456 || t0 == Ptr.code 2457 || t0 == Ptr.code 2458 || t0 == Ptr.code 2459 || t0 == Ptr.code 2460 || t0 == Ptr.code 2461 || t0 == Ptr.code 2462 || t0 == Ptr.code 2463 || t0 == Ptr.code 2465 || t0 == Ptr.code 2469 || t0 == Ptr.code 2471 || t0 == Ptr.code 2473 || t0 == Ptr.code 2475 || t0 == Ptr.code 2477 || t0 == Ptr.code 2482 || t0 == Ptr.code 2484 || t0 == Ptr.code 2485 || t0 == Ptr.code 2487 || t0 == Ptr.code 2488 || t0 == Ptr.code 2490 || t0 == Ptr.code 2492 || t0 == Ptr.code 2493 || t0 == Ptr.code 2495 || t0 == Ptr.code 2497 || t0 == Ptr.code 2498 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2504 || t0 == Ptr.code 2505 || t0 == Ptr.code 2506 || t0 == Ptr.code 2507 || t0 == Ptr.code 2508 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2517 || t0 == Ptr.code 2518 || t0 == Ptr.code 2519 || t0 == Ptr.code 2521 || t0 == Ptr.code 2523 || t0 == Ptr.code 2524 || t0 == Ptr.code 2525 || t0 == Ptr.code 2526 || t0 == Ptr.code 2528 || t0 == Ptr.code 2530 || t0 == Ptr.code 2531 || t0 == Ptr.code 2532 || t0 == Ptr.code 2534 || t0 == Ptr.code 2536 || t0 == Ptr.code 2537 || t0 == Ptr.code 2538 || t0 == Ptr.code 2539 || t0 == Ptr.code 2540 || t0 == Ptr.code 2542 || t0 == Ptr.code 2544 || t0 == Ptr.code 2546 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2553 || t0 == Ptr.code 2554 || t0 == Ptr.code 2555 || t0 == Ptr.code 2556 || t0 == Ptr.code 2558 || t0 == Ptr.code 2560 || t0 == Ptr.code 2562 || t0 == Ptr.code 2564 || t0 == Ptr.code 2565 || t0 == Ptr.code 2566 || t0 == Ptr.code 2567 || t0 == Ptr.code 2568 || t0 == Ptr.code 2569 || t0 == Ptr.code 2570 || t0 == Ptr.code 2571 || t0 == Ptr.code 2572 || t0 == Ptr.code 2574 || t0 == Ptr.code 2576 || t0 == Ptr.code 2577 || t0 == Ptr.code 2578 || t0 == Ptr.code 2579 || t0 == Ptr.code 2580 || t0 == Ptr.code 2581 || t0 == Ptr.code 2583 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2591 || t0 == Ptr.code 2593 || t0 == Ptr.code 2594 || t0 == Ptr.code 2595 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2604 || t0 == Ptr.code 2605 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2609 || t0 == Ptr.code 2611 || t0 == Ptr.code 2613 || t0 == Ptr.code 2624 || t0 == Ptr.code 2625 || t0 == Ptr.code 2626 || t0 == Ptr.code 2628 || t0 == Ptr.code 2630 || t0 == Ptr.code 2632 || t0 == Ptr.code 2635 || t0 == Ptr.code 2636 || t0 == Ptr.code 2637 || t0 == Ptr.code 2638 || t0 == Ptr.code 2639 || t0 == Ptr.code 2640 || t0 == Ptr.code 2643 || t0 == Ptr.code 2644 || t0 == Ptr.code 2646 || t0 == Ptr.code 2647 || t0 == Ptr.code 2649 || t0 == Ptr.code 2650 || t0 == Ptr.code 2652 || t0 == Ptr.code 2654 || t0 == Ptr.code 2656 || t0 == Ptr.code 2657 || t0 == Ptr.code 2658 || t0 == Ptr.code 2659 || t0 == Ptr.code 2660 || t0 == Ptr.code 2665 || t0 == Ptr.code 2666 || t0 == Ptr.code 2667 || t0 == Ptr.code 2668 || t0 == Ptr.code 2669 || t0 == Ptr.code 2670 || t0 == Ptr.code 2674 || t0 == Ptr.code 2676 || t0 == Ptr.code 2681 || t0 == Ptr.code 2682 || t0 == Ptr.code 2683 || t0 == Ptr.code 2684 || t0 == Ptr.code 2686 || t0 == Ptr.code 2687 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2700 || t0 == Ptr.code 2701 || t0 == Ptr.code 2704 || t0 == Ptr.code 2706 || t0 == Ptr.code 2707 || t0 == Ptr.code 2710 || t0 == Ptr.code 2711 || t0 == Ptr.code 2712 || t0 == Ptr.code 2713 || t0 == Ptr.code 2714 || t0 == Ptr.code 2727 || t0 == Ptr.code 2729 || t0 == Ptr.code 2731 || t0 == Ptr.code 2733 || t0 == Ptr.code 2735 || t0 == Ptr.code 2737 || t0 == Ptr.code 2739 || t0 == Ptr.code 2740 || t0 == Ptr.code 2741 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2746 || t0 == Ptr.code 2748 || t0 == Ptr.code 2752 || t0 == Ptr.code 2757 || t0 == Ptr.code 2758 || t0 == Ptr.code 2760 || t0 == Ptr.code 2762 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2769 || t0 == Ptr.code 2770 || t0 == Ptr.code 2774 || t0 == Ptr.code 2776 || t0 == Ptr.code 2781 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2789 || t0 == Ptr.code 2791 || t0 == Ptr.code 2792 || t0 == Ptr.code 2793 || t0 == Ptr.code 2795 || t0 == Ptr.code 2798 || t0 == Ptr.code 2807 || t0 == Ptr.code 2809 || t0 == Ptr.code 2810 || t0 == Ptr.code 2811 || t0 == Ptr.code 2816 || t0 == Ptr.code 2817 || t0 == Ptr.code 2819 || t0 == Ptr.code 2820 || t0 == Ptr.code 2821 || t0 == Ptr.code 2822 || t0 == Ptr.code 2825 || t0 == Ptr.code 2826 || t0 == Ptr.code 2856 || t0 == Ptr.code 2857 || t0 == Ptr.code 2858 || t0 == Ptr.code 2859 || t0 == Ptr.code 2861 || t0 == Ptr.code 2863 || t0 == Ptr.code 2865 || t0 == Ptr.code 2866 || t0 == Ptr.code 2867 || t0 == Ptr.code 2868 || t0 == Ptr.code 2869 || t0 == Ptr.code 2870 || t0 == Ptr.code 2871 || t0 == Ptr.code 2872 || t0 == Ptr.code 2873 || t0 == Ptr.code 2874 || t0 == Ptr.code 2875 || t0 == Ptr.code 2876 || t0 == Ptr.code 2877 || t0 == Ptr.code 2878 || t0 == Ptr.code 2879 || t0 == Ptr.code 2880 || t0 == Ptr.code 2882 || t0 == Ptr.code 2884 || t0 == Ptr.code 2890 || t0 == Ptr.code 2891 || t0 == Ptr.code 2892 || t0 == Ptr.code 2893 || t0 == Ptr.code 2895 || t0 == Ptr.code 2898 || t0 == Ptr.code 2899 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2910 || t0 == Ptr.code 2926 || t0 == Ptr.code 2928 || t0 == Ptr.code 2930 || t0 == Ptr.code 2932 || t0 == Ptr.code 2934 || t0 == Ptr.code 2936 || t0 == Ptr.code 2938 || t0 == Ptr.code 2940 || t0 == Ptr.code 2942 || t0 == Ptr.code 2944 || t0 == Ptr.code 2946 || t0 == Ptr.code 2947 || t0 == Ptr.code 2948 || t0 == Ptr.code 2949 || t0 == Ptr.code 2950 || t0 == Ptr.code 2951 || t0 == Ptr.code 2952 || t0 == Ptr.code 2957 || t0 == Ptr.code 2959 || t0 == Ptr.code 2960 || t0 == Ptr.code 2967 || t0 == Ptr.code 2977 || t0 == Ptr.code 2979 || t0 == Ptr.code 2984 || t0 == Ptr.code 2985 || t0 == Ptr.code 2987 || t0 == Ptr.code 2994 || t0 == Ptr.code 2996 || t0 == Ptr.code 3001 || t0 == Ptr.code 3003 then
+  if t0 == Ptr.code 2471 || t0 == Ptr.code 2475 || t0 == Ptr.code 2478 || t0 == Ptr.code 2480 || t0 == Ptr.code 2481 || t0 == Ptr.code 2483 || t0 == Ptr.code 2486 || t0 == Ptr.code 2487 || t0 == Ptr.code 2488 || t0 == Ptr.code 2489 || t0 == Ptr.code 2490 || t0 == Ptr.code 2491 || t0 == Ptr.code 2492 || t0 == Ptr.code 2493 || t0 == Ptr.code 2494 || t0 == Ptr.code 2495 || t0 == Ptr.code 2496 || t0 == Ptr.code 2497 || t0 == Ptr.code 2498 || t0 == Ptr.code 2499 || t0 == Ptr.code 2500 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2507 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2520 || t0 == Ptr.code 2522 || t0 == Ptr.code 2523 || t0 == Ptr.code 2525 || t0 == Ptr.code 2526 || t0 == Ptr.code 2528 || t0 == Ptr.code 2530 || t0 == Ptr.code 2531 || t0 == Ptr.code 2533 || t0 == Ptr.code 2535 || t0 == Ptr.code 2536 || t0 == Ptr.code 2537 || t0 == Ptr.code 2539 || t0 == Ptr.code 2541 || t0 == Ptr.code 2542 || t0 == Ptr.code 2543 || t0 == Ptr.code 2544 || t0 == Ptr.code 2545 || t0 == Ptr.code 2546 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2553 || t0 == Ptr.code 2555 || t0 == Ptr.code 2556 || t0 == Ptr.code 2557 || t0 == Ptr.code 2559 || t0 == Ptr.code 2561 || t0 == Ptr.code 2562 || t0 == Ptr.code 2563 || t0 == Ptr.code 2564 || t0 == Ptr.code 2566 || t0 == Ptr.code 2568 || t0 == Ptr.code 2569 || t0 == Ptr.code 2570 || t0 == Ptr.code 2572 || t0 == Ptr.code 2574 || t0 == Ptr.code 2575 || t0 == Ptr.code 2576 || t0 == Ptr.code 2577 || t0 == Ptr.code 2578 || t0 == Ptr.code 2580 || t0 == Ptr.code 2582 || t0 == Ptr.code 2584 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2591 || t0 == Ptr.code 2592 || t0 == Ptr.code 2593 || t0 == Ptr.code 2594 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2603 || t0 == Ptr.code 2604 || t0 == Ptr.code 2605 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2609 || t0 == Ptr.code 2610 || t0 == Ptr.code 2612 || t0 == Ptr.code 2614 || t0 == Ptr.code 2615 || t0 == Ptr.code 2616 || t0 == Ptr.code 2617 || t0 == Ptr.code 2618 || t0 == Ptr.code 2619 || t0 == Ptr.code 2621 || t0 == Ptr.code 2623 || t0 == Ptr.code 2625 || t0 == Ptr.code 2627 || t0 == Ptr.code 2629 || t0 == Ptr.code 2631 || t0 == Ptr.code 2632 || t0 == Ptr.code 2633 || t0 == Ptr.code 2634 || t0 == Ptr.code 2636 || t0 == Ptr.code 2638 || t0 == Ptr.code 2640 || t0 == Ptr.code 2642 || t0 == Ptr.code 2643 || t0 == Ptr.code 2644 || t0 == Ptr.code 2645 || t0 == Ptr.code 2646 || t0 == Ptr.code 2647 || t0 == Ptr.code 2649 || t0 == Ptr.code 2651 || t0 == Ptr.code 2662 || t0 == Ptr.code 2663 || t0 == Ptr.code 2664 || t0 == Ptr.code 2666 || t0 == Ptr.code 2668 || t0 == Ptr.code 2670 || t0 == Ptr.code 2673 || t0 == Ptr.code 2674 || t0 == Ptr.code 2675 || t0 == Ptr.code 2676 || t0 == Ptr.code 2677 || t0 == Ptr.code 2678 || t0 == Ptr.code 2681 || t0 == Ptr.code 2682 || t0 == Ptr.code 2684 || t0 == Ptr.code 2685 || t0 == Ptr.code 2687 || t0 == Ptr.code 2688 || t0 == Ptr.code 2690 || t0 == Ptr.code 2692 || t0 == Ptr.code 2694 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2703 || t0 == Ptr.code 2704 || t0 == Ptr.code 2705 || t0 == Ptr.code 2706 || t0 == Ptr.code 2707 || t0 == Ptr.code 2708 || t0 == Ptr.code 2712 || t0 == Ptr.code 2714 || t0 == Ptr.code 2719 || t0 == Ptr.code 2720 || t0 == Ptr.code 2721 || t0 == Ptr.code 2722 || t0 == Ptr.code 2724 || t0 == Ptr.code 2725 || t0 == Ptr.code 2733 || t0 == Ptr.code 2734 || t0 == Ptr.code 2735 || t0 == Ptr.code 2736 || t0 == Ptr.code 2738 || t0 == Ptr.code 2739 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2745 || t0 == Ptr.code 2748 || t0 == Ptr.code 2749 || t0 == Ptr.code 2750 || t0 == Ptr.code 2751 || t0 == Ptr.code 2752 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2769 || t0 == Ptr.code 2771 || t0 == Ptr.code 2773 || t0 == Ptr.code 2775 || t0 == Ptr.code 2777 || t0 == Ptr.code 2778 || t0 == Ptr.code 2779 || t0 == Ptr.code 2780 || t0 == Ptr.code 2782 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2790 || t0 == Ptr.code 2795 || t0 == Ptr.code 2796 || t0 == Ptr.code 2798 || t0 == Ptr.code 2800 || t0 == Ptr.code 2803 || t0 == Ptr.code 2805 || t0 == Ptr.code 2807 || t0 == Ptr.code 2808 || t0 == Ptr.code 2812 || t0 == Ptr.code 2814 || t0 == Ptr.code 2819 || t0 == Ptr.code 2822 || t0 == Ptr.code 2824 || t0 == Ptr.code 2827 || t0 == Ptr.code 2829 || t0 == Ptr.code 2830 || t0 == Ptr.code 2831 || t0 == Ptr.code 2833 || t0 == Ptr.code 2836 || t0 == Ptr.code 2845 || t0 == Ptr.code 2847 || t0 == Ptr.code 2848 || t0 == Ptr.code 2849 || t0 == Ptr.code 2854 || t0 == Ptr.code 2855 || t0 == Ptr.code 2857 || t0 == Ptr.code 2858 || t0 == Ptr.code 2859 || t0 == Ptr.code 2860 || t0 == Ptr.code 2863 || t0 == Ptr.code 2864 || t0 == Ptr.code 2894 || t0 == Ptr.code 2895 || t0 == Ptr.code 2896 || t0 == Ptr.code 2897 || t0 == Ptr.code 2899 || t0 == Ptr.code 2901 || t0 == Ptr.code 2903 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2910 || t0 == Ptr.code 2911 || t0 == Ptr.code 2912 || t0 == Ptr.code 2913 || t0 == Ptr.code 2914 || t0 == Ptr.code 2915 || t0 == Ptr.code 2916 || t0 == Ptr.code 2917 || t0 == Ptr.code 2918 || t0 == Ptr.code 2920 || t0 == Ptr.code 2922 || t0 == Ptr.code 2928 || t0 == Ptr.code 2929 || t0 == Ptr.code 2930 || t0 == Ptr.code 2931 || t0 == Ptr.code 2933 || t0 == Ptr.code 2936 || t0 == Ptr.code 2937 || t0 == Ptr.code 2942 || t0 == Ptr.code 2943 || t0 == Ptr.code 2944 || t0 == Ptr.code 2945 || t0 == Ptr.code 2946 || t0 == Ptr.code 2947 || t0 == Ptr.code 2948 || t0 == Ptr.code 2964 || t0 == Ptr.code 2966 || t0 == Ptr.code 2968 || t0 == Ptr.code 2970 || t0 == Ptr.code 2972 || t0 == Ptr.code 2974 || t0 == Ptr.code 2976 || t0 == Ptr.code 2978 || t0 == Ptr.code 2980 || t0 == Ptr.code 2982 || t0 == Ptr.code 2984 || t0 == Ptr.code 2985 || t0 == Ptr.code 2986 || t0 == Ptr.code 2987 || t0 == Ptr.code 2988 || t0 == Ptr.code 2989 || t0 == Ptr.code 2990 || t0 == Ptr.code 2995 || t0 == Ptr.code 2997 || t0 == Ptr.code 2998 || t0 == Ptr.code 3005 || t0 == Ptr.code 3015 || t0 == Ptr.code 3017 || t0 == Ptr.code 3022 || t0 == Ptr.code 3023 || t0 == Ptr.code 3025 || t0 == Ptr.code 3032 || t0 == Ptr.code 3034 || t0 == Ptr.code 3039 || t0 == Ptr.code 3041 then
     return (← node.MemoryRetainer.IsRootNode object)
-  if t0 == Ptr.code 2439 || t0 == Ptr.code 2483 || t0 == Ptr.code 2778 || t0 == Ptr.code 2966 || t0 == Ptr.code 2975 then
+  if t0 == Ptr.code 2477 || t0 == Ptr.code 2521 || t0 == Ptr.code 2816 || t0 == Ptr.code 3004 || t0 == Ptr.code 3013 then
     return (← node.MemoryRetainer.IsRootNode ((object -ₚ 16) +ₚ 16))
-  if t0 == Ptr.code 2671 then
+  if t0 == Ptr.code 2709 then
     return (← node.Environment.IsRootNode object)
-  if t0 == Ptr.code 2718 || t0 == Ptr.code 2721 then
+  if t0 == Ptr.code 2756 || t0 == Ptr.code 2759 then
     return (← node.MemoryRetainer.IsRootNode (((object -ₚ 16) +ₚ 8) +ₚ 8))
-  if t0 == Ptr.code 2723 then
+  if t0 == Ptr.code 2761 then
     return (← node.MemoryRetainer.IsRootNode ((object -ₚ 8) +ₚ 8))
-  if t0 == Ptr.code 2964 || t0 == Ptr.code 2972 then
+  if t0 == Ptr.code 3002 || t0 == Ptr.code 3010 then
     return (← node.MemoryRetainer.IsRootNode ((object -ₚ 24) +ₚ 24))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MemoryRetainer::IsCppgcWrapper``, made here -/
 def called.virtual_ZNK4node14MemoryRetainer14IsCppgcWrapperEv (object : Ptr) : M Bool := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2433 || t0 == Ptr.code 2437 || t0 == Ptr.code 2440 || t0 == Ptr.code 2442 || t0 == Ptr.code 2443 || t0 == Ptr.code 2445 || t0 == Ptr.code 2448 || t0 == Ptr.code 2449 || t0 == Ptr.code 2450 || t0 == Ptr.code 2451 || t0 == Ptr.code 2452 || t0 == Ptr.code 2453 || t0 == Ptr.code 2454 || t0 == Ptr.code 2455 || t0 == Ptr.code 2456 || t0 == Ptr.code 2457 || t0 == Ptr.code 2458 || t0 == Ptr.code 2459 || t0 == Ptr.code 2460 || t0 == Ptr.code 2461 || t0 == Ptr.code 2462 || t0 == Ptr.code 2463 || t0 == Ptr.code 2465 || t0 == Ptr.code 2469 || t0 == Ptr.code 2471 || t0 == Ptr.code 2473 || t0 == Ptr.code 2475 || t0 == Ptr.code 2477 || t0 == Ptr.code 2482 || t0 == Ptr.code 2484 || t0 == Ptr.code 2485 || t0 == Ptr.code 2487 || t0 == Ptr.code 2488 || t0 == Ptr.code 2490 || t0 == Ptr.code 2492 || t0 == Ptr.code 2493 || t0 == Ptr.code 2495 || t0 == Ptr.code 2497 || t0 == Ptr.code 2498 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2504 || t0 == Ptr.code 2505 || t0 == Ptr.code 2506 || t0 == Ptr.code 2507 || t0 == Ptr.code 2508 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2517 || t0 == Ptr.code 2518 || t0 == Ptr.code 2519 || t0 == Ptr.code 2521 || t0 == Ptr.code 2523 || t0 == Ptr.code 2524 || t0 == Ptr.code 2525 || t0 == Ptr.code 2526 || t0 == Ptr.code 2528 || t0 == Ptr.code 2530 || t0 == Ptr.code 2531 || t0 == Ptr.code 2532 || t0 == Ptr.code 2534 || t0 == Ptr.code 2536 || t0 == Ptr.code 2537 || t0 == Ptr.code 2538 || t0 == Ptr.code 2539 || t0 == Ptr.code 2540 || t0 == Ptr.code 2542 || t0 == Ptr.code 2544 || t0 == Ptr.code 2546 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2553 || t0 == Ptr.code 2554 || t0 == Ptr.code 2555 || t0 == Ptr.code 2556 || t0 == Ptr.code 2558 || t0 == Ptr.code 2560 || t0 == Ptr.code 2562 || t0 == Ptr.code 2564 || t0 == Ptr.code 2565 || t0 == Ptr.code 2566 || t0 == Ptr.code 2567 || t0 == Ptr.code 2568 || t0 == Ptr.code 2569 || t0 == Ptr.code 2570 || t0 == Ptr.code 2571 || t0 == Ptr.code 2572 || t0 == Ptr.code 2574 || t0 == Ptr.code 2576 || t0 == Ptr.code 2577 || t0 == Ptr.code 2578 || t0 == Ptr.code 2579 || t0 == Ptr.code 2580 || t0 == Ptr.code 2581 || t0 == Ptr.code 2583 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2591 || t0 == Ptr.code 2593 || t0 == Ptr.code 2594 || t0 == Ptr.code 2595 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2604 || t0 == Ptr.code 2605 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2609 || t0 == Ptr.code 2611 || t0 == Ptr.code 2613 || t0 == Ptr.code 2624 || t0 == Ptr.code 2625 || t0 == Ptr.code 2626 || t0 == Ptr.code 2628 || t0 == Ptr.code 2630 || t0 == Ptr.code 2632 || t0 == Ptr.code 2635 || t0 == Ptr.code 2636 || t0 == Ptr.code 2637 || t0 == Ptr.code 2638 || t0 == Ptr.code 2639 || t0 == Ptr.code 2640 || t0 == Ptr.code 2643 || t0 == Ptr.code 2644 || t0 == Ptr.code 2646 || t0 == Ptr.code 2647 || t0 == Ptr.code 2649 || t0 == Ptr.code 2650 || t0 == Ptr.code 2652 || t0 == Ptr.code 2654 || t0 == Ptr.code 2656 || t0 == Ptr.code 2657 || t0 == Ptr.code 2658 || t0 == Ptr.code 2659 || t0 == Ptr.code 2660 || t0 == Ptr.code 2665 || t0 == Ptr.code 2666 || t0 == Ptr.code 2667 || t0 == Ptr.code 2668 || t0 == Ptr.code 2669 || t0 == Ptr.code 2670 || t0 == Ptr.code 2671 || t0 == Ptr.code 2674 || t0 == Ptr.code 2676 || t0 == Ptr.code 2681 || t0 == Ptr.code 2682 || t0 == Ptr.code 2683 || t0 == Ptr.code 2684 || t0 == Ptr.code 2686 || t0 == Ptr.code 2687 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2700 || t0 == Ptr.code 2701 || t0 == Ptr.code 2704 || t0 == Ptr.code 2706 || t0 == Ptr.code 2707 || t0 == Ptr.code 2710 || t0 == Ptr.code 2711 || t0 == Ptr.code 2712 || t0 == Ptr.code 2713 || t0 == Ptr.code 2714 || t0 == Ptr.code 2727 || t0 == Ptr.code 2729 || t0 == Ptr.code 2731 || t0 == Ptr.code 2733 || t0 == Ptr.code 2735 || t0 == Ptr.code 2737 || t0 == Ptr.code 2739 || t0 == Ptr.code 2740 || t0 == Ptr.code 2741 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2746 || t0 == Ptr.code 2748 || t0 == Ptr.code 2752 || t0 == Ptr.code 2757 || t0 == Ptr.code 2758 || t0 == Ptr.code 2760 || t0 == Ptr.code 2762 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2769 || t0 == Ptr.code 2770 || t0 == Ptr.code 2774 || t0 == Ptr.code 2776 || t0 == Ptr.code 2781 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2789 || t0 == Ptr.code 2791 || t0 == Ptr.code 2792 || t0 == Ptr.code 2793 || t0 == Ptr.code 2795 || t0 == Ptr.code 2798 || t0 == Ptr.code 2807 || t0 == Ptr.code 2809 || t0 == Ptr.code 2810 || t0 == Ptr.code 2811 || t0 == Ptr.code 2816 || t0 == Ptr.code 2817 || t0 == Ptr.code 2819 || t0 == Ptr.code 2820 || t0 == Ptr.code 2821 || t0 == Ptr.code 2822 || t0 == Ptr.code 2825 || t0 == Ptr.code 2826 || t0 == Ptr.code 2856 || t0 == Ptr.code 2857 || t0 == Ptr.code 2858 || t0 == Ptr.code 2859 || t0 == Ptr.code 2861 || t0 == Ptr.code 2863 || t0 == Ptr.code 2865 || t0 == Ptr.code 2866 || t0 == Ptr.code 2867 || t0 == Ptr.code 2868 || t0 == Ptr.code 2869 || t0 == Ptr.code 2870 || t0 == Ptr.code 2871 || t0 == Ptr.code 2872 || t0 == Ptr.code 2873 || t0 == Ptr.code 2874 || t0 == Ptr.code 2875 || t0 == Ptr.code 2876 || t0 == Ptr.code 2877 || t0 == Ptr.code 2878 || t0 == Ptr.code 2879 || t0 == Ptr.code 2880 || t0 == Ptr.code 2882 || t0 == Ptr.code 2884 || t0 == Ptr.code 2890 || t0 == Ptr.code 2891 || t0 == Ptr.code 2892 || t0 == Ptr.code 2893 || t0 == Ptr.code 2895 || t0 == Ptr.code 2898 || t0 == Ptr.code 2899 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2910 || t0 == Ptr.code 2926 || t0 == Ptr.code 2928 || t0 == Ptr.code 2930 || t0 == Ptr.code 2932 || t0 == Ptr.code 2934 || t0 == Ptr.code 2936 || t0 == Ptr.code 2938 || t0 == Ptr.code 2940 || t0 == Ptr.code 2942 || t0 == Ptr.code 2944 || t0 == Ptr.code 2946 || t0 == Ptr.code 2947 || t0 == Ptr.code 2948 || t0 == Ptr.code 2949 || t0 == Ptr.code 2950 || t0 == Ptr.code 2951 || t0 == Ptr.code 2952 || t0 == Ptr.code 2957 || t0 == Ptr.code 2959 || t0 == Ptr.code 2960 || t0 == Ptr.code 2967 || t0 == Ptr.code 2977 || t0 == Ptr.code 2979 || t0 == Ptr.code 2984 || t0 == Ptr.code 2985 || t0 == Ptr.code 2987 || t0 == Ptr.code 2994 || t0 == Ptr.code 2996 || t0 == Ptr.code 3001 || t0 == Ptr.code 3003 then
+  if t0 == Ptr.code 2471 || t0 == Ptr.code 2475 || t0 == Ptr.code 2478 || t0 == Ptr.code 2480 || t0 == Ptr.code 2481 || t0 == Ptr.code 2483 || t0 == Ptr.code 2486 || t0 == Ptr.code 2487 || t0 == Ptr.code 2488 || t0 == Ptr.code 2489 || t0 == Ptr.code 2490 || t0 == Ptr.code 2491 || t0 == Ptr.code 2492 || t0 == Ptr.code 2493 || t0 == Ptr.code 2494 || t0 == Ptr.code 2495 || t0 == Ptr.code 2496 || t0 == Ptr.code 2497 || t0 == Ptr.code 2498 || t0 == Ptr.code 2499 || t0 == Ptr.code 2500 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2507 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2520 || t0 == Ptr.code 2522 || t0 == Ptr.code 2523 || t0 == Ptr.code 2525 || t0 == Ptr.code 2526 || t0 == Ptr.code 2528 || t0 == Ptr.code 2530 || t0 == Ptr.code 2531 || t0 == Ptr.code 2533 || t0 == Ptr.code 2535 || t0 == Ptr.code 2536 || t0 == Ptr.code 2537 || t0 == Ptr.code 2539 || t0 == Ptr.code 2541 || t0 == Ptr.code 2542 || t0 == Ptr.code 2543 || t0 == Ptr.code 2544 || t0 == Ptr.code 2545 || t0 == Ptr.code 2546 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2553 || t0 == Ptr.code 2555 || t0 == Ptr.code 2556 || t0 == Ptr.code 2557 || t0 == Ptr.code 2559 || t0 == Ptr.code 2561 || t0 == Ptr.code 2562 || t0 == Ptr.code 2563 || t0 == Ptr.code 2564 || t0 == Ptr.code 2566 || t0 == Ptr.code 2568 || t0 == Ptr.code 2569 || t0 == Ptr.code 2570 || t0 == Ptr.code 2572 || t0 == Ptr.code 2574 || t0 == Ptr.code 2575 || t0 == Ptr.code 2576 || t0 == Ptr.code 2577 || t0 == Ptr.code 2578 || t0 == Ptr.code 2580 || t0 == Ptr.code 2582 || t0 == Ptr.code 2584 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2591 || t0 == Ptr.code 2592 || t0 == Ptr.code 2593 || t0 == Ptr.code 2594 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2603 || t0 == Ptr.code 2604 || t0 == Ptr.code 2605 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2609 || t0 == Ptr.code 2610 || t0 == Ptr.code 2612 || t0 == Ptr.code 2614 || t0 == Ptr.code 2615 || t0 == Ptr.code 2616 || t0 == Ptr.code 2617 || t0 == Ptr.code 2618 || t0 == Ptr.code 2619 || t0 == Ptr.code 2621 || t0 == Ptr.code 2623 || t0 == Ptr.code 2625 || t0 == Ptr.code 2627 || t0 == Ptr.code 2629 || t0 == Ptr.code 2631 || t0 == Ptr.code 2632 || t0 == Ptr.code 2633 || t0 == Ptr.code 2634 || t0 == Ptr.code 2636 || t0 == Ptr.code 2638 || t0 == Ptr.code 2640 || t0 == Ptr.code 2642 || t0 == Ptr.code 2643 || t0 == Ptr.code 2644 || t0 == Ptr.code 2645 || t0 == Ptr.code 2646 || t0 == Ptr.code 2647 || t0 == Ptr.code 2649 || t0 == Ptr.code 2651 || t0 == Ptr.code 2662 || t0 == Ptr.code 2663 || t0 == Ptr.code 2664 || t0 == Ptr.code 2666 || t0 == Ptr.code 2668 || t0 == Ptr.code 2670 || t0 == Ptr.code 2673 || t0 == Ptr.code 2674 || t0 == Ptr.code 2675 || t0 == Ptr.code 2676 || t0 == Ptr.code 2677 || t0 == Ptr.code 2678 || t0 == Ptr.code 2681 || t0 == Ptr.code 2682 || t0 == Ptr.code 2684 || t0 == Ptr.code 2685 || t0 == Ptr.code 2687 || t0 == Ptr.code 2688 || t0 == Ptr.code 2690 || t0 == Ptr.code 2692 || t0 == Ptr.code 2694 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2703 || t0 == Ptr.code 2704 || t0 == Ptr.code 2705 || t0 == Ptr.code 2706 || t0 == Ptr.code 2707 || t0 == Ptr.code 2708 || t0 == Ptr.code 2709 || t0 == Ptr.code 2712 || t0 == Ptr.code 2714 || t0 == Ptr.code 2719 || t0 == Ptr.code 2720 || t0 == Ptr.code 2721 || t0 == Ptr.code 2722 || t0 == Ptr.code 2724 || t0 == Ptr.code 2725 || t0 == Ptr.code 2733 || t0 == Ptr.code 2734 || t0 == Ptr.code 2735 || t0 == Ptr.code 2736 || t0 == Ptr.code 2738 || t0 == Ptr.code 2739 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2745 || t0 == Ptr.code 2748 || t0 == Ptr.code 2749 || t0 == Ptr.code 2750 || t0 == Ptr.code 2751 || t0 == Ptr.code 2752 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2769 || t0 == Ptr.code 2771 || t0 == Ptr.code 2773 || t0 == Ptr.code 2775 || t0 == Ptr.code 2777 || t0 == Ptr.code 2778 || t0 == Ptr.code 2779 || t0 == Ptr.code 2780 || t0 == Ptr.code 2782 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2790 || t0 == Ptr.code 2795 || t0 == Ptr.code 2796 || t0 == Ptr.code 2798 || t0 == Ptr.code 2800 || t0 == Ptr.code 2803 || t0 == Ptr.code 2805 || t0 == Ptr.code 2807 || t0 == Ptr.code 2808 || t0 == Ptr.code 2812 || t0 == Ptr.code 2814 || t0 == Ptr.code 2819 || t0 == Ptr.code 2822 || t0 == Ptr.code 2824 || t0 == Ptr.code 2827 || t0 == Ptr.code 2829 || t0 == Ptr.code 2830 || t0 == Ptr.code 2831 || t0 == Ptr.code 2833 || t0 == Ptr.code 2836 || t0 == Ptr.code 2845 || t0 == Ptr.code 2847 || t0 == Ptr.code 2848 || t0 == Ptr.code 2849 || t0 == Ptr.code 2854 || t0 == Ptr.code 2855 || t0 == Ptr.code 2857 || t0 == Ptr.code 2858 || t0 == Ptr.code 2859 || t0 == Ptr.code 2860 || t0 == Ptr.code 2863 || t0 == Ptr.code 2864 || t0 == Ptr.code 2894 || t0 == Ptr.code 2895 || t0 == Ptr.code 2896 || t0 == Ptr.code 2897 || t0 == Ptr.code 2899 || t0 == Ptr.code 2901 || t0 == Ptr.code 2903 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2910 || t0 == Ptr.code 2911 || t0 == Ptr.code 2912 || t0 == Ptr.code 2913 || t0 == Ptr.code 2914 || t0 == Ptr.code 2915 || t0 == Ptr.code 2916 || t0 == Ptr.code 2917 || t0 == Ptr.code 2918 || t0 == Ptr.code 2920 || t0 == Ptr.code 2922 || t0 == Ptr.code 2928 || t0 == Ptr.code 2929 || t0 == Ptr.code 2930 || t0 == Ptr.code 2931 || t0 == Ptr.code 2933 || t0 == Ptr.code 2936 || t0 == Ptr.code 2937 || t0 == Ptr.code 2942 || t0 == Ptr.code 2943 || t0 == Ptr.code 2944 || t0 == Ptr.code 2945 || t0 == Ptr.code 2946 || t0 == Ptr.code 2947 || t0 == Ptr.code 2948 || t0 == Ptr.code 2964 || t0 == Ptr.code 2966 || t0 == Ptr.code 2968 || t0 == Ptr.code 2970 || t0 == Ptr.code 2972 || t0 == Ptr.code 2974 || t0 == Ptr.code 2976 || t0 == Ptr.code 2978 || t0 == Ptr.code 2980 || t0 == Ptr.code 2982 || t0 == Ptr.code 2984 || t0 == Ptr.code 2985 || t0 == Ptr.code 2986 || t0 == Ptr.code 2987 || t0 == Ptr.code 2988 || t0 == Ptr.code 2989 || t0 == Ptr.code 2990 || t0 == Ptr.code 2995 || t0 == Ptr.code 2997 || t0 == Ptr.code 2998 || t0 == Ptr.code 3005 || t0 == Ptr.code 3015 || t0 == Ptr.code 3017 || t0 == Ptr.code 3022 || t0 == Ptr.code 3023 || t0 == Ptr.code 3025 || t0 == Ptr.code 3032 || t0 == Ptr.code 3034 || t0 == Ptr.code 3039 || t0 == Ptr.code 3041 then
     return (← node.MemoryRetainer.IsCppgcWrapper object)
-  if t0 == Ptr.code 2439 || t0 == Ptr.code 2483 || t0 == Ptr.code 2778 || t0 == Ptr.code 2966 || t0 == Ptr.code 2975 then
+  if t0 == Ptr.code 2477 || t0 == Ptr.code 2521 || t0 == Ptr.code 2816 || t0 == Ptr.code 3004 || t0 == Ptr.code 3013 then
     return (← node.MemoryRetainer.IsCppgcWrapper ((object -ₚ 16) +ₚ 16))
-  if t0 == Ptr.code 2718 || t0 == Ptr.code 2721 then
+  if t0 == Ptr.code 2756 || t0 == Ptr.code 2759 then
     return (← node.CppgcMixin.IsCppgcWrapper ((object -ₚ 16) +ₚ 8))
-  if t0 == Ptr.code 2723 then
+  if t0 == Ptr.code 2761 then
     return (← node.CppgcMixin.IsCppgcWrapper (object -ₚ 8))
-  if t0 == Ptr.code 2964 || t0 == Ptr.code 2972 then
+  if t0 == Ptr.code 3002 || t0 == Ptr.code 3010 then
     return (← node.MemoryRetainer.IsCppgcWrapper ((object -ₚ 24) +ₚ 24))
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::PrincipalRealm::immediate_callback_function``, made here -/
-def called.virtual_ZNK4node14PrincipalRealm27immediate_callback_functionEv (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.immediate_callback_function result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::PrincipalRealm::snapshot_serialize_callback``, made here -/
-def called.virtual_ZNK4node14PrincipalRealm27snapshot_serialize_callbackEv (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.snapshot_serialize_callback result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::PrincipalRealm::async_hooks_destroy_function``, made here -/
-def called.virtual_ZNK4node14PrincipalRealm28async_hooks_destroy_functionEv (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.async_hooks_destroy_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::prepare_stack_trace_callback``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm28prepare_stack_trace_callbackEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.prepare_stack_trace_callback result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::http2session_on_ping_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm29http2session_on_ping_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.http2session_on_ping_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::tls_wrap_constructor_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm29tls_wrap_constructor_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.tls_wrap_constructor_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::trace_category_state_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm29trace_category_state_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.trace_category_state_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::http2session_on_error_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm30http2session_on_error_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.http2session_on_error_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::async_hooks_callback_trampoline``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm31async_hooks_callback_trampolineEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.async_hooks_callback_trampoline result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::http2session_on_altsvc_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm31http2session_on_altsvc_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.http2session_on_altsvc_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::http2session_on_origin_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm31http2session_on_origin_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.http2session_on_origin_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::wasm_streaming_compilation_impl``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm31wasm_streaming_compilation_implEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.wasm_streaming_compilation_impl result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::http2session_on_headers_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm32http2session_on_headers_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.http2session_on_headers_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::maybe_cache_generated_source_map``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm32maybe_cache_generated_source_mapEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.maybe_cache_generated_source_map result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::http2session_on_priority_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm33http2session_on_priority_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.http2session_on_priority_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::http2session_on_settings_function``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm33http2session_on_settings_functionEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.http2session_on_settings_function result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::wasm_streaming_object_constructor``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm33wasm_streaming_object_constructorEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.wasm_streaming_object_constructor result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::PrincipalRealm::enhance_fatal_stack_after_inspector``, made here -/
 def called.virtual_ZNK4node14PrincipalRealm35enhance_fatal_stack_after_inspectorEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.enhance_fatal_stack_after_inspector result object)
   undefined "a virtual function of an object that has none"
 
-/-- `a virtual call of `node::InitializationResultImpl::early_return``, made here -/
-def called.virtual_ZNK4node24InitializationResultImpl12early_returnEv (object : Ptr) : M Bool := do
+/-- `a virtual call of `node::PrincipalRealm::messaging_deserialize_create_object``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm35messaging_deserialize_create_objectEv (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2708 then
-    return (← node.InitializationResultImpl.early_return object)
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.messaging_deserialize_create_object result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::crypto_key_object_public_constructor``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm36crypto_key_object_public_constructorEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.crypto_key_object_public_constructor result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::crypto_key_object_secret_constructor``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm36crypto_key_object_secret_constructorEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.crypto_key_object_secret_constructor result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::enhance_fatal_stack_before_inspector``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm36enhance_fatal_stack_before_inspectorEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.enhance_fatal_stack_before_inspector result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::http2session_on_frame_error_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm36http2session_on_frame_error_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.http2session_on_frame_error_function result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::http2session_on_goaway_data_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm36http2session_on_goaway_data_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.http2session_on_goaway_data_function result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::crypto_internal_cryptokey_constructor``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm37crypto_internal_cryptokey_constructorEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.crypto_internal_cryptokey_constructor result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::crypto_key_object_private_constructor``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm37crypto_key_object_private_constructorEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.crypto_key_object_private_constructor result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::http2session_on_stream_close_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm37http2session_on_stream_close_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.http2session_on_stream_close_function result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::primordials_safe_map_prototype_object``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm37primordials_safe_map_prototype_objectEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.primordials_safe_map_prototype_object result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::http2session_on_stream_trailers_function``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm40http2session_on_stream_trailers_functionEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.http2session_on_stream_trailers_function result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::PrincipalRealm::crypto_internal_x509_certificate_constructor``, made here -/
+def called.virtual_ZNK4node14PrincipalRealm44crypto_internal_x509_certificate_constructorEv (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.crypto_internal_x509_certificate_constructor result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::StreamResource::Error``, made here -/
+def called.virtual_ZNK4node14StreamResource5ErrorEv (object : Ptr) : M Ptr := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2512 || t0 == Ptr.code 2514 || t0 == Ptr.code 2516 || t0 == Ptr.code 2996 || t0 == Ptr.code 3024 || t0 == Ptr.code 3033 then
+    return (← node.StreamResource.Error ((object -ₚ 104) +ₚ 104))
+  if t0 == Ptr.code 2517 || t0 == Ptr.code 2654 then
+    return (← node.StreamResource.Error object)
+  if t0 == Ptr.code 2652 then
+    return (← crypto.TLSWrap.Error (object -ₚ 72))
+  if t0 == Ptr.code 2726 || t0 == Ptr.code 2743 || t0 == Ptr.code 2809 || t0 == Ptr.code 2823 then
+    return (← node.StreamResource.Error ((object -ₚ 72) +ₚ 72))
   undefined "a virtual function of an object that has none"
 
 end NodeProgram.Gen

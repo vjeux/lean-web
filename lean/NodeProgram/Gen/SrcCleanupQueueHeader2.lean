@@ -14,13 +14,13 @@ open Node.Cpp
 /-- `node::CleanupQueue::CleanupQueue`, src/cleanup_queue.h:19 -/
 def node.CleanupQueue.CleanupQueue_19 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2676)
+  store this (Ptr.code 2714)
   std.unordered_set.unordered_set_637 (this +ₚ at_node_CleanupQueue_cleanup_hooks)
   store (this +ₚ at_node_CleanupQueue_cleanup_hook_counter) (cast UInt64 (0 : Int32))
 
 /-- `node::CleanupQueue::~CleanupQueue`, src/cleanup_queue.h:15 -/
 def node.CleanupQueue.end_CleanupQueue (this : Ptr) : M Unit := do
-  store this (Ptr.code 2676)
+  store this (Ptr.code 2714)
   std.unordered_set.end_unordered_set_3 (this +ₚ at_node_CleanupQueue_cleanup_hooks) -- :15
   node.MemoryRetainer.end_MemoryRetainer this
 

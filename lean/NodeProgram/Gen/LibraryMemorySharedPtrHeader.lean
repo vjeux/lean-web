@@ -24,7 +24,7 @@ def std.shared_ptr_EnvironmentOptions.operatorMinusMore (this : Ptr) : M Ptr := 
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_16 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 836) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 875) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::operator=`, __memory/shared_ptr.h:561 -/
 def std.shared_ptr_Data.operatorIs_561 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
@@ -64,7 +64,7 @@ def std.operatorIsIs_5 (a0 : Ptr) (a1 : Ptr) : M Bool := do
 
 /-- `std::shared_ptr::reset`, __memory/shared_ptr.h:611 -/
 def std.shared_ptr_CachedData.reset_611 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.resetTo (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 866) (up := 0) (enables := none) this a0
+  Std.Shared.resetTo (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 905) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::operator*`, __memory/shared_ptr.h:630 -/
 def std.shared_ptr_ManagedX509.operatorStar (this : Ptr) : M Ptr := do
@@ -80,51 +80,51 @@ def std.shared_ptr_PermissionBase.operatorIs_578 (through : Through) (this : Ptr
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_9 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 467) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 506) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 172) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 211) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_10 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 526) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 565) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_2 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 198) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 237) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_3 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 261) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 300) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_4 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 268) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 307) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_6 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 359) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 398) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_ManagedX509.shared_ptr_341 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 528) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 567) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_X509CertificateSnapshot.shared_ptr_341 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 527) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 566) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_5 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 349) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 388) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_7 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 371) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 410) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_8 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 430) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 469) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:490 -/
 def std.shared_ptr_DataQueue.shared_ptr_490 (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -144,27 +144,27 @@ def std.enable_shared_from_this_ReaderImpl.shared_from_this_1444 (result : Ptr) 
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_11 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 539) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 578) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_12 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 617) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 656) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_13 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 634) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 673) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::operator=`, __memory/shared_ptr.h:598 -/
 def std.shared_ptr_BackingStore.operatorIs_598 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Shared.assignOwner (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 634) (up := 0) (enables := none) this a0)
+  return (← Std.Shared.assignOwner (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 673) (up := 0) (enables := none) this a0)
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_PerIsolateOptions.shared_ptr_341 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 635) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 674) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_14 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 653) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 692) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::reset`, __memory/shared_ptr.h:608 -/
 def std.shared_ptr_Histogram.reset_608 (through : Through) (this : Ptr) : M Unit := do
@@ -172,19 +172,19 @@ def std.shared_ptr_Histogram.reset_608 (through : Through) (this : Ptr) : M Unit
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_EnvironmentOptions.shared_ptr_341 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 876) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 915) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_PerIsolateOptions.shared_ptr_341_2 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 875) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 914) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::reset`, __memory/shared_ptr.h:611 -/
 def std.shared_ptr___empty_state.reset_611 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.resetTo (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 1867) (up := 0) (enables := none) this a0
+  Std.Shared.resetTo (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 1905) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_15 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 790) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 829) (up := 0) (enables := none) this a0
 
 /-- `std::operator==`, __memory/shared_ptr.h:1013 -/
 def std.operatorIsIs_12 (a0 : Ptr) (a1 : Ptr) : M Bool := do
@@ -192,15 +192,15 @@ def std.operatorIsIs_12 (a0 : Ptr) (a1 : Ptr) : M Bool := do
 
 /-- `std::shared_ptr::operator=`, __memory/shared_ptr.h:598 -/
 def std.shared_ptr_BackingStore.operatorIs_598_2 (through : Through) (this : Ptr) (a0 : Ptr) : M Ptr := do
-  return (← Std.Shared.assignOwner (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 1122) (up := 0) (enables := none) this a0)
+  return (← Std.Shared.assignOwner (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 1161) (up := 0) (enables := none) this a0)
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_17 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 1122) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 1161) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_18 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 1192) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 1231) (up := 0) (enables := none) this a0
 
 /-- `std::weak_ptr::~weak_ptr`, __memory/shared_ptr.h:1313 -/
 def std.weak_ptr_SiblingGroup.end_weak_ptr (this : Ptr) : M Unit := do
@@ -240,27 +240,27 @@ def std.weak_ptr_SiblingGroup.operatorIs_1346 (this : Ptr) (a0 : Ptr) : M Ptr :=
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_BaseOptionField.shared_ptr_341 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 1519) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 1558) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_BaseOptionField.shared_ptr_341_2 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 1524) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 1563) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_BaseOptionField.shared_ptr_341_3 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 1528) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 1567) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_PerIsolateOptions.shared_ptr_341_3 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 1537) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 1576) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_EnvironmentOptions.shared_ptr_341_2 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 1538) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 1577) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_PerProcessOptions.shared_ptr_341 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 1539) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 1578) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:490 -/
 def std.shared_ptr_TaskRunner.shared_ptr_490 (this : Ptr) (a0 : Ptr) : M Unit := do
@@ -268,34 +268,34 @@ def std.shared_ptr_TaskRunner.shared_ptr_490 (this : Ptr) (a0 : Ptr) : M Unit :=
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_19 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 1779) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 1818) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_20 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 1877) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 1915) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_ArrayBufferAllocator.shared_ptr_517 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 2217) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 2255) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::reset`, __memory/shared_ptr.h:611 -/
 def std.shared_ptr_PerIsolateOptions.reset_611 (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.resetTo (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 2209) (up := 0) (enables := none) this a0
+  Std.Shared.resetTo (call := through.byPointer_Ptr_Unit) (ends := Ptr.code 2247) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_PerIsolateOptions.shared_ptr_341_4 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 2209) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 2247) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:341 -/
 def std.shared_ptr_EnvironmentOptions.shared_ptr_341_3 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofPointer (ends := Ptr.code 2220) (up := 0) (enables := none) this a0
+  Std.Shared.ofPointer (ends := Ptr.code 2258) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_21 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 2311) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 2349) (up := 0) (enables := none) this a0
 
 /-- `std::shared_ptr::shared_ptr`, __memory/shared_ptr.h:517 -/
 def std.shared_ptr_BackingStore.shared_ptr_517_22 (this : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.ofOwner (ends := Ptr.code 2386) (up := 0) (enables := none) this a0
+  Std.Shared.ofOwner (ends := Ptr.code 2424) (up := 0) (enables := none) this a0
 
 end NodeProgram.Gen

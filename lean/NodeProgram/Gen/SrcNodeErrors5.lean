@@ -89,23 +89,23 @@ def node.ReportFatalException (outside : Outside) (through : Through) (env : Ptr
   store isolate t5
   let t6 : Bool ← api_internal.IndirectHandleBase.IsEmpty error -- :459
   if (!(!t6)) then
-    let t7 : Bool ← load Bool (Ptr.to 12450 0)
+    let t7 : Bool ← load Bool (Ptr.to 12683 0)
     if !t7 then
-      store ((Ptr.to 12448 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12449 0)
-      store ((Ptr.to 12448 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12372 0)
-      store ((Ptr.to 12448 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12451 0)
-      store (Ptr.to 12450 0) true
-    node.Assert outside through (Ptr.to 12448 0)
+      store ((Ptr.to 12681 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12682 0)
+      store ((Ptr.to 12681 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12605 0)
+      store ((Ptr.to 12681 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12684 0)
+      store (Ptr.to 12683 0) true
+    node.Assert outside through (Ptr.to 12681 0)
     stop (.check "line 459")
   let t8 : Bool ← api_internal.IndirectHandleBase.IsEmpty message -- :460
   if (!(!t8)) then
-    let t9 : Bool ← load Bool (Ptr.to 12455 0)
+    let t9 : Bool ← load Bool (Ptr.to 12688 0)
     if !t9 then
-      store ((Ptr.to 12452 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12453 0)
-      store ((Ptr.to 12452 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12454 0)
-      store ((Ptr.to 12452 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12451 0)
-      store (Ptr.to 12455 0) true
-    node.Assert outside through (Ptr.to 12452 0)
+      store ((Ptr.to 12685 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12686 0)
+      store ((Ptr.to 12685 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12687 0)
+      store ((Ptr.to 12685 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12684 0)
+      store (Ptr.to 12688 0) true
+    node.Assert outside through (Ptr.to 12685 0)
     stop (.check "line 460")
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :461
   let t10 : Ptr ← load Ptr isolate
@@ -255,7 +255,7 @@ def node.errors.TriggerUncaughtException_2.part_1370 (outside : Outside) (throug
 
 /-- `_register_errors`, src/node_errors.cc:1465 -/
 def register_errors : M Unit := do
-  node.node_module_register (Ptr.to 12362 0) -- :1465
+  node.node_module_register (Ptr.to 12595 0) -- :1465
 
 /-- `node::errors::DecorateErrorStack`, src/node_errors.cc:1263 :1287 -/
 def node.errors.DecorateErrorStack.from_1287 (outside : Outside) (through : Through) (env' : Ptr) (err_obj : Ptr) (try_catch_scope : Ptr) (stack' : Ptr) (arrow : Ptr) : M Unit := do

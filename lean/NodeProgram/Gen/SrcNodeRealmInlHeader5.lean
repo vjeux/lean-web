@@ -21,8 +21,8 @@ def node.CppgcWrapperListNode.CppgcWrapperListNode_145 (outside : Outside) (this
   let t1 : Ptr ← alloc size_of_v8_SourceLocation
   let t2 : Ptr ← alloc size_of_std_source_location
   let t3 : Ptr ← alloc 24
-  store t3 (Ptr.to 11793 0)
-  store (t3 +ₚ 8) (Ptr.to 11794 0)
+  store t3 (Ptr.to 12027 0)
+  store (t3 +ₚ 8) (Ptr.to 12028 0)
   store (t3 +ₚ 16) (63 : UInt32)
   store (t3 +ₚ 20) (0 : UInt32)
   std.source_location.current t2 t3

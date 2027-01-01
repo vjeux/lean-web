@@ -15,7 +15,7 @@ def node.MemoryTracker.AddEdge (through : Through) (this : Ptr) (from_ : Ptr) (t
   let mut from_' : Ptr := from_
   let mut to' : Ptr := to
   let mut edge_name' : Ptr := edge_name
-  let t1 : Ptr ← load Ptr (Ptr.to 1444 0) -- :447
+  let t1 : Ptr ← load Ptr (Ptr.to 1748 0) -- :447
   if (edge_name' == t1) then
     return ()
   let t2 : Ptr ← load Ptr (this +ₚ at_node_MemoryTracker_graph) -- :448
@@ -59,7 +59,7 @@ def node.MemoryRetainerNode.SizeInBytes (this : Ptr) : M UInt64 := do
 
 /-- `node::MemoryRetainerNode::NamePrefix`, src/memory_tracker-inl.h:67 -/
 def node.MemoryRetainerNode.NamePrefix (this : Ptr) : M Ptr := do
-  return (Ptr.to 1498 0) -- :67
+  return (Ptr.to 1802 0) -- :67
 
 /-- `node::MemoryRetainerNode::Name`, src/memory_tracker-inl.h:66 -/
 def node.MemoryRetainerNode.Name (this : Ptr) : M Ptr := do

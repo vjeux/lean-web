@@ -27,31 +27,31 @@ open Node.Cpp
 /-- `node::EmitProcessBeforeExit`, src/api/hooks.cc:32 -/
 def node.EmitProcessBeforeExit (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
-  let t1 : Bool ← load Bool (Ptr.to 658 0) -- :33
+  let t1 : Bool ← load Bool (Ptr.to 962 0) -- :33
   if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 657 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 658 0) true
+    std.atomic_long.atomic_241 (Ptr.to 961 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 962 0) true
   let mut trace_event_unique_category_group_enabled33 : Ptr := (default : Ptr)
   let t2 : UInt32 ← std.memory_order_seq_cst_4
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 657 0) t2
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 961 0) t2
   let t4 : Ptr := (pointerOf (cast UInt64 t3))
   trace_event_unique_category_group_enabled33 := t4
   if (!(trace_event_unique_category_group_enabled33 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 659 0)
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 963 0)
     let t6 : Ptr := t5
     trace_event_unique_category_group_enabled33 := t6
     let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled33
     let t8 : UInt32 ← std.memory_order_seq_cst_4
-    std.atomic_base_long_0.store__57 (Ptr.to 657 0) (cast Int64 t7) t8
+    std.atomic_base_long_0.store__57 (Ptr.to 961 0) (cast Int64 t7) t8
   let trace_event_unique_tracer33 : Ptr ← alloc size_of_node_tracing_ScopedTracer
   tracing.ScopedTracer.ScopedTracer_662 trace_event_unique_tracer33
   let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled33
   if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t10 : UInt64 ← node.tracing.kNoId
     let t11 : UInt64 ← node.tracing.kNoId
-    let t12 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled33 (Ptr.to 660 0) Ptr.null t10 t11 (cast UInt32 (0 : Int32))
+    let t12 : UInt64 ← node.tracing.AddTraceEvent through (88 : Int8) trace_event_unique_category_group_enabled33 (Ptr.to 964 0) Ptr.null t10 t11 (cast UInt32 (0 : Int32))
     let mut h : UInt64 := t12
-    tracing.ScopedTracer.Initialize trace_event_unique_tracer33 trace_event_unique_category_group_enabled33 (Ptr.to 660 0) h
+    tracing.ScopedTracer.Initialize trace_event_unique_tracer33 trace_event_unique_category_group_enabled33 (Ptr.to 964 0) h
   let t13 : Ptr ← node.Environment.destroy_async_id_list env' -- :34
   let t14 : Bool ← std.vector_double_allocator.empty t13
   if (!t14) then
@@ -76,7 +76,7 @@ def node.EmitProcessBeforeExit (outside : Outside) (through : Through) (result :
   outside.v8.v8_Integer_New exit_code isolate t18
   let t19 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :48
   let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 661 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 965 0)
   let t21 : Ptr ← alloc size_of_v8_Local_Value
   let t22 : Ptr ← alloc size_of_v8_Local_Integer
   v8.Local_Integer.Local_360 t22 exit_code
@@ -126,7 +126,7 @@ def node.EmitProcessExitInternal (outside : Outside) (through : Through) (result
   outside.v8.v8_Integer_New exit_code_int isolate exit_code
   let t7 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :78
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 656 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 960 0)
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   let t10 : Ptr ← alloc size_of_v8_Local_Integer
   v8.Local_Integer.Local_360 t10 exit_code_int

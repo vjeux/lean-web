@@ -6,7 +6,6 @@ import NodeProgram.Gen.SrcCryptoCryptoKeys
 import NodeProgram.Gen.SrcCryptoCryptoMac
 import NodeProgram.Gen.SrcCryptoCryptoPkcs12
 import NodeProgram.Gen.SrcCryptoCryptoSpkac
-import NodeProgram.Gen.SrcCryptoCryptoContext2
 import NodeProgram.Gen.SrcCryptoCryptoTiming
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcCryptoCryptoX509
@@ -25,6 +24,7 @@ import NodeProgram.Gen.SrcCryptoCryptoArgon2
 import NodeProgram.Gen.SrcCryptoCryptoChacha20Poly1305
 import NodeProgram.Gen.SrcCryptoCryptoKmac
 import NodeProgram.Gen.SrcCryptoCryptoTurboshake
+import NodeProgram.Gen.SrcCryptoCryptoContext
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -76,6 +76,6 @@ def register_external_reference_crypto (registry : Ptr) : M Unit := do
 
 /-- `_register_crypto`, src/node_crypto.cc:123 -/
 def register_crypto : M Unit := do
-  node.node_module_register (Ptr.to 11934 0) -- :123
+  node.node_module_register (Ptr.to 12168 0) -- :123
 
 end NodeProgram.Gen

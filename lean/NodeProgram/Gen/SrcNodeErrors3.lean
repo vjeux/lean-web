@@ -63,13 +63,13 @@ def node.FormatStackTrace.loop_235 (outside : Outside) (through : Through) (resu
     let prefix_str : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :241
     let mut t16 : Ptr := Ptr.null
     if (prefix_' == node.StackTracePrefix.kAt) then
-      std.basic_string_char_char_traits_allocator.basic_string_1082 prefix_str (Ptr.to 12478 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 prefix_str (Ptr.to 12711 0)
     else
       let t14 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
       let t15 : Int32 ← add i (1 : Int32)
       std.to_string_3 t14 t15
       t16 := t14
-      std.operatorPlus_3 prefix_str t14 (Ptr.to 638 0)
+      std.operatorPlus_3 prefix_str t14 (Ptr.to 942 0)
     if t16 != Ptr.null then
       std.basic_string_char_char_traits_allocator.end_basic_string t16
     let t17 : Ptr ← v8.Local_StackFrame.operatorMinusMore stack_frame -- :244
@@ -81,7 +81,7 @@ def node.FormatStackTrace.loop_235 (outside : Outside) (through : Through) (resu
       if (t20 == t21) then
         let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :246
         let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 12479 0)
+        std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 12712 0)
         node.SPrintF_60 outside through t22 t23 prefix_str line_number column
         let t24 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t22
         std.basic_string_char_char_traits_allocator.end_basic_string t22
@@ -137,7 +137,7 @@ def node.IsStackOverflowError (outside : Outside) (through : Through) (isolate :
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :709
   node.MaybeStackBuffer_char_1024.ToStringView t6 name
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12439 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 12672 0)
   let t8 : Bool ← std.operatorIsIs t6 t7
   if (!t8) then
     let t9 : Bool := false
@@ -153,7 +153,7 @@ def node.IsStackOverflowError (outside : Outside) (through : Through) (isolate :
   v8.Local_Context.Local_360 t12 context
   let t13 : Ptr ← alloc size_of_v8_Local_Value
   let t14 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_8 outside t14 isolate' (Ptr.to 8015 0) v8.NewStringType.kNormal
+  v8.String.NewFromUtf8Literal_474_8 outside t14 isolate' (Ptr.to 8311 0) v8.NewStringType.kNormal
   v8.Local_Value.Local_380_3 t13 t14
   outside.v8.v8_Object_Get t10 t11 t12 t13
   let t15 : Bool ← v8.MaybeLocal_Value.ToLocal t10 message_val
@@ -176,7 +176,7 @@ def node.IsStackOverflowError (outside : Outside) (through : Through) (isolate :
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :722
   node.MaybeStackBuffer_char_1024.ToStringView t22 message
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 12440 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 12673 0)
   let t24 : Bool ← std.operatorIsIs t22 t23
   let t25 : Bool := t24
   node.Utf8Value.end_Utf8Value message
@@ -196,7 +196,7 @@ def node.GetErrorSource.from_138 (outside : Outside) (through : Through) (result
   let t31 : Ptr ← v8.Local_Value.operatorMinusMore t29
   let t32 : Bool ← outside.v8.v8_Value_IsUndefined t31
   if t32 then
-    let t33 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 filename_string (Ptr.to 12484 0) -- :141
+    let t33 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 filename_string (Ptr.to 12717 0) -- :141
   else
     let filename : Ptr ← alloc size_of_node_Utf8Value -- :143
     let t34 : Ptr ← alloc size_of_v8_Local_Value
@@ -242,17 +242,17 @@ def node.GetErrorSource.from_138 (outside : Outside) (through : Through) (result
     end_' := t55
   let buf : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :158
   let t56 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t56 (Ptr.to 12485 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t56 (Ptr.to 12718 0)
   node.SPrintF_61 outside through buf t56 filename_string linenum sourceline
   let t57 : UInt64 ← std.basic_string_char_char_traits_allocator.size buf -- :160
   if (!(decide (t57 > (cast UInt64 (0 : Int32))))) then
-    let t58 : Bool ← load Bool (Ptr.to 12489 0)
+    let t58 : Bool ← load Bool (Ptr.to 12722 0)
     if !t58 then
-      store ((Ptr.to 12486 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12487 0)
-      store ((Ptr.to 12486 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12488 0)
-      store ((Ptr.to 12486 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12490 0)
-      store (Ptr.to 12489 0) true
-    node.Assert outside through (Ptr.to 12486 0)
+      store ((Ptr.to 12719 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12720 0)
+      store ((Ptr.to 12719 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12721 0)
+      store ((Ptr.to 12719 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12723 0)
+      store (Ptr.to 12722 0) true
+    node.Assert outside through (Ptr.to 12719 0)
     stop (.check "line 160")
   let from_161 : Unit ← node.GetErrorSource.from_161 outside through result added_exception_line' encoded_source sourceline filename_string start end_' buf -- :161
   return from_161
@@ -353,8 +353,8 @@ def node.GetErrorSource (outside : Outside) (through : Through) (result : Ptr) (
   std.basic_string_char_char_traits_allocator.basic_string_1098 sourceline t5 t6
   let t7 : Bool := false -- :96
   store added_exception_line' t7
-  let t8 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 sourceline (Ptr.to 12483 0) (cast UInt64 (0 : Int32)) -- :98
-  let t9 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+  let t8 : UInt64 ← std.basic_string_char_char_traits_allocator.find_3510 sourceline (Ptr.to 12716 0) (cast UInt64 (0 : Int32)) -- :98
+  let t9 : UInt64 ← load UInt64 (Ptr.to 5673 0)
   if (t8 != t9) then
     std.basic_string_char_char_traits_allocator.basic_string_1042 result sourceline -- :99
     std.basic_string_char_char_traits_allocator.end_basic_string sourceline
@@ -481,13 +481,13 @@ def node.FormatCaughtException (outside : Outside) (through : Through) (result :
   let mut isolate' : Ptr := isolate
   let t1 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :341
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 12476 0)
+    let t2 : Bool ← load Bool (Ptr.to 12709 0)
     if !t2 then
-      store ((Ptr.to 12474 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12475 0)
-      store ((Ptr.to 12474 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2771 0)
-      store ((Ptr.to 12474 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12477 0)
-      store (Ptr.to 12476 0) true
-    node.Assert outside through (Ptr.to 12474 0)
+      store ((Ptr.to 12707 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12708 0)
+      store ((Ptr.to 12707 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 12707 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12710 0)
+      store (Ptr.to 12709 0) true
+    node.Assert outside through (Ptr.to 12707 0)
     stop (.check "line 341")
   let t3 : Ptr ← alloc size_of_v8_Local_Context -- :342
   v8.Local_Context.Local_360 t3 context
@@ -537,57 +537,57 @@ def node.errors.Initialize (outside : Outside) (through : Through) (target : Ptr
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 12382 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 961)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 12615 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 1000)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :1226
   v8.Local_Context.Local_360 t4 context
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 12383 0)
-  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 962)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 12616 0)
+  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 1001)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :1230
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 12384 0)
-  node.SetMethod_2 outside t7 t8 t9 (Ptr.code 963)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 12617 0)
+  node.SetMethod_2 outside t7 t8 t9 (Ptr.code 1002)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :1231
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 12385 0)
-  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 964)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 12618 0)
+  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 1003)
   let t13 : Ptr ← alloc size_of_v8_Local_Context -- :1235
   v8.Local_Context.Local_360 t13 context
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 12386 0)
-  node.SetMethod_2 outside t13 t14 t15 (Ptr.code 965)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 12619 0)
+  node.SetMethod_2 outside t13 t14 t15 (Ptr.code 1004)
   let t16 : Ptr ← alloc size_of_v8_Local_Context -- :1239
   v8.Local_Context.Local_360 t16 context
   let t17 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t17 target
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 12387 0)
-  node.SetMethodNoSideEffect_2 outside t16 t17 t18 (Ptr.code 966)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 12620 0)
+  node.SetMethodNoSideEffect_2 outside t16 t17 t18 (Ptr.code 1005)
   let t19 : Ptr ← alloc size_of_v8_Local_Context -- :1241
   v8.Local_Context.Local_360 t19 context
   let t20 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t20 target
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 12388 0)
-  node.SetMethod_2 outside t19 t20 t21 (Ptr.code 967)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 12621 0)
+  node.SetMethod_2 outside t19 t20 t21 (Ptr.code 1006)
   let t22 : Ptr ← alloc size_of_v8_Local_Context -- :1243
   v8.Local_Context.Local_360 t22 context
   let t23 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t23 target
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 12389 0)
-  node.SetMethod_2 outside t22 t23 t24 (Ptr.code 968)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 12622 0)
+  node.SetMethod_2 outside t22 t23 t24 (Ptr.code 1007)
   let t25 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :1246
   let mut isolate : Ptr := t25
   let exit_codes : Ptr ← alloc size_of_v8_Local_Object -- :1247

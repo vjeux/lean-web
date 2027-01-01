@@ -24,13 +24,13 @@ def node.CppgcMixin.Wrap_12 (outside : Outside) (through : Through) (ptr : Ptr) 
   let t1 : Ptr ← v8.Local_Object.operatorMinusMore obj -- :13
   let t2 : Int32 ← outside.v8.v8_Object_InternalFieldCount t1
   if (!(decide (t2 ≥ (cast Int32 node.CppgcMixin.kInternalFieldCount)))) then
-    let t3 : Bool ← load Bool (Ptr.to 11798 0)
+    let t3 : Bool ← load Bool (Ptr.to 12032 0)
     if !t3 then
-      store ((Ptr.to 11795 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11796 0)
-      store ((Ptr.to 11795 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11797 0)
-      store ((Ptr.to 11795 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11799 0)
-      store (Ptr.to 11798 0) true
-    node.Assert outside through (Ptr.to 11795 0)
+      store ((Ptr.to 12029 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12030 0)
+      store ((Ptr.to 12029 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12031 0)
+      store ((Ptr.to 12029 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12033 0)
+      store (Ptr.to 12032 0) true
+    node.Assert outside through (Ptr.to 12029 0)
     stop (.check "line 13")
   let t4 : Ptr ← node.Realm.isolate realm' -- :14
   let mut isolate : Ptr := t4
@@ -67,13 +67,13 @@ def node.CppgcMixin.Wrap_12_2 (outside : Outside) (through : Through) (ptr : Ptr
   let t1 : Ptr ← v8.Local_Object.operatorMinusMore obj -- :13
   let t2 : Int32 ← outside.v8.v8_Object_InternalFieldCount t1
   if (!(decide (t2 ≥ (cast Int32 node.CppgcMixin.kInternalFieldCount)))) then
-    let t3 : Bool ← load Bool (Ptr.to 11801 0)
+    let t3 : Bool ← load Bool (Ptr.to 12035 0)
     if !t3 then
-      store ((Ptr.to 11800 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11796 0)
-      store ((Ptr.to 11800 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11797 0)
-      store ((Ptr.to 11800 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11802 0)
-      store (Ptr.to 11801 0) true
-    node.Assert outside through (Ptr.to 11800 0)
+      store ((Ptr.to 12034 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12030 0)
+      store ((Ptr.to 12034 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12031 0)
+      store ((Ptr.to 12034 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12036 0)
+      store (Ptr.to 12035 0) true
+    node.Assert outside through (Ptr.to 12034 0)
     stop (.check "line 13")
   let t4 : Ptr ← node.Realm.isolate realm' -- :14
   let mut isolate : Ptr := t4

@@ -1377,7 +1377,7 @@ def ncrypto.unnamed.WriteEncryptedTraditionalPEM (outside : Outside) (through : 
   store (der_view +ₚ at_unnamed_DERView_len) t11
   let t12 : Ptr ← load Ptr (passphrase +ₚ at_ncrypto_Buffer_char_data_2) -- :4509
   let t13 : UInt64 ← load UInt64 (passphrase +ₚ at_ncrypto_Buffer_char_len_2)
-  let t14 : Int32 ← outside.openssl.PEM_ASN1_write_bio (Ptr.code 18) label' bio' der_view cipher' t12 (cast Int32 t13) Ptr.null Ptr.null
+  let t14 : Int32 ← outside.openssl.PEM_ASN1_write_bio (Ptr.code 23) label' bio' der_view cipher' t12 (cast Int32 t13) Ptr.null Ptr.null
   let t15 : Bool := (t14 == (1 : Int32))
   ncrypto.DataPointer.end_DataPointer outside der_storage
   std.unique_ptr.end_unique_ptr_20 through ctx

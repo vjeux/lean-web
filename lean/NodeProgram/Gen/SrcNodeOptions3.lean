@@ -5,11 +5,11 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcNodeOptionsHeader
@@ -27,9 +27,9 @@ import NodeProgram.Gen.SrcNodeOptions
 import NodeProgram.Gen.LibraryUnorderedMap2
 import NodeProgram.Gen.SrcNodeOptionsHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader5
+import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.SrcNodeCredentials3
 import NodeProgram.Gen.SrcUtilInlHeader7
-import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.SrcNodeOptionsInlHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader6
 
@@ -50,7 +50,7 @@ def node.options_parser.Parse (outside : Outside) (through : Through) (args : Pt
   let mut options' : Ptr := options
   let mut required_env_settings' : UInt32 := required_env_settings
   let mut errors'2 : Ptr := errors'
-  options_parser.OptionsParser_PerProcessOptions.Parse outside through (Ptr.to 15988 0) args' exec_args' v8_args' options' required_env_settings' errors'2 -- :639
+  options_parser.OptionsParser_PerProcessOptions.Parse outside through (Ptr.to 16219 0) args' exec_args' v8_args' options' required_env_settings' errors'2 -- :639
 
 /-- `node::PerProcessOptions::CheckProcessTimeoutOptions`, src/node_options.cc:190 -/
 def node.PerProcessOptions.CheckProcessTimeoutOptions (this : Ptr) (errors' : Ptr) (argv : Ptr) : M Unit := do
@@ -60,7 +60,7 @@ def node.PerProcessOptions.CheckProcessTimeoutOptions (this : Ptr) (errors' : Pt
     let t2 : Bool ← loadBits Bool 4 1 (this +ₚ at_node_PerProcessOptions_report_on_process_timeout) -- :194
     if t2 then
       let t3 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :195
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t3 (Ptr.to 16565 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t3 (Ptr.to 16796 0)
       std.vector_string_allocator.push_back_454 errors'2 t3
       std.basic_string_char_char_traits_allocator.end_basic_string t3
     return () -- :198
@@ -72,27 +72,27 @@ def node.PerProcessOptions.CheckProcessTimeoutOptions (this : Ptr) (errors' : Pt
   let mut debug_option : Ptr := t7
   if (debug_option == Ptr.null) then -- :206
     let t8 : Ptr ← node.HostPort.host (debug_options +ₚ at_node_DebugOptions_host_port) -- :207
-    let t9 : Bool ← std_char_char_traits_allocator.operatorIsIs t8 (Ptr.to 11247 0)
+    let t9 : Bool ← std_char_char_traits_allocator.operatorIsIs t8 (Ptr.to 11539 0)
     let mut t11 : Bool := (!t9)
     if !t11 then
       let t10 : UInt16 ← node.HostPort.port (debug_options +ₚ at_node_DebugOptions_host_port)
       t11 := ((cast Int32 t10) != (cast Int32 node.DebugOptions.kDefaultInspectorPort))
     let t12 : Bool := t11
     if t12 then
-      let t13 : Ptr := (Ptr.to 16496 0) -- :211
+      let t13 : Ptr := (Ptr.to 16727 0) -- :211
       debug_option := t13
     else
-      let t14 : Bool ← std_char_char_traits_allocator.operatorIsIs (debug_options +ₚ at_node_DebugOptions_inspect_publish_uid_string) (Ptr.to 11246 0) -- :212
+      let t14 : Bool ← std_char_char_traits_allocator.operatorIsIs (debug_options +ₚ at_node_DebugOptions_inspect_publish_uid_string) (Ptr.to 11538 0) -- :212
       if (!t14) then
-        let t15 : Ptr := (Ptr.to 16514 0) -- :213
+        let t15 : Ptr := (Ptr.to 16745 0) -- :213
         debug_option := t15
   if (debug_option != Ptr.null) then -- :216
     let t16 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :217
     let t17 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t18 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t18 (Ptr.to 16566 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t18 (Ptr.to 16797 0)
     std.operatorPlus_3 t17 t18 debug_option
-    std.operatorPlus_3 t16 t17 (Ptr.to 16567 0)
+    std.operatorPlus_3 t16 t17 (Ptr.to 16798 0)
     std.vector_string_allocator.push_back_454 errors'2 t16
     std.basic_string_char_char_traits_allocator.end_basic_string t16
     std.basic_string_char_char_traits_allocator.end_basic_string t17
@@ -101,25 +101,25 @@ def node.PerProcessOptions.CheckProcessTimeoutOptions (this : Ptr) (errors' : Pt
   let mut t22 : Bool := (decide (t19 > (cast UInt64 (1 : Int32))))
   if t22 then
     let t20 : Ptr ← std.vector_string_allocator.operatorAt_406 argv (cast UInt64 (1 : Int32))
-    let t21 : Bool ← std_char_char_traits_allocator.operatorIsIs t20 (Ptr.to 7468 0)
+    let t21 : Bool ← std_char_char_traits_allocator.operatorIsIs t20 (Ptr.to 7766 0)
     t22 := t21
   let t23 : Bool := t22
   if t23 then
     let t24 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :222
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t24 (Ptr.to 16568 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t24 (Ptr.to 16799 0)
     std.vector_string_allocator.push_back_454 errors'2 t24
     std.basic_string_char_char_traits_allocator.end_basic_string t24
   let t25 : Bool ← loadBits Bool 7 1 (this +ₚ at_node_PerProcessOptions_has_run) -- :225
   if t25 then
     let t26 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :226
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t26 (Ptr.to 16569 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t26 (Ptr.to 16800 0)
     std.vector_string_allocator.push_back_454 errors'2 t26
     std.basic_string_char_char_traits_allocator.end_basic_string t26
   let t27 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_PerProcessOptions_per_isolate) -- :230
   let t28 : Bool ← loadBits Bool 4 1 (t27 +ₚ at_node_PerIsolateOptions_build_snapshot)
   if t28 then
     let t29 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :231
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t29 (Ptr.to 16570 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t29 (Ptr.to 16801 0)
     std.vector_string_allocator.push_back_454 errors'2 t29
     std.basic_string_char_char_traits_allocator.end_basic_string t29
 
@@ -140,7 +140,7 @@ def node.ParseNodeOptionsEnvVar.loop_2580 (result : Ptr) (node_options : Ptr) (e
       let t4 : UInt64 ← std.basic_string_char_char_traits_allocator.size node_options -- :2585
       if ((index + (cast UInt64 (1 : Int32))) == t4) then
         let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2586
-        std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 15990 0)
+        std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 16221 0)
         std.vector_string_allocator.push_back_454 errors'2 t5
         std.basic_string_char_char_traits_allocator.end_basic_string t5
         back := some () -- :2588
@@ -199,7 +199,7 @@ def node.ParseNodeOptionsEnvVar (result : Ptr) (node_options : Ptr) (errors' : P
     return answer
   if is_in_string then -- :2608
     let t24 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2609
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t24 (Ptr.to 15991 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t24 (Ptr.to 16222 0)
     std.vector_string_allocator.push_back_454 errors'2 t24
     std.basic_string_char_char_traits_allocator.end_basic_string t24
   return () -- :2612
@@ -237,7 +237,7 @@ def node.options_parser.MapEnvOptionsFlagInputType.loop_1938 (result : Ptr) (beg
 /-- `node::options_parser::MapEnvOptionsFlagInputType`, src/node_options.cc:1934 -/
 def node.options_parser.MapEnvOptionsFlagInputType (result : Ptr) : M Unit := do
   std.unordered_map.unordered_map_1100 result -- :1935
-  let parser' : Ptr := (Ptr.to 15988 0) -- :1937
+  let parser' : Ptr := (Ptr.to 16219 0) -- :1937
   let range2 : Ptr := (parser' +ₚ at_options_parser_OptionsParser_PerProcessOptions_options) -- :1938
   let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8
   std.unordered_map.begin_1225 begin2 range2
@@ -279,7 +279,7 @@ def node.options_parser.MapOptionsByNamespace.loop_1970 (result : Ptr) (namespac
 /-- `node::options_parser::MapOptionsByNamespace`, src/node_options.cc:1966 -/
 def node.options_parser.MapOptionsByNamespace (result : Ptr) (namespace_name : Ptr) : M Unit := do
   std.unordered_map.unordered_map_1100 result -- :1967
-  let parser' : Ptr := (Ptr.to 15988 0) -- :1969
+  let parser' : Ptr := (Ptr.to 16219 0) -- :1969
   let range2 : Ptr := (parser' +ₚ at_options_parser_OptionsParser_PerProcessOptions_options) -- :1970
   let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8
   std.unordered_map.begin_1225 begin2 range2
@@ -321,7 +321,7 @@ def node.options_parser.MapAvailableNamespaces (result : Ptr) : M Unit := do
 
 /-- `_register_options`, src/node_options.cc:2616 -/
 def register_options : M Unit := do
-  node.node_module_register (Ptr.to 15989 0) -- :2616
+  node.node_module_register (Ptr.to 16220 0) -- :2616
 
 /-- `node::HandleEnvOptions::::operator()`, src/node_options.cc:2548 -/
 def node.HandleEnvOptions.operatorCall (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (name : Ptr) : M Unit := do
@@ -395,7 +395,7 @@ def node.options_parser.GetOptionsAsFlags.part_2445 (flags : Ptr) (option_name :
   if ((cast Int32 t73) != (0 : Int32)) then
     let t74 : Bool ← std.basic_string_char_char_traits_allocator.empty host_port_str -- :2447
     if (!t74) then
-      let t75 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 host_port_str (Ptr.to 16019 0) -- :2448
+      let t75 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 host_port_str (Ptr.to 16250 0) -- :2448
     let t76 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2450
     let t77 : UInt16 ← node.HostPort.port host_port
     std.to_string_3 t76 (cast Int32 t77)
@@ -405,7 +405,7 @@ def node.options_parser.GetOptionsAsFlags.part_2445 (flags : Ptr) (option_name :
   if (!t79) then
     let t80 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2453
     let t81 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.operatorPlus_3 t81 option_name (Ptr.to 11205 0)
+    std.basic_string_char_char_traits_allocator.operatorPlus_3 t81 option_name (Ptr.to 11497 0)
     std.operatorPlus_2 t80 t81 host_port_str
     std.vector_string_allocator.push_back_454 flags t80
     std.basic_string_char_char_traits_allocator.end_basic_string t80
@@ -422,11 +422,11 @@ def node.options_parser.GetOptionsAsFlags.loop_2389 (through : Through) (flags :
       let t30 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore field -- :2391
       let t31 : Bool ← through.virtual_ZNK4node14options_parser13OptionsParserINS_17PerProcessOptionsEE15BaseOptionField7GetBoolEPS2_ t30 opts
       let mut current_value : Bool := t31
-      let t32 : Bool ← std_char_char_traits_allocator.operatorIsIs option_name (Ptr.to 16018 0) -- :2393
+      let t32 : Bool ← std_char_char_traits_allocator.operatorIsIs option_name (Ptr.to 16249 0) -- :2393
       if (t32 && current_value) then
         let t33 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2394
         let t34 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-        std.basic_string_char_char_traits_allocator.operatorPlus_3 t34 option_name (Ptr.to 11205 0)
+        std.basic_string_char_char_traits_allocator.operatorPlus_3 t34 option_name (Ptr.to 11497 0)
         std.operatorPlus_2 t33 t34 (opts +ₚ at_node_PerProcessOptions_force_fips_crypto_policy)
         std.vector_string_allocator.push_back_454 flags t33
         std.basic_string_char_char_traits_allocator.end_basic_string t33
@@ -437,9 +437,9 @@ def node.options_parser.GetOptionsAsFlags.loop_2389 (through : Through) (flags :
         if (!current_value) then -- :2400
           let t36 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2402
           let t37 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-          let t38 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+          let t38 : UInt64 ← load UInt64 (Ptr.to 5673 0)
           std.basic_string_char_char_traits_allocator.substr t37 option_name (cast UInt64 (2 : Int32)) t38
-          std.operatorPlus_4 t36 (Ptr.to 11193 0) t37
+          std.operatorPlus_4 t36 (Ptr.to 11485 0) t37
           std.vector_string_allocator.push_back_454 flags t36
           std.basic_string_char_char_traits_allocator.end_basic_string t36
           std.basic_string_char_char_traits_allocator.end_basic_string t37
@@ -451,14 +451,14 @@ def node.options_parser.GetOptionsAsFlags.loop_2389 (through : Through) (flags :
       on := true
       let t39 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField -- :2413
       std.shared_ptr_EnvironmentOptions.shared_ptr_473 t39 field
-      let t40 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_5 through (Ptr.to 15988 0) t39 opts
+      let t40 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_5 through (Ptr.to 16219 0) t39 opts
       let t41 : Int64 ← load Int64 t40
       let t42 : Int64 := t41
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through t39
       let mut current_value' : Int64 := t42
       let t43 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2414
       let t44 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-      std.basic_string_char_char_traits_allocator.operatorPlus_3 t44 option_name (Ptr.to 11205 0)
+      std.basic_string_char_char_traits_allocator.operatorPlus_3 t44 option_name (Ptr.to 11497 0)
       let t45 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
       std.to_string_4 t45 current_value'
       std.operatorPlus t43 t44 t45
@@ -471,14 +471,14 @@ def node.options_parser.GetOptionsAsFlags.loop_2389 (through : Through) (flags :
       on := true
       let t46 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField -- :2418
       std.shared_ptr_EnvironmentOptions.shared_ptr_473 t46 field
-      let t47 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_4 through (Ptr.to 15988 0) t46 opts
+      let t47 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_4 through (Ptr.to 16219 0) t46 opts
       let t48 : UInt64 ← load UInt64 t47
       let t49 : UInt64 := t48
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through t46
       let mut current_value'2 : UInt64 := t49
       let t50 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2419
       let t51 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-      std.basic_string_char_char_traits_allocator.operatorPlus_3 t51 option_name (Ptr.to 11205 0)
+      std.basic_string_char_char_traits_allocator.operatorPlus_3 t51 option_name (Ptr.to 11497 0)
       let t52 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
       std.to_string_2 t52 current_value'2
       std.operatorPlus t50 t51 t52
@@ -491,14 +491,14 @@ def node.options_parser.GetOptionsAsFlags.loop_2389 (through : Through) (flags :
       on := true
       let t53 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField -- :2423
       std.shared_ptr_EnvironmentOptions.shared_ptr_473 t53 field
-      let t54 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_3 through (Ptr.to 15988 0) t53 opts
+      let t54 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_3 through (Ptr.to 16219 0) t53 opts
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through t53
       let current_value'3 : Ptr := t54
       let t55 : Bool ← std.basic_string_char_char_traits_allocator.empty current_value'3 -- :2426
       if (!t55) then
         let t56 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2427
         let t57 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-        std.basic_string_char_char_traits_allocator.operatorPlus_3 t57 option_name (Ptr.to 11205 0)
+        std.basic_string_char_char_traits_allocator.operatorPlus_3 t57 option_name (Ptr.to 11497 0)
         std.operatorPlus_2 t56 t57 current_value'3
         std.vector_string_allocator.push_back_454 flags t56
         std.basic_string_char_char_traits_allocator.end_basic_string t56
@@ -508,7 +508,7 @@ def node.options_parser.GetOptionsAsFlags.loop_2389 (through : Through) (flags :
       on := true
       let t58 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField -- :2432
       std.shared_ptr_EnvironmentOptions.shared_ptr_473 t58 field
-      let t59 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_2 through (Ptr.to 15988 0) t58 opts
+      let t59 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_2 through (Ptr.to 16219 0) t58 opts
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through t58
       let current_values : Ptr := t59
       let range4 : Ptr := current_values -- :2435
@@ -522,7 +522,7 @@ def node.options_parser.GetOptionsAsFlags.loop_2389 (through : Through) (flags :
       on := true
       let t65 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField -- :2441
       std.shared_ptr_EnvironmentOptions.shared_ptr_473 t65 field
-      let t66 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup through (Ptr.to 15988 0) t65 opts
+      let t66 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup through (Ptr.to 16219 0) t65 opts
       std.shared_ptr_EnvironmentOptions.end_shared_ptr through t65
       let host_port : Ptr := t66
       let t67 : Ptr ← node.HostPort.host host_port -- :2444
@@ -608,13 +608,13 @@ def node.options_parser.GetOptionsAsFlags.from_2464 (outside : Outside) (through
   node.ToV8Value outside through t83 t84 flags Ptr.null
   let t85 : Bool ← v8.MaybeLocal_Value.ToLocal t83 result'
   if (!t85) then
-    let t86 : Bool ← load Bool (Ptr.to 16023 0)
+    let t86 : Bool ← load Bool (Ptr.to 16254 0)
     if !t86 then
-      store ((Ptr.to 16020 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16021 0)
-      store ((Ptr.to 16020 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16022 0)
-      store ((Ptr.to 16020 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16024 0)
-      store (Ptr.to 16023 0) true
-    node.Assert outside through (Ptr.to 16020 0)
+      store ((Ptr.to 16251 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16252 0)
+      store ((Ptr.to 16251 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 16253 0)
+      store ((Ptr.to 16251 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16255 0)
+      store (Ptr.to 16254 0) true
+    node.Assert outside through (Ptr.to 16251 0)
     stop (.check "line 2465")
   let t87 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :2467
   v8.FunctionCallbackInfo_Value.GetReturnValue t87 args
@@ -639,18 +639,18 @@ def node.options_parser.GetOptionsAsFlags (outside : Outside) (through : Through
   let t4 : Bool ← node.Environment.has_run_bootstrapping_code env -- :2354
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2356
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16017 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16248 0)
     node.THROW_ERR_OPTIONS_BEFORE_BOOTSTRAPPING outside through isolate t5
   node.Environment.set_has_serialized_options env true -- :2359
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :2361
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 15983 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 16214 0)
   let s : Ptr ← alloc size_of_node_options_parser_IterateCLIOptionsScope -- :2362
   options_parser.IterateCLIOptionsScope.IterateCLIOptionsScope_2001 through s env
   let flags : Ptr ← alloc size_of_std_vector_string_allocator -- :2364
   std.vector_string_allocator.vector_133 flags
-  let t6 : Ptr ← std.shared_ptr_PerIsolateOptions.get (Ptr.to 15984 0) -- :2365
+  let t6 : Ptr ← std.shared_ptr_PerIsolateOptions.get (Ptr.to 16215 0) -- :2365
   let mut opts : Ptr := t6
-  let range2 : Ptr := ((Ptr.to 15988 0) +ₚ at_options_parser_OptionsParser_PerProcessOptions_options) -- :2367
+  let range2 : Ptr := ((Ptr.to 16219 0) +ₚ at_options_parser_OptionsParser_PerProcessOptions_options) -- :2367
   let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8
   std.unordered_map.begin_1225 begin2 range2
   let end2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8
@@ -672,13 +672,13 @@ def node.options_parser.GetEnvOptionsInputType (outside : Outside) (through : Th
   let t4 : Bool ← node.Environment.has_run_bootstrapping_code env -- :2255
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2257
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16017 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16248 0)
     node.THROW_ERR_OPTIONS_BEFORE_BOOTSTRAPPING outside through isolate t5
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :2261
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 15983 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 16214 0)
   let options_metadata : Ptr ← alloc size_of_v8_Local_Object -- :2263
   outside.v8.v8_Object_New_2 options_metadata isolate
-  let range2 : Ptr := ((Ptr.to 15988 0) +ₚ at_options_parser_OptionsParser_PerProcessOptions_options) -- :2265
+  let range2 : Ptr := ((Ptr.to 16219 0) +ₚ at_options_parser_OptionsParser_PerProcessOptions_options) -- :2265
   let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8
   std.unordered_map.begin_1225 begin2 range2
   let end2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8
@@ -701,7 +701,7 @@ def node.options_parser.GetEmbedderOptions (outside : Outside) (through : Throug
   if (!t2) then
     let t3 : Ptr ← node.Environment.isolate env -- :2219
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 16017 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 16248 0)
     node.THROW_ERR_OPTIONS_BEFORE_BOOTSTRAPPING outside through t3 t4
   let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :2223
   let mut isolate : Ptr := t5
@@ -709,19 +709,19 @@ def node.options_parser.GetEmbedderOptions (outside : Outside) (through : Throug
   let names : Ptr ← alloc size_of_std_array_Local_4 -- :2226
   let t6 : Ptr ← alloc size_of_v8_Local_String
   let t7 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_27 outside through t6 t7 (Ptr.to 16025 0)
+  node.FIXED_ONE_BYTE_STRING_27 outside through t6 t7 (Ptr.to 16256 0)
   v8.Local_Name.Local_380 (names +ₚ at_std_array_Local_4___elems) t6
   let t8 : Ptr ← alloc size_of_v8_Local_String
   let t9 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_19 outside through t8 t9 (Ptr.to 16026 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t8 t9 (Ptr.to 16257 0)
   v8.Local_Name.Local_380 ((names +ₚ at_std_array_Local_4___elems) +ₚ 8) t8
   let t10 : Ptr ← alloc size_of_v8_Local_String
   let t11 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_4 outside through t10 t11 (Ptr.to 11167 0)
+  node.FIXED_ONE_BYTE_STRING_4 outside through t10 t11 (Ptr.to 11459 0)
   v8.Local_Name.Local_380 ((names +ₚ at_std_array_Local_4___elems) +ₚ 16) t10
   let t12 : Ptr ← alloc size_of_v8_Local_String
   let t13 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_17 outside through t12 t13 (Ptr.to 16027 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t12 t13 (Ptr.to 16258 0)
   v8.Local_Name.Local_380 ((names +ₚ at_std_array_Local_4___elems) +ₚ 24) t12
   let values : Ptr ← alloc size_of_std_array_Local_4_2 -- :2232
   let t14 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -858,7 +858,7 @@ def node.options_parser.GetCLIOptionsInfo.from_2196 (outside : Outside) (through
   let t46 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :2197
   let t47 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t47 context
-  node.ToV8Value_7 outside through t46 t47 ((Ptr.to 15988 0) +ₚ at_options_parser_OptionsParser_PerProcessOptions_aliases) Ptr.null
+  node.ToV8Value_7 outside through t46 t47 ((Ptr.to 16219 0) +ₚ at_options_parser_OptionsParser_PerProcessOptions_aliases) Ptr.null
   let t48 : Bool ← v8.MaybeLocal_Value.ToLocal t46 aliases
   if (!t48) then
     options_parser.IterateCLIOptionsScope.end_IterateCLIOptionsScope through s
@@ -923,10 +923,10 @@ def node.options_parser.GetCLIOptionsInfo (outside : Outside) (through : Through
   let t4 : Bool ← node.Environment.has_run_bootstrapping_code env -- :2148
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :2150
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16017 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 16248 0)
     node.THROW_ERR_OPTIONS_BEFORE_BOOTSTRAPPING outside through isolate t5
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :2154
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 15983 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 16214 0)
   let s : Ptr ← alloc size_of_node_options_parser_IterateCLIOptionsScope -- :2155
   options_parser.IterateCLIOptionsScope.IterateCLIOptionsScope_2001 through s env
   let options : Ptr ← alloc size_of_v8_Local_Map -- :2157
@@ -949,7 +949,7 @@ def node.options_parser.GetCLIOptionsInfo (outside : Outside) (through : Through
   let t12 : Ptr ← alloc size_of_v8_Local_Primitive
   outside.v8.v8_Null t12 isolate
   v8.Local_Value.Local_380 null_value t12
-  let range2 : Ptr := ((Ptr.to 15988 0) +ₚ at_options_parser_OptionsParser_PerProcessOptions_options) -- :2166
+  let range2 : Ptr := ((Ptr.to 16219 0) +ₚ at_options_parser_OptionsParser_PerProcessOptions_options) -- :2166
   let begin2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8
   std.unordered_map.begin_1225 begin2 range2
   let end2 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_8
@@ -962,7 +962,7 @@ def node.options_parser.GetCLIOptionsInfo (outside : Outside) (through : Through
 
 /-- `node::options_parser::GetCLIOptionsValues`, src/node_options.cc:2021 :2055 -/
 def node.options_parser.GetCLIOptionsValues.part_2055 (outside : Outside) (through : Through) (isolate : Ptr) (s : Ptr) (undefined_value : Ptr) (item : Ptr) (value : Ptr) (field : Ptr) (opts : Ptr) : M Unit := do
-  let t15 : Bool ← std_char_char_traits_allocator.operatorIsIs (item +ₚ at_std_pair_string_OptionInfo_first) (Ptr.to 10107 0) -- :2055
+  let t15 : Bool ← std_char_char_traits_allocator.operatorIsIs (item +ₚ at_std_pair_string_OptionInfo_first) (Ptr.to 10400 0) -- :2055
   if t15 then
     let t16 : Ptr ← alloc size_of_v8_Local_Value -- :2056
     let t17 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -972,13 +972,13 @@ def node.options_parser.GetCLIOptionsValues.part_2055 (outside : Outside) (throu
     v8.Local_Value.Local_380_6 t16 t17
     let t20 : Ptr ← v8.Local_Value.operatorIs_360_2 value t16
   else
-    let t21 : Bool ← std_char_char_traits_allocator.operatorIsIs (item +ₚ at_std_pair_string_OptionInfo_first) (Ptr.to 16028 0) -- :2058
+    let t21 : Bool ← std_char_char_traits_allocator.operatorIsIs (item +ₚ at_std_pair_string_OptionInfo_first) (Ptr.to 16259 0) -- :2058
     if t21 then
       let t22 : Ptr ← alloc size_of_v8_Local_Value -- :2059
       let t23 : Ptr ← alloc size_of_v8_Local_Number
       let t24 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField
       std.shared_ptr_EnvironmentOptions.shared_ptr_473 t24 field
-      let t25 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_5 through (Ptr.to 15988 0) t24 opts
+      let t25 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_5 through (Ptr.to 16219 0) t24 opts
       let t26 : Int64 ← load Int64 t25
       outside.v8.v8_Number_New t23 isolate (Double.ofWhole t26)
       v8.Local_Value.Local_380_5 t22 t23
@@ -1002,7 +1002,7 @@ def node.options_parser.GetCLIOptionsValues.part_2067_2 (outside : Outside) (thr
   let t34 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t35 : UInt64 ← std.basic_string_char_char_traits_allocator.size (item +ₚ at_std_pair_string_OptionInfo_first)
   std.basic_string_char_char_traits_allocator.substr t34 (item +ₚ at_std_pair_string_OptionInfo_first) (cast UInt64 (1 : Int32)) t35
-  std.operatorPlus_4 negated_name (Ptr.to 16029 0) t34
+  std.operatorPlus_4 negated_name (Ptr.to 16260 0) t34
   std.basic_string_char_char_traits_allocator.end_basic_string t34
   let negated_value : Ptr ← alloc size_of_v8_Local_Value -- :2074
   let t36 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -1036,7 +1036,7 @@ def node.options_parser.GetCLIOptionsValues.part_2067_2 (outside : Outside) (thr
 def node.options_parser.GetCLIOptionsValues.part_2107_2 (outside : Outside) (through : Through) (isolate : Ptr) (context : Ptr) (env : Ptr) (lock : Ptr) (s : Ptr) (option_names : Ptr) (option_values : Ptr) (null_value : Ptr) (value : Ptr) (field : Ptr) (opts : Ptr) : M (Option Unit) := do
   let t67 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField -- :2108
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 t67 field
-  let t68 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup through (Ptr.to 15988 0) t67 opts
+  let t68 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup through (Ptr.to 16219 0) t67 opts
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t67
   let host_port : Ptr := t68
   let host : Ptr ← alloc size_of_v8_Local_Value -- :2110
@@ -1088,13 +1088,13 @@ def node.options_parser.GetCLIOptionsValues.part_2107 (outside : Outside) (throu
     if let some answer := part_2107_2 then
       return some answer
   else
-    let t84 : Bool ← load Bool (Ptr.to 16032 0) -- :2124
+    let t84 : Bool ← load Bool (Ptr.to 16263 0) -- :2124
     if !t84 then
-      store ((Ptr.to 16030 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16031 0)
-      store ((Ptr.to 16030 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 16030 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16033 0)
-      store (Ptr.to 16032 0) true
-    node.Assert outside through (Ptr.to 16030 0)
+      store ((Ptr.to 16261 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16262 0)
+      store ((Ptr.to 16261 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 16261 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16264 0)
+      store (Ptr.to 16263 0) true
+    node.Assert outside through (Ptr.to 16261 0)
     stop (.check "line 2124")
   return none
 
@@ -1106,7 +1106,7 @@ def node.options_parser.GetCLIOptionsValues.part_2101 (outside : Outside) (throu
     v8.Local_Context.Local_360 t62 context
     let t63 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField
     std.shared_ptr_EnvironmentOptions.shared_ptr_473 t63 field
-    let t64 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_2 through (Ptr.to 15988 0) t63 opts
+    let t64 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_2 through (Ptr.to 16219 0) t63 opts
     node.ToV8Value outside through t61 t62 t64 Ptr.null
     let t65 : Bool ← v8.MaybeLocal_Value.ToLocal t61 value
     let t66 : Bool := (!t65)
@@ -1133,7 +1133,7 @@ def node.options_parser.GetCLIOptionsValues.part_2094 (outside : Outside) (throu
     let t56 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     let t57 : Ptr ← alloc size_of_std_shared_ptr_BaseOptionField
     std.shared_ptr_EnvironmentOptions.shared_ptr_473 t57 field
-    let t58 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_3 through (Ptr.to 15988 0) t57 opts
+    let t58 : Ptr ← options_parser.OptionsParser_PerProcessOptions.Lookup_3 through (Ptr.to 16219 0) t57 opts
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t56 t58
     node.ToV8Value_8 outside through t54 t55 t56 Ptr.null
     let t59 : Bool ← v8.MaybeLocal_Value.ToLocal t54 value
@@ -1159,7 +1159,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_4 (opts : Ptr) : M 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1538 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_2 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1301) -- :1538
+  return (Ptr.code 1340) -- :1538
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1538 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_4 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1174,7 +1174,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_5 (opts : Ptr) (v :
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1532 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_3 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1302) -- :1532
+  return (Ptr.code 1341) -- :1532
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::__invoke`, src/node_options.cc:1532 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_6 (opts : Ptr) : M Bool := do

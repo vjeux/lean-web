@@ -11,10 +11,10 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
 import NodeProgram.Gen.SrcAsyncWrap7
 import NodeProgram.Gen.SrcStreamBaseHeader
-import NodeProgram.Gen.SrcAsyncWrap8
+import NodeProgram.Gen.SrcAsyncWrap9
 import NodeProgram.Gen.SrcNodeHttpParser3
+import NodeProgram.Gen.SrcUtilHeader6
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
-import NodeProgram.Gen.SrcUtilHeader5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -99,8 +99,8 @@ def http_parser.Parser.Parser_309 (outside : Outside) (through : Through) (this 
   v8.Local_Object.Local_360 t2 wrap
   node.AsyncWrap.AsyncWrap_546 outside through this t1 t2
   node.StreamListener.StreamListener_119 (this +ₚ 72)
-  store this (Ptr.code 2807)
-  store (this +ₚ 72) (Ptr.code 2808)
+  store this (Ptr.code 2845)
+  store (this +ₚ 72) (Ptr.code 2846)
   http_parser.StringPtrAllocator.StringPtrAllocator_134 (this +ₚ at_http_parser_Parser_allocator)
   http_parser.StringPtr.StringPtr_160 (this +ₚ at_http_parser_Parser_fields)
   http_parser.StringPtr.StringPtr_160 ((this +ₚ at_http_parser_Parser_fields) +ₚ 24)
@@ -199,6 +199,6 @@ def http_parser.Parser.New (outside : Outside) (through : Through) (args : Ptr) 
 /-- `node::http_parser::BindingData::MemoryInfo`, src/node_http_parser.cc:120 -/
 def http_parser.BindingData.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_169_20 through tracker' (Ptr.to 15411 0) (this +ₚ at_http_parser_BindingData_parser_buffer) Ptr.null Ptr.null true -- :121
+  node.MemoryTracker.TrackField_169_20 through tracker' (Ptr.to 15643 0) (this +ₚ at_http_parser_BindingData_parser_buffer) Ptr.null Ptr.null true -- :121
 
 end NodeProgram.Gen

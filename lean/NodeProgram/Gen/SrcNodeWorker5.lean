@@ -5,16 +5,13 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcNodeHeader
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader2
 import NodeProgram.Gen.SrcNodeMutexHeader2
 import NodeProgram.Gen.SrcAsyncWrapHeader
 import NodeProgram.Gen.SrcNodeOptionsHeader
@@ -26,27 +23,23 @@ import NodeProgram.Gen.LibraryFunctionalFunctionHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcBaseObject3
 import NodeProgram.Gen.SrcEnvInlHeader2
-import NodeProgram.Gen.SrcEnvHeader2
+import NodeProgram.Gen.LibraryOptional3
 import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcNodeOptions
 import NodeProgram.Gen.SrcNodeWorker
+import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader6
-import NodeProgram.Gen.SrcNodeErrorsHeader4
-import NodeProgram.Gen.SrcPermissionPermission2
+import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader7
 import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcNodeOptionsInlHeader2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader14
 import NodeProgram.Gen.SrcNodeMessaging2
-import NodeProgram.Gen.SrcEnvInlHeader7
-import NodeProgram.Gen.SrcNodeWorker3
-import NodeProgram.Gen.SrcDebugUtilsInlHeader16
-import NodeProgram.Gen.SrcNodeEnvVar4
 import NodeProgram.Gen.SrcApiEnvironment4
 import NodeProgram.Gen.SrcNodeOptions3
-import NodeProgram.Gen.SrcNodeMessaging4
+import NodeProgram.Gen.SrcNodeMessaging3
 import NodeProgram.Gen.SrcNodeOptions4
 import NodeProgram.Gen.SrcNodeWorker4
 
@@ -58,93 +51,6 @@ set_option maxRecDepth 100000
 namespace NodeProgram.Gen
 
 open Node.Cpp
-
-/-- `node::worker::Worker::StartThread`, src/node_worker.cc:757 -/
-def worker.Worker.StartThread (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let w : Ptr ← alloc 8 -- :758
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :759
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 args
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store w t4
-  let t5 : Ptr ← load Ptr w
-  if (t5 == Ptr.null) then
-    return ()
-  let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :760
-  let t6 : Ptr ← load Ptr w
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (t6 +ₚ at_worker_Worker_mutex)
-  let t7 : Ptr ← load Ptr w -- :762
-  let t8 : Bool := false
-  store (t7 +ₚ at_worker_Worker_stopped) t8
-  let t9 : Ptr ← load Ptr w -- :764
-  let t10 : Ptr ← forward (t9 +ₚ at_worker_Worker_resource_limits) (toInt node.worker.kStackSizeMb) 8
-  let t11 : Double ← load Double t10
-  if (Double.lt (Double.ofWhole (0 : Int32)) t11) then
-    worker.Worker.StartThread.part_765 w -- :765
-  else
-    let t32 : Ptr ← load Ptr w -- :773
-    let t33 : UInt64 ← load UInt64 (t32 +ₚ at_worker_Worker_stack_size)
-    let t34 : Double ← node.worker.kMB
-    let t35 : Ptr ← load Ptr w
-    let t36 : Ptr ← forward (t35 +ₚ at_worker_Worker_resource_limits) (toInt node.worker.kStackSizeMb) 8
-    let t37 : Double := (Double.div (Double.ofWhole t33) t34)
-    store t36 t37
-  let thread_options : Ptr ← alloc size_of_uv_thread_options_s -- :776
-  let t38 : UInt32 := k.UV_THREAD_HAS_STACK_SIZE -- :777
-  store (thread_options +ₚ at_uv_thread_options_s_flags) t38
-  let t39 : Ptr ← load Ptr w -- :778
-  let t40 : UInt64 ← load UInt64 (t39 +ₚ at_worker_Worker_stack_size)
-  let t41 : UInt64 := t40
-  store (thread_options +ₚ at_uv_thread_options_s_stack_size) t41
-  let t42 : Ptr ← load Ptr w -- :780
-  let t43 : Ptr ← std.optional_unsigned_long.emplace_765 (t42 +ₚ at_worker_Worker_tid)
-  let mut tid : Ptr := t43
-  let from_781 : Unit ← worker.Worker.StartThread.from_781 outside through w lock thread_options tid -- :781
-  return from_781
-
-/-- `node::worker::Worker::New`, src/node_worker.cc:523 :563 -/
-def worker.Worker.New.part_563 (outside : Outside) (through : Through) (args : Ptr) (isolate : Ptr) (url : Ptr) (name : Ptr) (per_isolate_opts : Ptr) (env_vars : Ptr) (exec_argv_out : Ptr) : M (Option Unit) := do
-  let t55 : Ptr ← alloc size_of_std_shared_ptr_KVStore -- :563
-  node.KVStore.CreateMapKVStore outside through t55
-  let t56 : Ptr ← std.shared_ptr_Data.operatorIs_572 through env_vars t55
-  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t55
-  let t57 : Ptr ← alloc size_of_v8_Maybe_void -- :564
-  let t58 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore env_vars
-  let t59 : Ptr ← alloc size_of_v8_Local_Context
-  outside.v8.v8_Isolate_GetCurrentContext t59 isolate
-  let t60 : Ptr ← alloc size_of_v8_Local_Object
-  let t61 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t61 args (1 : Int32)
-  v8.Local_Value.As_3 t60 t61
-  through.virtual_ZN4node7KVStore16AssignFromObjectEN2v85LocalINS1_7ContextEEENS2_INS1_6ObjectEEE t57 t58 t59 t60
-  let t62 : Bool ← v8.Maybe_void.IsNothing t57
-  if t62 then
-    std.vector_string_allocator.end_vector exec_argv_out -- :568
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through env_vars
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through per_isolate_opts
-    std.basic_string_char_char_traits_allocator.end_basic_string name
-    std.basic_string_char_char_traits_allocator.end_basic_string url
-    return some ()
-  return none
-
-/-- `node::worker::Worker::New`, src/node_worker.cc:523 :561 -/
-def worker.Worker.New.part_561 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (url : Ptr) (name : Ptr) (per_isolate_opts : Ptr) (env_vars : Ptr) (exec_argv_out : Ptr) : M (Option Unit) := do
-  let t52 : Ptr ← alloc size_of_v8_Local_Value -- :561
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t52 args (1 : Int32)
-  let t53 : Ptr ← v8.Local_Value.operatorMinusMore t52
-  let t54 : Bool ← outside.v8.v8_Value_IsObject t53
-  if t54 then
-    let part_563 : (Option Unit) ← worker.Worker.New.part_563 outside through args isolate url name per_isolate_opts env_vars exec_argv_out -- :563
-    if let some answer := part_563 then
-      return some answer
-  else
-    let t63 : Ptr ← alloc size_of_std_shared_ptr_KVStore -- :572
-    node.Environment.env_vars t63 env
-    let t64 : Ptr ← std.shared_ptr_Data.operatorIs_572 through env_vars t63
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through t63
-  return none
 
 /-- `node::worker::Worker::New`, src/node_worker.cc:523 :589 -/
 def worker.Worker.New.part_589 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (url : Ptr) (name : Ptr) (per_isolate_opts : Ptr) (env_vars : Ptr) (exec_argv_out : Ptr) (node_options : Ptr) : M (Option Unit) := do
@@ -168,7 +74,7 @@ def worker.Worker.New.part_589 (outside : Outside) (through : Through) (args : P
   let t87 : Ptr ← alloc size_of_std_shared_ptr_KVStore
   node.Environment.env_vars t87 env
   let t88 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t87
-  through.virtual_ZNK4node7KVStore3GetEPKc parent_node_options t88 (Ptr.to 10091 0)
+  through.virtual_ZNK4node7KVStore3GetEPKc parent_node_options t88 (Ptr.to 10384 0)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t87
   let t89 : Bool ← std.operatorIsIs_14 parent_node_options node_options -- :608
   if t89 then
@@ -294,7 +200,7 @@ def worker.Worker.New.part_580 (outside : Outside) (through : Through) (args : P
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t76
   let node_options : Ptr ← alloc size_of_std_optional_string -- :587
   let t80 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore env_vars
-  through.virtual_ZNK4node7KVStore3GetEPKc node_options t80 (Ptr.to 10091 0)
+  through.virtual_ZNK4node7KVStore3GetEPKc node_options t80 (Ptr.to 10384 0)
   let t81 : Bool ← std.optional_storage_base_string_0.has_value node_options -- :588
   if t81 then
     let part_589 : (Option Unit) ← worker.Worker.New.part_589 outside through args env url name per_isolate_opts env_vars exec_argv_out node_options -- :589
@@ -374,7 +280,7 @@ def worker.Worker.Worker_60.from_96 (outside : Outside) (through : Through) (thi
   std.vector_string_allocator.end_vector t55
   std.basic_string_char_char_traits_allocator.end_basic_string t57
   node.BaseObject.MakeWeak outside through this -- :120
-  node.Debug_9 outside through this (Ptr.to 20048 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :122
+  node.Debug_9 outside through this (Ptr.to 20276 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :122
   return ()
 
 /-- `node::worker::Worker::Worker`, src/node_worker.cc:60 -/
@@ -386,7 +292,7 @@ def worker.Worker.Worker_60 (outside : Outside) (through : Through) (this : Ptr)
   v8.Local_Object.Local_360 t1 wrap
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_30
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_WORKER t2
-  store this (Ptr.code 2910)
+  store this (Ptr.code 2948)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_worker_Worker_per_isolate_opts) per_isolate_opts
   std.vector_string_allocator.vector_261 (this +ₚ at_worker_Worker_exec_argv) exec_argv
   std.vector_string_allocator.vector_133 (this +ₚ at_worker_Worker_argv)
@@ -416,7 +322,7 @@ def worker.Worker.Worker_60 (outside : Outside) (through : Through) (this : Ptr)
   store (this +ₚ at_worker_Worker_env) Ptr.null
   store (this +ₚ at_worker_Worker_snapshot_data) snapshot_data'
   store (this +ₚ at_worker_Worker_is_internal) is_internal'
-  node.Debug_9 outside through this (Ptr.to 20047 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :79
+  node.Debug_9 outside through this (Ptr.to 20275 0) ((this +ₚ at_worker_Worker_thread_id) +ₚ at_node_ThreadId_id) -- :79
   let t8 : Ptr ← alloc size_of_v8_Local_Context -- :83
   node.Environment.context through t8 env'
   let t9 : Ptr ← alloc size_of_std_unique_ptr_124
@@ -488,13 +394,13 @@ def worker.Worker.New.from_710 (outside : Outside) (through : Through) (args : P
   let t190 : Ptr ← v8.Local_Value.operatorMinusMore t189
   let t191 : Bool ← outside.v8.v8_Value_IsFloat64Array t190
   if (!t191) then
-    let t192 : Bool ← load Bool (Ptr.to 19974 0)
+    let t192 : Bool ← load Bool (Ptr.to 20202 0)
     if !t192 then
-      store ((Ptr.to 19971 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19972 0)
-      store ((Ptr.to 19971 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19973 0)
-      store ((Ptr.to 19971 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19964 0)
-      store (Ptr.to 19974 0) true
-    node.Assert outside through (Ptr.to 19971 0)
+      store ((Ptr.to 20199 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20200 0)
+      store ((Ptr.to 20199 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20201 0)
+      store ((Ptr.to 20199 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20192 0)
+      store (Ptr.to 20202 0) true
+    node.Assert outside through (Ptr.to 20199 0)
     stop (.check "line 734")
   let limit_info : Ptr ← alloc size_of_v8_Local_Float64Array -- :735
   let t193 : Ptr ← alloc size_of_v8_Local_Value
@@ -503,13 +409,13 @@ def worker.Worker.New.from_710 (outside : Outside) (through : Through) (args : P
   let t194 : Ptr ← v8.Local_Float64Array.operatorMinusMore limit_info -- :736
   let t195 : UInt64 ← outside.v8.v8_TypedArray_Length t194
   if (!(t195 == (cast UInt64 node.worker.kTotalResourceLimitCount))) then
-    let t196 : Bool ← load Bool (Ptr.to 19978 0)
+    let t196 : Bool ← load Bool (Ptr.to 20206 0)
     if !t196 then
-      store ((Ptr.to 19975 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19976 0)
-      store ((Ptr.to 19975 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19977 0)
-      store ((Ptr.to 19975 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19964 0)
-      store (Ptr.to 19978 0) true
-    node.Assert outside through (Ptr.to 19975 0)
+      store ((Ptr.to 20203 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20204 0)
+      store ((Ptr.to 20203 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20205 0)
+      store ((Ptr.to 20203 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20192 0)
+      store (Ptr.to 20206 0) true
+    node.Assert outside through (Ptr.to 20203 0)
     stop (.check "line 736")
   let t197 : Ptr ← v8.Local_Float64Array.operatorMinusMore limit_info -- :737
   let t198 : UInt64 ← outside.v8.v8_ArrayBufferView_CopyContents t197 (worker' +ₚ at_worker_Worker_resource_limits) (32 : UInt64)
@@ -518,13 +424,13 @@ def worker.Worker.New.from_710 (outside : Outside) (through : Through) (args : P
   let t200 : Ptr ← v8.Local_Value.operatorMinusMore t199
   let t201 : Bool ← outside.v8.v8_Value_IsBoolean t200
   if (!t201) then
-    let t202 : Bool ← load Bool (Ptr.to 19981 0)
+    let t202 : Bool ← load Bool (Ptr.to 20209 0)
     if !t202 then
-      store ((Ptr.to 19979 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19980 0)
-      store ((Ptr.to 19979 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9410 0)
-      store ((Ptr.to 19979 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19964 0)
-      store (Ptr.to 19981 0) true
-    node.Assert outside through (Ptr.to 19979 0)
+      store ((Ptr.to 20207 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20208 0)
+      store ((Ptr.to 20207 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9704 0)
+      store ((Ptr.to 20207 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20192 0)
+      store (Ptr.to 20209 0) true
+    node.Assert outside through (Ptr.to 20207 0)
     stop (.check "line 740")
   let from_741 : Unit ← worker.Worker.New.from_741 outside through args env url name per_isolate_opts env_vars exec_argv_out worker' -- :741
   return from_741
@@ -534,7 +440,7 @@ def worker.Worker.New.from_575 (outside : Outside) (through : Through) (args : P
   let t65 : Bool ← std.shared_ptr_Data.operator_bool env_vars -- :575
   if (!t65) then
     let t66 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :576
-    std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 19968 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t66 (Ptr.to 20196 0)
     node.THROW_ERR_OPERATION_FAILED outside through env t66
   let t67 : Ptr ← alloc size_of_v8_Local_Value -- :579
   outside.v8.v8_FunctionCallbackInfo_operatorAt t67 args (1 : Int32)
@@ -566,123 +472,5 @@ def worker.Worker.New.from_575 (outside : Outside) (through : Through) (args : P
     std.shared_ptr_EnvironmentOptions.end_shared_ptr through t172
   let from_710 : Unit ← worker.Worker.New.from_710 outside through args env is_internal url name per_isolate_opts env_vars exec_argv_out -- :710
   return from_710
-
-/-- `node::worker::Worker::New`, src/node_worker.cc:523 :546 -/
-def worker.Worker.New.from_546 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (is_internal : Bool) (isolate : Ptr) (url : Ptr) (name : Ptr) (per_isolate_opts : Ptr) (env_vars : Ptr) (exec_argv_out : Ptr) : M Unit := do
-  let t19 : Ptr ← alloc size_of_v8_Local_Value -- :546
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t19 args (0 : Int32)
-  let t20 : Ptr ← v8.Local_Value.operatorMinusMore t19
-  let t21 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t20
-  if (!t21) then
-    worker.Worker.New.part_547 outside through args env isolate url -- :547
-  let t32 : Ptr ← alloc size_of_v8_Local_Value -- :552
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t32 args (6 : Int32)
-  let t33 : Ptr ← v8.Local_Value.operatorMinusMore t32
-  let t34 : Bool ← outside.v8.v8_Value_IsNullOrUndefined t33
-  if (!t34) then
-    worker.Worker.New.part_553 outside through args env isolate name -- :553
-  let t45 : Ptr ← alloc size_of_v8_Local_Value -- :558
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t45 args (1 : Int32)
-  let t46 : Ptr ← v8.Local_Value.operatorMinusMore t45
-  let t47 : Bool ← outside.v8.v8_Value_IsNull t46
-  if t47 then
-    let t48 : Ptr ← alloc size_of_std_shared_ptr_KVStore -- :560
-    let t49 : Ptr ← alloc size_of_std_shared_ptr_KVStore
-    node.Environment.env_vars t49 env
-    let t50 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t49
-    through.virtual_ZNK4node7KVStore5CloneEPN2v87IsolateE t48 t50 isolate
-    let t51 : Ptr ← std.shared_ptr_Data.operatorIs_572 through env_vars t48
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through t48
-    std.shared_ptr_EnvironmentOptions.end_shared_ptr through t49
-  else
-    let part_561 : (Option Unit) ← worker.Worker.New.part_561 outside through args env isolate url name per_isolate_opts env_vars exec_argv_out -- :561
-    if let some answer := part_561 then
-      return answer
-  let from_575 : Unit ← worker.Worker.New.from_575 outside through args env is_internal url name per_isolate_opts env_vars exec_argv_out -- :575
-  return from_575
-
-/-- `node::worker::Worker::New`, src/node_worker.cc:523 -/
-def worker.Worker.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :524
-  let mut env : Ptr := t1
-  let mut env__ : Ptr := env -- :525
-  let mut perm__ : Int32 := permission.PermissionScope.kWorkerThreads
-  let mut resource__ : Ptr := (Ptr.to 214 0)
-  let t2 : Ptr ← node.Environment.permission env__
-  let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 resource__
-  let t4 : Bool ← permission.Permission.is_granted outside through t2 env__ perm__ t3
-  if (!t4) then
-    let t5 : Ptr ← node.Environment.permission env__
-    let t6 : Bool ← permission.Permission.warning_only t5
-    if (!t6) then
-      let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t7 resource__
-      permission.Permission.ThrowAccessDenied outside through env__ perm__ t7
-      return ()
-  let t8 : Ptr ← alloc size_of_v8_Local_Value -- :527
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (5 : Int32)
-  let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
-  let t10 : Bool ← v8.Value.IsTrue outside t9
-  let mut is_internal : Bool := t10
-  let t11 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :528
-  let mut isolate : Ptr := t11
-  let t12 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :530
-  if (!t12) then
-    let t13 : Bool ← load Bool (Ptr.to 19963 0)
-    if !t13 then
-      store ((Ptr.to 19961 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19962 0)
-      store ((Ptr.to 19961 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 19961 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19964 0)
-      store (Ptr.to 19963 0) true
-    node.Assert outside through (Ptr.to 19961 0)
-    stop (.check "line 530")
-  let t14 : Ptr ← node.Environment.isolate_data env -- :532
-  let t15 : Ptr ← node.IsolateData.platform t14
-  if (t15 == Ptr.null) then
-    node.THROW_ERR_MISSING_PLATFORM_FOR_WORKER outside through env -- :533
-    return () -- :534
-  let t16 : Ptr ← node.Environment.isolate_data env -- :536
-  let t17 : Bool ← node.IsolateData.is_building_snapshot t16
-  if (!(!t17)) then
-    let t18 : Bool ← load Bool (Ptr.to 19967 0)
-    if !t18 then
-      store ((Ptr.to 19965 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19966 0)
-      store ((Ptr.to 19965 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10193 0)
-      store ((Ptr.to 19965 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19964 0)
-      store (Ptr.to 19967 0) true
-    node.Assert outside through (Ptr.to 19965 0)
-    stop (.check "line 536")
-  let url : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :538
-  std.basic_string_char_char_traits_allocator.basic_string_1006 url
-  let name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :539
-  std.basic_string_char_char_traits_allocator.basic_string_1006 name
-  let per_isolate_opts : Ptr ← alloc size_of_std_shared_ptr_PerIsolateOptions -- :540
-  std.shared_ptr_DataQueue.shared_ptr_328 per_isolate_opts Ptr.null
-  let env_vars : Ptr ← alloc size_of_std_shared_ptr_KVStore -- :541
-  std.shared_ptr_DataQueue.shared_ptr_328 env_vars Ptr.null
-  let exec_argv_out : Ptr ← alloc size_of_std_vector_string_allocator -- :543
-  std.vector_string_allocator.vector_133 exec_argv_out
-  let from_546 : Unit ← worker.Worker.New.from_546 outside through args env is_internal isolate url name per_isolate_opts env_vars exec_argv_out -- :546
-  return from_546
-
-/-- `node::worker::Worker::NearHeapLimit`, src/node_worker.cc:272 -/
-def worker.Worker.NearHeapLimit (outside : Outside) (through : Through) (data' : Ptr) (current_heap_limit : UInt64) (initial_heap_limit : UInt64) : M UInt64 := do
-  let mut data'2 : Ptr := data'
-  let mut current_heap_limit' : UInt64 := current_heap_limit
-  let mut initial_heap_limit' : UInt64 := initial_heap_limit
-  let mut worker' : Ptr := data'2 -- :274
-  let t1 : Int32 ← mul (16 : Int32) (1024 : Int32) -- :277
-  let t2 : Int32 ← mul t1 (1024 : Int32)
-  let mut kExtraHeapAllowance : UInt64 := (cast UInt64 t2)
-  let mut new_limit : UInt64 := (current_heap_limit' + kExtraHeapAllowance) -- :278
-  let t3 : Ptr ← node.BaseObject.env worker' -- :279
-  let mut env : Ptr := t3
-  if (env != Ptr.null) then -- :280
-    let t4 : Ptr ← alloc 8 -- :283
-    store t4 new_limit
-    node.Debug_33 outside through env node.DebugCategory.DIAGNOSTICS (Ptr.to 20028 0) t4
-  worker.Worker.Exit_ outside through worker' node.ExitCode.kGenericUserError (Ptr.to 20029 0) (Ptr.to 20030 0) -- :290
-  return new_limit -- :293
 
 end NodeProgram.Gen

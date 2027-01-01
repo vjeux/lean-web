@@ -16,39 +16,39 @@ open Node.Cpp
 
 /-- `node::ReportWritesToJSStreamListener::~ReportWritesToJSStreamListener`, src/stream_base.h:188 -/
 def node.ReportWritesToJSStreamListener.end_ReportWritesToJSStreamListener (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2481)
+  store this (Ptr.code 2519)
   node.StreamListener.end_StreamListener outside through this -- :188
 
 /-- `node::EmitToJSStreamListener::~EmitToJSStreamListener`, src/stream_base.h:200 -/
 def node.EmitToJSStreamListener.end_EmitToJSStreamListener (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2480)
+  store this (Ptr.code 2518)
   node.ReportWritesToJSStreamListener.end_ReportWritesToJSStreamListener outside through this -- :200
 
 /-- `node::StreamBase::~StreamBase`, src/stream_base.h:316 -/
 def node.StreamBase.end_StreamBase (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2479)
+  store this (Ptr.code 2517)
   node.EmitToJSStreamListener.end_EmitToJSStreamListener outside through (this +ₚ at_node_StreamBase_default_listener) -- :316
   node.StreamResource.end_StreamResource outside through this
 
 /-- `node::StreamListener::StreamListener`, src/stream_base.h:119 -/
 def node.StreamListener.StreamListener_119 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2617)
+  store this (Ptr.code 2655)
   store (this +ₚ at_node_StreamListener_stream) Ptr.null
   store (this +ₚ at_node_StreamListener_previous_listener) Ptr.null
 
 /-- `node::ReportWritesToJSStreamListener::ReportWritesToJSStreamListener`, src/stream_base.h:188 -/
 def node.ReportWritesToJSStreamListener.ReportWritesToJSStreamListener_188 (this : Ptr) : M Unit := do
   node.StreamListener.StreamListener_119 this
-  store this (Ptr.code 2481)
+  store this (Ptr.code 2519)
 
 /-- `node::EmitToJSStreamListener::EmitToJSStreamListener`, src/stream_base.h:200 -/
 def node.EmitToJSStreamListener.EmitToJSStreamListener_200 (this : Ptr) : M Unit := do
   node.ReportWritesToJSStreamListener.ReportWritesToJSStreamListener_188 this
-  store this (Ptr.code 2480)
+  store this (Ptr.code 2518)
 
 /-- `node::StreamResource::StreamResource`, src/stream_base.h:231 -/
 def node.StreamResource.StreamResource_231 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2616)
+  store this (Ptr.code 2654)
   store (this +ₚ at_node_StreamResource_listener) Ptr.null
   store (this +ₚ at_node_StreamResource_bytes_read) (cast UInt64 (0 : Int32))
   store (this +ₚ at_node_StreamResource_bytes_written) (cast UInt64 (0 : Int32))
@@ -90,11 +90,11 @@ def node.StreamReq.stream (this : Ptr) : M Ptr := do
 
 /-- `node::StreamReq::~StreamReq`, src/stream_base.h:51 -/
 def node.StreamReq.end_StreamReq (this : Ptr) : M Unit := do
-  store this (Ptr.code 2773)
+  store this (Ptr.code 2811)
 
 /-- `node::ShutdownWrap::~ShutdownWrap`, src/stream_base.h:80 -/
 def node.ShutdownWrap.end_ShutdownWrap (this : Ptr) : M Unit := do
-  store this (Ptr.code 2772)
+  store this (Ptr.code 2810)
   node.StreamReq.end_StreamReq this -- :80
 
 /-- `node::SimpleShutdownWrap::IsNotIndicativeOfMemoryLeakAtExit`, src/stream_base.h:475 -/
@@ -108,7 +108,7 @@ def node.SimpleShutdownWrap_ReqWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SimpleShutdownWrap::MemoryInfoName`, src/stream_base.h:472 -/
 def node.SimpleShutdownWrap_ReqWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 14092 0) -- :472
+  return (Ptr.to 14325 0) -- :472
 
 /-- `node::SimpleShutdownWrap::MemoryInfo`, src/stream_base.h:471 -/
 def node.SimpleShutdownWrap_ReqWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -126,7 +126,7 @@ def node.StreamBase.kReturnValueSet : M Int32 := do
 
 /-- `node::WriteWrap::~WriteWrap`, src/stream_base.h:95 -/
 def node.WriteWrap.end_WriteWrap (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2962)
+  store this (Ptr.code 3000)
   std.unique_ptr.end_unique_ptr_94 outside (this +ₚ at_node_WriteWrap_backing_store) -- :95
   node.StreamReq.end_StreamReq this
 
@@ -141,7 +141,7 @@ def node.SimpleWriteWrap_AsyncWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SimpleWriteWrap::MemoryInfoName`, src/stream_base.h:494 -/
 def node.SimpleWriteWrap_AsyncWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21319 0) -- :494
+  return (Ptr.to 21547 0) -- :494
 
 /-- `node::SimpleWriteWrap::MemoryInfo`, src/stream_base.h:493 -/
 def node.SimpleWriteWrap_AsyncWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -162,7 +162,7 @@ def node.SimpleShutdownWrap_AsyncWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SimpleShutdownWrap::MemoryInfoName`, src/stream_base.h:472 -/
 def node.SimpleShutdownWrap_AsyncWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 14092 0) -- :472
+  return (Ptr.to 14325 0) -- :472
 
 /-- `node::SimpleShutdownWrap::MemoryInfo`, src/stream_base.h:471 -/
 def node.SimpleShutdownWrap_AsyncWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -174,7 +174,7 @@ def node.SimpleShutdownWrap_AsyncWrap.GetAsyncWrap (this : Ptr) : M Ptr := do
 
 /-- `node::CustomBufferJSListener::~CustomBufferJSListener`, src/stream_base.h:209 -/
 def node.CustomBufferJSListener.end_CustomBufferJSListener (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2961)
+  store this (Ptr.code 2999)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_node_CustomBufferJSListener_backing_store) -- :209
   node.ReportWritesToJSStreamListener.end_ReportWritesToJSStreamListener outside through this
 
@@ -197,7 +197,7 @@ def node.SimpleWriteWrap_ReqWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::SimpleWriteWrap::MemoryInfoName`, src/stream_base.h:494 -/
 def node.SimpleWriteWrap_ReqWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21319 0) -- :494
+  return (Ptr.to 21547 0) -- :494
 
 /-- `node::SimpleWriteWrap::MemoryInfo`, src/stream_base.h:493 -/
 def node.SimpleWriteWrap_ReqWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -218,7 +218,7 @@ def node.SimpleShutdownWrap_ReqWrap.SelfSize_2 (this : Ptr) : M UInt64 := do
 
 /-- `node::SimpleShutdownWrap::MemoryInfoName`, src/stream_base.h:472 -/
 def node.SimpleShutdownWrap_ReqWrap.MemoryInfoName_2 (this : Ptr) : M Ptr := do
-  return (Ptr.to 14092 0) -- :472
+  return (Ptr.to 14325 0) -- :472
 
 /-- `node::SimpleShutdownWrap::MemoryInfo`, src/stream_base.h:471 -/
 def node.SimpleShutdownWrap_ReqWrap.MemoryInfo_2 (this : Ptr) (tracker : Ptr) : M Unit := do

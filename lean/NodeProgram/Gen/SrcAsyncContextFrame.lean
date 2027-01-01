@@ -55,10 +55,10 @@ def node.async_context_frame.CreatePerContextProperties (outside : Outside) (thr
   let mut env : Ptr := t2
   let getContinuationPreservedEmbedderData : Ptr ← alloc size_of_v8_Local_String -- :71
   let t3 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_10 outside through getContinuationPreservedEmbedderData t3 (Ptr.to 696 0)
+  node.FIXED_ONE_BYTE_STRING_10 outside through getContinuationPreservedEmbedderData t3 (Ptr.to 1000 0)
   let setContinuationPreservedEmbedderData : Ptr ← alloc size_of_v8_Local_String -- :73
   let t4 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_10 outside through setContinuationPreservedEmbedderData t4 (Ptr.to 697 0)
+  node.FIXED_ONE_BYTE_STRING_10 outside through setContinuationPreservedEmbedderData t4 (Ptr.to 1001 0)
   let binding' : Ptr ← alloc size_of_v8_Local_Object -- :78
   let t5 : Ptr ← v8.Local_Context.operatorMinusMore context
   outside.v8.v8_Context_GetExtrasBindingObject binding' t5

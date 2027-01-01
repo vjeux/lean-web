@@ -2,6 +2,7 @@
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.DepsV8IncludeV8HandleBaseHeader
 import NodeProgram.Gen.SrcNodeErrors
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
@@ -40,7 +41,7 @@ def node.UVException.part_137 (outside : Outside) (through : Through) (isolate' 
   let t33 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t33 js_msg
   let t34 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_9 outside through t34 isolate' (Ptr.to 639 0)
+  node.FIXED_ONE_BYTE_STRING_9 outside through t34 isolate' (Ptr.to 943 0)
   outside.v8.v8_String_Concat t32 isolate' t33 t34
   let t35 : Ptr ← v8.Local_String.operatorIs_360 js_msg t32
   let t36 : Ptr ← alloc size_of_v8_Local_String -- :141
@@ -54,7 +55,7 @@ def node.UVException.part_137 (outside : Outside) (through : Through) (isolate' 
   let t41 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t41 js_msg
   let t42 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_8 outside through t42 isolate' (Ptr.to 640 0)
+  node.FIXED_ONE_BYTE_STRING_8 outside through t42 isolate' (Ptr.to 944 0)
   outside.v8.v8_String_Concat t40 isolate' t41 t42
   let t43 : Ptr ← v8.Local_String.operatorIs_360 js_msg t40
   return ()
@@ -70,7 +71,7 @@ def node.UVException.part_147 (outside : Outside) (through : Through) (isolate' 
   let t48 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t48 js_msg
   let t49 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_7 outside through t49 isolate' (Ptr.to 641 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through t49 isolate' (Ptr.to 945 0)
   outside.v8.v8_String_Concat t47 isolate' t48 t49
   let t50 : Ptr ← v8.Local_String.operatorIs_360 js_msg t47
   let t51 : Ptr ← alloc size_of_v8_Local_String -- :151
@@ -84,7 +85,7 @@ def node.UVException.part_147 (outside : Outside) (through : Through) (isolate' 
   let t56 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t56 js_msg
   let t57 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_8 outside through t57 isolate' (Ptr.to 640 0)
+  node.FIXED_ONE_BYTE_STRING_8 outside through t57 isolate' (Ptr.to 944 0)
   outside.v8.v8_String_Concat t55 isolate' t56 t57
   let t58 : Ptr ← v8.Local_String.operatorIs_360 js_msg t55
   return ()
@@ -213,13 +214,13 @@ def node.UVException (outside : Outside) (through : Through) (result : Ptr) (iso
   let t1 : Ptr ← node.Environment.GetCurrent_188 outside isolate' -- :117
   let mut env : Ptr := t1
   if (!(env != Ptr.null)) then -- :118
-    let t2 : Bool ← load Bool (Ptr.to 636 0)
+    let t2 : Bool ← load Bool (Ptr.to 940 0)
     if !t2 then
-      store ((Ptr.to 634 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 635 0)
-      store ((Ptr.to 634 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 634 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 637 0)
-      store (Ptr.to 636 0) true
-    node.Assert outside through (Ptr.to 634 0)
+      store ((Ptr.to 938 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 939 0)
+      store ((Ptr.to 938 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 938 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 941 0)
+      store (Ptr.to 940 0) true
+    node.Assert outside through (Ptr.to 938 0)
     stop (.check "line 118")
   let mut t5 : Bool := (!(msg' != Ptr.null)) -- :120
   if !t5 then
@@ -228,11 +229,11 @@ def node.UVException (outside : Outside) (through : Through) (result : Ptr) (iso
     t5 := (!(isTrue t4))
   let t6 : Bool := t5
   if t6 then
-    let t7 : Ptr ← outside.uv.uv_strerror errorno' -- :121
+    let t7 : Ptr ← uv_strerror through errorno' -- :121
     let t8 : Ptr := t7
     msg' := t8
   let js_code : Ptr ← alloc size_of_v8_Local_String -- :123
-  let t9 : Ptr ← outside.uv.uv_err_name errorno'
+  let t9 : Ptr ← uv_err_name through errorno'
   let t10 : Int32 ← negate (1 : Int32)
   node.OneByteString outside js_code isolate' t9 t10 v8.NewStringType.kNormal
   let js_syscall : Ptr ← alloc size_of_v8_Local_String -- :124
@@ -248,7 +249,7 @@ def node.UVException (outside : Outside) (through : Through) (result : Ptr) (iso
   let t13 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t13 js_msg
   let t14 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_9 outside through t14 isolate' (Ptr.to 638 0)
+  node.FIXED_ONE_BYTE_STRING_9 outside through t14 isolate' (Ptr.to 942 0)
   outside.v8.v8_String_Concat t12 isolate' t13 t14
   let t15 : Ptr ← v8.Local_String.operatorIs_360 js_msg t12
   let t16 : Ptr ← alloc size_of_v8_Local_String -- :131
@@ -275,7 +276,7 @@ def node.ErrnoException.part_85 (outside : Outside) (through : Through) (isolate
   let t23 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t23 cons
   let t24 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_9 outside through t24 isolate' (Ptr.to 639 0)
+  node.FIXED_ONE_BYTE_STRING_9 outside through t24 isolate' (Ptr.to 943 0)
   outside.v8.v8_String_Concat t22 isolate' t23 t24
   let t25 : Ptr ← v8.Local_String.operatorIs_360 cons t22
   let t26 : Ptr ← alloc size_of_v8_Local_String -- :86
@@ -289,7 +290,7 @@ def node.ErrnoException.part_85 (outside : Outside) (through : Through) (isolate
   let t31 : Ptr ← alloc size_of_v8_Local_String
   v8.Local_String.Local_360 t31 cons
   let t32 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_8 outside through t32 isolate' (Ptr.to 640 0)
+  node.FIXED_ONE_BYTE_STRING_8 outside through t32 isolate' (Ptr.to 944 0)
   outside.v8.v8_String_Concat t30 isolate' t31 t32
   let t33 : Ptr ← v8.Local_String.operatorIs_360 cons t30
   return ()
@@ -380,13 +381,13 @@ def node.ErrnoException (outside : Outside) (through : Through) (result : Ptr) (
   let t1 : Ptr ← node.Environment.GetCurrent_188 outside isolate' -- :64
   let mut env : Ptr := t1
   if (!(env != Ptr.null)) then -- :65
-    let t2 : Bool ← load Bool (Ptr.to 644 0)
+    let t2 : Bool ← load Bool (Ptr.to 948 0)
     if !t2 then
-      store ((Ptr.to 642 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 643 0)
-      store ((Ptr.to 642 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 642 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 645 0)
-      store (Ptr.to 644 0) true
-    node.Assert outside through (Ptr.to 642 0)
+      store ((Ptr.to 946 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 947 0)
+      store ((Ptr.to 946 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 946 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 949 0)
+      store (Ptr.to 948 0) true
+    node.Assert outside through (Ptr.to 946 0)
     stop (.check "line 65")
   v8.Local_Value.Local_371 result -- :67
   let estring : Ptr ← alloc size_of_v8_Local_String -- :68

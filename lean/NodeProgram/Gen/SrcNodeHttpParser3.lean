@@ -4,9 +4,11 @@ import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.SrcUtilInlHeader3
@@ -26,8 +28,8 @@ import NodeProgram.Gen.SrcNodeHttpParser
 import NodeProgram.Gen.SrcAsyncWrapInlHeader
 import NodeProgram.Gen.SrcApiCallback4
 import NodeProgram.Gen.SrcAsyncWrap7
-import NodeProgram.Gen.SrcAsyncWrap10
 import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcNodeHttpParser2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -54,7 +56,7 @@ def http_parser.Parser.TrackHeaderPair.part_1121 (outside : Outside) (through : 
   let t11 : Ptr ← alloc size_of_v8_Local_String
   let t12 : Ptr ← node.BaseObject.env this
   let t13 : Ptr ← node.Environment.isolate t12
-  node.FIXED_ONE_BYTE_STRING_11 outside through t11 t13 (Ptr.to 15344 0)
+  node.FIXED_ONE_BYTE_STRING_11 outside through t11 t13 (Ptr.to 15576 0)
   v8.Local_Value.Local_380_3 t10 t11
   outside.v8.v8_Object_Get t5 t7 t8 t10
   let t14 : Bool ← v8.MaybeLocal_Value.ToLocal t5 max_header_pairs_v
@@ -101,7 +103,7 @@ def http_parser.Parser.TrackHeaderPair (outside : Outside) (through : Through) (
     t29 := (Double.lt t28 (Double.ofWhole t27))
   let t30 : Bool := t29
   if t30 then
-    outside.llhttp.llhttp_set_error_reason (this +ₚ at_http_parser_Parser_parser) (Ptr.to 15345 0) -- :1137
+    outside.llhttp.llhttp_set_error_reason (this +ₚ at_http_parser_Parser_parser) (Ptr.to 15577 0) -- :1137
     return (cast Int32 k.HPE_USER) -- :1138
   return (0 : Int32) -- :1141
 
@@ -138,24 +140,24 @@ def http_parser.Parser.on_header_field (outside : Outside) (through : Through) (
   let t14 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_num_fields) -- :401
   let t15 : UInt64 ← node.http_parser.kMaxHeaderFieldsCount
   if (!(decide (t14 < t15))) then
-    let t16 : Bool ← load Bool (Ptr.to 15404 0)
+    let t16 : Bool ← load Bool (Ptr.to 15636 0)
     if !t16 then
-      store ((Ptr.to 15401 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15402 0)
-      store ((Ptr.to 15401 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15403 0)
-      store ((Ptr.to 15401 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15405 0)
-      store (Ptr.to 15404 0) true
-    node.Assert outside through (Ptr.to 15401 0)
+      store ((Ptr.to 15633 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15634 0)
+      store ((Ptr.to 15633 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15635 0)
+      store ((Ptr.to 15633 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15637 0)
+      store (Ptr.to 15636 0) true
+    node.Assert outside through (Ptr.to 15633 0)
     stop (.check "line 401")
   let t17 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_num_fields) -- :402
   let t18 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_num_values)
   if (!(t17 == (t18 + (cast UInt64 (1 : Int32))))) then
-    let t19 : Bool ← load Bool (Ptr.to 15409 0)
+    let t19 : Bool ← load Bool (Ptr.to 15641 0)
     if !t19 then
-      store ((Ptr.to 15406 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15407 0)
-      store ((Ptr.to 15406 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15408 0)
-      store ((Ptr.to 15406 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15405 0)
-      store (Ptr.to 15409 0) true
-    node.Assert outside through (Ptr.to 15406 0)
+      store ((Ptr.to 15638 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15639 0)
+      store ((Ptr.to 15638 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15640 0)
+      store ((Ptr.to 15638 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15637 0)
+      store (Ptr.to 15641 0) true
+    node.Assert outside through (Ptr.to 15638 0)
     stop (.check "line 402")
   let t20 : UInt64 ← load UInt64 (this +ₚ at_http_parser_Parser_num_fields) -- :404
   let t21 : Ptr ← forward (this +ₚ at_http_parser_Parser_fields) (toInt (t20 - (cast UInt64 (1 : Int32)))) 24
@@ -180,7 +182,7 @@ def Parser.Proxy.Raw_8 (outside : Outside) (through : Through) (p : Ptr) (args :
   let t5 : UInt64 ← load UInt64 at_args'
   let t6 : Bool ← http_parser.Parser.IsInCurrentBuffer_1224 parser' t4 t5
   if (!t6) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15342 0) -- :1205
+    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
     return (cast Int32 k.HPE_USER) -- :1207
   let t7 : Ptr ← load Ptr at_args -- :1209
   let t8 : UInt64 ← load UInt64 at_args'
@@ -221,7 +223,7 @@ def Parser.Proxy.Raw_9 (outside : Outside) (p : Ptr) (args : Ptr) (args' : UInt6
   let t5 : UInt64 ← load UInt64 at_args'
   let t6 : Bool ← http_parser.Parser.IsInCurrentBuffer_1224 parser' t4 t5
   if (!t6) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15342 0) -- :1205
+    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
     return (cast Int32 k.HPE_USER) -- :1207
   let t7 : Ptr ← load Ptr at_args -- :1209
   let t8 : UInt64 ← load UInt64 at_args'
@@ -262,7 +264,7 @@ def Parser.Proxy.Raw_10 (outside : Outside) (p : Ptr) (args : Ptr) (args' : UInt
   let t5 : UInt64 ← load UInt64 at_args'
   let t6 : Bool ← http_parser.Parser.IsInCurrentBuffer_1224 parser' t4 t5
   if (!t6) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15342 0) -- :1205
+    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
     return (cast Int32 k.HPE_USER) -- :1207
   let t7 : Ptr ← load Ptr at_args -- :1209
   let t8 : UInt64 ← load UInt64 at_args'
@@ -286,7 +288,7 @@ def http_parser.Parser.on_message_begin (outside : Outside) (through : Through) 
   store (this +ₚ at_http_parser_Parser_chunk_extensions_nread) t4
   let t5 : Bool := true -- :330
   store (this +ₚ at_http_parser_Parser_received_data) t5
-  let t6 : UInt64 ← outside.uv.uv_hrtime -- :331
+  let t6 : UInt64 ← uv_hrtime outside -- :331
   let t7 : UInt64 := t6
   store (this +ₚ at_http_parser_Parser_last_message_start) t7
   http_parser.StringPtrAllocator.Reset (this +ₚ at_http_parser_Parser_allocator) -- :332
@@ -345,7 +347,7 @@ def Parser.Proxy.Raw_11 (outside : Outside) (through : Through) (p : Ptr) : M In
     return (0 : Int32) -- :1202
   let t4 : Bool ← http_parser.Parser.IsInCurrentBuffer_1221 parser' -- :1204
   if (!t4) then
-    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15342 0) -- :1205
+    outside.llhttp.llhttp_set_error_reason p' (Ptr.to 15574 0) -- :1205
     return (cast Int32 k.HPE_USER) -- :1207
   let t5 : Int32 ← http_parser.Parser.on_message_begin outside through parser' -- :1209
   let mut rv : Int32 := t5
@@ -393,7 +395,7 @@ def http_parser.Parser.Init (outside : Outside) (this : Ptr) (type' : UInt32) (m
   let mut type'2 : UInt32 := type'
   let mut max_http_header_size' : UInt64 := max_http_header_size
   let mut lenient_flags' : UInt32 := lenient_flags
-  outside.llhttp.llhttp_init (this +ₚ at_http_parser_Parser_parser) type'2 (Ptr.to 15276 0) -- :1049
+  outside.llhttp.llhttp_init (this +ₚ at_http_parser_Parser_parser) type'2 (Ptr.to 15509 0) -- :1049
   http_parser.Parser.ClearCachedCallbacks outside this -- :1051
   let t1 : UInt32 ← node.http_parser.kLenientHeaders -- :1053
   if (isTrue (lenient_flags' &&& t1)) then
@@ -457,13 +459,13 @@ def http_parser.Parser.Execute_897.part_962 (outside : Outside) (through : Throu
   let t44 : Ptr ← Library.strchr errno_reason (cast Int32 (58 : Int8)) -- :962
   let mut colon : Ptr := t44
   if (!(colon != Ptr.null)) then -- :963
-    let t45 : Bool ← load Bool (Ptr.to 15349 0)
+    let t45 : Bool ← load Bool (Ptr.to 15581 0)
     if !t45 then
-      store ((Ptr.to 15346 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15347 0)
-      store ((Ptr.to 15346 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15348 0)
-      store ((Ptr.to 15346 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15350 0)
-      store (Ptr.to 15349 0) true
-    node.Assert outside through (Ptr.to 15346 0)
+      store ((Ptr.to 15578 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15579 0)
+      store ((Ptr.to 15578 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15580 0)
+      store ((Ptr.to 15578 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15582 0)
+      store (Ptr.to 15581 0) true
+    node.Assert outside through (Ptr.to 15578 0)
     stop (.check "line 963")
   let t46 : Ptr ← alloc size_of_v8_Local_String -- :964
   let t47 : Ptr ← node.BaseObject.env this
@@ -773,7 +775,7 @@ def http_parser.Parser.OnStreamAlloc (outside : Outside) (through : Through) (re
   let t2 : Bool ← load Bool (t1 +ₚ at_http_parser_BindingData_parser_buffer_in_use)
   if t2 then
     let t3 : Ptr ← node.Malloc outside through suggested_size' -- :841
-    outside.uv.uv_buf_init result t3 (cast UInt32 suggested_size')
+    uv_buf_init result t3 (cast UInt32 suggested_size')
     return ()
   let t4 : Ptr ← node.BaseObjectPtrImpl_BindingData_0.operatorMinusMore_2 (this +ₚ at_http_parser_Parser_binding_data) -- :842
   let t5 : Bool := true
@@ -787,7 +789,7 @@ def http_parser.Parser.OnStreamAlloc (outside : Outside) (through : Through) (re
   let t10 : Ptr ← node.BaseObjectPtrImpl_BindingData_0.operatorMinusMore_2 (this +ₚ at_http_parser_Parser_binding_data) -- :847
   let t11 : Ptr ← std.vector.data_441 (t10 +ₚ at_http_parser_BindingData_parser_buffer)
   let t12 : UInt64 ← http_parser.Parser.kAllocBufferSize
-  outside.uv.uv_buf_init result t11 (cast UInt32 t12)
+  uv_buf_init result t11 (cast UInt32 t12)
   return ()
 
 /-- `node::http_parser::Parser::GetCurrentBuffer`, src/node_http_parser.cc:820 -/
@@ -861,13 +863,13 @@ def http_parser.Parser.Consume (outside : Outside) (through : Through) (args : P
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsObject t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 15353 0)
+    let t9 : Bool ← load Bool (Ptr.to 15585 0)
     if !t9 then
-      store ((Ptr.to 15351 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15352 0)
-      store ((Ptr.to 15351 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 15351 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15354 0)
-      store (Ptr.to 15353 0) true
-    node.Assert outside through (Ptr.to 15351 0)
+      store ((Ptr.to 15583 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15584 0)
+      store ((Ptr.to 15583 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 15583 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15586 0)
+      store (Ptr.to 15585 0) true
+    node.Assert outside through (Ptr.to 15583 0)
     stop (.check "line 801")
   let t10 : Ptr ← alloc size_of_v8_Local_Object -- :802
   let t11 : Ptr ← alloc size_of_v8_Local_Value
@@ -876,13 +878,13 @@ def http_parser.Parser.Consume (outside : Outside) (through : Through) (args : P
   let t12 : Ptr ← node.StreamBase.FromObject outside t10
   let mut stream : Ptr := t12
   if (!(stream != Ptr.null)) then -- :803
-    let t13 : Bool ← load Bool (Ptr.to 15357 0)
+    let t13 : Bool ← load Bool (Ptr.to 15589 0)
     if !t13 then
-      store ((Ptr.to 15355 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15356 0)
-      store ((Ptr.to 15355 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6244 0)
-      store ((Ptr.to 15355 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15354 0)
-      store (Ptr.to 15357 0) true
-    node.Assert outside through (Ptr.to 15355 0)
+      store ((Ptr.to 15587 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15588 0)
+      store ((Ptr.to 15587 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6542 0)
+      store ((Ptr.to 15587 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15586 0)
+      store (Ptr.to 15589 0) true
+    node.Assert outside through (Ptr.to 15587 0)
     stop (.check "line 803")
   let t14 : Ptr ← load Ptr parser' -- :804
   node.StreamResource.PushStreamListener outside through stream (if t14 == Ptr.null then Ptr.null else (t14 +ₚ 72))
@@ -905,13 +907,13 @@ def http_parser.Parser.Pause (outside : Outside) (through : Through) (args : Ptr
   let t7 : Ptr ← load Ptr parser' -- :788
   let t8 : Ptr ← node.BaseObject.env t7
   if (!(env == t8)) then
-    let t9 : Bool ← load Bool (Ptr.to 15361 0)
+    let t9 : Bool ← load Bool (Ptr.to 15593 0)
     if !t9 then
-      store ((Ptr.to 15358 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15359 0)
-      store ((Ptr.to 15358 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15360 0)
-      store ((Ptr.to 15358 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15362 0)
-      store (Ptr.to 15361 0) true
-    node.Assert outside through (Ptr.to 15358 0)
+      store ((Ptr.to 15590 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15591 0)
+      store ((Ptr.to 15590 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15592 0)
+      store ((Ptr.to 15590 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15594 0)
+      store (Ptr.to 15593 0) true
+    node.Assert outside through (Ptr.to 15590 0)
     stop (.check "line 788")
   let t10 : Ptr ← load Ptr parser' -- :793
   outside.llhttp.llhttp_resume (t10 +ₚ at_http_parser_Parser_parser)
@@ -934,13 +936,13 @@ def http_parser.Parser.Pause_2 (outside : Outside) (through : Through) (args : P
   let t7 : Ptr ← load Ptr parser' -- :788
   let t8 : Ptr ← node.BaseObject.env t7
   if (!(env == t8)) then
-    let t9 : Bool ← load Bool (Ptr.to 15364 0)
+    let t9 : Bool ← load Bool (Ptr.to 15596 0)
     if !t9 then
-      store ((Ptr.to 15363 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15359 0)
-      store ((Ptr.to 15363 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15360 0)
-      store ((Ptr.to 15363 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15365 0)
-      store (Ptr.to 15364 0) true
-    node.Assert outside through (Ptr.to 15363 0)
+      store ((Ptr.to 15595 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15591 0)
+      store ((Ptr.to 15595 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15592 0)
+      store ((Ptr.to 15595 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15597 0)
+      store (Ptr.to 15596 0) true
+    node.Assert outside through (Ptr.to 15595 0)
     stop (.check "line 788")
   let t10 : Ptr ← load Ptr parser' -- :791
   outside.llhttp.llhttp_pause (t10 +ₚ at_http_parser_Parser_parser)
@@ -953,13 +955,13 @@ def http_parser.Parser.Initialize.part_729 (outside : Outside) (through : Throug
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsNumber t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 15375 0)
+    let t15 : Bool ← load Bool (Ptr.to 15607 0)
     if !t15 then
-      store ((Ptr.to 15373 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15374 0)
-      store ((Ptr.to 15373 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10380 0)
-      store ((Ptr.to 15373 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15369 0)
-      store (Ptr.to 15375 0) true
-    node.Assert outside through (Ptr.to 15373 0)
+      store ((Ptr.to 15605 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15606 0)
+      store ((Ptr.to 15605 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10672 0)
+      store ((Ptr.to 15605 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15601 0)
+      store (Ptr.to 15607 0) true
+    node.Assert outside through (Ptr.to 15605 0)
     stop (.check "line 729")
   let t16 : Ptr ← alloc size_of_v8_Local_Number -- :730
   let t17 : Ptr ← alloc size_of_v8_Local_Value
@@ -980,13 +982,13 @@ def http_parser.Parser.Initialize.part_738 (outside : Outside) (through : Throug
   let t28 : Ptr ← v8.Local_Value.operatorMinusMore t27
   let t29 : Bool ← outside.v8.v8_Value_IsInt32 t28
   if (!t29) then
-    let t30 : Bool ← load Bool (Ptr.to 15378 0)
+    let t30 : Bool ← load Bool (Ptr.to 15610 0)
     if !t30 then
-      store ((Ptr.to 15376 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15377 0)
-      store ((Ptr.to 15376 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10815 0)
-      store ((Ptr.to 15376 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15369 0)
-      store (Ptr.to 15378 0) true
-    node.Assert outside through (Ptr.to 15376 0)
+      store ((Ptr.to 15608 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15609 0)
+      store ((Ptr.to 15608 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11107 0)
+      store ((Ptr.to 15608 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15601 0)
+      store (Ptr.to 15610 0) true
+    node.Assert outside through (Ptr.to 15608 0)
     stop (.check "line 738")
   let t31 : Ptr ← alloc size_of_v8_Local_Int32 -- :739
   let t32 : Ptr ← alloc size_of_v8_Local_Value
@@ -1005,13 +1007,13 @@ def http_parser.Parser.Initialize.part_743 (outside : Outside) (through : Throug
   let t43 : Ptr ← v8.Local_Value.operatorMinusMore t42
   let t44 : Bool ← outside.v8.v8_Value_IsObject t43
   if (!t44) then
-    let t45 : Bool ← load Bool (Ptr.to 15382 0)
+    let t45 : Bool ← load Bool (Ptr.to 15614 0)
     if !t45 then
-      store ((Ptr.to 15379 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15380 0)
-      store ((Ptr.to 15379 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15381 0)
-      store ((Ptr.to 15379 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15369 0)
-      store (Ptr.to 15382 0) true
-    node.Assert outside through (Ptr.to 15379 0)
+      store ((Ptr.to 15611 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15612 0)
+      store ((Ptr.to 15611 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15613 0)
+      store ((Ptr.to 15611 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15601 0)
+      store (Ptr.to 15614 0) true
+    node.Assert outside through (Ptr.to 15611 0)
     stop (.check "line 743")
   let t46 : Ptr ← alloc size_of_v8_Local_Value -- :744
   outside.v8.v8_FunctionCallbackInfo_operatorAt t46 args (4 : Int32)
@@ -1026,13 +1028,13 @@ def http_parser.Parser.Initialize.part_743 (outside : Outside) (through : Throug
 /-- `node::http_parser::Parser::Initialize`, src/node_http_parser.cc:718 :750 -/
 def http_parser.Parser.Initialize.from_750 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (max_http_header_size : UInt64) (lenient_flags : UInt32) (connectionsList : Ptr) (type' : UInt32) : M Unit := do
   if (!(((cast Int32 type') == (cast Int32 k.HTTP_REQUEST)) || ((cast Int32 type') == (cast Int32 k.HTTP_RESPONSE)))) then -- :750
-    let t54 : Bool ← load Bool (Ptr.to 15386 0)
+    let t54 : Bool ← load Bool (Ptr.to 15618 0)
     if !t54 then
-      store ((Ptr.to 15383 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15384 0)
-      store ((Ptr.to 15383 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15385 0)
-      store ((Ptr.to 15383 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15369 0)
-      store (Ptr.to 15386 0) true
-    node.Assert outside through (Ptr.to 15383 0)
+      store ((Ptr.to 15615 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15616 0)
+      store ((Ptr.to 15615 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15617 0)
+      store ((Ptr.to 15615 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15601 0)
+      store (Ptr.to 15618 0) true
+    node.Assert outside through (Ptr.to 15615 0)
     stop (.check "line 750")
   let parser' : Ptr ← alloc 8 -- :751
   let t55 : Ptr ← alloc size_of_v8_Local_Value -- :752
@@ -1048,13 +1050,13 @@ def http_parser.Parser.Initialize.from_750 (outside : Outside) (through : Throug
   let t60 : Ptr ← load Ptr parser' -- :754
   let t61 : Ptr ← node.BaseObject.env t60
   if (!(env == t61)) then
-    let t62 : Bool ← load Bool (Ptr.to 15389 0)
+    let t62 : Bool ← load Bool (Ptr.to 15621 0)
     if !t62 then
-      store ((Ptr.to 15387 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15388 0)
-      store ((Ptr.to 15387 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15360 0)
-      store ((Ptr.to 15387 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15369 0)
-      store (Ptr.to 15389 0) true
-    node.Assert outside through (Ptr.to 15387 0)
+      store ((Ptr.to 15619 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15620 0)
+      store ((Ptr.to 15619 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15592 0)
+      store ((Ptr.to 15619 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15601 0)
+      store (Ptr.to 15621 0) true
+    node.Assert outside through (Ptr.to 15619 0)
     stop (.check "line 754")
   let mut provider : UInt32 := (if ((cast Int32 type') == (cast Int32 k.HTTP_REQUEST)) then node.AsyncWrap.PROVIDER_HTTPINCOMINGMESSAGE else node.AsyncWrap.PROVIDER_HTTPCLIENTREQUEST) -- :756
   let t64 : Ptr ← load Ptr parser' -- :761
@@ -1077,7 +1079,7 @@ def http_parser.Parser.Initialize.from_750 (outside : Outside) (through : Throug
     let t75 : Ptr ← load Ptr parser' -- :767
     let t76 : Bool := false
     store (t75 +ₚ at_http_parser_Parser_received_data) t76
-    let t77 : UInt64 ← outside.uv.uv_hrtime -- :772
+    let t77 : UInt64 ← uv_hrtime outside -- :772
     let t78 : Ptr ← load Ptr parser'
     let t79 : UInt64 := t77
     store (t78 +ₚ at_http_parser_Parser_last_message_start) t79
@@ -1139,26 +1141,26 @@ def http_parser.Parser.Initialize (outside : Outside) (through : Through) (args 
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsInt32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 15368 0)
+    let t6 : Bool ← load Bool (Ptr.to 15600 0)
     if !t6 then
-      store ((Ptr.to 15366 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15367 0)
-      store ((Ptr.to 15366 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1811 0)
-      store ((Ptr.to 15366 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15369 0)
-      store (Ptr.to 15368 0) true
-    node.Assert outside through (Ptr.to 15366 0)
+      store ((Ptr.to 15598 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15599 0)
+      store ((Ptr.to 15598 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
+      store ((Ptr.to 15598 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15601 0)
+      store (Ptr.to 15600 0) true
+    node.Assert outside through (Ptr.to 15598 0)
     stop (.check "line 725")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :726
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (1 : Int32)
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsObject t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 15372 0)
+    let t10 : Bool ← load Bool (Ptr.to 15604 0)
     if !t10 then
-      store ((Ptr.to 15370 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15371 0)
-      store ((Ptr.to 15370 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4787 0)
-      store ((Ptr.to 15370 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15369 0)
-      store (Ptr.to 15372 0) true
-    node.Assert outside through (Ptr.to 15370 0)
+      store ((Ptr.to 15602 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15603 0)
+      store ((Ptr.to 15602 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5085 0)
+      store ((Ptr.to 15602 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15601 0)
+      store (Ptr.to 15604 0) true
+    node.Assert outside through (Ptr.to 15602 0)
     stop (.check "line 726")
   let t11 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :728
   if (decide (t11 > (2 : Int32))) then
@@ -1307,17 +1309,13 @@ def http_parser.StringPtr.StringPtr_160 (this : Ptr) : M Unit := do
 def http_parser.StringPtrAllocator.StringPtrAllocator_134 (this : Ptr) : M Unit := do
   store (this +ₚ at_http_parser_StringPtrAllocator_length) (cast UInt64 (0 : Int32))
 
-/-- `node::http_parser::Parser::MemoryInfoName`, src/node_http_parser.cc:323 -/
-def http_parser.Parser.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15410 0) -- :323
-
 /-- `node::http_parser::Parser::MemoryInfo`, src/node_http_parser.cc:322 -/
 def http_parser.Parser.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
 
 /-- `node::http_parser::ConnectionsList::~ConnectionsList`, src/node_http_parser.cc:269 -/
 def http_parser.ConnectionsList.end_ConnectionsList (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2809)
+  store this (Ptr.code 2847)
   http_parser.ParserListNode.end_ParserListNode (this +ₚ at_http_parser_ConnectionsList_active_connections) -- :269
   http_parser.ParserListNode.end_ParserListNode (this +ₚ at_http_parser_ConnectionsList_all_connections)
   node.BaseObject.end_BaseObject outside through this
@@ -1328,7 +1326,7 @@ def http_parser.ConnectionsList.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::http_parser::ConnectionsList::MemoryInfoName`, src/node_http_parser.cc:290 -/
 def http_parser.ConnectionsList.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15334 0) -- :290
+  return (Ptr.to 15566 0) -- :290
 
 /-- `node::http_parser::ConnectionsList::MemoryInfo`, src/node_http_parser.cc:289 -/
 def http_parser.ConnectionsList.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -1336,13 +1334,13 @@ def http_parser.ConnectionsList.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit
 
 /-- `node::http_parser::BindingData::~BindingData`, src/node_http_parser.cc:111 -/
 def http_parser.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2810)
+  store this (Ptr.code 2848)
   std.vector_char_allocator.end_vector (this +ₚ at_http_parser_BindingData_parser_buffer) -- :111
   node.BaseObject.end_BaseObject outside through this
 
 /-- `node::http_parser::BindingData::MemoryInfoName`, src/node_http_parser.cc:124 -/
 def http_parser.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :124
+  return (Ptr.to 7583 0) -- :124
 
 /-- `node::http_parser::BindingData::SelfSize`, src/node_http_parser.cc:123 -/
 def http_parser.BindingData.SelfSize (this : Ptr) : M UInt64 := do

@@ -7,6 +7,7 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibrarySstream
 import NodeProgram.Gen.LibraryVectorVectorHeader
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
 import NodeProgram.Gen.SrcEnvInlHeader
@@ -44,7 +45,7 @@ open Node.Cpp
 
 /-- `_register_v8`, src/node_v8.cc:872 -/
 def register_v8 : M Unit := do
-  node.node_module_register (Ptr.to 18720 0) -- :872
+  node.node_module_register (Ptr.to 18949 0) -- :872
 
 /-- `node::v8_utils::Initialize`, src/node_v8.cc:726 :843 -/
 def node.v8_utils.Initialize.from_843 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (heap_spaces : Ptr) (isolate'4 : Ptr) (detail_level : Ptr) (BRIEF : UInt8) : M Unit := do
@@ -53,7 +54,7 @@ def node.v8_utils.Initialize.from_843 (outside : Outside) (through : Through) (t
   let context'6 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'6 isolate'6
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_37 outside constant_name'5 isolate'6 (Ptr.to 18764 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_37 outside constant_name'5 isolate'6 (Ptr.to 18993 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'6 (Double.ofWhole BRIEF)
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -77,7 +78,7 @@ def node.v8_utils.Initialize.from_843 (outside : Outside) (through : Through) (t
   v8.Local_Context.Local_360 t343 context
   let t344 : Ptr ← alloc size_of_v8_Local_Name
   let t345 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_13 outside through t345 isolate'4 (Ptr.to 18765 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t345 isolate'4 (Ptr.to 18994 0)
   v8.Local_Name.Local_380 t344 t345
   let t346 : Ptr ← alloc size_of_v8_Local_Value
   let t347 : Ptr ← alloc size_of_v8_Local_Object
@@ -95,21 +96,21 @@ def node.v8_utils.Initialize.from_819 (outside : Outside) (through : Through) (t
   let t305 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t305 target
   let t306 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t306 (Ptr.to 18761 0)
-  node.SetFastMethodNoSideEffect_4 outside t304 t305 t306 (Ptr.code 1991) (Ptr.to 18719 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t306 (Ptr.to 18990 0)
+  node.SetFastMethodNoSideEffect_4 outside t304 t305 t306 (Ptr.code 2029) (Ptr.to 18948 0)
   let t307 : Ptr ← alloc size_of_v8_Local_Context -- :825
   v8.Local_Context.Local_360 t307 context
   let t308 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t308 target
   let t309 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t309 (Ptr.to 18762 0)
-  node.SetMethodNoSideEffect_2 outside t307 t308 t309 (Ptr.code 1984)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t309 (Ptr.to 18991 0)
+  node.SetMethodNoSideEffect_2 outside t307 t308 t309 (Ptr.code 2022)
   let t' : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :828
   let t310 : Ptr ← node.Environment.isolate env
   let t311 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t311
   v8.Local_Signature.Local_371 t311
-  node.NewFunctionTemplate outside t' t310 (Ptr.code 1987) t311 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t' t310 (Ptr.code 2025) t311 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t312 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :830
   let t313 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_InstanceTemplate t312 t313
@@ -119,21 +120,21 @@ def node.v8_utils.Initialize.from_819 (outside : Outside) (through : Through) (t
   let t316 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t316 t'
   let t317 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t317 (Ptr.to 5937 0)
-  node.SetProtoMethod outside t315 t316 t317 (Ptr.code 1988)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t317 (Ptr.to 6235 0)
+  node.SetProtoMethod outside t315 t316 t317 (Ptr.code 2026)
   let t318 : Ptr ← node.Environment.isolate env -- :832
   let t319 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t319 t'
   let t320 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t320 (Ptr.to 9566 0)
-  node.SetProtoMethod outside t318 t319 t320 (Ptr.code 1989)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t320 (Ptr.to 9859 0)
+  node.SetProtoMethod outside t318 t319 t320 (Ptr.code 2027)
   let t321 : Ptr ← alloc size_of_v8_Local_Context -- :833
   v8.Local_Context.Local_360 t321 context
   let t322 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t322 target
   let t323 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t323 t'
-  node.SetConstructorFunction_4 outside t321 t322 (Ptr.to 18763 0) t323 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t321 t322 (Ptr.to 18992 0) t323 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t324 : Ptr ← node.Environment.isolate env -- :836
   let mut isolate'4 : Ptr := t324
   let detail_level : Ptr ← alloc size_of_v8_Local_Object -- :837
@@ -145,7 +146,7 @@ def node.v8_utils.Initialize.from_819 (outside : Outside) (through : Through) (t
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_7 outside constant_name'4 isolate'5 (Ptr.to 11501 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_7 outside constant_name'4 isolate'5 (Ptr.to 11735 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'5 (Double.ofWhole DETAILED)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -173,7 +174,7 @@ def node.v8_utils.Initialize.from_813 (outside : Outside) (through : Through) (t
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_18 outside constant_name' isolate' (Ptr.to 18758 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_18 outside constant_name' isolate' (Ptr.to 18987 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole kSamplingForceGC)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -196,7 +197,7 @@ def node.v8_utils.Initialize.from_813 (outside : Outside) (through : Through) (t
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_40 outside constant_name'2 isolate'2 (Ptr.to 18759 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_40 outside constant_name'2 isolate'2 (Ptr.to 18988 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole kSamplingIncludeObjectsCollectedByMajorGC)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -219,7 +220,7 @@ def node.v8_utils.Initialize.from_813 (outside : Outside) (through : Through) (t
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_40 outside constant_name'3 isolate'3 (Ptr.to 18760 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_40 outside constant_name'3 isolate'3 (Ptr.to 18989 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole kSamplingIncludeObjectsCollectedByMinorGC)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -247,36 +248,36 @@ def node.v8_utils.Initialize.from_793 (outside : Outside) (through : Through) (t
   let t258 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t258 target
   let t259 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t259 (Ptr.to 18752 0)
-  node.SetMethod_2 outside t257 t258 t259 (Ptr.code 1983)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t259 (Ptr.to 18981 0)
+  node.SetMethod_2 outside t257 t258 t259 (Ptr.code 2021)
   let t260 : Ptr ← alloc size_of_v8_Local_Context -- :795
   v8.Local_Context.Local_360 t260 context
   let t261 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t261 target
   let t262 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t262 (Ptr.to 18753 0)
-  node.SetMethod_2 outside t260 t261 t262 (Ptr.code 1992)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t262 (Ptr.to 18982 0)
+  node.SetMethod_2 outside t260 t261 t262 (Ptr.code 2030)
   let t263 : Ptr ← alloc size_of_v8_Local_Context -- :796
   v8.Local_Context.Local_360 t263 context
   let t264 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t264 target
   let t265 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t265 (Ptr.to 18754 0)
-  node.SetMethod_2 outside t263 t264 t265 (Ptr.code 1993)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t265 (Ptr.to 18983 0)
+  node.SetMethod_2 outside t263 t264 t265 (Ptr.code 2031)
   let t266 : Ptr ← alloc size_of_v8_Local_Context -- :797
   v8.Local_Context.Local_360 t266 context
   let t267 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t267 target
   let t268 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t268 (Ptr.to 18755 0)
-  node.SetMethod_2 outside t266 t267 t268 (Ptr.code 1994)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t268 (Ptr.to 18984 0)
+  node.SetMethod_2 outside t266 t267 t268 (Ptr.code 2032)
   let t269 : Ptr ← alloc size_of_v8_Local_Context -- :798
   v8.Local_Context.Local_360 t269 context
   let t270 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t270 target
   let t271 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t271 (Ptr.to 18756 0)
-  node.SetMethod_2 outside t269 t270 t271 (Ptr.code 1995)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t271 (Ptr.to 18985 0)
+  node.SetMethod_2 outside t269 t270 t271 (Ptr.code 2033)
   let mut kSamplingNoFlags : UInt32 := v8.HeapProfiler.kSamplingNoFlags -- :801
   let mut kSamplingForceGC : UInt32 := v8.HeapProfiler.kSamplingForceGC -- :803
   let mut kSamplingIncludeObjectsCollectedByMajorGC : UInt32 := v8.HeapProfiler.kSamplingIncludeObjectsCollectedByMajorGC -- :805
@@ -286,7 +287,7 @@ def node.v8_utils.Initialize.from_793 (outside : Outside) (through : Through) (t
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_18 outside constant_name isolate (Ptr.to 18757 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_18 outside constant_name isolate (Ptr.to 18986 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole kSamplingNoFlags)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -316,7 +317,7 @@ def node.v8_utils.Initialize.from_789 (outside : Outside) (through : Through) (t
   let t224 : Ptr ← alloc size_of_v8_Local_Value
   let t225 : Ptr ← alloc size_of_v8_Local_String
   let t226 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_3 outside through t225 t226 (Ptr.to 18748 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t225 t226 (Ptr.to 18977 0)
   v8.Local_Value.Local_380_3 t224 t225
   let t227 : Ptr ← alloc size_of_v8_Local_Value
   let t228 : Ptr ← alloc size_of_v8_Local_Integer
@@ -332,7 +333,7 @@ def node.v8_utils.Initialize.from_789 (outside : Outside) (through : Through) (t
   let t233 : Ptr ← alloc size_of_v8_Local_Value
   let t234 : Ptr ← alloc size_of_v8_Local_String
   let t235 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_19 outside through t234 t235 (Ptr.to 18749 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t234 t235 (Ptr.to 18978 0)
   v8.Local_Value.Local_380_3 t233 t234
   let t236 : Ptr ← alloc size_of_v8_Local_Value
   let t237 : Ptr ← alloc size_of_v8_Local_Integer
@@ -348,7 +349,7 @@ def node.v8_utils.Initialize.from_789 (outside : Outside) (through : Through) (t
   let t242 : Ptr ← alloc size_of_v8_Local_Value
   let t243 : Ptr ← alloc size_of_v8_Local_String
   let t244 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_28 outside through t243 t244 (Ptr.to 18750 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through t243 t244 (Ptr.to 18979 0)
   v8.Local_Value.Local_380_3 t242 t243
   let t245 : Ptr ← alloc size_of_v8_Local_Value
   let t246 : Ptr ← alloc size_of_v8_Local_Integer
@@ -364,7 +365,7 @@ def node.v8_utils.Initialize.from_789 (outside : Outside) (through : Through) (t
   let t251 : Ptr ← alloc size_of_v8_Local_Value
   let t252 : Ptr ← alloc size_of_v8_Local_String
   let t253 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_41 outside through t252 t253 (Ptr.to 18751 0)
+  node.FIXED_ONE_BYTE_STRING_41 outside through t252 t253 (Ptr.to 18980 0)
   v8.Local_Value.Local_380_3 t251 t252
   let t254 : Ptr ← alloc size_of_v8_Local_Value
   let t255 : Ptr ← alloc size_of_v8_Local_Integer
@@ -382,7 +383,7 @@ def node.v8_utils.Initialize.from_0 (outside : Outside) (through : Through) (tar
   let t161 : Ptr ← alloc size_of_v8_Local_Value
   let t162 : Ptr ← alloc size_of_v8_Local_String
   let t163 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_22 outside through t162 t163 (Ptr.to 18741 0)
+  node.FIXED_ONE_BYTE_STRING_22 outside through t162 t163 (Ptr.to 18970 0)
   v8.Local_Value.Local_380_3 t161 t162
   let t164 : Ptr ← alloc size_of_v8_Local_Value
   let t165 : Ptr ← alloc size_of_v8_Local_Integer
@@ -398,7 +399,7 @@ def node.v8_utils.Initialize.from_0 (outside : Outside) (through : Through) (tar
   let t170 : Ptr ← alloc size_of_v8_Local_Value
   let t171 : Ptr ← alloc size_of_v8_Local_String
   let t172 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_23 outside through t171 t172 (Ptr.to 18742 0)
+  node.FIXED_ONE_BYTE_STRING_23 outside through t171 t172 (Ptr.to 18971 0)
   v8.Local_Value.Local_380_3 t170 t171
   let t173 : Ptr ← alloc size_of_v8_Local_Value
   let t174 : Ptr ← alloc size_of_v8_Local_Integer
@@ -414,7 +415,7 @@ def node.v8_utils.Initialize.from_0 (outside : Outside) (through : Through) (tar
   let t179 : Ptr ← alloc size_of_v8_Local_Value
   let t180 : Ptr ← alloc size_of_v8_Local_String
   let t181 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_23 outside through t180 t181 (Ptr.to 18743 0)
+  node.FIXED_ONE_BYTE_STRING_23 outside through t180 t181 (Ptr.to 18972 0)
   v8.Local_Value.Local_380_3 t179 t180
   let t182 : Ptr ← alloc size_of_v8_Local_Value
   let t183 : Ptr ← alloc size_of_v8_Local_Integer
@@ -430,7 +431,7 @@ def node.v8_utils.Initialize.from_0 (outside : Outside) (through : Through) (tar
   let t188 : Ptr ← alloc size_of_v8_Local_Value
   let t189 : Ptr ← alloc size_of_v8_Local_String
   let t190 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_21 outside through t189 t190 (Ptr.to 18744 0)
+  node.FIXED_ONE_BYTE_STRING_21 outside through t189 t190 (Ptr.to 18973 0)
   v8.Local_Value.Local_380_3 t188 t189
   let t191 : Ptr ← alloc size_of_v8_Local_Value
   let t192 : Ptr ← alloc size_of_v8_Local_Integer
@@ -446,7 +447,7 @@ def node.v8_utils.Initialize.from_0 (outside : Outside) (through : Through) (tar
   let t197 : Ptr ← alloc size_of_v8_Local_Value
   let t198 : Ptr ← alloc size_of_v8_Local_String
   let t199 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_26 outside through t198 t199 (Ptr.to 18745 0)
+  node.FIXED_ONE_BYTE_STRING_26 outside through t198 t199 (Ptr.to 18974 0)
   v8.Local_Value.Local_380_3 t197 t198
   let t200 : Ptr ← alloc size_of_v8_Local_Value
   let t201 : Ptr ← alloc size_of_v8_Local_Integer
@@ -462,7 +463,7 @@ def node.v8_utils.Initialize.from_0 (outside : Outside) (through : Through) (tar
   let t206 : Ptr ← alloc size_of_v8_Local_Value
   let t207 : Ptr ← alloc size_of_v8_Local_String
   let t208 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_38 outside through t207 t208 (Ptr.to 18746 0)
+  node.FIXED_ONE_BYTE_STRING_38 outside through t207 t208 (Ptr.to 18975 0)
   v8.Local_Value.Local_380_3 t206 t207
   let t209 : Ptr ← alloc size_of_v8_Local_Value
   let t210 : Ptr ← alloc size_of_v8_Local_Integer
@@ -478,7 +479,7 @@ def node.v8_utils.Initialize.from_0 (outside : Outside) (through : Through) (tar
   let t215 : Ptr ← alloc size_of_v8_Local_Value
   let t216 : Ptr ← alloc size_of_v8_Local_String
   let t217 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_26 outside through t216 t217 (Ptr.to 18747 0)
+  node.FIXED_ONE_BYTE_STRING_26 outside through t216 t217 (Ptr.to 18976 0)
   v8.Local_Value.Local_380_3 t215 t216
   let t218 : Ptr ← alloc size_of_v8_Local_Value
   let t219 : Ptr ← alloc size_of_v8_Local_Integer
@@ -504,7 +505,7 @@ def node.v8_utils.Initialize.from_787 (outside : Outside) (through : Through) (t
   let t98 : Ptr ← alloc size_of_v8_Local_Value
   let t99 : Ptr ← alloc size_of_v8_Local_String
   let t100 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_19 outside through t99 t100 (Ptr.to 18734 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t99 t100 (Ptr.to 18963 0)
   v8.Local_Value.Local_380_3 t98 t99
   let t101 : Ptr ← alloc size_of_v8_Local_Value
   let t102 : Ptr ← alloc size_of_v8_Local_Integer
@@ -520,7 +521,7 @@ def node.v8_utils.Initialize.from_787 (outside : Outside) (through : Through) (t
   let t107 : Ptr ← alloc size_of_v8_Local_Value
   let t108 : Ptr ← alloc size_of_v8_Local_String
   let t109 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_23 outside through t108 t109 (Ptr.to 18735 0)
+  node.FIXED_ONE_BYTE_STRING_23 outside through t108 t109 (Ptr.to 18964 0)
   v8.Local_Value.Local_380_3 t107 t108
   let t110 : Ptr ← alloc size_of_v8_Local_Value
   let t111 : Ptr ← alloc size_of_v8_Local_Integer
@@ -536,7 +537,7 @@ def node.v8_utils.Initialize.from_787 (outside : Outside) (through : Through) (t
   let t116 : Ptr ← alloc size_of_v8_Local_Value
   let t117 : Ptr ← alloc size_of_v8_Local_String
   let t118 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_28 outside through t117 t118 (Ptr.to 18736 0)
+  node.FIXED_ONE_BYTE_STRING_28 outside through t117 t118 (Ptr.to 18965 0)
   v8.Local_Value.Local_380_3 t116 t117
   let t119 : Ptr ← alloc size_of_v8_Local_Value
   let t120 : Ptr ← alloc size_of_v8_Local_Integer
@@ -552,7 +553,7 @@ def node.v8_utils.Initialize.from_787 (outside : Outside) (through : Through) (t
   let t125 : Ptr ← alloc size_of_v8_Local_Value
   let t126 : Ptr ← alloc size_of_v8_Local_String
   let t127 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_23 outside through t126 t127 (Ptr.to 18737 0)
+  node.FIXED_ONE_BYTE_STRING_23 outside through t126 t127 (Ptr.to 18966 0)
   v8.Local_Value.Local_380_3 t125 t126
   let t128 : Ptr ← alloc size_of_v8_Local_Value
   let t129 : Ptr ← alloc size_of_v8_Local_Integer
@@ -568,7 +569,7 @@ def node.v8_utils.Initialize.from_787 (outside : Outside) (through : Through) (t
   let t134 : Ptr ← alloc size_of_v8_Local_Value
   let t135 : Ptr ← alloc size_of_v8_Local_String
   let t136 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_32 outside through t135 t136 (Ptr.to 18738 0)
+  node.FIXED_ONE_BYTE_STRING_32 outside through t135 t136 (Ptr.to 18967 0)
   v8.Local_Value.Local_380_3 t134 t135
   let t137 : Ptr ← alloc size_of_v8_Local_Value
   let t138 : Ptr ← alloc size_of_v8_Local_Integer
@@ -584,7 +585,7 @@ def node.v8_utils.Initialize.from_787 (outside : Outside) (through : Through) (t
   let t143 : Ptr ← alloc size_of_v8_Local_Value
   let t144 : Ptr ← alloc size_of_v8_Local_String
   let t145 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_38 outside through t144 t145 (Ptr.to 18739 0)
+  node.FIXED_ONE_BYTE_STRING_38 outside through t144 t145 (Ptr.to 18968 0)
   v8.Local_Value.Local_380_3 t143 t144
   let t146 : Ptr ← alloc size_of_v8_Local_Value
   let t147 : Ptr ← alloc size_of_v8_Local_Integer
@@ -600,7 +601,7 @@ def node.v8_utils.Initialize.from_787 (outside : Outside) (through : Through) (t
   let t152 : Ptr ← alloc size_of_v8_Local_Value
   let t153 : Ptr ← alloc size_of_v8_Local_String
   let t154 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_32 outside through t153 t154 (Ptr.to 18740 0)
+  node.FIXED_ONE_BYTE_STRING_32 outside through t153 t154 (Ptr.to 18969 0)
   v8.Local_Value.Local_380_3 t152 t153
   let t155 : Ptr ← alloc size_of_v8_Local_Value
   let t156 : Ptr ← alloc size_of_v8_Local_Integer
@@ -630,7 +631,7 @@ def node.v8_utils.Initialize.from_762 (outside : Outside) (through : Through) (t
   let t42 : Ptr ← alloc size_of_v8_Local_Value
   let t43 : Ptr ← alloc size_of_v8_Local_String
   let t44 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_13 outside through t43 t44 (Ptr.to 18727 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t43 t44 (Ptr.to 18956 0)
   v8.Local_Value.Local_380_3 t42 t43
   let t45 : Ptr ← alloc size_of_v8_Local_Value
   let t46 : Ptr ← alloc size_of_v8_Local_Array
@@ -643,8 +644,8 @@ def node.v8_utils.Initialize.from_762 (outside : Outside) (through : Through) (t
   let t48 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t48 target
   let t49 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 18728 0)
-  node.SetMethod_2 outside t47 t48 t49 (Ptr.code 1982)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 18957 0)
+  node.SetMethod_2 outside t47 t48 t49 (Ptr.code 2020)
   let t50 : Ptr ← alloc size_of_v8_Maybe_bool -- :787
   let t51 : Ptr ← v8.Local_Object.operatorMinusMore target
   let t52 : Ptr ← alloc size_of_v8_Local_Context
@@ -652,7 +653,7 @@ def node.v8_utils.Initialize.from_762 (outside : Outside) (through : Through) (t
   let t53 : Ptr ← alloc size_of_v8_Local_Value
   let t54 : Ptr ← alloc size_of_v8_Local_String
   let t55 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_19 outside through t54 t55 (Ptr.to 18729 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t54 t55 (Ptr.to 18958 0)
   v8.Local_Value.Local_380_3 t53 t54
   let t56 : Ptr ← alloc size_of_v8_Local_Value
   let t57 : Ptr ← alloc size_of_v8_Local_Integer
@@ -668,7 +669,7 @@ def node.v8_utils.Initialize.from_762 (outside : Outside) (through : Through) (t
   let t62 : Ptr ← alloc size_of_v8_Local_Value
   let t63 : Ptr ← alloc size_of_v8_Local_String
   let t64 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_26 outside through t63 t64 (Ptr.to 18730 0)
+  node.FIXED_ONE_BYTE_STRING_26 outside through t63 t64 (Ptr.to 18959 0)
   v8.Local_Value.Local_380_3 t62 t63
   let t65 : Ptr ← alloc size_of_v8_Local_Value
   let t66 : Ptr ← alloc size_of_v8_Local_Integer
@@ -684,7 +685,7 @@ def node.v8_utils.Initialize.from_762 (outside : Outside) (through : Through) (t
   let t71 : Ptr ← alloc size_of_v8_Local_Value
   let t72 : Ptr ← alloc size_of_v8_Local_String
   let t73 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_41 outside through t72 t73 (Ptr.to 18731 0)
+  node.FIXED_ONE_BYTE_STRING_41 outside through t72 t73 (Ptr.to 18960 0)
   v8.Local_Value.Local_380_3 t71 t72
   let t74 : Ptr ← alloc size_of_v8_Local_Value
   let t75 : Ptr ← alloc size_of_v8_Local_Integer
@@ -700,7 +701,7 @@ def node.v8_utils.Initialize.from_762 (outside : Outside) (through : Through) (t
   let t80 : Ptr ← alloc size_of_v8_Local_Value
   let t81 : Ptr ← alloc size_of_v8_Local_String
   let t82 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_19 outside through t81 t82 (Ptr.to 18732 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t81 t82 (Ptr.to 18961 0)
   v8.Local_Value.Local_380_3 t80 t81
   let t83 : Ptr ← alloc size_of_v8_Local_Value
   let t84 : Ptr ← alloc size_of_v8_Local_Integer
@@ -716,7 +717,7 @@ def node.v8_utils.Initialize.from_762 (outside : Outside) (through : Through) (t
   let t89 : Ptr ← alloc size_of_v8_Local_Value
   let t90 : Ptr ← alloc size_of_v8_Local_String
   let t91 : Ptr ← node.Environment.isolate env
-  node.FIXED_ONE_BYTE_STRING_17 outside through t90 t91 (Ptr.to 18733 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through t90 t91 (Ptr.to 18962 0)
   v8.Local_Value.Local_380_3 t89 t90
   let t92 : Ptr ← alloc size_of_v8_Local_Value
   let t93 : Ptr ← alloc size_of_v8_Local_Integer
@@ -746,7 +747,7 @@ def v8_utils.GCProfiler.Stop_ (outside : Outside) (through : Through) (args : Pt
   let t10 : Ptr ← v8_utils.GCProfiler.writer t9
   node.JSONWriter.json_arrayend t10
   let ts : Ptr ← alloc size_of_uv_timeval64_t -- :710
-  let t11 : Int32 ← outside.uv.uv_gettimeofday ts -- :711
+  let t11 : Int32 ← uv_gettimeofday outside ts -- :711
   if (t11 == (0 : Int32)) then
     let t12 : Ptr ← load Ptr profiler' -- :712
     let t13 : Ptr ← v8_utils.GCProfiler.writer t12
@@ -757,13 +758,13 @@ def v8_utils.GCProfiler.Stop_ (outside : Outside) (through : Through) (args : Pt
     let t18 : Int32 ← quotient t17 (1000 : Int32)
     let t19 : Int64 ← add t16 (cast Int64 t18)
     store t14 t19
-    node.JSONWriter.json_keyvalue_15 t13 (Ptr.to 18766 0) t14
+    node.JSONWriter.json_keyvalue_15 t13 (Ptr.to 18995 0) t14
   else
     let t20 : Ptr ← load Ptr profiler' -- :715
     let t21 : Ptr ← v8_utils.GCProfiler.writer t20
     let t22 : Ptr ← alloc 4
     store t22 (0 : Int32)
-    node.JSONWriter.json_keyvalue_18 t21 (Ptr.to 18766 0) t22
+    node.JSONWriter.json_keyvalue_18 t21 (Ptr.to 18995 0) t22
   let t23 : Ptr ← load Ptr profiler' -- :717
   let t24 : Ptr ← v8_utils.GCProfiler.writer t23
   node.JSONWriter.json_end t24
@@ -818,9 +819,9 @@ def v8_utils.GCProfiler.Start (outside : Outside) (args : Ptr) : M Unit := do
   let t12 : Ptr ← v8_utils.GCProfiler.writer t11
   let t13 : Ptr ← alloc 4
   store t13 (1 : Int32)
-  node.JSONWriter.json_keyvalue_18 t12 (Ptr.to 3304 0) t13
+  node.JSONWriter.json_keyvalue_18 t12 (Ptr.to 3604 0) t13
   let ts : Ptr ← alloc size_of_uv_timeval64_t -- :687
-  let t14 : Int32 ← outside.uv.uv_gettimeofday ts -- :688
+  let t14 : Int32 ← uv_gettimeofday outside ts -- :688
   if (t14 == (0 : Int32)) then
     let t15 : Ptr ← load Ptr profiler' -- :689
     let t16 : Ptr ← v8_utils.GCProfiler.writer t15
@@ -831,22 +832,22 @@ def v8_utils.GCProfiler.Start (outside : Outside) (args : Ptr) : M Unit := do
     let t21 : Int32 ← quotient t20 (1000 : Int32)
     let t22 : Int64 ← add t19 (cast Int64 t21)
     store t17 t22
-    node.JSONWriter.json_keyvalue_17 t16 (Ptr.to 18767 0) t17
+    node.JSONWriter.json_keyvalue_17 t16 (Ptr.to 18996 0) t17
   else
     let t23 : Ptr ← load Ptr profiler' -- :692
     let t24 : Ptr ← v8_utils.GCProfiler.writer t23
     let t25 : Ptr ← alloc 4
     store t25 (0 : Int32)
-    node.JSONWriter.json_keyvalue_16 t24 (Ptr.to 18767 0) t25
+    node.JSONWriter.json_keyvalue_16 t24 (Ptr.to 18996 0) t25
   let t26 : Ptr ← load Ptr profiler' -- :694
   let t27 : Ptr ← v8_utils.GCProfiler.writer t26
-  node.JSONWriter.json_arraystart t27 (Ptr.to 18768 0)
+  node.JSONWriter.json_arraystart t27 (Ptr.to 18997 0)
   let t28 : Ptr ← node.Environment.isolate env -- :695
   let t29 : Ptr ← load Ptr profiler'
-  outside.v8.v8_Isolate_AddGCPrologueCallback t28 (Ptr.code 1996) t29 v8.kGCTypeAll
+  outside.v8.v8_Isolate_AddGCPrologueCallback t28 (Ptr.code 2034) t29 v8.kGCTypeAll
   let t30 : Ptr ← node.Environment.isolate env -- :697
   let t31 : Ptr ← load Ptr profiler'
-  outside.v8.v8_Isolate_AddGCEpilogueCallback t30 (Ptr.code 1997) t31 v8.kGCTypeAll
+  outside.v8.v8_Isolate_AddGCEpilogueCallback t30 (Ptr.code 2035) t31 v8.kGCTypeAll
   let t32 : Ptr ← load Ptr profiler' -- :699
   let t33 : Int32 := GCProfiler.GCProfilerState.kStarted
   store (t32 +ₚ at_v8_utils_GCProfiler_state) t33
@@ -857,7 +858,7 @@ def v8_utils.GCProfiler.GCProfiler_642 (outside : Outside) (through : Through) (
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2892)
+  store this (Ptr.code 2930)
   store (this +ₚ at_v8_utils_GCProfiler_start_time) (cast UInt64 (0 : Int32))
   store (this +ₚ at_v8_utils_GCProfiler_current_gc_type) (cast UInt8 (0 : Int32))
   store (this +ₚ at_v8_utils_GCProfiler_state) GCProfiler.GCProfilerState.kInitialized
@@ -869,13 +870,13 @@ def v8_utils.GCProfiler.GCProfiler_642 (outside : Outside) (through : Through) (
 def v8_utils.GCProfiler.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :672
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 18771 0)
+    let t2 : Bool ← load Bool (Ptr.to 19000 0)
     if !t2 then
-      store ((Ptr.to 18769 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18770 0)
-      store ((Ptr.to 18769 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 18769 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18772 0)
-      store (Ptr.to 18771 0) true
-    node.Assert outside through (Ptr.to 18769 0)
+      store ((Ptr.to 18998 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18999 0)
+      store ((Ptr.to 18998 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 18998 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19001 0)
+      store (Ptr.to 19000 0) true
+    node.Assert outside through (Ptr.to 18998 0)
     stop (.check "line 672")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :673
   let mut env : Ptr := t3
@@ -886,15 +887,15 @@ def v8_utils.GCProfiler.New (outside : Outside) (through : Through) (args : Ptr)
 
 /-- `node::v8_utils::GCProfiler::~GCProfiler`, src/node_v8.cc:656 -/
 def v8_utils.GCProfiler.end_GCProfiler (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2892)
+  store this (Ptr.code 2930)
   let t1 : Int32 ← load Int32 (this +ₚ at_v8_utils_GCProfiler_state) -- :657
   if (t1 != GCProfiler.GCProfilerState.kInitialized) then
     let t2 : Ptr ← node.BaseObject.env this -- :658
     let t3 : Ptr ← node.Environment.isolate t2
-    outside.v8.v8_Isolate_RemoveGCPrologueCallback t3 (Ptr.code 1996) this
+    outside.v8.v8_Isolate_RemoveGCPrologueCallback t3 (Ptr.code 2034) this
     let t4 : Ptr ← node.BaseObject.env this -- :659
     let t5 : Ptr ← node.Environment.isolate t4
-    outside.v8.v8_Isolate_RemoveGCEpilogueCallback t5 (Ptr.code 1997) this
+    outside.v8.v8_Isolate_RemoveGCEpilogueCallback t5 (Ptr.code 2035) this
   std.basic_ostringstream_char_char_traits_allocator.end_basic_ostringstream (this +ₚ at_v8_utils_GCProfiler_out_stream)
   node.BaseObject.end_BaseObject outside through this
 
@@ -911,23 +912,23 @@ def node.v8_utils.SetHeapStatistics.loop_396 (outside : Outside) (writer' : Ptr)
     let t25 : Ptr ← alloc 8 -- :400
     let t26 : Ptr ← v8.HeapSpaceStatistics.space_name heap_space_statistics
     store t25 t26
-    node.JSONWriter.json_keyvalue_21 writer' (Ptr.to 18804 0) t25
+    node.JSONWriter.json_keyvalue_21 writer' (Ptr.to 19033 0) t25
     let t27 : Ptr ← alloc 8 -- :401
     let t28 : UInt64 ← v8.HeapSpaceStatistics.space_size heap_space_statistics
     store t27 t28
-    node.JSONWriter.json_keyvalue_13 writer' (Ptr.to 18805 0) t27
+    node.JSONWriter.json_keyvalue_13 writer' (Ptr.to 19034 0) t27
     let t29 : Ptr ← alloc 8 -- :402
     let t30 : UInt64 ← v8.HeapSpaceStatistics.space_used_size heap_space_statistics
     store t29 t30
-    node.JSONWriter.json_keyvalue_29 writer' (Ptr.to 18806 0) t29
+    node.JSONWriter.json_keyvalue_29 writer' (Ptr.to 19035 0) t29
     let t31 : Ptr ← alloc 8 -- :404
     let t32 : UInt64 ← v8.HeapSpaceStatistics.space_available_size heap_space_statistics
     store t31 t32
-    node.JSONWriter.json_keyvalue_26 writer' (Ptr.to 18807 0) t31
+    node.JSONWriter.json_keyvalue_26 writer' (Ptr.to 19036 0) t31
     let t33 : Ptr ← alloc 8 -- :406
     let t34 : UInt64 ← v8.HeapSpaceStatistics.physical_space_size heap_space_statistics
     store t33 t34
-    node.JSONWriter.json_keyvalue_27 writer' (Ptr.to 18808 0) t33
+    node.JSONWriter.json_keyvalue_27 writer' (Ptr.to 19037 0) t33
     node.JSONWriter.json_end writer' -- :408
     let t35 : Int32 := i
     let t36 : Int32 ← add t35 (1 : Int32)
@@ -942,55 +943,55 @@ def node.v8_utils.SetHeapStatistics (outside : Outside) (writer : Ptr) (isolate 
   let heap_statistics : Ptr ← alloc size_of_v8_HeapStatistics -- :372
   outside.v8.v8_HeapStatistics_HeapStatistics heap_statistics
   outside.v8.v8_Isolate_GetHeapStatistics isolate' heap_statistics -- :373
-  node.JSONWriter.json_objectstart writer' (Ptr.to 18791 0) -- :374
+  node.JSONWriter.json_objectstart writer' (Ptr.to 19020 0) -- :374
   let t1 : Ptr ← alloc 8 -- :375
   let t2 : UInt64 ← v8.HeapStatistics.total_heap_size heap_statistics
   store t1 t2
-  node.JSONWriter.json_keyvalue_29 writer' (Ptr.to 18792 0) t1
+  node.JSONWriter.json_keyvalue_29 writer' (Ptr.to 19021 0) t1
   let t3 : Ptr ← alloc 8 -- :376
   let t4 : UInt64 ← v8.HeapStatistics.total_heap_size_executable heap_statistics
   store t3 t4
-  node.JSONWriter.json_keyvalue_28 writer' (Ptr.to 18793 0) t3
+  node.JSONWriter.json_keyvalue_28 writer' (Ptr.to 19022 0) t3
   let t5 : Ptr ← alloc 8 -- :378
   let t6 : UInt64 ← v8.HeapStatistics.total_physical_size heap_statistics
   store t5 t6
-  node.JSONWriter.json_keyvalue_27 writer' (Ptr.to 18794 0) t5
+  node.JSONWriter.json_keyvalue_27 writer' (Ptr.to 19023 0) t5
   let t7 : Ptr ← alloc 8 -- :380
   let t8 : UInt64 ← v8.HeapStatistics.total_available_size heap_statistics
   store t7 t8
-  node.JSONWriter.json_keyvalue_26 writer' (Ptr.to 18795 0) t7
+  node.JSONWriter.json_keyvalue_26 writer' (Ptr.to 19024 0) t7
   let t9 : Ptr ← alloc 8 -- :382
   let t10 : UInt64 ← v8.HeapStatistics.total_global_handles_size heap_statistics
   store t9 t10
-  node.JSONWriter.json_keyvalue_25 writer' (Ptr.to 18796 0) t9
+  node.JSONWriter.json_keyvalue_25 writer' (Ptr.to 19025 0) t9
   let t11 : Ptr ← alloc 8 -- :384
   let t12 : UInt64 ← v8.HeapStatistics.used_global_handles_size heap_statistics
   store t11 t12
-  node.JSONWriter.json_keyvalue_24 writer' (Ptr.to 18797 0) t11
+  node.JSONWriter.json_keyvalue_24 writer' (Ptr.to 19026 0) t11
   let t13 : Ptr ← alloc 8 -- :386
   let t14 : UInt64 ← v8.HeapStatistics.used_heap_size heap_statistics
   store t13 t14
-  node.JSONWriter.json_keyvalue_23 writer' (Ptr.to 18798 0) t13
+  node.JSONWriter.json_keyvalue_23 writer' (Ptr.to 19027 0) t13
   let t15 : Ptr ← alloc 8 -- :387
   let t16 : UInt64 ← v8.HeapStatistics.heap_size_limit heap_statistics
   store t15 t16
-  node.JSONWriter.json_keyvalue_29 writer' (Ptr.to 18799 0) t15
+  node.JSONWriter.json_keyvalue_29 writer' (Ptr.to 19028 0) t15
   let t17 : Ptr ← alloc 8 -- :388
   let t18 : UInt64 ← v8.HeapStatistics.malloced_memory heap_statistics
   store t17 t18
-  node.JSONWriter.json_keyvalue_22 writer' (Ptr.to 18800 0) t17
+  node.JSONWriter.json_keyvalue_22 writer' (Ptr.to 19029 0) t17
   let t19 : Ptr ← alloc 8 -- :389
   let t20 : UInt64 ← v8.HeapStatistics.external_memory heap_statistics
   store t19 t20
-  node.JSONWriter.json_keyvalue_22 writer' (Ptr.to 18801 0) t19
+  node.JSONWriter.json_keyvalue_22 writer' (Ptr.to 19030 0) t19
   let t21 : Ptr ← alloc 8 -- :390
   let t22 : UInt64 ← v8.HeapStatistics.peak_malloced_memory heap_statistics
   store t21 t22
-  node.JSONWriter.json_keyvalue_26 writer' (Ptr.to 18802 0) t21
+  node.JSONWriter.json_keyvalue_26 writer' (Ptr.to 19031 0) t21
   node.JSONWriter.json_objectend writer' -- :392
   let t23 : UInt64 ← outside.v8.v8_Isolate_NumberOfHeapSpaces isolate' -- :394
   let mut space_count : Int32 := (cast Int32 t23)
-  node.JSONWriter.json_arraystart writer' (Ptr.to 18803 0) -- :395
+  node.JSONWriter.json_arraystart writer' (Ptr.to 19032 0) -- :395
   let mut i : Int32 := (0 : Int32) -- :396
   let loop_396 : Int32 ← node.v8_utils.SetHeapStatistics.loop_396 outside writer' isolate' space_count i -- :396
   i := loop_396
@@ -1011,13 +1012,13 @@ def node.v8_utils.AfterGCCallback (outside : Outside) (isolate : Ptr) (gc_type :
   let t3 : UInt8 := (cast UInt8 (0 : Int32)) -- :633
   store (profiler' +ₚ at_v8_utils_GCProfiler_current_gc_type) t3
   let t4 : Ptr ← alloc 8 -- :634
-  let t5 : UInt64 ← outside.uv.uv_hrtime
+  let t5 : UInt64 ← uv_hrtime outside
   let t6 : UInt64 ← load UInt64 (profiler' +ₚ at_v8_utils_GCProfiler_start_time)
   store t4 (Double.div (Double.ofWhole (t5 - t6)) (Double.ofFraction (1000 * 10 ^ 0) 1))
-  node.JSONWriter.json_keyvalue_19 writer (Ptr.to 18773 0) t4
+  node.JSONWriter.json_keyvalue_19 writer (Ptr.to 19002 0) t4
   let t7 : UInt64 := (cast UInt64 (0 : Int32)) -- :635
   store (profiler' +ₚ at_v8_utils_GCProfiler_start_time) t7
-  node.JSONWriter.json_objectstart writer (Ptr.to 18774 0) -- :636
+  node.JSONWriter.json_objectstart writer (Ptr.to 19003 0) -- :636
   node.v8_utils.SetHeapStatistics outside writer isolate' -- :637
   node.JSONWriter.json_objectend writer -- :638
   node.JSONWriter.json_end writer -- :639
@@ -1038,13 +1039,13 @@ def node.v8_utils.BeforeGCCallback (outside : Outside) (isolate : Ptr) (gc_type 
   let t3 : Ptr ← alloc 8 -- :616
   let t4 : Ptr ← node.v8_utils.GetGCTypeName gc_type'
   store t3 t4
-  node.JSONWriter.json_keyvalue_20 writer (Ptr.to 18775 0) t3
-  node.JSONWriter.json_objectstart writer (Ptr.to 18776 0) -- :617
+  node.JSONWriter.json_keyvalue_20 writer (Ptr.to 19004 0) t3
+  node.JSONWriter.json_objectstart writer (Ptr.to 19005 0) -- :617
   node.v8_utils.SetHeapStatistics outside writer isolate' -- :618
   node.JSONWriter.json_objectend writer -- :619
   let t5 : UInt8 := (cast UInt8 gc_type') -- :620
   store (profiler' +ₚ at_v8_utils_GCProfiler_current_gc_type) t5
-  let t6 : UInt64 ← outside.uv.uv_hrtime -- :621
+  let t6 : UInt64 ← uv_hrtime outside -- :621
   let t7 : UInt64 := t6
   store (profiler' +ₚ at_v8_utils_GCProfiler_start_time) t7
 
@@ -1076,14 +1077,14 @@ def node.v8_utils.ConvertHeapStatsToJSObject.from_559 (outside : Outside) (resul
   return (none, i)
 
 /-- `node::v8_utils::ConvertHeapStatsToJSObject`, src/node_v8.cc:413 :483 -/
-def node.v8_utils.ConvertHeapStatsToJSObject.loop_483 (outside : Outside) (result : Ptr) (isolate' : Ptr) (context : Ptr) (space_statistics_array : Ptr) (object_stats_template : Ptr) (page_statistics_array : Ptr) (page_stats : Ptr) (object_statistics_array : Ptr) (k₀ : UInt64) : M (Option Unit × UInt64) := do
-  let mut k : UInt64 := k₀
+def node.v8_utils.ConvertHeapStatsToJSObject.loop_483 (outside : Outside) (result : Ptr) (isolate' : Ptr) (context : Ptr) (space_statistics_array : Ptr) (object_stats_template : Ptr) (page_statistics_array : Ptr) (page_stats : Ptr) (object_statistics_array : Ptr) (k'₀ : UInt64) : M (Option Unit × UInt64) := do
+  let mut k' : UInt64 := k'₀
   let mut back : Option Unit := none
   for _ in Rounds.mk do -- :483
     let t34 : UInt64 ← std.vector.size_9 (page_stats +ₚ at_HeapStatistics_PageStatistics_object_statistics)
-    if !(decide (k < t34)) then
+    if !(decide (k' < t34)) then
       break
-    let t35 : Ptr ← std.vector.operatorAt_406_4 (page_stats +ₚ at_HeapStatistics_PageStatistics_object_statistics) k -- :484
+    let t35 : Ptr ← std.vector.operatorAt_406_4 (page_stats +ₚ at_HeapStatistics_PageStatistics_object_statistics) k' -- :484
     let object_stats : Ptr := t35
     let object_stats_values : Ptr ← alloc (2 * size_of_v8_MaybeLocal_Value) -- :486
     let t36 : Ptr ← alloc size_of_v8_Local_Integer
@@ -1114,10 +1115,10 @@ def node.v8_utils.ConvertHeapStatsToJSObject.loop_483 (outside : Outside) (resul
       back := some ()
       break
     v8.LocalVector_Value.emplace_back_8 object_statistics_array object_stats_object -- :497
-    let t45 : UInt64 := k
+    let t45 : UInt64 := k'
     let t46 : UInt64 := (t45 + (1 : UInt64))
-    k := t46
-  return (back, k)
+    k' := t46
+  return (back, k')
 
 /-- `node::v8_utils::ConvertHeapStatsToJSObject`, src/node_v8.cc:413 :477 -/
 def node.v8_utils.ConvertHeapStatsToJSObject.loop_477 (outside : Outside) (result : Ptr) (isolate' : Ptr) (context : Ptr) (space_statistics_array : Ptr) (object_stats_template : Ptr) (page_stats_tmpl : Ptr) (space_stats : Ptr) (page_statistics_array : Ptr) (j₀ : UInt64) : M (Option Unit × UInt64) := do
@@ -1133,9 +1134,9 @@ def node.v8_utils.ConvertHeapStatsToJSObject.loop_477 (outside : Outside) (resul
     v8.LocalVector_Value.LocalVector_626 object_statistics_array isolate'
     let t33 : UInt64 ← std.vector.size_9 (page_stats +ₚ at_HeapStatistics_PageStatistics_object_statistics) -- :482
     v8.LocalVector_Value.reserve object_statistics_array t33
-    let mut k : UInt64 := (cast UInt64 (0 : Int32)) -- :483
-    let loop_483 : (Option Unit × UInt64) ← node.v8_utils.ConvertHeapStatsToJSObject.loop_483 outside result isolate' context space_statistics_array object_stats_template page_statistics_array page_stats object_statistics_array k -- :483
-    k := loop_483.2
+    let mut k' : UInt64 := (cast UInt64 (0 : Int32)) -- :483
+    let loop_483 : (Option Unit × UInt64) ← node.v8_utils.ConvertHeapStatsToJSObject.loop_483 outside result isolate' context space_statistics_array object_stats_template page_statistics_array page_stats object_statistics_array k' -- :483
+    k' := loop_483.2
     if let some answer := loop_483.1 then
       back := some answer
       break
@@ -1220,8 +1221,8 @@ def node.v8_utils.UpdateHeapCodeStatisticsBuffer (outside : Outside) (through : 
 /-- `node::v8_utils::BindingData::MemoryInfo`, src/node_v8.cc:177 -/
 def v8_utils.BindingData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 18857 0) (this +ₚ at_v8_utils_BindingData_heap_statistics_buffer) Ptr.null -- :178
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 18858 0) (this +ₚ at_v8_utils_BindingData_heap_space_statistics_buffer) Ptr.null -- :179
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 18859 0) (this +ₚ at_v8_utils_BindingData_heap_code_statistics_buffer) Ptr.null -- :181
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 19086 0) (this +ₚ at_v8_utils_BindingData_heap_statistics_buffer) Ptr.null -- :178
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 19087 0) (this +ₚ at_v8_utils_BindingData_heap_space_statistics_buffer) Ptr.null -- :179
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 19088 0) (this +ₚ at_v8_utils_BindingData_heap_code_statistics_buffer) Ptr.null -- :181
 
 end NodeProgram.Gen

@@ -12,6 +12,6 @@ open Node.Cpp
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_25 (outside : Outside) (through : Through) (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_worker_Message) (make := fun p => discard (std.construct_at_203 outside through p)) (ends := Ptr.code 1217) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_worker_Message) (make := fun p => discard (std.construct_at_203 outside through p)) (ends := Ptr.code 1256) (enables := none) result
 
 end NodeProgram.Gen

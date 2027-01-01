@@ -22,7 +22,7 @@ def http2.Http2State.Http2State_93 (outside : Outside) (through : Through) (this
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 obj
   node.BaseObject.BaseObject_23 outside through this realm' t1
-  store this (Ptr.code 2798)
+  store this (Ptr.code 2836)
   let t2 : Ptr ← node.Realm.isolate realm'
   node.AliasedBufferBase_unsigned_char_Uint8Array.AliasedBufferBase_16 outside through (this +ₚ at_http2_Http2State_root_buffer) t2 (416 : UInt64) Ptr.null
   let t3 : Ptr ← node.Realm.isolate realm'
@@ -44,7 +44,7 @@ def http2.Http2State.Http2State_93 (outside : Outside) (through : Through) (this
 
 /-- `node::http2::Http2State::~Http2State`, src/node_http2_state.h:91 -/
 def http2.Http2State.end_Http2State (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2798)
+  store this (Ptr.code 2836)
   node.AliasedBufferBase_unsigned_int_Uint32Array.end_AliasedBufferBase outside (this +ₚ at_http2_Http2State_settings_buffer) -- :91
   node.AliasedBufferBase_unsigned_int_Uint32Array.end_AliasedBufferBase outside (this +ₚ at_http2_Http2State_options_buffer)
   node.AliasedBufferBase_double_Float64Array.end_AliasedBufferBase outside (this +ₚ at_http2_Http2State_session_stats_buffer)

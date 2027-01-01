@@ -10,11 +10,12 @@ import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcSignalWrap
+import NodeProgram.Gen.DepsUvSrcUnixSignal3
+import NodeProgram.Gen.SrcEnvInlHeader5
 import NodeProgram.Gen.SrcHandleWrap2
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 import NodeProgram.Gen.SrcHandleWrapHeader
 import NodeProgram.Gen.SrcHandleWrap3
-import NodeProgram.Gen.SrcEnvInlHeader7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -27,7 +28,7 @@ open Node.Cpp
 
 /-- `node::(anonymous namespace)::SignalWrap::~SignalWrap`, src/signal_wrap.cc:49 -/
 def unnamed.SignalWrap.end_SignalWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2960)
+  store this (Ptr.code 2998)
   node.HandleWrap.end_HandleWrap outside through this -- :49
 
 /-- `node::(anonymous namespace)::SignalWrap::Start::::operator()`, src/signal_wrap.cc:123 -/
@@ -77,32 +78,32 @@ def unnamed.SignalWrap.SignalWrap_88 (outside : Outside) (through : Through) (th
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.HandleWrap.HandleWrap_121 outside through this env' t1 (this +ₚ at_unnamed_SignalWrap_handle) node.AsyncWrap.PROVIDER_SIGNALWRAP
-  store this (Ptr.code 2960)
+  store this (Ptr.code 2998)
   store (this +ₚ at_unnamed_SignalWrap_active) false
   let t2 : Ptr ← node.Environment.event_loop env' -- :93
-  let t3 : Int32 ← outside.uv.uv_signal_init t2 (this +ₚ at_unnamed_SignalWrap_handle)
+  let t3 : Int32 ← uv_signal_init outside through t2 (this +ₚ at_unnamed_SignalWrap_handle)
   let mut r : Int32 := t3
   if (!(r == (0 : Int32))) then -- :94
-    let t4 : Bool ← load Bool (Ptr.to 21068 0)
+    let t4 : Bool ← load Bool (Ptr.to 21296 0)
     if !t4 then
-      store ((Ptr.to 21066 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21067 0)
-      store ((Ptr.to 21066 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19691 0)
-      store ((Ptr.to 21066 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21069 0)
-      store (Ptr.to 21068 0) true
-    node.Assert outside through (Ptr.to 21066 0)
+      store ((Ptr.to 21294 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21295 0)
+      store ((Ptr.to 21294 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19920 0)
+      store ((Ptr.to 21294 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21297 0)
+      store (Ptr.to 21296 0) true
+    node.Assert outside through (Ptr.to 21294 0)
     stop (.check "line 94")
 
 /-- `node::(anonymous namespace)::SignalWrap::New`, src/signal_wrap.cc:79 -/
 def unnamed.SignalWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :83
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21072 0)
+    let t2 : Bool ← load Bool (Ptr.to 21300 0)
     if !t2 then
-      store ((Ptr.to 21070 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21071 0)
-      store ((Ptr.to 21070 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 21070 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21073 0)
-      store (Ptr.to 21072 0) true
-    node.Assert outside through (Ptr.to 21070 0)
+      store ((Ptr.to 21298 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21299 0)
+      store ((Ptr.to 21298 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 21298 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21301 0)
+      store (Ptr.to 21300 0) true
+    node.Assert outside through (Ptr.to 21298 0)
     stop (.check "line 83")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :84
   let mut env : Ptr := t3
@@ -124,7 +125,7 @@ def unnamed.SignalWrap.Initialize (outside : Outside) (through : Through) (targe
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside constructor isolate (Ptr.code 2297) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside constructor isolate (Ptr.code 2335) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :58
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore constructor
   outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
@@ -137,19 +138,19 @@ def unnamed.SignalWrap.Initialize (outside : Outside) (through : Through) (targe
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :62
   v8.Local_FunctionTemplate.Local_360 t10 constructor
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 5937 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2298)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 6235 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 2336)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :63
   v8.Local_FunctionTemplate.Local_360 t12 constructor
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9566 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2299)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9859 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 2337)
   let t14 : Ptr ← alloc size_of_v8_Local_Context -- :65
   v8.Local_Context.Local_360 t14 context
   let t15 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t15 target
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t16 constructor
-  node.SetConstructorFunction_4 outside t14 t15 (Ptr.to 21075 0) t16 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t14 t15 (Ptr.to 21303 0) t16 node.SetConstructorFunctionFlag.SET_CLASS_NAME
 
 end NodeProgram.Gen

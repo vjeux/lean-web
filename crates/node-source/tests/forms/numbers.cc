@@ -1,6 +1,6 @@
 #include <cstdint>
 #include <cstddef>
-
+enum { PLAIN_ONE = 1, PLAIN_TWO };
 namespace sample {
 
 typedef unsigned char u8;
@@ -69,6 +69,10 @@ int switched(int x) { int s = 0; switch (x) { case 1: s += 1; case 2: s += 2; br
 int switch_in_loop() { int s = 0; for (int i = 0; i < 4; i++) { switch (i) { case 1: continue; case 3: s += 100; break; } s += i; } return s; }
 int gone(int x) { int s = 0; if (x) goto end; s = 1; end: s += 10; return s; }
 int go_back() { int i = 0; again: i++; if (i < 5) goto again; return i; }
+int beside_a_constant(int k) { int s = PLAIN_TWO; for (unsigned k = 1; k < 3; k++) { if (k == 2) return s + PLAIN_ONE * 10; s += k; } return k; }
+int go_in(int i, int n) { int s = 0; goto in; for (; i < n; i++) { in: s = s * 10 + i; if (i == 4) continue; s += 1; } return s; }
+int go_in_while(int n) { int s = 0; goto in; while (n > 0) { in: s = s * 10 + n; if (n == 7) break; n--; } return s * 100 + n; }
+int go_in_behind(int i, int n) { int s = 0, k = 7; goto in; for (; i < n; i++) { k = i * 2; if (k == 6) continue; if (k > 9) break; in: s = s * 10 + k; } return s * 100 + i; }
 int nested() { int s = 0; for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) { if (j == 1) break; s += i * 3 + j; } return s; }
 int early(int x) { for (;;) { if (x > 3) return x; x++; } }
 int default_first(int x) { switch (x) { default: return 1; case 4: return 2; } }

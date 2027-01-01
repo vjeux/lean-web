@@ -1,6 +1,6 @@
 //! The statements of a function: its variables, what ends when a scope is left, and the loops.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use anyhow::{Context, Result, bail};
 
@@ -128,6 +128,8 @@ pub struct Body<'l, 't> {
     hoisted: HashMap<Id, String>,
     /// Each `break` at the end of a case, where nothing has to be done for it.
     dropped: BTreeSet<Id>,
+    /// The loops that a `goto` right before them enters, and the statement of the body with the label.
+    entered: BTreeMap<Id, Id>,
     /// How many conditions of an expression are open: what is made there isn't always made. And in which list of steps the first one of them stands.
     pub maybe: usize,
     pub maybe_from: usize,
@@ -167,6 +169,7 @@ impl<'l, 't> Body<'l, 't> {
             given_names: vec![],
             hoisted: HashMap::new(),
             dropped: BTreeSet::new(),
+            entered: BTreeMap::new(),
             index: vec![],
             opaque: vec![],
             replaced: HashMap::new(),
@@ -227,7 +230,8 @@ impl<'l, 't> Body<'l, 't> {
     fn name(&mut self, like: &str) -> String {
         let like = if like.is_empty() { "unnamed".to_string() } else { word(like) };
         let is_known = |n: &str| {
-            ["back", "answer"].contains(&n)
+            // `k.UV_EOF`: the constants that are in no namespace stand in this one.
+            ["back", "answer", "k"].contains(&n)
                 || [
                     "outside", "through", "result", "t", "σ", "alloc", "forward", "distance", "retype",
                     "settle", "countOf", "drop", "exact", "least", "most",
@@ -594,9 +598,15 @@ impl<'l, 't> Body<'l, 't> {
             }
             "CompoundStmt" => {
                 self.scopes.push(Scope { of: Some(id), ..Scope::block() });
-                for s in n.inner.clone() {
+                for (i, s) in n.inner.clone().into_iter().enumerate() {
                     if leaves(self.steps.last().unwrap()) {
                         break;
+                    }
+                    if let Some(next) = n.inner.get(i + 1).copied()
+                        && let Some(at) = self.enters(s, next)
+                    {
+                        self.entered.insert(next, at);
+                        continue;
                     }
                     self.statement(s);
                 }
@@ -655,6 +665,9 @@ impl<'l, 't> Body<'l, 't> {
             // Whoever jumps there from elsewhere does what follows by itself: `jump_into`.
             "LabelStmt" => self.stated(*n.inner.last().context("a label of nothing")?)?,
             "CaseStmt" | "DefaultStmt" => bail!("a case that is not in the body of its switch"),
+            // An instruction that lets the processor wait a little, and changes nothing.
+            "GCCAsmStmt"
+                if crate::config::PAUSES.iter().any(|(of, ..)| *of == &*self.node(self.root).name) => {}
             k if k.ends_with("Stmt") => bail!("{k}"),
             _ => self.whole(|b| b.effect(id))?,
         }
@@ -1168,10 +1181,38 @@ impl<'l, 't> Body<'l, 't> {
         Ok(())
     }
 
+    /// Where a `goto` leads into the loop behind it, the statement with the label: `goto loop; for (; i < n; i++) { a(); loop: b(); }` does `b()` first, without the question and without `a()`, and goes on with `i++`. Nothing
+    /// else may lead there, and neither the loop nor what stands before the label may declare something.
+    fn enters(&self, s: Id, next: Id) -> Option<Id> {
+        let (goto, n) = (self.node(s), self.node(next));
+        let label = goto.refer("targetLabelDeclId").filter(|_| goto.kind == "GotoStmt")?;
+        let is_there = |i: &Id| !self.node(*i).kind.is_empty();
+        let body = match (n.kind.as_str(), &n.inner[..]) {
+            ("ForStmt", [first, variable, _, _, body]) if !is_there(first) && !is_there(variable) => *body,
+            ("WhileStmt", [_, body]) => *body,
+            _ => return None,
+        };
+        let all = &self.node(body).inner;
+        let at = all.iter().position(|s| {
+            self.node(*s).kind == "LabelStmt" && self.node(*s).refer("declId") == Some(label)
+        })?;
+        let declares = all[..at].iter().any(|s| self.node(*s).kind == "DeclStmt");
+        (self.node(body).kind == "CompoundStmt" && !declares && self.count_gotos(self.root, label) == 1)
+            .then(|| all[at])
+    }
+
+    /// How often a part of a function jumps to a label.
+    fn count_gotos(&self, id: Id, label: u64) -> usize {
+        let n = self.node(id);
+        let own = n.kind == "GotoStmt" && n.refer("targetLabelDeclId") == Some(label);
+        usize::from(own) + n.inner.iter().map(|c| self.count_gotos(*c, label)).sum::<usize>()
+    }
+
     fn loop_(&mut self, id: Id) -> Result<()> {
         let n = self.node(id);
         let parts = n.inner.clone();
         let line = n.line;
+        let entered = self.entered.get(&id).copied();
         if n.kind == "DoStmt" && self.is_zero(parts[1]) && !self.has_jump(parts[0]) {
             // `do { … } while (0)` is how a macro becomes one statement: it's done once.
             let steps = self.block(Around::Block, |b| {
@@ -1209,9 +1250,40 @@ impl<'l, 't> Body<'l, 't> {
                 }
             };
             let is_each = n.kind == "CXXForRangeStmt";
+            let enters = entered.map(|_| b.name("enters"));
+            if let Some(enters) = &enters {
+                b.emit(Step::Mut(enters.clone(), "Bool".to_string(), "true".to_string()));
+            }
             b.repeated(Around::Loop(next), line, |b| {
                 if !is_each && let Some(v) = variable {
                     b.stated(v)?;
+                }
+                if let (Some(enters), Some(at)) = (&enters, entered) {
+                    // The question and what stands before the label are for the later rounds.
+                    let first: Vec<Id> =
+                        b.node(body).inner.iter().copied().take_while(|s| *s != at).collect();
+                    let steps = b.apart(|b| {
+                        cond.map_or(Ok(()), |c| b.goes_on(c))?;
+                        first.into_iter().for_each(|s| b.statement(s));
+                        Ok(())
+                    })?;
+                    b.emit(Step::If(format!("!{enters}"), steps, vec![]));
+                    b.emit(Step::Set(enters.clone(), "false".to_string()));
+                    let inner = b.block(Around::Block, |b| {
+                        for s in b.node(body).inner.iter().copied().skip_while(|s| *s != at) {
+                            if leaves(b.steps.last().unwrap()) {
+                                break;
+                            }
+                            b.statement(s);
+                        }
+                        Ok(())
+                    })?;
+                    b.steps.last_mut().unwrap().extend(inner);
+                    if !leaves(b.steps.last().unwrap()) {
+                        b.goes_round(b.scopes.len() - 1, next)?;
+                        b.scopes.last_mut().unwrap().ends.clear();
+                    }
+                    return Ok(());
                 }
                 if let Some(c) = cond {
                     b.goes_on(c)?;

@@ -33,7 +33,7 @@ def node.crypto.kChaCha20Poly1305IvSize : M UInt64 := do
 /-- `node::crypto::ChaCha20Poly1305CipherConfig::ChaCha20Poly1305CipherConfig`, src/crypto/crypto_chacha20_poly1305.cc:82 -/
 def crypto.ChaCha20Poly1305CipherConfig.ChaCha20Poly1305CipherConfig_82 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2498)
+  store this (Ptr.code 2536)
   ncrypto.Cipher.Cipher_5618 outside through (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_cipher) (other +ₚ at_crypto_ChaCha20Poly1305CipherConfig_cipher)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_iv) (other +ₚ at_crypto_ChaCha20Poly1305CipherConfig_iv)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_ChaCha20Poly1305CipherConfig_additional_data) (other +ₚ at_crypto_ChaCha20Poly1305CipherConfig_additional_data)

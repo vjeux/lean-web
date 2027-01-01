@@ -44,7 +44,7 @@ def node.BaseObjectList.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::BaseObjectList::MemoryInfoName`, src/base_object.h:245 -/
 def node.BaseObjectList.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 1504 0) -- :245
+  return (Ptr.to 1808 0) -- :245
 
 /-- `node::BaseObjectPtrImpl::::(unnamed union at ../src/base_object.h:299:3)`, src/base_object.h:299 -/
 def node.BaseObjectPtrImpl.unnamed_299_6 (this : Ptr) (unnamed' : Ptr) : M Unit := do

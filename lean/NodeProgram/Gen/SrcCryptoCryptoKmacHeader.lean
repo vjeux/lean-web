@@ -12,7 +12,7 @@ open Node.Cpp
 
 /-- `node::crypto::KmacTraits::JobName`, src/crypto/crypto_kmac.h:39 -/
 def crypto.KmacTraits.JobName : M Ptr := do
-  return (Ptr.to 5229 0)
+  return (Ptr.to 5527 0)
 
 /-- `node::crypto::KmacConfig::SelfSize`, src/crypto/crypto_kmac.h:34 -/
 def crypto.KmacConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -20,7 +20,7 @@ def crypto.KmacConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::KmacConfig::MemoryInfoName`, src/crypto/crypto_kmac.h:33 -/
 def crypto.KmacConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5219 0) -- :33
+  return (Ptr.to 5517 0) -- :33
 
 /-- `node::crypto::KmacTraits::Provider`, src/crypto/crypto_kmac.h:40 -/
 def crypto.KmacTraits.Provider : M UInt32 := do

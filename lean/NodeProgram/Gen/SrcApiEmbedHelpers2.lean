@@ -2,6 +2,7 @@
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
@@ -9,8 +10,9 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.SrcNodePerf
+import NodeProgram.Gen.DepsUvSrcUnixCore4
 import NodeProgram.Gen.SrcApiHooks2
-import NodeProgram.Gen.SrcEnvInlHeader7
+import NodeProgram.Gen.SrcEnvInlHeader8
 import NodeProgram.Gen.SrcEnv7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -30,13 +32,13 @@ def node.SpinEventLoopInternal.loop_40 (outside : Outside) (through : Through) (
     if t12 then
       break
     let t13 : Ptr ← node.Environment.event_loop env' -- :42
-    let t14 : Int32 ← outside.uv.uv_run t13 k.UV_RUN_DEFAULT
+    let t14 : Int32 ← uv_run outside through t13 k.UV_RUN_DEFAULT_2
     let t15 : Bool ← node.Environment.is_stopping env' -- :43
     if t15 then
       break
     through.virtual_ZN4node20MultiIsolatePlatform10DrainTasksEPN2v87IsolateE platform' isolate -- :45
     let t16 : Ptr ← node.Environment.event_loop env' -- :47
-    let t17 : Int32 ← outside.uv.uv_loop_alive t16
+    let t17 : Int32 ← uv_loop_alive t16
     let t18 : Bool := (isTrue t17)
     more := t18
     let mut t20 : Bool := more -- :48
@@ -68,7 +70,7 @@ def node.SpinEventLoopInternal.loop_40 (outside : Outside) (through : Through) (
       break
     outside.v8.v8_HandleScope_end_HandleScope handle_scope'
     let t29 : Ptr ← node.Environment.event_loop env' -- :62
-    let t30 : Int32 ← outside.uv.uv_loop_alive t29
+    let t30 : Int32 ← uv_loop_alive t29
     let t31 : Bool := (isTrue t30)
     more := t31
     let mut t33 : Bool := ((cast Int32 more) == (cast Int32 true))
@@ -83,7 +85,7 @@ def node.SpinEventLoopInternal.loop_40 (outside : Outside) (through : Through) (
 /-- `node::SpinEventLoopInternal`, src/api/embed_helpers.cc:23 :64 -/
 def node.SpinEventLoopInternal.from_64 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (handle_scope : Ptr) (context_scope : Ptr) (seal_ : Ptr) : M Unit := do
   let t35 : Ptr ← node.Environment.performance_state env' -- :64
-  let t36 : UInt64 ← outside.uv.uv_hrtime
+  let t36 : UInt64 ← uv_hrtime outside
   performance.PerformanceState.Mark outside through t35 node.performance.NODE_PERFORMANCE_MILESTONE_LOOP_EXIT t36
   let t37 : Bool ← node.Environment.is_stopping env' -- :67
   if t37 then
@@ -110,24 +112,24 @@ def node.SpinEventLoopInternal.from_64 (outside : Outside) (through : Through) (
 def node.SpinEventLoopInternal (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
   if (!(env' != Ptr.null)) then -- :24
-    let t1 : Bool ← load Bool (Ptr.to 436 0)
+    let t1 : Bool ← load Bool (Ptr.to 740 0)
     if !t1 then
-      store ((Ptr.to 434 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 435 0)
-      store ((Ptr.to 434 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 434 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 437 0)
-      store (Ptr.to 436 0) true
-    node.Assert outside through (Ptr.to 434 0)
+      store ((Ptr.to 738 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 739 0)
+      store ((Ptr.to 738 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 738 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 741 0)
+      store (Ptr.to 740 0) true
+    node.Assert outside through (Ptr.to 738 0)
     stop (.check "line 24")
   let t2 : Ptr ← node.GetMultiIsolatePlatform_2 env' -- :25
   let mut platform' : Ptr := t2
   if (!(platform' != Ptr.null)) then -- :26
-    let t3 : Bool ← load Bool (Ptr.to 441 0)
+    let t3 : Bool ← load Bool (Ptr.to 745 0)
     if !t3 then
-      store ((Ptr.to 438 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 439 0)
-      store ((Ptr.to 438 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 440 0)
-      store ((Ptr.to 438 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 437 0)
-      store (Ptr.to 441 0) true
-    node.Assert outside through (Ptr.to 438 0)
+      store ((Ptr.to 742 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 743 0)
+      store ((Ptr.to 742 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 744 0)
+      store ((Ptr.to 742 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 741 0)
+      store (Ptr.to 745 0) true
+    node.Assert outside through (Ptr.to 742 0)
     stop (.check "line 26")
   let t4 : Ptr ← node.Environment.isolate env' -- :28
   let mut isolate : Ptr := t4
@@ -154,7 +156,7 @@ def node.SpinEventLoopInternal (outside : Outside) (through : Through) (result :
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t7
   let mut more : Bool := (default : Bool) -- :37
   let t10 : Ptr ← node.Environment.performance_state env' -- :38
-  let t11 : UInt64 ← outside.uv.uv_hrtime
+  let t11 : UInt64 ← uv_hrtime outside
   performance.PerformanceState.Mark outside through t10 node.performance.NODE_PERFORMANCE_MILESTONE_LOOP_START t11
   let loop_40 : Bool ← node.SpinEventLoopInternal.loop_40 outside through env' platform' isolate more -- :40
   more := loop_40

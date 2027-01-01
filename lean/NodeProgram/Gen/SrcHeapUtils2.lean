@@ -3,6 +3,7 @@ import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
@@ -21,22 +22,28 @@ import NodeProgram.Gen.LibraryHashTable
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObject3
+import NodeProgram.Gen.DepsUvSrcUnixFs
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.LibraryUnorderedSet
 import NodeProgram.Gen.SrcStreamBaseInlHeader
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcHeapUtils
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
+import NodeProgram.Gen.DepsUvSrcUnixFs2
 import NodeProgram.Gen.SrcEnv4
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.LibraryUnorderedMap2
 import NodeProgram.Gen.SrcEnvInlHeader4
+import NodeProgram.Gen.DepsUvSrcUnixFs3
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader7
 import NodeProgram.Gen.SrcStreamBaseHeader
+import NodeProgram.Gen.SrcStreamBase2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcStreamBaseInlHeader2
+import NodeProgram.Gen.SrcEnvInlHeader6
+import NodeProgram.Gen.SrcAsyncWrapInlHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -53,13 +60,13 @@ def node.heap.WriteSnapshot (outside : Outside) (through : Through) (result : Pt
   let mut filename' : Ptr := filename
   let req : Ptr ← alloc size_of_uv_fs_s -- :366
   let mut err : Int32 := (default : Int32) -- :367
-  let t1 : Int32 ← outside.uv.uv_fs_open Ptr.null req filename' (((1 : Int32) ||| (64 : Int32)) ||| (512 : Int32)) ((128 : Int32) ||| (256 : Int32)) Ptr.null -- :369
+  let t1 : Int32 ← uv_fs_open outside through Ptr.null req filename' (((1 : Int32) ||| (64 : Int32)) ||| (512 : Int32)) ((128 : Int32) ||| (256 : Int32)) Ptr.null -- :369
   let mut fd : Int32 := t1
-  outside.uv.uv_fs_req_cleanup req -- :375
+  uv_fs_req_cleanup outside through req -- :375
   let t2 : Int32 := fd -- :376
   err := t2
   if (decide (t2 < (0 : Int32))) then
-    node.Environment.ThrowUVException outside through env' err (Ptr.to 9224 0) Ptr.null filename' Ptr.null -- :377
+    node.Environment.ThrowUVException outside through env' err (Ptr.to 9518 0) Ptr.null filename' Ptr.null -- :377
     v8.Nothing_3 result -- :378
     return ()
   let stream : Ptr ← alloc size_of_node_heap_unnamed_FileOutputStream -- :381
@@ -71,16 +78,16 @@ def node.heap.WriteSnapshot (outside : Outside) (through : Through) (result : Pt
   let t5 : Int32 := t4
   err := t5
   if (decide (t5 < (0 : Int32))) then
-    node.Environment.ThrowUVException outside through env' err (Ptr.to 9225 0) Ptr.null filename' Ptr.null -- :384
+    node.Environment.ThrowUVException outside through env' err (Ptr.to 9519 0) Ptr.null filename' Ptr.null -- :384
     v8.Nothing_3 result -- :385
     unnamed.FileOutputStream.end_FileOutputStream stream
     return ()
-  let t6 : Int32 ← outside.uv.uv_fs_close Ptr.null req fd Ptr.null -- :388
+  let t6 : Int32 ← uv_fs_close outside through Ptr.null req fd Ptr.null -- :388
   let t7 : Int32 := t6
   err := t7
-  outside.uv.uv_fs_req_cleanup req -- :389
+  uv_fs_req_cleanup outside through req -- :389
   if (decide (err < (0 : Int32))) then -- :390
-    node.Environment.ThrowUVException outside through env' err (Ptr.to 3574 0) Ptr.null filename' Ptr.null -- :391
+    node.Environment.ThrowUVException outside through env' err (Ptr.to 3874 0) Ptr.null filename' Ptr.null -- :391
     v8.Nothing_3 result -- :392
     unnamed.FileOutputStream.end_FileOutputStream stream
     return ()
@@ -90,7 +97,7 @@ def node.heap.WriteSnapshot (outside : Outside) (through : Through) (result : Pt
 
 /-- `_register_heap_utils`, src/heap_utils.cc:504 -/
 def register_heap_utils : M Unit := do
-  node.node_module_register (Ptr.to 9200 0) -- :504
+  node.node_module_register (Ptr.to 9494 0) -- :504
 
 /-- `node::heap::TriggerHeapSnapshot`, src/heap_utils.cc:456 :476 -/
 def node.heap.TriggerHeapSnapshot.from_476 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (filename_v : Ptr) (options : Ptr) : M Unit := do
@@ -100,13 +107,13 @@ def node.heap.TriggerHeapSnapshot.from_476 (outside : Outside) (through : Throug
   node.BufferValue.BufferValue_164 outside through path' isolate t25
   let t26 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :477
   if (!(t26 != Ptr.null)) then
-    let t27 : Bool ← load Bool (Ptr.to 9210 0)
+    let t27 : Bool ← load Bool (Ptr.to 9504 0)
     if !t27 then
-      store ((Ptr.to 9208 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9209 0)
-      store ((Ptr.to 9208 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9165 0)
-      store ((Ptr.to 9208 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9207 0)
-      store (Ptr.to 9210 0) true
-    node.Assert outside through (Ptr.to 9208 0)
+      store ((Ptr.to 9502 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9503 0)
+      store ((Ptr.to 9502 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9459 0)
+      store ((Ptr.to 9502 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9501 0)
+      store (Ptr.to 9504 0) true
+    node.Assert outside through (Ptr.to 9502 0)
     stop (.check "line 477")
   node.ToNamespacedPath env path' -- :478
   let mut env__' : Ptr := env -- :479
@@ -152,31 +159,108 @@ def unnamed.HeapSnapshotStream.HeapSnapshotStream_277 (outside : Outside) (throu
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_HEAPSNAPSHOT t2
   node.StreamBase.StreamBase_97 outside through (this +ₚ 72) env'
   v8.OutputStream.OutputStream_201 (this +ₚ 136)
-  store this (Ptr.code 2687)
-  store (this +ₚ 72) (Ptr.code 2688)
-  store (this +ₚ 136) (Ptr.code 2689)
+  store this (Ptr.code 2725)
+  store (this +ₚ 72) (Ptr.code 2726)
+  store (this +ₚ 136) (Ptr.code 2727)
   std.unique_ptr.unique_ptr_221_16 through (this +ₚ at_unnamed_HeapSnapshotStream_snapshot) snapshot
   node.BaseObject.MakeWeak outside through this -- :284
   let t3 : Ptr ← alloc size_of_v8_Local_Object -- :285
   through.virtual_ZN4node10StreamBase9GetObjectEv t3 (this +ₚ 72)
   node.StreamBase.AttachToObject outside (this +ₚ 72) t3
 
+/-- `node::heap::CreateHeapSnapshotStream`, src/heap_utils.cc:402 :408 -/
+def node.heap.CreateHeapSnapshotStream_2.part_408 (outside : Outside) (through : Through) (at_env : Ptr) : M Unit := do
+  let os : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :408
+  let t6 : Ptr ← load Ptr at_env
+  let t7 : Ptr ← node.Environment.isolate t6
+  let t8 : Ptr ← alloc size_of_v8_Local_Value
+  zero size_of_v8_Local_Value t8
+  v8.Local_Value.Local_371 t8
+  let t9 : Ptr ← alloc size_of_v8_Local_Signature
+  zero size_of_v8_Local_Signature t9
+  v8.Local_Signature.Local_371 t9
+  outside.v8.v8_FunctionTemplate_New os t7 Ptr.null t8 t9 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  let t10 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore os -- :409
+  let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t12 : Ptr ← load Ptr at_env
+  node.AsyncWrap.GetConstructorTemplate_105 outside through t11 t12
+  outside.v8.v8_FunctionTemplate_Inherit t10 t11
+  let ost : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :410
+  let t13 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore os
+  outside.v8.v8_FunctionTemplate_InstanceTemplate ost t13
+  let t14 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore ost -- :411
+  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t14 (cast Int32 unnamed.HeapSnapshotStream.kInternalFieldCount)
+  let t15 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore os -- :412
+  let t16 : Ptr ← alloc size_of_v8_Local_String
+  let t17 : Ptr ← load Ptr at_env
+  let t18 : Ptr ← node.Environment.isolate t17
+  node.FIXED_ONE_BYTE_STRING_17 outside through t16 t18 (Ptr.to 9517 0)
+  outside.v8.v8_FunctionTemplate_SetClassName t15 t16
+  let t19 : Ptr ← load Ptr at_env -- :414
+  let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  v8.Local_FunctionTemplate.Local_360 t20 os
+  node.StreamBase.AddMethods_597 outside through t19 t20
+  let t21 : Ptr ← load Ptr at_env -- :415
+  let t22 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  v8.Local_ObjectTemplate.Local_360 t22 ost
+  node.Environment.set_streambaseoutputstream_constructor_template outside through t21 t22
+  return ()
+
 /-- `node::heap::(anonymous namespace)::HeapSnapshotStream::MemoryInfo`, src/heap_utils.cc:339 -/
 def unnamed.HeapSnapshotStream.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : Bool ← std.operatorIsIs_3 (this +ₚ at_unnamed_HeapSnapshotStream_snapshot) Ptr.null -- :340
   if (!t1) then
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 6723 0) (1 : UInt64) (Ptr.to 9226 0) -- :341
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 7021 0) (1 : UInt64) (Ptr.to 9520 0) -- :341
 
 /-- `node::heap::(anonymous namespace)::HeapSnapshotStream::~HeapSnapshotStream`, src/heap_utils.cc:288 -/
 def unnamed.HeapSnapshotStream.end_HeapSnapshotStream (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2687)
-  store (this +ₚ 72) (Ptr.code 2688)
-  store (this +ₚ 136) (Ptr.code 2689)
+  store this (Ptr.code 2725)
+  store (this +ₚ 72) (Ptr.code 2726)
+  store (this +ₚ 136) (Ptr.code 2727)
   std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through (this +ₚ at_unnamed_HeapSnapshotStream_snapshot) -- :288
   v8.OutputStream.end_OutputStream (this +ₚ 136)
   node.StreamBase.end_StreamBase outside through (this +ₚ 72)
   node.AsyncWrap.end_AsyncWrap outside through this
+
+/-- `node::heap::(anonymous namespace)::FileOutputStream::WriteAsciiChunk`, src/heap_utils.cc:236 :239 -/
+def unnamed.FileOutputStream.WriteAsciiChunk.loop_239 (outside : Outside) (through : Through) (this : Ptr) (data'2 : Ptr) (size'2 : Int32) (offset₀ : Int32) : M (Option UInt32 × Int32) := do
+  let mut offset : Int32 := offset₀
+  let mut back : Option UInt32 := none
+  for _ in Rounds.mk do -- :239
+    if !(decide (offset < size'2)) then
+      break
+    let buf : Ptr ← alloc size_of_uv_buf_t -- :240
+    let t1 : Ptr ← forward data'2 (toInt offset) 1
+    let t2 : Int32 ← sub size'2 offset
+    uv_buf_init buf t1 (cast UInt32 t2)
+    let t3 : Ptr ← load Ptr (this +ₚ at_unnamed_FileOutputStream_req) -- :241
+    let t4 : Int32 ← load Int32 (this +ₚ at_unnamed_FileOutputStream_fd)
+    let t5 : Int32 ← negate (1 : Int32)
+    let t6 : Int32 ← uv_fs_write outside through Ptr.null t3 t4 buf (cast UInt32 (1 : Int32)) (cast Int64 t5) Ptr.null
+    let mut num_bytes_written : Int32 := t6
+    let t7 : Ptr ← load Ptr (this +ₚ at_unnamed_FileOutputStream_req) -- :248
+    uv_fs_req_cleanup outside through t7
+    if (decide (num_bytes_written < (0 : Int32))) then -- :249
+      let t8 : Int32 := num_bytes_written -- :250
+      store (this +ₚ at_unnamed_FileOutputStream_status) t8
+      back := some v8.OutputStream.kAbort -- :251
+      break
+    let t9 : Int32 ← add offset num_bytes_written -- :254
+    let t10 : Int32 := t9
+    offset := t10
+  return (back, offset)
+
+/-- `node::heap::(anonymous namespace)::FileOutputStream::WriteAsciiChunk`, src/heap_utils.cc:236 -/
+def unnamed.FileOutputStream.WriteAsciiChunk (outside : Outside) (through : Through) (this : Ptr) (data' : Ptr) (size' : Int32) : M UInt32 := do
+  let mut data'2 : Ptr := data'
+  let mut size'2 : Int32 := size'
+  let mut offset : Int32 := (0 : Int32) -- :238
+  let loop_239 : (Option UInt32 × Int32) ← unnamed.FileOutputStream.WriteAsciiChunk.loop_239 outside through this data'2 size'2 offset -- :239
+  offset := loop_239.2
+  if let some answer := loop_239.1 then
+    return answer
+  return v8.OutputStream.kContinue -- :257
 
 /-- `node::heap::JSGraph::CreateObject`, src/heap_utils.cc:102 :160 -/
 def heap.JSGraph.CreateObject.loop_160 (outside : Outside) (through : Through) (result : Ptr) (handle_scope : Ptr) (context : Ptr) (info_objects : Ptr) (wraps_string : Ptr) (begin2' : Ptr) (end2' : Ptr) : M (Option Unit) := do
@@ -469,7 +553,7 @@ def heap.JSGraph.CreateObject.loop_123 (outside : Outside) (through : Through) (
       let t31 : Ptr ← std.unique_ptr.operatorMinusMore n' -- :131
       let t32 : Ptr ← through.virtual_ZN2v813EmbedderGraph4Node10NamePrefixEv t31
       let t33 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 name_str t32
-      let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 name_str (Ptr.to 6325 0) -- :132
+      let t34 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 name_str (Ptr.to 6623 0) -- :132
       let t35 : Ptr ← std.unique_ptr.operatorMinusMore n' -- :133
       let t36 : Ptr ← through.virtual_ZN2v813EmbedderGraph4Node4NameEv t35
       let t37 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 name_str t36
@@ -592,10 +676,10 @@ def heap.JSGraph.CreateObject (outside : Outside) (through : Through) (result : 
   outside.v8.v8_Array_New nodes t5 (cast Int32 t6)
   let edges_string : Ptr ← alloc size_of_v8_Local_String -- :109
   let t7 : Ptr ← load Ptr (this +ₚ at_heap_JSGraph_isolate)
-  node.FIXED_ONE_BYTE_STRING_7 outside through edges_string t7 (Ptr.to 9240 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through edges_string t7 (Ptr.to 9534 0)
   let is_root_string : Ptr ← alloc size_of_v8_Local_String -- :110
   let t8 : Ptr ← load Ptr (this +ₚ at_heap_JSGraph_isolate)
-  node.FIXED_ONE_BYTE_STRING_2 outside through is_root_string t8 (Ptr.to 9241 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through is_root_string t8 (Ptr.to 9535 0)
   let name_string : Ptr ← alloc size_of_v8_Local_String -- :111
   node.Environment.name_string name_string env
   let size_string : Ptr ← alloc size_of_v8_Local_String -- :112
@@ -604,10 +688,10 @@ def heap.JSGraph.CreateObject (outside : Outside) (through : Through) (result : 
   node.Environment.value_string value_string env
   let wraps_string : Ptr ← alloc size_of_v8_Local_String -- :114
   let t9 : Ptr ← load Ptr (this +ₚ at_heap_JSGraph_isolate)
-  node.FIXED_ONE_BYTE_STRING_7 outside through wraps_string t9 (Ptr.to 9242 0)
+  node.FIXED_ONE_BYTE_STRING_7 outside through wraps_string t9 (Ptr.to 9536 0)
   let to_string : Ptr ← alloc size_of_v8_Local_String -- :115
   let t10 : Ptr ← load Ptr (this +ₚ at_heap_JSGraph_isolate)
-  node.FIXED_ONE_BYTE_STRING_9 outside through to_string t10 (Ptr.to 9243 0)
+  node.FIXED_ONE_BYTE_STRING_9 outside through to_string t10 (Ptr.to 9537 0)
   let range2 : Ptr := (this +ₚ at_heap_JSGraph_nodes) -- :117
   let begin2 : Ptr ← alloc size_of_std_hash_const_iterator_7
   std.unordered_set.begin_756 begin2 range2

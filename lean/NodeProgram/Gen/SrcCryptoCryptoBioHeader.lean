@@ -68,7 +68,7 @@ def crypto.NodeBIO.kInitialBufferLength : M UInt64 := do
 /-- `node::crypto::NodeBIO::NodeBIO`, src/crypto/crypto_bio.h:42 -/
 def crypto.NodeBIO.NodeBIO_42 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2497)
+  store this (Ptr.code 2535)
   store (this +ₚ at_crypto_NodeBIO_env) Ptr.null
   let t1 : UInt64 ← crypto.NodeBIO.kInitialBufferLength
   store (this +ₚ at_crypto_NodeBIO_initial) t1
@@ -85,13 +85,13 @@ def crypto.NodeBIO.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::NodeBIO::MemoryInfoName`, src/crypto/crypto_bio.h:132 -/
 def crypto.NodeBIO.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 3010 0) -- :132
+  return (Ptr.to 3310 0) -- :132
 
 /-- `node::crypto::NodeBIO::MemoryInfo`, src/crypto/crypto_bio.h:128 -/
 def crypto.NodeBIO.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : UInt64 ← load UInt64 (this +ₚ at_crypto_NodeBIO_length) -- :129
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 461 0) t1 (Ptr.to 3011 0)
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 765 0) t1 (Ptr.to 3311 0)
 
 /-- `node::crypto::NodeBIO::set_allocate_tls_hint`, src/crypto/crypto_bio.h:107 -/
 def crypto.NodeBIO.set_allocate_tls_hint (this : Ptr) (size' : UInt64) : M Unit := do

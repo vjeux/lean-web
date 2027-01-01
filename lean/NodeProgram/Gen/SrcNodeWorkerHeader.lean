@@ -46,7 +46,7 @@ def worker.Worker.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::Worker::MemoryInfoName`, src/node_worker.h:61 -/
 def worker.Worker.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 19734 0) -- :61
+  return (Ptr.to 19963 0) -- :61
 
 /-- `node::worker::Worker::MemoryInfo`, src/node_worker.h:60 -/
 def worker.Worker.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

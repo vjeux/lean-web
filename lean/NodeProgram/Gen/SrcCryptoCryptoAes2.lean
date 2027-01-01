@@ -47,9 +47,9 @@ def node.crypto.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name isolate (Ptr.to 2618 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name isolate (Ptr.to 2918 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
-  let t3 : Int32 ← load Int32 (Ptr.to 2617 0)
+  let t3 : Int32 ← load Int32 (Ptr.to 2917 0)
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole t3)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t4 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -71,9 +71,9 @@ def node.crypto.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name' isolate' (Ptr.to 2620 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name' isolate' (Ptr.to 2920 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
-  let t12 : Int32 ← load Int32 (Ptr.to 2619 0)
+  let t12 : Int32 ← load Int32 (Ptr.to 2919 0)
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole t12)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t13 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -95,9 +95,9 @@ def node.crypto.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'2 isolate'2 (Ptr.to 2622 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'2 isolate'2 (Ptr.to 2922 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
-  let t21 : Int32 ← load Int32 (Ptr.to 2621 0)
+  let t21 : Int32 ← load Int32 (Ptr.to 2921 0)
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole t21)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t22 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -119,9 +119,9 @@ def node.crypto.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'3 isolate'3 (Ptr.to 2624 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'3 isolate'3 (Ptr.to 2924 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
-  let t30 : Int32 ← load Int32 (Ptr.to 2623 0)
+  let t30 : Int32 ← load Int32 (Ptr.to 2923 0)
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole t30)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t31 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -143,9 +143,9 @@ def node.crypto.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name'4 isolate'4 (Ptr.to 2626 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name'4 isolate'4 (Ptr.to 2926 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
-  let t39 : Int32 ← load Int32 (Ptr.to 2625 0)
+  let t39 : Int32 ← load Int32 (Ptr.to 2925 0)
   outside.v8.v8_Number_New constant_value'4 isolate'4 (Double.ofWhole t39)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t40 : Ptr ← alloc size_of_v8_Maybe_bool
@@ -284,13 +284,13 @@ def crypto.unnamed.AES_Cipher.from_132 (outside : Outside) (through : Through) (
   let t82 : Int32 ← load Int32 out_len -- :173
   let t83 : Int32 ← load Int32 buf_len
   if (!(decide (t82 ≤ t83))) then
-    let t84 : Bool ← load Bool (Ptr.to 2685 0)
+    let t84 : Bool ← load Bool (Ptr.to 2985 0)
     if !t84 then
-      store ((Ptr.to 2682 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
-      store ((Ptr.to 2682 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
-      store ((Ptr.to 2682 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2678 0)
-      store (Ptr.to 2685 0) true
-    node.Assert outside through (Ptr.to 2682 0)
+      store ((Ptr.to 2982 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2983 0)
+      store ((Ptr.to 2982 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2984 0)
+      store ((Ptr.to 2982 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2978 0)
+      store (Ptr.to 2985 0) true
+    node.Assert outside through (Ptr.to 2982 0)
     stop (.check "line 173")
   let from_174 : Int32 ← crypto.unnamed.AES_Cipher.from_174 outside through params out' encrypt ctx tag_len total block_size out_len buf ptr -- :174
   return from_174
@@ -329,13 +329,13 @@ def crypto.unnamed.AES_Cipher (outside : Outside) (through : Through) (env : Ptr
   let mut out' : Ptr := out
   let t1 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through key_data -- :48
   if (!((cast Int32 t1) == (cast Int32 node.crypto.kKeyTypeSecret))) then
-    let t2 : Bool ← load Bool (Ptr.to 2677 0)
+    let t2 : Bool ← load Bool (Ptr.to 2977 0)
     if !t2 then
-      store ((Ptr.to 2674 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2675 0)
-      store ((Ptr.to 2674 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2676 0)
-      store ((Ptr.to 2674 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2678 0)
-      store (Ptr.to 2677 0) true
-    node.Assert outside through (Ptr.to 2674 0)
+      store ((Ptr.to 2974 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2975 0)
+      store ((Ptr.to 2974 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2976 0)
+      store ((Ptr.to 2974 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2978 0)
+      store (Ptr.to 2977 0) true
+    node.Assert outside through (Ptr.to 2974 0)
     stop (.check "line 48")
   let mut encrypt : Bool := ((cast Int32 cipher_mode') == (cast Int32 node.crypto.kWebCryptoCipherEncrypt)) -- :50
   let t3 : Bool ← ncrypto.Cipher.isWrapMode outside (params +ₚ at_crypto_AESCipherConfig_cipher) -- :53
@@ -416,13 +416,13 @@ def crypto.AESCipherTraits.DoCipher.part_610_11 (outside : Outside) (through : T
     let t17 : Int32 ← crypto.unnamed.AES_Cipher outside through env' key_data cipher_mode' params in_ out'
     return some t17
   else
-    let t18 : Bool ← load Bool (Ptr.to 2649 0) -- :610
+    let t18 : Bool ← load Bool (Ptr.to 2949 0) -- :610
     if !t18 then
-      store ((Ptr.to 2647 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2648 0)
-      store ((Ptr.to 2647 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 2647 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2650 0)
-      store (Ptr.to 2649 0) true
-    node.Assert outside through (Ptr.to 2647 0)
+      store ((Ptr.to 2947 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2948 0)
+      store ((Ptr.to 2947 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 2947 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2950 0)
+      store (Ptr.to 2949 0) true
+    node.Assert outside through (Ptr.to 2947 0)
     stop (.check "line 610")
   return none
 
@@ -570,13 +570,13 @@ def crypto.unnamed.AES_CTR_Cipher.from_392 (outside : Outside) (through : Throug
   ncrypto.BignumPointer.getWord outside remaining_blocks remaining_until_reset
   let t22 : Bool ← std.optional_storage_base_unsigned_long_0.has_value remaining_blocks -- :393
   if (!t22) then
-    let t23 : Bool ← load Bool (Ptr.to 2672 0)
+    let t23 : Bool ← load Bool (Ptr.to 2972 0)
     if !t23 then
-      store ((Ptr.to 2669 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2670 0)
-      store ((Ptr.to 2669 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2671 0)
-      store ((Ptr.to 2669 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2673 0)
-      store (Ptr.to 2672 0) true
-    node.Assert outside through (Ptr.to 2669 0)
+      store ((Ptr.to 2969 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2970 0)
+      store ((Ptr.to 2969 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2971 0)
+      store ((Ptr.to 2969 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2973 0)
+      store (Ptr.to 2972 0) true
+    node.Assert outside through (Ptr.to 2969 0)
     stop (.check "line 393")
   let t24 : Ptr ← std.optional_unsigned_long.value_838 remaining_blocks -- :394
   let t25 : UInt64 ← load UInt64 t24
@@ -790,13 +790,13 @@ def crypto.AESCipherTraits.AdditionalConfig.part_536_11 (outside : Outside) (thr
     let t41 : Ptr ← ncrypto.Cipher.AES_256_OCB outside through
     let t42 : Ptr ← ncrypto.Cipher.operatorIs_5630 outside through (params' +ₚ at_crypto_AESCipherConfig_cipher) t41
   else
-    let t43 : Bool ← load Bool (Ptr.to 2658 0) -- :536
+    let t43 : Bool ← load Bool (Ptr.to 2958 0) -- :536
     if !t43 then
-      store ((Ptr.to 2656 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2657 0)
-      store ((Ptr.to 2656 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 2656 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2655 0)
-      store (Ptr.to 2658 0) true
-    node.Assert outside through (Ptr.to 2656 0)
+      store ((Ptr.to 2956 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2957 0)
+      store ((Ptr.to 2956 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 2956 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2955 0)
+      store (Ptr.to 2958 0) true
+    node.Assert outside through (Ptr.to 2956 0)
     stop (.check "line 536")
   return ()
 
@@ -906,7 +906,7 @@ def crypto.unnamed.ValidateAdditionalData (outside : Outside) (through : Through
     let t4 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 additional -- :482
     if (!t4) then
       let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :483
-      std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 2662 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 2962 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env' t5
       return false -- :484
     let t6 : Ptr ← alloc size_of_node_crypto_ByteSource -- :486
@@ -955,7 +955,7 @@ def crypto.unnamed.ValidateIV (outside : Outside) (through : Through) (env : Ptr
   let t2 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 iv -- :436
   if (!t2) then
     let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :437
-    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 2668 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 2968 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env' t3
     return false -- :438
   let t4 : Ptr ← alloc size_of_node_crypto_ByteSource -- :440
@@ -1047,13 +1047,13 @@ def crypto.AESCipherTraits.AdditionalConfig (outside : Outside) (through : Throu
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsUint32 t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 2654 0)
+    let t5 : Bool ← load Bool (Ptr.to 2954 0)
     if !t5 then
-      store ((Ptr.to 2651 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2652 0)
-      store ((Ptr.to 2651 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2653 0)
-      store ((Ptr.to 2651 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2655 0)
-      store (Ptr.to 2654 0) true
-    node.Assert outside through (Ptr.to 2651 0)
+      store ((Ptr.to 2951 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2952 0)
+      store ((Ptr.to 2951 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2953 0)
+      store ((Ptr.to 2951 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2955 0)
+      store (Ptr.to 2954 0) true
+    node.Assert outside through (Ptr.to 2951 0)
     stop (.check "line 524")
   let t6 : Ptr ← alloc size_of_v8_Local_Uint32 -- :525
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -1076,7 +1076,7 @@ def crypto.AESCipherTraits.AdditionalConfig (outside : Outside) (through : Throu
 /-- `node::crypto::AESCipherConfig::MemoryInfo`, src/crypto/crypto_aes.cc:511 -/
 def crypto.AESCipherConfig.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_AESCipherConfig_iv) (Ptr.to 2659 0) -- :512
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_AESCipherConfig_additional_data) (Ptr.to 2660 0) -- :513
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_AESCipherConfig_iv) (Ptr.to 2959 0) -- :512
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_AESCipherConfig_additional_data) (Ptr.to 2960 0) -- :513
 
 end NodeProgram.Gen

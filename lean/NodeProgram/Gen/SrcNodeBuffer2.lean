@@ -131,63 +131,63 @@ def node.Buffer.Copy_2 (outside : Outside) (through : Through) (result : Ptr) (i
 /-- `node::Buffer::RegisterExternalReferences`, src/node_buffer.cc:2124 -/
 def node.Buffer.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 795) -- :2125
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 796) -- :2127
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 797) -- :2128
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10459 0) -- :2129
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 798) -- :2130
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10458 0) -- :2131
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 799) -- :2132
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10460 0) -- :2133
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 800) -- :2134
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 801) -- :2135
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 802) -- :2136
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 803) -- :2137
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10461 0) -- :2138
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 804) -- :2139
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 805) -- :2141
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10462 0) -- :2142
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 806) -- :2143
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10463 0) -- :2144
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 807) -- :2145
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10464 0) -- :2146
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 808) -- :2148
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10465 0) -- :2149
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 809) -- :2150
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10466 0) -- :2151
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 810) -- :2152
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10467 0) -- :2153
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 811) -- :2154
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10468 0) -- :2155
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 812) -- :2156
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10469 0) -- :2157
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 813) -- :2159
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 814) -- :2160
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 815) -- :2161
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 816) -- :2162
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 817) -- :2163
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 818) -- :2164
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 819) -- :2165
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 820) -- :2167
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 821) -- :2168
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 822) -- :2169
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10471 0) -- :2170
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10472 0) -- :2171
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10473 0) -- :2172
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 823) -- :2173
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 824) -- :2174
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 825) -- :2175
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 826) -- :2176
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 827) -- :2177
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 828) -- :2178
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 829) -- :2179
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 830) -- :2181
-  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10470 0) -- :2182
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 831) -- :2183
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 832) -- :2184
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 833) -- :2186
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 834) -- :2187
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 835) -- :2189
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 834) -- :2125
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 835) -- :2127
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 836) -- :2128
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10751 0) -- :2129
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 837) -- :2130
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10750 0) -- :2131
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 838) -- :2132
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10752 0) -- :2133
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 839) -- :2134
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 840) -- :2135
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 841) -- :2136
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 842) -- :2137
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10753 0) -- :2138
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 843) -- :2139
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 844) -- :2141
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10754 0) -- :2142
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 845) -- :2143
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10755 0) -- :2144
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 846) -- :2145
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10756 0) -- :2146
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 847) -- :2148
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10757 0) -- :2149
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 848) -- :2150
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10758 0) -- :2151
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 849) -- :2152
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10759 0) -- :2153
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 850) -- :2154
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10760 0) -- :2155
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 851) -- :2156
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10761 0) -- :2157
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 852) -- :2159
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 853) -- :2160
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 854) -- :2161
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 855) -- :2162
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 856) -- :2163
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 857) -- :2164
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 858) -- :2165
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 859) -- :2167
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 860) -- :2168
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 861) -- :2169
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10763 0) -- :2170
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10764 0) -- :2171
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10765 0) -- :2172
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 862) -- :2173
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 863) -- :2174
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 864) -- :2175
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 865) -- :2176
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 866) -- :2177
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 867) -- :2178
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 868) -- :2179
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 869) -- :2181
+  node.ExternalReferenceRegistry.Register_44 registry' (Ptr.to 10762 0) -- :2182
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 870) -- :2183
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 871) -- :2184
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 872) -- :2186
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 873) -- :2187
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 874) -- :2189
 
 /-- `_register_external_reference_buffer`, src/node_buffer.cc:2196 -/
 def register_external_reference_buffer (registry : Ptr) : M Unit := do
@@ -230,13 +230,13 @@ def node.Buffer.New_2 (outside : Outside) (through : Through) (result : Ptr) (en
     return ()
   let t8 : Bool ← std.unique_ptr.operator_bool bs -- :402
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 10919 0)
+    let t9 : Bool ← load Bool (Ptr.to 11211 0)
     if !t9 then
-      store ((Ptr.to 10917 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10918 0)
-      store ((Ptr.to 10917 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7242 0)
-      store ((Ptr.to 10917 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10920 0)
-      store (Ptr.to 10919 0) true
-    node.Assert outside through (Ptr.to 10917 0)
+      store ((Ptr.to 11209 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11210 0)
+      store ((Ptr.to 11209 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7540 0)
+      store ((Ptr.to 11209 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11212 0)
+      store (Ptr.to 11211 0) true
+    node.Assert outside through (Ptr.to 11209 0)
     stop (.check "line 402")
   let t10 : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :404
   let t11 : Ptr ← alloc size_of_std_shared_ptr_BackingStore
@@ -285,26 +285,26 @@ def node.Buffer.New_3 (outside : Outside) (through : Through) (result : Ptr) (is
 def Buffer.unnamed.SetDetachKey (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1771
   if (!(t1 == (2 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 10638 0)
+    let t2 : Bool ← load Bool (Ptr.to 10930 0)
     if !t2 then
-      store ((Ptr.to 10636 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10637 0)
-      store ((Ptr.to 10636 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1553 0)
-      store ((Ptr.to 10636 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10639 0)
-      store (Ptr.to 10638 0) true
-    node.Assert outside through (Ptr.to 10636 0)
+      store ((Ptr.to 10928 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10929 0)
+      store ((Ptr.to 10928 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1857 0)
+      store ((Ptr.to 10928 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10931 0)
+      store (Ptr.to 10930 0) true
+    node.Assert outside through (Ptr.to 10928 0)
     stop (.check "line 1771")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :1772
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsArrayBuffer t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 10642 0)
+    let t6 : Bool ← load Bool (Ptr.to 10934 0)
     if !t6 then
-      store ((Ptr.to 10640 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10641 0)
-      store ((Ptr.to 10640 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10577 0)
-      store ((Ptr.to 10640 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10639 0)
-      store (Ptr.to 10642 0) true
-    node.Assert outside through (Ptr.to 10640 0)
+      store ((Ptr.to 10932 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10933 0)
+      store ((Ptr.to 10932 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10869 0)
+      store ((Ptr.to 10932 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10931 0)
+      store (Ptr.to 10934 0) true
+    node.Assert outside through (Ptr.to 10932 0)
     stop (.check "line 1772")
   let ab : Ptr ← alloc size_of_v8_Local_ArrayBuffer -- :1774
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -385,13 +385,13 @@ def Buffer.unnamed.Btoa.part_1676 (outside : Outside) (through : Through) (env :
 def Buffer.unnamed.StringLengthUtf8 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1630
   if (!(t1 == (1 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 10661 0)
+    let t2 : Bool ← load Bool (Ptr.to 10953 0)
     if !t2 then
-      store ((Ptr.to 10659 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10660 0)
-      store ((Ptr.to 10659 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3338 0)
-      store ((Ptr.to 10659 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10662 0)
-      store (Ptr.to 10661 0) true
-    node.Assert outside through (Ptr.to 10659 0)
+      store ((Ptr.to 10951 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10952 0)
+      store ((Ptr.to 10951 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 10951 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10954 0)
+      store (Ptr.to 10953 0) true
+    node.Assert outside through (Ptr.to 10951 0)
     stop (.check "line 1630")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :1631
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
@@ -414,13 +414,13 @@ def Buffer.unnamed.StringLengthUtf8 (outside : Outside) (through : Through) (arg
     t14 := t13
   let t15 : Bool := t14
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 10666 0)
+    let t16 : Bool ← load Bool (Ptr.to 10958 0)
     if !t16 then
-      store ((Ptr.to 10663 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10664 0)
-      store ((Ptr.to 10663 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10665 0)
-      store ((Ptr.to 10663 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10662 0)
-      store (Ptr.to 10666 0) true
-    node.Assert outside through (Ptr.to 10663 0)
+      store ((Ptr.to 10955 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10956 0)
+      store ((Ptr.to 10955 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10957 0)
+      store ((Ptr.to 10955 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10954 0)
+      store (Ptr.to 10958 0) true
+    node.Assert outside through (Ptr.to 10955 0)
     stop (.check "line 1631")
   let t17 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1634
   v8.FunctionCallbackInfo_Value.GetReturnValue t17 args
@@ -433,52 +433,52 @@ def Buffer.unnamed.StringLengthUtf8 (outside : Outside) (through : Through) (arg
 def Buffer.unnamed.Mask (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1527
   if (!(t1 == (5 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 10670 0)
+    let t2 : Bool ← load Bool (Ptr.to 10962 0)
     if !t2 then
-      store ((Ptr.to 10667 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10668 0)
-      store ((Ptr.to 10667 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10669 0)
-      store ((Ptr.to 10667 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10671 0)
-      store (Ptr.to 10670 0) true
-    node.Assert outside through (Ptr.to 10667 0)
+      store ((Ptr.to 10959 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10960 0)
+      store ((Ptr.to 10959 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10961 0)
+      store ((Ptr.to 10959 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10963 0)
+      store (Ptr.to 10962 0) true
+    node.Assert outside through (Ptr.to 10959 0)
     stop (.check "line 1527")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :1528
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (2 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsNumber t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 10674 0)
+    let t6 : Bool ← load Bool (Ptr.to 10966 0)
     if !t6 then
-      store ((Ptr.to 10672 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10673 0)
-      store ((Ptr.to 10672 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10380 0)
-      store ((Ptr.to 10672 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10671 0)
-      store (Ptr.to 10674 0) true
-    node.Assert outside through (Ptr.to 10672 0)
+      store ((Ptr.to 10964 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10965 0)
+      store ((Ptr.to 10964 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10672 0)
+      store ((Ptr.to 10964 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10963 0)
+      store (Ptr.to 10966 0) true
+    node.Assert outside through (Ptr.to 10964 0)
     stop (.check "line 1528")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :1529
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (3 : Int32)
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsNumber t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 10677 0)
+    let t10 : Bool ← load Bool (Ptr.to 10969 0)
     if !t10 then
-      store ((Ptr.to 10675 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10676 0)
-      store ((Ptr.to 10675 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9926 0)
-      store ((Ptr.to 10675 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10671 0)
-      store (Ptr.to 10677 0) true
-    node.Assert outside through (Ptr.to 10675 0)
+      store ((Ptr.to 10967 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10968 0)
+      store ((Ptr.to 10967 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10219 0)
+      store ((Ptr.to 10967 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10963 0)
+      store (Ptr.to 10969 0) true
+    node.Assert outside through (Ptr.to 10967 0)
     stop (.check "line 1529")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :1530
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (4 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsUint32 t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 10680 0)
+    let t14 : Bool ← load Bool (Ptr.to 10972 0)
     if !t14 then
-      store ((Ptr.to 10678 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10679 0)
-      store ((Ptr.to 10678 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1634 0)
-      store ((Ptr.to 10678 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10671 0)
-      store (Ptr.to 10680 0) true
-    node.Assert outside through (Ptr.to 10678 0)
+      store ((Ptr.to 10970 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10971 0)
+      store ((Ptr.to 10970 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1938 0)
+      store ((Ptr.to 10970 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10963 0)
+      store (Ptr.to 10972 0) true
+    node.Assert outside through (Ptr.to 10970 0)
     stop (.check "line 1530")
   let t15 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1533
   v8.FunctionCallbackInfo_Value.GetReturnValue t15 args
@@ -513,26 +513,26 @@ def Buffer.unnamed.Mask (outside : Outside) (through : Through) (args : Ptr) : M
 def Buffer.unnamed.IsLatin1 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1427
   if (!(t1 == (1 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 10716 0)
+    let t2 : Bool ← load Bool (Ptr.to 11008 0)
     if !t2 then
-      store ((Ptr.to 10714 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10715 0)
-      store ((Ptr.to 10714 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3338 0)
-      store ((Ptr.to 10714 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10717 0)
-      store (Ptr.to 10716 0) true
-    node.Assert outside through (Ptr.to 10714 0)
+      store ((Ptr.to 11006 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11007 0)
+      store ((Ptr.to 11006 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 11006 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11009 0)
+      store (Ptr.to 11008 0) true
+    node.Assert outside through (Ptr.to 11006 0)
     stop (.check "line 1427")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :1428
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 10720 0)
+    let t6 : Bool ← load Bool (Ptr.to 11012 0)
     if !t6 then
-      store ((Ptr.to 10718 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10719 0)
-      store ((Ptr.to 10718 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 10718 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10717 0)
-      store (Ptr.to 10720 0) true
-    node.Assert outside through (Ptr.to 10718 0)
+      store ((Ptr.to 11010 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11011 0)
+      store ((Ptr.to 11010 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 11010 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11009 0)
+      store (Ptr.to 11012 0) true
+    node.Assert outside through (Ptr.to 11010 0)
     stop (.check "line 1428")
   let t7 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1429
   v8.FunctionCallbackInfo_Value.GetReturnValue t7 args
@@ -548,13 +548,13 @@ def Buffer.unnamed.IsLatin1 (outside : Outside) (through : Through) (args : Ptr)
 def Buffer.unnamed.IsAscii (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1400
   if (!(t1 == (1 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 10723 0)
+    let t2 : Bool ← load Bool (Ptr.to 11015 0)
     if !t2 then
-      store ((Ptr.to 10721 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10722 0)
-      store ((Ptr.to 10721 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3338 0)
-      store ((Ptr.to 10721 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10724 0)
-      store (Ptr.to 10723 0) true
-    node.Assert outside through (Ptr.to 10721 0)
+      store ((Ptr.to 11013 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11014 0)
+      store ((Ptr.to 11013 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 11013 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11016 0)
+      store (Ptr.to 11015 0) true
+    node.Assert outside through (Ptr.to 11013 0)
     stop (.check "line 1400")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :1401
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
@@ -577,13 +577,13 @@ def Buffer.unnamed.IsAscii (outside : Outside) (through : Through) (args : Ptr) 
     t14 := t13
   let t15 : Bool := t14
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 10727 0)
+    let t16 : Bool ← load Bool (Ptr.to 11019 0)
     if !t16 then
-      store ((Ptr.to 10725 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10726 0)
-      store ((Ptr.to 10725 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10665 0)
-      store ((Ptr.to 10725 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10724 0)
-      store (Ptr.to 10727 0) true
-    node.Assert outside through (Ptr.to 10725 0)
+      store ((Ptr.to 11017 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11018 0)
+      store ((Ptr.to 11017 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10957 0)
+      store ((Ptr.to 11017 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11016 0)
+      store (Ptr.to 11019 0) true
+    node.Assert outside through (Ptr.to 11017 0)
     stop (.check "line 1401")
   let t17 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1404
   v8.FunctionCallbackInfo_Value.GetReturnValue t17 args
@@ -596,13 +596,13 @@ def Buffer.unnamed.IsAscii (outside : Outside) (through : Through) (args : Ptr) 
 def Buffer.unnamed.IsUtf8 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1375
   if (!(t1 == (1 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 10730 0)
+    let t2 : Bool ← load Bool (Ptr.to 11022 0)
     if !t2 then
-      store ((Ptr.to 10728 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10729 0)
-      store ((Ptr.to 10728 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3338 0)
-      store ((Ptr.to 10728 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10731 0)
-      store (Ptr.to 10730 0) true
-    node.Assert outside through (Ptr.to 10728 0)
+      store ((Ptr.to 11020 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11021 0)
+      store ((Ptr.to 11020 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 11020 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11023 0)
+      store (Ptr.to 11022 0) true
+    node.Assert outside through (Ptr.to 11020 0)
     stop (.check "line 1375")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :1376
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
@@ -625,13 +625,13 @@ def Buffer.unnamed.IsUtf8 (outside : Outside) (through : Through) (args : Ptr) :
     t14 := t13
   let t15 : Bool := t14
   if (!t15) then
-    let t16 : Bool ← load Bool (Ptr.to 10734 0)
+    let t16 : Bool ← load Bool (Ptr.to 11026 0)
     if !t16 then
-      store ((Ptr.to 10732 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10733 0)
-      store ((Ptr.to 10732 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10665 0)
-      store ((Ptr.to 10732 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10731 0)
-      store (Ptr.to 10734 0) true
-    node.Assert outside through (Ptr.to 10732 0)
+      store ((Ptr.to 11024 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11025 0)
+      store ((Ptr.to 11024 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10957 0)
+      store ((Ptr.to 11024 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11023 0)
+      store (Ptr.to 11026 0) true
+    node.Assert outside through (Ptr.to 11024 0)
     stop (.check "line 1376")
   let t17 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1379
   v8.FunctionCallbackInfo_Value.GetReturnValue t17 args
@@ -823,13 +823,13 @@ def Buffer.unnamed.GetIndexOfSearchRange (outside : Outside) (through : Through)
     if (decide (offset ≥ search_end)) then -- :1065
       return false
   if (!(decide (offset < haystack_length'))) then -- :1067
-    let t22 : Bool ← load Bool (Ptr.to 10847 0)
+    let t22 : Bool ← load Bool (Ptr.to 11139 0)
     if !t22 then
-      store ((Ptr.to 10844 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10845 0)
-      store ((Ptr.to 10844 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10846 0)
-      store ((Ptr.to 10844 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10848 0)
-      store (Ptr.to 10847 0) true
-    node.Assert outside through (Ptr.to 10844 0)
+      store ((Ptr.to 11136 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11137 0)
+      store ((Ptr.to 11136 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11138 0)
+      store ((Ptr.to 11136 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11140 0)
+      store (Ptr.to 11139 0) true
+    node.Assert outside through (Ptr.to 11136 0)
     stop (.check "line 1067")
   if ((is_forward' && (decide ((needle_length' + offset) > search_end))) || (decide (needle_length' > search_end))) then -- :1068
     return false -- :1070
@@ -895,13 +895,13 @@ def Buffer.unnamed.SlowByteLengthUtf8 (outside : Outside) (through : Through) (a
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsString t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 10862 0)
+    let t4 : Bool ← load Bool (Ptr.to 11154 0)
     if !t4 then
-      store ((Ptr.to 10860 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10861 0)
-      store ((Ptr.to 10860 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 10860 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10863 0)
-      store (Ptr.to 10862 0) true
-    node.Assert outside through (Ptr.to 10860 0)
+      store ((Ptr.to 11152 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11153 0)
+      store ((Ptr.to 11152 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 11152 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11155 0)
+      store (Ptr.to 11154 0) true
+    node.Assert outside through (Ptr.to 11152 0)
     stop (.check "line 809")
   let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :810
   let mut isolate : Ptr := t5
@@ -1081,13 +1081,13 @@ def Buffer.unnamed.SlowCopy (outside : Outside) (args : Ptr) : M Unit := do
 /-- `node::Buffer::New`, src/node_buffer.cc:527 :531 -/
 def node.Buffer.New.part_531 (outside : Outside) (through : Through) (result : Ptr) (env' : Ptr) (data'2 : Ptr) (length' : UInt64) : M (Option Unit) := do
   if (!(data'2 != Ptr.null)) then -- :531
-    let t1 : Bool ← load Bool (Ptr.to 10915 0)
+    let t1 : Bool ← load Bool (Ptr.to 11207 0)
     if !t1 then
-      store ((Ptr.to 10913 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10914 0)
-      store ((Ptr.to 10913 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5156 0)
-      store ((Ptr.to 10913 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10916 0)
-      store (Ptr.to 10915 0) true
-    node.Assert outside through (Ptr.to 10913 0)
+      store ((Ptr.to 11205 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11206 0)
+      store ((Ptr.to 11205 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5454 0)
+      store ((Ptr.to 11205 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11208 0)
+      store (Ptr.to 11207 0) true
+    node.Assert outside through (Ptr.to 11205 0)
     stop (.check "line 531")
   let t2 : UInt64 ← node.Buffer.kMaxLength_2 -- :533
   if (decide (length' > t2)) then
@@ -1167,13 +1167,13 @@ def node.Buffer.Length (outside : Outside) (through : Through) (obj : Ptr) : M U
   let t1 : Ptr ← v8.Local_Object.operatorMinusMore obj -- :277
   let t2 : Bool ← outside.v8.v8_Value_IsArrayBufferView t1
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 10929 0)
+    let t3 : Bool ← load Bool (Ptr.to 11221 0)
     if !t3 then
-      store ((Ptr.to 10926 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10927 0)
-      store ((Ptr.to 10926 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10928 0)
-      store ((Ptr.to 10926 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10930 0)
-      store (Ptr.to 10929 0) true
-    node.Assert outside through (Ptr.to 10926 0)
+      store ((Ptr.to 11218 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11219 0)
+      store ((Ptr.to 11218 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11220 0)
+      store ((Ptr.to 11218 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11222 0)
+      store (Ptr.to 11221 0) true
+    node.Assert outside through (Ptr.to 11218 0)
     stop (.check "line 277")
   let ui : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :278
   v8.Local_Object.As_3 ui obj

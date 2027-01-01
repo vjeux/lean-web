@@ -176,13 +176,13 @@ def node.cjs_lexer.Parse (outside : Outside) (through : Through) (args : Ptr) : 
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 11154 0)
+    let t15 : Bool ← load Bool (Ptr.to 11446 0)
     if !t15 then
-      store ((Ptr.to 11152 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11153 0)
-      store ((Ptr.to 11152 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 11152 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11155 0)
-      store (Ptr.to 11154 0) true
-    node.Assert outside through (Ptr.to 11152 0)
+      store ((Ptr.to 11444 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11445 0)
+      store ((Ptr.to 11444 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 11444 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11447 0)
+      store (Ptr.to 11446 0) true
+    node.Assert outside through (Ptr.to 11444 0)
     stop (.check "line 55")
   let source : Ptr ← alloc size_of_node_Utf8Value -- :57
   let t16 : Ptr ← alloc size_of_v8_Local_Value

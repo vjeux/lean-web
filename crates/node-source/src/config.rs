@@ -103,9 +103,11 @@ pub const OF_NODE: &[&str] =
 pub const OF_A_STANDARD: &[&str] =
     &["deps/ada/", "deps/icu-small/", "deps/openssl/", "deps/simdjson/", "deps/v8/third_party/simdutf/"];
 
-/// The files that the program of Node's own C++ has (`node-program`): `src/`, and the libraries that do what no standard describes. libuv and HdrHistogram are C, and stand by themselves.
+/// The files that the program of Node's own C++ has (`node-program`): `src/`, and the libraries that do what no standard describes. They share one memory: a loop of libuv is a part of an object of Node's, and
+/// calls functions of Node's by their addresses.
 pub fn is_of_the_program(file: &str) -> bool {
-    ["src/", "deps/merve/", "deps/nbytes/", "deps/ncrypto/"].iter().any(|own| file.starts_with(own))
+    let own = ["src/", "deps/histogram/", "deps/merve/", "deps/nbytes/", "deps/ncrypto/", "deps/uv/"];
+    own.iter().any(|own| file.starts_with(own))
 }
 
 /// Whether the function that stands in this file is answered by somebody else, even where a header has its steps: one of a library that does what a standard says.
@@ -307,7 +309,15 @@ pub const FOR_C: &[(&str, &[&str], &[&str])] = &[(
     &["deps/uv/include", "deps/uv/src"],
 )];
 
-/// The libraries whose functions are Lean functions, each made from its C (spec 021 FR25): what they do is in no standard.
+/// The functions whose only step is an instruction that lets the processor wait a little, `PAUSE` on x86-64, which changes neither memory nor a register: their names, their files, and how the source has that
+/// instruction. clang's tree has an `asm` without its text, so a test holds these to the source.
+pub const PAUSES: &[(&str, &str, &str)] = &[(
+    "uv__cpu_relax",
+    "deps/uv/src/unix/async.c",
+    "#if defined(__i386__) || defined(__x86_64__)\n  __asm__ __volatile__ (\"rep; nop\" ::: \"memory\");",
+)];
+
+/// The libraries whose functions are Lean functions by themselves as well, each made from its C and compared with that (spec 021 FR25): what they do is in no standard.
 pub const LIBRARIES: &[Library] = &[
     // `deps/histogram/histogram.gyp`, target `histogram`. On a processor with AVX2 one function adds up the counts with vectors, and gives the same: this is the way that every processor has.
     Library {

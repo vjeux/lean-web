@@ -4,10 +4,10 @@ import NodeProgram.Gen.Decided2
 import NodeProgram.Gen.SrcAliasedBufferInlHeader
 import NodeProgram.Gen.SrcEnv
 import NodeProgram.Gen.SrcApiEnvironment
+import NodeProgram.Gen.Decided4
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcNodeWatchdogHeader
 import NodeProgram.Gen.SrcCryptoCryptoRsaHeader
-import NodeProgram.Gen.SrcDataqueueQueue
 import NodeProgram.Gen.SrcNodeWatchdog
 import NodeProgram.Gen.SrcNodeWorkerHeader
 import NodeProgram.Gen.Decided6
@@ -31,12 +31,12 @@ import NodeProgram.Gen.SrcCryptoCryptoCipherHeader
 import NodeProgram.Gen.SrcStreamBase
 import NodeProgram.Gen.SrcFsEventWrap
 import NodeProgram.Gen.SrcHeapUtils
+import NodeProgram.Gen.SrcNodeHttpParser
 import NodeProgram.Gen.SrcProcessWrap
 import NodeProgram.Gen.SrcSignalWrap
 import NodeProgram.Gen.SrcSpawnSync
 import NodeProgram.Gen.SrcStringDecoder
 import NodeProgram.Gen.SrcNodeTaskQueue
-import NodeProgram.Gen.SrcTcpWrap
 import NodeProgram.Gen.SrcTimers
 import NodeProgram.Gen.SrcNodeTraceEvents
 import NodeProgram.Gen.SrcTtyWrap
@@ -57,16 +57,21 @@ import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcCleanupQueueInlHeader
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcCryptoCryptoX509Header
-import NodeProgram.Gen.SrcNodeWatchdog2
+import NodeProgram.Gen.SrcDataqueueQueue
+import NodeProgram.Gen.SrcNodeSqlite
 import NodeProgram.Gen.SrcNodeZlib2
 import NodeProgram.Gen.SrcTcpWrapHeader
 import NodeProgram.Gen.Decided12
 import NodeProgram.Gen.SrcCryptoCryptoPbkdf2Header
 import NodeProgram.Gen.SrcCryptoCryptoScryptHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader4
+import NodeProgram.Gen.SrcNodeWatchdog2
+import NodeProgram.Gen.SrcProcessWrap2
 import NodeProgram.Gen.SrcSignalWrap2
+import NodeProgram.Gen.SrcSpawnSync2
 import NodeProgram.Gen.SrcStreamPipe
 import NodeProgram.Gen.SrcTimers2
+import NodeProgram.Gen.SrcTtyWrap2
 import NodeProgram.Gen.SrcUdpWrap2
 import NodeProgram.Gen.SrcNodeUrlPattern2
 import NodeProgram.Gen.SrcNodeUtil2
@@ -74,18 +79,20 @@ import NodeProgram.Gen.SrcUv2
 import NodeProgram.Gen.SrcNodeV82
 import NodeProgram.Gen.SrcNodeWebstorage
 import NodeProgram.Gen.SrcNodeZlib3
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.SrcCryptoCryptoMacHeader
-import NodeProgram.Gen.SrcNodeHttpParser3
 import NodeProgram.Gen.SrcNodeWorker3
 import NodeProgram.Gen.SrcPermissionPermission3
+import NodeProgram.Gen.SrcStreamWrap2
 import NodeProgram.Gen.SrcTcpWrap2
 import NodeProgram.Gen.SrcPipeWrap2
+import NodeProgram.Gen.SrcNodeWatchdog3
 import NodeProgram.Gen.SrcNodeMemInlHeader2
 import NodeProgram.Gen.SrcNodeUrl2
 import NodeProgram.Gen.SrcNodeSqliteVfs
-import NodeProgram.Gen.SrcNodeSqlite4
 import NodeProgram.Gen.SrcNodeV83
 import NodeProgram.Gen.SrcNodeWasi3
+import NodeProgram.Gen.SrcNodeWebstorage2
 import NodeProgram.Gen.SrcNodeZlib5
 import NodeProgram.Gen.SrcStreamPipeHeader
 import NodeProgram.Gen.Decided14
@@ -93,28 +100,30 @@ import NodeProgram.Gen.SrcCryptoCryptoUtilHeader9
 import NodeProgram.Gen.SrcNodeStatWatcher3
 import NodeProgram.Gen.SrcNodeStatWatcherHeader
 import NodeProgram.Gen.SrcNodeWasmWebApi3
-import NodeProgram.Gen.SrcNodeWatchdog3
-import NodeProgram.Gen.SrcStreamWrap3
 import NodeProgram.Gen.SrcProcessWrap3
 import NodeProgram.Gen.SrcSignalWrap3
-import NodeProgram.Gen.SrcSpawnSync3
 import NodeProgram.Gen.SrcStreamPipe2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader13
 import NodeProgram.Gen.SrcNodeZlib7
 import NodeProgram.Gen.SrcNodeUrl3
+import NodeProgram.Gen.SrcNodeSqlite7
 import NodeProgram.Gen.SrcNodeUrlPattern4
 import NodeProgram.Gen.SrcNodeUtil3
-import NodeProgram.Gen.SrcNodeWebstorage2
 import NodeProgram.Gen.SrcPipeWrap3
 import NodeProgram.Gen.SrcPipeWrapHeader
-import NodeProgram.Gen.SrcProcessWrap4
+import NodeProgram.Gen.SrcSpawnSync4
+import NodeProgram.Gen.SrcStreamWrap3
 import NodeProgram.Gen.SrcTcpWrap3
 import NodeProgram.Gen.SrcNodeInternalsHeader3
 import NodeProgram.Gen.SrcTtyWrap3
 import NodeProgram.Gen.SrcTtyWrapHeader
 import NodeProgram.Gen.SrcUdpWrap3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader15
+import NodeProgram.Gen.SrcNodeOptions5
+import NodeProgram.Gen.SrcNodeSqlite9
+import NodeProgram.Gen.SrcNodeSqlite10
 import NodeProgram.Gen.SrcNodeSqlite12
+import NodeProgram.Gen.SrcNodeSqlite13
 import NodeProgram.Gen.SrcNodeUrlPattern5
 import NodeProgram.Gen.SrcNodeV84
 import NodeProgram.Gen.SrcNodeWasi6
@@ -123,8 +132,8 @@ import NodeProgram.Gen.SrcNodeWasi8
 import NodeProgram.Gen.SrcNodeWasi9
 import NodeProgram.Gen.SrcNodeWasi10
 import NodeProgram.Gen.SrcNodeWatchdog4
-import NodeProgram.Gen.SrcNodeWorker4
-import NodeProgram.Gen.SrcNodeWorker5
+import NodeProgram.Gen.SrcNodeWorker6
+import NodeProgram.Gen.SrcNodeWorker7
 import NodeProgram.Gen.SrcNodeZlib8
 import NodeProgram.Gen.SrcNodeZlib9
 import NodeProgram.Gen.SrcNodeZlib10
@@ -132,6 +141,7 @@ import NodeProgram.Gen.SrcNodeZlib11
 import NodeProgram.Gen.SrcNodeZlib12
 import NodeProgram.Gen.SrcStreamBase4
 import NodeProgram.Gen.SrcStreamBase5
+import NodeProgram.Gen.SrcTcpWrap4
 import NodeProgram.Gen.SrcTimers3
 import NodeProgram.Gen.LibraryMadeHere
 
@@ -146,236 +156,246 @@ open Node.Cpp
 
 /-- `a virtual call of `node::MemoryRetainer::SelfSize``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer8SelfSizeEv.from_0 (object : Ptr) (t0 : Ptr) : M UInt64 := do
-  if t0 == Ptr.code 2558 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize_4 object)
-  if t0 == Ptr.code 2564 then
-    return (← crypto.KeyObjectHandle.SelfSize object)
-  if t0 == Ptr.code 2565 then
-    return (← crypto.NativeCryptoKey.SelfSize object)
-  if t0 == Ptr.code 2566 then
-    return (← NativeCryptoKey.CryptoKeyTransferData.SelfSize object)
-  if t0 == Ptr.code 2567 then
-    return (← crypto.NativeKeyObject.SelfSize object)
-  if t0 == Ptr.code 2568 then
-    return (← NativeKeyObject.KeyObjectTransferData.SelfSize object)
-  if t0 == Ptr.code 2569 then
-    return (← KeyObjectData.Data.SelfSize object)
-  if t0 == Ptr.code 2571 then
-    return (← crypto.KmacConfig.SelfSize object)
-  if t0 == Ptr.code 2572 then
-    return (← crypto.DeriveBitsJob_KmacTraits.SelfSize object)
-  if t0 == Ptr.code 2576 then
-    return (← crypto.Mac.SelfSize object)
-  if t0 == Ptr.code 2577 then
-    return (← crypto.PBKDF2Config.SelfSize object)
-  if t0 == Ptr.code 2578 then
-    return (← crypto.CheckPrimeConfig.SelfSize object)
-  if t0 == Ptr.code 2579 then
-    return (← crypto.RandomPrimeConfig.SelfSize object)
-  if t0 == Ptr.code 2580 then
-    return (← crypto.RandomBytesConfig.SelfSize object)
-  if t0 == Ptr.code 2581 then
-    return (← crypto.DeriveBitsJob_CheckPrimeTraits.SelfSize object)
-  if t0 == Ptr.code 2583 then
-    return (← crypto.DeriveBitsJob_RandomPrimeTraits.SelfSize object)
-  if t0 == Ptr.code 2585 then
-    return (← crypto.DeriveBitsJob_RandomBytesTraits.SelfSize object)
-  if t0 == Ptr.code 2593 then
-    return (← crypto.RSACipherConfig.SelfSize object)
-  if t0 == Ptr.code 2594 then
-    return (← crypto.RsaKeyPairParams.SelfSize object)
-  if t0 == Ptr.code 2595 then
-    return (← crypto.KeyPairGenConfig_RsaKeyPairParams.SelfSize object)
   if t0 == Ptr.code 2596 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize_5 object)
-  if t0 == Ptr.code 2598 then
-    return (← crypto.CipherJob_RSACipherTraits.SelfSize object)
+    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize_4 object)
+  if t0 == Ptr.code 2602 then
+    return (← crypto.KeyObjectHandle.SelfSize object)
+  if t0 == Ptr.code 2603 then
+    return (← crypto.NativeCryptoKey.SelfSize object)
   if t0 == Ptr.code 2604 then
-    return (← crypto.ScryptConfig.SelfSize object)
+    return (← NativeCryptoKey.CryptoKeyTransferData.SelfSize object)
   if t0 == Ptr.code 2605 then
-    return (← crypto.SignConfiguration.SelfSize object)
-  if t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 then
-    return (← crypto.SignBase.SelfSize object)
+    return (← crypto.NativeKeyObject.SelfSize object)
+  if t0 == Ptr.code 2606 then
+    return (← NativeKeyObject.KeyObjectTransferData.SelfSize object)
+  if t0 == Ptr.code 2607 then
+    return (← KeyObjectData.Data.SelfSize object)
   if t0 == Ptr.code 2609 then
-    return (← crypto.DeriveBitsJob_SignTraits.SelfSize object)
-  if t0 == Ptr.code 2613 then
-    return (← crypto.TLSWrap.SelfSize object)
-  if t0 == Ptr.code 2624 then
-    return (← crypto.KangarooTwelveConfig.SelfSize object)
-  if t0 == Ptr.code 2625 then
-    return (← crypto.TurboShakeConfig.SelfSize object)
-  if t0 == Ptr.code 2626 then
-    return (← crypto.DeriveBitsJob_KangarooTwelveTraits.SelfSize object)
-  if t0 == Ptr.code 2628 then
-    return (← crypto.DeriveBitsJob_TurboShakeTraits.SelfSize object)
-  if t0 == Ptr.code 2635 then
-    return (← crypto.X509Certificate.SelfSize object)
+    return (← crypto.KmacConfig.SelfSize object)
+  if t0 == Ptr.code 2610 then
+    return (← crypto.DeriveBitsJob_KmacTraits.SelfSize object)
+  if t0 == Ptr.code 2614 then
+    return (← crypto.Mac.SelfSize object)
+  if t0 == Ptr.code 2615 then
+    return (← crypto.PBKDF2Config.SelfSize object)
+  if t0 == Ptr.code 2616 then
+    return (← crypto.CheckPrimeConfig.SelfSize object)
+  if t0 == Ptr.code 2617 then
+    return (← crypto.RandomPrimeConfig.SelfSize object)
+  if t0 == Ptr.code 2618 then
+    return (← crypto.RandomBytesConfig.SelfSize object)
+  if t0 == Ptr.code 2619 then
+    return (← crypto.DeriveBitsJob_CheckPrimeTraits.SelfSize object)
+  if t0 == Ptr.code 2621 then
+    return (← crypto.DeriveBitsJob_RandomPrimeTraits.SelfSize object)
+  if t0 == Ptr.code 2623 then
+    return (← crypto.DeriveBitsJob_RandomBytesTraits.SelfSize object)
+  if t0 == Ptr.code 2631 then
+    return (← crypto.RSACipherConfig.SelfSize object)
+  if t0 == Ptr.code 2632 then
+    return (← crypto.RsaKeyPairParams.SelfSize object)
+  if t0 == Ptr.code 2633 then
+    return (← crypto.KeyPairGenConfig_RsaKeyPairParams.SelfSize object)
+  if t0 == Ptr.code 2634 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize_5 object)
   if t0 == Ptr.code 2636 then
-    return (← crypto.X509CertificateSnapshot.SelfSize object)
-  if t0 == Ptr.code 2637 then
-    return (← crypto.ManagedX509.SelfSize object)
-  if t0 == Ptr.code 2638 then
-    return (← X509Certificate.X509CertificateTransferData.SelfSize object)
-  if t0 == Ptr.code 2639 then
-    return (← unnamed.FdEntry.SelfSize object)
-  if t0 == Ptr.code 2640 then
-    return (← FdEntry.ReaderImpl.SelfSize object)
+    return (← crypto.CipherJob_RSACipherTraits.SelfSize object)
+  if t0 == Ptr.code 2642 then
+    return (← crypto.ScryptConfig.SelfSize object)
   if t0 == Ptr.code 2643 then
-    return (← unnamed.DataQueueEntry.SelfSize object)
-  if t0 == Ptr.code 2644 then
-    return (← DataQueueEntry.ReaderImpl.SelfSize object)
-  if t0 == Ptr.code 2646 then
-    return (← unnamed.InMemoryEntry.SelfSize object)
+    return (← crypto.SignConfiguration.SelfSize object)
+  if t0 == Ptr.code 2644 || t0 == Ptr.code 2645 || t0 == Ptr.code 2646 then
+    return (← crypto.SignBase.SelfSize object)
   if t0 == Ptr.code 2647 then
-    return (← InMemoryEntry.InMemoryReader.SelfSize object)
-  if t0 == Ptr.code 2649 then
-    return (← unnamed.EmptyEntry.SelfSize object)
-  if t0 == Ptr.code 2650 then
-    return (← EmptyEntry.EmptyReader.SelfSize object)
-  if t0 == Ptr.code 2652 then
-    return (← unnamed.NonIdempotentDataQueueReader.SelfSize object)
-  if t0 == Ptr.code 2654 then
-    return (← unnamed.IdempotentDataQueueReader.SelfSize object)
-  if t0 == Ptr.code 2656 then
-    return (← unnamed.DataQueueImpl.SelfSize object)
-  if t0 == Ptr.code 2665 then
-    return (← encoding_binding.BindingData.SelfSize object)
-  if t0 == Ptr.code 2667 then
-    return (← node.AliasedBufferBase_unsigned_int_Uint32Array.SelfSize object)
-  if t0 == Ptr.code 2668 then
-    return (← node.AsyncHooks.SelfSize object)
-  if t0 == Ptr.code 2669 then
-    return (← node.TickInfo.SelfSize object)
-  if t0 == Ptr.code 2670 then
-    return (← node.ImmediateInfo.SelfSize object)
-  if t0 == Ptr.code 2671 then
-    return (← node.Environment.SelfSize object)
+    return (← crypto.DeriveBitsJob_SignTraits.SelfSize object)
+  if t0 == Ptr.code 2651 then
+    return (← crypto.TLSWrap.SelfSize object)
+  if t0 == Ptr.code 2662 then
+    return (← crypto.KangarooTwelveConfig.SelfSize object)
+  if t0 == Ptr.code 2663 then
+    return (← crypto.TurboShakeConfig.SelfSize object)
+  if t0 == Ptr.code 2664 then
+    return (← crypto.DeriveBitsJob_KangarooTwelveTraits.SelfSize object)
+  if t0 == Ptr.code 2666 then
+    return (← crypto.DeriveBitsJob_TurboShakeTraits.SelfSize object)
+  if t0 == Ptr.code 2673 then
+    return (← crypto.X509Certificate.SelfSize object)
   if t0 == Ptr.code 2674 then
-    return (← node.IsolateData.SelfSize object)
+    return (← crypto.X509CertificateSnapshot.SelfSize object)
+  if t0 == Ptr.code 2675 then
+    return (← crypto.ManagedX509.SelfSize object)
   if t0 == Ptr.code 2676 then
-    return (← node.CleanupQueue.SelfSize object)
+    return (← X509Certificate.X509CertificateTransferData.SelfSize object)
+  if t0 == Ptr.code 2677 then
+    return (← unnamed.FdEntry.SelfSize object)
+  if t0 == Ptr.code 2678 then
+    return (← FdEntry.ReaderImpl.SelfSize object)
   if t0 == Ptr.code 2681 then
-    return (← node.AliasedBufferBase.SelfSize object)
+    return (← unnamed.DataQueueEntry.SelfSize object)
   if t0 == Ptr.code 2682 then
-    return (← node.AliasedBufferBase_double_Float64Array.SelfSize object)
-  if t0 == Ptr.code 2683 then
-    return (← node.AliasedBufferBase_int_Int32Array.SelfSize object)
+    return (← DataQueueEntry.ReaderImpl.SelfSize object)
   if t0 == Ptr.code 2684 then
-    return (← node.AliasedBufferBase_unsigned_char_Uint8Array.SelfSize object)
-  if t0 == Ptr.code 2686 then
-    return (← unnamed.FSEventWrap.SelfSize object)
+    return (← unnamed.InMemoryEntry.SelfSize object)
+  if t0 == Ptr.code 2685 then
+    return (← InMemoryEntry.InMemoryReader.SelfSize object)
   if t0 == Ptr.code 2687 then
+    return (← unnamed.EmptyEntry.SelfSize object)
+  if t0 == Ptr.code 2688 then
+    return (← EmptyEntry.EmptyReader.SelfSize object)
+  if t0 == Ptr.code 2690 then
+    return (← unnamed.NonIdempotentDataQueueReader.SelfSize object)
+  if t0 == Ptr.code 2692 then
+    return (← unnamed.IdempotentDataQueueReader.SelfSize object)
+  if t0 == Ptr.code 2694 then
+    return (← unnamed.DataQueueImpl.SelfSize object)
+  if t0 == Ptr.code 2703 then
+    return (← encoding_binding.BindingData.SelfSize object)
+  if t0 == Ptr.code 2705 then
+    return (← node.AliasedBufferBase_unsigned_int_Uint32Array.SelfSize object)
+  if t0 == Ptr.code 2706 then
+    return (← node.AsyncHooks.SelfSize object)
+  if t0 == Ptr.code 2707 then
+    return (← node.TickInfo.SelfSize object)
+  if t0 == Ptr.code 2708 then
+    return (← node.ImmediateInfo.SelfSize object)
+  if t0 == Ptr.code 2709 then
+    return (← node.Environment.SelfSize object)
+  if t0 == Ptr.code 2712 then
+    return (← node.IsolateData.SelfSize object)
+  if t0 == Ptr.code 2714 then
+    return (← node.CleanupQueue.SelfSize object)
+  if t0 == Ptr.code 2719 then
+    return (← node.AliasedBufferBase.SelfSize object)
+  if t0 == Ptr.code 2720 then
+    return (← node.AliasedBufferBase_double_Float64Array.SelfSize object)
+  if t0 == Ptr.code 2721 then
+    return (← node.AliasedBufferBase_int_Int32Array.SelfSize object)
+  if t0 == Ptr.code 2722 then
+    return (← node.AliasedBufferBase_unsigned_char_Uint8Array.SelfSize object)
+  if t0 == Ptr.code 2724 then
+    return (← unnamed.FSEventWrap.SelfSize object)
+  if t0 == Ptr.code 2725 then
     return (← unnamed.HeapSnapshotStream.SelfSize object)
   let from_0_2 : UInt64 ← called.virtual_ZNK4node14MemoryRetainer8SelfSizeEv.from_0_2 object t0 -- :0
   return from_0_2
 
 /-- `a virtual call of `node::AsyncWrap::MemoryInfoName``, made here :0 -/
 def called.virtual_ZNK4node9AsyncWrap14MemoryInfoNameEv.from_0 (outside : Outside) (through : Through) (object : Ptr) (t0 : Ptr) : M Ptr := do
-  if t0 == Ptr.code 2774 then
+  if t0 == Ptr.code 2812 then
     return (← fs.FSReqCallback.MemoryInfoName object)
-  if t0 == Ptr.code 2778 then
+  if t0 == Ptr.code 2816 then
     return (← node.SimpleShutdownWrap_ReqWrap.MemoryInfoName (object -ₚ 16))
-  if t0 == Ptr.code 2781 then
+  if t0 == Ptr.code 2819 then
     return (← http2.Http2Ping.MemoryInfoName object)
-  if t0 == Ptr.code 2784 then
+  if t0 == Ptr.code 2822 then
     return (← http2.Http2Stream.MemoryInfoName object)
-  if t0 == Ptr.code 2786 then
+  if t0 == Ptr.code 2824 then
     return (← http2.Http2Session.MemoryInfoName object)
-  if t0 == Ptr.code 2789 then
+  if t0 == Ptr.code 2827 then
     return (← http2.Http2Settings.MemoryInfoName object)
-  if t0 == Ptr.code 2807 then
+  if t0 == Ptr.code 2845 then
     return (← http_parser.Parser.MemoryInfoName object)
-  if t0 == Ptr.code 2821 then
+  if t0 == Ptr.code 2859 then
     return (← worker.MessagePort.MemoryInfoName object)
-  if t0 == Ptr.code 2884 then
+  if t0 == Ptr.code 2922 then
     return (← node.StatWatcher.MemoryInfoName object)
-  if t0 == Ptr.code 2899 then
+  if t0 == Ptr.code 2937 then
     return (← node.TraceSigintWatchdog.MemoryInfoName object)
-  if t0 == Ptr.code 2905 then
+  if t0 == Ptr.code 2943 then
     return (← worker.WorkerHeapSnapshotTaker.MemoryInfoName object)
-  if t0 == Ptr.code 2906 then
+  if t0 == Ptr.code 2944 then
     return (← worker.WorkerHeapStatisticsTaker.MemoryInfoName object)
-  if t0 == Ptr.code 2907 then
+  if t0 == Ptr.code 2945 then
     return (← worker.WorkerHeapProfileTaker.MemoryInfoName object)
-  if t0 == Ptr.code 2908 then
+  if t0 == Ptr.code 2946 then
     return (← worker.WorkerCpuProfileTaker.MemoryInfoName object)
-  if t0 == Ptr.code 2909 then
+  if t0 == Ptr.code 2947 then
     return (← worker.WorkerCpuUsageTaker.MemoryInfoName object)
-  if t0 == Ptr.code 2910 then
+  if t0 == Ptr.code 2948 then
     return (← worker.Worker.MemoryInfoName object)
-  if t0 == Ptr.code 2926 then
-    return (← unnamed.ZstdStream_ZstdDecompressContext.MemoryInfoName object)
-  if t0 == Ptr.code 2928 then
-    return (← unnamed.ZstdStream_ZstdCompressContext.MemoryInfoName object)
-  if t0 == Ptr.code 2930 then
-    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.MemoryInfoName object)
-  if t0 == Ptr.code 2932 then
-    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.MemoryInfoName object)
-  if t0 == Ptr.code 2934 then
-    return (← unnamed.ZlibStream.MemoryInfoName object)
-  if t0 == Ptr.code 2957 then
-    return (← node.PipeWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2959 then
-    return (← unnamed.ProcessWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2960 then
-    return (← unnamed.SignalWrap.MemoryInfoName object)
   if t0 == Ptr.code 2964 then
-    return (← node.SimpleWriteWrap_AsyncWrap.MemoryInfoName (object -ₚ 24))
+    return (← unnamed.ZstdStream_ZstdDecompressContext.MemoryInfoName object)
   if t0 == Ptr.code 2966 then
-    return (← node.SimpleShutdownWrap_AsyncWrap.MemoryInfoName (object -ₚ 16))
-  if t0 == Ptr.code 2967 then
-    return (← node.StreamPipe.MemoryInfoName object)
+    return (← unnamed.ZstdStream_ZstdCompressContext.MemoryInfoName object)
+  if t0 == Ptr.code 2968 then
+    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.MemoryInfoName object)
+  if t0 == Ptr.code 2970 then
+    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.MemoryInfoName object)
   if t0 == Ptr.code 2972 then
+    return (← unnamed.ZlibStream.MemoryInfoName object)
+  if t0 == Ptr.code 2995 then
+    return (← node.PipeWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2997 then
+    return (← unnamed.ProcessWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2998 then
+    return (← unnamed.SignalWrap.MemoryInfoName object)
+  if t0 == Ptr.code 3002 then
+    return (← node.SimpleWriteWrap_AsyncWrap.MemoryInfoName (object -ₚ 24))
+  if t0 == Ptr.code 3004 then
+    return (← node.SimpleShutdownWrap_AsyncWrap.MemoryInfoName (object -ₚ 16))
+  if t0 == Ptr.code 3005 then
+    return (← node.StreamPipe.MemoryInfoName object)
+  if t0 == Ptr.code 3010 then
     return (← node.SimpleWriteWrap_ReqWrap.MemoryInfoName (object -ₚ 24))
-  if t0 == Ptr.code 2975 then
+  if t0 == Ptr.code 3013 then
     return (← node.SimpleShutdownWrap_ReqWrap.MemoryInfoName_2 (object -ₚ 16))
-  if t0 == Ptr.code 2985 then
+  if t0 == Ptr.code 3023 then
     return (← node.TCPWrap.MemoryInfoName outside through object)
-  if t0 == Ptr.code 2994 then
+  if t0 == Ptr.code 3032 then
     return (← node.TTYWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2996 then
+  if t0 == Ptr.code 3034 then
     return (← node.UDPWrap.MemoryInfoName object)
-  if t0 == Ptr.code 3001 then
+  if t0 == Ptr.code 3039 then
     return (← node.SendWrap.MemoryInfoName object)
   undefined "a virtual function of an object that has none"
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Bool.from_0_2 (outside : Outside) (f : Ptr) (a0 : Ptr) : M Bool := do
-  if f == Ptr.code 1483 then
+  if f == Ptr.code 1512 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_176 a0)
+  if f == Ptr.code 1514 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_178 a0)
+  if f == Ptr.code 1516 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_180 a0)
+  if f == Ptr.code 1518 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_182 a0)
+  if f == Ptr.code 1520 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_184 a0)
+  if f == Ptr.code 1522 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_186 a0)
-  if f == Ptr.code 1485 then
+  if f == Ptr.code 1524 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_188 a0)
-  if f == Ptr.code 1487 then
+  if f == Ptr.code 1526 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_190 a0)
-  if f == Ptr.code 1489 then
+  if f == Ptr.code 1528 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_192 a0)
-  if f == Ptr.code 1491 then
+  if f == Ptr.code 1530 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_194 a0)
-  if f == Ptr.code 1493 then
+  if f == Ptr.code 1532 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_196 a0)
-  if f == Ptr.code 1495 then
+  if f == Ptr.code 1534 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_198 a0)
-  if f == Ptr.code 1497 then
+  if f == Ptr.code 1536 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_200 a0)
-  if f == Ptr.code 1499 then
+  if f == Ptr.code 1538 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_202 a0)
-  if f == Ptr.code 1501 then
+  if f == Ptr.code 1540 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_204 a0)
-  if f == Ptr.code 1503 then
+  if f == Ptr.code 1542 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_206 a0)
-  if f == Ptr.code 1505 then
+  if f == Ptr.code 1544 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_208 a0)
-  if f == Ptr.code 1507 then
+  if f == Ptr.code 1546 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_2 a0)
-  if f == Ptr.code 1509 then
+  if f == Ptr.code 1548 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_4 a0)
-  if f == Ptr.code 1511 then
+  if f == Ptr.code 1550 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_6 a0)
-  if f == Ptr.code 1513 then
+  if f == Ptr.code 1552 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_8 a0)
-  if f == Ptr.code 1515 then
+  if f == Ptr.code 1554 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_10 a0)
-  if f == Ptr.code 1517 then
+  if f == Ptr.code 1556 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_12 a0)
   if f == Ptr.null then
     undefined "a call of null"
@@ -383,170 +403,170 @@ def called.byPointer_Ptr_Bool.from_0_2 (outside : Outside) (f : Ptr) (a0 : Ptr) 
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Bool.from_0 (outside : Outside) (f : Ptr) (a0 : Ptr) : M Bool := do
-  if f == Ptr.code 1363 then
+  if f == Ptr.code 1392 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_56 a0)
+  if f == Ptr.code 1394 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_58 a0)
+  if f == Ptr.code 1396 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_60 a0)
+  if f == Ptr.code 1398 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_62 a0)
+  if f == Ptr.code 1400 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_64 a0)
+  if f == Ptr.code 1402 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_66 a0)
-  if f == Ptr.code 1365 then
+  if f == Ptr.code 1404 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_68 a0)
-  if f == Ptr.code 1367 then
+  if f == Ptr.code 1406 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_70 a0)
-  if f == Ptr.code 1369 then
+  if f == Ptr.code 1408 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_72 a0)
-  if f == Ptr.code 1371 then
+  if f == Ptr.code 1410 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_74 a0)
-  if f == Ptr.code 1373 then
+  if f == Ptr.code 1412 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_76 a0)
-  if f == Ptr.code 1375 then
+  if f == Ptr.code 1414 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_78 a0)
-  if f == Ptr.code 1377 then
+  if f == Ptr.code 1416 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_80 a0)
-  if f == Ptr.code 1379 then
+  if f == Ptr.code 1418 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_82 a0)
-  if f == Ptr.code 1381 then
+  if f == Ptr.code 1420 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_84 a0)
-  if f == Ptr.code 1383 then
+  if f == Ptr.code 1422 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_86 a0)
-  if f == Ptr.code 1385 then
+  if f == Ptr.code 1424 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_88 a0)
-  if f == Ptr.code 1387 then
+  if f == Ptr.code 1426 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_90 a0)
-  if f == Ptr.code 1389 then
+  if f == Ptr.code 1428 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_92 a0)
-  if f == Ptr.code 1391 then
+  if f == Ptr.code 1430 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_94 a0)
-  if f == Ptr.code 1393 then
+  if f == Ptr.code 1432 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_96 a0)
-  if f == Ptr.code 1395 then
+  if f == Ptr.code 1434 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_98 a0)
-  if f == Ptr.code 1397 then
+  if f == Ptr.code 1436 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_100 a0)
-  if f == Ptr.code 1399 then
+  if f == Ptr.code 1438 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_102 a0)
-  if f == Ptr.code 1401 then
+  if f == Ptr.code 1440 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_104 a0)
-  if f == Ptr.code 1403 then
+  if f == Ptr.code 1442 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_106 a0)
-  if f == Ptr.code 1405 then
+  if f == Ptr.code 1444 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_108 a0)
-  if f == Ptr.code 1407 then
+  if f == Ptr.code 1446 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_110 a0)
-  if f == Ptr.code 1409 then
+  if f == Ptr.code 1448 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_112 a0)
-  if f == Ptr.code 1411 then
+  if f == Ptr.code 1450 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_114 a0)
-  if f == Ptr.code 1413 then
+  if f == Ptr.code 1452 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_116 a0)
-  if f == Ptr.code 1415 then
+  if f == Ptr.code 1454 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_118 a0)
-  if f == Ptr.code 1417 then
+  if f == Ptr.code 1456 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_120 a0)
-  if f == Ptr.code 1419 then
+  if f == Ptr.code 1458 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_122 a0)
-  if f == Ptr.code 1421 then
+  if f == Ptr.code 1460 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_124 a0)
-  if f == Ptr.code 1423 then
+  if f == Ptr.code 1462 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_126 a0)
-  if f == Ptr.code 1425 then
+  if f == Ptr.code 1464 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_128 a0)
-  if f == Ptr.code 1427 then
+  if f == Ptr.code 1466 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_130 a0)
-  if f == Ptr.code 1429 then
+  if f == Ptr.code 1468 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_132 a0)
-  if f == Ptr.code 1431 then
+  if f == Ptr.code 1470 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_134 a0)
-  if f == Ptr.code 1433 then
+  if f == Ptr.code 1472 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_136 a0)
-  if f == Ptr.code 1435 then
+  if f == Ptr.code 1474 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_138 a0)
-  if f == Ptr.code 1437 then
+  if f == Ptr.code 1476 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_140 a0)
-  if f == Ptr.code 1439 then
+  if f == Ptr.code 1478 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_142 a0)
-  if f == Ptr.code 1441 then
+  if f == Ptr.code 1480 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_144 a0)
-  if f == Ptr.code 1443 then
+  if f == Ptr.code 1482 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_146 a0)
-  if f == Ptr.code 1445 then
+  if f == Ptr.code 1484 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_148 a0)
-  if f == Ptr.code 1447 then
+  if f == Ptr.code 1486 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_150 a0)
-  if f == Ptr.code 1449 then
+  if f == Ptr.code 1488 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_152 a0)
-  if f == Ptr.code 1451 then
+  if f == Ptr.code 1490 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_154 a0)
-  if f == Ptr.code 1453 then
+  if f == Ptr.code 1492 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_156 a0)
-  if f == Ptr.code 1455 then
+  if f == Ptr.code 1494 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_158 a0)
-  if f == Ptr.code 1457 then
+  if f == Ptr.code 1496 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_160 a0)
-  if f == Ptr.code 1459 then
+  if f == Ptr.code 1498 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_162 a0)
-  if f == Ptr.code 1461 then
+  if f == Ptr.code 1500 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_164 a0)
-  if f == Ptr.code 1463 then
+  if f == Ptr.code 1502 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_166 a0)
-  if f == Ptr.code 1465 then
+  if f == Ptr.code 1504 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_168 a0)
-  if f == Ptr.code 1467 then
+  if f == Ptr.code 1506 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_170 a0)
-  if f == Ptr.code 1469 then
+  if f == Ptr.code 1508 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_172 a0)
-  if f == Ptr.code 1471 then
+  if f == Ptr.code 1510 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_174 a0)
-  if f == Ptr.code 1473 then
-    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_176 a0)
-  if f == Ptr.code 1475 then
-    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_178 a0)
-  if f == Ptr.code 1477 then
-    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_180 a0)
-  if f == Ptr.code 1479 then
-    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_182 a0)
-  if f == Ptr.code 1481 then
-    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_184 a0)
   let from_0_2 : Bool ← called.byPointer_Ptr_Bool.from_0_2 outside f a0 -- :0
   return from_0_2
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Bool_Unit.from_0_2 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Bool) : M Unit := do
-  if f == Ptr.code 1482 then
+  if f == Ptr.code 1521 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_185 a0 a1)
-  if f == Ptr.code 1484 then
+  if f == Ptr.code 1523 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_187 a0 a1)
-  if f == Ptr.code 1486 then
+  if f == Ptr.code 1525 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_189 a0 a1)
-  if f == Ptr.code 1488 then
+  if f == Ptr.code 1527 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_191 a0 a1)
-  if f == Ptr.code 1490 then
+  if f == Ptr.code 1529 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_193 a0 a1)
-  if f == Ptr.code 1492 then
+  if f == Ptr.code 1531 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_195 a0 a1)
-  if f == Ptr.code 1494 then
+  if f == Ptr.code 1533 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_197 a0 a1)
-  if f == Ptr.code 1496 then
+  if f == Ptr.code 1535 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_199 a0 a1)
-  if f == Ptr.code 1498 then
+  if f == Ptr.code 1537 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_201 a0 a1)
-  if f == Ptr.code 1500 then
+  if f == Ptr.code 1539 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_203 a0 a1)
-  if f == Ptr.code 1502 then
+  if f == Ptr.code 1541 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_205 a0 a1)
-  if f == Ptr.code 1504 then
+  if f == Ptr.code 1543 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_207 a0 a1)
-  if f == Ptr.code 1506 then
+  if f == Ptr.code 1545 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke a0 a1)
-  if f == Ptr.code 1508 then
+  if f == Ptr.code 1547 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_3 a0 a1)
-  if f == Ptr.code 1510 then
+  if f == Ptr.code 1549 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_5 a0 a1)
-  if f == Ptr.code 1512 then
+  if f == Ptr.code 1551 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_7 a0 a1)
-  if f == Ptr.code 1514 then
+  if f == Ptr.code 1553 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_9 a0 a1)
-  if f == Ptr.code 1516 then
+  if f == Ptr.code 1555 then
     return (← DebugOptionsParser.DebugOptionsParser.invoke_11 a0 a1)
-  if f == Ptr.code 2377 then
+  if f == Ptr.code 2415 then
     return (← timers.BindingData.FastToggleTimerRef outside a0 a1)
-  if f == Ptr.code 2378 then
+  if f == Ptr.code 2416 then
     return (← timers.BindingData.FastToggleImmediateRef outside a0 a1)
   if f == Ptr.null then
     undefined "a call of null"
@@ -554,166 +574,166 @@ def called.byPointer_Ptr_Bool_Unit.from_0_2 (outside : Outside) (f : Ptr) (a0 : 
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Bool_Unit.from_0 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Bool) : M Unit := do
-  if f == Ptr.code 1362 then
+  if f == Ptr.code 1401 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_65 a0 a1)
-  if f == Ptr.code 1364 then
+  if f == Ptr.code 1403 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_67 a0 a1)
-  if f == Ptr.code 1366 then
+  if f == Ptr.code 1405 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_69 a0 a1)
-  if f == Ptr.code 1368 then
+  if f == Ptr.code 1407 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_71 a0 a1)
-  if f == Ptr.code 1370 then
+  if f == Ptr.code 1409 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_73 a0 a1)
-  if f == Ptr.code 1372 then
+  if f == Ptr.code 1411 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_75 a0 a1)
-  if f == Ptr.code 1374 then
+  if f == Ptr.code 1413 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_77 a0 a1)
-  if f == Ptr.code 1376 then
+  if f == Ptr.code 1415 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_79 a0 a1)
-  if f == Ptr.code 1378 then
+  if f == Ptr.code 1417 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_81 a0 a1)
-  if f == Ptr.code 1380 then
+  if f == Ptr.code 1419 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_83 a0 a1)
-  if f == Ptr.code 1382 then
+  if f == Ptr.code 1421 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_85 a0 a1)
-  if f == Ptr.code 1384 then
+  if f == Ptr.code 1423 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_87 a0 a1)
-  if f == Ptr.code 1386 then
+  if f == Ptr.code 1425 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_89 a0 a1)
-  if f == Ptr.code 1388 then
+  if f == Ptr.code 1427 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_91 a0 a1)
-  if f == Ptr.code 1390 then
+  if f == Ptr.code 1429 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_93 a0 a1)
-  if f == Ptr.code 1392 then
+  if f == Ptr.code 1431 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_95 a0 a1)
-  if f == Ptr.code 1394 then
+  if f == Ptr.code 1433 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_97 a0 a1)
-  if f == Ptr.code 1396 then
+  if f == Ptr.code 1435 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_99 a0 a1)
-  if f == Ptr.code 1398 then
+  if f == Ptr.code 1437 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_101 a0 a1)
-  if f == Ptr.code 1400 then
+  if f == Ptr.code 1439 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_103 a0 a1)
-  if f == Ptr.code 1402 then
+  if f == Ptr.code 1441 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_105 a0 a1)
-  if f == Ptr.code 1404 then
+  if f == Ptr.code 1443 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_107 a0 a1)
-  if f == Ptr.code 1406 then
+  if f == Ptr.code 1445 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_109 a0 a1)
-  if f == Ptr.code 1408 then
+  if f == Ptr.code 1447 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_111 a0 a1)
-  if f == Ptr.code 1410 then
+  if f == Ptr.code 1449 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_113 a0 a1)
-  if f == Ptr.code 1412 then
+  if f == Ptr.code 1451 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_115 a0 a1)
-  if f == Ptr.code 1414 then
+  if f == Ptr.code 1453 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_117 a0 a1)
-  if f == Ptr.code 1416 then
+  if f == Ptr.code 1455 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_119 a0 a1)
-  if f == Ptr.code 1418 then
+  if f == Ptr.code 1457 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_121 a0 a1)
-  if f == Ptr.code 1420 then
+  if f == Ptr.code 1459 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_123 a0 a1)
-  if f == Ptr.code 1422 then
+  if f == Ptr.code 1461 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_125 a0 a1)
-  if f == Ptr.code 1424 then
+  if f == Ptr.code 1463 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_127 a0 a1)
-  if f == Ptr.code 1426 then
+  if f == Ptr.code 1465 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_129 a0 a1)
-  if f == Ptr.code 1428 then
+  if f == Ptr.code 1467 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_131 a0 a1)
-  if f == Ptr.code 1430 then
+  if f == Ptr.code 1469 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_133 a0 a1)
-  if f == Ptr.code 1432 then
+  if f == Ptr.code 1471 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_135 a0 a1)
-  if f == Ptr.code 1434 then
+  if f == Ptr.code 1473 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_137 a0 a1)
-  if f == Ptr.code 1436 then
+  if f == Ptr.code 1475 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_139 a0 a1)
-  if f == Ptr.code 1438 then
+  if f == Ptr.code 1477 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_141 a0 a1)
-  if f == Ptr.code 1440 then
+  if f == Ptr.code 1479 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_143 a0 a1)
-  if f == Ptr.code 1442 then
+  if f == Ptr.code 1481 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_145 a0 a1)
-  if f == Ptr.code 1444 then
+  if f == Ptr.code 1483 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_147 a0 a1)
-  if f == Ptr.code 1446 then
+  if f == Ptr.code 1485 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_149 a0 a1)
-  if f == Ptr.code 1448 then
+  if f == Ptr.code 1487 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_151 a0 a1)
-  if f == Ptr.code 1450 then
+  if f == Ptr.code 1489 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_153 a0 a1)
-  if f == Ptr.code 1452 then
+  if f == Ptr.code 1491 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_155 a0 a1)
-  if f == Ptr.code 1454 then
+  if f == Ptr.code 1493 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_157 a0 a1)
-  if f == Ptr.code 1456 then
+  if f == Ptr.code 1495 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_159 a0 a1)
-  if f == Ptr.code 1458 then
+  if f == Ptr.code 1497 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_161 a0 a1)
-  if f == Ptr.code 1460 then
+  if f == Ptr.code 1499 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_163 a0 a1)
-  if f == Ptr.code 1462 then
+  if f == Ptr.code 1501 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_165 a0 a1)
-  if f == Ptr.code 1464 then
+  if f == Ptr.code 1503 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_167 a0 a1)
-  if f == Ptr.code 1466 then
+  if f == Ptr.code 1505 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_169 a0 a1)
-  if f == Ptr.code 1468 then
+  if f == Ptr.code 1507 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_171 a0 a1)
-  if f == Ptr.code 1470 then
+  if f == Ptr.code 1509 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_173 a0 a1)
-  if f == Ptr.code 1472 then
+  if f == Ptr.code 1511 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_175 a0 a1)
-  if f == Ptr.code 1474 then
+  if f == Ptr.code 1513 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_177 a0 a1)
-  if f == Ptr.code 1476 then
+  if f == Ptr.code 1515 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_179 a0 a1)
-  if f == Ptr.code 1478 then
+  if f == Ptr.code 1517 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_181 a0 a1)
-  if f == Ptr.code 1480 then
+  if f == Ptr.code 1519 then
     return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_183 a0 a1)
   let from_0_2 : Unit ← called.byPointer_Ptr_Bool_Unit.from_0_2 outside f a0 a1 -- :0
   return from_0_2
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Ptr_Ptr_Ptr_Unit.from_0 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) : M Unit := do
-  if f == Ptr.code 2151 then
+  if f == Ptr.code 2189 then
     return (← node.wasm_web_api.Initialize outside a0 a1 a2 a3)
-  if f == Ptr.code 2165 then
+  if f == Ptr.code 2203 then
     return (← node.watchdog.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2184 then
-    return (← node.webstorage.Initialize outside through a0 a1 a2 a3)
   if f == Ptr.code 2222 then
+    return (← node.webstorage.Initialize outside through a0 a1 a2 a3)
+  if f == Ptr.code 2260 then
     return (← worker.unnamed.CreateWorkerPerContextProperties outside a0 a1 a2 a3)
-  if f == Ptr.code 2270 then
+  if f == Ptr.code 2308 then
     return (← node.unnamed.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2278 then
+  if f == Ptr.code 2316 then
     return (← node.permission.Initialize outside a0 a1 a2 a3)
-  if f == Ptr.code 2289 then
+  if f == Ptr.code 2327 then
     return (← node.PipeWrap.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2295 then
-    return (← unnamed.ProcessWrap.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2300 then
-    return (← unnamed.SignalWrap.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2310 then
-    return (← node.SyncProcessRunner.Initialize outside a0 a1 a2 a3)
   if f == Ptr.code 2333 then
+    return (← unnamed.ProcessWrap.Initialize outside through a0 a1 a2 a3)
+  if f == Ptr.code 2338 then
+    return (← unnamed.SignalWrap.Initialize outside through a0 a1 a2 a3)
+  if f == Ptr.code 2348 then
+    return (← node.SyncProcessRunner.Initialize outside a0 a1 a2 a3)
+  if f == Ptr.code 2371 then
     return (← node.unnamed.InitializeStreamPipe outside through a0 a1 a2 a3)
-  if f == Ptr.code 2346 then
+  if f == Ptr.code 2384 then
     return (← node.LibuvStreamWrap.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2349 then
+  if f == Ptr.code 2387 then
     return (← node.unnamed.InitializeStringDecoder outside through a0 a1 a2 a3)
-  if f == Ptr.code 2369 then
+  if f == Ptr.code 2407 then
     return (← node.TCPWrap.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2379 then
+  if f == Ptr.code 2417 then
     return (← timers.BindingData.CreatePerContextProperties outside through a0 a1 a2 a3)
-  if f == Ptr.code 2385 then
+  if f == Ptr.code 2423 then
     return (← node.TTYWrap.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2422 then
+  if f == Ptr.code 2460 then
     return (← node.UDPWrap.Initialize outside through a0 a1 a2 a3)
-  if f == Ptr.code 2426 then
+  if f == Ptr.code 2464 then
     return (← node.uv.Initialize outside a0 a1 a2 a3)
   if f == Ptr.null then
     undefined "a call of null"
@@ -721,29 +741,29 @@ def called.byPointer_Ptr_Ptr_Ptr_Ptr_Unit.from_0 (outside : Outside) (through : 
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Ptr_Unit.from_0 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  if f == Ptr.code 1975 then
+  if f == Ptr.code 2013 then
     return (← node.util.DefineLazyPropertiesGetter_2 outside through a0 a1)
-  if f == Ptr.code 1976 then
+  if f == Ptr.code 2014 then
     return (← node.util.DefineLazyPropertiesGetter outside through a0 a1)
-  if f == Ptr.code 2141 then
+  if f == Ptr.code 2179 then
     return (← mem.NgLibMemoryManager_WASI_uvwasi_mem_s.FreeImpl outside through a0 a1)
-  if f == Ptr.code 2154 then
+  if f == Ptr.code 2192 then
     return (← TraceSigintWatchdog.HandleSigint.invoke a0 a1)
-  if f == Ptr.code 2161 then
+  if f == Ptr.code 2199 then
     return (← unnamed.FormatProcessTimeoutDiagnostics.invoke a0 a1)
-  if f == Ptr.code 2186 then
+  if f == Ptr.code 2224 then
     return (← worker.unnamed.ThreadIdGetter outside a0 a1)
-  if f == Ptr.code 2187 then
+  if f == Ptr.code 2225 then
     return (← worker.unnamed.ThreadNameGetter outside a0 a1)
-  if f == Ptr.code 2188 then
+  if f == Ptr.code 2226 then
     return (← worker.unnamed.IsMainThreadGetter outside a0 a1)
-  if f == Ptr.code 2189 then
+  if f == Ptr.code 2227 then
     return (← worker.unnamed.IsInternalThreadGetter outside a0 a1)
-  if f == Ptr.code 2190 then
+  if f == Ptr.code 2228 then
     return (← worker.unnamed.OwnsProcessStateGetter outside a0 a1)
-  if f == Ptr.code 2191 then
+  if f == Ptr.code 2229 then
     return (← worker.unnamed.ResourceLimitsGetter outside a0 a1)
-  if f == Ptr.code 2261 then
+  if f == Ptr.code 2299 then
     return (← unnamed.CompressionStreamMemoryOwner.FreeForZlib a0 a1)
   if f == Ptr.null then
     undefined "a call of null"
@@ -751,101 +771,121 @@ def called.byPointer_Ptr_Ptr_Unit.from_0 (outside : Outside) (through : Through)
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_23 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 2359 then
-    return (← node.TCPWrap.Connect6 outside through a0)
-  if f == Ptr.code 2360 then
-    return (← node.GetSockOrPeerName_2 outside through a0)
-  if f == Ptr.code 2361 then
-    return (← node.GetSockOrPeerName outside through a0)
-  if f == Ptr.code 2362 then
-    return (← node.TCPWrap.SetNoDelay outside a0)
-  if f == Ptr.code 2363 then
-    return (← node.TCPWrap.SetKeepAlive outside through a0)
-  if f == Ptr.code 2364 then
-    return (← node.TCPWrap.SetTypeOfService outside through a0)
-  if f == Ptr.code 2365 then
-    return (← node.TCPWrap.GetTypeOfService outside a0)
-  if f == Ptr.code 2366 then
-    return (← node.TCPWrap.Reset_613 outside through a0)
-  if f == Ptr.code 2370 then
-    return (← timers.BindingData.SetupTimers outside through a0)
-  if f == Ptr.code 2371 then
-    return (← timers.BindingData.SlowGetLibuvNow outside through a0)
-  if f == Ptr.code 2372 then
-    return (← timers.BindingData.SlowScheduleTimer outside through a0)
-  if f == Ptr.code 2373 then
-    return (← timers.BindingData.SlowToggleTimerRef outside through a0)
-  if f == Ptr.code 2374 then
-    return (← timers.BindingData.SlowToggleImmediateRef outside through a0)
   if f == Ptr.code 2380 then
-    return (← LegacyTracingAgent.LegacyTracingAgent.invoke a0)
+    return (← node.LibuvStreamWrap.HasPendingRead outside through a0)
   if f == Ptr.code 2381 then
-    return (← node.TTYWrap.New outside through a0)
-  if f == Ptr.code 2382 then
-    return (← node.TTYWrap.GetWindowSize outside through a0)
-  if f == Ptr.code 2383 then
-    return (← node.TTYWrap.SetRawMode outside through a0)
-  if f == Ptr.code 2384 then
-    return (← node.TTYWrap.IsTTY outside through a0)
+    return (← node.IsConstructCallCallback outside through a0)
+  if f == Ptr.code 2385 then
+    return (← node.unnamed.DecodeData outside through a0)
   if f == Ptr.code 2386 then
-    return (← Std.ended_85 outside a0)
+    return (← node.unnamed.FlushData outside through a0)
   if f == Ptr.code 2391 then
-    return (← node.UDPWrap.New outside through a0)
+    return (← node.TCPWrap.New outside through a0)
   if f == Ptr.code 2392 then
-    return (← node.UDPWrap.GetFD outside a0)
+    return (← node.TCPWrap.Open outside through a0)
   if f == Ptr.code 2393 then
-    return (← node.UDPWrap.Open outside through a0)
+    return (← node.TCPWrap.Bind_528 outside through a0)
   if f == Ptr.code 2394 then
-    return (← node.UDPWrap.Bind outside through a0)
+    return (← node.TCPWrap.Listen outside through a0)
   if f == Ptr.code 2395 then
-    return (← node.UDPWrap.Connect outside through a0)
+    return (← node.TCPWrap.Connect_551 outside through a0)
   if f == Ptr.code 2396 then
-    return (← node.UDPWrap.Send_678 outside through a0)
+    return (← node.TCPWrap.Bind6 outside through a0)
   if f == Ptr.code 2397 then
-    return (← node.UDPWrap.Bind6 outside through a0)
+    return (← node.TCPWrap.Connect6 outside through a0)
   if f == Ptr.code 2398 then
-    return (← node.UDPWrap.Connect6 outside through a0)
+    return (← node.GetSockOrPeerName_2 outside through a0)
   if f == Ptr.code 2399 then
-    return (← node.UDPWrap.Send6 outside through a0)
+    return (← node.GetSockOrPeerName outside through a0)
   if f == Ptr.code 2400 then
-    return (← node.UDPWrap.Disconnect outside through a0)
+    return (← node.TCPWrap.SetNoDelay outside a0)
   if f == Ptr.code 2401 then
-    return (← node.GetSockOrPeerName_4 outside through a0)
+    return (← node.TCPWrap.SetKeepAlive outside through a0)
   if f == Ptr.code 2402 then
-    return (← node.GetSockOrPeerName_3 outside through a0)
+    return (← node.TCPWrap.SetTypeOfService outside through a0)
   if f == Ptr.code 2403 then
-    return (← node.UDPWrap.AddMembership outside through a0)
+    return (← node.TCPWrap.GetTypeOfService outside through a0)
   if f == Ptr.code 2404 then
-    return (← node.UDPWrap.DropMembership outside through a0)
-  if f == Ptr.code 2405 then
-    return (← node.UDPWrap.AddSourceSpecificMembership outside through a0)
-  if f == Ptr.code 2406 then
-    return (← node.UDPWrap.DropSourceSpecificMembership outside through a0)
-  if f == Ptr.code 2407 then
-    return (← node.UDPWrap.SetMulticastInterface outside through a0)
+    return (← node.TCPWrap.Reset_613 outside through a0)
   if f == Ptr.code 2408 then
-    return (← node.unnamed.SetLibuvInt32_4 outside through a0)
+    return (← timers.BindingData.SetupTimers outside through a0)
   if f == Ptr.code 2409 then
-    return (← node.unnamed.SetLibuvInt32_3 outside through a0)
+    return (← timers.BindingData.SlowGetLibuvNow outside through a0)
   if f == Ptr.code 2410 then
-    return (← node.unnamed.SetLibuvInt32_2 outside through a0)
+    return (← timers.BindingData.SlowScheduleTimer outside through a0)
   if f == Ptr.code 2411 then
-    return (← node.unnamed.SetLibuvInt32 outside through a0)
+    return (← timers.BindingData.SlowToggleTimerRef outside through a0)
   if f == Ptr.code 2412 then
-    return (← node.UDPWrap.BufferSize outside through a0)
-  if f == Ptr.code 2413 then
-    return (← node.UDPWrap.GetSendQueueSize outside a0)
-  if f == Ptr.code 2414 then
-    return (← node.UDPWrap.GetSendQueueCount outside a0)
-  if f == Ptr.code 2415 then
-    return (← node.UDPWrapBase.RecvStart_700 outside through a0)
-  if f == Ptr.code 2416 then
-    return (← node.UDPWrapBase.RecvStop_722 outside through a0)
-  if f == Ptr.code 2423 then
-    return (← node.uv.ErrName outside through a0)
+    return (← timers.BindingData.SlowToggleImmediateRef outside through a0)
+  if f == Ptr.code 2418 then
+    return (← LegacyTracingAgent.LegacyTracingAgent.invoke a0)
+  if f == Ptr.code 2419 then
+    return (← node.TTYWrap.New outside through a0)
+  if f == Ptr.code 2420 then
+    return (← node.TTYWrap.GetWindowSize outside through a0)
+  if f == Ptr.code 2421 then
+    return (← node.TTYWrap.SetRawMode outside through a0)
+  if f == Ptr.code 2422 then
+    return (← node.TTYWrap.IsTTY outside through a0)
   if f == Ptr.code 2424 then
+    return (← Std.ended_85 outside a0)
+  if f == Ptr.code 2429 then
+    return (← node.UDPWrap.New outside through a0)
+  if f == Ptr.code 2430 then
+    return (← node.UDPWrap.GetFD outside a0)
+  if f == Ptr.code 2431 then
+    return (← node.UDPWrap.Open outside through a0)
+  if f == Ptr.code 2432 then
+    return (← node.UDPWrap.Bind outside through a0)
+  if f == Ptr.code 2433 then
+    return (← node.UDPWrap.Connect outside through a0)
+  if f == Ptr.code 2434 then
+    return (← node.UDPWrap.Send_678 outside through a0)
+  if f == Ptr.code 2435 then
+    return (← node.UDPWrap.Bind6 outside through a0)
+  if f == Ptr.code 2436 then
+    return (← node.UDPWrap.Connect6 outside through a0)
+  if f == Ptr.code 2437 then
+    return (← node.UDPWrap.Send6 outside through a0)
+  if f == Ptr.code 2438 then
+    return (← node.UDPWrap.Disconnect outside through a0)
+  if f == Ptr.code 2439 then
+    return (← node.GetSockOrPeerName_4 outside through a0)
+  if f == Ptr.code 2440 then
+    return (← node.GetSockOrPeerName_3 outside through a0)
+  if f == Ptr.code 2441 then
+    return (← node.UDPWrap.AddMembership outside through a0)
+  if f == Ptr.code 2442 then
+    return (← node.UDPWrap.DropMembership outside through a0)
+  if f == Ptr.code 2443 then
+    return (← node.UDPWrap.AddSourceSpecificMembership outside through a0)
+  if f == Ptr.code 2444 then
+    return (← node.UDPWrap.DropSourceSpecificMembership outside through a0)
+  if f == Ptr.code 2445 then
+    return (← node.UDPWrap.SetMulticastInterface outside through a0)
+  if f == Ptr.code 2446 then
+    return (← node.unnamed.SetLibuvInt32_4 outside through a0)
+  if f == Ptr.code 2447 then
+    return (← node.unnamed.SetLibuvInt32_3 outside through a0)
+  if f == Ptr.code 2448 then
+    return (← node.unnamed.SetLibuvInt32_2 outside through a0)
+  if f == Ptr.code 2449 then
+    return (← node.unnamed.SetLibuvInt32 outside through a0)
+  if f == Ptr.code 2450 then
+    return (← node.UDPWrap.BufferSize outside through a0)
+  if f == Ptr.code 2451 then
+    return (← node.UDPWrap.GetSendQueueSize outside a0)
+  if f == Ptr.code 2452 then
+    return (← node.UDPWrap.GetSendQueueCount outside a0)
+  if f == Ptr.code 2453 then
+    return (← node.UDPWrapBase.RecvStart_700 outside through a0)
+  if f == Ptr.code 2454 then
+    return (← node.UDPWrapBase.RecvStop_722 outside through a0)
+  if f == Ptr.code 2461 then
+    return (← node.uv.ErrName outside through a0)
+  if f == Ptr.code 2462 then
     return (← node.uv.GetErrMap outside a0)
-  if f == Ptr.code 2425 then
+  if f == Ptr.code 2463 then
     return (← node.uv.GetErrMessage outside through a0)
   if f == Ptr.null then
     undefined "a call of null"
@@ -853,626 +893,626 @@ def called.byPointer_Ptr_Unit.from_0_23 (outside : Outside) (through : Through) 
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_22 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 2264 then
-    return (← unnamed.ZstdCompressContext.FreeZstd outside a0)
-  if f == Ptr.code 2265 then
-    return (← outside.brotli.BrotliDecoderDestroyInstance a0)
-  if f == Ptr.code 2266 then
-    return (← outside.brotli.BrotliEncoderDestroyPreparedDictionary a0)
-  if f == Ptr.code 2267 then
-    return (← outside.brotli.BrotliEncoderDestroyInstance a0)
-  if f == Ptr.code 2271 then
-    return (← permission.unnamed.Has outside through a0)
-  if f == Ptr.code 2272 then
-    return (← permission.unnamed.Drop outside through a0)
-  if f == Ptr.code 2273 then
-    return (← Std.ended_81 outside through a0)
-  if f == Ptr.code 2274 then
-    return (← Std.ended_82 a0)
-  if f == Ptr.code 2275 then
-    return (← Std.ended_83 a0)
-  if f == Ptr.code 2282 then
-    return (← node.PipeWrap.New outside through a0)
-  if f == Ptr.code 2283 then
-    return (← node.PipeWrap.Bind outside through a0)
-  if f == Ptr.code 2284 then
-    return (← node.PipeWrap.Listen outside through a0)
-  if f == Ptr.code 2285 then
-    return (← node.PipeWrap.Connect outside through a0)
-  if f == Ptr.code 2286 then
-    return (← node.PipeWrap.Open outside through a0)
-  if f == Ptr.code 2287 then
-    return (← node.PipeWrap.Fchmod outside through a0)
+  if f == Ptr.code 2289 then
+    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.Params a0)
+  if f == Ptr.code 2290 then
+    return (← unnamed.CompressionStream_BrotliEncoderContext.Reset outside through a0)
   if f == Ptr.code 2291 then
-    return (← unnamed.ProcessWrap.New outside through a0)
+    return (← unnamed.ZlibStream.New outside through a0)
   if f == Ptr.code 2292 then
-    return (← unnamed.ProcessWrap.Spawn outside through a0)
+    return (← unnamed.CompressionStream_ZlibContext.Write_542_2 outside through a0)
   if f == Ptr.code 2293 then
-    return (← unnamed.ProcessWrap.Kill outside through a0)
+    return (← unnamed.CompressionStream_ZlibContext.Write_542 outside through a0)
   if f == Ptr.code 2294 then
-    return (← unnamed.ProcessWrap.GetEnvPairs outside through a0)
+    return (← unnamed.CompressionStream_ZlibContext.Close_533 outside through a0)
+  if f == Ptr.code 2295 then
+    return (← unnamed.ZlibStream.Init outside through a0)
+  if f == Ptr.code 2296 then
+    return (← unnamed.ZlibStream.Params outside through a0)
   if f == Ptr.code 2297 then
-    return (← unnamed.SignalWrap.New outside through a0)
-  if f == Ptr.code 2298 then
-    return (← unnamed.SignalWrap.Start outside through a0)
-  if f == Ptr.code 2299 then
-    return (← unnamed.SignalWrap.Stop_ outside through a0)
+    return (← unnamed.CompressionStream_ZlibContext.Reset outside through a0)
   if f == Ptr.code 2301 then
-    return (← node.SyncProcessRunner.KillTimerCloseCallback a0)
+    return (← unnamed.ZstdDecompressContext.FreeZstd outside a0)
   if f == Ptr.code 2302 then
-    return (← node.SyncProcessRunner.KillTimerCallback outside through a0)
+    return (← unnamed.ZstdCompressContext.FreeZstd outside a0)
+  if f == Ptr.code 2303 then
+    return (← outside.brotli.BrotliDecoderDestroyInstance a0)
   if f == Ptr.code 2304 then
-    return (← node.SyncProcessRunner.Spawn outside through a0)
+    return (← outside.brotli.BrotliEncoderDestroyPreparedDictionary a0)
   if f == Ptr.code 2305 then
-    return (← node.SyncProcessStdioPipe.CloseCallback a0)
+    return (← outside.brotli.BrotliEncoderDestroyInstance a0)
+  if f == Ptr.code 2309 then
+    return (← permission.unnamed.Has outside through a0)
+  if f == Ptr.code 2310 then
+    return (← permission.unnamed.Drop outside through a0)
   if f == Ptr.code 2311 then
-    return (← Std.ended_84 outside a0)
+    return (← Std.ended_81 outside through a0)
   if f == Ptr.code 2312 then
-    return (← node.StreamBase.GetFD_688 outside through a0)
+    return (← Std.ended_82 a0)
   if f == Ptr.code 2313 then
-    return (← node.StreamBase.GetExternal outside a0)
-  if f == Ptr.code 2314 then
-    return (← node.StreamBase.GetBytesRead outside a0)
-  if f == Ptr.code 2315 then
-    return (← node.StreamBase.GetBytesWritten outside a0)
-  if f == Ptr.code 2316 then
-    return (← node.StreamBase.JSMethod_10 outside through a0)
-  if f == Ptr.code 2317 then
-    return (← node.StreamBase.JSMethod_9 outside through a0)
-  if f == Ptr.code 2318 then
-    return (← node.StreamBase.JSMethod_8 outside through a0)
-  if f == Ptr.code 2319 then
-    return (← node.StreamBase.JSMethod_7 outside through a0)
+    return (← Std.ended_83 a0)
   if f == Ptr.code 2320 then
-    return (← node.StreamBase.JSMethod_6 outside through a0)
+    return (← node.PipeWrap.New outside through a0)
   if f == Ptr.code 2321 then
-    return (← node.StreamBase.JSMethod_5 outside through a0)
+    return (← node.PipeWrap.Bind outside through a0)
   if f == Ptr.code 2322 then
-    return (← node.StreamBase.JSMethod_4 outside through a0)
+    return (← node.PipeWrap.Listen outside through a0)
   if f == Ptr.code 2323 then
-    return (← node.StreamBase.JSMethod_3 outside through a0)
+    return (← node.PipeWrap.Connect outside through a0)
   if f == Ptr.code 2324 then
-    return (← node.StreamBase.JSMethod_2 outside through a0)
+    return (← node.PipeWrap.Open outside through a0)
   if f == Ptr.code 2325 then
-    return (← node.StreamBase.JSMethod outside through a0)
-  if f == Ptr.code 2326 then
-    return (← node.BaseObject.InternalFieldGet outside a0)
-  if f == Ptr.code 2327 then
-    return (← node.BaseObject.InternalFieldSet outside through a0)
-  if f == Ptr.code 2328 then
-    return (← node.StreamPipe.New_275 outside through a0)
+    return (← node.PipeWrap.Fchmod outside through a0)
   if f == Ptr.code 2329 then
-    return (← node.StreamPipe.Unpipe_294 outside through a0)
+    return (← unnamed.ProcessWrap.New outside through a0)
   if f == Ptr.code 2330 then
-    return (← node.StreamPipe.Start outside through a0)
+    return (← unnamed.ProcessWrap.Spawn outside through a0)
   if f == Ptr.code 2331 then
-    return (← node.StreamPipe.IsClosed outside a0)
+    return (← unnamed.ProcessWrap.Kill outside through a0)
   if f == Ptr.code 2332 then
-    return (← node.StreamPipe.PendingWrites outside a0)
+    return (← unnamed.ProcessWrap.GetEnvPairs outside through a0)
+  if f == Ptr.code 2335 then
+    return (← unnamed.SignalWrap.New outside through a0)
+  if f == Ptr.code 2336 then
+    return (← unnamed.SignalWrap.Start outside through a0)
+  if f == Ptr.code 2337 then
+    return (← unnamed.SignalWrap.Stop_ outside through a0)
+  if f == Ptr.code 2339 then
+    return (← node.SyncProcessRunner.KillTimerCloseCallback a0)
   if f == Ptr.code 2340 then
-    return (← node.LibuvStreamWrap.GetWriteQueueSize outside a0)
-  if f == Ptr.code 2341 then
-    return (← node.LibuvStreamWrap.SetBlocking outside through a0)
+    return (← node.SyncProcessRunner.KillTimerCallback outside through a0)
   if f == Ptr.code 2342 then
-    return (← node.LibuvStreamWrap.HasPendingRead outside through a0)
+    return (← node.SyncProcessRunner.Spawn outside through a0)
   if f == Ptr.code 2343 then
-    return (← node.IsConstructCallCallback outside through a0)
-  if f == Ptr.code 2347 then
-    return (← node.unnamed.DecodeData outside through a0)
-  if f == Ptr.code 2348 then
-    return (← node.unnamed.FlushData outside through a0)
+    return (← node.SyncProcessStdioPipe.CloseCallback a0)
+  if f == Ptr.code 2349 then
+    return (← Std.ended_84 outside a0)
+  if f == Ptr.code 2350 then
+    return (← node.StreamBase.GetFD_688 outside through a0)
+  if f == Ptr.code 2351 then
+    return (← node.StreamBase.GetExternal outside a0)
+  if f == Ptr.code 2352 then
+    return (← node.StreamBase.GetBytesRead outside a0)
   if f == Ptr.code 2353 then
-    return (← node.TCPWrap.New outside through a0)
+    return (← node.StreamBase.GetBytesWritten outside a0)
   if f == Ptr.code 2354 then
-    return (← node.TCPWrap.Open outside through a0)
+    return (← node.StreamBase.JSMethod_10 outside through a0)
   if f == Ptr.code 2355 then
-    return (← node.TCPWrap.Bind_528 outside through a0)
+    return (← node.StreamBase.JSMethod_9 outside through a0)
   if f == Ptr.code 2356 then
-    return (← node.TCPWrap.Listen outside through a0)
+    return (← node.StreamBase.JSMethod_8 outside through a0)
   if f == Ptr.code 2357 then
-    return (← node.TCPWrap.Connect_551 outside through a0)
+    return (← node.StreamBase.JSMethod_7 outside through a0)
   if f == Ptr.code 2358 then
-    return (← node.TCPWrap.Bind6 outside through a0)
+    return (← node.StreamBase.JSMethod_6 outside through a0)
+  if f == Ptr.code 2359 then
+    return (← node.StreamBase.JSMethod_5 outside through a0)
+  if f == Ptr.code 2360 then
+    return (← node.StreamBase.JSMethod_4 outside through a0)
+  if f == Ptr.code 2361 then
+    return (← node.StreamBase.JSMethod_3 outside through a0)
+  if f == Ptr.code 2362 then
+    return (← node.StreamBase.JSMethod_2 outside through a0)
+  if f == Ptr.code 2363 then
+    return (← node.StreamBase.JSMethod outside through a0)
+  if f == Ptr.code 2364 then
+    return (← node.BaseObject.InternalFieldGet outside a0)
+  if f == Ptr.code 2365 then
+    return (← node.BaseObject.InternalFieldSet outside through a0)
+  if f == Ptr.code 2366 then
+    return (← node.StreamPipe.New_275 outside through a0)
+  if f == Ptr.code 2367 then
+    return (← node.StreamPipe.Unpipe_294 outside through a0)
+  if f == Ptr.code 2368 then
+    return (← node.StreamPipe.Start outside through a0)
+  if f == Ptr.code 2369 then
+    return (← node.StreamPipe.IsClosed outside a0)
+  if f == Ptr.code 2370 then
+    return (← node.StreamPipe.PendingWrites outside a0)
+  if f == Ptr.code 2378 then
+    return (← node.LibuvStreamWrap.GetWriteQueueSize outside a0)
+  if f == Ptr.code 2379 then
+    return (← node.LibuvStreamWrap.SetBlocking outside through a0)
   let from_0_23 : Unit ← called.byPointer_Ptr_Unit.from_0_23 outside through f a0 -- :0
   return from_0_23
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_21 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 2195 then
-    return (← worker.Worker.HasRef outside a0)
-  if f == Ptr.code 2196 then
-    return (← worker.Worker.Ref outside through a0)
-  if f == Ptr.code 2197 then
-    return (← worker.Worker.Unref outside through a0)
-  if f == Ptr.code 2198 then
-    return (← worker.Worker.GetResourceLimits_1290 outside a0)
-  if f == Ptr.code 2199 then
-    return (← worker.Worker.TakeHeapSnapshot outside through a0)
-  if f == Ptr.code 2200 then
-    return (← worker.Worker.LoopIdleTime outside a0)
-  if f == Ptr.code 2201 then
-    return (← worker.Worker.LoopStartTime outside through a0)
-  if f == Ptr.code 2202 then
-    return (← worker.Worker.GetHeapStatistics outside through a0)
-  if f == Ptr.code 2203 then
-    return (← worker.Worker.CpuUsage outside through a0)
-  if f == Ptr.code 2204 then
-    return (← worker.Worker.StartCpuProfile outside through a0)
-  if f == Ptr.code 2205 then
-    return (← worker.Worker.StopCpuProfile outside through a0)
-  if f == Ptr.code 2206 then
-    return (← worker.Worker.StartHeapProfile outside through a0)
-  if f == Ptr.code 2207 then
-    return (← worker.Worker.StopHeapProfile outside through a0)
-  if f == Ptr.code 2208 then
-    return (← Worker.StartThread.invoke a0)
-  if f == Ptr.code 2209 then
-    return (← Std.ended_77 through a0)
-  if f == Ptr.code 2211 then
-    return (← Std.targetEnded_44 a0)
-  if f == Ptr.code 2214 then
-    return (← Std.targetEnded_45 a0)
   if f == Ptr.code 2216 then
-    return (← WorkerThreadData.end_WorkerThreadData.invoke a0)
+    return (← node.webstorage.StorageLengthGetter outside through a0)
   if f == Ptr.code 2217 then
-    return (← Std.ended_78 through a0)
+    return (← node.webstorage.Clear outside through a0)
+  if f == Ptr.code 2218 then
+    return (← node.webstorage.GetItem outside through a0)
   if f == Ptr.code 2219 then
-    return (← Std.ended_79 a0)
+    return (← node.webstorage.Key outside through a0)
   if f == Ptr.code 2220 then
-    return (← Std.ended_80 through a0)
+    return (← node.webstorage.RemoveItem outside through a0)
   if f == Ptr.code 2221 then
-    return (← node.FreeIsolateData through a0)
+    return (← node.webstorage.SetItem outside through a0)
   if f == Ptr.code 2223 then
-    return (← node.unnamed.CRC32 outside through a0)
-  if f == Ptr.code 2224 then
-    return (← node.unnamed.CRC32C outside through a0)
-  if f == Ptr.code 2225 then
-    return (← unnamed.ZstdStream_ZstdDecompressContext.New outside through a0)
-  if f == Ptr.code 2226 then
-    return (← unnamed.CompressionStream_ZstdDecompressContext.Write_542_2 outside through a0)
-  if f == Ptr.code 2227 then
-    return (← unnamed.CompressionStream_ZstdDecompressContext.Write_542 outside through a0)
-  if f == Ptr.code 2228 then
-    return (← unnamed.CompressionStream_ZstdDecompressContext.Close_533 outside through a0)
-  if f == Ptr.code 2229 then
-    return (← unnamed.ZstdStream_ZstdDecompressContext.Init outside through a0)
+    return (← worker.unnamed.GetEnvMessagePort outside through a0)
   if f == Ptr.code 2230 then
-    return (← unnamed.ZstdStream_ZstdDecompressContext.Params a0)
+    return (← worker.Worker.New outside through a0)
   if f == Ptr.code 2231 then
-    return (← unnamed.CompressionStream_ZstdDecompressContext.Reset outside through a0)
+    return (← worker.Worker.StartThread outside through a0)
   if f == Ptr.code 2232 then
-    return (← unnamed.ZstdStream_ZstdCompressContext.New outside through a0)
+    return (← worker.Worker.StopThread outside through a0)
   if f == Ptr.code 2233 then
-    return (← unnamed.CompressionStream_ZstdCompressContext.Write_542_2 outside through a0)
+    return (← worker.Worker.HasRef outside a0)
   if f == Ptr.code 2234 then
-    return (← unnamed.CompressionStream_ZstdCompressContext.Write_542 outside through a0)
+    return (← worker.Worker.Ref outside through a0)
   if f == Ptr.code 2235 then
-    return (← unnamed.CompressionStream_ZstdCompressContext.Close_533 outside through a0)
+    return (← worker.Worker.Unref outside through a0)
   if f == Ptr.code 2236 then
-    return (← unnamed.ZstdStream_ZstdCompressContext.Init outside through a0)
+    return (← worker.Worker.GetResourceLimits_1290 outside a0)
   if f == Ptr.code 2237 then
-    return (← unnamed.ZstdStream_ZstdCompressContext.Params a0)
+    return (← worker.Worker.TakeHeapSnapshot outside through a0)
   if f == Ptr.code 2238 then
-    return (← unnamed.CompressionStream_ZstdCompressContext.Reset outside through a0)
+    return (← worker.Worker.LoopIdleTime outside a0)
   if f == Ptr.code 2239 then
-    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.New outside through a0)
+    return (← worker.Worker.LoopStartTime outside through a0)
   if f == Ptr.code 2240 then
-    return (← unnamed.CompressionStream_BrotliDecoderContext.Write_542_2 outside through a0)
+    return (← worker.Worker.GetHeapStatistics outside through a0)
   if f == Ptr.code 2241 then
-    return (← unnamed.CompressionStream_BrotliDecoderContext.Write_542 outside through a0)
+    return (← worker.Worker.CpuUsage outside through a0)
   if f == Ptr.code 2242 then
-    return (← unnamed.CompressionStream_BrotliDecoderContext.Close_533 outside through a0)
+    return (← worker.Worker.StartCpuProfile outside through a0)
   if f == Ptr.code 2243 then
-    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.Init outside through a0)
+    return (← worker.Worker.StopCpuProfile outside through a0)
   if f == Ptr.code 2244 then
-    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.Params a0)
+    return (← worker.Worker.StartHeapProfile outside through a0)
   if f == Ptr.code 2245 then
-    return (← unnamed.CompressionStream_BrotliDecoderContext.Reset outside through a0)
+    return (← worker.Worker.StopHeapProfile outside through a0)
   if f == Ptr.code 2246 then
-    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.New outside through a0)
+    return (← Worker.StartThread.invoke a0)
   if f == Ptr.code 2247 then
-    return (← unnamed.CompressionStream_BrotliEncoderContext.Write_542_2 outside through a0)
-  if f == Ptr.code 2248 then
-    return (← unnamed.CompressionStream_BrotliEncoderContext.Write_542 outside through a0)
+    return (← Std.ended_77 through a0)
   if f == Ptr.code 2249 then
-    return (← unnamed.CompressionStream_BrotliEncoderContext.Close_533 outside through a0)
-  if f == Ptr.code 2250 then
-    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.Init outside through a0)
-  if f == Ptr.code 2251 then
-    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.Params a0)
+    return (← Std.targetEnded_44 a0)
   if f == Ptr.code 2252 then
-    return (← unnamed.CompressionStream_BrotliEncoderContext.Reset outside through a0)
-  if f == Ptr.code 2253 then
-    return (← unnamed.ZlibStream.New outside through a0)
+    return (← Std.targetEnded_45 a0)
   if f == Ptr.code 2254 then
-    return (← unnamed.CompressionStream_ZlibContext.Write_542_2 outside through a0)
+    return (← WorkerThreadData.end_WorkerThreadData.invoke a0)
   if f == Ptr.code 2255 then
-    return (← unnamed.CompressionStream_ZlibContext.Write_542 outside through a0)
-  if f == Ptr.code 2256 then
-    return (← unnamed.CompressionStream_ZlibContext.Close_533 outside through a0)
+    return (← Std.ended_78 through a0)
   if f == Ptr.code 2257 then
-    return (← unnamed.ZlibStream.Init outside through a0)
+    return (← Std.ended_79 a0)
   if f == Ptr.code 2258 then
-    return (← unnamed.ZlibStream.Params outside through a0)
+    return (← Std.ended_80 through a0)
   if f == Ptr.code 2259 then
-    return (← unnamed.CompressionStream_ZlibContext.Reset outside through a0)
+    return (← node.FreeIsolateData through a0)
+  if f == Ptr.code 2261 then
+    return (← node.unnamed.CRC32 outside through a0)
+  if f == Ptr.code 2262 then
+    return (← node.unnamed.CRC32C outside through a0)
   if f == Ptr.code 2263 then
-    return (← unnamed.ZstdDecompressContext.FreeZstd outside a0)
+    return (← unnamed.ZstdStream_ZstdDecompressContext.New outside through a0)
+  if f == Ptr.code 2264 then
+    return (← unnamed.CompressionStream_ZstdDecompressContext.Write_542_2 outside through a0)
+  if f == Ptr.code 2265 then
+    return (← unnamed.CompressionStream_ZstdDecompressContext.Write_542 outside through a0)
+  if f == Ptr.code 2266 then
+    return (← unnamed.CompressionStream_ZstdDecompressContext.Close_533 outside through a0)
+  if f == Ptr.code 2267 then
+    return (← unnamed.ZstdStream_ZstdDecompressContext.Init outside through a0)
+  if f == Ptr.code 2268 then
+    return (← unnamed.ZstdStream_ZstdDecompressContext.Params a0)
+  if f == Ptr.code 2269 then
+    return (← unnamed.CompressionStream_ZstdDecompressContext.Reset outside through a0)
+  if f == Ptr.code 2270 then
+    return (← unnamed.ZstdStream_ZstdCompressContext.New outside through a0)
+  if f == Ptr.code 2271 then
+    return (← unnamed.CompressionStream_ZstdCompressContext.Write_542_2 outside through a0)
+  if f == Ptr.code 2272 then
+    return (← unnamed.CompressionStream_ZstdCompressContext.Write_542 outside through a0)
+  if f == Ptr.code 2273 then
+    return (← unnamed.CompressionStream_ZstdCompressContext.Close_533 outside through a0)
+  if f == Ptr.code 2274 then
+    return (← unnamed.ZstdStream_ZstdCompressContext.Init outside through a0)
+  if f == Ptr.code 2275 then
+    return (← unnamed.ZstdStream_ZstdCompressContext.Params a0)
+  if f == Ptr.code 2276 then
+    return (← unnamed.CompressionStream_ZstdCompressContext.Reset outside through a0)
+  if f == Ptr.code 2277 then
+    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.New outside through a0)
+  if f == Ptr.code 2278 then
+    return (← unnamed.CompressionStream_BrotliDecoderContext.Write_542_2 outside through a0)
+  if f == Ptr.code 2279 then
+    return (← unnamed.CompressionStream_BrotliDecoderContext.Write_542 outside through a0)
+  if f == Ptr.code 2280 then
+    return (← unnamed.CompressionStream_BrotliDecoderContext.Close_533 outside through a0)
+  if f == Ptr.code 2281 then
+    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.Init outside through a0)
+  if f == Ptr.code 2282 then
+    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.Params a0)
+  if f == Ptr.code 2283 then
+    return (← unnamed.CompressionStream_BrotliDecoderContext.Reset outside through a0)
+  if f == Ptr.code 2284 then
+    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.New outside through a0)
+  if f == Ptr.code 2285 then
+    return (← unnamed.CompressionStream_BrotliEncoderContext.Write_542_2 outside through a0)
+  if f == Ptr.code 2286 then
+    return (← unnamed.CompressionStream_BrotliEncoderContext.Write_542 outside through a0)
+  if f == Ptr.code 2287 then
+    return (← unnamed.CompressionStream_BrotliEncoderContext.Close_533 outside through a0)
+  if f == Ptr.code 2288 then
+    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.Init outside through a0)
   let from_0_22 : Unit ← called.byPointer_Ptr_Unit.from_0_22 outside through f a0 -- :0
   return from_0_22
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_20 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 2075 then
-    return (← WASI.WasiFunction.SlowCallback_14 outside through a0)
-  if f == Ptr.code 2077 then
-    return (← WASI.WasiFunction.SlowCallback_15 outside through a0)
-  if f == Ptr.code 2079 then
-    return (← WASI.WasiFunction.SlowCallback_16 outside through a0)
-  if f == Ptr.code 2081 then
-    return (← WASI.WasiFunction.SlowCallback_17 outside through a0)
-  if f == Ptr.code 2083 then
-    return (← WASI.WasiFunction.SlowCallback_18 outside through a0)
-  if f == Ptr.code 2085 then
-    return (← WASI.WasiFunction.SlowCallback_19 outside through a0)
-  if f == Ptr.code 2087 then
-    return (← WASI.WasiFunction.SlowCallback_20 outside through a0)
-  if f == Ptr.code 2089 then
-    return (← WASI.WasiFunction.SlowCallback_21 outside through a0)
-  if f == Ptr.code 2091 then
-    return (← WASI.WasiFunction.SlowCallback_22 outside through a0)
   if f == Ptr.code 2093 then
-    return (← WASI.WasiFunction.SlowCallback_23 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_4 outside through a0)
   if f == Ptr.code 2095 then
-    return (← WASI.WasiFunction.SlowCallback_24 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_5 outside through a0)
   if f == Ptr.code 2097 then
-    return (← WASI.WasiFunction.SlowCallback_25 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_6 outside through a0)
   if f == Ptr.code 2099 then
-    return (← WASI.WasiFunction.SlowCallback_26 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_7 outside through a0)
   if f == Ptr.code 2101 then
-    return (← WASI.WasiFunction.SlowCallback_27 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_8 outside through a0)
   if f == Ptr.code 2103 then
-    return (← WASI.WasiFunction.SlowCallback_28 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_9 outside through a0)
   if f == Ptr.code 2105 then
-    return (← WASI.WasiFunction.SlowCallback_29 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_10 outside through a0)
   if f == Ptr.code 2107 then
-    return (← WASI.WasiFunction.SlowCallback_30 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_11 outside through a0)
   if f == Ptr.code 2109 then
-    return (← WASI.WasiFunction.SlowCallback_31 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_12 outside through a0)
   if f == Ptr.code 2111 then
-    return (← WASI.WasiFunction.SlowCallback_32 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_13 outside through a0)
   if f == Ptr.code 2113 then
-    return (← WASI.WasiFunction.SlowCallback_33 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_14 outside through a0)
   if f == Ptr.code 2115 then
-    return (← WASI.WasiFunction.SlowCallback_34 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_15 outside through a0)
   if f == Ptr.code 2117 then
-    return (← WASI.WasiFunction.SlowCallback_35 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_16 outside through a0)
   if f == Ptr.code 2119 then
-    return (← WASI.WasiFunction.SlowCallback_36 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_17 outside through a0)
   if f == Ptr.code 2121 then
-    return (← WASI.WasiFunction.SlowCallback_37 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_18 outside through a0)
   if f == Ptr.code 2123 then
-    return (← WASI.WasiFunction.SlowCallback_38 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_19 outside through a0)
   if f == Ptr.code 2125 then
-    return (← WASI.WasiFunction.SlowCallback_39 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_20 outside through a0)
   if f == Ptr.code 2127 then
-    return (← WASI.WasiFunction.SlowCallback_40 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_21 outside through a0)
   if f == Ptr.code 2129 then
-    return (← WASI.WasiFunction.SlowCallback_41 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_22 outside through a0)
   if f == Ptr.code 2131 then
-    return (← WASI.WasiFunction.SlowCallback_42 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_23 outside through a0)
   if f == Ptr.code 2133 then
-    return (← WASI.WasiFunction.SlowCallback_43 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_24 outside through a0)
   if f == Ptr.code 2135 then
-    return (← WASI.WasiFunction.SlowCallback_44 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_25 outside through a0)
   if f == Ptr.code 2137 then
-    return (← WASI.WasiFunction.SlowCallback_45 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_26 outside through a0)
   if f == Ptr.code 2139 then
-    return (← WASI.WasiFunction.SlowCallback_46 outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_27 outside through a0)
+  if f == Ptr.code 2141 then
+    return (← WASI.WasiFunction.SlowCallback_28 outside through a0)
+  if f == Ptr.code 2143 then
+    return (← WASI.WasiFunction.SlowCallback_29 outside through a0)
   if f == Ptr.code 2145 then
-    return (← node.wasm_web_api.SetImplementation outside through a0)
-  if f == Ptr.code 2146 then
-    return (← wasm_web_api.WasmStreamingObject.New outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_30 outside through a0)
   if f == Ptr.code 2147 then
-    return (← wasm_web_api.WasmStreamingObject.SetURL outside through a0)
-  if f == Ptr.code 2148 then
-    return (← wasm_web_api.WasmStreamingObject.Push outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_31 outside through a0)
   if f == Ptr.code 2149 then
-    return (← wasm_web_api.WasmStreamingObject.Finish outside through a0)
-  if f == Ptr.code 2150 then
-    return (← wasm_web_api.WasmStreamingObject.Abort outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_32 outside through a0)
+  if f == Ptr.code 2151 then
+    return (← WASI.WasiFunction.SlowCallback_33 outside through a0)
+  if f == Ptr.code 2153 then
+    return (← WASI.WasiFunction.SlowCallback_34 outside through a0)
   if f == Ptr.code 2155 then
-    return (← TraceSigintWatchdog.TraceSigintWatchdog.invoke a0)
-  if f == Ptr.code 2156 then
-    return (← node.TraceSigintWatchdog.New outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_35 outside through a0)
   if f == Ptr.code 2157 then
-    return (← node.TraceSigintWatchdog.Start outside through a0)
-  if f == Ptr.code 2158 then
-    return (← node.TraceSigintWatchdog.Stop_ outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_36 outside through a0)
   if f == Ptr.code 2159 then
-    return (← node.ProcessTimeoutWatchdog.Run outside through a0)
-  if f == Ptr.code 2160 then
-    return (← Std.ended_76 outside a0)
-  if f == Ptr.code 2162 then
-    return (← Watchdog.Watchdog.invoke a0)
+    return (← WASI.WasiFunction.SlowCallback_37 outside through a0)
+  if f == Ptr.code 2161 then
+    return (← WASI.WasiFunction.SlowCallback_38 outside through a0)
   if f == Ptr.code 2163 then
-    return (← node.Watchdog.Timer outside a0)
-  if f == Ptr.code 2164 then
-    return (← node.Watchdog.Run outside a0)
-  if f == Ptr.code 2166 then
-    return (← webstorage.Storage.New outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_39 outside through a0)
+  if f == Ptr.code 2165 then
+    return (← WASI.WasiFunction.SlowCallback_40 outside through a0)
+  if f == Ptr.code 2167 then
+    return (← WASI.WasiFunction.SlowCallback_41 outside through a0)
+  if f == Ptr.code 2169 then
+    return (← WASI.WasiFunction.SlowCallback_42 outside through a0)
   if f == Ptr.code 2171 then
-    return (← node.webstorage.StorageEnumerator outside through a0)
-  if f == Ptr.code 2178 then
-    return (← node.webstorage.StorageLengthGetter outside through a0)
-  if f == Ptr.code 2179 then
-    return (← node.webstorage.Clear outside through a0)
-  if f == Ptr.code 2180 then
-    return (← node.webstorage.GetItem outside through a0)
-  if f == Ptr.code 2181 then
-    return (← node.webstorage.Key outside through a0)
-  if f == Ptr.code 2182 then
-    return (← node.webstorage.RemoveItem outside through a0)
+    return (← WASI.WasiFunction.SlowCallback_43 outside through a0)
+  if f == Ptr.code 2173 then
+    return (← WASI.WasiFunction.SlowCallback_44 outside through a0)
+  if f == Ptr.code 2175 then
+    return (← WASI.WasiFunction.SlowCallback_45 outside through a0)
+  if f == Ptr.code 2177 then
+    return (← WASI.WasiFunction.SlowCallback_46 outside through a0)
   if f == Ptr.code 2183 then
-    return (← node.webstorage.SetItem outside through a0)
+    return (← node.wasm_web_api.SetImplementation outside through a0)
+  if f == Ptr.code 2184 then
+    return (← wasm_web_api.WasmStreamingObject.New outside through a0)
   if f == Ptr.code 2185 then
-    return (← worker.unnamed.GetEnvMessagePort outside through a0)
-  if f == Ptr.code 2192 then
-    return (← worker.Worker.New outside through a0)
+    return (← wasm_web_api.WasmStreamingObject.SetURL outside through a0)
+  if f == Ptr.code 2186 then
+    return (← wasm_web_api.WasmStreamingObject.Push outside through a0)
+  if f == Ptr.code 2187 then
+    return (← wasm_web_api.WasmStreamingObject.Finish outside through a0)
+  if f == Ptr.code 2188 then
+    return (← wasm_web_api.WasmStreamingObject.Abort outside through a0)
   if f == Ptr.code 2193 then
-    return (← worker.Worker.StartThread outside through a0)
+    return (← TraceSigintWatchdog.TraceSigintWatchdog.invoke a0)
   if f == Ptr.code 2194 then
-    return (← worker.Worker.StopThread outside through a0)
+    return (← node.TraceSigintWatchdog.New outside through a0)
+  if f == Ptr.code 2195 then
+    return (← node.TraceSigintWatchdog.Start outside through a0)
+  if f == Ptr.code 2196 then
+    return (← node.TraceSigintWatchdog.Stop_ outside through a0)
+  if f == Ptr.code 2197 then
+    return (← node.ProcessTimeoutWatchdog.Run outside through a0)
+  if f == Ptr.code 2198 then
+    return (← Std.ended_76 outside a0)
+  if f == Ptr.code 2200 then
+    return (← Watchdog.Watchdog.invoke a0)
+  if f == Ptr.code 2201 then
+    return (← node.Watchdog.Timer outside a0)
+  if f == Ptr.code 2202 then
+    return (← node.Watchdog.Run outside through a0)
+  if f == Ptr.code 2204 then
+    return (← webstorage.Storage.New outside through a0)
+  if f == Ptr.code 2209 then
+    return (← node.webstorage.StorageEnumerator outside through a0)
   let from_0_21 : Unit ← called.byPointer_Ptr_Unit.from_0_21 outside through f a0 -- :0
   return from_0_21
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_19 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 1944 then
-    return (← url_pattern.URLPattern.Protocol_656 outside through a0)
-  if f == Ptr.code 1945 then
-    return (← url_pattern.URLPattern.Username_656 outside through a0)
-  if f == Ptr.code 1946 then
-    return (← url_pattern.URLPattern.Password_656 outside through a0)
-  if f == Ptr.code 1947 then
-    return (← url_pattern.URLPattern.Hostname_656 outside through a0)
-  if f == Ptr.code 1948 then
-    return (← url_pattern.URLPattern.Port_656 outside through a0)
-  if f == Ptr.code 1949 then
-    return (← url_pattern.URLPattern.Pathname_656 outside through a0)
-  if f == Ptr.code 1950 then
-    return (← url_pattern.URLPattern.Search_656 outside through a0)
-  if f == Ptr.code 1951 then
-    return (← url_pattern.URLPattern.Hash_656 outside through a0)
-  if f == Ptr.code 1952 then
-    return (← url_pattern.URLPattern.HasRegexpGroups outside a0)
-  if f == Ptr.code 1953 then
-    return (← url_pattern.URLPattern.Exec_618 outside through a0)
-  if f == Ptr.code 1954 then
-    return (← url_pattern.URLPattern.Test_635 outside through a0)
-  if f == Ptr.code 1956 then
-    return (← Std.targetEnded_43 a0)
-  if f == Ptr.code 1959 then
-    return (← node.util.IsInsideNodeModules outside through a0)
-  if f == Ptr.code 1960 then
-    return (← node.util.DefineLazyProperties outside through a0)
-  if f == Ptr.code 1961 then
-    return (← node.util.GetPromiseDetails outside a0)
-  if f == Ptr.code 1962 then
-    return (← node.util.GetProxyDetails outside a0)
-  if f == Ptr.code 1963 then
-    return (← node.util.GetCallerLocation outside a0)
-  if f == Ptr.code 1964 then
-    return (← node.util.PreviewEntries outside a0)
-  if f == Ptr.code 1965 then
-    return (← node.util.GetOwnNonIndexProperties outside through a0)
-  if f == Ptr.code 1966 then
-    return (← node.util.GetConstructorName outside through a0)
-  if f == Ptr.code 1967 then
-    return (← node.util.GetExternalValue outside through a0)
-  if f == Ptr.code 1968 then
-    return (← node.util.GetCallSites outside through a0)
-  if f == Ptr.code 1969 then
-    return (← node.util.Sleep outside through a0)
+  if f == Ptr.code 1942 then
+    return (← node.unnamed.IsBoxedPrimitive outside a0)
   if f == Ptr.code 1970 then
-    return (← node.util.ParseEnv outside through a0)
+    return (← url.BindingData.DomainToASCII outside through a0)
   if f == Ptr.code 1971 then
-    return (← node.util.ArrayBufferViewHasBuffer outside through a0)
+    return (← url.BindingData.DomainToUnicode outside through a0)
   if f == Ptr.code 1972 then
-    return (← node.util.ConstructSharedArrayBuffer outside through a0)
+    return (← url.BindingData.Format outside through a0)
   if f == Ptr.code 1973 then
-    return (← node.util.MarkPromiseAsHandled outside through a0)
+    return (← url.BindingData.GetOrigin outside through a0)
   if f == Ptr.code 1974 then
-    return (← node.util.GuessHandleType outside through a0)
-  if f == Ptr.code 1979 then
-    return (← node.v8_utils.CachedDataVersionTag outside a0)
-  if f == Ptr.code 1980 then
-    return (← node.v8_utils.UpdateHeapStatisticsBuffer outside through a0)
+    return (← url.BindingData.Parse outside through a0)
+  if f == Ptr.code 1975 then
+    return (← url.BindingData.PathToFileURL outside through a0)
+  if f == Ptr.code 1976 then
+    return (← url.BindingData.Update outside through a0)
+  if f == Ptr.code 1977 then
+    return (← url.BindingData.CanParse outside through a0)
   if f == Ptr.code 1981 then
-    return (← node.v8_utils.UpdateHeapCodeStatisticsBuffer outside through a0)
+    return (← url_pattern.URLPattern.New outside through a0)
   if f == Ptr.code 1982 then
-    return (← node.v8_utils.UpdateHeapSpaceStatisticsBuffer outside through a0)
+    return (← url_pattern.URLPattern.Protocol_656 outside through a0)
   if f == Ptr.code 1983 then
-    return (← node.v8_utils.SetFlagsFromString outside through a0)
+    return (← url_pattern.URLPattern.Username_656 outside through a0)
   if f == Ptr.code 1984 then
-    return (← node.v8_utils.GetHashSeed outside a0)
+    return (← url_pattern.URLPattern.Password_656 outside through a0)
   if f == Ptr.code 1985 then
-    return (← node.v8_utils.SetHeapSnapshotNearHeapLimit outside through a0)
+    return (← url_pattern.URLPattern.Hostname_656 outside through a0)
   if f == Ptr.code 1986 then
-    return (← node.v8_utils.SetHeapProfileNearHeapLimit outside through a0)
+    return (← url_pattern.URLPattern.Port_656 outside through a0)
   if f == Ptr.code 1987 then
-    return (← v8_utils.GCProfiler.New outside through a0)
+    return (← url_pattern.URLPattern.Pathname_656 outside through a0)
   if f == Ptr.code 1988 then
-    return (← v8_utils.GCProfiler.Start outside a0)
+    return (← url_pattern.URLPattern.Search_656 outside through a0)
   if f == Ptr.code 1989 then
-    return (← v8_utils.GCProfiler.Stop_ outside through a0)
+    return (← url_pattern.URLPattern.Hash_656 outside through a0)
   if f == Ptr.code 1990 then
-    return (← node.v8_utils.GetCppHeapStatistics outside through a0)
+    return (← url_pattern.URLPattern.HasRegexpGroups outside a0)
   if f == Ptr.code 1991 then
-    return (← node.v8_utils.IsStringOneByteRepresentation outside through a0)
+    return (← url_pattern.URLPattern.Exec_618 outside through a0)
   if f == Ptr.code 1992 then
-    return (← node.v8_utils.StartCpuProfile outside through a0)
-  if f == Ptr.code 1993 then
-    return (← node.v8_utils.StopCpuProfile outside through a0)
+    return (← url_pattern.URLPattern.Test_635 outside through a0)
   if f == Ptr.code 1994 then
-    return (← node.v8_utils.StartHeapProfile outside through a0)
-  if f == Ptr.code 1995 then
-    return (← node.v8_utils.StopHeapProfile outside through a0)
+    return (← Std.targetEnded_43 a0)
+  if f == Ptr.code 1997 then
+    return (← node.util.IsInsideNodeModules outside through a0)
+  if f == Ptr.code 1998 then
+    return (← node.util.DefineLazyProperties outside through a0)
+  if f == Ptr.code 1999 then
+    return (← node.util.GetPromiseDetails outside a0)
   if f == Ptr.code 2000 then
+    return (← node.util.GetProxyDetails outside a0)
+  if f == Ptr.code 2001 then
+    return (← node.util.GetCallerLocation outside a0)
+  if f == Ptr.code 2002 then
+    return (← node.util.PreviewEntries outside a0)
+  if f == Ptr.code 2003 then
+    return (← node.util.GetOwnNonIndexProperties outside through a0)
+  if f == Ptr.code 2004 then
+    return (← node.util.GetConstructorName outside through a0)
+  if f == Ptr.code 2005 then
+    return (← node.util.GetExternalValue outside through a0)
+  if f == Ptr.code 2006 then
+    return (← node.util.GetCallSites outside through a0)
+  if f == Ptr.code 2007 then
+    return (← node.util.Sleep outside through a0)
+  if f == Ptr.code 2008 then
+    return (← node.util.ParseEnv outside through a0)
+  if f == Ptr.code 2009 then
+    return (← node.util.ArrayBufferViewHasBuffer outside through a0)
+  if f == Ptr.code 2010 then
+    return (← node.util.ConstructSharedArrayBuffer outside through a0)
+  if f == Ptr.code 2011 then
+    return (← node.util.MarkPromiseAsHandled outside through a0)
+  if f == Ptr.code 2012 then
+    return (← node.util.GuessHandleType outside through a0)
+  if f == Ptr.code 2017 then
+    return (← node.v8_utils.CachedDataVersionTag outside a0)
+  if f == Ptr.code 2018 then
+    return (← node.v8_utils.UpdateHeapStatisticsBuffer outside through a0)
+  if f == Ptr.code 2019 then
+    return (← node.v8_utils.UpdateHeapCodeStatisticsBuffer outside through a0)
+  if f == Ptr.code 2020 then
+    return (← node.v8_utils.UpdateHeapSpaceStatisticsBuffer outside through a0)
+  if f == Ptr.code 2021 then
+    return (← node.v8_utils.SetFlagsFromString outside through a0)
+  if f == Ptr.code 2022 then
+    return (← node.v8_utils.GetHashSeed outside a0)
+  if f == Ptr.code 2023 then
+    return (← node.v8_utils.SetHeapSnapshotNearHeapLimit outside through a0)
+  if f == Ptr.code 2024 then
+    return (← node.v8_utils.SetHeapProfileNearHeapLimit outside through a0)
+  if f == Ptr.code 2025 then
+    return (← v8_utils.GCProfiler.New outside through a0)
+  if f == Ptr.code 2026 then
+    return (← v8_utils.GCProfiler.Start outside a0)
+  if f == Ptr.code 2027 then
+    return (← v8_utils.GCProfiler.Stop_ outside through a0)
+  if f == Ptr.code 2028 then
+    return (← node.v8_utils.GetCppHeapStatistics outside through a0)
+  if f == Ptr.code 2029 then
+    return (← node.v8_utils.IsStringOneByteRepresentation outside through a0)
+  if f == Ptr.code 2030 then
+    return (← node.v8_utils.StartCpuProfile outside through a0)
+  if f == Ptr.code 2031 then
+    return (← node.v8_utils.StopCpuProfile outside through a0)
+  if f == Ptr.code 2032 then
+    return (← node.v8_utils.StartHeapProfile outside through a0)
+  if f == Ptr.code 2033 then
+    return (← node.v8_utils.StopHeapProfile outside through a0)
+  if f == Ptr.code 2038 then
     return (← wasi.WASI.New outside through a0)
-  if f == Ptr.code 2047 then
+  if f == Ptr.code 2085 then
     return (← wasi.WASI.SetMemory outside through a0)
-  if f == Ptr.code 2049 then
+  if f == Ptr.code 2087 then
     return (← WASI.WasiFunction.SlowCallback outside through a0)
-  if f == Ptr.code 2051 then
+  if f == Ptr.code 2089 then
     return (← WASI.WasiFunction.SlowCallback_2 outside through a0)
-  if f == Ptr.code 2053 then
+  if f == Ptr.code 2091 then
     return (← WASI.WasiFunction.SlowCallback_3 outside through a0)
-  if f == Ptr.code 2055 then
-    return (← WASI.WasiFunction.SlowCallback_4 outside through a0)
-  if f == Ptr.code 2057 then
-    return (← WASI.WasiFunction.SlowCallback_5 outside through a0)
-  if f == Ptr.code 2059 then
-    return (← WASI.WasiFunction.SlowCallback_6 outside through a0)
-  if f == Ptr.code 2061 then
-    return (← WASI.WasiFunction.SlowCallback_7 outside through a0)
-  if f == Ptr.code 2063 then
-    return (← WASI.WasiFunction.SlowCallback_8 outside through a0)
-  if f == Ptr.code 2065 then
-    return (← WASI.WasiFunction.SlowCallback_9 outside through a0)
-  if f == Ptr.code 2067 then
-    return (← WASI.WasiFunction.SlowCallback_10 outside through a0)
-  if f == Ptr.code 2069 then
-    return (← WASI.WasiFunction.SlowCallback_11 outside through a0)
-  if f == Ptr.code 2071 then
-    return (← WASI.WasiFunction.SlowCallback_12 outside through a0)
-  if f == Ptr.code 2073 then
-    return (← WASI.WasiFunction.SlowCallback_13 outside through a0)
   let from_0_20 : Unit ← called.byPointer_Ptr_Unit.from_0_20 outside through f a0 -- :0
   return from_0_20
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_18 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 1795 then
-    return (← sqlite.CustomAggregate.xDestroy outside a0)
-  if f == Ptr.code 1798 then
-    return (← sqlite.UserDefinedFunction.xDestroy outside a0)
-  if f == Ptr.code 1800 then
-    return (← Std.ended_73 outside a0)
+  if f == Ptr.code 1814 then
+    return (← sqlite.SQLTagStore.Clear outside through a0)
   if f == Ptr.code 1815 then
-    return (← sqlite.DatabaseLimits.LimitsEnumerator outside a0)
+    return (← sqlite.SQLTagStore.CapacityGetter outside a0)
+  if f == Ptr.code 1816 then
+    return (← sqlite.SQLTagStore.DatabaseGetter outside a0)
+  if f == Ptr.code 1817 then
+    return (← sqlite.SQLTagStore.SizeGetter outside a0)
   if f == Ptr.code 1818 then
-    return (← outside.sqlite.sqlite3_free a0)
-  if f == Ptr.code 1819 then
-    return (← outside.sqlite.sqlite3session_delete a0)
-  if f == Ptr.code 1820 then
-    return (← node.sqlite.FinishBackup outside a0)
+    return (← Std.ended_72 outside a0)
   if f == Ptr.code 1821 then
-    return (← node.sqlite.CloseConnection outside a0)
-  if f == Ptr.code 1822 then
-    return (← node.sqlite.FinalizeStatement outside a0)
-  if f == Ptr.code 1854 then
-    return (← sqlite.unnamed.PermissionShmBarrier through a0)
+    return (← Std.targetEnded_41 a0)
+  if f == Ptr.code 1824 then
+    return (← Std.targetEnded_42 a0)
+  if f == Ptr.code 1828 then
+    return (← sqlite.VirtualTableModule.xDestroyModule outside a0)
+  if f == Ptr.code 1830 then
+    return (← sqlite.CustomAggregate.xValue outside through a0)
+  if f == Ptr.code 1832 then
+    return (← sqlite.CustomAggregate.xFinal outside through a0)
+  if f == Ptr.code 1833 then
+    return (← sqlite.CustomAggregate.xDestroy outside a0)
+  if f == Ptr.code 1836 then
+    return (← sqlite.UserDefinedFunction.xDestroy outside a0)
+  if f == Ptr.code 1838 then
+    return (← Std.ended_73 outside a0)
+  if f == Ptr.code 1853 then
+    return (← sqlite.DatabaseLimits.LimitsEnumerator outside a0)
+  if f == Ptr.code 1856 then
+    return (← outside.sqlite.sqlite3_free a0)
+  if f == Ptr.code 1857 then
+    return (← outside.sqlite.sqlite3session_delete a0)
+  if f == Ptr.code 1858 then
+    return (← node.sqlite.FinishBackup outside a0)
   if f == Ptr.code 1859 then
-    return (← node.StatWatcher.New outside through a0)
+    return (← node.sqlite.CloseConnection outside a0)
   if f == Ptr.code 1860 then
-    return (← node.StatWatcher.Start outside through a0)
-  if f == Ptr.code 1862 then
-    return (← node.task_queue.EnqueueMicrotask outside through a0)
-  if f == Ptr.code 1863 then
-    return (← node.task_queue.SetTickCallback outside through a0)
-  if f == Ptr.code 1864 then
-    return (← node.task_queue.RunMicrotasks outside through a0)
-  if f == Ptr.code 1865 then
-    return (← node.task_queue.SetPromiseRejectCallback outside through a0)
-  if f == Ptr.code 1867 then
-    return (← Std.ended_74 through a0)
-  if f == Ptr.code 1869 then
-    return (← refused.node_HasAgent a0)
-  if f == Ptr.code 1870 then
-    return (← refused.node_GetEnabledCategories a0)
-  if f == Ptr.code 1871 then
-    return (← node.SetTraceCategoryStateUpdateHandler outside through a0)
-  if f == Ptr.code 1872 then
-    return (← node.GetCategoryEnabledBuffer outside through a0)
-  if f == Ptr.code 1873 then
-    return (← refused.node_NodeCategorySet_New a0)
-  if f == Ptr.code 1874 then
-    return (← refused.node_NodeCategorySet_Enable a0)
-  if f == Ptr.code 1875 then
-    return (← refused.node_NodeCategorySet_Disable a0)
-  if f == Ptr.code 1877 then
-    return (← Std.ended_75 outside a0)
-  if f == Ptr.code 1879 then
-    return (← node.unnamed.IsArgumentsObject outside a0)
-  if f == Ptr.code 1880 then
-    return (← node.unnamed.IsArrayBuffer outside a0)
-  if f == Ptr.code 1881 then
-    return (← node.unnamed.IsAsyncFunction outside a0)
-  if f == Ptr.code 1882 then
-    return (← node.unnamed.IsBigIntObject outside a0)
-  if f == Ptr.code 1883 then
-    return (← node.unnamed.IsBooleanObject outside a0)
-  if f == Ptr.code 1884 then
-    return (← node.unnamed.IsDate outside a0)
-  if f == Ptr.code 1885 then
-    return (← node.unnamed.IsExternal outside a0)
-  if f == Ptr.code 1886 then
-    return (← node.unnamed.IsGeneratorFunction outside a0)
-  if f == Ptr.code 1887 then
-    return (← node.unnamed.IsGeneratorObject outside a0)
-  if f == Ptr.code 1888 then
-    return (← node.unnamed.IsMap outside a0)
-  if f == Ptr.code 1889 then
-    return (← node.unnamed.IsMapIterator outside a0)
-  if f == Ptr.code 1890 then
-    return (← node.unnamed.IsModuleNamespaceObject outside a0)
-  if f == Ptr.code 1891 then
-    return (← node.unnamed.IsNativeError outside a0)
+    return (← node.sqlite.FinalizeStatement outside a0)
   if f == Ptr.code 1892 then
-    return (← node.unnamed.IsNumberObject outside a0)
-  if f == Ptr.code 1893 then
-    return (← node.unnamed.IsPromise outside a0)
-  if f == Ptr.code 1894 then
-    return (← node.unnamed.IsProxy outside a0)
-  if f == Ptr.code 1895 then
-    return (← node.unnamed.IsRegExp outside a0)
-  if f == Ptr.code 1896 then
-    return (← node.unnamed.IsSet outside a0)
+    return (← sqlite.unnamed.PermissionShmBarrier through a0)
   if f == Ptr.code 1897 then
-    return (← node.unnamed.IsSetIterator outside a0)
+    return (← node.StatWatcher.New outside through a0)
   if f == Ptr.code 1898 then
-    return (← node.unnamed.IsSharedArrayBuffer outside a0)
-  if f == Ptr.code 1899 then
-    return (← node.unnamed.IsStringObject outside a0)
+    return (← node.StatWatcher.Start outside through a0)
   if f == Ptr.code 1900 then
-    return (← node.unnamed.IsSymbolObject outside a0)
+    return (← node.task_queue.EnqueueMicrotask outside through a0)
   if f == Ptr.code 1901 then
-    return (← node.unnamed.IsWeakMap outside a0)
+    return (← node.task_queue.SetTickCallback outside through a0)
   if f == Ptr.code 1902 then
-    return (← node.unnamed.IsWeakSet outside a0)
+    return (← node.task_queue.RunMicrotasks outside through a0)
   if f == Ptr.code 1903 then
-    return (← node.unnamed.IsAnyArrayBuffer outside a0)
-  if f == Ptr.code 1904 then
-    return (← node.unnamed.IsBoxedPrimitive outside a0)
+    return (← node.task_queue.SetPromiseRejectCallback outside through a0)
+  if f == Ptr.code 1905 then
+    return (← Std.ended_74 through a0)
+  if f == Ptr.code 1907 then
+    return (← refused.node_HasAgent a0)
+  if f == Ptr.code 1908 then
+    return (← refused.node_GetEnabledCategories a0)
+  if f == Ptr.code 1909 then
+    return (← node.SetTraceCategoryStateUpdateHandler outside through a0)
+  if f == Ptr.code 1910 then
+    return (← node.GetCategoryEnabledBuffer outside through a0)
+  if f == Ptr.code 1911 then
+    return (← refused.node_NodeCategorySet_New a0)
+  if f == Ptr.code 1912 then
+    return (← refused.node_NodeCategorySet_Enable a0)
+  if f == Ptr.code 1913 then
+    return (← refused.node_NodeCategorySet_Disable a0)
+  if f == Ptr.code 1915 then
+    return (← Std.ended_75 outside a0)
+  if f == Ptr.code 1917 then
+    return (← node.unnamed.IsArgumentsObject outside a0)
+  if f == Ptr.code 1918 then
+    return (← node.unnamed.IsArrayBuffer outside a0)
+  if f == Ptr.code 1919 then
+    return (← node.unnamed.IsAsyncFunction outside a0)
+  if f == Ptr.code 1920 then
+    return (← node.unnamed.IsBigIntObject outside a0)
+  if f == Ptr.code 1921 then
+    return (← node.unnamed.IsBooleanObject outside a0)
+  if f == Ptr.code 1922 then
+    return (← node.unnamed.IsDate outside a0)
+  if f == Ptr.code 1923 then
+    return (← node.unnamed.IsExternal outside a0)
+  if f == Ptr.code 1924 then
+    return (← node.unnamed.IsGeneratorFunction outside a0)
+  if f == Ptr.code 1925 then
+    return (← node.unnamed.IsGeneratorObject outside a0)
+  if f == Ptr.code 1926 then
+    return (← node.unnamed.IsMap outside a0)
+  if f == Ptr.code 1927 then
+    return (← node.unnamed.IsMapIterator outside a0)
+  if f == Ptr.code 1928 then
+    return (← node.unnamed.IsModuleNamespaceObject outside a0)
+  if f == Ptr.code 1929 then
+    return (← node.unnamed.IsNativeError outside a0)
+  if f == Ptr.code 1930 then
+    return (← node.unnamed.IsNumberObject outside a0)
+  if f == Ptr.code 1931 then
+    return (← node.unnamed.IsPromise outside a0)
   if f == Ptr.code 1932 then
-    return (← url.BindingData.DomainToASCII outside through a0)
+    return (← node.unnamed.IsProxy outside a0)
   if f == Ptr.code 1933 then
-    return (← url.BindingData.DomainToUnicode outside through a0)
+    return (← node.unnamed.IsRegExp outside a0)
   if f == Ptr.code 1934 then
-    return (← url.BindingData.Format outside through a0)
+    return (← node.unnamed.IsSet outside a0)
   if f == Ptr.code 1935 then
-    return (← url.BindingData.GetOrigin outside through a0)
+    return (← node.unnamed.IsSetIterator outside a0)
   if f == Ptr.code 1936 then
-    return (← url.BindingData.Parse outside through a0)
+    return (← node.unnamed.IsSharedArrayBuffer outside a0)
   if f == Ptr.code 1937 then
-    return (← url.BindingData.PathToFileURL outside through a0)
+    return (← node.unnamed.IsStringObject outside a0)
   if f == Ptr.code 1938 then
-    return (← url.BindingData.Update outside through a0)
+    return (← node.unnamed.IsSymbolObject outside a0)
   if f == Ptr.code 1939 then
-    return (← url.BindingData.CanParse outside through a0)
-  if f == Ptr.code 1943 then
-    return (← url_pattern.URLPattern.New outside through a0)
+    return (← node.unnamed.IsWeakMap outside a0)
+  if f == Ptr.code 1940 then
+    return (← node.unnamed.IsWeakSet outside a0)
+  if f == Ptr.code 1941 then
+    return (← node.unnamed.IsAnyArrayBuffer outside a0)
   let from_0_19 : Unit ← called.byPointer_Ptr_Unit.from_0_19 outside through f a0 -- :0
   return from_0_19
 

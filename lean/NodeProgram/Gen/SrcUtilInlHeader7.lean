@@ -94,7 +94,7 @@ def node.FromV8Array (outside : Outside) (result : Ptr) (context : Ptr) (js_arra
   let t4 : Ptr ← v8.Local_Array.operatorMinusMore js_array -- :341
   let t5 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t5 context
-  outside.v8.v8_Array_Iterate result t4 t5 (Ptr.code 247) data'
+  outside.v8.v8_Array_Iterate result t4 t5 (Ptr.code 286) data'
   return ()
 
 /-- `node::PushItemToVector`, src/util-inl.h:326 -/

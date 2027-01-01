@@ -7,8 +7,8 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader4
-import NodeProgram.Gen.SrcNodeWasi2
 import NodeProgram.Gen.SrcUtilHeader5
+import NodeProgram.Gen.SrcNodeWasi2
 import NodeProgram.Gen.SrcNodeWasi3
 import NodeProgram.Gen.SrcNodeWasi5
 import NodeProgram.Gen.SrcNodeWasi6
@@ -66,13 +66,13 @@ def WASI.WasiFunction.SlowCallback_4 (outside : Outside) (through : Through) (ar
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19245 0)
+    let t19 : Bool ← load Bool (Ptr.to 19474 0)
     if !t19 then
-      store ((Ptr.to 19244 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19244 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19244 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19246 0)
-      store (Ptr.to 19245 0) true
-    node.Assert outside through (Ptr.to 19244 0)
+      store ((Ptr.to 19473 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19473 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19473 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19475 0)
+      store (Ptr.to 19474 0) true
+    node.Assert outside through (Ptr.to 19473 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0_1_2 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -118,18 +118,18 @@ def WASI.WasiFunction.FastCallback_4 (outside : Outside) (through : Through) (re
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19248 0)
+    let t15 : Bool ← load Bool (Ptr.to 19477 0)
     if !t15 then
-      store ((Ptr.to 19247 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19247 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19247 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19249 0)
-      store (Ptr.to 19248 0) true
-    node.Assert outside through (Ptr.to 19247 0)
+      store ((Ptr.to 19476 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19476 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19476 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19478 0)
+      store (Ptr.to 19477 0) true
+    node.Assert outside through (Ptr.to 19476 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2043) wasi' t16 args' args'3 args'5
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2081) wasi' t16 args' args'3 args'5
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -178,13 +178,13 @@ def WASI.WasiFunction.SlowCallback_5 (outside : Outside) (through : Through) (ar
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19251 0)
+    let t19 : Bool ← load Bool (Ptr.to 19480 0)
     if !t19 then
-      store ((Ptr.to 19250 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19250 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19250 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19252 0)
-      store (Ptr.to 19251 0) true
-    node.Assert outside through (Ptr.to 19250 0)
+      store ((Ptr.to 19479 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19479 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19479 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19481 0)
+      store (Ptr.to 19480 0) true
+    node.Assert outside through (Ptr.to 19479 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -227,18 +227,18 @@ def WASI.WasiFunction.FastCallback_5 (outside : Outside) (through : Through) (re
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19254 0)
+    let t15 : Bool ← load Bool (Ptr.to 19483 0)
     if !t15 then
-      store ((Ptr.to 19253 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19253 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19253 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19255 0)
-      store (Ptr.to 19254 0) true
-    node.Assert outside through (Ptr.to 19253 0)
+      store ((Ptr.to 19482 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19482 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19482 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19484 0)
+      store (Ptr.to 19483 0) true
+    node.Assert outside through (Ptr.to 19482 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32 (Ptr.code 2042) wasi' t16
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32 (Ptr.code 2080) wasi' t16
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -287,13 +287,13 @@ def WASI.WasiFunction.SlowCallback_6 (outside : Outside) (through : Through) (ar
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19257 0)
+    let t19 : Bool ← load Bool (Ptr.to 19486 0)
     if !t19 then
-      store ((Ptr.to 19256 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19256 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19256 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19258 0)
-      store (Ptr.to 19257 0) true
-    node.Assert outside through (Ptr.to 19256 0)
+      store ((Ptr.to 19485 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19485 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19485 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19487 0)
+      store (Ptr.to 19486 0) true
+    node.Assert outside through (Ptr.to 19485 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0_1 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -338,18 +338,18 @@ def WASI.WasiFunction.FastCallback_6 (outside : Outside) (through : Through) (re
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19260 0)
+    let t15 : Bool ← load Bool (Ptr.to 19489 0)
     if !t15 then
-      store ((Ptr.to 19259 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19259 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19259 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19261 0)
-      store (Ptr.to 19260 0) true
-    node.Assert outside through (Ptr.to 19259 0)
+      store ((Ptr.to 19488 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19488 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19488 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19490 0)
+      store (Ptr.to 19489 0) true
+    node.Assert outside through (Ptr.to 19488 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2041) wasi' t16 args' args'3
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2079) wasi' t16 args' args'3
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -398,13 +398,13 @@ def WASI.WasiFunction.SlowCallback_7 (outside : Outside) (through : Through) (ar
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19263 0)
+    let t19 : Bool ← load Bool (Ptr.to 19492 0)
     if !t19 then
-      store ((Ptr.to 19262 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19262 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19262 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19264 0)
-      store (Ptr.to 19263 0) true
-    node.Assert outside through (Ptr.to 19262 0)
+      store ((Ptr.to 19491 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19491 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19491 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19493 0)
+      store (Ptr.to 19492 0) true
+    node.Assert outside through (Ptr.to 19491 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -448,18 +448,18 @@ def WASI.WasiFunction.FastCallback_7 (outside : Outside) (through : Through) (re
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19266 0)
+    let t15 : Bool ← load Bool (Ptr.to 19495 0)
     if !t15 then
-      store ((Ptr.to 19265 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19265 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19265 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19267 0)
-      store (Ptr.to 19266 0) true
-    node.Assert outside through (Ptr.to 19265 0)
+      store ((Ptr.to 19494 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19494 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19494 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19496 0)
+      store (Ptr.to 19495 0) true
+    node.Assert outside through (Ptr.to 19494 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32 (Ptr.code 2040) wasi' t16 args'
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32 (Ptr.code 2078) wasi' t16 args'
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -508,13 +508,13 @@ def WASI.WasiFunction.SlowCallback_8 (outside : Outside) (through : Through) (ar
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19269 0)
+    let t19 : Bool ← load Bool (Ptr.to 19498 0)
     if !t19 then
-      store ((Ptr.to 19268 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19268 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19268 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19270 0)
-      store (Ptr.to 19269 0) true
-    node.Assert outside through (Ptr.to 19268 0)
+      store ((Ptr.to 19497 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19497 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19497 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19499 0)
+      store (Ptr.to 19498 0) true
+    node.Assert outside through (Ptr.to 19497 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -557,18 +557,18 @@ def WASI.WasiFunction.FastCallback_8 (outside : Outside) (through : Through) (re
   let t11 : Ptr ← outside.v8.v8_ArrayBuffer_Data t10
   let mut mem_data : Ptr := t11
   if (!(mem_data != Ptr.null)) then -- :288
-    let t12 : Bool ← load Bool (Ptr.to 19272 0)
+    let t12 : Bool ← load Bool (Ptr.to 19501 0)
     if !t12 then
-      store ((Ptr.to 19271 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19271 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19271 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19273 0)
-      store (Ptr.to 19272 0) true
-    node.Assert outside through (Ptr.to 19271 0)
+      store ((Ptr.to 19500 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19500 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19500 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19502 0)
+      store (Ptr.to 19501 0) true
+    node.Assert outside through (Ptr.to 19500 0)
     stop (.check "line 288")
   let t13 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t13 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t13 +ₚ at_wasi_WasmMemory_size) mem_size
-  through.byPointer_Ptr_Ptr_UInt32_Unit (Ptr.code 2039) wasi' t13 args'
+  through.byPointer_Ptr_Ptr_UInt32_Unit (Ptr.code 2077) wasi' t13 args'
   outside.v8.v8_HandleScope_end_HandleScope scope
   return ()
 
@@ -616,13 +616,13 @@ def WASI.WasiFunction.SlowCallback_9 (outside : Outside) (through : Through) (ar
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19275 0)
+    let t19 : Bool ← load Bool (Ptr.to 19504 0)
     if !t19 then
-      store ((Ptr.to 19274 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19274 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19274 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19276 0)
-      store (Ptr.to 19275 0) true
-    node.Assert outside through (Ptr.to 19274 0)
+      store ((Ptr.to 19503 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19503 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19503 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19505 0)
+      store (Ptr.to 19504 0) true
+    node.Assert outside through (Ptr.to 19503 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0_1_2_3 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -669,18 +669,18 @@ def WASI.WasiFunction.FastCallback_9 (outside : Outside) (through : Through) (re
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19278 0)
+    let t15 : Bool ← load Bool (Ptr.to 19507 0)
     if !t15 then
-      store ((Ptr.to 19277 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19277 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19277 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19279 0)
-      store (Ptr.to 19278 0) true
-    node.Assert outside through (Ptr.to 19277 0)
+      store ((Ptr.to 19506 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19506 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19506 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19508 0)
+      store (Ptr.to 19507 0) true
+    node.Assert outside through (Ptr.to 19506 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2038) wasi' t16 args' args'3 args'5 args'7
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2076) wasi' t16 args' args'3 args'5 args'7
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -729,13 +729,13 @@ def WASI.WasiFunction.SlowCallback_10 (outside : Outside) (through : Through) (a
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19281 0)
+    let t19 : Bool ← load Bool (Ptr.to 19510 0)
     if !t19 then
-      store ((Ptr.to 19280 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19280 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19280 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19282 0)
-      store (Ptr.to 19281 0) true
-    node.Assert outside through (Ptr.to 19280 0)
+      store ((Ptr.to 19509 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19509 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19509 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19511 0)
+      store (Ptr.to 19510 0) true
+    node.Assert outside through (Ptr.to 19509 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0_1_2 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -781,18 +781,18 @@ def WASI.WasiFunction.FastCallback_10 (outside : Outside) (through : Through) (r
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19284 0)
+    let t15 : Bool ← load Bool (Ptr.to 19513 0)
     if !t15 then
-      store ((Ptr.to 19283 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19283 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19283 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19285 0)
-      store (Ptr.to 19284 0) true
-    node.Assert outside through (Ptr.to 19283 0)
+      store ((Ptr.to 19512 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19512 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19512 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19514 0)
+      store (Ptr.to 19513 0) true
+    node.Assert outside through (Ptr.to 19512 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2037) wasi' t16 args' args'3 args'5
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2075) wasi' t16 args' args'3 args'5
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -841,13 +841,13 @@ def WASI.WasiFunction.SlowCallback_11 (outside : Outside) (through : Through) (a
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19287 0)
+    let t19 : Bool ← load Bool (Ptr.to 19516 0)
     if !t19 then
-      store ((Ptr.to 19286 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19286 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19286 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19288 0)
-      store (Ptr.to 19287 0) true
-    node.Assert outside through (Ptr.to 19286 0)
+      store ((Ptr.to 19515 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19515 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19515 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19517 0)
+      store (Ptr.to 19516 0) true
+    node.Assert outside through (Ptr.to 19515 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0_1_2_3_4 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -895,18 +895,18 @@ def WASI.WasiFunction.FastCallback_11 (outside : Outside) (through : Through) (r
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19290 0)
+    let t15 : Bool ← load Bool (Ptr.to 19519 0)
     if !t15 then
-      store ((Ptr.to 19289 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19289 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19289 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19291 0)
-      store (Ptr.to 19290 0) true
-    node.Assert outside through (Ptr.to 19289 0)
+      store ((Ptr.to 19518 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19518 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19518 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19520 0)
+      store (Ptr.to 19519 0) true
+    node.Assert outside through (Ptr.to 19518 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2036) wasi' t16 args' args'3 args'5 args'7 args'9
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2074) wasi' t16 args' args'3 args'5 args'7 args'9
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -955,13 +955,13 @@ def WASI.WasiFunction.SlowCallback_12 (outside : Outside) (through : Through) (a
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19293 0)
+    let t19 : Bool ← load Bool (Ptr.to 19522 0)
     if !t19 then
-      store ((Ptr.to 19292 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19292 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19292 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19294 0)
-      store (Ptr.to 19293 0) true
-    node.Assert outside through (Ptr.to 19292 0)
+      store ((Ptr.to 19521 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19521 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19521 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19523 0)
+      store (Ptr.to 19522 0) true
+    node.Assert outside through (Ptr.to 19521 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0_1_2_3_4_5 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -1010,18 +1010,18 @@ def WASI.WasiFunction.FastCallback_12 (outside : Outside) (through : Through) (r
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19296 0)
+    let t15 : Bool ← load Bool (Ptr.to 19525 0)
     if !t15 then
-      store ((Ptr.to 19295 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19295 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19295 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19297 0)
-      store (Ptr.to 19296 0) true
-    node.Assert outside through (Ptr.to 19295 0)
+      store ((Ptr.to 19524 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19524 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19524 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19526 0)
+      store (Ptr.to 19525 0) true
+    node.Assert outside through (Ptr.to 19524 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2035) wasi' t16 args' args'3 args'5 args'7 args'9 args'11
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2073) wasi' t16 args' args'3 args'5 args'7 args'9 args'11
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -1070,13 +1070,13 @@ def WASI.WasiFunction.SlowCallback_13 (outside : Outside) (through : Through) (a
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19299 0)
+    let t19 : Bool ← load Bool (Ptr.to 19528 0)
     if !t19 then
-      store ((Ptr.to 19298 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19298 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19298 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19300 0)
-      store (Ptr.to 19299 0) true
-    node.Assert outside through (Ptr.to 19298 0)
+      store ((Ptr.to 19527 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19527 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19527 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19529 0)
+      store (Ptr.to 19528 0) true
+    node.Assert outside through (Ptr.to 19527 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0_1_2 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -1122,18 +1122,18 @@ def WASI.WasiFunction.FastCallback_13 (outside : Outside) (through : Through) (r
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19302 0)
+    let t15 : Bool ← load Bool (Ptr.to 19531 0)
     if !t15 then
-      store ((Ptr.to 19301 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19301 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19301 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19303 0)
-      store (Ptr.to 19302 0) true
-    node.Assert outside through (Ptr.to 19301 0)
+      store ((Ptr.to 19530 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19530 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19530 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19532 0)
+      store (Ptr.to 19531 0) true
+    node.Assert outside through (Ptr.to 19530 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2034) wasi' t16 args' args'3 args'5
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2072) wasi' t16 args' args'3 args'5
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -1182,13 +1182,13 @@ def WASI.WasiFunction.SlowCallback_14 (outside : Outside) (through : Through) (a
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19305 0)
+    let t19 : Bool ← load Bool (Ptr.to 19534 0)
     if !t19 then
-      store ((Ptr.to 19304 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19304 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19304 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19306 0)
-      store (Ptr.to 19305 0) true
-    node.Assert outside through (Ptr.to 19304 0)
+      store ((Ptr.to 19533 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19533 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19533 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19535 0)
+      store (Ptr.to 19534 0) true
+    node.Assert outside through (Ptr.to 19533 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0_1_2_3_4_5 -- :416
   let t21 : Ptr ← load Ptr wasi'
@@ -1237,18 +1237,18 @@ def WASI.WasiFunction.FastCallback_14 (outside : Outside) (through : Through) (r
   let t14 : Ptr ← outside.v8.v8_ArrayBuffer_Data t13
   let mut mem_data : Ptr := t14
   if (!(mem_data != Ptr.null)) then -- :288
-    let t15 : Bool ← load Bool (Ptr.to 19308 0)
+    let t15 : Bool ← load Bool (Ptr.to 19537 0)
     if !t15 then
-      store ((Ptr.to 19307 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19229 0)
-      store ((Ptr.to 19307 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19307 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19309 0)
-      store (Ptr.to 19308 0) true
-    node.Assert outside through (Ptr.to 19307 0)
+      store ((Ptr.to 19536 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19458 0)
+      store ((Ptr.to 19536 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19536 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19538 0)
+      store (Ptr.to 19537 0) true
+    node.Assert outside through (Ptr.to 19536 0)
     stop (.check "line 288")
   let t16 : Ptr ← alloc size_of_node_wasi_WasmMemory -- :290
   store (t16 +ₚ at_wasi_WasmMemory_data) mem_data
   store (t16 +ₚ at_wasi_WasmMemory_size) mem_size
-  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2033) wasi' t16 args' args'3 args'5 args'7 args'9 args'11
+  let t17 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32_UInt32 (Ptr.code 2071) wasi' t16 args' args'3 args'5 args'7 args'9 args'11
   let t18 : UInt32 := t17
   outside.v8.v8_HandleScope_end_HandleScope scope
   return t18
@@ -1297,13 +1297,13 @@ def WASI.WasiFunction.SlowCallback_15 (outside : Outside) (through : Through) (a
   let t18 : Ptr ← outside.v8.v8_ArrayBuffer_Data t17
   let mut mem_data : Ptr := t18
   if (!(mem_data != Ptr.null)) then -- :414
-    let t19 : Bool ← load Bool (Ptr.to 19311 0)
+    let t19 : Bool ← load Bool (Ptr.to 19540 0)
     if !t19 then
-      store ((Ptr.to 19310 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19224 0)
-      store ((Ptr.to 19310 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19225 0)
-      store ((Ptr.to 19310 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19312 0)
-      store (Ptr.to 19311 0) true
-    node.Assert outside through (Ptr.to 19310 0)
+      store ((Ptr.to 19539 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19453 0)
+      store ((Ptr.to 19539 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19454 0)
+      store ((Ptr.to 19539 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19541 0)
+      store (Ptr.to 19540 0) true
+    node.Assert outside through (Ptr.to 19539 0)
     stop (.check "line 414")
   let t20 : Ptr ← alloc size_of_std_integer_sequence_unsigned_long_0_1_2_3_4_5_6_7_8 -- :416
   let t21 : Ptr ← load Ptr wasi'

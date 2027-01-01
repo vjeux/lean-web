@@ -16,26 +16,26 @@ open Node.Cpp
 def InternalCallbackScope.InternalCallbackScope.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr
   if (!(ptr' != Ptr.null)) then -- :91
-    let t1 : Bool ← load Bool (Ptr.to 412 0)
+    let t1 : Bool ← load Bool (Ptr.to 716 0)
     if !t1 then
-      store ((Ptr.to 411 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 407 0)
-      store ((Ptr.to 411 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 408 0)
-      store ((Ptr.to 411 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 413 0)
-      store (Ptr.to 412 0) true
-    node.Assert outside through (Ptr.to 411 0)
+      store ((Ptr.to 715 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 711 0)
+      store ((Ptr.to 715 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 712 0)
+      store ((Ptr.to 715 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 717 0)
+      store (Ptr.to 716 0) true
+    node.Assert outside through (Ptr.to 715 0)
     stop (.check "line 91")
 
 /-- `node::InternalCallbackScope::InternalCallbackScope::::operator()`, src/api/callback.cc:91 -/
 def InternalCallbackScope.InternalCallbackScope.operatorCall (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   let mut ptr' : Ptr := ptr
   if (!(ptr' != Ptr.null)) then -- :91
-    let t1 : Bool ← load Bool (Ptr.to 409 0)
+    let t1 : Bool ← load Bool (Ptr.to 713 0)
     if !t1 then
-      store ((Ptr.to 406 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 407 0)
-      store ((Ptr.to 406 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 408 0)
-      store ((Ptr.to 406 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 410 0)
-      store (Ptr.to 409 0) true
-    node.Assert outside through (Ptr.to 406 0)
+      store ((Ptr.to 710 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 711 0)
+      store ((Ptr.to 710 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 712 0)
+      store ((Ptr.to 710 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 714 0)
+      store (Ptr.to 713 0) true
+    node.Assert outside through (Ptr.to 710 0)
     stop (.check "line 91")
 
 /-- `node::InternalMakeCallback`, src/api/callback.cc:256 :298 -/

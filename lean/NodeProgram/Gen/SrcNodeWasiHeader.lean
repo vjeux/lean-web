@@ -23,6 +23,6 @@ def wasi.WASI.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::wasi::WASI::MemoryInfoName`, src/node_wasi.h:28 -/
 def wasi.WASI.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7179 0) -- :28
+  return (Ptr.to 7477 0) -- :28
 
 end NodeProgram.Gen

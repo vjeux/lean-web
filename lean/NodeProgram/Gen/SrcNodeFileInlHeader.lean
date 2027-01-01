@@ -30,13 +30,13 @@ def fs.FSContinuationData.PushPath_22 (this : Ptr) (path' : Ptr) : M Unit := do
 def fs.FSContinuationData.PopPath (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Bool ← std.vector_double_allocator.empty (this +ₚ at_fs_FSContinuationData_paths) -- :42
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 13992 0)
+    let t2 : Bool ← load Bool (Ptr.to 14225 0)
     if !t2 then
-      store ((Ptr.to 13989 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13990 0)
-      store ((Ptr.to 13989 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13991 0)
-      store ((Ptr.to 13989 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13993 0)
-      store (Ptr.to 13992 0) true
-    node.Assert outside through (Ptr.to 13989 0)
+      store ((Ptr.to 14222 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 14223 0)
+      store ((Ptr.to 14222 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 14224 0)
+      store ((Ptr.to 14222 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14226 0)
+      store (Ptr.to 14225 0) true
+    node.Assert outside through (Ptr.to 14222 0)
     stop (.check "line 42")
   let t3 : Ptr ← std.vector_string_allocator.back_429 (this +ₚ at_fs_FSContinuationData_paths) -- :43
   std.basic_string_char_char_traits_allocator.basic_string_1042 result t3
@@ -71,7 +71,7 @@ def fs.FSContinuationData.FSContinuationData_14 (this : Ptr) (req : Ptr) (mode :
   let mut mode' : Int32 := mode
   let mut done_cb' : Ptr := done_cb
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2776)
+  store this (Ptr.code 2814)
   store (this +ₚ at_fs_FSContinuationData_done_cb) done_cb'
   store (this +ₚ at_fs_FSContinuationData_req) req'
   store (this +ₚ at_fs_FSContinuationData_mode) mode'
@@ -92,13 +92,13 @@ def fs.FSReqBase.Init_62 (outside : Outside) (through : Through) (this : Ptr) (s
   if (data'2 != Ptr.null) then -- :69
     let t3 : Bool ← load Bool (this +ₚ at_fs_FSReqBase_has_data) -- :70
     if (!(!t3)) then
-      let t4 : Bool ← load Bool (Ptr.to 12210 0)
+      let t4 : Bool ← load Bool (Ptr.to 12443 0)
       if !t4 then
-        store ((Ptr.to 12207 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12208 0)
-        store ((Ptr.to 12207 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12209 0)
-        store ((Ptr.to 12207 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12211 0)
-        store (Ptr.to 12210 0) true
-      node.Assert outside through (Ptr.to 12207 0)
+        store ((Ptr.to 12440 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12441 0)
+        store ((Ptr.to 12440 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12442 0)
+        store ((Ptr.to 12440 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12444 0)
+        store (Ptr.to 12443 0) true
+      node.Assert outside through (Ptr.to 12440 0)
       stop (.check "line 70")
     node.MaybeStackBuffer_char_64.AllocateSufficientStorage outside through (this +ₚ at_fs_FSReqBase_buffer) (len' + (cast UInt64 (1 : Int32))) -- :71
     node.MaybeStackBuffer_char_64.SetLengthAndZeroTerminate outside through (this +ₚ at_fs_FSReqBase_buffer) len' -- :72
@@ -245,13 +245,6 @@ def node.fs.FillStatsArray_2 (fields' : Ptr) (s : Ptr) (offset : UInt64) : M Uni
   let t25 : Int64 ← load Int64 ((s' +ₚ at_uv_stat_t_st_birthtim) +ₚ at_uv_timespec_t_tv_nsec) -- :135
   let t26 : Int64 ← (Double.toWhole (Double.ofWhole t25) : M Int64)
   node.AliasedBufferBase_long_BigInt64Array.SetValue fields'2 (offset' + (cast UInt64 fs.FsStatsOffset.kBirthTimeNsec)) t26
-
-/-- `node::fs::CloseMkstempFd`, src/node_file-inl.h:451 -/
-def node.fs.CloseMkstempFd (outside : Outside) (fd : Int32) : M Unit := do
-  let mut fd' : Int32 := fd
-  let close_req : Ptr ← alloc size_of_uv_fs_s -- :452
-  let t1 : Int32 ← outside.uv.uv_fs_close Ptr.null close_req fd' Ptr.null -- :453
-  outside.uv.uv_fs_req_cleanup close_req -- :454
 
 /-- `node::fs::FSReqBase::Init`, src/node_file-inl.h:79 -/
 def fs.FSReqBase.Init_79 (outside : Outside) (through : Through) (this : Ptr) (syscall : Ptr) (len : UInt64) (encoding' : UInt32) : M Ptr := do

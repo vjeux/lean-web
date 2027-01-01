@@ -24,12 +24,12 @@ def std.tolower (a0 : Int8) (a1 : Ptr) : M Int8 := do
 
 /-- `std::use_facet`, __locale:168 -/
 def std.use_facet (outside : Outside) (l : Ptr) : M Ptr := do
-  let t1 : Ptr ← outside.cpp.std_locale_use_facet l (Ptr.to 18306 0) -- :169
+  let t1 : Ptr ← outside.cpp.std_locale_use_facet l (Ptr.to 18535 0) -- :169
   return t1
 
 /-- `std::use_facet`, __locale:168 -/
 def std.use_facet_2 (outside : Outside) (l : Ptr) : M Ptr := do
-  let t1 : Ptr ← outside.cpp.std_locale_use_facet l (Ptr.to 18307 0) -- :169
+  let t1 : Ptr ← outside.cpp.std_locale_use_facet l (Ptr.to 18536 0) -- :169
   return t1
 
 end NodeProgram.Gen

@@ -27,31 +27,31 @@ def nbytes.ReadUint32BE (p : Ptr) : M UInt32 := do
   return ((((cast UInt32 t3) ||| (cast UInt32 t6)) ||| (cast UInt32 t9)) ||| (cast UInt32 t11))
 
 /-- `nbytes::Base64DecodeFast`, deps/nbytes/include/nbytes.h:181 :202 -/
-def nbytes.Base64DecodeFast_2.part_202 (dst' : Ptr) (i : Ptr) (k : Ptr) (v : UInt32) : M Unit := do
+def nbytes.Base64DecodeFast_2.part_202 (dst' : Ptr) (i : Ptr) (k' : Ptr) (v : UInt32) : M Unit := do
   let t35 : UInt32 ← shiftRight v (22 : Int32) -- :203
   let t36 : UInt32 ← shiftRight v (20 : Int32)
-  let t37 : UInt64 ← load UInt64 k
+  let t37 : UInt64 ← load UInt64 k'
   let t38 : Ptr ← forward dst' (toInt (t37 + (cast UInt64 (0 : Int32)))) 1
   let t39 : Int8 := (cast Int8 ((t35 &&& (cast UInt32 (252 : Int32))) ||| (t36 &&& (cast UInt32 (3 : Int32)))))
   store t38 t39
   let t40 : UInt32 ← shiftRight v (12 : Int32) -- :204
   let t41 : UInt32 ← shiftRight v (10 : Int32)
-  let t42 : UInt64 ← load UInt64 k
+  let t42 : UInt64 ← load UInt64 k'
   let t43 : Ptr ← forward dst' (toInt (t42 + (cast UInt64 (1 : Int32)))) 1
   let t44 : Int8 := (cast Int8 ((t40 &&& (cast UInt32 (240 : Int32))) ||| (t41 &&& (cast UInt32 (15 : Int32)))))
   store t43 t44
   let t45 : UInt32 ← shiftRight v (2 : Int32) -- :205
   let t46 : UInt32 ← shiftRight v (0 : Int32)
-  let t47 : UInt64 ← load UInt64 k
+  let t47 : UInt64 ← load UInt64 k'
   let t48 : Ptr ← forward dst' (toInt (t47 + (cast UInt64 (2 : Int32)))) 1
   let t49 : Int8 := (cast Int8 ((t45 &&& (cast UInt32 (192 : Int32))) ||| (t46 &&& (cast UInt32 (63 : Int32)))))
   store t48 t49
   let t50 : UInt64 ← load UInt64 i -- :206
   let t51 : UInt64 := (t50 + (cast UInt64 (4 : Int32)))
   store i t51
-  let t52 : UInt64 ← load UInt64 k -- :207
+  let t52 : UInt64 ← load UInt64 k' -- :207
   let t53 : UInt64 := (t52 + (cast UInt64 (3 : Int32)))
-  store k t53
+  store k' t53
   return ()
 
 /-- `nbytes::Unbase64`, deps/nbytes/include/nbytes.h:114 -/
@@ -117,7 +117,7 @@ def nbytes.Base64DecodeGroupSlow_2.loop_142 (src' : Ptr) (srclen' : UInt64) (i' 
   return (back, lo)
 
 /-- `nbytes::Base64DecodeGroupSlow`, deps/nbytes/include/nbytes.h:122 :141 -/
-def nbytes.Base64DecodeGroupSlow_2.from_141 (dst' : Ptr) (dstlen' : UInt64) (src' : Ptr) (srclen' : UInt64) (i' : Ptr) (k' : Ptr) (hi₀ : UInt8) (lo₀ : UInt8) : M Bool := do
+def nbytes.Base64DecodeGroupSlow_2.from_141 (dst' : Ptr) (dstlen' : UInt64) (src' : Ptr) (srclen' : UInt64) (i' : Ptr) (k'2 : Ptr) (hi₀ : UInt8) (lo₀ : UInt8) : M Bool := do
   let mut hi : UInt8 := hi₀
   let mut lo : UInt8 := lo₀
   let loop_141 : (Option Bool × UInt8) ← nbytes.Base64DecodeGroupSlow_2.loop_141 src' srclen' i' lo -- :141
@@ -126,16 +126,16 @@ def nbytes.Base64DecodeGroupSlow_2.from_141 (dst' : Ptr) (dstlen' : UInt64) (src
     return answer
   let t43 : Int32 ← shiftLeft ((cast Int32 hi) &&& (15 : Int32)) (4 : Int32)
   let t44 : Int32 ← shiftRight ((cast Int32 lo) &&& (60 : Int32)) (2 : Int32)
-  let t45 : UInt64 ← load UInt64 k'
+  let t45 : UInt64 ← load UInt64 k'2
   let t46 : UInt64 := (t45 + (1 : UInt64))
-  store k' t46
+  store k'2 t46
   let t47 : Ptr ← forward dst' (toInt t45) 1
   let t48 : Int8 := (cast Int8 (t43 ||| t44))
   store t47 t48
   let t49 : UInt64 ← load UInt64 i'
   if (decide (t49 ≥ srclen')) then
     return false
-  let t50 : UInt64 ← load UInt64 k'
+  let t50 : UInt64 ← load UInt64 k'2
   if (decide (t50 ≥ dstlen')) then
     return false
   let t51 : UInt8 := lo
@@ -146,16 +146,16 @@ def nbytes.Base64DecodeGroupSlow_2.from_141 (dst' : Ptr) (dstlen' : UInt64) (src
     return answer
   let t62 : Int32 ← shiftLeft ((cast Int32 hi) &&& (3 : Int32)) (6 : Int32)
   let t63 : Int32 ← shiftRight ((cast Int32 lo) &&& (63 : Int32)) (0 : Int32)
-  let t64 : UInt64 ← load UInt64 k'
+  let t64 : UInt64 ← load UInt64 k'2
   let t65 : UInt64 := (t64 + (1 : UInt64))
-  store k' t65
+  store k'2 t65
   let t66 : Ptr ← forward dst' (toInt t64) 1
   let t67 : Int8 := (cast Int8 (t62 ||| t63))
   store t66 t67
   let t68 : UInt64 ← load UInt64 i'
   if (decide (t68 ≥ srclen')) then
     return false
-  let t69 : UInt64 ← load UInt64 k'
+  let t69 : UInt64 ← load UInt64 k'2
   if (decide (t69 ≥ dstlen')) then
     return false
   let t70 : UInt8 := lo
@@ -217,13 +217,13 @@ def nbytes.Base64DecodeGroupSlow_2.loop_140 (src' : Ptr) (srclen' : UInt64) (i' 
   return (back, lo)
 
 /-- `nbytes::Base64DecodeGroupSlow`, deps/nbytes/include/nbytes.h:122 -/
-def nbytes.Base64DecodeGroupSlow_2 (dst : Ptr) (dstlen : UInt64) (src : Ptr) (srclen : UInt64) (i : Ptr) (k : Ptr) : M Bool := do
+def nbytes.Base64DecodeGroupSlow_2 (dst : Ptr) (dstlen : UInt64) (src : Ptr) (srclen : UInt64) (i : Ptr) (k' : Ptr) : M Bool := do
   let mut dst' : Ptr := dst
   let mut dstlen' : UInt64 := dstlen
   let mut src' : Ptr := src
   let mut srclen' : UInt64 := srclen
   let mut i' : Ptr := i
-  let mut k' : Ptr := k
+  let mut k'2 : Ptr := k'
   let mut hi : UInt8 := (default : UInt8) -- :125
   let mut lo : UInt8 := (default : UInt8) -- :126
   let loop_139 : (Option Bool × UInt8) ← nbytes.Base64DecodeGroupSlow_2.loop_139 src' srclen' i' lo -- :139
@@ -233,7 +233,7 @@ def nbytes.Base64DecodeGroupSlow_2 (dst : Ptr) (dstlen : UInt64) (src : Ptr) (sr
   let t11 : UInt64 ← load UInt64 i'
   if (decide (t11 ≥ srclen')) then
     return false
-  let t12 : UInt64 ← load UInt64 k'
+  let t12 : UInt64 ← load UInt64 k'2
   if (decide (t12 ≥ dstlen')) then
     return false
   let t13 : UInt8 := lo
@@ -244,32 +244,32 @@ def nbytes.Base64DecodeGroupSlow_2 (dst : Ptr) (dstlen : UInt64) (src : Ptr) (sr
     return answer
   let t24 : Int32 ← shiftLeft ((cast Int32 hi) &&& (63 : Int32)) (2 : Int32)
   let t25 : Int32 ← shiftRight ((cast Int32 lo) &&& (48 : Int32)) (4 : Int32)
-  let t26 : UInt64 ← load UInt64 k'
+  let t26 : UInt64 ← load UInt64 k'2
   let t27 : UInt64 := (t26 + (1 : UInt64))
-  store k' t27
+  store k'2 t27
   let t28 : Ptr ← forward dst' (toInt t26) 1
   let t29 : Int8 := (cast Int8 (t24 ||| t25))
   store t28 t29
   let t30 : UInt64 ← load UInt64 i'
   if (decide (t30 ≥ srclen')) then
     return false
-  let t31 : UInt64 ← load UInt64 k'
+  let t31 : UInt64 ← load UInt64 k'2
   if (decide (t31 ≥ dstlen')) then
     return false
   let t32 : UInt8 := lo
   hi := t32
-  let from_141 : Bool ← nbytes.Base64DecodeGroupSlow_2.from_141 dst' dstlen' src' srclen' i' k' hi lo -- :141
+  let from_141 : Bool ← nbytes.Base64DecodeGroupSlow_2.from_141 dst' dstlen' src' srclen' i' k'2 hi lo -- :141
   return from_141
 
 /-- `nbytes::Base64DecodeFast`, deps/nbytes/include/nbytes.h:181 :189 -/
-def nbytes.Base64DecodeFast_2.loop_189 (dst' : Ptr) (at_dstlen : Ptr) (src' : Ptr) (srclen' : UInt64) (max_k : UInt64) (max_i₀ : UInt64) (i : Ptr) (k : Ptr) : M (Option UInt64 × UInt64) := do
+def nbytes.Base64DecodeFast_2.loop_189 (dst' : Ptr) (at_dstlen : Ptr) (src' : Ptr) (srclen' : UInt64) (max_k : UInt64) (max_i₀ : UInt64) (i : Ptr) (k' : Ptr) : M (Option UInt64 × UInt64) := do
   let mut max_i : UInt64 := max_i₀
   let mut back : Option UInt64 := none
   for _ in Rounds.mk do -- :189
     let t7 : UInt64 ← load UInt64 i
     let mut t9 : Bool := (decide (t7 < max_i))
     if t9 then
-      let t8 : UInt64 ← load UInt64 k
+      let t8 : UInt64 ← load UInt64 k'
       t9 := (decide (t8 < max_k))
     let t10 : Bool := t9
     if !t10 then
@@ -299,9 +299,9 @@ def nbytes.Base64DecodeFast_2.loop_189 (dst' : Ptr) (at_dstlen : Ptr) (src' : Pt
     let mut v : UInt32 := t27
     if (isTrue (v &&& (2155905152 : UInt32))) then -- :199
       let t28 : UInt64 ← load UInt64 at_dstlen -- :200
-      let t29 : Bool ← nbytes.Base64DecodeGroupSlow_2 dst' t28 src' srclen' i k
+      let t29 : Bool ← nbytes.Base64DecodeGroupSlow_2 dst' t28 src' srclen' i k'
       if (!t29) then
-        let t30 : UInt64 ← load UInt64 k
+        let t30 : UInt64 ← load UInt64 k'
         back := some t30
         break
       let t31 : UInt64 ← load UInt64 i -- :201
@@ -310,7 +310,7 @@ def nbytes.Base64DecodeFast_2.loop_189 (dst' : Ptr) (at_dstlen : Ptr) (src' : Pt
       let t34 : UInt64 := (t31 + (t33 * (cast UInt64 (4 : Int32))))
       max_i := t34
     else
-      nbytes.Base64DecodeFast_2.part_202 dst' i k v -- :202
+      nbytes.Base64DecodeFast_2.part_202 dst' i k' v -- :202
   return (back, max_i)
 
 /-- `nbytes::Base64DecodeFast`, deps/nbytes/include/nbytes.h:181 -/
@@ -332,23 +332,23 @@ def nbytes.Base64DecodeFast_2 (dst : Ptr) (dstlen : UInt64) (src : Ptr) (srclen 
   let mut max_i : UInt64 := (t6 * (cast UInt64 (4 : Int32)))
   let i : Ptr ← alloc 8 -- :187
   store i (cast UInt64 (0 : Int32))
-  let k : Ptr ← alloc 8 -- :188
-  store k (cast UInt64 (0 : Int32))
-  let loop_189 : (Option UInt64 × UInt64) ← nbytes.Base64DecodeFast_2.loop_189 dst' at_dstlen src' srclen' max_k max_i i k -- :189
+  let k' : Ptr ← alloc 8 -- :188
+  store k' (cast UInt64 (0 : Int32))
+  let loop_189 : (Option UInt64 × UInt64) ← nbytes.Base64DecodeFast_2.loop_189 dst' at_dstlen src' srclen' max_k max_i i k' -- :189
   max_i := loop_189.2
   if let some answer := loop_189.1 then
     return answer
   let t54 : UInt64 ← load UInt64 i -- :210
   let mut t57 : Bool := (decide (t54 < srclen'))
   if t57 then
-    let t55 : UInt64 ← load UInt64 k
+    let t55 : UInt64 ← load UInt64 k'
     let t56 : UInt64 ← load UInt64 at_dstlen
     t57 := (decide (t55 < t56))
   let t58 : Bool := t57
   if t58 then
     let t59 : UInt64 ← load UInt64 at_dstlen -- :211
-    let t60 : Bool ← nbytes.Base64DecodeGroupSlow_2 dst' t59 src' srclen' i k
-  let t61 : UInt64 ← load UInt64 k -- :213
+    let t60 : Bool ← nbytes.Base64DecodeGroupSlow_2 dst' t59 src' srclen' i k'
+  let t61 : UInt64 ← load UInt64 k' -- :213
   return t61
 
 /-- `nbytes::Base64DecodedSizeFast`, deps/nbytes/include/nbytes.h:157 -/
@@ -398,31 +398,31 @@ def nbytes.Base64Decode_2 (dst : Ptr) (dstlen : UInt64) (src : Ptr) (srclen : UI
   return t2
 
 /-- `nbytes::Base64DecodeFast`, deps/nbytes/include/nbytes.h:181 :202 -/
-def nbytes.Base64DecodeFast.part_202 (dst' : Ptr) (i : Ptr) (k : Ptr) (v : UInt32) : M Unit := do
+def nbytes.Base64DecodeFast.part_202 (dst' : Ptr) (i : Ptr) (k' : Ptr) (v : UInt32) : M Unit := do
   let t35 : UInt32 ← shiftRight v (22 : Int32) -- :203
   let t36 : UInt32 ← shiftRight v (20 : Int32)
-  let t37 : UInt64 ← load UInt64 k
+  let t37 : UInt64 ← load UInt64 k'
   let t38 : Ptr ← forward dst' (toInt (t37 + (cast UInt64 (0 : Int32)))) 1
   let t39 : Int8 := (cast Int8 ((t35 &&& (cast UInt32 (252 : Int32))) ||| (t36 &&& (cast UInt32 (3 : Int32)))))
   store t38 t39
   let t40 : UInt32 ← shiftRight v (12 : Int32) -- :204
   let t41 : UInt32 ← shiftRight v (10 : Int32)
-  let t42 : UInt64 ← load UInt64 k
+  let t42 : UInt64 ← load UInt64 k'
   let t43 : Ptr ← forward dst' (toInt (t42 + (cast UInt64 (1 : Int32)))) 1
   let t44 : Int8 := (cast Int8 ((t40 &&& (cast UInt32 (240 : Int32))) ||| (t41 &&& (cast UInt32 (15 : Int32)))))
   store t43 t44
   let t45 : UInt32 ← shiftRight v (2 : Int32) -- :205
   let t46 : UInt32 ← shiftRight v (0 : Int32)
-  let t47 : UInt64 ← load UInt64 k
+  let t47 : UInt64 ← load UInt64 k'
   let t48 : Ptr ← forward dst' (toInt (t47 + (cast UInt64 (2 : Int32)))) 1
   let t49 : Int8 := (cast Int8 ((t45 &&& (cast UInt32 (192 : Int32))) ||| (t46 &&& (cast UInt32 (63 : Int32)))))
   store t48 t49
   let t50 : UInt64 ← load UInt64 i -- :206
   let t51 : UInt64 := (t50 + (cast UInt64 (4 : Int32)))
   store i t51
-  let t52 : UInt64 ← load UInt64 k -- :207
+  let t52 : UInt64 ← load UInt64 k' -- :207
   let t53 : UInt64 := (t52 + (cast UInt64 (3 : Int32)))
-  store k t53
+  store k' t53
   return ()
 
 /-- `nbytes::Unbase64`, deps/nbytes/include/nbytes.h:114 -/
@@ -491,7 +491,7 @@ def nbytes.Base64DecodeGroupSlow.loop_142 (src' : Ptr) (srclen' : UInt64) (i' : 
   return (back, lo)
 
 /-- `nbytes::Base64DecodeGroupSlow`, deps/nbytes/include/nbytes.h:122 :141 -/
-def nbytes.Base64DecodeGroupSlow.from_141 (dst' : Ptr) (dstlen' : UInt64) (src' : Ptr) (srclen' : UInt64) (i' : Ptr) (k' : Ptr) (hi₀ : UInt8) (lo₀ : UInt8) : M Bool := do
+def nbytes.Base64DecodeGroupSlow.from_141 (dst' : Ptr) (dstlen' : UInt64) (src' : Ptr) (srclen' : UInt64) (i' : Ptr) (k'2 : Ptr) (hi₀ : UInt8) (lo₀ : UInt8) : M Bool := do
   let mut hi : UInt8 := hi₀
   let mut lo : UInt8 := lo₀
   let loop_141 : (Option Bool × UInt8) ← nbytes.Base64DecodeGroupSlow.loop_141 src' srclen' i' lo -- :141
@@ -500,16 +500,16 @@ def nbytes.Base64DecodeGroupSlow.from_141 (dst' : Ptr) (dstlen' : UInt64) (src' 
     return answer
   let t43 : Int32 ← shiftLeft ((cast Int32 hi) &&& (15 : Int32)) (4 : Int32)
   let t44 : Int32 ← shiftRight ((cast Int32 lo) &&& (60 : Int32)) (2 : Int32)
-  let t45 : UInt64 ← load UInt64 k'
+  let t45 : UInt64 ← load UInt64 k'2
   let t46 : UInt64 := (t45 + (1 : UInt64))
-  store k' t46
+  store k'2 t46
   let t47 : Ptr ← forward dst' (toInt t45) 1
   let t48 : Int8 := (cast Int8 (t43 ||| t44))
   store t47 t48
   let t49 : UInt64 ← load UInt64 i'
   if (decide (t49 ≥ srclen')) then
     return false
-  let t50 : UInt64 ← load UInt64 k'
+  let t50 : UInt64 ← load UInt64 k'2
   if (decide (t50 ≥ dstlen')) then
     return false
   let t51 : UInt8 := lo
@@ -520,16 +520,16 @@ def nbytes.Base64DecodeGroupSlow.from_141 (dst' : Ptr) (dstlen' : UInt64) (src' 
     return answer
   let t62 : Int32 ← shiftLeft ((cast Int32 hi) &&& (3 : Int32)) (6 : Int32)
   let t63 : Int32 ← shiftRight ((cast Int32 lo) &&& (63 : Int32)) (0 : Int32)
-  let t64 : UInt64 ← load UInt64 k'
+  let t64 : UInt64 ← load UInt64 k'2
   let t65 : UInt64 := (t64 + (1 : UInt64))
-  store k' t65
+  store k'2 t65
   let t66 : Ptr ← forward dst' (toInt t64) 1
   let t67 : Int8 := (cast Int8 (t62 ||| t63))
   store t66 t67
   let t68 : UInt64 ← load UInt64 i'
   if (decide (t68 ≥ srclen')) then
     return false
-  let t69 : UInt64 ← load UInt64 k'
+  let t69 : UInt64 ← load UInt64 k'2
   if (decide (t69 ≥ dstlen')) then
     return false
   let t70 : UInt8 := lo
@@ -591,13 +591,13 @@ def nbytes.Base64DecodeGroupSlow.loop_140 (src' : Ptr) (srclen' : UInt64) (i' : 
   return (back, lo)
 
 /-- `nbytes::Base64DecodeGroupSlow`, deps/nbytes/include/nbytes.h:122 -/
-def nbytes.Base64DecodeGroupSlow (dst : Ptr) (dstlen : UInt64) (src : Ptr) (srclen : UInt64) (i : Ptr) (k : Ptr) : M Bool := do
+def nbytes.Base64DecodeGroupSlow (dst : Ptr) (dstlen : UInt64) (src : Ptr) (srclen : UInt64) (i : Ptr) (k' : Ptr) : M Bool := do
   let mut dst' : Ptr := dst
   let mut dstlen' : UInt64 := dstlen
   let mut src' : Ptr := src
   let mut srclen' : UInt64 := srclen
   let mut i' : Ptr := i
-  let mut k' : Ptr := k
+  let mut k'2 : Ptr := k'
   let mut hi : UInt8 := (default : UInt8) -- :125
   let mut lo : UInt8 := (default : UInt8) -- :126
   let loop_139 : (Option Bool × UInt8) ← nbytes.Base64DecodeGroupSlow.loop_139 src' srclen' i' lo -- :139
@@ -607,7 +607,7 @@ def nbytes.Base64DecodeGroupSlow (dst : Ptr) (dstlen : UInt64) (src : Ptr) (srcl
   let t11 : UInt64 ← load UInt64 i'
   if (decide (t11 ≥ srclen')) then
     return false
-  let t12 : UInt64 ← load UInt64 k'
+  let t12 : UInt64 ← load UInt64 k'2
   if (decide (t12 ≥ dstlen')) then
     return false
   let t13 : UInt8 := lo
@@ -618,32 +618,32 @@ def nbytes.Base64DecodeGroupSlow (dst : Ptr) (dstlen : UInt64) (src : Ptr) (srcl
     return answer
   let t24 : Int32 ← shiftLeft ((cast Int32 hi) &&& (63 : Int32)) (2 : Int32)
   let t25 : Int32 ← shiftRight ((cast Int32 lo) &&& (48 : Int32)) (4 : Int32)
-  let t26 : UInt64 ← load UInt64 k'
+  let t26 : UInt64 ← load UInt64 k'2
   let t27 : UInt64 := (t26 + (1 : UInt64))
-  store k' t27
+  store k'2 t27
   let t28 : Ptr ← forward dst' (toInt t26) 1
   let t29 : Int8 := (cast Int8 (t24 ||| t25))
   store t28 t29
   let t30 : UInt64 ← load UInt64 i'
   if (decide (t30 ≥ srclen')) then
     return false
-  let t31 : UInt64 ← load UInt64 k'
+  let t31 : UInt64 ← load UInt64 k'2
   if (decide (t31 ≥ dstlen')) then
     return false
   let t32 : UInt8 := lo
   hi := t32
-  let from_141 : Bool ← nbytes.Base64DecodeGroupSlow.from_141 dst' dstlen' src' srclen' i' k' hi lo -- :141
+  let from_141 : Bool ← nbytes.Base64DecodeGroupSlow.from_141 dst' dstlen' src' srclen' i' k'2 hi lo -- :141
   return from_141
 
 /-- `nbytes::Base64DecodeFast`, deps/nbytes/include/nbytes.h:181 :189 -/
-def nbytes.Base64DecodeFast.loop_189 (dst' : Ptr) (at_dstlen : Ptr) (src' : Ptr) (srclen' : UInt64) (max_k : UInt64) (max_i₀ : UInt64) (i : Ptr) (k : Ptr) : M (Option UInt64 × UInt64) := do
+def nbytes.Base64DecodeFast.loop_189 (dst' : Ptr) (at_dstlen : Ptr) (src' : Ptr) (srclen' : UInt64) (max_k : UInt64) (max_i₀ : UInt64) (i : Ptr) (k' : Ptr) : M (Option UInt64 × UInt64) := do
   let mut max_i : UInt64 := max_i₀
   let mut back : Option UInt64 := none
   for _ in Rounds.mk do -- :189
     let t7 : UInt64 ← load UInt64 i
     let mut t9 : Bool := (decide (t7 < max_i))
     if t9 then
-      let t8 : UInt64 ← load UInt64 k
+      let t8 : UInt64 ← load UInt64 k'
       t9 := (decide (t8 < max_k))
     let t10 : Bool := t9
     if !t10 then
@@ -673,9 +673,9 @@ def nbytes.Base64DecodeFast.loop_189 (dst' : Ptr) (at_dstlen : Ptr) (src' : Ptr)
     let mut v : UInt32 := t27
     if (isTrue (v &&& (2155905152 : UInt32))) then -- :199
       let t28 : UInt64 ← load UInt64 at_dstlen -- :200
-      let t29 : Bool ← nbytes.Base64DecodeGroupSlow dst' t28 src' srclen' i k
+      let t29 : Bool ← nbytes.Base64DecodeGroupSlow dst' t28 src' srclen' i k'
       if (!t29) then
-        let t30 : UInt64 ← load UInt64 k
+        let t30 : UInt64 ← load UInt64 k'
         back := some t30
         break
       let t31 : UInt64 ← load UInt64 i -- :201
@@ -684,7 +684,7 @@ def nbytes.Base64DecodeFast.loop_189 (dst' : Ptr) (at_dstlen : Ptr) (src' : Ptr)
       let t34 : UInt64 := (t31 + (t33 * (cast UInt64 (4 : Int32))))
       max_i := t34
     else
-      nbytes.Base64DecodeFast.part_202 dst' i k v -- :202
+      nbytes.Base64DecodeFast.part_202 dst' i k' v -- :202
   return (back, max_i)
 
 /-- `nbytes::Base64DecodeFast`, deps/nbytes/include/nbytes.h:181 -/
@@ -706,23 +706,23 @@ def nbytes.Base64DecodeFast (dst : Ptr) (dstlen : UInt64) (src : Ptr) (srclen : 
   let mut max_i : UInt64 := (t6 * (cast UInt64 (4 : Int32)))
   let i : Ptr ← alloc 8 -- :187
   store i (cast UInt64 (0 : Int32))
-  let k : Ptr ← alloc 8 -- :188
-  store k (cast UInt64 (0 : Int32))
-  let loop_189 : (Option UInt64 × UInt64) ← nbytes.Base64DecodeFast.loop_189 dst' at_dstlen src' srclen' max_k max_i i k -- :189
+  let k' : Ptr ← alloc 8 -- :188
+  store k' (cast UInt64 (0 : Int32))
+  let loop_189 : (Option UInt64 × UInt64) ← nbytes.Base64DecodeFast.loop_189 dst' at_dstlen src' srclen' max_k max_i i k' -- :189
   max_i := loop_189.2
   if let some answer := loop_189.1 then
     return answer
   let t54 : UInt64 ← load UInt64 i -- :210
   let mut t57 : Bool := (decide (t54 < srclen'))
   if t57 then
-    let t55 : UInt64 ← load UInt64 k
+    let t55 : UInt64 ← load UInt64 k'
     let t56 : UInt64 ← load UInt64 at_dstlen
     t57 := (decide (t55 < t56))
   let t58 : Bool := t57
   if t58 then
     let t59 : UInt64 ← load UInt64 at_dstlen -- :211
-    let t60 : Bool ← nbytes.Base64DecodeGroupSlow dst' t59 src' srclen' i k
-  let t61 : UInt64 ← load UInt64 k -- :213
+    let t60 : Bool ← nbytes.Base64DecodeGroupSlow dst' t59 src' srclen' i k'
+  let t61 : UInt64 ← load UInt64 k' -- :213
   return t61
 
 /-- `nbytes::Base64DecodedSize`, deps/nbytes/include/nbytes.h:169 -/
@@ -1592,16 +1592,14 @@ def stringsearch.Vector_unsigned_char.length (this : Ptr) : M UInt64 := do
   let t1 : UInt64 ← load UInt64 (this +ₚ at_stringsearch_Vector_unsigned_char_length) -- :277
   return t1
 
-/-- `nbytes::stringsearch::StringSearch::PopulateBoyerMooreTable::::operator()`, deps/nbytes/include/nbytes.h:621 -/
-def StringSearch.PopulateBoyerMooreTable.operatorCall (this : Ptr) (idx : UInt64) : M Ptr := do
-  let mut idx' : UInt64 := idx
-  let t1 : Ptr ← load Ptr this
-  let t2 : Ptr ← load Ptr (this +ₚ 8)
-  let t3 : UInt64 ← load UInt64 t1 -- :622
-  if (decide (idx' < t3)) then
-    stop (.check "line 622")
-  let t4 : UInt64 ← load UInt64 t1 -- :623
-  let t5 : Ptr ← forward (t2 +ₚ at_stringsearch_StringSearchBase_suffix_table) (toInt (idx' - t4)) 4
-  return t5
+/-- `nbytes::stringsearch::Vector::forward`, deps/nbytes/include/nbytes.h:281 -/
+def stringsearch.Vector_unsigned_char.forward_ (this : Ptr) : M Bool := do
+  let t1 : Bool ← load Bool (this +ₚ at_stringsearch_Vector_unsigned_char_is_forward) -- :281
+  return t1
+
+/-- `nbytes::stringsearch::Vector::start`, deps/nbytes/include/nbytes.h:274 -/
+def stringsearch.Vector_unsigned_char.start (this : Ptr) : M Ptr := do
+  let t1 : Ptr ← load Ptr (this +ₚ at_stringsearch_Vector_unsigned_char_start) -- :274
+  return t1
 
 end NodeProgram.Gen

@@ -11,7 +11,7 @@ import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcCaresWrapHeader
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap11
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -30,7 +30,7 @@ def cares_wrap.QueryWrap_TxtTraits.QueryWrap_236 (outside : Outside) (through : 
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2448)
+  store this (Ptr.code 2486)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_response_data)
   let t4 : Ptr ← cares_wrap.TxtTraits.name
@@ -51,7 +51,7 @@ def cares_wrap.QueryWrap_TlsaTraits.QueryWrap_236 (outside : Outside) (through :
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2449)
+  store this (Ptr.code 2487)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_response_data)
   let t4 : Ptr ← cares_wrap.TlsaTraits.name
@@ -72,7 +72,7 @@ def cares_wrap.QueryWrap_SoaTraits.QueryWrap_236 (outside : Outside) (through : 
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2450)
+  store this (Ptr.code 2488)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_response_data)
   let t4 : Ptr ← cares_wrap.SoaTraits.name
@@ -93,7 +93,7 @@ def cares_wrap.QueryWrap_SrvTraits.QueryWrap_236 (outside : Outside) (through : 
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2451)
+  store this (Ptr.code 2489)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_response_data)
   let t4 : Ptr ← cares_wrap.SrvTraits.name
@@ -114,7 +114,7 @@ def cares_wrap.QueryWrap_PtrTraits.QueryWrap_236 (outside : Outside) (through : 
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2452)
+  store this (Ptr.code 2490)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_response_data)
   let t4 : Ptr ← cares_wrap.PtrTraits.name
@@ -135,7 +135,7 @@ def cares_wrap.QueryWrap_NsTraits.QueryWrap_236 (outside : Outside) (through : T
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2453)
+  store this (Ptr.code 2491)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_NsTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_NsTraits_response_data)
   let t4 : Ptr ← cares_wrap.NsTraits.name
@@ -156,7 +156,7 @@ def cares_wrap.QueryWrap_NaptrTraits.QueryWrap_236 (outside : Outside) (through 
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2454)
+  store this (Ptr.code 2492)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_response_data)
   let t4 : Ptr ← cares_wrap.NaptrTraits.name
@@ -177,7 +177,7 @@ def cares_wrap.QueryWrap_MxTraits.QueryWrap_236 (outside : Outside) (through : T
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2455)
+  store this (Ptr.code 2493)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_MxTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_MxTraits_response_data)
   let t4 : Ptr ← cares_wrap.MxTraits.name
@@ -198,7 +198,7 @@ def cares_wrap.QueryWrap_CnameTraits.QueryWrap_236 (outside : Outside) (through 
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2456)
+  store this (Ptr.code 2494)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_response_data)
   let t4 : Ptr ← cares_wrap.CnameTraits.name
@@ -219,7 +219,7 @@ def cares_wrap.QueryWrap_CaaTraits.QueryWrap_236 (outside : Outside) (through : 
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2457)
+  store this (Ptr.code 2495)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_response_data)
   let t4 : Ptr ← cares_wrap.CaaTraits.name
@@ -240,7 +240,7 @@ def cares_wrap.QueryWrap_AaaaTraits.QueryWrap_236 (outside : Outside) (through :
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2458)
+  store this (Ptr.code 2496)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_response_data)
   let t4 : Ptr ← cares_wrap.AaaaTraits.name
@@ -261,7 +261,7 @@ def cares_wrap.QueryWrap_AnyTraits.QueryWrap_236 (outside : Outside) (through : 
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2459)
+  store this (Ptr.code 2497)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_response_data)
   let t4 : Ptr ← cares_wrap.AnyTraits.name
@@ -282,7 +282,7 @@ def cares_wrap.QueryWrap_ATraits.QueryWrap_236 (outside : Outside) (through : Th
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2460)
+  store this (Ptr.code 2498)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_ATraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_ATraits_response_data)
   let t4 : Ptr ← cares_wrap.ATraits.name
@@ -303,7 +303,7 @@ def cares_wrap.QueryWrap_ReverseTraits.QueryWrap_236 (outside : Outside) (throug
   v8.Local_Object.Local_360 t2 req_wrap_obj
   let t3 : Double ← node.AsyncWrap.kInvalidAsyncId_2
   node.AsyncWrap.AsyncWrap_533 outside through this t1 t2 node.AsyncWrap.PROVIDER_QUERYWRAP t3
-  store this (Ptr.code 2461)
+  store this (Ptr.code 2499)
   node.BaseObjectPtrImpl_ChannelWrap_0.BaseObjectPtrImpl_193 outside through (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_channel) channel'
   std.unique_ptr.unique_ptr_196_14 through (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_response_data)
   let t4 : Ptr ← cares_wrap.ReverseTraits.name
@@ -319,12 +319,12 @@ def QueryWrap.QueuePermissionModelResponseCallback.lambda_14 (outside : Outside)
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_TxtTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -333,17 +333,17 @@ def QueryWrap.QueueResponseCallback.lambda (outside : Outside) (through : Throug
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_TxtTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2448)
+  store this (Ptr.code 2486)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 1932 0)
+    let t3 : Bool ← load Bool (Ptr.to 2236 0)
     if !t3 then
-      store ((Ptr.to 1929 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 1929 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 1929 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1933 0)
-      store (Ptr.to 1932 0) true
-    node.Assert outside through (Ptr.to 1929 0)
+      store ((Ptr.to 2233 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2233 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2233 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2237 0)
+      store (Ptr.to 2236 0) true
+    node.Assert outside through (Ptr.to 2233 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_TxtTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -357,12 +357,12 @@ def cares_wrap.QueryWrap_TxtTraits.end_QueryWrap (outside : Outside) (through : 
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_TlsaTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -371,17 +371,17 @@ def QueryWrap.QueueResponseCallback.lambda_2 (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_TlsaTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2449)
+  store this (Ptr.code 2487)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 1951 0)
+    let t3 : Bool ← load Bool (Ptr.to 2255 0)
     if !t3 then
-      store ((Ptr.to 1950 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 1950 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 1950 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1952 0)
-      store (Ptr.to 1951 0) true
-    node.Assert outside through (Ptr.to 1950 0)
+      store ((Ptr.to 2254 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2254 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2254 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2256 0)
+      store (Ptr.to 2255 0) true
+    node.Assert outside through (Ptr.to 2254 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_TlsaTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -395,12 +395,12 @@ def cares_wrap.QueryWrap_TlsaTraits.end_QueryWrap (outside : Outside) (through :
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_SoaTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_3 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -409,17 +409,17 @@ def QueryWrap.QueueResponseCallback.lambda_3 (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_SoaTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2450)
+  store this (Ptr.code 2488)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 1970 0)
+    let t3 : Bool ← load Bool (Ptr.to 2274 0)
     if !t3 then
-      store ((Ptr.to 1969 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 1969 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 1969 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1971 0)
-      store (Ptr.to 1970 0) true
-    node.Assert outside through (Ptr.to 1969 0)
+      store ((Ptr.to 2273 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2273 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2273 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2275 0)
+      store (Ptr.to 2274 0) true
+    node.Assert outside through (Ptr.to 2273 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_SoaTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -433,12 +433,12 @@ def cares_wrap.QueryWrap_SoaTraits.end_QueryWrap (outside : Outside) (through : 
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_SrvTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_4 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -447,17 +447,17 @@ def QueryWrap.QueueResponseCallback.lambda_4 (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_SrvTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2451)
+  store this (Ptr.code 2489)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 1989 0)
+    let t3 : Bool ← load Bool (Ptr.to 2293 0)
     if !t3 then
-      store ((Ptr.to 1988 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 1988 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 1988 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1990 0)
-      store (Ptr.to 1989 0) true
-    node.Assert outside through (Ptr.to 1988 0)
+      store ((Ptr.to 2292 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2292 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2292 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2294 0)
+      store (Ptr.to 2293 0) true
+    node.Assert outside through (Ptr.to 2292 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_SrvTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -471,12 +471,12 @@ def cares_wrap.QueryWrap_SrvTraits.end_QueryWrap (outside : Outside) (through : 
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_PtrTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_5 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -485,17 +485,17 @@ def QueryWrap.QueueResponseCallback.lambda_5 (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_PtrTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2452)
+  store this (Ptr.code 2490)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2008 0)
+    let t3 : Bool ← load Bool (Ptr.to 2312 0)
     if !t3 then
-      store ((Ptr.to 2007 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2007 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2007 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2009 0)
-      store (Ptr.to 2008 0) true
-    node.Assert outside through (Ptr.to 2007 0)
+      store ((Ptr.to 2311 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2311 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2311 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2313 0)
+      store (Ptr.to 2312 0) true
+    node.Assert outside through (Ptr.to 2311 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_PtrTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -509,12 +509,12 @@ def cares_wrap.QueryWrap_PtrTraits.end_QueryWrap (outside : Outside) (through : 
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_NsTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_NsTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_NsTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_NsTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_NsTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_6 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -523,17 +523,17 @@ def QueryWrap.QueueResponseCallback.lambda_6 (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_NsTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2453)
+  store this (Ptr.code 2491)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2027 0)
+    let t3 : Bool ← load Bool (Ptr.to 2331 0)
     if !t3 then
-      store ((Ptr.to 2026 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2026 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2026 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2028 0)
-      store (Ptr.to 2027 0) true
-    node.Assert outside through (Ptr.to 2026 0)
+      store ((Ptr.to 2330 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2330 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2330 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2332 0)
+      store (Ptr.to 2331 0) true
+    node.Assert outside through (Ptr.to 2330 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_NsTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -547,12 +547,12 @@ def cares_wrap.QueryWrap_NsTraits.end_QueryWrap (outside : Outside) (through : T
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_NaptrTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_7 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -561,17 +561,17 @@ def QueryWrap.QueueResponseCallback.lambda_7 (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_NaptrTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2454)
+  store this (Ptr.code 2492)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2046 0)
+    let t3 : Bool ← load Bool (Ptr.to 2350 0)
     if !t3 then
-      store ((Ptr.to 2045 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2045 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2045 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2047 0)
-      store (Ptr.to 2046 0) true
-    node.Assert outside through (Ptr.to 2045 0)
+      store ((Ptr.to 2349 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2349 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2349 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2351 0)
+      store (Ptr.to 2350 0) true
+    node.Assert outside through (Ptr.to 2349 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_NaptrTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -585,12 +585,12 @@ def cares_wrap.QueryWrap_NaptrTraits.end_QueryWrap (outside : Outside) (through 
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_MxTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_MxTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_MxTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_MxTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_MxTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_8 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -599,17 +599,17 @@ def QueryWrap.QueueResponseCallback.lambda_8 (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_MxTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2455)
+  store this (Ptr.code 2493)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2065 0)
+    let t3 : Bool ← load Bool (Ptr.to 2369 0)
     if !t3 then
-      store ((Ptr.to 2064 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2064 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2064 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2066 0)
-      store (Ptr.to 2065 0) true
-    node.Assert outside through (Ptr.to 2064 0)
+      store ((Ptr.to 2368 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2368 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2368 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2370 0)
+      store (Ptr.to 2369 0) true
+    node.Assert outside through (Ptr.to 2368 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_MxTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -623,12 +623,12 @@ def cares_wrap.QueryWrap_MxTraits.end_QueryWrap (outside : Outside) (through : T
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_CnameTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_9 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -637,17 +637,17 @@ def QueryWrap.QueueResponseCallback.lambda_9 (outside : Outside) (through : Thro
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_CnameTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2456)
+  store this (Ptr.code 2494)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2084 0)
+    let t3 : Bool ← load Bool (Ptr.to 2388 0)
     if !t3 then
-      store ((Ptr.to 2083 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2083 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2083 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2085 0)
-      store (Ptr.to 2084 0) true
-    node.Assert outside through (Ptr.to 2083 0)
+      store ((Ptr.to 2387 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2387 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2387 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2389 0)
+      store (Ptr.to 2388 0) true
+    node.Assert outside through (Ptr.to 2387 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_CnameTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -661,12 +661,12 @@ def cares_wrap.QueryWrap_CnameTraits.end_QueryWrap (outside : Outside) (through 
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_CaaTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_10 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -675,17 +675,17 @@ def QueryWrap.QueueResponseCallback.lambda_10 (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_CaaTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2457)
+  store this (Ptr.code 2495)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2103 0)
+    let t3 : Bool ← load Bool (Ptr.to 2407 0)
     if !t3 then
-      store ((Ptr.to 2102 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2102 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2102 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2104 0)
-      store (Ptr.to 2103 0) true
-    node.Assert outside through (Ptr.to 2102 0)
+      store ((Ptr.to 2406 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2406 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2406 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2408 0)
+      store (Ptr.to 2407 0) true
+    node.Assert outside through (Ptr.to 2406 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_CaaTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -699,12 +699,12 @@ def cares_wrap.QueryWrap_CaaTraits.end_QueryWrap (outside : Outside) (through : 
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_AaaaTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_11 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -713,17 +713,17 @@ def QueryWrap.QueueResponseCallback.lambda_11 (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_AaaaTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2458)
+  store this (Ptr.code 2496)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2122 0)
+    let t3 : Bool ← load Bool (Ptr.to 2426 0)
     if !t3 then
-      store ((Ptr.to 2121 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2121 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2121 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2123 0)
-      store (Ptr.to 2122 0) true
-    node.Assert outside through (Ptr.to 2121 0)
+      store ((Ptr.to 2425 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2425 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2425 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2427 0)
+      store (Ptr.to 2426 0) true
+    node.Assert outside through (Ptr.to 2425 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_AaaaTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -737,12 +737,12 @@ def cares_wrap.QueryWrap_AaaaTraits.end_QueryWrap (outside : Outside) (through :
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_AnyTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_12 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -751,17 +751,17 @@ def QueryWrap.QueueResponseCallback.lambda_12 (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_AnyTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2459)
+  store this (Ptr.code 2497)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2141 0)
+    let t3 : Bool ← load Bool (Ptr.to 2445 0)
     if !t3 then
-      store ((Ptr.to 2140 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2140 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2140 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2142 0)
-      store (Ptr.to 2141 0) true
-    node.Assert outside through (Ptr.to 2140 0)
+      store ((Ptr.to 2444 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2444 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2444 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2446 0)
+      store (Ptr.to 2445 0) true
+    node.Assert outside through (Ptr.to 2444 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_AnyTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -775,12 +775,12 @@ def cares_wrap.QueryWrap_AnyTraits.end_QueryWrap (outside : Outside) (through : 
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_ATraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_ATraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_ATraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_ATraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_ATraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_13 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -789,17 +789,17 @@ def QueryWrap.QueueResponseCallback.lambda_13 (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_ATraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2460)
+  store this (Ptr.code 2498)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2160 0)
+    let t3 : Bool ← load Bool (Ptr.to 2464 0)
     if !t3 then
-      store ((Ptr.to 2159 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2159 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2159 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2161 0)
-      store (Ptr.to 2160 0) true
-    node.Assert outside through (Ptr.to 2159 0)
+      store ((Ptr.to 2463 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2463 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2463 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2465 0)
+      store (Ptr.to 2464 0) true
+    node.Assert outside through (Ptr.to 2463 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_ATraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then
@@ -813,12 +813,12 @@ def cares_wrap.QueryWrap_ATraits.end_QueryWrap (outside : Outside) (through : Th
 /-- `node::cares_wrap::QueryWrap::MemoryInfo`, src/cares_wrap.h:418 -/
 def cares_wrap.QueryWrap_ReverseTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 1794 0) (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_channel) Ptr.null -- :419
+  node.MemoryTracker.TrackField_161 outside through tracker' (Ptr.to 2098 0) (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_channel) Ptr.null -- :419
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_response_data) -- :420
   if t1 then
     let t2 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_response_data) -- :421
     let t3 : UInt64 ← load UInt64 ((t2 +ₚ at_cares_wrap_ResponseData_buf) +ₚ at_node_MallocedBuffer_unsigned_char_size)
-    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1906 0) t3 Ptr.null
+    node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2210 0) t3 Ptr.null
 
 /-- `node::cares_wrap::QueryWrap::QueueResponseCallback::::~(lambda at ../src/cares_wrap.h:390:25)`, src/cares_wrap.h:390 -/
 def QueryWrap.QueueResponseCallback.lambda_14 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -827,17 +827,17 @@ def QueryWrap.QueueResponseCallback.lambda_14 (outside : Outside) (through : Thr
 
 /-- `node::cares_wrap::QueryWrap::~QueryWrap`, src/cares_wrap.h:241 -/
 def cares_wrap.QueryWrap_ReverseTraits.end_QueryWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2461)
+  store this (Ptr.code 2499)
   let t1 : Ptr ← node.BaseObject.persistent this -- :242
   let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty t1
   if (!((cast Int32 false) == (cast Int32 t2))) then
-    let t3 : Bool ← load Bool (Ptr.to 2177 0)
+    let t3 : Bool ← load Bool (Ptr.to 2481 0)
     if !t3 then
-      store ((Ptr.to 2176 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1930 0)
-      store ((Ptr.to 2176 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1931 0)
-      store ((Ptr.to 2176 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2178 0)
-      store (Ptr.to 2177 0) true
-    node.Assert outside through (Ptr.to 2176 0)
+      store ((Ptr.to 2480 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2234 0)
+      store ((Ptr.to 2480 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2235 0)
+      store ((Ptr.to 2480 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2482 0)
+      store (Ptr.to 2481 0) true
+    node.Assert outside through (Ptr.to 2480 0)
     stop (.check "line 242")
   let t4 : Ptr ← load Ptr (this +ₚ at_cares_wrap_QueryWrap_ReverseTraits_callback_ptr) -- :245
   if (t4 != Ptr.null) then

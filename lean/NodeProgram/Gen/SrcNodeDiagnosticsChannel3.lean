@@ -182,13 +182,13 @@ def diagnostics_channel.BindingData.NotifyChannelInactive (outside : Outside) (t
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsUint32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 12065 0)
+    let t6 : Bool ← load Bool (Ptr.to 12299 0)
     if !t6 then
-      store ((Ptr.to 12063 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12064 0)
-      store ((Ptr.to 12063 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3367 0)
-      store ((Ptr.to 12063 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12066 0)
-      store (Ptr.to 12065 0) true
-    node.Assert outside through (Ptr.to 12063 0)
+      store ((Ptr.to 12297 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12298 0)
+      store ((Ptr.to 12297 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
+      store ((Ptr.to 12297 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12300 0)
+      store (Ptr.to 12299 0) true
+    node.Assert outside through (Ptr.to 12297 0)
     stop (.check "line 160")
   let index : Ptr ← alloc 4 -- :161
   let t7 : Ptr ← alloc size_of_v8_Local_Uint32
@@ -220,13 +220,13 @@ def diagnostics_channel.BindingData.NotifyChannelActive (outside : Outside) (thr
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsUint32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 12069 0)
+    let t6 : Bool ← load Bool (Ptr.to 12303 0)
     if !t6 then
-      store ((Ptr.to 12067 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12068 0)
-      store ((Ptr.to 12067 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3367 0)
-      store ((Ptr.to 12067 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12070 0)
-      store (Ptr.to 12069 0) true
-    node.Assert outside through (Ptr.to 12067 0)
+      store ((Ptr.to 12301 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12302 0)
+      store ((Ptr.to 12301 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3667 0)
+      store ((Ptr.to 12301 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12304 0)
+      store (Ptr.to 12303 0) true
+    node.Assert outside through (Ptr.to 12301 0)
     stop (.check "line 149")
   let index : Ptr ← alloc 4 -- :150
   let t7 : Ptr ← alloc size_of_v8_Local_Uint32
@@ -275,26 +275,26 @@ def diagnostics_channel.BindingData.LinkNativeChannel (outside : Outside) (throu
   let t2 : Ptr ← node.Realm.GetBindingData_83 outside through realm -- :87
   let mut binding' : Ptr := t2
   if (!(binding' != Ptr.null)) then -- :88
-    let t3 : Bool ← load Bool (Ptr.to 12073 0)
+    let t3 : Bool ← load Bool (Ptr.to 12307 0)
     if !t3 then
-      store ((Ptr.to 12071 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12072 0)
-      store ((Ptr.to 12071 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6669 0)
-      store ((Ptr.to 12071 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12074 0)
-      store (Ptr.to 12073 0) true
-    node.Assert outside through (Ptr.to 12071 0)
+      store ((Ptr.to 12305 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12306 0)
+      store ((Ptr.to 12305 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6967 0)
+      store ((Ptr.to 12305 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12308 0)
+      store (Ptr.to 12307 0) true
+    node.Assert outside through (Ptr.to 12305 0)
     stop (.check "line 88")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :90
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsFunction t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 12077 0)
+    let t7 : Bool ← load Bool (Ptr.to 12311 0)
     if !t7 then
-      store ((Ptr.to 12075 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12076 0)
-      store ((Ptr.to 12075 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6747 0)
-      store ((Ptr.to 12075 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12074 0)
-      store (Ptr.to 12077 0) true
-    node.Assert outside through (Ptr.to 12075 0)
+      store ((Ptr.to 12309 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12310 0)
+      store ((Ptr.to 12309 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
+      store ((Ptr.to 12309 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12308 0)
+      store (Ptr.to 12311 0) true
+    node.Assert outside through (Ptr.to 12309 0)
     stop (.check "line 90")
   let t8 : Ptr ← node.Realm.isolate realm -- :91
   let mut isolate : Ptr := t8

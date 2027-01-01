@@ -67,26 +67,26 @@ def crypto.unnamed.CheckX509Subject_3 (outside : Outside) (through : Through) (a
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsString t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 6825 0)
+    let t10 : Bool ← load Bool (Ptr.to 7123 0)
     if !t10 then
-      store ((Ptr.to 6824 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6812 0)
-      store ((Ptr.to 6824 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 6824 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6826 0)
-      store (Ptr.to 6825 0) true
-    node.Assert outside through (Ptr.to 6824 0)
+      store ((Ptr.to 7122 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7110 0)
+      store ((Ptr.to 7122 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 7122 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7124 0)
+      store (Ptr.to 7123 0) true
+    node.Assert outside through (Ptr.to 7122 0)
     stop (.check "line 982")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :983
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsUint32 t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 6828 0)
+    let t14 : Bool ← load Bool (Ptr.to 7126 0)
     if !t14 then
-      store ((Ptr.to 6827 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6816 0)
-      store ((Ptr.to 6827 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2724 0)
-      store ((Ptr.to 6827 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6826 0)
-      store (Ptr.to 6828 0) true
-    node.Assert outside through (Ptr.to 6827 0)
+      store ((Ptr.to 7125 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7114 0)
+      store ((Ptr.to 7125 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3024 0)
+      store ((Ptr.to 7125 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7124 0)
+      store (Ptr.to 7126 0) true
+    node.Assert outside through (Ptr.to 7125 0)
     stop (.check "line 983")
   let subject : Ptr ← alloc size_of_node_Utf8Value -- :985
   let t15 : Ptr ← node.Environment.isolate env
@@ -135,13 +135,13 @@ def crypto.unnamed.CheckPrivateKey (outside : Outside) (through : Through) (args
   let t7 : Ptr ← v8.Local_Value.operatorMinusMore t6
   let t8 : Bool ← outside.v8.v8_Value_IsObject t7
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 6838 0)
+    let t9 : Bool ← load Bool (Ptr.to 7136 0)
     if !t9 then
-      store ((Ptr.to 6836 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6837 0)
-      store ((Ptr.to 6836 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 6836 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6839 0)
-      store (Ptr.to 6838 0) true
-    node.Assert outside through (Ptr.to 6836 0)
+      store ((Ptr.to 7134 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7135 0)
+      store ((Ptr.to 7134 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 7134 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7137 0)
+      store (Ptr.to 7136 0) true
+    node.Assert outside through (Ptr.to 7134 0)
     stop (.check "line 954")
   let key : Ptr ← alloc 8 -- :955
   let t10 : Ptr ← alloc size_of_v8_Local_Value -- :956
@@ -156,13 +156,13 @@ def crypto.unnamed.CheckPrivateKey (outside : Outside) (through : Through) (args
   let t15 : Ptr ← crypto.KeyObjectHandle.Data t14
   let t16 : UInt32 ← crypto.KeyObjectData.GetKeyType outside through t15
   if (!((cast Int32 t16) == (cast Int32 node.crypto.kKeyTypePrivate))) then
-    let t17 : Bool ← load Bool (Ptr.to 6842 0)
+    let t17 : Bool ← load Bool (Ptr.to 7140 0)
     if !t17 then
-      store ((Ptr.to 6840 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6841 0)
-      store ((Ptr.to 6840 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5047 0)
-      store ((Ptr.to 6840 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6839 0)
-      store (Ptr.to 6842 0) true
-    node.Assert outside through (Ptr.to 6840 0)
+      store ((Ptr.to 7138 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7139 0)
+      store ((Ptr.to 7138 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5345 0)
+      store ((Ptr.to 7138 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7137 0)
+      store (Ptr.to 7140 0) true
+    node.Assert outside through (Ptr.to 7138 0)
     stop (.check "line 957")
   let t18 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :958
   v8.FunctionCallbackInfo_Value.GetReturnValue t18 args
@@ -195,13 +195,13 @@ def crypto.unnamed.CheckIssued (outside : Outside) (through : Through) (args : P
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsObject t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 6845 0)
+    let t10 : Bool ← load Bool (Ptr.to 7143 0)
     if !t10 then
-      store ((Ptr.to 6843 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6844 0)
-      store ((Ptr.to 6843 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 6843 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6846 0)
-      store (Ptr.to 6845 0) true
-    node.Assert outside through (Ptr.to 6843 0)
+      store ((Ptr.to 7141 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7142 0)
+      store ((Ptr.to 7141 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 7141 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7144 0)
+      store (Ptr.to 7143 0) true
+    node.Assert outside through (Ptr.to 7141 0)
     stop (.check "line 944")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :945
   let t12 : Ptr ← alloc size_of_v8_Local_Object
@@ -211,13 +211,13 @@ def crypto.unnamed.CheckIssued (outside : Outside) (through : Through) (args : P
   v8.Local_Value.Local_380_2 t11 t12
   let t14 : Bool ← crypto.X509Certificate.HasInstance outside through env t11
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 6850 0)
+    let t15 : Bool ← load Bool (Ptr.to 7148 0)
     if !t15 then
-      store ((Ptr.to 6847 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6848 0)
-      store ((Ptr.to 6847 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6849 0)
-      store ((Ptr.to 6847 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6846 0)
-      store (Ptr.to 6850 0) true
-    node.Assert outside through (Ptr.to 6847 0)
+      store ((Ptr.to 7145 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7146 0)
+      store ((Ptr.to 7145 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7147 0)
+      store ((Ptr.to 7145 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7144 0)
+      store (Ptr.to 7148 0) true
+    node.Assert outside through (Ptr.to 7145 0)
     stop (.check "line 945")
   let issuer : Ptr ← alloc 8 -- :946
   let t16 : Ptr ← alloc size_of_v8_Local_Value -- :947

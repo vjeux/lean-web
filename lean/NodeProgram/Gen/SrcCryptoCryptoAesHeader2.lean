@@ -15,7 +15,7 @@ open Node.Cpp
 
 /-- `node::crypto::AESCipherConfig::~AESCipherConfig`, src/crypto/crypto_aes.h:60 -/
 def crypto.AESCipherConfig.end_AESCipherConfig (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2484)
+  store this (Ptr.code 2522)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_AESCipherConfig_additional_data) -- :60
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_AESCipherConfig_iv)
   ncrypto.Cipher.end_Cipher through (this +ₚ at_crypto_AESCipherConfig_cipher)
@@ -24,7 +24,7 @@ def crypto.AESCipherConfig.end_AESCipherConfig (outside : Outside) (through : Th
 /-- `node::crypto::AESCipherConfig::AESCipherConfig`, src/crypto/crypto_aes.h:67 -/
 def crypto.AESCipherConfig.AESCipherConfig_67 (through : Through) (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2484)
+  store this (Ptr.code 2522)
   ncrypto.Cipher.Cipher_522 through (this +ₚ at_crypto_AESCipherConfig_cipher)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_AESCipherConfig_iv)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_AESCipherConfig_additional_data)

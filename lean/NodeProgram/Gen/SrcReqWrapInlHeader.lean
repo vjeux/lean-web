@@ -6,6 +6,7 @@ import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcReqWrapHeader
+import NodeProgram.Gen.DepsUvSrcThreadpool
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcBaseObjectInlHeader5
 
@@ -21,17 +22,17 @@ open Node.Cpp
 /-- `node::ReqWrapBase::ReqWrapBase`, src/req_wrap-inl.h:12 -/
 def node.ReqWrapBase.ReqWrapBase_12 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
-  store this (Ptr.code 2447)
+  store this (Ptr.code 2485)
   node.ListNode_ReqWrapBase.ListNode_50 (this +ₚ at_node_ReqWrapBase_req_wrap_queue)
   let t1 : Bool ← node.Environment.has_run_bootstrapping_code env' -- :13
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1852 0)
+    let t2 : Bool ← load Bool (Ptr.to 2156 0)
     if !t2 then
-      store ((Ptr.to 1849 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1850 0)
-      store ((Ptr.to 1849 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1851 0)
-      store ((Ptr.to 1849 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1853 0)
-      store (Ptr.to 1852 0) true
-    node.Assert outside through (Ptr.to 1849 0)
+      store ((Ptr.to 2153 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2154 0)
+      store ((Ptr.to 2153 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2155 0)
+      store ((Ptr.to 2153 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2157 0)
+      store (Ptr.to 2156 0) true
+    node.Assert outside through (Ptr.to 2153 0)
     stop (.check "line 13")
   let t3 : Ptr ← node.Environment.req_wrap_queue env' -- :14
   node.ListHead.PushBack_2 t3 this
@@ -66,17 +67,17 @@ def node.MakeLibuvRequestCallback.For_2 (outside : Outside) (through : Through) 
   let mut v' : Ptr := v
   let t1 : Ptr ← load Ptr (req_wrap' +ₚ at_node_ReqWrap_uv_getnameinfo_s_original_callback) -- :134
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 1844 0)
+    let t2 : Bool ← load Bool (Ptr.to 2148 0)
     if !t2 then
-      store ((Ptr.to 1841 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1842 0)
-      store ((Ptr.to 1841 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1843 0)
-      store ((Ptr.to 1841 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1845 0)
-      store (Ptr.to 1844 0) true
-    node.Assert outside through (Ptr.to 1841 0)
+      store ((Ptr.to 2145 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2146 0)
+      store ((Ptr.to 2145 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2147 0)
+      store ((Ptr.to 2145 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2149 0)
+      store (Ptr.to 2148 0) true
+    node.Assert outside through (Ptr.to 2145 0)
     stop (.check "line 134")
   let t3 : Ptr := v' -- :135
   store (req_wrap' +ₚ at_node_ReqWrap_uv_getnameinfo_s_original_callback) t3
-  return (Ptr.code 134) -- :137
+  return (Ptr.code 173) -- :137
 
 /-- `node::MakeLibuvRequestCallback::For`, src/req_wrap-inl.h:113 -/
 def node.MakeLibuvRequestCallback_uv_getnameinfo_s_int.For (req_wrap : Ptr) (v : Int32) : M Int32 := do
@@ -155,17 +156,17 @@ def node.MakeLibuvRequestCallback.For_6 (outside : Outside) (through : Through) 
   let mut v' : Ptr := v
   let t1 : Ptr ← load Ptr (req_wrap' +ₚ at_node_ReqWrap_uv_getaddrinfo_s_original_callback) -- :134
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 1847 0)
+    let t2 : Bool ← load Bool (Ptr.to 2151 0)
     if !t2 then
-      store ((Ptr.to 1846 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1842 0)
-      store ((Ptr.to 1846 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1843 0)
-      store ((Ptr.to 1846 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1848 0)
-      store (Ptr.to 1847 0) true
-    node.Assert outside through (Ptr.to 1846 0)
+      store ((Ptr.to 2150 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2146 0)
+      store ((Ptr.to 2150 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2147 0)
+      store ((Ptr.to 2150 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2152 0)
+      store (Ptr.to 2151 0) true
+    node.Assert outside through (Ptr.to 2150 0)
     stop (.check "line 134")
   let t3 : Ptr := v' -- :135
   store (req_wrap' +ₚ at_node_ReqWrap_uv_getaddrinfo_s_original_callback) t3
-  return (Ptr.code 135) -- :137
+  return (Ptr.code 174) -- :137
 
 /-- `node::ReqWrap::Dispatched`, src/req_wrap-inl.h:31 -/
 def node.ReqWrap_uv_getaddrinfo_s.Dispatched (this : Ptr) : M Unit := do
@@ -259,7 +260,7 @@ def node.ReqWrap_uv_getnameinfo_s.GetAsyncWrap (this : Ptr) : M Ptr := do
 def node.ReqWrap_uv_getnameinfo_s.Cancel (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr ((this +ₚ at_node_ReqWrap_uv_getnameinfo_s_req) +ₚ at_uv_getnameinfo_s_data) -- :48
   if (t1 == this) then
-    let t2 : Int32 ← outside.uv.uv_cancel (this +ₚ at_node_ReqWrap_uv_getnameinfo_s_req) -- :49
+    let t2 : Int32 ← uv_cancel outside (this +ₚ at_node_ReqWrap_uv_getnameinfo_s_req) -- :49
 
 /-- `node::ReqWrap::GetAsyncWrap`, src/req_wrap-inl.h:58 -/
 def node.ReqWrap_uv_getaddrinfo_s.GetAsyncWrap (this : Ptr) : M Ptr := do
@@ -269,7 +270,7 @@ def node.ReqWrap_uv_getaddrinfo_s.GetAsyncWrap (this : Ptr) : M Ptr := do
 def node.ReqWrap_uv_getaddrinfo_s.Cancel (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr ((this +ₚ at_node_ReqWrap_uv_getaddrinfo_s_req) +ₚ at_uv_getaddrinfo_s_data) -- :48
   if (t1 == this) then
-    let t2 : Int32 ← outside.uv.uv_cancel (this +ₚ at_node_ReqWrap_uv_getaddrinfo_s_req) -- :49
+    let t2 : Int32 ← uv_cancel outside (this +ₚ at_node_ReqWrap_uv_getaddrinfo_s_req) -- :49
 
 /-- `node::ReqWrap::Reset`, src/req_wrap-inl.h:36 -/
 def node.ReqWrap_uv_connect_s.Reset (this : Ptr) : M Unit := do
@@ -286,7 +287,7 @@ def node.ReqWrap_uv_connect_s.GetAsyncWrap (this : Ptr) : M Ptr := do
 def node.ReqWrap_uv_connect_s.Cancel (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr ((this +ₚ at_node_ReqWrap_uv_connect_s_req) +ₚ at_uv_connect_s_data) -- :48
   if (t1 == this) then
-    let t2 : Int32 ← outside.uv.uv_cancel (this +ₚ at_node_ReqWrap_uv_connect_s_req) -- :49
+    let t2 : Int32 ← uv_cancel outside (this +ₚ at_node_ReqWrap_uv_connect_s_req) -- :49
 
 /-- `node::CallLibuvFunction::Call`, src/req_wrap-inl.h:80 -/
 def node.CallLibuvFunction.Call_3 (through : Through) (fn' : Ptr) (loop : Ptr) (req : Ptr) (args : Ptr) (args'2 : Ptr) : M Int32 := do
@@ -310,17 +311,17 @@ def node.MakeLibuvRequestCallback.For_8 (outside : Outside) (through : Through) 
   let mut v' : Ptr := v
   let t1 : Ptr ← load Ptr (req_wrap' +ₚ at_node_ReqWrap_uv_fs_s_original_callback) -- :134
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 12213 0)
+    let t2 : Bool ← load Bool (Ptr.to 12446 0)
     if !t2 then
-      store ((Ptr.to 12212 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1842 0)
-      store ((Ptr.to 12212 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1843 0)
-      store ((Ptr.to 12212 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12214 0)
-      store (Ptr.to 12213 0) true
-    node.Assert outside through (Ptr.to 12212 0)
+      store ((Ptr.to 12445 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2146 0)
+      store ((Ptr.to 12445 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2147 0)
+      store ((Ptr.to 12445 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12447 0)
+      store (Ptr.to 12446 0) true
+    node.Assert outside through (Ptr.to 12445 0)
     stop (.check "line 134")
   let t3 : Ptr := v' -- :135
   store (req_wrap' +ₚ at_node_ReqWrap_uv_fs_s_original_callback) t3
-  return (Ptr.code 945) -- :137
+  return (Ptr.code 984) -- :137
 
 /-- `node::ReqWrap::Dispatched`, src/req_wrap-inl.h:31 -/
 def node.ReqWrap_uv_fs_s.Dispatched (this : Ptr) : M Unit := do
@@ -421,7 +422,7 @@ def node.ReqWrap_uv_fs_s.GetAsyncWrap (this : Ptr) : M Ptr := do
 def node.ReqWrap_uv_fs_s.Cancel (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr ((this +ₚ at_node_ReqWrap_uv_fs_s_req) +ₚ at_uv_fs_s_data) -- :48
   if (t1 == this) then
-    let t2 : Int32 ← outside.uv.uv_cancel (this +ₚ at_node_ReqWrap_uv_fs_s_req) -- :49
+    let t2 : Int32 ← uv_cancel outside (this +ₚ at_node_ReqWrap_uv_fs_s_req) -- :49
 
 /-- `node::CallLibuvFunction::Call`, src/req_wrap-inl.h:80 -/
 def node.CallLibuvFunction.Call_6 (through : Through) (fn' : Ptr) (loop : Ptr) (req : Ptr) (args : Ptr) (args'2 : Double) (args'4 : Double) (args'6 : Ptr) : M Int32 := do
@@ -921,17 +922,17 @@ def node.MakeLibuvRequestCallback.For_11 (outside : Outside) (through : Through)
   let mut v' : Ptr := v
   let t1 : Ptr ← load Ptr (req_wrap' +ₚ at_node_ReqWrap_uv_connect_s_original_callback) -- :134
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 20974 0)
+    let t2 : Bool ← load Bool (Ptr.to 21202 0)
     if !t2 then
-      store ((Ptr.to 20973 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1842 0)
-      store ((Ptr.to 20973 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1843 0)
-      store ((Ptr.to 20973 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20975 0)
-      store (Ptr.to 20974 0) true
-    node.Assert outside through (Ptr.to 20973 0)
+      store ((Ptr.to 21201 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2146 0)
+      store ((Ptr.to 21201 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2147 0)
+      store ((Ptr.to 21201 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21203 0)
+      store (Ptr.to 21202 0) true
+    node.Assert outside through (Ptr.to 21201 0)
     stop (.check "line 134")
   let t3 : Ptr := v' -- :135
   store (req_wrap' +ₚ at_node_ReqWrap_uv_connect_s_original_callback) t3
-  return (Ptr.code 2288) -- :137
+  return (Ptr.code 2326) -- :137
 
 /-- `node::MakeLibuvRequestCallback::For`, src/req_wrap-inl.h:113 -/
 def node.MakeLibuvRequestCallback.For_12 (req_wrap : Ptr) (v : UInt32) : M UInt32 := do
@@ -1040,17 +1041,17 @@ def node.MakeLibuvRequestCallback.For_16 (outside : Outside) (through : Through)
   let mut v' : Ptr := v
   let t1 : Ptr ← load Ptr (req_wrap' +ₚ at_node_ReqWrap_uv_write_s_original_callback) -- :134
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 21492 0)
+    let t2 : Bool ← load Bool (Ptr.to 21719 0)
     if !t2 then
-      store ((Ptr.to 21491 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1842 0)
-      store ((Ptr.to 21491 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1843 0)
-      store ((Ptr.to 21491 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21493 0)
-      store (Ptr.to 21492 0) true
-    node.Assert outside through (Ptr.to 21491 0)
+      store ((Ptr.to 21718 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2146 0)
+      store ((Ptr.to 21718 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2147 0)
+      store ((Ptr.to 21718 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21720 0)
+      store (Ptr.to 21719 0) true
+    node.Assert outside through (Ptr.to 21718 0)
     stop (.check "line 134")
   let t3 : Ptr := v' -- :135
   store (req_wrap' +ₚ at_node_ReqWrap_uv_write_s_original_callback) t3
-  return (Ptr.code 2344) -- :137
+  return (Ptr.code 2382) -- :137
 
 /-- `node::MakeLibuvRequestCallback::For`, src/req_wrap-inl.h:113 -/
 def node.MakeLibuvRequestCallback.For_17 (req_wrap : Ptr) (v : Ptr) : M Ptr := do
@@ -1124,17 +1125,17 @@ def node.MakeLibuvRequestCallback.For_19 (outside : Outside) (through : Through)
   let mut v' : Ptr := v
   let t1 : Ptr ← load Ptr (req_wrap' +ₚ at_node_ReqWrap_uv_shutdown_s_original_callback) -- :134
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 21495 0)
+    let t2 : Bool ← load Bool (Ptr.to 21722 0)
     if !t2 then
-      store ((Ptr.to 21494 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1842 0)
-      store ((Ptr.to 21494 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1843 0)
-      store ((Ptr.to 21494 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21496 0)
-      store (Ptr.to 21495 0) true
-    node.Assert outside through (Ptr.to 21494 0)
+      store ((Ptr.to 21721 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2146 0)
+      store ((Ptr.to 21721 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2147 0)
+      store ((Ptr.to 21721 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21723 0)
+      store (Ptr.to 21722 0) true
+    node.Assert outside through (Ptr.to 21721 0)
     stop (.check "line 134")
   let t3 : Ptr := v' -- :135
   store (req_wrap' +ₚ at_node_ReqWrap_uv_shutdown_s_original_callback) t3
-  return (Ptr.code 2345) -- :137
+  return (Ptr.code 2383) -- :137
 
 /-- `node::MakeLibuvRequestCallback::For`, src/req_wrap-inl.h:113 -/
 def node.MakeLibuvRequestCallback.For_20 (req_wrap : Ptr) (v : Ptr) : M Ptr := do
@@ -1224,7 +1225,7 @@ def node.ReqWrap_uv_write_s.GetAsyncWrap (this : Ptr) : M Ptr := do
 def node.ReqWrap_uv_write_s.Cancel (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr ((this +ₚ at_node_ReqWrap_uv_write_s_req) +ₚ at_uv_write_s_data) -- :48
   if (t1 == this) then
-    let t2 : Int32 ← outside.uv.uv_cancel (this +ₚ at_node_ReqWrap_uv_write_s_req) -- :49
+    let t2 : Int32 ← uv_cancel outside (this +ₚ at_node_ReqWrap_uv_write_s_req) -- :49
 
 /-- `node::ReqWrap::GetAsyncWrap`, src/req_wrap-inl.h:58 -/
 def node.ReqWrap_uv_shutdown_s.GetAsyncWrap (this : Ptr) : M Ptr := do
@@ -1234,7 +1235,7 @@ def node.ReqWrap_uv_shutdown_s.GetAsyncWrap (this : Ptr) : M Ptr := do
 def node.ReqWrap_uv_shutdown_s.Cancel (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr ((this +ₚ at_node_ReqWrap_uv_shutdown_s_req) +ₚ at_uv_shutdown_s_data) -- :48
   if (t1 == this) then
-    let t2 : Int32 ← outside.uv.uv_cancel (this +ₚ at_node_ReqWrap_uv_shutdown_s_req) -- :49
+    let t2 : Int32 ← uv_cancel outside (this +ₚ at_node_ReqWrap_uv_shutdown_s_req) -- :49
 
 /-- `node::CallLibuvFunction::Call`, src/req_wrap-inl.h:90 -/
 def node.CallLibuvFunction.Call_21 (through : Through) (fn' : Ptr) (loop : Ptr) (req : Ptr) (args : Ptr) (args'2 : Ptr) (args'4 : Ptr) : M Int32 := do
@@ -1314,17 +1315,17 @@ def node.MakeLibuvRequestCallback.For_23 (outside : Outside) (through : Through)
   let mut v' : Ptr := v
   let t1 : Ptr ← load Ptr (req_wrap' +ₚ at_node_ReqWrap_uv_udp_send_s_original_callback) -- :134
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 21960 0)
+    let t2 : Bool ← load Bool (Ptr.to 22187 0)
     if !t2 then
-      store ((Ptr.to 21959 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1842 0)
-      store ((Ptr.to 21959 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1843 0)
-      store ((Ptr.to 21959 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21961 0)
-      store (Ptr.to 21960 0) true
-    node.Assert outside through (Ptr.to 21959 0)
+      store ((Ptr.to 22186 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2146 0)
+      store ((Ptr.to 22186 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2147 0)
+      store ((Ptr.to 22186 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22188 0)
+      store (Ptr.to 22187 0) true
+    node.Assert outside through (Ptr.to 22186 0)
     stop (.check "line 134")
   let t3 : Ptr := v' -- :135
   store (req_wrap' +ₚ at_node_ReqWrap_uv_udp_send_s_original_callback) t3
-  return (Ptr.code 2421) -- :137
+  return (Ptr.code 2459) -- :137
 
 /-- `node::MakeLibuvRequestCallback::For`, src/req_wrap-inl.h:113 -/
 def node.MakeLibuvRequestCallback.For_24 (req_wrap : Ptr) (v : Ptr) : M Ptr := do
@@ -1406,6 +1407,6 @@ def node.ReqWrap_uv_udp_send_s.GetAsyncWrap (this : Ptr) : M Ptr := do
 def node.ReqWrap_uv_udp_send_s.Cancel (outside : Outside) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr ((this +ₚ at_node_ReqWrap_uv_udp_send_s_req) +ₚ at_uv_udp_send_s_data) -- :48
   if (t1 == this) then
-    let t2 : Int32 ← outside.uv.uv_cancel (this +ₚ at_node_ReqWrap_uv_udp_send_s_req) -- :49
+    let t2 : Int32 ← uv_cancel outside (this +ₚ at_node_ReqWrap_uv_udp_send_s_req) -- :49
 
 end NodeProgram.Gen

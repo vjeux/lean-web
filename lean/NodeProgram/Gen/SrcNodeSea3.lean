@@ -12,6 +12,6 @@ open Node.Cpp
 
 /-- `_register_sea`, src/node_sea.cc:1090 -/
 def register_sea : M Unit := do
-  node.node_module_register (Ptr.to 17395 0) -- :1090
+  node.node_module_register (Ptr.to 17626 0) -- :1090
 
 end NodeProgram.Gen

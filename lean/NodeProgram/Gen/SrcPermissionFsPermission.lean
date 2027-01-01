@@ -7,8 +7,10 @@ import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader3
+import NodeProgram.Gen.DepsUvSrcUnixFs
 import NodeProgram.Gen.SrcPermissionFsPermissionHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
+import NodeProgram.Gen.DepsUvSrcUnixFs2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -25,11 +27,11 @@ def FSPermission.RadixTree.RadixTree_268 (through : Through) (this : Ptr) : M Un
 
 /-- `kBoxDrawingsLightUpAndRight`, src/permission/fs_permission.cc:63 -/
 def k.kBoxDrawingsLightUpAndRight : M Ptr := do
-  return (Ptr.to 20842 0)
+  return (Ptr.to 21070 0)
 
 /-- `kBoxDrawingsLightVerticalAndRight`, src/permission/fs_permission.cc:64 -/
 def k.kBoxDrawingsLightVerticalAndRight : M Ptr := do
-  return (Ptr.to 20843 0)
+  return (Ptr.to 21071 0)
 
 /-- `node::permission::FSPermission::RadixTree::Lookup`, src/permission/fs_permission.cc:278 :287 -/
 def FSPermission.RadixTree.Lookup_278.loop_287 (through : Through) (s : Ptr) (current_node₀ : Ptr) (parent_node_prefix_len₀ : UInt64) (path_len : UInt64) : M (Option Bool × Ptr × UInt64) := do
@@ -99,10 +101,10 @@ def FSPermission.RadixTree.end_RadixTree (through : Through) (this : Ptr) : M Un
   std.unique_ptr_Node_default_delete.end_unique_ptr through (this +ₚ at_FSPermission_RadixTree_root_node) -- :270
 
 /-- `(anonymous namespace)::WildcardIfDir`, src/permission/fs_permission.cc:16 -/
-def unnamed.WildcardIfDir (outside : Outside) (result : Ptr) (res : Ptr) : M Unit := do
+def unnamed.WildcardIfDir (outside : Outside) (through : Through) (result : Ptr) (res : Ptr) : M Unit := do
   let req : Ptr ← alloc size_of_uv_fs_s -- :17
   let t1 : Ptr ← std.basic_string_char_char_traits_allocator.c_str res -- :18
-  let t2 : Int32 ← outside.uv.uv_fs_stat Ptr.null req t1 Ptr.null
+  let t2 : Int32 ← uv_fs_stat outside through Ptr.null req t1 Ptr.null
   let mut rc : Int32 := t2
   let mut t5 : Bool := (rc == (0 : Int32)) -- :19
   if t5 then
@@ -111,18 +113,18 @@ def unnamed.WildcardIfDir (outside : Outside) (result : Ptr) (res : Ptr) : M Uni
     t5 := ((t4 &&& (cast UInt64 (61440 : Int32))) == (cast UInt64 (16384 : Int32)))
   let t6 : Bool := t5
   let mut is_dir : Bool := t6
-  outside.uv.uv_fs_req_cleanup req -- :22
+  uv_fs_req_cleanup outside through req -- :22
   if is_dir then -- :23
     let t7 : Ptr ← std.basic_string_char_char_traits_allocator.back_1467 res -- :25
     let t8 : Int8 ← load Int8 t7
     let t9 : Int8 ← node.kPathSeparator_5
     if ((cast Int32 t8) == (cast Int32 t9)) then
-      std.basic_string_char_char_traits_allocator.operatorPlus_3 result res (Ptr.to 7466 0) -- :26
+      std.basic_string_char_char_traits_allocator.operatorPlus_3 result res (Ptr.to 7764 0) -- :26
       return ()
     let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :28
     let t11 : Int8 ← node.kPathSeparator_5
     std.basic_string_char_char_traits_allocator.operatorPlus t10 res t11
-    std.operatorPlus_3 result t10 (Ptr.to 7466 0)
+    std.operatorPlus_3 result t10 (Ptr.to 7764 0)
     std.basic_string_char_char_traits_allocator.end_basic_string t10
     return ()
   std.basic_string_char_char_traits_allocator.basic_string_1022 result res -- :30

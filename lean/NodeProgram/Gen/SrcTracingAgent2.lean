@@ -15,21 +15,21 @@ open Node.Cpp
 
 /-- `node::tracing::Agent::CreateDefault`, src/tracing/agent.cc:29 -/
 def tracing.Agent.CreateDefault (outside : Outside) (through : Through) (result : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr (Ptr.to 21735 0) -- :30
+  let t1 : Ptr ← load Ptr (Ptr.to 21962 0) -- :30
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 21739 0)
+    let t2 : Bool ← load Bool (Ptr.to 21966 0)
     if !t2 then
-      store ((Ptr.to 21736 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21737 0)
-      store ((Ptr.to 21736 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21738 0)
-      store ((Ptr.to 21736 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21740 0)
-      store (Ptr.to 21739 0) true
-    node.Assert outside through (Ptr.to 21736 0)
+      store ((Ptr.to 21963 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21964 0)
+      store ((Ptr.to 21963 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21965 0)
+      store ((Ptr.to 21963 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21967 0)
+      store (Ptr.to 21966 0) true
+    node.Assert outside through (Ptr.to 21963 0)
     stop (.check "line 30")
   let t3 : Ptr ← alloc size_of_node_tracing_LegacyTracingAgent -- :35
   tracing.LegacyTracingAgent.LegacyTracingAgent_79 outside through t3
   let mut agent : Ptr := t3
   let t4 : Ptr := agent -- :38
-  store (Ptr.to 21735 0) t4
+  store (Ptr.to 21962 0) t4
   let t5 : Ptr ← through.virtual_ZN4node7tracing18LegacyTracingAgent20GetTracingControllerEv agent -- :39
   tracing.TraceEventHelper.SetTracingController t5
   std.unique_ptr_Agent_Deleter.unique_ptr_202 outside through result agent -- :40

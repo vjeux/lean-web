@@ -110,29 +110,29 @@ def nbytes.nibble (x : UInt8) : M Int8 := do
   return (cast Int8 t4)
 
 /-- `nbytes::HexEncode`, deps/nbytes/src/nbytes.cpp:165 :171 -/
-def nbytes.HexEncode.loop_171 (src' : Ptr) (dst' : Ptr) (dlen' : UInt64) (i₀ : UInt64) (k₀ : UInt64) : M (UInt64 × UInt64) := do
+def nbytes.HexEncode.loop_171 (src' : Ptr) (dst' : Ptr) (dlen' : UInt64) (i₀ : UInt64) (k'₀ : UInt64) : M (UInt64 × UInt64) := do
   let mut i : UInt64 := i₀
-  let mut k : UInt64 := k₀
+  let mut k' : UInt64 := k'₀
   for _ in Rounds.mk do -- :171
-    if !(decide (k < dlen')) then
+    if !(decide (k' < dlen')) then
       break
     let t2 : Ptr ← forward src' (toInt i) 1 -- :172
     let t3 : Int8 ← load Int8 t2
     let mut val : UInt8 := (cast UInt8 t3)
     let t4 : Int32 ← shiftRight (cast Int32 val) (4 : Int32) -- :173
     let t5 : Int8 ← nbytes.nibble (cast UInt8 t4)
-    let t6 : Ptr ← forward dst' (toInt (k + (cast UInt64 (0 : Int32)))) 1
+    let t6 : Ptr ← forward dst' (toInt (k' + (cast UInt64 (0 : Int32)))) 1
     let t7 : Int8 := t5
     store t6 t7
     let t8 : Int8 ← nbytes.nibble (cast UInt8 ((cast Int32 val) &&& (15 : Int32))) -- :174
-    let t9 : Ptr ← forward dst' (toInt (k + (cast UInt64 (1 : Int32)))) 1
+    let t9 : Ptr ← forward dst' (toInt (k' + (cast UInt64 (1 : Int32)))) 1
     let t10 : Int8 := t8
     store t9 t10
     let t11 : UInt64 := (i + (cast UInt64 (1 : Int32)))
     i := t11
-    let t12 : UInt64 := (k + (cast UInt64 (2 : Int32)))
-    k := t12
-  return (i, k)
+    let t12 : UInt64 := (k' + (cast UInt64 (2 : Int32)))
+    k' := t12
+  return (i, k')
 
 /-- `nbytes::HexEncode`, deps/nbytes/src/nbytes.cpp:165 -/
 def nbytes.HexEncode (src : Ptr) (slen : UInt64) (dst : Ptr) (dlen : UInt64) : M UInt64 := do
@@ -143,10 +143,10 @@ def nbytes.HexEncode (src : Ptr) (slen : UInt64) (dst : Ptr) (dlen : UInt64) : M
   let t1 : UInt64 := (slen' * (cast UInt64 (2 : Int32))) -- :170
   dlen' := t1
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :171
-  let mut k : UInt64 := (cast UInt64 (0 : Int32))
-  let loop_171 : (UInt64 × UInt64) ← nbytes.HexEncode.loop_171 src' dst' dlen' i k -- :171
+  let mut k' : UInt64 := (cast UInt64 (0 : Int32))
+  let loop_171 : (UInt64 × UInt64) ← nbytes.HexEncode.loop_171 src' dst' dlen' i k' -- :171
   i := loop_171.1
-  k := loop_171.2
+  k' := loop_171.2
   return dlen' -- :177
 
 /-- `nbytes::SwapBytes64`, deps/nbytes/src/nbytes.cpp:96 :112 -/

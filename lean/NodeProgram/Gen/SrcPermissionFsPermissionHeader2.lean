@@ -3,9 +3,9 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcPermissionPermissionBaseHeader
 import NodeProgram.Gen.SrcNodeMutexHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader3
@@ -26,7 +26,7 @@ open Node.Cpp
 /-- `node::permission::FSPermission::FSPermission`, src/permission/fs_permission.h:14 -/
 def permission.FSPermission.FSPermission_14 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   permission.PermissionBase.PermissionBase_60 this
-  store this (Ptr.code 2953)
+  store this (Ptr.code 2991)
   node.MutexBase_LibuvRwlockTraits.MutexBase_267 outside through (this +ₚ at_permission_FSPermission_lock)
   FSPermission.RadixTree.RadixTree_268 through (this +ₚ at_permission_FSPermission_granted_in_fs)
   FSPermission.RadixTree.RadixTree_268 through (this +ₚ at_permission_FSPermission_granted_out_fs)
@@ -57,7 +57,7 @@ def RadixTree.Node.CreateChild.part_79 (outside : Outside) (through : Through) (
   let parent_prefix : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :79
   std.basic_string_char_char_traits_allocator.substr parent_prefix (child +ₚ at_RadixTree_Node_prefix) (cast UInt64 (0 : Int32)) i
   let child_prefix : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :80
-  let t25 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+  let t25 : UInt64 ← load UInt64 (Ptr.to 5673 0)
   std.basic_string_char_char_traits_allocator.substr child_prefix (child +ₚ at_RadixTree_Node_prefix) i t25
   let t26 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 (child +ₚ at_RadixTree_Node_prefix) child_prefix -- :82
   let split_child : Ptr ← alloc size_of_std_unique_ptr_Node_default_delete_3 -- :83
@@ -133,13 +133,13 @@ def RadixTree.Node.CreateChild (outside : Outside) (through : Through) (this : P
     return this -- :59
   let t6 : Bool ← std.basic_string_view_char_char_traits.empty path_prefix -- :62
   if (!(!t6)) then
-    let t7 : Bool ← load Bool (Ptr.to 20865 0)
+    let t7 : Bool ← load Bool (Ptr.to 21093 0)
     if !t7 then
-      store ((Ptr.to 20862 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20863 0)
-      store ((Ptr.to 20862 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20864 0)
-      store ((Ptr.to 20862 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20866 0)
-      store (Ptr.to 20865 0) true
-    node.Assert outside through (Ptr.to 20862 0)
+      store ((Ptr.to 21090 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21091 0)
+      store ((Ptr.to 21090 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21092 0)
+      store ((Ptr.to 21090 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21094 0)
+      store (Ptr.to 21093 0) true
+    node.Assert outside through (Ptr.to 21090 0)
     stop (.check "line 62")
   let label : Ptr ← alloc 1 -- :63
   let t8 : Ptr ← std.basic_string_view_char_char_traits.operatorAt path_prefix (cast UInt64 (0 : Int32))
@@ -201,7 +201,7 @@ def FSPermission.RadixTree.Lookup_178 (through : Through) (this : Ptr) (s : Ptr)
 
 /-- `node::permission::FSPermission::~FSPermission`, src/permission/fs_permission.h:14 -/
 def permission.FSPermission.end_FSPermission (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2953)
+  store this (Ptr.code 2991)
   std.vector_string_allocator.end_vector (this +ₚ at_permission_FSPermission_granted_paths_out) -- :14
   std.vector_string_allocator.end_vector (this +ₚ at_permission_FSPermission_granted_paths_in)
   FSPermission.RadixTree.end_RadixTree through (this +ₚ at_permission_FSPermission_granted_out_fs)

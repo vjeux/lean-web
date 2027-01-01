@@ -18,7 +18,7 @@ open Node.Cpp
 
 /-- `_register_internal_only_v8`, src/internal_only_v8.cc:83 -/
 def register_internal_only_v8 : M Unit := do
-  node.node_module_register (Ptr.to 9609 0) -- :83
+  node.node_module_register (Ptr.to 9902 0) -- :83
 
 /-- `node::internal_only_v8::QueryObjects`, src/internal_only_v8.cc:48 :62 -/
 def node.internal_only_v8.QueryObjects.loop_62 (outside : Outside) (isolate : Ptr) (out : Ptr) (result' : Ptr) (i₀ : UInt64) : M UInt64 := do
@@ -42,13 +42,13 @@ def node.internal_only_v8.QueryObjects.loop_62 (outside : Outside) (isolate : Pt
 def node.internal_only_v8.QueryObjects (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :49
   if (!(t1 == (1 : Int32))) then
-    let t2 : Bool ← load Bool (Ptr.to 9613 0)
+    let t2 : Bool ← load Bool (Ptr.to 9906 0)
     if !t2 then
-      store ((Ptr.to 9611 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9612 0)
-      store ((Ptr.to 9611 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3338 0)
-      store ((Ptr.to 9611 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9614 0)
-      store (Ptr.to 9613 0) true
-    node.Assert outside through (Ptr.to 9611 0)
+      store ((Ptr.to 9904 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9905 0)
+      store ((Ptr.to 9904 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 9904 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9907 0)
+      store (Ptr.to 9906 0) true
+    node.Assert outside through (Ptr.to 9904 0)
     stop (.check "line 49")
   let t3 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :50
   let mut isolate : Ptr := t3

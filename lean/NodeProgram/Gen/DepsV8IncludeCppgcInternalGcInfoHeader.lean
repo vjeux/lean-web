@@ -15,7 +15,7 @@ open Node.Cpp
 /-- `cppgc::internal::EnsureGCInfoIndexTrait::EnsureGCInfoIndexTraitDispatch::operator()`, deps/v8/include/cppgc/internal/gc-info.h:61 -/
 def EnsureGCInfoIndexTrait.EnsureGCInfoIndexTraitDispatch.operatorCall (outside : Outside) (this : Ptr) (registered_index : Ptr) : M UInt16 := do
   let t1 : Ptr ← internal.FinalizerTrait.kCallback -- :61
-  let t2 : UInt16 ← outside.v8.cppgc_internal_EnsureGCInfoIndexTrait_EnsureGCInfoIndex registered_index (Ptr.code 903) t1 (Ptr.code 905)
+  let t2 : UInt16 ← outside.v8.cppgc_internal_EnsureGCInfoIndexTrait_EnsureGCInfoIndex registered_index (Ptr.code 942) t1 (Ptr.code 944)
   return t2
 
 /-- `cppgc::internal::EnsureGCInfoIndexTrait::EnsureIndex`, deps/v8/include/cppgc/internal/gc-info.h:27 -/
@@ -26,15 +26,15 @@ def internal.EnsureGCInfoIndexTrait.EnsureIndex (outside : Outside) (registered_
 
 /-- `cppgc::internal::GCInfoTrait::Index`, deps/v8/include/cppgc/internal/gc-info.h:84 -/
 def internal.GCInfoTrait_Wrappable.Index (outside : Outside) : M UInt16 := do
-  let t1 : Bool ← load Bool (Ptr.to 11747 0) -- :86
+  let t1 : Bool ← load Bool (Ptr.to 11981 0) -- :86
   if !t1 then
-    std.atomic_unsigned_short.atomic_236 (Ptr.to 11746 0)
-    store (Ptr.to 11747 0) true
+    std.atomic_unsigned_short.atomic_236 (Ptr.to 11980 0)
+    store (Ptr.to 11981 0) true
   let t2 : UInt32 ← std.memory_order_acquire_3 -- :88
-  let t3 : UInt16 ← std.atomic_base_unsigned_short_0.load__65 (Ptr.to 11746 0) t2
+  let t3 : UInt16 ← std.atomic_base_unsigned_short_0.load__65 (Ptr.to 11980 0) t2
   let mut index : UInt16 := t3
   if (isTrue (cast Int64 (!(!(!(isTrue index)))))) then -- :89
-    let t4 : UInt16 ← internal.EnsureGCInfoIndexTrait.EnsureIndex outside (Ptr.to 11746 0) -- :90
+    let t4 : UInt16 ← internal.EnsureGCInfoIndexTrait.EnsureIndex outside (Ptr.to 11980 0) -- :90
     let t5 : UInt16 := t4
     index := t5
     let t6 : Ptr ← alloc size_of_cppgc_internal_EatParams -- :91

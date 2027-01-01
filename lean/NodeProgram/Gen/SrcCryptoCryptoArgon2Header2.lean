@@ -16,7 +16,7 @@ open Node.Cpp
 
 /-- `node::crypto::Argon2Config::~Argon2Config`, src/crypto/crypto_argon2.h:24 -/
 def crypto.Argon2Config.end_Argon2Config (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2492)
+  store this (Ptr.code 2530)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_Argon2Config_ad) -- :24
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_Argon2Config_secret)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_Argon2Config_salt)
@@ -27,7 +27,7 @@ def crypto.Argon2Config.end_Argon2Config (outside : Outside) (through : Through)
 /-- `node::crypto::Argon2Config::Argon2Config`, src/crypto/crypto_argon2.h:37 -/
 def crypto.Argon2Config.Argon2Config_37 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2492)
+  store this (Ptr.code 2530)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_Argon2Config_key) Ptr.null
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_Argon2Config_pass)
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_Argon2Config_salt)

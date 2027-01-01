@@ -18,22 +18,22 @@ open Node.Cpp
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_34 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (34 : Int32) then
-    let t581 : Bool ← load Bool (Ptr.to 1312 0)
+    let t581 : Bool ← load Bool (Ptr.to 1616 0)
     if !t581 then
-      std.atomic_long.atomic_241 (Ptr.to 1311 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1312 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1615 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1616 0) true
     let mut trace_event_unique_category_group_enabled133'34 : Ptr := (default : Ptr)
     let t582 : UInt32 ← std.memory_order_seq_cst_5
-    let t583 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1311 0) t582
+    let t583 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1615 0) t582
     let t584 : Ptr := (pointerOf (cast UInt64 t583))
     trace_event_unique_category_group_enabled133'34 := t584
     if (!(trace_event_unique_category_group_enabled133'34 != Ptr.null)) then
-      let t585 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t585 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t586 : Ptr := t585
       trace_event_unique_category_group_enabled133'34 := t586
       let t587 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'34
       let t588 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1311 0) (cast Int64 t587) t588
+      std.atomic_base_long_0.store__57 (Ptr.to 1615 0) (cast Int64 t587) t588
     let t589 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'34
     if (isTrue ((cast Int32 t589) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'34 : Ptr ← alloc 4
@@ -47,7 +47,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_34 (outside : Outside) (through
       let t594 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'34
       let t595 : UInt64 ← node.tracing.kNoId_2
       let t596 : UInt32 ← load UInt32 trace_event_flags'34
-      let t597 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'34 (Ptr.to 1136 0) t593 t594 t595 t596
+      let t597 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'34 (Ptr.to 1440 0) t593 t594 t595 t596
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_35 outside through this t2 -- :136
   return ()
@@ -55,22 +55,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_34 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_33 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (33 : Int32) then
-    let t564 : Bool ← load Bool (Ptr.to 1310 0)
+    let t564 : Bool ← load Bool (Ptr.to 1614 0)
     if !t564 then
-      std.atomic_long.atomic_241 (Ptr.to 1309 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1310 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1613 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1614 0) true
     let mut trace_event_unique_category_group_enabled133'33 : Ptr := (default : Ptr)
     let t565 : UInt32 ← std.memory_order_seq_cst_5
-    let t566 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1309 0) t565
+    let t566 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1613 0) t565
     let t567 : Ptr := (pointerOf (cast UInt64 t566))
     trace_event_unique_category_group_enabled133'33 := t567
     if (!(trace_event_unique_category_group_enabled133'33 != Ptr.null)) then
-      let t568 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t568 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t569 : Ptr := t568
       trace_event_unique_category_group_enabled133'33 := t569
       let t570 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'33
       let t571 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1309 0) (cast Int64 t570) t571
+      std.atomic_base_long_0.store__57 (Ptr.to 1613 0) (cast Int64 t570) t571
     let t572 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'33
     if (isTrue ((cast Int32 t572) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'33 : Ptr ← alloc 4
@@ -84,7 +84,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_33 (outside : Outside) (through
       let t577 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'33
       let t578 : UInt64 ← node.tracing.kNoId_2
       let t579 : UInt32 ← load UInt32 trace_event_flags'33
-      let t580 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'33 (Ptr.to 1133 0) t576 t577 t578 t579
+      let t580 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'33 (Ptr.to 1437 0) t576 t577 t578 t579
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_34 outside through this t2 -- :136
   return ()
@@ -92,22 +92,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_33 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_32 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (32 : Int32) then
-    let t547 : Bool ← load Bool (Ptr.to 1308 0)
+    let t547 : Bool ← load Bool (Ptr.to 1612 0)
     if !t547 then
-      std.atomic_long.atomic_241 (Ptr.to 1307 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1308 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1611 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1612 0) true
     let mut trace_event_unique_category_group_enabled133'32 : Ptr := (default : Ptr)
     let t548 : UInt32 ← std.memory_order_seq_cst_5
-    let t549 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1307 0) t548
+    let t549 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1611 0) t548
     let t550 : Ptr := (pointerOf (cast UInt64 t549))
     trace_event_unique_category_group_enabled133'32 := t550
     if (!(trace_event_unique_category_group_enabled133'32 != Ptr.null)) then
-      let t551 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t551 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t552 : Ptr := t551
       trace_event_unique_category_group_enabled133'32 := t552
       let t553 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'32
       let t554 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1307 0) (cast Int64 t553) t554
+      std.atomic_base_long_0.store__57 (Ptr.to 1611 0) (cast Int64 t553) t554
     let t555 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'32
     if (isTrue ((cast Int32 t555) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'32 : Ptr ← alloc 4
@@ -121,7 +121,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_32 (outside : Outside) (through
       let t560 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'32
       let t561 : UInt64 ← node.tracing.kNoId_2
       let t562 : UInt32 ← load UInt32 trace_event_flags'32
-      let t563 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'32 (Ptr.to 1130 0) t559 t560 t561 t562
+      let t563 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'32 (Ptr.to 1434 0) t559 t560 t561 t562
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_33 outside through this t2 -- :136
   return ()
@@ -129,22 +129,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_32 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_31 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (31 : Int32) then
-    let t530 : Bool ← load Bool (Ptr.to 1306 0)
+    let t530 : Bool ← load Bool (Ptr.to 1610 0)
     if !t530 then
-      std.atomic_long.atomic_241 (Ptr.to 1305 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1306 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1609 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1610 0) true
     let mut trace_event_unique_category_group_enabled133'31 : Ptr := (default : Ptr)
     let t531 : UInt32 ← std.memory_order_seq_cst_5
-    let t532 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1305 0) t531
+    let t532 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1609 0) t531
     let t533 : Ptr := (pointerOf (cast UInt64 t532))
     trace_event_unique_category_group_enabled133'31 := t533
     if (!(trace_event_unique_category_group_enabled133'31 != Ptr.null)) then
-      let t534 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t534 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t535 : Ptr := t534
       trace_event_unique_category_group_enabled133'31 := t535
       let t536 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'31
       let t537 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1305 0) (cast Int64 t536) t537
+      std.atomic_base_long_0.store__57 (Ptr.to 1609 0) (cast Int64 t536) t537
     let t538 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'31
     if (isTrue ((cast Int32 t538) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'31 : Ptr ← alloc 4
@@ -158,7 +158,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_31 (outside : Outside) (through
       let t543 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'31
       let t544 : UInt64 ← node.tracing.kNoId_2
       let t545 : UInt32 ← load UInt32 trace_event_flags'31
-      let t546 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'31 (Ptr.to 1127 0) t542 t543 t544 t545
+      let t546 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'31 (Ptr.to 1431 0) t542 t543 t544 t545
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_32 outside through this t2 -- :136
   return ()
@@ -166,22 +166,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_31 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_30 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (30 : Int32) then
-    let t513 : Bool ← load Bool (Ptr.to 1304 0)
+    let t513 : Bool ← load Bool (Ptr.to 1608 0)
     if !t513 then
-      std.atomic_long.atomic_241 (Ptr.to 1303 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1304 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1607 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1608 0) true
     let mut trace_event_unique_category_group_enabled133'30 : Ptr := (default : Ptr)
     let t514 : UInt32 ← std.memory_order_seq_cst_5
-    let t515 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1303 0) t514
+    let t515 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1607 0) t514
     let t516 : Ptr := (pointerOf (cast UInt64 t515))
     trace_event_unique_category_group_enabled133'30 := t516
     if (!(trace_event_unique_category_group_enabled133'30 != Ptr.null)) then
-      let t517 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t517 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t518 : Ptr := t517
       trace_event_unique_category_group_enabled133'30 := t518
       let t519 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'30
       let t520 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1303 0) (cast Int64 t519) t520
+      std.atomic_base_long_0.store__57 (Ptr.to 1607 0) (cast Int64 t519) t520
     let t521 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'30
     if (isTrue ((cast Int32 t521) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'30 : Ptr ← alloc 4
@@ -195,7 +195,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_30 (outside : Outside) (through
       let t526 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'30
       let t527 : UInt64 ← node.tracing.kNoId_2
       let t528 : UInt32 ← load UInt32 trace_event_flags'30
-      let t529 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'30 (Ptr.to 1124 0) t525 t526 t527 t528
+      let t529 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'30 (Ptr.to 1428 0) t525 t526 t527 t528
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_31 outside through this t2 -- :136
   return ()
@@ -203,22 +203,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_30 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_29 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (29 : Int32) then
-    let t496 : Bool ← load Bool (Ptr.to 1302 0)
+    let t496 : Bool ← load Bool (Ptr.to 1606 0)
     if !t496 then
-      std.atomic_long.atomic_241 (Ptr.to 1301 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1302 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1605 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1606 0) true
     let mut trace_event_unique_category_group_enabled133'29 : Ptr := (default : Ptr)
     let t497 : UInt32 ← std.memory_order_seq_cst_5
-    let t498 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1301 0) t497
+    let t498 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1605 0) t497
     let t499 : Ptr := (pointerOf (cast UInt64 t498))
     trace_event_unique_category_group_enabled133'29 := t499
     if (!(trace_event_unique_category_group_enabled133'29 != Ptr.null)) then
-      let t500 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t500 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t501 : Ptr := t500
       trace_event_unique_category_group_enabled133'29 := t501
       let t502 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'29
       let t503 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1301 0) (cast Int64 t502) t503
+      std.atomic_base_long_0.store__57 (Ptr.to 1605 0) (cast Int64 t502) t503
     let t504 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'29
     if (isTrue ((cast Int32 t504) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'29 : Ptr ← alloc 4
@@ -232,7 +232,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_29 (outside : Outside) (through
       let t509 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'29
       let t510 : UInt64 ← node.tracing.kNoId_2
       let t511 : UInt32 ← load UInt32 trace_event_flags'29
-      let t512 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'29 (Ptr.to 1121 0) t508 t509 t510 t511
+      let t512 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'29 (Ptr.to 1425 0) t508 t509 t510 t511
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_30 outside through this t2 -- :136
   return ()
@@ -240,22 +240,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_29 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_28 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (28 : Int32) then
-    let t479 : Bool ← load Bool (Ptr.to 1300 0)
+    let t479 : Bool ← load Bool (Ptr.to 1604 0)
     if !t479 then
-      std.atomic_long.atomic_241 (Ptr.to 1299 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1300 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1603 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1604 0) true
     let mut trace_event_unique_category_group_enabled133'28 : Ptr := (default : Ptr)
     let t480 : UInt32 ← std.memory_order_seq_cst_5
-    let t481 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1299 0) t480
+    let t481 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1603 0) t480
     let t482 : Ptr := (pointerOf (cast UInt64 t481))
     trace_event_unique_category_group_enabled133'28 := t482
     if (!(trace_event_unique_category_group_enabled133'28 != Ptr.null)) then
-      let t483 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t483 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t484 : Ptr := t483
       trace_event_unique_category_group_enabled133'28 := t484
       let t485 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'28
       let t486 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1299 0) (cast Int64 t485) t486
+      std.atomic_base_long_0.store__57 (Ptr.to 1603 0) (cast Int64 t485) t486
     let t487 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'28
     if (isTrue ((cast Int32 t487) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'28 : Ptr ← alloc 4
@@ -269,7 +269,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_28 (outside : Outside) (through
       let t492 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'28
       let t493 : UInt64 ← node.tracing.kNoId_2
       let t494 : UInt32 ← load UInt32 trace_event_flags'28
-      let t495 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'28 (Ptr.to 1118 0) t491 t492 t493 t494
+      let t495 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'28 (Ptr.to 1422 0) t491 t492 t493 t494
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_29 outside through this t2 -- :136
   return ()
@@ -277,22 +277,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_28 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_27 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (27 : Int32) then
-    let t462 : Bool ← load Bool (Ptr.to 1298 0)
+    let t462 : Bool ← load Bool (Ptr.to 1602 0)
     if !t462 then
-      std.atomic_long.atomic_241 (Ptr.to 1297 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1298 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1601 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1602 0) true
     let mut trace_event_unique_category_group_enabled133'27 : Ptr := (default : Ptr)
     let t463 : UInt32 ← std.memory_order_seq_cst_5
-    let t464 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1297 0) t463
+    let t464 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1601 0) t463
     let t465 : Ptr := (pointerOf (cast UInt64 t464))
     trace_event_unique_category_group_enabled133'27 := t465
     if (!(trace_event_unique_category_group_enabled133'27 != Ptr.null)) then
-      let t466 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t466 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t467 : Ptr := t466
       trace_event_unique_category_group_enabled133'27 := t467
       let t468 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'27
       let t469 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1297 0) (cast Int64 t468) t469
+      std.atomic_base_long_0.store__57 (Ptr.to 1601 0) (cast Int64 t468) t469
     let t470 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'27
     if (isTrue ((cast Int32 t470) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'27 : Ptr ← alloc 4
@@ -306,7 +306,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_27 (outside : Outside) (through
       let t475 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'27
       let t476 : UInt64 ← node.tracing.kNoId_2
       let t477 : UInt32 ← load UInt32 trace_event_flags'27
-      let t478 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'27 (Ptr.to 1115 0) t474 t475 t476 t477
+      let t478 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'27 (Ptr.to 1419 0) t474 t475 t476 t477
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_28 outside through this t2 -- :136
   return ()
@@ -314,22 +314,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_27 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_26 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (26 : Int32) then
-    let t445 : Bool ← load Bool (Ptr.to 1296 0)
+    let t445 : Bool ← load Bool (Ptr.to 1600 0)
     if !t445 then
-      std.atomic_long.atomic_241 (Ptr.to 1295 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1296 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1599 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1600 0) true
     let mut trace_event_unique_category_group_enabled133'26 : Ptr := (default : Ptr)
     let t446 : UInt32 ← std.memory_order_seq_cst_5
-    let t447 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1295 0) t446
+    let t447 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1599 0) t446
     let t448 : Ptr := (pointerOf (cast UInt64 t447))
     trace_event_unique_category_group_enabled133'26 := t448
     if (!(trace_event_unique_category_group_enabled133'26 != Ptr.null)) then
-      let t449 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t449 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t450 : Ptr := t449
       trace_event_unique_category_group_enabled133'26 := t450
       let t451 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'26
       let t452 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1295 0) (cast Int64 t451) t452
+      std.atomic_base_long_0.store__57 (Ptr.to 1599 0) (cast Int64 t451) t452
     let t453 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'26
     if (isTrue ((cast Int32 t453) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'26 : Ptr ← alloc 4
@@ -343,7 +343,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_26 (outside : Outside) (through
       let t458 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'26
       let t459 : UInt64 ← node.tracing.kNoId_2
       let t460 : UInt32 ← load UInt32 trace_event_flags'26
-      let t461 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'26 (Ptr.to 1112 0) t457 t458 t459 t460
+      let t461 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'26 (Ptr.to 1416 0) t457 t458 t459 t460
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_27 outside through this t2 -- :136
   return ()
@@ -351,22 +351,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_26 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_25 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (25 : Int32) then
-    let t428 : Bool ← load Bool (Ptr.to 1294 0)
+    let t428 : Bool ← load Bool (Ptr.to 1598 0)
     if !t428 then
-      std.atomic_long.atomic_241 (Ptr.to 1293 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1294 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1597 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1598 0) true
     let mut trace_event_unique_category_group_enabled133'25 : Ptr := (default : Ptr)
     let t429 : UInt32 ← std.memory_order_seq_cst_5
-    let t430 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1293 0) t429
+    let t430 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1597 0) t429
     let t431 : Ptr := (pointerOf (cast UInt64 t430))
     trace_event_unique_category_group_enabled133'25 := t431
     if (!(trace_event_unique_category_group_enabled133'25 != Ptr.null)) then
-      let t432 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t432 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t433 : Ptr := t432
       trace_event_unique_category_group_enabled133'25 := t433
       let t434 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'25
       let t435 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1293 0) (cast Int64 t434) t435
+      std.atomic_base_long_0.store__57 (Ptr.to 1597 0) (cast Int64 t434) t435
     let t436 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'25
     if (isTrue ((cast Int32 t436) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'25 : Ptr ← alloc 4
@@ -380,7 +380,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_25 (outside : Outside) (through
       let t441 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'25
       let t442 : UInt64 ← node.tracing.kNoId_2
       let t443 : UInt32 ← load UInt32 trace_event_flags'25
-      let t444 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'25 (Ptr.to 1109 0) t440 t441 t442 t443
+      let t444 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'25 (Ptr.to 1413 0) t440 t441 t442 t443
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_26 outside through this t2 -- :136
   return ()
@@ -388,22 +388,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_25 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_24 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (24 : Int32) then
-    let t411 : Bool ← load Bool (Ptr.to 1292 0)
+    let t411 : Bool ← load Bool (Ptr.to 1596 0)
     if !t411 then
-      std.atomic_long.atomic_241 (Ptr.to 1291 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1292 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1595 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1596 0) true
     let mut trace_event_unique_category_group_enabled133'24 : Ptr := (default : Ptr)
     let t412 : UInt32 ← std.memory_order_seq_cst_5
-    let t413 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1291 0) t412
+    let t413 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1595 0) t412
     let t414 : Ptr := (pointerOf (cast UInt64 t413))
     trace_event_unique_category_group_enabled133'24 := t414
     if (!(trace_event_unique_category_group_enabled133'24 != Ptr.null)) then
-      let t415 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t415 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t416 : Ptr := t415
       trace_event_unique_category_group_enabled133'24 := t416
       let t417 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'24
       let t418 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1291 0) (cast Int64 t417) t418
+      std.atomic_base_long_0.store__57 (Ptr.to 1595 0) (cast Int64 t417) t418
     let t419 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'24
     if (isTrue ((cast Int32 t419) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'24 : Ptr ← alloc 4
@@ -417,7 +417,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_24 (outside : Outside) (through
       let t424 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'24
       let t425 : UInt64 ← node.tracing.kNoId_2
       let t426 : UInt32 ← load UInt32 trace_event_flags'24
-      let t427 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'24 (Ptr.to 1106 0) t423 t424 t425 t426
+      let t427 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'24 (Ptr.to 1410 0) t423 t424 t425 t426
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_25 outside through this t2 -- :136
   return ()
@@ -425,22 +425,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_24 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_23 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (23 : Int32) then
-    let t394 : Bool ← load Bool (Ptr.to 1290 0)
+    let t394 : Bool ← load Bool (Ptr.to 1594 0)
     if !t394 then
-      std.atomic_long.atomic_241 (Ptr.to 1289 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1290 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1593 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1594 0) true
     let mut trace_event_unique_category_group_enabled133'23 : Ptr := (default : Ptr)
     let t395 : UInt32 ← std.memory_order_seq_cst_5
-    let t396 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1289 0) t395
+    let t396 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1593 0) t395
     let t397 : Ptr := (pointerOf (cast UInt64 t396))
     trace_event_unique_category_group_enabled133'23 := t397
     if (!(trace_event_unique_category_group_enabled133'23 != Ptr.null)) then
-      let t398 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t398 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t399 : Ptr := t398
       trace_event_unique_category_group_enabled133'23 := t399
       let t400 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'23
       let t401 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1289 0) (cast Int64 t400) t401
+      std.atomic_base_long_0.store__57 (Ptr.to 1593 0) (cast Int64 t400) t401
     let t402 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'23
     if (isTrue ((cast Int32 t402) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'23 : Ptr ← alloc 4
@@ -454,7 +454,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_23 (outside : Outside) (through
       let t407 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'23
       let t408 : UInt64 ← node.tracing.kNoId_2
       let t409 : UInt32 ← load UInt32 trace_event_flags'23
-      let t410 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'23 (Ptr.to 1103 0) t406 t407 t408 t409
+      let t410 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'23 (Ptr.to 1407 0) t406 t407 t408 t409
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_24 outside through this t2 -- :136
   return ()
@@ -462,22 +462,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_23 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_22 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (22 : Int32) then
-    let t377 : Bool ← load Bool (Ptr.to 1288 0)
+    let t377 : Bool ← load Bool (Ptr.to 1592 0)
     if !t377 then
-      std.atomic_long.atomic_241 (Ptr.to 1287 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1288 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1591 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1592 0) true
     let mut trace_event_unique_category_group_enabled133'22 : Ptr := (default : Ptr)
     let t378 : UInt32 ← std.memory_order_seq_cst_5
-    let t379 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1287 0) t378
+    let t379 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1591 0) t378
     let t380 : Ptr := (pointerOf (cast UInt64 t379))
     trace_event_unique_category_group_enabled133'22 := t380
     if (!(trace_event_unique_category_group_enabled133'22 != Ptr.null)) then
-      let t381 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t381 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t382 : Ptr := t381
       trace_event_unique_category_group_enabled133'22 := t382
       let t383 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'22
       let t384 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1287 0) (cast Int64 t383) t384
+      std.atomic_base_long_0.store__57 (Ptr.to 1591 0) (cast Int64 t383) t384
     let t385 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'22
     if (isTrue ((cast Int32 t385) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'22 : Ptr ← alloc 4
@@ -491,7 +491,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_22 (outside : Outside) (through
       let t390 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'22
       let t391 : UInt64 ← node.tracing.kNoId_2
       let t392 : UInt32 ← load UInt32 trace_event_flags'22
-      let t393 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'22 (Ptr.to 1100 0) t389 t390 t391 t392
+      let t393 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'22 (Ptr.to 1404 0) t389 t390 t391 t392
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_23 outside through this t2 -- :136
   return ()
@@ -499,22 +499,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_22 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_21 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (21 : Int32) then
-    let t360 : Bool ← load Bool (Ptr.to 1286 0)
+    let t360 : Bool ← load Bool (Ptr.to 1590 0)
     if !t360 then
-      std.atomic_long.atomic_241 (Ptr.to 1285 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1286 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1589 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1590 0) true
     let mut trace_event_unique_category_group_enabled133'21 : Ptr := (default : Ptr)
     let t361 : UInt32 ← std.memory_order_seq_cst_5
-    let t362 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1285 0) t361
+    let t362 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1589 0) t361
     let t363 : Ptr := (pointerOf (cast UInt64 t362))
     trace_event_unique_category_group_enabled133'21 := t363
     if (!(trace_event_unique_category_group_enabled133'21 != Ptr.null)) then
-      let t364 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t364 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t365 : Ptr := t364
       trace_event_unique_category_group_enabled133'21 := t365
       let t366 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'21
       let t367 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1285 0) (cast Int64 t366) t367
+      std.atomic_base_long_0.store__57 (Ptr.to 1589 0) (cast Int64 t366) t367
     let t368 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'21
     if (isTrue ((cast Int32 t368) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'21 : Ptr ← alloc 4
@@ -528,7 +528,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_21 (outside : Outside) (through
       let t373 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'21
       let t374 : UInt64 ← node.tracing.kNoId_2
       let t375 : UInt32 ← load UInt32 trace_event_flags'21
-      let t376 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'21 (Ptr.to 1097 0) t372 t373 t374 t375
+      let t376 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'21 (Ptr.to 1401 0) t372 t373 t374 t375
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_22 outside through this t2 -- :136
   return ()
@@ -536,22 +536,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_21 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_20 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (20 : Int32) then
-    let t343 : Bool ← load Bool (Ptr.to 1284 0)
+    let t343 : Bool ← load Bool (Ptr.to 1588 0)
     if !t343 then
-      std.atomic_long.atomic_241 (Ptr.to 1283 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1284 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1587 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1588 0) true
     let mut trace_event_unique_category_group_enabled133'20 : Ptr := (default : Ptr)
     let t344 : UInt32 ← std.memory_order_seq_cst_5
-    let t345 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1283 0) t344
+    let t345 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1587 0) t344
     let t346 : Ptr := (pointerOf (cast UInt64 t345))
     trace_event_unique_category_group_enabled133'20 := t346
     if (!(trace_event_unique_category_group_enabled133'20 != Ptr.null)) then
-      let t347 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t347 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t348 : Ptr := t347
       trace_event_unique_category_group_enabled133'20 := t348
       let t349 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'20
       let t350 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1283 0) (cast Int64 t349) t350
+      std.atomic_base_long_0.store__57 (Ptr.to 1587 0) (cast Int64 t349) t350
     let t351 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'20
     if (isTrue ((cast Int32 t351) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'20 : Ptr ← alloc 4
@@ -565,7 +565,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_20 (outside : Outside) (through
       let t356 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'20
       let t357 : UInt64 ← node.tracing.kNoId_2
       let t358 : UInt32 ← load UInt32 trace_event_flags'20
-      let t359 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'20 (Ptr.to 1094 0) t355 t356 t357 t358
+      let t359 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'20 (Ptr.to 1398 0) t355 t356 t357 t358
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_21 outside through this t2 -- :136
   return ()
@@ -573,22 +573,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_20 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_19 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (19 : Int32) then
-    let t326 : Bool ← load Bool (Ptr.to 1282 0)
+    let t326 : Bool ← load Bool (Ptr.to 1586 0)
     if !t326 then
-      std.atomic_long.atomic_241 (Ptr.to 1281 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1282 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1585 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1586 0) true
     let mut trace_event_unique_category_group_enabled133'19 : Ptr := (default : Ptr)
     let t327 : UInt32 ← std.memory_order_seq_cst_5
-    let t328 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1281 0) t327
+    let t328 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1585 0) t327
     let t329 : Ptr := (pointerOf (cast UInt64 t328))
     trace_event_unique_category_group_enabled133'19 := t329
     if (!(trace_event_unique_category_group_enabled133'19 != Ptr.null)) then
-      let t330 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t330 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t331 : Ptr := t330
       trace_event_unique_category_group_enabled133'19 := t331
       let t332 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'19
       let t333 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1281 0) (cast Int64 t332) t333
+      std.atomic_base_long_0.store__57 (Ptr.to 1585 0) (cast Int64 t332) t333
     let t334 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'19
     if (isTrue ((cast Int32 t334) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'19 : Ptr ← alloc 4
@@ -602,7 +602,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_19 (outside : Outside) (through
       let t339 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'19
       let t340 : UInt64 ← node.tracing.kNoId_2
       let t341 : UInt32 ← load UInt32 trace_event_flags'19
-      let t342 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'19 (Ptr.to 1091 0) t338 t339 t340 t341
+      let t342 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'19 (Ptr.to 1395 0) t338 t339 t340 t341
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_20 outside through this t2 -- :136
   return ()
@@ -610,22 +610,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_19 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_18 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (18 : Int32) then
-    let t309 : Bool ← load Bool (Ptr.to 1280 0)
+    let t309 : Bool ← load Bool (Ptr.to 1584 0)
     if !t309 then
-      std.atomic_long.atomic_241 (Ptr.to 1279 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1280 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1583 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1584 0) true
     let mut trace_event_unique_category_group_enabled133'18 : Ptr := (default : Ptr)
     let t310 : UInt32 ← std.memory_order_seq_cst_5
-    let t311 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1279 0) t310
+    let t311 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1583 0) t310
     let t312 : Ptr := (pointerOf (cast UInt64 t311))
     trace_event_unique_category_group_enabled133'18 := t312
     if (!(trace_event_unique_category_group_enabled133'18 != Ptr.null)) then
-      let t313 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t313 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t314 : Ptr := t313
       trace_event_unique_category_group_enabled133'18 := t314
       let t315 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'18
       let t316 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1279 0) (cast Int64 t315) t316
+      std.atomic_base_long_0.store__57 (Ptr.to 1583 0) (cast Int64 t315) t316
     let t317 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'18
     if (isTrue ((cast Int32 t317) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'18 : Ptr ← alloc 4
@@ -639,7 +639,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_18 (outside : Outside) (through
       let t322 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'18
       let t323 : UInt64 ← node.tracing.kNoId_2
       let t324 : UInt32 ← load UInt32 trace_event_flags'18
-      let t325 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'18 (Ptr.to 1088 0) t321 t322 t323 t324
+      let t325 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'18 (Ptr.to 1392 0) t321 t322 t323 t324
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_19 outside through this t2 -- :136
   return ()
@@ -647,22 +647,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_18 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_17 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (17 : Int32) then
-    let t292 : Bool ← load Bool (Ptr.to 1278 0)
+    let t292 : Bool ← load Bool (Ptr.to 1582 0)
     if !t292 then
-      std.atomic_long.atomic_241 (Ptr.to 1277 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1278 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1581 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1582 0) true
     let mut trace_event_unique_category_group_enabled133'17 : Ptr := (default : Ptr)
     let t293 : UInt32 ← std.memory_order_seq_cst_5
-    let t294 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1277 0) t293
+    let t294 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1581 0) t293
     let t295 : Ptr := (pointerOf (cast UInt64 t294))
     trace_event_unique_category_group_enabled133'17 := t295
     if (!(trace_event_unique_category_group_enabled133'17 != Ptr.null)) then
-      let t296 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t296 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t297 : Ptr := t296
       trace_event_unique_category_group_enabled133'17 := t297
       let t298 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'17
       let t299 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1277 0) (cast Int64 t298) t299
+      std.atomic_base_long_0.store__57 (Ptr.to 1581 0) (cast Int64 t298) t299
     let t300 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'17
     if (isTrue ((cast Int32 t300) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'17 : Ptr ← alloc 4
@@ -676,7 +676,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_17 (outside : Outside) (through
       let t305 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'17
       let t306 : UInt64 ← node.tracing.kNoId_2
       let t307 : UInt32 ← load UInt32 trace_event_flags'17
-      let t308 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'17 (Ptr.to 1085 0) t304 t305 t306 t307
+      let t308 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'17 (Ptr.to 1389 0) t304 t305 t306 t307
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_18 outside through this t2 -- :136
   return ()
@@ -684,22 +684,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_17 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_16 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (16 : Int32) then
-    let t275 : Bool ← load Bool (Ptr.to 1276 0)
+    let t275 : Bool ← load Bool (Ptr.to 1580 0)
     if !t275 then
-      std.atomic_long.atomic_241 (Ptr.to 1275 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1276 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1579 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1580 0) true
     let mut trace_event_unique_category_group_enabled133'16 : Ptr := (default : Ptr)
     let t276 : UInt32 ← std.memory_order_seq_cst_5
-    let t277 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1275 0) t276
+    let t277 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1579 0) t276
     let t278 : Ptr := (pointerOf (cast UInt64 t277))
     trace_event_unique_category_group_enabled133'16 := t278
     if (!(trace_event_unique_category_group_enabled133'16 != Ptr.null)) then
-      let t279 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t279 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t280 : Ptr := t279
       trace_event_unique_category_group_enabled133'16 := t280
       let t281 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'16
       let t282 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1275 0) (cast Int64 t281) t282
+      std.atomic_base_long_0.store__57 (Ptr.to 1579 0) (cast Int64 t281) t282
     let t283 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'16
     if (isTrue ((cast Int32 t283) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'16 : Ptr ← alloc 4
@@ -713,7 +713,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_16 (outside : Outside) (through
       let t288 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'16
       let t289 : UInt64 ← node.tracing.kNoId_2
       let t290 : UInt32 ← load UInt32 trace_event_flags'16
-      let t291 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'16 (Ptr.to 1082 0) t287 t288 t289 t290
+      let t291 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'16 (Ptr.to 1386 0) t287 t288 t289 t290
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_17 outside through this t2 -- :136
   return ()
@@ -721,22 +721,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_16 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_15 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (15 : Int32) then
-    let t258 : Bool ← load Bool (Ptr.to 1274 0)
+    let t258 : Bool ← load Bool (Ptr.to 1578 0)
     if !t258 then
-      std.atomic_long.atomic_241 (Ptr.to 1273 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1274 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1577 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1578 0) true
     let mut trace_event_unique_category_group_enabled133'15 : Ptr := (default : Ptr)
     let t259 : UInt32 ← std.memory_order_seq_cst_5
-    let t260 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1273 0) t259
+    let t260 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1577 0) t259
     let t261 : Ptr := (pointerOf (cast UInt64 t260))
     trace_event_unique_category_group_enabled133'15 := t261
     if (!(trace_event_unique_category_group_enabled133'15 != Ptr.null)) then
-      let t262 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t262 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t263 : Ptr := t262
       trace_event_unique_category_group_enabled133'15 := t263
       let t264 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'15
       let t265 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1273 0) (cast Int64 t264) t265
+      std.atomic_base_long_0.store__57 (Ptr.to 1577 0) (cast Int64 t264) t265
     let t266 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'15
     if (isTrue ((cast Int32 t266) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'15 : Ptr ← alloc 4
@@ -750,7 +750,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_15 (outside : Outside) (through
       let t271 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'15
       let t272 : UInt64 ← node.tracing.kNoId_2
       let t273 : UInt32 ← load UInt32 trace_event_flags'15
-      let t274 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'15 (Ptr.to 1079 0) t270 t271 t272 t273
+      let t274 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'15 (Ptr.to 1383 0) t270 t271 t272 t273
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_16 outside through this t2 -- :136
   return ()
@@ -758,22 +758,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_15 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_14 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (14 : Int32) then
-    let t241 : Bool ← load Bool (Ptr.to 1272 0)
+    let t241 : Bool ← load Bool (Ptr.to 1576 0)
     if !t241 then
-      std.atomic_long.atomic_241 (Ptr.to 1271 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1272 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1575 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1576 0) true
     let mut trace_event_unique_category_group_enabled133'14 : Ptr := (default : Ptr)
     let t242 : UInt32 ← std.memory_order_seq_cst_5
-    let t243 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1271 0) t242
+    let t243 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1575 0) t242
     let t244 : Ptr := (pointerOf (cast UInt64 t243))
     trace_event_unique_category_group_enabled133'14 := t244
     if (!(trace_event_unique_category_group_enabled133'14 != Ptr.null)) then
-      let t245 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t245 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t246 : Ptr := t245
       trace_event_unique_category_group_enabled133'14 := t246
       let t247 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'14
       let t248 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1271 0) (cast Int64 t247) t248
+      std.atomic_base_long_0.store__57 (Ptr.to 1575 0) (cast Int64 t247) t248
     let t249 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'14
     if (isTrue ((cast Int32 t249) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'14 : Ptr ← alloc 4
@@ -787,7 +787,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_14 (outside : Outside) (through
       let t254 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'14
       let t255 : UInt64 ← node.tracing.kNoId_2
       let t256 : UInt32 ← load UInt32 trace_event_flags'14
-      let t257 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'14 (Ptr.to 1076 0) t253 t254 t255 t256
+      let t257 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'14 (Ptr.to 1380 0) t253 t254 t255 t256
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_15 outside through this t2 -- :136
   return ()
@@ -795,22 +795,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_14 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_13 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (13 : Int32) then
-    let t224 : Bool ← load Bool (Ptr.to 1270 0)
+    let t224 : Bool ← load Bool (Ptr.to 1574 0)
     if !t224 then
-      std.atomic_long.atomic_241 (Ptr.to 1269 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1270 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1573 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1574 0) true
     let mut trace_event_unique_category_group_enabled133'13 : Ptr := (default : Ptr)
     let t225 : UInt32 ← std.memory_order_seq_cst_5
-    let t226 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1269 0) t225
+    let t226 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1573 0) t225
     let t227 : Ptr := (pointerOf (cast UInt64 t226))
     trace_event_unique_category_group_enabled133'13 := t227
     if (!(trace_event_unique_category_group_enabled133'13 != Ptr.null)) then
-      let t228 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t228 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t229 : Ptr := t228
       trace_event_unique_category_group_enabled133'13 := t229
       let t230 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'13
       let t231 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1269 0) (cast Int64 t230) t231
+      std.atomic_base_long_0.store__57 (Ptr.to 1573 0) (cast Int64 t230) t231
     let t232 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'13
     if (isTrue ((cast Int32 t232) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'13 : Ptr ← alloc 4
@@ -824,7 +824,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_13 (outside : Outside) (through
       let t237 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'13
       let t238 : UInt64 ← node.tracing.kNoId_2
       let t239 : UInt32 ← load UInt32 trace_event_flags'13
-      let t240 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'13 (Ptr.to 1073 0) t236 t237 t238 t239
+      let t240 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'13 (Ptr.to 1377 0) t236 t237 t238 t239
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_14 outside through this t2 -- :136
   return ()
@@ -832,22 +832,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_13 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_12 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (12 : Int32) then
-    let t207 : Bool ← load Bool (Ptr.to 1268 0)
+    let t207 : Bool ← load Bool (Ptr.to 1572 0)
     if !t207 then
-      std.atomic_long.atomic_241 (Ptr.to 1267 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1268 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1571 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1572 0) true
     let mut trace_event_unique_category_group_enabled133'12 : Ptr := (default : Ptr)
     let t208 : UInt32 ← std.memory_order_seq_cst_5
-    let t209 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1267 0) t208
+    let t209 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1571 0) t208
     let t210 : Ptr := (pointerOf (cast UInt64 t209))
     trace_event_unique_category_group_enabled133'12 := t210
     if (!(trace_event_unique_category_group_enabled133'12 != Ptr.null)) then
-      let t211 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t211 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t212 : Ptr := t211
       trace_event_unique_category_group_enabled133'12 := t212
       let t213 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'12
       let t214 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1267 0) (cast Int64 t213) t214
+      std.atomic_base_long_0.store__57 (Ptr.to 1571 0) (cast Int64 t213) t214
     let t215 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'12
     if (isTrue ((cast Int32 t215) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'12 : Ptr ← alloc 4
@@ -861,7 +861,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_12 (outside : Outside) (through
       let t220 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'12
       let t221 : UInt64 ← node.tracing.kNoId_2
       let t222 : UInt32 ← load UInt32 trace_event_flags'12
-      let t223 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'12 (Ptr.to 1070 0) t219 t220 t221 t222
+      let t223 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'12 (Ptr.to 1374 0) t219 t220 t221 t222
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_13 outside through this t2 -- :136
   return ()
@@ -869,22 +869,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_12 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_11 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (11 : Int32) then
-    let t190 : Bool ← load Bool (Ptr.to 1266 0)
+    let t190 : Bool ← load Bool (Ptr.to 1570 0)
     if !t190 then
-      std.atomic_long.atomic_241 (Ptr.to 1265 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1266 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1569 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1570 0) true
     let mut trace_event_unique_category_group_enabled133'11 : Ptr := (default : Ptr)
     let t191 : UInt32 ← std.memory_order_seq_cst_5
-    let t192 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1265 0) t191
+    let t192 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1569 0) t191
     let t193 : Ptr := (pointerOf (cast UInt64 t192))
     trace_event_unique_category_group_enabled133'11 := t193
     if (!(trace_event_unique_category_group_enabled133'11 != Ptr.null)) then
-      let t194 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t194 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t195 : Ptr := t194
       trace_event_unique_category_group_enabled133'11 := t195
       let t196 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'11
       let t197 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1265 0) (cast Int64 t196) t197
+      std.atomic_base_long_0.store__57 (Ptr.to 1569 0) (cast Int64 t196) t197
     let t198 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'11
     if (isTrue ((cast Int32 t198) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'11 : Ptr ← alloc 4
@@ -898,7 +898,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_11 (outside : Outside) (through
       let t203 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'11
       let t204 : UInt64 ← node.tracing.kNoId_2
       let t205 : UInt32 ← load UInt32 trace_event_flags'11
-      let t206 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'11 (Ptr.to 1067 0) t202 t203 t204 t205
+      let t206 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'11 (Ptr.to 1371 0) t202 t203 t204 t205
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_12 outside through this t2 -- :136
   return ()
@@ -906,22 +906,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_11 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_10 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (10 : Int32) then
-    let t173 : Bool ← load Bool (Ptr.to 1264 0)
+    let t173 : Bool ← load Bool (Ptr.to 1568 0)
     if !t173 then
-      std.atomic_long.atomic_241 (Ptr.to 1263 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1264 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1567 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1568 0) true
     let mut trace_event_unique_category_group_enabled133'10 : Ptr := (default : Ptr)
     let t174 : UInt32 ← std.memory_order_seq_cst_5
-    let t175 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1263 0) t174
+    let t175 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1567 0) t174
     let t176 : Ptr := (pointerOf (cast UInt64 t175))
     trace_event_unique_category_group_enabled133'10 := t176
     if (!(trace_event_unique_category_group_enabled133'10 != Ptr.null)) then
-      let t177 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t177 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t178 : Ptr := t177
       trace_event_unique_category_group_enabled133'10 := t178
       let t179 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'10
       let t180 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1263 0) (cast Int64 t179) t180
+      std.atomic_base_long_0.store__57 (Ptr.to 1567 0) (cast Int64 t179) t180
     let t181 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'10
     if (isTrue ((cast Int32 t181) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'10 : Ptr ← alloc 4
@@ -935,7 +935,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_10 (outside : Outside) (through
       let t186 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'10
       let t187 : UInt64 ← node.tracing.kNoId_2
       let t188 : UInt32 ← load UInt32 trace_event_flags'10
-      let t189 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'10 (Ptr.to 1064 0) t185 t186 t187 t188
+      let t189 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'10 (Ptr.to 1368 0) t185 t186 t187 t188
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_11 outside through this t2 -- :136
   return ()
@@ -943,22 +943,22 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_10 (outside : Outside) (through
 /-- `node::AsyncWrap::EmitTraceEventBefore`, src/async_wrap.cc:125 :136 -/
 def node.AsyncWrap.EmitTraceEventBefore.part_136_9 (outside : Outside) (through : Through) (this : Ptr) (t2 : Int32) : M Unit := do
   if t2 == (9 : Int32) then
-    let t156 : Bool ← load Bool (Ptr.to 1262 0)
+    let t156 : Bool ← load Bool (Ptr.to 1566 0)
     if !t156 then
-      std.atomic_long.atomic_241 (Ptr.to 1261 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 1262 0) true
+      std.atomic_long.atomic_241 (Ptr.to 1565 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 1566 0) true
     let mut trace_event_unique_category_group_enabled133'9 : Ptr := (default : Ptr)
     let t157 : UInt32 ← std.memory_order_seq_cst_5
-    let t158 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1261 0) t157
+    let t158 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 1565 0) t157
     let t159 : Ptr := (pointerOf (cast UInt64 t158))
     trace_event_unique_category_group_enabled133'9 := t159
     if (!(trace_event_unique_category_group_enabled133'9 != Ptr.null)) then
-      let t160 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0)
+      let t160 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0)
       let t161 : Ptr := t160
       trace_event_unique_category_group_enabled133'9 := t161
       let t162 : UInt64 ← numberOf trace_event_unique_category_group_enabled133'9
       let t163 : UInt32 ← std.memory_order_seq_cst_5
-      std.atomic_base_long_0.store__57 (Ptr.to 1261 0) (cast Int64 t162) t163
+      std.atomic_base_long_0.store__57 (Ptr.to 1565 0) (cast Int64 t162) t163
     let t164 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled133'9
     if (isTrue ((cast Int32 t164) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
       let trace_event_flags'9 : Ptr ← alloc 4
@@ -972,7 +972,7 @@ def node.AsyncWrap.EmitTraceEventBefore.part_136_9 (outside : Outside) (through 
       let t169 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id'9
       let t170 : UInt64 ← node.tracing.kNoId_2
       let t171 : UInt32 ← load UInt32 trace_event_flags'9
-      let t172 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'9 (Ptr.to 1061 0) t168 t169 t170 t171
+      let t172 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled133'9 (Ptr.to 1365 0) t168 t169 t170 t171
   else
     node.AsyncWrap.EmitTraceEventBefore.part_136_10 outside through this t2 -- :136
   return ()

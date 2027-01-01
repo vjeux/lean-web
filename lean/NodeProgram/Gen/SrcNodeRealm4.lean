@@ -8,7 +8,7 @@ import NodeProgram.Gen.SrcNodeRealmInlHeader2
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader2
 import NodeProgram.Gen.SrcNodeRealm2
-import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcEnvInlHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -47,7 +47,7 @@ def node.Realm.DeserializeProperties.from_0_6 (outside : Outside) (through : Thr
       let t515 : Ptr ← outside.c.place_of_stderr
       let t516 : Ptr ← load Ptr t515
       let t517 : Ptr ← alloc 0
-      let t518 : Int32 ← outside.c.fprintf t516 (Ptr.to 17246 0) t517
+      let t518 : Int32 ← outside.c.fprintf t516 (Ptr.to 17477 0) t517
     let t519 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t519 field'28
     through.virtual_ZN4node5Realm41set_http2session_on_stream_close_functionEN2v85LocalINS1_8FunctionEEE this t519
@@ -78,7 +78,7 @@ def node.Realm.DeserializeProperties.from_0_6 (outside : Outside) (through : Thr
       let t533 : Ptr ← outside.c.place_of_stderr
       let t534 : Ptr ← load Ptr t533
       let t535 : Ptr ← alloc 0
-      let t536 : Int32 ← outside.c.fprintf t534 (Ptr.to 17247 0) t535
+      let t536 : Int32 ← outside.c.fprintf t534 (Ptr.to 17478 0) t535
     let t537 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t537 field'29
     through.virtual_ZN4node5Realm44set_http2session_on_stream_trailers_functionEN2v85LocalINS1_8FunctionEEE this t537
@@ -109,7 +109,7 @@ def node.Realm.DeserializeProperties.from_0_6 (outside : Outside) (through : Thr
       let t551 : Ptr ← outside.c.place_of_stderr
       let t552 : Ptr ← load Ptr t551
       let t553 : Ptr ← alloc 0
-      let t554 : Int32 ← outside.c.fprintf t552 (Ptr.to 17248 0) t553
+      let t554 : Int32 ← outside.c.fprintf t552 (Ptr.to 17479 0) t553
     let t555 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t555 field'30
     through.virtual_ZN4node5Realm27set_internal_binding_loaderEN2v85LocalINS1_8FunctionEEE this t555
@@ -140,7 +140,7 @@ def node.Realm.DeserializeProperties.from_0_6 (outside : Outside) (through : Thr
       let t569 : Ptr ← outside.c.place_of_stderr
       let t570 : Ptr ← load Ptr t569
       let t571 : Ptr ← alloc 0
-      let t572 : Int32 ← outside.c.fprintf t570 (Ptr.to 17249 0) t571
+      let t572 : Int32 ← outside.c.fprintf t570 (Ptr.to 17480 0) t571
     let t573 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t573 field'31
     through.virtual_ZN4node5Realm31set_immediate_callback_functionEN2v85LocalINS1_8FunctionEEE this t573
@@ -178,7 +178,7 @@ def node.Realm.DeserializeProperties.from_0_5 (outside : Outside) (through : Thr
       let t443 : Ptr ← outside.c.place_of_stderr
       let t444 : Ptr ← load Ptr t443
       let t445 : Ptr ← alloc 0
-      let t446 : Int32 ← outside.c.fprintf t444 (Ptr.to 17242 0) t445
+      let t446 : Int32 ← outside.c.fprintf t444 (Ptr.to 17473 0) t445
     let t447 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t447 field'24
     through.virtual_ZN4node5Realm35set_http2session_on_origin_functionEN2v85LocalINS1_8FunctionEEE this t447
@@ -209,7 +209,7 @@ def node.Realm.DeserializeProperties.from_0_5 (outside : Outside) (through : Thr
       let t461 : Ptr ← outside.c.place_of_stderr
       let t462 : Ptr ← load Ptr t461
       let t463 : Ptr ← alloc 0
-      let t464 : Int32 ← outside.c.fprintf t462 (Ptr.to 17243 0) t463
+      let t464 : Int32 ← outside.c.fprintf t462 (Ptr.to 17474 0) t463
     let t465 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t465 field'25
     through.virtual_ZN4node5Realm33set_http2session_on_ping_functionEN2v85LocalINS1_8FunctionEEE this t465
@@ -240,7 +240,7 @@ def node.Realm.DeserializeProperties.from_0_5 (outside : Outside) (through : Thr
       let t479 : Ptr ← outside.c.place_of_stderr
       let t480 : Ptr ← load Ptr t479
       let t481 : Ptr ← alloc 0
-      let t482 : Int32 ← outside.c.fprintf t480 (Ptr.to 17244 0) t481
+      let t482 : Int32 ← outside.c.fprintf t480 (Ptr.to 17475 0) t481
     let t483 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t483 field'26
     through.virtual_ZN4node5Realm37set_http2session_on_priority_functionEN2v85LocalINS1_8FunctionEEE this t483
@@ -271,7 +271,7 @@ def node.Realm.DeserializeProperties.from_0_5 (outside : Outside) (through : Thr
       let t497 : Ptr ← outside.c.place_of_stderr
       let t498 : Ptr ← load Ptr t497
       let t499 : Ptr ← alloc 0
-      let t500 : Int32 ← outside.c.fprintf t498 (Ptr.to 17245 0) t499
+      let t500 : Int32 ← outside.c.fprintf t498 (Ptr.to 17476 0) t499
     let t501 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t501 field'27
     through.virtual_ZN4node5Realm37set_http2session_on_settings_functionEN2v85LocalINS1_8FunctionEEE this t501
@@ -309,7 +309,7 @@ def node.Realm.DeserializeProperties.from_0_4 (outside : Outside) (through : Thr
       let t371 : Ptr ← outside.c.place_of_stderr
       let t372 : Ptr ← load Ptr t371
       let t373 : Ptr ← alloc 0
-      let t374 : Int32 ← outside.c.fprintf t372 (Ptr.to 17238 0) t373
+      let t374 : Int32 ← outside.c.fprintf t372 (Ptr.to 17469 0) t373
     let t375 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t375 field'20
     through.virtual_ZN4node5Realm34set_http2session_on_error_functionEN2v85LocalINS1_8FunctionEEE this t375
@@ -340,7 +340,7 @@ def node.Realm.DeserializeProperties.from_0_4 (outside : Outside) (through : Thr
       let t389 : Ptr ← outside.c.place_of_stderr
       let t390 : Ptr ← load Ptr t389
       let t391 : Ptr ← alloc 0
-      let t392 : Int32 ← outside.c.fprintf t390 (Ptr.to 17239 0) t391
+      let t392 : Int32 ← outside.c.fprintf t390 (Ptr.to 17470 0) t391
     let t393 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t393 field'21
     through.virtual_ZN4node5Realm40set_http2session_on_frame_error_functionEN2v85LocalINS1_8FunctionEEE this t393
@@ -371,7 +371,7 @@ def node.Realm.DeserializeProperties.from_0_4 (outside : Outside) (through : Thr
       let t407 : Ptr ← outside.c.place_of_stderr
       let t408 : Ptr ← load Ptr t407
       let t409 : Ptr ← alloc 0
-      let t410 : Int32 ← outside.c.fprintf t408 (Ptr.to 17240 0) t409
+      let t410 : Int32 ← outside.c.fprintf t408 (Ptr.to 17471 0) t409
     let t411 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t411 field'22
     through.virtual_ZN4node5Realm40set_http2session_on_goaway_data_functionEN2v85LocalINS1_8FunctionEEE this t411
@@ -402,7 +402,7 @@ def node.Realm.DeserializeProperties.from_0_4 (outside : Outside) (through : Thr
       let t425 : Ptr ← outside.c.place_of_stderr
       let t426 : Ptr ← load Ptr t425
       let t427 : Ptr ← alloc 0
-      let t428 : Int32 ← outside.c.fprintf t426 (Ptr.to 17241 0) t427
+      let t428 : Int32 ← outside.c.fprintf t426 (Ptr.to 17472 0) t427
     let t429 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t429 field'23
     through.virtual_ZN4node5Realm36set_http2session_on_headers_functionEN2v85LocalINS1_8FunctionEEE this t429
@@ -440,7 +440,7 @@ def node.Realm.DeserializeProperties.from_0_3 (outside : Outside) (through : Thr
       let t299 : Ptr ← outside.c.place_of_stderr
       let t300 : Ptr ← load Ptr t299
       let t301 : Ptr ← alloc 0
-      let t302 : Int32 ← outside.c.fprintf t300 (Ptr.to 17234 0) t301
+      let t302 : Int32 ← outside.c.fprintf t300 (Ptr.to 17465 0) t301
     let t303 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t303 field'16
     through.virtual_ZN4node5Realm43set_host_import_module_dynamically_callbackEN2v85LocalINS1_8FunctionEEE this t303
@@ -471,7 +471,7 @@ def node.Realm.DeserializeProperties.from_0_3 (outside : Outside) (through : Thr
       let t317 : Ptr ← outside.c.place_of_stderr
       let t318 : Ptr ← load Ptr t317
       let t319 : Ptr ← alloc 0
-      let t320 : Int32 ← outside.c.fprintf t318 (Ptr.to 17235 0) t319
+      let t320 : Int32 ← outside.c.fprintf t318 (Ptr.to 17466 0) t319
     let t321 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t321 field'17
     through.virtual_ZN4node5Realm40set_host_import_meta_resolve_initializerEN2v85LocalINS1_8FunctionEEE this t321
@@ -502,7 +502,7 @@ def node.Realm.DeserializeProperties.from_0_3 (outside : Outside) (through : Thr
       let t335 : Ptr ← outside.c.place_of_stderr
       let t336 : Ptr ← load Ptr t335
       let t337 : Ptr ← alloc 0
-      let t338 : Int32 ← outside.c.fprintf t336 (Ptr.to 17236 0) t337
+      let t338 : Int32 ← outside.c.fprintf t336 (Ptr.to 17467 0) t337
     let t339 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t339 field'18
     through.virtual_ZN4node5Realm47set_host_initialize_import_meta_object_callbackEN2v85LocalINS1_8FunctionEEE this t339
@@ -533,7 +533,7 @@ def node.Realm.DeserializeProperties.from_0_3 (outside : Outside) (through : Thr
       let t353 : Ptr ← outside.c.place_of_stderr
       let t354 : Ptr ← load Ptr t353
       let t355 : Ptr ← alloc 0
-      let t356 : Int32 ← outside.c.fprintf t354 (Ptr.to 17237 0) t355
+      let t356 : Int32 ← outside.c.fprintf t354 (Ptr.to 17468 0) t355
     let t357 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t357 field'19
     through.virtual_ZN4node5Realm35set_http2session_on_altsvc_functionEN2v85LocalINS1_8FunctionEEE this t357
@@ -571,7 +571,7 @@ def node.Realm.DeserializeProperties.from_0_2 (outside : Outside) (through : Thr
       let t227 : Ptr ← outside.c.place_of_stderr
       let t228 : Ptr ← load Ptr t227
       let t229 : Ptr ← alloc 0
-      let t230 : Int32 ← outside.c.fprintf t228 (Ptr.to 17230 0) t229
+      let t230 : Int32 ← outside.c.fprintf t228 (Ptr.to 17461 0) t229
     let t231 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t231 field'12
     through.virtual_ZN4node5Realm40set_crypto_key_object_secret_constructorEN2v85LocalINS1_8FunctionEEE this t231
@@ -602,7 +602,7 @@ def node.Realm.DeserializeProperties.from_0_2 (outside : Outside) (through : Thr
       let t245 : Ptr ← outside.c.place_of_stderr
       let t246 : Ptr ← load Ptr t245
       let t247 : Ptr ← alloc 0
-      let t248 : Int32 ← outside.c.fprintf t246 (Ptr.to 17231 0) t247
+      let t248 : Int32 ← outside.c.fprintf t246 (Ptr.to 17462 0) t247
     let t249 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t249 field'13
     through.virtual_ZN4node5Realm39set_enhance_fatal_stack_after_inspectorEN2v85LocalINS1_8FunctionEEE this t249
@@ -633,7 +633,7 @@ def node.Realm.DeserializeProperties.from_0_2 (outside : Outside) (through : Thr
       let t263 : Ptr ← outside.c.place_of_stderr
       let t264 : Ptr ← load Ptr t263
       let t265 : Ptr ← alloc 0
-      let t266 : Int32 ← outside.c.fprintf t264 (Ptr.to 17232 0) t265
+      let t266 : Int32 ← outside.c.fprintf t264 (Ptr.to 17463 0) t265
     let t267 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t267 field'14
     through.virtual_ZN4node5Realm40set_enhance_fatal_stack_before_inspectorEN2v85LocalINS1_8FunctionEEE this t267
@@ -664,7 +664,7 @@ def node.Realm.DeserializeProperties.from_0_2 (outside : Outside) (through : Thr
       let t281 : Ptr ← outside.c.place_of_stderr
       let t282 : Ptr ← load Ptr t281
       let t283 : Ptr ← alloc 0
-      let t284 : Int32 ← outside.c.fprintf t282 (Ptr.to 17233 0) t283
+      let t284 : Int32 ← outside.c.fprintf t282 (Ptr.to 17464 0) t283
     let t285 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t285 field'15
     through.virtual_ZN4node5Realm31set_get_source_map_error_sourceEN2v85LocalINS1_8FunctionEEE this t285
@@ -702,7 +702,7 @@ def node.Realm.DeserializeProperties.from_0 (outside : Outside) (through : Throu
       let t155 : Ptr ← outside.c.place_of_stderr
       let t156 : Ptr ← load Ptr t155
       let t157 : Ptr ← alloc 0
-      let t158 : Int32 ← outside.c.fprintf t156 (Ptr.to 17226 0) t157
+      let t158 : Int32 ← outside.c.fprintf t156 (Ptr.to 17457 0) t157
     let t159 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t159 field'8
     through.virtual_ZN4node5Realm41set_crypto_internal_cryptokey_constructorEN2v85LocalINS1_8FunctionEEE this t159
@@ -733,7 +733,7 @@ def node.Realm.DeserializeProperties.from_0 (outside : Outside) (through : Throu
       let t173 : Ptr ← outside.c.place_of_stderr
       let t174 : Ptr ← load Ptr t173
       let t175 : Ptr ← alloc 0
-      let t176 : Int32 ← outside.c.fprintf t174 (Ptr.to 17227 0) t175
+      let t176 : Int32 ← outside.c.fprintf t174 (Ptr.to 17458 0) t175
     let t177 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t177 field'9
     through.virtual_ZN4node5Realm48set_crypto_internal_x509_certificate_constructorEN2v85LocalINS1_8FunctionEEE this t177
@@ -764,7 +764,7 @@ def node.Realm.DeserializeProperties.from_0 (outside : Outside) (through : Throu
       let t191 : Ptr ← outside.c.place_of_stderr
       let t192 : Ptr ← load Ptr t191
       let t193 : Ptr ← alloc 0
-      let t194 : Int32 ← outside.c.fprintf t192 (Ptr.to 17228 0) t193
+      let t194 : Int32 ← outside.c.fprintf t192 (Ptr.to 17459 0) t193
     let t195 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t195 field'10
     through.virtual_ZN4node5Realm41set_crypto_key_object_private_constructorEN2v85LocalINS1_8FunctionEEE this t195
@@ -795,7 +795,7 @@ def node.Realm.DeserializeProperties.from_0 (outside : Outside) (through : Throu
       let t209 : Ptr ← outside.c.place_of_stderr
       let t210 : Ptr ← load Ptr t209
       let t211 : Ptr ← alloc 0
-      let t212 : Int32 ← outside.c.fprintf t210 (Ptr.to 17229 0) t211
+      let t212 : Int32 ← outside.c.fprintf t210 (Ptr.to 17460 0) t211
     let t213 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t213 field'11
     through.virtual_ZN4node5Realm40set_crypto_key_object_public_constructorEN2v85LocalINS1_8FunctionEEE this t213
@@ -833,7 +833,7 @@ def node.Realm.DeserializeProperties.from_156 (outside : Outside) (through : Thr
       let t83 : Ptr ← outside.c.place_of_stderr
       let t84 : Ptr ← load Ptr t83
       let t85 : Ptr ← alloc 0
-      let t86 : Int32 ← outside.c.fprintf t84 (Ptr.to 17222 0) t85
+      let t86 : Int32 ← outside.c.fprintf t84 (Ptr.to 17453 0) t85
     let t87 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t87 field'4
     through.virtual_ZN4node5Realm32set_async_hooks_destroy_functionEN2v85LocalINS1_8FunctionEEE this t87
@@ -864,7 +864,7 @@ def node.Realm.DeserializeProperties.from_156 (outside : Outside) (through : Thr
       let t101 : Ptr ← outside.c.place_of_stderr
       let t102 : Ptr ← load Ptr t101
       let t103 : Ptr ← alloc 0
-      let t104 : Int32 ← outside.c.fprintf t102 (Ptr.to 17223 0) t103
+      let t104 : Int32 ← outside.c.fprintf t102 (Ptr.to 17454 0) t103
     let t105 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t105 field'5
     through.virtual_ZN4node5Realm29set_async_hooks_init_functionEN2v85LocalINS1_8FunctionEEE this t105
@@ -895,7 +895,7 @@ def node.Realm.DeserializeProperties.from_156 (outside : Outside) (through : Thr
       let t119 : Ptr ← outside.c.place_of_stderr
       let t120 : Ptr ← load Ptr t119
       let t121 : Ptr ← alloc 0
-      let t122 : Int32 ← outside.c.fprintf t120 (Ptr.to 17224 0) t121
+      let t122 : Int32 ← outside.c.fprintf t120 (Ptr.to 17455 0) t121
     let t123 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t123 field'6
     through.virtual_ZN4node5Realm40set_async_hooks_promise_resolve_functionEN2v85LocalINS1_8FunctionEEE this t123
@@ -926,7 +926,7 @@ def node.Realm.DeserializeProperties.from_156 (outside : Outside) (through : Thr
       let t137 : Ptr ← outside.c.place_of_stderr
       let t138 : Ptr ← load Ptr t137
       let t139 : Ptr ← alloc 0
-      let t140 : Int32 ← outside.c.fprintf t138 (Ptr.to 17225 0) t139
+      let t140 : Int32 ← outside.c.fprintf t138 (Ptr.to 17456 0) t139
     let t141 : Ptr ← alloc size_of_v8_Local_Object
     v8.Local_Object.Local_360 t141 field'7
     through.virtual_ZN4node5Realm27set_buffer_prototype_objectEN2v85LocalINS1_6ObjectEEE this t141
@@ -966,7 +966,7 @@ def node.Realm.DeserializeProperties (outside : Outside) (through : Through) (th
       let t11 : Ptr ← outside.c.place_of_stderr
       let t12 : Ptr ← load Ptr t11
       let t13 : Ptr ← alloc 0
-      let t14 : Int32 ← outside.c.fprintf t12 (Ptr.to 17218 0) t13
+      let t14 : Int32 ← outside.c.fprintf t12 (Ptr.to 17449 0) t13
     let t15 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t15 field
     through.virtual_ZN4node5Realm30set_async_hooks_after_functionEN2v85LocalINS1_8FunctionEEE this t15
@@ -997,7 +997,7 @@ def node.Realm.DeserializeProperties (outside : Outside) (through : Through) (th
       let t29 : Ptr ← outside.c.place_of_stderr
       let t30 : Ptr ← load Ptr t29
       let t31 : Ptr ← alloc 0
-      let t32 : Int32 ← outside.c.fprintf t30 (Ptr.to 17219 0) t31
+      let t32 : Int32 ← outside.c.fprintf t30 (Ptr.to 17450 0) t31
     let t33 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t33 field'
     through.virtual_ZN4node5Realm31set_async_hooks_before_functionEN2v85LocalINS1_8FunctionEEE this t33
@@ -1028,7 +1028,7 @@ def node.Realm.DeserializeProperties (outside : Outside) (through : Through) (th
       let t47 : Ptr ← outside.c.place_of_stderr
       let t48 : Ptr ← load Ptr t47
       let t49 : Ptr ← alloc 0
-      let t50 : Int32 ← outside.c.fprintf t48 (Ptr.to 17220 0) t49
+      let t50 : Int32 ← outside.c.fprintf t48 (Ptr.to 17451 0) t49
     let t51 : Ptr ← alloc size_of_v8_Local_Function
     v8.Local_Function.Local_360 t51 field'2
     through.virtual_ZN4node5Realm35set_async_hooks_callback_trampolineEN2v85LocalINS1_8FunctionEEE this t51
@@ -1059,7 +1059,7 @@ def node.Realm.DeserializeProperties (outside : Outside) (through : Through) (th
       let t65 : Ptr ← outside.c.place_of_stderr
       let t66 : Ptr ← load Ptr t65
       let t67 : Ptr ← alloc 0
-      let t68 : Int32 ← outside.c.fprintf t66 (Ptr.to 17221 0) t67
+      let t68 : Int32 ← outside.c.fprintf t66 (Ptr.to 17452 0) t67
     let t69 : Ptr ← alloc size_of_v8_Local_Object
     v8.Local_Object.Local_360 t69 field'3
     through.virtual_ZN4node5Realm23set_async_hooks_bindingEN2v85LocalINS1_6ObjectEEE this t69
@@ -1075,7 +1075,7 @@ def node.PrincipalRealm.BootstrapRealm (outside : Outside) (through : Through) (
   let t1 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
   outside.v8.v8_HandleScope_HandleScope scope t1
   let t2 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :329
-  node.Realm.ExecuteBootstrapper outside through t2 this (Ptr.to 17184 0)
+  node.Realm.ExecuteBootstrapper outside through t2 this (Ptr.to 17415 0)
   let t3 : Bool ← v8.MaybeLocal_Value.IsEmpty t2
   if t3 then
     zero size_of_v8_MaybeLocal_Value result -- :330
@@ -1086,12 +1086,12 @@ def node.PrincipalRealm.BootstrapRealm (outside : Outside) (through : Through) (
   let t5 : Bool ← node.Environment.no_browser_globals t4
   if (!t5) then
     let t6 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :334
-    node.Realm.ExecuteBootstrapper outside through t6 this (Ptr.to 17185 0)
+    node.Realm.ExecuteBootstrapper outside through t6 this (Ptr.to 17416 0)
     let t7 : Bool ← v8.MaybeLocal_Value.IsEmpty t6
     let mut t10 : Bool := t7
     if !t10 then
       let t8 : Ptr ← alloc size_of_v8_MaybeLocal_Value
-      node.Realm.ExecuteBootstrapper outside through t8 this (Ptr.to 17186 0)
+      node.Realm.ExecuteBootstrapper outside through t8 this (Ptr.to 17417 0)
       let t9 : Bool ← v8.MaybeLocal_Value.IsEmpty t8
       t10 := t9
     let t11 : Bool := t10
@@ -1102,7 +1102,7 @@ def node.PrincipalRealm.BootstrapRealm (outside : Outside) (through : Through) (
       return ()
   let t12 : Ptr ← load Ptr (this +ₚ at_node_Realm_env) -- :343
   let t13 : Bool ← node.Environment.is_main_thread t12
-  let mut thread_switch_id : Ptr := (if t13 then (Ptr.to 17187 0) else (Ptr.to 576 0))
+  let mut thread_switch_id : Ptr := (if t13 then (Ptr.to 17418 0) else (Ptr.to 880 0))
   let t15 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :346
   node.Realm.ExecuteBootstrapper outside through t15 this thread_switch_id
   let t16 : Bool ← v8.MaybeLocal_Value.IsEmpty t15
@@ -1113,7 +1113,7 @@ def node.PrincipalRealm.BootstrapRealm (outside : Outside) (through : Through) (
     return ()
   let t17 : Ptr ← load Ptr (this +ₚ at_node_Realm_env) -- :350
   let t18 : Bool ← node.Environment.owns_process_state t17
-  let mut process_state_switch_id : Ptr := (if t18 then (Ptr.to 17188 0) else (Ptr.to 577 0))
+  let mut process_state_switch_id : Ptr := (if t18 then (Ptr.to 17419 0) else (Ptr.to 881 0))
   let t20 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :354
   node.Realm.ExecuteBootstrapper outside through t20 this process_state_switch_id
   let t21 : Bool ← v8.MaybeLocal_Value.IsEmpty t20
@@ -1124,7 +1124,7 @@ def node.PrincipalRealm.BootstrapRealm (outside : Outside) (through : Through) (
     return ()
   let env_string : Ptr ← alloc size_of_v8_Local_String -- :359
   let t22 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  node.FIXED_ONE_BYTE_STRING_34 outside through env_string t22 (Ptr.to 17189 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through env_string t22 (Ptr.to 17420 0)
   let env_proxy : Ptr ← alloc size_of_v8_Local_Object -- :360
   v8.Local_Object.Local_371 env_proxy
   let t23 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :361

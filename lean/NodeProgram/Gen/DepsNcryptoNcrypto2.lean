@@ -668,7 +668,7 @@ def ncrypto.unnamed.array_push_back_provider (outside : Outside) (through : Thro
     std.unique_ptr.end_unique_ptr_4 through fetched
     return ()
   let t5 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get fetched -- :7704
-  let t6 : Int32 ← outside.openssl.EVP_CIPHER_names_do_all t5 (Ptr.code 4) arg'
+  let t6 : Int32 ← outside.openssl.EVP_CIPHER_names_do_all t5 (Ptr.code 9) arg'
   std.unique_ptr.end_unique_ptr_4 through fetched
 
 /-- `ncrypto::(anonymous namespace)::CipherCallbackContext::operator()`, deps/ncrypto/ncrypto.cc:7636 -/
@@ -684,16 +684,16 @@ def ncrypto.unnamed.array_push_back (outside : Outside) (through : Through) (evp
   let mut arg' : Ptr := arg
   if (from_' == Ptr.null) then -- :7649
     return ()
-  let t1 : Ptr ← through.byPointer_Ptr_Ptr (Ptr.code 5) from_' -- :7651
+  let t1 : Ptr ← through.byPointer_Ptr_Ptr (Ptr.code 10) from_' -- :7651
   let mut real_instance : Ptr := t1
   if (!(real_instance != Ptr.null)) then -- :7652
     return ()
-  let t2 : Ptr ← through.byPointer_Ptr_Ptr (Ptr.code 6) real_instance -- :7654
+  let t2 : Ptr ← through.byPointer_Ptr_Ptr (Ptr.code 11) real_instance -- :7654
   let mut real_name : Ptr := t2
   if (!(real_name != Ptr.null)) then -- :7655
     return ()
   let fetched : Ptr ← alloc size_of_std_unique_ptr -- :7663
-  let t3 : Ptr ← through.byPointer_Ptr_Ptr_Ptr_Ptr (Ptr.code 7) Ptr.null real_name Ptr.null
+  let t3 : Ptr ← through.byPointer_Ptr_Ptr_Ptr_Ptr (Ptr.code 12) Ptr.null real_name Ptr.null
   std.unique_ptr.unique_ptr_202_4 through fetched t3
   let t4 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get fetched -- :7665
   let t5 : Bool ← ncrypto.unnamed.IsSupportedFetchedCipher outside t4

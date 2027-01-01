@@ -120,7 +120,7 @@ def crypto.HKDFTraits.AdditionalConfig.from_77 (outside : Outside) (through : Th
   let t48 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 salt -- :80
   if (!t48) then
     let t49 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :81
-    std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 4397 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 4695 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t49
     v8.Nothing_3 result -- :82
     node.Utf8Value.end_Utf8Value hash'
@@ -128,7 +128,7 @@ def crypto.HKDFTraits.AdditionalConfig.from_77 (outside : Outside) (through : Th
   let t50 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 info -- :84
   if (!t50) then
     let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :85
-    std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 4398 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 4696 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t51
     v8.Nothing_3 result -- :86
     node.Utf8Value.end_Utf8Value hash'
@@ -175,13 +175,13 @@ def crypto.HKDFTraits.AdditionalConfig.from_54 (outside : Outside) (through : Th
   let t20 : Ptr ← v8.Local_Value.operatorMinusMore t19
   let t21 : Bool ← outside.v8.v8_Value_IsUint32 t20
   if (!t21) then
-    let t22 : Bool ← load Bool (Ptr.to 4396 0)
+    let t22 : Bool ← load Bool (Ptr.to 4694 0)
     if !t22 then
-      store ((Ptr.to 4394 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4395 0)
-      store ((Ptr.to 4394 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2873 0)
-      store ((Ptr.to 4394 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4381 0)
-      store (Ptr.to 4396 0) true
-    node.Assert outside through (Ptr.to 4394 0)
+      store ((Ptr.to 4692 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4693 0)
+      store ((Ptr.to 4692 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3173 0)
+      store ((Ptr.to 4692 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4679 0)
+      store (Ptr.to 4694 0) true
+    node.Assert outside through (Ptr.to 4692 0)
     stop (.check "line 54")
   let hash' : Ptr ← alloc size_of_node_Utf8Value -- :56
   let t23 : Ptr ← node.Environment.isolate env
@@ -196,7 +196,7 @@ def crypto.HKDFTraits.AdditionalConfig.from_54 (outside : Outside) (through : Th
   let t28 : Bool ← ncrypto.Digest.operator_bool (params' +ₚ at_crypto_HKDFConfig_digest) -- :58
   if (!t28) then
     let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :59
-    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 4242 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 4540 0)
     node.THROW_ERR_CRYPTO_INVALID_DIGEST_2 outside through env t29 hash'
     v8.Nothing_3 result -- :60
     node.Utf8Value.end_Utf8Value hash'
@@ -230,7 +230,7 @@ def crypto.HKDFTraits.AdditionalConfig.from_54 (outside : Outside) (through : Th
     let t41 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 key_data -- :69
     if (!t41) then
       let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :70
-      std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 3171 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 3471 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t42
       v8.Nothing_3 result -- :71
       node.Utf8Value.end_Utf8Value hash'
@@ -258,13 +258,13 @@ def crypto.HKDFTraits.AdditionalConfig (outside : Outside) (through : Through) (
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsString t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4380 0)
+    let t5 : Bool ← load Bool (Ptr.to 4678 0)
     if !t5 then
-      store ((Ptr.to 4378 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4379 0)
-      store ((Ptr.to 4378 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4239 0)
-      store ((Ptr.to 4378 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4381 0)
-      store (Ptr.to 4380 0) true
-    node.Assert outside through (Ptr.to 4378 0)
+      store ((Ptr.to 4676 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4677 0)
+      store ((Ptr.to 4676 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4537 0)
+      store ((Ptr.to 4676 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4679 0)
+      store (Ptr.to 4678 0) true
+    node.Assert outside through (Ptr.to 4676 0)
     stop (.check "line 49")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :50
   outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (cast Int32 (offset' + (cast UInt32 (1 : Int32))))
@@ -277,37 +277,37 @@ def crypto.HKDFTraits.AdditionalConfig (outside : Outside) (through : Through) (
     t10 := t9
   let t11 : Bool := t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 4385 0)
+    let t12 : Bool ← load Bool (Ptr.to 4683 0)
     if !t12 then
-      store ((Ptr.to 4382 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4383 0)
-      store ((Ptr.to 4382 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4384 0)
-      store ((Ptr.to 4382 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4381 0)
-      store (Ptr.to 4385 0) true
-    node.Assert outside through (Ptr.to 4382 0)
+      store ((Ptr.to 4680 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4681 0)
+      store ((Ptr.to 4680 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4682 0)
+      store ((Ptr.to 4680 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4679 0)
+      store (Ptr.to 4683 0) true
+    node.Assert outside through (Ptr.to 4680 0)
     stop (.check "line 50")
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :52
   outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (cast Int32 (offset' + (cast UInt32 (2 : Int32))))
   let t14 : Bool ← node.crypto.IsAnyBufferSource outside t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 4389 0)
+    let t15 : Bool ← load Bool (Ptr.to 4687 0)
     if !t15 then
-      store ((Ptr.to 4386 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4387 0)
-      store ((Ptr.to 4386 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4388 0)
-      store ((Ptr.to 4386 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4381 0)
-      store (Ptr.to 4389 0) true
-    node.Assert outside through (Ptr.to 4386 0)
+      store ((Ptr.to 4684 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4685 0)
+      store ((Ptr.to 4684 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4686 0)
+      store ((Ptr.to 4684 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4679 0)
+      store (Ptr.to 4687 0) true
+    node.Assert outside through (Ptr.to 4684 0)
     stop (.check "line 52")
   let t16 : Ptr ← alloc size_of_v8_Local_Value -- :53
   outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (cast Int32 (offset' + (cast UInt32 (3 : Int32))))
   let t17 : Bool ← node.crypto.IsAnyBufferSource outside t16
   if (!t17) then
-    let t18 : Bool ← load Bool (Ptr.to 4393 0)
+    let t18 : Bool ← load Bool (Ptr.to 4691 0)
     if !t18 then
-      store ((Ptr.to 4390 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4391 0)
-      store ((Ptr.to 4390 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4392 0)
-      store ((Ptr.to 4390 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4381 0)
-      store (Ptr.to 4393 0) true
-    node.Assert outside through (Ptr.to 4390 0)
+      store ((Ptr.to 4688 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4689 0)
+      store ((Ptr.to 4688 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4690 0)
+      store ((Ptr.to 4688 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4679 0)
+      store (Ptr.to 4691 0) true
+    node.Assert outside through (Ptr.to 4688 0)
     stop (.check "line 53")
   let from_54 : Unit ← crypto.HKDFTraits.AdditionalConfig.from_54 outside through result args mode' offset' params' env -- :54
   return from_54
@@ -324,7 +324,7 @@ def crypto.HKDFTraits.EncodeOutput (outside : Outside) (through : Through) (resu
 /-- `node::crypto::HKDFConfig::HKDFConfig`, src/crypto/crypto_hkdf.cc:22 -/
 def crypto.HKDFConfig.HKDFConfig_22 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2537)
+  store this (Ptr.code 2575)
   let t1 : UInt64 ← load UInt64 (other +ₚ at_crypto_HKDFConfig_length)
   store (this +ₚ at_crypto_HKDFConfig_length) t1
   ncrypto.Digest.Digest_8935 outside through (this +ₚ at_crypto_HKDFConfig_digest) (other +ₚ at_crypto_HKDFConfig_digest)

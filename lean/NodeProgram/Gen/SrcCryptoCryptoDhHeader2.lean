@@ -17,13 +17,13 @@ open Node.Cpp
 /-- `node::crypto::DHBitsConfig::DHBitsConfig`, src/crypto/crypto_dh.h:63 -/
 def crypto.DHBitsConfig.DHBitsConfig_63 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2506)
+  store this (Ptr.code 2544)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_DHBitsConfig_private_key) Ptr.null
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_DHBitsConfig_public_key) Ptr.null
 
 /-- `node::crypto::DHBitsConfig::~DHBitsConfig`, src/crypto/crypto_dh.h:63 -/
 def crypto.DHBitsConfig.end_DHBitsConfig (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2506)
+  store this (Ptr.code 2544)
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_DHBitsConfig_public_key) -- :63
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_DHBitsConfig_private_key)
   node.MemoryRetainer.end_MemoryRetainer this
@@ -31,13 +31,13 @@ def crypto.DHBitsConfig.end_DHBitsConfig (through : Through) (this : Ptr) : M Un
 /-- `node::crypto::DHBitsConfig::DHBitsConfig`, src/crypto/crypto_dh.h:63 -/
 def crypto.DHBitsConfig.DHBitsConfig_63_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2506)
+  store this (Ptr.code 2544)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_DHBitsConfig_private_key) (unnamed' +ₚ at_crypto_DHBitsConfig_private_key)
   crypto.KeyObjectData.KeyObjectData_44 (this +ₚ at_crypto_DHBitsConfig_public_key) (unnamed' +ₚ at_crypto_DHBitsConfig_public_key)
 
 /-- `node::crypto::DiffieHellman::~DiffieHellman`, src/crypto/crypto_dh.h:17 -/
 def crypto.DiffieHellman.end_DiffieHellman (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2505)
+  store this (Ptr.code 2543)
   ncrypto.DHPointer.end_DHPointer through (this +ₚ at_crypto_DiffieHellman_dh) -- :17
   node.BaseObject.end_BaseObject outside through this
 

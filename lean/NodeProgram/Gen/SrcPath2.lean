@@ -26,7 +26,7 @@ def node.NormalizeFileURLOrPath (outside : Outside) (through : Through) (result 
   let normalized_string : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :358
   std.basic_string_char_char_traits_allocator.basic_string_1174 normalized_string path'
   let file_scheme : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :359
-  std.basic_string_view_char_char_traits.basic_string_view_351 file_scheme (Ptr.to 18482 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 file_scheme (Ptr.to 18711 0)
   let t1 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :360
   std.basic_string_view_char_char_traits.basic_string_view_312 t1 file_scheme
   let t2 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1841 normalized_string t1
@@ -53,7 +53,7 @@ def node.NormalizeFileURLOrPath (outside : Outside) (through : Through) (result 
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t9 normalized_string
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 3646 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t10 (Ptr.to 470 0)
   node.NormalizeString t8 t9 false t10
   let t11 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 normalized_string t8
   std.basic_string_char_char_traits_allocator.end_basic_string t8
@@ -80,17 +80,17 @@ def node.PathResolve (outside : Outside) (through : Through) (result : Ptr) (env
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t17 resolvedPath
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 3646 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 470 0)
   node.NormalizeString normalizedPath t17 (!resolvedAbsolute) t18
   if resolvedAbsolute then -- :270
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 result (Ptr.to 3646 0) normalizedPath -- :271
+    std.basic_string_char_char_traits_allocator.operatorPlus_2 result (Ptr.to 470 0) normalizedPath -- :271
     std.basic_string_char_char_traits_allocator.end_basic_string normalizedPath
     std.basic_string_char_char_traits_allocator.end_basic_string cwd
     std.basic_string_char_char_traits_allocator.end_basic_string resolvedPath
     return ()
   let t19 : Bool ← std.basic_string_char_char_traits_allocator.empty normalizedPath -- :274
   if t19 then
-    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 15808 0) -- :275
+    std.basic_string_char_char_traits_allocator.basic_string_1082 result (Ptr.to 390 0) -- :275
     std.basic_string_char_char_traits_allocator.end_basic_string normalizedPath
     std.basic_string_char_char_traits_allocator.end_basic_string cwd
     std.basic_string_char_char_traits_allocator.end_basic_string resolvedPath

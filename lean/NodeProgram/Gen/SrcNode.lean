@@ -18,7 +18,7 @@ def node.ResetStdio.loop_700 (outside : Outside) (fd : Int32) (flags' : Int32) (
   for _ in Rounds.mk do -- :700
     let t37 : Ptr ← alloc 8 -- :701
     store t37 flags'
-    let t38 : Int32 ← outside.c.fcntl fd (4 : Int32) t37
+    let t38 : Int32 ← outside.c.fcntl_2 fd (4 : Int32) t37
     let t39 : Int32 := t38
     err := t39
     let t40 : Int32 ← negate (1 : Int32)
@@ -55,7 +55,7 @@ def node.ResetStdio.loop_689 (outside : Outside) (fd : Int32) (flags'₀ : Int32
   let mut flags' : Int32 := flags'₀
   for _ in Rounds.mk do -- :689
     let t23 : Ptr ← alloc 0 -- :690
-    let t24 : Int32 ← outside.c.fcntl fd (3 : Int32) t23
+    let t24 : Int32 ← outside.c.fcntl_2 fd (3 : Int32) t23
     let t25 : Int32 := t24
     flags' := t25
     let t26 : Int32 ← negate (1 : Int32)
@@ -71,10 +71,10 @@ def node.ResetStdio.loop_689 (outside : Outside) (fd : Int32) (flags'₀ : Int32
 
 /-- `node::ProcessGlobalArgsInternal::::operator()`, src/node.cc:817 -/
 def node.ProcessGlobalArgsInternal.operatorCall (this : Ptr) (arg : Ptr) : M Bool := do
-  let t1 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10100 0) -- :818
+  let t1 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10393 0) -- :818
   let mut t3 : Bool := t1
   if !t3 then
-    let t2 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10101 0)
+    let t2 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10394 0)
     t3 := t2
   let t4 : Bool := t3
   return t4
@@ -88,10 +88,10 @@ def node.InitializeNodeWithArgsInternal.loop_1064 (seen₀ : UInt64) (begin3 : P
       break
     let t104 : Ptr ← std.wrap_iter.operatorStar begin3
     let arg : Ptr := t104
-    let t105 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 10095 0) -- :1065
+    let t105 : Bool ← std_char_char_traits_allocator.operatorIsIs arg (Ptr.to 10388 0) -- :1065
     let mut t107 : Bool := t105
     if !t107 then
-      let t106 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10096 0)
+      let t106 : Bool ← std.basic_string_char_char_traits_allocator.starts_with_1849 arg (Ptr.to 10389 0)
       t107 := t106
     let t108 : Bool := t107
     if t108 then
@@ -103,11 +103,11 @@ def node.InitializeNodeWithArgsInternal.loop_1064 (seen₀ : UInt64) (begin3 : P
 
 /-- `node::InitializeOncePerProcessInternal::::operator bool (*)(unsigned char *, unsigned long)`, src/node.cc:1327 -/
 def node.InitializeOncePerProcessInternal.operator_bool_CallStarCallunsigned_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 771) -- :1327
+  return (Ptr.code 810) -- :1327
 
 /-- `node::InitializeOncePerProcessInternal::::operator()::::operator int (*)(const char *, unsigned long, void *)`, src/node.cc:1243 -/
 def InitializeOncePerProcessInternal.operatorCall.operator_int_CallStarCallconst_char_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 772) -- :1243
+  return (Ptr.code 811) -- :1243
 
 /-- `node::InitializeOncePerProcessInternal::::operator()`, src/node.cc:1240 -/
 def node.InitializeOncePerProcessInternal.operatorCall_2 (outside : Outside) (result : Ptr) (this : Ptr) : M Unit := do
@@ -119,7 +119,7 @@ def node.InitializeOncePerProcessInternal.operatorCall_2 (outside : Outside) (re
 
 /-- `node::conf_section_name`, src/node.cc:184 -/
 def node.conf_section_name : M Ptr := do
-  return (Ptr.to 10051 0)
+  return (Ptr.to 10344 0)
 
 /-- `node::PlatformInit`, src/node.cc:536 :639 -/
 def node.PlatformInit.loop_639 (outside : Outside) (lim : Ptr) (min'₀ : UInt64) (max'₀ : UInt64) : M (UInt64 × UInt64) := do
@@ -165,7 +165,7 @@ def node.PlatformInit.part_632 (outside : Outside) (lim : Ptr) : M Unit := do
 /-- `node::PlatformInit`, src/node.cc:536 :629 -/
 def node.PlatformInit.part_629 (outside : Outside) : M Unit := do
   let lim : Ptr ← alloc size_of_rlimit -- :629
-  let t73 : Int32 ← outside.c.getrlimit (cast Int32 k.RLIMIT_NOFILE) lim -- :630
+  let t73 : Int32 ← outside.c.getrlimit_2 (cast Int32 k.RLIMIT_NOFILE) lim -- :630
   let mut t76 : Bool := (t73 == (0 : Int32))
   if t76 then
     let t74 : UInt64 ← load UInt64 (lim +ₚ at_rlimit_rlim_cur)
@@ -180,7 +180,7 @@ def node.PlatformInit.part_629 (outside : Outside) : M Unit := do
 def node.PlatformInit.loop_607 (outside : Outside) (s' : Ptr) (fd' : Int32) : M Unit := do
   for _ in Rounds.mk do -- :607
     let t45 : Ptr ← alloc 0 -- :608
-    let t46 : Int32 ← outside.c.fcntl fd' (3 : Int32) t45
+    let t46 : Int32 ← outside.c.fcntl_2 fd' (3 : Int32) t45
     let t47 : Int32 := t46
     store (s' +ₚ at_node_flags) t47
     let t48 : Int32 ← load Int32 (s' +ₚ at_node_flags)
@@ -218,7 +218,7 @@ def node.PlatformInit.loop_570 (outside : Outside) (null_fd₀ : Int32) : M Int3
   let mut null_fd : Int32 := null_fd₀
   for _ in Rounds.mk do -- :570
     let t20 : Ptr ← alloc 0 -- :571
-    let t21 : Int32 ← outside.c.open_ (Ptr.to 10142 0) (2 : Int32) t20
+    let t21 : Int32 ← outside.c.open__2 (Ptr.to 460 0) (2 : Int32) t20
     let t22 : Int32 := t21
     null_fd := t22
     let mut t25 : Bool := (decide (null_fd < (0 : Int32)))

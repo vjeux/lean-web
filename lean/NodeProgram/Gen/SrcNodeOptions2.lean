@@ -27,7 +27,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_58 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1353 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_29 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1355) -- :1353
+  return (Ptr.code 1394) -- :1353
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1353 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_58 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -42,7 +42,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_59 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1349 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_30 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1356) -- :1349
+  return (Ptr.code 1395) -- :1349
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1349 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_59 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -58,7 +58,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_60 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1349 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_30 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1357) -- :1349
+  return (Ptr.code 1396) -- :1349
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1349 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_60 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -73,7 +73,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_61 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1345 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_31 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1358) -- :1345
+  return (Ptr.code 1397) -- :1345
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1345 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_61 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -89,7 +89,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_62 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1345 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_31 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1359) -- :1345
+  return (Ptr.code 1398) -- :1345
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1345 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_62 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -104,7 +104,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_63 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1331 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_32 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1360) -- :1331
+  return (Ptr.code 1399) -- :1331
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1331 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_63 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -120,7 +120,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_64 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1331 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_32 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1361) -- :1331
+  return (Ptr.code 1400) -- :1331
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1331 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_64 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -135,7 +135,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_65 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1327 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_33 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1362) -- :1327
+  return (Ptr.code 1401) -- :1327
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1327 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_65 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -151,7 +151,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_66 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1327 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_33 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1363) -- :1327
+  return (Ptr.code 1402) -- :1327
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1327 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_66 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -166,7 +166,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_67 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1311 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_34 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1364) -- :1311
+  return (Ptr.code 1403) -- :1311
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1311 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_67 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -182,7 +182,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_68 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1311 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_34 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1365) -- :1311
+  return (Ptr.code 1404) -- :1311
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1311 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_68 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -197,7 +197,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_69 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1284 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_35 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1366) -- :1284
+  return (Ptr.code 1405) -- :1284
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1284 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_69 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -213,7 +213,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_70 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1284 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_35 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1367) -- :1284
+  return (Ptr.code 1406) -- :1284
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1284 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_70 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -228,7 +228,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_71 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1278 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_36 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1368) -- :1278
+  return (Ptr.code 1407) -- :1278
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1278 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_71 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -244,7 +244,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_72 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1278 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_36 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1369) -- :1278
+  return (Ptr.code 1408) -- :1278
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1278 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_72 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -259,7 +259,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_73 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1252 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_37 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1370) -- :1252
+  return (Ptr.code 1409) -- :1252
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1252 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_73 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -275,7 +275,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_74 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1252 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_37 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1371) -- :1252
+  return (Ptr.code 1410) -- :1252
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1252 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_74 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -290,7 +290,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_75 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1224 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_38 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1372) -- :1224
+  return (Ptr.code 1411) -- :1224
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1224 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_75 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -306,7 +306,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_76 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1224 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_38 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1373) -- :1224
+  return (Ptr.code 1412) -- :1224
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1224 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_76 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -321,7 +321,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_77 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1218 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_39 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1374) -- :1218
+  return (Ptr.code 1413) -- :1218
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1218 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_77 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -337,7 +337,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_78 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1218 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_39 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1375) -- :1218
+  return (Ptr.code 1414) -- :1218
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1218 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_78 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -352,7 +352,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_79 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1207 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_40 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1376) -- :1207
+  return (Ptr.code 1415) -- :1207
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1207 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_79 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -368,7 +368,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_80 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1207 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_40 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1377) -- :1207
+  return (Ptr.code 1416) -- :1207
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1207 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_80 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -383,7 +383,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_81 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1196 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_41 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1378) -- :1196
+  return (Ptr.code 1417) -- :1196
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1196 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_81 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -399,7 +399,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_82 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1196 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_41 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1379) -- :1196
+  return (Ptr.code 1418) -- :1196
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1196 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_82 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -414,7 +414,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_83 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1185 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_42 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1380) -- :1185
+  return (Ptr.code 1419) -- :1185
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1185 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_83 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -430,7 +430,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_84 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1185 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_42 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1381) -- :1185
+  return (Ptr.code 1420) -- :1185
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1185 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_84 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -445,7 +445,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_85 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1176 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_43 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1382) -- :1176
+  return (Ptr.code 1421) -- :1176
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1176 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_85 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -461,7 +461,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_86 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1176 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_43 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1383) -- :1176
+  return (Ptr.code 1422) -- :1176
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1176 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_86 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -476,7 +476,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_87 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1146 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_44 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1384) -- :1146
+  return (Ptr.code 1423) -- :1146
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1146 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_87 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -492,7 +492,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_88 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1146 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_44 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1385) -- :1146
+  return (Ptr.code 1424) -- :1146
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1146 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_88 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -507,7 +507,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_89 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1143 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_45 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1386) -- :1143
+  return (Ptr.code 1425) -- :1143
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1143 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_89 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -523,7 +523,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_90 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1143 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_45 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1387) -- :1143
+  return (Ptr.code 1426) -- :1143
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1143 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_90 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -538,7 +538,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_91 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1124 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_46 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1388) -- :1124
+  return (Ptr.code 1427) -- :1124
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1124 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_91 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -554,7 +554,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_92 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1124 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_46 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1389) -- :1124
+  return (Ptr.code 1428) -- :1124
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1124 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_92 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -569,7 +569,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_93 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1098 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_47 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1390) -- :1098
+  return (Ptr.code 1429) -- :1098
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1098 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_93 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -585,7 +585,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_94 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1098 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_47 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1391) -- :1098
+  return (Ptr.code 1430) -- :1098
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1098 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_94 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -600,7 +600,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_95 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1092 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_48 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1392) -- :1092
+  return (Ptr.code 1431) -- :1092
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1092 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_95 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -616,7 +616,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_96 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1092 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_48 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1393) -- :1092
+  return (Ptr.code 1432) -- :1092
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1092 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_96 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -631,7 +631,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_97 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1089 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_49 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1394) -- :1089
+  return (Ptr.code 1433) -- :1089
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1089 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_97 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -647,7 +647,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_98 (opts : Ptr) : M
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1089 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_49 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1395) -- :1089
+  return (Ptr.code 1434) -- :1089
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1089 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_98 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -662,7 +662,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_99 (opts : Ptr) (v 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1086 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_50 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1396) -- :1086
+  return (Ptr.code 1435) -- :1086
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1086 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_99 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -678,7 +678,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_100 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1086 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_50 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1397) -- :1086
+  return (Ptr.code 1436) -- :1086
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1086 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_100 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -693,7 +693,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_101 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1083 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_51 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1398) -- :1083
+  return (Ptr.code 1437) -- :1083
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1083 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_101 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -709,7 +709,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_102 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1083 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_51 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1399) -- :1083
+  return (Ptr.code 1438) -- :1083
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1083 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_102 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -724,7 +724,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_103 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1064 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_52 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1400) -- :1064
+  return (Ptr.code 1439) -- :1064
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1064 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_103 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -740,7 +740,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_104 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1064 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_52 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1401) -- :1064
+  return (Ptr.code 1440) -- :1064
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1064 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_104 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -755,7 +755,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_105 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1056 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_53 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1402) -- :1056
+  return (Ptr.code 1441) -- :1056
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1056 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_105 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -771,7 +771,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_106 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1056 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_53 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1403) -- :1056
+  return (Ptr.code 1442) -- :1056
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1056 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_106 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -786,7 +786,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_107 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1049 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_54 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1404) -- :1049
+  return (Ptr.code 1443) -- :1049
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1049 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_107 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -802,7 +802,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_108 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1049 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_54 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1405) -- :1049
+  return (Ptr.code 1444) -- :1049
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1049 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_108 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -817,7 +817,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_109 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1045 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_55 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1406) -- :1045
+  return (Ptr.code 1445) -- :1045
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1045 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_109 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -833,7 +833,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_110 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1045 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_55 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1407) -- :1045
+  return (Ptr.code 1446) -- :1045
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1045 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_110 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -848,7 +848,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_111 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1041 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_56 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1408) -- :1041
+  return (Ptr.code 1447) -- :1041
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1041 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_111 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -864,7 +864,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_112 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1041 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_56 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1409) -- :1041
+  return (Ptr.code 1448) -- :1041
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1041 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_112 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -879,7 +879,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_113 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1035 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_57 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1410) -- :1035
+  return (Ptr.code 1449) -- :1035
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1035 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_113 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -895,7 +895,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_114 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1035 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_57 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1411) -- :1035
+  return (Ptr.code 1450) -- :1035
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1035 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_114 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -910,7 +910,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_115 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1031 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_58 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1412) -- :1031
+  return (Ptr.code 1451) -- :1031
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1031 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_115 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -926,7 +926,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_116 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1031 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_58 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1413) -- :1031
+  return (Ptr.code 1452) -- :1031
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1031 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_116 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -941,7 +941,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_117 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1022 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_59 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1414) -- :1022
+  return (Ptr.code 1453) -- :1022
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1022 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_117 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -957,7 +957,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_118 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1022 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_59 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1415) -- :1022
+  return (Ptr.code 1454) -- :1022
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1022 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_118 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -972,7 +972,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_119 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1017 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_60 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1416) -- :1017
+  return (Ptr.code 1455) -- :1017
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1017 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_119 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -988,7 +988,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_120 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1017 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_60 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1417) -- :1017
+  return (Ptr.code 1456) -- :1017
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1017 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_120 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1003,7 +1003,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_121 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1012 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_61 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1418) -- :1012
+  return (Ptr.code 1457) -- :1012
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1012 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_121 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1019,7 +1019,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_122 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1012 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_61 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1419) -- :1012
+  return (Ptr.code 1458) -- :1012
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1012 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_122 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1034,7 +1034,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_123 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1007 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_62 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1420) -- :1007
+  return (Ptr.code 1459) -- :1007
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1007 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_123 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1050,7 +1050,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_124 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1007 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_62 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1421) -- :1007
+  return (Ptr.code 1460) -- :1007
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1007 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_124 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1065,7 +1065,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_125 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:1001 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_63 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1422) -- :1001
+  return (Ptr.code 1461) -- :1001
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1001 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_125 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1081,7 +1081,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_126 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:1001 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_63 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1423) -- :1001
+  return (Ptr.code 1462) -- :1001
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:1001 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_126 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1096,7 +1096,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_127 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:996 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_64 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1424) -- :996
+  return (Ptr.code 1463) -- :996
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:996 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_127 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1112,7 +1112,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_128 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:996 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_64 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1425) -- :996
+  return (Ptr.code 1464) -- :996
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:996 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_128 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1127,7 +1127,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_129 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:984 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_65 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1426) -- :984
+  return (Ptr.code 1465) -- :984
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:984 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_129 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1143,7 +1143,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_130 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:984 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_65 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1427) -- :984
+  return (Ptr.code 1466) -- :984
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:984 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_130 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1158,7 +1158,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_131 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:969 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_66 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1428) -- :969
+  return (Ptr.code 1467) -- :969
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:969 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_131 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1174,7 +1174,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_132 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:969 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_66 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1429) -- :969
+  return (Ptr.code 1468) -- :969
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:969 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_132 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1189,7 +1189,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_133 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:966 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_67 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1430) -- :966
+  return (Ptr.code 1469) -- :966
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:966 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_133 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1205,7 +1205,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_134 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:966 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_67 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1431) -- :966
+  return (Ptr.code 1470) -- :966
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:966 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_134 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1220,7 +1220,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_135 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:963 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_68 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1432) -- :963
+  return (Ptr.code 1471) -- :963
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:963 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_135 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1236,7 +1236,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_136 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:963 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_68 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1433) -- :963
+  return (Ptr.code 1472) -- :963
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:963 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_136 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1251,7 +1251,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_137 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:954 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_69 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1434) -- :954
+  return (Ptr.code 1473) -- :954
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:954 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_137 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1267,7 +1267,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_138 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:954 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_69 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1435) -- :954
+  return (Ptr.code 1474) -- :954
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:954 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_138 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1282,7 +1282,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_139 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:948 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_70 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1436) -- :948
+  return (Ptr.code 1475) -- :948
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:948 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_139 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1298,7 +1298,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_140 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:948 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_70 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1437) -- :948
+  return (Ptr.code 1476) -- :948
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:948 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_140 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1313,7 +1313,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_141 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:943 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_71 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1438) -- :943
+  return (Ptr.code 1477) -- :943
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:943 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_141 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1329,7 +1329,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_142 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:943 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_71 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1439) -- :943
+  return (Ptr.code 1478) -- :943
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:943 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_142 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1344,7 +1344,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_143 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:937 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_72 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1440) -- :937
+  return (Ptr.code 1479) -- :937
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:937 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_143 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1360,7 +1360,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_144 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:937 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_72 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1441) -- :937
+  return (Ptr.code 1480) -- :937
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:937 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_144 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1375,7 +1375,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_145 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:931 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_73 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1442) -- :931
+  return (Ptr.code 1481) -- :931
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:931 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_145 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1391,7 +1391,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_146 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:931 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_73 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1443) -- :931
+  return (Ptr.code 1482) -- :931
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:931 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_146 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1406,7 +1406,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_147 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:925 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_74 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1444) -- :925
+  return (Ptr.code 1483) -- :925
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:925 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_147 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1422,7 +1422,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_148 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:925 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_74 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1445) -- :925
+  return (Ptr.code 1484) -- :925
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:925 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_148 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1437,7 +1437,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_149 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:919 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_75 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1446) -- :919
+  return (Ptr.code 1485) -- :919
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:919 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_149 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1453,7 +1453,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_150 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:919 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_75 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1447) -- :919
+  return (Ptr.code 1486) -- :919
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:919 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_150 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1468,7 +1468,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_151 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:912 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_76 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1448) -- :912
+  return (Ptr.code 1487) -- :912
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:912 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_151 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1484,7 +1484,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_152 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:912 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_76 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1449) -- :912
+  return (Ptr.code 1488) -- :912
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:912 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_152 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1499,7 +1499,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_153 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:905 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_77 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1450) -- :905
+  return (Ptr.code 1489) -- :905
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:905 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_153 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1515,7 +1515,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_154 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:905 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_77 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1451) -- :905
+  return (Ptr.code 1490) -- :905
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:905 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_154 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1530,7 +1530,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_155 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:899 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_78 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1452) -- :899
+  return (Ptr.code 1491) -- :899
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:899 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_155 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1546,7 +1546,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_156 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:899 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_78 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1453) -- :899
+  return (Ptr.code 1492) -- :899
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:899 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_156 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1561,7 +1561,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_157 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:893 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_79 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1454) -- :893
+  return (Ptr.code 1493) -- :893
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:893 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_157 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1577,7 +1577,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_158 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:893 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_79 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1455) -- :893
+  return (Ptr.code 1494) -- :893
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:893 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_158 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1592,7 +1592,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_159 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:878 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_80 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1456) -- :878
+  return (Ptr.code 1495) -- :878
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:878 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_159 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1608,7 +1608,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_160 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:878 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_80 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1457) -- :878
+  return (Ptr.code 1496) -- :878
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:878 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_160 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1623,7 +1623,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_161 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:872 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_81 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1458) -- :872
+  return (Ptr.code 1497) -- :872
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:872 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_161 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1639,7 +1639,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_162 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:872 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_81 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1459) -- :872
+  return (Ptr.code 1498) -- :872
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:872 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_162 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1654,7 +1654,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_163 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:868 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_82 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1460) -- :868
+  return (Ptr.code 1499) -- :868
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:868 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_163 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1670,7 +1670,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_164 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:868 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_82 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1461) -- :868
+  return (Ptr.code 1500) -- :868
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:868 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_164 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1685,7 +1685,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_165 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:864 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_83 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1462) -- :864
+  return (Ptr.code 1501) -- :864
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:864 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_165 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1701,7 +1701,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_166 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:864 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_83 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1463) -- :864
+  return (Ptr.code 1502) -- :864
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:864 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_166 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1716,7 +1716,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_167 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:849 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_84 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1464) -- :849
+  return (Ptr.code 1503) -- :849
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:849 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_167 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1732,7 +1732,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_168 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:849 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_84 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1465) -- :849
+  return (Ptr.code 1504) -- :849
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:849 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_168 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1747,7 +1747,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_169 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:839 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_85 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1466) -- :839
+  return (Ptr.code 1505) -- :839
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:839 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_169 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1763,7 +1763,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_170 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:839 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_85 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1467) -- :839
+  return (Ptr.code 1506) -- :839
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:839 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_170 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1778,7 +1778,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_171 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:827 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_86 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1468) -- :827
+  return (Ptr.code 1507) -- :827
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:827 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_171 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1794,7 +1794,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_172 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:827 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_86 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1469) -- :827
+  return (Ptr.code 1508) -- :827
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:827 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_172 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1809,7 +1809,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_173 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:825 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_87 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1470) -- :825
+  return (Ptr.code 1509) -- :825
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:825 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_173 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1825,7 +1825,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_174 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:825 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_87 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1471) -- :825
+  return (Ptr.code 1510) -- :825
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:825 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_174 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1840,7 +1840,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_175 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:812 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_88 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1472) -- :812
+  return (Ptr.code 1511) -- :812
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:812 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_175 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1856,7 +1856,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_176 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:812 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_88 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1473) -- :812
+  return (Ptr.code 1512) -- :812
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:812 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_176 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1871,7 +1871,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_177 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:799 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_89 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1474) -- :799
+  return (Ptr.code 1513) -- :799
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:799 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_177 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1887,7 +1887,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_178 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:799 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_89 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1475) -- :799
+  return (Ptr.code 1514) -- :799
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:799 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_178 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1902,7 +1902,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_179 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:794 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_90 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1476) -- :794
+  return (Ptr.code 1515) -- :794
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:794 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_179 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1918,7 +1918,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_180 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:794 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_90 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1477) -- :794
+  return (Ptr.code 1516) -- :794
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:794 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_180 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1933,7 +1933,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_181 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:788 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_91 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1478) -- :788
+  return (Ptr.code 1517) -- :788
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:788 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_181 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1949,7 +1949,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_182 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:788 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_91 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1479) -- :788
+  return (Ptr.code 1518) -- :788
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:788 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_182 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1964,7 +1964,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_183 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:783 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_92 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1480) -- :783
+  return (Ptr.code 1519) -- :783
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:783 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_183 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -1980,7 +1980,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_184 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:783 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_92 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1481) -- :783
+  return (Ptr.code 1520) -- :783
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:783 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_184 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -1995,7 +1995,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_185 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:777 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_93 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1482) -- :777
+  return (Ptr.code 1521) -- :777
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:777 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_185 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2011,7 +2011,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_186 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:777 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_93 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1483) -- :777
+  return (Ptr.code 1522) -- :777
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:777 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_186 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2026,7 +2026,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_187 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:770 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_94 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1484) -- :770
+  return (Ptr.code 1523) -- :770
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:770 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_187 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2042,7 +2042,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_188 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:770 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_94 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1485) -- :770
+  return (Ptr.code 1524) -- :770
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:770 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_188 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2057,7 +2057,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_189 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:765 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_95 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1486) -- :765
+  return (Ptr.code 1525) -- :765
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:765 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_189 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2073,7 +2073,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_190 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:765 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_95 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1487) -- :765
+  return (Ptr.code 1526) -- :765
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:765 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_190 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2088,7 +2088,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_191 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:761 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_96 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1488) -- :761
+  return (Ptr.code 1527) -- :761
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:761 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_191 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2104,7 +2104,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_192 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:761 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_96 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1489) -- :761
+  return (Ptr.code 1528) -- :761
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:761 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_192 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2119,7 +2119,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_193 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:757 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_97 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1490) -- :757
+  return (Ptr.code 1529) -- :757
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:757 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_193 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2135,7 +2135,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_194 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:757 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_97 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1491) -- :757
+  return (Ptr.code 1530) -- :757
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:757 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_194 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2150,7 +2150,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_195 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:753 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_98 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1492) -- :753
+  return (Ptr.code 1531) -- :753
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:753 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_195 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2166,7 +2166,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_196 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:753 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_98 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1493) -- :753
+  return (Ptr.code 1532) -- :753
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:753 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_196 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2181,7 +2181,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_197 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:741 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_99 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1494) -- :741
+  return (Ptr.code 1533) -- :741
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:741 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_197 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2197,7 +2197,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_198 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:741 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_99 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1495) -- :741
+  return (Ptr.code 1534) -- :741
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:741 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_198 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2212,7 +2212,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_199 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:728 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_100 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1496) -- :728
+  return (Ptr.code 1535) -- :728
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:728 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_199 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2228,7 +2228,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_200 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:728 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_100 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1497) -- :728
+  return (Ptr.code 1536) -- :728
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:728 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_200 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2243,7 +2243,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_201 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:717 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_101 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1498) -- :717
+  return (Ptr.code 1537) -- :717
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:717 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_201 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2259,7 +2259,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_202 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:717 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_101 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1499) -- :717
+  return (Ptr.code 1538) -- :717
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:717 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_202 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2274,7 +2274,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_203 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:712 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_102 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1500) -- :712
+  return (Ptr.code 1539) -- :712
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:712 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_203 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2290,7 +2290,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_204 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:712 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_102 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1501) -- :712
+  return (Ptr.code 1540) -- :712
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:712 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_204 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2305,7 +2305,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_205 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:708 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_103 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1502) -- :708
+  return (Ptr.code 1541) -- :708
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:708 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_205 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2321,7 +2321,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_206 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:708 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_103 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1503) -- :708
+  return (Ptr.code 1542) -- :708
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:708 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_206 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2336,7 +2336,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_207 (opts : Ptr) (v
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator void (*)(node::EnvironmentOptions *, bool)`, src/node_options.cc:700 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_void_CallStarCallnode__EnvironmentOptions_Star__bool_104 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1504) -- :700
+  return (Ptr.code 1543) -- :700
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:700 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_207 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2352,7 +2352,7 @@ def EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_208 (opts : Ptr) : 
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator bool (*)(node::EnvironmentOptions *)`, src/node_options.cc:700 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operator_bool_CallStarCallnode__EnvironmentOptions_Star_104 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1505) -- :700
+  return (Ptr.code 1544) -- :700
 
 /-- `node::options_parser::EnvironmentOptionsParser::EnvironmentOptionsParser::::operator()`, src/node_options.cc:700 -/
 def EnvironmentOptionsParser.EnvironmentOptionsParser.operatorCall_208 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2371,7 +2371,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke (opts : Ptr) (v : Bool) : M Uni
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator void (*)(node::DebugOptions *, bool)`, src/node_options.cc:679 -/
 def DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool (this : Ptr) : M Ptr := do
-  return (Ptr.code 1506) -- :679
+  return (Ptr.code 1545) -- :679
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:679 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2387,7 +2387,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_2 (opts : Ptr) : M Bool := do
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator bool (*)(node::DebugOptions *)`, src/node_options.cc:679 -/
 def DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1507) -- :679
+  return (Ptr.code 1546) -- :679
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:679 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_2 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2402,7 +2402,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_3 (opts : Ptr) (v : Bool) : M U
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator void (*)(node::DebugOptions *, bool)`, src/node_options.cc:672 -/
 def DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_2 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1508) -- :672
+  return (Ptr.code 1547) -- :672
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:672 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_3 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2418,7 +2418,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_4 (opts : Ptr) : M Bool := do
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator bool (*)(node::DebugOptions *)`, src/node_options.cc:672 -/
 def DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_2 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1509) -- :672
+  return (Ptr.code 1548) -- :672
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:672 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_4 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2433,7 +2433,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_5 (opts : Ptr) (v : Bool) : M U
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator void (*)(node::DebugOptions *, bool)`, src/node_options.cc:667 -/
 def DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_3 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1510) -- :667
+  return (Ptr.code 1549) -- :667
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:667 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_5 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2449,7 +2449,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_6 (opts : Ptr) : M Bool := do
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator bool (*)(node::DebugOptions *)`, src/node_options.cc:667 -/
 def DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_3 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1511) -- :667
+  return (Ptr.code 1550) -- :667
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:667 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_6 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2464,7 +2464,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_7 (opts : Ptr) (v : Bool) : M U
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator void (*)(node::DebugOptions *, bool)`, src/node_options.cc:662 -/
 def DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_4 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1512) -- :662
+  return (Ptr.code 1551) -- :662
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:662 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_7 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2480,7 +2480,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_8 (opts : Ptr) : M Bool := do
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator bool (*)(node::DebugOptions *)`, src/node_options.cc:662 -/
 def DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_4 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1513) -- :662
+  return (Ptr.code 1552) -- :662
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:662 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_8 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2495,7 +2495,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_9 (opts : Ptr) (v : Bool) : M U
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator void (*)(node::DebugOptions *, bool)`, src/node_options.cc:660 -/
 def DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_5 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1514) -- :660
+  return (Ptr.code 1553) -- :660
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:660 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_9 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2511,7 +2511,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_10 (opts : Ptr) : M Bool := do
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator bool (*)(node::DebugOptions *)`, src/node_options.cc:660 -/
 def DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_5 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1515) -- :660
+  return (Ptr.code 1554) -- :660
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:660 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_10 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2526,7 +2526,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_11 (opts : Ptr) (v : Bool) : M 
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator void (*)(node::DebugOptions *, bool)`, src/node_options.cc:656 -/
 def DebugOptionsParser.DebugOptionsParser.operator_void_CallStarCallnode__DebugOptions_Star__bool_6 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1516) -- :656
+  return (Ptr.code 1555) -- :656
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:656 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_11 (this : Ptr) (opts : Ptr) (v : Bool) : M Unit := do
@@ -2542,7 +2542,7 @@ def DebugOptionsParser.DebugOptionsParser.invoke_12 (opts : Ptr) : M Bool := do
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator bool (*)(node::DebugOptions *)`, src/node_options.cc:656 -/
 def DebugOptionsParser.DebugOptionsParser.operator_bool_CallStarCallnode__DebugOptions_Star_6 (this : Ptr) : M Ptr := do
-  return (Ptr.code 1517) -- :656
+  return (Ptr.code 1556) -- :656
 
 /-- `node::options_parser::DebugOptionsParser::DebugOptionsParser::::operator()`, src/node_options.cc:656 -/
 def DebugOptionsParser.DebugOptionsParser.operatorCall_12 (this : Ptr) (opts : Ptr) : M Bool := do
@@ -2552,40 +2552,40 @@ def DebugOptionsParser.DebugOptionsParser.operatorCall_12 (this : Ptr) (opts : P
 
 /-- `node::EnvironmentOptions::CheckOptions`, src/node_options.cc:305 :308 -/
 def node.EnvironmentOptions.CheckOptions.part_308 (this : Ptr) (errors'2 : Ptr) : M Unit := do
-  let t2 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_input_type) (Ptr.to 15943 0) -- :308
+  let t2 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_input_type) (Ptr.to 16174 0) -- :308
   let mut t4 : Bool := (!t2)
   if t4 then
-    let t3 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_input_type) (Ptr.to 374 0)
+    let t3 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_input_type) (Ptr.to 678 0)
     t4 := (!t3)
   let t5 : Bool := t4
   let mut t7 : Bool := t5
   if t7 then
-    let t6 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_input_type) (Ptr.to 16526 0)
+    let t6 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_input_type) (Ptr.to 16757 0)
     t7 := (!t6)
   let t8 : Bool := t7
   let mut t10 : Bool := t8
   if t10 then
-    let t9 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_input_type) (Ptr.to 16527 0)
+    let t9 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_input_type) (Ptr.to 16758 0)
     t10 := (!t9)
   let t11 : Bool := t10
   if t11 then
     let t12 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :311
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t12 (Ptr.to 16528 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t12 (Ptr.to 16759 0)
     std.vector_string_allocator.push_back_454 errors'2 t12
     std.basic_string_char_char_traits_allocator.end_basic_string t12
   return ()
 
 /-- `node::EnvironmentOptions::CheckOptions`, src/node_options.cc:305 :371 -/
 def node.EnvironmentOptions.CheckOptions.part_371 (this : Ptr) (errors'2 : Ptr) : M Unit := do
-  let t73 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_bench_isolation) (Ptr.to 9537 0) -- :371
+  let t73 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_bench_isolation) (Ptr.to 9830 0) -- :371
   if t73 then
     let t74 : Bool := (inBits 1 true) -- :372
     storeBits 0 1 ((this +ₚ at_node_EnvironmentOptions_debug_options) +ₚ at_node_DebugOptions_allow_attaching_debugger) t74
   else
-    let t75 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_bench_isolation) (Ptr.to 365 0) -- :374
+    let t75 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_bench_isolation) (Ptr.to 661 0) -- :374
     if (!t75) then
       let t76 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :375
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t76 (Ptr.to 16540 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t76 (Ptr.to 16771 0)
       std.vector_string_allocator.push_back_454 errors'2 t76
       std.basic_string_char_char_traits_allocator.end_basic_string t76
     let t77 : Bool := (inBits 1 false) -- :378
@@ -2598,25 +2598,25 @@ def node.EnvironmentOptions.CheckOptions.part_371 (this : Ptr) (errors'2 : Ptr) 
   let t81 : Bool := t80
   if t81 then
     let t82 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :381
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t82 (Ptr.to 16541 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t82 (Ptr.to 16772 0)
     std.vector_string_allocator.push_back_454 errors'2 t82
     std.basic_string_char_char_traits_allocator.end_basic_string t82
   let t83 : Bool ← loadBits Bool 6 1 (this +ₚ at_node_EnvironmentOptions_syntax_check_only) -- :383
   if t83 then
     let t84 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :384
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t84 (Ptr.to 16542 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t84 (Ptr.to 16773 0)
     std.vector_string_allocator.push_back_454 errors'2 t84
     std.basic_string_char_char_traits_allocator.end_basic_string t84
   let t85 : Bool ← loadBits Bool 7 1 (this +ₚ at_node_EnvironmentOptions_has_eval_string) -- :386
   if t85 then
     let t86 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :387
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t86 (Ptr.to 16543 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t86 (Ptr.to 16774 0)
     std.vector_string_allocator.push_back_454 errors'2 t86
     std.basic_string_char_char_traits_allocator.end_basic_string t86
   let t87 : Bool ← loadBits Bool 1 1 (this +ₚ at_node_EnvironmentOptions_force_repl) -- :389
   if t87 then
     let t88 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :390
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t88 (Ptr.to 16544 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t88 (Ptr.to 16775 0)
     std.vector_string_allocator.push_back_454 errors'2 t88
     std.basic_string_char_char_traits_allocator.end_basic_string t88
   let t89 : Bool ← loadBits Bool 3 1 (this +ₚ at_node_EnvironmentOptions_watch_mode) -- :393
@@ -2627,22 +2627,22 @@ def node.EnvironmentOptions.CheckOptions.part_371 (this : Ptr) (errors'2 : Ptr) 
   let t92 : Bool := t91
   if t92 then
     let t93 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :394
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t93 (Ptr.to 16545 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t93 (Ptr.to 16776 0)
     std.vector_string_allocator.push_back_454 errors'2 t93
     std.basic_string_char_char_traits_allocator.end_basic_string t93
   return ()
 
 /-- `node::EnvironmentOptions::CheckOptions`, src/node_options.cc:305 :399 -/
 def node.EnvironmentOptions.CheckOptions.part_399 (this : Ptr) (errors'2 : Ptr) : M Unit := do
-  let t95 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_test_isolation) (Ptr.to 9537 0) -- :399
+  let t95 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_test_isolation) (Ptr.to 9830 0) -- :399
   if t95 then
     let t96 : Bool := (inBits 1 true) -- :400
     storeBits 0 1 ((this +ₚ at_node_EnvironmentOptions_debug_options) +ₚ at_node_DebugOptions_allow_attaching_debugger) t96
   else
-    let t97 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_test_isolation) (Ptr.to 365 0) -- :402
+    let t97 : Bool ← std_char_char_traits_allocator.operatorIsIs (this +ₚ at_node_EnvironmentOptions_test_isolation) (Ptr.to 661 0) -- :402
     if (!t97) then
       let t98 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :403
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t98 (Ptr.to 16546 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t98 (Ptr.to 16777 0)
       std.vector_string_allocator.push_back_454 errors'2 t98
       std.basic_string_char_char_traits_allocator.end_basic_string t98
     let t99 : Bool := (inBits 1 false) -- :407
@@ -2650,25 +2650,25 @@ def node.EnvironmentOptions.CheckOptions.part_399 (this : Ptr) (errors'2 : Ptr) 
   let t100 : Bool ← loadBits Bool 6 1 (this +ₚ at_node_EnvironmentOptions_syntax_check_only) -- :411
   if t100 then
     let t101 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :412
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t101 (Ptr.to 16547 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t101 (Ptr.to 16778 0)
     std.vector_string_allocator.push_back_454 errors'2 t101
     std.basic_string_char_char_traits_allocator.end_basic_string t101
   let t102 : Bool ← loadBits Bool 7 1 (this +ₚ at_node_EnvironmentOptions_has_eval_string) -- :415
   if t102 then
     let t103 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :416
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t103 (Ptr.to 16548 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t103 (Ptr.to 16779 0)
     std.vector_string_allocator.push_back_454 errors'2 t103
     std.basic_string_char_char_traits_allocator.end_basic_string t103
   let t104 : Bool ← loadBits Bool 1 1 (this +ₚ at_node_EnvironmentOptions_force_repl) -- :419
   if t104 then
     let t105 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :420
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t105 (Ptr.to 16549 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t105 (Ptr.to 16780 0)
     std.vector_string_allocator.push_back_454 errors'2 t105
     std.basic_string_char_char_traits_allocator.end_basic_string t105
   let t106 : UInt64 ← std.vector_string_allocator.size (this +ₚ at_node_EnvironmentOptions_watch_mode_paths) -- :423
   if (decide (t106 > (cast UInt64 (0 : Int32)))) then
     let t107 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :424
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t107 (Ptr.to 16550 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t107 (Ptr.to 16781 0)
     std.vector_string_allocator.push_back_454 errors'2 t107
     std.basic_string_char_char_traits_allocator.end_basic_string t107
   return ()
@@ -2678,7 +2678,7 @@ def node.EnvironmentOptions.CheckOptions.part_437 (this : Ptr) (errors'2 : Ptr) 
   let t115 : Bool ← loadBits Bool 4 1 (this +ₚ at_node_EnvironmentOptions_test_runner_force_exit) -- :437
   if t115 then
     let t116 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :438
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t116 (Ptr.to 16554 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t116 (Ptr.to 16785 0)
     std.vector_string_allocator.push_back_454 errors'2 t116
     std.basic_string_char_char_traits_allocator.end_basic_string t116
   else
@@ -2695,7 +2695,7 @@ def node.EnvironmentOptions.CheckOptions.part_437 (this : Ptr) (errors'2 : Ptr) 
     let t123 : Bool := t122
     if t123 then
       let t124 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :441
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t124 (Ptr.to 16555 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t124 (Ptr.to 16786 0)
       std.vector_string_allocator.push_back_454 errors'2 t124
       std.basic_string_char_char_traits_allocator.end_basic_string t124
   return ()
@@ -2705,7 +2705,7 @@ def node.EnvironmentOptions.CheckOptions.part_434 (this : Ptr) (errors'2 : Ptr) 
   let t113 : Bool ← loadBits Bool 1 1 (this +ₚ at_node_EnvironmentOptions_force_repl) -- :434
   if t113 then
     let t114 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :435
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t114 (Ptr.to 16553 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t114 (Ptr.to 16784 0)
     std.vector_string_allocator.push_back_454 errors'2 t114
     std.basic_string_char_char_traits_allocator.end_basic_string t114
   else
@@ -2717,7 +2717,7 @@ def node.EnvironmentOptions.CheckOptions.part_432 (this : Ptr) (errors'2 : Ptr) 
   let t111 : Bool ← loadBits Bool 7 1 (this +ₚ at_node_EnvironmentOptions_has_eval_string) -- :432
   if t111 then
     let t112 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :433
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t112 (Ptr.to 16552 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t112 (Ptr.to 16783 0)
     std.vector_string_allocator.push_back_454 errors'2 t112
     std.basic_string_char_char_traits_allocator.end_basic_string t112
   else
@@ -2729,7 +2729,7 @@ def node.EnvironmentOptions.CheckOptions.part_430 (this : Ptr) (errors'2 : Ptr) 
   let t109 : Bool ← loadBits Bool 6 1 (this +ₚ at_node_EnvironmentOptions_syntax_check_only) -- :430
   if t109 then
     let t110 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :431
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t110 (Ptr.to 16551 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t110 (Ptr.to 16782 0)
     std.vector_string_allocator.push_back_454 errors'2 t110
     std.basic_string_char_char_traits_allocator.end_basic_string t110
   else
@@ -2745,20 +2745,20 @@ def node.EnvironmentOptions.CheckOptions.from_450 (through : Through) (this : Pt
     let t127 : Bool ← std.basic_string_char_char_traits_allocator.empty (this +ₚ at_node_EnvironmentOptions_cpu_prof_name) -- :451
     if (!t127) then
       let t128 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :452
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t128 (Ptr.to 16556 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t128 (Ptr.to 16787 0)
       std.vector_string_allocator.push_back_454 errors'2 t128
       std.basic_string_char_char_traits_allocator.end_basic_string t128
     let t129 : Bool ← std.basic_string_char_char_traits_allocator.empty (this +ₚ at_node_EnvironmentOptions_cpu_prof_dir) -- :454
     if (!t129) then
       let t130 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :455
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t130 (Ptr.to 16557 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t130 (Ptr.to 16788 0)
       std.vector_string_allocator.push_back_454 errors'2 t130
       std.basic_string_char_char_traits_allocator.end_basic_string t130
     let t131 : UInt64 ← load UInt64 (this +ₚ at_node_EnvironmentOptions_cpu_prof_interval) -- :459
     let t132 : UInt64 ← node.EnvironmentOptions.kDefaultCpuProfInterval_2
     if (t131 != t132) then
       let t133 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :460
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t133 (Ptr.to 16558 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t133 (Ptr.to 16789 0)
       std.vector_string_allocator.push_back_454 errors'2 t133
       std.basic_string_char_char_traits_allocator.end_basic_string t133
   let t134 : Bool ← loadBits Bool 6 1 (this +ₚ at_node_EnvironmentOptions_cpu_prof) -- :464
@@ -2779,20 +2779,20 @@ def node.EnvironmentOptions.CheckOptions.from_450 (through : Through) (this : Pt
     let t143 : Bool ← std.basic_string_char_char_traits_allocator.empty (this +ₚ at_node_EnvironmentOptions_heap_prof_name) -- :469
     if (!t143) then
       let t144 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :470
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t144 (Ptr.to 16559 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t144 (Ptr.to 16790 0)
       std.vector_string_allocator.push_back_454 errors'2 t144
       std.basic_string_char_char_traits_allocator.end_basic_string t144
     let t145 : Bool ← std.basic_string_char_char_traits_allocator.empty (this +ₚ at_node_EnvironmentOptions_heap_prof_dir) -- :472
     if (!t145) then
       let t146 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :473
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t146 (Ptr.to 16560 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t146 (Ptr.to 16791 0)
       std.vector_string_allocator.push_back_454 errors'2 t146
       std.basic_string_char_char_traits_allocator.end_basic_string t146
     let t147 : UInt64 ← load UInt64 (this +ₚ at_node_EnvironmentOptions_heap_prof_interval) -- :477
     let t148 : UInt64 ← node.EnvironmentOptions.kDefaultHeapProfInterval_2
     if (t147 != t148) then
       let t149 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :478
-      std.basic_string_char_char_traits_allocator.basic_string_1082 t149 (Ptr.to 16561 0)
+      std.basic_string_char_char_traits_allocator.basic_string_1082 t149 (Ptr.to 16792 0)
       std.vector_string_allocator.push_back_454 errors'2 t149
       std.basic_string_char_char_traits_allocator.end_basic_string t149
   let t150 : Bool ← loadBits Bool 3 1 (this +ₚ at_node_EnvironmentOptions_heap_prof) -- :482

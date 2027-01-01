@@ -18,12 +18,12 @@ open Node.Cpp
 /-- `node::NgHeaderBase::NgHeaderBase`, src/node_http_common.h:461 -/
 def node.NgHeaderBase_Http2Session.NgHeaderBase_461 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2793)
+  store this (Ptr.code 2831)
 
 /-- `node::NgRcBufPointer::NgRcBufPointer`, src/node_http_common.h:318 -/
 def node.NgRcBufPointer.NgRcBufPointer_318 (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2795)
+  store this (Ptr.code 2833)
   store (this +ₚ at_node_NgRcBufPointer_buf) Ptr.null
   store (this +ₚ at_node_NgRcBufPointer_internalizable) false
   through.virtual_ZN4node14NgRcBufPointerINS_5http226Http2RcBufferPointerTraitsEED1Ev this -- :319
@@ -35,7 +35,7 @@ def node.NgRcBufPointer.NgRcBufPointer_318 (through : Through) (this : Ptr) (oth
 
 /-- `node::NgHeaderBase::~NgHeaderBase`, src/node_http_common.h:461 -/
 def node.NgHeaderBase_Http2Session.end_NgHeaderBase (this : Ptr) : M Unit := do
-  store this (Ptr.code 2793)
+  store this (Ptr.code 2831)
   node.MemoryRetainer.end_MemoryRetainer this -- :461
 
 /-- `node::NgRcBufPointer::reset`, src/node_http_common.h:348 -/
@@ -58,13 +58,13 @@ def node.NgRcBufPointer.reset (outside : Outside) (through : Through) (this : Pt
 
 /-- `node::NgRcBufPointer::~NgRcBufPointer`, src/node_http_common.h:329 -/
 def node.NgRcBufPointer.end_NgRcBufPointer (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2795)
+  store this (Ptr.code 2833)
   node.NgRcBufPointer.reset outside through this Ptr.null false -- :330
   node.MemoryRetainer.end_MemoryRetainer this
 
 /-- `node::NgHeader::~NgHeader`, src/node_http_common.h:479 -/
 def node.NgHeader_Http2HeaderTraits.end_NgHeader (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2792)
+  store this (Ptr.code 2830)
   node.NgRcBufPointer.end_NgRcBufPointer outside through (this +ₚ at_node_NgHeader_Http2HeaderTraits_value) -- :479
   node.NgRcBufPointer.end_NgRcBufPointer outside through (this +ₚ at_node_NgHeader_Http2HeaderTraits_name)
   node.NgHeaderBase_Http2Session.end_NgHeaderBase this
@@ -86,7 +86,7 @@ def node.NgHeaders_Http2HeadersTraits.end_NgHeaders (this : Ptr) : M Unit := do
 /-- `node::NgRcBufPointer::NgRcBufPointer`, src/node_http_common.h:290 -/
 def node.NgRcBufPointer.NgRcBufPointer_290 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2795)
+  store this (Ptr.code 2833)
   store (this +ₚ at_node_NgRcBufPointer_buf) Ptr.null
   store (this +ₚ at_node_NgRcBufPointer_internalizable) false
 
@@ -106,7 +106,7 @@ def node.NgHeader_Http2HeaderTraits.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::NgHeader::MemoryInfoName`, src/node_http_common.h:517 -/
 def node.NgHeader_Http2HeaderTraits.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15179 0) -- :517
+  return (Ptr.to 15412 0) -- :517
 
 /-- `node::NgRcBufPointer::len`, src/node_http_common.h:339 -/
 def node.NgRcBufPointer.len (outside : Outside) (through : Through) (this : Ptr) : M UInt64 := do
@@ -159,7 +159,7 @@ def node.NgRcBufPointer.get (this : Ptr) : M Ptr := do
 /-- `node::NgRcBufPointer::NgRcBufPointer`, src/node_http_common.h:301 -/
 def node.NgRcBufPointer.NgRcBufPointer_301 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2795)
+  store this (Ptr.code 2833)
   store (this +ₚ at_node_NgRcBufPointer_buf) Ptr.null
   store (this +ₚ at_node_NgRcBufPointer_internalizable) false
   let t1 : Ptr ← node.NgRcBufPointer.get other -- :302
@@ -168,12 +168,12 @@ def node.NgRcBufPointer.NgRcBufPointer_301 (outside : Outside) (through : Throug
 /-- `node::NgRcBufPointer::External::External`, src/node_http_common.h:387 -/
 def NgRcBufPointer.External.External_387 (outside : Outside) (through : Through) (this : Ptr) (ptr : Ptr) : M Unit := do
   String.ExternalOneByteStringResource.ExternalOneByteStringResource_427 this
-  store this (Ptr.code 2794)
+  store this (Ptr.code 2832)
   node.NgRcBufPointer.NgRcBufPointer_301 outside through (this +ₚ at_NgRcBufPointer_External_ptr) ptr
 
 /-- `node::NgRcBufPointer::External::~External`, src/node_http_common.h:385 -/
 def NgRcBufPointer.External.end_External (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2794)
+  store this (Ptr.code 2832)
   node.NgRcBufPointer.end_NgRcBufPointer outside through (this +ₚ at_NgRcBufPointer_External_ptr) -- :385
   String.ExternalOneByteStringResource.end_ExternalOneByteStringResource this
 
@@ -193,6 +193,6 @@ def node.NgRcBufPointer.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::NgRcBufPointer::MemoryInfoName`, src/node_http_common.h:382 -/
 def node.NgRcBufPointer.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15190 0) -- :382
+  return (Ptr.to 15423 0) -- :382
 
 end NodeProgram.Gen

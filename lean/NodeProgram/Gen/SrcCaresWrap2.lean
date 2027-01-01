@@ -11,17 +11,21 @@ import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader2
+import NodeProgram.Gen.DepsUvSrcInet
+import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
+import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcCaresWrapHeader
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcCaresWrap
-import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.DepsUvSrcInet2
 import NodeProgram.Gen.SrcUtilHeader4
+import NodeProgram.Gen.SrcEnvInlHeader5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -34,7 +38,7 @@ open Node.Cpp
 
 /-- `_register_cares_wrap`, src/cares_wrap.cc:2393 -/
 def register_cares_wrap : M Unit := do
-  node.node_module_register (Ptr.to 1511 0) -- :2393
+  node.node_module_register (Ptr.to 1815 0) -- :2393
 
 /-- `node::cares_wrap::(anonymous namespace)::GetServers`, src/cares_wrap.cc:2083 :2098 -/
 def cares_wrap.unnamed.GetServers.loop_2098 (outside : Outside) (through : Through) (env : Ptr) (server_array : Ptr) (cleanup : Ptr) (cur₀ : Ptr) (i₀ : UInt32) : M (Option Unit × Ptr × UInt32) := do
@@ -47,16 +51,16 @@ def cares_wrap.unnamed.GetServers.loop_2098 (outside : Outside) (through : Throu
     let ip : Ptr ← alloc 46 -- :2099
     let mut caddr : Ptr := (cur +ₚ at_ares_addr_port_node_addr) -- :2101
     let t14 : Int32 ← load Int32 (cur +ₚ at_ares_addr_port_node_family) -- :2102
-    let t15 : Int32 ← outside.uv.uv_inet_ntop t14 caddr ip (46 : UInt64)
+    let t15 : Int32 ← uv_inet_ntop t14 caddr ip (46 : UInt64)
     let mut err : Int32 := t15
     if (!(err == (0 : Int32))) then -- :2103
-      let t16 : Bool ← load Bool (Ptr.to 1600 0)
+      let t16 : Bool ← load Bool (Ptr.to 1904 0)
       if !t16 then
-        store ((Ptr.to 1597 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1598 0)
-        store ((Ptr.to 1597 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1599 0)
-        store ((Ptr.to 1597 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1596 0)
-        store (Ptr.to 1600 0) true
-      node.Assert outside through (Ptr.to 1597 0)
+        store ((Ptr.to 1901 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1902 0)
+        store ((Ptr.to 1901 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1903 0)
+        store ((Ptr.to 1901 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1900 0)
+        store (Ptr.to 1904 0) true
+      node.Assert outside through (Ptr.to 1901 0)
       stop (.check "line 2103")
     let ret : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :2105
     let t17 : Ptr ← alloc size_of_v8_Local_String
@@ -117,13 +121,13 @@ def cares_wrap.unnamed.GetServers (outside : Outside) (through : Through) (args 
   let t10 : Int32 ← outside.cares.ares_get_servers_ports t9 servers
   let mut r : Int32 := t10
   if (!(r == (cast Int32 k.ARES_SUCCESS))) then -- :2093
-    let t11 : Bool ← load Bool (Ptr.to 1595 0)
+    let t11 : Bool ← load Bool (Ptr.to 1899 0)
     if !t11 then
-      store ((Ptr.to 1592 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1593 0)
-      store ((Ptr.to 1592 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1594 0)
-      store ((Ptr.to 1592 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1596 0)
-      store (Ptr.to 1595 0) true
-    node.Assert outside through (Ptr.to 1592 0)
+      store ((Ptr.to 1896 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1897 0)
+      store ((Ptr.to 1896 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1898 0)
+      store ((Ptr.to 1896 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1900 0)
+      store (Ptr.to 1899 0) true
+    node.Assert outside through (Ptr.to 1896 0)
     stop (.check "line 2093")
   let cleanup : Ptr ← alloc size_of_node_OnScopeLeaveImpl_3 -- :2094
   let t12 : Ptr ← alloc size_of_node_cares_wrap_unnamed_GetServers
@@ -143,6 +147,192 @@ def cares_wrap.unnamed.GetServers (outside : Outside) (through : Through) (args 
   v8.Local_Array.Local_360 t36 server_array
   outside.v8.v8_ReturnValue_Set_5 t35 t36
   node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_3 outside cleanup
+  return ()
+
+/-- `node::cares_wrap::(anonymous namespace)::CanonicalizeIP`, src/cares_wrap.cc:1942 -/
+def cares_wrap.unnamed.CanonicalizeIP (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args -- :1943
+  let mut isolate : Ptr := t1
+  let ip : Ptr ← alloc size_of_node_Utf8Value -- :1944
+  let t2 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
+  node.Utf8Value.Utf8Value_141 outside through ip isolate t2
+  let mut af : Int32 := (default : Int32) -- :1946
+  let result' : Ptr ← alloc 16 -- :1947
+  let t3 : Int32 := (2 : Int32) -- :1948
+  af := t3
+  let t4 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 ip
+  let t5 : Int32 ← uv_inet_pton t3 t4 result'
+  let mut t9 : Bool := (t5 != (0 : Int32))
+  if t9 then
+    let t6 : Int32 := (10 : Int32)
+    af := t6
+    let t7 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 ip
+    let t8 : Int32 ← uv_inet_pton t6 t7 result'
+    t9 := (t8 != (0 : Int32))
+  let t10 : Bool := t9
+  if t10 then
+    node.Utf8Value.end_Utf8Value ip -- :1950
+    return ()
+  let canonical_ip : Ptr ← alloc 46 -- :1952
+  store canonical_ip (0 : Int8)
+  store (canonical_ip +ₚ 1) (0 : Int8)
+  store (canonical_ip +ₚ 2) (0 : Int8)
+  store (canonical_ip +ₚ 3) (0 : Int8)
+  store (canonical_ip +ₚ 4) (0 : Int8)
+  store (canonical_ip +ₚ 5) (0 : Int8)
+  store (canonical_ip +ₚ 6) (0 : Int8)
+  store (canonical_ip +ₚ 7) (0 : Int8)
+  store (canonical_ip +ₚ 8) (0 : Int8)
+  store (canonical_ip +ₚ 9) (0 : Int8)
+  store (canonical_ip +ₚ 10) (0 : Int8)
+  store (canonical_ip +ₚ 11) (0 : Int8)
+  store (canonical_ip +ₚ 12) (0 : Int8)
+  store (canonical_ip +ₚ 13) (0 : Int8)
+  store (canonical_ip +ₚ 14) (0 : Int8)
+  store (canonical_ip +ₚ 15) (0 : Int8)
+  store (canonical_ip +ₚ 16) (0 : Int8)
+  store (canonical_ip +ₚ 17) (0 : Int8)
+  store (canonical_ip +ₚ 18) (0 : Int8)
+  store (canonical_ip +ₚ 19) (0 : Int8)
+  store (canonical_ip +ₚ 20) (0 : Int8)
+  store (canonical_ip +ₚ 21) (0 : Int8)
+  store (canonical_ip +ₚ 22) (0 : Int8)
+  store (canonical_ip +ₚ 23) (0 : Int8)
+  store (canonical_ip +ₚ 24) (0 : Int8)
+  store (canonical_ip +ₚ 25) (0 : Int8)
+  store (canonical_ip +ₚ 26) (0 : Int8)
+  store (canonical_ip +ₚ 27) (0 : Int8)
+  store (canonical_ip +ₚ 28) (0 : Int8)
+  store (canonical_ip +ₚ 29) (0 : Int8)
+  store (canonical_ip +ₚ 30) (0 : Int8)
+  store (canonical_ip +ₚ 31) (0 : Int8)
+  store (canonical_ip +ₚ 32) (0 : Int8)
+  store (canonical_ip +ₚ 33) (0 : Int8)
+  store (canonical_ip +ₚ 34) (0 : Int8)
+  store (canonical_ip +ₚ 35) (0 : Int8)
+  store (canonical_ip +ₚ 36) (0 : Int8)
+  store (canonical_ip +ₚ 37) (0 : Int8)
+  store (canonical_ip +ₚ 38) (0 : Int8)
+  store (canonical_ip +ₚ 39) (0 : Int8)
+  store (canonical_ip +ₚ 40) (0 : Int8)
+  store (canonical_ip +ₚ 41) (0 : Int8)
+  store (canonical_ip +ₚ 42) (0 : Int8)
+  store (canonical_ip +ₚ 43) (0 : Int8)
+  store (canonical_ip +ₚ 44) (0 : Int8)
+  store (canonical_ip +ₚ 45) (0 : Int8)
+  let t11 : Int32 ← uv_inet_ntop af result' canonical_ip (46 : UInt64) -- :1953
+  if (!((0 : Int32) == t11)) then
+    let t12 : Bool ← load Bool (Ptr.to 1956 0)
+    if !t12 then
+      store ((Ptr.to 1953 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1954 0)
+      store ((Ptr.to 1953 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1955 0)
+      store ((Ptr.to 1953 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1957 0)
+      store (Ptr.to 1956 0) true
+    node.Assert outside through (Ptr.to 1953 0)
+    stop (.check "line 1953")
+  let t13 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1954
+  v8.FunctionCallbackInfo_Value.GetReturnValue t13 args
+  let t14 : Ptr ← alloc size_of_v8_Local_String
+  let t15 : Int32 ← negate (1 : Int32)
+  node.OneByteString outside t14 isolate canonical_ip t15 v8.NewStringType.kNormal
+  outside.v8.v8_ReturnValue_Set_6 t13 t14
+  node.Utf8Value.end_Utf8Value ip
+
+/-- `node::cares_wrap::(anonymous namespace)::AfterGetAddrInfo::::operator()`, src/cares_wrap.cc:1843 :1844 -/
+def unnamed.AfterGetAddrInfo.operatorCall.loop_1844 (outside : Outside) (through : Through) (result : Ptr) (want_ipv4' : Bool) (want_ipv6' : Bool) (t2 : Ptr) (t3 : Ptr) (t4 : Ptr) (p₀ : Ptr) : M (Option Unit × Ptr) := do
+  let mut p : Ptr := p₀
+  let mut back : Option Unit := none
+  for _ in Rounds.mk do -- :1844
+    if !(p != Ptr.null) then
+      break
+    let t6 : Int32 ← load Int32 (p +ₚ at_addrinfo_ai_socktype) -- :1845
+    if (!(t6 == (cast Int32 k.SOCK_STREAM_2))) then
+      let t7 : Bool ← load Bool (Ptr.to 1964 0)
+      if !t7 then
+        store ((Ptr.to 1961 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1962 0)
+        store ((Ptr.to 1961 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1963 0)
+        store ((Ptr.to 1961 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1965 0)
+        store (Ptr.to 1964 0) true
+      node.Assert outside through (Ptr.to 1961 0)
+      stop (.check "line 1845")
+    let mut addr : Ptr := (default : Ptr) -- :1847
+    let mut t9 : Bool := want_ipv4' -- :1848
+    if t9 then
+      let t8 : Int32 ← load Int32 (p +ₚ at_addrinfo_ai_family)
+      t9 := (t8 == (2 : Int32))
+    let t10 : Bool := t9
+    if t10 then
+      let t11 : Ptr ← load Ptr (p +ₚ at_addrinfo_ai_addr) -- :1849
+      let t12 : Ptr := (t11 +ₚ at_sockaddr_in_sin_addr)
+      addr := t12
+    else
+      let mut t14 : Bool := want_ipv6' -- :1851
+      if t14 then
+        let t13 : Int32 ← load Int32 (p +ₚ at_addrinfo_ai_family)
+        t14 := (t13 == (10 : Int32))
+      let t15 : Bool := t14
+      if t15 then
+        let t16 : Ptr ← load Ptr (p +ₚ at_addrinfo_ai_addr) -- :1852
+        let t17 : Ptr := (t16 +ₚ at_sockaddr_in6_sin6_addr)
+        addr := t17
+      else
+        let t18 : Ptr ← load Ptr (p +ₚ at_addrinfo_ai_next) -- :1855
+        let t19 : Ptr := t18
+        p := t19
+        continue
+    let ip : Ptr ← alloc 46 -- :1858
+    let t20 : Int32 ← load Int32 (p +ₚ at_addrinfo_ai_family) -- :1859
+    let t21 : Int32 ← uv_inet_ntop t20 addr ip (46 : UInt64)
+    if (isTrue t21) then
+      let t22 : Ptr ← load Ptr (p +ₚ at_addrinfo_ai_next) -- :1860
+      let t23 : Ptr := t22
+      p := t23
+      continue
+    let s : Ptr ← alloc size_of_v8_Local_String -- :1862
+    let t24 : Ptr ← load Ptr t2
+    let t25 : Ptr ← node.Environment.isolate t24
+    let t26 : Int32 ← negate (1 : Int32)
+    node.OneByteString outside s t25 ip t26 v8.NewStringType.kNormal
+    let t27 : Ptr ← alloc size_of_v8_Maybe_bool -- :1863
+    let t28 : Ptr ← v8.Local_Array.operatorMinusMore t3
+    let t29 : Ptr ← alloc size_of_v8_Local_Context
+    let t30 : Ptr ← load Ptr t2
+    node.Environment.context through t29 t30
+    let t31 : UInt32 ← load UInt32 t4
+    let t32 : Ptr ← alloc size_of_v8_Local_Value
+    let t33 : Ptr ← alloc size_of_v8_Local_String
+    v8.Local_String.Local_360 t33 s
+    v8.Local_Value.Local_380_3 t32 t33
+    outside.v8.v8_Object_Set_2 t27 t28 t29 t31 t32
+    let t34 : Bool ← v8.Maybe_bool.IsNothing t27
+    if t34 then
+      v8.Nothing_3 result -- :1864
+      back := some ()
+      break
+    let t35 : UInt32 ← load UInt32 t4 -- :1865
+    let t36 : UInt32 := (t35 + (1 : UInt32))
+    store t4 t36
+    let t37 : Ptr ← load Ptr (p +ₚ at_addrinfo_ai_next)
+    let t38 : Ptr := t37
+    p := t38
+  return (back, p)
+
+/-- `node::cares_wrap::(anonymous namespace)::AfterGetAddrInfo::::operator()`, src/cares_wrap.cc:1843 -/
+def unnamed.AfterGetAddrInfo.operatorCall (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (want_ipv4 : Bool) (want_ipv6 : Bool) : M Unit := do
+  let mut want_ipv4' : Bool := want_ipv4
+  let mut want_ipv6' : Bool := want_ipv6
+  let t1 : Ptr ← load Ptr this
+  let t2 : Ptr ← load Ptr (this +ₚ 8)
+  let t3 : Ptr ← load Ptr (this +ₚ 16)
+  let t4 : Ptr ← load Ptr (this +ₚ 24)
+  let t5 : Ptr ← load Ptr t1 -- :1844
+  let mut p : Ptr := t5
+  let loop_1844 : (Option Unit × Ptr) ← unnamed.AfterGetAddrInfo.operatorCall.loop_1844 outside through result want_ipv4' want_ipv6' t2 t3 t4 p -- :1844
+  p := loop_1844.2
+  if let some answer := loop_1844.1 then
+    return answer
+  v8.JustVoid result -- :1867
   return ()
 
 /-- `node::cares_wrap::(anonymous namespace)::AfterGetAddrInfo`, src/cares_wrap.cc:1823 :1877 -/
@@ -229,14 +419,14 @@ def cares_wrap.unnamed.AfterGetAddrInfo.part_1841 (outside : Outside) (through :
   return none
 
 /-- `node::cares_wrap::ChannelWrap::CloseTimer`, src/cares_wrap.cc:958 -/
-def cares_wrap.ChannelWrap.CloseTimer (outside : Outside) (this : Ptr) : M Unit := do
+def cares_wrap.ChannelWrap.CloseTimer (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr (this +ₚ at_cares_wrap_ChannelWrap_timer_handle) -- :959
   if (t1 == Ptr.null) then
     return () -- :960
   let t2 : Ptr ← node.BaseObject.env this -- :962
   let t3 : Ptr ← load Ptr (this +ₚ at_cares_wrap_ChannelWrap_timer_handle)
   let t4 : Ptr ← alloc size_of_node_cares_wrap_ChannelWrap_CloseTimer
-  node.Environment.CloseHandle outside t2 t3 t4
+  node.Environment.CloseHandle outside through t2 t3 t4
   let t5 : Ptr := Ptr.null -- :963
   store (this +ₚ at_cares_wrap_ChannelWrap_timer_handle) t5
 
@@ -283,7 +473,7 @@ def cares_wrap.ChannelWrap.EnsureServers (outside : Outside) (through : Through)
     if (t22 == (10 : Int32)) then
       let t23 : Ptr ← load Ptr servers -- :1021
       let t24 : Ptr ← forward t23 (toInt (0 : Int32)) 40
-      let t25 : Int32 ← Library.memcmp ((t24 +ₚ at_ares_addr_port_node_addr) +ₚ at_ares_addr_port_node_addr6) (Ptr.to 1788 0) (16 : UInt64)
+      let t25 : Int32 ← Library.memcmp ((t24 +ₚ at_ares_addr_port_node_addr) +ₚ at_ares_addr_port_node_addr6) (Ptr.to 2092 0) (16 : UInt64)
       let t26 : Bool := (t25 == (0 : Int32))
       is_loopback := t26
   if (!is_loopback) then -- :1026
@@ -298,7 +488,7 @@ def cares_wrap.ChannelWrap.EnsureServers (outside : Outside) (through : Through)
   store servers t30
   let t31 : Ptr ← load Ptr (this +ₚ at_cares_wrap_ChannelWrap_channel) -- :1036
   outside.cares.ares_destroy t31
-  cares_wrap.ChannelWrap.CloseTimer outside this -- :1038
+  cares_wrap.ChannelWrap.CloseTimer outside through this -- :1038
   cares_wrap.ChannelWrap.Setup outside through this -- :1039
 
 /-- `node::cares_wrap::(anonymous namespace)::ParseGeneralReply`, src/cares_wrap.cc:229 :307 -/
@@ -318,7 +508,7 @@ def cares_wrap.unnamed.ParseGeneralReply.loop_307 (outside : Outside) (through :
     let t84 : Ptr ← load Ptr (t83 +ₚ at_hostent_h_addr_list)
     let t85 : Ptr ← forward t84 (toInt i') 8
     let t86 : Ptr ← load Ptr t85
-    let t87 : Int32 ← outside.uv.uv_inet_ntop t82 t86 ip (46 : UInt64)
+    let t87 : Int32 ← uv_inet_ntop t82 t86 ip (46 : UInt64)
     let address : Ptr ← alloc size_of_v8_Local_String -- :309
     let t88 : Ptr ← node.Environment.isolate env'
     let t89 : Int32 ← negate (1 : Int32)
@@ -401,38 +591,6 @@ def cares_wrap.unnamed.ParseGeneralReply.from_289 (outside : Outside) (through :
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
 
-/-- `node::cares_wrap::(anonymous namespace)::ParseGeneralReply`, src/cares_wrap.cc:229 :276 -/
-def cares_wrap.unnamed.ParseGeneralReply.part_276 (outside : Outside) (through : Through) (result : Ptr) (ret : Ptr) (env' : Ptr) (type'2 : Ptr) (handle_scope : Ptr) (ptr : Ptr) : M Unit := do
-  let t32 : Int32 := (cast Int32 k.ns_t_cname) -- :279
-  store type'2 t32
-  let t33 : Ptr ← alloc size_of_v8_Maybe_bool -- :280
-  let t34 : Ptr ← v8.Local_Array.operatorMinusMore ret
-  let t35 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t35 env'
-  let t36 : Ptr ← v8.Local_Array.operatorMinusMore ret
-  let t37 : UInt32 ← outside.v8.v8_Array_Length t36
-  let t38 : Ptr ← alloc size_of_v8_Local_Value
-  let t39 : Ptr ← alloc size_of_v8_Local_String
-  let t40 : Ptr ← node.Environment.isolate env'
-  let t41 : Ptr ← std.unique_ptr.operatorMinusMore ptr
-  let t42 : Ptr ← load Ptr (t41 +ₚ at_hostent_h_name)
-  let t43 : Int32 ← negate (1 : Int32)
-  node.OneByteString outside t39 t40 t42 t43 v8.NewStringType.kNormal
-  v8.Local_Value.Local_380_3 t38 t39
-  outside.v8.v8_Object_Set_2 t33 t34 t35 t37 t38
-  let t44 : Bool ← v8.Maybe_bool.IsNothing t33
-  if t44 then
-    v8.Nothing_4 result -- :284
-    std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through ptr
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return ()
-  let t45 : Ptr ← alloc 4 -- :286
-  store t45 (cast Int32 k.ARES_SUCCESS)
-  v8.Just_4 result t45
-  std.unique_ptr_hostent_FunctionDeleter.end_unique_ptr through ptr
-  outside.v8.v8_HandleScope_end_HandleScope handle_scope
-  return ()
-
 /-- `node::cares_wrap::(anonymous namespace)::ParseGeneralReply`, src/cares_wrap.cc:229 -/
 def cares_wrap.unnamed.ParseGeneralReply (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (buf : Ptr) (len : Int32) (type' : Ptr) (ret : Ptr) (addrttls : Ptr) (naddrttls : Ptr) : M Unit := do
   let mut env' : Ptr := env
@@ -461,13 +619,13 @@ def cares_wrap.unnamed.ParseGeneralReply (outside : Outside) (through : Through)
     return ()
   let t14 : Ptr ← load Ptr host -- :269
   if (!(t14 != Ptr.null)) then
-    let t15 : Bool ← load Bool (Ptr.to 1838 0)
+    let t15 : Bool ← load Bool (Ptr.to 2142 0)
     if !t15 then
-      store ((Ptr.to 1835 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1836 0)
-      store ((Ptr.to 1835 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1837 0)
-      store ((Ptr.to 1835 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1834 0)
-      store (Ptr.to 1838 0) true
-    node.Assert outside through (Ptr.to 1835 0)
+      store ((Ptr.to 2139 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2140 0)
+      store ((Ptr.to 2139 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2141 0)
+      store ((Ptr.to 2139 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2138 0)
+      store (Ptr.to 2142 0) true
+    node.Assert outside through (Ptr.to 2139 0)
     stop (.check "line 269")
   let ptr : Ptr ← alloc size_of_std_unique_ptr_hostent_FunctionDeleter -- :270
   let t16 : Ptr ← load Ptr host
@@ -499,92 +657,6 @@ def cares_wrap.unnamed.ParseGeneralReply (outside : Outside) (through : Through)
   let from_289 : Unit ← cares_wrap.unnamed.ParseGeneralReply.from_289 outside through result ret env' type'2 handle_scope ptr -- :289
   return from_289
 
-/-- `node::cares_wrap::(anonymous namespace)::ParseSrvReply`, src/cares_wrap.cc:577 :612 -/
-def cares_wrap.unnamed.ParseSrvReply.loop_612 (outside : Outside) (through : Through) (result : Ptr) (ret : Ptr) (env' : Ptr) (handle_scope : Ptr) (tmpl : Ptr) (free_me : Ptr) (values : Ptr) (current₀ : Ptr) (offset : Int32) (i₀ : UInt32) : M (Option Unit × Ptr × UInt32) := do
-  let mut current : Ptr := current₀
-  let mut i : UInt32 := i₀
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :612
-    if !(current != Ptr.null) then
-      break
-    let t24 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :613
-    let t25 : Ptr ← alloc size_of_v8_Local_String
-    let t26 : Ptr ← node.Environment.isolate env'
-    let t27 : Ptr ← load Ptr (current +ₚ at_ares_srv_reply_host)
-    let t28 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t25 t26 t27 t28 v8.NewStringType.kNormal
-    v8.MaybeLocal_Value.MaybeLocal_745_4 t24 t25
-    let t29 : Ptr ← forward values (toInt (0 : Int32)) 8
-    let t30 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 t29 t24
-    let t31 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :614
-    let t32 : Ptr ← alloc size_of_v8_Local_Integer
-    let t33 : Ptr ← node.Environment.isolate env'
-    let t34 : UInt16 ← load UInt16 (current +ₚ at_ares_srv_reply_port)
-    outside.v8.v8_Integer_New t32 t33 (cast Int32 t34)
-    v8.MaybeLocal_Value.MaybeLocal_745_3 t31 t32
-    let t35 : Ptr ← forward values (toInt (1 : Int32)) 8
-    let t36 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 t35 t31
-    let t37 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :615
-    let t38 : Ptr ← alloc size_of_v8_Local_Integer
-    let t39 : Ptr ← node.Environment.isolate env'
-    let t40 : UInt16 ← load UInt16 (current +ₚ at_ares_srv_reply_priority)
-    outside.v8.v8_Integer_New t38 t39 (cast Int32 t40)
-    v8.MaybeLocal_Value.MaybeLocal_745_3 t37 t38
-    let t41 : Ptr ← forward values (toInt (2 : Int32)) 8
-    let t42 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 t41 t37
-    let t43 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :616
-    let t44 : Ptr ← alloc size_of_v8_Local_Integer
-    let t45 : Ptr ← node.Environment.isolate env'
-    let t46 : UInt16 ← load UInt16 (current +ₚ at_ares_srv_reply_weight)
-    outside.v8.v8_Integer_New t44 t45 (cast Int32 t46)
-    v8.MaybeLocal_Value.MaybeLocal_745_3 t43 t44
-    let t47 : Ptr ← forward values (toInt (3 : Int32)) 8
-    let t48 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 t47 t43
-    let t49 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :617
-    let t50 : Ptr ← alloc size_of_v8_Local_String
-    node.Environment.dns_srv_string t50 env'
-    v8.MaybeLocal_Value.MaybeLocal_745_4 t49 t50
-    let t51 : Ptr ← forward values (toInt (4 : Int32)) 8
-    let t52 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 t51 t49
-    let srv_record : Ptr ← alloc size_of_v8_Local_Object -- :619
-    v8.Local_Object.Local_371 srv_record
-    let t53 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :620
-    let t54 : Ptr ← alloc size_of_v8_Local_Context
-    node.Environment.context through t54 env'
-    let t55 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-    v8.Local_DictionaryTemplate.Local_360 t55 tmpl
-    let t56 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-    v8.MemorySpan_MaybeLocal.MemorySpan_117_3 t56 values
-    node.NewDictionaryInstance outside t53 t54 t55 t56
-    let t57 : Bool ← v8.MaybeLocal_Object.ToLocal t53 srv_record
-    let mut t64 : Bool := (!t57)
-    if !t64 then
-      let t58 : Ptr ← alloc size_of_v8_Maybe_bool
-      let t59 : Ptr ← v8.Local_Array.operatorMinusMore ret
-      let t60 : Ptr ← alloc size_of_v8_Local_Context
-      node.Environment.context through t60 env'
-      let t61 : Ptr ← alloc size_of_v8_Local_Value
-      let t62 : Ptr ← alloc size_of_v8_Local_Object
-      v8.Local_Object.Local_360 t62 srv_record
-      v8.Local_Value.Local_380_2 t61 t62
-      outside.v8.v8_Object_Set_2 t58 t59 t60 (i + (cast UInt32 offset)) t61
-      let t63 : Bool ← v8.Maybe_bool.IsNothing t58
-      t64 := t63
-    let t65 : Bool := t64
-    if t65 then
-      v8.Nothing_4 result -- :623
-      std.unique_ptr_void_FunctionDeleter.end_unique_ptr through free_me
-      outside.v8.v8_HandleScope_end_HandleScope handle_scope
-      back := some ()
-      break
-    let t66 : UInt32 := i
-    let t67 : UInt32 := (t66 + (1 : UInt32))
-    i := t67
-    let t68 : Ptr ← load Ptr (current +ₚ at_ares_srv_reply_next)
-    let t69 : Ptr := t68
-    current := t69
-  return (back, current, i)
-
 /-- `node::cares_wrap::(anonymous namespace)::ParseSrvReply`, src/cares_wrap.cc:577 -/
 def cares_wrap.unnamed.ParseSrvReply (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (buf : Ptr) (len : Int32) (ret : Ptr) (need_type : Bool) : M Unit := do
   let mut env' : Ptr := env
@@ -601,7 +673,7 @@ def cares_wrap.unnamed.ParseSrvReply (outside : Outside) (through : Through) (re
     let t3 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :593
     let t4 : Ptr ← node.Environment.isolate env'
     let t5 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_3 t5 (Ptr.to 1825 0)
+    v8.MemorySpan_string_view.MemorySpan_117_3 t5 (Ptr.to 2129 0)
     outside.v8.v8_DictionaryTemplate_New t3 t4 t5
     let t6 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t3
     let t7 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :594
@@ -657,53 +729,6 @@ def cares_wrap.unnamed.ParseSrvReply (outside : Outside) (through : Through) (re
   std.unique_ptr_void_FunctionDeleter.end_unique_ptr through free_me
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
-
-/-- `node::cares_wrap::(anonymous namespace)::ParseTxtReply`, src/cares_wrap.cc:492 :562 -/
-def cares_wrap.unnamed.ParseTxtReply.part_562 (outside : Outside) (through : Through) (result : Ptr) (ret : Ptr) (env' : Ptr) (handle_scope : Ptr) (tmpl : Ptr) (free_me : Ptr) (txt_chunk : Ptr) (chunks : Ptr) (i : UInt32) (offset : UInt32) (values : Ptr) : M (Option Unit) := do
-  let t71 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :562
-  let t72 : Ptr ← alloc size_of_v8_Local_Array
-  v8.Local_Array.Local_360 t72 txt_chunk
-  v8.MaybeLocal_Value.MaybeLocal_745_5 t71 t72
-  let t73 : Ptr ← forward values (toInt (0 : Int32)) 8
-  let t74 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 t73 t71
-  let t75 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :563
-  let t76 : Ptr ← alloc size_of_v8_Local_String
-  node.Environment.dns_txt_string t76 env'
-  v8.MaybeLocal_Value.MaybeLocal_745_4 t75 t76
-  let t77 : Ptr ← forward values (toInt (1 : Int32)) 8
-  let t78 : Ptr ← v8.MaybeLocal_Value.operatorIs_734 t77 t75
-  let elem' : Ptr ← alloc size_of_v8_Local_Object -- :564
-  v8.Local_Object.Local_371 elem'
-  let t79 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :565
-  let t80 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t80 env'
-  let t81 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-  v8.Local_DictionaryTemplate.Local_360 t81 tmpl
-  let t82 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-  v8.MemorySpan_MaybeLocal.MemorySpan_117_5 t82 values
-  node.NewDictionaryInstance outside t79 t80 t81 t82
-  let t83 : Bool ← v8.MaybeLocal_Object.ToLocal t79 elem'
-  let mut t90 : Bool := (!t83)
-  if !t90 then
-    let t84 : Ptr ← alloc size_of_v8_Maybe_bool
-    let t85 : Ptr ← v8.Local_Array.operatorMinusMore ret
-    let t86 : Ptr ← alloc size_of_v8_Local_Context
-    node.Environment.context through t86 env'
-    let t87 : Ptr ← alloc size_of_v8_Local_Value
-    let t88 : Ptr ← alloc size_of_v8_Local_Object
-    v8.Local_Object.Local_360 t88 elem'
-    v8.Local_Value.Local_380_2 t87 t88
-    outside.v8.v8_Object_Set_2 t84 t85 t86 (offset + i) t87
-    let t89 : Bool ← v8.Maybe_bool.IsNothing t84
-    t90 := t89
-  let t91 : Bool := t90
-  if t91 then
-    v8.Nothing_4 result -- :567
-    v8.LocalVector_Value.end_LocalVector chunks
-    std.unique_ptr_void_FunctionDeleter.end_unique_ptr through free_me
-    outside.v8.v8_HandleScope_end_HandleScope handle_scope
-    return some ()
-  return none
 
 /-- `node::cares_wrap::(anonymous namespace)::ParseTxtReply`, src/cares_wrap.cc:492 :560 -/
 def cares_wrap.unnamed.ParseTxtReply.part_560 (outside : Outside) (through : Through) (result : Ptr) (ret : Ptr) (env' : Ptr) (need_type' : Bool) (handle_scope : Ptr) (tmpl : Ptr) (free_me : Ptr) (txt_chunk : Ptr) (chunks : Ptr) (i : UInt32) (offset : UInt32) (values : Ptr) : M (Option Unit) := do
@@ -899,7 +924,7 @@ def cares_wrap.unnamed.ParseTxtReply (outside : Outside) (through : Through) (re
     let t3 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :505
     let t4 : Ptr ← node.Environment.isolate env'
     let t5 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_5 t5 (Ptr.to 1826 0)
+    v8.MemorySpan_string_view.MemorySpan_117_5 t5 (Ptr.to 2130 0)
     outside.v8.v8_DictionaryTemplate_New t3 t4 t5
     let t6 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t3
     let t7 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :506
@@ -1075,7 +1100,7 @@ def cares_wrap.unnamed.ParseTlsaReply (outside : Outside) (through : Through) (r
     let t3 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :435
     let t4 : Ptr ← node.Environment.isolate env'
     let t5 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_4 t5 (Ptr.to 1827 0)
+    v8.MemorySpan_string_view.MemorySpan_117_4 t5 (Ptr.to 2131 0)
     outside.v8.v8_DictionaryTemplate_New t3 t4 t5
     let t6 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t3
     let t7 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :436
@@ -1215,7 +1240,7 @@ def cares_wrap.unnamed.ParseMxReply (outside : Outside) (through : Through) (res
     let t3 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :332
     let t4 : Ptr ← node.Environment.isolate env'
     let t5 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_6 t5 (Ptr.to 1829 0)
+    v8.MemorySpan_string_view.MemorySpan_117_6 t5 (Ptr.to 2133 0)
     outside.v8.v8_DictionaryTemplate_New t3 t4 t5
     let t6 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t3
     let t7 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :333
@@ -1387,5 +1412,12 @@ def cares_wrap.unnamed.AddrTTLToArray (outside : Outside) (through : Through) (r
   node.MaybeStackBuffer_Value_8.ToArray outside result ttls -- :209
   node.MaybeStackBuffer_Value_8.end_MaybeStackBuffer outside ttls
   return ()
+
+/-- `node::cares_wrap::ChannelWrap::CloseTimer::::operator()`, src/cares_wrap.cc:962 -/
+def ChannelWrap.CloseTimer.operatorCall (this : Ptr) (handle' : Ptr) : M Unit := do
+  let mut handle'2 : Ptr := handle'
+  let t1 : Ptr := handle'2 -- :962
+  if t1 != Ptr.null then
+    free t1
 
 end NodeProgram.Gen

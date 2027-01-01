@@ -12,12 +12,12 @@ open Node.Cpp
 
 /-- `node::UDPListener::UDPListener`, src/udp_wrap.h:40 -/
 def node.UDPListener.UDPListener_40 (this : Ptr) : M Unit := do
-  store this (Ptr.code 3000)
+  store this (Ptr.code 3038)
   store (this +ₚ at_node_UDPListener_wrap) Ptr.null
 
 /-- `node::UDPWrapBase::UDPWrapBase`, src/udp_wrap.h:78 -/
 def node.UDPWrapBase.UDPWrapBase_78 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2999)
+  store this (Ptr.code 3037)
   store (this +ₚ at_node_UDPWrapBase_listener) Ptr.null
 
 /-- `node::UDPWrap::GetLibuvHandle`, src/udp_wrap.h:176 -/
@@ -30,7 +30,7 @@ def node.UDPWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::UDPWrap::MemoryInfoName`, src/udp_wrap.h:182 -/
 def node.UDPWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21968 0) -- :182
+  return (Ptr.to 22195 0) -- :182
 
 /-- `node::UDPWrap::MemoryInfo`, src/udp_wrap.h:181 -/
 def node.UDPWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

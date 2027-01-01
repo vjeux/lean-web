@@ -20,15 +20,14 @@ import NodeProgram.Gen.DepsV8IncludeV8MessageHeader2
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcNodeRealmInlHeader2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader3
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.DepsV8IncludeV8ScriptHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader3
-import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcNodeErrors5
-import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.SrcNodeRealmInlHeader3
 import NodeProgram.Gen.SrcModuleWrapHeader2
 import NodeProgram.Gen.SrcModuleWrap
@@ -49,32 +48,32 @@ def loader.ModuleWrap.CreatePerIsolateProperties.from_1623 (outside : Outside) (
   let t26 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1623
   v8.Local_FunctionTemplate.Local_360 t26 tpl
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 9698 0)
-  node.SetProtoMethodNoSideEffect outside isolate t26 t27 (Ptr.code 753)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 9991 0)
+  node.SetProtoMethodNoSideEffect outside isolate t26 t27 (Ptr.code 792)
   let t28 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1624
   v8.Local_FunctionTemplate.Local_360 t28 tpl
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 9699 0)
-  node.SetProtoMethodNoSideEffect outside isolate t28 t29 (Ptr.code 754)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 9992 0)
+  node.SetProtoMethodNoSideEffect outside isolate t28 t29 (Ptr.code 793)
   let t30 : Ptr ← alloc size_of_v8_Local_Template -- :1625
   let t31 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t31 target
   v8.Local_Template.Local_380 t30 t31
   let t32 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t32 tpl
-  node.SetConstructorFunction_2 outside isolate t30 (Ptr.to 9700 0) t32 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_2 outside isolate t30 (Ptr.to 9993 0) t32 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t33 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1627
   let t34 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore tpl
   outside.v8.v8_FunctionTemplate_InstanceTemplate t33 t34
   let t35 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t33
   let t36 : Ptr ← alloc size_of_v8_Local_Name
   let t37 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_18 outside through t37 isolate (Ptr.to 9701 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t37 isolate (Ptr.to 9994 0)
   v8.Local_Name.Local_380 t36 t37
   let t38 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t38
   v8.Local_Value.Local_371 t38
-  outside.v8.v8_Template_SetLazyDataProperty t35 t36 (Ptr.code 755) t38 v8.DontEnum v8.SideEffectType.kHasSideEffect v8.SideEffectType.kHasSideEffect
+  outside.v8.v8_Template_SetLazyDataProperty t35 t36 (Ptr.code 794) t38 v8.DontEnum v8.SideEffectType.kHasSideEffect v8.SideEffectType.kHasSideEffect
   let t39 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1633
   v8.Local_FunctionTemplate.Local_360 t39 tpl
   node.IsolateData.set_module_wrap_constructor_template outside through isolate_data' t39
@@ -83,36 +82,36 @@ def loader.ModuleWrap.CreatePerIsolateProperties.from_1623 (outside : Outside) (
   v8.Local_ObjectTemplate.Local_360 t41 target
   v8.Local_Template.Local_380 t40 t41
   let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 9702 0)
-  node.SetMethod outside isolate t40 t42 (Ptr.code 757)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t42 (Ptr.to 9995 0)
+  node.SetMethod outside isolate t40 t42 (Ptr.code 796)
   let t43 : Ptr ← alloc size_of_v8_Local_Template -- :1639
   let t44 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t44 target
   v8.Local_Template.Local_380 t43 t44
   let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 9703 0)
-  node.SetMethod outside isolate t43 t45 (Ptr.code 758)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 9996 0)
+  node.SetMethod outside isolate t43 t45 (Ptr.code 797)
   let t46 : Ptr ← alloc size_of_v8_Local_Template -- :1643
   let t47 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t47 target
   v8.Local_Template.Local_380 t46 t47
   let t48 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 9704 0)
-  node.SetMethod outside isolate t46 t48 (Ptr.code 759)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t48 (Ptr.to 9997 0)
+  node.SetMethod outside isolate t46 t48 (Ptr.code 798)
   let t49 : Ptr ← alloc size_of_v8_Local_Template -- :1647
   let t50 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t50 target
   v8.Local_Template.Local_380 t49 t50
   let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 9705 0)
-  node.SetMethod outside isolate t49 t51 (Ptr.code 756)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 9998 0)
+  node.SetMethod outside isolate t49 t51 (Ptr.code 795)
   let t52 : Ptr ← alloc size_of_v8_Local_Template -- :1651
   let t53 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
   v8.Local_ObjectTemplate.Local_360 t53 target
   v8.Local_Template.Local_380 t52 t53
   let t54 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 9706 0)
-  node.SetMethod outside isolate t52 t54 (Ptr.code 760)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 9999 0)
+  node.SetMethod outside isolate t52 t54 (Ptr.code 799)
   return ()
 
 /-- `node::loader::ModuleWrap::CreatePerIsolateProperties`, src/module_wrap.cc:1604 -/
@@ -124,7 +123,7 @@ def loader.ModuleWrap.CreatePerIsolateProperties (outside : Outside) (through : 
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside tpl isolate (Ptr.code 742) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside tpl isolate (Ptr.code 781) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1609
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore tpl
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -133,53 +132,53 @@ def loader.ModuleWrap.CreatePerIsolateProperties (outside : Outside) (through : 
   let t6 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1612
   v8.Local_FunctionTemplate.Local_360 t6 tpl
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 9688 0)
-  node.SetProtoMethod outside isolate t6 t7 (Ptr.code 743)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 9981 0)
+  node.SetProtoMethod outside isolate t6 t7 (Ptr.code 782)
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1613
   v8.Local_FunctionTemplate.Local_360 t8 tpl
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9689 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 744)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 9982 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 783)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1614
   v8.Local_FunctionTemplate.Local_360 t10 tpl
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 9690 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 746)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 9983 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 785)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1615
   v8.Local_FunctionTemplate.Local_360 t12 tpl
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9691 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 745)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9984 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 784)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1616
   v8.Local_FunctionTemplate.Local_360 t14 tpl
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 9692 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 747)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 9985 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 786)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1617
   v8.Local_FunctionTemplate.Local_360 t16 tpl
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 9693 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 748)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 9986 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 787)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1618
   v8.Local_FunctionTemplate.Local_360 t18 tpl
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9694 0)
-  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 749)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 9987 0)
+  node.SetProtoMethod outside isolate t18 t19 (Ptr.code 788)
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1619
   v8.Local_FunctionTemplate.Local_360 t20 tpl
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 9695 0)
-  node.SetProtoMethod outside isolate t20 t21 (Ptr.code 750)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 9988 0)
+  node.SetProtoMethod outside isolate t20 t21 (Ptr.code 789)
   let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1620
   v8.Local_FunctionTemplate.Local_360 t22 tpl
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 9696 0)
-  node.SetProtoMethodNoSideEffect outside isolate t22 t23 (Ptr.code 751)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 9989 0)
+  node.SetProtoMethodNoSideEffect outside isolate t22 t23 (Ptr.code 790)
   let t24 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1622
   v8.Local_FunctionTemplate.Local_360 t24 tpl
   let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 9697 0)
-  node.SetProtoMethodNoSideEffect outside isolate t24 t25 (Ptr.code 752)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 9990 0)
+  node.SetProtoMethodNoSideEffect outside isolate t24 t25 (Ptr.code 791)
   let from_1623 : Unit ← loader.ModuleWrap.CreatePerIsolateProperties.from_1623 outside through target isolate_data' isolate tpl -- :1623
   return from_1623
 
@@ -194,13 +193,13 @@ def register_isolate_module_wrap (outside : Outside) (through : Through) (isolat
 def loader.ModuleWrap.CreateRequiredModuleFacade.from_1586 (outside : Outside) (through : Through) (args : Ptr) (isolate : Ptr) (context : Ptr) (env : Ptr) (original : Ptr) (source : Ptr) (facade : Ptr) : M Unit := do
   let t22 : Bool ← api_internal.IndirectHandleBase.IsEmpty (env +ₚ at_node_Environment_temporary_required_module_facade_original) -- :1586
   if (!t22) then
-    let t23 : Bool ← load Bool (Ptr.to 9714 0)
+    let t23 : Bool ← load Bool (Ptr.to 10007 0)
     if !t23 then
-      store ((Ptr.to 9711 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9712 0)
-      store ((Ptr.to 9711 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9713 0)
-      store ((Ptr.to 9711 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9710 0)
-      store (Ptr.to 9714 0) true
-    node.Assert outside through (Ptr.to 9711 0)
+      store ((Ptr.to 10004 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10005 0)
+      store ((Ptr.to 10004 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10006 0)
+      store ((Ptr.to 10004 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10003 0)
+      store (Ptr.to 10007 0) true
+    node.Assert outside through (Ptr.to 10004 0)
     stop (.check "line 1586")
   let t24 : Ptr ← alloc size_of_v8_Local_Module -- :1587
   let t25 : Ptr ← load Ptr original
@@ -210,16 +209,16 @@ def loader.ModuleWrap.CreateRequiredModuleFacade.from_1586 (outside : Outside) (
   let t27 : Ptr ← v8.Local_Module.operatorMinusMore facade
   let t28 : Ptr ← alloc size_of_v8_Local_Context
   v8.Local_Context.Local_360 t28 context
-  outside.v8.v8_Module_InstantiateModule t26 t27 t28 (Ptr.code 761) Ptr.null
+  outside.v8.v8_Module_InstantiateModule t26 t27 t28 (Ptr.code 800) Ptr.null
   let t29 : Bool ← v8.Maybe_bool.IsJust t26
   if (!t29) then
-    let t30 : Bool ← load Bool (Ptr.to 9718 0)
+    let t30 : Bool ← load Bool (Ptr.to 10011 0)
     if !t30 then
-      store ((Ptr.to 9715 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9716 0)
-      store ((Ptr.to 9715 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9717 0)
-      store ((Ptr.to 9715 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9710 0)
-      store (Ptr.to 9718 0) true
-    node.Assert outside through (Ptr.to 9715 0)
+      store ((Ptr.to 10008 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10009 0)
+      store ((Ptr.to 10008 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10010 0)
+      store ((Ptr.to 10008 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10003 0)
+      store (Ptr.to 10011 0) true
+    node.Assert outside through (Ptr.to 10008 0)
     stop (.check "line 1589")
   v8.PersistentBase_Module.Reset_449 outside (env +ₚ at_node_Environment_temporary_required_module_facade_original) -- :1591
   let evaluated : Ptr ← alloc size_of_v8_Local_Value -- :1594
@@ -236,26 +235,26 @@ def loader.ModuleWrap.CreateRequiredModuleFacade.from_1586 (outside : Outside) (
   let t35 : Ptr ← v8.Local_Value.operatorMinusMore evaluated -- :1598
   let t36 : Bool ← outside.v8.v8_Value_IsPromise t35
   if (!t36) then
-    let t37 : Bool ← load Bool (Ptr.to 9722 0)
+    let t37 : Bool ← load Bool (Ptr.to 10015 0)
     if !t37 then
-      store ((Ptr.to 9719 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9720 0)
-      store ((Ptr.to 9719 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9721 0)
-      store ((Ptr.to 9719 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9710 0)
-      store (Ptr.to 9722 0) true
-    node.Assert outside through (Ptr.to 9719 0)
+      store ((Ptr.to 10012 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10013 0)
+      store ((Ptr.to 10012 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10014 0)
+      store ((Ptr.to 10012 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10003 0)
+      store (Ptr.to 10015 0) true
+    node.Assert outside through (Ptr.to 10012 0)
     stop (.check "line 1598")
   let t38 : Ptr ← alloc size_of_v8_Local_Promise -- :1599
   v8.Local_Value.As_12 t38 evaluated
   let t39 : Ptr ← v8.Local_Promise.operatorMinusMore t38
   let t40 : UInt32 ← outside.v8.v8_Promise_State t39
   if (!((cast Int32 t40) == (cast Int32 v8.Promise.kFulfilled))) then
-    let t41 : Bool ← load Bool (Ptr.to 9726 0)
+    let t41 : Bool ← load Bool (Ptr.to 10019 0)
     if !t41 then
-      store ((Ptr.to 9723 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9724 0)
-      store ((Ptr.to 9723 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9725 0)
-      store ((Ptr.to 9723 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9710 0)
-      store (Ptr.to 9726 0) true
-    node.Assert outside through (Ptr.to 9723 0)
+      store ((Ptr.to 10016 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10017 0)
+      store ((Ptr.to 10016 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10018 0)
+      store ((Ptr.to 10016 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10003 0)
+      store (Ptr.to 10019 0) true
+    node.Assert outside through (Ptr.to 10016 0)
     stop (.check "line 1599")
   let t42 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :1601
   v8.FunctionCallbackInfo_Value.GetReturnValue t42 args
@@ -281,13 +280,13 @@ def loader.ModuleWrap.CreateRequiredModuleFacade (outside : Outside) (through : 
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsObject t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 9709 0)
+    let t7 : Bool ← load Bool (Ptr.to 10002 0)
     if !t7 then
-      store ((Ptr.to 9707 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9708 0)
-      store ((Ptr.to 9707 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 9707 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9710 0)
-      store (Ptr.to 9709 0) true
-    node.Assert outside through (Ptr.to 9707 0)
+      store ((Ptr.to 10000 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10001 0)
+      store ((Ptr.to 10000 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 10000 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10003 0)
+      store (Ptr.to 10002 0) true
+    node.Assert outside through (Ptr.to 10000 0)
     stop (.check "line 1560")
   let wrap : Ptr ← alloc size_of_v8_Local_Object -- :1561
   let t8 : Ptr ← alloc size_of_v8_Local_Value
@@ -351,23 +350,23 @@ def node.loader.LinkRequireFacadeWithOriginal (outside : Outside) (through : Thr
   outside.v8.v8_Value_Equals t4 t5 t6 t7
   let t9 : Bool ← v8.Maybe_bool.ToChecked outside t4
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 9730 0)
+    let t10 : Bool ← load Bool (Ptr.to 10023 0)
     if !t10 then
-      store ((Ptr.to 9727 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9728 0)
-      store ((Ptr.to 9727 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9729 0)
-      store ((Ptr.to 9727 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9731 0)
-      store (Ptr.to 9730 0) true
-    node.Assert outside through (Ptr.to 9727 0)
+      store ((Ptr.to 10020 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10021 0)
+      store ((Ptr.to 10020 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10022 0)
+      store ((Ptr.to 10020 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10024 0)
+      store (Ptr.to 10023 0) true
+    node.Assert outside through (Ptr.to 10020 0)
     stop (.check "line 1547")
   let t11 : Bool ← api_internal.IndirectHandleBase.IsEmpty (env +ₚ at_node_Environment_temporary_required_module_facade_original) -- :1548
   if (!(!t11)) then
-    let t12 : Bool ← load Bool (Ptr.to 9735 0)
+    let t12 : Bool ← load Bool (Ptr.to 10028 0)
     if !t12 then
-      store ((Ptr.to 9732 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9733 0)
-      store ((Ptr.to 9732 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9734 0)
-      store ((Ptr.to 9732 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9731 0)
-      store (Ptr.to 9735 0) true
-    node.Assert outside through (Ptr.to 9732 0)
+      store ((Ptr.to 10025 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10026 0)
+      store ((Ptr.to 10025 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10027 0)
+      store ((Ptr.to 10025 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10024 0)
+      store (Ptr.to 10028 0) true
+    node.Assert outside through (Ptr.to 10025 0)
     stop (.check "line 1548")
   let t13 : Ptr ← alloc size_of_v8_Local_Module -- :1549
   outside.v8.v8_PersistentBase_Get_5 t13 (env +ₚ at_node_Environment_temporary_required_module_facade_original) isolate
@@ -384,7 +383,7 @@ def node.loader.DefaultImportMetaObjectInitializer.from_1353 (outside : Outside)
   v8.Local_Context.Local_360 t28 context
   let t29 : Ptr ← alloc size_of_v8_Local_Value
   let t30 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_2 outside through t30 isolate (Ptr.to 9776 0)
+  node.FIXED_ONE_BYTE_STRING_2 outside through t30 isolate (Ptr.to 10069 0)
   v8.Local_Value.Local_380_3 t29 t30
   outside.v8.v8_Object_Get t26 t27 t28 t29
   let t31 : Bool ← v8.MaybeLocal_Value.ToLocal t26 is_main
@@ -398,7 +397,7 @@ def node.loader.DefaultImportMetaObjectInitializer.from_1353 (outside : Outside)
   v8.Local_Context.Local_360 t34 context
   let t35 : Ptr ← alloc size_of_v8_Local_Value
   let t36 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_6 outside through t36 isolate (Ptr.to 9777 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t36 isolate (Ptr.to 10070 0)
   v8.Local_Value.Local_380_3 t35 t36
   let t37 : Ptr ← alloc size_of_v8_Local_Value
   let t38 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -423,11 +422,11 @@ def node.loader.DefaultImportMetaObjectInitializer.from_1353 (outside : Outside)
     v8.Local_Context.Local_360 t45 context
     let t46 : Ptr ← alloc size_of_v8_Local_Name
     let t47 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_16 outside through t47 isolate (Ptr.to 9778 0)
+    node.FIXED_ONE_BYTE_STRING_16 outside through t47 isolate (Ptr.to 10071 0)
     v8.Local_Name.Local_380 t46 t47
     let t48 : Ptr ← alloc size_of_v8_Local_Value
     v8.Local_Value.Local_360_2 t48 url'
-    outside.v8.v8_Object_SetLazyDataProperty t43 t44 t45 t46 (Ptr.code 764) t48 v8.None v8.SideEffectType.kHasSideEffect v8.SideEffectType.kHasSideEffect
+    outside.v8.v8_Object_SetLazyDataProperty t43 t44 t45 t46 (Ptr.code 803) t48 v8.None v8.SideEffectType.kHasSideEffect v8.SideEffectType.kHasSideEffect
     let t49 : Bool ← v8.Maybe_bool.IsNothing t43
     t50 := t49
   let t51 : Bool := t50
@@ -467,7 +466,7 @@ def node.loader.DefaultImportMetaObjectInitializer.part_1338 (outside : Outside)
   v8.Local_Name.Local_380 t15 t16
   let t17 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t17 url'
-  outside.v8.v8_Object_SetLazyDataProperty t12 t13 t14 t15 (Ptr.code 763) t17 v8.None v8.SideEffectType.kHasSideEffect v8.SideEffectType.kHasSideEffect
+  outside.v8.v8_Object_SetLazyDataProperty t12 t13 t14 t15 (Ptr.code 802) t17 v8.None v8.SideEffectType.kHasSideEffect v8.SideEffectType.kHasSideEffect
   let t18 : Bool ← v8.Maybe_bool.IsNothing t12
   if t18 then
     v8.Nothing_3 result -- :1341
@@ -483,7 +482,7 @@ def node.loader.DefaultImportMetaObjectInitializer.part_1338 (outside : Outside)
   v8.Local_Name.Local_380 t22 t23
   let t24 : Ptr ← alloc size_of_v8_Local_Value
   v8.Local_Value.Local_360_2 t24 url'
-  outside.v8.v8_Object_SetLazyDataProperty t19 t20 t21 t22 (Ptr.code 763) t24 v8.None v8.SideEffectType.kHasSideEffect v8.SideEffectType.kHasSideEffect
+  outside.v8.v8_Object_SetLazyDataProperty t19 t20 t21 t22 (Ptr.code 802) t24 v8.None v8.SideEffectType.kHasSideEffect v8.SideEffectType.kHasSideEffect
   let t25 : Bool ← v8.Maybe_bool.IsNothing t19
   if t25 then
     v8.Nothing_3 result -- :1348
@@ -521,7 +520,7 @@ def node.loader.DefaultImportMetaObjectInitializer (outside : Outside) (through 
   node.Utf8Value.Utf8Value_141 outside through url_utf8 isolate t9
   let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1336
   node.MaybeStackBuffer_char_1024.ToStringView t10 url_utf8
-  let t11 : Bool ← std.basic_string_view_char_char_traits.starts_with_660 t10 (Ptr.to 9775 0)
+  let t11 : Bool ← std.basic_string_view_char_char_traits.starts_with_660 t10 (Ptr.to 10068 0)
   if t11 then
     let part_1338 : (Option Unit) ← node.loader.DefaultImportMetaObjectInitializer.part_1338 outside result meta_ context env url' url_utf8 -- :1338
     if let some answer := part_1338 then
@@ -727,26 +726,26 @@ def loader.ModuleWrap.SetModuleSourceObject (outside : Outside) (through : Throu
     return ()
   let t6 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :972
   if (!(t6 == (1 : Int32))) then
-    let t7 : Bool ← load Bool (Ptr.to 9828 0)
+    let t7 : Bool ← load Bool (Ptr.to 10121 0)
     if !t7 then
-      store ((Ptr.to 9826 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9827 0)
-      store ((Ptr.to 9826 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3338 0)
-      store ((Ptr.to 9826 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9829 0)
-      store (Ptr.to 9828 0) true
-    node.Assert outside through (Ptr.to 9826 0)
+      store ((Ptr.to 10119 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10120 0)
+      store ((Ptr.to 10119 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 10119 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10122 0)
+      store (Ptr.to 10121 0) true
+    node.Assert outside through (Ptr.to 10119 0)
     stop (.check "line 972")
   let t8 : Ptr ← alloc size_of_v8_Local_Value -- :973
   outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (0 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 9832 0)
+    let t11 : Bool ← load Bool (Ptr.to 10125 0)
     if !t11 then
-      store ((Ptr.to 9830 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9831 0)
-      store ((Ptr.to 9830 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 9830 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9829 0)
-      store (Ptr.to 9832 0) true
-    node.Assert outside through (Ptr.to 9830 0)
+      store ((Ptr.to 10123 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10124 0)
+      store ((Ptr.to 10123 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 10123 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10122 0)
+      store (Ptr.to 10125 0) true
+    node.Assert outside through (Ptr.to 10123 0)
     stop (.check "line 973")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :974
   let t13 : Ptr ← alloc size_of_v8_Local_Data
@@ -759,13 +758,13 @@ def loader.ModuleWrap.SetModuleSourceObject (outside : Outside) (through : Throu
   let t17 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t18 : Bool ← outside.v8.v8_Value_IsUndefined t17
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 9836 0)
+    let t19 : Bool ← load Bool (Ptr.to 10129 0)
     if !t19 then
-      store ((Ptr.to 9833 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9834 0)
-      store ((Ptr.to 9833 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9835 0)
-      store ((Ptr.to 9833 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9829 0)
-      store (Ptr.to 9836 0) true
-    node.Assert outside through (Ptr.to 9833 0)
+      store ((Ptr.to 10126 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10127 0)
+      store ((Ptr.to 10126 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10128 0)
+      store ((Ptr.to 10126 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10122 0)
+      store (Ptr.to 10129 0) true
+    node.Assert outside through (Ptr.to 10126 0)
     stop (.check "line 974")
   let t20 : Ptr ← alloc size_of_v8_Local_Object -- :979
   let t21 : Ptr ← load Ptr obj
@@ -782,24 +781,24 @@ def loader.ModuleWrap.EvaluateSync.from_946 (outside : Outside) (through : Throu
   let t24 : Ptr ← load Ptr obj -- :946
   let t25 : Bool ← loader.ModuleWrap.HasAsyncGraph_236 outside t24
   if (!(!t25)) then
-    let t26 : Bool ← load Bool (Ptr.to 9845 0)
+    let t26 : Bool ← load Bool (Ptr.to 10138 0)
     if !t26 then
-      store ((Ptr.to 9842 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9843 0)
-      store ((Ptr.to 9842 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9844 0)
-      store ((Ptr.to 9842 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9841 0)
-      store (Ptr.to 9845 0) true
-    node.Assert outside through (Ptr.to 9842 0)
+      store ((Ptr.to 10135 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10136 0)
+      store ((Ptr.to 10135 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10137 0)
+      store ((Ptr.to 10135 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10134 0)
+      store (Ptr.to 10138 0) true
+    node.Assert outside through (Ptr.to 10135 0)
     stop (.check "line 946")
   let t27 : Ptr ← v8.Local_Promise.operatorMinusMore promise -- :947
   let t28 : UInt32 ← outside.v8.v8_Promise_State t27
   if (!((cast Int32 t28) == (cast Int32 v8.Promise.kFulfilled))) then
-    let t29 : Bool ← load Bool (Ptr.to 9849 0)
+    let t29 : Bool ← load Bool (Ptr.to 10142 0)
     if !t29 then
-      store ((Ptr.to 9846 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9847 0)
-      store ((Ptr.to 9846 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9848 0)
-      store ((Ptr.to 9846 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9841 0)
-      store (Ptr.to 9849 0) true
-    node.Assert outside through (Ptr.to 9846 0)
+      store ((Ptr.to 10139 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10140 0)
+      store ((Ptr.to 10139 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10141 0)
+      store ((Ptr.to 10139 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10134 0)
+      store (Ptr.to 10142 0) true
+    node.Assert outside through (Ptr.to 10139 0)
     stop (.check "line 947")
   let t30 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :949
   v8.FunctionCallbackInfo_Value.GetReturnValue t30 args
@@ -807,6 +806,32 @@ def loader.ModuleWrap.EvaluateSync.from_946 (outside : Outside) (through : Throu
   let t32 : Ptr ← v8.Local_Module.operatorMinusMore module_
   outside.v8.v8_Module_GetModuleNamespace t31 t32
   outside.v8.v8_ReturnValue_Set_2 t30 t31
+  return ()
+
+/-- `node::loader::ModuleWrap::context`, src/module_wrap.cc:179 -/
+def loader.ModuleWrap.context (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) : M Unit := do
+  let obj : Ptr ← alloc size_of_v8_Local_Value -- :180
+  let t1 : Ptr ← alloc size_of_v8_Local_Data
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  node.BaseObject.object_51 outside t2 this
+  let t3 : Ptr ← v8.Local_Object.operatorMinusMore t2
+  outside.v8.v8_Object_GetInternalField t1 t3 (cast Int32 loader.ModuleWrap.kContextObjectSlot)
+  v8.Local_Data.As obj t1
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore obj -- :183
+  let t5 : Bool ← outside.v8.v8_Value_IsObject t4
+  if (!t5) then
+    let t6 : Bool ← load Bool (Ptr.to 10261 0)
+    if !t6 then
+      store ((Ptr.to 10258 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10259 0)
+      store ((Ptr.to 10258 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10260 0)
+      store ((Ptr.to 10258 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10262 0)
+      store (Ptr.to 10261 0) true
+    node.Assert outside through (Ptr.to 10258 0)
+    stop (.check "line 183")
+  let t7 : Ptr ← alloc size_of_v8_Local_Object -- :184
+  v8.Local_Value.As_3 t7 obj
+  let t8 : Ptr ← v8.Local_Object.operatorMinusMore t7
+  outside.v8.v8_Object_GetCreationContextChecked result t8
   return ()
 
 /-- `node::loader::ThrowIfPromiseRejected`, src/module_wrap.cc:879 -/
@@ -917,13 +942,13 @@ def loader.ModuleWrap.EvaluateSync (outside : Outside) (through : Through) (args
   let t18 : Ptr ← v8.Local_Value.operatorMinusMore result' -- :938
   let t19 : Bool ← outside.v8.v8_Value_IsPromise t18
   if (!t19) then
-    let t20 : Bool ← load Bool (Ptr.to 9840 0)
+    let t20 : Bool ← load Bool (Ptr.to 10133 0)
     if !t20 then
-      store ((Ptr.to 9837 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9838 0)
-      store ((Ptr.to 9837 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9839 0)
-      store ((Ptr.to 9837 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9841 0)
-      store (Ptr.to 9840 0) true
-    node.Assert outside through (Ptr.to 9837 0)
+      store ((Ptr.to 10130 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10131 0)
+      store ((Ptr.to 10130 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10132 0)
+      store ((Ptr.to 10130 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10134 0)
+      store (Ptr.to 10133 0) true
+    node.Assert outside through (Ptr.to 10130 0)
     stop (.check "line 938")
   let promise : Ptr ← alloc size_of_v8_Local_Promise -- :939
   v8.Local_Value.As_12 promise result'
@@ -999,25 +1024,25 @@ def loader.ModuleWrap.Instantiate.part_753 (outside : Outside) (through : Throug
   outside.v8.v8_TryCatch_Message t21 try_catch
   let t22 : Bool ← api_internal.IndirectHandleBase.IsEmpty t21
   if (!(!t22)) then
-    let t23 : Bool ← load Bool (Ptr.to 9867 0)
+    let t23 : Bool ← load Bool (Ptr.to 10160 0)
     if !t23 then
-      store ((Ptr.to 9865 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9866 0)
-      store ((Ptr.to 9865 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9762 0)
-      store ((Ptr.to 9865 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9868 0)
-      store (Ptr.to 9867 0) true
-    node.Assert outside through (Ptr.to 9865 0)
+      store ((Ptr.to 10158 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10159 0)
+      store ((Ptr.to 10158 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10055 0)
+      store ((Ptr.to 10158 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10161 0)
+      store (Ptr.to 10160 0) true
+    node.Assert outside through (Ptr.to 10158 0)
     stop (.check "line 753")
   let t24 : Ptr ← alloc size_of_v8_Local_Value -- :754
   outside.v8.v8_TryCatch_Exception t24 try_catch
   let t25 : Bool ← api_internal.IndirectHandleBase.IsEmpty t24
   if (!(!t25)) then
-    let t26 : Bool ← load Bool (Ptr.to 9871 0)
+    let t26 : Bool ← load Bool (Ptr.to 10164 0)
     if !t26 then
-      store ((Ptr.to 9869 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9870 0)
-      store ((Ptr.to 9869 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9766 0)
-      store ((Ptr.to 9869 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9868 0)
-      store (Ptr.to 9871 0) true
-    node.Assert outside through (Ptr.to 9869 0)
+      store ((Ptr.to 10162 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10163 0)
+      store ((Ptr.to 10162 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10059 0)
+      store ((Ptr.to 10162 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10161 0)
+      store (Ptr.to 10164 0) true
+    node.Assert outside through (Ptr.to 10162 0)
     stop (.check "line 754")
   let t27 : Ptr ← alloc size_of_v8_Local_Value -- :755
   outside.v8.v8_TryCatch_Exception t27 try_catch
@@ -1045,7 +1070,7 @@ def loader.ModuleCacheKey.ToString.loop_86 (result : Ptr) (first₀ : Bool) (beg
       let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 282 0) -- :90
     let t8 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :92
     let t9 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.operatorPlus_3 t9 (attr +ₚ at_std_pair_string_string_first) (Ptr.to 638 0)
+    std.basic_string_char_char_traits_allocator.operatorPlus_3 t9 (attr +ₚ at_std_pair_string_string_first) (Ptr.to 942 0)
     std.operatorPlus_2 t8 t9 (attr +ₚ at_std_pair_string_string_second)
     let t10 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1363 result t8
     std.basic_string_char_char_traits_allocator.end_basic_string t8
@@ -1055,7 +1080,7 @@ def loader.ModuleCacheKey.ToString.loop_86 (result : Ptr) (first₀ : Bool) (beg
 
 /-- `node::loader::ModuleCacheKey::ToString`, src/module_wrap.cc:81 :84 -/
 def loader.ModuleCacheKey.ToString.part_84 (result : Ptr) (this : Ptr) : M Unit := do
-  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 9971 0) -- :84
+  let t3 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 10264 0) -- :84
   let mut first : Bool := true -- :85
   let range3 : Ptr := (this +ₚ at_loader_ModuleCacheKey_import_attributes) -- :86
   let begin3 : Ptr ← alloc size_of_std_wrap_iter_39
@@ -1064,19 +1089,19 @@ def loader.ModuleCacheKey.ToString.part_84 (result : Ptr) (this : Ptr) : M Unit 
   std.vector_OtherPrimeInfo_allocator.end__357 end3 range3
   let loop_86 : Bool ← loader.ModuleCacheKey.ToString.loop_86 result first begin3 end3 -- :86
   first := loop_86
-  let t12 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 7375 0) -- :94
+  let t12 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 7673 0) -- :94
   return ()
 
 /-- `node::loader::ModuleCacheKey::ToString`, src/module_wrap.cc:81 -/
 def loader.ModuleCacheKey.ToString (result : Ptr) (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :82
-  std.basic_string_char_char_traits_allocator.operatorPlus_2 t1 (Ptr.to 9970 0) (this +ₚ at_loader_ModuleCacheKey_specifier)
+  std.basic_string_char_char_traits_allocator.operatorPlus_2 t1 (Ptr.to 10263 0) (this +ₚ at_loader_ModuleCacheKey_specifier)
   std.operatorPlus_3 result t1 (Ptr.to 303 0)
   std.basic_string_char_char_traits_allocator.end_basic_string t1
   let t2 : Bool ← std.vector_double_allocator.empty (this +ₚ at_loader_ModuleCacheKey_import_attributes) -- :83
   if (!t2) then
     loader.ModuleCacheKey.ToString.part_84 result this -- :84
-  let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 6162 0) -- :96
+  let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 result (Ptr.to 6460 0) -- :96
   return () -- :97
 
 /-- `node::loader::ModuleCacheKey::From`, src/module_wrap.cc:101 :112 -/
@@ -1139,13 +1164,13 @@ def loader.ModuleCacheKey.From_101 (outside : Outside) (through : Through) (resu
   let t2 : Int32 ← outside.v8.v8_FixedArray_Length t1
   let t3 : Int32 ← remainder t2 (3 : Int32)
   if (!(t3 == (0 : Int32))) then
-    let t4 : Bool ← load Bool (Ptr.to 10005 0)
+    let t4 : Bool ← load Bool (Ptr.to 10298 0)
     if !t4 then
-      store ((Ptr.to 10002 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10003 0)
-      store ((Ptr.to 10002 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10004 0)
-      store ((Ptr.to 10002 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10006 0)
-      store (Ptr.to 10005 0) true
-    node.Assert outside through (Ptr.to 10002 0)
+      store ((Ptr.to 10295 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10296 0)
+      store ((Ptr.to 10295 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10297 0)
+      store ((Ptr.to 10295 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10299 0)
+      store (Ptr.to 10298 0) true
+    node.Assert outside through (Ptr.to 10295 0)
     stop (.check "line 103")
   let t5 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :104
   let mut isolate : Ptr := t5
@@ -1194,97 +1219,82 @@ def loader.ModuleCacheKey.From_135 (outside : Outside) (through : Through) (resu
   loader.ModuleCacheKey.From_101 outside through result t1 t3
   return ()
 
-/-- `node::loader::createModuleRequestsContainer`, src/module_wrap.cc:596 :602 -/
-def node.loader.createModuleRequestsContainer.loop_602 (outside : Outside) (through : Through) (raw_requests : Ptr) (realm' : Ptr) (isolate' : Ptr) (context : Ptr) (requests : Ptr) (i₀ : Int32) : M Int32 := do
-  let mut i : Int32 := i₀
-  for _ in Rounds.mk do -- :602
-    let t3 : Ptr ← v8.Local_FixedArray.operatorMinusMore raw_requests
-    let t4 : Int32 ← outside.v8.v8_FixedArray_Length t3
-    if !(decide (i < t4)) then
+/-- `node::loader::ModuleWrap::New`, src/module_wrap.cc:258 :335 -/
+def loader.ModuleWrap.New.loop_335 (outside : Outside) (through : Through) (context : Ptr) (no_abort_scope : Ptr) (try_catch : Ptr) (context_scope : Ptr) (export_names_arr : Ptr) (len : UInt32) (export_names : Ptr) (i₀ : UInt32) : M (Option Unit × UInt32) := do
+  let mut i : UInt32 := i₀
+  let mut back : Option Unit := none
+  for _ in Rounds.mk do -- :335
+    if !(decide (i < len)) then
       break
-    let module_request : Ptr ← alloc size_of_v8_Local_ModuleRequest -- :604
-    let t5 : Ptr ← alloc size_of_v8_Local_Data
-    let t6 : Ptr ← v8.Local_FixedArray.operatorMinusMore raw_requests
-    outside.v8.v8_FixedArray_Get t5 t6 i
-    v8.Local_Data.As_4 module_request t5
-    let specifier : Ptr ← alloc size_of_v8_Local_String -- :607
-    let t7 : Ptr ← v8.Local_ModuleRequest.operatorMinusMore module_request
-    outside.v8.v8_ModuleRequest_GetSpecifier specifier t7
-    let raw_attributes : Ptr ← alloc size_of_v8_Local_FixedArray -- :611
-    let t8 : Ptr ← v8.Local_ModuleRequest.operatorMinusMore module_request
-    outside.v8.v8_ModuleRequest_GetImportAttributes raw_attributes t8
-    let attributes : Ptr ← alloc size_of_v8_Local_Object -- :612
-    let t9 : Ptr ← alloc size_of_v8_Local_FixedArray
-    v8.Local_FixedArray.Local_360 t9 raw_attributes
-    node.loader.createImportAttributesContainer outside through attributes realm' isolate' t9 (3 : Int32)
-    let t10 : Ptr ← v8.Local_ModuleRequest.operatorMinusMore module_request -- :614
-    let t11 : Int32 ← outside.v8.v8_ModuleRequest_GetPhase t10
-    let mut phase : Int32 := t11
-    let names : Ptr ← alloc (3 * size_of_v8_Local_Name) -- :616
-    let t12 : Ptr ← alloc size_of_v8_Local_String
-    let t13 : Ptr ← node.Realm.isolate_data realm'
-    node.IsolateData.specifier_string t12 t13
-    v8.Local_Name.Local_380 names t12
-    let t14 : Ptr ← alloc size_of_v8_Local_String
-    let t15 : Ptr ← node.Realm.isolate_data realm'
-    node.IsolateData.attributes_string t14 t15
-    v8.Local_Name.Local_380 (names +ₚ 8) t14
-    let t16 : Ptr ← alloc size_of_v8_Local_String
-    let t17 : Ptr ← node.Realm.isolate_data realm'
-    node.IsolateData.phase_string t16 t17
-    v8.Local_Name.Local_380 (names +ₚ 16) t16
-    let values : Ptr ← alloc (3 * size_of_v8_Local_Value) -- :621
-    let t18 : Ptr ← alloc size_of_v8_Local_String
-    v8.Local_String.Local_360 t18 specifier
-    v8.Local_Value.Local_380_3 values t18
-    let t19 : Ptr ← alloc size_of_v8_Local_Object
-    v8.Local_Object.Local_360 t19 attributes
-    v8.Local_Value.Local_380_2 (values +ₚ 8) t19
-    let t20 : Ptr ← alloc size_of_v8_Local_Integer
-    let t21 : Int32 ← node.loader.to_phase_constant outside through phase
-    outside.v8.v8_Integer_New t20 isolate' t21
-    v8.Local_Value.Local_380_8 (values +ₚ 16) t20
-    let request : Ptr ← alloc size_of_v8_Local_Object -- :628
-    let t22 : Ptr ← alloc size_of_v8_Local_Value
-    let t23 : Ptr ← alloc size_of_v8_Local_Primitive
-    outside.v8.v8_Null t23 isolate'
-    v8.Local_Value.Local_380 t22 t23
-    let t24 : UInt64 ← node.arraysize_17 names
-    outside.v8.v8_Object_New request isolate' t22 names values t24
-    let t25 : Ptr ← alloc size_of_v8_Maybe_bool -- :630
-    let t26 : Ptr ← v8.Local_Object.operatorMinusMore request
-    let t27 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t27 context
-    outside.v8.v8_Object_SetIntegrityLevel t25 t26 t27 v8.IntegrityLevel.kFrozen
-    v8.Maybe_bool.Check outside t25
-    let t28 : Ptr ← alloc size_of_v8_Local_Value -- :632
-    let t29 : Ptr ← alloc size_of_v8_Local_Object
-    v8.Local_Object.Local_360 t29 request
-    v8.Local_Value.Local_380_2 t28 t29
-    let t30 : Ptr ← v8.LocalVector_Value.operatorAt_648 requests (cast UInt64 i)
-    let t31 : Ptr ← v8.Local_Value.operatorIs_360_2 t30 t28
-    let t32 : Int32 := i
-    let t33 : Int32 ← add t32 (1 : Int32)
-    let t34 : Int32 := t33
-    i := t34
-  return i
+    let export_name_val : Ptr ← alloc size_of_v8_Local_Value -- :336
+    v8.Local_Value.Local_371 export_name_val
+    let t94 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :337
+    let t95 : Ptr ← v8.Local_Array.operatorMinusMore export_names_arr
+    let t96 : Ptr ← alloc size_of_v8_Local_Context
+    v8.Local_Context.Local_360 t96 context
+    outside.v8.v8_Object_Get_2 t94 t95 t96 i
+    let t97 : Bool ← v8.MaybeLocal_Value.ToLocal t94 export_name_val
+    if (!t97) then
+      v8.LocalVector_String.end_LocalVector export_names -- :338
+      Context.Scope.end_Scope outside context_scope
+      errors.TryCatchScope.end_TryCatchScope outside through try_catch
+      node.ShouldNotAbortOnUncaughtScope.end_ShouldNotAbortOnUncaughtScope no_abort_scope
+      back := some ()
+      break
+    let t98 : Ptr ← v8.Local_Value.operatorMinusMore export_name_val -- :340
+    let t99 : Bool ← outside.v8.v8_Value_IsString t98
+    if (!t99) then
+      let t100 : Bool ← load Bool (Ptr.to 10232 0)
+      if !t100 then
+        store ((Ptr.to 10229 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10230 0)
+        store ((Ptr.to 10229 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10231 0)
+        store ((Ptr.to 10229 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10194 0)
+        store (Ptr.to 10232 0) true
+      node.Assert outside through (Ptr.to 10229 0)
+      stop (.check "line 340")
+    let t101 : Ptr ← alloc size_of_v8_Local_String -- :341
+    v8.Local_Value.As_7 t101 export_name_val
+    let t102 : Ptr ← v8.LocalVector_String.operatorAt_648 export_names (cast UInt64 i)
+    let t103 : Ptr ← v8.Local_String.operatorIs_360 t102 t101
+    let t104 : UInt32 := i
+    let t105 : UInt32 := (t104 + (1 : UInt32))
+    i := t105
+  return (back, i)
 
-/-- `node::loader::ModuleWrap::GetHostDefinedOptions`, src/module_wrap.cc:246 -/
-def loader.ModuleWrap.GetHostDefinedOptions (outside : Outside) (result : Ptr) (isolate : Ptr) (id_symbol : Ptr) : M Unit := do
-  let mut isolate' : Ptr := isolate
-  outside.v8.v8_PrimitiveArray_New result isolate' node.loader.kLength -- :248
-  let t1 : Ptr ← v8.Local_PrimitiveArray.operatorMinusMore result -- :250
-  let t2 : Ptr ← alloc size_of_v8_Local_Primitive
-  let t3 : Ptr ← alloc size_of_v8_Local_Symbol
-  v8.Local_Symbol.Local_360 t3 id_symbol
-  v8.Local_Primitive.Local_380 t2 t3
-  outside.v8.v8_PrimitiveArray_Set t1 isolate' node.loader.kID t2
-  return () -- :251
-
-/-- `node::loader::ModuleCacheKey::MemoryInfo`, src/module_wrap.cc:76 -/
-def loader.ModuleCacheKey.MemoryInfo (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
-  let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_230 through tracker' (Ptr.to 8101 0) (this +ₚ at_loader_ModuleCacheKey_specifier) Ptr.null -- :77
-  node.MemoryTracker.TrackField_169_10 through tracker' (Ptr.to 9972 0) (this +ₚ at_loader_ModuleCacheKey_import_attributes) Ptr.null Ptr.null true -- :78
+/-- `node::loader::ModuleWrap::New`, src/module_wrap.cc:258 :393 -/
+def loader.ModuleWrap.New.part_393 (outside : Outside) (through : Through) (realm : Ptr) (try_catch : Ptr) : M Unit := do
+  let t160 : Ptr ← alloc size_of_v8_Local_Message -- :393
+  outside.v8.v8_TryCatch_Message t160 try_catch
+  let t161 : Bool ← api_internal.IndirectHandleBase.IsEmpty t160
+  if (!(!t161)) then
+    let t162 : Bool ← load Bool (Ptr.to 10239 0)
+    if !t162 then
+      store ((Ptr.to 10237 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10238 0)
+      store ((Ptr.to 10237 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10055 0)
+      store ((Ptr.to 10237 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10194 0)
+      store (Ptr.to 10239 0) true
+    node.Assert outside through (Ptr.to 10237 0)
+    stop (.check "line 393")
+  let t163 : Ptr ← alloc size_of_v8_Local_Value -- :394
+  outside.v8.v8_TryCatch_Exception t163 try_catch
+  let t164 : Bool ← api_internal.IndirectHandleBase.IsEmpty t163
+  if (!(!t164)) then
+    let t165 : Bool ← load Bool (Ptr.to 10242 0)
+    if !t165 then
+      store ((Ptr.to 10240 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10241 0)
+      store ((Ptr.to 10240 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10059 0)
+      store ((Ptr.to 10240 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10194 0)
+      store (Ptr.to 10242 0) true
+    node.Assert outside through (Ptr.to 10240 0)
+    stop (.check "line 394")
+  let t166 : Ptr ← node.Realm.env realm -- :395
+  let t167 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_TryCatch_Exception t167 try_catch
+  let t168 : Ptr ← alloc size_of_v8_Local_Message
+  outside.v8.v8_TryCatch_Message t168 try_catch
+  node.AppendExceptionLine outside through t166 t167 t168 node.MODULE_ERROR
+  let t169 : Ptr ← alloc size_of_v8_Local_Value -- :399
+  outside.v8.v8_TryCatch_ReThrow t169 try_catch
+  return ()
 
 end NodeProgram.Gen

@@ -3,7 +3,7 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcAsyncWrapHeader
 import NodeProgram.Gen.SrcStreamBaseInlHeader
 import NodeProgram.Gen.SrcStreamBaseHeader
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcReqWrapInlHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -25,9 +25,9 @@ def node.SimpleShutdownWrap_ReqWrap.SimpleShutdownWrap_102 (outside : Outside) (
   let t3 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t3 req_wrap_obj
   node.ReqWrap_uv_fs_s.ReqWrap_18 outside through (this +ₚ 16) t2 t3 node.AsyncWrap.PROVIDER_SHUTDOWNWRAP
-  store this (Ptr.code 2777)
-  store (this +ₚ 16) (Ptr.code 2778)
-  store ((this +ₚ 16) +ₚ 72) (Ptr.code 2779)
+  store this (Ptr.code 2815)
+  store (this +ₚ 16) (Ptr.code 2816)
+  store ((this +ₚ 16) +ₚ 72) (Ptr.code 2817)
 
 /-- `node::SimpleWriteWrap::SimpleWriteWrap`, src/stream_base-inl.h:110 -/
 def node.SimpleWriteWrap_AsyncWrap.SimpleWriteWrap_110 (outside : Outside) (through : Through) (this : Ptr) (stream : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -40,8 +40,8 @@ def node.SimpleWriteWrap_AsyncWrap.SimpleWriteWrap_110 (outside : Outside) (thro
   v8.Local_Object.Local_360 t3 req_wrap_obj
   let t4 : Double ← node.AsyncWrap.kInvalidAsyncId_32
   node.AsyncWrap.AsyncWrap_533 outside through (this +ₚ 24) t2 t3 node.AsyncWrap.PROVIDER_WRITEWRAP t4
-  store this (Ptr.code 2963)
-  store (this +ₚ 24) (Ptr.code 2964)
+  store this (Ptr.code 3001)
+  store (this +ₚ 24) (Ptr.code 3002)
 
 /-- `node::SimpleShutdownWrap::SimpleShutdownWrap`, src/stream_base-inl.h:102 -/
 def node.SimpleShutdownWrap_AsyncWrap.SimpleShutdownWrap_102 (outside : Outside) (through : Through) (this : Ptr) (stream : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -54,8 +54,8 @@ def node.SimpleShutdownWrap_AsyncWrap.SimpleShutdownWrap_102 (outside : Outside)
   v8.Local_Object.Local_360 t3 req_wrap_obj
   let t4 : Double ← node.AsyncWrap.kInvalidAsyncId_32
   node.AsyncWrap.AsyncWrap_533 outside through (this +ₚ 16) t2 t3 node.AsyncWrap.PROVIDER_SHUTDOWNWRAP t4
-  store this (Ptr.code 2965)
-  store (this +ₚ 16) (Ptr.code 2966)
+  store this (Ptr.code 3003)
+  store (this +ₚ 16) (Ptr.code 3004)
 
 /-- `node::SimpleWriteWrap::SimpleWriteWrap`, src/stream_base-inl.h:110 -/
 def node.SimpleWriteWrap_ReqWrap.SimpleWriteWrap_110 (outside : Outside) (through : Through) (this : Ptr) (stream : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -67,9 +67,9 @@ def node.SimpleWriteWrap_ReqWrap.SimpleWriteWrap_110 (outside : Outside) (throug
   let t3 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t3 req_wrap_obj
   node.ReqWrap_uv_write_s.ReqWrap_18 outside through (this +ₚ 24) t2 t3 node.AsyncWrap.PROVIDER_WRITEWRAP
-  store this (Ptr.code 2971)
-  store (this +ₚ 24) (Ptr.code 2972)
-  store ((this +ₚ 24) +ₚ 72) (Ptr.code 2973)
+  store this (Ptr.code 3009)
+  store (this +ₚ 24) (Ptr.code 3010)
+  store ((this +ₚ 24) +ₚ 72) (Ptr.code 3011)
 
 /-- `node::SimpleShutdownWrap::SimpleShutdownWrap`, src/stream_base-inl.h:102 -/
 def node.SimpleShutdownWrap_ReqWrap.SimpleShutdownWrap_102_2 (outside : Outside) (through : Through) (this : Ptr) (stream : Ptr) (req_wrap_obj : Ptr) : M Unit := do
@@ -81,8 +81,8 @@ def node.SimpleShutdownWrap_ReqWrap.SimpleShutdownWrap_102_2 (outside : Outside)
   let t3 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t3 req_wrap_obj
   node.ReqWrap_uv_shutdown_s.ReqWrap_18 outside through (this +ₚ 16) t2 t3 node.AsyncWrap.PROVIDER_SHUTDOWNWRAP
-  store this (Ptr.code 2974)
-  store (this +ₚ 16) (Ptr.code 2975)
-  store ((this +ₚ 16) +ₚ 72) (Ptr.code 2976)
+  store this (Ptr.code 3012)
+  store (this +ₚ 16) (Ptr.code 3013)
+  store ((this +ₚ 16) +ₚ 72) (Ptr.code 3014)
 
 end NodeProgram.Gen

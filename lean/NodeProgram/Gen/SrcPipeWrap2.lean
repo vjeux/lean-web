@@ -12,6 +12,7 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
+import NodeProgram.Gen.DepsUvSrcUnixPipe
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcEnvInlHeader4
@@ -43,13 +44,13 @@ def node.PipeWrap.Instantiate (outside : Outside) (through : Through) (result : 
   node.Environment.pipe_constructor_template t2 env'
   let t3 : Bool ← api_internal.IndirectHandleBase.IsEmpty t2
   if (!((cast Int32 false) == (cast Int32 t3))) then
-    let t4 : Bool ← load Bool (Ptr.to 20971 0)
+    let t4 : Bool ← load Bool (Ptr.to 21199 0)
     if !t4 then
-      store ((Ptr.to 20968 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20969 0)
-      store ((Ptr.to 20968 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20970 0)
-      store ((Ptr.to 20968 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20972 0)
-      store (Ptr.to 20971 0) true
-    node.Assert outside through (Ptr.to 20968 0)
+      store ((Ptr.to 21196 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21197 0)
+      store ((Ptr.to 21196 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21198 0)
+      store ((Ptr.to 21196 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21200 0)
+      store (Ptr.to 21199 0) true
+    node.Assert outside through (Ptr.to 21196 0)
     stop (.check "line 55")
   let constructor : Ptr ← alloc size_of_v8_Local_Function -- :56
   v8.Local_Function.Local_371 constructor
@@ -84,57 +85,7 @@ def node.PipeWrap.Instantiate (outside : Outside) (through : Through) (result : 
 
 /-- `_register_pipe_wrap`, src/pipe_wrap.cc:276 -/
 def register_pipe_wrap : M Unit := do
-  node.node_module_register (Ptr.to 20928 0) -- :276
-
-/-- `node::PipeWrap::Listen`, src/pipe_wrap.cc:199 -/
-def node.PipeWrap.Listen (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let wrap : Ptr ← alloc 8 -- :200
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :201
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 args
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store wrap t4
-  let t5 : Ptr ← load Ptr wrap
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← load Ptr wrap -- :202
-  let t7 : Ptr ← node.BaseObject.env t6
-  let mut env : Ptr := t7
-  let backlog : Ptr ← alloc 4 -- :203
-  let t8 : Ptr ← alloc size_of_v8_Maybe_int -- :204
-  let t9 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (0 : Int32)
-  let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
-  let t11 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t11 env
-  outside.v8.v8_Value_Int32Value t8 t10 t11
-  let t12 : Bool ← v8.Maybe_int.To t8 backlog
-  if (!t12) then
-    return ()
-  let mut env__ : Ptr := env -- :205
-  let mut perm__ : Int32 := permission.PermissionScope.kNet
-  let mut resource__ : Ptr := (Ptr.to 214 0)
-  let t13 : Ptr ← node.Environment.permission env__
-  let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 resource__
-  let t15 : Bool ← permission.Permission.is_granted outside through t13 env__ perm__ t14
-  if (!t15) then
-    let t16 : Ptr ← node.Environment.permission env__
-    let t17 : Bool ← permission.Permission.warning_only t16
-    if (!t17) then
-      let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t18 resource__
-      permission.Permission.ThrowAccessDenied outside through env__ perm__ t18
-      return ()
-  let t19 : Ptr ← load Ptr wrap -- :206
-  let t20 : Int32 ← load Int32 backlog
-  let t21 : Int32 ← outside.uv.uv_listen (t19 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) t20 (Ptr.code 2281)
-  let mut err : Int32 := t21
-  let t22 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :208
-  v8.FunctionCallbackInfo_Value.GetReturnValue t22 args
-  outside.v8.v8_ReturnValue_Set t22 err
+  node.node_module_register (Ptr.to 21156 0) -- :276
 
 /-- `node::PipeWrap::Fchmod`, src/pipe_wrap.cc:188 -/
 def node.PipeWrap.Fchmod (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -157,13 +108,13 @@ def node.PipeWrap.Fchmod (outside : Outside) (through : Through) (args : Ptr) : 
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsInt32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 20943 0)
+    let t11 : Bool ← load Bool (Ptr.to 21171 0)
     if !t11 then
-      store ((Ptr.to 20941 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20942 0)
-      store ((Ptr.to 20941 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1811 0)
-      store ((Ptr.to 20941 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20944 0)
-      store (Ptr.to 20943 0) true
-    node.Assert outside through (Ptr.to 20941 0)
+      store ((Ptr.to 21169 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21170 0)
+      store ((Ptr.to 21169 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
+      store ((Ptr.to 21169 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21172 0)
+      store (Ptr.to 21171 0) true
+    node.Assert outside through (Ptr.to 21169 0)
     stop (.check "line 192")
   let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :193
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -188,7 +139,7 @@ def node.PipeWrap.Fchmod (outside : Outside) (through : Through) (args : Ptr) : 
       permission.Permission.ThrowAccessDenied outside through env__ perm__ t21
       return ()
   let t22 : Ptr ← load Ptr wrap -- :195
-  let t23 : Int32 ← outside.uv.uv_pipe_chmod (t22 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) mode
+  let t23 : Int32 ← uv_pipe_chmod outside through (t22 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) mode
   let mut err : Int32 := t23
   let t24 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :196
   v8.FunctionCallbackInfo_Value.GetReturnValue t24 args
@@ -235,7 +186,7 @@ def node.PipeWrap.Bind (outside : Outside) (through : Through) (args : Ptr) : M 
   let t16 : Ptr ← load Ptr wrap -- :173
   let t17 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 name
   let t18 : UInt64 ← node.MaybeStackBuffer_char_1024.length name
-  let t19 : Int32 ← outside.uv.uv_pipe_bind2 (t16 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) t17 t18 k.UV_PIPE_NO_TRUNCATE
+  let t19 : Int32 ← uv_pipe_bind2 outside through (t16 +ₚ at_node_ConnectionWrap_PipeWrap_uv_pipe_s_handle) t17 t18 k.UV_PIPE_NO_TRUNCATE_2
   let mut err : Int32 := t19
   let t20 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :175
   v8.FunctionCallbackInfo_Value.GetReturnValue t20 args
@@ -249,9 +200,9 @@ def node.PipeWrap.Initialize.from_106 (outside : Outside) (target : Ptr) (contex
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_3 outside constant_name'3 isolate'4 (Ptr.to 20966 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_3 outside constant_name'3 isolate'4 (Ptr.to 21194 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
-  outside.v8.v8_Number_New constant_value'3 isolate'4 (Double.ofWhole k.UV_READABLE)
+  outside.v8.v8_Number_New constant_value'3 isolate'4 (Double.ofWhole k.UV_READABLE_2)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t58 : Ptr ← alloc size_of_v8_Maybe_bool
   let t59 : Ptr ← v8.Local_Object.operatorMinusMore constants
@@ -272,9 +223,9 @@ def node.PipeWrap.Initialize.from_106 (outside : Outside) (target : Ptr) (contex
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_3 outside constant_name'4 isolate'5 (Ptr.to 20967 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_3 outside constant_name'4 isolate'5 (Ptr.to 21195 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
-  outside.v8.v8_Number_New constant_value'4 isolate'5 (Double.ofWhole k.UV_WRITABLE)
+  outside.v8.v8_Number_New constant_value'4 isolate'5 (Double.ofWhole k.UV_WRITABLE_2)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
   let t66 : Ptr ← alloc size_of_v8_Maybe_bool
   let t67 : Ptr ← v8.Local_Object.operatorMinusMore constants
@@ -316,7 +267,7 @@ def node.PipeWrap.Initialize.from_98 (outside : Outside) (through : Through) (ta
   v8.Local_Object.Local_360 t30 target
   let t31 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t31 cwt
-  node.SetConstructorFunction_4 outside t29 t30 (Ptr.to 20962 0) t31 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t29 t30 (Ptr.to 21190 0) t31 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let constants : Ptr ← alloc size_of_v8_Local_Object -- :102
   let t32 : Ptr ← node.Environment.isolate env
   outside.v8.v8_Object_New_2 constants t32
@@ -325,7 +276,7 @@ def node.PipeWrap.Initialize.from_98 (outside : Outside) (through : Through) (ta
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name isolate' (Ptr.to 20963 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name isolate' (Ptr.to 21191 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole node.PipeWrap.SOCKET)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -348,7 +299,7 @@ def node.PipeWrap.Initialize.from_98 (outside : Outside) (through : Through) (ta
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name' isolate'2 (Ptr.to 20964 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name' isolate'2 (Ptr.to 21192 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole node.PipeWrap.SERVER)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -371,7 +322,7 @@ def node.PipeWrap.Initialize.from_98 (outside : Outside) (through : Through) (ta
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_35 outside constant_name'2 isolate'3 (Ptr.to 20965 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_35 outside constant_name'2 isolate'3 (Ptr.to 21193 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'3 (Double.ofWhole node.PipeWrap.IPC)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))

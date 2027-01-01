@@ -5,10 +5,10 @@ import NodeProgram.Gen.LibraryIteratorWrapIterHeader
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilInlHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeInternalsHeader
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryOptional2
@@ -43,8 +43,8 @@ def unnamed.ZstdDecompressContext.Init (outside : Outside) (through : Through) (
   let t6 : UInt8 := (cast UInt8 (0 : Int32)) -- :1933
   store (this +ₚ at_unnamed_ZstdDecompressContext_possible_frame_types) t6
   let custom_mem : Ptr ← alloc size_of_ZSTD_customMem -- :1936
-  store (custom_mem +ₚ at_ZSTD_customMem_customAlloc) (Ptr.code 2260)
-  store (custom_mem +ₚ at_ZSTD_customMem_customFree) (Ptr.code 2261)
+  store (custom_mem +ₚ at_ZSTD_customMem_customAlloc) (Ptr.code 2298)
+  store (custom_mem +ₚ at_ZSTD_customMem_customFree) (Ptr.code 2299)
   let t7 : Ptr ← unnamed.CompressionStream_ZstdDecompressContext.AllocatorOpaquePointerForContext this
   store (custom_mem +ₚ at_ZSTD_customMem_opaque) t7
   let t8 : Ptr ← alloc size_of_ZSTD_customMem -- :1941
@@ -54,7 +54,7 @@ def unnamed.ZstdDecompressContext.Init (outside : Outside) (through : Through) (
   let t10 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_ZstdDecompressContext_dctx) -- :1945
   if (!t10) then
     let t11 : Int32 ← negate (1 : Int32) -- :1946
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20302 0) (Ptr.to 20303 0) t11
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20530 0) (Ptr.to 20531 0) t11
     return ()
   let t12 : Bool ← std.basic_string_view_char_char_traits.empty dictionary -- :1951
   if (!t12) then
@@ -66,7 +66,7 @@ def unnamed.ZstdDecompressContext.Init (outside : Outside) (through : Through) (
     let t17 : UInt32 ← outside.zstandard.ZSTD_isError ret -- :1954
     if (isTrue t17) then
       let t18 : Int32 ← negate (1 : Int32) -- :1955
-      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20304 0) (Ptr.to 20305 0) t18
+      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20532 0) (Ptr.to 20533 0) t18
       return ()
   zero 20 result -- :1960
   unnamed.CompressionError.CompressionError_175 result
@@ -82,7 +82,7 @@ def unnamed.ZstdDecompressContext.SetParameter (outside : Outside) (through : Th
   let t3 : UInt32 ← outside.zstandard.ZSTD_isError result' -- :1914
   if (isTrue t3) then
     let t4 : Int32 ← negate (1 : Int32) -- :1915
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20306 0) (Ptr.to 20307 0) t4
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20534 0) (Ptr.to 20535 0) t4
     return ()
   zero 20 result -- :1918
   unnamed.CompressionError.CompressionError_175 result
@@ -117,8 +117,8 @@ def unnamed.ZstdCompressContext.Init (outside : Outside) (through : Through) (re
     store t5 (0 : Int32)
     let t6 : Ptr ← std.optional_unsigned_long.operatorIs_741 (this +ₚ at_unnamed_ZstdCompressContext_consumed_src_size) t5
   let custom_mem : Ptr ← alloc size_of_ZSTD_customMem -- :1800
-  store (custom_mem +ₚ at_ZSTD_customMem_customAlloc) (Ptr.code 2260)
-  store (custom_mem +ₚ at_ZSTD_customMem_customFree) (Ptr.code 2261)
+  store (custom_mem +ₚ at_ZSTD_customMem_customAlloc) (Ptr.code 2298)
+  store (custom_mem +ₚ at_ZSTD_customMem_customFree) (Ptr.code 2299)
   let t7 : Ptr ← unnamed.CompressionStream_ZstdCompressContext.AllocatorOpaquePointerForContext this
   store (custom_mem +ₚ at_ZSTD_customMem_opaque) t7
   let t8 : Ptr ← alloc size_of_ZSTD_customMem -- :1805
@@ -128,7 +128,7 @@ def unnamed.ZstdCompressContext.Init (outside : Outside) (through : Through) (re
   let t10 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_ZstdCompressContext_cctx) -- :1809
   if (!t10) then
     let t11 : Int32 ← negate (1 : Int32) -- :1810
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20302 0) (Ptr.to 20303 0) t11
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20530 0) (Ptr.to 20531 0) t11
     return ()
   let t12 : Bool ← std.basic_string_view_char_char_traits.empty dictionary -- :1815
   if (!t12) then
@@ -140,7 +140,7 @@ def unnamed.ZstdCompressContext.Init (outside : Outside) (through : Through) (re
     let t17 : UInt32 ← outside.zstandard.ZSTD_isError ret -- :1818
     if (isTrue t17) then
       let t18 : Int32 ← negate (1 : Int32) -- :1819
-      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20304 0) (Ptr.to 20305 0) t18
+      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20532 0) (Ptr.to 20533 0) t18
       return ()
   let t19 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_unnamed_ZstdCompressContext_cctx) -- :1825
   let t20 : UInt64 ← outside.zstandard.ZSTD_CCtx_setPledgedSrcSize t19 pledged_src_size'
@@ -148,7 +148,7 @@ def unnamed.ZstdCompressContext.Init (outside : Outside) (through : Through) (re
   let t21 : UInt32 ← outside.zstandard.ZSTD_isError result' -- :1826
   if (isTrue t21) then
     let t22 : Int32 ← negate (1 : Int32) -- :1827
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20310 0) (Ptr.to 20303 0) t22
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20538 0) (Ptr.to 20531 0) t22
     return ()
   zero 20 result -- :1830
   unnamed.CompressionError.CompressionError_175 result
@@ -164,7 +164,7 @@ def unnamed.ZstdCompressContext.SetParameter (outside : Outside) (through : Thro
   let t3 : UInt32 ← outside.zstandard.ZSTD_isError result' -- :1776
   if (isTrue t3) then
     let t4 : Int32 ← negate (1 : Int32) -- :1777
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20306 0) (Ptr.to 20307 0) t4
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20534 0) (Ptr.to 20535 0) t4
     return ()
   zero 20 result -- :1780
   unnamed.CompressionError.CompressionError_175 result
@@ -214,7 +214,7 @@ def unnamed.BrotliDecoderContext.GetErrorInfo (outside : Outside) (through : Thr
   if (t1 != k.BROTLI_DECODER_NO_ERROR) then
     let t2 : Ptr ← std.basic_string_char_char_traits_allocator.c_str (this +ₚ at_unnamed_BrotliDecoderContext_error_string) -- :1726
     let t3 : Int32 ← load Int32 (this +ₚ at_unnamed_BrotliDecoderContext_error)
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20311 0) t2 t3
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20539 0) t2 t3
     return ()
   else
     let t4 : UInt32 ← load UInt32 (this +ₚ at_unnamed_BrotliContext_flush) -- :1729
@@ -225,7 +225,7 @@ def unnamed.BrotliDecoderContext.GetErrorInfo (outside : Outside) (through : Thr
     let t7 : Bool := t6
     if t7 then
       let t8 : Int32 ← negate (5 : Int32) -- :1732
-      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20299 0) (Ptr.to 20104 0) t8
+      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20527 0) (Ptr.to 20332 0) t8
       return ()
     else
       zero 20 result -- :1736
@@ -277,7 +277,7 @@ def unnamed.BrotliDecoderContext.SetParams (outside : Outside) (through : Throug
   let t2 : Int32 ← outside.brotli.BrotliDecoderSetParameter t1 (cast UInt32 key') value'
   if (!(isTrue t2)) then
     let t3 : Int32 ← negate (1 : Int32) -- :1715
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20306 0) (Ptr.to 20312 0) t3
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20534 0) (Ptr.to 20540 0) t3
     return ()
   else
     node.unnamed.RecordBrotliParam (this +ₚ at_unnamed_BrotliDecoderContext_params) key' value' -- :1719
@@ -334,8 +334,8 @@ def unnamed.CompressionStream_BrotliDecoderContext.AllocatorOpaquePointerForCont
 
 /-- `node::(anonymous namespace)::BrotliDecoderContext::Init`, src/node_zlib.cc:1659 -/
 def unnamed.BrotliDecoderContext.Init (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (dictionary : Ptr) : M Unit := do
-  let mut alloc_ : Ptr := (Ptr.code 2260) -- :1660
-  let mut free_ : Ptr := (Ptr.code 2261) -- :1661
+  let mut alloc_ : Ptr := (Ptr.code 2298) -- :1660
+  let mut free_ : Ptr := (Ptr.code 2299) -- :1661
   let t1 : Ptr ← unnamed.CompressionStream_BrotliDecoderContext.AllocatorOpaquePointerForContext this -- :1662
   let mut opaque_ : Ptr := t1
   std.vector_unsigned_char_allocator.clear (this +ₚ at_unnamed_BrotliDecoderContext_dictionary) -- :1667
@@ -345,7 +345,7 @@ def unnamed.BrotliDecoderContext.Init (outside : Outside) (through : Through) (r
   let t3 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_BrotliDecoderContext_state) -- :1671
   if (!t3) then
     let t4 : Int32 ← negate (1 : Int32) -- :1672
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20313 0) (Ptr.to 20303 0) t4
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20541 0) (Ptr.to 20531 0) t4
     return ()
   let t5 : Bool ← std.vector_double_allocator.empty dictionary -- :1677
   if (!t5) then
@@ -356,7 +356,7 @@ def unnamed.BrotliDecoderContext.Init (outside : Outside) (through : Through) (r
     let t10 : Int32 ← outside.brotli.BrotliDecoderAttachDictionary t7 k.BROTLI_SHARED_DICTIONARY_RAW t8 t9
     if (!(isTrue t10)) then
       let t11 : Int32 ← negate (1 : Int32) -- :1686
-      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20314 0) (Ptr.to 20305 0) t11
+      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20542 0) (Ptr.to 20533 0) t11
       return ()
   zero 20 result -- :1692
   unnamed.CompressionError.CompressionError_175 result
@@ -394,23 +394,23 @@ def unnamed.BrotliDecoderContext.ResetStream (outside : Outside) (through : Thro
 def unnamed.BrotliDecoderContext.DoThreadPoolWork (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_unnamed_BrotliContext_mode) -- :1643
   if (!((cast Int32 t1) == (cast Int32 node.unnamed.BROTLI_DECODE))) then
-    let t2 : Bool ← load Bool (Ptr.to 20318 0)
+    let t2 : Bool ← load Bool (Ptr.to 20546 0)
     if !t2 then
-      store ((Ptr.to 20315 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20316 0)
-      store ((Ptr.to 20315 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20317 0)
-      store ((Ptr.to 20315 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20319 0)
-      store (Ptr.to 20318 0) true
-    node.Assert outside through (Ptr.to 20315 0)
+      store ((Ptr.to 20543 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20544 0)
+      store ((Ptr.to 20543 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20545 0)
+      store ((Ptr.to 20543 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20547 0)
+      store (Ptr.to 20546 0) true
+    node.Assert outside through (Ptr.to 20543 0)
     stop (.check "line 1643")
   let t3 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_BrotliDecoderContext_state) -- :1644
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 20323 0)
+    let t4 : Bool ← load Bool (Ptr.to 20551 0)
     if !t4 then
-      store ((Ptr.to 20320 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20321 0)
-      store ((Ptr.to 20320 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20322 0)
-      store ((Ptr.to 20320 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20319 0)
-      store (Ptr.to 20323 0) true
-    node.Assert outside through (Ptr.to 20320 0)
+      store ((Ptr.to 20548 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20549 0)
+      store ((Ptr.to 20548 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20550 0)
+      store ((Ptr.to 20548 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20547 0)
+      store (Ptr.to 20551 0) true
+    node.Assert outside through (Ptr.to 20548 0)
     stop (.check "line 1644")
   let next_in : Ptr ← alloc 8 -- :1645
   let t5 : Ptr ← load Ptr (this +ₚ at_unnamed_BrotliContext_next_in)
@@ -434,7 +434,7 @@ def unnamed.BrotliDecoderContext.DoThreadPoolWork (outside : Outside) (through :
     store (this +ₚ at_unnamed_BrotliDecoderContext_error) t18
     let t19 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1655
     let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t20 (Ptr.to 20324 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t20 (Ptr.to 20552 0)
     let t21 : Int32 ← load Int32 (this +ₚ at_unnamed_BrotliDecoderContext_error)
     let t22 : Ptr ← outside.brotli.BrotliDecoderErrorString t21
     std.operatorPlus_3 t19 t20 t22
@@ -455,7 +455,7 @@ def unnamed.BrotliEncoderContext.GetErrorInfo (outside : Outside) (through : Thr
   let t1 : Bool ← load Bool (this +ₚ at_unnamed_BrotliEncoderContext_last_result) -- :1625
   if (!t1) then
     let t2 : Int32 ← negate (1 : Int32) -- :1626
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20325 0) (Ptr.to 20326 0) t2
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20553 0) (Ptr.to 20554 0) t2
     return ()
   else
     zero 20 result -- :1630
@@ -470,7 +470,7 @@ def unnamed.BrotliEncoderContext.SetParams (outside : Outside) (through : Throug
   let t2 : Int32 ← outside.brotli.BrotliEncoderSetParameter t1 (cast UInt32 key') value'
   if (!(isTrue t2)) then
     let t3 : Int32 ← negate (1 : Int32) -- :1615
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20306 0) (Ptr.to 20312 0) t3
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20534 0) (Ptr.to 20540 0) t3
     return ()
   else
     node.unnamed.RecordBrotliParam (this +ₚ at_unnamed_BrotliEncoderContext_params) key' value' -- :1619
@@ -514,8 +514,8 @@ def unnamed.CompressionStream_BrotliEncoderContext.AllocatorOpaquePointerForCont
 
 /-- `node::(anonymous namespace)::BrotliEncoderContext::Init`, src/node_zlib.cc:1546 -/
 def unnamed.BrotliEncoderContext.Init (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (dictionary : Ptr) : M Unit := do
-  let mut alloc_ : Ptr := (Ptr.code 2260) -- :1547
-  let mut free_ : Ptr := (Ptr.code 2261) -- :1548
+  let mut alloc_ : Ptr := (Ptr.code 2298) -- :1547
+  let mut free_ : Ptr := (Ptr.code 2299) -- :1548
   let t1 : Ptr ← unnamed.CompressionStream_BrotliEncoderContext.AllocatorOpaquePointerForContext this -- :1549
   let mut opaque_ : Ptr := t1
   std.unique_ptr_hostent_FunctionDeleter.reset through (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary) Ptr.null -- :1554
@@ -526,7 +526,7 @@ def unnamed.BrotliEncoderContext.Init (outside : Outside) (through : Through) (r
   let t3 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_BrotliEncoderContext_state) -- :1559
   if (!t3) then
     let t4 : Int32 ← negate (1 : Int32) -- :1560
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20313 0) (Ptr.to 20303 0) t4
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20541 0) (Ptr.to 20531 0) t4
     return ()
   let t5 : Bool ← std.vector_double_allocator.empty dictionary -- :1565
   if (!t5) then
@@ -538,14 +538,14 @@ def unnamed.BrotliEncoderContext.Init (outside : Outside) (through : Through) (r
     let t10 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary) -- :1578
     if (!t10) then
       let t11 : Int32 ← negate (1 : Int32) -- :1579
-      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20327 0) (Ptr.to 20305 0) t11
+      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20555 0) (Ptr.to 20533 0) t11
       return ()
     let t12 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_unnamed_BrotliEncoderContext_state) -- :1584
     let t13 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_unnamed_BrotliEncoderContext_prepared_dictionary)
     let t14 : Int32 ← outside.brotli.BrotliEncoderAttachPreparedDictionary t12 t13
     if (!(isTrue t14)) then
       let t15 : Int32 ← negate (1 : Int32) -- :1586
-      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20314 0) (Ptr.to 20305 0) t15
+      unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20542 0) (Ptr.to 20533 0) t15
       return ()
   zero 20 result -- :1592
   unnamed.CompressionError.CompressionError_175 result
@@ -592,23 +592,23 @@ def unnamed.BrotliEncoderContext.Close (through : Through) (this : Ptr) : M Unit
 def unnamed.BrotliEncoderContext.DoThreadPoolWork (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : UInt32 ← load UInt32 (this +ₚ at_unnamed_BrotliContext_mode) -- :1524
   if (!((cast Int32 t1) == (cast Int32 node.unnamed.BROTLI_ENCODE))) then
-    let t2 : Bool ← load Bool (Ptr.to 20331 0)
+    let t2 : Bool ← load Bool (Ptr.to 20559 0)
     if !t2 then
-      store ((Ptr.to 20328 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20329 0)
-      store ((Ptr.to 20328 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20330 0)
-      store ((Ptr.to 20328 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20332 0)
-      store (Ptr.to 20331 0) true
-    node.Assert outside through (Ptr.to 20328 0)
+      store ((Ptr.to 20556 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20557 0)
+      store ((Ptr.to 20556 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20558 0)
+      store ((Ptr.to 20556 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20560 0)
+      store (Ptr.to 20559 0) true
+    node.Assert outside through (Ptr.to 20556 0)
     stop (.check "line 1524")
   let t3 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_unnamed_BrotliEncoderContext_state) -- :1525
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 20335 0)
+    let t4 : Bool ← load Bool (Ptr.to 20563 0)
     if !t4 then
-      store ((Ptr.to 20333 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20334 0)
-      store ((Ptr.to 20333 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20322 0)
-      store ((Ptr.to 20333 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20332 0)
-      store (Ptr.to 20335 0) true
-    node.Assert outside through (Ptr.to 20333 0)
+      store ((Ptr.to 20561 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20562 0)
+      store ((Ptr.to 20561 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20550 0)
+      store ((Ptr.to 20561 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20560 0)
+      store (Ptr.to 20563 0) true
+    node.Assert outside through (Ptr.to 20561 0)
     stop (.check "line 1525")
   let next_in : Ptr ← alloc 8 -- :1526
   let t5 : Ptr ← load Ptr (this +ₚ at_unnamed_BrotliContext_next_in)
@@ -662,30 +662,30 @@ def unnamed.BrotliContext.SetBuffers (this : Ptr) (in_ : Ptr) (in_len : UInt32) 
 def node.unnamed.ZlibStrerror (err : Int32) : M Ptr := do
   let mut err' : Int32 := err
   if (err' == (0 : Int32)) then -- :106
-    return (Ptr.to 20097 0)
+    return (Ptr.to 20325 0)
   if (err' == (1 : Int32)) then
-    return (Ptr.to 20098 0)
+    return (Ptr.to 20326 0)
   if (err' == (2 : Int32)) then
-    return (Ptr.to 20099 0)
+    return (Ptr.to 20327 0)
   let t1 : Int32 ← negate (1 : Int32)
   if (err' == t1) then
-    return (Ptr.to 20100 0)
+    return (Ptr.to 20328 0)
   let t2 : Int32 ← negate (2 : Int32)
   if (err' == t2) then
-    return (Ptr.to 20101 0)
+    return (Ptr.to 20329 0)
   let t3 : Int32 ← negate (3 : Int32)
   if (err' == t3) then
-    return (Ptr.to 20102 0)
+    return (Ptr.to 20330 0)
   let t4 : Int32 ← negate (4 : Int32)
   if (err' == t4) then
-    return (Ptr.to 20103 0)
+    return (Ptr.to 20331 0)
   let t5 : Int32 ← negate (5 : Int32)
   if (err' == t5) then
-    return (Ptr.to 20104 0)
+    return (Ptr.to 20332 0)
   let t6 : Int32 ← negate (6 : Int32)
   if (err' == t6) then
-    return (Ptr.to 20105 0)
-  return (Ptr.to 20833 0) -- :108
+    return (Ptr.to 20333 0)
+  return (Ptr.to 21061 0) -- :108
 
 /-- `node::(anonymous namespace)::ZlibContext::ErrorForMessage`, src/node_zlib.cc:1255 -/
 def unnamed.ZlibContext.ErrorForMessage (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (message : Ptr) : M Unit := do
@@ -726,7 +726,7 @@ def unnamed.ZlibContext.SetDictionary (outside : Outside) (through : Through) (r
     store (this +ₚ at_unnamed_ZlibContext_err) t12
   let t13 : Int32 ← load Int32 (this +ₚ at_unnamed_ZlibContext_err) -- :1469
   if (t13 != (0 : Int32)) then
-    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20338 0) -- :1470
+    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20566 0) -- :1470
     return ()
   zero 20 result -- :1473
   unnamed.CompressionError.CompressionError_175 result
@@ -750,22 +750,22 @@ def unnamed.ZlibContext.InitZlib (outside : Outside) (through : Through) (this :
     let t7 : Int32 ← load Int32 (this +ₚ at_unnamed_ZlibContext_window_bits)
     let t8 : Int32 ← load Int32 (this +ₚ at_unnamed_ZlibContext_mem_level)
     let t9 : Int32 ← load Int32 (this +ₚ at_unnamed_ZlibContext_strategy)
-    let t10 : Int32 ← outside.zlib.deflateInit2_ (this +ₚ at_unnamed_ZlibContext_strm) t6 (8 : Int32) t7 t8 t9 (Ptr.to 20271 0) (cast Int32 (112 : UInt64))
+    let t10 : Int32 ← outside.zlib.deflateInit2_ (this +ₚ at_unnamed_ZlibContext_strm) t6 (8 : Int32) t7 t8 t9 (Ptr.to 20499 0) (cast Int32 (112 : UInt64))
     let t11 : Int32 := t10
     store (this +ₚ at_unnamed_ZlibContext_err) t11
   else if t5 == (2 : Int32) || t5 == (4 : Int32) || t5 == (6 : Int32) || t5 == (7 : Int32) then
     let t12 : Int32 ← load Int32 (this +ₚ at_unnamed_ZlibContext_window_bits) -- :1427
-    let t13 : Int32 ← outside.zlib.inflateInit2_ (this +ₚ at_unnamed_ZlibContext_strm) t12 (Ptr.to 20271 0) (cast Int32 (112 : UInt64))
+    let t13 : Int32 ← outside.zlib.inflateInit2_ (this +ₚ at_unnamed_ZlibContext_strm) t12 (Ptr.to 20499 0) (cast Int32 (112 : UInt64))
     let t14 : Int32 := t13
     store (this +ₚ at_unnamed_ZlibContext_err) t14
   else
-    let t15 : Bool ← load Bool (Ptr.to 20341 0) -- :1430
+    let t15 : Bool ← load Bool (Ptr.to 20569 0) -- :1430
     if !t15 then
-      store ((Ptr.to 20339 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20340 0)
-      store ((Ptr.to 20339 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 20339 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20342 0)
-      store (Ptr.to 20341 0) true
-    node.Assert outside through (Ptr.to 20339 0)
+      store ((Ptr.to 20567 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20568 0)
+      store ((Ptr.to 20567 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 20567 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20570 0)
+      store (Ptr.to 20569 0) true
+    node.Assert outside through (Ptr.to 20567 0)
     stop (.check "line 1430")
   let t16 : Int32 ← load Int32 (this +ₚ at_unnamed_ZlibContext_err) -- :1433
   if (t16 != (0 : Int32)) then
@@ -795,7 +795,7 @@ def unnamed.ZlibContext.SetParams (outside : Outside) (through : Through) (resul
     t3 := (t2 != (0 : Int32))
   let t4 : Bool := t3
   if t4 then
-    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20336 0) -- :1480
+    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20564 0) -- :1480
     return ()
   let t5 : Int32 := (0 : Int32) -- :1483
   store (this +ₚ at_unnamed_ZlibContext_err) t5
@@ -813,7 +813,7 @@ def unnamed.ZlibContext.SetParams (outside : Outside) (through : Through) (resul
     t13 := (t11 != t12)
   let t14 : Bool := t13
   if t14 then
-    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20337 0) -- :1495
+    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20565 0) -- :1495
     return ()
   zero 20 result -- :1498
   unnamed.CompressionError.CompressionError_175 result
@@ -888,9 +888,9 @@ def unnamed.ZlibContext.Init (outside : Outside) (through : Through) (this : Ptr
   let mut mem_level' : Int32 := mem_level
   let mut strategy' : Int32 := strategy
   let mut reject_garbage_after_end' : Bool := reject_garbage_after_end
-  let t1 : Ptr := (Ptr.code 2262) -- :1349
+  let t1 : Ptr := (Ptr.code 2300) -- :1349
   store ((this +ₚ at_unnamed_ZlibContext_strm) +ₚ at_z_stream_s_zalloc) t1
-  let t2 : Ptr := (Ptr.code 2261) -- :1350
+  let t2 : Ptr := (Ptr.code 2299) -- :1350
   store ((this +ₚ at_unnamed_ZlibContext_strm) +ₚ at_z_stream_s_zfree) t2
   let t3 : Ptr ← unnamed.CompressionStream_ZlibContext.AllocatorOpaquePointerForContext this -- :1351
   let t4 : Ptr := t3
@@ -911,42 +911,42 @@ def unnamed.ZlibContext.Init (outside : Outside) (through : Through) (this : Ptr
     t12 := t11
   let t13 : Bool := t12
   if (!t13) then
-    if (!(((decide (window_bits' ≥ (8 : Int32))) && (decide (window_bits' ≤ (15 : Int32)))) && ((Ptr.to 20343 0) != Ptr.null))) then -- :1358
-      let t14 : Bool ← load Bool (Ptr.to 20347 0)
+    if (!(((decide (window_bits' ≥ (8 : Int32))) && (decide (window_bits' ≤ (15 : Int32)))) && ((Ptr.to 20571 0) != Ptr.null))) then -- :1358
+      let t14 : Bool ← load Bool (Ptr.to 20575 0)
       if !t14 then
-        store ((Ptr.to 20344 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20345 0)
-        store ((Ptr.to 20344 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20346 0)
-        store ((Ptr.to 20344 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20348 0)
-        store (Ptr.to 20347 0) true
-      node.Assert outside through (Ptr.to 20344 0)
+        store ((Ptr.to 20572 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20573 0)
+        store ((Ptr.to 20572 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20574 0)
+        store ((Ptr.to 20572 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20576 0)
+        store (Ptr.to 20575 0) true
+      node.Assert outside through (Ptr.to 20572 0)
       stop (.check "line 1358")
   let t15 : Int32 ← negate (1 : Int32) -- :1363
-  if (!(((decide (level' ≥ t15)) && (decide (level' ≤ (9 : Int32)))) && ((Ptr.to 20349 0) != Ptr.null))) then
-    let t16 : Bool ← load Bool (Ptr.to 20353 0)
+  if (!(((decide (level' ≥ t15)) && (decide (level' ≤ (9 : Int32)))) && ((Ptr.to 20577 0) != Ptr.null))) then
+    let t16 : Bool ← load Bool (Ptr.to 20581 0)
     if !t16 then
-      store ((Ptr.to 20350 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20351 0)
-      store ((Ptr.to 20350 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20352 0)
-      store ((Ptr.to 20350 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20348 0)
-      store (Ptr.to 20353 0) true
-    node.Assert outside through (Ptr.to 20350 0)
+      store ((Ptr.to 20578 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20579 0)
+      store ((Ptr.to 20578 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20580 0)
+      store ((Ptr.to 20578 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20576 0)
+      store (Ptr.to 20581 0) true
+    node.Assert outside through (Ptr.to 20578 0)
     stop (.check "line 1363")
-  if (!(((decide (mem_level' ≥ (1 : Int32))) && (decide (mem_level' ≤ (9 : Int32)))) && ((Ptr.to 20354 0) != Ptr.null))) then -- :1366
-    let t17 : Bool ← load Bool (Ptr.to 20358 0)
+  if (!(((decide (mem_level' ≥ (1 : Int32))) && (decide (mem_level' ≤ (9 : Int32)))) && ((Ptr.to 20582 0) != Ptr.null))) then -- :1366
+    let t17 : Bool ← load Bool (Ptr.to 20586 0)
     if !t17 then
-      store ((Ptr.to 20355 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20356 0)
-      store ((Ptr.to 20355 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20357 0)
-      store ((Ptr.to 20355 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20348 0)
-      store (Ptr.to 20358 0) true
-    node.Assert outside through (Ptr.to 20355 0)
+      store ((Ptr.to 20583 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20584 0)
+      store ((Ptr.to 20583 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20585 0)
+      store ((Ptr.to 20583 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20576 0)
+      store (Ptr.to 20586 0) true
+    node.Assert outside through (Ptr.to 20583 0)
     stop (.check "line 1366")
-  if (!((((((strategy' == (1 : Int32)) || (strategy' == (2 : Int32))) || (strategy' == (3 : Int32))) || (strategy' == (4 : Int32))) || (strategy' == (0 : Int32))) && ((Ptr.to 20359 0) != Ptr.null))) then -- :1369
-    let t18 : Bool ← load Bool (Ptr.to 20363 0)
+  if (!((((((strategy' == (1 : Int32)) || (strategy' == (2 : Int32))) || (strategy' == (3 : Int32))) || (strategy' == (4 : Int32))) || (strategy' == (0 : Int32))) && ((Ptr.to 20587 0) != Ptr.null))) then -- :1369
+    let t18 : Bool ← load Bool (Ptr.to 20591 0)
     if !t18 then
-      store ((Ptr.to 20360 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20361 0)
-      store ((Ptr.to 20360 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20362 0)
-      store ((Ptr.to 20360 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20348 0)
-      store (Ptr.to 20363 0) true
-    node.Assert outside through (Ptr.to 20360 0)
+      store ((Ptr.to 20588 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20589 0)
+      store ((Ptr.to 20588 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20590 0)
+      store ((Ptr.to 20588 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20576 0)
+      store (Ptr.to 20591 0) true
+    node.Assert outside through (Ptr.to 20588 0)
     stop (.check "line 1369")
   let from_1374 : Unit ← unnamed.ZlibContext.Init.from_1374 this dictionary level' window_bits' mem_level' strategy' reject_garbage_after_end' -- :1374
   return from_1374
@@ -961,7 +961,7 @@ def unnamed.ZlibContext.ResetZStream (outside : Outside) (through : Through) (re
     t3 := (t2 != (0 : Int32))
   let t4 : Bool := t3
   if t4 then
-    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20364 0) -- :1313
+    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20592 0) -- :1313
     return ()
   let t5 : Int32 := (0 : Int32) -- :1316
   store (this +ₚ at_unnamed_ZlibContext_err) t5
@@ -977,7 +977,7 @@ def unnamed.ZlibContext.ResetZStream (outside : Outside) (through : Through) (re
     store (this +ₚ at_unnamed_ZlibContext_err) t11
   let t12 : Int32 ← load Int32 (this +ₚ at_unnamed_ZlibContext_err) -- :1334
   if (t12 != (0 : Int32)) then
-    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20365 0) -- :1335
+    unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20593 0) -- :1335
     return ()
   let t13 : Bool := true -- :1337
   store (this +ₚ at_unnamed_ZlibContext_stream_complete) t13
@@ -1001,7 +1001,7 @@ def unnamed.ZlibContext.ResetStream (outside : Outside) (through : Through) (res
   let t7 : Bool := t6
   if t7 then
     let t8 : Int32 ← negate (2 : Int32) -- :1296
-    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20366 0) (Ptr.to 20309 0) t8
+    unnamed.CompressionError.CompressionError_168 outside through result (Ptr.to 20594 0) (Ptr.to 20537 0) t8
     return ()
   let t9 : Bool ← load Bool (this +ₚ at_unnamed_ZlibContext_auto_detect) -- :1303
   if t9 then
@@ -1026,7 +1026,7 @@ def unnamed.ZlibContext.GetErrorInfo.loop_1265 (outside : Outside) (through : Th
         t5 := (t4 == (4 : Int32))
       let t6 : Bool := t5
       if t6 then
-        unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20299 0) -- :1269
+        unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20527 0) -- :1269
         back := some ()
         break
     if on || t2 == (1 : Int32) then
@@ -1036,16 +1036,16 @@ def unnamed.ZlibContext.GetErrorInfo.loop_1265 (outside : Outside) (through : Th
       on := true
       let t7 : Bool ← std.vector_double_allocator.empty (this +ₚ at_unnamed_ZlibContext_dictionary) -- :1275
       if t7 then
-        unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20367 0) -- :1276
+        unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20595 0) -- :1276
         back := some ()
         break
       else
-        unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20368 0) -- :1278
+        unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20596 0) -- :1278
         back := some ()
         break
     if on || !(t2 == (0 : Int32) || t2 == (-5 : Int32) || t2 == (1 : Int32) || t2 == (2 : Int32)) then
       on := true
-      unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20369 0) -- :1281
+      unnamed.ZlibContext.ErrorForMessage outside through result this (Ptr.to 20597 0) -- :1281
       back := some ()
       break
     break
@@ -1138,13 +1138,13 @@ def unnamed.ZlibContext.DoThreadPoolWork.loop_1152 (outside : Outside) (through 
       break -- :1186
     if on' || !(t26 == (0 : UInt32) || t26 == (1 : UInt32)) then
       on' := true
-      let t40 : Bool ← load Bool (Ptr.to 20373 0) -- :1188
+      let t40 : Bool ← load Bool (Ptr.to 20601 0) -- :1188
       if !t40 then
-        store ((Ptr.to 20370 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20371 0)
-        store ((Ptr.to 20370 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20372 0)
-        store ((Ptr.to 20370 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20374 0)
-        store (Ptr.to 20373 0) true
-      node.Assert outside through (Ptr.to 20370 0)
+        store ((Ptr.to 20598 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20599 0)
+        store ((Ptr.to 20598 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20600 0)
+        store ((Ptr.to 20598 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20602 0)
+        store (Ptr.to 20601 0) true
+      node.Assert outside through (Ptr.to 20598 0)
       stop (.check "line 1188")
     break
   return (next_expected_header_byte, on')
@@ -1242,13 +1242,13 @@ def unnamed.ZlibContext.Close (outside : Outside) (through : Through) (this : Pt
   MutexBase.ScopedLock.end_ScopedLock outside lock
   let t3 : UInt32 ← load UInt32 (this +ₚ at_unnamed_ZlibContext_mode) -- :1102
   if (!(decide ((cast Int32 t3) ≤ (cast Int32 node.unnamed.UNZIP)))) then
-    let t4 : Bool ← load Bool (Ptr.to 20381 0)
+    let t4 : Bool ← load Bool (Ptr.to 20609 0)
     if !t4 then
-      store ((Ptr.to 20378 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20379 0)
-      store ((Ptr.to 20378 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20380 0)
-      store ((Ptr.to 20378 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20382 0)
-      store (Ptr.to 20381 0) true
-    node.Assert outside through (Ptr.to 20378 0)
+      store ((Ptr.to 20606 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20607 0)
+      store ((Ptr.to 20606 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20608 0)
+      store ((Ptr.to 20606 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20610 0)
+      store (Ptr.to 20609 0) true
+    node.Assert outside through (Ptr.to 20606 0)
     stop (.check "line 1102")
   let mut status : Int32 := (0 : Int32) -- :1104
   let t5 : UInt32 ← load UInt32 (this +ₚ at_unnamed_ZlibContext_mode) -- :1105
@@ -1275,13 +1275,13 @@ def unnamed.ZlibContext.Close (outside : Outside) (through : Through) (this : Pt
     t27 := (status == t26)
   let t28 : Bool := t27
   if (!t28) then
-    let t29 : Bool ← load Bool (Ptr.to 20386 0)
+    let t29 : Bool ← load Bool (Ptr.to 20614 0)
     if !t29 then
-      store ((Ptr.to 20383 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20384 0)
-      store ((Ptr.to 20383 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20385 0)
-      store ((Ptr.to 20383 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20382 0)
-      store (Ptr.to 20386 0) true
-    node.Assert outside through (Ptr.to 20383 0)
+      store ((Ptr.to 20611 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20612 0)
+      store ((Ptr.to 20611 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20613 0)
+      store ((Ptr.to 20611 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20610 0)
+      store (Ptr.to 20614 0) true
+    node.Assert outside through (Ptr.to 20611 0)
     stop (.check "line 1112")
   let t30 : UInt32 := node.unnamed.NONE -- :1113
   store (this +ₚ at_unnamed_ZlibContext_mode) t30
@@ -1294,7 +1294,7 @@ def CompressionStream.AllocScope.AllocScope_756 (this : Ptr) (stream : Ptr) : M 
 
 /-- `node::(anonymous namespace)::ZstdStream::MemoryInfoName`, src/node_zlib.cc:1085 -/
 def unnamed.ZstdStream_ZstdDecompressContext.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 20387 0) -- :1085
+  return (Ptr.to 20615 0) -- :1085
 
 /-- `node::(anonymous namespace)::CompressionStream::env`, src/node_zlib.cc:516 -/
 def unnamed.CompressionStream_ZstdDecompressContext.env (this : Ptr) : M Ptr := do

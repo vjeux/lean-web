@@ -8,7 +8,7 @@ import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.DepsNcryptoNcrypto4
 import NodeProgram.Gen.DepsNcryptoNcrypto5
-import NodeProgram.Gen.SrcCryptoCryptoContext4
+import NodeProgram.Gen.SrcCryptoCryptoContext3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -61,7 +61,7 @@ def node.crypto.AddCRL.loop_67 (outside : Outside) (through : Through) (bio : Pt
   for _ in Rounds.mk do -- :67
     let crl : Ptr ← alloc size_of_std_unique_ptr_72
     let t2 : Ptr ← ncrypto.BIOPointer.get bio
-    let t3 : Ptr ← outside.openssl.PEM_read_bio_X509_CRL t2 Ptr.null (Ptr.code 245) Ptr.null
+    let t3 : Ptr ← outside.openssl.PEM_read_bio_X509_CRL t2 Ptr.null (Ptr.code 284) Ptr.null
     std.unique_ptr.unique_ptr_202_18 through crl t3
     let t4 : Bool ← std.unique_ptr.operator_bool crl
     if !t4 then
@@ -83,23 +83,23 @@ def node.crypto.AddCRL.loop_67 (outside : Outside) (through : Through) (bio : Pt
     let mut cert_store : Ptr := t11
     let t12 : Int32 ← outside.openssl.X509_STORE_add_crl cert_store entry -- :75
     if (!((1 : Int32) == t12)) then
-      let t13 : Bool ← load Bool (Ptr.to 6339 0)
+      let t13 : Bool ← load Bool (Ptr.to 6637 0)
       if !t13 then
-        store ((Ptr.to 6336 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6337 0)
-        store ((Ptr.to 6336 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6338 0)
-        store ((Ptr.to 6336 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6340 0)
-        store (Ptr.to 6339 0) true
-      node.Assert outside through (Ptr.to 6336 0)
+        store ((Ptr.to 6634 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6635 0)
+        store ((Ptr.to 6634 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6636 0)
+        store ((Ptr.to 6634 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6638 0)
+        store (Ptr.to 6637 0) true
+      node.Assert outside through (Ptr.to 6634 0)
       stop (.check "line 75")
     let t14 : Int32 ← outside.openssl.X509_STORE_set_flags cert_store (cast UInt64 ((4 : Int32) ||| (8 : Int32))) -- :76
     if (!((1 : Int32) == t14)) then
-      let t15 : Bool ← load Bool (Ptr.to 6344 0)
+      let t15 : Bool ← load Bool (Ptr.to 6642 0)
       if !t15 then
-        store ((Ptr.to 6341 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6342 0)
-        store ((Ptr.to 6341 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6343 0)
-        store ((Ptr.to 6341 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6340 0)
-        store (Ptr.to 6344 0) true
-      node.Assert outside through (Ptr.to 6341 0)
+        store ((Ptr.to 6639 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6640 0)
+        store ((Ptr.to 6639 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6641 0)
+        store ((Ptr.to 6639 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6638 0)
+        store (Ptr.to 6642 0) true
+      node.Assert outside through (Ptr.to 6639 0)
       stop (.check "line 76")
     let t16 : Bool := true -- :80
     added := t16
@@ -139,7 +139,7 @@ def node.crypto.AddCACertificates.loop_43 (outside : Outside) (through : Through
   for _ in Rounds.mk do -- :43
     let x509 : Ptr ← alloc size_of_ncrypto_X509Pointer
     let t2 : Ptr ← ncrypto.BIOPointer.get bio
-    let t3 : Ptr ← outside.openssl.PEM_read_bio_X509_AUX t2 Ptr.null (Ptr.code 245) Ptr.null
+    let t3 : Ptr ← outside.openssl.PEM_read_bio_X509_AUX t2 Ptr.null (Ptr.code 284) Ptr.null
     ncrypto.X509Pointer.X509Pointer_1397 through x509 t3
     let t4 : Bool ← ncrypto.X509Pointer.operator_bool x509
     if !t4 then
@@ -149,24 +149,24 @@ def node.crypto.AddCACertificates.loop_43 (outside : Outside) (through : Through
     let t6 : Ptr ← ncrypto.X509Pointer.get x509
     let t7 : Int32 ← outside.openssl.X509_STORE_add_cert t5 t6
     if (!((1 : Int32) == t7)) then
-      let t8 : Bool ← load Bool (Ptr.to 6348 0)
+      let t8 : Bool ← load Bool (Ptr.to 6646 0)
       if !t8 then
-        store ((Ptr.to 6345 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6346 0)
-        store ((Ptr.to 6345 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6347 0)
-        store ((Ptr.to 6345 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6349 0)
-        store (Ptr.to 6348 0) true
-      node.Assert outside through (Ptr.to 6345 0)
+        store ((Ptr.to 6643 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6644 0)
+        store ((Ptr.to 6643 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6645 0)
+        store ((Ptr.to 6643 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6647 0)
+        store (Ptr.to 6646 0) true
+      node.Assert outside through (Ptr.to 6643 0)
       stop (.check "line 45")
     let t9 : Ptr ← ncrypto.X509Pointer.get x509 -- :48
     let t10 : Int32 ← outside.openssl.SSL_CTX_add_client_CA ctx' t9
     if (!((1 : Int32) == t10)) then
-      let t11 : Bool ← load Bool (Ptr.to 6353 0)
+      let t11 : Bool ← load Bool (Ptr.to 6651 0)
       if !t11 then
-        store ((Ptr.to 6350 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6351 0)
-        store ((Ptr.to 6350 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6352 0)
-        store ((Ptr.to 6350 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6349 0)
-        store (Ptr.to 6353 0) true
-      node.Assert outside through (Ptr.to 6350 0)
+        store ((Ptr.to 6648 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6649 0)
+        store ((Ptr.to 6648 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6650 0)
+        store ((Ptr.to 6648 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6647 0)
+        store (Ptr.to 6651 0) true
+      node.Assert outside through (Ptr.to 6648 0)
       stop (.check "line 48")
     let t12 : UInt64 := count' -- :49
     let t13 : UInt64 := (t12 + (1 : UInt64))
@@ -203,7 +203,7 @@ def node.crypto.UsePrivateKey (outside : Outside) (through : Through) (ctx : Ptr
   store pass_ptr passphrase'
   let key : Ptr ← alloc size_of_ncrypto_EVPKeyPointer -- :106
   let t3 : Ptr ← ncrypto.BIOPointer.get bio
-  let t4 : Ptr ← outside.openssl.PEM_read_bio_PrivateKey t3 Ptr.null (Ptr.code 449) pass_ptr
+  let t4 : Ptr ← outside.openssl.PEM_read_bio_PrivateKey t3 Ptr.null (Ptr.code 488) pass_ptr
   ncrypto.EVPKeyPointer.EVPKeyPointer_3737 through key t4
   let t5 : Bool ← ncrypto.EVPKeyPointer.operator_bool key -- :108
   if (!t5) then

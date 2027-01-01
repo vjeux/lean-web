@@ -17,13 +17,13 @@ open Node.Cpp
 /-- `node::sea::RegisterExternalReferences`, src/node_sea.cc:1077 -/
 def node.sea.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1647) -- :1078
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1648) -- :1079
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1649) -- :1080
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1650) -- :1081
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1651) -- :1082
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1652) -- :1083
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1653) -- :1084
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1686) -- :1078
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1687) -- :1079
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1688) -- :1080
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1689) -- :1081
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1690) -- :1082
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1691) -- :1083
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1692) -- :1084
 
 /-- `_register_external_reference_sea`, src/node_sea.cc:1091 -/
 def register_external_reference_sea (registry : Ptr) : M Unit := do
@@ -38,12 +38,12 @@ def node.sea.FixupArgsForSEA.loop_353 (begin4 : Ptr) (end4 : Ptr) : M Unit := do
       break
     let t50 : Ptr ← std.wrap_iter.operatorStar begin4
     let arg : Ptr := t50
-    let t51 : Ptr ← std.vector_string_allocator.emplace_back_12 (Ptr.to 17403 0) arg -- :354
+    let t51 : Ptr ← std.vector_string_allocator.emplace_back_12 (Ptr.to 17634 0) arg -- :354
     let t52 : Ptr ← alloc 8 -- :355
-    let t53 : Ptr ← std.vector_string_allocator.back_429 (Ptr.to 17403 0)
+    let t53 : Ptr ← std.vector_string_allocator.back_429 (Ptr.to 17634 0)
     let t54 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 t53
     store t52 t54
-    let t55 : Ptr ← std.vector.emplace_back_9 (Ptr.to 17401 0) t52
+    let t55 : Ptr ← std.vector.emplace_back_9 (Ptr.to 17632 0) t52
     let t56 : Ptr ← std.wrap_iter.operatorPlusPlus_64_3 begin4
   return ()
 
@@ -55,12 +55,12 @@ def node.sea.FixupArgsForSEA.loop_360 (begin3 : Ptr) (end3 : Ptr) : M Unit := do
       break
     let t58 : Ptr ← std.wrap_iter.operatorStar begin3
     let arg' : Ptr := t58
-    let t59 : Ptr ← std.vector_string_allocator.emplace_back_5 (Ptr.to 17403 0) arg' -- :361
+    let t59 : Ptr ← std.vector_string_allocator.emplace_back_5 (Ptr.to 17634 0) arg' -- :361
     let t60 : Ptr ← alloc 8 -- :362
-    let t61 : Ptr ← std.vector_string_allocator.back_429 (Ptr.to 17403 0)
+    let t61 : Ptr ← std.vector_string_allocator.back_429 (Ptr.to 17634 0)
     let t62 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 t61
     store t60 t62
-    let t63 : Ptr ← std.vector.emplace_back_9 (Ptr.to 17401 0) t60
+    let t63 : Ptr ← std.vector.emplace_back_9 (Ptr.to 17632 0) t60
     let t64 : Ptr ← std.wrap_iter.operatorPlusPlus_64_2 begin3
   return ()
 
@@ -68,14 +68,14 @@ def node.sea.FixupArgsForSEA.loop_360 (begin3 : Ptr) (end3 : Ptr) : M Unit := do
 def node.sea.FixupArgsForSEA.from_344 (at_argc : Ptr) (at_argv : Ptr) (sea_resource : Ptr) : M Unit := do
   let t40 : Int32 ← load Int32 at_argc -- :344
   let t41 : UInt64 ← std.vector_string_view_allocator.size (sea_resource +ₚ at_sea_SeaResource_exec_argv)
-  let t42 : UInt64 ← std.vector_string_allocator.size (Ptr.to 17405 0)
-  std.vector.reserve_5 (Ptr.to 17401 0) ((((cast UInt64 t40) + t41) + t42) + (cast UInt64 (2 : Int32)))
+  let t42 : UInt64 ← std.vector_string_allocator.size (Ptr.to 17636 0)
+  std.vector.reserve_5 (Ptr.to 17632 0) ((((cast UInt64 t40) + t41) + t42) + (cast UInt64 (2 : Int32)))
   let t43 : Ptr ← load Ptr at_argv -- :346
   let t44 : Ptr ← forward t43 (toInt (0 : Int32)) 8
-  let t45 : Ptr ← std.vector.emplace_back_8 (Ptr.to 17401 0) t44
+  let t45 : Ptr ← std.vector.emplace_back_8 (Ptr.to 17632 0) t44
   let t46 : UInt64 ← std.vector_string_view_allocator.size (sea_resource +ₚ at_sea_SeaResource_exec_argv) -- :348
-  let t47 : UInt64 ← std.vector_string_allocator.size (Ptr.to 17405 0)
-  std.vector_string_allocator.reserve (Ptr.to 17403 0) (t46 + t47)
+  let t47 : UInt64 ← std.vector_string_allocator.size (Ptr.to 17636 0)
+  std.vector_string_allocator.reserve (Ptr.to 17634 0) (t46 + t47)
   let t48 : Bool ← std.vector_double_allocator.empty (sea_resource +ₚ at_sea_SeaResource_exec_argv) -- :352
   if (!t48) then
     let range4 : Ptr := (sea_resource +ₚ at_sea_SeaResource_exec_argv) -- :353
@@ -84,7 +84,7 @@ def node.sea.FixupArgsForSEA.from_344 (at_argc : Ptr) (at_argv : Ptr) (sea_resou
     let end4 : Ptr ← alloc size_of_std_wrap_iter_44
     std.vector_OtherPrimeInfo_allocator.end__357 end4 range4
     node.sea.FixupArgsForSEA.loop_353 begin4 end4 -- :353
-  let range3 : Ptr := (Ptr.to 17405 0) -- :360
+  let range3 : Ptr := (Ptr.to 17636 0) -- :360
   let begin3 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.begin_348 begin3 range3
   let end3 : Ptr ← alloc size_of_std_wrap_iter_2
@@ -93,20 +93,20 @@ def node.sea.FixupArgsForSEA.from_344 (at_argc : Ptr) (at_argv : Ptr) (sea_resou
   let t65 : Ptr ← alloc size_of_std_wrap_iter_76 -- :366
   let t66 : Ptr ← alloc size_of_std_wrap_iter_77
   let t67 : Ptr ← alloc size_of_std_wrap_iter_76
-  std.vector_export_entry_allocator.end__354 t67 (Ptr.to 17401 0)
+  std.vector_export_entry_allocator.end__354 t67 (Ptr.to 17632 0)
   std.wrap_iter.wrap_iter_58 t66 t67
   let t68 : Ptr ← load Ptr at_argv
   let t69 : Ptr ← load Ptr at_argv
   let t70 : Int32 ← load Int32 at_argc
   let t71 : Ptr ← forward t69 (toInt t70) 8
-  std.vector.insert_502 t65 (Ptr.to 17401 0) t66 t68 t71
+  std.vector.insert_502 t65 (Ptr.to 17632 0) t66 t68 t71
   let t72 : Ptr ← alloc 8 -- :367
   store t72 Ptr.null
-  let t73 : Ptr ← std.vector.emplace_back_10 (Ptr.to 17401 0) t72
-  let t74 : UInt64 ← std.vector.size_3 (Ptr.to 17401 0) -- :368
+  let t73 : Ptr ← std.vector.emplace_back_10 (Ptr.to 17632 0) t72
+  let t74 : UInt64 ← std.vector.size_3 (Ptr.to 17632 0) -- :368
   let t75 : Int32 := (cast Int32 (t74 - (cast UInt64 (1 : Int32))))
   store at_argc t75
-  let t76 : Ptr ← std.vector.data_441 (Ptr.to 17401 0) -- :369
+  let t76 : Ptr ← std.vector.data_441 (Ptr.to 17632 0) -- :369
   let t77 : Ptr := t76
   store at_argv t77
   return ()

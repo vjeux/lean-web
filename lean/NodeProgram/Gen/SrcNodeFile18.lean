@@ -2,41 +2,49 @@
 import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcUtilHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
-import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
-import NodeProgram.Gen.LibraryFilesystemPathHeader
-import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.SrcUtilInlHeader3
+import NodeProgram.Gen.LibraryAlgorithmMinHeader
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
 import NodeProgram.Gen.SrcEnvInlHeader
+import NodeProgram.Gen.SrcUtilInlHeader4
+import NodeProgram.Gen.SrcNodeBufferHeader
 import NodeProgram.Gen.SrcPath
 import NodeProgram.Gen.LibraryAtomicMemoryOrderHeader
+import NodeProgram.Gen.LibraryAlgorithmMaxHeader
 import NodeProgram.Gen.SrcUtilHeader3
+import NodeProgram.Gen.SrcNodeBuffer
+import NodeProgram.Gen.SrcNodeErrorsHeader
+import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
-import NodeProgram.Gen.LibraryFilesystemFileStatusHeader
+import NodeProgram.Gen.DepsUvIncludeUvUnixHeader
 import NodeProgram.Gen.SrcUtil2
-import NodeProgram.Gen.SrcUtilInlHeader5
-import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.SrcNodeBuffer2
 import NodeProgram.Gen.SrcNodeFileHeader
-import NodeProgram.Gen.LibrarySystemErrorErrorCodeHeader
-import NodeProgram.Gen.LibraryFilesystemOperationsHeader
+import NodeProgram.Gen.DepsUvSrcUnixFs
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcTracingTraceEventLegacyInlHeader
 import NodeProgram.Gen.SrcTracingTraceEventHelperHeader
 import NodeProgram.Gen.SrcNodeFileInlHeader
-import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
+import NodeProgram.Gen.SrcUtil3
+import NodeProgram.Gen.SrcUtilInlHeader6
+import NodeProgram.Gen.DepsUvSrcUnixFs2
+import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.SrcUtilHeader4
+import NodeProgram.Gen.SrcNodeFileHeader2
+import NodeProgram.Gen.DepsUvSrcUnixFs3
 import NodeProgram.Gen.SrcApiEncoding2
 import NodeProgram.Gen.SrcNodeFileInlHeader2
-import NodeProgram.Gen.SrcPermissionPermission2
-import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcNodeFileHeader2
+import NodeProgram.Gen.SrcNodeFile3
+import NodeProgram.Gen.SrcNodeFile4
 import NodeProgram.Gen.SrcNodeFile7
-import NodeProgram.Gen.SrcNodeErrorsHeader6
+import NodeProgram.Gen.SrcUtilHeader6
+import NodeProgram.Gen.SrcNodeFile9
+import NodeProgram.Gen.SrcNodeFileInlHeader5
 import NodeProgram.Gen.SrcUtil5
 import NodeProgram.Gen.SrcNodeFile13
 import NodeProgram.Gen.SrcNodeFile17
@@ -50,1132 +58,1201 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::fs::ReadDir`, src/node_file.cc:2266 :2308 -/
-def node.fs.ReadDir.from_2308 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (path' : Ptr) (encoding' : UInt32) (with_types : Bool) (req_wrap_async : Ptr) : M Unit := do
-  if (req_wrap_async != Ptr.null) then -- :2308
-    node.fs.ReadDir.part_2309 outside through args env path' encoding' with_types req_wrap_async -- :2309
-  else
-    let part_2321 : (Option Unit) ← node.fs.ReadDir.part_2321 outside through args env isolate path' encoding' with_types -- :2321
-    if let some answer := part_2321 then
-      return answer
-  node.BufferValue.end_BufferValue path'
-  return ()
-
-/-- `node::fs::ReadDir`, src/node_file.cc:2266 -/
-def node.fs.ReadDir (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2267
-  let mut env : Ptr := t1
-  let t2 : Ptr ← node.Environment.isolate env -- :2268
-  let mut isolate : Ptr := t2
-  let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2270
-  let mut argc : Int32 := t3
-  if (!(decide (argc ≥ (3 : Int32)))) then -- :2271
-    let t4 : Bool ← load Bool (Ptr.to 13441 0)
-    if !t4 then
-      store ((Ptr.to 13439 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13440 0)
-      store ((Ptr.to 13439 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12839 0)
-      store ((Ptr.to 13439 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13442 0)
-      store (Ptr.to 13441 0) true
-    node.Assert outside through (Ptr.to 13439 0)
-    stop (.check "line 2271")
-  let path' : Ptr ← alloc size_of_node_BufferValue -- :2273
-  let t5 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
-  node.BufferValue.BufferValue_164 outside through path' isolate t5
-  let t6 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :2274
-  if (!(t6 != Ptr.null)) then
-    let t7 : Bool ← load Bool (Ptr.to 13445 0)
-    if !t7 then
-      store ((Ptr.to 13443 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13444 0)
-      store ((Ptr.to 13443 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9165 0)
-      store ((Ptr.to 13443 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13442 0)
-      store (Ptr.to 13445 0) true
-    node.Assert outside through (Ptr.to 13443 0)
-    stop (.check "line 2274")
-  node.ToNamespacedPath env path' -- :2287
-  let t8 : Ptr ← alloc size_of_v8_Local_Value -- :2298
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (1 : Int32)
-  let t9 : UInt32 ← node.ParseEncoding outside through isolate t8 node.UTF8
-  let mut encoding' : UInt32 := t9
-  let t10 : Ptr ← alloc size_of_v8_Local_Value -- :2300
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (2 : Int32)
+/-- `node::fs::ReadFileJob::New`, src/node_file.cc:3623 -/
+def fs.ReadFileJob.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :3624
+  if (!t1) then
+    let t2 : Bool ← load Bool (Ptr.to 13319 0)
+    if !t2 then
+      store ((Ptr.to 13317 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13318 0)
+      store ((Ptr.to 13317 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 13317 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13320 0)
+      store (Ptr.to 13319 0) true
+    node.Assert outside through (Ptr.to 13317 0)
+    stop (.check "line 3624")
+  let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :3625
+  let mut env : Ptr := t3
+  let t4 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :3626
+  if (!(decide (t4 ≥ (3 : Int32)))) then
+    let t5 : Bool ← load Bool (Ptr.to 13323 0)
+    if !t5 then
+      store ((Ptr.to 13321 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13322 0)
+      store ((Ptr.to 13321 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10197 0)
+      store ((Ptr.to 13321 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13320 0)
+      store (Ptr.to 13323 0) true
+    node.Assert outside through (Ptr.to 13321 0)
+    stop (.check "line 3626")
+  let path' : Ptr ← alloc size_of_node_BufferValue -- :3627
+  let t6 : Ptr ← node.Environment.isolate env
+  let t7 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (0 : Int32)
+  node.BufferValue.BufferValue_164 outside through path' t6 t7
+  let t8 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :3628
+  if (!(t8 != Ptr.null)) then
+    let t9 : Bool ← load Bool (Ptr.to 13326 0)
+    if !t9 then
+      store ((Ptr.to 13324 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13325 0)
+      store ((Ptr.to 13324 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9459 0)
+      store ((Ptr.to 13324 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13320 0)
+      store (Ptr.to 13326 0) true
+    node.Assert outside through (Ptr.to 13324 0)
+    stop (.check "line 3628")
+  node.ToNamespacedPath env path' -- :3629
+  let t10 : Ptr ← alloc size_of_v8_Local_Value -- :3630
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (1 : Int32)
   let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
-  let t12 : Bool ← v8.Value.IsTrue outside t11
-  let mut with_types : Bool := t12
-  let t13 : Ptr ← node.fs.GetAsyncReqWrap outside through args (3 : Int32) false -- :2302
-  let mut req_wrap_async : Ptr := t13
-  if (req_wrap_async != Ptr.null) then -- :2303
-    let mut env__ : Ptr := env
-    let mut perm__ : Int32 := permission.PermissionScope.kFileSystemRead
-    let resource__ : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    node.MaybeStackBuffer_char_1024.ToStringView resource__ path'
-    let t14 : Ptr ← node.Environment.permission env__
-    let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t15 resource__
-    let t16 : Bool ← permission.Permission.is_granted outside through t14 env__ perm__ t15
-    if (!t16) then
-      let t17 : Ptr ← node.Environment.permission env__
-      let t18 : Bool ← permission.Permission.warning_only t17
-      if (!t18) then
-        let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_312 t19 resource__
-        permission.Permission.AsyncThrowAccessDenied outside through env__ req_wrap_async perm__ t19
-        node.BufferValue.end_BufferValue path'
-        return ()
-  else
-    let mut env__' : Ptr := env
-    let mut perm__' : Int32 := permission.PermissionScope.kFileSystemRead
-    let resource__' : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    node.MaybeStackBuffer_char_1024.ToStringView resource__' path'
-    let t20 : Ptr ← node.Environment.permission env__'
-    let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t21 resource__'
-    let t22 : Bool ← permission.Permission.is_granted outside through t20 env__' perm__' t21
-    if (!t22) then
-      let t23 : Ptr ← node.Environment.permission env__'
-      let t24 : Bool ← permission.Permission.warning_only t23
-      if (!t24) then
-        let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_312 t25 resource__'
-        permission.Permission.ThrowAccessDenied outside through env__' perm__' t25
-        node.BufferValue.end_BufferValue path'
-        return ()
-  let from_2308 : Unit ← node.fs.ReadDir.from_2308 outside through args env isolate path' encoding' with_types req_wrap_async -- :2308
-  return from_2308
+  let t12 : Bool ← outside.v8.v8_Value_IsInt32 t11
+  if (!t12) then
+    let t13 : Bool ← load Bool (Ptr.to 13329 0)
+    if !t13 then
+      store ((Ptr.to 13327 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13328 0)
+      store ((Ptr.to 13327 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 13327 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13320 0)
+      store (Ptr.to 13329 0) true
+    node.Assert outside through (Ptr.to 13327 0)
+    stop (.check "line 3630")
+  let t14 : Ptr ← alloc size_of_v8_Local_Value -- :3631
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t14 args (2 : Int32)
+  let t15 : Ptr ← v8.Local_Value.operatorMinusMore t14
+  let t16 : Bool ← outside.v8.v8_Value_IsNumber t15
+  if (!t16) then
+    let t17 : Bool ← load Bool (Ptr.to 13332 0)
+    if !t17 then
+      store ((Ptr.to 13330 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13331 0)
+      store ((Ptr.to 13330 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10672 0)
+      store ((Ptr.to 13330 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13320 0)
+      store (Ptr.to 13332 0) true
+    node.Assert outside through (Ptr.to 13330 0)
+    stop (.check "line 3631")
+  let from_3632 : Unit ← fs.ReadFileJob.New.from_3632 outside through args env path' -- :3632
+  return from_3632
 
-/-- `node::fs::RealPath`, src/node_file.cc:2217 -/
-def node.fs.RealPath (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2218
-  let mut env : Ptr := t1
-  let t2 : Ptr ← node.Environment.isolate env -- :2219
-  let mut isolate : Ptr := t2
-  let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2221
-  let mut argc : Int32 := t3
-  if (!(decide (argc ≥ (2 : Int32)))) then -- :2222
-    let t4 : Bool ← load Bool (Ptr.to 13458 0)
-    if !t4 then
-      store ((Ptr.to 13456 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13457 0)
-      store ((Ptr.to 13456 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11652 0)
-      store ((Ptr.to 13456 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13459 0)
-      store (Ptr.to 13458 0) true
-    node.Assert outside through (Ptr.to 13456 0)
-    stop (.check "line 2222")
-  let path' : Ptr ← alloc size_of_node_BufferValue -- :2224
-  let t5 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
-  node.BufferValue.BufferValue_164 outside through path' isolate t5
-  let t6 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :2225
-  if (!(t6 != Ptr.null)) then
-    let t7 : Bool ← load Bool (Ptr.to 13462 0)
-    if !t7 then
-      store ((Ptr.to 13460 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13461 0)
-      store ((Ptr.to 13460 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9165 0)
-      store ((Ptr.to 13460 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13459 0)
-      store (Ptr.to 13462 0) true
-    node.Assert outside through (Ptr.to 13460 0)
-    stop (.check "line 2225")
-  node.ToNamespacedPath env path' -- :2226
-  let t8 : Ptr ← alloc size_of_v8_Local_Value -- :2228
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (1 : Int32)
-  let t9 : UInt32 ← node.ParseEncoding outside through isolate t8 node.UTF8
-  let mut encoding' : UInt32 := t9
-  let t10 : Ptr ← node.fs.GetAsyncReqWrap outside through args (2 : Int32) false -- :2230
-  let mut req_wrap_async : Ptr := t10
-  if (req_wrap_async != Ptr.null) then -- :2231
-    let mut env__ : Ptr := env
-    let mut perm__ : Int32 := permission.PermissionScope.kFileSystemRead
-    let resource__ : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    node.MaybeStackBuffer_char_1024.ToStringView resource__ path'
-    let t11 : Ptr ← node.Environment.permission env__
-    let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t12 resource__
-    let t13 : Bool ← permission.Permission.is_granted outside through t11 env__ perm__ t12
-    if (!t13) then
-      let t14 : Ptr ← node.Environment.permission env__
-      let t15 : Bool ← permission.Permission.warning_only t14
-      if (!t15) then
-        let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_312 t16 resource__
-        permission.Permission.AsyncThrowAccessDenied outside through env__ req_wrap_async perm__ t16
-        node.BufferValue.end_BufferValue path'
-        return ()
+/-- `node::fs::ReadFileUtf8::::operator()`, src/node_file.cc:3588 -/
+def fs.ReadFileUtf8.operatorCall (through : Through) (this : Ptr) : M Bool := do
+  let enabled : Ptr ← alloc 1 -- :3588
+  let t1 : Bool ← load Bool (Ptr.to 13334 0)
+  if !t1 then
+    std.atomic_long.atomic_241 (Ptr.to 13333 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 13334 0) true
+  let mut trace_event_unique_category_group_enabled3588 : Ptr := (default : Ptr)
+  let t2 : UInt32 ← std.memory_order_seq_cst_33
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13333 0) t2
+  let t4 : Ptr := (pointerOf (cast UInt64 t3))
+  trace_event_unique_category_group_enabled3588 := t4
+  if (!(trace_event_unique_category_group_enabled3588 != Ptr.null)) then
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+    let t6 : Ptr := t5
+    trace_event_unique_category_group_enabled3588 := t6
+    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled3588
+    let t8 : UInt32 ← std.memory_order_seq_cst_33
+    std.atomic_base_long_0.store__57 (Ptr.to 13333 0) (cast Int64 t7) t8
+  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3588
+  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+    let t10 : Bool := true
+    store enabled t10
   else
-    let mut env__' : Ptr := env
-    let mut perm__' : Int32 := permission.PermissionScope.kFileSystemRead
-    let resource__' : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    node.MaybeStackBuffer_char_1024.ToStringView resource__' path'
-    let t17 : Ptr ← node.Environment.permission env__'
-    let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t18 resource__'
-    let t19 : Bool ← permission.Permission.is_granted outside through t17 env__' perm__' t18
-    if (!t19) then
-      let t20 : Ptr ← node.Environment.permission env__'
-      let t21 : Bool ← permission.Permission.warning_only t20
-      if (!t21) then
-        let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_312 t22 resource__'
-        permission.Permission.ThrowAccessDenied outside through env__' perm__' t22
-        node.BufferValue.end_BufferValue path'
-        return ()
-  let from_2236 : Unit ← node.fs.RealPath.from_2236 outside through args env isolate path' encoding' req_wrap_async -- :2236
-  return from_2236
+    let t11 : Bool := false
+    store enabled t11
+  let t12 : Bool ← load Bool enabled
+  return t12
 
-/-- `node::fs::MKDir`, src/node_file.cc:2153 :2167 -/
-def node.fs.MKDir.from_2167 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (path' : Ptr) (mode : Int32) : M Unit := do
-  let t20 : Ptr ← alloc size_of_v8_Local_Value -- :2167
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t20 args (2 : Int32)
-  let t21 : Ptr ← v8.Local_Value.operatorMinusMore t20
-  let t22 : Bool ← v8.Value.IsTrue outside t21
-  let mut mkdirp : Bool := t22
-  let t23 : Ptr ← node.fs.GetAsyncReqWrap outside through args (3 : Int32) false -- :2169
-  let mut req_wrap_async : Ptr := t23
-  if (req_wrap_async != Ptr.null) then -- :2170
-    let part_2171 : (Option Unit) ← node.fs.MKDir.part_2171 outside through args env path' mode mkdirp req_wrap_async -- :2171
-    if let some answer := part_2171 then
-      return answer
+/-- `node::fs::ReadFileUtf8::::operator()`, src/node_file.cc:3580 -/
+def fs.ReadFileUtf8.operatorCall_2 (through : Through) (this : Ptr) : M Bool := do
+  let enabled : Ptr ← alloc 1 -- :3580
+  let t1 : Bool ← load Bool (Ptr.to 13336 0)
+  if !t1 then
+    std.atomic_long.atomic_241 (Ptr.to 13335 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 13336 0) true
+  let mut trace_event_unique_category_group_enabled3580 : Ptr := (default : Ptr)
+  let t2 : UInt32 ← std.memory_order_seq_cst_33
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13335 0) t2
+  let t4 : Ptr := (pointerOf (cast UInt64 t3))
+  trace_event_unique_category_group_enabled3580 := t4
+  if (!(trace_event_unique_category_group_enabled3580 != Ptr.null)) then
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+    let t6 : Ptr := t5
+    trace_event_unique_category_group_enabled3580 := t6
+    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled3580
+    let t8 : UInt32 ← std.memory_order_seq_cst_33
+    std.atomic_base_long_0.store__57 (Ptr.to 13335 0) (cast Int64 t7) t8
+  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3580
+  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+    let t10 : Bool := true
+    store enabled t10
   else
-    let part_2187 : (Option Unit) ← node.fs.MKDir.part_2187 outside through args env path' mode mkdirp -- :2187
-    if let some answer := part_2187 then
-      return answer
+    let t11 : Bool := false
+    store enabled t11
+  let t12 : Bool ← load Bool enabled
+  return t12
+
+/-- `node::fs::ReadFileUtf8::::operator()`, src/node_file.cc:3549 -/
+def fs.ReadFileUtf8.operatorCall_3 (through : Through) (this : Ptr) : M Bool := do
+  let enabled : Ptr ← alloc 1 -- :3549
+  let t1 : Bool ← load Bool (Ptr.to 13338 0)
+  if !t1 then
+    std.atomic_long.atomic_241 (Ptr.to 13337 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 13338 0) true
+  let mut trace_event_unique_category_group_enabled3549 : Ptr := (default : Ptr)
+  let t2 : UInt32 ← std.memory_order_seq_cst_33
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13337 0) t2
+  let t4 : Ptr := (pointerOf (cast UInt64 t3))
+  trace_event_unique_category_group_enabled3549 := t4
+  if (!(trace_event_unique_category_group_enabled3549 != Ptr.null)) then
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+    let t6 : Ptr := t5
+    trace_event_unique_category_group_enabled3549 := t6
+    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled3549
+    let t8 : UInt32 ← std.memory_order_seq_cst_33
+    std.atomic_base_long_0.store__57 (Ptr.to 13337 0) (cast Int64 t7) t8
+  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3549
+  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+    let t10 : Bool := true
+    store enabled t10
+  else
+    let t11 : Bool := false
+    store enabled t11
+  let t12 : Bool ← load Bool enabled
+  return t12
+
+/-- `node::fs::ReadFileUtf8::::operator()`, src/node_file.cc:3530 -/
+def fs.ReadFileUtf8.operatorCall_4 (through : Through) (this : Ptr) : M Bool := do
+  let enabled : Ptr ← alloc 1 -- :3530
+  let t1 : Bool ← load Bool (Ptr.to 13340 0)
+  if !t1 then
+    std.atomic_long.atomic_241 (Ptr.to 13339 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 13340 0) true
+  let mut trace_event_unique_category_group_enabled3530 : Ptr := (default : Ptr)
+  let t2 : UInt32 ← std.memory_order_seq_cst_33
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13339 0) t2
+  let t4 : Ptr := (pointerOf (cast UInt64 t3))
+  trace_event_unique_category_group_enabled3530 := t4
+  if (!(trace_event_unique_category_group_enabled3530 != Ptr.null)) then
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+    let t6 : Ptr := t5
+    trace_event_unique_category_group_enabled3530 := t6
+    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled3530
+    let t8 : UInt32 ← std.memory_order_seq_cst_33
+    std.atomic_base_long_0.store__57 (Ptr.to 13339 0) (cast Int64 t7) t8
+  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3530
+  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+    let t10 : Bool := true
+    store enabled t10
+  else
+    let t11 : Bool := false
+    store enabled t11
+  let t12 : Bool ← load Bool enabled
+  return t12
+
+/-- `node::fs::ReadFileUtf8::::operator()`, src/node_file.cc:3526 -/
+def fs.ReadFileUtf8.operatorCall_5 (through : Through) (this : Ptr) : M Bool := do
+  let enabled : Ptr ← alloc 1 -- :3526
+  let t1 : Bool ← load Bool (Ptr.to 13342 0)
+  if !t1 then
+    std.atomic_long.atomic_241 (Ptr.to 13341 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 13342 0) true
+  let mut trace_event_unique_category_group_enabled3526 : Ptr := (default : Ptr)
+  let t2 : UInt32 ← std.memory_order_seq_cst_33
+  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13341 0) t2
+  let t4 : Ptr := (pointerOf (cast UInt64 t3))
+  trace_event_unique_category_group_enabled3526 := t4
+  if (!(trace_event_unique_category_group_enabled3526 != Ptr.null)) then
+    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+    let t6 : Ptr := t5
+    trace_event_unique_category_group_enabled3526 := t6
+    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled3526
+    let t8 : UInt32 ← std.memory_order_seq_cst_33
+    std.atomic_base_long_0.store__57 (Ptr.to 13341 0) (cast Int64 t7) t8
+  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3526
+  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+    let t10 : Bool := true
+    store enabled t10
+  else
+    let t11 : Bool := false
+    store enabled t11
+  let t12 : Bool ← load Bool enabled
+  return t12
+
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 :3486 -/
+def node.fs.ReadFileUtf8.part_3486 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (flags : Int32) (file₀ : Int32) (req : Ptr) : M (Option Unit × Int32) := do
+  let mut file : Int32 := file₀
+  let path' : Ptr ← alloc size_of_node_BufferValue -- :3487
+  let t21 : Ptr ← node.Environment.isolate env
+  let t22 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t22 args (0 : Int32)
+  node.BufferValue.BufferValue_164 outside through path' t21 t22
+  let t23 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :3488
+  if (!(t23 != Ptr.null)) then
+    let t24 : Bool ← load Bool (Ptr.to 13368 0)
+    if !t24 then
+      store ((Ptr.to 13366 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13367 0)
+      store ((Ptr.to 13366 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9459 0)
+      store ((Ptr.to 13366 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13362 0)
+      store (Ptr.to 13368 0) true
+    node.Assert outside through (Ptr.to 13366 0)
+    stop (.check "line 3488")
+  node.ToNamespacedPath env path' -- :3489
+  let t25 : Ptr ← alloc size_of_v8_Maybe_void -- :3490
+  node.fs.CheckOpenPermissions outside through t25 env path' flags
+  let t26 : Bool ← v8.Maybe_void.IsNothing t25
+  if t26 then
+    node.BufferValue.end_BufferValue path'
+    return (some (), file)
+  let t27 : Ptr ← alloc size_of_node_fs_ReadFileUtf8 -- :3492
+  let t28 : Bool ← fs.ReadFileUtf8.operatorCall_9 through t27
+  if t28 then
+    let t29 : Bool ← load Bool (Ptr.to 13370 0)
+    if !t29 then
+      std.atomic_long.atomic_241 (Ptr.to 13369 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13370 0) true
+    let mut trace_event_unique_category_group_enabled3492 : Ptr := (default : Ptr)
+    let t30 : UInt32 ← std.memory_order_seq_cst_33
+    let t31 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13369 0) t30
+    let t32 : Ptr := (pointerOf (cast UInt64 t31))
+    trace_event_unique_category_group_enabled3492 := t32
+    if (!(trace_event_unique_category_group_enabled3492 != Ptr.null)) then
+      let t33 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t34 : Ptr := t33
+      trace_event_unique_category_group_enabled3492 := t34
+      let t35 : UInt64 ← numberOf trace_event_unique_category_group_enabled3492
+      let t36 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 13369 0) (cast Int64 t35) t36
+    let t37 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3492
+    if (isTrue ((cast Int32 t37) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t38 : UInt64 ← node.tracing.kNoId_25
+      let t39 : UInt64 ← node.tracing.kNoId_25
+      let t40 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled3492 (Ptr.to 13024 0) Ptr.null t38 t39 (cast UInt32 (0 : Int32))
+  let t41 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :3493
+  let t42 : Int32 ← uv_fs_open outside through Ptr.null req t41 flags (438 : Int32) Ptr.null
+  let t43 : Int32 := t42
+  file := t43
+  let t44 : Ptr ← alloc size_of_node_fs_ReadFileUtf8 -- :3494
+  let t45 : Bool ← fs.ReadFileUtf8.operatorCall_8 through t44
+  if t45 then
+    let t46 : Bool ← load Bool (Ptr.to 13372 0)
+    if !t46 then
+      std.atomic_long.atomic_241 (Ptr.to 13371 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13372 0) true
+    let mut trace_event_unique_category_group_enabled3494 : Ptr := (default : Ptr)
+    let t47 : UInt32 ← std.memory_order_seq_cst_33
+    let t48 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13371 0) t47
+    let t49 : Ptr := (pointerOf (cast UInt64 t48))
+    trace_event_unique_category_group_enabled3494 := t49
+    if (!(trace_event_unique_category_group_enabled3494 != Ptr.null)) then
+      let t50 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t51 : Ptr := t50
+      trace_event_unique_category_group_enabled3494 := t51
+      let t52 : UInt64 ← numberOf trace_event_unique_category_group_enabled3494
+      let t53 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 13371 0) (cast Int64 t52) t53
+    let t54 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3494
+    if (isTrue ((cast Int32 t54) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t55 : UInt64 ← node.tracing.kNoId_25
+      let t56 : UInt64 ← node.tracing.kNoId_25
+      let t57 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled3494 (Ptr.to 13024 0) Ptr.null t55 t56 (cast UInt32 (0 : Int32))
+  let t58 : Int64 ← load Int64 (req +ₚ at_uv_fs_s_result) -- :3495
+  if (decide (t58 < (cast Int64 (0 : Int32)))) then
+    uv_fs_req_cleanup outside through req -- :3496
+    let t59 : Int64 ← load Int64 (req +ₚ at_uv_fs_s_result) -- :3497
+    let t60 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 path'
+    node.Environment.ThrowUVException outside through env (cast Int32 t59) (Ptr.to 9518 0) Ptr.null t60 Ptr.null
+    node.BufferValue.end_BufferValue path'
+    return (some (), file)
+  uv_fs_req_cleanup outside through req -- :3500
   node.BufferValue.end_BufferValue path'
+  return (none, file)
+
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 :3530 -/
+def node.fs.ReadFileUtf8.part_3530 (outside : Outside) (through : Through) (env : Ptr) (req : Ptr) (defer_close : Ptr) (result' : Ptr) (free_big : Ptr) : M Unit := do
+  let t83 : Ptr ← alloc size_of_node_fs_ReadFileUtf8 -- :3530
+  let t84 : Bool ← fs.ReadFileUtf8.operatorCall_4 through t83
+  if t84 then
+    let t85 : Bool ← load Bool (Ptr.to 13376 0)
+    if !t85 then
+      std.atomic_long.atomic_241 (Ptr.to 13375 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13376 0) true
+    let mut trace_event_unique_category_group_enabled3530 : Ptr := (default : Ptr)
+    let t86 : UInt32 ← std.memory_order_seq_cst_33
+    let t87 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13375 0) t86
+    let t88 : Ptr := (pointerOf (cast UInt64 t87))
+    trace_event_unique_category_group_enabled3530 := t88
+    if (!(trace_event_unique_category_group_enabled3530 != Ptr.null)) then
+      let t89 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t90 : Ptr := t89
+      trace_event_unique_category_group_enabled3530 := t90
+      let t91 : UInt64 ← numberOf trace_event_unique_category_group_enabled3530
+      let t92 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 13375 0) (cast Int64 t91) t92
+    let t93 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3530
+    if (isTrue ((cast Int32 t93) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t94 : UInt64 ← node.tracing.kNoId_25
+      let t95 : UInt64 ← node.tracing.kNoId_25
+      let t96 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled3530 (Ptr.to 13268 0) Ptr.null t94 t95 (cast UInt32 (0 : Int32))
+  let t97 : Int64 ← load Int64 (req +ₚ at_uv_fs_s_result) -- :3532
+  node.Environment.ThrowUVException outside through env (cast Int32 t97) (Ptr.to 12331 0) Ptr.null Ptr.null Ptr.null
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_32 free_big
+  std.basic_string_char_char_traits_allocator.end_basic_string result'
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_33 outside through defer_close
   return ()
 
-/-- `node::fs::MKDir`, src/node_file.cc:2153 -/
-def node.fs.MKDir (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :2154
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 :3549 -/
+def node.fs.ReadFileUtf8.part_3549 (outside : Outside) (through : Through) (env : Ptr) (defer_close : Ptr) (result' : Ptr) (free_big : Ptr) : M Unit := do
+  let t110 : Ptr ← alloc size_of_node_fs_ReadFileUtf8 -- :3549
+  let t111 : Bool ← fs.ReadFileUtf8.operatorCall_3 through t110
+  if t111 then
+    let t112 : Bool ← load Bool (Ptr.to 13378 0)
+    if !t112 then
+      std.atomic_long.atomic_241 (Ptr.to 13377 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13378 0) true
+    let mut trace_event_unique_category_group_enabled3549 : Ptr := (default : Ptr)
+    let t113 : UInt32 ← std.memory_order_seq_cst_33
+    let t114 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13377 0) t113
+    let t115 : Ptr := (pointerOf (cast UInt64 t114))
+    trace_event_unique_category_group_enabled3549 := t115
+    if (!(trace_event_unique_category_group_enabled3549 != Ptr.null)) then
+      let t116 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t117 : Ptr := t116
+      trace_event_unique_category_group_enabled3549 := t117
+      let t118 : UInt64 ← numberOf trace_event_unique_category_group_enabled3549
+      let t119 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 13377 0) (cast Int64 t118) t119
+    let t120 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3549
+    if (isTrue ((cast Int32 t120) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t121 : UInt64 ← node.tracing.kNoId_25
+      let t122 : UInt64 ← node.tracing.kNoId_25
+      let t123 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled3549 (Ptr.to 13268 0) Ptr.null t121 t122 (cast UInt32 (0 : Int32))
+  node.THROW_ERR_MEMORY_ALLOCATION_FAILED outside through env -- :3550
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_32 free_big
+  std.basic_string_char_char_traits_allocator.end_basic_string result'
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_33 outside through defer_close
+  return ()
+
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 :3580 -/
+def node.fs.ReadFileUtf8.part_3580 (outside : Outside) (through : Through) (env : Ptr) (defer_close : Ptr) (result' : Ptr) (free_big : Ptr) : M Unit := do
+  let t153 : Ptr ← alloc size_of_node_fs_ReadFileUtf8 -- :3580
+  let t154 : Bool ← fs.ReadFileUtf8.operatorCall_2 through t153
+  if t154 then
+    let t155 : Bool ← load Bool (Ptr.to 13380 0)
+    if !t155 then
+      std.atomic_long.atomic_241 (Ptr.to 13379 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13380 0) true
+    let mut trace_event_unique_category_group_enabled3580 : Ptr := (default : Ptr)
+    let t156 : UInt32 ← std.memory_order_seq_cst_33
+    let t157 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13379 0) t156
+    let t158 : Ptr := (pointerOf (cast UInt64 t157))
+    trace_event_unique_category_group_enabled3580 := t158
+    if (!(trace_event_unique_category_group_enabled3580 != Ptr.null)) then
+      let t159 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t160 : Ptr := t159
+      trace_event_unique_category_group_enabled3580 := t160
+      let t161 : UInt64 ← numberOf trace_event_unique_category_group_enabled3580
+      let t162 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 13379 0) (cast Int64 t161) t162
+    let t163 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3580
+    if (isTrue ((cast Int32 t163) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t164 : UInt64 ← node.tracing.kNoId_25
+      let t165 : UInt64 ← node.tracing.kNoId_25
+      let t166 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled3580 (Ptr.to 13268 0) Ptr.null t164 t165 (cast UInt32 (0 : Int32))
+  node.THROW_ERR_MEMORY_ALLOCATION_FAILED outside through env -- :3581
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_32 free_big
+  std.basic_string_char_char_traits_allocator.end_basic_string result'
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_33 outside through defer_close
+  return ()
+
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 :3560 -/
+def node.fs.ReadFileUtf8.part_3560 (outside : Outside) (through : Through) (env : Ptr) (file : Int32) (req : Ptr) (defer_close : Ptr) (result' : Ptr) (big : Ptr) (big_len : UInt64) (big_cap : Ptr) (sized₀ : Bool) (free_big : Ptr) (kMinChunk : Ptr) (kMaxChunk : Ptr) : M (Option Unit × Bool) := do
+  let mut sized : Bool := sized₀
+  let t134 : UInt64 ← load UInt64 big_cap -- :3560
+  let t135 : Ptr ← std.max kMinChunk big_cap
+  let t136 : Ptr ← std.min kMaxChunk t135
+  let t137 : UInt64 ← load UInt64 t136
+  let mut new_cap : UInt64 := (t134 + t137)
+  if (!sized) then -- :3562
+    let part_3563 : (Bool × UInt64) ← node.fs.ReadFileUtf8.part_3563 outside through file req big_len sized new_cap -- :3563
+    sized := part_3563.1
+    new_cap := part_3563.2
+  let t151 : Ptr ← load Ptr big -- :3578
+  let t152 : Ptr ← node.UncheckedRealloc_2 outside through t151 new_cap
+  let mut grown : Ptr := t152
+  if (grown == Ptr.null) then -- :3579
+    let part_3580 : Unit ← node.fs.ReadFileUtf8.part_3580 outside through env defer_close result' free_big -- :3580
+    return (some part_3580, sized)
+  let t167 : Ptr := grown -- :3583
+  store big t167
+  let t168 : UInt64 := new_cap -- :3584
+  store big_cap t168
+  return (none, sized)
+
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 :3558 -/
+def node.fs.ReadFileUtf8.from_3558 (outside : Outside) (through : Through) (env : Ptr) (file : Int32) (req : Ptr) (defer_close : Ptr) (result' : Ptr) (buf : Ptr) (big : Ptr) (big_len : UInt64) (big_cap : Ptr) (sized₀ : Bool) (free_big : Ptr) (kMinChunk : Ptr) (kMaxChunk : Ptr) : M (Option Unit × Bool) := do
+  let mut sized : Bool := sized₀
+  let t133 : UInt64 ← load UInt64 big_cap -- :3558
+  if (big_len == t133) then
+    let part_3560 : (Option Unit × Bool) ← node.fs.ReadFileUtf8.part_3560 outside through env file req defer_close result' big big_len big_cap sized free_big kMinChunk kMaxChunk -- :3560
+    sized := part_3560.2
+    if let some answer := part_3560.1 then
+      return (some answer, sized)
+  let t169 : Ptr ← alloc size_of_uv_buf_t -- :3586
+  let t170 : Ptr ← load Ptr big
+  let t171 : Ptr ← forward t170 (toInt big_len) 1
+  let t172 : Ptr ← alloc 8
+  let t173 : UInt64 ← load UInt64 big_cap
+  store t172 (t173 - big_len)
+  let t174 : Ptr ← std.min kMaxChunk t172
+  let t175 : UInt64 ← load UInt64 t174
+  uv_buf_init t169 t171 (cast UInt32 t175)
+  let t176 : Ptr ← uv_buf_t.operatorIs_117 buf t169
+  return (none, sized)
+
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 :3527 -/
+def node.fs.ReadFileUtf8.loop_3527 (outside : Outside) (through : Through) (env : Ptr) (file : Int32) (req : Ptr) (defer_close : Ptr) (result' : Ptr) (buf : Ptr) (big : Ptr) (big_len₀ : UInt64) (big_cap : Ptr) (sized₀ : Bool) (free_big : Ptr) (kMinChunk : Ptr) (kMaxChunk : Ptr) : M (Option Unit × UInt64 × Bool) := do
+  let mut big_len : UInt64 := big_len₀
+  let mut sized : Bool := sized₀
+  let mut back : Option Unit := none
+  for _ in Rounds.mk do -- :3527
+    if !true then
+      break
+    let t80 : Int32 ← negate (1 : Int32) -- :3528
+    let t81 : Int32 ← uv_fs_read outside through Ptr.null req file buf (cast UInt32 (1 : Int32)) (cast Int64 t80) Ptr.null
+    let mut r : Int32 := t81
+    let t82 : Int64 ← load Int64 (req +ₚ at_uv_fs_s_result) -- :3529
+    if (decide (t82 < (cast Int64 (0 : Int32)))) then
+      let part_3530 : Unit ← node.fs.ReadFileUtf8.part_3530 outside through env req defer_close result' free_big -- :3530
+      back := some part_3530
+      break
+    if (decide (r ≤ (0 : Int32))) then -- :3535
+      break -- :3536
+    let t98 : Ptr ← load Ptr big -- :3538
+    if (t98 == Ptr.null) then
+      let t99 : Ptr ← load Ptr (buf +ₚ at_uv_buf_t_base) -- :3539
+      let t100 : Ptr ← std.basic_string_char_char_traits_allocator.append_2865 result' t99 (cast UInt64 r)
+      if (decide ((cast UInt64 r) < (8192 : UInt64))) then -- :3540
+        continue -- :3541
+      uv_fs_req_cleanup outside through req -- :3545
+      let t101 : Ptr ← alloc 8 -- :3546
+      let t102 : UInt64 ← std.basic_string_char_char_traits_allocator.size result'
+      store t101 t102
+      let t103 : Ptr ← std.max kMinChunk t101
+      let t104 : UInt64 ← load UInt64 t103
+      let t105 : UInt64 := t104
+      store big_cap t105
+      let t106 : UInt64 ← load UInt64 big_cap -- :3547
+      let t107 : Ptr ← node.UncheckedMalloc_3 outside through t106
+      let t108 : Ptr := t107
+      store big t108
+      let t109 : Ptr ← load Ptr big -- :3548
+      if (t109 == Ptr.null) then
+        let part_3549 : Unit ← node.fs.ReadFileUtf8.part_3549 outside through env defer_close result' free_big -- :3549
+        back := some part_3549
+        break
+      let t124 : Ptr ← load Ptr big -- :3552
+      let t125 : Ptr ← std.basic_string_char_char_traits_allocator.data_1724 result'
+      let t126 : UInt64 ← std.basic_string_char_char_traits_allocator.size result'
+      let t127 : Ptr ← Library.memcpy t124 t125 t126
+      let t128 : UInt64 ← std.basic_string_char_char_traits_allocator.size result' -- :3553
+      let t129 : UInt64 := t128
+      big_len := t129
+      let t130 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :3554
+      std.basic_string_char_char_traits_allocator.basic_string_1006 t130
+      let t131 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 result' t130
+      std.basic_string_char_char_traits_allocator.end_basic_string t130
+    else
+      let t132 : UInt64 := (big_len + (cast UInt64 r)) -- :3556
+      big_len := t132
+    let from_3558 : (Option Unit × Bool) ← node.fs.ReadFileUtf8.from_3558 outside through env file req defer_close result' buf big big_len big_cap sized free_big kMinChunk kMaxChunk -- :3558
+    sized := from_3558.2
+    if let some answer := from_3558.1 then
+      back := some answer
+      break
+  return (back, big_len, sized)
+
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 :3588 -/
+def node.fs.ReadFileUtf8.from_3588 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (defer_close : Ptr) (result' : Ptr) (big : Ptr) (big_len : UInt64) (free_big : Ptr) : M Unit := do
+  let t177 : Ptr ← alloc size_of_node_fs_ReadFileUtf8 -- :3588
+  let t178 : Bool ← fs.ReadFileUtf8.operatorCall through t177
+  if t178 then
+    let t179 : Bool ← load Bool (Ptr.to 13382 0)
+    if !t179 then
+      std.atomic_long.atomic_241 (Ptr.to 13381 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13382 0) true
+    let mut trace_event_unique_category_group_enabled3588 : Ptr := (default : Ptr)
+    let t180 : UInt32 ← std.memory_order_seq_cst_33
+    let t181 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13381 0) t180
+    let t182 : Ptr := (pointerOf (cast UInt64 t181))
+    trace_event_unique_category_group_enabled3588 := t182
+    if (!(trace_event_unique_category_group_enabled3588 != Ptr.null)) then
+      let t183 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t184 : Ptr := t183
+      trace_event_unique_category_group_enabled3588 := t184
+      let t185 : UInt64 ← numberOf trace_event_unique_category_group_enabled3588
+      let t186 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 13381 0) (cast Int64 t185) t186
+    let t187 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3588
+    if (isTrue ((cast Int32 t187) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t188 : UInt64 ← node.tracing.kNoId_25
+      let t189 : UInt64 ← node.tracing.kNoId_25
+      let t190 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled3588 (Ptr.to 13268 0) Ptr.null t188 t189 (cast UInt32 (0 : Int32))
+  let val : Ptr ← alloc size_of_v8_Local_Value -- :3590
+  v8.Local_Value.Local_371 val
+  let content : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :3591
+  let t191 : Ptr ← load Ptr big
+  if (t191 != Ptr.null) then
+    let t192 : Ptr ← load Ptr big
+    std.basic_string_view_char_char_traits.basic_string_view_316 content t192 big_len
+  else
+    std.basic_string_char_char_traits_allocator.operator_basic_string_view content result'
+  let t193 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :3594
+  let t194 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t194 env
+  let t195 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_312 t195 content
+  node.ToV8Value_8 outside through t193 t194 t195 isolate
+  let t196 : Bool ← v8.MaybeLocal_Value.ToLocal t193 val
+  if (!t196) then
+    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_32 free_big -- :3595
+    std.basic_string_char_char_traits_allocator.end_basic_string result'
+    node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_33 outside through defer_close
+    return ()
+  let t197 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :3598
+  v8.FunctionCallbackInfo_Value.GetReturnValue t197 args
+  let t198 : Ptr ← alloc size_of_v8_Local_Value
+  v8.Local_Value.Local_360_2 t198 val
+  outside.v8.v8_ReturnValue_Set_2 t197 t198
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_32 free_big
+  std.basic_string_char_char_traits_allocator.end_basic_string result'
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_33 outside through defer_close
+  return ()
+
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 :3503 -/
+def node.fs.ReadFileUtf8.from_3503 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (file : Int32) (req : Ptr) (is_fd : Bool) : M Unit := do
+  let defer_close : Ptr ← alloc size_of_node_OnScopeLeaveImpl_32 -- :3503
+  let t61 : Ptr ← alloc size_of_node_fs_ReadFileUtf8_2
+  store t61 file
+  store (t61 +ₚ 4) is_fd
+  store (t61 +ₚ 8) req
+  node.OnScopeLeave_33 defer_close t61
+  let result' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :3514
+  std.basic_string_char_char_traits_allocator.basic_string_1006 result'
+  let buffer : Ptr ← alloc 8192 -- :3515
+  let buf : Ptr ← alloc size_of_uv_buf_t -- :3516
+  uv_buf_init buf buffer (cast UInt32 (8192 : UInt64))
+  let big : Ptr ← alloc 8 -- :3518
+  store big Ptr.null
+  let mut big_len : UInt64 := (cast UInt64 (0 : Int32)) -- :3519
+  let big_cap : Ptr ← alloc 8 -- :3520
+  store big_cap (cast UInt64 (0 : Int32))
+  let mut sized : Bool := false -- :3521
+  let free_big : Ptr ← alloc size_of_node_OnScopeLeaveImpl_33 -- :3522
+  let t62 : Ptr ← alloc size_of_node_fs_ReadFileUtf8_3
+  store t62 big
+  node.OnScopeLeave_32 free_big t62
+  let kMinChunk : Ptr ← alloc 8 -- :3523
+  let t63 : Int32 ← mul (64 : Int32) (1024 : Int32)
+  store kMinChunk (cast UInt64 t63)
+  let kMaxChunk : Ptr ← alloc 8 -- :3524
+  let t64 : Int32 ← mul (8 : Int32) (1024 : Int32)
+  let t65 : Int32 ← mul t64 (1024 : Int32)
+  store kMaxChunk (cast UInt64 t65)
+  let t66 : Ptr ← alloc size_of_node_fs_ReadFileUtf8 -- :3526
+  let t67 : Bool ← fs.ReadFileUtf8.operatorCall_5 through t66
+  if t67 then
+    let t68 : Bool ← load Bool (Ptr.to 13374 0)
+    if !t68 then
+      std.atomic_long.atomic_241 (Ptr.to 13373 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13374 0) true
+    let mut trace_event_unique_category_group_enabled3526 : Ptr := (default : Ptr)
+    let t69 : UInt32 ← std.memory_order_seq_cst_33
+    let t70 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13373 0) t69
+    let t71 : Ptr := (pointerOf (cast UInt64 t70))
+    trace_event_unique_category_group_enabled3526 := t71
+    if (!(trace_event_unique_category_group_enabled3526 != Ptr.null)) then
+      let t72 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t73 : Ptr := t72
+      trace_event_unique_category_group_enabled3526 := t73
+      let t74 : UInt64 ← numberOf trace_event_unique_category_group_enabled3526
+      let t75 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 13373 0) (cast Int64 t74) t75
+    let t76 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3526
+    if (isTrue ((cast Int32 t76) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t77 : UInt64 ← node.tracing.kNoId_25
+      let t78 : UInt64 ← node.tracing.kNoId_25
+      let t79 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled3526 (Ptr.to 13268 0) Ptr.null t77 t78 (cast UInt32 (0 : Int32))
+  let loop_3527 : (Option Unit × UInt64 × Bool) ← node.fs.ReadFileUtf8.loop_3527 outside through env file req defer_close result' buf big big_len big_cap sized free_big kMinChunk kMaxChunk -- :3527
+  big_len := loop_3527.2.1
+  sized := loop_3527.2.2
+  if let some answer := loop_3527.1 then
+    return answer
+  let from_3588 : Unit ← node.fs.ReadFileUtf8.from_3588 outside through args env isolate defer_close result' big big_len free_big -- :3588
+  return from_3588
+
+/-- `node::fs::ReadFileUtf8`, src/node_file.cc:3469 -/
+def node.fs.ReadFileUtf8 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :3470
   let mut env : Ptr := t1
-  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :2156
+  let t2 : Ptr ← node.Environment.isolate env -- :3471
+  let mut isolate : Ptr := t2
+  let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :3473
+  if (!(decide (t3 ≥ (2 : Int32)))) then
+    let t4 : Bool ← load Bool (Ptr.to 13361 0)
+    if !t4 then
+      store ((Ptr.to 13359 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13360 0)
+      store ((Ptr.to 13359 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5668 0)
+      store ((Ptr.to 13359 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13362 0)
+      store (Ptr.to 13361 0) true
+    node.Assert outside through (Ptr.to 13359 0)
+    stop (.check "line 3473")
+  let t5 : Ptr ← alloc size_of_v8_Local_Value -- :3475
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
+  let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
+  let t7 : Bool ← outside.v8.v8_Value_IsInt32 t6
+  if (!t7) then
+    let t8 : Bool ← load Bool (Ptr.to 13365 0)
+    if !t8 then
+      store ((Ptr.to 13363 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13364 0)
+      store ((Ptr.to 13363 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2119 0)
+      store ((Ptr.to 13363 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13362 0)
+      store (Ptr.to 13365 0) true
+    node.Assert outside through (Ptr.to 13363 0)
+    stop (.check "line 3475")
+  let t9 : Ptr ← alloc size_of_v8_Local_Int32 -- :3476
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (1 : Int32)
+  v8.Local_Value.As_5 t9 t10
+  let t11 : Ptr ← v8.Local_Int32.operatorMinusMore t9
+  let t12 : Int32 ← outside.v8.v8_Int32_Value t11
+  let mut flags : Int32 := t12
+  let mut file : Int32 := (default : Int32) -- :3478
+  let req : Ptr ← alloc size_of_uv_fs_s -- :3479
+  let t13 : Ptr ← alloc size_of_v8_Local_Value -- :3481
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (0 : Int32)
+  let t14 : Ptr ← v8.Local_Value.operatorMinusMore t13
+  let t15 : Bool ← outside.v8.v8_Value_IsInt32 t14
+  let mut is_fd : Bool := t15
+  if is_fd then -- :3484
+    let t16 : Ptr ← alloc size_of_v8_Local_Int32 -- :3485
+    let t17 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t17 args (0 : Int32)
+    v8.Local_Value.As_5 t16 t17
+    let t18 : Ptr ← v8.Local_Int32.operatorMinusMore t16
+    let t19 : Int32 ← outside.v8.v8_Int32_Value t18
+    let t20 : Int32 := t19
+    file := t20
+  else
+    let part_3486 : (Option Unit × Int32) ← node.fs.ReadFileUtf8.part_3486 outside through args env flags file req -- :3486
+    file := part_3486.2
+    if let some answer := part_3486.1 then
+      return answer
+  let from_3503 : Unit ← node.fs.ReadFileUtf8.from_3503 outside through args env isolate file req is_fd -- :3503
+  return from_3503
+
+/-- `node::fs::Read`, src/node_file.cc:3407 :3434 -/
+def node.fs.Read.from_3434 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (fd : Ptr) (buffer_data : Ptr) (off : UInt64) (len : UInt64) : M Unit := do
+  let t42 : Ptr ← alloc size_of_v8_Local_Value -- :3434
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t42 args (4 : Int32)
+  let t43 : Ptr ← v8.Local_Value.operatorMinusMore t42
+  let t44 : Bool ← outside.v8.v8_Value_IsNumber t43
+  let mut t45 : Int64 := (default : Int64)
+  if t44 then
+    let t46 : Ptr ← alloc size_of_v8_Local_Integer
+    let t47 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t47 args (4 : Int32)
+    v8.Local_Value.As_16 t46 t47
+    let t48 : Ptr ← v8.Local_Integer.operatorMinusMore t46
+    let t49 : Int64 ← outside.v8.v8_Integer_Value t48
+    t45 := t49
+  else
+    let t50 : Ptr ← alloc size_of_v8_Local_BigInt
+    let t51 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t51 args (4 : Int32)
+    v8.Local_Value.As_15 t50 t51
+    let t52 : Ptr ← v8.Local_BigInt.operatorMinusMore t50
+    let t53 : Int64 ← outside.v8.v8_BigInt_Int64Value t52 Ptr.null
+    t45 := t53
+  let t54 : Int64 := t45
+  let mut pos : Int64 := t54
+  let t55 : Ptr ← forward buffer_data (toInt off) 1 -- :3437
+  let mut buf : Ptr := t55
+  let uvbuf : Ptr ← alloc size_of_uv_buf_t -- :3438
+  uv_buf_init uvbuf buf (cast UInt32 len)
+  let t56 : Ptr ← node.fs.GetAsyncReqWrap outside through args (5 : Int32) false -- :3440
+  let mut req_wrap_async : Ptr := t56
+  if (req_wrap_async != Ptr.null) then -- :3441
+    node.fs.Read.part_3442 outside through args env fd pos uvbuf req_wrap_async -- :3442
+  else
+    let part_3454 : (Option Unit) ← node.fs.Read.part_3454 outside through args env fd pos uvbuf -- :3454
+    if let some answer := part_3454 then
+      return answer
+  return ()
+
+/-- `node::fs::Read`, src/node_file.cc:3407 :3425 -/
+def node.fs.Read.from_3425 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (fd : Ptr) (buffer_data : Ptr) (buffer_length : UInt64) (off_64 : Int64) : M Unit := do
+  if (!(decide (off_64 ≥ (cast Int64 (0 : Int32))))) then -- :3425
+    let t22 : Bool ← load Bool (Ptr.to 13402 0)
+    if !t22 then
+      store ((Ptr.to 13399 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13400 0)
+      store ((Ptr.to 13399 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13401 0)
+      store ((Ptr.to 13399 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13391 0)
+      store (Ptr.to 13402 0) true
+    node.Assert outside through (Ptr.to 13399 0)
+    stop (.check "line 3425")
+  if (!(decide ((cast UInt64 off_64) < buffer_length))) then -- :3426
+    let t23 : Bool ← load Bool (Ptr.to 13406 0)
+    if !t23 then
+      store ((Ptr.to 13403 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13404 0)
+      store ((Ptr.to 13403 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13405 0)
+      store ((Ptr.to 13403 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13391 0)
+      store (Ptr.to 13406 0) true
+    node.Assert outside through (Ptr.to 13403 0)
+    stop (.check "line 3426")
+  let mut off : UInt64 := (cast UInt64 off_64) -- :3427
+  let t24 : Ptr ← alloc size_of_v8_Local_Value -- :3429
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t24 args (3 : Int32)
+  let t25 : Ptr ← v8.Local_Value.operatorMinusMore t24
+  let t26 : Bool ← outside.v8.v8_Value_IsInt32 t25
+  if (!t26) then
+    let t27 : Bool ← load Bool (Ptr.to 13409 0)
+    if !t27 then
+      store ((Ptr.to 13407 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13408 0)
+      store ((Ptr.to 13407 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11107 0)
+      store ((Ptr.to 13407 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13391 0)
+      store (Ptr.to 13409 0) true
+    node.Assert outside through (Ptr.to 13407 0)
+    stop (.check "line 3429")
+  let t28 : Ptr ← alloc size_of_v8_Local_Int32 -- :3430
+  let t29 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t29 args (3 : Int32)
+  v8.Local_Value.As_5 t28 t29
+  let t30 : Ptr ← v8.Local_Int32.operatorMinusMore t28
+  let t31 : Int32 ← outside.v8.v8_Int32_Value t30
+  let mut len : UInt64 := (cast UInt64 t31)
+  let t32 : Bool ← node.Buffer.IsWithinBounds off len buffer_length -- :3431
+  if (!t32) then
+    let t33 : Bool ← load Bool (Ptr.to 13413 0)
+    if !t33 then
+      store ((Ptr.to 13410 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13411 0)
+      store ((Ptr.to 13410 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13412 0)
+      store ((Ptr.to 13410 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13391 0)
+      store (Ptr.to 13413 0) true
+    node.Assert outside through (Ptr.to 13410 0)
+    stop (.check "line 3431")
+  let t34 : Ptr ← alloc size_of_v8_Local_Value -- :3433
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t34 args (4 : Int32)
+  let t35 : Bool ← node.IsSafeJsInt outside t34
+  let mut t39 : Bool := t35
+  if !t39 then
+    let t36 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (4 : Int32)
+    let t37 : Ptr ← v8.Local_Value.operatorMinusMore t36
+    let t38 : Bool ← outside.v8.v8_Value_IsBigInt t37
+    t39 := t38
+  let t40 : Bool := t39
+  if (!t40) then
+    let t41 : Bool ← load Bool (Ptr.to 13417 0)
+    if !t41 then
+      store ((Ptr.to 13414 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13415 0)
+      store ((Ptr.to 13414 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13416 0)
+      store ((Ptr.to 13414 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13391 0)
+      store (Ptr.to 13417 0) true
+    node.Assert outside through (Ptr.to 13414 0)
+    stop (.check "line 3433")
+  let from_3434 : Unit ← node.fs.Read.from_3434 outside through args env fd buffer_data off len -- :3434
+  return from_3434
+
+/-- `node::fs::Read`, src/node_file.cc:3407 -/
+def node.fs.Read (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :3408
+  let mut env : Ptr := t1
+  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :3410
   let mut argc : Int32 := t2
-  if (!(decide (argc ≥ (3 : Int32)))) then -- :2157
-    let t3 : Bool ← load Bool (Ptr.to 13476 0)
+  if (!(decide (argc ≥ (5 : Int32)))) then -- :3411
+    let t3 : Bool ← load Bool (Ptr.to 13390 0)
     if !t3 then
-      store ((Ptr.to 13474 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13475 0)
-      store ((Ptr.to 13474 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12839 0)
-      store ((Ptr.to 13474 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13477 0)
-      store (Ptr.to 13476 0) true
-    node.Assert outside through (Ptr.to 13474 0)
-    stop (.check "line 2157")
-  let path' : Ptr ← alloc size_of_node_BufferValue -- :2159
-  let t4 : Ptr ← node.Environment.isolate env
+      store ((Ptr.to 13387 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13388 0)
+      store ((Ptr.to 13387 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13389 0)
+      store ((Ptr.to 13387 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13391 0)
+      store (Ptr.to 13390 0) true
+    node.Assert outside through (Ptr.to 13387 0)
+    stop (.check "line 3411")
+  let fd : Ptr ← alloc 4 -- :3413
+  let t4 : Ptr ← alloc size_of_v8_Maybe_int -- :3414
   let t5 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
-  node.BufferValue.BufferValue_164 outside through path' t4 t5
-  let t6 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :2160
+  node.GetValidatedFd outside through t4 env t5
+  let t6 : Bool ← v8.Maybe_int.To t4 fd
+  if (!t6) then
+    return () -- :3415
+  let t7 : Ptr ← alloc size_of_v8_Local_Value -- :3418
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (1 : Int32)
+  let t8 : Bool ← node.Buffer.HasInstance outside t7
+  if (!t8) then
+    let t9 : Bool ← load Bool (Ptr.to 13395 0)
+    if !t9 then
+      store ((Ptr.to 13392 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13393 0)
+      store ((Ptr.to 13392 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13394 0)
+      store ((Ptr.to 13392 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13391 0)
+      store (Ptr.to 13395 0) true
+    node.Assert outside through (Ptr.to 13392 0)
+    stop (.check "line 3418")
+  let buffer_obj : Ptr ← alloc size_of_v8_Local_Object -- :3419
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (1 : Int32)
+  v8.Local_Value.As_3 buffer_obj t10
+  let t11 : Ptr ← alloc size_of_v8_Local_Object -- :3420
+  v8.Local_Object.Local_360 t11 buffer_obj
+  let t12 : Ptr ← node.Buffer.Data outside through t11
+  let mut buffer_data : Ptr := t12
+  let t13 : Ptr ← alloc size_of_v8_Local_Object -- :3421
+  v8.Local_Object.Local_360 t13 buffer_obj
+  let t14 : UInt64 ← node.Buffer.Length outside through t13
+  let mut buffer_length : UInt64 := t14
+  let t15 : Ptr ← alloc size_of_v8_Local_Value -- :3423
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t15 args (2 : Int32)
+  let t16 : Bool ← node.IsSafeJsInt outside t15
+  if (!t16) then
+    let t17 : Bool ← load Bool (Ptr.to 13398 0)
+    if !t17 then
+      store ((Ptr.to 13396 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13397 0)
+      store ((Ptr.to 13396 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13155 0)
+      store ((Ptr.to 13396 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13391 0)
+      store (Ptr.to 13398 0) true
+    node.Assert outside through (Ptr.to 13396 0)
+    stop (.check "line 3423")
+  let t18 : Ptr ← alloc size_of_v8_Local_Integer -- :3424
+  let t19 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t19 args (2 : Int32)
+  v8.Local_Value.As_16 t18 t19
+  let t20 : Ptr ← v8.Local_Integer.operatorMinusMore t18
+  let t21 : Int64 ← outside.v8.v8_Integer_Value t20
+  let mut off_64 : Int64 := t21
+  let from_3425 : Unit ← node.fs.Read.from_3425 outside through args env fd buffer_data buffer_length off_64 -- :3425
+  return from_3425
+
+/-- `node::fs::WriteFileUtf8`, src/node_file.cc:3316 :3341 -/
+def node.fs.WriteFileUtf8.part_3341 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (value : Ptr) (flags : Int32) (mode : Int32) (file₀ : Int32) : M (Option Unit × Int32) := do
+  let mut file : Int32 := file₀
+  let path' : Ptr ← alloc size_of_node_BufferValue -- :3342
+  let t32 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t32 args (0 : Int32)
+  node.BufferValue.BufferValue_164 outside through path' isolate t32
+  let t33 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :3343
+  if (!(t33 != Ptr.null)) then
+    let t34 : Bool ← load Bool (Ptr.to 13452 0)
+    if !t34 then
+      store ((Ptr.to 13450 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13451 0)
+      store ((Ptr.to 13450 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9459 0)
+      store ((Ptr.to 13450 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13439 0)
+      store (Ptr.to 13452 0) true
+    node.Assert outside through (Ptr.to 13450 0)
+    stop (.check "line 3343")
+  node.ToNamespacedPath env path' -- :3344
+  let t35 : Ptr ← alloc size_of_v8_Maybe_void -- :3345
+  node.fs.CheckOpenPermissions outside through t35 env path' flags
+  let t36 : Bool ← v8.Maybe_void.IsNothing t35
+  if t36 then
+    node.BufferValue.end_BufferValue path'
+    node.BufferValue.end_BufferValue value
+    return (some (), file)
+  let req_open : Ptr ← alloc size_of_node_fs_FSReqWrapSync -- :3347
+  let t37 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path'
+  fs.FSReqWrapSync.FSReqWrapSync_481 through req_open (Ptr.to 9518 0) t37 Ptr.null
+  let t38 : Ptr ← alloc size_of_node_fs_WriteFileUtf8 -- :3349
+  let t39 : Bool ← fs.WriteFileUtf8.operatorCall_6 through t38
+  if t39 then
+    let t40 : Bool ← load Bool (Ptr.to 13454 0)
+    if !t40 then
+      std.atomic_long.atomic_241 (Ptr.to 13453 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13454 0) true
+    let mut trace_event_unique_category_group_enabled3349 : Ptr := (default : Ptr)
+    let t41 : UInt32 ← std.memory_order_seq_cst_33
+    let t42 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13453 0) t41
+    let t43 : Ptr := (pointerOf (cast UInt64 t42))
+    trace_event_unique_category_group_enabled3349 := t43
+    if (!(trace_event_unique_category_group_enabled3349 != Ptr.null)) then
+      let t44 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t45 : Ptr := t44
+      trace_event_unique_category_group_enabled3349 := t45
+      let t46 : UInt64 ← numberOf trace_event_unique_category_group_enabled3349
+      let t47 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 13453 0) (cast Int64 t46) t47
+    let t48 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3349
+    if (isTrue ((cast Int32 t48) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t49 : UInt64 ← node.tracing.kNoId_25
+      let t50 : UInt64 ← node.tracing.kNoId_25
+      let t51 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled3349 (Ptr.to 13024 0) Ptr.null t49 t50 (cast UInt32 (0 : Int32))
+  let t52 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :3350
+  let t53 : Int32 ← node.fs.SyncCallAndThrowOnError_11 outside through env req_open (Ptr.code 1089) t52 flags mode
+  let t54 : Int32 := t53
+  file := t54
+  let t55 : Ptr ← alloc size_of_node_fs_WriteFileUtf8 -- :3352
+  let t56 : Bool ← fs.WriteFileUtf8.operatorCall_5 through t55
+  if t56 then
+    let t57 : Bool ← load Bool (Ptr.to 13456 0)
+    if !t57 then
+      std.atomic_long.atomic_241 (Ptr.to 13455 0) (cast Int64 (0 : Int32))
+      store (Ptr.to 13456 0) true
+    let mut trace_event_unique_category_group_enabled3352 : Ptr := (default : Ptr)
+    let t58 : UInt32 ← std.memory_order_seq_cst_33
+    let t59 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13455 0) t58
+    let t60 : Ptr := (pointerOf (cast UInt64 t59))
+    trace_event_unique_category_group_enabled3352 := t60
+    if (!(trace_event_unique_category_group_enabled3352 != Ptr.null)) then
+      let t61 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12998 0)
+      let t62 : Ptr := t61
+      trace_event_unique_category_group_enabled3352 := t62
+      let t63 : UInt64 ← numberOf trace_event_unique_category_group_enabled3352
+      let t64 : UInt32 ← std.memory_order_seq_cst_33
+      std.atomic_base_long_0.store__57 (Ptr.to 13455 0) (cast Int64 t63) t64
+    let t65 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled3352
+    if (isTrue ((cast Int32 t65) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
+      let t66 : UInt64 ← node.tracing.kNoId_25
+      let t67 : UInt64 ← node.tracing.kNoId_25
+      let t68 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled3352 (Ptr.to 13024 0) Ptr.null t66 t67 (cast UInt32 (0 : Int32))
+  let t69 : Bool ← node.fs.is_uv_error file -- :3354
+  if t69 then
+    fs.FSReqWrapSync.end_FSReqWrapSync outside through req_open -- :3355
+    node.BufferValue.end_BufferValue path'
+    node.BufferValue.end_BufferValue value
+    return (some (), file)
+  fs.FSReqWrapSync.end_FSReqWrapSync outside through req_open
+  node.BufferValue.end_BufferValue path'
+  return (none, file)
+
+/-- `node::fs::WriteFileUtf8`, src/node_file.cc:3316 :3332 -/
+def node.fs.WriteFileUtf8.from_3332 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (value : Ptr) (flags : Int32) : M Unit := do
+  let t20 : Ptr ← alloc size_of_v8_Local_Int32 -- :3332
+  let t21 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t21 args (3 : Int32)
+  v8.Local_Value.As_5 t20 t21
+  let t22 : Ptr ← v8.Local_Int32.operatorMinusMore t20
+  let t23 : Int32 ← outside.v8.v8_Int32_Value t22
+  let mut mode : Int32 := t23
+  let mut file : Int32 := (default : Int32) -- :3334
+  let t24 : Ptr ← alloc size_of_v8_Local_Value -- :3336
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t24 args (0 : Int32)
+  let t25 : Ptr ← v8.Local_Value.operatorMinusMore t24
+  let t26 : Bool ← outside.v8.v8_Value_IsInt32 t25
+  let mut is_fd : Bool := t26
+  if is_fd then -- :3339
+    let t27 : Ptr ← alloc size_of_v8_Local_Int32 -- :3340
+    let t28 : Ptr ← alloc size_of_v8_Local_Value
+    outside.v8.v8_FunctionCallbackInfo_operatorAt t28 args (0 : Int32)
+    v8.Local_Value.As_5 t27 t28
+    let t29 : Ptr ← v8.Local_Int32.operatorMinusMore t27
+    let t30 : Int32 ← outside.v8.v8_Int32_Value t29
+    let t31 : Int32 := t30
+    file := t31
+  else
+    let part_3341 : (Option Unit × Int32) ← node.fs.WriteFileUtf8.part_3341 outside through args env isolate value flags mode file -- :3341
+    file := part_3341.2
+    if let some answer := part_3341.1 then
+      return answer
+  let from_3359 : Unit ← node.fs.WriteFileUtf8.from_3359 outside through env value file is_fd -- :3359
+  return from_3359
+
+/-- `node::fs::WriteFileUtf8`, src/node_file.cc:3316 -/
+def node.fs.WriteFileUtf8 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :3320
+  let mut env : Ptr := t1
+  let t2 : Ptr ← node.Environment.isolate env -- :3321
+  let mut isolate : Ptr := t2
+  let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :3323
+  if (!(t3 == (4 : Int32))) then
+    let t4 : Bool ← load Bool (Ptr.to 13438 0)
+    if !t4 then
+      store ((Ptr.to 13436 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13437 0)
+      store ((Ptr.to 13436 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6524 0)
+      store ((Ptr.to 13436 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13439 0)
+      store (Ptr.to 13438 0) true
+    node.Assert outside through (Ptr.to 13436 0)
+    stop (.check "line 3323")
+  let value : Ptr ← alloc size_of_node_BufferValue -- :3325
+  let t5 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
+  node.BufferValue.BufferValue_164 outside through value isolate t5
+  let t6 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 value -- :3326
   if (!(t6 != Ptr.null)) then
-    let t7 : Bool ← load Bool (Ptr.to 13480 0)
+    let t7 : Bool ← load Bool (Ptr.to 13443 0)
     if !t7 then
-      store ((Ptr.to 13478 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13479 0)
-      store ((Ptr.to 13478 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9165 0)
-      store ((Ptr.to 13478 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13477 0)
-      store (Ptr.to 13480 0) true
-    node.Assert outside through (Ptr.to 13478 0)
-    stop (.check "line 2160")
-  node.ToNamespacedPath env path' -- :2161
-  let t8 : Ptr ← alloc size_of_v8_Local_Value -- :2163
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (1 : Int32)
+      store ((Ptr.to 13440 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13441 0)
+      store ((Ptr.to 13440 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13442 0)
+      store ((Ptr.to 13440 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13439 0)
+      store (Ptr.to 13443 0) true
+    node.Assert outside through (Ptr.to 13440 0)
+    stop (.check "line 3326")
+  let t8 : Ptr ← alloc size_of_v8_Local_Value -- :3328
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (2 : Int32)
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsInt32 t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 13483 0)
+    let t11 : Bool ← load Bool (Ptr.to 13446 0)
     if !t11 then
-      store ((Ptr.to 13481 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13482 0)
-      store ((Ptr.to 13481 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1815 0)
-      store ((Ptr.to 13481 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13477 0)
-      store (Ptr.to 13483 0) true
-    node.Assert outside through (Ptr.to 13481 0)
-    stop (.check "line 2163")
-  let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :2164
+      store ((Ptr.to 13444 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13445 0)
+      store ((Ptr.to 13444 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1934 0)
+      store ((Ptr.to 13444 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13439 0)
+      store (Ptr.to 13446 0) true
+    node.Assert outside through (Ptr.to 13444 0)
+    stop (.check "line 3328")
+  let t12 : Ptr ← alloc size_of_v8_Local_Int32 -- :3329
   let t13 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (1 : Int32)
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (2 : Int32)
   v8.Local_Value.As_5 t12 t13
   let t14 : Ptr ← v8.Local_Int32.operatorMinusMore t12
   let t15 : Int32 ← outside.v8.v8_Int32_Value t14
-  let mut mode : Int32 := t15
-  let t16 : Ptr ← alloc size_of_v8_Local_Value -- :2166
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (2 : Int32)
+  let mut flags : Int32 := t15
+  let t16 : Ptr ← alloc size_of_v8_Local_Value -- :3331
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (3 : Int32)
   let t17 : Ptr ← v8.Local_Value.operatorMinusMore t16
-  let t18 : Bool ← outside.v8.v8_Value_IsBoolean t17
+  let t18 : Bool ← outside.v8.v8_Value_IsInt32 t17
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 13486 0)
+    let t19 : Bool ← load Bool (Ptr.to 13449 0)
     if !t19 then
-      store ((Ptr.to 13484 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13485 0)
-      store ((Ptr.to 13484 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6237 0)
-      store ((Ptr.to 13484 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13477 0)
-      store (Ptr.to 13486 0) true
-    node.Assert outside through (Ptr.to 13484 0)
-    stop (.check "line 2166")
-  let from_2167 : Unit ← node.fs.MKDir.from_2167 outside through args env path' mode -- :2167
-  return from_2167
+      store ((Ptr.to 13447 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13448 0)
+      store ((Ptr.to 13447 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11107 0)
+      store ((Ptr.to 13447 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13439 0)
+      store (Ptr.to 13449 0) true
+    node.Assert outside through (Ptr.to 13447 0)
+    stop (.check "line 3331")
+  let from_3332 : Unit ← node.fs.WriteFileUtf8.from_3332 outside through args env isolate value flags -- :3332
+  return from_3332
 
-/-- `node::fs::MKDirpAsync`, src/node_file.cc:2045 -/
-def node.fs.MKDirpAsync (outside : Outside) (through : Through) (loop : Ptr) (req : Ptr) (path' : Ptr) (mode : Int32) (cb : Ptr) : M Int32 := do
-  let mut loop' : Ptr := loop
-  let at_req : Ptr ← alloc 8
-  store at_req req
-  let at_path : Ptr ← alloc 8
-  store at_path path'
-  let at_mode : Ptr ← alloc 4
-  store at_mode mode
-  let at_cb : Ptr ← alloc 8
-  store at_cb cb
-  let t1 : Ptr ← load Ptr at_req -- :2047
-  let t2 : Ptr ← fs.FSReqBase.from_req t1
-  let mut req_wrap : Ptr := t2
-  let t3 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2049
-  if (t3 == Ptr.null) then
-    let t4 : Ptr ← alloc size_of_std_unique_ptr_108 -- :2050
-    std.make_unique_94 t4 at_req at_mode at_cb
-    fs.FSReqBase.set_continuation_data through req_wrap t4
-    std.unique_ptr.end_unique_ptr_92 through t4
-    let t5 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2052
-    let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-    let t7 : Ptr ← load Ptr at_path
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t6 t7
-    fs.FSContinuationData.PushPath_18 t5 t6
-    std.basic_string_char_char_traits_allocator.end_basic_string t6
-  let next_path : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2056
-  let t8 : Ptr ← fs.FSReqBase.continuation_data req_wrap
-  fs.FSContinuationData.PopPath outside through next_path t8
-  let t9 : Ptr ← load Ptr at_req -- :2057
-  let t10 : Ptr ← std.basic_string_char_char_traits_allocator.c_str next_path
-  let t11 : Int32 ← load Int32 at_mode
-  let t12 : Ptr ← alloc size_of_node_fs_MKDirpAsync
-  let t13 : Ptr ← fs.MKDirpAsync.operator_void_CallStarCalluv_fs_s_Star t12
-  let t14 : Int32 ← outside.uv.uv_fs_mkdir loop' t9 t10 t11 t13
-  let mut err : Int32 := t14
-  let t15 : Int32 := err -- :2150
-  std.basic_string_char_char_traits_allocator.end_basic_string next_path
-  return t15
-
-/-- `node::fs::MKDirpAsync::::operator()::::operator()`, src/node_file.cc:2119 :2123 -/
-def MKDirpAsync.operatorCall.operatorCall.part_2123 (outside : Outside) (through : Through) (req' : Ptr) (req_wrap : Ptr) (err₀ : Int32) : M (Option Unit × Int32) := do
-  let mut err : Int32 := err₀
-  let mut t11 : Bool := (err == (0 : Int32)) -- :2124
-  if t11 then
-    let t10 : UInt64 ← load UInt64 ((req' +ₚ at_uv_fs_s_statbuf) +ₚ at_uv_stat_t_st_mode)
-    t11 := ((t10 &&& (cast UInt64 (61440 : Int32))) == (cast UInt64 (16384 : Int32)))
-  let t12 : Bool := t11
-  if t12 then
-    let t13 : Ptr ← node.BaseObject.env req_wrap -- :2125
-    let mut env : Ptr := t13
-    let t14 : Ptr ← node.Environment.event_loop env -- :2126
-    let mut loop : Ptr := t14
-    let path' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2127
-    let t15 : Ptr ← load Ptr (req' +ₚ at_uv_fs_s_path)
-    std.basic_string_char_char_traits_allocator.basic_string_1082 path' t15
-    outside.uv.uv_fs_req_cleanup req' -- :2128
-    let t16 : Ptr ← std.basic_string_char_char_traits_allocator.c_str path' -- :2129
-    let t17 : Ptr ← fs.FSReqBase.continuation_data req_wrap
-    let t18 : Int32 ← fs.FSContinuationData.mode t17
-    let t19 : Int32 ← node.fs.MKDirpAsync outside through loop req' t16 t18 Ptr.null
-    std.basic_string_char_char_traits_allocator.end_basic_string path' -- :2134
-    return (some (), err)
-  let t20 : Int32 := k.UV_ENOTDIR -- :2136
-  err := t20
-  return (none, err)
-
-/-- `node::fs::MKDirpAsync::::operator()::::operator()`, src/node_file.cc:2119 -/
-def MKDirpAsync.operatorCall.operatorCall (outside : Outside) (through : Through) (this : Ptr) (req : Ptr) : M Unit := do
-  let mut req' : Ptr := req
-  let t1 : Ptr ← fs.FSReqBase.from_req req' -- :2120
-  let mut req_wrap : Ptr := t1
-  let t2 : Int64 ← load Int64 (req' +ₚ at_uv_fs_s_result) -- :2121
-  let mut err : Int32 := (cast Int32 t2)
-  let t3 : Ptr ← load Ptr (req' +ₚ at_uv_fs_s_data) -- :2122
-  let t4 : UInt64 ← numberOf t3
-  let mut t8 : Bool := ((cast Int64 t4) == (cast Int64 k.UV_EEXIST))
-  if t8 then
-    let t5 : Ptr ← fs.FSReqBase.continuation_data req_wrap
-    let t6 : Ptr ← fs.FSContinuationData.paths t5
-    let t7 : UInt64 ← std.vector_string_allocator.size t6
-    t8 := (decide (t7 > (cast UInt64 (0 : Int32))))
-  let t9 : Bool := t8
-  if t9 then
-    let part_2123 : (Option Unit × Int32) ← MKDirpAsync.operatorCall.operatorCall.part_2123 outside through req' req_wrap err -- :2123
-    err := part_2123.2
-    if let some answer := part_2123.1 then
-      return answer
-  let mut t22 : Bool := (err == (0 : Int32)) -- :2139
-  if t22 then
-    let t21 : UInt64 ← load UInt64 ((req' +ₚ at_uv_fs_s_statbuf) +ₚ at_uv_stat_t_st_mode)
-    t22 := (!((t21 &&& (cast UInt64 (61440 : Int32))) == (cast UInt64 (16384 : Int32))))
-  let t23 : Bool := t22
-  if t23 then
-    let t24 : Int32 := k.UV_EEXIST -- :2140
-    err := t24
-  let t25 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2141
-  fs.FSContinuationData.Done through t25 err
-
-/-- `node::fs::MKDirpAsync::::operator()`, src/node_file.cc:2058 :2066 -/
-def fs.MKDirpAsync.operatorCall.loop_2066 (outside : Outside) (through : Through) (req' : Ptr) (req_wrap : Ptr) (loop : Ptr) (path' : Ptr) (err₀ : Int32) (t6 : Int32) (err'₀ : Int32) (on₀ : Bool) (out'₀ : Nat) : M (Int32 × Int32 × Bool × Nat) := do
-  let mut err : Int32 := err₀
-  let mut err' : Int32 := err'₀
-  let mut on : Bool := on₀
-  let mut out' : Nat := out'₀
-  for _ in Rounds.mk do -- :2066
-    if on || t6 == (0 : Int32) then
-      on := true
-      let t7 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2070
-      let t8 : Ptr ← fs.FSContinuationData.paths t7
-      let t9 : Bool ← std.vector_double_allocator.empty t8
-      if t9 then
-        let t10 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2071
-        fs.FSContinuationData.MaybeSetFirstPath t10 path'
-        let t11 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2072
-        fs.FSContinuationData.Done through t11 (0 : Int32)
-      else
-        let t12 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2074
-        fs.FSContinuationData.MaybeSetFirstPath t12 path'
-        outside.uv.uv_fs_req_cleanup req' -- :2075
-        let t13 : Ptr ← std.basic_string_char_char_traits_allocator.c_str path' -- :2076
-        let t14 : Ptr ← fs.FSReqBase.continuation_data req_wrap
-        let t15 : Int32 ← fs.FSContinuationData.mode t14
-        let t16 : Int32 ← node.fs.MKDirpAsync outside through loop req' t13 t15 Ptr.null
-      break -- :2082
-    if on || t6 == (-13 : Int32) || t6 == (-28 : Int32) || t6 == (-20 : Int32) || t6 == (-1 : Int32) || t6 == (-30 : Int32) then
-      on := true
-      let t17 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2089
-      fs.FSContinuationData.Done through t17 err
-      break -- :2090
-    if on || t6 == (-2 : Int32) then
-      on := true
-      let dirname : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2093
-      let t18 : Int8 ← node.fs.kPathSeparator
-      let t19 : UInt64 ← load UInt64 (Ptr.to 5375 0)
-      let t20 : UInt64 ← std.basic_string_char_char_traits_allocator.find_last_of_3636 path' t18 t19
-      std.basic_string_char_char_traits_allocator.substr dirname path' (cast UInt64 (0 : Int32)) t20
-      let t21 : Bool ← std.operatorIsIs_8 dirname path' -- :2095
-      if (!t21) then
-        let t22 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2096
-        let t23 : Bool ← fs.FSContinuationData.ShouldRetryENOENT t22 path'
-        if (!t23) then
-          let t24 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2097
-          fs.FSContinuationData.Done through t24 err
-          std.basic_string_char_char_traits_allocator.end_basic_string dirname -- :2098
-          break
-        let t25 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2100
-        fs.FSContinuationData.PushPath_22 t25 path'
-        let t26 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2101
-        fs.FSContinuationData.PushPath_18 t26 dirname
-      else
-        let t27 : Ptr ← fs.FSReqBase.continuation_data req_wrap -- :2102
-        let t28 : Ptr ← fs.FSContinuationData.paths t27
-        let t29 : Bool ← std.vector_double_allocator.empty t28
-        if t29 then
-          let t30 : Int32 := k.UV_EEXIST -- :2103
-          err := t30
-          std.basic_string_char_char_traits_allocator.end_basic_string dirname -- :2104
-          out' := 1
-          break
-      outside.uv.uv_fs_req_cleanup req' -- :2106
-      let t31 : Ptr ← std.basic_string_char_char_traits_allocator.c_str path' -- :2107
-      let t32 : Ptr ← fs.FSReqBase.continuation_data req_wrap
-      let t33 : Int32 ← fs.FSContinuationData.mode t32
-      let t34 : Int32 ← node.fs.MKDirpAsync outside through loop req' t31 t33 Ptr.null
-      std.basic_string_char_char_traits_allocator.end_basic_string dirname -- :2112
-      break
-    if on || !(t6 == (0 : Int32) || t6 == (-13 : Int32) || t6 == (-28 : Int32) || t6 == (-20 : Int32) || t6 == (-1 : Int32) || t6 == (-30 : Int32) || t6 == (-2 : Int32)) then
-      on := true
-      outside.uv.uv_fs_req_cleanup req' -- :2115
-      let t35 : Ptr := (pointerOf (cast UInt64 (cast Int64 err))) -- :2117
-      store (req' +ₚ at_uv_fs_s_data) t35
-      let t36 : Ptr ← std.basic_string_char_char_traits_allocator.c_str path' -- :2118
-      let t37 : Ptr ← alloc size_of_node_fs_MKDirpAsync_operatorCall
-      let t38 : Ptr ← MKDirpAsync.operatorCall.operator_void_CallStarCalluv_fs_s_Star t37
-      let t39 : Int32 ← outside.uv.uv_fs_stat loop req' t36 t38
-      err' := t39
-      if (decide (err' < (0 : Int32))) then -- :2143
-        let t40 : Ptr ← fs.FSReqBase.continuation_data req_wrap
-        fs.FSContinuationData.Done through t40 err'
-      break -- :2144
-    break
-  return (err, err', on, out')
-
-/-- `node::fs::MKDirpAsync::::operator()`, src/node_file.cc:2058 :2065 -/
-def fs.MKDirpAsync.operatorCall.loop_2065 (outside : Outside) (through : Through) (req' : Ptr) (req_wrap : Ptr) (loop : Ptr) (path' : Ptr) (err₀ : Int32) : M Int32 := do
-  let mut err : Int32 := err₀
-  for _ in Rounds.mk do -- :2065
-    if !true then
-      break
-    let t6 : Int32 := err -- :2066
-    let mut err' : Int32 := (default : Int32)
-    let mut on : Bool := false
-    let mut out' : Nat := 0
-    let loop_2066 : (Int32 × Int32 × Bool × Nat) ← fs.MKDirpAsync.operatorCall.loop_2066 outside through req' req_wrap loop path' err t6 err' on out' -- :2066
-    err := loop_2066.1
-    err' := loop_2066.2.1
-    on := loop_2066.2.2.1
-    out' := loop_2066.2.2.2
-    if out' == 1 then
-      continue
-    break -- :2146
-  return err
-
-/-- `node::fs::MKDirpAsync::::operator()`, src/node_file.cc:2058 -/
-def fs.MKDirpAsync.operatorCall (outside : Outside) (through : Through) (this : Ptr) (req : Ptr) : M Unit := do
-  let mut req' : Ptr := req
-  let t1 : Ptr ← fs.FSReqBase.from_req req' -- :2059
-  let mut req_wrap : Ptr := t1
-  let t2 : Ptr ← node.BaseObject.env req_wrap -- :2060
-  let mut env : Ptr := t2
-  let t3 : Ptr ← node.Environment.event_loop env -- :2061
-  let mut loop : Ptr := t3
-  let path' : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :2062
-  let t4 : Ptr ← load Ptr (req' +ₚ at_uv_fs_s_path)
-  std.basic_string_char_char_traits_allocator.basic_string_1082 path' t4
-  let t5 : Int64 ← load Int64 (req' +ₚ at_uv_fs_s_result) -- :2063
-  let mut err : Int32 := (cast Int32 t5)
-  let loop_2065 : Int32 ← fs.MKDirpAsync.operatorCall.loop_2065 outside through req' req_wrap loop path' err -- :2065
-  err := loop_2065
-  std.basic_string_char_char_traits_allocator.end_basic_string path'
-  return ()
-
-/-- `node::fs::RmSync`, src/node_file.cc:1842 :1862 -/
-def node.fs.RmSync.from_1862 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (path' : Ptr) (file_path : Ptr) (error : Ptr) (file_status' : Ptr) (maxRetries₀ : Int32) : M Unit := do
-  let mut maxRetries : Int32 := maxRetries₀
-  let t19 : Ptr ← alloc size_of_v8_Local_Value -- :1862
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t19 args (2 : Int32)
-  let t20 : Ptr ← v8.Local_Value.operatorMinusMore t19
-  let t21 : Bool ← v8.Value.IsTrue outside t20
-  let mut recursive : Int32 := (cast Int32 t21)
-  let t22 : Ptr ← alloc size_of_v8_Local_Int32 -- :1863
-  let t23 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t23 args (3 : Int32)
-  v8.Local_Value.As_5 t22 t23
-  let t24 : Ptr ← v8.Local_Int32.operatorMinusMore t22
-  let t25 : Int32 ← outside.v8.v8_Int32_Value t24
-  let mut retryDelay : Int32 := t25
-  let t26 : Int8 ← filesystem.file_status.type_41 file_status' -- :1866
-  if ((t26 == filesystem.file_type.directory) && (!(isTrue recursive))) then
-    let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1868
-    std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 13501 0)
-    node.THROW_ERR_FS_EISDIR_3 outside through isolate t27 path'
-    filesystem.file_status.end_file_status file_status'
-    filesystem.path.end_path file_path
-    node.BufferValue.end_BufferValue path'
-    return ()
-  let can_omit_error : Ptr ← alloc size_of_node_fs_RmSync -- :1877
-  let mut i : Int32 := (1 : Int32) -- :1888
-  let loop_1893 : (Option Unit × Int32 × Int32) ← node.fs.RmSync.loop_1893 outside path' file_path error file_status' maxRetries recursive retryDelay can_omit_error i -- :1893
-  maxRetries := loop_1893.2.1
-  i := loop_1893.2.2
-  if let some answer := loop_1893.1 then
-    return answer
-  let file_path_str : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1936
-  node.ConvertPathToUTF8 file_path_str file_path
-  let from_1937 : Unit ← node.fs.RmSync.from_1937 outside through env path' file_path error file_status' file_path_str -- :1937
-  return from_1937
-
-/-- `node::fs::RmSync`, src/node_file.cc:1842 -/
-def node.fs.RmSync (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1843
+/-- `node::fs::WriteString`, src/node_file.cc:3218 -/
+def node.fs.WriteString (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :3219
   let mut env : Ptr := t1
-  let t2 : Ptr ← node.Environment.isolate env -- :1844
+  let t2 : Ptr ← node.Environment.isolate env -- :3220
   let mut isolate : Ptr := t2
-  let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1846
-  if (!(t3 == (4 : Int32))) then
-    let t4 : Bool ← load Bool (Ptr.to 13496 0)
+  let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :3222
+  let mut argc : Int32 := t3
+  if (!(decide (argc ≥ (4 : Int32)))) then -- :3223
+    let t4 : Bool ← load Bool (Ptr.to 13474 0)
     if !t4 then
-      store ((Ptr.to 13494 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13495 0)
-      store ((Ptr.to 13494 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6226 0)
-      store ((Ptr.to 13494 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13497 0)
-      store (Ptr.to 13496 0) true
-    node.Assert outside through (Ptr.to 13494 0)
-    stop (.check "line 1846")
-  let path' : Ptr ← alloc size_of_node_BufferValue -- :1848
-  let t5 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
-  node.BufferValue.BufferValue_164 outside through path' isolate t5
-  let t6 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :1849
-  if (!(t6 != Ptr.null)) then
-    let t7 : Bool ← load Bool (Ptr.to 13500 0)
-    if !t7 then
-      store ((Ptr.to 13498 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13499 0)
-      store ((Ptr.to 13498 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9165 0)
-      store ((Ptr.to 13498 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13497 0)
-      store (Ptr.to 13500 0) true
-    node.Assert outside through (Ptr.to 13498 0)
-    stop (.check "line 1849")
-  node.ToNamespacedPath env path' -- :1850
-  let mut env__ : Ptr := env -- :1851
-  let mut perm__ : Int32 := permission.PermissionScope.kFileSystemWrite
-  let resource__ : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  node.MaybeStackBuffer_char_1024.ToStringView resource__ path'
-  let t8 : Ptr ← node.Environment.permission env__
-  let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_312 t9 resource__
-  let t10 : Bool ← permission.Permission.is_granted outside through t8 env__ perm__ t9
-  if (!t10) then
-    let t11 : Ptr ← node.Environment.permission env__
-    let t12 : Bool ← permission.Permission.warning_only t11
-    if (!t12) then
-      let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_312 t13 resource__
-      permission.Permission.ThrowAccessDenied outside through env__ perm__ t13
-      node.BufferValue.end_BufferValue path'
-      return ()
-  let file_path : Ptr ← alloc size_of_std_filesystem_path -- :1853
-  node.MaybeStackBuffer_char_1024.ToPath file_path path'
-  let error : Ptr ← alloc size_of_std_error_code -- :1854
-  std.error_code.error_code_47 error
-  let file_status' : Ptr ← alloc size_of_std_filesystem_file_status -- :1855
-  std.filesystem.symlink_status outside file_status' file_path error
-  let t14 : Int8 ← filesystem.file_status.type_41 file_status' -- :1857
-  if (t14 == filesystem.file_type.not_found) then
-    filesystem.file_status.end_file_status file_status' -- :1858
-    filesystem.path.end_path file_path
-    node.BufferValue.end_BufferValue path'
-    return ()
-  let t15 : Ptr ← alloc size_of_v8_Local_Int32 -- :1861
-  let t16 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t16 args (1 : Int32)
-  v8.Local_Value.As_5 t15 t16
-  let t17 : Ptr ← v8.Local_Int32.operatorMinusMore t15
-  let t18 : Int32 ← outside.v8.v8_Int32_Value t17
-  let mut maxRetries : Int32 := t18
-  let from_1862 : Unit ← node.fs.RmSync.from_1862 outside through args env isolate path' file_path error file_status' maxRetries -- :1862
-  return from_1862
+      store ((Ptr.to 13472 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13473 0)
+      store ((Ptr.to 13472 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9455 0)
+      store ((Ptr.to 13472 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13475 0)
+      store (Ptr.to 13474 0) true
+    node.Assert outside through (Ptr.to 13472 0)
+    stop (.check "line 3223")
+  let fd : Ptr ← alloc 4 -- :3224
+  let t5 : Ptr ← alloc size_of_v8_Maybe_int -- :3225
+  let t6 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t6 args (0 : Int32)
+  node.GetValidatedFd outside through t5 env t6
+  let t7 : Bool ← v8.Maybe_int.To t5 fd
+  if (!t7) then
+    return () -- :3226
+  let t8 : Ptr ← alloc size_of_v8_Local_Value -- :3229
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t8 args (2 : Int32)
+  let t9 : Int64 ← node.fs.GetOffset outside t8
+  let mut pos : Int64 := t9
+  let t10 : Ptr ← alloc size_of_v8_Local_Value -- :3231
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (3 : Int32)
+  let t11 : UInt32 ← node.ParseEncoding outside through isolate t10 node.UTF8
+  let mut enc : UInt32 := t11
+  let value : Ptr ← alloc size_of_v8_Local_Value -- :3233
+  outside.v8.v8_FunctionCallbackInfo_operatorAt value args (1 : Int32)
+  let mut buf : Ptr := Ptr.null -- :3234
+  let len : Ptr ← alloc 8 -- :3235
+  let t12 : Ptr ← node.fs.GetReqWrap outside through args (4 : Int32) false -- :3237
+  let mut req_wrap_async : Ptr := t12
+  let mut is_async : Bool := (req_wrap_async != Ptr.null) -- :3238
+  let mut t15 : Bool := (!is_async) -- :3247
+  if t15 then
+    let t13 : Ptr ← v8.Local_Value.operatorMinusMore value
+    let t14 : Bool ← outside.v8.v8_Value_IsString t13
+    t15 := t14
+  let t16 : Bool := t15
+  if t16 then
+    let part_3248 : Ptr ← node.fs.WriteString.part_3248 outside through enc value buf len -- :3248
+    buf := part_3248
+  let from_3262 : Unit ← node.fs.WriteString.from_3262 outside through args env isolate argc fd pos enc value buf len req_wrap_async is_async -- :3262
+  return from_3262
 
-/-- `node::fs::RMDir`, src/node_file.cc:1768 -/
-def node.fs.RMDir (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1769
-  let mut env : Ptr := t1
-  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1771
-  let mut argc : Int32 := t2
-  if (!(decide (argc ≥ (1 : Int32)))) then -- :1772
-    let t3 : Bool ← load Bool (Ptr.to 13515 0)
-    if !t3 then
-      store ((Ptr.to 13512 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13513 0)
-      store ((Ptr.to 13512 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13514 0)
-      store ((Ptr.to 13512 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13516 0)
-      store (Ptr.to 13515 0) true
-    node.Assert outside through (Ptr.to 13512 0)
-    stop (.check "line 1772")
-  let path' : Ptr ← alloc size_of_node_BufferValue -- :1774
-  let t4 : Ptr ← node.Environment.isolate env
-  let t5 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
-  node.BufferValue.BufferValue_164 outside through path' t4 t5
-  let t6 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :1775
-  if (!(t6 != Ptr.null)) then
-    let t7 : Bool ← load Bool (Ptr.to 13519 0)
-    if !t7 then
-      store ((Ptr.to 13517 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13518 0)
-      store ((Ptr.to 13517 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9165 0)
-      store ((Ptr.to 13517 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13516 0)
-      store (Ptr.to 13519 0) true
-    node.Assert outside through (Ptr.to 13517 0)
-    stop (.check "line 1775")
-  node.ToNamespacedPath env path' -- :1776
-  let t8 : Ptr ← node.fs.GetAsyncReqWrap outside through args (1 : Int32) false -- :1778
-  let mut req_wrap_async : Ptr := t8
-  if (req_wrap_async != Ptr.null) then -- :1779
-    let part_1780 : (Option Unit) ← node.fs.RMDir.part_1780 outside through args env path' req_wrap_async -- :1780
-    if let some answer := part_1780 then
+/-- `node::fs::WriteBuffers`, src/node_file.cc:3158 :3183 -/
+def node.fs.WriteBuffers.from_3183 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (fd : Ptr) (pos : Int64) (iovs : Ptr) : M Unit := do
+  let t33 : Ptr ← node.fs.GetAsyncReqWrap outside through args (3 : Int32) false -- :3183
+  let mut req_wrap_async : Ptr := t33
+  if (req_wrap_async != Ptr.null) then -- :3184
+    node.fs.WriteBuffers.part_3185 outside through args env fd pos iovs req_wrap_async -- :3185
+  else
+    let part_3197 : (Option Unit) ← node.fs.WriteBuffers.part_3197 outside through args env fd pos iovs -- :3197
+    if let some answer := part_3197 then
       return answer
-  else
-    let part_1795 : (Option Unit) ← node.fs.RMDir.part_1795 outside through env path' -- :1795
-    if let some answer := part_1795 then
-      return answer
-  node.BufferValue.end_BufferValue path'
+  node.MaybeStackBuffer_uv_buf_t_1024.end_MaybeStackBuffer iovs
   return ()
 
-/-- `node::fs::Unlink`, src/node_file.cc:1733 -/
-def node.fs.Unlink (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1734
+/-- `node::fs::WriteBuffers`, src/node_file.cc:3158 -/
+def node.fs.WriteBuffers (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :3159
   let mut env : Ptr := t1
-  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1736
+  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :3161
   let mut argc : Int32 := t2
-  if (!(decide (argc ≥ (1 : Int32)))) then -- :1737
-    let t3 : Bool ← load Bool (Ptr.to 13533 0)
+  if (!(decide (argc ≥ (3 : Int32)))) then -- :3162
+    let t3 : Bool ← load Bool (Ptr.to 13497 0)
     if !t3 then
-      store ((Ptr.to 13531 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13532 0)
-      store ((Ptr.to 13531 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13514 0)
-      store ((Ptr.to 13531 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13534 0)
-      store (Ptr.to 13533 0) true
-    node.Assert outside through (Ptr.to 13531 0)
-    stop (.check "line 1737")
-  let path' : Ptr ← alloc size_of_node_BufferValue -- :1739
-  let t4 : Ptr ← node.Environment.isolate env
-  let t5 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
-  node.BufferValue.BufferValue_164 outside through path' t4 t5
-  let t6 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 path' -- :1740
-  if (!(t6 != Ptr.null)) then
-    let t7 : Bool ← load Bool (Ptr.to 13537 0)
-    if !t7 then
-      store ((Ptr.to 13535 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13536 0)
-      store ((Ptr.to 13535 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9165 0)
-      store ((Ptr.to 13535 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13534 0)
-      store (Ptr.to 13537 0) true
-    node.Assert outside through (Ptr.to 13535 0)
-    stop (.check "line 1740")
-  node.ToNamespacedPath env path' -- :1741
-  let t8 : Ptr ← node.fs.GetAsyncReqWrap outside through args (1 : Int32) false -- :1743
-  let mut req_wrap_async : Ptr := t8
-  if (req_wrap_async != Ptr.null) then -- :1744
-    let mut env__ : Ptr := env
-    let mut perm__ : Int32 := permission.PermissionScope.kFileSystemWrite
-    let resource__ : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    node.MaybeStackBuffer_char_1024.ToStringView resource__ path'
-    let t9 : Ptr ← node.Environment.permission env__
-    let t10 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t10 resource__
-    let t11 : Bool ← permission.Permission.is_granted outside through t9 env__ perm__ t10
-    if (!t11) then
-      let t12 : Ptr ← node.Environment.permission env__
-      let t13 : Bool ← permission.Permission.warning_only t12
-      if (!t13) then
-        let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_312 t14 resource__
-        permission.Permission.AsyncThrowAccessDenied outside through env__ req_wrap_async perm__ t14
-        node.BufferValue.end_BufferValue path'
-        return ()
-  else
-    let mut env__' : Ptr := env
-    let mut perm__' : Int32 := permission.PermissionScope.kFileSystemWrite
-    let resource__' : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    node.MaybeStackBuffer_char_1024.ToStringView resource__' path'
-    let t15 : Ptr ← node.Environment.permission env__'
-    let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t16 resource__'
-    let t17 : Bool ← permission.Permission.is_granted outside through t15 env__' perm__' t16
-    if (!t17) then
-      let t18 : Ptr ← node.Environment.permission env__'
-      let t19 : Bool ← permission.Permission.warning_only t18
-      if (!t19) then
-        let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-        std.basic_string_view_char_char_traits.basic_string_view_312 t20 resource__'
-        permission.Permission.ThrowAccessDenied outside through env__' perm__' t20
-        node.BufferValue.end_BufferValue path'
-        return ()
-  let from_1749 : Unit ← node.fs.Unlink.from_1749 outside through args env path' req_wrap_async -- :1749
-  return from_1749
-
-/-- `node::fs::Fsync::::operator()`, src/node_file.cc:1727 -/
-def fs.Fsync.operatorCall_2 (through : Through) (this : Ptr) : M Bool := do
-  let enabled : Ptr ← alloc 1 -- :1727
-  let t1 : Bool ← load Bool (Ptr.to 13548 0)
-  if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 13547 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13548 0) true
-  let mut trace_event_unique_category_group_enabled1727 : Ptr := (default : Ptr)
-  let t2 : UInt32 ← std.memory_order_seq_cst_33
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13547 0) t2
-  let t4 : Ptr := (pointerOf (cast UInt64 t3))
-  trace_event_unique_category_group_enabled1727 := t4
-  if (!(trace_event_unique_category_group_enabled1727 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12765 0)
-    let t6 : Ptr := t5
-    trace_event_unique_category_group_enabled1727 := t6
-    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled1727
-    let t8 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13547 0) (cast Int64 t7) t8
-  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1727
-  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let t10 : Bool := true
-    store enabled t10
-  else
-    let t11 : Bool := false
-    store enabled t11
-  let t12 : Bool ← load Bool enabled
-  return t12
-
-/-- `node::fs::Fsync`, src/node_file.cc:1709 :1722 -/
-def node.fs.Fsync.part_1722 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (fd : Ptr) (req_wrap_async : Ptr) : M Unit := do
-  let t8 : Bool ← load Bool (Ptr.to 13554 0) -- :1722
-  if !t8 then
-    std.atomic_long.atomic_241 (Ptr.to 13553 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13554 0) true
-  let mut trace_event_unique_category_group_enabled1722 : Ptr := (default : Ptr)
-  let t9 : UInt32 ← std.memory_order_seq_cst_33
-  let t10 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13553 0) t9
-  let t11 : Ptr := (pointerOf (cast UInt64 t10))
-  trace_event_unique_category_group_enabled1722 := t11
-  if (!(trace_event_unique_category_group_enabled1722 != Ptr.null)) then
-    let t12 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12808 0)
-    let t13 : Ptr := t12
-    trace_event_unique_category_group_enabled1722 := t13
-    let t14 : UInt64 ← numberOf trace_event_unique_category_group_enabled1722
-    let t15 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13553 0) (cast Int64 t14) t15
-  let t16 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1722
-  if (isTrue ((cast Int32 t16) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let trace_event_flags : Ptr ← alloc 4
-    let t17 : Int32 ← shiftLeft (1 : Int32) (1 : Int32)
-    store trace_event_flags ((cast UInt32 (0 : Int32)) ||| (cast UInt32 t17))
-    let trace_event_trace_id : Ptr ← alloc size_of_node_tracing_TraceID
-    tracing.TraceID.TraceID_383 trace_event_trace_id req_wrap_async trace_event_flags
-    let t18 : Ptr ← node.fs.get_fs_func_name_by_type k.UV_FS_FSYNC
-    let t19 : Ptr ← tracing.TraceID.scope trace_event_trace_id
-    let t20 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
-    let t21 : UInt64 ← node.tracing.kNoId_25
-    let t22 : UInt32 ← load UInt32 trace_event_flags
-    let t23 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled1722 t18 t19 t20 t21 t22
-  let t24 : Int32 ← load Int32 fd -- :1723
-  let t25 : Ptr ← node.fs.AsyncCall_12 outside through env req_wrap_async args (Ptr.to 12601 0) node.UTF8 (Ptr.code 1039) (Ptr.code 1068) t24
-  return ()
-
-/-- `node::fs::Fsync`, src/node_file.cc:1709 :1725 -/
-def node.fs.Fsync.part_1725 (outside : Outside) (through : Through) (env : Ptr) (fd : Ptr) : M Unit := do
-  let req_wrap_sync : Ptr ← alloc size_of_node_fs_FSReqWrapSync -- :1726
-  fs.FSReqWrapSync.FSReqWrapSync_481 through req_wrap_sync (Ptr.to 12601 0) Ptr.null Ptr.null
-  let t26 : Ptr ← alloc size_of_node_fs_Fsync -- :1727
-  let t27 : Bool ← fs.Fsync.operatorCall_2 through t26
-  if t27 then
-    let t28 : Bool ← load Bool (Ptr.to 13556 0)
-    if !t28 then
-      std.atomic_long.atomic_241 (Ptr.to 13555 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 13556 0) true
-    let mut trace_event_unique_category_group_enabled1727 : Ptr := (default : Ptr)
-    let t29 : UInt32 ← std.memory_order_seq_cst_33
-    let t30 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13555 0) t29
-    let t31 : Ptr := (pointerOf (cast UInt64 t30))
-    trace_event_unique_category_group_enabled1727 := t31
-    if (!(trace_event_unique_category_group_enabled1727 != Ptr.null)) then
-      let t32 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12765 0)
-      let t33 : Ptr := t32
-      trace_event_unique_category_group_enabled1727 := t33
-      let t34 : UInt64 ← numberOf trace_event_unique_category_group_enabled1727
-      let t35 : UInt32 ← std.memory_order_seq_cst_33
-      std.atomic_base_long_0.store__57 (Ptr.to 13555 0) (cast Int64 t34) t35
-    let t36 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1727
-    if (isTrue ((cast Int32 t36) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-      let t37 : UInt64 ← node.tracing.kNoId_25
-      let t38 : UInt64 ← node.tracing.kNoId_25
-      let t39 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled1727 (Ptr.to 13557 0) Ptr.null t37 t38 (cast UInt32 (0 : Int32))
-  let t40 : Int32 ← load Int32 fd -- :1728
-  let t41 : Int32 ← node.fs.SyncCallAndThrowOnError_15 outside through env req_wrap_sync (Ptr.code 1068) t40
-  let t42 : Ptr ← alloc size_of_node_fs_Fsync -- :1729
-  let t43 : Bool ← fs.Fsync.operatorCall through t42
-  if t43 then
-    let t44 : Bool ← load Bool (Ptr.to 13559 0)
-    if !t44 then
-      std.atomic_long.atomic_241 (Ptr.to 13558 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 13559 0) true
-    let mut trace_event_unique_category_group_enabled1729 : Ptr := (default : Ptr)
-    let t45 : UInt32 ← std.memory_order_seq_cst_33
-    let t46 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13558 0) t45
-    let t47 : Ptr := (pointerOf (cast UInt64 t46))
-    trace_event_unique_category_group_enabled1729 := t47
-    if (!(trace_event_unique_category_group_enabled1729 != Ptr.null)) then
-      let t48 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12765 0)
-      let t49 : Ptr := t48
-      trace_event_unique_category_group_enabled1729 := t49
-      let t50 : UInt64 ← numberOf trace_event_unique_category_group_enabled1729
-      let t51 : UInt32 ← std.memory_order_seq_cst_33
-      std.atomic_base_long_0.store__57 (Ptr.to 13558 0) (cast Int64 t50) t51
-    let t52 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1729
-    if (isTrue ((cast Int32 t52) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-      let t53 : UInt64 ← node.tracing.kNoId_25
-      let t54 : UInt64 ← node.tracing.kNoId_25
-      let t55 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled1729 (Ptr.to 13557 0) Ptr.null t53 t54 (cast UInt32 (0 : Int32))
-  fs.FSReqWrapSync.end_FSReqWrapSync outside through req_wrap_sync
-  return ()
-
-/-- `node::fs::Fsync`, src/node_file.cc:1709 -/
-def node.fs.Fsync (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1710
-  let mut env : Ptr := t1
-  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1712
-  let mut argc : Int32 := t2
-  if (!(decide (argc ≥ (1 : Int32)))) then -- :1713
-    let t3 : Bool ← load Bool (Ptr.to 13551 0)
-    if !t3 then
-      store ((Ptr.to 13549 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13550 0)
-      store ((Ptr.to 13549 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13514 0)
-      store ((Ptr.to 13549 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13552 0)
-      store (Ptr.to 13551 0) true
-    node.Assert outside through (Ptr.to 13549 0)
-    stop (.check "line 1713")
-  let fd : Ptr ← alloc 4 -- :1715
-  let t4 : Ptr ← alloc size_of_v8_Maybe_int -- :1716
+      store ((Ptr.to 13495 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13496 0)
+      store ((Ptr.to 13495 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13072 0)
+      store ((Ptr.to 13495 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13498 0)
+      store (Ptr.to 13497 0) true
+    node.Assert outside through (Ptr.to 13495 0)
+    stop (.check "line 3162")
+  let fd : Ptr ← alloc 4 -- :3164
+  let t4 : Ptr ← alloc size_of_v8_Maybe_int -- :3165
   let t5 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
   node.GetValidatedFd outside through t4 env t5
   let t6 : Bool ← v8.Maybe_int.To t4 fd
   if (!t6) then
-    return () -- :1717
-  let t7 : Ptr ← node.fs.GetAsyncReqWrap outside through args (1 : Int32) false -- :1720
-  let mut req_wrap_async : Ptr := t7
-  if (req_wrap_async != Ptr.null) then -- :1721
-    node.fs.Fsync.part_1722 outside through args env fd req_wrap_async -- :1722
+    return () -- :3166
+  let t7 : Ptr ← alloc size_of_v8_Local_Value -- :3169
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (1 : Int32)
+  let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
+  let t9 : Bool ← outside.v8.v8_Value_IsArray t8
+  if (!t9) then
+    let t10 : Bool ← load Bool (Ptr.to 13501 0)
+    if !t10 then
+      store ((Ptr.to 13499 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13500 0)
+      store ((Ptr.to 13499 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13258 0)
+      store ((Ptr.to 13499 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13498 0)
+      store (Ptr.to 13501 0) true
+    node.Assert outside through (Ptr.to 13499 0)
+    stop (.check "line 3169")
+  let chunks : Ptr ← alloc size_of_v8_Local_Array -- :3170
+  let t11 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
+  v8.Local_Value.As_6 chunks t11
+  let t12 : Ptr ← alloc size_of_v8_Local_Value -- :3172
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (2 : Int32)
+  let t13 : Int64 ← node.fs.GetOffset outside t12
+  let mut pos : Int64 := t13
+  let iovs : Ptr ← alloc size_of_node_MaybeStackBuffer_uv_buf_t_1024 -- :3174
+  let t14 : Ptr ← v8.Local_Array.operatorMinusMore chunks
+  let t15 : UInt32 ← outside.v8.v8_Array_Length t14
+  node.MaybeStackBuffer_uv_buf_t_1024.MaybeStackBuffer_505 outside through iovs (cast UInt64 t15)
+  let mut i : UInt32 := (cast UInt32 (0 : Int32)) -- :3176
+  let loop_3176 : (Option Unit × UInt32) ← node.fs.WriteBuffers.loop_3176 outside through env chunks iovs i -- :3176
+  i := loop_3176.2
+  if let some answer := loop_3176.1 then
+    return answer
+  let from_3183 : Unit ← node.fs.WriteBuffers.from_3183 outside through args env fd pos iovs -- :3183
+  return from_3183
+
+/-- `node::fs::WriteBuffer`, src/node_file.cc:3081 :3109 -/
+def node.fs.WriteBuffer.from_3109 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (argc : Int32) (fd : Ptr) (buffer_data : Ptr) (off : UInt64) (len : UInt64) : M Unit := do
+  let t36 : Ptr ← alloc size_of_v8_Local_Value -- :3109
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t36 args (4 : Int32)
+  let t37 : Int64 ← node.fs.GetOffset outside t36
+  let mut pos : Int64 := t37
+  let t38 : Ptr ← forward buffer_data (toInt off) 1 -- :3111
+  let mut buf : Ptr := t38
+  let uvbuf : Ptr ← alloc size_of_uv_buf_t -- :3112
+  uv_buf_init uvbuf buf (cast UInt32 len)
+  let t39 : Ptr ← node.fs.GetReqWrap outside through args (5 : Int32) false -- :3114
+  let mut req_wrap_async : Ptr := t39
+  if (req_wrap_async != Ptr.null) then -- :3115
+    node.fs.WriteBuffer.part_3116 outside through args env fd pos uvbuf req_wrap_async -- :3116
   else
-    node.fs.Fsync.part_1725 outside through env fd -- :1725
-  return ()
-
-/-- `node::fs::Fdatasync::::operator()`, src/node_file.cc:1705 -/
-def fs.Fdatasync.operatorCall (through : Through) (this : Ptr) : M Bool := do
-  let enabled : Ptr ← alloc 1 -- :1705
-  let t1 : Bool ← load Bool (Ptr.to 13561 0)
-  if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 13560 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13561 0) true
-  let mut trace_event_unique_category_group_enabled1705 : Ptr := (default : Ptr)
-  let t2 : UInt32 ← std.memory_order_seq_cst_33
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13560 0) t2
-  let t4 : Ptr := (pointerOf (cast UInt64 t3))
-  trace_event_unique_category_group_enabled1705 := t4
-  if (!(trace_event_unique_category_group_enabled1705 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12765 0)
-    let t6 : Ptr := t5
-    trace_event_unique_category_group_enabled1705 := t6
-    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled1705
-    let t8 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13560 0) (cast Int64 t7) t8
-  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1705
-  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let t10 : Bool := true
-    store enabled t10
-  else
-    let t11 : Bool := false
-    store enabled t11
-  let t12 : Bool ← load Bool enabled
-  return t12
-
-/-- `node::fs::Fdatasync::::operator()`, src/node_file.cc:1703 -/
-def fs.Fdatasync.operatorCall_2 (through : Through) (this : Ptr) : M Bool := do
-  let enabled : Ptr ← alloc 1 -- :1703
-  let t1 : Bool ← load Bool (Ptr.to 13563 0)
-  if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 13562 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13563 0) true
-  let mut trace_event_unique_category_group_enabled1703 : Ptr := (default : Ptr)
-  let t2 : UInt32 ← std.memory_order_seq_cst_33
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13562 0) t2
-  let t4 : Ptr := (pointerOf (cast UInt64 t3))
-  trace_event_unique_category_group_enabled1703 := t4
-  if (!(trace_event_unique_category_group_enabled1703 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12765 0)
-    let t6 : Ptr := t5
-    trace_event_unique_category_group_enabled1703 := t6
-    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled1703
-    let t8 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13562 0) (cast Int64 t7) t8
-  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1703
-  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let t10 : Bool := true
-    store enabled t10
-  else
-    let t11 : Bool := false
-    store enabled t11
-  let t12 : Bool ← load Bool enabled
-  return t12
-
-/-- `node::fs::Fdatasync`, src/node_file.cc:1679 :1692 -/
-def node.fs.Fdatasync.part_1692 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (fd : Ptr) (req_wrap_async : Ptr) : M Unit := do
-  let t8 : Bool ← load Bool (Ptr.to 13569 0) -- :1692
-  if !t8 then
-    std.atomic_long.atomic_241 (Ptr.to 13568 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13569 0) true
-  let mut trace_event_unique_category_group_enabled1692 : Ptr := (default : Ptr)
-  let t9 : UInt32 ← std.memory_order_seq_cst_33
-  let t10 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13568 0) t9
-  let t11 : Ptr := (pointerOf (cast UInt64 t10))
-  trace_event_unique_category_group_enabled1692 := t11
-  if (!(trace_event_unique_category_group_enabled1692 != Ptr.null)) then
-    let t12 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12808 0)
-    let t13 : Ptr := t12
-    trace_event_unique_category_group_enabled1692 := t13
-    let t14 : UInt64 ← numberOf trace_event_unique_category_group_enabled1692
-    let t15 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13568 0) (cast Int64 t14) t15
-  let t16 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1692
-  if (isTrue ((cast Int32 t16) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let trace_event_flags : Ptr ← alloc 4
-    let t17 : Int32 ← shiftLeft (1 : Int32) (1 : Int32)
-    store trace_event_flags ((cast UInt32 (0 : Int32)) ||| (cast UInt32 t17))
-    let trace_event_trace_id : Ptr ← alloc size_of_node_tracing_TraceID
-    tracing.TraceID.TraceID_383 trace_event_trace_id req_wrap_async trace_event_flags
-    let t18 : Ptr ← node.fs.get_fs_func_name_by_type k.UV_FS_FDATASYNC
-    let t19 : Ptr ← tracing.TraceID.scope trace_event_trace_id
-    let t20 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
-    let t21 : UInt64 ← node.tracing.kNoId_25
-    let t22 : UInt32 ← load UInt32 trace_event_flags
-    let t23 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled1692 t18 t19 t20 t21 t22
-  let t24 : Int32 ← load Int32 fd -- :1693
-  let t25 : Ptr ← node.fs.AsyncCall_12 outside through env req_wrap_async args (Ptr.to 12600 0) node.UTF8 (Ptr.code 1039) (Ptr.code 1069) t24
-  return ()
-
-/-- `node::fs::Fdatasync`, src/node_file.cc:1679 :1701 -/
-def node.fs.Fdatasync.part_1701 (outside : Outside) (through : Through) (env : Ptr) (fd : Ptr) : M Unit := do
-  let req_wrap_sync : Ptr ← alloc size_of_node_fs_FSReqWrapSync -- :1702
-  fs.FSReqWrapSync.FSReqWrapSync_481 through req_wrap_sync (Ptr.to 12600 0) Ptr.null Ptr.null
-  let t26 : Ptr ← alloc size_of_node_fs_Fdatasync -- :1703
-  let t27 : Bool ← fs.Fdatasync.operatorCall_2 through t26
-  if t27 then
-    let t28 : Bool ← load Bool (Ptr.to 13571 0)
-    if !t28 then
-      std.atomic_long.atomic_241 (Ptr.to 13570 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 13571 0) true
-    let mut trace_event_unique_category_group_enabled1703 : Ptr := (default : Ptr)
-    let t29 : UInt32 ← std.memory_order_seq_cst_33
-    let t30 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13570 0) t29
-    let t31 : Ptr := (pointerOf (cast UInt64 t30))
-    trace_event_unique_category_group_enabled1703 := t31
-    if (!(trace_event_unique_category_group_enabled1703 != Ptr.null)) then
-      let t32 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12765 0)
-      let t33 : Ptr := t32
-      trace_event_unique_category_group_enabled1703 := t33
-      let t34 : UInt64 ← numberOf trace_event_unique_category_group_enabled1703
-      let t35 : UInt32 ← std.memory_order_seq_cst_33
-      std.atomic_base_long_0.store__57 (Ptr.to 13570 0) (cast Int64 t34) t35
-    let t36 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1703
-    if (isTrue ((cast Int32 t36) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-      let t37 : UInt64 ← node.tracing.kNoId_25
-      let t38 : UInt64 ← node.tracing.kNoId_25
-      let t39 : UInt64 ← node.tracing.AddTraceEvent through (66 : Int8) trace_event_unique_category_group_enabled1703 (Ptr.to 13572 0) Ptr.null t37 t38 (cast UInt32 (0 : Int32))
-  let t40 : Int32 ← load Int32 fd -- :1704
-  let t41 : Int32 ← node.fs.SyncCallAndThrowOnError_15 outside through env req_wrap_sync (Ptr.code 1069) t40
-  let t42 : Ptr ← alloc size_of_node_fs_Fdatasync -- :1705
-  let t43 : Bool ← fs.Fdatasync.operatorCall through t42
-  if t43 then
-    let t44 : Bool ← load Bool (Ptr.to 13574 0)
-    if !t44 then
-      std.atomic_long.atomic_241 (Ptr.to 13573 0) (cast Int64 (0 : Int32))
-      store (Ptr.to 13574 0) true
-    let mut trace_event_unique_category_group_enabled1705 : Ptr := (default : Ptr)
-    let t45 : UInt32 ← std.memory_order_seq_cst_33
-    let t46 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13573 0) t45
-    let t47 : Ptr := (pointerOf (cast UInt64 t46))
-    trace_event_unique_category_group_enabled1705 := t47
-    if (!(trace_event_unique_category_group_enabled1705 != Ptr.null)) then
-      let t48 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12765 0)
-      let t49 : Ptr := t48
-      trace_event_unique_category_group_enabled1705 := t49
-      let t50 : UInt64 ← numberOf trace_event_unique_category_group_enabled1705
-      let t51 : UInt32 ← std.memory_order_seq_cst_33
-      std.atomic_base_long_0.store__57 (Ptr.to 13573 0) (cast Int64 t50) t51
-    let t52 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1705
-    if (isTrue ((cast Int32 t52) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-      let t53 : UInt64 ← node.tracing.kNoId_25
-      let t54 : UInt64 ← node.tracing.kNoId_25
-      let t55 : UInt64 ← node.tracing.AddTraceEvent through (69 : Int8) trace_event_unique_category_group_enabled1705 (Ptr.to 13572 0) Ptr.null t53 t54 (cast UInt32 (0 : Int32))
-  fs.FSReqWrapSync.end_FSReqWrapSync outside through req_wrap_sync
-  return ()
-
-/-- `node::fs::Fdatasync`, src/node_file.cc:1679 -/
-def node.fs.Fdatasync (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :1680
-  let mut env : Ptr := t1
-  let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :1682
-  let mut argc : Int32 := t2
-  if (!(decide (argc ≥ (1 : Int32)))) then -- :1683
-    let t3 : Bool ← load Bool (Ptr.to 13566 0)
-    if !t3 then
-      store ((Ptr.to 13564 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 13565 0)
-      store ((Ptr.to 13564 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 13514 0)
-      store ((Ptr.to 13564 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13567 0)
-      store (Ptr.to 13566 0) true
-    node.Assert outside through (Ptr.to 13564 0)
-    stop (.check "line 1683")
-  let fd : Ptr ← alloc 4 -- :1685
-  let t4 : Ptr ← alloc size_of_v8_Maybe_int -- :1686
-  let t5 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (0 : Int32)
-  node.GetValidatedFd outside through t4 env t5
-  let t6 : Bool ← v8.Maybe_int.To t4 fd
-  if (!t6) then
-    return () -- :1687
-  let t7 : Ptr ← node.fs.GetAsyncReqWrap outside through args (1 : Int32) false -- :1690
-  let mut req_wrap_async : Ptr := t7
-  if (req_wrap_async != Ptr.null) then -- :1691
-    node.fs.Fdatasync.part_1692 outside through args env fd req_wrap_async -- :1692
-  else
-    node.fs.Fdatasync.part_1701 outside through env fd -- :1701
-  return ()
-
-/-- `node::fs::FTruncate::::operator()`, src/node_file.cc:1675 -/
-def fs.FTruncate.operatorCall (through : Through) (this : Ptr) : M Bool := do
-  let enabled : Ptr ← alloc 1 -- :1675
-  let t1 : Bool ← load Bool (Ptr.to 13576 0)
-  if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 13575 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13576 0) true
-  let mut trace_event_unique_category_group_enabled1675 : Ptr := (default : Ptr)
-  let t2 : UInt32 ← std.memory_order_seq_cst_33
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13575 0) t2
-  let t4 : Ptr := (pointerOf (cast UInt64 t3))
-  trace_event_unique_category_group_enabled1675 := t4
-  if (!(trace_event_unique_category_group_enabled1675 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12765 0)
-    let t6 : Ptr := t5
-    trace_event_unique_category_group_enabled1675 := t6
-    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled1675
-    let t8 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13575 0) (cast Int64 t7) t8
-  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1675
-  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let t10 : Bool := true
-    store enabled t10
-  else
-    let t11 : Bool := false
-    store enabled t11
-  let t12 : Bool ← load Bool enabled
-  return t12
-
-/-- `node::fs::FTruncate::::operator()`, src/node_file.cc:1673 -/
-def fs.FTruncate.operatorCall_2 (through : Through) (this : Ptr) : M Bool := do
-  let enabled : Ptr ← alloc 1 -- :1673
-  let t1 : Bool ← load Bool (Ptr.to 13578 0)
-  if !t1 then
-    std.atomic_long.atomic_241 (Ptr.to 13577 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13578 0) true
-  let mut trace_event_unique_category_group_enabled1673 : Ptr := (default : Ptr)
-  let t2 : UInt32 ← std.memory_order_seq_cst_33
-  let t3 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13577 0) t2
-  let t4 : Ptr := (pointerOf (cast UInt64 t3))
-  trace_event_unique_category_group_enabled1673 := t4
-  if (!(trace_event_unique_category_group_enabled1673 != Ptr.null)) then
-    let t5 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12765 0)
-    let t6 : Ptr := t5
-    trace_event_unique_category_group_enabled1673 := t6
-    let t7 : UInt64 ← numberOf trace_event_unique_category_group_enabled1673
-    let t8 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13577 0) (cast Int64 t7) t8
-  let t9 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1673
-  if (isTrue ((cast Int32 t9) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let t10 : Bool := true
-    store enabled t10
-  else
-    let t11 : Bool := false
-    store enabled t11
-  let t12 : Bool ← load Bool enabled
-  return t12
-
-/-- `node::fs::FTruncate`, src/node_file.cc:1645 :1661 -/
-def node.fs.FTruncate.part_1661 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (fd : Ptr) (len : Int64) (req_wrap_async : Ptr) : M Unit := do
-  let t15 : Bool ← load Bool (Ptr.to 13587 0) -- :1661
-  if !t15 then
-    std.atomic_long.atomic_241 (Ptr.to 13586 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 13587 0) true
-  let mut trace_event_unique_category_group_enabled1661 : Ptr := (default : Ptr)
-  let t16 : UInt32 ← std.memory_order_seq_cst_33
-  let t17 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 13586 0) t16
-  let t18 : Ptr := (pointerOf (cast UInt64 t17))
-  trace_event_unique_category_group_enabled1661 := t18
-  if (!(trace_event_unique_category_group_enabled1661 != Ptr.null)) then
-    let t19 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 12808 0)
-    let t20 : Ptr := t19
-    trace_event_unique_category_group_enabled1661 := t20
-    let t21 : UInt64 ← numberOf trace_event_unique_category_group_enabled1661
-    let t22 : UInt32 ← std.memory_order_seq_cst_33
-    std.atomic_base_long_0.store__57 (Ptr.to 13586 0) (cast Int64 t21) t22
-  let t23 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled1661
-  if (isTrue ((cast Int32 t23) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
-    let trace_event_flags : Ptr ← alloc 4
-    let t24 : Int32 ← shiftLeft (1 : Int32) (1 : Int32)
-    store trace_event_flags ((cast UInt32 (0 : Int32)) ||| (cast UInt32 t24))
-    let trace_event_trace_id : Ptr ← alloc size_of_node_tracing_TraceID
-    tracing.TraceID.TraceID_383 trace_event_trace_id req_wrap_async trace_event_flags
-    let t25 : Ptr ← node.fs.get_fs_func_name_by_type k.UV_FS_FTRUNCATE
-    let t26 : Ptr ← tracing.TraceID.scope trace_event_trace_id
-    let t27 : UInt64 ← tracing.TraceID.raw_id trace_event_trace_id
-    let t28 : UInt64 ← node.tracing.kNoId_25
-    let t29 : UInt32 ← load UInt32 trace_event_flags
-    let t30 : UInt64 ← node.tracing.AddTraceEvent through (98 : Int8) trace_event_unique_category_group_enabled1661 t25 t26 t27 t28 t29
-  let t31 : Int32 ← load Int32 fd -- :1662
-  let t32 : Ptr ← node.fs.AsyncCall_11 outside through env req_wrap_async args (Ptr.to 12602 0) node.UTF8 (Ptr.code 1039) (Ptr.code 1070) t31 len
+    let part_3128 : (Option Unit) ← node.fs.WriteBuffer.part_3128 outside through args env argc fd pos uvbuf -- :3128
+    if let some answer := part_3128 then
+      return answer
   return ()
 
 end NodeProgram.Gen

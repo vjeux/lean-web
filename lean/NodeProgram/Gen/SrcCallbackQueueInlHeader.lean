@@ -15,7 +15,7 @@ open Node.Cpp
 /-- `node::CallbackQueue::Callback::Callback`, src/callback_queue-inl.h:60 -/
 def CallbackQueue.Callback.Callback_60 (through : Through) (this : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
-  store this (Ptr.code 2436)
+  store this (Ptr.code 2474)
   store (this +ₚ at_CallbackQueue_Callback_flags) flags'
   std.unique_ptr_Callback_default_delete.unique_ptr_196 through (this +ₚ at_CallbackQueue_Callback_next)
 
@@ -23,7 +23,7 @@ def CallbackQueue.Callback.Callback_60 (through : Through) (this : Ptr) (flags :
 def CallbackQueue.CallbackImpl.CallbackImpl_82_39 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2678)
+  store this (Ptr.code 2716)
   Environment.ExitEnv.lambda_1463 (this +ₚ at_CallbackQueue_CallbackImpl_callback_13) callback
 
 /-- `node::CallbackQueue::Callback::set_next`, src/callback_queue-inl.h:75 -/
@@ -44,14 +44,14 @@ def CallbackQueue.Callback.flags (this : Ptr) : M UInt32 := do
 def CallbackQueue.CallbackImpl.CallbackImpl_82 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2434)
+  store this (Ptr.code 2472)
   AsyncWrap.EmitDestroy.lambda_610 (this +ₚ at_CallbackQueue_CallbackImpl_callback) callback
 
 /-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
 def CallbackQueue.CallbackImpl.CallbackImpl_82_2 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2435)
+  store this (Ptr.code 2473)
   let t1 : Ptr ← load Ptr callback
   store (this +ₚ at_CallbackQueue_CallbackImpl_callback_2) t1
 
@@ -68,7 +68,7 @@ def CallbackQueue.CallbackImpl.Call_2 (through : Through) (this : Ptr) (args : P
 def CallbackQueue.CallbackImpl.CallbackImpl_82_38 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2677)
+  store this (Ptr.code 2715)
   Environment.HeapSnapshotNearHeapLimitCallback.lambda_2486 (this +ₚ at_CallbackQueue_CallbackImpl_callback_12) callback
 
 end NodeProgram.Gen

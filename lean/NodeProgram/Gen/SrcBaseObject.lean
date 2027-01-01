@@ -12,7 +12,7 @@ open Node.Cpp
 
 /-- `node::BaseObject::MakeWeak::::operator void (*)(const v8::WeakCallbackInfo<node::BaseObject> &)`, src/base_object.cc:61 -/
 def BaseObject.MakeWeak.operator_void_CallStarCallconst_v8__WeakCallbackInfoLessnode__BaseObjectMore_And (this : Ptr) : M Ptr := do
-  return (Ptr.code 100) -- :61
+  return (Ptr.code 139) -- :61
 
 /-- `node::BaseObject::IsDoneInitializing`, src/base_object.cc:158 -/
 def node.BaseObject.IsDoneInitializing (this : Ptr) : M Bool := do

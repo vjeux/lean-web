@@ -17,7 +17,7 @@ def ThreadPoolWork.ScheduleWork.invoke (req : Ptr) (status : Int32) : M Unit := 
 
 /-- `node::ThreadPoolWork::ScheduleWork::::operator void (*)(uv_work_s *, int)`, src/threadpoolwork-inl.h:48 -/
 def ThreadPoolWork.ScheduleWork.operator_void_CallStarCalluv_work_s_Star__int (this : Ptr) : M Ptr := do
-  return (Ptr.code 157) -- :48
+  return (Ptr.code 196) -- :48
 
 /-- `node::ThreadPoolWork::ScheduleWork::::__invoke`, src/threadpoolwork-inl.h:40 -/
 def ThreadPoolWork.ScheduleWork.invoke_2 (req : Ptr) : M Unit := do
@@ -25,6 +25,6 @@ def ThreadPoolWork.ScheduleWork.invoke_2 (req : Ptr) : M Unit := do
 
 /-- `node::ThreadPoolWork::ScheduleWork::::operator void (*)(uv_work_s *)`, src/threadpoolwork-inl.h:40 -/
 def ThreadPoolWork.ScheduleWork.operator_void_CallStarCalluv_work_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 158) -- :40
+  return (Ptr.code 197) -- :40
 
 end NodeProgram.Gen

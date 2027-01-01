@@ -25,11 +25,11 @@ open Node.Cpp
 /-- `node::crypto::Mac::RegisterExternalReferences`, src/crypto/crypto_mac.cc:553 -/
 def crypto.Mac.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 339) -- :554
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 340) -- :555
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 341) -- :556
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 342) -- :557
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 343) -- :558
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 378) -- :554
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 379) -- :555
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 380) -- :556
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 381) -- :557
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 382) -- :558
 
 /-- `node::crypto::Mac::GetCachedAliases`, src/crypto/crypto_mac.cc:635 :645 -/
 def crypto.Mac.GetCachedAliases.loop_645 (outside : Outside) (isolate : Ptr) (names : Ptr) (values : Ptr) (begin2 : Ptr) (end2 : Ptr) : M Unit := do
@@ -116,7 +116,7 @@ def Mac.MacUpdate.invoke (mac : Ptr) (args : Ptr) (data' : Ptr) (length : UInt64
 
 /-- `node::crypto::Mac::MacUpdate::::operator void (*)(node::crypto::Mac *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_mac.cc:582 -/
 def Mac.MacUpdate.operator_void_CallStarCallnode__crypto__Mac_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 338) -- :582
+  return (Ptr.code 377) -- :582
 
 /-- `node::crypto::(anonymous namespace)::IsSettableParameter`, src/crypto/crypto_mac.cc:194 -/
 def crypto.unnamed.IsSettableParameter (outside : Outside) (context : Ptr) (name : Ptr) (type' : UInt32) : M Bool := do
@@ -146,13 +146,13 @@ def crypto.unnamed.InitializeMacContext.part_254 (outside : Outside) (through : 
   let t62 : Ptr ← v8.Local_Value.operatorMinusMore t61
   let t63 : Bool ← outside.v8.v8_Value_IsUint32 t62
   if (!t63) then
-    let t64 : Bool ← load Bool (Ptr.to 5298 0)
+    let t64 : Bool ← load Bool (Ptr.to 5596 0)
     if !t64 then
-      store ((Ptr.to 5295 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5296 0)
-      store ((Ptr.to 5295 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5297 0)
-      store ((Ptr.to 5295 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5278 0)
-      store (Ptr.to 5298 0) true
-    node.Assert outside through (Ptr.to 5295 0)
+      store ((Ptr.to 5593 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5594 0)
+      store ((Ptr.to 5593 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5595 0)
+      store ((Ptr.to 5593 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5576 0)
+      store (Ptr.to 5596 0) true
+    node.Assert outside through (Ptr.to 5593 0)
     stop (.check "line 254")
   let t65 : Ptr ← alloc size_of_v8_Local_Uint32 -- :255
   let t66 : Ptr ← alloc size_of_v8_Local_Value
@@ -175,7 +175,7 @@ def crypto.Mac.Initialize (outside : Outside) (through : Through) (env : Ptr) (t
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside t' isolate (Ptr.code 339) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t' isolate (Ptr.code 378) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :543
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -184,34 +184,34 @@ def crypto.Mac.Initialize (outside : Outside) (through : Through) (env : Ptr) (t
   let t6 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :544
   v8.Local_FunctionTemplate.Local_360 t6 t'
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 3184 0)
-  node.SetProtoMethod outside isolate t6 t7 (Ptr.code 340)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 3484 0)
+  node.SetProtoMethod outside isolate t6 t7 (Ptr.code 379)
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :545
   v8.Local_FunctionTemplate.Local_360 t8 t'
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3185 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 341)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3485 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 380)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :546
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t12 t'
-  node.SetConstructorFunction_4 outside t10 t11 (Ptr.to 5269 0) t12 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t10 t11 (Ptr.to 5567 0) t12 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t13 : Ptr ← alloc size_of_v8_Local_Context -- :548
   v8.Local_Context.Local_360 t13 context
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 5270 0)
-  node.SetMethodNoSideEffect_2 outside t13 t14 t15 (Ptr.code 342)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 5568 0)
+  node.SetMethodNoSideEffect_2 outside t13 t14 t15 (Ptr.code 381)
   let t16 : Ptr ← alloc size_of_v8_Local_Context -- :549
   v8.Local_Context.Local_360 t16 context
   let t17 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t17 target
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 5271 0)
-  node.SetMethodNoSideEffect_2 outside t16 t17 t18 (Ptr.code 343)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 5569 0)
+  node.SetMethodNoSideEffect_2 outside t16 t17 t18 (Ptr.code 382)
 
 /-- `node::crypto::(anonymous namespace)::SaveMacName::::operator()`, src/crypto/crypto_mac.cc:451 -/
 def unnamed.SaveMacName.operatorCall (this : Ptr) (c : UInt8) : M Int8 := do

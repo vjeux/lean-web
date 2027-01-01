@@ -67,7 +67,7 @@ def node.ContextInfo.end_ContextInfo (this : Ptr) : M Unit := do
 def node.TrackingTraceStateObserver.TrackingTraceStateObserver_595 (this : Ptr) (env : Ptr) : M Unit := do
   let mut env' : Ptr := env
   TracingController.TraceStateObserver.TraceStateObserver_452 this
-  store this (Ptr.code 2675)
+  store this (Ptr.code 2713)
   store (this +ₚ at_node_TrackingTraceStateObserver_env) env'
 
 /-- `node::IsolateData::builtin_code_cache`, src/env.h:179 -/
@@ -122,11 +122,11 @@ def node.Environment.IsRootNode (this : Ptr) : M Bool := do
 
 /-- `node::Environment::MemoryInfoName`, src/env.h:738 -/
 def node.Environment.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7453 0) -- :738
+  return (Ptr.to 7751 0) -- :738
 
 /-- `node::TrackingTraceStateObserver::~TrackingTraceStateObserver`, src/env.h:592 -/
 def node.TrackingTraceStateObserver.end_TrackingTraceStateObserver (this : Ptr) : M Unit := do
-  store this (Ptr.code 2675)
+  store this (Ptr.code 2713)
   TracingController.TraceStateObserver.end_TraceStateObserver this -- :592
 
 /-- `node::TickInfo::SelfSize`, src/env.h:567 -/
@@ -135,7 +135,7 @@ def node.TickInfo.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::TickInfo::MemoryInfoName`, src/env.h:566 -/
 def node.TickInfo.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9126 0) -- :566
+  return (Ptr.to 9420 0) -- :566
 
 /-- `node::ImmediateInfo::SelfSize`, src/env.h:541 -/
 def node.ImmediateInfo.SelfSize (this : Ptr) : M UInt64 := do
@@ -143,7 +143,7 @@ def node.ImmediateInfo.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::ImmediateInfo::MemoryInfoName`, src/env.h:540 -/
 def node.ImmediateInfo.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9127 0) -- :540
+  return (Ptr.to 9421 0) -- :540
 
 /-- `node::AsyncHooks::SelfSize`, src/env.h:384 -/
 def node.AsyncHooks.SelfSize (this : Ptr) : M UInt64 := do
@@ -151,7 +151,7 @@ def node.AsyncHooks.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::AsyncHooks::MemoryInfoName`, src/env.h:383 -/
 def node.AsyncHooks.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9128 0) -- :383
+  return (Ptr.to 9422 0) -- :383
 
 /-- `node::IsolateData::SelfSize`, src/env.h:158 -/
 def node.IsolateData.SelfSize (this : Ptr) : M UInt64 := do
@@ -159,7 +159,7 @@ def node.IsolateData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::IsolateData::MemoryInfoName`, src/env.h:157 -/
 def node.IsolateData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9129 0) -- :157
+  return (Ptr.to 9423 0) -- :157
 
 /-- `node::AsyncHooks::SerializeInfo::SerializeInfo`, src/env.h:473 -/
 def AsyncHooks.SerializeInfo.SerializeInfo_473 (this : Ptr) : M Unit := do

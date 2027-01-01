@@ -90,10 +90,6 @@ def std.optional_CShakeOptions.optional_670 (this : Ptr) : M Unit := do
 def std.optional_Utf8Value.emplace_765 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Ptr := do
   return (← Std.Optional.emplace (Tp := element_node_Utf8Value) (make := fun p => discard (std.construct_at_67 outside through p a0 a1)) this)
 
-/-- `std::make_optional`, optional:1268 -/
-def std.make_optional (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Optional.made (call := Std.called_156 outside through result a0 a1 a2)
-
 /-- `std::optional::optional`, optional:673 -/
 def std.optional_tuple.optional_673 (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Optional.ofNone (Tp := element_std_tuple_path_string_string) this a0

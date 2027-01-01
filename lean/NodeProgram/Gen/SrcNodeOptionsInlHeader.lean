@@ -41,7 +41,7 @@ def options_parser.ArgsInfo.program_name (this : Ptr) : M Ptr := do
 
 /-- `node::options_parser::RequiresArgumentErr`, src/node_options-inl.h:281 -/
 def node.options_parser.RequiresArgumentErr (result : Ptr) (arg : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.operatorPlus_3 result arg (Ptr.to 16590 0) -- :282
+  std.basic_string_char_char_traits_allocator.operatorPlus_3 result arg (Ptr.to 16821 0) -- :282
   return ()
 
 /-- `node::options_parser::OptionsParser::Parse::::operator()`, src/node_options-inl.h:379 -/
@@ -56,12 +56,12 @@ def OptionsParser.Parse.operatorCall_2 (this : Ptr) : M Unit := do
 
 /-- `node::options_parser::NegationImpliesBooleanError`, src/node_options-inl.h:285 -/
 def node.options_parser.NegationImpliesBooleanError (result : Ptr) (arg : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.operatorPlus_3 result arg (Ptr.to 16589 0) -- :286
+  std.basic_string_char_char_traits_allocator.operatorPlus_3 result arg (Ptr.to 16820 0) -- :286
   return ()
 
 /-- `node::options_parser::NotAllowedInEnvErr`, src/node_options-inl.h:277 -/
 def node.options_parser.NotAllowedInEnvErr (result : Ptr) (arg : Ptr) : M Unit := do
-  std.basic_string_char_char_traits_allocator.operatorPlus_3 result arg (Ptr.to 16591 0) -- :278
+  std.basic_string_char_char_traits_allocator.operatorPlus_3 result arg (Ptr.to 16822 0) -- :278
   return ()
 
 /-- `node::options_parser::ArgsInfo::remaining`, src/node_options-inl.h:306 -/
@@ -99,7 +99,7 @@ def options_parser.ArgsInfo.pop_first (result : Ptr) (this : Ptr) : M Unit := do
     let t3 : Ptr ← load Ptr (this +ₚ at_options_parser_ArgsInfo_exec_args) -- :325
     let mut t5 : Bool := (t3 != Ptr.null)
     if t5 then
-      let t4 : Bool ← std_char_char_traits_allocator.operatorIsIs result (Ptr.to 11192 0)
+      let t4 : Bool ← std_char_char_traits_allocator.operatorIsIs result (Ptr.to 11484 0)
       t5 := (!t4)
     let t6 : Bool := t5
     if t6 then
@@ -154,7 +154,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_403 (this : Ptr) (
     let mut t51 : Ptr := Ptr.null
     let mut t57 : Bool := (!t47)
     if !t57 then
-      let t48 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      let t48 : UInt64 ← load UInt64 (Ptr.to 5673 0)
       let mut t55 : Bool := (equals_index != t48)
       if t55 then
         let t49 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
@@ -191,7 +191,7 @@ def options_parser.OptionsParser_PerProcessOptions.Parse.loop_403 (this : Ptr) (
       if t75 then
         let t69 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
         let t70 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-        std.basic_string_char_char_traits_allocator.operatorPlus_3 t70 name (Ptr.to 16596 0)
+        std.basic_string_char_char_traits_allocator.operatorPlus_3 t70 name (Ptr.to 16827 0)
         t71 := t70
         std.unordered_map.find_1394_2 t69 (this +ₚ at_options_parser_OptionsParser_PerProcessOptions_aliases) t70
         let t72 : Ptr ← std.hash_map_const_iterator___hash_const_iterator.operatorIs_979 it t69
@@ -253,7 +253,7 @@ def OptionsParser.Parse.operatorCall (through : Through) (this : Ptr) (value : P
 /-- `node::options_parser::OptionsParser::Convert::AdaptedField::AdaptedField`, src/node_options-inl.h:223 -/
 def Convert.AdaptedField.AdaptedField_223 (this : Ptr) (original : Ptr) (get_child : Ptr) : M Unit := do
   OptionsParser.BaseOptionField.BaseOptionField_671 this
-  store this (Ptr.code 2832)
+  store this (Ptr.code 2870)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_Convert_AdaptedField_original) original
   copy 16 (this +ₚ at_Convert_AdaptedField_get_child) get_child
 
@@ -307,7 +307,7 @@ def options_parser.OptionsParser_PerProcessOptions.Convert_251 (through : Throug
 /-- `node::options_parser::OptionsParser::Convert::AdaptedField::AdaptedField`, src/node_options-inl.h:223 -/
 def Convert.AdaptedField.AdaptedField_223_2 (this : Ptr) (original : Ptr) (get_child : Ptr) : M Unit := do
   OptionsParser.BaseOptionField.BaseOptionField_671_2 this
-  store this (Ptr.code 2832)
+  store this (Ptr.code 2870)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_Convert_AdaptedField_original) original
   copy 16 (this +ₚ at_Convert_AdaptedField_get_child) get_child
 
@@ -398,7 +398,7 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_403 (this : Ptr) (
     let mut t51 : Ptr := Ptr.null
     let mut t57 : Bool := (!t47)
     if !t57 then
-      let t48 : UInt64 ← load UInt64 (Ptr.to 5375 0)
+      let t48 : UInt64 ← load UInt64 (Ptr.to 5673 0)
       let mut t55 : Bool := (equals_index != t48)
       if t55 then
         let t49 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
@@ -435,7 +435,7 @@ def options_parser.OptionsParser_PerIsolateOptions.Parse.loop_403 (this : Ptr) (
       if t75 then
         let t69 : Ptr ← alloc size_of_std_hash_map_const_iterator___hash_const_iterator_11
         let t70 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-        std.basic_string_char_char_traits_allocator.operatorPlus_3 t70 name (Ptr.to 16596 0)
+        std.basic_string_char_char_traits_allocator.operatorPlus_3 t70 name (Ptr.to 16827 0)
         t71 := t70
         std.unordered_map.find_1394_2 t69 (this +ₚ at_options_parser_OptionsParser_PerIsolateOptions_aliases) t70
         let t72 : Ptr ← std.hash_map_const_iterator___hash_const_iterator.operatorIs_979 it t69
@@ -497,7 +497,7 @@ def OptionsParser.Parse.operatorCall_3 (through : Through) (this : Ptr) (value :
 /-- `node::options_parser::OptionsParser::Convert::AdaptedField::AdaptedField`, src/node_options-inl.h:223 -/
 def Convert.AdaptedField.AdaptedField_223_3 (this : Ptr) (original : Ptr) (get_child : Ptr) : M Unit := do
   OptionsParser.BaseOptionField.BaseOptionField_671_3 this
-  store this (Ptr.code 2832)
+  store this (Ptr.code 2870)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 (this +ₚ at_Convert_AdaptedField_original) original
   copy 16 (this +ₚ at_Convert_AdaptedField_get_child) get_child
 
@@ -555,7 +555,7 @@ def node.PerIsolateOptions.get_per_env_options (this : Ptr) : M Ptr := do
 
 /-- `node::options_parser::OptionsParser::Convert::AdaptedField::~AdaptedField`, src/node_options-inl.h:211 -/
 def Convert.AdaptedField.end_AdaptedField (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2832)
+  store this (Ptr.code 2870)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Convert_AdaptedField_original) -- :211
   OptionsParser.BaseOptionField.end_BaseOptionField this
 
@@ -600,7 +600,7 @@ def Convert.AdaptedField.LookupImpl (through : Through) (this : Ptr) (options : 
 
 /-- `node::options_parser::OptionsParser::Convert::AdaptedField::~AdaptedField`, src/node_options-inl.h:211 -/
 def Convert.AdaptedField.end_AdaptedField_2 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2832)
+  store this (Ptr.code 2870)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Convert_AdaptedField_original) -- :211
   OptionsParser.BaseOptionField.end_BaseOptionField_2 this
 
@@ -645,7 +645,7 @@ def Convert.AdaptedField.LookupImpl_2 (through : Through) (this : Ptr) (options 
 
 /-- `node::options_parser::OptionsParser::Convert::AdaptedField::~AdaptedField`, src/node_options-inl.h:211 -/
 def Convert.AdaptedField.end_AdaptedField_3 (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2832)
+  store this (Ptr.code 2870)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Convert_AdaptedField_original) -- :211
   OptionsParser.BaseOptionField.end_BaseOptionField_3 this
 

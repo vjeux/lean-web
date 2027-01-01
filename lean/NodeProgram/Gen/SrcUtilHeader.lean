@@ -271,7 +271,7 @@ def node.arraysize_41 (unnamed' : Ptr) : M UInt64 := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_6 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 248) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 287) pointer' -- :773
 
 /-- `node::PersistentToLocal::Weak`, src/util.h:921 -/
 def node.PersistentToLocal.Weak_3 (outside : Outside) (result : Ptr) (isolate : Ptr) (persistent : Ptr) : M Unit := do
@@ -295,7 +295,7 @@ def node.MallocedBuffer_unsigned_char.end_MallocedBuffer (this : Ptr) : M Unit :
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_3 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 154) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 193) pointer' -- :773
 
 /-- `node::USE`, src/util.h:703 -/
 def node.USE_3 (unnamed' : Ptr) : M Unit := do
@@ -356,17 +356,17 @@ def node.USE_16 (unnamed' : Ptr) : M Unit := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_2 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 153) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 192) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_4 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 155) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 194) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 152) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 191) pointer' -- :773
 
 /-- `node::MaybeStackBuffer::length`, src/util.h:558 -/
 def node.MaybeStackBuffer_Value_8.length (this : Ptr) : M UInt64 := do
@@ -608,7 +608,7 @@ def node.USE_19 (unnamed' : Ptr) : M Unit := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_5 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 246) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 285) pointer' -- :773
 
 /-- `node::USE`, src/util.h:703 -/
 def node.USE_20 (unnamed' : Ptr) : M Unit := do
@@ -737,7 +737,7 @@ def node.MaybeStackBuffer_char16_t_4096.out_415 (this : Ptr) : M Ptr := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_7 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 651) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 690) pointer' -- :773
 
 /-- `node::USE`, src/util.h:703 -/
 def node.USE_21 (unnamed' : Ptr) : M Unit := do
@@ -750,7 +750,7 @@ def node.arraysize_16 (unnamed' : Ptr) : M UInt64 := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_8 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 711) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 750) pointer' -- :773
 
 /-- `node::arraysize`, src/util.h:392 -/
 def node.arraysize_17 (unnamed' : Ptr) : M UInt64 := do
@@ -941,11 +941,11 @@ def node.MaybeStackBuffer_char_64.end_MaybeStackBuffer (this : Ptr) : M Unit := 
 
 /-- `node::KVStore::~KVStore`, src/util.h:309 -/
 def node.KVStore.end_KVStore (this : Ptr) : M Unit := do
-  store this (Ptr.code 2755)
+  store this (Ptr.code 2793)
 
 /-- `node::KVStore::KVStore`, src/util.h:308 -/
 def node.KVStore.KVStore_308 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2755)
+  store this (Ptr.code 2793)
 
 /-- `node::MaybeStackBuffer::IsInvalidated`, src/util.h:486 -/
 def node.MaybeStackBuffer_Local_256.IsInvalidated (this : Ptr) : M Bool := do
@@ -1308,7 +1308,7 @@ def node.TwoByteValue.ToU16String (result : Ptr) (this : Ptr) : M Unit := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_9 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1203) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1242) pointer' -- :773
 
 /-- `node::MallocedBuffer::is_empty`, src/util.h:752 -/
 def node.MallocedBuffer_char.is_empty (this : Ptr) : M Bool := do
@@ -1374,7 +1374,7 @@ def node.USE_24 (unnamed' : Ptr) : M Unit := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_11 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1819) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1857) pointer' -- :773
 
 /-- `node::kMaxSafeJsInteger`, src/util.h:227 -/
 def node.kMaxSafeJsInteger_3 : M Int64 := do
@@ -1435,22 +1435,22 @@ def node.MaybeStackBuffer_bool_32.length (this : Ptr) : M UInt64 := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_12 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1820) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1858) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_10 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1818) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1856) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_13 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1821) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1859) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_14 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 1822) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 1860) pointer' -- :773
 
 /-- `node::USE`, src/util.h:703 -/
 def node.USE_25 (unnamed' : Ptr) : M Unit := do
@@ -1471,12 +1471,12 @@ def node.JSONOutputStream.GetChunkSize (this : Ptr) : M Int32 := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_15 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2221) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2259) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_16 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2263) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2301) pointer' -- :773
 
 /-- `node::ArrayBufferViewContents::ArrayBufferViewContents`, src/util.h:619 -/
 def node.ArrayBufferViewContents_char_64.ArrayBufferViewContents_619 (this : Ptr) : M Unit := do
@@ -1487,7 +1487,7 @@ def node.ArrayBufferViewContents_char_64.ArrayBufferViewContents_619 (this : Ptr
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_17 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2264) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2302) pointer' -- :773
 
 /-- `node::kMaxSafeJsInteger`, src/util.h:227 -/
 def node.kMaxSafeJsInteger_4 : M Int64 := do
@@ -1496,17 +1496,17 @@ def node.kMaxSafeJsInteger_4 : M Int64 := do
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_18 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2265) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2303) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_19 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2266) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2304) pointer' -- :773
 
 /-- `node::FunctionDeleter::operator()`, src/util.h:773 -/
 def node.FunctionDeleter.operatorCall_20 (through : Through) (this : Ptr) (pointer : Ptr) : M Unit := do
   let mut pointer' : Ptr := pointer
-  through.byPointer_Ptr_Unit (Ptr.code 2267) pointer' -- :773
+  through.byPointer_Ptr_Unit (Ptr.code 2305) pointer' -- :773
 
 /-- `node::USE`, src/util.h:703 -/
 def node.USE_26 (unnamed' : Ptr) : M Unit := do

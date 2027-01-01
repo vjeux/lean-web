@@ -190,7 +190,35 @@ pub fn words(text: &str) -> impl Iterator<Item = &str> {
         .filter(|w| !w.is_empty())
 }
 
+/// The names that steps give to something, in the order in which they stand.
+fn named<'s>(steps: &'s [Step], out: &mut Vec<&'s str>) {
+    for s in steps {
+        match s {
+            Step::Let(x, ..) | Step::Mut(x, ..) | Step::Bind(x, ..) => out.push(x),
+            Step::If(_, a, b) => [a, b].into_iter().for_each(|steps| named(steps, out)),
+            Step::IfSome(x, _, a) | Step::Each(x, _, a) => {
+                out.push(x);
+                named(a, out);
+            }
+            Step::Loop(_, a) | Step::Named(_, _, a) => named(a, out),
+            _ => {}
+        }
+    }
+}
+
 impl Function {
+    /// The names of its parameters and variables that are functions of the program, too: each gets another one, so that it hides none of them and is taken for none.
+    pub fn hiding(&self, is_function: &dyn Fn(&str) -> bool) -> BTreeMap<String, String> {
+        let mut own: Vec<&str> = self.params.iter().map(|(x, _)| x.as_str()).collect();
+        named(&self.steps, &mut own);
+        let all: BTreeSet<&str> = own.iter().copied().collect();
+        let other = |x: &str| {
+            let marked = (1..).map(|n| format!("{x}{}", "'".repeat(n)));
+            marked.into_iter().find(|name| !all.contains(&**name)).expect("there is always a longer one")
+        };
+        all.iter().filter(|x| is_function(x)).map(|x| (x.to_string(), other(x))).collect()
+    }
+
     pub fn text(&self) -> String {
         let mut body = String::new();
         print(&self.steps, 1, &mut body);

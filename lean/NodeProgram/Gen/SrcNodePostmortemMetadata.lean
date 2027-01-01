@@ -13,49 +13,49 @@ open Node.Cpp
 /-- `node::GenDebugSymbols`, src/node_postmortem_metadata.cc:54 -/
 def node.GenDebugSymbols : M Int32 := do
   let t1 : Int32 := (cast Int32 node.kEnvironment) -- :55
-  store (Ptr.to 16967 0) t1
+  store (Ptr.to 17198 0) t1
   let t2 : Int32 := (cast Int32 node.BaseObject.kInternalFieldCount) -- :57
-  store (Ptr.to 16968 0) t2
+  store (Ptr.to 17199 0) t2
   let t3 : Int32 := (cast Int32 node.AsyncWrap.kInternalFieldCount) -- :59
-  store (Ptr.to 16969 0) t3
+  store (Ptr.to 17200 0) t3
   let t4 : Int32 := (cast Int32 node.AsyncWrap.kInternalFieldCount) -- :61
-  store (Ptr.to 16970 0) t4
+  store (Ptr.to 17201 0) t4
   let t5 : UInt64 := (8 : UInt64) -- :64
-  store (Ptr.to 16971 0) t5
+  store (Ptr.to 17202 0) t5
   let t6 : Int64 := (8 : Int64) -- :65
   let t7 : UInt64 ← node.OffsetOf_32 (if t6 == -1 then -1 else t6 + 72)
   let t8 : UInt64 := t7
-  store (Ptr.to 16972 0) t8
+  store (Ptr.to 17203 0) t8
   let t9 : UInt64 ← node.OffsetOf_31 (8 : Int64) -- :71
   let t10 : UInt64 := t9
-  store (Ptr.to 16973 0) t10
+  store (Ptr.to 17204 0) t10
   let t11 : UInt64 ← node.OffsetOf_30 (2656 : Int64)
   let t12 : UInt64 := t11
-  store (Ptr.to 16974 0) t12
+  store (Ptr.to 17205 0) t12
   let t13 : UInt64 ← node.OffsetOf_29 (2672 : Int64)
   let t14 : UInt64 := t13
-  store (Ptr.to 16975 0) t14
+  store (Ptr.to 17206 0) t14
   let t15 : UInt64 ← node.OffsetOf_10 (80 : Int64)
   let t16 : UInt64 := t15
-  store (Ptr.to 16976 0) t16
+  store (Ptr.to 17207 0) t16
   let t17 : UInt64 ← node.OffsetOf_28 (0 : Int64)
   let t18 : UInt64 := t17
-  store (Ptr.to 16977 0) t18
+  store (Ptr.to 17208 0) t18
   let t19 : UInt64 ← node.OffsetOf_27 (0 : Int64)
   let t20 : UInt64 := t19
-  store (Ptr.to 16978 0) t20
+  store (Ptr.to 17209 0) t20
   let t21 : UInt64 ← node.OffsetOf_27 (8 : Int64)
   let t22 : UInt64 := t21
-  store (Ptr.to 16979 0) t22
+  store (Ptr.to 17210 0) t22
   let t23 : UInt64 ← node.OffsetOf_26 (0 : Int64)
   let t24 : UInt64 := t23
-  store (Ptr.to 16980 0) t24
+  store (Ptr.to 17211 0) t24
   let t25 : UInt64 ← node.OffsetOf_25 (0 : Int64)
   let t26 : UInt64 := t25
-  store (Ptr.to 16981 0) t26
+  store (Ptr.to 17212 0) t26
   let t27 : UInt64 ← node.OffsetOf_25 (8 : Int64)
   let t28 : UInt64 := t27
-  store (Ptr.to 16982 0) t28
+  store (Ptr.to 17213 0) t28
   return (1 : Int32) -- :74
 
 end NodeProgram.Gen

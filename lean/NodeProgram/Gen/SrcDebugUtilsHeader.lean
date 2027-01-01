@@ -17,7 +17,7 @@ def NativeSymbolDebuggingContext.SymbolInfo.end_SymbolInfo (this : Ptr) : M Unit
 
 /-- `node::NativeSymbolDebuggingContext::NativeSymbolDebuggingContext`, src/debug_utils.h:163 -/
 def node.NativeSymbolDebuggingContext.NativeSymbolDebuggingContext_163 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2664)
+  store this (Ptr.code 2702)
 
 /-- `node::EnabledDebugList::enabled`, src/debug_utils.h:81 -/
 def node.EnabledDebugList.enabled (this : Ptr) (category : UInt32) : M Bool := do
@@ -128,7 +128,7 @@ def node.EnabledDebugList.set_enabled (this : Ptr) (category : UInt32) : M Unit 
 
 /-- `node::NativeSymbolDebuggingContext::~NativeSymbolDebuggingContext`, src/debug_utils.h:164 -/
 def node.NativeSymbolDebuggingContext.end_NativeSymbolDebuggingContext (this : Ptr) : M Unit := do
-  store this (Ptr.code 2664)
+  store this (Ptr.code 2702)
 
 /-- `node::NativeSymbolDebuggingContext::SymbolInfo::SymbolInfo`, src/debug_utils.h:153 -/
 def NativeSymbolDebuggingContext.SymbolInfo.SymbolInfo_153 (this : Ptr) : M Unit := do

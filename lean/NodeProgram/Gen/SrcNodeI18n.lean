@@ -30,12 +30,12 @@ open Node.Cpp
 /-- `node::i18n::RegisterExternalReferences`, src/node_i18n.cc:718 -/
 def node.i18n.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1177) -- :719
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1178) -- :720
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1179) -- :721
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1180) -- :722
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1181) -- :723
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1182) -- :724
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1216) -- :719
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1217) -- :720
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1218) -- :721
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1219) -- :722
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1220) -- :723
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1221) -- :724
 
 /-- `_register_external_reference_icu`, src/node_i18n.cc:732 -/
 def register_external_reference_icu (registry : Ptr) : M Unit := do
@@ -201,13 +201,13 @@ def node.i18n.GetStringWidth (outside : Outside) (through : Through) (args : Ptr
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsString t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 15435 0)
+    let t4 : Bool ← load Bool (Ptr.to 15667 0)
     if !t4 then
-      store ((Ptr.to 15433 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15434 0)
-      store ((Ptr.to 15433 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 15433 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15436 0)
-      store (Ptr.to 15435 0) true
-    node.Assert outside through (Ptr.to 15433 0)
+      store ((Ptr.to 15665 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15666 0)
+      store ((Ptr.to 15665 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 15665 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15668 0)
+      store (Ptr.to 15667 0) true
+    node.Assert outside through (Ptr.to 15665 0)
     stop (.check "line 647")
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :649
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
@@ -254,13 +254,13 @@ def i18n.Converter.set_subst_chars (outside : Outside) (through : Through) (this
   let mut sub_' : Ptr := sub_
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_i18n_Converter_conv) -- :353
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 15465 0)
+    let t2 : Bool ← load Bool (Ptr.to 15697 0)
     if !t2 then
-      store ((Ptr.to 15463 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15464 0)
-      store ((Ptr.to 15463 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15456 0)
-      store ((Ptr.to 15463 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15466 0)
-      store (Ptr.to 15465 0) true
-    node.Assert outside through (Ptr.to 15463 0)
+      store ((Ptr.to 15695 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15696 0)
+      store ((Ptr.to 15695 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15688 0)
+      store ((Ptr.to 15695 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15698 0)
+      store (Ptr.to 15697 0) true
+    node.Assert outside through (Ptr.to 15695 0)
     stop (.check "line 353")
   let status : Ptr ← alloc 4 -- :354
   store status k.U_ZERO_ERROR
@@ -271,13 +271,13 @@ def i18n.Converter.set_subst_chars (outside : Outside) (through : Through) (this
     let t5 : Int32 ← load Int32 status -- :357
     let t6 : Int8 ← outside.icu.U_SUCCESS t5
     if (!(isTrue t6)) then
-      let t7 : Bool ← load Bool (Ptr.to 15470 0)
+      let t7 : Bool ← load Bool (Ptr.to 15702 0)
       if !t7 then
-        store ((Ptr.to 15467 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15468 0)
-        store ((Ptr.to 15467 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15469 0)
-        store ((Ptr.to 15467 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15466 0)
-        store (Ptr.to 15470 0) true
-      node.Assert outside through (Ptr.to 15467 0)
+        store ((Ptr.to 15699 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15700 0)
+        store ((Ptr.to 15699 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15701 0)
+        store ((Ptr.to 15699 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15698 0)
+        store (Ptr.to 15702 0) true
+      node.Assert outside through (Ptr.to 15699 0)
       stop (.check "line 357")
 
 /-- `node::i18n::Converter::Converter`, src/node_i18n.cc:347 -/
@@ -297,7 +297,7 @@ def i18n.ConverterObject.ConverterObject_532 (outside : Outside) (through : Thro
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
   i18n.Converter.Converter_347 outside through (this +ₚ 48) converter' sub_'
-  store this (Ptr.code 2811)
+  store this (Ptr.code 2849)
   store (this +ₚ at_i18n_ConverterObject_flags) flags'
   node.BaseObject.MakeWeak outside through this -- :541
   let t2 : Int32 ← outside.icu.ucnv_getType_78 converter' -- :543
@@ -363,13 +363,13 @@ def i18n.ConverterObject.Decode.part_489 (outside : Outside) (through : Through)
 def i18n.Converter.min_char_size (outside : Outside) (through : Through) (this : Ptr) : M UInt64 := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_i18n_Converter_conv) -- :366
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 15461 0)
+    let t2 : Bool ← load Bool (Ptr.to 15693 0)
     if !t2 then
-      store ((Ptr.to 15459 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15460 0)
-      store ((Ptr.to 15459 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15456 0)
-      store ((Ptr.to 15459 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15462 0)
-      store (Ptr.to 15461 0) true
-    node.Assert outside through (Ptr.to 15459 0)
+      store ((Ptr.to 15691 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15692 0)
+      store ((Ptr.to 15691 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15688 0)
+      store ((Ptr.to 15691 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15694 0)
+      store (Ptr.to 15693 0) true
+    node.Assert outside through (Ptr.to 15691 0)
     stop (.check "line 366")
   let t3 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_i18n_Converter_conv) -- :367
   let t4 : Int8 ← outside.icu.ucnv_getMinCharSize_78 t3
@@ -388,13 +388,13 @@ def ConverterObject.Decode.lambda_465 (this : Ptr) (unnamed' : Ptr) : M Unit := 
 def i18n.ConverterObject.Has (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :376
   if (!(decide (t1 ≥ (1 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 15452 0)
+    let t2 : Bool ← load Bool (Ptr.to 15684 0)
     if !t2 then
-      store ((Ptr.to 15450 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15451 0)
-      store ((Ptr.to 15450 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3325 0)
-      store ((Ptr.to 15450 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15453 0)
-      store (Ptr.to 15452 0) true
-    node.Assert outside through (Ptr.to 15450 0)
+      store ((Ptr.to 15682 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15683 0)
+      store ((Ptr.to 15682 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
+      store ((Ptr.to 15682 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15685 0)
+      store (Ptr.to 15684 0) true
+    node.Assert outside through (Ptr.to 15682 0)
     stop (.check "line 376")
   let label : Ptr ← alloc size_of_node_Utf8Value -- :377
   let t3 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
@@ -419,13 +419,13 @@ def i18n.ConverterObject.Has (outside : Outside) (through : Through) (args : Ptr
 def i18n.Converter.max_char_size (outside : Outside) (through : Through) (this : Ptr) : M UInt64 := do
   let t1 : Bool ← std.unique_ptr.operator_bool (this +ₚ at_i18n_Converter_conv) -- :371
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 15457 0)
+    let t2 : Bool ← load Bool (Ptr.to 15689 0)
     if !t2 then
-      store ((Ptr.to 15454 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15455 0)
-      store ((Ptr.to 15454 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15456 0)
-      store ((Ptr.to 15454 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15458 0)
-      store (Ptr.to 15457 0) true
-    node.Assert outside through (Ptr.to 15454 0)
+      store ((Ptr.to 15686 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15687 0)
+      store ((Ptr.to 15686 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15688 0)
+      store ((Ptr.to 15686 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15690 0)
+      store (Ptr.to 15689 0) true
+    node.Assert outside through (Ptr.to 15686 0)
     stop (.check "line 371")
   let t3 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_i18n_Converter_conv) -- :372
   let t4 : Int8 ← outside.icu.ucnv_getMaxCharSize_78 t3
@@ -443,13 +443,13 @@ def i18n.Converter.Converter_339 (outside : Outside) (through : Through) (this :
   let t2 : Int32 ← load Int32 status -- :342
   let t3 : Int8 ← outside.icu.U_SUCCESS t2
   if (!(isTrue t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 15473 0)
+    let t4 : Bool ← load Bool (Ptr.to 15705 0)
     if !t4 then
-      store ((Ptr.to 15471 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15472 0)
-      store ((Ptr.to 15471 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15469 0)
-      store ((Ptr.to 15471 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15474 0)
-      store (Ptr.to 15473 0) true
-    node.Assert outside through (Ptr.to 15471 0)
+      store ((Ptr.to 15703 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15704 0)
+      store ((Ptr.to 15703 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15701 0)
+      store ((Ptr.to 15703 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15706 0)
+      store (Ptr.to 15705 0) true
+    node.Assert outside through (Ptr.to 15703 0)
     stop (.check "line 342")
   std.unique_ptr.reset_28 outside (this +ₚ at_i18n_Converter_conv) conv -- :343
   i18n.Converter.set_subst_chars outside through this sub_' -- :344
@@ -461,13 +461,13 @@ def i18n.unnamed.ICUErrorName (outside : Outside) (through : Through) (args : Pt
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsInt32 t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 15477 0)
+    let t4 : Bool ← load Bool (Ptr.to 15709 0)
     if !t4 then
-      store ((Ptr.to 15475 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15476 0)
-      store ((Ptr.to 15475 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1811 0)
-      store ((Ptr.to 15475 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15478 0)
-      store (Ptr.to 15477 0) true
-    node.Assert outside through (Ptr.to 15475 0)
+      store ((Ptr.to 15707 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15708 0)
+      store ((Ptr.to 15707 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
+      store ((Ptr.to 15707 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15710 0)
+      store (Ptr.to 15709 0) true
+    node.Assert outside through (Ptr.to 15707 0)
     stop (.check "line 331")
   let t5 : Ptr ← alloc size_of_v8_Local_Int32 -- :332
   let t6 : Ptr ← alloc size_of_v8_Local_Value
@@ -490,42 +490,42 @@ def i18n.unnamed.EncodingName (encoding' : UInt32) : M Ptr := do
   let mut encoding'2 : UInt32 := encoding'
   let t1 : Int32 := (cast Int32 encoding'2) -- :259
   if t1 == (0 : Int32) then
-    return (Ptr.to 15480 0) -- :260
+    return (Ptr.to 15712 0) -- :260
   else if t1 == (4 : Int32) then
-    return (Ptr.to 15481 0) -- :261
+    return (Ptr.to 15713 0) -- :261
   else if t1 == (3 : Int32) then
-    return (Ptr.to 452 0) -- :262
+    return (Ptr.to 756 0) -- :262
   else if t1 == (1 : Int32) then
-    return (Ptr.to 449 0) -- :263
+    return (Ptr.to 753 0) -- :263
   else
     return Ptr.null -- :264
 
 /-- `node::i18n::(anonymous namespace)::Transcode`, src/node_i18n.cc:278 :289 -/
 def i18n.unnamed.Transcode.part_289 (through : Through) (env : Ptr) (status : Ptr) (result' : Ptr) (input : Ptr) (fromEncoding : UInt32) (toEncoding : UInt32) : M Unit := do
-  let mut tfn : Ptr := (Ptr.code 1184) -- :289
+  let mut tfn : Ptr := (Ptr.code 1223) -- :289
   let t12 : Int32 := (cast Int32 fromEncoding) -- :290
   if t12 == (0 : Int32) || t12 == (4 : Int32) then
     if ((cast Int32 toEncoding) == (cast Int32 node.UCS2)) then -- :293
-      let t13 : Ptr := (Ptr.code 1185)
+      let t13 : Ptr := (Ptr.code 1224)
       tfn := t13
   else if t12 == (1 : Int32) then
     if ((cast Int32 toEncoding) == (cast Int32 node.UCS2)) then -- :296
-      let t14 : Ptr := (Ptr.code 1186) -- :297
+      let t14 : Ptr := (Ptr.code 1225) -- :297
       tfn := t14
   else if t12 == (3 : Int32) then
     let t15 : Int32 := (cast Int32 toEncoding) -- :300
     if t15 == (3 : Int32) then
-      let t16 : Ptr := (Ptr.code 1184) -- :302
+      let t16 : Ptr := (Ptr.code 1223) -- :302
       tfn := t16
     else if t15 == (1 : Int32) then
-      let t17 : Ptr := (Ptr.code 1187) -- :305
+      let t17 : Ptr := (Ptr.code 1226) -- :305
       tfn := t17
     else
-      let t18 : Ptr := (Ptr.code 1188) -- :308
+      let t18 : Ptr := (Ptr.code 1227) -- :308
       tfn := t18
   else
     let t19 : Ptr ← node.GetAbortHandler -- :313
-    through.byPointer_Ptr_Ptr_Unit t19 (Ptr.to 15479 0) Ptr.null
+    through.byPointer_Ptr_Ptr_Unit t19 (Ptr.to 15711 0) Ptr.null
     stop (.check "line 313")
   let t20 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :316
   let t21 : Ptr ← i18n.unnamed.EncodingName fromEncoding

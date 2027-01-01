@@ -28,6 +28,6 @@ def process.BindingData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::process::BindingData::MemoryInfoName`, src/node_process.h:72 -/
 def process.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :72
+  return (Ptr.to 7583 0) -- :72
 
 end NodeProgram.Gen

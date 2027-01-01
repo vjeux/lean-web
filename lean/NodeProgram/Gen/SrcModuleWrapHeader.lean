@@ -45,7 +45,7 @@ def loader.ModuleWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::loader::ModuleWrap::MemoryInfoName`, src/module_wrap.h:122 -/
 def loader.ModuleWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 9700 0) -- :122
+  return (Ptr.to 9993 0) -- :122
 
 /-- `node::loader::ModuleCacheKey::SelfSize`, src/module_wrap.h:60 -/
 def loader.ModuleCacheKey.SelfSize (this : Ptr) : M UInt64 := do
@@ -53,6 +53,6 @@ def loader.ModuleCacheKey.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::loader::ModuleCacheKey::MemoryInfoName`, src/module_wrap.h:59 -/
 def loader.ModuleCacheKey.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 10007 0) -- :59
+  return (Ptr.to 10300 0) -- :59
 
 end NodeProgram.Gen

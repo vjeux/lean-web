@@ -25,7 +25,7 @@ def node.BlobBindingData.type_int : M UInt8 := do
 /-- `node::BlobBindingData::StoredDataObject::StoredDataObject`, src/node_blob.h:135 -/
 def BlobBindingData.StoredDataObject.StoredDataObject_135 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2711)
+  store this (Ptr.code 2749)
   node.BaseObjectPtrImpl_Blob_0.BaseObjectPtrImpl_188 (this +ₚ at_BlobBindingData_StoredDataObject_blob)
   std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_BlobBindingData_StoredDataObject_type)
 
@@ -40,7 +40,7 @@ def node.Blob.length (through : Through) (this : Ptr) : M UInt64 := do
 
 /-- `node::BlobBindingData::StoredDataObject::MemoryInfoName`, src/node_blob.h:143 -/
 def BlobBindingData.StoredDataObject.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 10438 0) -- :143
+  return (Ptr.to 10730 0) -- :143
 
 /-- `node::BlobBindingData::StoredDataObject::SelfSize`, src/node_blob.h:142 -/
 def BlobBindingData.StoredDataObject.SelfSize (this : Ptr) : M UInt64 := do
@@ -48,7 +48,7 @@ def BlobBindingData.StoredDataObject.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::BlobBindingData::MemoryInfoName`, src/node_blob.h:128 -/
 def node.BlobBindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 10439 0) -- :128
+  return (Ptr.to 10731 0) -- :128
 
 /-- `node::BlobBindingData::SelfSize`, src/node_blob.h:127 -/
 def node.BlobBindingData.SelfSize (this : Ptr) : M UInt64 := do
@@ -60,7 +60,7 @@ def Blob.Reader.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::Blob::Reader::MemoryInfoName`, src/node_blob.h:92 -/
 def Blob.Reader.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 10440 0) -- :92
+  return (Ptr.to 10732 0) -- :92
 
 /-- `node::Blob::Reader::MemoryInfo`, src/node_blob.h:91 -/
 def Blob.Reader.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -76,7 +76,7 @@ def Blob.BlobTransferData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::Blob::BlobTransferData::MemoryInfoName`, src/node_blob.h:68 -/
 def Blob.BlobTransferData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 10441 0) -- :68
+  return (Ptr.to 10733 0) -- :68
 
 /-- `node::Blob::SelfSize`, src/node_blob.h:52 -/
 def node.Blob.SelfSize (this : Ptr) : M UInt64 := do
@@ -84,6 +84,6 @@ def node.Blob.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::Blob::MemoryInfoName`, src/node_blob.h:51 -/
 def node.Blob.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 10416 0) -- :51
+  return (Ptr.to 10708 0) -- :51
 
 end NodeProgram.Gen

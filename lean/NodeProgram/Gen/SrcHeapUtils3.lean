@@ -9,7 +9,6 @@ import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcNodeInternalsHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
-import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.DepsV8IncludeV8ProfilerHeader
 import NodeProgram.Gen.SrcEnv2
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
@@ -18,10 +17,8 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcHeapUtils
 import NodeProgram.Gen.SrcPermissionPermission2
-import NodeProgram.Gen.SrcStreamBase2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcEnvInlHeader5
-import NodeProgram.Gen.SrcAsyncWrapInlHeader2
+import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcBaseObjectInlHeader7
 import NodeProgram.Gen.SrcDiagnosticfilenameInlHeader
@@ -38,7 +35,7 @@ open Node.Cpp
 /-- `node::heap::TriggerHeapSnapshot`, src/heap_utils.cc:456 :464 -/
 def node.heap.TriggerHeapSnapshot.part_464 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (isolate : Ptr) (filename_v : Ptr) (options : Ptr) : M Unit := do
   let name : Ptr ← alloc size_of_node_DiagnosticFilename -- :464
-  node.DiagnosticFilename.DiagnosticFilename_11 outside name env (Ptr.to 7329 0) (Ptr.to 7344 0)
+  node.DiagnosticFilename.DiagnosticFilename_11 outside name env (Ptr.to 7627 0) (Ptr.to 7642 0)
   let mut env__ : Ptr := env -- :465
   let mut perm__ : Int32 := permission.PermissionScope.kFileSystemWrite
   let resource__ : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
@@ -90,13 +87,13 @@ def node.heap.TriggerHeapSnapshot (outside : Outside) (through : Through) (args 
   let mut isolate : Ptr := t2
   let t3 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :459
   if (!(t3 == (2 : Int32))) then
-    let t4 : Bool ← load Bool (Ptr.to 9206 0)
+    let t4 : Bool ← load Bool (Ptr.to 9500 0)
     if !t4 then
-      store ((Ptr.to 9204 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9205 0)
-      store ((Ptr.to 9204 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1553 0)
-      store ((Ptr.to 9204 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9207 0)
-      store (Ptr.to 9206 0) true
-    node.Assert outside through (Ptr.to 9204 0)
+      store ((Ptr.to 9498 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9499 0)
+      store ((Ptr.to 9498 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1857 0)
+      store ((Ptr.to 9498 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9501 0)
+      store (Ptr.to 9500 0) true
+    node.Assert outside through (Ptr.to 9498 0)
     stop (.check "line 459")
   let filename_v : Ptr ← alloc size_of_v8_Local_Value -- :460
   outside.v8.v8_FunctionCallbackInfo_operatorAt filename_v args (0 : Int32)
@@ -111,44 +108,6 @@ def node.heap.TriggerHeapSnapshot (outside : Outside) (through : Through) (args 
     return part_464
   let from_476 : Unit ← node.heap.TriggerHeapSnapshot.from_476 outside through args env isolate filename_v options -- :476
   return from_476
-
-/-- `node::heap::CreateHeapSnapshotStream`, src/heap_utils.cc:402 :408 -/
-def node.heap.CreateHeapSnapshotStream_2.part_408 (outside : Outside) (through : Through) (at_env : Ptr) : M Unit := do
-  let os : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :408
-  let t6 : Ptr ← load Ptr at_env
-  let t7 : Ptr ← node.Environment.isolate t6
-  let t8 : Ptr ← alloc size_of_v8_Local_Value
-  zero size_of_v8_Local_Value t8
-  v8.Local_Value.Local_371 t8
-  let t9 : Ptr ← alloc size_of_v8_Local_Signature
-  zero size_of_v8_Local_Signature t9
-  v8.Local_Signature.Local_371 t9
-  outside.v8.v8_FunctionTemplate_New os t7 Ptr.null t8 t9 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
-  let t10 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore os -- :409
-  let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-  let t12 : Ptr ← load Ptr at_env
-  node.AsyncWrap.GetConstructorTemplate_105 outside through t11 t12
-  outside.v8.v8_FunctionTemplate_Inherit t10 t11
-  let ost : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :410
-  let t13 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore os
-  outside.v8.v8_FunctionTemplate_InstanceTemplate ost t13
-  let t14 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore ost -- :411
-  outside.v8.v8_ObjectTemplate_SetInternalFieldCount t14 (cast Int32 unnamed.HeapSnapshotStream.kInternalFieldCount)
-  let t15 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore os -- :412
-  let t16 : Ptr ← alloc size_of_v8_Local_String
-  let t17 : Ptr ← load Ptr at_env
-  let t18 : Ptr ← node.Environment.isolate t17
-  node.FIXED_ONE_BYTE_STRING_17 outside through t16 t18 (Ptr.to 9223 0)
-  outside.v8.v8_FunctionTemplate_SetClassName t15 t16
-  let t19 : Ptr ← load Ptr at_env -- :414
-  let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
-  v8.Local_FunctionTemplate.Local_360 t20 os
-  node.StreamBase.AddMethods_597 outside through t19 t20
-  let t21 : Ptr ← load Ptr at_env -- :415
-  let t22 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
-  v8.Local_ObjectTemplate.Local_360 t22 ost
-  node.Environment.set_streambaseoutputstream_constructor_template outside through t21 t22
-  return ()
 
 /-- `node::heap::CreateHeapSnapshotStream`, src/heap_utils.cc:402 -/
 def node.heap.CreateHeapSnapshotStream_2 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (snapshot : Ptr) : M Unit := do
@@ -193,13 +152,13 @@ def node.heap.CreateHeapSnapshotStream (outside : Outside) (through : Through) (
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :445
   if (!(t2 == (1 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 9213 0)
+    let t3 : Bool ← load Bool (Ptr.to 9507 0)
     if !t3 then
-      store ((Ptr.to 9211 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9212 0)
-      store ((Ptr.to 9211 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3338 0)
-      store ((Ptr.to 9211 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9214 0)
-      store (Ptr.to 9213 0) true
-    node.Assert outside through (Ptr.to 9211 0)
+      store ((Ptr.to 9505 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9506 0)
+      store ((Ptr.to 9505 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3638 0)
+      store ((Ptr.to 9505 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9508 0)
+      store (Ptr.to 9507 0) true
+    node.Assert outside through (Ptr.to 9505 0)
     stop (.check "line 445")
   let options : Ptr ← alloc size_of_v8_HeapProfiler_HeapSnapshotOptions -- :446
   let t4 : Ptr ← alloc size_of_v8_Local_Value
@@ -212,13 +171,13 @@ def node.heap.CreateHeapSnapshotStream (outside : Outside) (through : Through) (
   std.unique_ptr_hostent_FunctionDeleter.unique_ptr_202 through snapshot t7
   let t8 : Bool ← std.unique_ptr.operator_bool snapshot -- :449
   if (!t8) then
-    let t9 : Bool ← load Bool (Ptr.to 9217 0)
+    let t9 : Bool ← load Bool (Ptr.to 9511 0)
     if !t9 then
-      store ((Ptr.to 9215 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9216 0)
-      store ((Ptr.to 9215 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6723 0)
-      store ((Ptr.to 9215 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9214 0)
-      store (Ptr.to 9217 0) true
-    node.Assert outside through (Ptr.to 9215 0)
+      store ((Ptr.to 9509 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9510 0)
+      store ((Ptr.to 9509 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7021 0)
+      store ((Ptr.to 9509 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9508 0)
+      store (Ptr.to 9511 0) true
+    node.Assert outside through (Ptr.to 9509 0)
     stop (.check "line 449")
   let stream : Ptr ← alloc size_of_node_BaseObjectPtrImpl_AsyncWrap_0 -- :450
   node.heap.CreateHeapSnapshotStream_2 outside through stream env snapshot

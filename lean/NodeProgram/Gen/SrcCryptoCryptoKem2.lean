@@ -58,7 +58,7 @@ def crypto.KEMDecapsulateTraits.AdditionalConfig (outside : Outside) (through : 
   let t6 : Bool ← crypto.ArrayBufferOrViewContents_unsigned_char.CheckSizeInt32 ciphertext -- :209
   if (!t6) then
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :210
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 4463 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 4761 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t7
     v8.Nothing_3 result -- :211
     crypto.KeyObjectData.end_KeyObjectData through private_key_data
@@ -81,9 +81,9 @@ def crypto.KEMEncapsulateJob.MemoryInfo (outside : Outside) (through : Through) 
   let t1 : Bool ← std.optional_Output.operator_bool outside (this +ₚ at_crypto_KEMEncapsulateJob_out) -- :185
   if t1 then
     let t2 : Ptr ← std.optional_Output.operatorMinusMore_797 outside (this +ₚ at_crypto_KEMEncapsulateJob_out) -- :186
-    node.MemoryTracker.TraitTrackInline outside through tracker' (t2 +ₚ at_KEMEncapsulateJob_Output_ciphertext) (Ptr.to 4464 0)
+    node.MemoryTracker.TraitTrackInline outside through tracker' (t2 +ₚ at_KEMEncapsulateJob_Output_ciphertext) (Ptr.to 4762 0)
     let t3 : Ptr ← std.optional_Output.operatorMinusMore_797 outside (this +ₚ at_crypto_KEMEncapsulateJob_out) -- :187
-    node.MemoryTracker.TraitTrackInline outside through tracker' (t3 +ₚ at_KEMEncapsulateJob_Output_shared_key) (Ptr.to 4465 0)
+    node.MemoryTracker.TraitTrackInline outside through tracker' (t3 +ₚ at_KEMEncapsulateJob_Output_shared_key) (Ptr.to 4763 0)
   crypto.CryptoJob_KEMEncapsulateTraits.MemoryInfo outside through this tracker' -- :189
 
 /-- `node::crypto::KEMEncapsulateJob::ToResult`, src/crypto/crypto_kem.cc:132 :137 -/
@@ -93,13 +93,13 @@ def crypto.KEMEncapsulateJob.ToResult.part_137 (outside : Outside) (through : Th
     crypto.CryptoErrorStore.Capture outside errors'
   let t5 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :138
   if (!(!t5)) then
-    let t6 : Bool ← load Bool (Ptr.to 4468 0)
+    let t6 : Bool ← load Bool (Ptr.to 4766 0)
     if !t6 then
-      store ((Ptr.to 4466 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4467 0)
-      store ((Ptr.to 4466 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2891 0)
-      store ((Ptr.to 4466 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4469 0)
-      store (Ptr.to 4468 0) true
-    node.Assert outside through (Ptr.to 4466 0)
+      store ((Ptr.to 4764 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4765 0)
+      store ((Ptr.to 4764 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3191 0)
+      store ((Ptr.to 4764 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4767 0)
+      store (Ptr.to 4766 0) true
+    node.Assert outside through (Ptr.to 4764 0)
     stop (.check "line 138")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :139
   let t8 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -144,13 +144,13 @@ def crypto.KEMEncapsulateJob.ToResult (outside : Outside) (through : Through) (r
     return part_137
   let t14 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :144
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 4472 0)
+    let t15 : Bool ← load Bool (Ptr.to 4770 0)
     if !t15 then
-      store ((Ptr.to 4470 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4471 0)
-      store ((Ptr.to 4470 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2886 0)
-      store ((Ptr.to 4470 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4469 0)
-      store (Ptr.to 4472 0) true
-    node.Assert outside through (Ptr.to 4470 0)
+      store ((Ptr.to 4768 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4769 0)
+      store ((Ptr.to 4768 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3186 0)
+      store ((Ptr.to 4768 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4767 0)
+      store (Ptr.to 4770 0) true
+    node.Assert outside through (Ptr.to 4768 0)
     stop (.check "line 144")
   let t16 : Ptr ← alloc size_of_v8_Local_Value -- :145
   let t17 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -175,8 +175,8 @@ def crypto.KEMEncapsulateJob.KEMEncapsulateJob_107 (outside : Outside) (through 
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt32 ← crypto.KEMEncapsulateTraits.Provider
   crypto.CryptoJob_KEMEncapsulateTraits.CryptoJob_340 outside through this env' t1 t2 mode' params
-  store this (Ptr.code 2544)
-  store (this +ₚ 72) (Ptr.code 2545)
+  store this (Ptr.code 2582)
+  store (this +ₚ 72) (Ptr.code 2583)
   std.optional_Output.optional_670 outside (this +ₚ at_crypto_KEMEncapsulateJob_out)
 
 /-- `node::crypto::KEMEncapsulateTraits::AdditionalConfig`, src/crypto/crypto_kem.cc:68 -/
@@ -204,13 +204,13 @@ def crypto.KEMEncapsulateJob.New (outside : Outside) (through : Through) (args :
   let mut env : Ptr := t1
   let t2 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :86
   if (!t2) then
-    let t3 : Bool ← load Bool (Ptr.to 4476 0)
+    let t3 : Bool ← load Bool (Ptr.to 4774 0)
     if !t3 then
-      store ((Ptr.to 4474 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4475 0)
-      store ((Ptr.to 4474 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 4474 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4477 0)
-      store (Ptr.to 4476 0) true
-    node.Assert outside through (Ptr.to 4474 0)
+      store ((Ptr.to 4772 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4773 0)
+      store ((Ptr.to 4772 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 4772 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4775 0)
+      store (Ptr.to 4774 0) true
+    node.Assert outside through (Ptr.to 4772 0)
     stop (.check "line 86")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :88
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
@@ -234,6 +234,6 @@ def crypto.KEMEncapsulateJob.New (outside : Outside) (through : Through) (args :
 def crypto.KEMConfiguration.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 230 0) (this +ₚ at_crypto_KEMConfiguration_key) Ptr.null -- :40
-  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KEMConfiguration_ciphertext) (Ptr.to 4464 0) -- :41
+  node.MemoryTracker.TraitTrackInline outside through tracker' (this +ₚ at_crypto_KEMConfiguration_ciphertext) (Ptr.to 4762 0) -- :41
 
 end NodeProgram.Gen

@@ -15,32 +15,32 @@ open Node.Cpp
 /-- `node::performance::GetPerformanceMilestoneName`, src/node_perf.h:24 :31 -/
 def node.performance.GetPerformanceMilestoneName.part_31_2 (outside : Outside) (through : Through) (t1 : Int32) : M (Option Ptr) := do
   if t1 == (2 : Int32) then
-    return some (Ptr.to 16844 0)
+    return some (Ptr.to 17075 0)
   else if t1 == (3 : Int32) then
-    return some (Ptr.to 16845 0)
+    return some (Ptr.to 17076 0)
   else if t1 == (4 : Int32) then
-    return some (Ptr.to 16846 0)
+    return some (Ptr.to 17077 0)
   else if t1 == (5 : Int32) then
-    return some (Ptr.to 16847 0)
+    return some (Ptr.to 17078 0)
   else if t1 == (6 : Int32) then
-    return some (Ptr.to 16848 0)
+    return some (Ptr.to 17079 0)
   else if t1 == (7 : Int32) then
-    return some (Ptr.to 16849 0)
+    return some (Ptr.to 17080 0)
   else
-    let t2 : Bool ← load Bool (Ptr.to 16852 0) -- :31
+    let t2 : Bool ← load Bool (Ptr.to 17083 0) -- :31
     if !t2 then
-      store ((Ptr.to 16850 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 16851 0)
-      store ((Ptr.to 16850 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 16850 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 16853 0)
-      store (Ptr.to 16852 0) true
-    node.Assert outside through (Ptr.to 16850 0)
+      store ((Ptr.to 17081 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17082 0)
+      store ((Ptr.to 17081 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 17081 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17084 0)
+      store (Ptr.to 17083 0) true
+    node.Assert outside through (Ptr.to 17081 0)
     stop (.check "line 31")
   return none
 
 /-- `node::performance::GetPerformanceMilestoneName`, src/node_perf.h:24 :31 -/
 def node.performance.GetPerformanceMilestoneName.part_31 (outside : Outside) (through : Through) (t1 : Int32) : M (Option Ptr) := do
   if t1 == (1 : Int32) then
-    return some (Ptr.to 16843 0)
+    return some (Ptr.to 17074 0)
   else
     let part_31_2 : (Option Ptr) ← node.performance.GetPerformanceMilestoneName.part_31_2 outside through t1 -- :31
     if let some answer := part_31_2 then
@@ -52,7 +52,7 @@ def node.performance.GetPerformanceMilestoneName (outside : Outside) (through : 
   let mut milestone' : UInt32 := milestone
   let t1 : Int32 := (cast Int32 milestone') -- :26
   if t1 == (0 : Int32) then
-    return (Ptr.to 16842 0) -- :28
+    return (Ptr.to 17073 0) -- :28
   else
     let part_31 : (Option Ptr) ← node.performance.GetPerformanceMilestoneName.part_31 outside through t1 -- :31
     if let some answer := part_31 then
@@ -90,47 +90,47 @@ def node.performance.GetPerformanceEntryTypeName (outside : Outside) (through : 
   let mut type'2 : UInt32 := type'
   let t1 : Int32 := (cast Int32 type'2) -- :45
   if t1 == (0 : Int32) then
-    return (Ptr.to 15170 0) -- :47
+    return (Ptr.to 15403 0) -- :47
   else if t1 == (1 : Int32) then
-    return (Ptr.to 15171 0)
+    return (Ptr.to 15404 0)
   else if t1 == (2 : Int32) then
-    return (Ptr.to 15172 0)
+    return (Ptr.to 15405 0)
   else if t1 == (3 : Int32) then
-    return (Ptr.to 15173 0)
+    return (Ptr.to 15406 0)
   else if t1 == (4 : Int32) then
-    return (Ptr.to 15174 0)
+    return (Ptr.to 15407 0)
   else if t1 == (5 : Int32) then
-    return (Ptr.to 11102 0)
+    return (Ptr.to 11394 0)
   else
-    let t2 : Bool ← load Bool (Ptr.to 15177 0) -- :50
+    let t2 : Bool ← load Bool (Ptr.to 15410 0) -- :50
     if !t2 then
-      store ((Ptr.to 15175 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15176 0)
-      store ((Ptr.to 15175 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 15175 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15178 0)
-      store (Ptr.to 15177 0) true
-    node.Assert outside through (Ptr.to 15175 0)
+      store ((Ptr.to 15408 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15409 0)
+      store ((Ptr.to 15408 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 15408 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15411 0)
+      store (Ptr.to 15410 0) true
+    node.Assert outside through (Ptr.to 15408 0)
     stop (.check "line 50")
   undefined "the end of a function that gives something"
 
 /-- `node::performance::ToPerformanceEntryTypeEnum`, src/node_perf.h:54 -/
 def node.performance.ToPerformanceEntryTypeEnum (type' : Ptr) : M UInt32 := do
   let mut type'2 : Ptr := type'
-  let t1 : Int32 ← Library.strcmp type'2 (Ptr.to 15170 0) -- :58
+  let t1 : Int32 ← Library.strcmp type'2 (Ptr.to 15403 0) -- :58
   if (t1 == (0 : Int32)) then
     return node.performance.NODE_PERFORMANCE_ENTRY_TYPE_GC
-  let t2 : Int32 ← Library.strcmp type'2 (Ptr.to 15171 0)
+  let t2 : Int32 ← Library.strcmp type'2 (Ptr.to 15404 0)
   if (t2 == (0 : Int32)) then
     return node.performance.NODE_PERFORMANCE_ENTRY_TYPE_HTTP
-  let t3 : Int32 ← Library.strcmp type'2 (Ptr.to 15172 0)
+  let t3 : Int32 ← Library.strcmp type'2 (Ptr.to 15405 0)
   if (t3 == (0 : Int32)) then
     return node.performance.NODE_PERFORMANCE_ENTRY_TYPE_HTTP2
-  let t4 : Int32 ← Library.strcmp type'2 (Ptr.to 15173 0)
+  let t4 : Int32 ← Library.strcmp type'2 (Ptr.to 15406 0)
   if (t4 == (0 : Int32)) then
     return node.performance.NODE_PERFORMANCE_ENTRY_TYPE_NET
-  let t5 : Int32 ← Library.strcmp type'2 (Ptr.to 15174 0)
+  let t5 : Int32 ← Library.strcmp type'2 (Ptr.to 15407 0)
   if (t5 == (0 : Int32)) then
     return node.performance.NODE_PERFORMANCE_ENTRY_TYPE_DNS
-  let t6 : Int32 ← Library.strcmp type'2 (Ptr.to 11102 0)
+  let t6 : Int32 ← Library.strcmp type'2 (Ptr.to 11394 0)
   if (t6 == (0 : Int32)) then
     return node.performance.NODE_PERFORMANCE_ENTRY_TYPE_QUIC
   return node.performance.NODE_PERFORMANCE_ENTRY_TYPE_INVALID -- :60

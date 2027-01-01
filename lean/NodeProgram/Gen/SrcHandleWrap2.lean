@@ -8,6 +8,7 @@ import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.DepsUvSrcFsPoll2
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcAsyncWrap7
 
@@ -33,7 +34,7 @@ def node.HandleWrap.GetConstructorTemplate_162.part_166 (outside : Outside) (thr
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :168
   let t7 : Ptr ← alloc size_of_v8_Local_String
   let t8 : Ptr ← node.IsolateData.isolate isolate_data'
-  node.FIXED_ONE_BYTE_STRING_12 outside through t7 t8 (Ptr.to 9180 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t7 t8 (Ptr.to 9474 0)
   outside.v8.v8_FunctionTemplate_SetClassName t6 t7
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :170
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
@@ -42,23 +43,23 @@ def node.HandleWrap.GetConstructorTemplate_162.part_166 (outside : Outside) (thr
   let t11 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :171
   v8.Local_FunctionTemplate.Local_360 t11 result
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 3574 0)
-  node.SetProtoMethod outside isolate t11 t12 (Ptr.code 643)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 3874 0)
+  node.SetProtoMethod outside isolate t11 t12 (Ptr.code 682)
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :172
   v8.Local_FunctionTemplate.Local_360 t13 result
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9181 0)
-  node.SetProtoMethodNoSideEffect outside isolate t13 t14 (Ptr.code 644)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 9475 0)
+  node.SetProtoMethodNoSideEffect outside isolate t13 t14 (Ptr.code 683)
   let t15 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :173
   v8.Local_FunctionTemplate.Local_360 t15 result
   let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 9182 0)
-  node.SetProtoMethod outside isolate t15 t16 (Ptr.code 645)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 9476 0)
+  node.SetProtoMethod outside isolate t15 t16 (Ptr.code 684)
   let t17 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :174
   v8.Local_FunctionTemplate.Local_360 t17 result
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 9183 0)
-  node.SetProtoMethod outside isolate t17 t18 (Ptr.code 646)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 9477 0)
+  node.SetProtoMethod outside isolate t17 t18 (Ptr.code 685)
   let t19 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :175
   v8.Local_FunctionTemplate.Local_360 t19 result
   node.IsolateData.set_handle_wrap_ctor_template outside through isolate_data' t19
@@ -86,7 +87,7 @@ def node.HandleWrap.Close_72 (outside : Outside) (through : Through) (this : Ptr
   if ((cast Int32 t1) != (cast Int32 node.HandleWrap.kInitialized)) then
     return () -- :74
   let t2 : Ptr ← load Ptr (this +ₚ at_node_HandleWrap_handle) -- :76
-  outside.uv.uv_close t2 (Ptr.code 647)
+  uv_close outside through t2 (Ptr.code 686)
   let t3 : UInt32 := node.HandleWrap.kClosing -- :77
   store (this +ₚ at_node_HandleWrap_state) t3
   let t4 : Bool ← api_internal.IndirectHandleBase.IsEmpty close_callback -- :79

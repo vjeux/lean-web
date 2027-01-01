@@ -14,9 +14,9 @@ open Node.Cpp
 
 /-- `node::contextify::ContextifyContext::~ContextifyContext`, src/node_contextify.h:93 -/
 def contextify.ContextifyContext.end_ContextifyContext (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2719)
-  store (this +ₚ 8) (Ptr.code 2720)
-  store ((this +ₚ 8) +ₚ 8) (Ptr.code 2721)
+  store this (Ptr.code 2757)
+  store (this +ₚ 8) (Ptr.code 2758)
+  store ((this +ₚ 8) +ₚ 8) (Ptr.code 2759)
   std.unique_ptr.end_unique_ptr_119 through (this +ₚ at_contextify_ContextifyContext_microtask_queue) -- :93
   node.CppgcMixin.end_CppgcMixin outside (this +ₚ 8)
   Object.Wrappable.end_Wrappable this

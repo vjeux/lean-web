@@ -6,6 +6,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.SrcMemoryTrackerHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcEnv
 import NodeProgram.Gen.LibraryVectorVectorHeader
@@ -147,13 +148,13 @@ def node.Environment.release_managed_buffer.part_836 (outside : Outside) (throug
   std.unordered_map.end__1224 t2 (this +ₚ at_node_Environment_released_allocated_buffers)
   let t3 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs it t2
   if (!(!t3)) then
-    let t4 : Bool ← load Bool (Ptr.to 7472 0)
+    let t4 : Bool ← load Bool (Ptr.to 7770 0)
     if !t4 then
-      store ((Ptr.to 7469 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7470 0)
-      store ((Ptr.to 7469 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7471 0)
-      store ((Ptr.to 7469 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7473 0)
-      store (Ptr.to 7472 0) true
-    node.Assert outside through (Ptr.to 7469 0)
+      store ((Ptr.to 7767 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7768 0)
+      store ((Ptr.to 7767 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7769 0)
+      store ((Ptr.to 7767 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7771 0)
+      store (Ptr.to 7770 0) true
+    node.Assert outside through (Ptr.to 7767 0)
     stop (.check "line 837")
   let t5 : Ptr ← std.hash_map_iterator___hash_iterator.operatorMinusMore it -- :838
   let t6 : Ptr ← std.unique_ptr.operatorIs_239_13 outside result (t5 +ₚ at_std_pair_second_5)
@@ -194,7 +195,7 @@ def node.Environment.allocate_managed_buffer (outside : Outside) (result : Ptr) 
   let t10 : Ptr ← outside.v8.v8_BackingStore_Data t9
   let t11 : Ptr ← std.unique_ptr.operatorMinusMore bs
   let t12 : UInt64 ← outside.v8.v8_BackingStore_ByteLength t11
-  outside.uv.uv_buf_init result t10 (cast UInt32 t12)
+  uv_buf_init result t10 (cast UInt32 t12)
   let t13 : Ptr ← alloc size_of_std_pair___hash_map_iterator_bool_4 -- :828
   std.unordered_map.emplace_4 outside t13 (this +ₚ at_node_Environment_released_allocated_buffers) (result +ₚ at_uv_buf_t_base) bs
   std.unique_ptr.end_unique_ptr_94 outside bs -- :829
@@ -248,15 +249,15 @@ def node.Environment.TracePromises.part_2332 (outside : Outside) (through : Thro
     let t26 : UInt32 ← load UInt32 t25
     let t27 : UInt32 := t26
     store id' t27
-    let t28 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 action (Ptr.to 7349 0) -- :2336
+    let t28 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 action (Ptr.to 7647 0) -- :2336
   else
-    let t29 : Bool ← load Bool (Ptr.to 7352 0) -- :2338
+    let t29 : Bool ← load Bool (Ptr.to 7650 0) -- :2338
     if !t29 then
-      store ((Ptr.to 7350 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7351 0)
-      store ((Ptr.to 7350 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 7350 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7353 0)
-      store (Ptr.to 7352 0) true
-    node.Assert outside through (Ptr.to 7350 0)
+      store ((Ptr.to 7648 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7649 0)
+      store ((Ptr.to 7648 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 7648 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7651 0)
+      store (Ptr.to 7650 0) true
+    node.Assert outside through (Ptr.to 7648 0)
     stop (.check "line 2338")
   return none
 
@@ -353,7 +354,7 @@ def node.TrackingTraceStateObserver.UpdateTraceCategoryState (outside : Outside)
   let t8 : Ptr ← node.Environment.principal_realm t7
   if (t8 == Ptr.null) then
     return () -- :724
-  let t9 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 730 0) -- :727
+  let t9 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 1034 0) -- :727
   let t10 : UInt8 ← load UInt8 t9
   let mut async_hooks_enabled : Bool := ((cast Int32 t10) != (0 : Int32))
   let t11 : Ptr ← load Ptr (this +ₚ at_node_TrackingTraceStateObserver_env) -- :730
@@ -395,70 +396,70 @@ def node.TrackingTraceStateObserver.UpdateTraceCategoryState (outside : Outside)
 def node.IsolateData.MemoryInfo.from_0_6 (through : Through) (this : Ptr) (tracker' : Ptr) : M Unit := do
   let t308 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.total_pages_string t308 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7764 0) t308 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8062 0) t308 Ptr.null
   let t309 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.transfer_string t309 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7765 0) t309 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8063 0) t309 Ptr.null
   let t310 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.transfer_unsupported_type_str t310 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7766 0) t310 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8064 0) t310 Ptr.null
   let t311 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ttl_string t311 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7767 0) t311 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8065 0) t311 Ptr.null
   let t312 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.type_string t312 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7768 0) t312 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8066 0) t312 Ptr.null
   let t313 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.uid_string t313 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7769 0) t313 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8067 0) t313 Ptr.null
   let t314 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.unknown_string t314 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7770 0) t314 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8068 0) t314 Ptr.null
   let t315 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.url_string t315 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7771 0) t315 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8069 0) t315 Ptr.null
   let t316 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.usages_string t316 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7772 0) t316 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8070 0) t316 Ptr.null
   let t317 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.username_string t317 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7773 0) t317 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8071 0) t317 Ptr.null
   let t318 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.value_string t318 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7774 0) t318 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8072 0) t318 Ptr.null
   let t319 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.verify_error_string t319 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7775 0) t319 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8073 0) t319 Ptr.null
   let t320 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.version_string t320 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7776 0) t320 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8074 0) t320 Ptr.null
   let t321 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.windows_hide_string t321 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7777 0) t321 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8075 0) t321 Ptr.null
   let t322 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.windows_verbatim_arguments_string t322 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7778 0) t322 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8076 0) t322 Ptr.null
   let t323 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.wrap_string t323 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7779 0) t323 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8077 0) t323 Ptr.null
   let t324 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.writable_string t324 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7780 0) t324 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8078 0) t324 Ptr.null
   let t325 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.write_host_object_string t325 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7781 0) t325 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8079 0) t325 Ptr.null
   let t326 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.write_queue_size_string t326 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7782 0) t326 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8080 0) t326 Ptr.null
   let t327 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.write_status_string t327 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7783 0) t327 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8081 0) t327 Ptr.null
   let t328 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.zlib_string t328 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7784 0) t328 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8082 0) t328 Ptr.null
   let t329 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.zstd_string t329 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7785 0) t329 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8083 0) t329 Ptr.null
   let from_698 : Unit ← node.IsolateData.MemoryInfo.from_698 through this tracker' -- :698
   return from_698
 
@@ -466,124 +467,124 @@ def node.IsolateData.MemoryInfo.from_0_6 (through : Through) (this : Ptr) (track
 def node.IsolateData.MemoryInfo.from_0_5 (through : Through) (this : Ptr) (tracker' : Ptr) : M Unit := do
   let t268 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.return_string t268 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7724 0) t268 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8022 0) t268 Ptr.null
   let t269 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.salt_length_string t269 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7725 0) t269 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8023 0) t269 Ptr.null
   let t270 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.secp256k1_string t270 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7726 0) t270 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8024 0) t270 Ptr.null
   let t271 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.search_string t271 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7727 0) t271 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8025 0) t271 Ptr.null
   let t272 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.servername_string t272 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7728 0) t272 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8026 0) t272 Ptr.null
   let t273 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.session_id_string t273 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7729 0) t273 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8027 0) t273 Ptr.null
   let t274 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.set_string t274 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7730 0) t274 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8028 0) t274 Ptr.null
   let t275 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.shared_string t275 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7731 0) t275 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8029 0) t275 Ptr.null
   let t276 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.shell_string t276 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7732 0) t276 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8030 0) t276 Ptr.null
   let t277 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.signal_string t277 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7733 0) t277 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8031 0) t277 Ptr.null
   let t278 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.sink_string t278 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7734 0) t278 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8032 0) t278 Ptr.null
   let t279 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.size_string t279 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7735 0) t279 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8033 0) t279 Ptr.null
   let t280 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.sni_context_err_string t280 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7736 0) t280 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8034 0) t280 Ptr.null
   let t281 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.sni_context_string t281 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7737 0) t281 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8035 0) t281 Ptr.null
   let t282 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.source_string t282 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7738 0) t282 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8036 0) t282 Ptr.null
   let t283 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.source_map_url_string t283 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7739 0) t283 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8037 0) t283 Ptr.null
   let t284 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.source_url_string t284 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7740 0) t284 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8038 0) t284 Ptr.null
   let t285 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.specifier_string t285 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7741 0) t285 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8039 0) t285 Ptr.null
   let t286 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.sql_string t286 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7742 0) t286 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8040 0) t286 Ptr.null
   let t287 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.stack_string t287 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7743 0) t287 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8041 0) t287 Ptr.null
   let t288 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.start_string t288 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7744 0) t288 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8042 0) t288 Ptr.null
   let t289 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.state_string t289 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7745 0) t289 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8043 0) t289 Ptr.null
   let t290 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.stats_string t290 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7746 0) t290 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8044 0) t290 Ptr.null
   let t291 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.status_string t291 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7747 0) t291 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8045 0) t291 Ptr.null
   let t292 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.stdio_string t292 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7748 0) t292 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8046 0) t292 Ptr.null
   let t293 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.step_string t293 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7749 0) t293 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8047 0) t293 Ptr.null
   let t294 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.stream_average_duration_string t294 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7750 0) t294 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8048 0) t294 Ptr.null
   let t295 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.stream_count_string t295 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7751 0) t295 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8049 0) t295 Ptr.null
   let t296 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.synthetic_string t296 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7752 0) t296 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8050 0) t296 Ptr.null
   let t297 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.syscall_string t297 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7753 0) t297 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8051 0) t297 Ptr.null
   let t298 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.then_string t298 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7754 0) t298 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8052 0) t298 Ptr.null
   let t299 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.thread_id_string t299 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7755 0) t299 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8053 0) t299 Ptr.null
   let t300 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.thread_name_string t300 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7756 0) t300 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8054 0) t300 Ptr.null
   let t301 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.tls_group_string t301 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7757 0) t301 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8055 0) t301 Ptr.null
   let t302 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ticketkeycallback_string t302 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7758 0) t302 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8056 0) t302 Ptr.null
   let t303 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.timeout_string t303 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7759 0) t303 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8057 0) t303 Ptr.null
   let t304 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.time_to_first_byte_string t304 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7760 0) t304 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8058 0) t304 Ptr.null
   let t305 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.time_to_first_byte_sent_string t305 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7761 0) t305 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8059 0) t305 Ptr.null
   let t306 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.time_to_first_header_string t306 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7762 0) t306 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8060 0) t306 Ptr.null
   let t307 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.tls_ticket_string t307 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7763 0) t307 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8061 0) t307 Ptr.null
   let from_0_6 : Unit ← node.IsolateData.MemoryInfo.from_0_6 through this tracker' -- :0
   return from_0_6
 
@@ -591,124 +592,124 @@ def node.IsolateData.MemoryInfo.from_0_5 (through : Through) (this : Ptr) (track
 def node.IsolateData.MemoryInfo.from_0_4 (through : Through) (this : Ptr) (tracker' : Ptr) : M Unit := do
   let t228 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.parameters_string t228 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7684 0) t228 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7982 0) t228 Ptr.null
   let t229 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.parse_error_string t229 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7685 0) t229 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7983 0) t229 Ptr.null
   let t230 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.password_string t230 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7686 0) t230 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7984 0) t230 Ptr.null
   let t231 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.path_string t231 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7687 0) t231 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7985 0) t231 Ptr.null
   let t232 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.pathname_string t232 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7688 0) t232 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7986 0) t232 Ptr.null
   let t233 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.pending_handle_string t233 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7689 0) t233 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7987 0) t233 Ptr.null
   let t234 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.permission_string t234 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7690 0) t234 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7988 0) t234 Ptr.null
   let t235 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.phase_string t235 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7691 0) t235 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7989 0) t235 Ptr.null
   let t236 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.pid_string t236 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7692 0) t236 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7990 0) t236 Ptr.null
   let t237 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.pointer_string t237 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7693 0) t237 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7991 0) t237 Ptr.null
   let t238 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ping_rtt_string t238 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7694 0) t238 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7992 0) t238 Ptr.null
   let t239 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.pipe_source_string t239 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7695 0) t239 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7993 0) t239 Ptr.null
   let t240 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.pipe_string t240 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7696 0) t240 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7994 0) t240 Ptr.null
   let t241 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.pipe_target_string t241 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7697 0) t241 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7995 0) t241 Ptr.null
   let t242 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.port1_string t242 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7698 0) t242 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7996 0) t242 Ptr.null
   let t243 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.port2_string t243 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7699 0) t243 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7997 0) t243 Ptr.null
   let t244 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.port_string t244 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7700 0) t244 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7998 0) t244 Ptr.null
   let t245 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.primordials_string t245 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7701 0) t245 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7999 0) t245 Ptr.null
   let t246 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.process_string t246 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7702 0) t246 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8000 0) t246 Ptr.null
   let t247 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.progress_string t247 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7703 0) t247 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8001 0) t247 Ptr.null
   let t248 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.promise_string t248 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7704 0) t248 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8002 0) t248 Ptr.null
   let t249 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.protocol_string t249 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7705 0) t249 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8003 0) t249 Ptr.null
   let t250 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.prototype_string t250 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7706 0) t250 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8004 0) t250 Ptr.null
   let t251 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.psk_string t251 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7707 0) t251 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8005 0) t251 Ptr.null
   let t252 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.public_exponent_string t252 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7708 0) t252 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8006 0) t252 Ptr.null
   let t253 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.rate_string t253 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7709 0) t253 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8007 0) t253 Ptr.null
   let t254 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.raw_string t254 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7710 0) t254 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8008 0) t254 Ptr.null
   let t255 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.rdns_string t255 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7711 0) t255 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8009 0) t255 Ptr.null
   let t256 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.read_host_object_string t256 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7712 0) t256 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8010 0) t256 Ptr.null
   let t257 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.readable_string t257 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7713 0) t257 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8011 0) t257 Ptr.null
   let t258 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.read_bigints_string t258 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7714 0) t258 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8012 0) t258 Ptr.null
   let t259 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.reason_string t259 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7715 0) t259 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8013 0) t259 Ptr.null
   let t260 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.remaining_pages_string t260 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7716 0) t260 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8014 0) t260 Ptr.null
   let t261 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.rename_string t261 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7717 0) t261 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8015 0) t261 Ptr.null
   let t262 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.required_module_facade_url_string t262 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7718 0) t262 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8016 0) t262 Ptr.null
   let t263 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.required_module_facade_source_string t263 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7719 0) t263 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8017 0) t263 Ptr.null
   let t264 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.require_string t264 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7720 0) t264 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8018 0) t264 Ptr.null
   let t265 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.resource_string t265 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7721 0) t265 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8019 0) t265 Ptr.null
   let t266 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.result_string t266 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7722 0) t266 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8020 0) t266 Ptr.null
   let t267 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.return_arrays_string t267 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7723 0) t267 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 8021 0) t267 Ptr.null
   let from_0_5 : Unit ← node.IsolateData.MemoryInfo.from_0_5 through this tracker' -- :0
   return from_0_5
 
@@ -716,124 +717,124 @@ def node.IsolateData.MemoryInfo.from_0_4 (through : Through) (this : Ptr) (track
 def node.IsolateData.MemoryInfo.from_0_3 (through : Through) (this : Ptr) (tracker' : Ptr) : M Unit := do
   let t188 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.modulus_length_string t188 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7644 0) t188 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7942 0) t188 Ptr.null
   let t189 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.name_string t189 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7645 0) t189 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7943 0) t189 Ptr.null
   let t190 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.named_curve_string t190 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7646 0) t190 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7944 0) t190 Ptr.null
   let t191 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.next_string t191 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7647 0) t191 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7945 0) t191 Ptr.null
   let t192 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.node_string t192 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7648 0) t192 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7946 0) t192 Ptr.null
   let t193 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.object_string t193 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7649 0) t193 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7947 0) t193 Ptr.null
   let t194 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ocsp_request_string t194 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7650 0) t194 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7948 0) t194 Ptr.null
   let t195 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.oid_string t195 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7651 0) t195 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7949 0) t195 Ptr.null
   let t196 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ok_string t196 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7652 0) t196 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7950 0) t196 Ptr.null
   let t197 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.oncertcb_string t197 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7653 0) t197 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7951 0) t197 Ptr.null
   let t198 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onchange_string t198 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7654 0) t198 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7952 0) t198 Ptr.null
   let t199 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onclienthello_string t199 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7655 0) t199 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7953 0) t199 Ptr.null
   let t200 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.oncomplete_string t200 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7656 0) t200 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7954 0) t200 Ptr.null
   let t201 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onconflict_string t201 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7657 0) t201 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7955 0) t201 Ptr.null
   let t202 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onconnection_string t202 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7658 0) t202 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7956 0) t202 Ptr.null
   let t203 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ondone_string t203 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7659 0) t203 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7957 0) t203 Ptr.null
   let t204 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onerror_string t204 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7660 0) t204 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7958 0) t204 Ptr.null
   let t205 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onexit_string t205 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7661 0) t205 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7959 0) t205 Ptr.null
   let t206 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onhandshakedone_string t206 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7662 0) t206 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7960 0) t206 Ptr.null
   let t207 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onhandshakestart_string t207 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7663 0) t207 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7961 0) t207 Ptr.null
   let t208 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onkeylog_string t208 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7664 0) t208 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7962 0) t208 Ptr.null
   let t209 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onmessage_string t209 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7665 0) t209 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7963 0) t209 Ptr.null
   let t210 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onnewsession_string t210 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7666 0) t210 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7964 0) t210 Ptr.null
   let t211 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onocspresponse_string t211 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7667 0) t211 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7965 0) t211 Ptr.null
   let t212 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onreadstart_string t212 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7668 0) t212 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7966 0) t212 Ptr.null
   let t213 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onreadstop_string t213 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7669 0) t213 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7967 0) t213 Ptr.null
   let t214 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onshutdown_string t214 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7670 0) t214 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7968 0) t214 Ptr.null
   let t215 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onsignal_string t215 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7671 0) t215 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7969 0) t215 Ptr.null
   let t216 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onunpipe_string t216 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7672 0) t216 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7970 0) t216 Ptr.null
   let t217 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.onwrite_string t217 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7673 0) t217 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7971 0) t217 Ptr.null
   let t218 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ongracefulclosecomplete_string t218 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7674 0) t218 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7972 0) t218 Ptr.null
   let t219 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.openssl_error_stack t219 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7675 0) t219 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7973 0) t219 Ptr.null
   let t220 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.operationerror_string t220 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7676 0) t220 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7974 0) t220 Ptr.null
   let t221 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.options_string t221 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7677 0) t221 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7975 0) t221 Ptr.null
   let t222 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.original_string t222 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7678 0) t222 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7976 0) t222 Ptr.null
   let t223 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.output_string t223 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7679 0) t223 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7977 0) t223 Ptr.null
   let t224 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.overlapped_string t224 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7680 0) t224 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7978 0) t224 Ptr.null
   let t225 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.p256_string t225 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7681 0) t225 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7979 0) t225 Ptr.null
   let t226 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.p384_string t226 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7682 0) t226 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7980 0) t226 Ptr.null
   let t227 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.p521_string t227 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7683 0) t227 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7981 0) t227 Ptr.null
   let from_0_4 : Unit ← node.IsolateData.MemoryInfo.from_0_4 through this tracker' -- :0
   return from_0_4
 
@@ -841,124 +842,124 @@ def node.IsolateData.MemoryInfo.from_0_3 (through : Through) (this : Ptr) (track
 def node.IsolateData.MemoryInfo.from_0_2 (through : Through) (this : Ptr) (tracker' : Ptr) : M Unit := do
   let t148 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.iterator_string t148 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7604 0) t148 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7902 0) t148 Ptr.null
   let t149 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_akp_string t149 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7605 0) t149 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7903 0) t149 Ptr.null
   let t150 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_alg_string t150 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7606 0) t150 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7904 0) t150 Ptr.null
   let t151 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_crv_string t151 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7607 0) t151 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7905 0) t151 Ptr.null
   let t152 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_d_string t152 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7608 0) t152 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7906 0) t152 Ptr.null
   let t153 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_dp_string t153 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7609 0) t153 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7907 0) t153 Ptr.null
   let t154 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_dq_string t154 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7610 0) t154 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7908 0) t154 Ptr.null
   let t155 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_e_string t155 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7611 0) t155 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7909 0) t155 Ptr.null
   let t156 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_ec_string t156 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7612 0) t156 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7910 0) t156 Ptr.null
   let t157 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_k_string t157 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7613 0) t157 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7911 0) t157 Ptr.null
   let t158 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_kty_string t158 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7614 0) t158 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7912 0) t158 Ptr.null
   let t159 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_n_string t159 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7615 0) t159 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7913 0) t159 Ptr.null
   let t160 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_oct_string t160 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7616 0) t160 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7914 0) t160 Ptr.null
   let t161 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_okp_string t161 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7617 0) t161 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7915 0) t161 Ptr.null
   let t162 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_oth_string t162 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7618 0) t162 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7916 0) t162 Ptr.null
   let t163 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_p_string t163 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7619 0) t163 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7917 0) t163 Ptr.null
   let t164 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_priv_string t164 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7620 0) t164 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7918 0) t164 Ptr.null
   let t165 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_pub_string t165 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7621 0) t165 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7919 0) t165 Ptr.null
   let t166 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_q_string t166 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7622 0) t166 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7920 0) t166 Ptr.null
   let t167 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_qi_string t167 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7623 0) t167 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7921 0) t167 Ptr.null
   let t168 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_r_string t168 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7624 0) t168 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7922 0) t168 Ptr.null
   let t169 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_rsa_string t169 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7625 0) t169 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7923 0) t169 Ptr.null
   let t170 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_t_string t170 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7626 0) t170 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7924 0) t170 Ptr.null
   let t171 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_x_string t171 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7627 0) t171 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7925 0) t171 Ptr.null
   let t172 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.jwk_y_string t172 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7628 0) t172 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7926 0) t172 Ptr.null
   let t173 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.kill_signal_string t173 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7629 0) t173 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7927 0) t173 Ptr.null
   let t174 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.kind_string t174 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7630 0) t174 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7928 0) t174 Ptr.null
   let t175 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.last_insert_rowid_string t175 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7631 0) t175 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7929 0) t175 Ptr.null
   let t176 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.length_string t176 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7632 0) t176 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7930 0) t176 Ptr.null
   let t177 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.limits_string t177 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7633 0) t177 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7931 0) t177 Ptr.null
   let t178 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.library_string t178 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7634 0) t178 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7932 0) t178 Ptr.null
   let t179 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.loop_count t179 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7635 0) t179 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7933 0) t179 Ptr.null
   let t180 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.max_buffer_string t180 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7636 0) t180 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7934 0) t180 Ptr.null
   let t181 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.max_concurrent_streams_string t181 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7637 0) t181 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7935 0) t181 Ptr.null
   let t182 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.message_port_constructor_string t182 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7638 0) t182 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7936 0) t182 Ptr.null
   let t183 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.message_port_string t183 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7639 0) t183 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7937 0) t183 Ptr.null
   let t184 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.message_string t184 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7640 0) t184 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7938 0) t184 Ptr.null
   let t185 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.messageerror_string t185 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7641 0) t185 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7939 0) t185 Ptr.null
   let t186 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.mgf1_hash_algorithm_string t186 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7642 0) t186 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7940 0) t186 Ptr.null
   let t187 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.module_string t187 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7643 0) t187 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7941 0) t187 Ptr.null
   let from_0_3 : Unit ← node.IsolateData.MemoryInfo.from_0_3 through this tracker' -- :0
   return from_0_3
 
@@ -966,139 +967,139 @@ def node.IsolateData.MemoryInfo.from_0_2 (through : Through) (this : Ptr) (track
 def node.IsolateData.MemoryInfo.from_0 (through : Through) (this : Ptr) (tracker' : Ptr) : M Unit := do
   let t108 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.fatal_exception_string t108 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7564 0) t108 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7862 0) t108 Ptr.null
   let t109 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.fd_string t109 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7565 0) t109 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7863 0) t109 Ptr.null
   let t110 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.fields_string t110 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7566 0) t110 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7864 0) t110 Ptr.null
   let t111 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.file_string t111 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7567 0) t111 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7865 0) t111 Ptr.null
   let t112 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.filename_string t112 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7568 0) t112 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7866 0) t112 Ptr.null
   let t113 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.filter_string t113 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7569 0) t113 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7867 0) t113 Ptr.null
   let t114 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.flags_string t114 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7570 0) t114 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7868 0) t114 Ptr.null
   let t115 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.flowlabel_string t115 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7571 0) t115 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7869 0) t115 Ptr.null
   let t116 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.frames_received_string t116 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7572 0) t116 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7870 0) t116 Ptr.null
   let t117 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.frames_sent_string t117 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7573 0) t117 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7871 0) t117 Ptr.null
   let t118 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.function_string t118 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7574 0) t118 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7872 0) t118 Ptr.null
   let t119 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.get_string t119 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7575 0) t119 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7873 0) t119 Ptr.null
   let t120 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.get_data_clone_error_string t120 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7576 0) t120 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7874 0) t120 Ptr.null
   let t121 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.get_shared_array_buffer_id_string t121 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7577 0) t121 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7875 0) t121 Ptr.null
   let t122 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.gid_string t122 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7578 0) t122 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7876 0) t122 Ptr.null
   let t123 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.groups_string t123 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7579 0) t123 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7877 0) t123 Ptr.null
   let t124 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.has_regexp_groups_string t124 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7580 0) t124 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7878 0) t124 Ptr.null
   let t125 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.has_top_level_await_string t125 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7581 0) t125 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7879 0) t125 Ptr.null
   let t126 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.hash_string t126 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7582 0) t126 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7880 0) t126 Ptr.null
   let t127 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.h2_string t127 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7583 0) t127 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7881 0) t127 Ptr.null
   let t128 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.handle_string t128 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7584 0) t128 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7882 0) t128 Ptr.null
   let t129 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.hash_algorithm_string t129 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7585 0) t129 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7883 0) t129 Ptr.null
   let t130 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.help_text_string t130 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7586 0) t130 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7884 0) t130 Ptr.null
   let t131 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.homedir_string t131 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7587 0) t131 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7885 0) t131 Ptr.null
   let t132 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.host_string t132 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7588 0) t132 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7886 0) t132 Ptr.null
   let t133 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.hostname_string t133 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7589 0) t133 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7887 0) t133 Ptr.null
   let t134 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.href_string t134 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7590 0) t134 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7888 0) t134 Ptr.null
   let t135 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.http_1_1_string t135 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7591 0) t135 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7889 0) t135 Ptr.null
   let t136 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.id_string t136 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7592 0) t136 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7890 0) t136 Ptr.null
   let t137 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.identity_string t137 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7593 0) t137 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7891 0) t137 Ptr.null
   let t138 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ignore_case_string t138 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7594 0) t138 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7892 0) t138 Ptr.null
   let t139 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ignore_string t139 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7595 0) t139 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7893 0) t139 Ptr.null
   let t140 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.inherit_string t140 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7596 0) t140 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7894 0) t140 Ptr.null
   let t141 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.input_string t141 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7597 0) t141 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7895 0) t141 Ptr.null
   let t142 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.internal_crypto_keys_string t142 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7598 0) t142 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7896 0) t142 Ptr.null
   let t143 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.inverse_string t143 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7599 0) t143 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7897 0) t143 Ptr.null
   let t144 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ipv4_string t144 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7600 0) t144 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7898 0) t144 Ptr.null
   let t145 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.ipv6_string t145 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7601 0) t145 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7899 0) t145 Ptr.null
   let t146 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.isclosing_string t146 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7602 0) t146 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7900 0) t146 Ptr.null
   let t147 : Ptr ← alloc size_of_v8_Local_String
   node.IsolateData.issuercert_string t147 this
-  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7603 0) t147 Ptr.null
+  node.MemoryTracker.TrackField_252_8 through tracker' (Ptr.to 7901 0) t147 Ptr.null
   let from_0_2 : Unit ← node.IsolateData.MemoryInfo.from_0_2 through this tracker' -- :0
   return from_0_2
 
 /-- `node::IsolateData::~IsolateData`, src/env.cc:675 -/
 def node.IsolateData.end_IsolateData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2674)
+  store this (Ptr.code 2712)
   let t1 : UInt64 ← load UInt64 (this +ₚ at_node_IsolateData_environment_count) -- :677
   if (!(t1 == (cast UInt64 (0 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 7805 0)
+    let t2 : Bool ← load Bool (Ptr.to 8103 0)
     if !t2 then
-      store ((Ptr.to 7802 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7803 0)
-      store ((Ptr.to 7802 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7804 0)
-      store ((Ptr.to 7802 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7806 0)
-      store (Ptr.to 7805 0) true
-    node.Assert outside through (Ptr.to 7802 0)
+      store ((Ptr.to 8100 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 8101 0)
+      store ((Ptr.to 8100 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 8102 0)
+      store ((Ptr.to 8100 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 8104 0)
+      store (Ptr.to 8103 0) true
+    node.Assert outside through (Ptr.to 8100 0)
     stop (.check "line 677")
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_node_IsolateData_options)
   std.optional_SnapshotConfig.end_optional (this +ₚ at_node_IsolateData_snapshot_config)

@@ -23,23 +23,23 @@ def node.MemoryTracker.TraitTrack_2 (outside : Outside) (through : Through) (thi
   node.MemoryRetainerTraits_url_pattern_void.MemoryInfo outside through this retainer -- :345
   let t4 : Ptr ← node.MemoryTracker.CurrentNode through this -- :346
   if (!(t4 == n)) then
-    let t5 : Bool ← load Bool (Ptr.to 18566 0)
+    let t5 : Bool ← load Bool (Ptr.to 18795 0)
     if !t5 then
-      store ((Ptr.to 18565 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2844 0)
-      store ((Ptr.to 18565 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1491 0)
-      store ((Ptr.to 18565 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18567 0)
-      store (Ptr.to 18566 0) true
-    node.Assert outside through (Ptr.to 18565 0)
+      store ((Ptr.to 18794 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3144 0)
+      store ((Ptr.to 18794 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1795 0)
+      store ((Ptr.to 18794 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18796 0)
+      store (Ptr.to 18795 0) true
+    node.Assert outside through (Ptr.to 18794 0)
     stop (.check "line 346")
   let t6 : UInt64 ← load UInt64 (n +ₚ at_node_MemoryRetainerNode_size) -- :347
   if (!(t6 != (cast UInt64 (0 : Int32)))) then
-    let t7 : Bool ← load Bool (Ptr.to 18569 0)
+    let t7 : Bool ← load Bool (Ptr.to 18798 0)
     if !t7 then
-      store ((Ptr.to 18568 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2848 0)
-      store ((Ptr.to 18568 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1496 0)
-      store ((Ptr.to 18568 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18567 0)
-      store (Ptr.to 18569 0) true
-    node.Assert outside through (Ptr.to 18568 0)
+      store ((Ptr.to 18797 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3148 0)
+      store ((Ptr.to 18797 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1800 0)
+      store ((Ptr.to 18797 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18796 0)
+      store (Ptr.to 18798 0) true
+    node.Assert outside through (Ptr.to 18797 0)
     stop (.check "line 347")
   node.MemoryTracker.PopNode this -- :348
 
@@ -49,13 +49,13 @@ def node.MemoryTracker.TraitTrackInline_2 (outside : Outside) (through : Through
   node.MemoryTracker.TraitTrack_2 outside through this retainer edge_name' -- :354
   let t1 : Ptr ← node.MemoryTracker.CurrentNode through this -- :355
   if (!(t1 != Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 18560 0)
+    let t2 : Bool ← load Bool (Ptr.to 18789 0)
     if !t2 then
-      store ((Ptr.to 18559 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2839 0)
-      store ((Ptr.to 18559 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2840 0)
-      store ((Ptr.to 18559 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18561 0)
-      store (Ptr.to 18560 0) true
-    node.Assert outside through (Ptr.to 18559 0)
+      store ((Ptr.to 18788 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3139 0)
+      store ((Ptr.to 18788 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3140 0)
+      store ((Ptr.to 18788 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18790 0)
+      store (Ptr.to 18789 0) true
+    node.Assert outside through (Ptr.to 18788 0)
     stop (.check "line 355")
   let t3 : UInt64 ← node.MemoryRetainerTraits_url_pattern_void.SelfSize retainer -- :356
   let t4 : Int32 ← negate (cast Int32 t3)

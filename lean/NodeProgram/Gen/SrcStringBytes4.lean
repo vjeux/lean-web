@@ -71,13 +71,13 @@ def node.StringBytes.Encode_568.part_737 (outside : Outside) (through : Through)
     unnamed.ExternString.NewFromCopy outside through result isolate' buf' str_len -- :758
     return (some (), buflen')
   else
-    let t89 : Bool ← load Bool (Ptr.to 21521 0) -- :763
+    let t89 : Bool ← load Bool (Ptr.to 21748 0) -- :763
     if !t89 then
-      store ((Ptr.to 21518 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21519 0)
-      store ((Ptr.to 21518 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21520 0)
-      store ((Ptr.to 21518 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21522 0)
-      store (Ptr.to 21521 0) true
-    node.Assert outside through (Ptr.to 21518 0)
+      store ((Ptr.to 21745 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21746 0)
+      store ((Ptr.to 21745 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21747 0)
+      store ((Ptr.to 21745 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21749 0)
+      store (Ptr.to 21748 0) true
+    node.Assert outside through (Ptr.to 21745 0)
     stop (.check "line 763")
   return (none, buflen')
 
@@ -404,13 +404,13 @@ def node.StringBytes.Write.part_437 (outside : Outside) (through : Through) (iso
     let part_437_2 : UInt64 ← node.StringBytes.Write.part_437_2 outside through isolate' buf' at_buflen nbytes' str input_view -- :437
     nbytes' := part_437_2
   else
-    let t124 : Bool ← load Bool (Ptr.to 21545 0) -- :450
+    let t124 : Bool ← load Bool (Ptr.to 21772 0) -- :450
     if !t124 then
-      store ((Ptr.to 21543 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21544 0)
-      store ((Ptr.to 21543 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21520 0)
-      store ((Ptr.to 21543 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21542 0)
-      store (Ptr.to 21545 0) true
-    node.Assert outside through (Ptr.to 21543 0)
+      store ((Ptr.to 21770 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21771 0)
+      store ((Ptr.to 21770 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21747 0)
+      store ((Ptr.to 21770 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21769 0)
+      store (Ptr.to 21772 0) true
+    node.Assert outside through (Ptr.to 21770 0)
     stop (.check "line 450")
   return nbytes'
 
@@ -479,13 +479,13 @@ def node.StringBytes.Write (outside : Outside) (through : Through) (isolate : Pt
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore val -- :282
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!((cast Int32 t5) == (cast Int32 true))) then
-    let t6 : Bool ← load Bool (Ptr.to 21541 0)
+    let t6 : Bool ← load Bool (Ptr.to 21768 0)
     if !t6 then
-      store ((Ptr.to 21538 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21539 0)
-      store ((Ptr.to 21538 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21540 0)
-      store ((Ptr.to 21538 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21542 0)
-      store (Ptr.to 21541 0) true
-    node.Assert outside through (Ptr.to 21538 0)
+      store ((Ptr.to 21765 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21766 0)
+      store ((Ptr.to 21765 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21767 0)
+      store ((Ptr.to 21765 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21769 0)
+      store (Ptr.to 21768 0) true
+    node.Assert outside through (Ptr.to 21765 0)
     stop (.check "line 282")
   let str : Ptr ← alloc size_of_v8_Local_String -- :283
   v8.Local_Value.As_7 str val

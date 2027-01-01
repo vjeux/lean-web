@@ -4,10 +4,12 @@ import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.DepsUvSrcUnixFs
 import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcEnvInlHeader3
+import NodeProgram.Gen.DepsUvSrcUnixFs3
+import NodeProgram.Gen.SrcNodeFile3
 import NodeProgram.Gen.SrcEnv6
-import NodeProgram.Gen.SrcNodeFile4
 import NodeProgram.Gen.SrcNodeFile5
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -30,45 +32,12 @@ def node.fs.MkstempFd (outside : Outside) (through : Through) (result : Ptr) (en
   v8.MaybeLocal_Value.MaybeLocal_745_3 result t1
   return ()
 
-/-- `node::fs::ResolveOrReject`, src/node_file-inl.h:432 -/
-def node.fs.ResolveOrReject_3 (outside : Outside) (through : Through) (req_wrap : Ptr) (produce : Ptr) : M Unit := do
-  let mut req_wrap' : Ptr := req_wrap
-  let t1 : Ptr ← node.BaseObject.env req_wrap' -- :433
-  let t2 : Ptr ← node.Environment.isolate t1
-  let mut isolate : Ptr := t2
-  let value : Ptr ← alloc size_of_v8_Local_Value -- :434
-  v8.Local_Value.Local_371 value
-  let error : Ptr ← alloc size_of_v8_Local_Value -- :435
-  v8.Local_Value.Local_371 error
-  let try_catch : Ptr ← alloc size_of_v8_TryCatch -- :437
-  outside.v8.v8_TryCatch_TryCatch try_catch isolate
-  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :438
-  ReadDirRecursiveRequest.OnWorkerDone.operatorCall outside through t3 produce
-  let t4 : Bool ← v8.MaybeLocal_Value.ToLocal t3 value
-  if (!t4) then
-    let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
-    if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 13978 0)
-      if !t6 then
-        store ((Ptr.to 13977 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12204 0)
-        store ((Ptr.to 13977 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-        store ((Ptr.to 13977 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13979 0)
-        store (Ptr.to 13978 0) true
-      node.Assert outside through (Ptr.to 13977 0)
-      stop (.check "line 439")
-    let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
-    outside.v8.v8_TryCatch_Exception t7 try_catch
-    let t8 : Ptr ← v8.Local_Value.operatorIs_360_2 error t7
-  outside.v8.v8_TryCatch_end_TryCatch try_catch
-  let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty error -- :443
-  if t9 then
-    let t10 : Ptr ← alloc size_of_v8_Local_Value -- :444
-    v8.Local_Value.Local_360_2 t10 value
-    through.virtual_ZN4node2fs9FSReqBase7ResolveEN2v85LocalINS2_5ValueEEE req_wrap' t10
-  else
-    let t11 : Ptr ← alloc size_of_v8_Local_Value -- :446
-    v8.Local_Value.Local_360_2 t11 error
-    through.virtual_ZN4node2fs9FSReqBase6RejectEN2v85LocalINS2_5ValueEEE req_wrap' t11
+/-- `node::fs::CloseMkstempFd`, src/node_file-inl.h:451 -/
+def node.fs.CloseMkstempFd (outside : Outside) (through : Through) (fd : Int32) : M Unit := do
+  let mut fd' : Int32 := fd
+  let close_req : Ptr ← alloc size_of_uv_fs_s -- :452
+  let t1 : Int32 ← uv_fs_close outside through Ptr.null close_req fd' Ptr.null -- :453
+  uv_fs_req_cleanup outside through close_req -- :454
 
 /-- `node::fs::SyncCallAndThrowIf`, src/node_file-inl.h:397 -/
 def node.fs.SyncCallAndThrowIf_17 (outside : Outside) (through : Through) (should_throw : Ptr) (env : Ptr) (req_wrap : Ptr) (fn' : Ptr) (args : Int32) : M Int32 := do
@@ -105,53 +74,13 @@ def node.fs.ResolveOrReject_4 (outside : Outside) (through : Through) (req_wrap 
   if (!t4) then
     let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
     if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 13981 0)
+      let t6 : Bool ← load Bool (Ptr.to 14214 0)
       if !t6 then
-        store ((Ptr.to 13980 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12204 0)
-        store ((Ptr.to 13980 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-        store ((Ptr.to 13980 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13982 0)
-        store (Ptr.to 13981 0) true
-      node.Assert outside through (Ptr.to 13980 0)
-      stop (.check "line 439")
-    let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
-    outside.v8.v8_TryCatch_Exception t7 try_catch
-    let t8 : Ptr ← v8.Local_Value.operatorIs_360_2 error t7
-  outside.v8.v8_TryCatch_end_TryCatch try_catch
-  let t9 : Bool ← api_internal.IndirectHandleBase.IsEmpty error -- :443
-  if t9 then
-    let t10 : Ptr ← alloc size_of_v8_Local_Value -- :444
-    v8.Local_Value.Local_360_2 t10 value
-    through.virtual_ZN4node2fs9FSReqBase7ResolveEN2v85LocalINS2_5ValueEEE req_wrap' t10
-  else
-    let t11 : Ptr ← alloc size_of_v8_Local_Value -- :446
-    v8.Local_Value.Local_360_2 t11 error
-    through.virtual_ZN4node2fs9FSReqBase6RejectEN2v85LocalINS2_5ValueEEE req_wrap' t11
-
-/-- `node::fs::ResolveOrReject`, src/node_file-inl.h:432 -/
-def node.fs.ResolveOrReject_5 (outside : Outside) (through : Through) (req_wrap : Ptr) (produce : Ptr) : M Unit := do
-  let mut req_wrap' : Ptr := req_wrap
-  let t1 : Ptr ← node.BaseObject.env req_wrap' -- :433
-  let t2 : Ptr ← node.Environment.isolate t1
-  let mut isolate : Ptr := t2
-  let value : Ptr ← alloc size_of_v8_Local_Value -- :434
-  v8.Local_Value.Local_371 value
-  let error : Ptr ← alloc size_of_v8_Local_Value -- :435
-  v8.Local_Value.Local_371 error
-  let try_catch : Ptr ← alloc size_of_v8_TryCatch -- :437
-  outside.v8.v8_TryCatch_TryCatch try_catch isolate
-  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :438
-  fs.AfterStringPath.operatorCall outside through t3 produce
-  let t4 : Bool ← v8.MaybeLocal_Value.ToLocal t3 value
-  if (!t4) then
-    let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
-    if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 13984 0)
-      if !t6 then
-        store ((Ptr.to 13983 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12204 0)
-        store ((Ptr.to 13983 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-        store ((Ptr.to 13983 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13985 0)
-        store (Ptr.to 13984 0) true
-      node.Assert outside through (Ptr.to 13983 0)
+        store ((Ptr.to 14213 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12437 0)
+        store ((Ptr.to 14213 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+        store ((Ptr.to 14213 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14215 0)
+        store (Ptr.to 14214 0) true
+      node.Assert outside through (Ptr.to 14213 0)
       stop (.check "line 439")
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
     outside.v8.v8_TryCatch_Exception t7 try_catch
@@ -185,13 +114,13 @@ def node.fs.ResolveOrReject_6 (outside : Outside) (through : Through) (req_wrap 
   if (!t4) then
     let t5 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :439
     if (!t5) then
-      let t6 : Bool ← load Bool (Ptr.to 13987 0)
+      let t6 : Bool ← load Bool (Ptr.to 14220 0)
       if !t6 then
-        store ((Ptr.to 13986 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12204 0)
-        store ((Ptr.to 13986 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-        store ((Ptr.to 13986 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 13988 0)
-        store (Ptr.to 13987 0) true
-      node.Assert outside through (Ptr.to 13986 0)
+        store ((Ptr.to 14219 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12437 0)
+        store ((Ptr.to 14219 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+        store ((Ptr.to 14219 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 14221 0)
+        store (Ptr.to 14220 0) true
+      node.Assert outside through (Ptr.to 14219 0)
       stop (.check "line 439")
     let t7 : Ptr ← alloc size_of_v8_Local_Value -- :440
     outside.v8.v8_TryCatch_Exception t7 try_catch

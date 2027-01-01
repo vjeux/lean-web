@@ -20,7 +20,7 @@ def tracing.Agent.AddTraceStateObserver (this : Ptr) (observer : Ptr) : M Unit :
 
 /-- `node::tracing::Agent::Agent`, src/tracing/agent.h:30 -/
 def tracing.Agent.Agent_30 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2991)
+  store this (Ptr.code 3029)
 
 /-- `node::tracing::AgentWriterHandle::AgentWriterHandle`, src/tracing/agent.h:67 -/
 def tracing.AgentWriterHandle.AgentWriterHandle_67 (this : Ptr) : M Unit := do
@@ -63,6 +63,6 @@ def tracing.AgentWriterHandle.operatorIs_100 (through : Through) (this : Ptr) (o
 
 /-- `node::tracing::Agent::~Agent`, src/tracing/agent.h:32 -/
 def tracing.Agent.end_Agent (this : Ptr) : M Unit := do
-  store this (Ptr.code 2991)
+  store this (Ptr.code 3029)
 
 end NodeProgram.Gen

@@ -41,49 +41,49 @@ open Node.Cpp
 /-- `node::crypto::X509Certificate::RegisterExternalReferences`, src/crypto/crypto_x509.cc:1808 -/
 def crypto.X509Certificate.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 475) -- :1810
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 476) -- :1811
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 477) -- :1812
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 478) -- :1813
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 479) -- :1814
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 480) -- :1815
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 481) -- :1816
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 482) -- :1817
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 483) -- :1818
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 484) -- :1819
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 485) -- :1820
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 486) -- :1821
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 487) -- :1822
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 488) -- :1823
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 489) -- :1824
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 490) -- :1825
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 491) -- :1826
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 492) -- :1827
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 493) -- :1828
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 494) -- :1829
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 495) -- :1830
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 496) -- :1831
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 497) -- :1832
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 498) -- :1833
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 499) -- :1834
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 500) -- :1835
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 501) -- :1836
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 502) -- :1837
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 503) -- :1838
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 504) -- :1839
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 505) -- :1840
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 506) -- :1841
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 507) -- :1842
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 508) -- :1843
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 509) -- :1844
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 510) -- :1845
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 511) -- :1846
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 512) -- :1847
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 513) -- :1848
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 514) -- :1810
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 515) -- :1811
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 516) -- :1812
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 517) -- :1813
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 518) -- :1814
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 519) -- :1815
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 520) -- :1816
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 521) -- :1817
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 522) -- :1818
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 523) -- :1819
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 524) -- :1820
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 525) -- :1821
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 526) -- :1822
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 527) -- :1823
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 528) -- :1824
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 529) -- :1825
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 530) -- :1826
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 531) -- :1827
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 532) -- :1828
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 533) -- :1829
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 534) -- :1830
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 535) -- :1831
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 536) -- :1832
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 537) -- :1833
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 538) -- :1834
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 539) -- :1835
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 540) -- :1836
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 541) -- :1837
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 542) -- :1838
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 543) -- :1839
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 544) -- :1840
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 545) -- :1841
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 546) -- :1842
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 547) -- :1843
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 548) -- :1844
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 549) -- :1845
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 550) -- :1846
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 551) -- :1847
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 552) -- :1848
 
 /-- `node::crypto::(anonymous namespace)::ToBuffer::::operator void (*)(void *, unsigned long, void *)`, src/crypto/crypto_x509.cc:254 -/
 def unnamed.ToBuffer.operator_void_CallStarCallvoid_Star__unsigned_long__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 525) -- :254
+  return (Ptr.code 564) -- :254
 
 /-- `node::crypto::(anonymous namespace)::ToBuffer`, src/crypto/crypto_x509.cc:244 -/
 def crypto.unnamed.ToBuffer (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (bio : Ptr) : M Unit := do
@@ -234,7 +234,7 @@ def crypto.unnamed.Set_3 (outside : Outside) (through : Through) (env : Ptr) (ta
 /-- `node::crypto::X509CertificateSnapshot::X509CertificateSnapshot`, src/crypto/crypto_x509.cc:106 -/
 def crypto.X509CertificateSnapshot.X509CertificateSnapshot_106 (this : Ptr) (certificates : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2636)
+  store this (Ptr.code 2674)
   std.vector_vector_allocator.vector_965 (this +ₚ at_crypto_X509CertificateSnapshot_certificates) certificates
 
 /-- `node::crypto::X509Certificate::Initialize`, src/crypto/crypto_x509.cc:1788 :1805 -/
@@ -244,7 +244,7 @@ def crypto.X509Certificate.Initialize.from_1805 (outside : Outside) (target : Pt
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_22 outside constant_name'5 isolate'5 (Ptr.to 6716 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_22 outside constant_name'5 isolate'5 (Ptr.to 7014 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'5 (Double.ofWhole (16 : Int32))
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -271,7 +271,7 @@ def crypto.X509Certificate.Initialize.from_1802 (outside : Outside) (target : Pt
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_24 outside constant_name'2 isolate'2 (Ptr.to 6713 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_24 outside constant_name'2 isolate'2 (Ptr.to 7011 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole (2 : Int32))
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -294,7 +294,7 @@ def crypto.X509Certificate.Initialize.from_1802 (outside : Outside) (target : Pt
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_26 outside constant_name'3 isolate'3 (Ptr.to 6714 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_26 outside constant_name'3 isolate'3 (Ptr.to 7012 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'3 (Double.ofWhole (4 : Int32))
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -317,7 +317,7 @@ def crypto.X509Certificate.Initialize.from_1802 (outside : Outside) (target : Pt
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_23 outside constant_name'4 isolate'4 (Ptr.to 6715 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_23 outside constant_name'4 isolate'4 (Ptr.to 7013 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'4 (Double.ofWhole (8 : Int32))
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -346,42 +346,42 @@ def crypto.X509Certificate.Initialize (outside : Outside) (through : Through) (e
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 6706 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 475)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 7004 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 514)
   let t4 : Ptr ← alloc size_of_v8_Local_Context -- :1793
   node.Environment.context through t4 env'
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 6707 0)
-  node.SetMethodNoSideEffect_2 outside t4 t5 t6 (Ptr.code 476)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 7005 0)
+  node.SetMethodNoSideEffect_2 outside t4 t5 t6 (Ptr.code 515)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :1795
   node.Environment.context through t7 env'
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6708 0)
-  node.SetMethod_2 outside t7 t8 t9 (Ptr.code 478)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 7006 0)
+  node.SetMethod_2 outside t7 t8 t9 (Ptr.code 517)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :1796
   node.Environment.context through t10 env'
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 6709 0)
-  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 479)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 7007 0)
+  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 518)
   let t13 : Ptr ← alloc size_of_v8_Local_Context -- :1797
   node.Environment.context through t13 env'
   let t14 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t14 target
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 6710 0)
-  node.SetMethodNoSideEffect_2 outside t13 t14 t15 (Ptr.code 480)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 7008 0)
+  node.SetMethodNoSideEffect_2 outside t13 t14 t15 (Ptr.code 519)
   let t16 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :1800
   let mut isolate : Ptr := t16
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_26 outside constant_name isolate (Ptr.to 6711 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_26 outside constant_name isolate (Ptr.to 7009 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole (1 : Int32))
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -404,7 +404,7 @@ def crypto.X509Certificate.Initialize (outside : Outside) (through : Through) (e
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_25 outside constant_name' isolate' (Ptr.to 6712 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_25 outside constant_name' isolate' (Ptr.to 7010 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole (32 : Int32))
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -450,7 +450,7 @@ def crypto.X509Certificate.ParseSnapshot.loop_1479 (outside : Outside) (through 
     let t19 : Bool ← outside.v8.v8_Value_IsArrayBufferView t18
     if (!t19) then
       let t20 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1483
-      std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 6768 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t20 (Ptr.to 7066 0)
       node.THROW_ERR_INVALID_ARG_TYPE outside through env t20
       std.vector_vector_allocator.end_vector certificates -- :1485
       back := some ()
@@ -477,7 +477,7 @@ def crypto.X509Certificate.ParseSnapshot.loop_1479 (outside : Outside) (through 
 def crypto.unnamed.GetCurveName (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (nid : Int32) : M Unit := do
   let mut env' : Ptr := env
   let mut nid' : Int32 := nid
-  let t1 : Ptr ← through.byPointer_Int32_Ptr (Ptr.code 520) nid' -- :1242
+  let t1 : Ptr ← through.byPointer_Int32_Ptr (Ptr.code 559) nid' -- :1242
   let mut curve_name : Ptr := t1
   if (curve_name == Ptr.null) then -- :1243
     let t2 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -506,7 +506,7 @@ def crypto.unnamed.GetCurveName (outside : Outside) (through : Through) (result 
 def crypto.unnamed.GetCurveName_2 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (nid : Int32) : M Unit := do
   let mut env' : Ptr := env
   let mut nid' : Int32 := nid
-  let t1 : Ptr ← through.byPointer_Int32_Ptr (Ptr.code 521) nid' -- :1242
+  let t1 : Ptr ← through.byPointer_Int32_Ptr (Ptr.code 560) nid' -- :1242
   let mut curve_name : Ptr := t1
   if (curve_name == Ptr.null) then -- :1243
     let t2 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -588,7 +588,7 @@ def crypto.unnamed.CheckX509Subject.from_991 (outside : Outside) (through : Thro
     pure ()
   else if t24 == (2 : Int32) then
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1004
-    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 6818 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 7116 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t34
     ncrypto.DataPointer.end_DataPointer outside matched_subject
     node.Utf8Value.end_Utf8Value subject
@@ -635,7 +635,7 @@ def crypto.unnamed.CheckX509Subject_2.from_991 (outside : Outside) (through : Th
     pure ()
   else if t24 == (2 : Int32) then
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1004
-    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 6818 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 7116 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t34
     ncrypto.DataPointer.end_DataPointer outside matched_subject
     node.Utf8Value.end_Utf8Value subject
@@ -682,7 +682,7 @@ def crypto.unnamed.CheckX509Subject_3.from_991 (outside : Outside) (through : Th
     pure ()
   else if t24 == (2 : Int32) then
     let t34 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1004
-    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 6818 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t34 (Ptr.to 7116 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t34
     ncrypto.DataPointer.end_DataPointer outside matched_subject
     node.Utf8Value.end_Utf8Value subject

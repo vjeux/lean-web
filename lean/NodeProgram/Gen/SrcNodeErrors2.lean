@@ -47,7 +47,7 @@ def node.FormatStackTrace.part_262 (result : Ptr) (script_name : Ptr) (line_numb
   store (t45 +ₚ 8) t42
   store (t45 +ₚ 16) t43
   store (t45 +ₚ 24) t44
-  let t46 : Int32 ← Library.snprintf t39 t40 (Ptr.to 12481 0) t45
+  let t46 : Int32 ← Library.snprintf t39 t40 (Ptr.to 12714 0) t45
   let t47 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :270
   let t48 : Ptr ← std.vector.data_441 buf'
   std.basic_string_char_char_traits_allocator.basic_string_1082 t47 t48
@@ -75,7 +75,7 @@ def node.FormatStackTrace.part_271 (result : Ptr) (fn_name_s : Ptr) (script_name
   store (t59 +ₚ 16) t56
   store (t59 +ₚ 24) t57
   store (t59 +ₚ 32) t58
-  let t60 : Int32 ← Library.snprintf t52 t53 (Ptr.to 12482 0) t59
+  let t60 : Int32 ← Library.snprintf t52 t53 (Ptr.to 12715 0) t59
   let t61 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :281
   let t62 : Ptr ← std.vector.data_441 buf'2
   std.basic_string_char_char_traits_allocator.basic_string_1082 t61 t62
@@ -117,7 +117,7 @@ def node.FormatStackTrace.part_247 (result : Ptr) (script_name : Ptr) (line_numb
   store (t32 +ₚ 8) t29
   store (t32 +ₚ 16) t30
   store (t32 +ₚ 24) t31
-  let t33 : Int32 ← Library.snprintf t26 t27 (Ptr.to 12480 0) t32
+  let t33 : Int32 ← Library.snprintf t26 t27 (Ptr.to 12713 0) t32
   let t34 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :256
   let t35 : Ptr ← std.vector.data_441 buf
   std.basic_string_char_char_traits_allocator.basic_string_1082 t34 t35
@@ -131,7 +131,7 @@ def node.PrintToStderrAndFlush (outside : Outside) (through : Through) (str : Pt
   let t1 : Ptr ← outside.c.place_of_stderr -- :288
   let t2 : Ptr ← load Ptr t1
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 9964 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 10257 0)
   node.FPrintF_43 outside through t2 t3 str
   let t4 : Ptr ← outside.c.place_of_stderr -- :289
   let t5 : Ptr ← load Ptr t4
@@ -141,13 +141,13 @@ def node.PrintToStderrAndFlush (outside : Outside) (through : Through) (str : Pt
 def node.GetErrorSource.from_186 (outside : Outside) (through : Through) (result : Ptr) (encoded_source : Ptr) (sourceline : Ptr) (filename_string : Ptr) (buf : Ptr) (kUnderlineBufsize : Int32) (underline_buf : Ptr) (off₀ : Int32) : M Unit := do
   let mut off : Int32 := off₀
   if (!(decide (off ≤ kUnderlineBufsize))) then -- :186
-    let t88 : Bool ← load Bool (Ptr.to 12501 0)
+    let t88 : Bool ← load Bool (Ptr.to 12734 0)
     if !t88 then
-      store ((Ptr.to 12498 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12499 0)
-      store ((Ptr.to 12498 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12500 0)
-      store ((Ptr.to 12498 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12490 0)
-      store (Ptr.to 12501 0) true
-    node.Assert outside through (Ptr.to 12498 0)
+      store ((Ptr.to 12731 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12732 0)
+      store ((Ptr.to 12731 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12733 0)
+      store ((Ptr.to 12731 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12723 0)
+      store (Ptr.to 12734 0) true
+    node.Assert outside through (Ptr.to 12731 0)
     stop (.check "line 186")
   let t89 : Int32 := off -- :187
   let t90 : Int32 ← add t89 (1 : Int32)
@@ -178,13 +178,13 @@ def node.GetErrorSource.loop_172 (outside : Outside) (through : Through) (source
     if (((cast Int32 t64) == (cast Int32 (0 : Int8))) || (decide (off ≥ kUnderlineBufsize))) then
       break -- :174
     if (!(decide (off < kUnderlineBufsize))) then -- :176
-      let t65 : Bool ← load Bool (Ptr.to 12494 0)
+      let t65 : Bool ← load Bool (Ptr.to 12727 0)
       if !t65 then
-        store ((Ptr.to 12491 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12492 0)
-        store ((Ptr.to 12491 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12493 0)
-        store ((Ptr.to 12491 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12490 0)
-        store (Ptr.to 12494 0) true
-      node.Assert outside through (Ptr.to 12491 0)
+        store ((Ptr.to 12724 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12725 0)
+        store ((Ptr.to 12724 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12726 0)
+        store ((Ptr.to 12724 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12723 0)
+        store (Ptr.to 12727 0) true
+      node.Assert outside through (Ptr.to 12724 0)
       stop (.check "line 176")
     let t66 : Ptr ← std.basic_string_char_char_traits_allocator.operatorAt_1352 sourceline (cast UInt64 i) -- :177
     let t67 : Int8 ← load Int8 t66
@@ -213,13 +213,13 @@ def node.GetErrorSource.loop_179 (outside : Outside) (through : Through) (source
     if (((cast Int32 t78) == (cast Int32 (0 : Int8))) || (decide (off ≥ kUnderlineBufsize))) then
       break -- :181
     if (!(decide (off < kUnderlineBufsize))) then -- :183
-      let t79 : Bool ← load Bool (Ptr.to 12497 0)
+      let t79 : Bool ← load Bool (Ptr.to 12730 0)
       if !t79 then
-        store ((Ptr.to 12495 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12496 0)
-        store ((Ptr.to 12495 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12493 0)
-        store ((Ptr.to 12495 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12490 0)
-        store (Ptr.to 12497 0) true
-      node.Assert outside through (Ptr.to 12495 0)
+        store ((Ptr.to 12728 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12729 0)
+        store ((Ptr.to 12728 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12726 0)
+        store ((Ptr.to 12728 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12723 0)
+        store (Ptr.to 12730 0) true
+      node.Assert outside through (Ptr.to 12728 0)
       stop (.check "line 183")
     let t80 : Int32 := off -- :184
     let t81 : Int32 ← add t80 (1 : Int32)
@@ -278,7 +278,7 @@ def node.ReportFatalException.part_567 (outside : Outside) (through : Through) (
     let t141 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 argv0 t140
   let t142 : Bool ← std.basic_string_char_char_traits_allocator.empty argv0 -- :569
   if t142 then
-    let t143 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 argv0 (Ptr.to 8021 0)
+    let t143 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1259 argv0 (Ptr.to 8317 0)
   let filesystem_path : Ptr ← alloc size_of_std_filesystem_path -- :570
   let t144 : Ptr ← alloc size_of_std_filesystem_path
   filesystem.path.path_412_2 t144 argv0 filesystem.path.auto_format
@@ -291,7 +291,7 @@ def node.ReportFatalException.part_567 (outside : Outside) (through : Through) (
   let t147 : Ptr ← outside.c.place_of_stderr -- :571
   let t148 : Ptr ← load Ptr t147
   let t149 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t149 (Ptr.to 12463 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t149 (Ptr.to 12696 0)
   let t150 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t151 : Ptr ← alloc size_of_std_filesystem_path
   filesystem.path.filename t151 filesystem_path
@@ -371,13 +371,13 @@ def node.GetCurrentStackTrace (outside : Outside) (result : Ptr) (isolate : Ptr)
     v8.MaybeLocal_StackTrace.MaybeLocal_739 result
     return ()
   let t1 : UInt32 ← std.memory_order_seq_cst_32 -- :205
-  let t2 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 12359 0) t1
+  let t2 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 12592 0) t1
   if t2 then
     zero size_of_v8_MaybeLocal_StackTrace result -- :206
     v8.MaybeLocal_StackTrace.MaybeLocal_739 result
     return ()
   let t3 : UInt32 ← std.memory_order_seq_cst_32 -- :211
-  let t4 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 12358 0) t3
+  let t4 : Bool ← std.atomic_base_bool_0.load__65 (Ptr.to 12591 0) t3
   let mut t6 : Bool := t4
   if !t6 then
     let t5 : Bool ← outside.v8.v8_Isolate_InContext isolate'
@@ -389,13 +389,13 @@ def node.GetCurrentStackTrace (outside : Outside) (result : Ptr) (isolate : Ptr)
     return ()
   let mut options : UInt32 := (cast UInt32 ((cast Int32 v8.StackTrace.kDetailed) ||| (cast Int32 v8.StackTrace.kExposeFramesAcrossSecurityOrigins))) -- :215
   let t8 : UInt32 ← std.memory_order_seq_cst_32 -- :220
-  std.atomic_base_bool_0.store__57 (Ptr.to 12359 0) true t8
+  std.atomic_base_bool_0.store__57 (Ptr.to 12592 0) true t8
   let scope : Ptr ← alloc size_of_v8_EscapableHandleScope -- :221
   v8.EscapableHandleScope.EscapableHandleScope_840 outside scope isolate'
   let stack' : Ptr ← alloc size_of_v8_Local_StackTrace -- :222
   outside.v8.v8_StackTrace_CurrentStackTrace stack' isolate' frame_count' options
   let t9 : UInt32 ← std.memory_order_seq_cst_32 -- :225
-  std.atomic_base_bool_0.store__57 (Ptr.to 12359 0) false t9
+  std.atomic_base_bool_0.store__57 (Ptr.to 12592 0) false t9
   let t10 : Ptr ← alloc size_of_v8_Local_StackTrace -- :227
   let t11 : Ptr ← alloc size_of_v8_Local_StackTrace
   v8.Local_StackTrace.Local_360 t11 stack'
@@ -431,14 +431,14 @@ def errors.TriggerUncaughtException.operatorCall (outside : Outside) (this : Ptr
 /-- `node::errors::RegisterExternalReferences`, src/node_errors.cc:1207 -/
 def node.errors.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 961) -- :1208
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 962) -- :1209
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 963) -- :1210
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 964) -- :1211
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 965) -- :1212
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 966) -- :1213
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 967) -- :1214
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 968) -- :1215
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1000) -- :1208
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1001) -- :1209
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1002) -- :1210
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1003) -- :1211
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1004) -- :1212
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1005) -- :1213
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1006) -- :1214
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1007) -- :1215
 
 /-- `_register_external_reference_errors`, src/node_errors.cc:1466 -/
 def register_external_reference_errors (registry : Ptr) : M Unit := do
@@ -467,7 +467,7 @@ def node.errors.Initialize.from_0 (outside : Outside) (exit_codes : Ptr) (contex
   let context'11 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'11 isolate'11
   let constant_name'10 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name'10 isolate'11 (Ptr.to 12401 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name'10 isolate'11 (Ptr.to 12634 0) v8.NewStringType.kInternalized
   let constant_value'10 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'10 isolate'11 (Double.ofWhole kUnsettledTopLevelAwait)
   let mut constant_attributes'10 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -491,7 +491,7 @@ def node.errors.Initialize.from_0 (outside : Outside) (exit_codes : Ptr) (contex
   let context'12 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'12 isolate'12
   let constant_name'11 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_12 outside constant_name'11 isolate'12 (Ptr.to 12402 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_12 outside constant_name'11 isolate'12 (Ptr.to 12635 0) v8.NewStringType.kInternalized
   let constant_value'11 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'11 isolate'12 (Double.ofWhole kStartupSnapshotFailure)
   let mut constant_attributes'11 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -515,7 +515,7 @@ def node.errors.Initialize.from_0 (outside : Outside) (exit_codes : Ptr) (contex
   let context'13 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'13 isolate'13
   let constant_name'12 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_14 outside constant_name'12 isolate'13 (Ptr.to 12403 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_14 outside constant_name'12 isolate'13 (Ptr.to 12636 0) v8.NewStringType.kInternalized
   let constant_value'12 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'12 isolate'13 (Double.ofWhole kProcessTimeout)
   let mut constant_attributes'12 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -539,7 +539,7 @@ def node.errors.Initialize.from_0 (outside : Outside) (exit_codes : Ptr) (contex
   let context'14 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'14 isolate'14
   let constant_name'13 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_4 outside constant_name'13 isolate'14 (Ptr.to 12404 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_4 outside constant_name'13 isolate'14 (Ptr.to 12637 0) v8.NewStringType.kInternalized
   let constant_value'13 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'13 isolate'14 (Double.ofWhole kAbort)
   let mut constant_attributes'13 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -581,7 +581,7 @@ def node.errors.Initialize.from_1254 (outside : Outside) (exit_codes : Ptr) (con
   let context'6 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'6 isolate'6
   let constant_name'5 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_26 outside constant_name'5 isolate'6 (Ptr.to 12396 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_26 outside constant_name'5 isolate'6 (Ptr.to 12629 0) v8.NewStringType.kInternalized
   let constant_value'5 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'5 isolate'6 (Double.ofWhole kInvalidFatalExceptionMonkeyPatching)
   let mut constant_attributes'5 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -605,7 +605,7 @@ def node.errors.Initialize.from_1254 (outside : Outside) (exit_codes : Ptr) (con
   let context'7 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'7 isolate'7
   let constant_name'6 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_28 outside constant_name'6 isolate'7 (Ptr.to 12397 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_28 outside constant_name'6 isolate'7 (Ptr.to 12630 0) v8.NewStringType.kInternalized
   let constant_value'6 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'6 isolate'7 (Double.ofWhole kExceptionInFatalExceptionHandler)
   let mut constant_attributes'6 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -629,7 +629,7 @@ def node.errors.Initialize.from_1254 (outside : Outside) (exit_codes : Ptr) (con
   let context'8 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'8 isolate'8
   let constant_name'7 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_32 outside constant_name'7 isolate'8 (Ptr.to 12398 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_32 outside constant_name'7 isolate'8 (Ptr.to 12631 0) v8.NewStringType.kInternalized
   let constant_value'7 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'7 isolate'8 (Double.ofWhole kInvalidCommandLineArgument)
   let mut constant_attributes'7 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -653,7 +653,7 @@ def node.errors.Initialize.from_1254 (outside : Outside) (exit_codes : Ptr) (con
   let context'9 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'9 isolate'9
   let constant_name'8 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_19 outside constant_name'8 isolate'9 (Ptr.to 12399 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_19 outside constant_name'8 isolate'9 (Ptr.to 12632 0) v8.NewStringType.kInternalized
   let constant_value'8 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'8 isolate'9 (Double.ofWhole kBootstrapFailure)
   let mut constant_attributes'8 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -677,7 +677,7 @@ def node.errors.Initialize.from_1254 (outside : Outside) (exit_codes : Ptr) (con
   let context'10 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'10 isolate'10
   let constant_name'9 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_24 outside constant_name'9 isolate'10 (Ptr.to 12400 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_24 outside constant_name'9 isolate'10 (Ptr.to 12633 0) v8.NewStringType.kInternalized
   let constant_value'9 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'9 isolate'10 (Double.ofWhole kInvalidCommandLineArgument2)
   let mut constant_attributes'9 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -692,7 +692,7 @@ def node.errors.Initialize.from_1248 (outside : Outside) (through : Through) (ta
   v8.Local_Context.Local_360 t28 context
   let t29 : Ptr ← alloc size_of_v8_Local_Name
   let t30 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING outside through t30 isolate (Ptr.to 12390 0)
+  node.FIXED_ONE_BYTE_STRING outside through t30 isolate (Ptr.to 12623 0)
   v8.Local_Name.Local_380 t29 t30
   let t31 : Ptr ← alloc size_of_v8_Local_Value
   let t32 : Ptr ← alloc size_of_v8_Local_Object
@@ -706,7 +706,7 @@ def node.errors.Initialize.from_1248 (outside : Outside) (through : Through) (ta
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_15 outside constant_name isolate' (Ptr.to 12391 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_15 outside constant_name isolate' (Ptr.to 12624 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole kNoFailure)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -730,7 +730,7 @@ def node.errors.Initialize.from_1248 (outside : Outside) (through : Through) (ta
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_19 outside constant_name' isolate'2 (Ptr.to 12392 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_19 outside constant_name' isolate'2 (Ptr.to 12625 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole kGenericUserError)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -754,7 +754,7 @@ def node.errors.Initialize.from_1248 (outside : Outside) (through : Through) (ta
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_9 outside constant_name'2 isolate'3 (Ptr.to 12393 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_9 outside constant_name'2 isolate'3 (Ptr.to 12626 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'3 (Double.ofWhole kInternalJSParseError)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -778,7 +778,7 @@ def node.errors.Initialize.from_1248 (outside : Outside) (through : Through) (ta
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_24 outside constant_name'3 isolate'4 (Ptr.to 12394 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_24 outside constant_name'3 isolate'4 (Ptr.to 12627 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'4 (Double.ofWhole kInternalJSEvaluationFailure)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -802,7 +802,7 @@ def node.errors.Initialize.from_1248 (outside : Outside) (through : Through) (ta
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_5 outside constant_name'4 isolate'5 (Ptr.to 12395 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_5 outside constant_name'4 isolate'5 (Ptr.to 12628 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'5 (Double.ofWhole kV8FatalError)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))

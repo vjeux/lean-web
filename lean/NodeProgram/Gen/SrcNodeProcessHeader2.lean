@@ -15,7 +15,7 @@ open Node.Cpp
 
 /-- `node::process::BindingData::~BindingData`, src/node_process.h:54 -/
 def process.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2856)
+  store this (Ptr.code 2894)
   node.AliasedBufferBase_unsigned_int_Uint32Array.end_AliasedBufferBase outside (this +ₚ at_process_BindingData_hrtime_buffer) -- :54
   node.SnapshotableObject.end_SnapshotableObject outside through this
 

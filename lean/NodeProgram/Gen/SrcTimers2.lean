@@ -4,6 +4,8 @@ import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.DepsV8IncludeV8ValueHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcTimersHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.SrcEnv3
 import NodeProgram.Gen.SrcNodeSnapshotable
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcTimers
@@ -20,7 +22,7 @@ open Node.Cpp
 
 /-- `_register_timers`, src/timers.cc:195 -/
 def register_timers : M Unit := do
-  node.node_module_register (Ptr.to 21702 0) -- :195
+  node.node_module_register (Ptr.to 21929 0) -- :195
 
 /-- `node::timers::BindingData::BindingData`, src/timers.cc:95 -/
 def timers.BindingData.BindingData_95 (outside : Outside) (through : Through) (this : Ptr) (realm : Ptr) (object : Ptr) : M Unit := do
@@ -29,7 +31,7 @@ def timers.BindingData.BindingData_95 (outside : Outside) (through : Through) (t
   v8.Local_Object.Local_360 t1 object
   let t2 : UInt8 ← timers.BindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 2987)
+  store this (Ptr.code 3025)
 
 /-- `node::timers::BindingData::SlowToggleImmediateRef`, src/timers.cc:80 -/
 def timers.BindingData.SlowToggleImmediateRef (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -38,7 +40,7 @@ def timers.BindingData.SlowToggleImmediateRef (outside : Outside) (through : Thr
   outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← v8.Value.IsTrue outside t3
-  timers.BindingData.ToggleImmediateRefImpl outside t1 t4
+  timers.BindingData.ToggleImmediateRefImpl t1 t4
 
 /-- `node::timers::BindingData::SlowToggleTimerRef`, src/timers.cc:65 -/
 def timers.BindingData.SlowToggleTimerRef (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -47,7 +49,24 @@ def timers.BindingData.SlowToggleTimerRef (outside : Outside) (through : Through
   outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← v8.Value.IsTrue outside t3
-  timers.BindingData.ToggleTimerRefImpl outside t1 t4
+  timers.BindingData.ToggleTimerRefImpl t1 t4
+
+/-- `node::timers::BindingData::ScheduleTimerImpl`, src/timers.cc:61 -/
+def timers.BindingData.ScheduleTimerImpl (through : Through) (data' : Ptr) (duration' : Int64) : M Unit := do
+  let mut data'2 : Ptr := data'
+  let mut duration'2 : Int64 := duration'
+  let t1 : Ptr ← node.BaseObject.env data'2 -- :62
+  node.Environment.ScheduleTimer through t1 duration'2
+
+/-- `node::timers::BindingData::FastScheduleTimer`, src/timers.cc:56 -/
+def timers.BindingData.FastScheduleTimer (outside : Outside) (through : Through) (receiver : Ptr) (duration' : Int64) : M Unit := do
+  let mut duration'2 : Int64 := duration'
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :58
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t2 receiver
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_108_23 outside t1
+  timers.BindingData.ScheduleTimerImpl through t3 duration'2
 
 /-- `node::timers::BindingData::SlowScheduleTimer`, src/timers.cc:47 -/
 def timers.BindingData.SlowScheduleTimer (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -64,18 +83,6 @@ def timers.BindingData.SlowScheduleTimer (outside : Outside) (through : Through)
   if t6 then
     let t7 : Ptr ← node.Realm.GetBindingData_70_5 outside through args -- :52
     let t8 : Int64 ← load Int64 duration'
-    timers.BindingData.ScheduleTimerImpl outside t7 t8
-
-/-- `node::timers::BindingData::SlowGetLibuvNow`, src/timers.cc:33 -/
-def timers.BindingData.SlowGetLibuvNow (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Realm.GetBindingData_70_5 outside through args -- :34
-  let t2 : Double ← timers.BindingData.GetLibuvNowImpl outside through t1
-  let mut now : Double := t2
-  let t3 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :35
-  v8.FunctionCallbackInfo_Value.GetReturnValue t3 args
-  let t4 : Ptr ← alloc size_of_v8_Local_Number
-  let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
-  outside.v8.v8_Number_New t4 t5 now
-  outside.v8.v8_ReturnValue_Set_2_3 t3 t4
+    timers.BindingData.ScheduleTimerImpl through t7 t8
 
 end NodeProgram.Gen

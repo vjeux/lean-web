@@ -154,24 +154,24 @@ def sample.zeroed : M Int32 := do
 /-- `sample::short_circuit`, forms/read-3.cc:23 -/
 def sample.short_circuit (n : Int32) : M Int32 := do
   let mut n' : Int32 := n
-  let mut k : Int32 := (0 : Int32) -- :23
+  let mut k' : Int32 := (0 : Int32) -- :23
   let mut t4 : Bool := (decide (n' > (1 : Int32)))
   if t4 then
-    let t1 : Int32 := k
+    let t1 : Int32 := k'
     let t2 : Int32 ← add t1 (1 : Int32)
     let t3 : Int32 := t2
-    k := t3
+    k' := t3
     t4 := (decide (t3 > (0 : Int32)))
   let t5 : Bool := t4
   let mut t8 : Bool := t5
   if !t8 then
-    let t6 : Int32 ← add k (10 : Int32)
+    let t6 : Int32 ← add k' (10 : Int32)
     let t7 : Int32 := t6
-    k := t7
+    k' := t7
     t8 := (decide (t7 > (100 : Int32)))
   let t9 : Bool := t8
   let mut b : Bool := t9
-  let t10 : Int32 ← mul k (10 : Int32)
+  let t10 : Int32 ← mul k' (10 : Int32)
   let t11 : Int32 ← add t10 (cast Int32 b)
   return t11
 

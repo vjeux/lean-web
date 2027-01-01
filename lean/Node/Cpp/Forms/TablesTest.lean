@@ -148,9 +148,9 @@ def sample.by_static_of_a_function (i : Int32) : M Int32 := do
   return t2
 
 /-- `sample::by_local_lambda::::operator()`, forms/tables.cc:63 -/
-def sample.by_local_lambda.operatorCall (this : Ptr) (k : Int32) : M Int32 := do
-  let mut k' : Int32 := k
-  let t1 : Int32 ← add k' (1 : Int32) -- :63
+def sample.by_local_lambda.operatorCall (this : Ptr) (k' : Int32) : M Int32 := do
+  let mut k'2 : Int32 := k'
+  let t1 : Int32 ← add k'2 (1 : Int32) -- :63
   return t1
 
 /-- `sample::by_local_lambda`, forms/tables.cc:62 -/
@@ -229,11 +229,11 @@ def sample.two_on_a_line (i : Int32) : M Int32 := do
   return t6
 
 /-- `sample::second`, forms/tables.cc:56 -/
-def sample.second (i : Int32) (k : Int32) : M Int32 := do
+def sample.second (i : Int32) (k' : Int32) : M Int32 := do
   let mut i' : Int32 := i
-  let mut k' : Int32 := k
+  let mut k'2 : Int32 := k'
   let t1 : Ptr ← std.array_array_3.operatorAt_272 (Ptr.to 6 0) (cast UInt64 i') -- :56
-  let t2 : Ptr ← std.array_char_4.operatorAt_272 t1 (cast UInt64 k')
+  let t2 : Ptr ← std.array_char_4.operatorAt_272 t1 (cast UInt64 k'2)
   let t3 : Int8 ← load Int8 t2
   return (cast Int32 t3)
 
@@ -252,27 +252,27 @@ def sample.outside_table (i : Int32) : M Int32 := do
   return t2
 
 /-- `sample::by_static_of_a_function::::operator()`, forms/tables.cc:67 :69 -/
-def sample.by_static_of_a_function.operatorCall.loop_69 (result : Ptr) (k₀ : Int32) : M Int32 := do
-  let mut k : Int32 := k₀
+def sample.by_static_of_a_function.operatorCall.loop_69 (result : Ptr) (k'₀ : Int32) : M Int32 := do
+  let mut k' : Int32 := k'₀
   for _ in Rounds.mk do -- :69
-    if !(decide (k < (3 : Int32))) then
+    if !(decide (k' < (3 : Int32))) then
       break
-    let t1 : Int32 ← add (100 : Int32) k
-    let t2 : Ptr ← std.array_int_3.operatorAt_268 result (cast UInt64 k)
+    let t1 : Int32 ← add (100 : Int32) k'
+    let t2 : Ptr ← std.array_int_3.operatorAt_268 result (cast UInt64 k')
     let t3 : Int32 := t1
     store t2 t3
-    let t4 : Int32 := k
+    let t4 : Int32 := k'
     let t5 : Int32 ← add t4 (1 : Int32)
     let t6 : Int32 := t5
-    k := t6
-  return k
+    k' := t6
+  return k'
 
 /-- `sample::by_static_of_a_function::::operator()`, forms/tables.cc:67 -/
 def sample.by_static_of_a_function.operatorCall (result : Ptr) (this : Ptr) : M Unit := do
   zero 12 (result +ₚ at_std_array_int_3___elems) -- :68
-  let mut k : Int32 := (0 : Int32) -- :69
-  let loop_69 : Int32 ← sample.by_static_of_a_function.operatorCall.loop_69 result k -- :69
-  k := loop_69
+  let mut k' : Int32 := (0 : Int32) -- :69
+  let loop_69 : Int32 ← sample.by_static_of_a_function.operatorCall.loop_69 result k' -- :69
+  k' := loop_69
   return () -- :70
 
 /-- `sample::::operator()`, forms/tables.cc:50 -/

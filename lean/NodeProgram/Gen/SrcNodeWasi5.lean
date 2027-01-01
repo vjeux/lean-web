@@ -37,7 +37,7 @@ def wasi.WASI.SockSend (outside : Outside) (through : Through) (wasi' : Ptr) (me
   store at_si_flags si_flags
   let at_so_datalen_ptr : Ptr ← alloc 4
   store at_so_datalen_ptr so_datalen_ptr
-  node.wasi.Debug outside through wasi' (Ptr.to 18947 0) at_sock at_si_data_ptr at_si_data_len at_si_flags at_so_datalen_ptr -- :1252
+  node.wasi.Debug outside through wasi' (Ptr.to 19176 0) at_sock at_si_data_ptr at_si_data_len at_si_flags at_so_datalen_ptr -- :1252
   let t1 : UInt32 ← load UInt32 at_si_data_ptr -- :1259
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_si_data_len
@@ -99,7 +99,7 @@ def wasi.WASI.SockRecv (outside : Outside) (through : Through) (wasi' : Ptr) (me
   store at_ro_datalen_ptr ro_datalen_ptr
   let at_ro_flags_ptr : Ptr ← alloc 4
   store at_ro_flags_ptr ro_flags_ptr
-  node.wasi.Debug_2 outside through wasi' (Ptr.to 18948 0) at_sock at_ri_data_ptr at_ri_data_len at_ri_flags at_ro_datalen_ptr at_ro_flags_ptr -- :1209
+  node.wasi.Debug_2 outside through wasi' (Ptr.to 19177 0) at_sock at_ri_data_ptr at_ri_data_len at_ri_flags at_ro_datalen_ptr at_ro_flags_ptr -- :1209
   let t1 : UInt32 ← load UInt32 at_ri_data_ptr -- :1217
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_ri_data_len
@@ -165,7 +165,7 @@ def wasi.WASI.SockAccept (outside : Outside) (through : Through) (wasi' : Ptr) (
   store at_flags flags
   let at_fd_ptr : Ptr ← alloc 4
   store at_fd_ptr fd_ptr
-  node.wasi.Debug_3 outside through wasi' (Ptr.to 18949 0) at_sock at_flags at_fd_ptr -- :1191
+  node.wasi.Debug_3 outside through wasi' (Ptr.to 19178 0) at_sock at_flags at_fd_ptr -- :1191
   let fd : Ptr ← alloc 4 -- :1192
   let t1 : UInt32 ← load UInt32 at_sock -- :1193
   let t2 : UInt32 ← load UInt32 at_flags
@@ -187,7 +187,7 @@ def node.wasi.Debug_6 (outside : Outside) (through : Through) (wasi' : Ptr) (arg
 def wasi.WASI.ProcRaise (outside : Outside) (through : Through) (wasi' : Ptr) (unnamed' : Ptr) (sig : UInt32) : M UInt32 := do
   let at_sig : Ptr ← alloc 4
   store at_sig sig
-  node.wasi.Debug_6 outside through wasi' (Ptr.to 18952 0) at_sig -- :1168
+  node.wasi.Debug_6 outside through wasi' (Ptr.to 19181 0) at_sig -- :1168
   let t1 : UInt32 ← load UInt32 at_sig -- :1169
   let t2 : UInt16 ← outside.uvwasi.uvwasi_proc_raise (wasi' +ₚ at_wasi_WASI_uvw) (cast UInt8 t1)
   return (cast UInt32 t2)
@@ -201,7 +201,7 @@ def node.wasi.Debug_7 (outside : Outside) (through : Through) (wasi' : Ptr) (arg
 def wasi.WASI.ProcExit (outside : Outside) (through : Through) (wasi' : Ptr) (unnamed' : Ptr) (code : UInt32) : M Unit := do
   let at_code : Ptr ← alloc 4
   store at_code code
-  node.wasi.Debug_7 outside through wasi' (Ptr.to 18953 0) at_code -- :1163
+  node.wasi.Debug_7 outside through wasi' (Ptr.to 19182 0) at_code -- :1163
   let t1 : UInt32 ← load UInt32 at_code -- :1164
   let t2 : UInt16 ← outside.uvwasi.uvwasi_proc_exit (wasi' +ₚ at_wasi_WASI_uvw) t1
 
@@ -220,7 +220,7 @@ def wasi.WASI.PollOneoff (outside : Outside) (through : Through) (wasi' : Ptr) (
   store at_nsubscriptions nsubscriptions
   let at_nevents_ptr : Ptr ← alloc 4
   store at_nevents_ptr nevents_ptr
-  node.wasi.Debug_8 outside through wasi' (Ptr.to 18954 0) at_in_ptr at_out_ptr at_nsubscriptions at_nevents_ptr -- :1128
+  node.wasi.Debug_8 outside through wasi' (Ptr.to 19183 0) at_in_ptr at_out_ptr at_nsubscriptions at_nevents_ptr -- :1128
   let t1 : UInt32 ← load UInt32 at_in_ptr -- :1134
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_nsubscriptions
@@ -279,7 +279,7 @@ def wasi.WASI.PathUnlinkFile (outside : Outside) (through : Through) (wasi' : Pt
   store at_path_ptr path_ptr
   let at_path_len : Ptr ← alloc 4
   store at_path_len path_len
-  node.wasi.Debug_9 outside through wasi' (Ptr.to 18955 0) at_fd at_path_ptr at_path_len -- :1116
+  node.wasi.Debug_9 outside through wasi' (Ptr.to 19184 0) at_fd at_path_ptr at_path_len -- :1116
   let t1 : UInt32 ← load UInt32 at_path_ptr -- :1117
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_path_len
@@ -311,7 +311,7 @@ def wasi.WASI.PathSymlink (outside : Outside) (through : Through) (wasi' : Ptr) 
   store at_new_path_ptr new_path_ptr
   let at_new_path_len : Ptr ← alloc 4
   store at_new_path_len new_path_len
-  node.wasi.Debug_10 outside through wasi' (Ptr.to 18956 0) at_old_path_ptr at_old_path_len at_fd at_new_path_ptr at_new_path_len -- :1094
+  node.wasi.Debug_10 outside through wasi' (Ptr.to 19185 0) at_old_path_ptr at_old_path_len at_fd at_new_path_ptr at_new_path_len -- :1094
   let t1 : UInt32 ← load UInt32 at_old_path_ptr -- :1101
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_old_path_len
@@ -355,7 +355,7 @@ def wasi.WASI.PathRename (outside : Outside) (through : Through) (wasi' : Ptr) (
   store at_new_path_ptr new_path_ptr
   let at_new_path_len : Ptr ← alloc 4
   store at_new_path_len new_path_len
-  node.wasi.Debug_11 outside through wasi' (Ptr.to 18957 0) at_old_fd at_old_path_ptr at_old_path_len at_new_fd at_new_path_ptr at_new_path_len -- :1068
+  node.wasi.Debug_11 outside through wasi' (Ptr.to 19186 0) at_old_fd at_old_path_ptr at_old_path_len at_new_fd at_new_path_ptr at_new_path_len -- :1068
   let t1 : UInt32 ← load UInt32 at_old_path_ptr -- :1076
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_old_path_len
@@ -394,7 +394,7 @@ def wasi.WASI.PathRemoveDirectory (outside : Outside) (through : Through) (wasi'
   store at_path_ptr path_ptr
   let at_path_len : Ptr ← alloc 4
   store at_path_len path_len
-  node.wasi.Debug_17 outside through wasi' (Ptr.to 18958 0) at_fd at_path_ptr at_path_len -- :1054
+  node.wasi.Debug_17 outside through wasi' (Ptr.to 19187 0) at_fd at_path_ptr at_path_len -- :1054
   let t1 : UInt32 ← load UInt32 at_path_ptr -- :1055
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_path_len
@@ -428,7 +428,7 @@ def wasi.WASI.PathReadlink (outside : Outside) (through : Through) (wasi' : Ptr)
   store at_buf_len buf_len
   let at_bufused_ptr : Ptr ← alloc 4
   store at_bufused_ptr bufused_ptr
-  node.wasi.Debug_12 outside through wasi' (Ptr.to 18959 0) at_fd at_path_ptr at_path_len at_buf_ptr at_buf_len at_bufused_ptr -- :1024
+  node.wasi.Debug_12 outside through wasi' (Ptr.to 19188 0) at_fd at_path_ptr at_path_len at_buf_ptr at_buf_len at_bufused_ptr -- :1024
   let t1 : UInt32 ← load UInt32 at_path_ptr -- :1032
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_path_len
@@ -490,7 +490,7 @@ def wasi.WASI.PathOpen (outside : Outside) (through : Through) (wasi' : Ptr) (me
   store at_fs_flags fs_flags
   let at_fd_ptr : Ptr ← alloc 4
   store at_fd_ptr fd_ptr
-  node.wasi.Debug_13 outside through wasi' (Ptr.to 18960 0) at_dirfd at_dirflags at_path_ptr at_path_len at_o_flags at_fs_rights_base at_fs_rights_inheriting at_fs_flags at_fd_ptr -- :986
+  node.wasi.Debug_13 outside through wasi' (Ptr.to 19189 0) at_dirfd at_dirflags at_path_ptr at_path_len at_o_flags at_fs_rights_base at_fs_rights_inheriting at_fs_flags at_fd_ptr -- :986
   let t1 : UInt32 ← load UInt32 at_path_ptr -- :997
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_path_len
@@ -543,7 +543,7 @@ def wasi.WASI.PathLink (outside : Outside) (through : Through) (wasi' : Ptr) (me
   store at_new_path_ptr new_path_ptr
   let at_new_path_len : Ptr ← alloc 4
   store at_new_path_len new_path_len
-  node.wasi.Debug_14 outside through wasi' (Ptr.to 18961 0) at_old_fd at_old_flags at_old_path_ptr at_old_path_len at_new_fd at_new_path_ptr at_new_path_len -- :954
+  node.wasi.Debug_14 outside through wasi' (Ptr.to 19190 0) at_old_fd at_old_flags at_old_path_ptr at_old_path_len at_new_fd at_new_path_ptr at_new_path_len -- :954
   let t1 : UInt32 ← load UInt32 at_old_path_ptr -- :963
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_old_path_len
@@ -591,7 +591,7 @@ def wasi.WASI.PathFilestatSetTimes (outside : Outside) (through : Through) (wasi
   store at_st_mtim st_mtim
   let at_fst_flags : Ptr ← alloc 4
   store at_fst_flags fst_flags
-  node.wasi.Debug_15 outside through wasi' (Ptr.to 18962 0) at_fd at_flags at_path_ptr at_path_len at_st_atim at_st_mtim at_fst_flags -- :925
+  node.wasi.Debug_15 outside through wasi' (Ptr.to 19191 0) at_fd at_flags at_path_ptr at_path_len at_st_atim at_st_mtim at_fst_flags -- :925
   let t1 : UInt32 ← load UInt32 at_path_ptr -- :934
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_path_len
@@ -625,7 +625,7 @@ def wasi.WASI.PathFilestatGet (outside : Outside) (through : Through) (wasi' : P
   let at_path_len : Ptr ← alloc 4
   store at_path_len path_len
   let mut buf_ptr' : UInt32 := buf_ptr
-  node.wasi.Debug_16 outside through wasi' (Ptr.to 18963 0) at_fd at_path_ptr at_path_len -- :900
+  node.wasi.Debug_16 outside through wasi' (Ptr.to 19192 0) at_fd at_path_ptr at_path_len -- :900
   let t1 : UInt32 ← load UInt32 at_path_ptr -- :905
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_path_len
@@ -657,7 +657,7 @@ def wasi.WASI.PathCreateDirectory (outside : Outside) (through : Through) (wasi'
   store at_path_ptr path_ptr
   let at_path_len : Ptr ← alloc 4
   store at_path_len path_len
-  node.wasi.Debug_17 outside through wasi' (Ptr.to 18964 0) at_fd at_path_ptr at_path_len -- :886
+  node.wasi.Debug_17 outside through wasi' (Ptr.to 19193 0) at_fd at_path_ptr at_path_len -- :886
   let t1 : UInt32 ← load UInt32 at_path_ptr -- :887
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_path_len
@@ -688,7 +688,7 @@ def wasi.WASI.FdWrite (outside : Outside) (through : Through) (wasi' : Ptr) (mem
   store at_iovs_len iovs_len
   let at_nwritten_ptr : Ptr ← alloc 4
   store at_nwritten_ptr nwritten_ptr
-  node.wasi.Debug_18 outside through wasi' (Ptr.to 18965 0) at_fd at_iovs_ptr at_iovs_len at_nwritten_ptr -- :855
+  node.wasi.Debug_18 outside through wasi' (Ptr.to 19194 0) at_fd at_iovs_ptr at_iovs_len at_nwritten_ptr -- :855
   let t1 : UInt32 ← load UInt32 at_iovs_ptr -- :861
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_iovs_len
@@ -741,7 +741,7 @@ def node.wasi.Debug_20 (outside : Outside) (through : Through) (wasi' : Ptr) (ar
 def wasi.WASI.FdSync (outside : Outside) (through : Through) (wasi' : Ptr) (unnamed' : Ptr) (fd : UInt32) : M UInt32 := do
   let at_fd : Ptr ← alloc 4
   store at_fd fd
-  node.wasi.Debug_20 outside through wasi' (Ptr.to 18967 0) at_fd -- :829
+  node.wasi.Debug_20 outside through wasi' (Ptr.to 19196 0) at_fd -- :829
   let t1 : UInt32 ← load UInt32 at_fd -- :830
   let t2 : UInt16 ← outside.uvwasi.uvwasi_fd_sync (wasi' +ₚ at_wasi_WASI_uvw) t1
   return (cast UInt32 t2)
@@ -761,7 +761,7 @@ def wasi.WASI.FdSeek (outside : Outside) (through : Through) (wasi' : Ptr) (memo
   store at_whence whence
   let at_newoffset_ptr : Ptr ← alloc 4
   store at_newoffset_ptr newoffset_ptr
-  node.wasi.Debug_21 outside through wasi' (Ptr.to 18968 0) at_fd at_offset at_whence at_newoffset_ptr -- :816
+  node.wasi.Debug_21 outside through wasi' (Ptr.to 19197 0) at_fd at_offset at_whence at_newoffset_ptr -- :816
   let t1 : UInt32 ← load UInt32 at_newoffset_ptr -- :817
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : Int32 ← outside.uvwasi.uvwasi_serdes_check_bounds (cast UInt64 t1) t2 (8 : UInt64)
@@ -797,7 +797,7 @@ def wasi.WASI.FdReaddir (outside : Outside) (through : Through) (wasi' : Ptr) (m
   store at_cookie cookie
   let at_bufused_ptr : Ptr ← alloc 4
   store at_bufused_ptr bufused_ptr
-  node.wasi.Debug_22 outside through wasi' (Ptr.to 18970 0) at_fd at_buf_ptr at_buf_len at_cookie at_bufused_ptr -- :787
+  node.wasi.Debug_22 outside through wasi' (Ptr.to 19199 0) at_fd at_buf_ptr at_buf_len at_cookie at_bufused_ptr -- :787
   let t1 : UInt32 ← load UInt32 at_buf_ptr -- :794
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_buf_len
@@ -840,7 +840,7 @@ def wasi.WASI.FdRead (outside : Outside) (through : Through) (wasi' : Ptr) (memo
   store at_iovs_len iovs_len
   let at_nread_ptr : Ptr ← alloc 4
   store at_nread_ptr nread_ptr
-  node.wasi.Debug_23 outside through wasi' (Ptr.to 18971 0) at_fd at_iovs_ptr at_iovs_len at_nread_ptr -- :759
+  node.wasi.Debug_23 outside through wasi' (Ptr.to 19200 0) at_fd at_iovs_ptr at_iovs_len at_nread_ptr -- :759
   let t1 : UInt32 ← load UInt32 at_iovs_ptr -- :760
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_iovs_len
@@ -901,7 +901,7 @@ def wasi.WASI.FdPwrite (outside : Outside) (through : Through) (wasi' : Ptr) (me
   store at_offset offset
   let at_nwritten_ptr : Ptr ← alloc 4
   store at_nwritten_ptr nwritten_ptr
-  node.wasi.Debug_24 outside through wasi' (Ptr.to 18972 0) at_fd at_iovs_ptr at_iovs_len at_offset at_nwritten_ptr -- :725
+  node.wasi.Debug_24 outside through wasi' (Ptr.to 19201 0) at_fd at_iovs_ptr at_iovs_len at_offset at_nwritten_ptr -- :725
   let t1 : UInt32 ← load UInt32 at_iovs_ptr -- :732
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_iovs_len
@@ -959,7 +959,7 @@ def wasi.WASI.FdPrestatDirName (outside : Outside) (through : Through) (wasi' : 
   store at_path_ptr path_ptr
   let at_path_len : Ptr ← alloc 4
   store at_path_len path_len
-  node.wasi.Debug_25 outside through wasi' (Ptr.to 18973 0) at_fd at_path_ptr at_path_len -- :712
+  node.wasi.Debug_25 outside through wasi' (Ptr.to 19202 0) at_fd at_path_ptr at_path_len -- :712
   let t1 : UInt32 ← load UInt32 at_path_ptr -- :713
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_path_len
@@ -991,7 +991,7 @@ def wasi.WASI.FdPread (outside : Outside) (through : Through) (wasi' : Ptr) (mem
   store at_offset offset
   let at_nread_ptr : Ptr ← alloc 4
   store at_nread_ptr nread_ptr
-  node.wasi.Debug_26 outside through wasi' (Ptr.to 18975 0) at_fd at_iovs_ptr at_iovs_len at_offset at_nread_ptr -- :665
+  node.wasi.Debug_26 outside through wasi' (Ptr.to 19204 0) at_fd at_iovs_ptr at_iovs_len at_offset at_nread_ptr -- :665
   let t1 : UInt32 ← load UInt32 at_iovs_ptr -- :672
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : UInt32 ← load UInt32 at_iovs_len
@@ -1051,7 +1051,7 @@ def wasi.WASI.FdFilestatSetTimes (outside : Outside) (through : Through) (wasi' 
   store at_st_mtim st_mtim
   let at_fst_flags : Ptr ← alloc 4
   store at_fst_flags fst_flags
-  node.wasi.Debug_27 outside through wasi' (Ptr.to 18976 0) at_fd at_st_atim at_st_mtim at_fst_flags -- :648
+  node.wasi.Debug_27 outside through wasi' (Ptr.to 19205 0) at_fd at_st_atim at_st_mtim at_fst_flags -- :648
   let t1 : UInt32 ← load UInt32 at_fd -- :654
   let t2 : UInt64 ← load UInt64 at_st_atim
   let t3 : UInt64 ← load UInt64 at_st_mtim
@@ -1070,7 +1070,7 @@ def wasi.WASI.FdFilestatSetSize (outside : Outside) (through : Through) (wasi' :
   store at_fd fd
   let at_st_size : Ptr ← alloc 8
   store at_st_size st_size
-  node.wasi.Debug_28 outside through wasi' (Ptr.to 18977 0) at_fd at_st_size -- :638
+  node.wasi.Debug_28 outside through wasi' (Ptr.to 19206 0) at_fd at_st_size -- :638
   let t1 : UInt32 ← load UInt32 at_fd -- :639
   let t2 : UInt64 ← load UInt64 at_st_size
   let t3 : UInt16 ← outside.uvwasi.uvwasi_fd_filestat_set_size (wasi' +ₚ at_wasi_WASI_uvw) t1 t2
@@ -1089,7 +1089,7 @@ def wasi.WASI.FdFdstatSetRights (outside : Outside) (through : Through) (wasi' :
   store at_fs_rights_base fs_rights_base
   let at_fs_rights_inheriting : Ptr ← alloc 8
   store at_fs_rights_inheriting fs_rights_inheriting
-  node.wasi.Debug_30 outside through wasi' (Ptr.to 18979 0) at_fd at_fs_rights_base at_fs_rights_inheriting -- :610
+  node.wasi.Debug_30 outside through wasi' (Ptr.to 19208 0) at_fd at_fs_rights_base at_fs_rights_inheriting -- :610
   let t1 : UInt32 ← load UInt32 at_fd -- :615
   let t2 : UInt64 ← load UInt64 at_fs_rights_base
   let t3 : UInt64 ← load UInt64 at_fs_rights_inheriting
@@ -1105,7 +1105,7 @@ def node.wasi.Debug_32 (outside : Outside) (through : Through) (wasi' : Ptr) (ar
 def wasi.WASI.FdDatasync (outside : Outside) (through : Through) (wasi' : Ptr) (unnamed' : Ptr) (fd : UInt32) : M UInt32 := do
   let at_fd : Ptr ← alloc 4
   store at_fd fd
-  node.wasi.Debug_32 outside through wasi' (Ptr.to 18982 0) at_fd -- :578
+  node.wasi.Debug_32 outside through wasi' (Ptr.to 19211 0) at_fd -- :578
   let t1 : UInt32 ← load UInt32 at_fd -- :579
   let t2 : UInt16 ← outside.uvwasi.uvwasi_fd_datasync (wasi' +ₚ at_wasi_WASI_uvw) t1
   return (cast UInt32 t2)
@@ -1119,7 +1119,7 @@ def node.wasi.Debug_33 (outside : Outside) (through : Through) (wasi' : Ptr) (ar
 def wasi.WASI.FdClose (outside : Outside) (through : Through) (wasi' : Ptr) (unnamed' : Ptr) (fd : UInt32) : M UInt32 := do
   let at_fd : Ptr ← alloc 4
   store at_fd fd
-  node.wasi.Debug_33 outside through wasi' (Ptr.to 18983 0) at_fd -- :573
+  node.wasi.Debug_33 outside through wasi' (Ptr.to 19212 0) at_fd -- :573
   let t1 : UInt32 ← load UInt32 at_fd -- :574
   let t2 : UInt16 ← outside.uvwasi.uvwasi_fd_close (wasi' +ₚ at_wasi_WASI_uvw) t1
   return (cast UInt32 t2)
@@ -1137,7 +1137,7 @@ def wasi.WASI.FdAllocate (outside : Outside) (through : Through) (wasi' : Ptr) (
   store at_offset offset
   let at_len : Ptr ← alloc 8
   store at_len len
-  node.wasi.Debug_34 outside through wasi' (Ptr.to 18984 0) at_fd at_offset at_len -- :568
+  node.wasi.Debug_34 outside through wasi' (Ptr.to 19213 0) at_fd at_offset at_len -- :568
   let t1 : UInt32 ← load UInt32 at_fd -- :569
   let t2 : UInt64 ← load UInt64 at_offset
   let t3 : UInt64 ← load UInt64 at_len
@@ -1159,7 +1159,7 @@ def wasi.WASI.FdAdvise (outside : Outside) (through : Through) (wasi' : Ptr) (un
   store at_len len
   let at_advice : Ptr ← alloc 4
   store at_advice advice
-  node.wasi.Debug_35 outside through wasi' (Ptr.to 18985 0) at_fd at_offset at_len at_advice -- :562
+  node.wasi.Debug_35 outside through wasi' (Ptr.to 19214 0) at_fd at_offset at_len at_advice -- :562
   let t1 : UInt32 ← load UInt32 at_fd -- :563
   let t2 : UInt64 ← load UInt64 at_offset
   let t3 : UInt64 ← load UInt64 at_len
@@ -1180,7 +1180,7 @@ def wasi.WASI.ClockTimeGet (outside : Outside) (through : Through) (wasi' : Ptr)
   store at_precision precision
   let at_time_ptr : Ptr ← alloc 4
   store at_time_ptr time_ptr
-  node.wasi.Debug_38 outside through wasi' (Ptr.to 18988 0) at_clock_id at_precision at_time_ptr -- :495
+  node.wasi.Debug_38 outside through wasi' (Ptr.to 19217 0) at_clock_id at_precision at_time_ptr -- :495
   let t1 : UInt32 ← load UInt32 at_time_ptr -- :496
   let t2 : UInt64 ← load UInt64 (memory +ₚ at_wasi_WasmMemory_size)
   let t3 : Int32 ← outside.uvwasi.uvwasi_serdes_check_bounds (cast UInt64 t1) t2 (8 : UInt64)
@@ -1214,7 +1214,7 @@ def wasi.unnamed.CallAndSetReturn_39 (outside : Outside) (through : Through) (un
   let t7 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (cast Int32 (2 : UInt64))
   let t8 : UInt64 ← wasi.unnamed.ConvertType_2 outside t7
-  let t9 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32 (Ptr.code 2008) wasi'2 t2 t4 t6 t8
+  let t9 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32 (Ptr.code 2046) wasi'2 t2 t4 t6 t8
   outside.v8.v8_ReturnValue_Set_5_2 t1 t9
 
 /-- `node::wasi::(anonymous namespace)::CallAndSetReturn`, src/node_wasi.cc:368 -/
@@ -1236,7 +1236,7 @@ def wasi.unnamed.CallAndSetReturn_40 (outside : Outside) (through : Through) (un
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (cast Int32 (3 : UInt64))
   let t10 : UInt32 ← wasi.unnamed.ConvertType_3 outside t9
-  let t11 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 (Ptr.code 2007) wasi'2 t2 t4 t6 t8 t10
+  let t11 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt64_UInt64_UInt32_UInt32 (Ptr.code 2045) wasi'2 t2 t4 t6 t8 t10
   outside.v8.v8_ReturnValue_Set_5_2 t1 t11
 
 /-- `node::wasi::(anonymous namespace)::CallAndSetReturn`, src/node_wasi.cc:368 -/
@@ -1252,7 +1252,7 @@ def wasi.unnamed.CallAndSetReturn_41 (outside : Outside) (through : Through) (un
   let t5 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (cast Int32 (1 : UInt64))
   let t6 : UInt32 ← wasi.unnamed.ConvertType_3 outside t5
-  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2006) wasi'2 t2 t4 t6
+  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2044) wasi'2 t2 t4 t6
   outside.v8.v8_ReturnValue_Set_5_2 t1 t7
 
 /-- `node::wasi::(anonymous namespace)::CallAndSetReturn`, src/node_wasi.cc:368 -/
@@ -1268,7 +1268,7 @@ def wasi.unnamed.CallAndSetReturn_42 (outside : Outside) (through : Through) (un
   let t5 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (cast Int32 (1 : UInt64))
   let t6 : UInt32 ← wasi.unnamed.ConvertType_3 outside t5
-  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2005) wasi'2 t2 t4 t6
+  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2043) wasi'2 t2 t4 t6
   outside.v8.v8_ReturnValue_Set_5_2 t1 t7
 
 /-- `node::wasi::(anonymous namespace)::CallAndSetReturn`, src/node_wasi.cc:368 -/
@@ -1287,7 +1287,7 @@ def wasi.unnamed.CallAndSetReturn_43 (outside : Outside) (through : Through) (un
   let t7 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (cast Int32 (2 : UInt64))
   let t8 : UInt32 ← wasi.unnamed.ConvertType_3 outside t7
-  let t9 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt64_UInt32_UInt32 (Ptr.code 2004) wasi'2 t2 t4 t6 t8
+  let t9 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt64_UInt32_UInt32 (Ptr.code 2042) wasi'2 t2 t4 t6 t8
   outside.v8.v8_ReturnValue_Set_5_2 t1 t9
 
 /-- `node::wasi::(anonymous namespace)::CallAndSetReturn`, src/node_wasi.cc:368 -/
@@ -1303,7 +1303,7 @@ def wasi.unnamed.CallAndSetReturn_44 (outside : Outside) (through : Through) (un
   let t5 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (cast Int32 (1 : UInt64))
   let t6 : UInt32 ← wasi.unnamed.ConvertType_3 outside t5
-  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2003) wasi'2 t2 t4 t6
+  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2041) wasi'2 t2 t4 t6
   outside.v8.v8_ReturnValue_Set_5_2 t1 t7
 
 /-- `node::wasi::(anonymous namespace)::CallAndSetReturn`, src/node_wasi.cc:368 -/
@@ -1319,7 +1319,7 @@ def wasi.unnamed.CallAndSetReturn_45 (outside : Outside) (through : Through) (un
   let t5 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (cast Int32 (1 : UInt64))
   let t6 : UInt32 ← wasi.unnamed.ConvertType_3 outside t5
-  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2002) wasi'2 t2 t4 t6
+  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2040) wasi'2 t2 t4 t6
   outside.v8.v8_ReturnValue_Set_5_2 t1 t7
 
 /-- `node::wasi::(anonymous namespace)::CallAndSetReturn`, src/node_wasi.cc:368 -/
@@ -1335,7 +1335,7 @@ def wasi.unnamed.CallAndSetReturn_46 (outside : Outside) (through : Through) (un
   let t5 : Ptr ← alloc size_of_v8_Local_Value
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (cast Int32 (1 : UInt64))
   let t6 : UInt32 ← wasi.unnamed.ConvertType_3 outside t5
-  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2001) wasi'2 t2 t4 t6
+  let t7 : UInt32 ← through.byPointer_Ptr_Ptr_UInt32_UInt32_UInt32 (Ptr.code 2039) wasi'2 t2 t4 t6
   outside.v8.v8_ReturnValue_Set_5_2 t1 t7
 
 /-- `node::wasi::(anonymous namespace)::CheckTypes`, src/node_wasi.cc:344 -/

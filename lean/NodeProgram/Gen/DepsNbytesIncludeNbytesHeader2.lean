@@ -262,13 +262,13 @@ def stringsearch.Vector_unsigned_short.Vector_267 (outside : Outside) (through :
   store (this +ₚ at_stringsearch_Vector_unsigned_short_length) length'
   store (this +ₚ at_stringsearch_Vector_unsigned_short_is_forward) isForward'
   if (!((decide (length' > (cast UInt64 (0 : Int32)))) && (data'2 != Ptr.null))) then -- :269
-    let t1 : Bool ← load Bool (Ptr.to 10942 0)
+    let t1 : Bool ← load Bool (Ptr.to 11234 0)
     if !t1 then
-      store ((Ptr.to 10939 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10940 0)
-      store ((Ptr.to 10939 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10941 0)
-      store ((Ptr.to 10939 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10943 0)
-      store (Ptr.to 10942 0) true
-    node.Assert outside through (Ptr.to 10939 0)
+      store ((Ptr.to 11231 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11232 0)
+      store ((Ptr.to 11231 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11233 0)
+      store ((Ptr.to 11231 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11235 0)
+      store (Ptr.to 11234 0) true
+    node.Assert outside through (Ptr.to 11231 0)
     stop (.check "line 269")
 
 /-- `nbytes::SearchString`, deps/nbytes/include/nbytes.h:814 -/
@@ -509,6 +509,18 @@ def stringsearch.StringSearch_unsigned_char.BoyerMooreSearch (this : Ptr) (subje
     return answer
   let t26 : UInt64 ← stringsearch.Vector_unsigned_char.length subject -- :607
   return t26
+
+/-- `nbytes::stringsearch::StringSearch::PopulateBoyerMooreTable::::operator()`, deps/nbytes/include/nbytes.h:621 -/
+def StringSearch.PopulateBoyerMooreTable.operatorCall (this : Ptr) (idx : UInt64) : M Ptr := do
+  let mut idx' : UInt64 := idx
+  let t1 : Ptr ← load Ptr this
+  let t2 : Ptr ← load Ptr (this +ₚ 8)
+  let t3 : UInt64 ← load UInt64 t1 -- :622
+  if (decide (idx' < t3)) then
+    stop (.check "line 622")
+  let t4 : UInt64 ← load UInt64 t1 -- :623
+  let t5 : Ptr ← forward (t2 +ₚ at_stringsearch_StringSearchBase_suffix_table) (toInt (idx' - t4)) 4
+  return t5
 
 /-- `nbytes::stringsearch::StringSearch::PopulateBoyerMooreTable::::operator()`, deps/nbytes/include/nbytes.h:616 -/
 def StringSearch.PopulateBoyerMooreTable.operatorCall_2 (this : Ptr) (idx : UInt64) : M Ptr := do
@@ -787,16 +799,6 @@ def stringsearch.StringSearch_unsigned_char.BoyerMooreHorspoolSearch (this : Ptr
     return answer
   let t28 : UInt64 ← stringsearch.Vector_unsigned_char.length subject -- :729
   return t28
-
-/-- `nbytes::stringsearch::Vector::forward`, deps/nbytes/include/nbytes.h:281 -/
-def stringsearch.Vector_unsigned_char.forward_ (this : Ptr) : M Bool := do
-  let t1 : Bool ← load Bool (this +ₚ at_stringsearch_Vector_unsigned_char_is_forward) -- :281
-  return t1
-
-/-- `nbytes::stringsearch::Vector::start`, deps/nbytes/include/nbytes.h:274 -/
-def stringsearch.Vector_unsigned_char.start (this : Ptr) : M Ptr := do
-  let t1 : Ptr ← load Ptr (this +ₚ at_stringsearch_Vector_unsigned_char_start) -- :274
-  return t1
 
 /-- `nbytes::stringsearch::FindFirstCharacter`, deps/nbytes/include/nbytes.h:493 -/
 def nbytes.stringsearch.FindFirstCharacter (outside : Outside) (pattern' : Ptr) (subject : Ptr) (index : UInt64) : M UInt64 := do
@@ -1160,13 +1162,13 @@ def stringsearch.Vector_unsigned_char.Vector_267 (outside : Outside) (through : 
   store (this +ₚ at_stringsearch_Vector_unsigned_char_length) length'
   store (this +ₚ at_stringsearch_Vector_unsigned_char_is_forward) isForward'
   if (!((decide (length' > (cast UInt64 (0 : Int32)))) && (data'2 != Ptr.null))) then -- :269
-    let t1 : Bool ← load Bool (Ptr.to 10945 0)
+    let t1 : Bool ← load Bool (Ptr.to 11237 0)
     if !t1 then
-      store ((Ptr.to 10944 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10940 0)
-      store ((Ptr.to 10944 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10941 0)
-      store ((Ptr.to 10944 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10946 0)
-      store (Ptr.to 10945 0) true
-    node.Assert outside through (Ptr.to 10944 0)
+      store ((Ptr.to 11236 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 11232 0)
+      store ((Ptr.to 11236 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 11233 0)
+      store ((Ptr.to 11236 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 11238 0)
+      store (Ptr.to 11237 0) true
+    node.Assert outside through (Ptr.to 11236 0)
     stop (.check "line 269")
 
 /-- `nbytes::SearchString`, deps/nbytes/include/nbytes.h:814 -/

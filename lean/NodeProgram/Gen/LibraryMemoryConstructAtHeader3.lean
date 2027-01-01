@@ -277,6 +277,20 @@ def std.construct_at_277 (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := 
   return t1
 
 /-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_262 (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_std_pair_string_OptionInfo_3 t1
+  std.pair_string_OptionInfo.pair_158_3 t1 args args'
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_261 (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_262 location' args args' -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
 def std.construct_at_322 (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr := location' -- :40
@@ -320,6 +334,20 @@ def std.construct_at_338 (outside : Outside) (location : Ptr) (args : Ptr) : M P
 def std.construct_at_337 (outside : Outside) (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr ← std.construct_at_338 outside location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_344 (through : Through) (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_std_pair_char_unique_ptr t1
+  std.pair_char_unique_ptr.pair_158 through t1 args args'
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_343 (through : Through) (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_344 through location' args args' -- :48
   return t1
 
 end NodeProgram.Gen

@@ -22,12 +22,13 @@ import NodeProgram.Gen.SrcEnv5
 import NodeProgram.Gen.SrcStreamWrap
 import NodeProgram.Gen.SrcPermissionPermission2
 import NodeProgram.Gen.SrcPermissionPermissionHeader
-import NodeProgram.Gen.SrcEnvInlHeader7
+import NodeProgram.Gen.DepsUvSrcUnixTcp2
 import NodeProgram.Gen.SrcStreamWrapHeader
+import NodeProgram.Gen.SrcStreamWrap2
 import NodeProgram.Gen.SrcTcpWrap2
+import NodeProgram.Gen.DepsUvSrcUnixStream4
 import NodeProgram.Gen.SrcConnectWrap
 import NodeProgram.Gen.SrcConnectionWrap
-import NodeProgram.Gen.SrcStreamWrap3
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -50,7 +51,7 @@ def node.TCPWrap.Connect_560.part_586 (outside : Outside) (through : Through) (a
   node.ConnectWrap.ConnectWrap_11 outside through t39 env t40 node.AsyncWrap.PROVIDER_TCPCONNECTWRAP
   let mut req_wrap : Ptr := t39
   let t41 : Ptr ← load Ptr wrap -- :589
-  let t42 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch_2 outside through req_wrap (Ptr.code 2367) (t41 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr (Ptr.code 2368)
+  let t42 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch_2 outside through req_wrap (Ptr.code 2405) (t41 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr (Ptr.code 2406)
   let t43 : Int32 := t42
   err := t43
   if (isTrue err) then -- :593
@@ -139,26 +140,26 @@ def node.TCPWrap.Connect_560 (outside : Outside) (through : Through) (args : Ptr
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 21663 0)
+    let t11 : Bool ← load Bool (Ptr.to 21890 0)
     if !t11 then
-      store ((Ptr.to 21661 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21662 0)
-      store ((Ptr.to 21661 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 21661 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21664 0)
-      store (Ptr.to 21663 0) true
-    node.Assert outside through (Ptr.to 21661 0)
+      store ((Ptr.to 21888 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21889 0)
+      store ((Ptr.to 21888 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 21888 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21891 0)
+      store (Ptr.to 21890 0) true
+    node.Assert outside through (Ptr.to 21888 0)
     stop (.check "line 570")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :571
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 21667 0)
+    let t15 : Bool ← load Bool (Ptr.to 21894 0)
     if !t15 then
-      store ((Ptr.to 21665 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21666 0)
-      store ((Ptr.to 21665 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 21665 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21664 0)
-      store (Ptr.to 21667 0) true
-    node.Assert outside through (Ptr.to 21665 0)
+      store ((Ptr.to 21892 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21893 0)
+      store ((Ptr.to 21892 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
+      store ((Ptr.to 21892 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21891 0)
+      store (Ptr.to 21894 0) true
+    node.Assert outside through (Ptr.to 21892 0)
     stop (.check "line 571")
   let port : Ptr ← alloc 4 -- :573
   let t16 : Ptr ← alloc size_of_v8_Maybe_int -- :574
@@ -185,7 +186,7 @@ def node.TCPWrap.Connect_560 (outside : Outside) (through : Through) (args : Ptr
 
 /-- `node::TCPWrap::Connect6`, src/tcp_wrap.cc:555 -/
 def node.TCPWrap.Connect6 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  node.TCPWrap.Connect_560 outside through args (Ptr.code 2350) -- :556
+  node.TCPWrap.Connect_560 outside through args (Ptr.code 2388) -- :556
 
 /-- `node::TCPWrap::Connect`, src/tcp_wrap.cc:560 :586 -/
 def node.TCPWrap.Connect_560_2.part_586 (outside : Outside) (through : Through) (args : Ptr) (env : Ptr) (wrap : Ptr) (req_wrap_obj : Ptr) (ip_address : Ptr) (addr : Ptr) (err₀ : Int32) : M (Option Unit × Int32) := do
@@ -199,7 +200,7 @@ def node.TCPWrap.Connect_560_2.part_586 (outside : Outside) (through : Through) 
   node.ConnectWrap.ConnectWrap_11 outside through t39 env t40 node.AsyncWrap.PROVIDER_TCPCONNECTWRAP
   let mut req_wrap : Ptr := t39
   let t41 : Ptr ← load Ptr wrap -- :589
-  let t42 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch_2 outside through req_wrap (Ptr.code 2367) (t41 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr (Ptr.code 2368)
+  let t42 : Int32 ← node.ReqWrap_uv_connect_s.Dispatch_2 outside through req_wrap (Ptr.code 2405) (t41 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) addr (Ptr.code 2406)
   let t43 : Int32 := t42
   err := t43
   if (isTrue err) then -- :593
@@ -288,26 +289,26 @@ def node.TCPWrap.Connect_560_2 (outside : Outside) (through : Through) (args : P
   let t9 : Ptr ← v8.Local_Value.operatorMinusMore t8
   let t10 : Bool ← outside.v8.v8_Value_IsObject t9
   if (!t10) then
-    let t11 : Bool ← load Bool (Ptr.to 21675 0)
+    let t11 : Bool ← load Bool (Ptr.to 21902 0)
     if !t11 then
-      store ((Ptr.to 21674 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21662 0)
-      store ((Ptr.to 21674 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 21674 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21676 0)
-      store (Ptr.to 21675 0) true
-    node.Assert outside through (Ptr.to 21674 0)
+      store ((Ptr.to 21901 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21889 0)
+      store ((Ptr.to 21901 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 21901 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21903 0)
+      store (Ptr.to 21902 0) true
+    node.Assert outside through (Ptr.to 21901 0)
     stop (.check "line 570")
   let t12 : Ptr ← alloc size_of_v8_Local_Value -- :571
   outside.v8.v8_FunctionCallbackInfo_operatorAt t12 args (1 : Int32)
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore t12
   let t14 : Bool ← outside.v8.v8_Value_IsString t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 21678 0)
+    let t15 : Bool ← load Bool (Ptr.to 21905 0)
     if !t15 then
-      store ((Ptr.to 21677 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21666 0)
-      store ((Ptr.to 21677 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1563 0)
-      store ((Ptr.to 21677 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21676 0)
-      store (Ptr.to 21678 0) true
-    node.Assert outside through (Ptr.to 21677 0)
+      store ((Ptr.to 21904 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21893 0)
+      store ((Ptr.to 21904 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1867 0)
+      store ((Ptr.to 21904 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21903 0)
+      store (Ptr.to 21905 0) true
+    node.Assert outside through (Ptr.to 21904 0)
     stop (.check "line 571")
   let port : Ptr ← alloc 4 -- :573
   let t16 : Ptr ← alloc size_of_v8_Maybe_int -- :574
@@ -334,7 +335,60 @@ def node.TCPWrap.Connect_560_2 (outside : Outside) (through : Through) (args : P
 
 /-- `node::TCPWrap::Connect`, src/tcp_wrap.cc:551 -/
 def node.TCPWrap.Connect_551 (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  node.TCPWrap.Connect_560_2 outside through args (Ptr.code 2351) -- :552
+  node.TCPWrap.Connect_560_2 outside through args (Ptr.code 2389) -- :552
+
+/-- `node::TCPWrap::Listen`, src/tcp_wrap.cc:536 -/
+def node.TCPWrap.Listen (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let wrap : Ptr ← alloc 8 -- :537
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :538
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.FunctionCallbackInfo_Value.This t2 args
+  v8.Local_Value.Local_380_2 t1 t2
+  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
+  let t4 : Ptr := t3
+  store wrap t4
+  let t5 : Ptr ← load Ptr wrap
+  if (t5 == Ptr.null) then
+    let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value
+    v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
+    outside.v8.v8_ReturnValue_Set t6 k.UV_EBADF
+    return ()
+  let t7 : Ptr ← load Ptr wrap -- :540
+  let t8 : Ptr ← node.BaseObject.env t7
+  let mut env : Ptr := t8
+  let backlog : Ptr ← alloc 4 -- :541
+  let t9 : Ptr ← alloc size_of_v8_Maybe_int -- :542
+  let t10 : Ptr ← alloc size_of_v8_Local_Value
+  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 args (0 : Int32)
+  let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
+  let t12 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t12 env
+  outside.v8.v8_Value_Int32Value t9 t11 t12
+  let t13 : Bool ← v8.Maybe_int.To t9 backlog
+  if (!t13) then
+    return ()
+  let mut env__ : Ptr := env -- :544
+  let mut perm__ : Int32 := permission.PermissionScope.kNet
+  let mut resource__ : Ptr := (Ptr.to 214 0)
+  let t14 : Ptr ← node.Environment.permission env__
+  let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 resource__
+  let t16 : Bool ← permission.Permission.is_granted outside through t14 env__ perm__ t15
+  if (!t16) then
+    let t17 : Ptr ← node.Environment.permission env__
+    let t18 : Bool ← permission.Permission.warning_only t17
+    if (!t18) then
+      let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
+      std.basic_string_view_char_char_traits.basic_string_view_351 t19 resource__
+      permission.Permission.ThrowAccessDenied outside through env__ perm__ t19
+      return ()
+  let t20 : Ptr ← load Ptr wrap -- :546
+  let t21 : Int32 ← load Int32 backlog
+  let t22 : Int32 ← uv_listen outside through (t20 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) t21 (Ptr.code 2390)
+  let mut err : Int32 := t22
+  let t23 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :548
+  v8.FunctionCallbackInfo_Value.GetReturnValue t23 args
+  outside.v8.v8_ReturnValue_Set t23 err
 
 /-- `node::TCPWrap::TransferData::Deserialize`, src/tcp_wrap.cc:462 -/
 def TCPWrap.TransferData.Deserialize (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (env : Ptr) (context : Ptr) (self : Ptr) : M Unit := do
@@ -385,7 +439,7 @@ def TCPWrap.TransferData.Deserialize (outside : Outside) (through : Through) (re
     node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_188 result
     return ()
   let t18 : Int32 ← load Int32 (this +ₚ at_TCPWrap_TransferData_socket) -- :482
-  let t19 : Int32 ← outside.uv.uv_tcp_open (wrap +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) t18
+  let t19 : Int32 ← uv_tcp_open outside (wrap +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) t18
   if (t19 != (0 : Int32)) then
     node.BaseObjectPtrImpl_BaseObject_0.BaseObjectPtrImpl_188 result
     return ()
@@ -448,7 +502,7 @@ def node.TCPWrap.Open (outside : Outside) (through : Through) (args : Ptr) : M U
         permission.Permission.ThrowAccessDenied outside through env__ perm__ t22
         return ()
   let t23 : Ptr ← load Ptr wrap -- :392
-  let t24 : Int32 ← outside.uv.uv_tcp_open (t23 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) fd
+  let t24 : Int32 ← uv_tcp_open outside (t23 +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle) fd
   let mut err : Int32 := t24
   if (err == (0 : Int32)) then -- :394
     let t25 : Ptr ← load Ptr wrap
@@ -464,45 +518,45 @@ def node.TCPWrap.TCPWrap_195 (outside : Outside) (through : Through) (this : Ptr
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.ConnectionWrap_TCPWrap_uv_tcp_s.ConnectionWrap_23 outside through this env' t1 provider'
-  store this (Ptr.code 2985)
-  store (this +ₚ 104) (Ptr.code 2986)
+  store this (Ptr.code 3023)
+  store (this +ₚ 104) (Ptr.code 3024)
   let t2 : Ptr ← node.Environment.event_loop env' -- :197
-  let t3 : Int32 ← outside.uv.uv_tcp_init t2 (this +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle)
+  let t3 : Int32 ← uv_tcp_init outside t2 (this +ₚ at_node_ConnectionWrap_TCPWrap_uv_tcp_s_handle)
   let mut r : Int32 := t3
   if (!(r == (0 : Int32))) then -- :198
-    let t4 : Bool ← load Bool (Ptr.to 21631 0)
+    let t4 : Bool ← load Bool (Ptr.to 21858 0)
     if !t4 then
-      store ((Ptr.to 21629 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21630 0)
-      store ((Ptr.to 21629 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19691 0)
-      store ((Ptr.to 21629 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21632 0)
-      store (Ptr.to 21631 0) true
-    node.Assert outside through (Ptr.to 21629 0)
+      store ((Ptr.to 21856 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21857 0)
+      store ((Ptr.to 21856 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19920 0)
+      store ((Ptr.to 21856 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21859 0)
+      store (Ptr.to 21858 0) true
+    node.Assert outside through (Ptr.to 21856 0)
     stop (.check "line 198")
 
 /-- `node::TCPWrap::New`, src/tcp_wrap.cc:169 -/
 def node.TCPWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :173
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21635 0)
+    let t2 : Bool ← load Bool (Ptr.to 21862 0)
     if !t2 then
-      store ((Ptr.to 21633 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21634 0)
-      store ((Ptr.to 21633 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 21633 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21636 0)
-      store (Ptr.to 21635 0) true
-    node.Assert outside through (Ptr.to 21633 0)
+      store ((Ptr.to 21860 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21861 0)
+      store ((Ptr.to 21860 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 21860 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21863 0)
+      store (Ptr.to 21862 0) true
+    node.Assert outside through (Ptr.to 21860 0)
     stop (.check "line 173")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :174
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsInt32 t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 21639 0)
+    let t6 : Bool ← load Bool (Ptr.to 21866 0)
     if !t6 then
-      store ((Ptr.to 21637 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21638 0)
-      store ((Ptr.to 21637 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1811 0)
-      store ((Ptr.to 21637 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21636 0)
-      store (Ptr.to 21639 0) true
-    node.Assert outside through (Ptr.to 21637 0)
+      store ((Ptr.to 21864 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21865 0)
+      store ((Ptr.to 21864 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2115 0)
+      store ((Ptr.to 21864 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21863 0)
+      store (Ptr.to 21866 0) true
+    node.Assert outside through (Ptr.to 21864 0)
     stop (.check "line 174")
   let t7 : Ptr ← node.Environment.GetCurrent_203 outside args -- :175
   let mut env : Ptr := t7
@@ -523,84 +577,18 @@ def node.TCPWrap.New (outside : Outside) (through : Through) (args : Ptr) : M Un
     let t14 : UInt32 := node.AsyncWrap.PROVIDER_TCPSERVERWRAP -- :186
     provider := t14
   else
-    let t15 : Bool ← load Bool (Ptr.to 21642 0) -- :189
+    let t15 : Bool ← load Bool (Ptr.to 21869 0) -- :189
     if !t15 then
-      store ((Ptr.to 21640 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21641 0)
-      store ((Ptr.to 21640 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 21640 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21636 0)
-      store (Ptr.to 21642 0) true
-    node.Assert outside through (Ptr.to 21640 0)
+      store ((Ptr.to 21867 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21868 0)
+      store ((Ptr.to 21867 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 21867 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21863 0)
+      store (Ptr.to 21869 0) true
+    node.Assert outside through (Ptr.to 21867 0)
     stop (.check "line 189")
   let t16 : Ptr ← alloc size_of_node_TCPWrap -- :192
   let t17 : Ptr ← alloc size_of_v8_Local_Object
   v8.FunctionCallbackInfo_Value.This t17 args
   node.TCPWrap.TCPWrap_195 outside through t16 env t17 provider
-
-/-- `node::TCPWrap::Initialize`, src/tcp_wrap.cc:84 :106 -/
-def node.TCPWrap.Initialize.from_106 (outside : Outside) (through : Through) (env : Ptr) (isolate : Ptr) (t' : Ptr) : M Unit := do
-  let t38 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :106
-  v8.Local_FunctionTemplate.Local_360 t38 t'
-  let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 20960 0)
-  node.SetProtoMethod outside isolate t38 t39 (Ptr.code 2356)
-  let t40 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :107
-  v8.Local_FunctionTemplate.Local_360 t40 t'
-  let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 2571 0)
-  node.SetProtoMethod outside isolate t40 t41 (Ptr.code 2357)
-  let t42 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :108
-  v8.Local_FunctionTemplate.Local_360 t42 t'
-  let t43 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 21644 0)
-  node.SetProtoMethod outside isolate t42 t43 (Ptr.code 2358)
-  let t44 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :109
-  v8.Local_FunctionTemplate.Local_360 t44 t'
-  let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 21645 0)
-  node.SetProtoMethod outside isolate t44 t45 (Ptr.code 2359)
-  let t46 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :110
-  v8.Local_FunctionTemplate.Local_360 t46 t'
-  let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 21646 0)
-  node.SetProtoMethod outside isolate t46 t47 (Ptr.code 2360)
-  let t48 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :114
-  v8.Local_FunctionTemplate.Local_360 t48 t'
-  let t49 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 21647 0)
-  node.SetProtoMethod outside isolate t48 t49 (Ptr.code 2361)
-  let t50 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :118
-  v8.Local_FunctionTemplate.Local_360 t50 t'
-  let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 21648 0)
-  node.SetProtoMethod outside isolate t50 t51 (Ptr.code 2362)
-  let t52 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :119
-  v8.Local_FunctionTemplate.Local_360 t52 t'
-  let t53 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 21649 0)
-  node.SetProtoMethod outside isolate t52 t53 (Ptr.code 2363)
-  let t54 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :120
-  v8.Local_FunctionTemplate.Local_360 t54 t'
-  let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 21650 0)
-  node.SetProtoMethod outside isolate t54 t55 (Ptr.code 2364)
-  let t56 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :121
-  v8.Local_FunctionTemplate.Local_360 t56 t'
-  let t57 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 21651 0)
-  node.SetProtoMethod outside isolate t56 t57 (Ptr.code 2365)
-  let t58 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :122
-  v8.Local_FunctionTemplate.Local_360 t58 t'
-  let t59 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t59 (Ptr.to 9378 0)
-  node.SetProtoMethod outside isolate t58 t59 (Ptr.code 2366)
-  let t60 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t' -- :129
-  let t61 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_34 outside through t61 isolate (Ptr.to 21652 0)
-  outside.v8.v8_FunctionTemplate_SetClassName t60 t61
-  let t62 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :130
-  v8.Local_FunctionTemplate.Local_360 t62 t'
-  node.Environment.set_tcp_constructor_template outside through env t62
-  return ()
 
 /-- `node::TCPWrap::Initialize`, src/tcp_wrap.cc:84 :93 -/
 def node.TCPWrap.Initialize.part_93 (outside : Outside) (through : Through) (env : Ptr) (isolate : Ptr) (t' : Ptr) : M Unit := do
@@ -608,7 +596,7 @@ def node.TCPWrap.Initialize.part_93 (outside : Outside) (through : Through) (env
   let t6 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t6
   v8.Local_Signature.Local_371 t6
-  node.NewFunctionTemplate outside t5 isolate (Ptr.code 2353) t6 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t5 isolate (Ptr.code 2391) t6 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t7 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 t' t5
   let t8 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :94
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
@@ -621,7 +609,7 @@ def node.TCPWrap.Initialize.part_93 (outside : Outside) (through : Through) (env
   let t13 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t11
   let t14 : Ptr ← alloc size_of_v8_Local_Name
   let t15 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_16 outside through t15 isolate (Ptr.to 21643 0)
+  node.FIXED_ONE_BYTE_STRING_16 outside through t15 isolate (Ptr.to 21870 0)
   v8.Local_Name.Local_380 t14 t15
   let t16 : Ptr ← alloc size_of_v8_Local_Data
   let t17 : Ptr ← alloc size_of_v8_Local_Boolean
@@ -661,13 +649,13 @@ def node.TCPWrap.Initialize.part_93 (outside : Outside) (through : Through) (env
   let t34 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :104
   v8.Local_FunctionTemplate.Local_360 t34 t'
   let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 9224 0)
-  node.SetProtoMethod outside isolate t34 t35 (Ptr.code 2354)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 9518 0)
+  node.SetProtoMethod outside isolate t34 t35 (Ptr.code 2392)
   let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :105
   v8.Local_FunctionTemplate.Local_360 t36 t'
   let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 20959 0)
-  node.SetProtoMethod outside isolate t36 t37 (Ptr.code 2355)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 21187 0)
+  node.SetProtoMethod outside isolate t36 t37 (Ptr.code 2393)
   node.TCPWrap.Initialize.from_106 outside through env isolate t' -- :106
   return ()
 

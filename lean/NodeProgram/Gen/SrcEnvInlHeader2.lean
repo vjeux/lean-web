@@ -634,13 +634,13 @@ def node.Environment.permission_diagnostic_channel_message (result : Ptr) (this 
 def node.IsolateData.set_permission_diagnostic_channel_message (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_permission_diagnostic_channel_message) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 8945 0)
+    let t2 : Bool ← load Bool (Ptr.to 9239 0)
     if !t2 then
-      store ((Ptr.to 8943 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 8943 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 8944 0)
-      store ((Ptr.to 8943 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 8946 0)
-      store (Ptr.to 8945 0) true
-    node.Assert outside through (Ptr.to 8943 0)
+      store ((Ptr.to 9237 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 9237 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 9238 0)
+      store ((Ptr.to 9237 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9240 0)
+      store (Ptr.to 9239 0) true
+    node.Assert outside through (Ptr.to 9237 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -770,13 +770,13 @@ def node.Environment.syscall_string (result : Ptr) (this : Ptr) : M Unit := do
 def node.IsolateData.set_async_wrap_ctor_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_async_wrap_ctor_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1393 0)
+    let t2 : Bool ← load Bool (Ptr.to 1697 0)
     if !t2 then
-      store ((Ptr.to 1390 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1390 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1392 0)
-      store ((Ptr.to 1390 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1394 0)
-      store (Ptr.to 1393 0) true
-    node.Assert outside through (Ptr.to 1390 0)
+      store ((Ptr.to 1694 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 1694 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1696 0)
+      store ((Ptr.to 1694 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1698 0)
+      store (Ptr.to 1697 0) true
+    node.Assert outside through (Ptr.to 1694 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
@@ -902,13 +902,13 @@ def node.Environment.resource_string (result : Ptr) (this : Ptr) : M Unit := do
 def node.IsolateData.set_soa_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_soa_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1869 0)
+    let t2 : Bool ← load Bool (Ptr.to 2173 0)
     if !t2 then
-      store ((Ptr.to 1867 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1867 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1868 0)
-      store ((Ptr.to 1867 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1870 0)
-      store (Ptr.to 1869 0) true
-    node.Assert outside through (Ptr.to 1867 0)
+      store ((Ptr.to 2171 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2171 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2172 0)
+      store ((Ptr.to 2171 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2174 0)
+      store (Ptr.to 2173 0) true
+    node.Assert outside through (Ptr.to 2171 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -962,13 +962,13 @@ def node.Environment.naptr_record_template (result : Ptr) (this : Ptr) : M Unit 
 def node.IsolateData.set_naptr_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_naptr_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1873 0)
+    let t2 : Bool ← load Bool (Ptr.to 2177 0)
     if !t2 then
-      store ((Ptr.to 1871 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1871 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1872 0)
-      store ((Ptr.to 1871 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1874 0)
-      store (Ptr.to 1873 0) true
-    node.Assert outside through (Ptr.to 1871 0)
+      store ((Ptr.to 2175 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2175 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2176 0)
+      store ((Ptr.to 2175 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2178 0)
+      store (Ptr.to 2177 0) true
+    node.Assert outside through (Ptr.to 2175 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -998,13 +998,13 @@ def node.Environment.dns_srv_string (result : Ptr) (this : Ptr) : M Unit := do
 def node.IsolateData.set_srv_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_srv_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1865 0)
+    let t2 : Bool ← load Bool (Ptr.to 2169 0)
     if !t2 then
-      store ((Ptr.to 1863 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1863 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1864 0)
-      store ((Ptr.to 1863 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1866 0)
-      store (Ptr.to 1865 0) true
-    node.Assert outside through (Ptr.to 1863 0)
+      store ((Ptr.to 2167 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2167 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2168 0)
+      store ((Ptr.to 2167 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2170 0)
+      store (Ptr.to 2169 0) true
+    node.Assert outside through (Ptr.to 2167 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1046,13 +1046,13 @@ def node.Environment.dns_txt_string (result : Ptr) (this : Ptr) : M Unit := do
 def node.IsolateData.set_txt_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_txt_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1857 0)
+    let t2 : Bool ← load Bool (Ptr.to 2161 0)
     if !t2 then
-      store ((Ptr.to 1855 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1855 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1856 0)
-      store ((Ptr.to 1855 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1858 0)
-      store (Ptr.to 1857 0) true
-    node.Assert outside through (Ptr.to 1855 0)
+      store ((Ptr.to 2159 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2159 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2160 0)
+      store ((Ptr.to 2159 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2162 0)
+      store (Ptr.to 2161 0) true
+    node.Assert outside through (Ptr.to 2159 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1082,13 +1082,13 @@ def node.Environment.txt_record_template (result : Ptr) (this : Ptr) : M Unit :=
 def node.IsolateData.set_tlsa_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_tlsa_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1861 0)
+    let t2 : Bool ← load Bool (Ptr.to 2165 0)
     if !t2 then
-      store ((Ptr.to 1859 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1859 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1860 0)
-      store ((Ptr.to 1859 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1862 0)
-      store (Ptr.to 1861 0) true
-    node.Assert outside through (Ptr.to 1859 0)
+      store ((Ptr.to 2163 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2163 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2164 0)
+      store ((Ptr.to 2163 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2166 0)
+      store (Ptr.to 2165 0) true
+    node.Assert outside through (Ptr.to 2163 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1142,13 +1142,13 @@ def node.Environment.mx_record_template (result : Ptr) (this : Ptr) : M Unit := 
 def node.IsolateData.set_mx_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_mx_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1877 0)
+    let t2 : Bool ← load Bool (Ptr.to 2181 0)
     if !t2 then
-      store ((Ptr.to 1875 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1875 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1876 0)
-      store ((Ptr.to 1875 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1878 0)
-      store (Ptr.to 1877 0) true
-    node.Assert outside through (Ptr.to 1875 0)
+      store ((Ptr.to 2179 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2179 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2180 0)
+      store ((Ptr.to 2179 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2182 0)
+      store (Ptr.to 2181 0) true
+    node.Assert outside through (Ptr.to 2179 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1190,13 +1190,13 @@ def node.Environment.caa_record_template (result : Ptr) (this : Ptr) : M Unit :=
 def node.IsolateData.set_caa_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_caa_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1889 0)
+    let t2 : Bool ← load Bool (Ptr.to 2193 0)
     if !t2 then
-      store ((Ptr.to 1887 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1887 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1888 0)
-      store ((Ptr.to 1887 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1890 0)
-      store (Ptr.to 1889 0) true
-    node.Assert outside through (Ptr.to 1887 0)
+      store ((Ptr.to 2191 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2191 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2192 0)
+      store ((Ptr.to 2191 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2194 0)
+      store (Ptr.to 2193 0) true
+    node.Assert outside through (Ptr.to 2191 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1238,13 +1238,13 @@ def node.Environment.a_record_template (result : Ptr) (this : Ptr) : M Unit := d
 def node.IsolateData.set_a_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_a_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1897 0)
+    let t2 : Bool ← load Bool (Ptr.to 2201 0)
     if !t2 then
-      store ((Ptr.to 1895 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1895 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1896 0)
-      store ((Ptr.to 1895 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1898 0)
-      store (Ptr.to 1897 0) true
-    node.Assert outside through (Ptr.to 1895 0)
+      store ((Ptr.to 2199 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2199 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2200 0)
+      store ((Ptr.to 2199 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2202 0)
+      store (Ptr.to 2201 0) true
+    node.Assert outside through (Ptr.to 2199 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1286,13 +1286,13 @@ def node.Environment.cname_record_template (result : Ptr) (this : Ptr) : M Unit 
 def node.IsolateData.set_cname_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_cname_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1885 0)
+    let t2 : Bool ← load Bool (Ptr.to 2189 0)
     if !t2 then
-      store ((Ptr.to 1883 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1883 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1884 0)
-      store ((Ptr.to 1883 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1886 0)
-      store (Ptr.to 1885 0) true
-    node.Assert outside through (Ptr.to 1883 0)
+      store ((Ptr.to 2187 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2187 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2188 0)
+      store ((Ptr.to 2187 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2190 0)
+      store (Ptr.to 2189 0) true
+    node.Assert outside through (Ptr.to 2187 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1370,13 +1370,13 @@ def node.Environment.dns_ns_record_template (result : Ptr) (this : Ptr) : M Unit
 def node.IsolateData.set_dns_ns_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_dns_ns_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1881 0)
+    let t2 : Bool ← load Bool (Ptr.to 2185 0)
     if !t2 then
-      store ((Ptr.to 1879 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1879 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1880 0)
-      store ((Ptr.to 1879 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1882 0)
-      store (Ptr.to 1881 0) true
-    node.Assert outside through (Ptr.to 1879 0)
+      store ((Ptr.to 2183 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2183 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2184 0)
+      store ((Ptr.to 2183 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2186 0)
+      store (Ptr.to 2185 0) true
+    node.Assert outside through (Ptr.to 2183 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1406,13 +1406,13 @@ def node.Environment.aaaa_record_template (result : Ptr) (this : Ptr) : M Unit :
 def node.IsolateData.set_aaaa_record_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_aaaa_record_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 1893 0)
+    let t2 : Bool ← load Bool (Ptr.to 2197 0)
     if !t2 then
-      store ((Ptr.to 1891 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 1891 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1892 0)
-      store ((Ptr.to 1891 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1894 0)
-      store (Ptr.to 1893 0) true
-    node.Assert outside through (Ptr.to 1891 0)
+      store ((Ptr.to 2195 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 2195 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2196 0)
+      store ((Ptr.to 2195 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2198 0)
+      store (Ptr.to 2197 0) true
+    node.Assert outside through (Ptr.to 2195 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1586,13 +1586,13 @@ def node.Environment.cipherinfo_detail_template (result : Ptr) (this : Ptr) : M 
 def node.IsolateData.set_cipherinfo_detail_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_cipherinfo_detail_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 3228 0)
+    let t2 : Bool ← load Bool (Ptr.to 3528 0)
     if !t2 then
-      store ((Ptr.to 3226 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 3226 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3227 0)
-      store ((Ptr.to 3226 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3229 0)
-      store (Ptr.to 3228 0) true
-    node.Assert outside through (Ptr.to 3226 0)
+      store ((Ptr.to 3526 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 3526 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3527 0)
+      store ((Ptr.to 3526 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3529 0)
+      store (Ptr.to 3528 0) true
+    node.Assert outside through (Ptr.to 3526 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1838,13 +1838,13 @@ def node.Environment.issuercert_string (result : Ptr) (this : Ptr) : M Unit := d
 def node.IsolateData.set_x509_dictionary_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_x509_dictionary_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 6858 0)
+    let t2 : Bool ← load Bool (Ptr.to 7156 0)
     if !t2 then
-      store ((Ptr.to 6856 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 6856 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6857 0)
-      store ((Ptr.to 6856 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6859 0)
-      store (Ptr.to 6858 0) true
-    node.Assert outside through (Ptr.to 6856 0)
+      store ((Ptr.to 7154 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 7154 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7155 0)
+      store ((Ptr.to 7154 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7157 0)
+      store (Ptr.to 7156 0) true
+    node.Assert outside through (Ptr.to 7154 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1922,13 +1922,13 @@ def node.Environment.ephemeral_key_template (result : Ptr) (this : Ptr) : M Unit
 def node.IsolateData.set_ephemeral_key_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_ephemeral_key_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 3296 0)
+    let t2 : Bool ← load Bool (Ptr.to 3596 0)
     if !t2 then
-      store ((Ptr.to 3294 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 3294 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3295 0)
-      store ((Ptr.to 3294 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3297 0)
-      store (Ptr.to 3296 0) true
-    node.Assert outside through (Ptr.to 3294 0)
+      store ((Ptr.to 3594 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 3594 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3595 0)
+      store ((Ptr.to 3594 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3597 0)
+      store (Ptr.to 3596 0) true
+    node.Assert outside through (Ptr.to 3594 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
@@ -1958,13 +1958,13 @@ def node.Environment.cipherinfo_template (result : Ptr) (this : Ptr) : M Unit :=
 def node.IsolateData.set_cipherinfo_template (outside : Outside) (through : Through) (this : Ptr) (value : Ptr) : M Unit := do
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty (this +ₚ at_node_IsolateData_cipherinfo_template) -- :876
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 3300 0)
+    let t2 : Bool ← load Bool (Ptr.to 3600 0)
     if !t2 then
-      store ((Ptr.to 3298 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1391 0)
-      store ((Ptr.to 3298 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3299 0)
-      store ((Ptr.to 3298 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3301 0)
-      store (Ptr.to 3300 0) true
-    node.Assert outside through (Ptr.to 3298 0)
+      store ((Ptr.to 3598 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1695 0)
+      store ((Ptr.to 3598 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3599 0)
+      store ((Ptr.to 3598 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3601 0)
+      store (Ptr.to 3600 0) true
+    node.Assert outside through (Ptr.to 3598 0)
     stop (.check "line 876")
   let t3 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_isolate)
   let t4 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate

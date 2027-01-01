@@ -4,6 +4,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
+import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.LibraryVectorVectorHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader2
@@ -15,7 +16,6 @@ import NodeProgram.Gen.DepsV8IncludeV8ContextHeader
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader
 import NodeProgram.Gen.DepsV8IncludeV8LockerHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
-import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.SrcCryptoCryptoUtil
 import NodeProgram.Gen.SrcApiEnvironment2
 import NodeProgram.Gen.SrcNodeWatchdog2
@@ -68,13 +68,13 @@ def node.NodeMainInstance.NodeMainInstance_34 (outside : Outside) (through : Thr
   store (this +ₚ at_node_NodeMainInstance_isolate) t7
   let t8 : Ptr ← load Ptr (this +ₚ at_node_NodeMainInstance_isolate) -- :51
   if (!(t8 != Ptr.null)) then
-    let t9 : Bool ← load Bool (Ptr.to 15587 0)
+    let t9 : Bool ← load Bool (Ptr.to 15819 0)
     if !t9 then
-      store ((Ptr.to 15584 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15585 0)
-      store ((Ptr.to 15584 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15586 0)
-      store ((Ptr.to 15584 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15588 0)
-      store (Ptr.to 15587 0) true
-    node.Assert outside through (Ptr.to 15584 0)
+      store ((Ptr.to 15816 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15817 0)
+      store ((Ptr.to 15816 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15818 0)
+      store ((Ptr.to 15816 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15820 0)
+      store (Ptr.to 15819 0) true
+    node.Assert outside through (Ptr.to 15816 0)
     stop (.check "line 51")
   let t10 : Ptr ← load Ptr (this +ₚ at_node_NodeMainInstance_isolate) -- :54
   let t11 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_node_NodeMainInstance_array_buffer_allocator)
@@ -100,13 +100,13 @@ def node.NodeMainInstance.CreateMainEnvironment.part_149 (outside : Outside) (th
   let t22 : Ptr ← v8.Local_Context.operatorIs_360_2 context t19
   let t23 : Bool ← api_internal.IndirectHandleBase.IsEmpty context -- :151
   if (!(!t23)) then
-    let t24 : Bool ← load Bool (Ptr.to 15578 0)
+    let t24 : Bool ← load Bool (Ptr.to 15810 0)
     if !t24 then
-      store ((Ptr.to 15576 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15577 0)
-      store ((Ptr.to 15576 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 574 0)
-      store ((Ptr.to 15576 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15579 0)
-      store (Ptr.to 15578 0) true
-    node.Assert outside through (Ptr.to 15576 0)
+      store ((Ptr.to 15808 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15809 0)
+      store ((Ptr.to 15808 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 878 0)
+      store ((Ptr.to 15808 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15811 0)
+      store (Ptr.to 15810 0) true
+    node.Assert outside through (Ptr.to 15808 0)
     stop (.check "line 151")
   let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :152
   let t25 : Ptr ← alloc size_of_v8_Local_Context
@@ -212,13 +212,13 @@ def node.NodeMainInstance.Run_89 (outside : Outside) (through : Through) (this :
   node.NodeMainInstance.CreateMainEnvironment outside through env this exit_code
   let t4 : Bool ← std.operatorIsIs_3 env Ptr.null -- :100
   if (!(!t4)) then
-    let t5 : Bool ← load Bool (Ptr.to 15582 0)
+    let t5 : Bool ← load Bool (Ptr.to 15814 0)
     if !t5 then
-      store ((Ptr.to 15580 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15581 0)
-      store ((Ptr.to 15580 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 377 0)
-      store ((Ptr.to 15580 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15583 0)
-      store (Ptr.to 15582 0) true
-    node.Assert outside through (Ptr.to 15580 0)
+      store ((Ptr.to 15812 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15813 0)
+      store ((Ptr.to 15812 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 681 0)
+      store ((Ptr.to 15812 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15815 0)
+      store (Ptr.to 15814 0) true
+    node.Assert outside through (Ptr.to 15812 0)
     stop (.check "line 100")
   let context_scope : Ptr ← alloc size_of_v8_Context_Scope -- :102
   let t6 : Ptr ← alloc size_of_v8_Local_Context

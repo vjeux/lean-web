@@ -108,13 +108,13 @@ def node.SPrintFImpl_142 (outside : Outside) (through : Through) (result : Ptr) 
   let mut offset : UInt64 := t1
   let t2 : UInt64 ← std.basic_string_view.npos_73 -- :133
   if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19811 0)
+    let t3 : Bool ← load Bool (Ptr.to 20040 0)
     if !t3 then
-      store ((Ptr.to 19810 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2373 0)
-      store ((Ptr.to 19810 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2374 0)
-      store ((Ptr.to 19810 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19812 0)
-      store (Ptr.to 19811 0) true
-    node.Assert outside through (Ptr.to 19810 0)
+      store ((Ptr.to 20039 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 20039 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 20039 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20041 0)
+      store (Ptr.to 20040 0) true
+    node.Assert outside through (Ptr.to 20039 0)
     stop (.check "line 133")
   let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -190,28 +190,28 @@ def node.SPrintFImpl_143.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt6
 def node.SPrintFImpl_143.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
   let t35 : Bool ← std.is_pointer_v_123 -- :169
   if (!t35) then
-    let t36 : Bool ← load Bool (Ptr.to 19821 0)
+    let t36 : Bool ← load Bool (Ptr.to 20050 0)
     if !t36 then
-      store ((Ptr.to 19820 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2378 0)
-      store ((Ptr.to 19820 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2379 0)
-      store ((Ptr.to 19820 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19819 0)
-      store (Ptr.to 19821 0) true
-    node.Assert outside through (Ptr.to 19820 0)
+      store ((Ptr.to 20049 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
+      store ((Ptr.to 20049 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
+      store ((Ptr.to 20049 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20048 0)
+      store (Ptr.to 20050 0) true
+    node.Assert outside through (Ptr.to 20049 0)
     stop (.check "line 169")
   let out' : Ptr ← alloc 20 -- :170
   let t37 : Ptr ← load Ptr arg -- :171
   let t38 : Ptr ← alloc 8
   store t38 t37
-  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2381 0) t38
+  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
   let mut n : Int32 := t39
   if (!(decide (n ≥ (0 : Int32)))) then -- :173
-    let t40 : Bool ← load Bool (Ptr.to 19823 0)
+    let t40 : Bool ← load Bool (Ptr.to 20052 0)
     if !t40 then
-      store ((Ptr.to 19822 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2383 0)
-      store ((Ptr.to 19822 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2384 0)
-      store ((Ptr.to 19822 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19819 0)
-      store (Ptr.to 19823 0) true
-    node.Assert outside through (Ptr.to 19822 0)
+      store ((Ptr.to 20051 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
+      store ((Ptr.to 20051 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
+      store ((Ptr.to 20051 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20048 0)
+      store (Ptr.to 20052 0) true
+    node.Assert outside through (Ptr.to 20051 0)
     stop (.check "line 173")
   let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
   return () -- :175
@@ -302,13 +302,13 @@ def node.SPrintFImpl_143 (outside : Outside) (through : Through) (result : Ptr) 
   let mut offset : UInt64 := t1
   let t2 : UInt64 ← std.basic_string_view.npos_73 -- :133
   if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19818 0)
+    let t3 : Bool ← load Bool (Ptr.to 20047 0)
     if !t3 then
-      store ((Ptr.to 19817 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2373 0)
-      store ((Ptr.to 19817 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2374 0)
-      store ((Ptr.to 19817 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19819 0)
-      store (Ptr.to 19818 0) true
-    node.Assert outside through (Ptr.to 19817 0)
+      store ((Ptr.to 20046 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 20046 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 20046 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20048 0)
+      store (Ptr.to 20047 0) true
+    node.Assert outside through (Ptr.to 20046 0)
     stop (.check "line 133")
   let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -391,28 +391,28 @@ def node.SPrintFImpl_138.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt6
 def node.SPrintFImpl_138.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
   let t35 : Bool ← std.is_pointer_v_123 -- :169
   if (!t35) then
-    let t36 : Bool ← load Bool (Ptr.to 19786 0)
+    let t36 : Bool ← load Bool (Ptr.to 20015 0)
     if !t36 then
-      store ((Ptr.to 19785 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2378 0)
-      store ((Ptr.to 19785 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2379 0)
-      store ((Ptr.to 19785 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19784 0)
-      store (Ptr.to 19786 0) true
-    node.Assert outside through (Ptr.to 19785 0)
+      store ((Ptr.to 20014 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
+      store ((Ptr.to 20014 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
+      store ((Ptr.to 20014 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20013 0)
+      store (Ptr.to 20015 0) true
+    node.Assert outside through (Ptr.to 20014 0)
     stop (.check "line 169")
   let out' : Ptr ← alloc 20 -- :170
   let t37 : Ptr ← load Ptr arg -- :171
   let t38 : Ptr ← alloc 8
   store t38 t37
-  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2381 0) t38
+  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
   let mut n : Int32 := t39
   if (!(decide (n ≥ (0 : Int32)))) then -- :173
-    let t40 : Bool ← load Bool (Ptr.to 19788 0)
+    let t40 : Bool ← load Bool (Ptr.to 20017 0)
     if !t40 then
-      store ((Ptr.to 19787 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2383 0)
-      store ((Ptr.to 19787 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2384 0)
-      store ((Ptr.to 19787 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19784 0)
-      store (Ptr.to 19788 0) true
-    node.Assert outside through (Ptr.to 19787 0)
+      store ((Ptr.to 20016 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
+      store ((Ptr.to 20016 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
+      store ((Ptr.to 20016 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20013 0)
+      store (Ptr.to 20017 0) true
+    node.Assert outside through (Ptr.to 20016 0)
     stop (.check "line 173")
   let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
   return () -- :175
@@ -503,13 +503,13 @@ def node.SPrintFImpl_138 (outside : Outside) (through : Through) (result : Ptr) 
   let mut offset : UInt64 := t1
   let t2 : UInt64 ← std.basic_string_view.npos_73 -- :133
   if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 19783 0)
+    let t3 : Bool ← load Bool (Ptr.to 20012 0)
     if !t3 then
-      store ((Ptr.to 19782 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2373 0)
-      store ((Ptr.to 19782 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2374 0)
-      store ((Ptr.to 19782 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19784 0)
-      store (Ptr.to 19783 0) true
-    node.Assert outside through (Ptr.to 19782 0)
+      store ((Ptr.to 20011 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 20011 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 20011 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20013 0)
+      store (Ptr.to 20012 0) true
+    node.Assert outside through (Ptr.to 20011 0)
     stop (.check "line 133")
   let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -592,28 +592,28 @@ def node.SPrintFImpl_146.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt6
 def node.SPrintFImpl_146.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
   let t35 : Bool ← std.is_pointer_v_134 -- :169
   if (!t35) then
-    let t36 : Bool ← load Bool (Ptr.to 20852 0)
+    let t36 : Bool ← load Bool (Ptr.to 21080 0)
     if !t36 then
-      store ((Ptr.to 20851 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2378 0)
-      store ((Ptr.to 20851 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2379 0)
-      store ((Ptr.to 20851 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20850 0)
-      store (Ptr.to 20852 0) true
-    node.Assert outside through (Ptr.to 20851 0)
+      store ((Ptr.to 21079 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
+      store ((Ptr.to 21079 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
+      store ((Ptr.to 21079 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21078 0)
+      store (Ptr.to 21080 0) true
+    node.Assert outside through (Ptr.to 21079 0)
     stop (.check "line 169")
   let out' : Ptr ← alloc 20 -- :170
   let t37 : Ptr ← load Ptr arg -- :171
   let t38 : Ptr ← alloc 8
   store t38 t37
-  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2381 0) t38
+  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
   let mut n : Int32 := t39
   if (!(decide (n ≥ (0 : Int32)))) then -- :173
-    let t40 : Bool ← load Bool (Ptr.to 20854 0)
+    let t40 : Bool ← load Bool (Ptr.to 21082 0)
     if !t40 then
-      store ((Ptr.to 20853 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2383 0)
-      store ((Ptr.to 20853 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2384 0)
-      store ((Ptr.to 20853 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20850 0)
-      store (Ptr.to 20854 0) true
-    node.Assert outside through (Ptr.to 20853 0)
+      store ((Ptr.to 21081 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
+      store ((Ptr.to 21081 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
+      store ((Ptr.to 21081 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21078 0)
+      store (Ptr.to 21082 0) true
+    node.Assert outside through (Ptr.to 21081 0)
     stop (.check "line 173")
   let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
   return () -- :175
@@ -704,13 +704,13 @@ def node.SPrintFImpl_146 (outside : Outside) (through : Through) (result : Ptr) 
   let mut offset : UInt64 := t1
   let t2 : UInt64 ← std.basic_string_view.npos_77 -- :133
   if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 20849 0)
+    let t3 : Bool ← load Bool (Ptr.to 21077 0)
     if !t3 then
-      store ((Ptr.to 20848 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2373 0)
-      store ((Ptr.to 20848 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2374 0)
-      store ((Ptr.to 20848 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20850 0)
-      store (Ptr.to 20849 0) true
-    node.Assert outside through (Ptr.to 20848 0)
+      store ((Ptr.to 21076 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 21076 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 21076 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21078 0)
+      store (Ptr.to 21077 0) true
+    node.Assert outside through (Ptr.to 21076 0)
     stop (.check "line 133")
   let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -793,7 +793,7 @@ def node.Debug_127 (outside : Outside) (through : Through) (list' : Ptr) (cat : 
 def node.per_process.Debug_19 (outside : Outside) (through : Through) (cat : UInt32) (format' : Ptr) (args : Ptr) (args' : Ptr) : M Unit := do
   let mut cat' : UInt32 := cat
   let mut format'2 : Ptr := format'
-  let t1 : Ptr ← (pure (Ptr.to 6985 0)) -- :279
+  let t1 : Ptr ← (pure (Ptr.to 7283 0)) -- :279
   node.Debug_127 outside through t1 cat' format'2 args args'
 
 /-- `node::SPrintFImpl`, src/debug_utils-inl.h:128 :137 -/
@@ -824,28 +824,28 @@ def node.SPrintFImpl_147.loop_137 (format' : Ptr) (offset₀ : UInt64) : M UInt6
 def node.SPrintFImpl_147.part_168_2 (outside : Outside) (through : Through) (arg : Ptr) (ret : Ptr) : M Unit := do
   let t35 : Bool ← std.is_pointer_v_136 -- :169
   if (!t35) then
-    let t36 : Bool ← load Bool (Ptr.to 20859 0)
+    let t36 : Bool ← load Bool (Ptr.to 21087 0)
     if !t36 then
-      store ((Ptr.to 20858 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2378 0)
-      store ((Ptr.to 20858 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2379 0)
-      store ((Ptr.to 20858 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20857 0)
-      store (Ptr.to 20859 0) true
-    node.Assert outside through (Ptr.to 20858 0)
+      store ((Ptr.to 21086 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2678 0)
+      store ((Ptr.to 21086 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2679 0)
+      store ((Ptr.to 21086 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21085 0)
+      store (Ptr.to 21087 0) true
+    node.Assert outside through (Ptr.to 21086 0)
     stop (.check "line 169")
   let out' : Ptr ← alloc 20 -- :170
   let t37 : Ptr ← load Ptr arg -- :171
   let t38 : Ptr ← alloc 8
   store t38 t37
-  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2381 0) t38
+  let t39 : Int32 ← Library.snprintf out' (20 : UInt64) (Ptr.to 2681 0) t38
   let mut n : Int32 := t39
   if (!(decide (n ≥ (0 : Int32)))) then -- :173
-    let t40 : Bool ← load Bool (Ptr.to 20861 0)
+    let t40 : Bool ← load Bool (Ptr.to 21089 0)
     if !t40 then
-      store ((Ptr.to 20860 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2383 0)
-      store ((Ptr.to 20860 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2384 0)
-      store ((Ptr.to 20860 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20857 0)
-      store (Ptr.to 20861 0) true
-    node.Assert outside through (Ptr.to 20860 0)
+      store ((Ptr.to 21088 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2683 0)
+      store ((Ptr.to 21088 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2684 0)
+      store ((Ptr.to 21088 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21085 0)
+      store (Ptr.to 21089 0) true
+    node.Assert outside through (Ptr.to 21088 0)
     stop (.check "line 173")
   let t41 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 ret out' -- :174
   return () -- :175
@@ -936,13 +936,13 @@ def node.SPrintFImpl_147 (outside : Outside) (through : Through) (result : Ptr) 
   let mut offset : UInt64 := t1
   let t2 : UInt64 ← std.basic_string_view.npos_77 -- :133
   if (!(offset != t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 20856 0)
+    let t3 : Bool ← load Bool (Ptr.to 21084 0)
     if !t3 then
-      store ((Ptr.to 20855 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2373 0)
-      store ((Ptr.to 20855 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2374 0)
-      store ((Ptr.to 20855 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20857 0)
-      store (Ptr.to 20856 0) true
-    node.Assert outside through (Ptr.to 20855 0)
+      store ((Ptr.to 21083 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2673 0)
+      store ((Ptr.to 21083 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2674 0)
+      store ((Ptr.to 21083 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21085 0)
+      store (Ptr.to 21084 0) true
+    node.Assert outside through (Ptr.to 21083 0)
     stop (.check "line 133")
   let ret : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :135
   let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits

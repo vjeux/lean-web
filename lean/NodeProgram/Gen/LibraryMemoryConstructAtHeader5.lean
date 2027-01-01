@@ -8,7 +8,7 @@ import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.DepsNcryptoNcrypto2
 import NodeProgram.Gen.DepsNcryptoNcryptoHeader2
 import NodeProgram.Gen.DepsNcryptoNcrypto3
-import NodeProgram.Gen.SrcNodePlatform
+import NodeProgram.Gen.SrcNodeMutexHeader3
 import NodeProgram.Gen.SrcNodeEnvVar2
 import NodeProgram.Gen.SrcNodeLocks
 import NodeProgram.Gen.SrcNodeMessaging
@@ -154,6 +154,20 @@ def std.construct_at_47 (through : Through) (location : Ptr) (args : Ptr) : M Pt
   return t1
 
 /-- `std::construct_at`, __memory/construct_at.h:38 -/
+def std.construct_at_94 (outside : Outside) (through : Through) (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr := location' -- :40
+  blankOut size_of_node_ExclusiveAccess_HostPort_MutexBase t1
+  node.ExclusiveAccess_HostPort_MutexBase.ExclusiveAccess_29 outside through t1 args
+  return t1
+
+/-- `std::__construct_at`, __memory/construct_at.h:46 -/
+def std.construct_at_93 (outside : Outside) (through : Through) (location : Ptr) (args : Ptr) : M Ptr := do
+  let mut location' : Ptr := location
+  let t1 : Ptr ← std.construct_at_94 outside through location' args -- :48
+  return t1
+
+/-- `std::construct_at`, __memory/construct_at.h:38 -/
 def std.construct_at_114 (outside : Outside) (through : Through) (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr := location' -- :40
@@ -236,24 +250,6 @@ def std.construct_at_206 (outside : Outside) (through : Through) (location : Ptr
 def std.construct_at_205 (outside : Outside) (through : Through) (location : Ptr) (args : Ptr) : M Ptr := do
   let mut location' : Ptr := location
   let t1 : Ptr ← std.construct_at_206 outside through location' args -- :48
-  return t1
-
-/-- `std::construct_at`, __memory/construct_at.h:38 -/
-def std.construct_at_288 (through : Through) (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
-  let mut location' : Ptr := location
-  let t1 : Ptr := location' -- :40
-  blankOut size_of_std_unique_ptr_130 t1
-  let t2 : Ptr ← load Ptr args
-  let t3 : Ptr ← alloc 8
-  let t4 : Ptr ← PerIsolatePlatformData.FlushForegroundTasksInternal.operator_void_CallStarCallnode__DelayedTask_Star args'
-  store t3 t4
-  std.unique_ptr.unique_ptr_212 through t1 t2 t3
-  return t1
-
-/-- `std::__construct_at`, __memory/construct_at.h:46 -/
-def std.construct_at_287 (through : Through) (location : Ptr) (args : Ptr) (args' : Ptr) : M Ptr := do
-  let mut location' : Ptr := location
-  let t1 : Ptr ← std.construct_at_288 through location' args args' -- :48
   return t1
 
 end NodeProgram.Gen

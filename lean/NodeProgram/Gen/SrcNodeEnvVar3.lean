@@ -4,9 +4,10 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryUnorderedMap
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
@@ -65,7 +66,7 @@ def node.TraceEnvVar_2 (outside : Outside) (through : Through) (env : Ptr) (mess
   store at_key key
   let t1 : Ptr ← alloc size_of_node_TraceEnvVarOptions -- :470
   node.GetTraceEnvVarOptions through t1 env'
-  node.TraceEnvVarImpl_2 outside through env' t1 (Ptr.to 12308 0) at_message at_key
+  node.TraceEnvVarImpl_2 outside through env' t1 (Ptr.to 12541 0) at_message at_key
 
 /-- `node::TraceEnvVarImpl`, src/node_env_var.cc:432 -/
 def node.TraceEnvVarImpl (outside : Outside) (through : Through) (env : Ptr) (options : Ptr) (format' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
@@ -118,7 +119,7 @@ def node.TraceEnvVar (outside : Outside) (through : Through) (env : Ptr) (messag
     let t8 : Ptr ← alloc 8
     let t9 : Ptr ← node.MaybeStackBuffer_char_1024.out_415 key_utf8
     store t8 t9
-    node.TraceEnvVarImpl outside through env' t5 (Ptr.to 12307 0) at_message t6 t8
+    node.TraceEnvVarImpl outside through env' t5 (Ptr.to 12540 0) at_message t6 t8
     node.Utf8Value.end_Utf8Value key_utf8
 
 /-- `node::EnvQuery`, src/node_env_var.cc:550 :555 -/
@@ -137,7 +138,7 @@ def node.EnvQuery.part_555 (outside : Outside) (through : Through) (property' : 
   let mut has_env : Bool := (rc != t12)
   let t13 : Ptr ← alloc size_of_v8_Local_String -- :557
   v8.Local_Name.As t13 property'
-  node.TraceEnvVar outside through env (Ptr.to 12292 0) t13
+  node.TraceEnvVar outside through env (Ptr.to 12525 0) t13
   if has_env then -- :558
     let t14 : Ptr ← alloc size_of_v8_ReturnValue_Integer -- :560
     v8.PropertyCallbackInfo_Integer.GetReturnValue t14 info
@@ -175,11 +176,11 @@ def node.TraceEnvVar_3 (outside : Outside) (through : Through) (env : Ptr) (mess
   store at_message message
   let t1 : Ptr ← alloc size_of_node_TraceEnvVarOptions -- :465
   node.GetTraceEnvVarOptions through t1 env'
-  node.TraceEnvVarImpl_3 outside through env' t1 (Ptr.to 12309 0) at_message
+  node.TraceEnvVarImpl_3 outside through env' t1 (Ptr.to 12542 0) at_message
 
 /-- `node::MapKVStore::~MapKVStore`, src/node_env_var.cc:54 -/
 def node.MapKVStore.end_MapKVStore (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2753)
+  store this (Ptr.code 2791)
   std.unordered_map.end_unordered_map_13 (this +ₚ at_node_MapKVStore_map) -- :54
   node.MutexBase_LibuvMutexTraits.end_MutexBase outside (this +ₚ at_node_MapKVStore_mutex)
   node.KVStore.end_KVStore this
@@ -188,7 +189,7 @@ def node.MapKVStore.end_MapKVStore (outside : Outside) (this : Ptr) : M Unit := 
 def node.MapKVStore.MapKVStore_67 (outside : Outside) (through : Through) (this : Ptr) (other : Ptr) : M Unit := do
   zero size_of_node_KVStore this
   node.KVStore.KVStore_308 this
-  store this (Ptr.code 2753)
+  store this (Ptr.code 2791)
   node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (this +ₚ at_node_MapKVStore_mutex)
   std.unordered_map.unordered_map_1659 (this +ₚ at_node_MapKVStore_map) (other +ₚ at_node_MapKVStore_map)
 
@@ -515,7 +516,7 @@ def node.RealEnvStore.Pairs.loop_238 (outside : Outside) (through : Through) (re
       v8.MaybeLocal_Array.MaybeLocal_739 result
       std.basic_string_char_char_traits_allocator.end_basic_string pair'
       node.MaybeStackBuffer_Local_256.end_MaybeStackBuffer pairs_v
-      node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_24 outside cleanup
+      node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_24 outside through cleanup
       MutexBase.ScopedLock.end_ScopedLock outside lock
       back := some ()
       break
@@ -535,7 +536,7 @@ def node.RealEnvStore.Pairs.loop_238 (outside : Outside) (through : Through) (re
 def node.RealEnvStore.Pairs (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
   let lock : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :228
-  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12275 0)
+  MutexBase.ScopedLock.ScopedLock_297 outside lock (Ptr.to 12508 0)
   let items : Ptr ← alloc 8 -- :229
   let count' : Ptr ← alloc 4 -- :230
   let cleanup : Ptr ← alloc size_of_node_OnScopeLeaveImpl_24 -- :232
@@ -543,15 +544,15 @@ def node.RealEnvStore.Pairs (outside : Outside) (through : Through) (result : Pt
   store t1 items
   store (t1 +ₚ 8) count'
   node.OnScopeLeave_24 cleanup t1
-  let t2 : Int32 ← outside.uv.uv_os_environ items count' -- :233
+  let t2 : Int32 ← uv_os_environ outside through items count' -- :233
   if (!(t2 == (0 : Int32))) then
-    let t3 : Bool ← load Bool (Ptr.to 12318 0)
+    let t3 : Bool ← load Bool (Ptr.to 12551 0)
     if !t3 then
-      store ((Ptr.to 12315 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12316 0)
-      store ((Ptr.to 12315 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12317 0)
-      store ((Ptr.to 12315 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12319 0)
-      store (Ptr.to 12318 0) true
-    node.Assert outside through (Ptr.to 12315 0)
+      store ((Ptr.to 12548 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 12549 0)
+      store ((Ptr.to 12548 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 12550 0)
+      store ((Ptr.to 12548 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 12552 0)
+      store (Ptr.to 12551 0) true
+    node.Assert outside through (Ptr.to 12548 0)
     stop (.check "line 233")
   let pairs_v : Ptr ← alloc size_of_node_MaybeStackBuffer_Local_256 -- :235
   let t4 : Int32 ← load Int32 count'
@@ -571,7 +572,7 @@ def node.RealEnvStore.Pairs (outside : Outside) (through : Through) (result : Pt
   v8.MaybeLocal_Array.MaybeLocal_745 result t27
   std.basic_string_char_char_traits_allocator.end_basic_string pair'
   node.MaybeStackBuffer_Local_256.end_MaybeStackBuffer pairs_v
-  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_24 outside cleanup
+  node.OnScopeLeaveImpl.end_OnScopeLeaveImpl_24 outside through cleanup
   MutexBase.ScopedLock.end_ScopedLock outside lock
   return ()
 

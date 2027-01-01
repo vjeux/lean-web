@@ -12,11 +12,11 @@ open Node.Cpp
 
 /-- `node::bob::Source::~Source`, src/node_bob.h:70 -/
 def bob.Source_Vec.end_Source (this : Ptr) : M Unit := do
-  store this (Ptr.code 2662)
+  store this (Ptr.code 2700)
 
 /-- `node::bob::Source::Source`, src/node_bob.h:68 -/
 def bob.Source_Vec.Source_68 (this : Ptr) : M Unit := do
-  store this (Ptr.code 2662)
+  store this (Ptr.code 2700)
 
 /-- `node::bob::kMaxCountHint`, src/node_bob.h:9 -/
 def node.bob.kMaxCountHint : M UInt64 := do

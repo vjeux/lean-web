@@ -4,36 +4,33 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.SrcUtilHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
-import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.LibraryUnorderedMap
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
-import NodeProgram.Gen.DepsV8IncludeV8MemorySpanHeader
+import NodeProgram.Gen.SrcNodeMutexHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.LibraryDeque
-import NodeProgram.Gen.SrcUtilInlHeader4
 import NodeProgram.Gen.SrcUtilHeader2
-import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader2
 import NodeProgram.Gen.LibraryHashTable
-import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcNodeErrorsHeader2
 import NodeProgram.Gen.LibraryUnorderedSet
-import NodeProgram.Gen.SrcUtil3
-import NodeProgram.Gen.SrcUtilInlHeader6
 import NodeProgram.Gen.SrcNodeLocks
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader2
 import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.LibraryUnorderedMap2
 import NodeProgram.Gen.SrcBaseObjectInlHeader6
 import NodeProgram.Gen.SrcNodeLocksHeader
-import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.LibraryMemorySharedPtrHeader3
 import NodeProgram.Gen.SrcNodeLocks2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader8
-import NodeProgram.Gen.SrcEnvInlHeader6
+import NodeProgram.Gen.SrcEnvInlHeader7
 import NodeProgram.Gen.SrcMemoryTrackerInlHeader3
+import NodeProgram.Gen.SrcBaseObjectInlHeader7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -44,21 +41,35 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
-/-- `node::worker::locks::LockHolder::GetConstructorTemplate`, src/node_locks.cc:868 -/
-def locks.LockHolder.GetConstructorTemplate (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← node.Environment.isolate_data env' -- :869
-  let mut isolate_data : Ptr := t1
-  node.IsolateData.lock_holder_constructor_template result isolate_data -- :870
-  let t2 : Bool ← api_internal.IndirectHandleBase.IsEmpty result -- :872
-  if t2 then
-    locks.LockHolder.GetConstructorTemplate.part_873 outside through result isolate_data -- :873
-  return () -- :880
+/-- `node::worker::locks::LockHolder::Create`, src/node_locks.cc:855 -/
+def locks.LockHolder.Create (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (lock : Ptr) : M Unit := do
+  let at_env : Ptr ← alloc 8
+  store at_env env
+  let obj : Ptr ← alloc size_of_v8_Local_Object -- :857
+  v8.Local_Object.Local_371 obj
+  let t1 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :858
+  let t2 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
+  let t3 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
+  let t4 : Ptr ← load Ptr at_env
+  locks.LockHolder.GetConstructorTemplate outside through t3 t4
+  let t5 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t3
+  outside.v8.v8_FunctionTemplate_InstanceTemplate t2 t5
+  let t6 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore t2
+  let t7 : Ptr ← alloc size_of_v8_Local_Context
+  let t8 : Ptr ← load Ptr at_env
+  node.Environment.context through t7 t8
+  outside.v8.v8_ObjectTemplate_NewInstance t1 t6 t7
+  let t9 : Bool ← v8.MaybeLocal_Object.ToLocal t1 obj
+  if (!t9) then
+    node.BaseObjectPtrImpl_LockHolder_0.BaseObjectPtrImpl_252 result Ptr.null -- :862
+    return ()
+  node.MakeBaseObject_11 outside through result at_env obj lock -- :865
+  return ()
 
 /-- `node::worker::locks::LockHolder::MemoryInfo`, src/node_locks.cc:851 -/
 def locks.LockHolder.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_151_7 outside through tracker' (Ptr.to 15526 0) (this +ₚ at_locks_LockHolder_lock) Ptr.null -- :852
+  node.MemoryTracker.TrackField_151_7 outside through tracker' (Ptr.to 15758 0) (this +ₚ at_locks_LockHolder_lock) Ptr.null -- :852
 
 /-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :518 -/
 def locks.LockManager.ProcessQueue.part_518 (outside : Outside) (through : Through) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) (granted_lock : Ptr) (lock_resolve_holder : Ptr) (lock_reject_holder : Ptr) (try_catch_scope'3 : Ptr) : M Unit := do
@@ -90,7 +101,7 @@ def locks.LockManager.ProcessQueue.part_518 (outside : Outside) (through : Throu
   else
     let t248 : Ptr ← alloc size_of_v8_Local_Value -- :526
     let t249 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_36 outside through t249 isolate (Ptr.to 15563 0)
+    node.FIXED_ONE_BYTE_STRING_36 outside through t249 isolate (Ptr.to 15795 0)
     let t250 : Ptr ← alloc size_of_v8_Local_Value
     zero size_of_v8_Local_Value t250
     v8.Local_Value.Local_371 t250
@@ -208,6 +219,80 @@ def locks.LockManager.ProcessQueue.part_546 (outside : Outside) (through : Throu
     return some ()
   return none
 
+/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :493 -/
+def locks.LockManager.ProcessQueue.from_493 (outside : Outside) (through : Through) (at_env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) (granted_lock : Ptr) (callback_result' : Ptr) : M (Option Unit) := do
+  let lock_resolve_holder : Ptr ← alloc size_of_node_BaseObjectPtrImpl_LockHolder_0 -- :493
+  let t215 : Ptr ← load Ptr at_env
+  let t216 : Ptr ← alloc size_of_std_shared_ptr_Lock
+  std.shared_ptr_EnvironmentOptions.shared_ptr_473 t216 granted_lock
+  locks.LockHolder.Create outside through lock_resolve_holder t215 t216
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t216
+  let lock_reject_holder : Ptr ← alloc size_of_node_BaseObjectPtrImpl_LockHolder_0 -- :494
+  let t217 : Ptr ← load Ptr at_env
+  let t218 : Ptr ← alloc size_of_std_shared_ptr_Lock
+  std.shared_ptr_EnvironmentOptions.shared_ptr_473 t218 granted_lock
+  locks.LockHolder.Create outside through lock_reject_holder t217 t218
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through t218
+  let on_fulfilled_callback : Ptr ← alloc size_of_v8_Local_Function -- :495
+  v8.Local_Function.Local_371 on_fulfilled_callback
+  let on_rejected_callback : Ptr ← alloc size_of_v8_Local_Function -- :496
+  v8.Local_Function.Local_371 on_rejected_callback
+  let t219 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :499
+  let t220 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t220 context
+  let t221 : Ptr ← alloc size_of_v8_Local_Data
+  let t222 : Ptr ← alloc size_of_v8_Local_Object
+  let t223 : Ptr ← node.BaseObjectPtrImpl_LockHolder_0.operatorMinusMore lock_resolve_holder
+  node.BaseObject.object_51 outside t222 t223
+  v8.Local_Data.Local_380_8 t221 t222
+  outside.v8.v8_Function_New t219 t220 (Ptr.code 1235) t221 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect
+  let t224 : Bool ← v8.MaybeLocal_Function.ToLocal_2 t219 on_fulfilled_callback
+  if (!t224) then
+    node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_reject_holder -- :502
+    node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
+    std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
+    std.unordered_set.end_unordered_set_2 other_envs_to_wake
+    std.unique_ptr.end_unique_ptr_131 outside if_available_request
+    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    outside.v8.v8_HandleScope_end_HandleScope handle_scope
+    return some ()
+  let t225 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :506
+  let t226 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t226 context
+  let t227 : Ptr ← alloc size_of_v8_Local_Data
+  let t228 : Ptr ← alloc size_of_v8_Local_Object
+  let t229 : Ptr ← node.BaseObjectPtrImpl_LockHolder_0.operatorMinusMore lock_reject_holder
+  node.BaseObject.object_51 outside t228 t229
+  v8.Local_Data.Local_380_8 t227 t228
+  outside.v8.v8_Function_New t225 t226 (Ptr.code 1236) t227 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect
+  let t230 : Bool ← v8.MaybeLocal_Function.ToLocal_2 t225 on_rejected_callback
+  if (!t230) then
+    node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_reject_holder -- :509
+    node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
+    std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
+    std.unordered_set.end_unordered_set_2 other_envs_to_wake
+    std.unique_ptr.end_unique_ptr_131 outside if_available_request
+    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    outside.v8.v8_HandleScope_end_HandleScope handle_scope
+    return some ()
+  let t231 : Ptr ← v8.Local_Value.operatorMinusMore callback_result' -- :513
+  let t232 : Bool ← outside.v8.v8_Value_IsPromise t231
+  if t232 then
+    let part_514 : (Option Unit) ← locks.LockManager.ProcessQueue.part_514 outside through at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake granted_lock callback_result' lock_resolve_holder lock_reject_holder on_fulfilled_callback on_rejected_callback -- :514
+    if let some answer := part_514 then
+      return some answer
+  else
+    let part_546 : (Option Unit) ← locks.LockManager.ProcessQueue.part_546 outside through isolate handle_scope context grantable_request if_available_request other_envs_to_wake granted_lock callback_result' lock_resolve_holder lock_reject_holder on_fulfilled_callback -- :546
+    if let some answer := part_546 then
+      return some answer
+  node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_reject_holder
+  node.BaseObjectPtrImpl_LockHolder_0.end_BaseObjectPtrImpl outside through lock_resolve_holder
+  std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock
+  std.unordered_set.end_unordered_set_2 other_envs_to_wake
+  std.unique_ptr.end_unique_ptr_131 outside if_available_request
+  std.unique_ptr.end_unique_ptr_131 outside grantable_request
+  return none
+
 /-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :480 -/
 def locks.LockManager.ProcessQueue.part_480 (outside : Outside) (through : Through) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) (granted_lock : Ptr) (try_catch_scope'2 : Ptr) : M Unit := do
   let t207 : Ptr ← alloc 1 -- :483
@@ -232,56 +317,75 @@ def locks.LockManager.ProcessQueue.part_480 (outside : Outside) (through : Throu
   outside.v8.v8_HandleScope_end_HandleScope handle_scope
   return ()
 
-/-- `node::worker::locks::GetLockInfoTemplate`, src/node_locks.cc:80 -/
-def worker.locks.GetLockInfoTemplate (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  node.Environment.lock_info_template result env' -- :81
-  let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty result -- :82
-  if t1 then
-    let t2 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :88
-    let t3 : Ptr ← node.Environment.isolate env'
-    let t4 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_6 t4 (Ptr.to 15564 0)
-    outside.v8.v8_DictionaryTemplate_New t2 t3 t4
-    let t5 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 result t2
-    let t6 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :89
-    v8.Local_DictionaryTemplate.Local_360 t6 result
-    node.Environment.set_lock_info_template outside through env' t6
-  return () -- :91
-
-/-- `node::worker::locks::CreateLockInfoObject`, src/node_locks.cc:95 -/
-def worker.locks.CreateLockInfoObject_2 (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (request : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let tmpl : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :97
-  worker.locks.GetLockInfoTemplate outside through tmpl env'
-  let values : Ptr ← alloc (3 * size_of_v8_MaybeLocal_Value) -- :98
-  let t1 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t1 env'
-  let t2 : Ptr ← alloc size_of_std_basic_string_view_char16_t_char_traits
-  let t3 : Ptr ← locks.LockRequest.name request
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view t2 t3
-  node.ToV8Value_6 outside through values t1 t2 Ptr.null
-  let t4 : Ptr ← alloc size_of_v8_Local_String
-  let t5 : Int32 ← locks.LockRequest.mode request
-  if (t5 == Lock.Mode.Exclusive) then
-    node.Environment.exclusive_string t4 env'
-  else
-    node.Environment.shared_string t4 env'
-  v8.MaybeLocal_Value.MaybeLocal_745_4 (values +ₚ 8) t4
-  let t6 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t6 env'
-  let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t8 : Ptr ← locks.LockRequest.client_id request
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view t7 t8
-  node.ToV8Value_8 outside through (values +ₚ 16) t6 t7 Ptr.null
-  let t9 : Ptr ← alloc size_of_v8_Local_Context -- :105
-  node.Environment.context through t9 env'
-  let t10 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-  v8.Local_DictionaryTemplate.Local_360 t10 tmpl
-  let t11 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-  v8.MemorySpan_MaybeLocal.MemorySpan_117_6 t11 values
-  node.NewDictionaryInstance outside result t9 t10 t11
-  return ()
+/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :455 -/
+def locks.LockManager.ProcessQueue.from_455 (outside : Outside) (through : Through) (this : Ptr) (at_env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) : M (Option Unit) := do
+  let granted_lock : Ptr ← alloc size_of_std_shared_ptr_Lock -- :455
+  let t179 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
+  let t180 : Ptr ← locks.LockRequest.name t179
+  let t181 : Ptr ← alloc 4
+  let t182 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
+  let t183 : Int32 ← locks.LockRequest.mode t182
+  store t181 t183
+  let t184 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
+  let t185 : Ptr ← locks.LockRequest.client_id t184
+  let t186 : Ptr ← alloc size_of_v8_Local_Resolver
+  let t187 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
+  locks.LockRequest.waiting_promise outside t186 t187
+  let t188 : Ptr ← alloc size_of_v8_Local_Resolver
+  let t189 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
+  locks.LockRequest.released_promise outside t188 t189
+  std.make_shared_24 outside granted_lock at_env t180 t181 t185 t186 t188
+  let scoped_lock'3 : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :463
+  MutexBase.ScopedLock.ScopedLock_297 outside scoped_lock'3 (this +ₚ at_locks_LockManager_mutex)
+  let t190 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request -- :464
+  let t191 : Ptr ← locks.LockRequest.name t190
+  let t192 : Ptr ← std.unordered_map.operatorAt_1741_13 through (this +ₚ at_locks_LockManager_held_locks) t191
+  std.deque_shared_ptr_allocator.push_back_1571 through t192 granted_lock
+  MutexBase.ScopedLock.end_ScopedLock outside scoped_lock'3
+  let lock_info : Ptr ← alloc size_of_v8_Local_Object -- :468
+  v8.Local_Object.Local_371 lock_info
+  let t193 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :469
+  let t194 : Ptr ← load Ptr at_env
+  let t195 : Ptr ← std.unique_ptr_vector_default_delete.operatorStar grantable_request
+  worker.locks.CreateLockInfoObject_2 outside through t193 t194 t195
+  let t196 : Bool ← v8.MaybeLocal_Object.ToLocal t193 lock_info
+  if (!t196) then
+    std.shared_ptr_EnvironmentOptions.end_shared_ptr through granted_lock -- :470
+    std.unordered_set.end_unordered_set_2 other_envs_to_wake
+    std.unique_ptr.end_unique_ptr_131 outside if_available_request
+    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    outside.v8.v8_HandleScope_end_HandleScope handle_scope
+    return some ()
+  let callback_arg : Ptr ← alloc size_of_v8_Local_Value -- :474
+  let t197 : Ptr ← alloc size_of_v8_Local_Object
+  v8.Local_Object.Local_360 t197 lock_info
+  v8.Local_Value.Local_380_2 callback_arg t197
+  let callback_result' : Ptr ← alloc size_of_v8_Local_Value -- :475
+  v8.Local_Value.Local_371 callback_result'
+  let try_catch_scope'2 : Ptr ← alloc size_of_node_errors_TryCatchScope -- :477
+  let t198 : Ptr ← load Ptr at_env
+  errors.TryCatchScope.TryCatchScope_320 outside try_catch_scope'2 t198 TryCatchScope.CatchMode.kNormal
+  let t199 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :478
+  let t200 : Ptr ← alloc size_of_v8_Local_Function
+  let t201 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request
+  locks.LockRequest.callback outside t200 t201
+  let t202 : Ptr ← v8.Local_Function.operatorMinusMore t200
+  let t203 : Ptr ← alloc size_of_v8_Local_Context
+  v8.Local_Context.Local_360 t203 context
+  let t204 : Ptr ← alloc size_of_v8_Local_Value
+  let t205 : Ptr ← alloc size_of_v8_Local_Primitive
+  outside.v8.v8_Undefined t205 isolate
+  v8.Local_Value.Local_380 t204 t205
+  outside.v8.v8_Function_Call t199 t202 t203 t204 (1 : Int32) callback_arg
+  let t206 : Bool ← v8.MaybeLocal_Value.ToLocal t199 callback_result'
+  if (!t206) then
+    let part_480 : Unit ← locks.LockManager.ProcessQueue.part_480 outside through handle_scope context grantable_request if_available_request other_envs_to_wake granted_lock try_catch_scope'2 -- :480
+    return some part_480
+  errors.TryCatchScope.end_TryCatchScope outside through try_catch_scope'2
+  let from_493 : (Option Unit) ← locks.LockManager.ProcessQueue.from_493 outside through at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake granted_lock callback_result' -- :493
+  if let some answer := from_493 then
+    return some answer
+  return none
 
 /-- `node::worker::locks::LockManager::WakeEnvironment`, src/node_locks.cc:759 -/
 def locks.LockManager.WakeEnvironment (outside : Outside) (through : Through) (this : Ptr) (target_env : Ptr) : M Unit := do
@@ -330,7 +434,7 @@ def locks.LockManager.ProcessQueue.loop_417 (outside : Outside) (through : Throu
     std.unordered_set.insert_771 t143 envs_to_notify t144
     let error : Ptr ← alloc size_of_v8_Local_Value -- :421
     let t147 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_13 outside through t147 isolate (Ptr.to 15530 0)
+    node.FIXED_ONE_BYTE_STRING_13 outside through t147 isolate (Ptr.to 15762 0)
     let t148 : Ptr ← alloc size_of_v8_Local_Value
     zero size_of_v8_Local_Value t148
     v8.Local_Value.Local_371 t148
@@ -407,6 +511,26 @@ def locks.LockManager.ProcessQueue.part_410 (outside : Outside) (through : Throu
   std.unordered_set.end__755 end4 range4
   locks.LockManager.ProcessQueue.loop_447 outside through this at_env begin4 end4 -- :447
   std.unordered_set.end_unordered_set_2 envs_to_notify
+  return none
+
+/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :399 -/
+def locks.LockManager.ProcessQueue.from_399 (outside : Outside) (through : Through) (this : Ptr) (at_env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) : M (Option Unit) := do
+  let t132 : Bool ← std.unique_ptr.operator_bool grantable_request -- :399
+  if (!t132) then
+    std.unordered_set.end_unordered_set_2 other_envs_to_wake
+    std.unique_ptr.end_unique_ptr_131 outside if_available_request
+    std.unique_ptr.end_unique_ptr_131 outside grantable_request
+    outside.v8.v8_HandleScope_end_HandleScope handle_scope
+    return some ()
+  let t133 : Ptr ← std.unique_ptr.operatorMinusMore grantable_request -- :409
+  let t134 : Bool ← locks.LockRequest.steal t133
+  if t134 then
+    let part_410 : (Option Unit) ← locks.LockManager.ProcessQueue.part_410 outside through this at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake -- :410
+    if let some answer := part_410 then
+      return some answer
+  let from_455 : (Option Unit) ← locks.LockManager.ProcessQueue.from_455 outside through this at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake -- :455
+  if let some answer := from_455 then
+    return some answer
   return none
 
 /-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :314 -/
@@ -535,7 +659,7 @@ def locks.LockManager.ProcessQueue.part_360 (outside : Outside) (through : Throu
   else
     let t96 : Ptr ← alloc size_of_v8_Local_Value -- :367
     let t97 : Ptr ← alloc size_of_v8_Local_String
-    node.FIXED_ONE_BYTE_STRING_36 outside through t97 isolate (Ptr.to 15563 0)
+    node.FIXED_ONE_BYTE_STRING_36 outside through t97 isolate (Ptr.to 15795 0)
     let t98 : Ptr ← alloc size_of_v8_Local_Value
     zero size_of_v8_Local_Value t98
     v8.Local_Value.Local_371 t98
@@ -578,16 +702,16 @@ def locks.LockManager.ProcessQueue.part_344 (outside : Outside) (through : Throu
   let t71 : Ptr ← std.unique_ptr.operatorMinusMore if_available_request
   locks.LockRequest.released_promise outside t70 t71
   v8.Local_Data.Local_380_14 t69 t70
-  outside.v8.v8_Function_New t67 t68 (Ptr.code 1198) t69 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect
+  outside.v8.v8_Function_New t67 t68 (Ptr.code 1237) t69 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect
   let t72 : Bool ← v8.MaybeLocal_Function.ToLocal_2 t67 on_fulfilled
   if (!t72) then
-    let t73 : Bool ← load Bool (Ptr.to 15557 0)
+    let t73 : Bool ← load Bool (Ptr.to 15789 0)
     if !t73 then
-      store ((Ptr.to 15554 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15555 0)
-      store ((Ptr.to 15554 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15556 0)
-      store ((Ptr.to 15554 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15558 0)
-      store (Ptr.to 15557 0) true
-    node.Assert outside through (Ptr.to 15554 0)
+      store ((Ptr.to 15786 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15787 0)
+      store ((Ptr.to 15786 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15788 0)
+      store ((Ptr.to 15786 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15790 0)
+      store (Ptr.to 15789 0) true
+    node.Assert outside through (Ptr.to 15786 0)
     stop (.check "line 348")
   let t74 : Ptr ← alloc size_of_v8_MaybeLocal_Function -- :352
   let t75 : Ptr ← alloc size_of_v8_Local_Context
@@ -597,16 +721,16 @@ def locks.LockManager.ProcessQueue.part_344 (outside : Outside) (through : Throu
   let t78 : Ptr ← std.unique_ptr.operatorMinusMore if_available_request
   locks.LockRequest.released_promise outside t77 t78
   v8.Local_Data.Local_380_14 t76 t77
-  outside.v8.v8_Function_New t74 t75 (Ptr.code 1199) t76 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect
+  outside.v8.v8_Function_New t74 t75 (Ptr.code 1238) t76 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect
   let t79 : Bool ← v8.MaybeLocal_Function.ToLocal_2 t74 on_rejected
   if (!t79) then
-    let t80 : Bool ← load Bool (Ptr.to 15562 0)
+    let t80 : Bool ← load Bool (Ptr.to 15794 0)
     if !t80 then
-      store ((Ptr.to 15559 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15560 0)
-      store ((Ptr.to 15559 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15561 0)
-      store ((Ptr.to 15559 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15558 0)
-      store (Ptr.to 15562 0) true
-    node.Assert outside through (Ptr.to 15559 0)
+      store ((Ptr.to 15791 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 15792 0)
+      store ((Ptr.to 15791 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 15793 0)
+      store ((Ptr.to 15791 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 15790 0)
+      store (Ptr.to 15794 0) true
+    node.Assert outside through (Ptr.to 15791 0)
     stop (.check "line 352")
   let try_catch_scope' : Ptr ← alloc size_of_node_errors_TryCatchScope -- :358
   let t81 : Ptr ← load Ptr at_env
@@ -664,238 +788,30 @@ def locks.LockManager.ProcessQueue.part_327 (outside : Outside) (through : Throu
   let from_388 : Unit ← locks.LockManager.ProcessQueue.from_388 outside handle_scope context grantable_request if_available_request other_envs_to_wake callback_result -- :388
   return from_388
 
-/-- `node::worker::locks::CreateLockInfoObject`, src/node_locks.cc:95 -/
-def worker.locks.CreateLockInfoObject (outside : Outside) (through : Through) (result : Ptr) (env : Ptr) (request : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let tmpl : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :97
-  worker.locks.GetLockInfoTemplate outside through tmpl env'
-  let values : Ptr ← alloc (3 * size_of_v8_MaybeLocal_Value) -- :98
-  let t1 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t1 env'
-  let t2 : Ptr ← alloc size_of_std_basic_string_view_char16_t_char_traits
-  let t3 : Ptr ← locks.Lock.name request
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view t2 t3
-  node.ToV8Value_6 outside through values t1 t2 Ptr.null
-  let t4 : Ptr ← alloc size_of_v8_Local_String
-  let t5 : Int32 ← locks.Lock.mode request
-  if (t5 == Lock.Mode.Exclusive) then
-    node.Environment.exclusive_string t4 env'
-  else
-    node.Environment.shared_string t4 env'
-  v8.MaybeLocal_Value.MaybeLocal_745_4 (values +ₚ 8) t4
-  let t6 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t6 env'
-  let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  let t8 : Ptr ← locks.Lock.client_id request
-  std.basic_string_char_char_traits_allocator.operator_basic_string_view t7 t8
-  node.ToV8Value_8 outside through (values +ₚ 16) t6 t7 Ptr.null
-  let t9 : Ptr ← alloc size_of_v8_Local_Context -- :105
-  node.Environment.context through t9 env'
-  let t10 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-  v8.Local_DictionaryTemplate.Local_360 t10 tmpl
-  let t11 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-  v8.MemorySpan_MaybeLocal.MemorySpan_117_6 t11 values
-  node.NewDictionaryInstance outside result t9 t10 t11
-  return ()
-
-/-- `node::worker::locks::LockManager::Query`, src/node_locks.cc:640 :663 -/
-def locks.LockManager.Query.loop_663 (outside : Outside) (through : Through) (env : Ptr) (scope : Ptr) (held_list : Ptr) (pending_list : Ptr) (scoped_lock' : Ptr) (lock_info : Ptr) (begin4 : Ptr) (end4 : Ptr) : M (Option Unit) := do
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :663
-    let t12 : Bool ← std.deque_iterator.operatorIsIs begin4 end4
-    if !(!t12) then
-      break
-    let t13 : Ptr ← std.deque_iterator.operatorStar begin4
-    let held_lock : Ptr := t13
-    let t14 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore held_lock -- :664
-    let t15 : Ptr ← locks.Lock.env t14
-    if (t15 == env) then
-      let t16 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :665
-      let t17 : Ptr ← std.shared_ptr_ManagedX509.operatorStar held_lock
-      worker.locks.CreateLockInfoObject outside through t16 env t17
-      let t18 : Bool ← v8.MaybeLocal_Object.ToLocal t16 lock_info
-      if (!t18) then
-        MutexBase.ScopedLock.end_ScopedLock outside scoped_lock' -- :667
-        v8.LocalVector_Value.end_LocalVector pending_list
-        v8.LocalVector_Value.end_LocalVector held_list
-        outside.v8.v8_HandleScope_end_HandleScope scope
-        back := some ()
-        break
-      let t19 : Ptr ← alloc size_of_v8_Local_Value -- :669
-      let t20 : Ptr ← alloc size_of_v8_Local_Object
-      v8.Local_Object.Local_360 t20 lock_info
-      v8.Local_Value.Local_380_2 t19 t20
-      v8.LocalVector_Value.push_back held_list t19
-    let t21 : Ptr ← std.deque_iterator.operatorPlusPlus_321 begin4
-  return back
-
-/-- `node::worker::locks::LockManager::Query`, src/node_locks.cc:640 :662 -/
-def locks.LockManager.Query.loop_662 (outside : Outside) (through : Through) (env : Ptr) (scope : Ptr) (held_list : Ptr) (pending_list : Ptr) (scoped_lock' : Ptr) (lock_info : Ptr) (begin3 : Ptr) (end3 : Ptr) : M (Option Unit) := do
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :662
-    let t10 : Bool ← std.hash_map_iterator___hash_iterator.operatorIsIs begin3 end3
-    if !(!t10) then
-      break
-    let t11 : Ptr ← std.hash_map_iterator___hash_iterator.operatorStar begin3
-    let resource_entry : Ptr := t11
-    let range4 : Ptr := (resource_entry +ₚ at_std_pair_u16string_deque_second) -- :663
-    let begin4 : Ptr ← alloc size_of_std_deque_iterator_7
-    std.deque.begin_722 begin4 range4
-    let end4 : Ptr ← alloc size_of_std_deque_iterator_7
-    std.deque.end__733 end4 range4
-    let loop_663 : (Option Unit) ← locks.LockManager.Query.loop_663 outside through env scope held_list pending_list scoped_lock' lock_info begin4 end4 -- :663
-    if let some answer := loop_663 then
-      back := some answer
-      break
-    let t22 : Ptr ← std.hash_map_iterator___hash_iterator.operatorPlusPlus_947 begin3
-  return back
-
-/-- `node::worker::locks::LockManager::Query`, src/node_locks.cc:640 :674 -/
-def locks.LockManager.Query.loop_674 (outside : Outside) (through : Through) (env : Ptr) (scope : Ptr) (held_list : Ptr) (pending_list : Ptr) (scoped_lock' : Ptr) (lock_info : Ptr) (begin3' : Ptr) (end3' : Ptr) : M (Option Unit) := do
-  let mut back : Option Unit := none
-  for _ in Rounds.mk do -- :674
-    let t23 : Bool ← std.deque_iterator.operatorIsIs begin3' end3'
-    if !(!t23) then
-      break
-    let t24 : Ptr ← std.deque_iterator.operatorStar begin3'
-    let pending_request : Ptr := t24
-    let t25 : Ptr ← std.unique_ptr.operatorMinusMore pending_request -- :675
-    let t26 : Ptr ← locks.LockRequest.env t25
-    if (t26 == env) then
-      let t27 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :676
-      let t28 : Ptr ← std.unique_ptr_vector_default_delete.operatorStar pending_request
-      worker.locks.CreateLockInfoObject_2 outside through t27 env t28
-      let t29 : Bool ← v8.MaybeLocal_Object.ToLocal t27 lock_info
-      if (!t29) then
-        MutexBase.ScopedLock.end_ScopedLock outside scoped_lock' -- :678
-        v8.LocalVector_Value.end_LocalVector pending_list
-        v8.LocalVector_Value.end_LocalVector held_list
-        outside.v8.v8_HandleScope_end_HandleScope scope
-        back := some ()
-        break
-      let t30 : Ptr ← alloc size_of_v8_Local_Value -- :680
-      let t31 : Ptr ← alloc size_of_v8_Local_Object
-      v8.Local_Object.Local_360 t31 lock_info
-      v8.Local_Value.Local_380_2 t30 t31
-      v8.LocalVector_Value.push_back pending_list t30
-    let t32 : Ptr ← std.deque_iterator.operatorPlusPlus_321 begin3'
-  return back
-
-/-- `node::worker::locks::LockManager::Query`, src/node_locks.cc:640 :674 -/
-def locks.LockManager.Query.from_674 (outside : Outside) (through : Through) (env : Ptr) (isolate : Ptr) (scope : Ptr) (context : Ptr) (resolver : Ptr) (held_list : Ptr) (pending_list : Ptr) (manager : Ptr) (scoped_lock' : Ptr) (lock_info : Ptr) : M Unit := do
-  let range3' : Ptr := (manager +ₚ at_locks_LockManager_pending_queue) -- :674
-  let begin3' : Ptr ← alloc size_of_std_deque_iterator_8
-  std.deque.begin_717 begin3' range3'
-  let end3' : Ptr ← alloc size_of_std_deque_iterator_8
-  std.deque.end__727 end3' range3'
-  let loop_674 : (Option Unit) ← locks.LockManager.Query.loop_674 outside through env scope held_list pending_list scoped_lock' lock_info begin3' end3' -- :674
-  if let some answer := loop_674 then
-    return answer
-  MutexBase.ScopedLock.end_ScopedLock outside scoped_lock'
-  let tmpl : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :685
-  node.Environment.lock_query_template tmpl env
-  let t33 : Bool ← api_internal.IndirectHandleBase.IsEmpty tmpl -- :686
-  if t33 then
-    let t34 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :691
-    let t35 : Ptr ← alloc size_of_v8_MemorySpan_string_view
-    v8.MemorySpan_string_view.MemorySpan_117_5 t35 (Ptr.to 15531 0)
-    outside.v8.v8_DictionaryTemplate_New t34 isolate t35
-    let t36 : Ptr ← v8.Local_DictionaryTemplate.operatorIs_360 tmpl t34
-    let t37 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate -- :692
-    v8.Local_DictionaryTemplate.Local_360 t37 tmpl
-    node.Environment.set_lock_query_template outside through env t37
-  let values : Ptr ← alloc (2 * size_of_v8_MaybeLocal_Value) -- :695
-  let t38 : Ptr ← alloc size_of_v8_Local_Array
-  let t39 : Ptr ← v8.LocalVector_Value.data_659 held_list
-  let t40 : UInt64 ← v8.LocalVector_Value.size held_list
-  outside.v8.v8_Array_New_2 t38 isolate t39 t40
-  v8.MaybeLocal_Value.MaybeLocal_745_5 values t38
-  let t41 : Ptr ← alloc size_of_v8_Local_Array
-  let t42 : Ptr ← v8.LocalVector_Value.data_659 pending_list
-  let t43 : UInt64 ← v8.LocalVector_Value.size pending_list
-  outside.v8.v8_Array_New_2 t41 isolate t42 t43
-  v8.MaybeLocal_Value.MaybeLocal_745_5 (values +ₚ 8) t41
-  let result' : Ptr ← alloc size_of_v8_Local_Object -- :700
-  v8.Local_Object.Local_371 result'
-  let t44 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :701
-  let t45 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t45 env
-  let t46 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
-  v8.Local_DictionaryTemplate.Local_360 t46 tmpl
-  let t47 : Ptr ← alloc size_of_v8_MemorySpan_MaybeLocal
-  v8.MemorySpan_MaybeLocal.MemorySpan_117_5 t47 values
-  node.NewDictionaryInstance outside t44 t45 t46 t47
-  let t48 : Bool ← v8.MaybeLocal_Object.ToLocal t44 result'
-  if t48 then
-    let t49 : Ptr ← alloc size_of_v8_Maybe_bool -- :703
-    let t50 : Ptr ← v8.Local_Resolver.operatorMinusMore resolver
-    let t51 : Ptr ← alloc size_of_v8_Local_Context
-    v8.Local_Context.Local_360 t51 context
-    let t52 : Ptr ← alloc size_of_v8_Local_Value
-    let t53 : Ptr ← alloc size_of_v8_Local_Object
-    v8.Local_Object.Local_360 t53 result'
-    v8.Local_Value.Local_380_2 t52 t53
-    outside.v8.v8_Promise_Resolver_Resolve t49 t50 t51 t52
-    node.USE t49
-  v8.LocalVector_Value.end_LocalVector pending_list
-  v8.LocalVector_Value.end_LocalVector held_list
-  outside.v8.v8_HandleScope_end_HandleScope scope
-  return ()
-
-/-- `node::worker::locks::LockManager::Query`, src/node_locks.cc:640 -/
-def locks.LockManager.Query (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
-  let t1 : Ptr ← node.Environment.GetCurrent_203 outside args -- :641
-  let mut env : Ptr := t1
-  let t2 : Ptr ← node.Environment.isolate env -- :642
-  let mut isolate : Ptr := t2
-  let scope : Ptr ← alloc size_of_v8_HandleScope -- :643
-  outside.v8.v8_HandleScope_HandleScope scope isolate
-  let context : Ptr ← alloc size_of_v8_Local_Context -- :644
-  node.Environment.context through context env
-  let resolver : Ptr ← alloc size_of_v8_Local_Resolver -- :646
-  v8.Local_Resolver.Local_371 resolver
-  let t3 : Ptr ← alloc size_of_v8_MaybeLocal_Resolver -- :647
-  let t4 : Ptr ← alloc size_of_v8_Local_Context
-  v8.Local_Context.Local_360 t4 context
-  outside.v8.v8_Promise_Resolver_New t3 t4
-  let t5 : Bool ← v8.MaybeLocal_Resolver.ToLocal t3 resolver
-  if (!t5) then
-    outside.v8.v8_HandleScope_end_HandleScope scope -- :648
-    return ()
-  let t6 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :652
-  v8.FunctionCallbackInfo_Value.GetReturnValue t6 args
-  let t7 : Ptr ← alloc size_of_v8_Local_Promise
-  let t8 : Ptr ← v8.Local_Resolver.operatorMinusMore resolver
-  outside.v8.v8_Promise_Resolver_GetPromise t7 t8
-  outside.v8.v8_ReturnValue_Set_7 t6 t7
-  let held_list : Ptr ← alloc size_of_v8_LocalVector_Value -- :654
-  v8.LocalVector_Value.LocalVector_626 held_list isolate
-  let pending_list : Ptr ← alloc size_of_v8_LocalVector_Value -- :655
-  v8.LocalVector_Value.LocalVector_626 pending_list isolate
-  let t9 : Ptr ← locks.LockManager.GetCurrent -- :656
-  let mut manager : Ptr := t9
-  let scoped_lock' : Ptr ← alloc size_of_node_MutexBase_ScopedLock -- :659
-  MutexBase.ScopedLock.ScopedLock_297 outside scoped_lock' (manager +ₚ at_locks_LockManager_mutex)
-  let lock_info : Ptr ← alloc size_of_v8_Local_Object -- :661
-  v8.Local_Object.Local_371 lock_info
-  let range3 : Ptr := (manager +ₚ at_locks_LockManager_held_locks) -- :662
-  let begin3 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_17
-  std.unordered_map.begin_1223 begin3 range3
-  let end3 : Ptr ← alloc size_of_std_hash_map_iterator___hash_iterator_17
-  std.unordered_map.end__1224 end3 range3
-  let loop_662 : (Option Unit) ← locks.LockManager.Query.loop_662 outside through env scope held_list pending_list scoped_lock' lock_info begin3 end3 -- :662
-  if let some answer := loop_662 then
-    return answer
-  let from_674 : Unit ← locks.LockManager.Query.from_674 outside through env isolate scope context resolver held_list pending_list manager scoped_lock' lock_info -- :674
-  return from_674
+/-- `node::worker::locks::LockManager::ProcessQueue`, src/node_locks.cc:223 :314 -/
+def locks.LockManager.ProcessQueue.from_314 (outside : Outside) (through : Through) (this : Ptr) (at_env : Ptr) (isolate : Ptr) (handle_scope : Ptr) (context : Ptr) (grantable_request : Ptr) (if_available_request : Ptr) (other_envs_to_wake : Ptr) : M (Option Unit) := do
+  let range3 : Ptr := other_envs_to_wake -- :314
+  let begin3 : Ptr ← alloc size_of_std_hash_const_iterator_9
+  std.unordered_set.begin_754 begin3 range3
+  let end3 : Ptr ← alloc size_of_std_hash_const_iterator_9
+  std.unordered_set.end__755 end3 range3
+  locks.LockManager.ProcessQueue.loop_314 outside through this begin3 end3 -- :314
+  let t46 : Bool ← std.unique_ptr.operator_bool if_available_request -- :326
+  if t46 then
+    let part_327 : Unit ← locks.LockManager.ProcessQueue.part_327 outside through at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake -- :327
+    return some part_327
+  let from_399 : (Option Unit) ← locks.LockManager.ProcessQueue.from_399 outside through this at_env isolate handle_scope context grantable_request if_available_request other_envs_to_wake -- :399
+  if let some answer := from_399 then
+    return some answer
+  return none
 
 /-- `node::worker::locks::Lock::MemoryInfo`, src/node_locks.cc:53 -/
 def locks.Lock.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
   let t1 : UInt64 ← std.basic_string_char_char_traits_allocator.size (this +ₚ at_locks_Lock_name) -- :54
-  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 1770 0) t1 Ptr.null
-  node.MemoryTracker.TrackField_230 through tracker' (Ptr.to 15565 0) (this +ₚ at_locks_Lock_client_id) Ptr.null -- :55
-  node.MemoryTracker.TrackField_244_12 outside through tracker' (Ptr.to 15566 0) (this +ₚ at_locks_Lock_waiting_promise) Ptr.null -- :56
-  node.MemoryTracker.TrackField_244_12 outside through tracker' (Ptr.to 15567 0) (this +ₚ at_locks_Lock_released_promise) Ptr.null -- :57
+  node.MemoryTracker.TrackFieldWithSize through tracker' (Ptr.to 2074 0) t1 Ptr.null
+  node.MemoryTracker.TrackField_230 through tracker' (Ptr.to 15797 0) (this +ₚ at_locks_Lock_client_id) Ptr.null -- :55
+  node.MemoryTracker.TrackField_244_12 outside through tracker' (Ptr.to 15798 0) (this +ₚ at_locks_Lock_waiting_promise) Ptr.null -- :56
+  node.MemoryTracker.TrackField_244_12 outside through tracker' (Ptr.to 15799 0) (this +ₚ at_locks_Lock_released_promise) Ptr.null -- :57
 
 end NodeProgram.Gen

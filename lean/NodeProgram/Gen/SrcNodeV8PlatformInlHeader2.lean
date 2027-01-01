@@ -2,7 +2,7 @@
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.SrcNodeV8PlatformInlHeader
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
-import NodeProgram.Gen.SrcNodePlatform5
+import NodeProgram.Gen.SrcNodePlatform7
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -30,7 +30,7 @@ def node.V8Platform.Dispose (outside : Outside) (through : Through) (this : Ptr)
 /-- `node::DisposePlatform`, src/node_v8_platform-inl.h:90 -/
 def node.DisposePlatform (outside : Outside) (through : Through) (isolate : Ptr) : M Unit := do
   let mut isolate' : Ptr := isolate
-  let t1 : Ptr ← (pure (Ptr.to 10020 0)) -- :91
+  let t1 : Ptr ← (pure (Ptr.to 10313 0)) -- :91
   node.V8Platform.Dispose outside through t1 isolate'
 
 /-- `node::V8Platform::~V8Platform`, src/node_v8_platform-inl.h:16 -/

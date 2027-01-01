@@ -215,13 +215,13 @@ def crypto.unnamed.GetSubjectAltNameString.part_290 (outside : Outside) (through
     let t5 : Ptr ← alloc size_of_v8_Local_String -- :296
     let t6 : Ptr ← node.Environment.isolate env'
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_312 t7 (Ptr.to 6705 0)
+    std.basic_string_view_char_char_traits.basic_string_view_312 t7 (Ptr.to 7003 0)
     node.OneByteString_3 outside t5 t6 t7 v8.NewStringType.kNormal
     v8.MaybeLocal_Value.MaybeLocal_745_4 result t5
     ncrypto.BIOPointer.end_BIOPointer through bio
     return ()
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :298
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 6851 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 7149 0)
   node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t8
   zero size_of_v8_MaybeLocal_Value result -- :300
   v8.MaybeLocal_Value.MaybeLocal_739 result
@@ -360,7 +360,7 @@ def crypto.unnamed.GetX509NameObject.loop_1136 (outside : Outside) (through : Th
     let t8 : Bool ← std.optional_storage_base_Entry_0.has_value entry -- :1137
     if (!t8) then
       let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1138
-      std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 6806 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 7104 0)
       node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t9
       zero size_of_v8_MaybeLocal_Value result -- :1140
       v8.MaybeLocal_Value.MaybeLocal_739 result
@@ -529,7 +529,7 @@ def unnamed.X509ToObject.operatorCall_3 (outside : Outside) (this : Ptr) : M Boo
 /-- `node::crypto::ManagedX509::ManagedX509`, src/crypto/crypto_x509.cc:99 -/
 def crypto.ManagedX509.ManagedX509_99 (through : Through) (this : Ptr) (cert : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2637)
+  store this (Ptr.code 2675)
   ncrypto.X509Pointer.X509Pointer_1399 through (this +ₚ at_crypto_ManagedX509_cert) cert
 
 /-- `node::crypto::ManagedX509::Adopt`, src/crypto/crypto_x509.cc:101 -/
@@ -551,63 +551,63 @@ def crypto.X509Certificate.GetConstructorTemplate.from_1394 (outside : Outside) 
   let t54 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1394
   v8.Local_FunctionTemplate.Local_360 t54 result
   let t55 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 6795 0)
-  node.SetProtoMethodNoSideEffect outside isolate t54 t55 (Ptr.code 502)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t55 (Ptr.to 7093 0)
+  node.SetProtoMethodNoSideEffect outside isolate t54 t55 (Ptr.code 541)
   let t56 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1395
   v8.Local_FunctionTemplate.Local_360 t56 result
   let t57 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 4417 0)
-  node.SetProtoMethodNoSideEffect outside isolate t56 t57 (Ptr.code 503)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t57 (Ptr.to 4715 0)
+  node.SetProtoMethodNoSideEffect outside isolate t56 t57 (Ptr.code 542)
   let t58 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1396
   v8.Local_FunctionTemplate.Local_360 t58 result
   let t59 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t59 (Ptr.to 3895 0)
-  node.SetProtoMethodNoSideEffect outside isolate t58 t59 (Ptr.code 504)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t59 (Ptr.to 4193 0)
+  node.SetProtoMethodNoSideEffect outside isolate t58 t59 (Ptr.code 543)
   let t60 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1397
   v8.Local_FunctionTemplate.Local_360 t60 result
   let t61 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t61 (Ptr.to 6796 0)
-  node.SetProtoMethodNoSideEffect outside isolate t60 t61 (Ptr.code 505)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t61 (Ptr.to 7094 0)
+  node.SetProtoMethodNoSideEffect outside isolate t60 t61 (Ptr.code 544)
   let t62 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1398
   v8.Local_FunctionTemplate.Local_360 t62 result
   let t63 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 6797 0)
-  node.SetProtoMethodNoSideEffect outside isolate t62 t63 (Ptr.code 506)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t63 (Ptr.to 7095 0)
+  node.SetProtoMethodNoSideEffect outside isolate t62 t63 (Ptr.code 545)
   let t64 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1399
   v8.Local_FunctionTemplate.Local_360 t64 result
   let t65 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t65 (Ptr.to 6798 0)
-  node.SetProtoMethodNoSideEffect outside isolate t64 t65 (Ptr.code 507)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t65 (Ptr.to 7096 0)
+  node.SetProtoMethodNoSideEffect outside isolate t64 t65 (Ptr.code 546)
   let t66 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1400
   v8.Local_FunctionTemplate.Local_360 t66 result
   let t67 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t67 (Ptr.to 6799 0)
-  node.SetProtoMethodNoSideEffect outside isolate t66 t67 (Ptr.code 508)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t67 (Ptr.to 7097 0)
+  node.SetProtoMethodNoSideEffect outside isolate t66 t67 (Ptr.code 547)
   let t68 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1401
   v8.Local_FunctionTemplate.Local_360 t68 result
   let t69 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t69 (Ptr.to 6800 0)
-  node.SetProtoMethodNoSideEffect outside isolate t68 t69 (Ptr.code 509)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t69 (Ptr.to 7098 0)
+  node.SetProtoMethodNoSideEffect outside isolate t68 t69 (Ptr.code 548)
   let t70 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1402
   v8.Local_FunctionTemplate.Local_360 t70 result
   let t71 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t71 (Ptr.to 6801 0)
-  node.SetProtoMethodNoSideEffect outside isolate t70 t71 (Ptr.code 510)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t71 (Ptr.to 7099 0)
+  node.SetProtoMethodNoSideEffect outside isolate t70 t71 (Ptr.code 549)
   let t72 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1404
   v8.Local_FunctionTemplate.Local_360 t72 result
   let t73 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t73 (Ptr.to 5793 0)
-  node.SetProtoMethodNoSideEffect outside isolate t72 t73 (Ptr.code 511)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t73 (Ptr.to 6091 0)
+  node.SetProtoMethodNoSideEffect outside isolate t72 t73 (Ptr.code 550)
   let t74 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1405
   v8.Local_FunctionTemplate.Local_360 t74 result
   let t75 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t75 (Ptr.to 6802 0)
-  node.SetProtoMethodNoSideEffect outside isolate t74 t75 (Ptr.code 512)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t75 (Ptr.to 7100 0)
+  node.SetProtoMethodNoSideEffect outside isolate t74 t75 (Ptr.code 551)
   let t76 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1406
   v8.Local_FunctionTemplate.Local_360 t76 result
   let t77 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t77 (Ptr.to 6803 0)
-  node.SetProtoMethodNoSideEffect outside isolate t76 t77 (Ptr.code 513)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t77 (Ptr.to 7101 0)
+  node.SetProtoMethodNoSideEffect outside isolate t76 t77 (Ptr.code 552)
   let t78 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1407
   v8.Local_FunctionTemplate.Local_360 t78 result
   node.Environment.set_x509_constructor_template outside through env' t78
@@ -618,63 +618,63 @@ def crypto.X509Certificate.GetConstructorTemplate.from_1378 (outside : Outside) 
   let t30 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1378
   v8.Local_FunctionTemplate.Local_360 t30 result
   let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 6784 0)
-  node.SetProtoMethodNoSideEffect outside isolate t30 t31 (Ptr.code 490)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 7082 0)
+  node.SetProtoMethodNoSideEffect outside isolate t30 t31 (Ptr.code 529)
   let t32 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1380
   v8.Local_FunctionTemplate.Local_360 t32 result
   let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 6785 0)
-  node.SetProtoMethodNoSideEffect outside isolate t32 t33 (Ptr.code 491)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 7083 0)
+  node.SetProtoMethodNoSideEffect outside isolate t32 t33 (Ptr.code 530)
   let t34 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1382
   v8.Local_FunctionTemplate.Local_360 t34 result
   let t35 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 6786 0)
-  node.SetProtoMethodNoSideEffect outside isolate t34 t35 (Ptr.code 492)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t35 (Ptr.to 7084 0)
+  node.SetProtoMethodNoSideEffect outside isolate t34 t35 (Ptr.code 531)
   let t36 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1384
   v8.Local_FunctionTemplate.Local_360 t36 result
   let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 6787 0)
-  node.SetProtoMethodNoSideEffect outside isolate t36 t37 (Ptr.code 493)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t37 (Ptr.to 7085 0)
+  node.SetProtoMethodNoSideEffect outside isolate t36 t37 (Ptr.code 532)
   let t38 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1386
   v8.Local_FunctionTemplate.Local_360 t38 result
   let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 6788 0)
-  node.SetProtoMethodNoSideEffect outside isolate t38 t39 (Ptr.code 494)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 7086 0)
+  node.SetProtoMethodNoSideEffect outside isolate t38 t39 (Ptr.code 533)
   let t40 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1387
   v8.Local_FunctionTemplate.Local_360 t40 result
   let t41 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 6789 0)
-  node.SetProtoMethodNoSideEffect outside isolate t40 t41 (Ptr.code 495)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t41 (Ptr.to 7087 0)
+  node.SetProtoMethodNoSideEffect outside isolate t40 t41 (Ptr.code 534)
   let t42 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1388
   v8.Local_FunctionTemplate.Local_360 t42 result
   let t43 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 6790 0)
-  node.SetProtoMethodNoSideEffect outside isolate t42 t43 (Ptr.code 496)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 7088 0)
+  node.SetProtoMethodNoSideEffect outside isolate t42 t43 (Ptr.code 535)
   let t44 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1389
   v8.Local_FunctionTemplate.Local_360 t44 result
   let t45 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 6791 0)
-  node.SetProtoMethodNoSideEffect outside isolate t44 t45 (Ptr.code 497)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t45 (Ptr.to 7089 0)
+  node.SetProtoMethodNoSideEffect outside isolate t44 t45 (Ptr.code 536)
   let t46 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1390
   v8.Local_FunctionTemplate.Local_360 t46 result
   let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 3304 0)
-  node.SetProtoMethodNoSideEffect outside isolate t46 t47 (Ptr.code 498)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 3604 0)
+  node.SetProtoMethodNoSideEffect outside isolate t46 t47 (Ptr.code 537)
   let t48 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1391
   v8.Local_FunctionTemplate.Local_360 t48 result
   let t49 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 6792 0)
-  node.SetProtoMethodNoSideEffect outside isolate t48 t49 (Ptr.code 499)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t49 (Ptr.to 7090 0)
+  node.SetProtoMethodNoSideEffect outside isolate t48 t49 (Ptr.code 538)
   let t50 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1392
   v8.Local_FunctionTemplate.Local_360 t50 result
   let t51 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 6793 0)
-  node.SetProtoMethodNoSideEffect outside isolate t50 t51 (Ptr.code 500)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t51 (Ptr.to 7091 0)
+  node.SetProtoMethodNoSideEffect outside isolate t50 t51 (Ptr.code 539)
   let t52 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1393
   v8.Local_FunctionTemplate.Local_360 t52 result
   let t53 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 6794 0)
-  node.SetProtoMethodNoSideEffect outside isolate t52 t53 (Ptr.code 501)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t53 (Ptr.to 7092 0)
+  node.SetProtoMethodNoSideEffect outside isolate t52 t53 (Ptr.code 540)
   crypto.X509Certificate.GetConstructorTemplate.from_1394 outside through result env' isolate -- :1394
   return ()
 
@@ -686,7 +686,7 @@ def crypto.X509Certificate.GetConstructorTemplate.part_1362 (outside : Outside) 
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside t3 isolate (Ptr.code 477) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t3 isolate (Ptr.code 516) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorIs_360 result t3
   let t6 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :1364
   let t7 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result
@@ -696,53 +696,53 @@ def crypto.X509Certificate.GetConstructorTemplate.part_1362 (outside : Outside) 
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :1366
   let t10 : Ptr ← alloc size_of_v8_Local_String
   let t11 : Ptr ← node.Environment.isolate env'
-  node.FIXED_ONE_BYTE_STRING_3 outside through t10 t11 (Ptr.to 6775 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t10 t11 (Ptr.to 7073 0)
   outside.v8.v8_FunctionTemplate_SetClassName t9 t10
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1368
   v8.Local_FunctionTemplate.Local_360 t12 result
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 6776 0)
-  node.SetProtoMethodNoSideEffect outside isolate t12 t13 (Ptr.code 481)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 7074 0)
+  node.SetProtoMethodNoSideEffect outside isolate t12 t13 (Ptr.code 520)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1369
   v8.Local_FunctionTemplate.Local_360 t14 result
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 6777 0)
-  node.SetProtoMethodNoSideEffect outside isolate t14 t15 (Ptr.code 482)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 7075 0)
+  node.SetProtoMethodNoSideEffect outside isolate t14 t15 (Ptr.code 521)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1370
   v8.Local_FunctionTemplate.Local_360 t16 result
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 6778 0)
-  node.SetProtoMethodNoSideEffect outside isolate t16 t17 (Ptr.code 483)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 7076 0)
+  node.SetProtoMethodNoSideEffect outside isolate t16 t17 (Ptr.code 522)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1371
   v8.Local_FunctionTemplate.Local_360 t18 result
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 3321 0)
-  node.SetProtoMethodNoSideEffect outside isolate t18 t19 (Ptr.code 484)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t19 (Ptr.to 3621 0)
+  node.SetProtoMethodNoSideEffect outside isolate t18 t19 (Ptr.code 523)
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1372
   v8.Local_FunctionTemplate.Local_360 t20 result
   let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 6779 0)
-  node.SetProtoMethodNoSideEffect outside isolate t20 t21 (Ptr.code 485)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 7077 0)
+  node.SetProtoMethodNoSideEffect outside isolate t20 t21 (Ptr.code 524)
   let t22 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1373
   v8.Local_FunctionTemplate.Local_360 t22 result
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 6780 0)
-  node.SetProtoMethodNoSideEffect outside isolate t22 t23 (Ptr.code 486)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 7078 0)
+  node.SetProtoMethodNoSideEffect outside isolate t22 t23 (Ptr.code 525)
   let t24 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1374
   v8.Local_FunctionTemplate.Local_360 t24 result
   let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 6781 0)
-  node.SetProtoMethodNoSideEffect outside isolate t24 t25 (Ptr.code 487)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 7079 0)
+  node.SetProtoMethodNoSideEffect outside isolate t24 t25 (Ptr.code 526)
   let t26 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1375
   v8.Local_FunctionTemplate.Local_360 t26 result
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 6782 0)
-  node.SetProtoMethodNoSideEffect outside isolate t26 t27 (Ptr.code 488)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 7080 0)
+  node.SetProtoMethodNoSideEffect outside isolate t26 t27 (Ptr.code 527)
   let t28 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :1376
   v8.Local_FunctionTemplate.Local_360 t28 result
   let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 6783 0)
-  node.SetProtoMethodNoSideEffect outside isolate t28 t29 (Ptr.code 489)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 7081 0)
+  node.SetProtoMethodNoSideEffect outside isolate t28 t29 (Ptr.code 528)
   crypto.X509Certificate.GetConstructorTemplate.from_1378 outside through result env' isolate -- :1378
   return ()
 
@@ -762,7 +762,7 @@ def crypto.X509Certificate.X509Certificate_1712 (outside : Outside) (through : T
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2635)
+  store this (Ptr.code 2673)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_crypto_X509Certificate_cert) cert
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_crypto_X509Certificate_snapshot) snapshot
   store (this +ₚ at_crypto_X509Certificate_snapshot_index) snapshot_index'
@@ -888,7 +888,7 @@ def crypto.X509Certificate.New_1597.loop_1610 (outside : Outside) (through : Thr
     let t12 : Bool ← ncrypto.X509Pointer.operator_bool parsed -- :1613
     if (!t12) then
       let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1614
-      std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 6724 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 7022 0)
       node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t13
       zero size_of_v8_MaybeLocal_Object result -- :1616
       v8.MaybeLocal_Object.MaybeLocal_739 result
@@ -944,34 +944,34 @@ def crypto.X509Certificate.New_1597 (outside : Outside) (through : Through) (res
   let mut snapshot_index' : UInt64 := snapshot_index
   let t1 : Bool ← std.shared_ptr_Data.operator_bool cert -- :1602
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 6727 0)
+    let t2 : Bool ← load Bool (Ptr.to 7025 0)
     if !t2 then
-      store ((Ptr.to 6725 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6726 0)
-      store ((Ptr.to 6725 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3320 0)
-      store ((Ptr.to 6725 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6728 0)
-      store (Ptr.to 6727 0) true
-    node.Assert outside through (Ptr.to 6725 0)
+      store ((Ptr.to 7023 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7024 0)
+      store ((Ptr.to 7023 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3620 0)
+      store ((Ptr.to 7023 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7026 0)
+      store (Ptr.to 7025 0) true
+    node.Assert outside through (Ptr.to 7023 0)
     stop (.check "line 1602")
   let t3 : Bool ← std.shared_ptr_Data.operator_bool snapshot -- :1603
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 6731 0)
+    let t4 : Bool ← load Bool (Ptr.to 7029 0)
     if !t4 then
-      store ((Ptr.to 6729 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6730 0)
-      store ((Ptr.to 6729 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6723 0)
-      store ((Ptr.to 6729 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6728 0)
-      store (Ptr.to 6731 0) true
-    node.Assert outside through (Ptr.to 6729 0)
+      store ((Ptr.to 7027 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7028 0)
+      store ((Ptr.to 7027 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7021 0)
+      store ((Ptr.to 7027 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7026 0)
+      store (Ptr.to 7029 0) true
+    node.Assert outside through (Ptr.to 7027 0)
     stop (.check "line 1603")
   let t5 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore snapshot -- :1604
   let t6 : UInt64 ← crypto.X509CertificateSnapshot.size t5
   if (!(decide (snapshot_index' < t6))) then
-    let t7 : Bool ← load Bool (Ptr.to 6735 0)
+    let t7 : Bool ← load Bool (Ptr.to 7033 0)
     if !t7 then
-      store ((Ptr.to 6732 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6733 0)
-      store ((Ptr.to 6732 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6734 0)
-      store ((Ptr.to 6732 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6728 0)
-      store (Ptr.to 6735 0) true
-    node.Assert outside through (Ptr.to 6732 0)
+      store ((Ptr.to 7030 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7031 0)
+      store ((Ptr.to 7030 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7032 0)
+      store ((Ptr.to 7030 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7026 0)
+      store (Ptr.to 7033 0) true
+    node.Assert outside through (Ptr.to 7030 0)
     stop (.check "line 1604")
   let scope : Ptr ← alloc size_of_v8_EscapableHandleScope -- :1606
   let t8 : Ptr ← node.Environment.isolate env'
@@ -1124,7 +1124,7 @@ def crypto.X509Certificate.New_1571 (outside : Outside) (through : Through) (res
   let t3 : Bool ← std.shared_ptr_Data.operator_bool snapshot -- :1579
   if (!t3) then
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1580
-    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 6736 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t4 (Ptr.to 7034 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t4
     zero size_of_v8_MaybeLocal_Object result -- :1582
     v8.MaybeLocal_Object.MaybeLocal_739 result
@@ -1136,7 +1136,7 @@ def crypto.X509Certificate.New_1571 (outside : Outside) (through : Through) (res
   let t6 : Bool ← ncrypto.X509Pointer.operator_bool parsed -- :1589
   if (!t6) then
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1590
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 6724 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 7022 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t7
     zero size_of_v8_MaybeLocal_Object result -- :1592
     v8.MaybeLocal_Object.MaybeLocal_739 result
@@ -1295,7 +1295,7 @@ def crypto.X509Certificate.New_1647 (outside : Outside) (through : Through) (res
   let t7 : Bool ← ncrypto.X509Pointer.operator_bool cert -- :1653
   if (!t7) then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1654
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 6724 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 7022 0)
     node.THROW_ERR_CRYPTO_OPERATION_FAILED outside through env' t8
     zero size_of_v8_MaybeLocal_Object result -- :1656
     v8.MaybeLocal_Object.MaybeLocal_739 result
@@ -1317,13 +1317,13 @@ def crypto.X509Certificate.New_1647 (outside : Outside) (through : Through) (res
 /-- `node::crypto::X509Certificate::X509CertificateTransferData::MemoryInfo`, src/crypto/crypto_x509.cc:1735 -/
 def X509Certificate.X509CertificateTransferData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_151_2 outside through tracker' (Ptr.to 6723 0) (this +ₚ at_X509Certificate_X509CertificateTransferData_snapshot) Ptr.null -- :1737
+  node.MemoryTracker.TrackField_151_2 outside through tracker' (Ptr.to 7021 0) (this +ₚ at_X509Certificate_X509CertificateTransferData_snapshot) Ptr.null -- :1737
 
 /-- `node::crypto::X509Certificate::MemoryInfo`, src/crypto/crypto_x509.cc:1730 -/
 def crypto.X509Certificate.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_151_3 outside through tracker' (Ptr.to 3320 0) (this +ₚ at_crypto_X509Certificate_cert) Ptr.null -- :1731
-  node.MemoryTracker.TrackField_151_2 outside through tracker' (Ptr.to 6723 0) (this +ₚ at_crypto_X509Certificate_snapshot) Ptr.null -- :1732
+  node.MemoryTracker.TrackField_151_3 outside through tracker' (Ptr.to 3620 0) (this +ₚ at_crypto_X509Certificate_cert) Ptr.null -- :1731
+  node.MemoryTracker.TrackField_151_2 outside through tracker' (Ptr.to 7021 0) (this +ₚ at_crypto_X509Certificate_snapshot) Ptr.null -- :1732
 
 /-- `node::crypto::X509Certificate::HasInstance`, src/crypto/crypto_x509.cc:1412 -/
 def crypto.X509Certificate.HasInstance (outside : Outside) (through : Through) (env : Ptr) (value : Ptr) : M Bool := do

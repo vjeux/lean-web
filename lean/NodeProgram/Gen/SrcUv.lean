@@ -3,6 +3,7 @@ import NodeProgram.Gen.LibraryString
 import NodeProgram.Gen.LibraryStringView
 import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.SrcUtilHeader
+import NodeProgram.Gen.DepsUvSrcUvCommon
 import NodeProgram.Gen.DepsV8IncludeV8LocalHandleHeader
 import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
@@ -25,9 +26,9 @@ open Node.Cpp
 /-- `node::uv::RegisterExternalReferences`, src/uv.cc:142 -/
 def node.uv.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2423) -- :143
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2424) -- :144
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2425) -- :145
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2461) -- :143
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2462) -- :144
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2463) -- :145
 
 /-- `_register_external_reference_uv`, src/uv.cc:151 -/
 def register_external_reference_uv (registry : Ptr) : M Unit := do
@@ -40,7 +41,7 @@ def node.uv.Initialize.loop_130 (outside : Outside) (target : Ptr) (context : Pt
   for _ in Rounds.mk do -- :130
     if !(decide (i < errors_len)) then
       break
-    let t9 : Ptr ← forward (Ptr.to 22047 0) (toInt i) 24 -- :131
+    let t9 : Ptr ← forward (Ptr.to 22274 0) (toInt i) 24 -- :131
     let error : Ptr := t9
     let prefixed_name : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :132
     let t10 : Ptr ← load Ptr (error +ₚ at_per_process_UVError_name)
@@ -89,13 +90,13 @@ def node.uv.Initialize (outside : Outside) (target : Ptr) (unused : Ptr) (contex
   let t7 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t7
   v8.Local_Signature.Local_371 t7
-  node.NewFunctionTemplate outside t6 isolate (Ptr.code 2423) t7 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
-  node.SetConstructorFunction_4 outside t4 t5 (Ptr.to 22049 0) t6 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.NewFunctionTemplate outside t6 isolate (Ptr.code 2461) t7 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.SetConstructorFunction_4 outside t4 t5 (Ptr.to 22276 0) t6 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let mut attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete))) -- :126
-  let t8 : UInt64 ← node.arraysize_43 (Ptr.to 22047 0) -- :128
+  let t8 : UInt64 ← node.arraysize_43 (Ptr.to 22274 0) -- :128
   let mut errors_len : UInt64 := t8
   let prefix_ : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :129
-  std.basic_string_char_char_traits_allocator.basic_string_1082 prefix_ (Ptr.to 22050 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 prefix_ (Ptr.to 22277 0)
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :130
   let loop_130 : UInt64 ← node.uv.Initialize.loop_130 outside target context isolate attributes errors_len prefix_ i -- :130
   i := loop_130
@@ -104,15 +105,15 @@ def node.uv.Initialize (outside : Outside) (target : Ptr) (unused : Ptr) (contex
   let t23 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t23 target
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 22051 0)
-  node.SetMethod_2 outside t22 t23 t24 (Ptr.code 2424)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 22278 0)
+  node.SetMethod_2 outside t22 t23 t24 (Ptr.code 2462)
   let t25 : Ptr ← alloc size_of_v8_Local_Context -- :139
   v8.Local_Context.Local_360 t25 context
   let t26 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t26 target
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 22052 0)
-  node.SetMethod_2 outside t25 t26 t27 (Ptr.code 2425)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t27 (Ptr.to 22279 0)
+  node.SetMethod_2 outside t25 t26 t27 (Ptr.code 2463)
   std.basic_string_char_char_traits_allocator.end_basic_string prefix_
 
 /-- `node::uv::GetErrMap`, src/uv.cc:90 :99 -/
@@ -122,7 +123,7 @@ def node.uv.GetErrMap.loop_99 (outside : Outside) (isolate : Ptr) (context : Ptr
   for _ in Rounds.mk do -- :99
     if !(decide (i < errors_len)) then
       break
-    let t3 : Ptr ← forward (Ptr.to 22047 0) (toInt i) 24 -- :100
+    let t3 : Ptr ← forward (Ptr.to 22274 0) (toInt i) 24 -- :100
     let error : Ptr := t3
     let arr : Ptr ← alloc (2 * size_of_v8_Local_Value) -- :101
     let t4 : Ptr ← alloc size_of_v8_Local_String
@@ -167,7 +168,7 @@ def node.uv.GetErrMap (outside : Outside) (args : Ptr) : M Unit := do
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let err_map : Ptr ← alloc size_of_v8_Local_Map -- :96
   outside.v8.v8_Map_New err_map isolate
-  let t2 : UInt64 ← node.arraysize_43 (Ptr.to 22047 0) -- :98
+  let t2 : UInt64 ← node.arraysize_43 (Ptr.to 22274 0) -- :98
   let mut errors_len : UInt64 := t2
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :99
   let loop_99 : (Option Unit × UInt64) ← node.uv.GetErrMap.loop_99 outside isolate context err_map errors_len i -- :99
@@ -190,16 +191,16 @@ def node.uv.GetErrMessage (outside : Outside) (through : Through) (args : Ptr) :
   let t4 : Int32 ← outside.v8.v8_Int32_Value t3
   let mut err : Int32 := t4
   if (!(decide (err < (0 : Int32)))) then -- :64
-    let t5 : Bool ← load Bool (Ptr.to 22062 0)
+    let t5 : Bool ← load Bool (Ptr.to 22289 0)
     if !t5 then
-      store ((Ptr.to 22060 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22061 0)
-      store ((Ptr.to 22060 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22057 0)
-      store ((Ptr.to 22060 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22063 0)
-      store (Ptr.to 22062 0) true
-    node.Assert outside through (Ptr.to 22060 0)
+      store ((Ptr.to 22287 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 22288 0)
+      store ((Ptr.to 22287 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 22284 0)
+      store ((Ptr.to 22287 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22290 0)
+      store (Ptr.to 22289 0) true
+    node.Assert outside through (Ptr.to 22287 0)
     stop (.check "line 64")
   let message : Ptr ← alloc 50 -- :65
-  let t6 : Ptr ← outside.uv.uv_strerror_r err message (50 : UInt64) -- :66
+  let t6 : Ptr ← uv_strerror_r err message (50 : UInt64) -- :66
   let t7 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :67
   v8.FunctionCallbackInfo_Value.GetReturnValue t7 args
   let t8 : Ptr ← alloc size_of_v8_Local_String

@@ -17,7 +17,7 @@ open Node.Cpp
 
 /-- `node::crypto::KeyObjectData::~KeyObjectData`, src/crypto/crypto_keys.h:44 -/
 def crypto.KeyObjectData.end_KeyObjectData (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2487)
+  store this (Ptr.code 2525)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_crypto_KeyObjectData_data) -- :44
   node.MemoryRetainer.end_MemoryRetainer this
 
@@ -25,7 +25,7 @@ def crypto.KeyObjectData.end_KeyObjectData (through : Through) (this : Ptr) : M 
 def crypto.KeyObjectData.KeyObjectData_131 (this : Ptr) (type' : UInt32) (data' : Ptr) : M Unit := do
   let mut type'2 : UInt32 := type'
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2487)
+  store this (Ptr.code 2525)
   store (this +ₚ at_crypto_KeyObjectData_key_type) type'2
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_crypto_KeyObjectData_data) data'
 
@@ -44,7 +44,7 @@ def crypto.KeyObjectData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::KeyObjectData::MemoryInfoName`, src/crypto/crypto_keys.h:64 -/
 def crypto.KeyObjectData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 2850 0) -- :64
+  return (Ptr.to 3150 0) -- :64
 
 /-- `node::crypto::KeyObjectData::operator bool`, src/crypto/crypto_keys.h:53 -/
 def crypto.KeyObjectData.operator_bool (this : Ptr) : M Bool := do
@@ -63,7 +63,7 @@ def crypto.KeyObjectData.operatorIs_44 (through : Through) (this : Ptr) (unnamed
 /-- `node::crypto::KeyObjectData::KeyObjectData`, src/crypto/crypto_keys.h:44 -/
 def crypto.KeyObjectData.KeyObjectData_44 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2487)
+  store this (Ptr.code 2525)
   let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_crypto_KeyObjectData_key_type)
   store (this +ₚ at_crypto_KeyObjectData_key_type) t1
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_crypto_KeyObjectData_data) (unnamed' +ₚ at_crypto_KeyObjectData_data)
@@ -89,7 +89,7 @@ def crypto.KeyObjectData.operatorIs_44_2 (through : Through) (this : Ptr) (unnam
 /-- `node::crypto::NativeKeyObject::KeyObjectTransferData::KeyObjectTransferData`, src/crypto/crypto_keys.h:226 -/
 def NativeKeyObject.KeyObjectTransferData.KeyObjectTransferData_226 (through : Through) (this : Ptr) (data' : Ptr) : M Unit := do
   worker.TransferData.TransferData_24 this
-  store this (Ptr.code 2568)
+  store this (Ptr.code 2606)
   crypto.KeyObjectData.addRef through (this +ₚ at_NativeKeyObject_KeyObjectTransferData_data) data'
 
 /-- `node::crypto::NativeKeyObject::NativeKeyObject`, src/crypto/crypto_keys.h:246 -/
@@ -98,7 +98,7 @@ def crypto.NativeKeyObject.NativeKeyObject_246 (outside : Outside) (through : Th
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2567)
+  store this (Ptr.code 2605)
   crypto.KeyObjectData.addRef through (this +ₚ at_crypto_NativeKeyObject_handle_data) handle_data
   node.BaseObject.MakeWeak outside through this -- :250
 
@@ -108,7 +108,7 @@ def NativeCryptoKey.CryptoKeyTransferData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::NativeCryptoKey::CryptoKeyTransferData::MemoryInfoName`, src/crypto/crypto_keys.h:330 -/
 def NativeCryptoKey.CryptoKeyTransferData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5144 0) -- :330
+  return (Ptr.to 5442 0) -- :330
 
 /-- `node::crypto::NativeCryptoKey::SelfSize`, src/crypto/crypto_keys.h:302 -/
 def crypto.NativeCryptoKey.SelfSize (this : Ptr) : M UInt64 := do
@@ -116,11 +116,11 @@ def crypto.NativeCryptoKey.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::NativeCryptoKey::MemoryInfoName`, src/crypto/crypto_keys.h:301 -/
 def crypto.NativeCryptoKey.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5145 0) -- :301
+  return (Ptr.to 5443 0) -- :301
 
 /-- `node::crypto::NativeKeyObject::KeyObjectTransferData::~KeyObjectTransferData`, src/crypto/crypto_keys.h:224 -/
 def NativeKeyObject.KeyObjectTransferData.end_KeyObjectTransferData (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2568)
+  store this (Ptr.code 2606)
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_NativeKeyObject_KeyObjectTransferData_data) -- :224
   worker.TransferData.end_TransferData this
 
@@ -134,7 +134,7 @@ def NativeKeyObject.KeyObjectTransferData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::NativeKeyObject::KeyObjectTransferData::MemoryInfoName`, src/crypto/crypto_keys.h:234 -/
 def NativeKeyObject.KeyObjectTransferData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5146 0) -- :234
+  return (Ptr.to 5444 0) -- :234
 
 /-- `node::crypto::NativeKeyObject::SelfSize`, src/crypto/crypto_keys.h:222 -/
 def crypto.NativeKeyObject.SelfSize (this : Ptr) : M UInt64 := do
@@ -142,7 +142,7 @@ def crypto.NativeKeyObject.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::NativeKeyObject::MemoryInfoName`, src/crypto/crypto_keys.h:221 -/
 def crypto.NativeKeyObject.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5147 0) -- :221
+  return (Ptr.to 5445 0) -- :221
 
 /-- `node::crypto::NativeKeyObject::MemoryInfo`, src/crypto/crypto_keys.h:220 -/
 def crypto.NativeKeyObject.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -154,7 +154,7 @@ def crypto.KeyObjectHandle.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::KeyObjectHandle::MemoryInfoName`, src/crypto/crypto_keys.h:146 -/
 def crypto.KeyObjectHandle.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4669 0) -- :146
+  return (Ptr.to 4967 0) -- :146
 
 /-- `node::crypto::KeyObjectHandle::MemoryInfo`, src/crypto/crypto_keys.h:145 -/
 def crypto.KeyObjectHandle.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -166,6 +166,6 @@ def KeyObjectData.Data.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::KeyObjectData::Data::MemoryInfoName`, src/crypto/crypto_keys.h:126 -/
 def KeyObjectData.Data.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5148 0) -- :126
+  return (Ptr.to 5446 0) -- :126
 
 end NodeProgram.Gen

@@ -28,10 +28,10 @@ open Node.Cpp
 /-- `node::LibuvStreamWrap::RegisterExternalReferences`, src/stream_wrap.cc:135 -/
 def node.LibuvStreamWrap.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2343) -- :137
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2340) -- :138
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2341) -- :139
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2342) -- :140
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2381) -- :137
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2378) -- :138
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2379) -- :139
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 2380) -- :140
   node.StreamBase.RegisterExternalReferences registry' -- :141
 
 /-- `_register_external_reference_stream_wrap`, src/stream_wrap.cc:515 -/
@@ -41,7 +41,7 @@ def register_external_reference_stream_wrap (registry : Ptr) : M Unit := do
 
 /-- `_register_stream_wrap`, src/stream_wrap.cc:513 -/
 def register_stream_wrap : M Unit := do
-  node.node_module_register (Ptr.to 21428 0) -- :513
+  node.node_module_register (Ptr.to 21656 0) -- :513
 
 /-- `node::LibuvStreamWrap::IsProcessStdioOrIPCChannel`, src/stream_wrap.cc:193 -/
 def node.LibuvStreamWrap.IsProcessStdioOrIPCChannel (env : Ptr) (fd : Int32) : M Bool := do
@@ -141,7 +141,7 @@ def LibuvStreamWrap.ReadStart.invoke (stream : Ptr) (nread : Int64) (buf : Ptr) 
 
 /-- `node::LibuvStreamWrap::ReadStart::::operator void (*)(uv_stream_s *, long, const uv_buf_t *)`, src/stream_wrap.cc:235 -/
 def LibuvStreamWrap.ReadStart.operator_void_CallStarCalluv_stream_s_Star__long__const_uv_buf_t_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2338) -- :235
+  return (Ptr.code 2376) -- :235
 
 /-- `node::LibuvStreamWrap::ReadStart::::__invoke`, src/stream_wrap.cc:231 -/
 def LibuvStreamWrap.ReadStart.invoke_2 (handle' : Ptr) (suggested_size : UInt64) (buf : Ptr) : M Unit := do
@@ -151,7 +151,7 @@ def LibuvStreamWrap.ReadStart.invoke_2 (handle' : Ptr) (suggested_size : UInt64)
 
 /-- `node::LibuvStreamWrap::ReadStart::::operator void (*)(uv_handle_s *, unsigned long, uv_buf_t *)`, src/stream_wrap.cc:231 -/
 def LibuvStreamWrap.ReadStart.operator_void_CallStarCalluv_handle_s_Star__unsigned_long__uv_buf_t_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2339) -- :231
+  return (Ptr.code 2377) -- :231
 
 /-- `node::LibuvStreamWrap::ReadStart::::operator()`, src/stream_wrap.cc:231 -/
 def LibuvStreamWrap.ReadStart.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) (handle' : Ptr) (suggested_size : UInt64) (buf : Ptr) : M Unit := do
@@ -172,7 +172,7 @@ def node.LibuvStreamWrap.Initialize.from_126 (outside : Outside) (through : Thro
   let context'4 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'4 isolate'4
   let constant_name'3 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_2 outside constant_name'3 isolate'4 (Ptr.to 21484 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_2 outside constant_name'3 isolate'4 (Ptr.to 21711 0) v8.NewStringType.kInternalized
   let constant_value'3 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'3 isolate'4 (Double.ofWhole node.StreamBase.kLastWriteWasAsync)
   let mut constant_attributes'3 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -195,7 +195,7 @@ def node.LibuvStreamWrap.Initialize.from_126 (outside : Outside) (through : Thro
   let context'5 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'5 isolate'5
   let constant_name'4 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_5 outside constant_name'4 isolate'5 (Ptr.to 21485 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_5 outside constant_name'4 isolate'5 (Ptr.to 21712 0) v8.NewStringType.kInternalized
   let constant_value'4 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'4 isolate'5 (Double.ofWhole node.StreamBase.kLastWriteErr)
   let mut constant_attributes'4 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -219,7 +219,7 @@ def node.LibuvStreamWrap.Initialize.from_126 (outside : Outside) (through : Thro
   v8.Local_Context.Local_360 t132 context
   let t133 : Ptr ← alloc size_of_v8_Local_Value
   let t134 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t134 isolate (Ptr.to 21486 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t134 isolate (Ptr.to 21713 0)
   v8.Local_Value.Local_380_3 t133 t134
   let t135 : Ptr ← alloc size_of_v8_Local_Value
   let t136 : Ptr ← alloc size_of_v8_Local_Int32Array
@@ -238,13 +238,13 @@ def node.LibuvStreamWrap.Initialize.from_120 (outside : Outside) (through : Thro
   v8.Local_Object.Local_360 t88 target
   let t89 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t89 ww
-  node.SetConstructorFunction_4 outside t87 t88 (Ptr.to 21480 0) t89 node.SetConstructorFunctionFlag.NONE
+  node.SetConstructorFunction_4 outside t87 t88 (Ptr.to 21707 0) t89 node.SetConstructorFunctionFlag.NONE
   let t90 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :123
   let mut isolate' : Ptr := t90
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_19 outside constant_name isolate' (Ptr.to 21481 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_19 outside constant_name isolate' (Ptr.to 21708 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole node.StreamBase.kReadBytesOrError)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -267,7 +267,7 @@ def node.LibuvStreamWrap.Initialize.from_120 (outside : Outside) (through : Thro
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_2 outside constant_name' isolate'2 (Ptr.to 21482 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_2 outside constant_name' isolate'2 (Ptr.to 21709 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole node.StreamBase.kArrayBufferOffset)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -290,7 +290,7 @@ def node.LibuvStreamWrap.Initialize.from_120 (outside : Outside) (through : Thro
   let context'3 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'3 isolate'3
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_5 outside constant_name'2 isolate'3 (Ptr.to 21483 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_5 outside constant_name'2 isolate'3 (Ptr.to 21710 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value'2 isolate'3 (Double.ofWhole node.StreamBase.kBytesWritten)
   let mut constant_attributes'2 : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -315,13 +315,13 @@ def node.LibuvStreamWrap.Initialize.from_120 (outside : Outside) (through : Thro
 def node.IsConstructCallCallback (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :63
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 21489 0)
+    let t2 : Bool ← load Bool (Ptr.to 21716 0)
     if !t2 then
-      store ((Ptr.to 21487 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21488 0)
-      store ((Ptr.to 21487 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 21487 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21490 0)
-      store (Ptr.to 21489 0) true
-    node.Assert outside through (Ptr.to 21487 0)
+      store ((Ptr.to 21714 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21715 0)
+      store ((Ptr.to 21714 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 21714 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21717 0)
+      store (Ptr.to 21716 0) true
+    node.Assert outside through (Ptr.to 21714 0)
     stop (.check "line 63")
   let t3 : Ptr ← alloc size_of_v8_Local_Object -- :64
   v8.FunctionCallbackInfo_Value.This t3 args

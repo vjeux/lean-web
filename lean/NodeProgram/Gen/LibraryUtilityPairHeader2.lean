@@ -376,4 +376,12 @@ def std.pair_string_Implication.pair_80_4 (through : Through) (this : Ptr) (a0 :
 def std.pair_string_Implication.pair_158_4 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   Std.Pair.ofBoth (second := 32) (make_first := fun p => Std.made_279 p a0 a1) (make_second := fun p => Std.made_280 p a0 a1) this
 
+/-- `std::pair::pair`, __utility/pair.h:158 -/
+def std.pair_string_OptionInfo.pair_158_3 (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Pair.ofBoth (second := 32) (make_first := fun p => Std.made_273 p a0 a1) (make_second := fun p => Std.made_274 p a0 a1) this
+
+/-- `std::pair::pair`, __utility/pair.h:158 -/
+def std.pair_char_unique_ptr.pair_158 (through : Through) (this : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
+  Std.Pair.ofBoth (second := 8) (make_first := fun p => Std.made_364 p a0 a1) (make_second := fun p => Std.made_365 through p a0 a1) this
+
 end NodeProgram.Gen

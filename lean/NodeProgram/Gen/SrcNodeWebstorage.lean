@@ -16,17 +16,14 @@ import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcUtil2
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
 import NodeProgram.Gen.DepsV8IncludeV8TemplateHeader
-import NodeProgram.Gen.SrcBaseObject3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader4
 import NodeProgram.Gen.SrcEnvInlHeader2
-import NodeProgram.Gen.SrcBaseObjectInlHeader4
 import NodeProgram.Gen.SrcNodeErrorsHeader3
 import NodeProgram.Gen.SrcBaseObject4
 import NodeProgram.Gen.SrcNodeBinding
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcApiEnvironment3
-import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -39,37 +36,37 @@ open Node.Cpp
 
 /-- `_register_webstorage`, src/node_webstorage.cc:819 -/
 def register_webstorage : M Unit := do
-  node.node_module_register (Ptr.to 19832 0) -- :819
+  node.node_module_register (Ptr.to 20061 0) -- :819
 
 /-- `node::webstorage::Initialize`, src/node_webstorage.cc:761 :801 -/
 def node.webstorage.Initialize.from_801 (outside : Outside) (through : Through) (target : Ptr) (context : Ptr) (env : Ptr) (isolate : Ptr) (ctor_tmpl : Ptr) : M Unit := do
   let t25 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :801
   v8.Local_FunctionTemplate.Local_360 t25 ctor_tmpl
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 19833 0)
-  node.SetProtoMethodNoSideEffect outside isolate t25 t26 (Ptr.code 2180)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 20062 0)
+  node.SetProtoMethodNoSideEffect outside isolate t25 t26 (Ptr.code 2218)
   let t27 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :802
   v8.Local_FunctionTemplate.Local_360 t27 ctor_tmpl
   let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
   std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 230 0)
-  node.SetProtoMethodNoSideEffect outside isolate t27 t28 (Ptr.code 2181)
+  node.SetProtoMethodNoSideEffect outside isolate t27 t28 (Ptr.code 2219)
   let t29 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :803
   v8.Local_FunctionTemplate.Local_360 t29 ctor_tmpl
   let t30 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 19834 0)
-  node.SetProtoMethod outside isolate t29 t30 (Ptr.code 2182)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t30 (Ptr.to 20063 0)
+  node.SetProtoMethod outside isolate t29 t30 (Ptr.code 2220)
   let t31 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :804
   v8.Local_FunctionTemplate.Local_360 t31 ctor_tmpl
   let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 19835 0)
-  node.SetProtoMethod outside isolate t31 t32 (Ptr.code 2183)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t32 (Ptr.to 20064 0)
+  node.SetProtoMethod outside isolate t31 t32 (Ptr.code 2221)
   let t33 : Ptr ← alloc size_of_v8_Local_Context -- :805
   v8.Local_Context.Local_360 t33 context
   let t34 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t34 target
   let t35 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t35 ctor_tmpl
-  node.SetConstructorFunction_4 outside t33 t34 (Ptr.to 19836 0) t35 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t33 t34 (Ptr.to 20065 0) t35 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let symbol : Ptr ← alloc size_of_v8_Local_Symbol -- :807
   let t36 : Ptr ← node.Environment.isolate_data env
   node.IsolateData.constructor_key_symbol symbol t36
@@ -79,7 +76,7 @@ def node.webstorage.Initialize.from_801 (outside : Outside) (through : Through) 
   v8.Local_Context.Local_360 t39 context
   let t40 : Ptr ← alloc size_of_v8_Local_Name
   let t41 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_3 outside through t41 isolate (Ptr.to 19837 0)
+  node.FIXED_ONE_BYTE_STRING_3 outside through t41 isolate (Ptr.to 20066 0)
   v8.Local_Name.Local_380 t40 t41
   let t42 : Ptr ← alloc size_of_v8_Local_Value
   let t43 : Ptr ← alloc size_of_v8_Local_Symbol
@@ -102,7 +99,7 @@ def node.webstorage.Initialize (outside : Outside) (through : Through) (target :
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside ctor_tmpl isolate (Ptr.code 2166) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside ctor_tmpl isolate (Ptr.code 2204) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let inst_tmpl : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :768
   let t5 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ctor_tmpl
   outside.v8.v8_FunctionTemplate_InstanceTemplate inst_tmpl t5
@@ -113,14 +110,14 @@ def node.webstorage.Initialize (outside : Outside) (through : Through) (target :
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t9
   v8.Local_Value.Local_371 t9
-  v8.NamedPropertyHandlerConfiguration.NamedPropertyHandlerConfiguration_714 t8 (Ptr.code 2167) (Ptr.code 2168) (Ptr.code 2169) (Ptr.code 2170) (Ptr.code 2171) (Ptr.code 2172) Ptr.null t9 v8.PropertyHandlerFlags.kHasNoSideEffect
+  v8.NamedPropertyHandlerConfiguration.NamedPropertyHandlerConfiguration_714 t8 (Ptr.code 2205) (Ptr.code 2206) (Ptr.code 2207) (Ptr.code 2208) (Ptr.code 2209) (Ptr.code 2210) Ptr.null t9 v8.PropertyHandlerFlags.kHasNoSideEffect
   outside.v8.v8_ObjectTemplate_SetHandler t7 t8
   let t10 : Ptr ← v8.Local_ObjectTemplate.operatorMinusMore inst_tmpl -- :781
   let t11 : Ptr ← alloc size_of_v8_IndexedPropertyHandlerConfiguration
   let t12 : Ptr ← alloc size_of_v8_Local_Value
   zero size_of_v8_Local_Value t12
   v8.Local_Value.Local_371 t12
-  v8.IndexedPropertyHandlerConfiguration.IndexedPropertyHandlerConfiguration_793 t11 (Ptr.code 2173) (Ptr.code 2174) (Ptr.code 2175) (Ptr.code 2176) Ptr.null (Ptr.code 2177) Ptr.null t12 v8.PropertyHandlerFlags.kHasNoSideEffect
+  v8.IndexedPropertyHandlerConfiguration.IndexedPropertyHandlerConfiguration_793 t11 (Ptr.code 2211) (Ptr.code 2212) (Ptr.code 2213) (Ptr.code 2214) Ptr.null (Ptr.code 2215) Ptr.null t12 v8.PropertyHandlerFlags.kHasNoSideEffect
   outside.v8.v8_ObjectTemplate_SetHandler_2 t10 t11
   let length_signature : Ptr ← alloc size_of_v8_Local_Signature -- :792
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
@@ -132,7 +129,7 @@ def node.webstorage.Initialize (outside : Outside) (through : Through) (target :
   v8.Local_Value.Local_371 t14
   let t15 : Ptr ← alloc size_of_v8_Local_Signature
   v8.Local_Signature.Local_360 t15 length_signature
-  outside.v8.v8_FunctionTemplate_New length_getter isolate (Ptr.code 2178) t14 t15 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
+  outside.v8.v8_FunctionTemplate_New length_getter isolate (Ptr.code 2216) t14 t15 (0 : Int32) v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32)) (cast UInt16 (0 : Int32))
   let t16 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :795
   let t17 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore ctor_tmpl
   outside.v8.v8_FunctionTemplate_PrototypeTemplate t16 t17
@@ -150,8 +147,8 @@ def node.webstorage.Initialize (outside : Outside) (through : Through) (target :
   let t23 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :800
   v8.Local_FunctionTemplate.Local_360 t23 ctor_tmpl
   let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 17716 0)
-  node.SetProtoMethod outside isolate t23 t24 (Ptr.code 2179)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 17946 0)
+  node.SetProtoMethod outside isolate t23 t24 (Ptr.code 2217)
   let from_801 : Unit ← node.webstorage.Initialize.from_801 outside through target context env isolate ctor_tmpl -- :801
   return from_801
 
@@ -161,10 +158,10 @@ def webstorage.Storage.Open.part_227 (outside : Outside) (through : Through) (re
   let set_user_version_sql : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :227
   let t41 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t42 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  let t43 : Int32 ← load Int32 (Ptr.to 19867 0)
+  let t43 : Int32 ← load Int32 (Ptr.to 20096 0)
   std.to_string_3 t42 t43
-  std.operatorPlus_4 t41 (Ptr.to 19872 0) t42
-  std.operatorPlus_3 set_user_version_sql t41 (Ptr.to 19873 0)
+  std.operatorPlus_4 t41 (Ptr.to 20101 0) t42
+  std.operatorPlus_3 set_user_version_sql t41 (Ptr.to 20102 0)
   std.basic_string_char_char_traits_allocator.end_basic_string t41
   std.basic_string_char_char_traits_allocator.end_basic_string t42
   let t44 : Ptr ← load Ptr db -- :230
@@ -208,7 +205,7 @@ def webstorage.Storage.Open.from_208 (outside : Outside) (through : Through) (re
   if (t31 != (1 : Int32)) then
     let t32 : Ptr ← node.BaseObject.env this
     let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 19870 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 20099 0)
     node.THROW_ERR_INVALID_STATE outside through t32 t33
     v8.Nothing_3 result
     std.unique_ptr_sqlite3_stmt_stmt_deleter.end_unique_ptr outside stmt
@@ -218,17 +215,17 @@ def webstorage.Storage.Open.from_208 (outside : Outside) (through : Through) (re
   let t35 : Int32 ← outside.sqlite.sqlite3_column_int t34 (0 : Int32)
   let mut schema_version : Int32 := t35
   let t36 : Ptr ← std.unique_ptr_sqlite3_stmt_stmt_deleter.operatorIs_271 outside stmt Ptr.null -- :217
-  let t37 : Int32 ← load Int32 (Ptr.to 19867 0) -- :219
+  let t37 : Int32 ← load Int32 (Ptr.to 20096 0) -- :219
   if (decide (schema_version > t37)) then
     let t38 : Ptr ← node.BaseObject.env this -- :220
     let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 19871 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 20100 0)
     node.THROW_ERR_INVALID_STATE outside through t38 t39
     v8.Nothing_3 result -- :222
     std.unique_ptr_sqlite3_stmt_stmt_deleter.end_unique_ptr outside stmt
     std.unique_ptr_sqlite3_conn_deleter.end_unique_ptr outside through conn
     return ()
-  let t40 : Int32 ← load Int32 (Ptr.to 19867 0) -- :225
+  let t40 : Int32 ← load Int32 (Ptr.to 20096 0) -- :225
   if (decide (schema_version < t40)) then
     let part_227 : (Option Unit × Int32) ← webstorage.Storage.Open.part_227 outside through result this db r conn stmt -- :227
     r := part_227.2
@@ -266,7 +263,7 @@ def webstorage.Storage.Open (outside : Outside) (through : Through) (result : Pt
     std.unique_ptr_sqlite3_conn_deleter.end_unique_ptr outside through conn
     return ()
   let t9 : Ptr ← load Ptr db -- :196
-  let t10 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 19869 0)
+  let t10 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20098 0)
   let t11 : Int32 ← outside.sqlite.sqlite3_exec t9 t10 Ptr.null Ptr.null Ptr.null
   let t12 : Int32 := t11
   r := t12
@@ -283,8 +280,8 @@ def webstorage.Storage.Open (outside : Outside) (through : Through) (result : Pt
   let s : Ptr ← alloc 8 -- :200
   store s Ptr.null
   let t16 : Ptr ← load Ptr db -- :201
-  let t17 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 19868 0)
-  let t18 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 19868 0)
+  let t17 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20097 0)
+  let t18 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20097 0)
   let t19 : Int32 ← outside.sqlite.sqlite3_prepare_v2 t16 t17 (cast Int32 t18) s Ptr.null
   let t20 : Int32 := t19
   r := t20
@@ -317,8 +314,8 @@ def webstorage.Storage.Length (outside : Outside) (through : Through) (result : 
   let s : Ptr ← alloc 8 -- :360
   store s Ptr.null
   let t3 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_webstorage_Storage_db) -- :361
-  let t4 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 19848 0)
-  let t5 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 19848 0)
+  let t4 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20077 0)
+  let t5 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20077 0)
   let t6 : Int32 ← outside.sqlite.sqlite3_prepare_v2 t3 t4 (cast Int32 t5) s Ptr.null
   let mut r : Int32 := t6
   let mut r_ : Int32 := r -- :362
@@ -354,13 +351,13 @@ def webstorage.Storage.Length (outside : Outside) (through : Through) (result : 
   let t18 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get stmt -- :368
   let t19 : Int32 ← outside.sqlite.sqlite3_column_type t18 (0 : Int32)
   if (!(t19 == (1 : Int32))) then
-    let t20 : Bool ← load Bool (Ptr.to 19852 0)
+    let t20 : Bool ← load Bool (Ptr.to 20081 0)
     if !t20 then
-      store ((Ptr.to 19849 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19850 0)
-      store ((Ptr.to 19849 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19851 0)
-      store ((Ptr.to 19849 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19853 0)
-      store (Ptr.to 19852 0) true
-    node.Assert outside through (Ptr.to 19849 0)
+      store ((Ptr.to 20078 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20079 0)
+      store ((Ptr.to 20078 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20080 0)
+      store ((Ptr.to 20078 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20082 0)
+      store (Ptr.to 20081 0) true
+    node.Assert outside through (Ptr.to 20078 0)
     stop (.check "line 368")
   let t21 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get stmt -- :369
   let t22 : Int32 ← outside.sqlite.sqlite3_column_int t21 (0 : Int32)
@@ -405,9 +402,9 @@ def node.webstorage.ThrowQuotaExceededException (outside : Outside) (through : T
   let t1 : Ptr ← outside.v8.v8_Isolate_GetCurrent -- :76
   let mut isolate : Ptr := t1
   let quota_exceeded_str : Ptr ← alloc size_of_v8_Local_String -- :77
-  node.FIXED_ONE_BYTE_STRING_17 outside through quota_exceeded_str isolate (Ptr.to 15592 0)
+  node.FIXED_ONE_BYTE_STRING_17 outside through quota_exceeded_str isolate (Ptr.to 15824 0)
   let err_message : Ptr ← alloc size_of_v8_Local_String -- :79
-  node.FIXED_ONE_BYTE_STRING_10 outside through err_message isolate (Ptr.to 19874 0)
+  node.FIXED_ONE_BYTE_STRING_10 outside through err_message isolate (Ptr.to 20103 0)
   let per_context_bindings : Ptr ← alloc size_of_v8_Local_Object -- :81
   v8.Local_Object.Local_371 per_context_bindings
   let quota_exceeded_ctor_val : Ptr ← alloc size_of_v8_Local_Value -- :82
@@ -436,13 +433,13 @@ def node.webstorage.ThrowQuotaExceededException (outside : Outside) (through : T
   let t13 : Ptr ← v8.Local_Value.operatorMinusMore quota_exceeded_ctor_val -- :88
   let t14 : Bool ← outside.v8.v8_Value_IsFunction t13
   if (!t14) then
-    let t15 : Bool ← load Bool (Ptr.to 19878 0)
+    let t15 : Bool ← load Bool (Ptr.to 20107 0)
     if !t15 then
-      store ((Ptr.to 19875 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19876 0)
-      store ((Ptr.to 19875 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19877 0)
-      store ((Ptr.to 19875 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19879 0)
-      store (Ptr.to 19878 0) true
-    node.Assert outside through (Ptr.to 19875 0)
+      store ((Ptr.to 20104 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20105 0)
+      store ((Ptr.to 20104 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20106 0)
+      store ((Ptr.to 20104 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20108 0)
+      store (Ptr.to 20107 0) true
+    node.Assert outside through (Ptr.to 20104 0)
     stop (.check "line 88")
   let quota_exceeded_ctor : Ptr ← alloc size_of_v8_Local_Function -- :89
   v8.Local_Value.As quota_exceeded_ctor quota_exceeded_ctor_val
@@ -469,8 +466,8 @@ def node.webstorage.ThrowQuotaExceededException (outside : Outside) (through : T
 /-- `node::webstorage::Storage::Store`, src/node_webstorage.cc:479 :502 -/
 def webstorage.Storage.Store_.from_502 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (s : Ptr) (utf16key : Ptr) (utf16val : Ptr) : M Unit := do
   let t27 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_webstorage_Storage_db) -- :502
-  let t28 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 19842 0)
-  let t29 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 19842 0)
+  let t28 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20071 0)
+  let t29 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20071 0)
   let t30 : Int32 ← outside.sqlite.sqlite3_prepare_v2 t27 t28 (cast Int32 t29) s Ptr.null
   let mut r : Int32 := t30
   let mut r_ : Int32 := r -- :503
@@ -728,8 +725,8 @@ def webstorage.Storage.Remove (outside : Outside) (through : Through) (result : 
   let s : Ptr ← alloc 8 -- :466
   store s Ptr.null
   let t13 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_webstorage_Storage_db) -- :467
-  let t14 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 19843 0)
-  let t15 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 19843 0)
+  let t14 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20072 0)
+  let t15 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20072 0)
   let t16 : Int32 ← outside.sqlite.sqlite3_prepare_v2 t13 t14 (cast Int32 t15) s Ptr.null
   let mut r : Int32 := t16
   let mut r_ : Int32 := r -- :468
@@ -812,6 +809,54 @@ def node.webstorage.StorageDeleter (outside : Outside) (through : Through) (prop
   outside.v8.v8_ReturnValue_Set_5_3 t6 t10
   return v8.Intercepted.kYes -- :688
 
+/-- `node::webstorage::IndexedDeleter`, src/node_webstorage.cc:736 -/
+def node.webstorage.IndexedDeleter (outside : Outside) (through : Through) (index : UInt32) (info : Ptr) : M UInt32 := do
+  let mut index' : UInt32 := index
+  let t1 : Ptr ← node.Environment.GetCurrent_209_3 outside info -- :738
+  let mut env : Ptr := t1
+  let name : Ptr ← alloc size_of_v8_Local_Name -- :739
+  let t2 : Ptr ← alloc size_of_v8_Local_String
+  let t3 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t3 env
+  node.Uint32ToString outside t2 t3 index'
+  v8.Local_Name.Local_380 name t2
+  let t4 : Ptr ← alloc size_of_v8_Local_Name -- :740
+  v8.Local_Name.Local_360 t4 name
+  let t5 : UInt32 ← node.webstorage.StorageDeleter outside through t4 info
+  return t5
+
+/-- `node::webstorage::ShouldIntercept`, src/node_webstorage.cc:614 -/
+def node.webstorage.ShouldIntercept (outside : Outside) (through : Through) (property' : Ptr) (info : Ptr) : M Bool := do
+  let t1 : Ptr ← node.Environment.GetCurrent_209_4 outside info -- :616
+  let mut env : Ptr := t1
+  let proto : Ptr ← alloc size_of_v8_Local_Value -- :617
+  let t2 : Ptr ← alloc size_of_v8_Local_Object
+  v8.PropertyCallbackInfo_Integer.HolderV2 t2 info
+  let t3 : Ptr ← v8.Local_Object.operatorMinusMore t2
+  outside.v8.v8_Object_GetPrototypeV2 proto t3
+  let t4 : Ptr ← v8.Local_Value.operatorMinusMore proto -- :619
+  let t5 : Bool ← outside.v8.v8_Value_IsObject t4
+  if t5 then
+    let has_prop : Ptr ← alloc 1 -- :620
+    let t6 : Ptr ← alloc size_of_v8_Maybe_bool -- :622
+    let t7 : Ptr ← alloc size_of_v8_Local_Object
+    v8.Local_Value.As_3 t7 proto
+    let t8 : Ptr ← v8.Local_Object.operatorMinusMore t7
+    let t9 : Ptr ← alloc size_of_v8_Local_Context
+    node.Environment.context through t9 env
+    let t10 : Ptr ← alloc size_of_v8_Local_Value
+    let t11 : Ptr ← alloc size_of_v8_Local_Name
+    v8.Local_Name.Local_360 t11 property'
+    v8.Local_Value.Local_380_13 t10 t11
+    outside.v8.v8_Object_Has t6 t8 t9 t10
+    let t12 : Bool ← v8.Maybe_bool.To t6 has_prop
+    if (!t12) then
+      return false -- :623
+    let t13 : Bool ← load Bool has_prop -- :626
+    if t13 then
+      return false -- :627
+  return true -- :631
+
 /-- `node::webstorage::Storage::Load`, src/node_webstorage.cc:373 :395 -/
 def webstorage.Storage.Load.part_395 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (stmt : Ptr) (utf16key : Ptr) : M Unit := do
   let t37 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get stmt -- :395
@@ -819,7 +864,7 @@ def webstorage.Storage.Load.part_395 (outside : Outside) (through : Through) (re
   if (t38 != (4 : Int32)) then
     let t39 : Ptr ← node.BaseObject.env this
     let t40 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 19847 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t40 (Ptr.to 20076 0)
     node.THROW_ERR_INVALID_STATE outside through t39 t40
     let t41 : Ptr ← alloc size_of_v8_Local_Value
     zero size_of_v8_Local_Value t41
@@ -918,8 +963,8 @@ def webstorage.Storage.Load (outside : Outside) (through : Through) (result : Pt
   let s : Ptr ← alloc 8 -- :385
   store s Ptr.null
   let t12 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_webstorage_Storage_db) -- :386
-  let t13 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 19846 0)
-  let t14 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 19846 0)
+  let t13 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20075 0)
+  let t14 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20075 0)
   let t15 : Int32 ← outside.sqlite.sqlite3_prepare_v2 t12 t13 (cast Int32 t14) s Ptr.null
   let mut r : Int32 := t15
   let mut r_ : Int32 := r -- :387
@@ -954,6 +999,61 @@ def webstorage.Storage.Load (outside : Outside) (through : Through) (result : Pt
   r := t29
   let from_392 : Unit ← webstorage.Storage.Load.from_392 outside through result this r stmt utf16key -- :392
   return from_392
+
+/-- `node::webstorage::StorageQuery`, src/node_webstorage.cc:664 -/
+def node.webstorage.StorageQuery (outside : Outside) (through : Through) (property' : Ptr) (info : Ptr) : M UInt32 := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Name -- :666
+  v8.Local_Name.Local_360 t1 property'
+  let t2 : Bool ← node.webstorage.ShouldIntercept outside through t1 info
+  if (!t2) then
+    return v8.Intercepted.kNo -- :667
+  let storage : Ptr ← alloc 8 -- :670
+  let t3 : Ptr ← alloc size_of_v8_Local_Value -- :671
+  let t4 : Ptr ← alloc size_of_v8_Local_Object
+  v8.PropertyCallbackInfo_Integer.HolderV2 t4 info
+  v8.Local_Value.Local_380_2 t3 t4
+  let t5 : Ptr ← node.BaseObject.FromJSObject_100 outside t3
+  let t6 : Ptr := t5
+  store storage t6
+  let t7 : Ptr ← load Ptr storage
+  if (t7 == Ptr.null) then
+    return v8.Intercepted.kNo
+  let result' : Ptr ← alloc size_of_v8_Local_Value -- :672
+  v8.Local_Value.Local_371 result'
+  let t8 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :673
+  let t9 : Ptr ← load Ptr storage
+  let t10 : Ptr ← alloc size_of_v8_Local_Name
+  v8.Local_Name.Local_360 t10 property'
+  webstorage.Storage.Load outside through t8 t9 t10
+  let t11 : Bool ← v8.MaybeLocal_Value.ToLocal t8 result'
+  let mut t14 : Bool := (!t11)
+  if !t14 then
+    let t12 : Ptr ← v8.Local_Value.operatorMinusMore result'
+    let t13 : Bool ← outside.v8.v8_Value_IsNull t12
+    t14 := t13
+  let t15 : Bool := t14
+  if t15 then
+    return v8.Intercepted.kNo -- :674
+  let t16 : Ptr ← alloc size_of_v8_ReturnValue_Integer -- :677
+  v8.PropertyCallbackInfo_Integer.GetReturnValue t16 info
+  outside.v8.v8_ReturnValue_Set_7_3 t16 (0 : Int32)
+  return v8.Intercepted.kYes -- :678
+
+/-- `node::webstorage::IndexedQuery`, src/node_webstorage.cc:729 -/
+def node.webstorage.IndexedQuery (outside : Outside) (through : Through) (index : UInt32) (info : Ptr) : M UInt32 := do
+  let mut index' : UInt32 := index
+  let t1 : Ptr ← node.Environment.GetCurrent_209_4 outside info -- :731
+  let mut env : Ptr := t1
+  let name : Ptr ← alloc size_of_v8_Local_Name -- :732
+  let t2 : Ptr ← alloc size_of_v8_Local_String
+  let t3 : Ptr ← alloc size_of_v8_Local_Context
+  node.Environment.context through t3 env
+  node.Uint32ToString outside t2 t3 index'
+  v8.Local_Name.Local_380 name t2
+  let t4 : Ptr ← alloc size_of_v8_Local_Name -- :733
+  v8.Local_Name.Local_360 t4 name
+  let t5 : UInt32 ← node.webstorage.StorageQuery outside through t4 info
+  return t5
 
 /-- `node::webstorage::IndexedSetter`, src/node_webstorage.cc:721 -/
 def node.webstorage.IndexedSetter (outside : Outside) (through : Through) (index : UInt32) (value : Ptr) (info : Ptr) : M UInt32 := do
@@ -1104,7 +1204,7 @@ def webstorage.Storage.Enumerate.loop_291 (outside : Outside) (through : Through
     if (t19 != (4 : Int32)) then
       let t20 : Ptr ← node.BaseObject.env this
       let t21 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-      std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 19845 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t21 (Ptr.to 20074 0)
       node.THROW_ERR_INVALID_STATE outside through t20 t21
       let t22 : Ptr ← alloc size_of_v8_Local_Array
       zero size_of_v8_Local_Array t22
@@ -1151,8 +1251,8 @@ def webstorage.Storage.Enumerate (outside : Outside) (through : Through) (result
   let s : Ptr ← alloc 8 -- :285
   store s Ptr.null
   let t4 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get (this +ₚ at_webstorage_Storage_db) -- :286
-  let t5 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 19854 0)
-  let t6 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 19854 0)
+  let t5 : Ptr ← std.basic_string_view_char_char_traits.data (Ptr.to 20083 0)
+  let t6 : UInt64 ← std.basic_string_view_char_char_traits.size (Ptr.to 20083 0)
   let t7 : Int32 ← outside.sqlite.sqlite3_prepare_v2 t4 t5 (cast Int32 t6) s Ptr.null
   let mut r : Int32 := t7
   let mut r_ : Int32 := r -- :287
@@ -1228,7 +1328,7 @@ def node.webstorage.SetItem (outside : Outside) (through : Through) (info : Ptr)
   let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length info -- :600
   if (decide (t7 < (2 : Int32))) then
     let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :601
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 19838 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 20067 0)
     node.THROW_ERR_MISSING_ARGS outside through env t8
     return ()
   let prop : Ptr ← alloc size_of_v8_Local_String -- :605
@@ -1253,101 +1353,9 @@ def node.webstorage.SetItem (outside : Outside) (through : Through) (info : Ptr)
   outside.v8.v8_FunctionCallbackInfo_operatorAt t18 info (1 : Int32)
   webstorage.Storage.Store_ outside through t14 t15 t16 t18
 
-/-- `node::webstorage::RemoveItem`, src/node_webstorage.cc:576 -/
-def node.webstorage.RemoveItem (outside : Outside) (through : Through) (info : Ptr) : M Unit := do
-  let storage : Ptr ← alloc 8 -- :577
-  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :578
-  let t2 : Ptr ← alloc size_of_v8_Local_Object
-  v8.FunctionCallbackInfo_Value.This t2 info
-  v8.Local_Value.Local_380_2 t1 t2
-  let t3 : Ptr ← node.BaseObject.FromJSObject_100 outside t1
-  let t4 : Ptr := t3
-  store storage t4
-  let t5 : Ptr ← load Ptr storage
-  if (t5 == Ptr.null) then
-    return ()
-  let t6 : Ptr ← node.Environment.GetCurrent_203 outside info -- :579
-  let mut env : Ptr := t6
-  let prop : Ptr ← alloc size_of_v8_Local_String -- :580
-  v8.Local_String.Local_371 prop
-  let t7 : Int32 ← v8.FunctionCallbackInfo_Value.Length info -- :582
-  if (decide (t7 < (1 : Int32))) then
-    let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :583
-    std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 19839 0)
-    node.THROW_ERR_MISSING_ARGS outside through env t8
-    return ()
-  let t9 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :588
-  let t10 : Ptr ← alloc size_of_v8_Local_Value
-  outside.v8.v8_FunctionCallbackInfo_operatorAt t10 info (0 : Int32)
-  let t11 : Ptr ← v8.Local_Value.operatorMinusMore t10
-  let t12 : Ptr ← alloc size_of_v8_Local_Context
-  node.Environment.context through t12 env
-  outside.v8.v8_Value_ToString t9 t11 t12
-  let t13 : Bool ← v8.MaybeLocal_String.ToLocal_2 t9 prop
-  if (!t13) then
-    return () -- :589
-  let t14 : Ptr ← alloc size_of_v8_Maybe_void -- :592
-  let t15 : Ptr ← load Ptr storage
-  let t16 : Ptr ← alloc size_of_v8_Local_Name
-  let t17 : Ptr ← alloc size_of_v8_Local_String
-  v8.Local_String.Local_360 t17 prop
-  v8.Local_Name.Local_380 t16 t17
-  webstorage.Storage.Remove outside through t14 t15 t16
-
-/-- `node::webstorage::Storage::LoadKey`, src/node_webstorage.cc:416 :432 -/
-def webstorage.Storage.LoadKey.part_432 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (stmt : Ptr) : M Unit := do
-  let t22 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get stmt -- :432
-  let t23 : Int32 ← outside.sqlite.sqlite3_column_type t22 (0 : Int32)
-  if (t23 != (4 : Int32)) then
-    let t24 : Ptr ← node.BaseObject.env this
-    let t25 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t25 (Ptr.to 19845 0)
-    node.THROW_ERR_INVALID_STATE outside through t24 t25
-    let t26 : Ptr ← alloc size_of_v8_Local_Value
-    zero size_of_v8_Local_Value t26
-    v8.Local_Value.Local_371 t26
-    v8.MaybeLocal_Value.MaybeLocal_745_2 result t26
-    std.unique_ptr_sqlite3_stmt_stmt_deleter.end_unique_ptr outside stmt
-    return ()
-  let t27 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get stmt -- :438
-  let t28 : Int32 ← outside.sqlite.sqlite3_column_bytes t27 (0 : Int32)
-  let t29 : UInt64 ← quotient (cast UInt64 t28) (2 : UInt64)
-  let mut size' : UInt64 := t29
-  let t30 : Ptr ← alloc size_of_v8_MaybeLocal_String -- :439
-  let t31 : Ptr ← node.BaseObject.env this
-  let t32 : Ptr ← node.Environment.isolate t31
-  let t33 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get stmt
-  let t34 : Ptr ← outside.sqlite.sqlite3_column_blob t33 (0 : Int32)
-  outside.v8.v8_String_NewFromTwoByte t30 t32 t34 v8.NewStringType.kNormal (cast Int32 size')
-  v8.MaybeLocal_String.As result t30
-  std.unique_ptr_sqlite3_stmt_stmt_deleter.end_unique_ptr outside stmt
-  return ()
-
-/-- `node::webstorage::Storage::Storage`, src/node_webstorage.cc:101 -/
-def webstorage.Storage.Storage_101 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (object : Ptr) (location : Ptr) : M Unit := do
-  let mut env' : Ptr := env
-  let t1 : Ptr ← alloc size_of_v8_Local_Object
-  v8.Local_Object.Local_360 t1 object
-  node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2904)
-  std.basic_string_char_char_traits_allocator.basic_string_1006 (this +ₚ at_webstorage_Storage_location)
-  std.unique_ptr_sqlite3_conn_deleter.unique_ptr_196 outside through (this +ₚ at_webstorage_Storage_db)
-  v8.Global_Map.Global_354 (this +ₚ at_webstorage_Storage_symbols)
-  node.BaseObject.MakeWeak outside through this -- :105
-  let t2 : Ptr ← node.Environment.isolate env' -- :106
-  let t3 : Ptr ← alloc size_of_v8_Local_Map
-  let t4 : Ptr ← node.Environment.isolate env'
-  outside.v8.v8_Map_New t3 t4
-  v8.PersistentBase_Map.Reset_461 outside (this +ₚ at_webstorage_Storage_symbols) t2 t3
-  let t5 : Ptr ← std.unique_ptr_sqlite3_conn_deleter.operatorIs_271 outside through (this +ₚ at_webstorage_Storage_db) Ptr.null -- :107
-  let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :108
-  std.basic_string_char_char_traits_allocator.basic_string_1174 t6 location
-  let t7 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (this +ₚ at_webstorage_Storage_location) t6
-  std.basic_string_char_char_traits_allocator.end_basic_string t6
-
 /-- `node::webstorage::Storage::~Storage`, src/node_webstorage.cc:111 -/
 def webstorage.Storage.end_Storage (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2904)
+  store this (Ptr.code 2942)
   let t1 : Ptr ← std.unique_ptr_sqlite3_conn_deleter.operatorIs_271 outside through (this +ₚ at_webstorage_Storage_db) Ptr.null -- :112
   v8.Global_Map.end_Global outside (this +ₚ at_webstorage_Storage_symbols)
   std.unique_ptr_sqlite3_conn_deleter.end_unique_ptr outside through (this +ₚ at_webstorage_Storage_db)

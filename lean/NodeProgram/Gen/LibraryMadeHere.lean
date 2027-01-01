@@ -8,7 +8,6 @@ import NodeProgram.Gen.SrcNodeFile
 import NodeProgram.Gen.SrcNodeSnapshotableHeader
 import NodeProgram.Gen.SrcCppgcHelpersHeader
 import NodeProgram.Gen.SrcCryptoCryptoRsaHeader
-import NodeProgram.Gen.SrcDataqueueQueue
 import NodeProgram.Gen.SrcNodeProcessHeader
 import NodeProgram.Gen.SrcNodeUrlHeader
 import NodeProgram.Gen.SrcNodeV8Header
@@ -50,17 +49,18 @@ import NodeProgram.Gen.SrcNodeWorker
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
 import NodeProgram.Gen.SrcNodeContextifyHeader
 import NodeProgram.Gen.SrcEnv4
-import NodeProgram.Gen.SrcNodeFile2
 import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel2
 import NodeProgram.Gen.SrcCryptoCryptoRandom
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader2
-import NodeProgram.Gen.SrcDataqueueQueue2
+import NodeProgram.Gen.SrcModuleWrap
 import NodeProgram.Gen.SrcNodeBlobHeader2
 import NodeProgram.Gen.SrcNodeHttpCommonInlHeader
 import NodeProgram.Gen.SrcNodeHttp22
+import NodeProgram.Gen.SrcNodeFile2
 import NodeProgram.Gen.SrcStreamBaseHeader
 import NodeProgram.Gen.SrcCryptoCryptoX509Header
+import NodeProgram.Gen.SrcDataqueueQueue
 import NodeProgram.Gen.SrcHistogramHeader
 import NodeProgram.Gen.SrcHistogram2
 import NodeProgram.Gen.SrcNodeHttp2StateHeader2
@@ -78,25 +78,23 @@ import NodeProgram.Gen.SrcCryptoCryptoSigHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader4
 import NodeProgram.Gen.SrcCryptoCryptoTls2
 import NodeProgram.Gen.SrcEncodingBinding2
-import NodeProgram.Gen.SrcModuleWrap2
 import NodeProgram.Gen.SrcNodeBlob2
 import NodeProgram.Gen.SrcNodeSockaddr
 import NodeProgram.Gen.SrcNodeHttp23
 import NodeProgram.Gen.SrcNodeProcessMethods2
 import NodeProgram.Gen.SrcNodeSerdes2
-import NodeProgram.Gen.SrcNodeSqlite2
 import NodeProgram.Gen.SrcNodeV82
 import NodeProgram.Gen.SrcNodeWasmWebApi2
 import NodeProgram.Gen.SrcNodeWebstorage
 import NodeProgram.Gen.SrcNodeZlib3
 import NodeProgram.Gen.SrcNodeI18nHeader2
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.SrcNodeWasmWebApiHeader
 import NodeProgram.Gen.SrcNodeSnapshotable2
 import NodeProgram.Gen.SrcReqWrapInlHeader2
 import NodeProgram.Gen.SrcCryptoCryptoMacHeader
 import NodeProgram.Gen.SrcNodeFile6
 import NodeProgram.Gen.SrcNodeSnapshotableHeader2
-import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcNodeHttpParser2
 import NodeProgram.Gen.SrcNodeDir2
 import NodeProgram.Gen.SrcNodeDiagnosticsChannelHeader2
@@ -108,13 +106,13 @@ import NodeProgram.Gen.SrcNodeWorker3
 import NodeProgram.Gen.SrcCryptoCryptoX5092
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader8
 import NodeProgram.Gen.SrcNodeDiagnosticsChannel4
+import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcNodeFile9
 import NodeProgram.Gen.SrcHistogram4
-import NodeProgram.Gen.SrcNodeFile10
+import NodeProgram.Gen.SrcNodeFile11
 import NodeProgram.Gen.SrcNodeHttp2Header2
 import NodeProgram.Gen.SrcNodeHttpCommonHeader2
 import NodeProgram.Gen.SrcNodeSqliteHeader2
-import NodeProgram.Gen.SrcNodeSqlite4
 import NodeProgram.Gen.SrcNodeZlib5
 import NodeProgram.Gen.SrcStreamPipeHeader
 import NodeProgram.Gen.SrcCryptoCryptoKeys5
@@ -131,18 +129,16 @@ import NodeProgram.Gen.SrcJsStreamHeader
 import NodeProgram.Gen.SrcModuleWrap3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader11
 import NodeProgram.Gen.SrcNodeFileInlHeader5
-import NodeProgram.Gen.SrcNodeFile12
 import NodeProgram.Gen.SrcStreamBaseHeader2
-import NodeProgram.Gen.SrcNodeLocks3
-import NodeProgram.Gen.SrcNodeMessaging4
+import NodeProgram.Gen.SrcNodeMessaging3
 import NodeProgram.Gen.SrcNodeModulesHeader2
 import NodeProgram.Gen.SrcNodeProcessHeader2
-import NodeProgram.Gen.SrcNodeSockaddr2
 import NodeProgram.Gen.SrcNodeSqlite5
 import NodeProgram.Gen.SrcNodeStatWatcherHeader
 import NodeProgram.Gen.SrcNodeUrlHeader2
 import NodeProgram.Gen.SrcNodeV8Header2
 import NodeProgram.Gen.SrcNodeWatchdogHeader2
+import NodeProgram.Gen.SrcNodeWorker4
 import NodeProgram.Gen.SrcProcessWrap3
 import NodeProgram.Gen.SrcSignalWrap3
 import NodeProgram.Gen.SrcStreamPipe2
@@ -161,11 +157,13 @@ import NodeProgram.Gen.SrcCryptoCryptoTurboshake2
 import NodeProgram.Gen.SrcCryptoCryptoX5095
 import NodeProgram.Gen.SrcFsEventWrap3
 import NodeProgram.Gen.SrcNodeZlib7
+import NodeProgram.Gen.SrcNodeFile13
 import NodeProgram.Gen.SrcNodeFileHeader3
 import NodeProgram.Gen.SrcNodeHttpParser4
+import NodeProgram.Gen.SrcNodeLocks3
 import NodeProgram.Gen.SrcNodeRealm5
-import NodeProgram.Gen.SrcNodeSqlite6
-import NodeProgram.Gen.SrcNodeWebstorage2
+import NodeProgram.Gen.SrcNodeSqlite7
+import NodeProgram.Gen.SrcNodeWebstorage3
 import NodeProgram.Gen.SrcPipeWrapHeader
 import NodeProgram.Gen.SrcTcpWrapHeader2
 import NodeProgram.Gen.SrcTtyWrapHeader
@@ -178,9 +176,12 @@ import NodeProgram.Gen.SrcCryptoCryptoTls5
 import NodeProgram.Gen.SrcNodeBlobHeader3
 import NodeProgram.Gen.SrcNodeHttp215
 import NodeProgram.Gen.SrcNodeHttp216
-import NodeProgram.Gen.SrcNodeMessaging5
+import NodeProgram.Gen.SrcNodeMessaging4
+import NodeProgram.Gen.SrcNodeSockaddr2
+import NodeProgram.Gen.SrcNodeSockaddr3
 import NodeProgram.Gen.SrcNodeSqlite9
 import NodeProgram.Gen.SrcNodeSqlite10
+import NodeProgram.Gen.SrcNodeSqlite11
 import NodeProgram.Gen.SrcNodeSqlite12
 import NodeProgram.Gen.SrcNodeUrlPattern5
 import NodeProgram.Gen.SrcNodeWasi6
@@ -199,1281 +200,1281 @@ open Node.Cpp
 
 /-- `a virtual call of `node::BaseObject::~BaseObject``, made here :0 -/
 def called.virtual_ZN4node10BaseObjectD1Ev.from_0_2 (outside : Outside) (through : Through) (object : Ptr) (t0 : Ptr) : M Unit := do
-  if t0 == Ptr.code 2778 then
+  if t0 == Ptr.code 2816 then
     return (← node.SimpleShutdownWrap_ReqWrap.end_SimpleShutdownWrap outside through (object -ₚ 16))
-  if t0 == Ptr.code 2781 then
+  if t0 == Ptr.code 2819 then
     return (← http2.Http2Ping.end_Http2Ping outside through object)
-  if t0 == Ptr.code 2784 then
+  if t0 == Ptr.code 2822 then
     return (← http2.Http2Stream.end_Http2Stream outside through object)
-  if t0 == Ptr.code 2786 then
+  if t0 == Ptr.code 2824 then
     return (← http2.Http2Session.end_Http2Session outside through object)
-  if t0 == Ptr.code 2789 then
+  if t0 == Ptr.code 2827 then
     return (← http2.Http2Settings.end_Http2Settings outside through object)
-  if t0 == Ptr.code 2798 then
+  if t0 == Ptr.code 2836 then
     return (← http2.Http2State.end_Http2State outside through object)
-  if t0 == Ptr.code 2807 then
+  if t0 == Ptr.code 2845 then
     return (← http_parser.Parser.end_Parser outside through object)
-  if t0 == Ptr.code 2809 then
+  if t0 == Ptr.code 2847 then
     return (← http_parser.ConnectionsList.end_ConnectionsList outside through object)
-  if t0 == Ptr.code 2810 then
+  if t0 == Ptr.code 2848 then
     return (← http_parser.BindingData.end_BindingData outside through object)
-  if t0 == Ptr.code 2811 then
+  if t0 == Ptr.code 2849 then
     return (← i18n.ConverterObject.end_ConverterObject outside through object)
-  if t0 == Ptr.code 2817 then
+  if t0 == Ptr.code 2855 then
     return (← locks.LockHolder.end_LockHolder outside through object)
-  if t0 == Ptr.code 2820 then
+  if t0 == Ptr.code 2858 then
     return (← worker.JSTransferable.end_JSTransferable outside through object)
-  if t0 == Ptr.code 2821 then
-    return (← worker.MessagePort.end_MessagePort outside through object)
-  if t0 == Ptr.code 2826 then
-    return (← modules.BindingData.end_BindingData outside through object)
-  if t0 == Ptr.code 2856 then
-    return (← process.BindingData.end_BindingData outside through object)
   if t0 == Ptr.code 2859 then
+    return (← worker.MessagePort.end_MessagePort outside through object)
+  if t0 == Ptr.code 2864 then
+    return (← modules.BindingData.end_BindingData outside through object)
+  if t0 == Ptr.code 2894 then
+    return (← process.BindingData.end_BindingData outside through object)
+  if t0 == Ptr.code 2897 then
     return (← serdes.DeserializerContext.end_DeserializerContext outside through object)
-  if t0 == Ptr.code 2861 then
-    return (← serdes.SerializerContext.end_SerializerContext outside through object)
-  if t0 == Ptr.code 2865 then
-    return (← mksnapshot.BindingData.end_BindingData outside through object)
-  if t0 == Ptr.code 2866 then
-    return (← node.SocketAddressBase.end_SocketAddressBase outside through object)
-  if t0 == Ptr.code 2867 then
-    return (← node.SocketAddressBlockListWrap.end_SocketAddressBlockListWrap outside through object)
-  if t0 == Ptr.code 2875 then
-    return (← sqlite.Session.end_Session outside through object)
-  if t0 == Ptr.code 2876 then
-    return (← sqlite.StatementIterator.end_StatementIterator outside through object)
-  if t0 == Ptr.code 2877 then
-    return (← sqlite.SQLTagStore.end_SQLTagStore outside through object)
-  if t0 == Ptr.code 2878 then
-    return (← sqlite.Statement.end_Statement outside through object)
-  if t0 == Ptr.code 2879 then
-    return (← sqlite.Database.end_Database outside through object)
-  if t0 == Ptr.code 2880 then
-    return (← sqlite.DatabaseLimits.end_DatabaseLimits outside through object)
-  if t0 == Ptr.code 2882 then
-    return (← sqlite.BindingData.end_BindingData outside through object)
-  if t0 == Ptr.code 2884 then
-    return (← node.StatWatcher.end_StatWatcher outside through object)
-  if t0 == Ptr.code 2890 then
-    return (← url.BindingData.end_BindingData outside through object)
-  if t0 == Ptr.code 2891 then
-    return (← url_pattern.URLPattern.end_URLPattern outside through object)
-  if t0 == Ptr.code 2892 then
-    return (← v8_utils.GCProfiler.end_GCProfiler outside through object)
-  if t0 == Ptr.code 2893 then
-    return (← v8_utils.BindingData.end_BindingData outside through object)
-  if t0 == Ptr.code 2895 then
-    return (← wasi.WASI.end_WASI outside through object)
-  if t0 == Ptr.code 2898 then
-    return (← wasm_web_api.WasmStreamingObject.end_WasmStreamingObject outside through object)
   if t0 == Ptr.code 2899 then
-    return (← node.TraceSigintWatchdog.end_TraceSigintWatchdog outside through object)
+    return (← serdes.SerializerContext.end_SerializerContext outside through object)
+  if t0 == Ptr.code 2903 then
+    return (← mksnapshot.BindingData.end_BindingData outside through object)
   if t0 == Ptr.code 2904 then
-    return (← webstorage.Storage.end_Storage outside through object)
+    return (← node.SocketAddressBase.end_SocketAddressBase outside through object)
   if t0 == Ptr.code 2905 then
-    return (← worker.WorkerHeapSnapshotTaker.end_WorkerHeapSnapshotTaker outside through object)
-  if t0 == Ptr.code 2906 then
-    return (← worker.WorkerHeapStatisticsTaker.end_WorkerHeapStatisticsTaker outside through object)
-  if t0 == Ptr.code 2907 then
-    return (← worker.WorkerHeapProfileTaker.end_WorkerHeapProfileTaker outside through object)
-  if t0 == Ptr.code 2908 then
-    return (← worker.WorkerCpuProfileTaker.end_WorkerCpuProfileTaker outside through object)
-  if t0 == Ptr.code 2909 then
-    return (← worker.WorkerCpuUsageTaker.end_WorkerCpuUsageTaker outside through object)
-  if t0 == Ptr.code 2910 then
-    return (← worker.Worker.end_Worker outside through object)
-  if t0 == Ptr.code 2926 then
-    return (← unnamed.ZstdStream_ZstdDecompressContext.end_ZstdStream outside through object)
+    return (← node.SocketAddressBlockListWrap.end_SocketAddressBlockListWrap outside through object)
+  if t0 == Ptr.code 2913 then
+    return (← sqlite.Session.end_Session outside through object)
+  if t0 == Ptr.code 2914 then
+    return (← sqlite.StatementIterator.end_StatementIterator outside through object)
+  if t0 == Ptr.code 2915 then
+    return (← sqlite.SQLTagStore.end_SQLTagStore outside through object)
+  if t0 == Ptr.code 2916 then
+    return (← sqlite.Statement.end_Statement outside through object)
+  if t0 == Ptr.code 2917 then
+    return (← sqlite.Database.end_Database outside through object)
+  if t0 == Ptr.code 2918 then
+    return (← sqlite.DatabaseLimits.end_DatabaseLimits outside through object)
+  if t0 == Ptr.code 2920 then
+    return (← sqlite.BindingData.end_BindingData outside through object)
+  if t0 == Ptr.code 2922 then
+    return (← node.StatWatcher.end_StatWatcher outside through object)
   if t0 == Ptr.code 2928 then
-    return (← unnamed.ZstdStream_ZstdCompressContext.end_ZstdStream outside through object)
+    return (← url.BindingData.end_BindingData outside through object)
+  if t0 == Ptr.code 2929 then
+    return (← url_pattern.URLPattern.end_URLPattern outside through object)
   if t0 == Ptr.code 2930 then
-    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.end_BrotliCompressionStream outside through object)
-  if t0 == Ptr.code 2932 then
-    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.end_BrotliCompressionStream outside through object)
-  if t0 == Ptr.code 2934 then
-    return (← unnamed.ZlibStream.end_ZlibStream outside through object)
+    return (← v8_utils.GCProfiler.end_GCProfiler outside through object)
+  if t0 == Ptr.code 2931 then
+    return (← v8_utils.BindingData.end_BindingData outside through object)
+  if t0 == Ptr.code 2933 then
+    return (← wasi.WASI.end_WASI outside through object)
   if t0 == Ptr.code 2936 then
-    return (← unnamed.CompressionStream_ZstdDecompressContext.end_CompressionStream outside through object)
-  if t0 == Ptr.code 2938 then
-    return (← unnamed.CompressionStream_ZstdCompressContext.end_CompressionStream outside through object)
-  if t0 == Ptr.code 2940 then
-    return (← unnamed.CompressionStream_BrotliDecoderContext.end_CompressionStream outside through object)
+    return (← wasm_web_api.WasmStreamingObject.end_WasmStreamingObject outside through object)
+  if t0 == Ptr.code 2937 then
+    return (← node.TraceSigintWatchdog.end_TraceSigintWatchdog outside through object)
   if t0 == Ptr.code 2942 then
-    return (← unnamed.CompressionStream_BrotliEncoderContext.end_CompressionStream outside through object)
+    return (← webstorage.Storage.end_Storage outside through object)
+  if t0 == Ptr.code 2943 then
+    return (← worker.WorkerHeapSnapshotTaker.end_WorkerHeapSnapshotTaker outside through object)
   if t0 == Ptr.code 2944 then
-    return (← unnamed.CompressionStream_ZlibContext.end_CompressionStream outside through object)
-  if t0 == Ptr.code 2957 then
-    return (← node.PipeWrap.end_PipeWrap outside through object)
-  if t0 == Ptr.code 2959 then
-    return (← unnamed.ProcessWrap.end_ProcessWrap outside through object)
-  if t0 == Ptr.code 2960 then
-    return (← unnamed.SignalWrap.end_SignalWrap outside through object)
+    return (← worker.WorkerHeapStatisticsTaker.end_WorkerHeapStatisticsTaker outside through object)
+  if t0 == Ptr.code 2945 then
+    return (← worker.WorkerHeapProfileTaker.end_WorkerHeapProfileTaker outside through object)
+  if t0 == Ptr.code 2946 then
+    return (← worker.WorkerCpuProfileTaker.end_WorkerCpuProfileTaker outside through object)
+  if t0 == Ptr.code 2947 then
+    return (← worker.WorkerCpuUsageTaker.end_WorkerCpuUsageTaker outside through object)
+  if t0 == Ptr.code 2948 then
+    return (← worker.Worker.end_Worker outside through object)
   if t0 == Ptr.code 2964 then
-    return (← node.SimpleWriteWrap_AsyncWrap.end_SimpleWriteWrap outside through (object -ₚ 24))
+    return (← unnamed.ZstdStream_ZstdDecompressContext.end_ZstdStream outside through object)
   if t0 == Ptr.code 2966 then
-    return (← node.SimpleShutdownWrap_AsyncWrap.end_SimpleShutdownWrap outside through (object -ₚ 16))
-  if t0 == Ptr.code 2967 then
-    return (← node.StreamPipe.end_StreamPipe outside through object)
+    return (← unnamed.ZstdStream_ZstdCompressContext.end_ZstdStream outside through object)
+  if t0 == Ptr.code 2968 then
+    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.end_BrotliCompressionStream outside through object)
+  if t0 == Ptr.code 2970 then
+    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.end_BrotliCompressionStream outside through object)
   if t0 == Ptr.code 2972 then
+    return (← unnamed.ZlibStream.end_ZlibStream outside through object)
+  if t0 == Ptr.code 2974 then
+    return (← unnamed.CompressionStream_ZstdDecompressContext.end_CompressionStream outside through object)
+  if t0 == Ptr.code 2976 then
+    return (← unnamed.CompressionStream_ZstdCompressContext.end_CompressionStream outside through object)
+  if t0 == Ptr.code 2978 then
+    return (← unnamed.CompressionStream_BrotliDecoderContext.end_CompressionStream outside through object)
+  if t0 == Ptr.code 2980 then
+    return (← unnamed.CompressionStream_BrotliEncoderContext.end_CompressionStream outside through object)
+  if t0 == Ptr.code 2982 then
+    return (← unnamed.CompressionStream_ZlibContext.end_CompressionStream outside through object)
+  if t0 == Ptr.code 2995 then
+    return (← node.PipeWrap.end_PipeWrap outside through object)
+  if t0 == Ptr.code 2997 then
+    return (← unnamed.ProcessWrap.end_ProcessWrap outside through object)
+  if t0 == Ptr.code 2998 then
+    return (← unnamed.SignalWrap.end_SignalWrap outside through object)
+  if t0 == Ptr.code 3002 then
+    return (← node.SimpleWriteWrap_AsyncWrap.end_SimpleWriteWrap outside through (object -ₚ 24))
+  if t0 == Ptr.code 3004 then
+    return (← node.SimpleShutdownWrap_AsyncWrap.end_SimpleShutdownWrap outside through (object -ₚ 16))
+  if t0 == Ptr.code 3005 then
+    return (← node.StreamPipe.end_StreamPipe outside through object)
+  if t0 == Ptr.code 3010 then
     return (← node.SimpleWriteWrap_ReqWrap.end_SimpleWriteWrap outside through (object -ₚ 24))
-  if t0 == Ptr.code 2975 then
+  if t0 == Ptr.code 3013 then
     return (← node.SimpleShutdownWrap_ReqWrap.end_SimpleShutdownWrap_2 outside through (object -ₚ 16))
-  if t0 == Ptr.code 2977 then
+  if t0 == Ptr.code 3015 then
     return (← node.ReqWrap_uv_write_s.end_ReqWrap outside through object)
-  if t0 == Ptr.code 2979 then
+  if t0 == Ptr.code 3017 then
     return (← node.ReqWrap_uv_shutdown_s.end_ReqWrap outside through object)
-  if t0 == Ptr.code 2985 then
+  if t0 == Ptr.code 3023 then
     return (← node.TCPWrap.end_TCPWrap outside through object)
-  if t0 == Ptr.code 2987 then
+  if t0 == Ptr.code 3025 then
     return (← timers.BindingData.end_BindingData outside through object)
-  if t0 == Ptr.code 2994 then
+  if t0 == Ptr.code 3032 then
     return (← node.TTYWrap.end_TTYWrap outside through object)
-  if t0 == Ptr.code 2996 then
+  if t0 == Ptr.code 3034 then
     return (← node.UDPWrap.end_UDPWrap outside through object)
-  if t0 == Ptr.code 3001 then
+  if t0 == Ptr.code 3039 then
     return (← node.SendWrap.end_SendWrap outside through object)
-  if t0 == Ptr.code 3003 then
+  if t0 == Ptr.code 3041 then
     return (← node.ReqWrap_uv_udp_send_s.end_ReqWrap outside through object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::BaseObject::~BaseObject``, made here :0 -/
 def called.virtual_ZN4node10BaseObjectD1Ev.from_0 (outside : Outside) (through : Through) (object : Ptr) (t0 : Ptr) : M Unit := do
-  if t0 == Ptr.code 2565 then
+  if t0 == Ptr.code 2603 then
     return (← crypto.NativeCryptoKey.end_NativeCryptoKey outside through object)
-  if t0 == Ptr.code 2567 then
+  if t0 == Ptr.code 2605 then
     return (← crypto.NativeKeyObject.end_NativeKeyObject outside through object)
-  if t0 == Ptr.code 2572 then
+  if t0 == Ptr.code 2610 then
     return (← crypto.DeriveBitsJob_KmacTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2574 then
+  if t0 == Ptr.code 2612 then
     return (← crypto.CryptoJob_KmacTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2576 then
+  if t0 == Ptr.code 2614 then
     return (← crypto.Mac.end_Mac outside through object)
-  if t0 == Ptr.code 2581 then
+  if t0 == Ptr.code 2619 then
     return (← crypto.DeriveBitsJob_CheckPrimeTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2583 then
+  if t0 == Ptr.code 2621 then
     return (← crypto.DeriveBitsJob_RandomPrimeTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2585 then
+  if t0 == Ptr.code 2623 then
     return (← crypto.DeriveBitsJob_RandomBytesTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2587 then
+  if t0 == Ptr.code 2625 then
     return (← crypto.CryptoJob_CheckPrimeTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2589 then
+  if t0 == Ptr.code 2627 then
     return (← crypto.CryptoJob_RandomPrimeTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2591 then
+  if t0 == Ptr.code 2629 then
     return (← crypto.CryptoJob_RandomBytesTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2596 then
+  if t0 == Ptr.code 2634 then
     return (← crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_5 outside through object)
-  if t0 == Ptr.code 2598 then
+  if t0 == Ptr.code 2636 then
     return (← crypto.CipherJob_RSACipherTraits.end_CipherJob outside through object)
-  if t0 == Ptr.code 2600 then
+  if t0 == Ptr.code 2638 then
     return (← crypto.CryptoJob_RSACipherTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2602 then
+  if t0 == Ptr.code 2640 then
     return (← crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_5 outside through object)
-  if t0 == Ptr.code 2606 then
+  if t0 == Ptr.code 2644 then
     return (← crypto.Verify.end_Verify outside through object)
-  if t0 == Ptr.code 2607 then
+  if t0 == Ptr.code 2645 then
     return (← crypto.Sign.end_Sign outside through object)
-  if t0 == Ptr.code 2608 then
+  if t0 == Ptr.code 2646 then
     return (← crypto.SignBase.end_SignBase outside through object)
-  if t0 == Ptr.code 2609 then
+  if t0 == Ptr.code 2647 then
     return (← crypto.DeriveBitsJob_SignTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2611 then
+  if t0 == Ptr.code 2649 then
     return (← crypto.CryptoJob_SignTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2613 then
+  if t0 == Ptr.code 2651 then
     return (← crypto.TLSWrap.end_TLSWrap outside through object)
-  if t0 == Ptr.code 2626 then
+  if t0 == Ptr.code 2664 then
     return (← crypto.DeriveBitsJob_KangarooTwelveTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2628 then
-    return (← crypto.DeriveBitsJob_TurboShakeTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2630 then
-    return (← crypto.CryptoJob_KangarooTwelveTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2632 then
-    return (← crypto.CryptoJob_TurboShakeTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2635 then
-    return (← crypto.X509Certificate.end_X509Certificate outside through object)
-  if t0 == Ptr.code 2665 then
-    return (← encoding_binding.BindingData.end_BindingData outside through object)
   if t0 == Ptr.code 2666 then
-    return (← node.SnapshotableObject.end_SnapshotableObject outside through object)
-  if t0 == Ptr.code 2686 then
-    return (← unnamed.FSEventWrap.end_FSEventWrap outside through object)
-  if t0 == Ptr.code 2687 then
-    return (← unnamed.HeapSnapshotStream.end_HeapSnapshotStream outside through object)
-  if t0 == Ptr.code 2695 then
-    return (← node.IterationHistogram.end_IterationHistogram outside through object)
-  if t0 == Ptr.code 2696 then
-    return (← node.IntervalHistogram.end_IntervalHistogram outside through object)
-  if t0 == Ptr.code 2697 then
-    return (← node.SlidingWindowHistogram.end_SlidingWindowHistogram outside through object)
-  if t0 == Ptr.code 2698 then
-    return (← node.HistogramBase.end_HistogramBase outside through object)
+    return (← crypto.DeriveBitsJob_TurboShakeTraits.end_DeriveBitsJob outside through object)
+  if t0 == Ptr.code 2668 then
+    return (← crypto.CryptoJob_KangarooTwelveTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2670 then
+    return (← crypto.CryptoJob_TurboShakeTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2673 then
+    return (← crypto.X509Certificate.end_X509Certificate outside through object)
+  if t0 == Ptr.code 2703 then
+    return (← encoding_binding.BindingData.end_BindingData outside through object)
   if t0 == Ptr.code 2704 then
-    return (← node.JSStream.end_JSStream outside through object)
-  if t0 == Ptr.code 2706 then
-    return (← loader.ModuleWrap.end_ModuleWrap outside through object)
-  if t0 == Ptr.code 2710 then
-    return (← node.BlobBindingData.end_BlobBindingData outside through object)
-  if t0 == Ptr.code 2712 then
-    return (← Blob.Reader.end_Reader outside through object)
-  if t0 == Ptr.code 2713 then
-    return (← node.Blob.end_Blob outside through object)
-  if t0 == Ptr.code 2727 then
-    return (← crypto.DeriveBitsJob_ScryptTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2729 then
-    return (← crypto.DeriveBitsJob_PBKDF2Traits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2731 then
-    return (← crypto.DeriveBitsJob_HKDFTraits.end_DeriveBitsJob outside through object)
+    return (← node.SnapshotableObject.end_SnapshotableObject outside through object)
+  if t0 == Ptr.code 2724 then
+    return (← unnamed.FSEventWrap.end_FSEventWrap outside through object)
+  if t0 == Ptr.code 2725 then
+    return (← unnamed.HeapSnapshotStream.end_HeapSnapshotStream outside through object)
   if t0 == Ptr.code 2733 then
-    return (← crypto.CryptoJob_ScryptTraits.end_CryptoJob outside through object)
+    return (← node.IterationHistogram.end_IterationHistogram outside through object)
+  if t0 == Ptr.code 2734 then
+    return (← node.IntervalHistogram.end_IntervalHistogram outside through object)
   if t0 == Ptr.code 2735 then
-    return (← crypto.CryptoJob_PBKDF2Traits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2737 then
-    return (← crypto.CryptoJob_HKDFTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2739 then
-    return (← diagnostics_channel.Channel.end_Channel outside through object)
-  if t0 == Ptr.code 2740 then
-    return (← diagnostics_channel.BindingData.end_BindingData outside through object)
-  if t0 == Ptr.code 2741 then
-    return (← fs_dir.DirHandle.end_DirHandle outside through object)
+    return (← node.SlidingWindowHistogram.end_SlidingWindowHistogram outside through object)
+  if t0 == Ptr.code 2736 then
+    return (← node.HistogramBase.end_HistogramBase outside through object)
   if t0 == Ptr.code 2742 then
-    return (← fs.FSReqBase.end_FSReqBase outside through object)
+    return (← node.JSStream.end_JSStream outside through object)
   if t0 == Ptr.code 2744 then
-    return (← fs.FSReqPromise_AliasedBufferBase.end_FSReqPromise outside through object)
-  if t0 == Ptr.code 2746 then
-    return (← fs.FSReqPromise_AliasedBufferBase.end_FSReqPromise_2 outside through object)
+    return (← loader.ModuleWrap.end_ModuleWrap outside through object)
   if t0 == Ptr.code 2748 then
-    return (← node.ReqWrap_uv_fs_s.end_ReqWrap outside through object)
-  if t0 == Ptr.code 2757 then
-    return (← fs.BindingData.end_BindingData outside through object)
-  if t0 == Ptr.code 2758 then
-    return (← fs.CpDirJob.end_CpDirJob outside through object)
-  if t0 == Ptr.code 2760 then
-    return (← fs.WriteFileJob.end_WriteFileJob outside through object)
-  if t0 == Ptr.code 2762 then
-    return (← fs.ReadFileJob.end_ReadFileJob outside through object)
+    return (← node.BlobBindingData.end_BlobBindingData outside through object)
+  if t0 == Ptr.code 2750 then
+    return (← Blob.Reader.end_Reader outside through object)
+  if t0 == Ptr.code 2751 then
+    return (← node.Blob.end_Blob outside through object)
   if t0 == Ptr.code 2765 then
-    return (← fs.FileHandleReadWrap.end_FileHandleReadWrap outside through object)
+    return (← crypto.DeriveBitsJob_ScryptTraits.end_DeriveBitsJob outside through object)
   if t0 == Ptr.code 2767 then
+    return (← crypto.DeriveBitsJob_PBKDF2Traits.end_DeriveBitsJob outside through object)
+  if t0 == Ptr.code 2769 then
+    return (← crypto.DeriveBitsJob_HKDFTraits.end_DeriveBitsJob outside through object)
+  if t0 == Ptr.code 2771 then
+    return (← crypto.CryptoJob_ScryptTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2773 then
+    return (← crypto.CryptoJob_PBKDF2Traits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2775 then
+    return (← crypto.CryptoJob_HKDFTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2777 then
+    return (← diagnostics_channel.Channel.end_Channel outside through object)
+  if t0 == Ptr.code 2778 then
+    return (← diagnostics_channel.BindingData.end_BindingData outside through object)
+  if t0 == Ptr.code 2779 then
+    return (← fs_dir.DirHandle.end_DirHandle outside through object)
+  if t0 == Ptr.code 2780 then
+    return (← fs.FSReqBase.end_FSReqBase outside through object)
+  if t0 == Ptr.code 2782 then
+    return (← fs.FSReqPromise_AliasedBufferBase.end_FSReqPromise outside through object)
+  if t0 == Ptr.code 2784 then
+    return (← fs.FSReqPromise_AliasedBufferBase.end_FSReqPromise_2 outside through object)
+  if t0 == Ptr.code 2786 then
+    return (← node.ReqWrap_uv_fs_s.end_ReqWrap outside through object)
+  if t0 == Ptr.code 2795 then
+    return (← fs.BindingData.end_BindingData outside through object)
+  if t0 == Ptr.code 2796 then
+    return (← fs.CpDirJob.end_CpDirJob outside through object)
+  if t0 == Ptr.code 2798 then
+    return (← fs.WriteFileJob.end_WriteFileJob outside through object)
+  if t0 == Ptr.code 2800 then
+    return (← fs.ReadFileJob.end_ReadFileJob outside through object)
+  if t0 == Ptr.code 2803 then
+    return (← fs.FileHandleReadWrap.end_FileHandleReadWrap outside through object)
+  if t0 == Ptr.code 2805 then
     return (← FileHandle.CloseReq.end_CloseReq outside through object)
-  if t0 == Ptr.code 2770 then
+  if t0 == Ptr.code 2808 then
     return (← fs.FileHandle.end_FileHandle outside through object)
-  if t0 == Ptr.code 2774 then
+  if t0 == Ptr.code 2812 then
     return (← fs.FSReqCallback.end_FSReqCallback outside through object)
   let from_0_2 : Unit ← called.virtual_ZN4node10BaseObjectD1Ev.from_0_2 outside through object t0 -- :0
   return from_0_2
 
 /-- `a virtual call of `node::MemoryRetainer::MemoryInfo``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE.from_0_4 (object : Ptr) (a0 : Ptr) (t0 : Ptr) : M Unit := do
-  if t0 == Ptr.code 2957 then
+  if t0 == Ptr.code 2995 then
     return (← node.PipeWrap.MemoryInfo object a0)
-  if t0 == Ptr.code 2959 then
+  if t0 == Ptr.code 2997 then
     return (← unnamed.ProcessWrap.MemoryInfo object a0)
-  if t0 == Ptr.code 2960 then
+  if t0 == Ptr.code 2998 then
     return (← unnamed.SignalWrap.MemoryInfo object a0)
-  if t0 == Ptr.code 2964 then
+  if t0 == Ptr.code 3002 then
     return (← node.SimpleWriteWrap_AsyncWrap.MemoryInfo (object -ₚ 24) a0)
-  if t0 == Ptr.code 2966 then
+  if t0 == Ptr.code 3004 then
     return (← node.SimpleShutdownWrap_AsyncWrap.MemoryInfo (object -ₚ 16) a0)
-  if t0 == Ptr.code 2967 then
+  if t0 == Ptr.code 3005 then
     return (← node.StreamPipe.MemoryInfo object a0)
-  if t0 == Ptr.code 2972 then
+  if t0 == Ptr.code 3010 then
     return (← node.SimpleWriteWrap_ReqWrap.MemoryInfo (object -ₚ 24) a0)
-  if t0 == Ptr.code 2975 then
+  if t0 == Ptr.code 3013 then
     return (← node.SimpleShutdownWrap_ReqWrap.MemoryInfo_2 (object -ₚ 16) a0)
-  if t0 == Ptr.code 2984 then
+  if t0 == Ptr.code 3022 then
     return (← TCPWrap.TransferData.MemoryInfo object a0)
-  if t0 == Ptr.code 2985 then
+  if t0 == Ptr.code 3023 then
     return (← node.TCPWrap.MemoryInfo object a0)
-  if t0 == Ptr.code 2987 then
+  if t0 == Ptr.code 3025 then
     return (← timers.BindingData.MemoryInfo object a0)
-  if t0 == Ptr.code 2994 then
+  if t0 == Ptr.code 3032 then
     return (← node.TTYWrap.MemoryInfo object a0)
-  if t0 == Ptr.code 2996 then
+  if t0 == Ptr.code 3034 then
     return (← node.UDPWrap.MemoryInfo object a0)
-  if t0 == Ptr.code 3001 then
+  if t0 == Ptr.code 3039 then
     return (← node.SendWrap.MemoryInfo object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MemoryRetainer::MemoryInfo``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE.from_0_3 (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (t0 : Ptr) : M Unit := do
-  if t0 == Ptr.code 2792 then
+  if t0 == Ptr.code 2830 then
     return (← node.NgHeader_Http2HeaderTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2795 then
+  if t0 == Ptr.code 2833 then
     return (← node.NgRcBufPointer.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2798 then
+  if t0 == Ptr.code 2836 then
     return (← http2.Http2State.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2807 then
+  if t0 == Ptr.code 2845 then
     return (← http_parser.Parser.MemoryInfo object a0)
-  if t0 == Ptr.code 2809 then
+  if t0 == Ptr.code 2847 then
     return (← http_parser.ConnectionsList.MemoryInfo object a0)
-  if t0 == Ptr.code 2810 then
+  if t0 == Ptr.code 2848 then
     return (← http_parser.BindingData.MemoryInfo through object a0)
-  if t0 == Ptr.code 2811 then
+  if t0 == Ptr.code 2849 then
     return (← i18n.ConverterObject.MemoryInfo object a0)
-  if t0 == Ptr.code 2816 then
+  if t0 == Ptr.code 2854 then
     return (← locks.Lock.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2817 then
+  if t0 == Ptr.code 2855 then
     return (← locks.LockHolder.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2819 then
+  if t0 == Ptr.code 2857 then
     return (← JSTransferable.Data.MemoryInfo object a0)
-  if t0 == Ptr.code 2820 then
+  if t0 == Ptr.code 2858 then
     return (← worker.JSTransferable.MemoryInfo object a0)
-  if t0 == Ptr.code 2821 then
-    return (← worker.MessagePort.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2822 then
-    return (← worker.MessagePortData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2825 then
-    return (← worker.Message.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2826 then
-    return (← modules.BindingData.MemoryInfo object a0)
-  if t0 == Ptr.code 2856 then
-    return (← process.BindingData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2857 || t0 == Ptr.code 2858 || t0 == Ptr.code 2863 then
-    return (← node.Realm.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2859 then
+    return (← worker.MessagePort.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2860 then
+    return (← worker.MessagePortData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2863 then
+    return (← worker.Message.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2864 then
+    return (← modules.BindingData.MemoryInfo object a0)
+  if t0 == Ptr.code 2894 then
+    return (← process.BindingData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2895 || t0 == Ptr.code 2896 || t0 == Ptr.code 2901 then
+    return (← node.Realm.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2897 then
     return (← serdes.DeserializerContext.MemoryInfo object a0)
-  if t0 == Ptr.code 2861 then
-    return (← serdes.SerializerContext.MemoryInfo object a0)
-  if t0 == Ptr.code 2865 then
-    return (← mksnapshot.BindingData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2866 then
-    return (← node.SocketAddressBase.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2867 then
-    return (← node.SocketAddressBlockListWrap.MemoryInfo through object a0)
-  if t0 == Ptr.code 2868 then
-    return (← SocketAddressBlockList.SocketAddressMaskRule.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2869 then
-    return (← SocketAddressBlockList.SocketAddressRangeRule.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2870 then
-    return (← node.SocketAddressBlockList.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2871 then
-    return (← node.SocketAddress.MemoryInfo object a0)
-  if t0 == Ptr.code 2872 then
-    return (← SocketAddressBlockListWrap.TransferData.MemoryInfo through object a0)
-  if t0 == Ptr.code 2874 then
-    return (← SocketAddressBase.TransferData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2875 then
-    return (← sqlite.Session.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2876 then
-    return (← sqlite.StatementIterator.MemoryInfo object a0)
-  if t0 == Ptr.code 2877 then
-    return (← sqlite.SQLTagStore.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2878 then
-    return (← sqlite.Statement.MemoryInfo object a0)
-  if t0 == Ptr.code 2879 then
-    return (← sqlite.Database.MemoryInfo through object a0)
-  if t0 == Ptr.code 2880 then
-    return (← sqlite.DatabaseLimits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2882 then
-    return (← sqlite.BindingData.MemoryInfo through object a0)
-  if t0 == Ptr.code 2884 then
-    return (← node.StatWatcher.MemoryInfo object a0)
-  if t0 == Ptr.code 2890 then
-    return (← url.BindingData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2891 then
-    return (← url_pattern.URLPattern.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2892 then
-    return (← v8_utils.GCProfiler.MemoryInfo object a0)
-  if t0 == Ptr.code 2893 then
-    return (← v8_utils.BindingData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2895 then
-    return (← wasi.WASI.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2898 then
-    return (← wasm_web_api.WasmStreamingObject.MemoryInfo through object a0)
   if t0 == Ptr.code 2899 then
-    return (← node.TraceSigintWatchdog.MemoryInfo outside through object a0)
+    return (← serdes.SerializerContext.MemoryInfo object a0)
+  if t0 == Ptr.code 2903 then
+    return (← mksnapshot.BindingData.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2904 then
-    return (← webstorage.Storage.MemoryInfo outside through object a0)
+    return (← node.SocketAddressBase.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2905 then
-    return (← worker.WorkerHeapSnapshotTaker.MemoryInfo object a0)
+    return (← node.SocketAddressBlockListWrap.MemoryInfo through object a0)
   if t0 == Ptr.code 2906 then
-    return (← worker.WorkerHeapStatisticsTaker.MemoryInfo object a0)
+    return (← SocketAddressBlockList.SocketAddressMaskRule.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2907 then
-    return (← worker.WorkerHeapProfileTaker.MemoryInfo object a0)
+    return (← SocketAddressBlockList.SocketAddressRangeRule.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2908 then
-    return (← worker.WorkerCpuProfileTaker.MemoryInfo object a0)
+    return (← node.SocketAddressBlockList.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2909 then
-    return (← worker.WorkerCpuUsageTaker.MemoryInfo object a0)
+    return (← node.SocketAddress.MemoryInfo object a0)
   if t0 == Ptr.code 2910 then
-    return (← worker.Worker.MemoryInfo object a0)
-  if t0 == Ptr.code 2926 || t0 == Ptr.code 2936 then
-    return (← unnamed.CompressionStream_ZstdDecompressContext.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2928 || t0 == Ptr.code 2938 then
-    return (← unnamed.CompressionStream_ZstdCompressContext.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2930 || t0 == Ptr.code 2940 then
-    return (← unnamed.CompressionStream_BrotliDecoderContext.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2932 || t0 == Ptr.code 2942 then
-    return (← unnamed.CompressionStream_BrotliEncoderContext.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2934 || t0 == Ptr.code 2944 then
-    return (← unnamed.CompressionStream_ZlibContext.MemoryInfo outside through object a0)
+    return (← SocketAddressBlockListWrap.TransferData.MemoryInfo through object a0)
+  if t0 == Ptr.code 2912 then
+    return (← SocketAddressBase.TransferData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2913 then
+    return (← sqlite.Session.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2914 then
+    return (← sqlite.StatementIterator.MemoryInfo object a0)
+  if t0 == Ptr.code 2915 then
+    return (← sqlite.SQLTagStore.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2916 then
+    return (← sqlite.Statement.MemoryInfo object a0)
+  if t0 == Ptr.code 2917 then
+    return (← sqlite.Database.MemoryInfo through object a0)
+  if t0 == Ptr.code 2918 then
+    return (← sqlite.DatabaseLimits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2920 then
+    return (← sqlite.BindingData.MemoryInfo through object a0)
+  if t0 == Ptr.code 2922 then
+    return (← node.StatWatcher.MemoryInfo object a0)
+  if t0 == Ptr.code 2928 then
+    return (← url.BindingData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2929 then
+    return (← url_pattern.URLPattern.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2930 then
+    return (← v8_utils.GCProfiler.MemoryInfo object a0)
+  if t0 == Ptr.code 2931 then
+    return (← v8_utils.BindingData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2933 then
+    return (← wasi.WASI.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2936 then
+    return (← wasm_web_api.WasmStreamingObject.MemoryInfo through object a0)
+  if t0 == Ptr.code 2937 then
+    return (← node.TraceSigintWatchdog.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2942 then
+    return (← webstorage.Storage.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2943 then
+    return (← worker.WorkerHeapSnapshotTaker.MemoryInfo object a0)
+  if t0 == Ptr.code 2944 then
+    return (← worker.WorkerHeapStatisticsTaker.MemoryInfo object a0)
+  if t0 == Ptr.code 2945 then
+    return (← worker.WorkerHeapProfileTaker.MemoryInfo object a0)
   if t0 == Ptr.code 2946 then
-    return (← unnamed.ZstdDecompressContext.MemoryInfo object a0)
+    return (← worker.WorkerCpuProfileTaker.MemoryInfo object a0)
   if t0 == Ptr.code 2947 then
+    return (← worker.WorkerCpuUsageTaker.MemoryInfo object a0)
+  if t0 == Ptr.code 2948 then
+    return (← worker.Worker.MemoryInfo object a0)
+  if t0 == Ptr.code 2964 || t0 == Ptr.code 2974 then
+    return (← unnamed.CompressionStream_ZstdDecompressContext.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2966 || t0 == Ptr.code 2976 then
+    return (← unnamed.CompressionStream_ZstdCompressContext.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2968 || t0 == Ptr.code 2978 then
+    return (← unnamed.CompressionStream_BrotliDecoderContext.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2970 || t0 == Ptr.code 2980 then
+    return (← unnamed.CompressionStream_BrotliEncoderContext.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2972 || t0 == Ptr.code 2982 then
+    return (← unnamed.CompressionStream_ZlibContext.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2984 then
+    return (← unnamed.ZstdDecompressContext.MemoryInfo object a0)
+  if t0 == Ptr.code 2985 then
     return (← unnamed.ZstdCompressContext.MemoryInfo object a0)
-  if t0 == Ptr.code 2949 then
+  if t0 == Ptr.code 2987 then
     return (← unnamed.BrotliDecoderContext.MemoryInfo object a0)
-  if t0 == Ptr.code 2950 then
+  if t0 == Ptr.code 2988 then
     return (← unnamed.BrotliEncoderContext.MemoryInfo object a0)
-  if t0 == Ptr.code 2952 then
+  if t0 == Ptr.code 2990 then
     return (← unnamed.ZlibContext.MemoryInfo through object a0)
   let from_0_4 : Unit ← called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE.from_0_4 object a0 t0 -- :0
   return from_0_4
 
 /-- `a virtual call of `node::MemoryRetainer::MemoryInfo``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE.from_0_2 (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (t0 : Ptr) : M Unit := do
-  if t0 == Ptr.code 2654 then
+  if t0 == Ptr.code 2692 then
     return (← unnamed.IdempotentDataQueueReader.MemoryInfo object a0)
-  if t0 == Ptr.code 2656 then
+  if t0 == Ptr.code 2694 then
     return (← unnamed.DataQueueImpl.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2665 then
+  if t0 == Ptr.code 2703 then
     return (← encoding_binding.BindingData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2667 then
+  if t0 == Ptr.code 2705 then
     return (← node.AliasedBufferBase_unsigned_int_Uint32Array.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2668 then
-    return (← node.AsyncHooks.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2669 then
-    return (← node.TickInfo.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2670 then
-    return (← node.ImmediateInfo.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2671 then
-    return (← node.Environment.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2674 then
-    return (← node.IsolateData.MemoryInfo through object a0)
-  if t0 == Ptr.code 2676 then
-    return (← node.CleanupQueue.MemoryInfo object a0)
-  if t0 == Ptr.code 2681 then
-    return (← node.AliasedBufferBase.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2682 then
-    return (← node.AliasedBufferBase_double_Float64Array.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2683 then
-    return (← node.AliasedBufferBase_int_Int32Array.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2684 then
-    return (← node.AliasedBufferBase_unsigned_char_Uint8Array.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2686 then
-    return (← unnamed.FSEventWrap.MemoryInfo object a0)
-  if t0 == Ptr.code 2687 then
-    return (← unnamed.HeapSnapshotStream.MemoryInfo through object a0)
-  if t0 == Ptr.code 2695 then
-    return (← node.IterationHistogram.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2696 then
-    return (← node.IntervalHistogram.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2697 then
-    return (← node.SlidingWindowHistogram.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2698 then
-    return (← node.HistogramBase.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2700 then
-    return (← node.Histogram.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2701 then
-    return (← HistogramBase.HistogramTransferData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2704 then
-    return (← node.JSStream.MemoryInfo object a0)
   if t0 == Ptr.code 2706 then
-    return (← loader.ModuleWrap.MemoryInfo object a0)
+    return (← node.AsyncHooks.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2707 then
-    return (← loader.ModuleCacheKey.MemoryInfo through object a0)
-  if t0 == Ptr.code 2710 then
-    return (← node.BlobBindingData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2711 then
-    return (← BlobBindingData.StoredDataObject.MemoryInfo outside through object a0)
+    return (← node.TickInfo.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2708 then
+    return (← node.ImmediateInfo.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2709 then
+    return (← node.Environment.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2712 then
-    return (← Blob.Reader.MemoryInfo object a0)
-  if t0 == Ptr.code 2713 then
-    return (← node.Blob.MemoryInfo outside through object a0)
+    return (← node.IsolateData.MemoryInfo through object a0)
   if t0 == Ptr.code 2714 then
-    return (← Blob.BlobTransferData.MemoryInfo object a0)
-  if t0 == Ptr.code 2718 then
-    return (← contextify.ContextifyScript.MemoryInfo (object -ₚ 16) a0)
+    return (← node.CleanupQueue.MemoryInfo object a0)
+  if t0 == Ptr.code 2719 then
+    return (← node.AliasedBufferBase.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2720 then
+    return (← node.AliasedBufferBase_double_Float64Array.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2721 then
-    return (← contextify.ContextifyContext.MemoryInfo (object -ₚ 16) a0)
-  if t0 == Ptr.code 2727 then
-    return (← crypto.DeriveBitsJob_ScryptTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2729 then
-    return (← crypto.DeriveBitsJob_PBKDF2Traits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2731 then
-    return (← crypto.DeriveBitsJob_HKDFTraits.MemoryInfo outside through object a0)
+    return (← node.AliasedBufferBase_int_Int32Array.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2722 then
+    return (← node.AliasedBufferBase_unsigned_char_Uint8Array.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2724 then
+    return (← unnamed.FSEventWrap.MemoryInfo object a0)
+  if t0 == Ptr.code 2725 then
+    return (← unnamed.HeapSnapshotStream.MemoryInfo through object a0)
   if t0 == Ptr.code 2733 then
-    return (← crypto.CryptoJob_ScryptTraits.MemoryInfo outside through object a0)
+    return (← node.IterationHistogram.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2734 then
+    return (← node.IntervalHistogram.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2735 then
-    return (← crypto.CryptoJob_PBKDF2Traits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2737 then
-    return (← crypto.CryptoJob_HKDFTraits.MemoryInfo outside through object a0)
+    return (← node.SlidingWindowHistogram.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2736 then
+    return (← node.HistogramBase.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2738 then
+    return (← node.Histogram.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2739 then
-    return (← diagnostics_channel.Channel.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2740 then
-    return (← diagnostics_channel.BindingData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2741 then
-    return (← fs_dir.DirHandle.MemoryInfo through object a0)
-  if t0 == Ptr.code 2742 || t0 == Ptr.code 2774 then
-    return (← fs.FSReqBase.MemoryInfo outside through object a0)
+    return (← HistogramBase.HistogramTransferData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2742 then
+    return (← node.JSStream.MemoryInfo object a0)
   if t0 == Ptr.code 2744 then
-    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2746 then
-    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfo_2 outside through object a0)
+    return (← loader.ModuleWrap.MemoryInfo object a0)
+  if t0 == Ptr.code 2745 then
+    return (← loader.ModuleCacheKey.MemoryInfo through object a0)
+  if t0 == Ptr.code 2748 then
+    return (← node.BlobBindingData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2749 then
+    return (← BlobBindingData.StoredDataObject.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2750 then
+    return (← Blob.Reader.MemoryInfo object a0)
+  if t0 == Ptr.code 2751 then
+    return (← node.Blob.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2752 then
-    return (← node.AliasedBufferBase_long_BigInt64Array.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2757 then
-    return (← fs.BindingData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2758 then
-    return (← fs.CpDirJob.MemoryInfo object a0)
-  if t0 == Ptr.code 2760 then
-    return (← fs.WriteFileJob.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2762 then
-    return (← fs.ReadFileJob.MemoryInfo object a0)
+    return (← Blob.BlobTransferData.MemoryInfo object a0)
+  if t0 == Ptr.code 2756 then
+    return (← contextify.ContextifyScript.MemoryInfo (object -ₚ 16) a0)
+  if t0 == Ptr.code 2759 then
+    return (← contextify.ContextifyContext.MemoryInfo (object -ₚ 16) a0)
   if t0 == Ptr.code 2765 then
-    return (← fs.FileHandleReadWrap.MemoryInfo outside through object a0)
+    return (← crypto.DeriveBitsJob_ScryptTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2767 then
-    return (← FileHandle.CloseReq.MemoryInfo outside through object a0)
+    return (← crypto.DeriveBitsJob_PBKDF2Traits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2769 then
-    return (← FileHandle.TransferData.MemoryInfo object a0)
-  if t0 == Ptr.code 2770 then
-    return (← fs.FileHandle.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2776 then
-    return (← fs.FSContinuationData.MemoryInfo through object a0)
+    return (← crypto.DeriveBitsJob_HKDFTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2771 then
+    return (← crypto.CryptoJob_ScryptTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2773 then
+    return (← crypto.CryptoJob_PBKDF2Traits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2775 then
+    return (← crypto.CryptoJob_HKDFTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2777 then
+    return (← diagnostics_channel.Channel.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2778 then
-    return (← node.SimpleShutdownWrap_ReqWrap.MemoryInfo (object -ₚ 16) a0)
-  if t0 == Ptr.code 2781 then
-    return (← http2.Http2Ping.MemoryInfo outside through object a0)
+    return (← diagnostics_channel.BindingData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2779 then
+    return (← fs_dir.DirHandle.MemoryInfo through object a0)
+  if t0 == Ptr.code 2780 || t0 == Ptr.code 2812 then
+    return (← fs.FSReqBase.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2782 then
+    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2784 then
+    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfo_2 outside through object a0)
+  if t0 == Ptr.code 2790 then
+    return (← node.AliasedBufferBase_long_BigInt64Array.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2795 then
+    return (← fs.BindingData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2796 then
+    return (← fs.CpDirJob.MemoryInfo object a0)
+  if t0 == Ptr.code 2798 then
+    return (← fs.WriteFileJob.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2800 then
+    return (← fs.ReadFileJob.MemoryInfo object a0)
+  if t0 == Ptr.code 2803 then
+    return (← fs.FileHandleReadWrap.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2805 then
+    return (← FileHandle.CloseReq.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2807 then
+    return (← FileHandle.TransferData.MemoryInfo object a0)
+  if t0 == Ptr.code 2808 then
+    return (← fs.FileHandle.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2814 then
+    return (← fs.FSContinuationData.MemoryInfo through object a0)
+  if t0 == Ptr.code 2816 then
+    return (← node.SimpleShutdownWrap_ReqWrap.MemoryInfo (object -ₚ 16) a0)
+  if t0 == Ptr.code 2819 then
+    return (← http2.Http2Ping.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2822 then
     return (← http2.Http2Stream.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2786 then
+  if t0 == Ptr.code 2824 then
     return (← http2.Http2Session.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2789 then
+  if t0 == Ptr.code 2827 then
     return (← http2.Http2Settings.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2791 then
+  if t0 == Ptr.code 2829 then
     return (← http2.NgHttp2StreamWrite.MemoryInfo outside through object a0)
   let from_0_3 : Unit ← called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE.from_0_3 outside through object a0 t0 -- :0
   return from_0_3
 
 /-- `a virtual call of `node::MemoryRetainer::MemoryInfo``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE.from_0 (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) (t0 : Ptr) : M Unit := do
-  if t0 == Ptr.code 2546 then
+  if t0 == Ptr.code 2584 then
     return (← crypto.KEMConfiguration.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2547 then
-    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2549 then
-    return (← crypto.CryptoJob_KEMDecapsulateTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2551 then
-    return (← crypto.CryptoJob_KEMEncapsulateTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2553 then
-    return (← crypto.NamedKeyPairParams.MemoryInfo object a0)
-  if t0 == Ptr.code 2554 then
-    return (← crypto.KeyPairGenConfig_NamedKeyPairParams.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2555 then
-    return (← crypto.SecretKeyGenConfig.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2556 || t0 == Ptr.code 2560 then
-    return (← crypto.CryptoJob_SecretKeyGenTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2558 || t0 == Ptr.code 2562 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo_4 outside through object a0)
-  if t0 == Ptr.code 2564 then
-    return (← crypto.KeyObjectHandle.MemoryInfo object a0)
-  if t0 == Ptr.code 2565 then
-    return (← crypto.NativeCryptoKey.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2566 then
-    return (← NativeCryptoKey.CryptoKeyTransferData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2567 then
-    return (← crypto.NativeKeyObject.MemoryInfo object a0)
-  if t0 == Ptr.code 2568 then
-    return (← NativeKeyObject.KeyObjectTransferData.MemoryInfo object a0)
-  if t0 == Ptr.code 2569 then
-    return (← KeyObjectData.Data.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2571 then
-    return (← crypto.KmacConfig.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2572 then
-    return (← crypto.DeriveBitsJob_KmacTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2574 then
-    return (← crypto.CryptoJob_KmacTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2576 then
-    return (← crypto.Mac.MemoryInfo through object a0)
-  if t0 == Ptr.code 2577 then
-    return (← crypto.PBKDF2Config.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2578 then
-    return (← crypto.CheckPrimeConfig.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2579 then
-    return (← crypto.RandomPrimeConfig.MemoryInfo through object a0)
-  if t0 == Ptr.code 2580 then
-    return (← crypto.RandomBytesConfig.MemoryInfo object a0)
-  if t0 == Ptr.code 2581 then
-    return (← crypto.DeriveBitsJob_CheckPrimeTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2583 then
-    return (← crypto.DeriveBitsJob_RandomPrimeTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2585 then
-    return (← crypto.DeriveBitsJob_RandomBytesTraits.MemoryInfo outside through object a0)
+    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2587 then
-    return (← crypto.CryptoJob_CheckPrimeTraits.MemoryInfo outside through object a0)
+    return (← crypto.CryptoJob_KEMDecapsulateTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2589 then
-    return (← crypto.CryptoJob_RandomPrimeTraits.MemoryInfo outside through object a0)
+    return (← crypto.CryptoJob_KEMEncapsulateTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2591 then
-    return (← crypto.CryptoJob_RandomBytesTraits.MemoryInfo outside through object a0)
+    return (← crypto.NamedKeyPairParams.MemoryInfo object a0)
+  if t0 == Ptr.code 2592 then
+    return (← crypto.KeyPairGenConfig_NamedKeyPairParams.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2593 then
-    return (← crypto.RSACipherConfig.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2594 then
-    return (← crypto.RsaKeyPairParams.MemoryInfo object a0)
-  if t0 == Ptr.code 2595 then
-    return (← crypto.KeyPairGenConfig_RsaKeyPairParams.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2596 || t0 == Ptr.code 2602 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo_5 outside through object a0)
-  if t0 == Ptr.code 2598 then
-    return (← crypto.CipherJob_RSACipherTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2600 then
-    return (← crypto.CryptoJob_RSACipherTraits.MemoryInfo outside through object a0)
+    return (← crypto.SecretKeyGenConfig.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2594 || t0 == Ptr.code 2598 then
+    return (← crypto.CryptoJob_SecretKeyGenTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2596 || t0 == Ptr.code 2600 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo_4 outside through object a0)
+  if t0 == Ptr.code 2602 then
+    return (← crypto.KeyObjectHandle.MemoryInfo object a0)
+  if t0 == Ptr.code 2603 then
+    return (← crypto.NativeCryptoKey.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2604 then
-    return (← crypto.ScryptConfig.MemoryInfo outside through object a0)
+    return (← NativeCryptoKey.CryptoKeyTransferData.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2605 then
-    return (← crypto.SignConfiguration.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 then
-    return (← crypto.SignBase.MemoryInfo through object a0)
+    return (← crypto.NativeKeyObject.MemoryInfo object a0)
+  if t0 == Ptr.code 2606 then
+    return (← NativeKeyObject.KeyObjectTransferData.MemoryInfo object a0)
+  if t0 == Ptr.code 2607 then
+    return (← KeyObjectData.Data.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2609 then
-    return (← crypto.DeriveBitsJob_SignTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2611 then
-    return (← crypto.CryptoJob_SignTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2613 then
-    return (← crypto.TLSWrap.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2624 then
-    return (← crypto.KangarooTwelveConfig.MemoryInfo outside through object a0)
+    return (← crypto.KmacConfig.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2610 then
+    return (← crypto.DeriveBitsJob_KmacTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2612 then
+    return (← crypto.CryptoJob_KmacTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2614 then
+    return (← crypto.Mac.MemoryInfo through object a0)
+  if t0 == Ptr.code 2615 then
+    return (← crypto.PBKDF2Config.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2616 then
+    return (← crypto.CheckPrimeConfig.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2617 then
+    return (← crypto.RandomPrimeConfig.MemoryInfo through object a0)
+  if t0 == Ptr.code 2618 then
+    return (← crypto.RandomBytesConfig.MemoryInfo object a0)
+  if t0 == Ptr.code 2619 then
+    return (← crypto.DeriveBitsJob_CheckPrimeTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2621 then
+    return (← crypto.DeriveBitsJob_RandomPrimeTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2623 then
+    return (← crypto.DeriveBitsJob_RandomBytesTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2625 then
-    return (← crypto.TurboShakeConfig.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2626 then
-    return (← crypto.DeriveBitsJob_KangarooTwelveTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2628 then
-    return (← crypto.DeriveBitsJob_TurboShakeTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2630 then
-    return (← crypto.CryptoJob_KangarooTwelveTraits.MemoryInfo outside through object a0)
+    return (← crypto.CryptoJob_CheckPrimeTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2627 then
+    return (← crypto.CryptoJob_RandomPrimeTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2629 then
+    return (← crypto.CryptoJob_RandomBytesTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2631 then
+    return (← crypto.RSACipherConfig.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2632 then
-    return (← crypto.CryptoJob_TurboShakeTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2635 then
-    return (← crypto.X509Certificate.MemoryInfo outside through object a0)
+    return (← crypto.RsaKeyPairParams.MemoryInfo object a0)
+  if t0 == Ptr.code 2633 then
+    return (← crypto.KeyPairGenConfig_RsaKeyPairParams.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2634 || t0 == Ptr.code 2640 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo_5 outside through object a0)
   if t0 == Ptr.code 2636 then
-    return (← crypto.X509CertificateSnapshot.MemoryInfo through object a0)
-  if t0 == Ptr.code 2637 then
-    return (← crypto.ManagedX509.MemoryInfo outside through object a0)
+    return (← crypto.CipherJob_RSACipherTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2638 then
-    return (← X509Certificate.X509CertificateTransferData.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2639 then
-    return (← unnamed.FdEntry.MemoryInfo object a0)
-  if t0 == Ptr.code 2640 then
-    return (← FdEntry.ReaderImpl.MemoryInfo object a0)
+    return (← crypto.CryptoJob_RSACipherTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2642 then
+    return (← crypto.ScryptConfig.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2643 then
-    return (← unnamed.DataQueueEntry.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2644 then
-    return (← DataQueueEntry.ReaderImpl.MemoryInfo object a0)
-  if t0 == Ptr.code 2646 then
-    return (← unnamed.InMemoryEntry.MemoryInfo outside through object a0)
+    return (← crypto.SignConfiguration.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2644 || t0 == Ptr.code 2645 || t0 == Ptr.code 2646 then
+    return (← crypto.SignBase.MemoryInfo through object a0)
   if t0 == Ptr.code 2647 then
-    return (← InMemoryEntry.InMemoryReader.MemoryInfo object a0)
+    return (← crypto.DeriveBitsJob_SignTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2649 then
+    return (← crypto.CryptoJob_SignTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2651 then
+    return (← crypto.TLSWrap.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2662 then
+    return (← crypto.KangarooTwelveConfig.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2663 then
+    return (← crypto.TurboShakeConfig.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2664 then
+    return (← crypto.DeriveBitsJob_KangarooTwelveTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2666 then
+    return (← crypto.DeriveBitsJob_TurboShakeTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2668 then
+    return (← crypto.CryptoJob_KangarooTwelveTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2670 then
+    return (← crypto.CryptoJob_TurboShakeTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2673 then
+    return (← crypto.X509Certificate.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2674 then
+    return (← crypto.X509CertificateSnapshot.MemoryInfo through object a0)
+  if t0 == Ptr.code 2675 then
+    return (← crypto.ManagedX509.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2676 then
+    return (← X509Certificate.X509CertificateTransferData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2677 then
+    return (← unnamed.FdEntry.MemoryInfo object a0)
+  if t0 == Ptr.code 2678 then
+    return (← FdEntry.ReaderImpl.MemoryInfo object a0)
+  if t0 == Ptr.code 2681 then
+    return (← unnamed.DataQueueEntry.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2682 then
+    return (← DataQueueEntry.ReaderImpl.MemoryInfo object a0)
+  if t0 == Ptr.code 2684 then
+    return (← unnamed.InMemoryEntry.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2685 then
+    return (← InMemoryEntry.InMemoryReader.MemoryInfo object a0)
+  if t0 == Ptr.code 2687 then
     return (← unnamed.EmptyEntry.MemoryInfo object a0)
-  if t0 == Ptr.code 2650 then
+  if t0 == Ptr.code 2688 then
     return (← EmptyEntry.EmptyReader.MemoryInfo object a0)
-  if t0 == Ptr.code 2652 then
+  if t0 == Ptr.code 2690 then
     return (← unnamed.NonIdempotentDataQueueReader.MemoryInfo object a0)
   let from_0_2 : Unit ← called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE.from_0_2 outside through object a0 t0 -- :0
   return from_0_2
 
 /-- `a virtual call of `node::MemoryRetainer::MemoryInfoName``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv.from_0_3 (outside : Outside) (through : Through) (object : Ptr) (t0 : Ptr) : M Ptr := do
-  if t0 == Ptr.code 2861 then
-    return (← serdes.SerializerContext.MemoryInfoName object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.MemoryInfoName object)
-  if t0 == Ptr.code 2865 then
-    return (← mksnapshot.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2866 then
-    return (← node.SocketAddressBase.MemoryInfoName object)
-  if t0 == Ptr.code 2867 then
-    return (← node.SocketAddressBlockListWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2868 then
-    return (← SocketAddressBlockList.SocketAddressMaskRule.MemoryInfoName object)
-  if t0 == Ptr.code 2869 then
-    return (← SocketAddressBlockList.SocketAddressRangeRule.MemoryInfoName object)
-  if t0 == Ptr.code 2870 then
-    return (← node.SocketAddressBlockList.MemoryInfoName object)
-  if t0 == Ptr.code 2871 then
-    return (← node.SocketAddress.MemoryInfoName object)
-  if t0 == Ptr.code 2872 then
-    return (← SocketAddressBlockListWrap.TransferData.MemoryInfoName object)
-  if t0 == Ptr.code 2874 then
-    return (← SocketAddressBase.TransferData.MemoryInfoName object)
-  if t0 == Ptr.code 2875 then
-    return (← sqlite.Session.MemoryInfoName object)
-  if t0 == Ptr.code 2876 then
-    return (← sqlite.StatementIterator.MemoryInfoName object)
-  if t0 == Ptr.code 2877 then
-    return (← sqlite.SQLTagStore.MemoryInfoName object)
-  if t0 == Ptr.code 2878 then
-    return (← sqlite.Statement.MemoryInfoName object)
-  if t0 == Ptr.code 2879 then
-    return (← sqlite.Database.MemoryInfoName object)
-  if t0 == Ptr.code 2880 then
-    return (← sqlite.DatabaseLimits.MemoryInfoName object)
-  if t0 == Ptr.code 2882 then
-    return (← sqlite.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2884 then
-    return (← node.StatWatcher.MemoryInfoName object)
-  if t0 == Ptr.code 2890 then
-    return (← url.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2891 then
-    return (← url_pattern.URLPattern.MemoryInfoName object)
-  if t0 == Ptr.code 2892 then
-    return (← v8_utils.GCProfiler.MemoryInfoName object)
-  if t0 == Ptr.code 2893 then
-    return (← v8_utils.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2895 then
-    return (← wasi.WASI.MemoryInfoName object)
-  if t0 == Ptr.code 2898 then
-    return (← wasm_web_api.WasmStreamingObject.MemoryInfoName object)
   if t0 == Ptr.code 2899 then
-    return (← node.TraceSigintWatchdog.MemoryInfoName object)
+    return (← serdes.SerializerContext.MemoryInfoName object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.MemoryInfoName object)
+  if t0 == Ptr.code 2903 then
+    return (← mksnapshot.BindingData.MemoryInfoName object)
   if t0 == Ptr.code 2904 then
-    return (← webstorage.Storage.MemoryInfoName object)
+    return (← node.SocketAddressBase.MemoryInfoName object)
   if t0 == Ptr.code 2905 then
-    return (← worker.WorkerHeapSnapshotTaker.MemoryInfoName object)
+    return (← node.SocketAddressBlockListWrap.MemoryInfoName object)
   if t0 == Ptr.code 2906 then
-    return (← worker.WorkerHeapStatisticsTaker.MemoryInfoName object)
+    return (← SocketAddressBlockList.SocketAddressMaskRule.MemoryInfoName object)
   if t0 == Ptr.code 2907 then
-    return (← worker.WorkerHeapProfileTaker.MemoryInfoName object)
+    return (← SocketAddressBlockList.SocketAddressRangeRule.MemoryInfoName object)
   if t0 == Ptr.code 2908 then
-    return (← worker.WorkerCpuProfileTaker.MemoryInfoName object)
+    return (← node.SocketAddressBlockList.MemoryInfoName object)
   if t0 == Ptr.code 2909 then
-    return (← worker.WorkerCpuUsageTaker.MemoryInfoName object)
+    return (← node.SocketAddress.MemoryInfoName object)
   if t0 == Ptr.code 2910 then
-    return (← worker.Worker.MemoryInfoName object)
-  if t0 == Ptr.code 2926 then
-    return (← unnamed.ZstdStream_ZstdDecompressContext.MemoryInfoName object)
+    return (← SocketAddressBlockListWrap.TransferData.MemoryInfoName object)
+  if t0 == Ptr.code 2912 then
+    return (← SocketAddressBase.TransferData.MemoryInfoName object)
+  if t0 == Ptr.code 2913 then
+    return (← sqlite.Session.MemoryInfoName object)
+  if t0 == Ptr.code 2914 then
+    return (← sqlite.StatementIterator.MemoryInfoName object)
+  if t0 == Ptr.code 2915 then
+    return (← sqlite.SQLTagStore.MemoryInfoName object)
+  if t0 == Ptr.code 2916 then
+    return (← sqlite.Statement.MemoryInfoName object)
+  if t0 == Ptr.code 2917 then
+    return (← sqlite.Database.MemoryInfoName object)
+  if t0 == Ptr.code 2918 then
+    return (← sqlite.DatabaseLimits.MemoryInfoName object)
+  if t0 == Ptr.code 2920 then
+    return (← sqlite.BindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2922 then
+    return (← node.StatWatcher.MemoryInfoName object)
   if t0 == Ptr.code 2928 then
-    return (← unnamed.ZstdStream_ZstdCompressContext.MemoryInfoName object)
+    return (← url.BindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2929 then
+    return (← url_pattern.URLPattern.MemoryInfoName object)
   if t0 == Ptr.code 2930 then
-    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.MemoryInfoName object)
-  if t0 == Ptr.code 2932 then
-    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.MemoryInfoName object)
-  if t0 == Ptr.code 2934 then
-    return (← unnamed.ZlibStream.MemoryInfoName object)
+    return (← v8_utils.GCProfiler.MemoryInfoName object)
+  if t0 == Ptr.code 2931 then
+    return (← v8_utils.BindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2933 then
+    return (← wasi.WASI.MemoryInfoName object)
+  if t0 == Ptr.code 2936 then
+    return (← wasm_web_api.WasmStreamingObject.MemoryInfoName object)
+  if t0 == Ptr.code 2937 then
+    return (← node.TraceSigintWatchdog.MemoryInfoName object)
+  if t0 == Ptr.code 2942 then
+    return (← webstorage.Storage.MemoryInfoName object)
+  if t0 == Ptr.code 2943 then
+    return (← worker.WorkerHeapSnapshotTaker.MemoryInfoName object)
+  if t0 == Ptr.code 2944 then
+    return (← worker.WorkerHeapStatisticsTaker.MemoryInfoName object)
+  if t0 == Ptr.code 2945 then
+    return (← worker.WorkerHeapProfileTaker.MemoryInfoName object)
   if t0 == Ptr.code 2946 then
-    return (← unnamed.ZstdDecompressContext.MemoryInfoName object)
+    return (← worker.WorkerCpuProfileTaker.MemoryInfoName object)
   if t0 == Ptr.code 2947 then
-    return (← unnamed.ZstdCompressContext.MemoryInfoName object)
-  if t0 == Ptr.code 2949 then
-    return (← unnamed.BrotliDecoderContext.MemoryInfoName object)
-  if t0 == Ptr.code 2950 then
-    return (← unnamed.BrotliEncoderContext.MemoryInfoName object)
-  if t0 == Ptr.code 2952 then
-    return (← unnamed.ZlibContext.MemoryInfoName object)
-  if t0 == Ptr.code 2957 then
-    return (← node.PipeWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2959 then
-    return (← unnamed.ProcessWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2960 then
-    return (← unnamed.SignalWrap.MemoryInfoName object)
+    return (← worker.WorkerCpuUsageTaker.MemoryInfoName object)
+  if t0 == Ptr.code 2948 then
+    return (← worker.Worker.MemoryInfoName object)
   if t0 == Ptr.code 2964 then
-    return (← node.SimpleWriteWrap_AsyncWrap.MemoryInfoName (object -ₚ 24))
+    return (← unnamed.ZstdStream_ZstdDecompressContext.MemoryInfoName object)
   if t0 == Ptr.code 2966 then
-    return (← node.SimpleShutdownWrap_AsyncWrap.MemoryInfoName (object -ₚ 16))
-  if t0 == Ptr.code 2967 then
-    return (← node.StreamPipe.MemoryInfoName object)
+    return (← unnamed.ZstdStream_ZstdCompressContext.MemoryInfoName object)
+  if t0 == Ptr.code 2968 then
+    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.MemoryInfoName object)
+  if t0 == Ptr.code 2970 then
+    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.MemoryInfoName object)
   if t0 == Ptr.code 2972 then
-    return (← node.SimpleWriteWrap_ReqWrap.MemoryInfoName (object -ₚ 24))
-  if t0 == Ptr.code 2975 then
-    return (← node.SimpleShutdownWrap_ReqWrap.MemoryInfoName_2 (object -ₚ 16))
+    return (← unnamed.ZlibStream.MemoryInfoName object)
   if t0 == Ptr.code 2984 then
-    return (← TCPWrap.TransferData.MemoryInfoName object)
+    return (← unnamed.ZstdDecompressContext.MemoryInfoName object)
   if t0 == Ptr.code 2985 then
-    return (← node.TCPWrap.MemoryInfoName outside through object)
+    return (← unnamed.ZstdCompressContext.MemoryInfoName object)
   if t0 == Ptr.code 2987 then
+    return (← unnamed.BrotliDecoderContext.MemoryInfoName object)
+  if t0 == Ptr.code 2988 then
+    return (← unnamed.BrotliEncoderContext.MemoryInfoName object)
+  if t0 == Ptr.code 2990 then
+    return (← unnamed.ZlibContext.MemoryInfoName object)
+  if t0 == Ptr.code 2995 then
+    return (← node.PipeWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2997 then
+    return (← unnamed.ProcessWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2998 then
+    return (← unnamed.SignalWrap.MemoryInfoName object)
+  if t0 == Ptr.code 3002 then
+    return (← node.SimpleWriteWrap_AsyncWrap.MemoryInfoName (object -ₚ 24))
+  if t0 == Ptr.code 3004 then
+    return (← node.SimpleShutdownWrap_AsyncWrap.MemoryInfoName (object -ₚ 16))
+  if t0 == Ptr.code 3005 then
+    return (← node.StreamPipe.MemoryInfoName object)
+  if t0 == Ptr.code 3010 then
+    return (← node.SimpleWriteWrap_ReqWrap.MemoryInfoName (object -ₚ 24))
+  if t0 == Ptr.code 3013 then
+    return (← node.SimpleShutdownWrap_ReqWrap.MemoryInfoName_2 (object -ₚ 16))
+  if t0 == Ptr.code 3022 then
+    return (← TCPWrap.TransferData.MemoryInfoName object)
+  if t0 == Ptr.code 3023 then
+    return (← node.TCPWrap.MemoryInfoName outside through object)
+  if t0 == Ptr.code 3025 then
     return (← timers.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2994 then
+  if t0 == Ptr.code 3032 then
     return (← node.TTYWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2996 then
+  if t0 == Ptr.code 3034 then
     return (← node.UDPWrap.MemoryInfoName object)
-  if t0 == Ptr.code 3001 then
+  if t0 == Ptr.code 3039 then
     return (← node.SendWrap.MemoryInfoName object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MemoryRetainer::MemoryInfoName``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv.from_0_2 (outside : Outside) (through : Through) (object : Ptr) (t0 : Ptr) : M Ptr := do
-  if t0 == Ptr.code 2687 then
+  if t0 == Ptr.code 2725 then
     return (← unnamed.HeapSnapshotStream.MemoryInfoName object)
-  if t0 == Ptr.code 2695 then
+  if t0 == Ptr.code 2733 then
     return (← node.IterationHistogram.MemoryInfoName object)
-  if t0 == Ptr.code 2696 then
+  if t0 == Ptr.code 2734 then
     return (← node.IntervalHistogram.MemoryInfoName object)
-  if t0 == Ptr.code 2697 then
+  if t0 == Ptr.code 2735 then
     return (← node.SlidingWindowHistogram.MemoryInfoName object)
-  if t0 == Ptr.code 2698 then
+  if t0 == Ptr.code 2736 then
     return (← node.HistogramBase.MemoryInfoName object)
-  if t0 == Ptr.code 2700 then
+  if t0 == Ptr.code 2738 then
     return (← node.Histogram.MemoryInfoName object)
-  if t0 == Ptr.code 2701 then
-    return (← HistogramBase.HistogramTransferData.MemoryInfoName object)
-  if t0 == Ptr.code 2704 then
-    return (← node.JSStream.MemoryInfoName object)
-  if t0 == Ptr.code 2706 then
-    return (← loader.ModuleWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2707 then
-    return (← loader.ModuleCacheKey.MemoryInfoName object)
-  if t0 == Ptr.code 2710 then
-    return (← node.BlobBindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2711 then
-    return (← BlobBindingData.StoredDataObject.MemoryInfoName object)
-  if t0 == Ptr.code 2712 then
-    return (← Blob.Reader.MemoryInfoName object)
-  if t0 == Ptr.code 2713 then
-    return (← node.Blob.MemoryInfoName object)
-  if t0 == Ptr.code 2714 then
-    return (← Blob.BlobTransferData.MemoryInfoName object)
-  if t0 == Ptr.code 2718 then
-    return (← contextify.ContextifyScript.MemoryInfoName (object -ₚ 16))
-  if t0 == Ptr.code 2721 then
-    return (← contextify.ContextifyContext.MemoryInfoName (object -ₚ 16))
-  if t0 == Ptr.code 2727 || t0 == Ptr.code 2733 then
-    return (← crypto.CryptoJob_ScryptTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2729 || t0 == Ptr.code 2735 then
-    return (← crypto.CryptoJob_PBKDF2Traits.MemoryInfoName object)
-  if t0 == Ptr.code 2731 || t0 == Ptr.code 2737 then
-    return (← crypto.CryptoJob_HKDFTraits.MemoryInfoName object)
   if t0 == Ptr.code 2739 then
-    return (← diagnostics_channel.Channel.MemoryInfoName object)
-  if t0 == Ptr.code 2740 then
-    return (← diagnostics_channel.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2741 then
-    return (← fs_dir.DirHandle.MemoryInfoName object)
+    return (← HistogramBase.HistogramTransferData.MemoryInfoName object)
+  if t0 == Ptr.code 2742 then
+    return (← node.JSStream.MemoryInfoName object)
   if t0 == Ptr.code 2744 then
-    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfoName object)
-  if t0 == Ptr.code 2746 then
-    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfoName_2 object)
+    return (← loader.ModuleWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2745 then
+    return (← loader.ModuleCacheKey.MemoryInfoName object)
+  if t0 == Ptr.code 2748 then
+    return (← node.BlobBindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2749 then
+    return (← BlobBindingData.StoredDataObject.MemoryInfoName object)
+  if t0 == Ptr.code 2750 then
+    return (← Blob.Reader.MemoryInfoName object)
+  if t0 == Ptr.code 2751 then
+    return (← node.Blob.MemoryInfoName object)
   if t0 == Ptr.code 2752 then
-    return (← node.AliasedBufferBase_long_BigInt64Array.MemoryInfoName object)
-  if t0 == Ptr.code 2757 then
-    return (← fs.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2758 then
-    return (← fs.CpDirJob.MemoryInfoName object)
-  if t0 == Ptr.code 2760 then
-    return (← fs.WriteFileJob.MemoryInfoName object)
-  if t0 == Ptr.code 2762 then
-    return (← fs.ReadFileJob.MemoryInfoName object)
-  if t0 == Ptr.code 2765 then
-    return (← fs.FileHandleReadWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2767 then
-    return (← FileHandle.CloseReq.MemoryInfoName object)
-  if t0 == Ptr.code 2769 then
-    return (← FileHandle.TransferData.MemoryInfoName object)
-  if t0 == Ptr.code 2770 then
-    return (← fs.FileHandle.MemoryInfoName object)
-  if t0 == Ptr.code 2774 then
-    return (← fs.FSReqCallback.MemoryInfoName object)
-  if t0 == Ptr.code 2776 then
-    return (← fs.FSContinuationData.MemoryInfoName object)
+    return (← Blob.BlobTransferData.MemoryInfoName object)
+  if t0 == Ptr.code 2756 then
+    return (← contextify.ContextifyScript.MemoryInfoName (object -ₚ 16))
+  if t0 == Ptr.code 2759 then
+    return (← contextify.ContextifyContext.MemoryInfoName (object -ₚ 16))
+  if t0 == Ptr.code 2765 || t0 == Ptr.code 2771 then
+    return (← crypto.CryptoJob_ScryptTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2767 || t0 == Ptr.code 2773 then
+    return (← crypto.CryptoJob_PBKDF2Traits.MemoryInfoName object)
+  if t0 == Ptr.code 2769 || t0 == Ptr.code 2775 then
+    return (← crypto.CryptoJob_HKDFTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2777 then
+    return (← diagnostics_channel.Channel.MemoryInfoName object)
   if t0 == Ptr.code 2778 then
-    return (← node.SimpleShutdownWrap_ReqWrap.MemoryInfoName (object -ₚ 16))
-  if t0 == Ptr.code 2781 then
-    return (← http2.Http2Ping.MemoryInfoName object)
+    return (← diagnostics_channel.BindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2779 then
+    return (← fs_dir.DirHandle.MemoryInfoName object)
+  if t0 == Ptr.code 2782 then
+    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfoName object)
   if t0 == Ptr.code 2784 then
-    return (← http2.Http2Stream.MemoryInfoName object)
-  if t0 == Ptr.code 2786 then
-    return (← http2.Http2Session.MemoryInfoName object)
-  if t0 == Ptr.code 2789 then
-    return (← http2.Http2Settings.MemoryInfoName object)
-  if t0 == Ptr.code 2791 then
-    return (← http2.NgHttp2StreamWrite.MemoryInfoName object)
-  if t0 == Ptr.code 2792 then
-    return (← node.NgHeader_Http2HeaderTraits.MemoryInfoName object)
+    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfoName_2 object)
+  if t0 == Ptr.code 2790 then
+    return (← node.AliasedBufferBase_long_BigInt64Array.MemoryInfoName object)
   if t0 == Ptr.code 2795 then
-    return (← node.NgRcBufPointer.MemoryInfoName object)
+    return (← fs.BindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2796 then
+    return (← fs.CpDirJob.MemoryInfoName object)
   if t0 == Ptr.code 2798 then
-    return (← http2.Http2State.MemoryInfoName object)
+    return (← fs.WriteFileJob.MemoryInfoName object)
+  if t0 == Ptr.code 2800 then
+    return (← fs.ReadFileJob.MemoryInfoName object)
+  if t0 == Ptr.code 2803 then
+    return (← fs.FileHandleReadWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2805 then
+    return (← FileHandle.CloseReq.MemoryInfoName object)
   if t0 == Ptr.code 2807 then
-    return (← http_parser.Parser.MemoryInfoName object)
-  if t0 == Ptr.code 2809 then
-    return (← http_parser.ConnectionsList.MemoryInfoName object)
-  if t0 == Ptr.code 2810 then
-    return (← http_parser.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2811 then
-    return (← i18n.ConverterObject.MemoryInfoName object)
+    return (← FileHandle.TransferData.MemoryInfoName object)
+  if t0 == Ptr.code 2808 then
+    return (← fs.FileHandle.MemoryInfoName object)
+  if t0 == Ptr.code 2812 then
+    return (← fs.FSReqCallback.MemoryInfoName object)
+  if t0 == Ptr.code 2814 then
+    return (← fs.FSContinuationData.MemoryInfoName object)
   if t0 == Ptr.code 2816 then
-    return (← locks.Lock.MemoryInfoName object)
-  if t0 == Ptr.code 2817 then
-    return (← locks.LockHolder.MemoryInfoName object)
+    return (← node.SimpleShutdownWrap_ReqWrap.MemoryInfoName (object -ₚ 16))
   if t0 == Ptr.code 2819 then
-    return (← JSTransferable.Data.MemoryInfoName object)
-  if t0 == Ptr.code 2820 then
-    return (← worker.JSTransferable.MemoryInfoName object)
-  if t0 == Ptr.code 2821 then
-    return (← worker.MessagePort.MemoryInfoName object)
+    return (← http2.Http2Ping.MemoryInfoName object)
   if t0 == Ptr.code 2822 then
-    return (← worker.MessagePortData.MemoryInfoName object)
-  if t0 == Ptr.code 2825 then
-    return (← worker.Message.MemoryInfoName object)
-  if t0 == Ptr.code 2826 then
-    return (← modules.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2856 then
-    return (← process.BindingData.MemoryInfoName object)
+    return (← http2.Http2Stream.MemoryInfoName object)
+  if t0 == Ptr.code 2824 then
+    return (← http2.Http2Session.MemoryInfoName object)
+  if t0 == Ptr.code 2827 then
+    return (← http2.Http2Settings.MemoryInfoName object)
+  if t0 == Ptr.code 2829 then
+    return (← http2.NgHttp2StreamWrite.MemoryInfoName object)
+  if t0 == Ptr.code 2830 then
+    return (← node.NgHeader_Http2HeaderTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2833 then
+    return (← node.NgRcBufPointer.MemoryInfoName object)
+  if t0 == Ptr.code 2836 then
+    return (← http2.Http2State.MemoryInfoName object)
+  if t0 == Ptr.code 2845 then
+    return (← http_parser.Parser.MemoryInfoName object)
+  if t0 == Ptr.code 2847 then
+    return (← http_parser.ConnectionsList.MemoryInfoName object)
+  if t0 == Ptr.code 2848 then
+    return (← http_parser.BindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2849 then
+    return (← i18n.ConverterObject.MemoryInfoName object)
+  if t0 == Ptr.code 2854 then
+    return (← locks.Lock.MemoryInfoName object)
+  if t0 == Ptr.code 2855 then
+    return (← locks.LockHolder.MemoryInfoName object)
   if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.MemoryInfoName object)
+    return (← JSTransferable.Data.MemoryInfoName object)
+  if t0 == Ptr.code 2858 then
+    return (← worker.JSTransferable.MemoryInfoName object)
   if t0 == Ptr.code 2859 then
+    return (← worker.MessagePort.MemoryInfoName object)
+  if t0 == Ptr.code 2860 then
+    return (← worker.MessagePortData.MemoryInfoName object)
+  if t0 == Ptr.code 2863 then
+    return (← worker.Message.MemoryInfoName object)
+  if t0 == Ptr.code 2864 then
+    return (← modules.BindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2894 then
+    return (← process.BindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.MemoryInfoName object)
+  if t0 == Ptr.code 2897 then
     return (← serdes.DeserializerContext.MemoryInfoName object)
   let from_0_3 : Ptr ← called.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv.from_0_3 outside through object t0 -- :0
   return from_0_3
 
 /-- `a virtual call of `node::MemoryRetainer::MemoryInfoName``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv.from_0 (outside : Outside) (through : Through) (object : Ptr) (t0 : Ptr) : M Ptr := do
-  if t0 == Ptr.code 2556 || t0 == Ptr.code 2560 then
+  if t0 == Ptr.code 2594 || t0 == Ptr.code 2598 then
     return (← crypto.CryptoJob_SecretKeyGenTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2558 || t0 == Ptr.code 2562 then
+  if t0 == Ptr.code 2596 || t0 == Ptr.code 2600 then
     return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_4 object)
-  if t0 == Ptr.code 2564 then
+  if t0 == Ptr.code 2602 then
     return (← crypto.KeyObjectHandle.MemoryInfoName object)
-  if t0 == Ptr.code 2565 then
+  if t0 == Ptr.code 2603 then
     return (← crypto.NativeCryptoKey.MemoryInfoName object)
-  if t0 == Ptr.code 2566 then
-    return (← NativeCryptoKey.CryptoKeyTransferData.MemoryInfoName object)
-  if t0 == Ptr.code 2567 then
-    return (← crypto.NativeKeyObject.MemoryInfoName object)
-  if t0 == Ptr.code 2568 then
-    return (← NativeKeyObject.KeyObjectTransferData.MemoryInfoName object)
-  if t0 == Ptr.code 2569 then
-    return (← KeyObjectData.Data.MemoryInfoName object)
-  if t0 == Ptr.code 2571 then
-    return (← crypto.KmacConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2572 || t0 == Ptr.code 2574 then
-    return (← crypto.CryptoJob_KmacTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2576 then
-    return (← crypto.Mac.MemoryInfoName object)
-  if t0 == Ptr.code 2577 then
-    return (← crypto.PBKDF2Config.MemoryInfoName object)
-  if t0 == Ptr.code 2578 then
-    return (← crypto.CheckPrimeConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2579 then
-    return (← crypto.RandomPrimeConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2580 then
-    return (← crypto.RandomBytesConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2581 || t0 == Ptr.code 2587 then
-    return (← crypto.CryptoJob_CheckPrimeTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2583 || t0 == Ptr.code 2589 then
-    return (← crypto.CryptoJob_RandomPrimeTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2585 || t0 == Ptr.code 2591 then
-    return (← crypto.CryptoJob_RandomBytesTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2593 then
-    return (← crypto.RSACipherConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2594 then
-    return (← crypto.RsaKeyPairParams.MemoryInfoName object)
-  if t0 == Ptr.code 2595 then
-    return (← crypto.KeyPairGenConfig_RsaKeyPairParams.MemoryInfoName object)
-  if t0 == Ptr.code 2596 || t0 == Ptr.code 2602 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_5 object)
-  if t0 == Ptr.code 2598 || t0 == Ptr.code 2600 then
-    return (← crypto.CryptoJob_RSACipherTraits.MemoryInfoName object)
   if t0 == Ptr.code 2604 then
-    return (← crypto.ScryptConfig.MemoryInfoName object)
+    return (← NativeCryptoKey.CryptoKeyTransferData.MemoryInfoName object)
   if t0 == Ptr.code 2605 then
-    return (← crypto.SignConfiguration.MemoryInfoName object)
-  if t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 then
-    return (← crypto.SignBase.MemoryInfoName object)
-  if t0 == Ptr.code 2609 || t0 == Ptr.code 2611 then
-    return (← crypto.CryptoJob_SignTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2613 then
-    return (← crypto.TLSWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2624 then
-    return (← crypto.KangarooTwelveConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2625 then
-    return (← crypto.TurboShakeConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2626 || t0 == Ptr.code 2630 then
-    return (← crypto.CryptoJob_KangarooTwelveTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2628 || t0 == Ptr.code 2632 then
-    return (← crypto.CryptoJob_TurboShakeTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2635 then
-    return (← crypto.X509Certificate.MemoryInfoName object)
-  if t0 == Ptr.code 2636 then
-    return (← crypto.X509CertificateSnapshot.MemoryInfoName object)
-  if t0 == Ptr.code 2637 then
-    return (← crypto.ManagedX509.MemoryInfoName object)
-  if t0 == Ptr.code 2638 then
-    return (← X509Certificate.X509CertificateTransferData.MemoryInfoName object)
-  if t0 == Ptr.code 2639 then
-    return (← unnamed.FdEntry.MemoryInfoName object)
-  if t0 == Ptr.code 2640 then
-    return (← FdEntry.ReaderImpl.MemoryInfoName object)
+    return (← crypto.NativeKeyObject.MemoryInfoName object)
+  if t0 == Ptr.code 2606 then
+    return (← NativeKeyObject.KeyObjectTransferData.MemoryInfoName object)
+  if t0 == Ptr.code 2607 then
+    return (← KeyObjectData.Data.MemoryInfoName object)
+  if t0 == Ptr.code 2609 then
+    return (← crypto.KmacConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2610 || t0 == Ptr.code 2612 then
+    return (← crypto.CryptoJob_KmacTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2614 then
+    return (← crypto.Mac.MemoryInfoName object)
+  if t0 == Ptr.code 2615 then
+    return (← crypto.PBKDF2Config.MemoryInfoName object)
+  if t0 == Ptr.code 2616 then
+    return (← crypto.CheckPrimeConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2617 then
+    return (← crypto.RandomPrimeConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2618 then
+    return (← crypto.RandomBytesConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2619 || t0 == Ptr.code 2625 then
+    return (← crypto.CryptoJob_CheckPrimeTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2621 || t0 == Ptr.code 2627 then
+    return (← crypto.CryptoJob_RandomPrimeTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2623 || t0 == Ptr.code 2629 then
+    return (← crypto.CryptoJob_RandomBytesTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2631 then
+    return (← crypto.RSACipherConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2632 then
+    return (← crypto.RsaKeyPairParams.MemoryInfoName object)
+  if t0 == Ptr.code 2633 then
+    return (← crypto.KeyPairGenConfig_RsaKeyPairParams.MemoryInfoName object)
+  if t0 == Ptr.code 2634 || t0 == Ptr.code 2640 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_5 object)
+  if t0 == Ptr.code 2636 || t0 == Ptr.code 2638 then
+    return (← crypto.CryptoJob_RSACipherTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2642 then
+    return (← crypto.ScryptConfig.MemoryInfoName object)
   if t0 == Ptr.code 2643 then
-    return (← unnamed.DataQueueEntry.MemoryInfoName object)
-  if t0 == Ptr.code 2644 then
-    return (← DataQueueEntry.ReaderImpl.MemoryInfoName object)
-  if t0 == Ptr.code 2646 then
-    return (← unnamed.InMemoryEntry.MemoryInfoName object)
-  if t0 == Ptr.code 2647 then
-    return (← InMemoryEntry.InMemoryReader.MemoryInfoName object)
-  if t0 == Ptr.code 2649 then
-    return (← unnamed.EmptyEntry.MemoryInfoName object)
-  if t0 == Ptr.code 2650 then
-    return (← EmptyEntry.EmptyReader.MemoryInfoName object)
-  if t0 == Ptr.code 2652 then
-    return (← unnamed.NonIdempotentDataQueueReader.MemoryInfoName object)
-  if t0 == Ptr.code 2654 then
-    return (← unnamed.IdempotentDataQueueReader.MemoryInfoName object)
-  if t0 == Ptr.code 2656 then
-    return (← unnamed.DataQueueImpl.MemoryInfoName object)
-  if t0 == Ptr.code 2665 then
-    return (← encoding_binding.BindingData.MemoryInfoName object)
-  if t0 == Ptr.code 2667 then
-    return (← node.AliasedBufferBase_unsigned_int_Uint32Array.MemoryInfoName object)
-  if t0 == Ptr.code 2668 then
-    return (← node.AsyncHooks.MemoryInfoName object)
-  if t0 == Ptr.code 2669 then
-    return (← node.TickInfo.MemoryInfoName object)
-  if t0 == Ptr.code 2670 then
-    return (← node.ImmediateInfo.MemoryInfoName object)
-  if t0 == Ptr.code 2671 then
-    return (← node.Environment.MemoryInfoName object)
+    return (← crypto.SignConfiguration.MemoryInfoName object)
+  if t0 == Ptr.code 2644 || t0 == Ptr.code 2645 || t0 == Ptr.code 2646 then
+    return (← crypto.SignBase.MemoryInfoName object)
+  if t0 == Ptr.code 2647 || t0 == Ptr.code 2649 then
+    return (← crypto.CryptoJob_SignTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2651 then
+    return (← crypto.TLSWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2662 then
+    return (← crypto.KangarooTwelveConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2663 then
+    return (← crypto.TurboShakeConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2664 || t0 == Ptr.code 2668 then
+    return (← crypto.CryptoJob_KangarooTwelveTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2666 || t0 == Ptr.code 2670 then
+    return (← crypto.CryptoJob_TurboShakeTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2673 then
+    return (← crypto.X509Certificate.MemoryInfoName object)
   if t0 == Ptr.code 2674 then
-    return (← node.IsolateData.MemoryInfoName object)
+    return (← crypto.X509CertificateSnapshot.MemoryInfoName object)
+  if t0 == Ptr.code 2675 then
+    return (← crypto.ManagedX509.MemoryInfoName object)
   if t0 == Ptr.code 2676 then
-    return (← node.CleanupQueue.MemoryInfoName object)
+    return (← X509Certificate.X509CertificateTransferData.MemoryInfoName object)
+  if t0 == Ptr.code 2677 then
+    return (← unnamed.FdEntry.MemoryInfoName object)
+  if t0 == Ptr.code 2678 then
+    return (← FdEntry.ReaderImpl.MemoryInfoName object)
   if t0 == Ptr.code 2681 then
-    return (← node.AliasedBufferBase.MemoryInfoName object)
+    return (← unnamed.DataQueueEntry.MemoryInfoName object)
   if t0 == Ptr.code 2682 then
-    return (← node.AliasedBufferBase_double_Float64Array.MemoryInfoName object)
-  if t0 == Ptr.code 2683 then
-    return (← node.AliasedBufferBase_int_Int32Array.MemoryInfoName object)
+    return (← DataQueueEntry.ReaderImpl.MemoryInfoName object)
   if t0 == Ptr.code 2684 then
+    return (← unnamed.InMemoryEntry.MemoryInfoName object)
+  if t0 == Ptr.code 2685 then
+    return (← InMemoryEntry.InMemoryReader.MemoryInfoName object)
+  if t0 == Ptr.code 2687 then
+    return (← unnamed.EmptyEntry.MemoryInfoName object)
+  if t0 == Ptr.code 2688 then
+    return (← EmptyEntry.EmptyReader.MemoryInfoName object)
+  if t0 == Ptr.code 2690 then
+    return (← unnamed.NonIdempotentDataQueueReader.MemoryInfoName object)
+  if t0 == Ptr.code 2692 then
+    return (← unnamed.IdempotentDataQueueReader.MemoryInfoName object)
+  if t0 == Ptr.code 2694 then
+    return (← unnamed.DataQueueImpl.MemoryInfoName object)
+  if t0 == Ptr.code 2703 then
+    return (← encoding_binding.BindingData.MemoryInfoName object)
+  if t0 == Ptr.code 2705 then
+    return (← node.AliasedBufferBase_unsigned_int_Uint32Array.MemoryInfoName object)
+  if t0 == Ptr.code 2706 then
+    return (← node.AsyncHooks.MemoryInfoName object)
+  if t0 == Ptr.code 2707 then
+    return (← node.TickInfo.MemoryInfoName object)
+  if t0 == Ptr.code 2708 then
+    return (← node.ImmediateInfo.MemoryInfoName object)
+  if t0 == Ptr.code 2709 then
+    return (← node.Environment.MemoryInfoName object)
+  if t0 == Ptr.code 2712 then
+    return (← node.IsolateData.MemoryInfoName object)
+  if t0 == Ptr.code 2714 then
+    return (← node.CleanupQueue.MemoryInfoName object)
+  if t0 == Ptr.code 2719 then
+    return (← node.AliasedBufferBase.MemoryInfoName object)
+  if t0 == Ptr.code 2720 then
+    return (← node.AliasedBufferBase_double_Float64Array.MemoryInfoName object)
+  if t0 == Ptr.code 2721 then
+    return (← node.AliasedBufferBase_int_Int32Array.MemoryInfoName object)
+  if t0 == Ptr.code 2722 then
     return (← node.AliasedBufferBase_unsigned_char_Uint8Array.MemoryInfoName object)
-  if t0 == Ptr.code 2686 then
+  if t0 == Ptr.code 2724 then
     return (← unnamed.FSEventWrap.MemoryInfoName object)
   let from_0_2 : Ptr ← called.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv.from_0_2 outside through object t0 -- :0
   return from_0_2
 
 /-- `a virtual call of `node::MemoryRetainer::SelfSize``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer8SelfSizeEv.from_0_3 (object : Ptr) (t0 : Ptr) : M UInt64 := do
-  if t0 == Ptr.code 2863 then
+  if t0 == Ptr.code 2901 then
     return (← shadow_realm.ShadowRealm.SelfSize object)
-  if t0 == Ptr.code 2865 then
+  if t0 == Ptr.code 2903 then
     return (← mksnapshot.BindingData.SelfSize object)
-  if t0 == Ptr.code 2866 then
-    return (← node.SocketAddressBase.SelfSize object)
-  if t0 == Ptr.code 2867 then
-    return (← node.SocketAddressBlockListWrap.SelfSize object)
-  if t0 == Ptr.code 2868 then
-    return (← SocketAddressBlockList.SocketAddressMaskRule.SelfSize object)
-  if t0 == Ptr.code 2869 then
-    return (← SocketAddressBlockList.SocketAddressRangeRule.SelfSize object)
-  if t0 == Ptr.code 2870 then
-    return (← node.SocketAddressBlockList.SelfSize object)
-  if t0 == Ptr.code 2871 then
-    return (← node.SocketAddress.SelfSize object)
-  if t0 == Ptr.code 2872 then
-    return (← SocketAddressBlockListWrap.TransferData.SelfSize object)
-  if t0 == Ptr.code 2874 then
-    return (← SocketAddressBase.TransferData.SelfSize object)
-  if t0 == Ptr.code 2875 then
-    return (← sqlite.Session.SelfSize object)
-  if t0 == Ptr.code 2876 then
-    return (← sqlite.StatementIterator.SelfSize object)
-  if t0 == Ptr.code 2877 then
-    return (← sqlite.SQLTagStore.SelfSize object)
-  if t0 == Ptr.code 2878 then
-    return (← sqlite.Statement.SelfSize object)
-  if t0 == Ptr.code 2879 then
-    return (← sqlite.Database.SelfSize object)
-  if t0 == Ptr.code 2880 then
-    return (← sqlite.DatabaseLimits.SelfSize object)
-  if t0 == Ptr.code 2882 then
-    return (← sqlite.BindingData.SelfSize object)
-  if t0 == Ptr.code 2884 then
-    return (← node.StatWatcher.SelfSize object)
-  if t0 == Ptr.code 2890 then
-    return (← url.BindingData.SelfSize object)
-  if t0 == Ptr.code 2891 then
-    return (← url_pattern.URLPattern.SelfSize object)
-  if t0 == Ptr.code 2892 then
-    return (← v8_utils.GCProfiler.SelfSize object)
-  if t0 == Ptr.code 2893 then
-    return (← v8_utils.BindingData.SelfSize object)
-  if t0 == Ptr.code 2895 then
-    return (← wasi.WASI.SelfSize object)
-  if t0 == Ptr.code 2898 then
-    return (← wasm_web_api.WasmStreamingObject.SelfSize object)
-  if t0 == Ptr.code 2899 then
-    return (← node.TraceSigintWatchdog.SelfSize object)
   if t0 == Ptr.code 2904 then
-    return (← webstorage.Storage.SelfSize object)
+    return (← node.SocketAddressBase.SelfSize object)
   if t0 == Ptr.code 2905 then
-    return (← worker.WorkerHeapSnapshotTaker.SelfSize object)
+    return (← node.SocketAddressBlockListWrap.SelfSize object)
   if t0 == Ptr.code 2906 then
-    return (← worker.WorkerHeapStatisticsTaker.SelfSize object)
+    return (← SocketAddressBlockList.SocketAddressMaskRule.SelfSize object)
   if t0 == Ptr.code 2907 then
-    return (← worker.WorkerHeapProfileTaker.SelfSize object)
+    return (← SocketAddressBlockList.SocketAddressRangeRule.SelfSize object)
   if t0 == Ptr.code 2908 then
-    return (← worker.WorkerCpuProfileTaker.SelfSize object)
+    return (← node.SocketAddressBlockList.SelfSize object)
   if t0 == Ptr.code 2909 then
-    return (← worker.WorkerCpuUsageTaker.SelfSize object)
+    return (← node.SocketAddress.SelfSize object)
   if t0 == Ptr.code 2910 then
-    return (← worker.Worker.SelfSize object)
-  if t0 == Ptr.code 2926 then
-    return (← unnamed.ZstdStream_ZstdDecompressContext.SelfSize object)
+    return (← SocketAddressBlockListWrap.TransferData.SelfSize object)
+  if t0 == Ptr.code 2912 then
+    return (← SocketAddressBase.TransferData.SelfSize object)
+  if t0 == Ptr.code 2913 then
+    return (← sqlite.Session.SelfSize object)
+  if t0 == Ptr.code 2914 then
+    return (← sqlite.StatementIterator.SelfSize object)
+  if t0 == Ptr.code 2915 then
+    return (← sqlite.SQLTagStore.SelfSize object)
+  if t0 == Ptr.code 2916 then
+    return (← sqlite.Statement.SelfSize object)
+  if t0 == Ptr.code 2917 then
+    return (← sqlite.Database.SelfSize object)
+  if t0 == Ptr.code 2918 then
+    return (← sqlite.DatabaseLimits.SelfSize object)
+  if t0 == Ptr.code 2920 then
+    return (← sqlite.BindingData.SelfSize object)
+  if t0 == Ptr.code 2922 then
+    return (← node.StatWatcher.SelfSize object)
   if t0 == Ptr.code 2928 then
-    return (← unnamed.ZstdStream_ZstdCompressContext.SelfSize object)
+    return (← url.BindingData.SelfSize object)
+  if t0 == Ptr.code 2929 then
+    return (← url_pattern.URLPattern.SelfSize object)
   if t0 == Ptr.code 2930 then
-    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.SelfSize object)
-  if t0 == Ptr.code 2932 then
-    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.SelfSize object)
-  if t0 == Ptr.code 2934 then
-    return (← unnamed.ZlibStream.SelfSize object)
+    return (← v8_utils.GCProfiler.SelfSize object)
+  if t0 == Ptr.code 2931 then
+    return (← v8_utils.BindingData.SelfSize object)
+  if t0 == Ptr.code 2933 then
+    return (← wasi.WASI.SelfSize object)
+  if t0 == Ptr.code 2936 then
+    return (← wasm_web_api.WasmStreamingObject.SelfSize object)
+  if t0 == Ptr.code 2937 then
+    return (← node.TraceSigintWatchdog.SelfSize object)
+  if t0 == Ptr.code 2942 then
+    return (← webstorage.Storage.SelfSize object)
+  if t0 == Ptr.code 2943 then
+    return (← worker.WorkerHeapSnapshotTaker.SelfSize object)
+  if t0 == Ptr.code 2944 then
+    return (← worker.WorkerHeapStatisticsTaker.SelfSize object)
+  if t0 == Ptr.code 2945 then
+    return (← worker.WorkerHeapProfileTaker.SelfSize object)
   if t0 == Ptr.code 2946 then
-    return (← unnamed.ZstdDecompressContext.SelfSize object)
+    return (← worker.WorkerCpuProfileTaker.SelfSize object)
   if t0 == Ptr.code 2947 then
-    return (← unnamed.ZstdCompressContext.SelfSize object)
-  if t0 == Ptr.code 2949 then
-    return (← unnamed.BrotliDecoderContext.SelfSize object)
-  if t0 == Ptr.code 2950 then
-    return (← unnamed.BrotliEncoderContext.SelfSize object)
-  if t0 == Ptr.code 2952 then
-    return (← unnamed.ZlibContext.SelfSize object)
-  if t0 == Ptr.code 2957 then
-    return (← node.PipeWrap.SelfSize object)
-  if t0 == Ptr.code 2959 then
-    return (← unnamed.ProcessWrap.SelfSize object)
-  if t0 == Ptr.code 2960 then
-    return (← unnamed.SignalWrap.SelfSize object)
+    return (← worker.WorkerCpuUsageTaker.SelfSize object)
+  if t0 == Ptr.code 2948 then
+    return (← worker.Worker.SelfSize object)
   if t0 == Ptr.code 2964 then
-    return (← node.SimpleWriteWrap_AsyncWrap.SelfSize (object -ₚ 24))
+    return (← unnamed.ZstdStream_ZstdDecompressContext.SelfSize object)
   if t0 == Ptr.code 2966 then
-    return (← node.SimpleShutdownWrap_AsyncWrap.SelfSize (object -ₚ 16))
-  if t0 == Ptr.code 2967 then
-    return (← node.StreamPipe.SelfSize object)
+    return (← unnamed.ZstdStream_ZstdCompressContext.SelfSize object)
+  if t0 == Ptr.code 2968 then
+    return (← unnamed.BrotliCompressionStream_BrotliDecoderContext.SelfSize object)
+  if t0 == Ptr.code 2970 then
+    return (← unnamed.BrotliCompressionStream_BrotliEncoderContext.SelfSize object)
   if t0 == Ptr.code 2972 then
-    return (← node.SimpleWriteWrap_ReqWrap.SelfSize (object -ₚ 24))
-  if t0 == Ptr.code 2975 then
-    return (← node.SimpleShutdownWrap_ReqWrap.SelfSize_2 (object -ₚ 16))
+    return (← unnamed.ZlibStream.SelfSize object)
   if t0 == Ptr.code 2984 then
-    return (← TCPWrap.TransferData.SelfSize object)
+    return (← unnamed.ZstdDecompressContext.SelfSize object)
   if t0 == Ptr.code 2985 then
-    return (← node.TCPWrap.SelfSize object)
+    return (← unnamed.ZstdCompressContext.SelfSize object)
   if t0 == Ptr.code 2987 then
+    return (← unnamed.BrotliDecoderContext.SelfSize object)
+  if t0 == Ptr.code 2988 then
+    return (← unnamed.BrotliEncoderContext.SelfSize object)
+  if t0 == Ptr.code 2990 then
+    return (← unnamed.ZlibContext.SelfSize object)
+  if t0 == Ptr.code 2995 then
+    return (← node.PipeWrap.SelfSize object)
+  if t0 == Ptr.code 2997 then
+    return (← unnamed.ProcessWrap.SelfSize object)
+  if t0 == Ptr.code 2998 then
+    return (← unnamed.SignalWrap.SelfSize object)
+  if t0 == Ptr.code 3002 then
+    return (← node.SimpleWriteWrap_AsyncWrap.SelfSize (object -ₚ 24))
+  if t0 == Ptr.code 3004 then
+    return (← node.SimpleShutdownWrap_AsyncWrap.SelfSize (object -ₚ 16))
+  if t0 == Ptr.code 3005 then
+    return (← node.StreamPipe.SelfSize object)
+  if t0 == Ptr.code 3010 then
+    return (← node.SimpleWriteWrap_ReqWrap.SelfSize (object -ₚ 24))
+  if t0 == Ptr.code 3013 then
+    return (← node.SimpleShutdownWrap_ReqWrap.SelfSize_2 (object -ₚ 16))
+  if t0 == Ptr.code 3022 then
+    return (← TCPWrap.TransferData.SelfSize object)
+  if t0 == Ptr.code 3023 then
+    return (← node.TCPWrap.SelfSize object)
+  if t0 == Ptr.code 3025 then
     return (← timers.BindingData.SelfSize object)
-  if t0 == Ptr.code 2994 then
+  if t0 == Ptr.code 3032 then
     return (← node.TTYWrap.SelfSize object)
-  if t0 == Ptr.code 2996 then
+  if t0 == Ptr.code 3034 then
     return (← node.UDPWrap.SelfSize object)
-  if t0 == Ptr.code 3001 then
+  if t0 == Ptr.code 3039 then
     return (← node.SendWrap.SelfSize object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MemoryRetainer::SelfSize``, made here :0 -/
 def called.virtual_ZNK4node14MemoryRetainer8SelfSizeEv.from_0_2 (object : Ptr) (t0 : Ptr) : M UInt64 := do
-  if t0 == Ptr.code 2695 then
+  if t0 == Ptr.code 2733 then
     return (← node.IterationHistogram.SelfSize object)
-  if t0 == Ptr.code 2696 then
+  if t0 == Ptr.code 2734 then
     return (← node.IntervalHistogram.SelfSize object)
-  if t0 == Ptr.code 2697 then
+  if t0 == Ptr.code 2735 then
     return (← node.SlidingWindowHistogram.SelfSize object)
-  if t0 == Ptr.code 2698 then
+  if t0 == Ptr.code 2736 then
     return (← node.HistogramBase.SelfSize object)
-  if t0 == Ptr.code 2700 then
+  if t0 == Ptr.code 2738 then
     return (← node.Histogram.SelfSize object)
-  if t0 == Ptr.code 2701 then
-    return (← HistogramBase.HistogramTransferData.SelfSize object)
-  if t0 == Ptr.code 2704 then
-    return (← node.JSStream.SelfSize object)
-  if t0 == Ptr.code 2706 then
-    return (← loader.ModuleWrap.SelfSize object)
-  if t0 == Ptr.code 2707 then
-    return (← loader.ModuleCacheKey.SelfSize object)
-  if t0 == Ptr.code 2710 then
-    return (← node.BlobBindingData.SelfSize object)
-  if t0 == Ptr.code 2711 then
-    return (← BlobBindingData.StoredDataObject.SelfSize object)
-  if t0 == Ptr.code 2712 then
-    return (← Blob.Reader.SelfSize object)
-  if t0 == Ptr.code 2713 then
-    return (← node.Blob.SelfSize object)
-  if t0 == Ptr.code 2714 then
-    return (← Blob.BlobTransferData.SelfSize object)
-  if t0 == Ptr.code 2718 || t0 == Ptr.code 2721 then
-    return (← node.CppgcMixin.SelfSize ((object -ₚ 16) +ₚ 8))
-  if t0 == Ptr.code 2723 then
-    return (← node.CppgcMixin.SelfSize (object -ₚ 8))
-  if t0 == Ptr.code 2727 then
-    return (← crypto.DeriveBitsJob_ScryptTraits.SelfSize object)
-  if t0 == Ptr.code 2729 then
-    return (← crypto.DeriveBitsJob_PBKDF2Traits.SelfSize object)
-  if t0 == Ptr.code 2731 then
-    return (← crypto.DeriveBitsJob_HKDFTraits.SelfSize object)
   if t0 == Ptr.code 2739 then
-    return (← diagnostics_channel.Channel.SelfSize object)
-  if t0 == Ptr.code 2740 then
-    return (← diagnostics_channel.BindingData.SelfSize object)
-  if t0 == Ptr.code 2741 then
-    return (← fs_dir.DirHandle.SelfSize object)
+    return (← HistogramBase.HistogramTransferData.SelfSize object)
+  if t0 == Ptr.code 2742 then
+    return (← node.JSStream.SelfSize object)
   if t0 == Ptr.code 2744 then
-    return (← fs.FSReqPromise_AliasedBufferBase.SelfSize object)
-  if t0 == Ptr.code 2746 then
-    return (← fs.FSReqPromise_AliasedBufferBase.SelfSize_2 object)
+    return (← loader.ModuleWrap.SelfSize object)
+  if t0 == Ptr.code 2745 then
+    return (← loader.ModuleCacheKey.SelfSize object)
+  if t0 == Ptr.code 2748 then
+    return (← node.BlobBindingData.SelfSize object)
+  if t0 == Ptr.code 2749 then
+    return (← BlobBindingData.StoredDataObject.SelfSize object)
+  if t0 == Ptr.code 2750 then
+    return (← Blob.Reader.SelfSize object)
+  if t0 == Ptr.code 2751 then
+    return (← node.Blob.SelfSize object)
   if t0 == Ptr.code 2752 then
-    return (← node.AliasedBufferBase_long_BigInt64Array.SelfSize object)
-  if t0 == Ptr.code 2757 then
-    return (← fs.BindingData.SelfSize object)
-  if t0 == Ptr.code 2758 then
-    return (← fs.CpDirJob.SelfSize object)
-  if t0 == Ptr.code 2760 then
-    return (← fs.WriteFileJob.SelfSize object)
-  if t0 == Ptr.code 2762 then
-    return (← fs.ReadFileJob.SelfSize object)
+    return (← Blob.BlobTransferData.SelfSize object)
+  if t0 == Ptr.code 2756 || t0 == Ptr.code 2759 then
+    return (← node.CppgcMixin.SelfSize ((object -ₚ 16) +ₚ 8))
+  if t0 == Ptr.code 2761 then
+    return (← node.CppgcMixin.SelfSize (object -ₚ 8))
   if t0 == Ptr.code 2765 then
-    return (← fs.FileHandleReadWrap.SelfSize object)
+    return (← crypto.DeriveBitsJob_ScryptTraits.SelfSize object)
   if t0 == Ptr.code 2767 then
-    return (← FileHandle.CloseReq.SelfSize object)
+    return (← crypto.DeriveBitsJob_PBKDF2Traits.SelfSize object)
   if t0 == Ptr.code 2769 then
-    return (← FileHandle.TransferData.SelfSize object)
-  if t0 == Ptr.code 2770 then
-    return (← fs.FileHandle.SelfSize object)
-  if t0 == Ptr.code 2774 then
-    return (← fs.FSReqCallback.SelfSize object)
-  if t0 == Ptr.code 2776 then
-    return (← fs.FSContinuationData.SelfSize object)
+    return (← crypto.DeriveBitsJob_HKDFTraits.SelfSize object)
+  if t0 == Ptr.code 2777 then
+    return (← diagnostics_channel.Channel.SelfSize object)
   if t0 == Ptr.code 2778 then
-    return (← node.SimpleShutdownWrap_ReqWrap.SelfSize (object -ₚ 16))
-  if t0 == Ptr.code 2781 then
-    return (← http2.Http2Ping.SelfSize object)
+    return (← diagnostics_channel.BindingData.SelfSize object)
+  if t0 == Ptr.code 2779 then
+    return (← fs_dir.DirHandle.SelfSize object)
+  if t0 == Ptr.code 2782 then
+    return (← fs.FSReqPromise_AliasedBufferBase.SelfSize object)
   if t0 == Ptr.code 2784 then
-    return (← http2.Http2Stream.SelfSize object)
-  if t0 == Ptr.code 2786 then
-    return (← http2.Http2Session.SelfSize object)
-  if t0 == Ptr.code 2789 then
-    return (← http2.Http2Settings.SelfSize object)
-  if t0 == Ptr.code 2791 then
-    return (← http2.NgHttp2StreamWrite.SelfSize object)
-  if t0 == Ptr.code 2792 then
-    return (← node.NgHeader_Http2HeaderTraits.SelfSize object)
+    return (← fs.FSReqPromise_AliasedBufferBase.SelfSize_2 object)
+  if t0 == Ptr.code 2790 then
+    return (← node.AliasedBufferBase_long_BigInt64Array.SelfSize object)
   if t0 == Ptr.code 2795 then
-    return (← node.NgRcBufPointer.SelfSize object)
+    return (← fs.BindingData.SelfSize object)
+  if t0 == Ptr.code 2796 then
+    return (← fs.CpDirJob.SelfSize object)
   if t0 == Ptr.code 2798 then
-    return (← http2.Http2State.SelfSize object)
+    return (← fs.WriteFileJob.SelfSize object)
+  if t0 == Ptr.code 2800 then
+    return (← fs.ReadFileJob.SelfSize object)
+  if t0 == Ptr.code 2803 then
+    return (← fs.FileHandleReadWrap.SelfSize object)
+  if t0 == Ptr.code 2805 then
+    return (← FileHandle.CloseReq.SelfSize object)
   if t0 == Ptr.code 2807 then
-    return (← http_parser.Parser.SelfSize object)
-  if t0 == Ptr.code 2809 then
-    return (← http_parser.ConnectionsList.SelfSize object)
-  if t0 == Ptr.code 2810 then
-    return (← http_parser.BindingData.SelfSize object)
-  if t0 == Ptr.code 2811 then
-    return (← i18n.ConverterObject.SelfSize object)
+    return (← FileHandle.TransferData.SelfSize object)
+  if t0 == Ptr.code 2808 then
+    return (← fs.FileHandle.SelfSize object)
+  if t0 == Ptr.code 2812 then
+    return (← fs.FSReqCallback.SelfSize object)
+  if t0 == Ptr.code 2814 then
+    return (← fs.FSContinuationData.SelfSize object)
   if t0 == Ptr.code 2816 then
-    return (← locks.Lock.SelfSize object)
-  if t0 == Ptr.code 2817 then
-    return (← locks.LockHolder.SelfSize object)
+    return (← node.SimpleShutdownWrap_ReqWrap.SelfSize (object -ₚ 16))
   if t0 == Ptr.code 2819 then
-    return (← JSTransferable.Data.SelfSize object)
-  if t0 == Ptr.code 2820 then
-    return (← worker.JSTransferable.SelfSize object)
-  if t0 == Ptr.code 2821 then
-    return (← worker.MessagePort.SelfSize object)
+    return (← http2.Http2Ping.SelfSize object)
   if t0 == Ptr.code 2822 then
-    return (← worker.MessagePortData.SelfSize object)
-  if t0 == Ptr.code 2825 then
-    return (← worker.Message.SelfSize object)
-  if t0 == Ptr.code 2826 then
-    return (← modules.BindingData.SelfSize object)
-  if t0 == Ptr.code 2856 then
-    return (← process.BindingData.SelfSize object)
+    return (← http2.Http2Stream.SelfSize object)
+  if t0 == Ptr.code 2824 then
+    return (← http2.Http2Session.SelfSize object)
+  if t0 == Ptr.code 2827 then
+    return (← http2.Http2Settings.SelfSize object)
+  if t0 == Ptr.code 2829 then
+    return (← http2.NgHttp2StreamWrite.SelfSize object)
+  if t0 == Ptr.code 2830 then
+    return (← node.NgHeader_Http2HeaderTraits.SelfSize object)
+  if t0 == Ptr.code 2833 then
+    return (← node.NgRcBufPointer.SelfSize object)
+  if t0 == Ptr.code 2836 then
+    return (← http2.Http2State.SelfSize object)
+  if t0 == Ptr.code 2845 then
+    return (← http_parser.Parser.SelfSize object)
+  if t0 == Ptr.code 2847 then
+    return (← http_parser.ConnectionsList.SelfSize object)
+  if t0 == Ptr.code 2848 then
+    return (← http_parser.BindingData.SelfSize object)
+  if t0 == Ptr.code 2849 then
+    return (← i18n.ConverterObject.SelfSize object)
+  if t0 == Ptr.code 2854 then
+    return (← locks.Lock.SelfSize object)
+  if t0 == Ptr.code 2855 then
+    return (← locks.LockHolder.SelfSize object)
   if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.SelfSize object)
+    return (← JSTransferable.Data.SelfSize object)
+  if t0 == Ptr.code 2858 then
+    return (← worker.JSTransferable.SelfSize object)
   if t0 == Ptr.code 2859 then
+    return (← worker.MessagePort.SelfSize object)
+  if t0 == Ptr.code 2860 then
+    return (← worker.MessagePortData.SelfSize object)
+  if t0 == Ptr.code 2863 then
+    return (← worker.Message.SelfSize object)
+  if t0 == Ptr.code 2864 then
+    return (← modules.BindingData.SelfSize object)
+  if t0 == Ptr.code 2894 then
+    return (← process.BindingData.SelfSize object)
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.SelfSize object)
+  if t0 == Ptr.code 2897 then
     return (← serdes.DeserializerContext.SelfSize object)
-  if t0 == Ptr.code 2861 then
+  if t0 == Ptr.code 2899 then
     return (← serdes.SerializerContext.SelfSize object)
   let from_0_3 : UInt64 ← called.virtual_ZNK4node14MemoryRetainer8SelfSizeEv.from_0_3 object t0 -- :0
   return from_0_3

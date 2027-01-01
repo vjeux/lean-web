@@ -19,7 +19,7 @@ import NodeProgram.Gen.SrcNodeErrors5
 import NodeProgram.Gen.SrcUtilHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
 import NodeProgram.Gen.SrcStreamBase2
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcStreamBaseInlHeader2
 import NodeProgram.Gen.SrcJsStream
 import NodeProgram.Gen.SrcAsyncWrapInlHeader2
@@ -47,7 +47,7 @@ def node.JSStream.Initialize (outside : Outside) (through : Through) (target : P
   let t4 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t4
   v8.Local_Signature.Local_371 t4
-  node.NewFunctionTemplate outside t' isolate (Ptr.code 736) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t' isolate (Ptr.code 775) t4 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t5 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :209
   let t6 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_InstanceTemplate t5 t6
@@ -60,23 +60,23 @@ def node.JSStream.Initialize (outside : Outside) (through : Through) (target : P
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :212
   v8.Local_FunctionTemplate.Local_360 t10 t'
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 9618 0)
-  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 737)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 9911 0)
+  node.SetProtoMethod outside isolate t10 t11 (Ptr.code 776)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :213
   v8.Local_FunctionTemplate.Local_360 t12 t'
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9619 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 738)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 9912 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 777)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :214
   v8.Local_FunctionTemplate.Local_360 t14 t'
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 9620 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 739)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 9913 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 778)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :215
   v8.Local_FunctionTemplate.Local_360 t16 t'
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 9621 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 740)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 9914 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 779)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :217
   v8.Local_FunctionTemplate.Local_360 t18 t'
   node.StreamBase.AddMethods_597 outside through env t18
@@ -86,7 +86,7 @@ def node.JSStream.Initialize (outside : Outside) (through : Through) (target : P
   v8.Local_Object.Local_360 t20 target
   let t21 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t21 t'
-  node.SetConstructorFunction_4 outside t19 t20 (Ptr.to 9622 0) t21 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t19 t20 (Ptr.to 9915 0) t21 node.SetConstructorFunctionFlag.SET_CLASS_NAME
 
 /-- `node::JSStream::JSStream`, src/js_stream.cc:26 -/
 def node.JSStream.JSStream_26 (outside : Outside) (through : Through) (this : Ptr) (env : Ptr) (obj : Ptr) : M Unit := do
@@ -96,8 +96,8 @@ def node.JSStream.JSStream_26 (outside : Outside) (through : Through) (this : Pt
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_22
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_JSSTREAM t2
   node.StreamBase.StreamBase_97 outside through (this +ₚ 72) env'
-  store this (Ptr.code 2704)
-  store (this +ₚ 72) (Ptr.code 2705)
+  store this (Ptr.code 2742)
+  store (this +ₚ 72) (Ptr.code 2743)
   node.BaseObject.MakeWeak outside through this -- :29
   let t3 : Ptr ← alloc size_of_v8_Local_Object -- :30
   v8.Local_Object.Local_360 t3 obj
@@ -107,13 +107,13 @@ def node.JSStream.JSStream_26 (outside : Outside) (through : Through) (this : Pt
 def node.JSStream.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :147
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 9625 0)
+    let t2 : Bool ← load Bool (Ptr.to 9918 0)
     if !t2 then
-      store ((Ptr.to 9623 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9624 0)
-      store ((Ptr.to 9623 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 9623 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9626 0)
-      store (Ptr.to 9625 0) true
-    node.Assert outside through (Ptr.to 9623 0)
+      store ((Ptr.to 9916 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9917 0)
+      store ((Ptr.to 9916 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 9916 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9919 0)
+      store (Ptr.to 9918 0) true
+    node.Assert outside through (Ptr.to 9916 0)
     stop (.check "line 147")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :148
   let mut env : Ptr := t3
@@ -170,13 +170,13 @@ def node.JSStream.DoWrite (outside : Outside) (through : Through) (this : Ptr) (
   let mut count'2 : UInt64 := count'
   let mut send_handle' : Ptr := send_handle
   if (!(send_handle' == Ptr.null)) then -- :114
-    let t1 : Bool ← load Bool (Ptr.to 9629 0)
+    let t1 : Bool ← load Bool (Ptr.to 9922 0)
     if !t1 then
-      store ((Ptr.to 9627 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9628 0)
-      store ((Ptr.to 9627 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6124 0)
-      store ((Ptr.to 9627 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9630 0)
-      store (Ptr.to 9629 0) true
-    node.Assert outside through (Ptr.to 9627 0)
+      store ((Ptr.to 9920 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 9921 0)
+      store ((Ptr.to 9920 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6422 0)
+      store ((Ptr.to 9920 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 9923 0)
+      store (Ptr.to 9922 0) true
+    node.Assert outside through (Ptr.to 9920 0)
     stop (.check "line 114")
   let scope : Ptr ← alloc size_of_v8_HandleScope -- :116
   let t2 : Ptr ← node.BaseObject.env this

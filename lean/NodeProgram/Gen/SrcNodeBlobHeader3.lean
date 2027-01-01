@@ -2,7 +2,7 @@
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader4
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcNodeSnapshotableHeader2
 import NodeProgram.Gen.LibraryUnorderedMap5
 
@@ -17,13 +17,13 @@ open Node.Cpp
 
 /-- `node::BlobBindingData::~BlobBindingData`, src/node_blob.h:116 -/
 def node.BlobBindingData.end_BlobBindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2710)
+  store this (Ptr.code 2748)
   std.unordered_map.end_unordered_map_10 outside through (this +ₚ at_node_BlobBindingData_data_objects) -- :116
   node.SnapshotableObject.end_SnapshotableObject outside through this
 
 /-- `node::Blob::Reader::~Reader`, src/node_blob.h:76 -/
 def Blob.Reader.end_Reader (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2712)
+  store this (Ptr.code 2750)
   v8.Global_Function.end_Global outside (this +ₚ at_Blob_Reader_wakeup) -- :76
   node.BaseObjectPtrImpl_Blob_0.end_BaseObjectPtrImpl outside through (this +ₚ at_Blob_Reader_strong_ptr)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_Blob_Reader_inner)

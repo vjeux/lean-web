@@ -369,7 +369,7 @@ def node.CallbackQueue.CreateCallback_46 (through : Through) (result : Ptr) (thi
 def CallbackQueue.CallbackImpl.CallbackImpl_82_49 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2804)
+  store this (Ptr.code 2842)
   Http2Stream.EmitStatistics.lambda_787 (this +ₚ at_CallbackQueue_CallbackImpl_callback_23) callback
 
 /-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
@@ -396,7 +396,7 @@ def node.CallbackQueue.CreateCallback_45 (through : Through) (result : Ptr) (thi
 def CallbackQueue.CallbackImpl.CallbackImpl_82_48 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2803)
+  store this (Ptr.code 2841)
   Http2Session.EmitStatistics.lambda_837 (this +ₚ at_CallbackQueue_CallbackImpl_callback_22) callback
 
 /-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/
@@ -433,14 +433,14 @@ def node.CallbackQueue.CreateCallback_51 (through : Through) (result : Ptr) (thi
 def CallbackQueue.CallbackImpl.CallbackImpl_82_51 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2843)
+  store this (Ptr.code 2881)
   performance.MarkGarbageCollectionEnd.lambda_238 (this +ₚ at_CallbackQueue_CallbackImpl_callback_25) callback
 
 /-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
 def CallbackQueue.CallbackImpl.CallbackImpl_82_56 (outside : Outside) (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2912)
+  store this (Ptr.code 2950)
   TakeHeapSnapshot.operatorCall.lambda_1377 outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_36) callback
 
 /-- `node::CallbackQueue::CreateCallback`, src/callback_queue-inl.h:13 -/

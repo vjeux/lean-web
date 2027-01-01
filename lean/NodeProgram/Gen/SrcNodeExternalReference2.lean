@@ -51,16 +51,16 @@ import NodeProgram.Gen.SrcNodeV8
 import NodeProgram.Gen.SrcNodeWasmWebApi
 import NodeProgram.Gen.SrcNodeWorker
 import NodeProgram.Gen.SrcNodeZlib
-import NodeProgram.Gen.SrcNodeFile2
 import NodeProgram.Gen.SrcNodeUrl
 import NodeProgram.Gen.SrcModuleWrap
 import NodeProgram.Gen.SrcNodeBuiltins
 import NodeProgram.Gen.SrcNodeProcessObject
-import NodeProgram.Gen.SrcNodeCrypto
 import NodeProgram.Gen.SrcStreamWrap
 import NodeProgram.Gen.SrcNodePerf
 import NodeProgram.Gen.SrcAsyncWrap7
+import NodeProgram.Gen.SrcNodeFile2
 import NodeProgram.Gen.SrcPermissionPermission2
+import NodeProgram.Gen.SrcNodeCrypto
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -75,7 +75,7 @@ open Node.Cpp
 def node.ExternalReferenceRegistry.ExternalReferenceRegistry_18 (outside : Outside) (this : Ptr) : M Unit := do
   store (this +ₚ at_node_ExternalReferenceRegistry_is_finalized) false
   std.vector_long_allocator.vector_133 (this +ₚ at_node_ExternalReferenceRegistry_external_references)
-  node.ExternalReferenceRegistry.Register_39 this (Ptr.code 99) -- :19
+  node.ExternalReferenceRegistry.Register_39 this (Ptr.code 138) -- :19
   register_external_reference_async_wrap this -- :22
   register_external_reference_binding this
   register_external_reference_blob this

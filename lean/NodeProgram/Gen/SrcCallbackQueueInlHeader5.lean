@@ -47,7 +47,7 @@ def node.CallbackQueue.CreateCallback_57 (outside : Outside) (through : Through)
 def CallbackQueue.CallbackImpl.CallbackImpl_82_70 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2970)
+  store this (Ptr.code 3008)
   StreamPipe.Unpipe.lambda_71 (this +ₚ at_CallbackQueue_CallbackImpl_callback_44) callback
 
 end NodeProgram.Gen

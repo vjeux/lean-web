@@ -26,7 +26,7 @@ def crypto.ClientHelloContext.kFailResult : M Int32 := do
 /-- `node::crypto::SetClientHelloCallback`, src/crypto/crypto_client_hello.h:101 -/
 def node.crypto.SetClientHelloCallback (outside : Outside) (ctx : Ptr) : M Unit := do
   let mut ctx' : Ptr := ctx
-  outside.openssl.SSL_CTX_set_client_hello_cb ctx' (Ptr.code 445) Ptr.null -- :105
+  outside.openssl.SSL_CTX_set_client_hello_cb ctx' (Ptr.code 484) Ptr.null -- :105
 
 /-- `node::crypto::ClientHelloContext::ClientHelloContext`, src/crypto/crypto_client_hello.h:46 -/
 def crypto.ClientHelloContext.ClientHelloContext_46 (this : Ptr) (handle' : Ptr) (alert : Ptr) : M Unit := do

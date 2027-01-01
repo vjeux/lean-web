@@ -23,12 +23,12 @@ open Node.Cpp
 /-- `node::worker::locks::RegisterExternalReferences`, src/node_locks.cc:842 -/
 def worker.locks.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1194) -- :843
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1195) -- :844
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1196) -- :845
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1197) -- :846
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1198) -- :847
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1199) -- :848
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1233) -- :843
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1234) -- :844
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1235) -- :845
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1236) -- :846
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1237) -- :847
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1238) -- :848
 
 /-- `_register_external_reference_locks`, src/node_locks.cc:889 -/
 def register_external_reference_locks (registry : Ptr) : M Unit := do
@@ -68,7 +68,7 @@ def locks.Lock.Lock_42 (outside : Outside) (this : Ptr) (env : Ptr) (name : Ptr)
   let mut env' : Ptr := env
   let mut mode' : Int32 := mode
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2816)
+  store this (Ptr.code 2854)
   store (this +ₚ at_locks_Lock_env) env'
   std.basic_string.basic_string_1022 (this +ₚ at_locks_Lock_name) name
   store (this +ₚ at_locks_Lock_mode) mode'

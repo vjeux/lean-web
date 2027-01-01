@@ -164,11 +164,11 @@ def element_std_vector_string_allocator_5 : Std.Element :=
 
 /-- `first_snapshot_mutex`, made here -/
 def begin_first_snapshot_mutex (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 467 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 771 0)
 
 /-- `next_thread_id`, made here -/
 def begin_next_thread_id : M Unit := do
-  std.atomic_unsigned_long.atomic_241 (Ptr.to 471 0) (cast UInt64 (0 : Int32))
+  std.atomic_unsigned_long.atomic_241 (Ptr.to 775 0) (cast UInt64 (0 : Int32))
 
 /-- `std::vector`, as an element -/
 def element_std_vector_string_allocator_6 : Std.Element :=
@@ -180,7 +180,7 @@ def element_std_vector_string_allocator_7 : Std.Element :=
 
 /-- `cleanup_hook_registry`, made here -/
 def begin_cleanup_hook_registry (outside : Outside) (through : Through) : M Unit := do
-  node.ExclusiveAccess.ExclusiveAccess_26 outside through (Ptr.to 655 0)
+  node.ExclusiveAccess.ExclusiveAccess_26 outside through (Ptr.to 959 0)
 
 /-- `std::vector`, as an element -/
 def element_std_vector_string_allocator_8 : Std.Element :=
@@ -222,11 +222,11 @@ def begin_PATHNAME (outside : Outside) : M Unit := do
   let t4 : Ptr ← alloc 1
   store t4 (47 : Int8)
   std.optional_char.optional_690 t3 t4
-  outside.ada.ada_url_pattern_compile_component_options_url_pattern_compile_component_options (Ptr.to 1508 0) t1 t3
+  outside.ada.ada_url_pattern_compile_component_options_url_pattern_compile_component_options (Ptr.to 1812 0) t1 t3
 
 /-- `ares_library_mutex`, made here -/
 def begin_ares_library_mutex (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 1509 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 1813 0)
 
 /-- `a part of an object, from its arguments`, made here -/
 def Std.made_91 (outside : Outside) (p : Ptr) : M Unit := do
@@ -295,43 +295,43 @@ def element_std_vector_string_allocator_23 : Std.Element :=
 
 /-- `has_cached_bundled_root_certs`, made here -/
 def begin_has_cached_bundled_root_certs : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 3307 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 3607 0) false
 
 /-- `has_cached_system_root_certs`, made here -/
 def begin_has_cached_system_root_certs : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 3308 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 3608 0) false
 
 /-- `has_cached_extra_root_certs`, made here -/
 def begin_has_cached_extra_root_certs : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 3309 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 3609 0) false
 
 /-- `next_cert_store_generation`, made here -/
 def begin_next_cert_store_generation : M Unit := do
-  std.atomic_unsigned_long.atomic_241 (Ptr.to 3310 0) (cast UInt64 (0 : Int32))
+  std.atomic_unsigned_long.atomic_241 (Ptr.to 3610 0) (cast UInt64 (0 : Int32))
 
 /-- `tried_cert_loading_off_thread`, made here -/
 def begin_tried_cert_loading_off_thread : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 3311 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 3611 0) false
 
 /-- `cert_loading_thread_started`, made here -/
 def begin_cert_loading_thread_started : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 3312 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 3612 0) false
 
 /-- `tried_system_cert_loading_off_thread`, made here -/
 def begin_tried_system_cert_loading_off_thread : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 3313 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 3613 0) false
 
 /-- `system_cert_loading_thread_started`, made here -/
 def begin_system_cert_loading_thread_started : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 3314 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 3614 0) false
 
 /-- `start_cert_loading_thread_mutex`, made here -/
 def begin_start_cert_loading_thread_mutex (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 3315 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 3615 0)
 
 /-- `start_system_cert_loading_thread_mutex`, made here -/
 def begin_start_system_cert_loading_thread_mutex (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 3316 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 3616 0)
 
 /-- `the end of a shared v8::BackingStore`, made here -/
 def Std.ended_3 (outside : Outside) (p : Ptr) : M Unit := do
@@ -483,7 +483,7 @@ def element_std_vector_string_allocator_46 : Std.Element :=
 
 /-- `fips_mutex`, made here -/
 def begin_fips_mutex (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 6485 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 6783 0)
 
 /-- `the end of a shared v8::BackingStore`, made here -/
 def Std.ended_11 (outside : Outside) (p : Ptr) : M Unit := do
@@ -515,7 +515,7 @@ def element_std_vector_string_allocator_49 : Std.Element :=
 
 /-- `enabled_debug_list`, made here -/
 def begin_enabled_debug_list : M Unit := do
-  node.EnabledDebugList.EnabledDebugList_79 (Ptr.to 6985 0)
+  node.EnabledDebugList.EnabledDebugList_79 (Ptr.to 7283 0)
 
 /-- `the end of a shared v8::BackingStore`, made here -/
 def Std.ended_23 (outside : Outside) (p : Ptr) : M Unit := do
@@ -544,11 +544,11 @@ def element_std_vector_string_allocator_51 : Std.Element :=
 
 /-- `isolate_data_mutex_`, made here -/
 def begin_isolate_data_mutex_ (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 7313 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 7611 0)
 
 /-- `wrapper_data_map_`, made here -/
 def begin_wrapper_data_map_ : M Unit := do
-  std.unordered_map.unordered_map_1100 (Ptr.to 7314 0)
+  std.unordered_map.unordered_map_1100 (Ptr.to 7612 0)
 
 /-- `std::vector`, as an element -/
 def element_std_vector_string_allocator_52 : Std.Element :=
@@ -650,19 +650,19 @@ def element_std_vector_string_allocator_62 : Std.Element :=
 
 /-- `is_wasm_trap_handler_configured`, made here -/
 def begin_is_wasm_trap_handler_configured : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 10022 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 10315 0) false
 
 /-- `previous_sigsegv_action`, made here -/
 def begin_previous_sigsegv_action : M Unit := do
-  std.atomic.atomic_264 (Ptr.to 10023 0)
+  std.atomic.atomic_264 (Ptr.to 10316 0)
 
 /-- `init_process_flags`, made here -/
 def begin_init_process_flags : M Unit := do
-  std.atomic_unsigned_int.atomic_241 (Ptr.to 10025 0) (cast UInt32 (0 : Int32))
+  std.atomic_unsigned_int.atomic_241 (Ptr.to 10318 0) (cast UInt32 (0 : Int32))
 
 /-- `init_called`, made here -/
 def begin_init_called : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 10026 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 10319 0) false
 
 /-- `std::vector`, as an element -/
 def element_std_vector_string_allocator_63 : Std.Element :=
@@ -694,15 +694,15 @@ def element_std_vector_string_allocator_67 : Std.Element :=
 
 /-- `harvest_code_cache`, made here -/
 def begin_harvest_code_cache : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 11006 0) true
+  std.atomic_bool.atomic_241 (Ptr.to 11298 0) true
 
 /-- `externalized_builtins_mutex`, made here -/
 def begin_externalized_builtins_mutex (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 11007 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 11299 0)
 
 /-- `externalized_builtin_sources`, made here -/
 def begin_externalized_builtin_sources : M Unit := do
-  std.unordered_map.unordered_map_1100 (Ptr.to 11008 0)
+  std.unordered_map.unordered_map_1100 (Ptr.to 11300 0)
 
 /-- `std::vector`, as an element -/
 def element_std_vector_string_allocator_68 : Std.Element :=
@@ -759,7 +759,7 @@ def element_std_vector_string_allocator_78 : Std.Element :=
 
 /-- `env_var_mutex`, made here -/
 def begin_env_var_mutex (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 12275 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 12508 0)
 
 /-- `the end of a shared node::RealEnvStore`, made here -/
 def Std.ended_40 (p : Ptr) : M Unit := do
@@ -772,15 +772,15 @@ def element_std_vector_string_allocator_79 : Std.Element :=
 
 /-- `tty_mutex`, made here -/
 def begin_tty_mutex (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 12357 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 12590 0)
 
 /-- `is_in_oom`, made here -/
 def begin_is_in_oom : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 12358 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 12591 0) false
 
 /-- `is_retrieving_js_stacktrace`, made here -/
 def begin_is_retrieving_js_stacktrace : M Unit := do
-  std.atomic_bool.atomic_241 (Ptr.to 12359 0) false
+  std.atomic_bool.atomic_241 (Ptr.to 12592 0) false
 
 /-- `std::vector`, as an element -/
 def element_std_vector_string_allocator_80 : Std.Element :=
@@ -840,15 +840,11 @@ def element_std_vector_string_allocator_89 : Std.Element :=
 
 /-- `groups_`, made here -/
 def begin_groups_ : M Unit := do
-  std.unordered_map.unordered_map_1100 (Ptr.to 15589 0)
+  std.unordered_map.unordered_map_1100 (Ptr.to 15821 0)
 
 /-- `groups_mutex_`, made here -/
 def begin_groups_mutex_ (outside : Outside) (through : Through) : M Unit := do
-  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 15590 0)
-
-/-- `metadata`, made here -/
-def begin_metadata (outside : Outside) : M Unit := do
-  node.Metadata.Metadata_222 outside (Ptr.to 15773 0)
+  node.MutexBase_LibuvMutexTraits.MutexBase_267 outside through (Ptr.to 15822 0)
 
 /-- `std::vector`, as an element -/
 def element_std_vector_string_allocator_90 : Std.Element :=
@@ -928,8 +924,12 @@ def element_node_options_parser_OptionsParser_Implication_4 (through : Through) 
 def Std.made_280 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
   OptionsParser.Implication.Implication_752_6 p u2
 
+/-- `a part of an object, from its arguments`, made here -/
+def Std.made_274 (p : Ptr) (u1 : Ptr) (u2 : Ptr) : M Unit := do
+  OptionsParser.OptionInfo.OptionInfo_740_4 p u2
+
 /-- `handled_signals`, made here -/
 def begin_handled_signals : M Unit := do
-  std.map.map_1035 (Ptr.to 21053 0)
+  std.map.map_1035 (Ptr.to 21281 0)
 
 end NodeProgram.Gen

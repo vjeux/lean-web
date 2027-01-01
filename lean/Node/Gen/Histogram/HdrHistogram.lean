@@ -877,16 +877,16 @@ def counts_index_for (h : Ptr) (value : Int64) : M Int32 := do
 def hdr_count_at_value (h : Ptr) (value : Int64) : M Int64 := do
   let mut h' : Ptr := h
   let mut value' : Int64 := value
-  let mut counts_index : Int32 := (default : Int32) -- :1110
+  let mut counts_index' : Int32 := (default : Int32) -- :1110
   if (decide (value' < (cast Int64 (0 : Int32)))) then -- :1112
     return (cast Int64 (0 : Int32))
   let t1 : Int32 ← counts_index_for h' value' -- :1114
   let t2 : Int32 := t1
-  counts_index := t2
+  counts_index' := t2
   let t3 : Int32 ← load Int32 (h' +ₚ at_hdr_histogram_counts_len) -- :1115
-  if (decide ((cast UInt32 counts_index) ≥ (cast UInt32 t3))) then
+  if (decide ((cast UInt32 counts_index') ≥ (cast UInt32 t3))) then
     return (cast Int64 (0 : Int32)) -- :1117
-  let t4 : Int64 ← counts_get_normalised h' counts_index -- :1120
+  let t4 : Int64 ← counts_get_normalised h' counts_index' -- :1120
   return t4
 
 /-- `hdr_lowest_equivalent_value`, deps/histogram/src/hdr_histogram.c:1103 -/
@@ -1191,7 +1191,7 @@ def hdr_value_at_percentiles.loop_1038 (h' : Ptr) (percentiles' : Ptr) (values' 
   return at_pos
 
 /-- `get_value_from_idx_up_to_count_scalar`, deps/histogram/src/hdr_histogram.c:791 :805 -/
-def get_value_from_idx_up_to_count_scalar.loop_805 (h' : Ptr) (count_at_percentile' : Int64) (n : Int32) (idx₀ : Int32) (running₀ : Int64) : M (Option Int64 × Int32 × Int64) := do
+def get_value_from_idx_up_to_count_scalar.loop_805 (h' : Ptr) (count_at_percentile'2 : Int64) (n : Int32) (idx₀ : Int32) (running₀ : Int64) : M (Option Int64 × Int32 × Int64) := do
   let mut idx : Int32 := idx₀
   let mut running : Int64 := running₀
   let mut back : Option Int64 := none
@@ -1202,7 +1202,7 @@ def get_value_from_idx_up_to_count_scalar.loop_805 (h' : Ptr) (count_at_percenti
     let t6 : Int64 ← add running t5
     let t7 : Int64 := t6
     running := t7
-    if (decide (running ≥ count_at_percentile')) then -- :808
+    if (decide (running ≥ count_at_percentile'2)) then -- :808
       let t8 : Int64 ← hdr_value_at_index h' idx -- :809
       back := some t8
       break
@@ -1231,7 +1231,7 @@ def get_value_from_idx_up_to_count_scalar.loop_821 (counts : Ptr) (idx : Int32) 
   return (block_sum_u, j)
 
 /-- `get_value_from_idx_up_to_count_scalar`, deps/histogram/src/hdr_histogram.c:791 :829 -/
-def get_value_from_idx_up_to_count_scalar.loop_829 (h' : Ptr) (count_at_percentile' : Int64) (counts : Ptr) (idx : Int32) (running₀ : Int64) (j₀ : Int32) : M (Option Int64 × Int64 × Int32) := do
+def get_value_from_idx_up_to_count_scalar.loop_829 (h' : Ptr) (count_at_percentile'2 : Int64) (counts : Ptr) (idx : Int32) (running₀ : Int64) (j₀ : Int32) : M (Option Int64 × Int64 × Int32) := do
   let mut running : Int64 := running₀
   let mut j : Int32 := j₀
   let mut back : Option Int64 := none
@@ -1244,7 +1244,7 @@ def get_value_from_idx_up_to_count_scalar.loop_829 (h' : Ptr) (count_at_percenti
     let t26 : Int64 ← add running t25
     let t27 : Int64 := t26
     running := t27
-    if (decide (running ≥ count_at_percentile')) then -- :832
+    if (decide (running ≥ count_at_percentile'2)) then -- :832
       let t28 : Int32 ← add idx j -- :833
       let t29 : Int64 ← hdr_value_at_index h' t28
       back := some t29
@@ -1256,7 +1256,7 @@ def get_value_from_idx_up_to_count_scalar.loop_829 (h' : Ptr) (count_at_percenti
   return (back, running, j)
 
 /-- `get_value_from_idx_up_to_count_scalar`, deps/histogram/src/hdr_histogram.c:791 :816 -/
-def get_value_from_idx_up_to_count_scalar.loop_816 (h' : Ptr) (count_at_percentile' : Int64) (counts : Ptr) (idx₀ : Int32) (running₀ : Int64) (blk_limit : Int32) : M (Option Int64 × Int32 × Int64) := do
+def get_value_from_idx_up_to_count_scalar.loop_816 (h' : Ptr) (count_at_percentile'2 : Int64) (counts : Ptr) (idx₀ : Int32) (running₀ : Int64) (blk_limit : Int32) : M (Option Int64 × Int32 × Int64) := do
   let mut idx : Int32 := idx₀
   let mut running : Int64 := running₀
   let mut back : Option Int64 := none
@@ -1270,10 +1270,10 @@ def get_value_from_idx_up_to_count_scalar.loop_816 (h' : Ptr) (count_at_percenti
     let loop_821 : (UInt64 × Int32) ← get_value_from_idx_up_to_count_scalar.loop_821 counts idx block_sum_u j -- :821
     block_sum_u := loop_821.1
     j := loop_821.2
-    if (isTrue (cast Int64 (cast Int32 (!(!(decide (((cast UInt64 running) + block_sum_u) ≥ (cast UInt64 count_at_percentile')))))))) then -- :823
+    if (isTrue (cast Int64 (cast Int32 (!(!(decide (((cast UInt64 running) + block_sum_u) ≥ (cast UInt64 count_at_percentile'2)))))))) then -- :823
       let t22 : Int32 := (0 : Int32) -- :829
       j := t22
-      let loop_829 : (Option Int64 × Int64 × Int32) ← get_value_from_idx_up_to_count_scalar.loop_829 h' count_at_percentile' counts idx running j -- :829
+      let loop_829 : (Option Int64 × Int64 × Int32) ← get_value_from_idx_up_to_count_scalar.loop_829 h' count_at_percentile'2 counts idx running j -- :829
       running := loop_829.2.1
       j := loop_829.2.2
       if let some answer := loop_829.1 then
@@ -1289,7 +1289,7 @@ def get_value_from_idx_up_to_count_scalar.loop_816 (h' : Ptr) (count_at_percenti
   return (back, idx, running)
 
 /-- `get_value_from_idx_up_to_count_scalar`, deps/histogram/src/hdr_histogram.c:791 :843 -/
-def get_value_from_idx_up_to_count_scalar.loop_843 (h' : Ptr) (count_at_percentile' : Int64) (counts : Ptr) (n : Int32) (idx₀ : Int32) (running₀ : Int64) : M (Option Int64 × Int32 × Int64) := do
+def get_value_from_idx_up_to_count_scalar.loop_843 (h' : Ptr) (count_at_percentile'2 : Int64) (counts : Ptr) (n : Int32) (idx₀ : Int32) (running₀ : Int64) : M (Option Int64 × Int32 × Int64) := do
   let mut idx : Int32 := idx₀
   let mut running : Int64 := running₀
   let mut back : Option Int64 := none
@@ -1301,7 +1301,7 @@ def get_value_from_idx_up_to_count_scalar.loop_843 (h' : Ptr) (count_at_percenti
     let t39 : Int64 ← add running t38
     let t40 : Int64 := t39
     running := t40
-    if (decide (running ≥ count_at_percentile')) then -- :846
+    if (decide (running ≥ count_at_percentile'2)) then -- :846
       let t41 : Int64 ← hdr_value_at_index h' idx -- :847
       back := some t41
       break
@@ -1312,9 +1312,9 @@ def get_value_from_idx_up_to_count_scalar.loop_843 (h' : Ptr) (count_at_percenti
   return (back, idx, running)
 
 /-- `get_value_from_idx_up_to_count_scalar`, deps/histogram/src/hdr_histogram.c:791 -/
-def get_value_from_idx_up_to_count_scalar (h : Ptr) (count_at_percentile : Int64) : M Int64 := do
+def get_value_from_idx_up_to_count_scalar (h : Ptr) (count_at_percentile' : Int64) : M Int64 := do
   let mut h' : Ptr := h
-  let mut count_at_percentile' : Int64 := count_at_percentile
+  let mut count_at_percentile'2 : Int64 := count_at_percentile'
   let t1 : Ptr ← load Ptr (h' +ₚ at_hdr_histogram_counts) -- :798
   let mut counts : Ptr := t1
   let t2 : Int32 ← load Int32 (h' +ₚ at_hdr_histogram_counts_len) -- :799
@@ -1325,7 +1325,7 @@ def get_value_from_idx_up_to_count_scalar (h : Ptr) (count_at_percentile : Int64
   if (isTrue (cast Int64 (cast Int32 (!(!(t3 != (0 : Int32))))))) then
     let t4 : Int32 := (0 : Int32) -- :805
     idx := t4
-    let loop_805 : (Option Int64 × Int32 × Int64) ← get_value_from_idx_up_to_count_scalar.loop_805 h' count_at_percentile' n idx running -- :805
+    let loop_805 : (Option Int64 × Int32 × Int64) ← get_value_from_idx_up_to_count_scalar.loop_805 h' count_at_percentile'2 n idx running -- :805
     idx := loop_805.2.1
     running := loop_805.2.2
     if let some answer := loop_805.1 then
@@ -1334,12 +1334,12 @@ def get_value_from_idx_up_to_count_scalar (h : Ptr) (count_at_percentile : Int64
   let t12 : Int32 ← remainder n get_value_from_idx_up_to_count_scalar.BLK -- :815
   let t13 : Int32 ← sub n t12
   let mut blk_limit : Int32 := t13
-  let loop_816 : (Option Int64 × Int32 × Int64) ← get_value_from_idx_up_to_count_scalar.loop_816 h' count_at_percentile' counts idx running blk_limit -- :816
+  let loop_816 : (Option Int64 × Int32 × Int64) ← get_value_from_idx_up_to_count_scalar.loop_816 h' count_at_percentile'2 counts idx running blk_limit -- :816
   idx := loop_816.2.1
   running := loop_816.2.2
   if let some answer := loop_816.1 then
     return answer
-  let loop_843 : (Option Int64 × Int32 × Int64) ← get_value_from_idx_up_to_count_scalar.loop_843 h' count_at_percentile' counts n idx running -- :843
+  let loop_843 : (Option Int64 × Int32 × Int64) ← get_value_from_idx_up_to_count_scalar.loop_843 h' count_at_percentile'2 counts n idx running -- :843
   idx := loop_843.2.1
   running := loop_843.2.2
   if let some answer := loop_843.1 then
@@ -1347,12 +1347,12 @@ def get_value_from_idx_up_to_count_scalar (h : Ptr) (count_at_percentile : Int64
   return (cast Int64 (0 : Int32)) -- :850
 
 /-- `get_value_from_idx_up_to_count`, deps/histogram/src/hdr_histogram.c:905 -/
-def get_value_from_idx_up_to_count (h : Ptr) (count_at_percentile : Int64) : M Int64 := do
+def get_value_from_idx_up_to_count (h : Ptr) (count_at_percentile' : Int64) : M Int64 := do
   let mut h' : Ptr := h
-  let mut count_at_percentile' : Int64 := count_at_percentile
-  let t2 : Int64 := (if (decide (count_at_percentile' > (cast Int64 (0 : Int32)))) then count_at_percentile' else (cast Int64 (1 : Int32))) -- :907
-  count_at_percentile' := t2
-  let t3 : Int64 ← get_value_from_idx_up_to_count_scalar h' count_at_percentile' -- :913
+  let mut count_at_percentile'2 : Int64 := count_at_percentile'
+  let t2 : Int64 := (if (decide (count_at_percentile'2 > (cast Int64 (0 : Int32)))) then count_at_percentile'2 else (cast Int64 (1 : Int32))) -- :907
+  count_at_percentile'2 := t2
+  let t3 : Int64 ← get_value_from_idx_up_to_count_scalar h' count_at_percentile'2 -- :913
   return t3
 
 /-- `hdr_value_at_percentile`, deps/histogram/src/hdr_histogram.c:927 -/
@@ -1461,7 +1461,7 @@ def record_value_counted (h : Ptr) (value : Int64) (count : Int64) : M Bool := d
   let mut h' : Ptr := h
   let mut value' : Int64 := value
   let mut count' : Int64 := count
-  let mut counts_index : Int32 := (default : Int32) -- :571
+  let mut counts_index' : Int32 := (default : Int32) -- :571
   let mut t2 : Bool := (decide (value' < (cast Int64 (0 : Int32)))) -- :573
   if !t2 then
     let t1 : Int64 ← load Int64 (h' +ₚ at_hdr_histogram_highest_trackable_value)
@@ -1471,11 +1471,11 @@ def record_value_counted (h : Ptr) (value : Int64) (count : Int64) : M Bool := d
     return (isTrue (0 : Int32)) -- :575
   let t4 : Int32 ← counts_index_for h' value' -- :578
   let t5 : Int32 := t4
-  counts_index := t5
+  counts_index' := t5
   let t6 : Int32 ← load Int32 (h' +ₚ at_hdr_histogram_counts_len) -- :579
-  if (decide ((cast UInt32 counts_index) ≥ (cast UInt32 t6))) then
+  if (decide ((cast UInt32 counts_index') ≥ (cast UInt32 t6))) then
     return (isTrue (0 : Int32)) -- :581
-  counts_inc_normalised h' counts_index count' -- :584
+  counts_inc_normalised h' counts_index' count' -- :584
   update_min_max h' value' -- :585
   return (isTrue (1 : Int32)) -- :587
 
@@ -1612,7 +1612,7 @@ def record_value_counted_atomic (h : Ptr) (value : Int64) (count : Int64) : M Bo
   let mut h' : Ptr := h
   let mut value' : Int64 := value
   let mut count' : Int64 := count
-  let mut counts_index : Int32 := (default : Int32) -- :592
+  let mut counts_index' : Int32 := (default : Int32) -- :592
   let mut t2 : Bool := (decide (value' < (cast Int64 (0 : Int32)))) -- :594
   if !t2 then
     let t1 : Int64 ← load Int64 (h' +ₚ at_hdr_histogram_highest_trackable_value)
@@ -1622,11 +1622,11 @@ def record_value_counted_atomic (h : Ptr) (value : Int64) (count : Int64) : M Bo
     return (isTrue (0 : Int32)) -- :596
   let t4 : Int32 ← counts_index_for h' value' -- :599
   let t5 : Int32 := t4
-  counts_index := t5
+  counts_index' := t5
   let t6 : Int32 ← load Int32 (h' +ₚ at_hdr_histogram_counts_len) -- :600
-  if (decide ((cast UInt32 counts_index) ≥ (cast UInt32 t6))) then
+  if (decide ((cast UInt32 counts_index') ≥ (cast UInt32 t6))) then
     return (isTrue (0 : Int32)) -- :602
-  counts_inc_normalised_atomic h' counts_index count' -- :605
+  counts_inc_normalised_atomic h' counts_index' count' -- :605
   update_min_max_atomic h' value' -- :606
   return (isTrue (1 : Int32)) -- :608
 

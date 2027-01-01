@@ -12,8 +12,8 @@ open Node.Cpp
 
 /-- `node::TTYWrap::~TTYWrap`, src/tty_wrap.h:35 -/
 def node.TTYWrap.end_TTYWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2994)
-  store (this +ₚ 104) (Ptr.code 2995)
+  store this (Ptr.code 3032)
+  store (this +ₚ 104) (Ptr.code 3033)
   node.LibuvStreamWrap.end_LibuvStreamWrap outside through this -- :35
 
 /-- `node::TTYWrap::SelfSize`, src/tty_wrap.h:45 -/
@@ -22,7 +22,7 @@ def node.TTYWrap.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::TTYWrap::MemoryInfoName`, src/tty_wrap.h:44 -/
 def node.TTYWrap.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 21810 0) -- :44
+  return (Ptr.to 22037 0) -- :44
 
 /-- `node::TTYWrap::MemoryInfo`, src/tty_wrap.h:43 -/
 def node.TTYWrap.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

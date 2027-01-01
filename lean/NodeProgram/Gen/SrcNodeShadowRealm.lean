@@ -7,8 +7,9 @@ import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.DepsV8IncludeV8PersistentHandleHeader
 import NodeProgram.Gen.SrcUtilHeader3
 import NodeProgram.Gen.SrcNodeRealmInlHeader2
-import NodeProgram.Gen.SrcNodeRealm2
 import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcNodeRealm2
+import NodeProgram.Gen.SrcEnvInlHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -28,7 +29,7 @@ def shadow_realm.ShadowRealm.BootstrapRealm (outside : Outside) (through : Throu
   let t3 : Bool ← node.Environment.no_browser_globals t2
   if (!t3) then
     let t4 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :146
-    node.Realm.ExecuteBootstrapper outside through t4 this (Ptr.to 17185 0)
+    node.Realm.ExecuteBootstrapper outside through t4 this (Ptr.to 17416 0)
     let t5 : Bool ← v8.MaybeLocal_Value.IsEmpty t4
     if t5 then
       zero size_of_v8_MaybeLocal_Value result -- :148
@@ -36,7 +37,7 @@ def shadow_realm.ShadowRealm.BootstrapRealm (outside : Outside) (through : Throu
       outside.v8.v8_HandleScope_end_HandleScope scope
       return ()
   let t6 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :155
-  node.Realm.ExecuteBootstrapper outside through t6 this (Ptr.to 577 0)
+  node.Realm.ExecuteBootstrapper outside through t6 this (Ptr.to 881 0)
   let t7 : Bool ← v8.MaybeLocal_Value.IsEmpty t6
   if t7 then
     zero size_of_v8_MaybeLocal_Value result -- :158
@@ -45,7 +46,7 @@ def shadow_realm.ShadowRealm.BootstrapRealm (outside : Outside) (through : Throu
     return ()
   let env_string : Ptr ← alloc size_of_v8_Local_String -- :162
   let t8 : Ptr ← load Ptr (this +ₚ at_node_Realm_isolate)
-  node.FIXED_ONE_BYTE_STRING_34 outside through env_string t8 (Ptr.to 17189 0)
+  node.FIXED_ONE_BYTE_STRING_34 outside through env_string t8 (Ptr.to 17420 0)
   let env_proxy : Ptr ← alloc size_of_v8_Local_Object -- :163
   v8.Local_Object.Local_371 env_proxy
   let t9 : Ptr ← alloc size_of_v8_MaybeLocal_Object -- :164
@@ -83,7 +84,7 @@ def shadow_realm.ShadowRealm.BootstrapRealm (outside : Outside) (through : Throu
     outside.v8.v8_HandleScope_end_HandleScope scope
     return ()
   let t26 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :170
-  node.Realm.ExecuteBootstrapper outside through t26 this (Ptr.to 17462 0)
+  node.Realm.ExecuteBootstrapper outside through t26 this (Ptr.to 17693 0)
   let t27 : Bool ← v8.MaybeLocal_Value.IsEmpty t26
   if t27 then
     zero size_of_v8_MaybeLocal_Value result -- :171

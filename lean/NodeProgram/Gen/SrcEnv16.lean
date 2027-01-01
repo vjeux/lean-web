@@ -5,9 +5,9 @@ import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcEnvInlHeader3
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.SrcEnvInlHeader4
-import NodeProgram.Gen.SrcEnvInlHeader5
+import NodeProgram.Gen.SrcEnvInlHeader6
 import NodeProgram.Gen.DepsV8IncludeV8IsolateHeader2
-import NodeProgram.Gen.SrcEnv7
+import NodeProgram.Gen.SrcEnv8
 import NodeProgram.Gen.SrcEnv15
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -47,7 +47,7 @@ def node.IsolateData.DeserializeProperties.from_0_70 (outside : Outside) (throug
       let t5683 : Ptr ← outside.c.place_of_stderr
       let t5684 : Ptr ← load Ptr t5683
       let t5685 : Ptr ← alloc 0
-      let t5686 : Int32 ← outside.c.fprintf t5684 (Ptr.to 8605 0) t5685
+      let t5686 : Int32 ← outside.c.fprintf t5684 (Ptr.to 8899 0) t5685
     let t5687 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5687 field'456
     node.IsolateData.set_ffi_function_constructor_template outside through this t5687
@@ -78,7 +78,7 @@ def node.IsolateData.DeserializeProperties.from_0_70 (outside : Outside) (throug
       let t5701 : Ptr ← outside.c.place_of_stderr
       let t5702 : Ptr ← load Ptr t5701
       let t5703 : Ptr ← alloc 0
-      let t5704 : Int32 ← outside.c.fprintf t5702 (Ptr.to 8606 0) t5703
+      let t5704 : Int32 ← outside.c.fprintf t5702 (Ptr.to 8900 0) t5703
     let t5705 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t5705 field'457
     node.IsolateData.set_ffi_uncacheable_placeholder_template outside through this t5705
@@ -109,7 +109,7 @@ def node.IsolateData.DeserializeProperties.from_0_70 (outside : Outside) (throug
       let t5719 : Ptr ← outside.c.place_of_stderr
       let t5720 : Ptr ← load Ptr t5719
       let t5721 : Ptr ← alloc 0
-      let t5722 : Int32 ← outside.c.fprintf t5720 (Ptr.to 8607 0) t5721
+      let t5722 : Int32 ← outside.c.fprintf t5720 (Ptr.to 8901 0) t5721
     let t5723 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t5723 field'458
     node.IsolateData.set_filehandlereadwrap_template outside through this t5723
@@ -140,7 +140,7 @@ def node.IsolateData.DeserializeProperties.from_0_70 (outside : Outside) (throug
       let t5737 : Ptr ← outside.c.place_of_stderr
       let t5738 : Ptr ← load Ptr t5737
       let t5739 : Ptr ← alloc 0
-      let t5740 : Int32 ← outside.c.fprintf t5738 (Ptr.to 8608 0) t5739
+      let t5740 : Int32 ← outside.c.fprintf t5738 (Ptr.to 8902 0) t5739
     let t5741 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5741 field'459
     node.IsolateData.set_fips_indicator_event_template outside through this t5741
@@ -178,7 +178,7 @@ def node.IsolateData.DeserializeProperties.from_0_69 (outside : Outside) (throug
       let t5611 : Ptr ← outside.c.place_of_stderr
       let t5612 : Ptr ← load Ptr t5611
       let t5613 : Ptr ← alloc 0
-      let t5614 : Int32 ← outside.c.fprintf t5612 (Ptr.to 8601 0) t5613
+      let t5614 : Int32 ← outside.c.fprintf t5612 (Ptr.to 8895 0) t5613
     let t5615 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5615 field'452
     node.IsolateData.set_dtls_session_constructor_template outside through this t5615
@@ -209,7 +209,7 @@ def node.IsolateData.DeserializeProperties.from_0_69 (outside : Outside) (throug
       let t5629 : Ptr ← outside.c.place_of_stderr
       let t5630 : Ptr ← load Ptr t5629
       let t5631 : Ptr ← alloc 0
-      let t5632 : Int32 ← outside.c.fprintf t5630 (Ptr.to 8602 0) t5631
+      let t5632 : Int32 ← outside.c.fprintf t5630 (Ptr.to 8896 0) t5631
     let t5633 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t5633 field'453
     node.IsolateData.set_fd_constructor_template outside through this t5633
@@ -240,7 +240,7 @@ def node.IsolateData.DeserializeProperties.from_0_69 (outside : Outside) (throug
       let t5647 : Ptr ← outside.c.place_of_stderr
       let t5648 : Ptr ← load Ptr t5647
       let t5649 : Ptr ← alloc 0
-      let t5650 : Int32 ← outside.c.fprintf t5648 (Ptr.to 8603 0) t5649
+      let t5650 : Int32 ← outside.c.fprintf t5648 (Ptr.to 8897 0) t5649
     let t5651 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t5651 field'454
     node.IsolateData.set_fdclose_constructor_template outside through this t5651
@@ -271,7 +271,7 @@ def node.IsolateData.DeserializeProperties.from_0_69 (outside : Outside) (throug
       let t5665 : Ptr ← outside.c.place_of_stderr
       let t5666 : Ptr ← load Ptr t5665
       let t5667 : Ptr ← alloc 0
-      let t5668 : Int32 ← outside.c.fprintf t5666 (Ptr.to 8604 0) t5667
+      let t5668 : Int32 ← outside.c.fprintf t5666 (Ptr.to 8898 0) t5667
     let t5669 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5669 field'455
     node.IsolateData.set_ffi_dynamic_library_constructor_template outside through this t5669
@@ -309,7 +309,7 @@ def node.IsolateData.DeserializeProperties.from_0_68 (outside : Outside) (throug
       let t5539 : Ptr ← outside.c.place_of_stderr
       let t5540 : Ptr ← load Ptr t5539
       let t5541 : Ptr ← alloc 0
-      let t5542 : Int32 ← outside.c.fprintf t5540 (Ptr.to 8597 0) t5541
+      let t5542 : Int32 ← outside.c.fprintf t5540 (Ptr.to 8891 0) t5541
     let t5543 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t5543 field'448
     node.IsolateData.set_dir_instance_template outside through this t5543
@@ -340,7 +340,7 @@ def node.IsolateData.DeserializeProperties.from_0_68 (outside : Outside) (throug
       let t5557 : Ptr ← outside.c.place_of_stderr
       let t5558 : Ptr ← load Ptr t5557
       let t5559 : Ptr ← alloc 0
-      let t5560 : Int32 ← outside.c.fprintf t5558 (Ptr.to 8598 0) t5559
+      let t5560 : Int32 ← outside.c.fprintf t5558 (Ptr.to 8892 0) t5559
     let t5561 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5561 field'449
     node.IsolateData.set_dns_ns_record_template outside through this t5561
@@ -371,7 +371,7 @@ def node.IsolateData.DeserializeProperties.from_0_68 (outside : Outside) (throug
       let t5575 : Ptr ← outside.c.place_of_stderr
       let t5576 : Ptr ← load Ptr t5575
       let t5577 : Ptr ← alloc 0
-      let t5578 : Int32 ← outside.c.fprintf t5576 (Ptr.to 8599 0) t5577
+      let t5578 : Int32 ← outside.c.fprintf t5576 (Ptr.to 8893 0) t5577
     let t5579 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5579 field'450
     node.IsolateData.set_dtls_context_constructor_template outside through this t5579
@@ -402,7 +402,7 @@ def node.IsolateData.DeserializeProperties.from_0_68 (outside : Outside) (throug
       let t5593 : Ptr ← outside.c.place_of_stderr
       let t5594 : Ptr ← load Ptr t5593
       let t5595 : Ptr ← alloc 0
-      let t5596 : Int32 ← outside.c.fprintf t5594 (Ptr.to 8600 0) t5595
+      let t5596 : Int32 ← outside.c.fprintf t5594 (Ptr.to 8894 0) t5595
     let t5597 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5597 field'451
     node.IsolateData.set_dtls_endpoint_constructor_template outside through this t5597
@@ -440,7 +440,7 @@ def node.IsolateData.DeserializeProperties.from_0_67 (outside : Outside) (throug
       let t5467 : Ptr ← outside.c.place_of_stderr
       let t5468 : Ptr ← load Ptr t5467
       let t5469 : Ptr ← alloc 0
-      let t5470 : Int32 ← outside.c.fprintf t5468 (Ptr.to 8593 0) t5469
+      let t5470 : Int32 ← outside.c.fprintf t5468 (Ptr.to 8887 0) t5469
     let t5471 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5471 field'444
     node.IsolateData.set_crypto_key_object_constructor_template outside through this t5471
@@ -471,7 +471,7 @@ def node.IsolateData.DeserializeProperties.from_0_67 (outside : Outside) (throug
       let t5485 : Ptr ← outside.c.place_of_stderr
       let t5486 : Ptr ← load Ptr t5485
       let t5487 : Ptr ← alloc 0
-      let t5488 : Int32 ← outside.c.fprintf t5486 (Ptr.to 8594 0) t5487
+      let t5488 : Int32 ← outside.c.fprintf t5486 (Ptr.to 8888 0) t5487
     let t5489 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t5489 field'445
     node.IsolateData.set_env_proxy_template outside through this t5489
@@ -502,7 +502,7 @@ def node.IsolateData.DeserializeProperties.from_0_67 (outside : Outside) (throug
       let t5503 : Ptr ← outside.c.place_of_stderr
       let t5504 : Ptr ← load Ptr t5503
       let t5505 : Ptr ← alloc 0
-      let t5506 : Int32 ← outside.c.fprintf t5504 (Ptr.to 8595 0) t5505
+      let t5506 : Int32 ← outside.c.fprintf t5504 (Ptr.to 8889 0) t5505
     let t5507 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5507 field'446
     node.IsolateData.set_env_proxy_ctor_template outside through this t5507
@@ -533,7 +533,7 @@ def node.IsolateData.DeserializeProperties.from_0_67 (outside : Outside) (throug
       let t5521 : Ptr ← outside.c.place_of_stderr
       let t5522 : Ptr ← load Ptr t5521
       let t5523 : Ptr ← alloc 0
-      let t5524 : Int32 ← outside.c.fprintf t5522 (Ptr.to 8596 0) t5523
+      let t5524 : Int32 ← outside.c.fprintf t5522 (Ptr.to 8890 0) t5523
     let t5525 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5525 field'447
     node.IsolateData.set_ephemeral_key_template outside through this t5525
@@ -571,7 +571,7 @@ def node.IsolateData.DeserializeProperties.from_0_66 (outside : Outside) (throug
       let t5395 : Ptr ← outside.c.place_of_stderr
       let t5396 : Ptr ← load Ptr t5395
       let t5397 : Ptr ← alloc 0
-      let t5398 : Int32 ← outside.c.fprintf t5396 (Ptr.to 8589 0) t5397
+      let t5398 : Int32 ← outside.c.fprintf t5396 (Ptr.to 8883 0) t5397
     let t5399 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t5399 field'440
     node.IsolateData.set_contextify_wrapper_template outside through this t5399
@@ -602,7 +602,7 @@ def node.IsolateData.DeserializeProperties.from_0_66 (outside : Outside) (throug
       let t5413 : Ptr ← outside.c.place_of_stderr
       let t5414 : Ptr ← load Ptr t5413
       let t5415 : Ptr ← alloc 0
-      let t5416 : Int32 ← outside.c.fprintf t5414 (Ptr.to 8590 0) t5415
+      let t5416 : Int32 ← outside.c.fprintf t5414 (Ptr.to 8884 0) t5415
     let t5417 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5417 field'441
     node.IsolateData.set_cpu_usage_template outside through this t5417
@@ -633,7 +633,7 @@ def node.IsolateData.DeserializeProperties.from_0_66 (outside : Outside) (throug
       let t5431 : Ptr ← outside.c.place_of_stderr
       let t5432 : Ptr ← load Ptr t5431
       let t5433 : Ptr ← alloc 0
-      let t5434 : Int32 ← outside.c.fprintf t5432 (Ptr.to 8591 0) t5433
+      let t5434 : Int32 ← outside.c.fprintf t5432 (Ptr.to 8885 0) t5433
     let t5435 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5435 field'442
     node.IsolateData.set_crypto_cryptokey_constructor_template outside through this t5435
@@ -664,7 +664,7 @@ def node.IsolateData.DeserializeProperties.from_0_66 (outside : Outside) (throug
       let t5449 : Ptr ← outside.c.place_of_stderr
       let t5450 : Ptr ← load Ptr t5449
       let t5451 : Ptr ← alloc 0
-      let t5452 : Int32 ← outside.c.fprintf t5450 (Ptr.to 8592 0) t5451
+      let t5452 : Int32 ← outside.c.fprintf t5450 (Ptr.to 8886 0) t5451
     let t5453 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5453 field'443
     node.IsolateData.set_crypto_key_object_handle_constructor outside through this t5453
@@ -702,7 +702,7 @@ def node.IsolateData.DeserializeProperties.from_0_65 (outside : Outside) (throug
       let t5323 : Ptr ← outside.c.place_of_stderr
       let t5324 : Ptr ← load Ptr t5323
       let t5325 : Ptr ← alloc 0
-      let t5326 : Int32 ← outside.c.fprintf t5324 (Ptr.to 8585 0) t5325
+      let t5326 : Int32 ← outside.c.fprintf t5324 (Ptr.to 8879 0) t5325
     let t5327 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5327 field'436
     node.IsolateData.set_cname_record_template outside through this t5327
@@ -733,7 +733,7 @@ def node.IsolateData.DeserializeProperties.from_0_65 (outside : Outside) (throug
       let t5341 : Ptr ← outside.c.place_of_stderr
       let t5342 : Ptr ← load Ptr t5341
       let t5343 : Ptr ← alloc 0
-      let t5344 : Int32 ← outside.c.fprintf t5342 (Ptr.to 8586 0) t5343
+      let t5344 : Int32 ← outside.c.fprintf t5342 (Ptr.to 8880 0) t5343
     let t5345 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5345 field'437
     node.IsolateData.set_compiled_function_cjs_template outside through this t5345
@@ -764,7 +764,7 @@ def node.IsolateData.DeserializeProperties.from_0_65 (outside : Outside) (throug
       let t5359 : Ptr ← outside.c.place_of_stderr
       let t5360 : Ptr ← load Ptr t5359
       let t5361 : Ptr ← alloc 0
-      let t5362 : Int32 ← outside.c.fprintf t5360 (Ptr.to 8587 0) t5361
+      let t5362 : Int32 ← outside.c.fprintf t5360 (Ptr.to 8881 0) t5361
     let t5363 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5363 field'438
     node.IsolateData.set_compiled_function_template outside through this t5363
@@ -795,7 +795,7 @@ def node.IsolateData.DeserializeProperties.from_0_65 (outside : Outside) (throug
       let t5377 : Ptr ← outside.c.place_of_stderr
       let t5378 : Ptr ← load Ptr t5377
       let t5379 : Ptr ← alloc 0
-      let t5380 : Int32 ← outside.c.fprintf t5378 (Ptr.to 8588 0) t5379
+      let t5380 : Int32 ← outside.c.fprintf t5378 (Ptr.to 8882 0) t5379
     let t5381 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t5381 field'439
     node.IsolateData.set_contextify_global_template outside through this t5381
@@ -833,7 +833,7 @@ def node.IsolateData.DeserializeProperties.from_0_64 (outside : Outside) (throug
       let t5251 : Ptr ← outside.c.place_of_stderr
       let t5252 : Ptr ← load Ptr t5251
       let t5253 : Ptr ← alloc 0
-      let t5254 : Int32 ← outside.c.fprintf t5252 (Ptr.to 8581 0) t5253
+      let t5254 : Int32 ← outside.c.fprintf t5252 (Ptr.to 8875 0) t5253
     let t5255 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5255 field'432
     node.IsolateData.set_caa_record_template outside through this t5255
@@ -864,7 +864,7 @@ def node.IsolateData.DeserializeProperties.from_0_64 (outside : Outside) (throug
       let t5269 : Ptr ← outside.c.place_of_stderr
       let t5270 : Ptr ← load Ptr t5269
       let t5271 : Ptr ← alloc 0
-      let t5272 : Int32 ← outside.c.fprintf t5270 (Ptr.to 8582 0) t5271
+      let t5272 : Int32 ← outside.c.fprintf t5270 (Ptr.to 8876 0) t5271
     let t5273 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5273 field'433
     node.IsolateData.set_callsite_template outside through this t5273
@@ -895,7 +895,7 @@ def node.IsolateData.DeserializeProperties.from_0_64 (outside : Outside) (throug
       let t5287 : Ptr ← outside.c.place_of_stderr
       let t5288 : Ptr ← load Ptr t5287
       let t5289 : Ptr ← alloc 0
-      let t5290 : Int32 ← outside.c.fprintf t5288 (Ptr.to 8583 0) t5289
+      let t5290 : Int32 ← outside.c.fprintf t5288 (Ptr.to 8877 0) t5289
     let t5291 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5291 field'434
     node.IsolateData.set_cipherinfo_detail_template outside through this t5291
@@ -926,7 +926,7 @@ def node.IsolateData.DeserializeProperties.from_0_64 (outside : Outside) (throug
       let t5305 : Ptr ← outside.c.place_of_stderr
       let t5306 : Ptr ← load Ptr t5305
       let t5307 : Ptr ← alloc 0
-      let t5308 : Int32 ← outside.c.fprintf t5306 (Ptr.to 8584 0) t5307
+      let t5308 : Int32 ← outside.c.fprintf t5306 (Ptr.to 8878 0) t5307
     let t5309 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5309 field'435
     node.IsolateData.set_cipherinfo_template outside through this t5309
@@ -964,7 +964,7 @@ def node.IsolateData.DeserializeProperties.from_506 (outside : Outside) (through
       let t5179 : Ptr ← outside.c.place_of_stderr
       let t5180 : Ptr ← load Ptr t5179
       let t5181 : Ptr ← alloc 0
-      let t5182 : Int32 ← outside.c.fprintf t5180 (Ptr.to 8577 0) t5181
+      let t5182 : Int32 ← outside.c.fprintf t5180 (Ptr.to 8871 0) t5181
     let t5183 : Ptr ← alloc size_of_v8_Local_ObjectTemplate
     v8.Local_ObjectTemplate.Local_360 t5183 field'428
     node.IsolateData.set_binding_data_default_template outside through this t5183
@@ -995,7 +995,7 @@ def node.IsolateData.DeserializeProperties.from_506 (outside : Outside) (through
       let t5197 : Ptr ← outside.c.place_of_stderr
       let t5198 : Ptr ← load Ptr t5197
       let t5199 : Ptr ← alloc 0
-      let t5200 : Int32 ← outside.c.fprintf t5198 (Ptr.to 8578 0) t5199
+      let t5200 : Int32 ← outside.c.fprintf t5198 (Ptr.to 8872 0) t5199
     let t5201 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5201 field'429
     node.IsolateData.set_blob_constructor_template outside through this t5201
@@ -1026,7 +1026,7 @@ def node.IsolateData.DeserializeProperties.from_506 (outside : Outside) (through
       let t5215 : Ptr ← outside.c.place_of_stderr
       let t5216 : Ptr ← load Ptr t5215
       let t5217 : Ptr ← alloc 0
-      let t5218 : Int32 ← outside.c.fprintf t5216 (Ptr.to 8579 0) t5217
+      let t5218 : Int32 ← outside.c.fprintf t5216 (Ptr.to 8873 0) t5217
     let t5219 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5219 field'430
     node.IsolateData.set_blob_reader_constructor_template outside through this t5219
@@ -1057,7 +1057,7 @@ def node.IsolateData.DeserializeProperties.from_506 (outside : Outside) (through
       let t5233 : Ptr ← outside.c.place_of_stderr
       let t5234 : Ptr ← load Ptr t5233
       let t5235 : Ptr ← alloc 0
-      let t5236 : Int32 ← outside.c.fprintf t5234 (Ptr.to 8580 0) t5235
+      let t5236 : Int32 ← outside.c.fprintf t5234 (Ptr.to 8874 0) t5235
     let t5237 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5237 field'431
     node.IsolateData.set_blocklist_constructor_template outside through this t5237
@@ -1099,7 +1099,7 @@ def node.IsolateData.DeserializeProperties.from_473 (outside : Outside) (through
       let t5125 : Ptr ← outside.c.place_of_stderr
       let t5126 : Ptr ← load Ptr t5125
       let t5127 : Ptr ← alloc 0
-      let t5128 : Int32 ← outside.c.fprintf t5126 (Ptr.to 8574 0) t5127
+      let t5128 : Int32 ← outside.c.fprintf t5126 (Ptr.to 8868 0) t5127
     let t5129 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5129 field'425
     node.IsolateData.set_a_record_template outside through this t5129
@@ -1130,7 +1130,7 @@ def node.IsolateData.DeserializeProperties.from_473 (outside : Outside) (through
       let t5143 : Ptr ← outside.c.place_of_stderr
       let t5144 : Ptr ← load Ptr t5143
       let t5145 : Ptr ← alloc 0
-      let t5146 : Int32 ← outside.c.fprintf t5144 (Ptr.to 8575 0) t5145
+      let t5146 : Int32 ← outside.c.fprintf t5144 (Ptr.to 8869 0) t5145
     let t5147 : Ptr ← alloc size_of_v8_Local_DictionaryTemplate
     v8.Local_DictionaryTemplate.Local_360 t5147 field'426
     node.IsolateData.set_aaaa_record_template outside through this t5147
@@ -1161,7 +1161,7 @@ def node.IsolateData.DeserializeProperties.from_473 (outside : Outside) (through
       let t5161 : Ptr ← outside.c.place_of_stderr
       let t5162 : Ptr ← load Ptr t5161
       let t5163 : Ptr ← alloc 0
-      let t5164 : Int32 ← outside.c.fprintf t5162 (Ptr.to 8576 0) t5163
+      let t5164 : Int32 ← outside.c.fprintf t5162 (Ptr.to 8870 0) t5163
     let t5165 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
     v8.Local_FunctionTemplate.Local_360 t5165 field'427
     node.IsolateData.set_async_wrap_ctor_template outside through this t5165

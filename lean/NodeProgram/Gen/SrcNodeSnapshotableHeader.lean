@@ -209,7 +209,7 @@ def node.InternalFieldInfoBase.Copy_7 (this : Ptr) : M Ptr := do
 
 /-- `node::mksnapshot::BindingData::MemoryInfoName`, src/node_snapshotable.h:169 -/
 def mksnapshot.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :169
+  return (Ptr.to 7583 0) -- :169
 
 /-- `node::mksnapshot::BindingData::SelfSize`, src/node_snapshotable.h:168 -/
 def mksnapshot.BindingData.SelfSize (this : Ptr) : M UInt64 := do

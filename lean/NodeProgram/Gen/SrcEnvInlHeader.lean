@@ -356,7 +356,7 @@ def node.Environment.AddHeapSnapshotNearHeapLimitCallback (outside : Outside) (t
   store (this +ₚ at_node_Environment_heapsnapshot_near_heap_limit_callback_added) t2
   if (!was_registered) then -- :992
     let t3 : Ptr ← load Ptr (this +ₚ at_node_Environment_isolate) -- :993
-    outside.v8.v8_Isolate_AddNearHeapLimitCallback t3 (Ptr.code 636) this
+    outside.v8.v8_Isolate_AddNearHeapLimitCallback t3 (Ptr.code 675) this
 
 /-- `node::Environment::immediate_check_handle`, src/env-inl.h:240 -/
 def node.Environment.immediate_check_handle (this : Ptr) : M Ptr := do
@@ -390,7 +390,7 @@ def node.Environment.should_create_inspector (this : Ptr) : M Bool := do
     let mut t6 : Bool := t3
     if t6 then
       let t4 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_Environment_options)
-      let t5 : Bool ← std_char_char_traits_allocator.operatorIsIs (t4 +ₚ at_node_EnvironmentOptions_test_isolation) (Ptr.to 365 0)
+      let t5 : Bool ← std_char_char_traits_allocator.operatorIsIs (t4 +ₚ at_node_EnvironmentOptions_test_isolation) (Ptr.to 661 0)
       t6 := t5
     let t7 : Bool := t6
     t8 := (!t7)
@@ -414,25 +414,7 @@ def node.ImmediateInfo.ref_count (this : Ptr) : M UInt32 := do
 
 /-- `node::Environment::CloseHandle::::operator void (*)(uv_handle_s *)`, src/env-inl.h:262 -/
 def Environment.CloseHandle.operator_void_CallStarCalluv_handle_s_Star_3 (this : Ptr) : M Ptr := do
-  return (Ptr.code 637) -- :262
-
-/-- `node::Environment::CloseHandle`, src/env-inl.h:249 -/
-def node.Environment.CloseHandle_3 (outside : Outside) (this : Ptr) (handle' : Ptr) (callback : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-  let t1 : Int32 ← load Int32 (this +ₚ at_node_Environment_handle_cleanup_waiting) -- :250
-  let t2 : Int32 ← add t1 (1 : Int32)
-  let t3 : Int32 := t2
-  store (this +ₚ at_node_Environment_handle_cleanup_waiting) t3
-  let t4 : Ptr ← alloc size_of_node_Environment_CloseHandle_CloseData -- :261
-  store (t4 +ₚ at_CloseHandle_CloseData_env) this
-  ClosePerEnvHandles.operatorCall.lambda_1477 (t4 +ₚ at_CloseHandle_CloseData_callback) callback
-  let t5 : Ptr ← load Ptr (handle'2 +ₚ at_uv_handle_s_data)
-  store (t4 +ₚ at_CloseHandle_CloseData_original_data) t5
-  let t6 : Ptr := t4
-  store (handle'2 +ₚ at_uv_handle_s_data) t6
-  let t7 : Ptr ← alloc size_of_node_Environment_CloseHandle -- :262
-  let t8 : Ptr ← Environment.CloseHandle.operator_void_CallStarCalluv_handle_s_Star_3 t7
-  outside.uv.uv_close handle'2 t8
+  return (Ptr.code 676) -- :262
 
 /-- `node::Environment::owns_process_state`, src/env-inl.h:663 -/
 def node.Environment.owns_process_state (this : Ptr) : M Bool := do
@@ -545,7 +527,7 @@ def node.Environment.IncreaseWaitingRequestCounter (this : Ptr) : M Unit := do
 
 /-- `node::Environment::CloseHandle::::operator void (*)(uv_handle_s *)`, src/env-inl.h:262 -/
 def Environment.CloseHandle.operator_void_CallStarCalluv_handle_s_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 150) -- :262
+  return (Ptr.code 189) -- :262
 
 /-- `node::Environment::ThrowError`, src/env-inl.h:797 -/
 def node.Environment.ThrowError_797 (outside : Outside) (through : Through) (this : Ptr) (fun_ : Ptr) (errmsg : Ptr) : M Unit := do
@@ -571,30 +553,11 @@ def node.Environment.ThrowError_797 (outside : Outside) (through : Through) (thi
 /-- `node::Environment::ThrowError`, src/env-inl.h:785 -/
 def node.Environment.ThrowError_785 (outside : Outside) (through : Through) (this : Ptr) (errmsg : Ptr) : M Unit := do
   let mut errmsg' : Ptr := errmsg
-  node.Environment.ThrowError_797 outside through this (Ptr.code 136) errmsg' -- :786
+  node.Environment.ThrowError_797 outside through this (Ptr.code 175) errmsg' -- :786
 
 /-- `node::Environment::CloseHandle::::operator void (*)(uv_handle_s *)`, src/env-inl.h:262 -/
 def Environment.CloseHandle.operator_void_CallStarCalluv_handle_s_Star_2 (this : Ptr) : M Ptr := do
-  return (Ptr.code 151) -- :262
-
-/-- `node::Environment::CloseHandle`, src/env-inl.h:249 -/
-def node.Environment.CloseHandle_2 (outside : Outside) (this : Ptr) (handle' : Ptr) (callback : Ptr) : M Unit := do
-  let mut handle'2 : Ptr := handle'
-  let mut callback' : Ptr := callback
-  let t1 : Int32 ← load Int32 (this +ₚ at_node_Environment_handle_cleanup_waiting) -- :250
-  let t2 : Int32 ← add t1 (1 : Int32)
-  let t3 : Int32 := t2
-  store (this +ₚ at_node_Environment_handle_cleanup_waiting) t3
-  let t4 : Ptr ← alloc size_of_node_Environment_CloseHandle_CloseData -- :261
-  store (t4 +ₚ at_CloseHandle_CloseData_env) this
-  store (t4 +ₚ at_CloseHandle_CloseData_callback) callback'
-  let t5 : Ptr ← load Ptr (handle'2 +ₚ at_uv_poll_s_data)
-  store (t4 +ₚ at_CloseHandle_CloseData_original_data) t5
-  let t6 : Ptr := t4
-  store (handle'2 +ₚ at_uv_poll_s_data) t6
-  let t7 : Ptr ← alloc size_of_node_Environment_CloseHandle -- :262
-  let t8 : Ptr ← Environment.CloseHandle.operator_void_CallStarCalluv_handle_s_Star_2 t7
-  outside.uv.uv_close handle'2 t8
+  return (Ptr.code 190) -- :262
 
 /-- `node::Environment::DecreaseWaitingRequestCounter`, src/env-inl.h:274 -/
 def node.Environment.DecreaseWaitingRequestCounter (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
@@ -604,13 +567,13 @@ def node.Environment.DecreaseWaitingRequestCounter (outside : Outside) (through 
   store (this +ₚ at_node_Environment_request_waiting) t3
   let t4 : Int32 ← load Int32 (this +ₚ at_node_Environment_request_waiting) -- :276
   if (!(decide (t4 ≥ (0 : Int32)))) then
-    let t5 : Bool ← load Bool (Ptr.to 1902 0)
+    let t5 : Bool ← load Bool (Ptr.to 2206 0)
     if !t5 then
-      store ((Ptr.to 1899 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 1900 0)
-      store ((Ptr.to 1899 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1901 0)
-      store ((Ptr.to 1899 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 1903 0)
-      store (Ptr.to 1902 0) true
-    node.Assert outside through (Ptr.to 1899 0)
+      store ((Ptr.to 2203 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2204 0)
+      store ((Ptr.to 2203 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2205 0)
+      store ((Ptr.to 2203 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2207 0)
+      store (Ptr.to 2206 0) true
+    node.Assert outside through (Ptr.to 2203 0)
     stop (.check "line 276")
 
 /-- `node::Environment::CloseHandle::::__invoke`, src/env-inl.h:262 -/
@@ -715,7 +678,7 @@ def node.Environment.set_tls_wrap_constructor_function (through : Through) (this
 /-- `node::Environment::ThrowTypeError`, src/env-inl.h:789 -/
 def node.Environment.ThrowTypeError (outside : Outside) (through : Through) (this : Ptr) (errmsg : Ptr) : M Unit := do
   let mut errmsg' : Ptr := errmsg
-  node.Environment.ThrowError_797 outside through this (Ptr.code 447) errmsg' -- :790
+  node.Environment.ThrowError_797 outside through this (Ptr.code 486) errmsg' -- :790
 
 /-- `node::Environment::timer_base`, src/env-inl.h:313 -/
 def node.Environment.timer_base (this : Ptr) : M UInt64 := do
@@ -749,7 +712,7 @@ def node.Environment.RemoveHeapProfileNearHeapLimitCallback (outside : Outside) 
   let t2 : Bool ← load Bool (this +ₚ at_node_Environment_heapsnapshot_near_heap_limit_callback_added) -- :1022
   if (!t2) then
     let t3 : Ptr ← load Ptr (this +ₚ at_node_Environment_isolate) -- :1023
-    outside.v8.v8_Isolate_RemoveNearHeapLimitCallback t3 (Ptr.code 636) heap_limit'
+    outside.v8.v8_Isolate_RemoveNearHeapLimitCallback t3 (Ptr.code 675) heap_limit'
 
 /-- `node::Environment::RemoveHeapSnapshotNearHeapLimitCallback`, src/env-inl.h:998 -/
 def node.Environment.RemoveHeapSnapshotNearHeapLimitCallback (outside : Outside) (this : Ptr) (heap_limit : UInt64) : M Unit := do
@@ -759,7 +722,7 @@ def node.Environment.RemoveHeapSnapshotNearHeapLimitCallback (outside : Outside)
   let t2 : Bool ← load Bool (this +ₚ at_node_Environment_heap_profile_near_heap_limit_callback_added) -- :1002
   if (!t2) then
     let t3 : Ptr ← load Ptr (this +ₚ at_node_Environment_isolate) -- :1003
-    outside.v8.v8_Isolate_RemoveNearHeapLimitCallback t3 (Ptr.code 636) heap_limit'
+    outside.v8.v8_Isolate_RemoveNearHeapLimitCallback t3 (Ptr.code 675) heap_limit'
 
 /-- `node::Environment::tracks_unmanaged_fds`, src/env-inl.h:681 -/
 def node.Environment.tracks_unmanaged_fds (this : Ptr) : M Bool := do
@@ -897,7 +860,7 @@ def node.Environment.no_addon_permission_for_linked_bindings (this : Ptr) : M Bo
 /-- `node::Environment::ThrowRangeError`, src/env-inl.h:793 -/
 def node.Environment.ThrowRangeError (outside : Outside) (through : Through) (this : Ptr) (errmsg : Ptr) : M Unit := do
   let mut errmsg' : Ptr := errmsg
-  node.Environment.ThrowError_797 outside through this (Ptr.code 838) errmsg' -- :794
+  node.Environment.ThrowError_797 outside through this (Ptr.code 877) errmsg' -- :794
 
 /-- `node::IsolateData::embedder_id_for_cppgc`, src/env-inl.h:55 -/
 def node.IsolateData.embedder_id_for_cppgc (this : Ptr) : M Ptr := do
@@ -1199,7 +1162,7 @@ def node.Environment.AddHeapProfileNearHeapLimitCallback (outside : Outside) (th
   store (this +ₚ at_node_Environment_heap_profile_near_heap_limit_callback_added) t2
   if (!was_registered) then -- :1012
     let t3 : Ptr ← load Ptr (this +ₚ at_node_Environment_isolate) -- :1013
-    outside.v8.v8_Isolate_AddNearHeapLimitCallback t3 (Ptr.code 636) this
+    outside.v8.v8_Isolate_AddNearHeapLimitCallback t3 (Ptr.code 675) this
 
 /-- `node::Environment::set_heap_profile_near_heap_limit`, src/env-inl.h:972 -/
 def node.Environment.set_heap_profile_near_heap_limit (this : Ptr) (limit : UInt32) : M Unit := do
@@ -1262,13 +1225,13 @@ def node.IsolateData.set_worker_context (outside : Outside) (through : Through) 
   let mut context' : Ptr := context
   let t1 : Ptr ← load Ptr (this +ₚ at_node_IsolateData_worker_context) -- :76
   if (!(t1 == Ptr.null)) then
-    let t2 : Bool ← load Bool (Ptr.to 20068 0)
+    let t2 : Bool ← load Bool (Ptr.to 20296 0)
     if !t2 then
-      store ((Ptr.to 20065 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20066 0)
-      store ((Ptr.to 20065 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20067 0)
-      store ((Ptr.to 20065 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20069 0)
-      store (Ptr.to 20068 0) true
-    node.Assert outside through (Ptr.to 20065 0)
+      store ((Ptr.to 20293 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20294 0)
+      store ((Ptr.to 20293 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 20295 0)
+      store ((Ptr.to 20293 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20297 0)
+      store (Ptr.to 20296 0) true
+    node.Assert outside through (Ptr.to 20293 0)
     stop (.check "line 76")
   let t3 : Ptr := context' -- :77
   store (this +ₚ at_node_IsolateData_worker_context) t3

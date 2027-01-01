@@ -28,7 +28,7 @@ def locks.LockHolder.LockHolder_72 (outside : Outside) (through : Through) (this
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 obj
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2817)
+  store this (Ptr.code 2855)
   std.shared_ptr_Data.shared_ptr_484 (this +ₚ at_locks_LockHolder_lock) lock
   node.BaseObject.MakeWeak outside through this -- :76
 
@@ -52,7 +52,7 @@ def locks.LockRequest.end_LockRequest (outside : Outside) (this : Ptr) : M Unit 
 
 /-- `node::worker::locks::LockManager::GetCurrent`, src/node_locks.h:153 -/
 def locks.LockManager.GetCurrent : M Ptr := do
-  return (Ptr.to 15523 0) -- :153
+  return (Ptr.to 15755 0) -- :153
 
 /-- `node::worker::locks::Lock::is_stolen`, src/node_locks.h:43 -/
 def locks.Lock.is_stolen (this : Ptr) : M Bool := do
@@ -130,7 +130,7 @@ def locks.Lock.client_id (this : Ptr) : M Ptr := do
 
 /-- `node::worker::locks::Lock::~Lock`, src/node_locks.h:28 -/
 def locks.Lock.end_Lock (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2816)
+  store this (Ptr.code 2854)
   v8.Global_Resolver.end_Global outside (this +ₚ at_locks_Lock_released_promise) -- :28
   v8.Global_Resolver.end_Global outside (this +ₚ at_locks_Lock_waiting_promise)
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_locks_Lock_client_id)
@@ -155,11 +155,11 @@ def locks.LockHolder.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::locks::LockHolder::MemoryInfoName`, src/node_locks.h:87 -/
 def locks.LockHolder.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15525 0) -- :87
+  return (Ptr.to 15757 0) -- :87
 
 /-- `node::worker::locks::LockHolder::~LockHolder`, src/node_locks.h:79 -/
 def locks.LockHolder.end_LockHolder (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2817)
+  store this (Ptr.code 2855)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_locks_LockHolder_lock) -- :79
   node.BaseObject.end_BaseObject outside through this
 
@@ -169,6 +169,6 @@ def locks.Lock.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::locks::Lock::MemoryInfoName`, src/node_locks.h:57 -/
 def locks.Lock.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15568 0) -- :57
+  return (Ptr.to 15800 0) -- :57
 
 end NodeProgram.Gen

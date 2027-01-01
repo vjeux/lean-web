@@ -42,7 +42,7 @@ def node.crypto.Initialize_2 (outside : Outside) (through : Through) (env : Ptr)
   let context : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context isolate
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name isolate (Ptr.to 2851 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name isolate (Ptr.to 3151 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   let t3 : Int32 ← node.crypto.kTypeArgon2d
   outside.v8.v8_Number_New constant_value isolate (Double.ofWhole t3)
@@ -66,7 +66,7 @@ def node.crypto.Initialize_2 (outside : Outside) (through : Through) (env : Ptr)
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_11 outside constant_name' isolate' (Ptr.to 2852 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_11 outside constant_name' isolate' (Ptr.to 3152 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   let t12 : Int32 ← node.crypto.kTypeArgon2i
   outside.v8.v8_Number_New constant_value' isolate' (Double.ofWhole t12)
@@ -90,7 +90,7 @@ def node.crypto.Initialize_2 (outside : Outside) (through : Through) (env : Ptr)
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name'2 : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_5 outside constant_name'2 isolate'2 (Ptr.to 2853 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_5 outside constant_name'2 isolate'2 (Ptr.to 3153 0) v8.NewStringType.kInternalized
   let constant_value'2 : Ptr ← alloc size_of_v8_Local_Number
   let t21 : Int32 ← node.crypto.kTypeArgon2id
   outside.v8.v8_Number_New constant_value'2 isolate'2 (Double.ofWhole t21)
@@ -181,21 +181,21 @@ def crypto.Argon2Traits.AdditionalConfig.from_83 (outside : Outside) (through : 
   let t28 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 salt -- :83
   if (!t28) then
     let t29 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :84
-    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 2860 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t29 (Ptr.to 3160 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t29
     v8.Nothing_3 result -- :85
     return ()
   let t30 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 secret -- :88
   if (!t30) then
     let t31 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :89
-    std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 2861 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t31 (Ptr.to 3161 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t31
     v8.Nothing_3 result -- :90
     return ()
   let t32 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 ad -- :93
   if (!t32) then
     let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :94
-    std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 2862 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 3162 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t33
     v8.Nothing_3 result -- :95
     return ()
@@ -227,26 +227,26 @@ def crypto.Argon2Traits.AdditionalConfig.from_83 (outside : Outside) (through : 
   let t42 : Ptr ← v8.Local_Value.operatorMinusMore t41
   let t43 : Bool ← outside.v8.v8_Value_IsUint32 t42
   if (!t43) then
-    let t44 : Bool ← load Bool (Ptr.to 2866 0)
+    let t44 : Bool ← load Bool (Ptr.to 3166 0)
     if !t44 then
-      store ((Ptr.to 2863 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2864 0)
-      store ((Ptr.to 2863 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2865 0)
-      store ((Ptr.to 2863 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2858 0)
-      store (Ptr.to 2866 0) true
-    node.Assert outside through (Ptr.to 2863 0)
+      store ((Ptr.to 3163 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3164 0)
+      store ((Ptr.to 3163 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3165 0)
+      store ((Ptr.to 3163 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3158 0)
+      store (Ptr.to 3166 0) true
+    node.Assert outside through (Ptr.to 3163 0)
     stop (.check "line 103")
   let t45 : Ptr ← alloc size_of_v8_Local_Value -- :104
   outside.v8.v8_FunctionCallbackInfo_operatorAt t45 args (cast Int32 (offset' + (cast UInt32 (3 : Int32))))
   let t46 : Ptr ← v8.Local_Value.operatorMinusMore t45
   let t47 : Bool ← outside.v8.v8_Value_IsUint32 t46
   if (!t47) then
-    let t48 : Bool ← load Bool (Ptr.to 2870 0)
+    let t48 : Bool ← load Bool (Ptr.to 3170 0)
     if !t48 then
-      store ((Ptr.to 2867 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2868 0)
-      store ((Ptr.to 2867 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2869 0)
-      store ((Ptr.to 2867 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2858 0)
-      store (Ptr.to 2870 0) true
-    node.Assert outside through (Ptr.to 2867 0)
+      store ((Ptr.to 3167 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3168 0)
+      store ((Ptr.to 3167 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3169 0)
+      store ((Ptr.to 3167 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3158 0)
+      store (Ptr.to 3170 0) true
+    node.Assert outside through (Ptr.to 3167 0)
     stop (.check "line 104")
   let from_105 : Unit ← crypto.Argon2Traits.AdditionalConfig.from_105 outside through result args offset' config' -- :105
   return from_105
@@ -269,13 +269,13 @@ def crypto.Argon2Traits.AdditionalConfig (outside : Outside) (through : Through)
     t6 := t5
   let t7 : Bool := t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 2857 0)
+    let t8 : Bool ← load Bool (Ptr.to 3157 0)
     if !t8 then
-      store ((Ptr.to 2854 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2855 0)
-      store ((Ptr.to 2854 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2856 0)
-      store ((Ptr.to 2854 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2858 0)
-      store (Ptr.to 2857 0) true
-    node.Assert outside through (Ptr.to 2854 0)
+      store ((Ptr.to 3154 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3155 0)
+      store ((Ptr.to 3154 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3156 0)
+      store ((Ptr.to 3154 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 3158 0)
+      store (Ptr.to 3157 0) true
+    node.Assert outside through (Ptr.to 3154 0)
     stop (.check "line 64")
   let salt : Ptr ← alloc size_of_node_crypto_ArrayBufferOrViewContents_char -- :66
   let t9 : Ptr ← alloc size_of_v8_Local_Value
@@ -317,7 +317,7 @@ def crypto.Argon2Traits.AdditionalConfig (outside : Outside) (through : Through)
     let t23 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 pass -- :76
     if (!t23) then
       let t24 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :77
-      std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 2859 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t24 (Ptr.to 3159 0)
       node.THROW_ERR_OUT_OF_RANGE outside through env t24
       v8.Nothing_3 result -- :78
       return ()

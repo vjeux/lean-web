@@ -819,7 +819,7 @@ def ncrypto.EVPKeyPointer.TryLoadPrivateKeyFromStore (outside : Outside) (throug
   store (passphrase_data +ₚ at_unnamed_StorePassphraseData_has_passphrase) t20
   store (passphrase_data +ₚ at_unnamed_StorePassphraseData_missing_passphrase) false
   let ui_method : Ptr ← alloc size_of_std_unique_ptr_23 -- :4634
-  let t21 : Ptr ← outside.openssl.UI_UTIL_wrap_read_pem_callback (Ptr.code 16) (0 : Int32)
+  let t21 : Ptr ← outside.openssl.UI_UTIL_wrap_read_pem_callback (Ptr.code 21) (0 : Int32)
   std.unique_ptr.unique_ptr_202_16 through ui_method t21
   let t22 : Bool ← std.unique_ptr.operator_bool ui_method -- :4636
   if (!t22) then
@@ -899,7 +899,7 @@ def ncrypto.EVPKeyPointer.TryParsePrivateKey.part_4580_2 (outside : Outside) (th
   if t21 then
     let t22 : Ptr ← ncrypto.BIOPointer.get bio -- :4582
     let t23 : Bool ← std.optional_storage_base_DataPointer_0.has_value outside (config +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase)
-    let t25 : Ptr ← outside.openssl.d2i_PKCS8PrivateKey_bio t22 Ptr.null (Ptr.code 17) (if t23 then passphrase else Ptr.null)
+    let t25 : Ptr ← outside.openssl.d2i_PKCS8PrivateKey_bio t22 Ptr.null (Ptr.code 22) (if t23 then passphrase else Ptr.null)
     let mut key'2 : Ptr := t25
     let t26 : Ptr ← alloc size_of_ncrypto_EVPKeyPointer -- :4587
     ncrypto.EVPKeyPointer.EVPKeyPointer_3737 through t26 key'2
@@ -990,7 +990,7 @@ def ncrypto.EVPKeyPointer.TryParsePrivateKey (outside : Outside) (through : Thro
   if (t5 == EVPKeyPointer.PKFormatType.PEM) then
     let t6 : Ptr ← ncrypto.BIOPointer.get bio -- :4563
     let t7 : Bool ← std.optional_storage_base_DataPointer_0.has_value outside (config +ₚ at_EVPKeyPointer_PrivateKeyEncodingConfig_passphrase)
-    let t9 : Ptr ← outside.openssl.PEM_read_bio_PrivateKey t6 Ptr.null (Ptr.code 17) (if t7 then passphrase else Ptr.null)
+    let t9 : Ptr ← outside.openssl.PEM_read_bio_PrivateKey t6 Ptr.null (Ptr.code 22) (if t7 then passphrase else Ptr.null)
     let mut key : Ptr := t9
     let t10 : Ptr ← alloc size_of_ncrypto_EVPKeyPointer -- :4568
     ncrypto.EVPKeyPointer.EVPKeyPointer_3737 through t10 key
@@ -1064,7 +1064,7 @@ def ncrypto.unnamed.TryParsePublicKeyInner (outside : Outside) (through : Throug
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :4276
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
   let t5 : Ptr ← ncrypto.BIOPointer.get bp -- :4277
-  let t6 : Int32 ← outside.openssl.PEM_bytes_read_bio der_data der_len Ptr.null name' t5 (Ptr.code 17) Ptr.null
+  let t6 : Int32 ← outside.openssl.PEM_bytes_read_bio der_data der_len Ptr.null name' t5 (Ptr.code 22) Ptr.null
   if (t6 != (1 : Int32)) then
     let t7 : Ptr ← alloc 4 -- :4284
     store t7 EVPKeyPointer.PKParseError.NOT_RECOGNIZED
@@ -1225,7 +1225,7 @@ def ncrypto.unnamed.TryParsePublicKeyInner_2 (outside : Outside) (through : Thro
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :4276
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
   let t5 : Ptr ← ncrypto.BIOPointer.get bp -- :4277
-  let t6 : Int32 ← outside.openssl.PEM_bytes_read_bio der_data der_len Ptr.null name' t5 (Ptr.code 17) Ptr.null
+  let t6 : Int32 ← outside.openssl.PEM_bytes_read_bio der_data der_len Ptr.null name' t5 (Ptr.code 22) Ptr.null
   if (t6 != (1 : Int32)) then
     let t7 : Ptr ← alloc 4 -- :4284
     store t7 EVPKeyPointer.PKParseError.NOT_RECOGNIZED
@@ -1283,7 +1283,7 @@ def ncrypto.unnamed.TryParsePublicKeyInner_3 (outside : Outside) (through : Thro
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :4276
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
   let t5 : Ptr ← ncrypto.BIOPointer.get bp -- :4277
-  let t6 : Int32 ← outside.openssl.PEM_bytes_read_bio der_data der_len Ptr.null name' t5 (Ptr.code 17) Ptr.null
+  let t6 : Int32 ← outside.openssl.PEM_bytes_read_bio der_data der_len Ptr.null name' t5 (Ptr.code 22) Ptr.null
   if (t6 != (1 : Int32)) then
     let t7 : Ptr ← alloc 4 -- :4284
     store t7 EVPKeyPointer.PKParseError.NOT_RECOGNIZED

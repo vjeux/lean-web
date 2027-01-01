@@ -7,14 +7,19 @@ import NodeProgram.Gen.SrcCryptoCryptoAesHeader
 import NodeProgram.Gen.SrcCryptoCryptoChacha20Poly1305Header
 import NodeProgram.Gen.SrcCryptoCryptoDsaHeader
 import NodeProgram.Gen.SrcCryptoCryptoEcHeader
-import NodeProgram.Gen.SrcBaseObject3
+import NodeProgram.Gen.SrcNodeWatchdog
+import NodeProgram.Gen.DepsHistogramSrcHdrHistogram
+import NodeProgram.Gen.SrcNode2
+import NodeProgram.Gen.SrcNodeFileHeader
 import NodeProgram.Gen.SrcCryptoCryptoArgon2Header
 import NodeProgram.Gen.SrcCryptoCryptoContextHeader
 import NodeProgram.Gen.SrcCryptoCryptoDhHeader
 import NodeProgram.Gen.SrcCryptoCryptoHashHeader
 import NodeProgram.Gen.SrcCryptoCryptoHmacHeader
 import NodeProgram.Gen.SrcCryptoCryptoKemHeader
-import NodeProgram.Gen.SrcModuleWrapHeader
+import NodeProgram.Gen.SrcCryptoCryptoTlsHeader
+import NodeProgram.Gen.SrcNodeBlobHeader
+import NodeProgram.Gen.SrcNodeDirHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader
 import NodeProgram.Gen.SrcCaresWrapHeader
 import NodeProgram.Gen.SrcTracingAgentHeader
@@ -22,20 +27,23 @@ import NodeProgram.Gen.SrcBaseObject4
 import NodeProgram.Gen.SrcNodeRealmHeader
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader
 import NodeProgram.Gen.SrcCryptoCryptoCipherHeader
-import NodeProgram.Gen.SrcNodeHttpParser
-import NodeProgram.Gen.SrcNodeWorker
+import NodeProgram.Gen.SrcFsEventWrap
+import NodeProgram.Gen.SrcHeapUtils
+import NodeProgram.Gen.SrcNodeOptions
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader
+import NodeProgram.Gen.SrcNodeConfigFile
 import NodeProgram.Gen.SrcCallbackQueueInlHeader2
 import NodeProgram.Gen.SrcCryptoCryptoDh
 import NodeProgram.Gen.SrcCryptoCryptoEc
 import NodeProgram.Gen.SrcCryptoCryptoKeysHeader2
 import NodeProgram.Gen.SrcAsyncWrap2
+import NodeProgram.Gen.SrcApiEnvironment2
+import NodeProgram.Gen.SrcCryptoCryptoContext
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader2
 import NodeProgram.Gen.SrcCryptoCryptoBioHeader
 import NodeProgram.Gen.SrcNodeRealmInlHeader4
-import NodeProgram.Gen.SrcStreamBaseHeader
-import NodeProgram.Gen.SrcNodeFile3
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcHistogramHeader
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader3
 import NodeProgram.Gen.SrcCryptoCryptoKeys2
@@ -43,14 +51,14 @@ import NodeProgram.Gen.SrcCryptoCryptoDhHeader2
 import NodeProgram.Gen.SrcCryptoCryptoHkdfHeader
 import NodeProgram.Gen.SrcCryptoCryptoHmacHeader2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader4
-import NodeProgram.Gen.SrcNodeFile4
+import NodeProgram.Gen.SrcNodeSqlite3
 import NodeProgram.Gen.SrcBaseObject5
 import NodeProgram.Gen.SrcReqWrapInlHeader2
 import NodeProgram.Gen.SrcCaresWrapHeader2
 import NodeProgram.Gen.SrcHandleWrapHeader
 import NodeProgram.Gen.SrcCryptoCryptoEcHeader2
 import NodeProgram.Gen.SrcCryptoCryptoHashHeader2
-import NodeProgram.Gen.SrcDataqueueQueue3
+import NodeProgram.Gen.SrcNodeFile6
 import NodeProgram.Gen.SrcCaresWrap3
 import NodeProgram.Gen.SrcCaresWrapHeader4
 import NodeProgram.Gen.SrcStreamWrapHeader
@@ -59,21 +67,25 @@ import NodeProgram.Gen.SrcCryptoCryptoCipher2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader6
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader7
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader8
+import NodeProgram.Gen.SrcDataqueueQueue2
 import NodeProgram.Gen.SrcHistogram4
 import NodeProgram.Gen.SrcNodeFile10
-import NodeProgram.Gen.SrcCryptoCryptoContext4
+import NodeProgram.Gen.SrcEnv8
 import NodeProgram.Gen.SrcCallbackQueueInlHeader6
 import NodeProgram.Gen.SrcConnectionWrapHeader
 import NodeProgram.Gen.SrcCryptoCryptoCipherHeader2
-import NodeProgram.Gen.SrcCryptoCryptoContext5
+import NodeProgram.Gen.SrcCryptoCryptoContext4
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader2
 import NodeProgram.Gen.SrcCryptoCryptoHash3
 import NodeProgram.Gen.SrcCryptoCryptoHmac2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader9
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader10
-import NodeProgram.Gen.SrcHandleWrap4
+import NodeProgram.Gen.SrcJsStreamHeader
+import NodeProgram.Gen.SrcNodeOptions3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader11
-import NodeProgram.Gen.SrcBaseObject6
+import NodeProgram.Gen.SrcNodeShadowRealm
+import NodeProgram.Gen.SrcNodeShadowRealm2
+import NodeProgram.Gen.SrcNodeShadowRealm3
 import NodeProgram.Gen.SrcConnectWrapHeader
 import NodeProgram.Gen.SrcCppgcHelpers2
 import NodeProgram.Gen.SrcCryptoCryptoAes2
@@ -88,16 +100,16 @@ import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader14
 import NodeProgram.Gen.SrcHistogram8
 import NodeProgram.Gen.SrcNodeHttpCommonInlHeader3
-import NodeProgram.Gen.SrcNodeShadowRealm3
 import NodeProgram.Gen.SrcCryptoCryptoCipherHeader4
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader15
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader4
 import NodeProgram.Gen.SrcCryptoCryptoKem3
 import NodeProgram.Gen.SrcCryptoCryptoKemHeader3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader16
-import NodeProgram.Gen.SrcNodeFile13
+import NodeProgram.Gen.SrcNodeFile16
 import NodeProgram.Gen.SrcNodeFile17
-import NodeProgram.Gen.SrcNodeMessaging5
+import NodeProgram.Gen.SrcNodeFile19
+import NodeProgram.Gen.SrcNodeOptions5
 import NodeProgram.Gen.SrcNodeZlib10
 import NodeProgram.Gen.SrcNodeZlib11
 import NodeProgram.Gen.SrcNodeZlib12
@@ -105,6 +117,7 @@ import NodeProgram.Gen.SrcCallbackQueueInlHeader7
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader5
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader17
 import NodeProgram.Gen.SrcDataqueueQueue5
+import NodeProgram.Gen.SrcNodeMessaging5
 import NodeProgram.Gen.SrcNodeSqlite14
 import NodeProgram.Gen.SrcTracingAgentLegacy3
 import NodeProgram.Gen.LibraryMadeHere
@@ -127,125 +140,125 @@ def Std.made_298 (through : Through) (p : Ptr) (args : Ptr) (args' : Ptr) : M Un
 /-- `a virtual call of `node::BaseObject::~BaseObject``, made here -/
 def called.virtual_ZN4node10BaseObjectD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2433 then
-    return (← node.AsyncWrap.end_AsyncWrap outside through object)
-  if t0 == Ptr.code 2437 then
-    return (← node.BaseObject.end_BaseObject outside through object)
-  if t0 == Ptr.code 2442 then
-    return (← cares_wrap.ChannelWrap.end_ChannelWrap outside through object)
-  if t0 == Ptr.code 2443 then
-    return (← cares_wrap.GetNameInfoReqWrap.end_GetNameInfoReqWrap outside through object)
-  if t0 == Ptr.code 2445 then
-    return (← cares_wrap.GetAddrInfoReqWrap.end_GetAddrInfoReqWrap outside through object)
-  if t0 == Ptr.code 2448 then
-    return (← cares_wrap.QueryWrap_TxtTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2449 then
-    return (← cares_wrap.QueryWrap_TlsaTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2450 then
-    return (← cares_wrap.QueryWrap_SoaTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2451 then
-    return (← cares_wrap.QueryWrap_SrvTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2452 then
-    return (← cares_wrap.QueryWrap_PtrTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2453 then
-    return (← cares_wrap.QueryWrap_NsTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2454 then
-    return (← cares_wrap.QueryWrap_NaptrTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2455 then
-    return (← cares_wrap.QueryWrap_MxTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2456 then
-    return (← cares_wrap.QueryWrap_CnameTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2457 then
-    return (← cares_wrap.QueryWrap_CaaTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2458 then
-    return (← cares_wrap.QueryWrap_AaaaTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2459 then
-    return (← cares_wrap.QueryWrap_AnyTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2460 then
-    return (← cares_wrap.QueryWrap_ATraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2461 then
-    return (← cares_wrap.QueryWrap_ReverseTraits.end_QueryWrap outside through object)
-  if t0 == Ptr.code 2463 then
-    return (← node.ReqWrap_uv_getnameinfo_s.end_ReqWrap outside through object)
-  if t0 == Ptr.code 2465 then
-    return (← node.ReqWrap_uv_getaddrinfo_s.end_ReqWrap outside through object)
-  if t0 == Ptr.code 2469 then
-    return (← node.ConnectWrap.end_ConnectWrap outside through object)
   if t0 == Ptr.code 2471 then
-    return (← node.ReqWrap_uv_connect_s.end_ReqWrap outside through object)
-  if t0 == Ptr.code 2473 then
-    return (← node.ConnectionWrap_TCPWrap_uv_tcp_s.end_ConnectionWrap outside through object)
+    return (← node.AsyncWrap.end_AsyncWrap outside through object)
   if t0 == Ptr.code 2475 then
-    return (← node.ConnectionWrap_PipeWrap_uv_pipe_s.end_ConnectionWrap outside through object)
-  if t0 == Ptr.code 2477 then
-    return (← node.LibuvStreamWrap.end_LibuvStreamWrap outside through object)
-  if t0 == Ptr.code 2482 then
-    return (← node.HandleWrap.end_HandleWrap outside through object)
-  if t0 == Ptr.code 2485 then
-    return (← crypto.CipherJob_AESCipherTraits.end_CipherJob outside through object)
+    return (← node.BaseObject.end_BaseObject outside through object)
+  if t0 == Ptr.code 2480 then
+    return (← cares_wrap.ChannelWrap.end_ChannelWrap outside through object)
+  if t0 == Ptr.code 2481 then
+    return (← cares_wrap.GetNameInfoReqWrap.end_GetNameInfoReqWrap outside through object)
+  if t0 == Ptr.code 2483 then
+    return (← cares_wrap.GetAddrInfoReqWrap.end_GetAddrInfoReqWrap outside through object)
+  if t0 == Ptr.code 2486 then
+    return (← cares_wrap.QueryWrap_TxtTraits.end_QueryWrap outside through object)
+  if t0 == Ptr.code 2487 then
+    return (← cares_wrap.QueryWrap_TlsaTraits.end_QueryWrap outside through object)
   if t0 == Ptr.code 2488 then
-    return (← crypto.CryptoJob_AESCipherTraits.end_CryptoJob outside through object)
+    return (← cares_wrap.QueryWrap_SoaTraits.end_QueryWrap outside through object)
+  if t0 == Ptr.code 2489 then
+    return (← cares_wrap.QueryWrap_SrvTraits.end_QueryWrap outside through object)
+  if t0 == Ptr.code 2490 then
+    return (← cares_wrap.QueryWrap_PtrTraits.end_QueryWrap outside through object)
+  if t0 == Ptr.code 2491 then
+    return (← cares_wrap.QueryWrap_NsTraits.end_QueryWrap outside through object)
+  if t0 == Ptr.code 2492 then
+    return (← cares_wrap.QueryWrap_NaptrTraits.end_QueryWrap outside through object)
   if t0 == Ptr.code 2493 then
-    return (← crypto.DeriveBitsJob_Argon2Traits.end_DeriveBitsJob outside through object)
+    return (← cares_wrap.QueryWrap_MxTraits.end_QueryWrap outside through object)
+  if t0 == Ptr.code 2494 then
+    return (← cares_wrap.QueryWrap_CnameTraits.end_QueryWrap outside through object)
   if t0 == Ptr.code 2495 then
-    return (← crypto.CryptoJob_Argon2Traits.end_CryptoJob outside through object)
+    return (← cares_wrap.QueryWrap_CaaTraits.end_QueryWrap outside through object)
+  if t0 == Ptr.code 2496 then
+    return (← cares_wrap.QueryWrap_AaaaTraits.end_QueryWrap outside through object)
+  if t0 == Ptr.code 2497 then
+    return (← cares_wrap.QueryWrap_AnyTraits.end_QueryWrap outside through object)
+  if t0 == Ptr.code 2498 then
+    return (← cares_wrap.QueryWrap_ATraits.end_QueryWrap outside through object)
   if t0 == Ptr.code 2499 then
-    return (← crypto.CipherJob.end_CipherJob outside through object)
+    return (← cares_wrap.QueryWrap_ReverseTraits.end_QueryWrap outside through object)
   if t0 == Ptr.code 2501 then
-    return (← crypto.CryptoJob.end_CryptoJob outside through object)
+    return (← node.ReqWrap_uv_getnameinfo_s.end_ReqWrap outside through object)
   if t0 == Ptr.code 2503 then
-    return (← crypto.CipherBase.end_CipherBase outside through object)
-  if t0 == Ptr.code 2504 then
-    return (← crypto.SecureContext.end_SecureContext outside through object)
-  if t0 == Ptr.code 2505 then
-    return (← crypto.DiffieHellman.end_DiffieHellman outside through object)
+    return (← node.ReqWrap_uv_getaddrinfo_s.end_ReqWrap outside through object)
+  if t0 == Ptr.code 2507 then
+    return (← node.ConnectWrap.end_ConnectWrap outside through object)
   if t0 == Ptr.code 2509 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob outside through object)
+    return (← node.ReqWrap_uv_connect_s.end_ReqWrap outside through object)
   if t0 == Ptr.code 2511 then
-    return (← crypto.DeriveBitsJob_DHBitsTraits.end_DeriveBitsJob outside through object)
+    return (← node.ConnectionWrap_TCPWrap_uv_tcp_s.end_ConnectionWrap outside through object)
   if t0 == Ptr.code 2513 then
-    return (← crypto.CryptoJob_DHBitsTraits.end_CryptoJob outside through object)
+    return (← node.ConnectionWrap_PipeWrap_uv_pipe_s.end_ConnectionWrap outside through object)
   if t0 == Ptr.code 2515 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2519 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_2 outside through object)
-  if t0 == Ptr.code 2521 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_2 outside through object)
+    return (← node.LibuvStreamWrap.end_LibuvStreamWrap outside through object)
+  if t0 == Ptr.code 2520 then
+    return (← node.HandleWrap.end_HandleWrap outside through object)
   if t0 == Ptr.code 2523 then
-    return (← crypto.ECDH.end_ECDH outside through object)
+    return (← crypto.CipherJob_AESCipherTraits.end_CipherJob outside through object)
   if t0 == Ptr.code 2526 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_3 outside through object)
-  if t0 == Ptr.code 2528 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_3 outside through object)
+    return (← crypto.CryptoJob_AESCipherTraits.end_CryptoJob outside through object)
   if t0 == Ptr.code 2531 then
-    return (← crypto.Hash.end_Hash outside through object)
-  if t0 == Ptr.code 2532 then
-    return (← crypto.DeriveBitsJob_HashTraits.end_DeriveBitsJob outside through object)
-  if t0 == Ptr.code 2534 then
-    return (← crypto.CryptoJob_HashTraits.end_CryptoJob outside through object)
+    return (← crypto.DeriveBitsJob_Argon2Traits.end_DeriveBitsJob outside through object)
+  if t0 == Ptr.code 2533 then
+    return (← crypto.CryptoJob_Argon2Traits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2537 then
+    return (← crypto.CipherJob.end_CipherJob outside through object)
   if t0 == Ptr.code 2539 then
-    return (← crypto.Hmac.end_Hmac outside through object)
-  if t0 == Ptr.code 2540 then
-    return (← crypto.DeriveBitsJob_HmacTraits.end_DeriveBitsJob outside through object)
+    return (← crypto.CryptoJob.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2541 then
+    return (← crypto.CipherBase.end_CipherBase outside through object)
   if t0 == Ptr.code 2542 then
-    return (← crypto.CryptoJob_HmacTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2544 then
-    return (← crypto.KEMEncapsulateJob.end_KEMEncapsulateJob outside through object)
+    return (← crypto.SecureContext.end_SecureContext outside through object)
+  if t0 == Ptr.code 2543 then
+    return (← crypto.DiffieHellman.end_DiffieHellman outside through object)
   if t0 == Ptr.code 2547 then
-    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.end_DeriveBitsJob outside through object)
+    return (← crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob outside through object)
   if t0 == Ptr.code 2549 then
-    return (← crypto.CryptoJob_KEMDecapsulateTraits.end_CryptoJob outside through object)
+    return (← crypto.DeriveBitsJob_DHBitsTraits.end_DeriveBitsJob outside through object)
   if t0 == Ptr.code 2551 then
-    return (← crypto.CryptoJob_KEMEncapsulateTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2556 then
-    return (← crypto.KeyGenJob_SecretKeyGenTraits.end_KeyGenJob outside through object)
-  if t0 == Ptr.code 2558 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_4 outside through object)
-  if t0 == Ptr.code 2560 then
-    return (← crypto.CryptoJob_SecretKeyGenTraits.end_CryptoJob outside through object)
-  if t0 == Ptr.code 2562 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_4 outside through object)
+    return (← crypto.CryptoJob_DHBitsTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2553 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2557 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_2 outside through object)
+  if t0 == Ptr.code 2559 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_2 outside through object)
+  if t0 == Ptr.code 2561 then
+    return (← crypto.ECDH.end_ECDH outside through object)
   if t0 == Ptr.code 2564 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_3 outside through object)
+  if t0 == Ptr.code 2566 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_3 outside through object)
+  if t0 == Ptr.code 2569 then
+    return (← crypto.Hash.end_Hash outside through object)
+  if t0 == Ptr.code 2570 then
+    return (← crypto.DeriveBitsJob_HashTraits.end_DeriveBitsJob outside through object)
+  if t0 == Ptr.code 2572 then
+    return (← crypto.CryptoJob_HashTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2577 then
+    return (← crypto.Hmac.end_Hmac outside through object)
+  if t0 == Ptr.code 2578 then
+    return (← crypto.DeriveBitsJob_HmacTraits.end_DeriveBitsJob outside through object)
+  if t0 == Ptr.code 2580 then
+    return (← crypto.CryptoJob_HmacTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2582 then
+    return (← crypto.KEMEncapsulateJob.end_KEMEncapsulateJob outside through object)
+  if t0 == Ptr.code 2585 then
+    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.end_DeriveBitsJob outside through object)
+  if t0 == Ptr.code 2587 then
+    return (← crypto.CryptoJob_KEMDecapsulateTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2589 then
+    return (← crypto.CryptoJob_KEMEncapsulateTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2594 then
+    return (← crypto.KeyGenJob_SecretKeyGenTraits.end_KeyGenJob outside through object)
+  if t0 == Ptr.code 2596 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.end_KeyGenJob_4 outside through object)
+  if t0 == Ptr.code 2598 then
+    return (← crypto.CryptoJob_SecretKeyGenTraits.end_CryptoJob outside through object)
+  if t0 == Ptr.code 2600 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.end_CryptoJob_4 outside through object)
+  if t0 == Ptr.code 2602 then
     return (← crypto.KeyObjectHandle.end_KeyObjectHandle outside through object)
   let from_0 : Unit ← called.virtual_ZN4node10BaseObjectD1Ev.from_0 outside through object t0 -- :0
   return from_0
@@ -253,504 +266,417 @@ def called.virtual_ZN4node10BaseObjectD1Ev (outside : Outside) (through : Throug
 /-- `a virtual call of `node::(anonymous namespace)::EntryImpl::get_reader``, made here -/
 def called.virtual_ZN4node12_GLOBAL__N_19EntryImpl10get_readerEv_srcSlashdataqueueSlashqueue_cc (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2639 then
+  if t0 == Ptr.code 2677 then
     return (← unnamed.FdEntry.get_reader outside through result object)
-  if t0 == Ptr.code 2643 then
+  if t0 == Ptr.code 2681 then
     return (← unnamed.DataQueueEntry.get_reader through result object)
-  if t0 == Ptr.code 2646 then
+  if t0 == Ptr.code 2684 then
     return (← unnamed.InMemoryEntry.get_reader through result object)
-  if t0 == Ptr.code 2649 then
+  if t0 == Ptr.code 2687 then
     return (← unnamed.EmptyEntry.get_reader through result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::CallbackQueue::Callback::Call``, made here -/
 def called.virtual_ZN4node13CallbackQueueIvJPNS_11EnvironmentEEE8Callback4CallES2_ (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2434 then
+  if t0 == Ptr.code 2472 then
     return (← CallbackQueue.CallbackImpl.Call outside through object a0)
-  if t0 == Ptr.code 2435 then
+  if t0 == Ptr.code 2473 then
     return (← CallbackQueue.CallbackImpl.Call_2 through object a0)
-  if t0 == Ptr.code 2467 then
+  if t0 == Ptr.code 2505 then
     return (← CallbackQueue.CallbackImpl.Call_3 outside through object a0)
-  if t0 == Ptr.code 2468 then
+  if t0 == Ptr.code 2506 then
     return (← CallbackQueue.CallbackImpl.Call_4 outside through object a0)
-  if t0 == Ptr.code 2618 then
+  if t0 == Ptr.code 2656 then
     return (← CallbackQueue.CallbackImpl.Call_31 outside through object a0)
-  if t0 == Ptr.code 2619 then
+  if t0 == Ptr.code 2657 then
     return (← CallbackQueue.CallbackImpl.Call_32 outside through object a0)
-  if t0 == Ptr.code 2620 then
+  if t0 == Ptr.code 2658 then
     return (← CallbackQueue.CallbackImpl.Call_33 through object a0)
-  if t0 == Ptr.code 2621 then
+  if t0 == Ptr.code 2659 then
     return (← CallbackQueue.CallbackImpl.Call_34 outside through object a0)
-  if t0 == Ptr.code 2622 then
+  if t0 == Ptr.code 2660 then
     return (← CallbackQueue.CallbackImpl.Call_35 outside through object a0)
-  if t0 == Ptr.code 2623 then
+  if t0 == Ptr.code 2661 then
     return (← CallbackQueue.CallbackImpl.Call_36 outside through object a0)
-  if t0 == Ptr.code 2634 then
+  if t0 == Ptr.code 2672 then
     return (← CallbackQueue.CallbackImpl.Call_37 outside through object a0)
-  if t0 == Ptr.code 2677 then
+  if t0 == Ptr.code 2715 then
     return (← CallbackQueue.CallbackImpl.Call_38 outside through object a0)
-  if t0 == Ptr.code 2678 then
-    return (← CallbackQueue.CallbackImpl.Call_39 outside object a0)
-  if t0 == Ptr.code 2750 then
+  if t0 == Ptr.code 2716 then
+    return (← CallbackQueue.CallbackImpl.Call_39 object a0)
+  if t0 == Ptr.code 2788 then
     return (← CallbackQueue.CallbackImpl.Call_40 outside through object a0)
-  if t0 == Ptr.code 2751 then
+  if t0 == Ptr.code 2789 then
     return (← CallbackQueue.CallbackImpl.Call_41 outside through object a0)
-  if t0 == Ptr.code 2756 then
+  if t0 == Ptr.code 2794 then
     return (← CallbackQueue.CallbackImpl.Call_42 outside through object a0)
-  if t0 == Ptr.code 2780 then
-    return (← CallbackQueue.CallbackImpl.Call_43 outside through object a0)
-  if t0 == Ptr.code 2799 then
-    return (← CallbackQueue.CallbackImpl.Call_44 outside through object a0)
-  if t0 == Ptr.code 2800 then
-    return (← CallbackQueue.CallbackImpl.Call_45 outside through object a0)
-  if t0 == Ptr.code 2801 then
-    return (← CallbackQueue.CallbackImpl.Call_46 outside through object a0)
-  if t0 == Ptr.code 2802 then
-    return (← CallbackQueue.CallbackImpl.Call_47 outside through object a0)
-  if t0 == Ptr.code 2803 then
-    return (← CallbackQueue.CallbackImpl.Call_48 outside through object a0)
-  if t0 == Ptr.code 2804 then
-    return (← CallbackQueue.CallbackImpl.Call_49 outside through object a0)
   if t0 == Ptr.code 2818 then
+    return (← CallbackQueue.CallbackImpl.Call_43 outside through object a0)
+  if t0 == Ptr.code 2837 then
+    return (← CallbackQueue.CallbackImpl.Call_44 outside through object a0)
+  if t0 == Ptr.code 2838 then
+    return (← CallbackQueue.CallbackImpl.Call_45 outside through object a0)
+  if t0 == Ptr.code 2839 then
+    return (← CallbackQueue.CallbackImpl.Call_46 outside through object a0)
+  if t0 == Ptr.code 2840 then
+    return (← CallbackQueue.CallbackImpl.Call_47 outside through object a0)
+  if t0 == Ptr.code 2841 then
+    return (← CallbackQueue.CallbackImpl.Call_48 outside through object a0)
+  if t0 == Ptr.code 2842 then
+    return (← CallbackQueue.CallbackImpl.Call_49 outside through object a0)
+  if t0 == Ptr.code 2856 then
     return (← CallbackQueue.CallbackImpl.Call_50 outside through object a0)
-  if t0 == Ptr.code 2843 then
+  if t0 == Ptr.code 2881 then
     return (← CallbackQueue.CallbackImpl.Call_51 outside through object a0)
-  if t0 == Ptr.code 2864 then
+  if t0 == Ptr.code 2902 then
     return (← CallbackQueue.CallbackImpl.Call_52 through object a0)
-  if t0 == Ptr.code 2883 then
-    return (← CallbackQueue.CallbackImpl.Call_53 outside through object a0)
-  if t0 == Ptr.code 2903 then
-    return (← CallbackQueue.CallbackImpl.Call_54 outside through object a0)
-  if t0 == Ptr.code 2911 then
-    return (← CallbackQueue.CallbackImpl.Call_55 outside through object a0)
-  if t0 == Ptr.code 2912 then
-    return (← CallbackQueue.CallbackImpl.Call_56 outside through object a0)
-  if t0 == Ptr.code 2913 then
-    return (← CallbackQueue.CallbackImpl.Call_57 outside through object a0)
-  if t0 == Ptr.code 2914 then
-    return (← CallbackQueue.CallbackImpl.Call_58 outside through object a0)
-  if t0 == Ptr.code 2915 then
-    return (← CallbackQueue.CallbackImpl.Call_59 outside through object a0)
-  if t0 == Ptr.code 2916 then
-    return (← CallbackQueue.CallbackImpl.Call_60 outside through object a0)
-  if t0 == Ptr.code 2917 then
-    return (← CallbackQueue.CallbackImpl.Call_61 outside through object a0)
-  if t0 == Ptr.code 2918 then
-    return (← CallbackQueue.CallbackImpl.Call_62 outside through object a0)
-  if t0 == Ptr.code 2919 then
-    return (← CallbackQueue.CallbackImpl.Call_63 outside through object a0)
-  if t0 == Ptr.code 2920 then
-    return (← CallbackQueue.CallbackImpl.Call_64 outside through object a0)
   if t0 == Ptr.code 2921 then
+    return (← CallbackQueue.CallbackImpl.Call_53 outside through object a0)
+  if t0 == Ptr.code 2941 then
+    return (← CallbackQueue.CallbackImpl.Call_54 outside through object a0)
+  if t0 == Ptr.code 2949 then
+    return (← CallbackQueue.CallbackImpl.Call_55 outside through object a0)
+  if t0 == Ptr.code 2950 then
+    return (← CallbackQueue.CallbackImpl.Call_56 outside through object a0)
+  if t0 == Ptr.code 2951 then
+    return (← CallbackQueue.CallbackImpl.Call_57 outside through object a0)
+  if t0 == Ptr.code 2952 then
+    return (← CallbackQueue.CallbackImpl.Call_58 outside through object a0)
+  if t0 == Ptr.code 2953 then
+    return (← CallbackQueue.CallbackImpl.Call_59 outside through object a0)
+  if t0 == Ptr.code 2954 then
+    return (← CallbackQueue.CallbackImpl.Call_60 outside through object a0)
+  if t0 == Ptr.code 2955 then
+    return (← CallbackQueue.CallbackImpl.Call_61 outside through object a0)
+  if t0 == Ptr.code 2956 then
+    return (← CallbackQueue.CallbackImpl.Call_62 outside through object a0)
+  if t0 == Ptr.code 2957 then
+    return (← CallbackQueue.CallbackImpl.Call_63 outside through object a0)
+  if t0 == Ptr.code 2958 then
+    return (← CallbackQueue.CallbackImpl.Call_64 outside through object a0)
+  if t0 == Ptr.code 2959 then
     return (← CallbackQueue.CallbackImpl.Call_65 outside through object a0)
-  if t0 == Ptr.code 2922 then
+  if t0 == Ptr.code 2960 then
     return (← CallbackQueue.CallbackImpl.Call_66 outside through object a0)
-  if t0 == Ptr.code 2923 then
+  if t0 == Ptr.code 2961 then
     return (← CallbackQueue.CallbackImpl.Call_67 outside through object a0)
-  if t0 == Ptr.code 2924 then
+  if t0 == Ptr.code 2962 then
     return (← CallbackQueue.CallbackImpl.Call_68 outside through object a0)
-  if t0 == Ptr.code 2925 then
+  if t0 == Ptr.code 2963 then
     return (← CallbackQueue.CallbackImpl.Call_69 outside through object a0)
-  if t0 == Ptr.code 2970 then
+  if t0 == Ptr.code 3008 then
     return (← CallbackQueue.CallbackImpl.Call_70 outside through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::ThreadPoolWork::DoThreadPoolWork``, made here -/
 def called.virtual_ZN4node14ThreadPoolWork16DoThreadPoolWorkEv (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2486 then
+  if t0 == Ptr.code 2524 then
     return (← crypto.CipherJob_AESCipherTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2494 then
+  if t0 == Ptr.code 2532 then
     return (← crypto.DeriveBitsJob_Argon2Traits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2500 then
+  if t0 == Ptr.code 2538 then
     return (← crypto.CipherJob.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2510 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2512 then
-    return (← crypto.DeriveBitsJob_DHBitsTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2520 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork_2 outside through (object -ₚ 72))
-  if t0 == Ptr.code 2527 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork_3 outside through (object -ₚ 72))
-  if t0 == Ptr.code 2533 then
-    return (← crypto.DeriveBitsJob_HashTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2541 then
-    return (← crypto.DeriveBitsJob_HmacTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2545 then
-    return (← crypto.KEMEncapsulateJob.DoThreadPoolWork outside through (object -ₚ 72))
   if t0 == Ptr.code 2548 then
-    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2557 then
-    return (← crypto.KeyGenJob_SecretKeyGenTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2559 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork_4 outside through (object -ₚ 72))
-  if t0 == Ptr.code 2573 then
-    return (← crypto.DeriveBitsJob_KmacTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2582 then
-    return (← crypto.DeriveBitsJob_CheckPrimeTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2584 then
-    return (← crypto.DeriveBitsJob_RandomPrimeTraits.DoThreadPoolWork outside through (object -ₚ 72))
+    return (← crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2550 then
+    return (← crypto.DeriveBitsJob_DHBitsTraits.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2558 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork_2 outside through (object -ₚ 72))
+  if t0 == Ptr.code 2565 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork_3 outside through (object -ₚ 72))
+  if t0 == Ptr.code 2571 then
+    return (← crypto.DeriveBitsJob_HashTraits.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2579 then
+    return (← crypto.DeriveBitsJob_HmacTraits.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2583 then
+    return (← crypto.KEMEncapsulateJob.DoThreadPoolWork outside through (object -ₚ 72))
   if t0 == Ptr.code 2586 then
-    return (← crypto.DeriveBitsJob_RandomBytesTraits.DoThreadPoolWork outside through (object -ₚ 72))
+    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2595 then
+    return (← crypto.KeyGenJob_SecretKeyGenTraits.DoThreadPoolWork outside through (object -ₚ 72))
   if t0 == Ptr.code 2597 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork_4 outside through (object -ₚ 72))
+  if t0 == Ptr.code 2611 then
+    return (← crypto.DeriveBitsJob_KmacTraits.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2620 then
+    return (← crypto.DeriveBitsJob_CheckPrimeTraits.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2622 then
+    return (← crypto.DeriveBitsJob_RandomPrimeTraits.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2624 then
+    return (← crypto.DeriveBitsJob_RandomBytesTraits.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2635 then
     return (← crypto.KeyGenJob_KeyPairGenTraits.DoThreadPoolWork_5 outside through (object -ₚ 72))
-  if t0 == Ptr.code 2599 then
+  if t0 == Ptr.code 2637 then
     return (← crypto.CipherJob_RSACipherTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2610 then
+  if t0 == Ptr.code 2648 then
     return (← crypto.DeriveBitsJob_SignTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2627 then
+  if t0 == Ptr.code 2665 then
     return (← crypto.DeriveBitsJob_KangarooTwelveTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2629 then
+  if t0 == Ptr.code 2667 then
     return (← crypto.DeriveBitsJob_TurboShakeTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2699 then
+  if t0 == Ptr.code 2737 then
     return (← unnamed.QrdeJob.DoThreadPoolWork outside through object)
-  if t0 == Ptr.code 2728 then
+  if t0 == Ptr.code 2766 then
     return (← crypto.DeriveBitsJob_ScryptTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2730 then
+  if t0 == Ptr.code 2768 then
     return (← crypto.DeriveBitsJob_PBKDF2Traits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2732 then
+  if t0 == Ptr.code 2770 then
     return (← crypto.DeriveBitsJob_HKDFTraits.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2759 then
+  if t0 == Ptr.code 2797 then
     return (← fs.CpDirJob.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2761 then
-    return (← fs.WriteFileJob.DoThreadPoolWork outside (object -ₚ 72))
-  if t0 == Ptr.code 2763 then
+  if t0 == Ptr.code 2799 then
+    return (← fs.WriteFileJob.DoThreadPoolWork outside through (object -ₚ 72))
+  if t0 == Ptr.code 2801 then
     return (← fs.ReadFileJob.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2764 then
+  if t0 == Ptr.code 2802 then
     return (← unnamed.ReadDirRecursiveWork.DoThreadPoolWork outside through object)
-  if t0 == Ptr.code 2881 then
+  if t0 == Ptr.code 2919 then
     return (← sqlite.BackupJob.DoThreadPoolWork outside object)
-  if t0 == Ptr.code 2927 || t0 == Ptr.code 2937 then
+  if t0 == Ptr.code 2965 || t0 == Ptr.code 2975 then
     return (← unnamed.CompressionStream_ZstdDecompressContext.DoThreadPoolWork outside (object -ₚ 72))
-  if t0 == Ptr.code 2929 || t0 == Ptr.code 2939 then
+  if t0 == Ptr.code 2967 || t0 == Ptr.code 2977 then
     return (← unnamed.CompressionStream_ZstdCompressContext.DoThreadPoolWork outside (object -ₚ 72))
-  if t0 == Ptr.code 2931 || t0 == Ptr.code 2941 then
+  if t0 == Ptr.code 2969 || t0 == Ptr.code 2979 then
     return (← unnamed.CompressionStream_BrotliDecoderContext.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2933 || t0 == Ptr.code 2943 then
+  if t0 == Ptr.code 2971 || t0 == Ptr.code 2981 then
     return (← unnamed.CompressionStream_BrotliEncoderContext.DoThreadPoolWork outside through (object -ₚ 72))
-  if t0 == Ptr.code 2935 || t0 == Ptr.code 2945 then
+  if t0 == Ptr.code 2973 || t0 == Ptr.code 2983 then
     return (← unnamed.CompressionStream_ZlibContext.DoThreadPoolWork outside through (object -ₚ 72))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::ThreadPoolWork::AfterThreadPoolWork``, made here -/
 def called.virtual_ZN4node14ThreadPoolWork19AfterThreadPoolWorkEi (outside : Outside) (through : Through) (object : Ptr) (a0 : Int32) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2486 || t0 == Ptr.code 2489 then
+  if t0 == Ptr.code 2524 || t0 == Ptr.code 2527 then
     return (← crypto.CryptoJob_AESCipherTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2494 || t0 == Ptr.code 2496 then
+  if t0 == Ptr.code 2532 || t0 == Ptr.code 2534 then
     return (← crypto.CryptoJob_Argon2Traits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2500 || t0 == Ptr.code 2502 then
+  if t0 == Ptr.code 2538 || t0 == Ptr.code 2540 then
     return (← crypto.CryptoJob.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2510 || t0 == Ptr.code 2516 then
+  if t0 == Ptr.code 2548 || t0 == Ptr.code 2554 then
     return (← crypto.CryptoJob_KeyPairGenTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2512 || t0 == Ptr.code 2514 then
+  if t0 == Ptr.code 2550 || t0 == Ptr.code 2552 then
     return (← crypto.CryptoJob_DHBitsTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2520 || t0 == Ptr.code 2522 then
+  if t0 == Ptr.code 2558 || t0 == Ptr.code 2560 then
     return (← crypto.CryptoJob_KeyPairGenTraits.AfterThreadPoolWork_2 outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2527 || t0 == Ptr.code 2529 then
+  if t0 == Ptr.code 2565 || t0 == Ptr.code 2567 then
     return (← crypto.CryptoJob_KeyPairGenTraits.AfterThreadPoolWork_3 outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2533 || t0 == Ptr.code 2535 then
+  if t0 == Ptr.code 2571 || t0 == Ptr.code 2573 then
     return (← crypto.CryptoJob_HashTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2541 || t0 == Ptr.code 2543 then
+  if t0 == Ptr.code 2579 || t0 == Ptr.code 2581 then
     return (← crypto.CryptoJob_HmacTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2545 || t0 == Ptr.code 2552 then
+  if t0 == Ptr.code 2583 || t0 == Ptr.code 2590 then
     return (← crypto.CryptoJob_KEMEncapsulateTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2548 || t0 == Ptr.code 2550 then
+  if t0 == Ptr.code 2586 || t0 == Ptr.code 2588 then
     return (← crypto.CryptoJob_KEMDecapsulateTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2557 || t0 == Ptr.code 2561 then
+  if t0 == Ptr.code 2595 || t0 == Ptr.code 2599 then
     return (← crypto.CryptoJob_SecretKeyGenTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2559 || t0 == Ptr.code 2563 then
+  if t0 == Ptr.code 2597 || t0 == Ptr.code 2601 then
     return (← crypto.CryptoJob_KeyPairGenTraits.AfterThreadPoolWork_4 outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2573 || t0 == Ptr.code 2575 then
+  if t0 == Ptr.code 2611 || t0 == Ptr.code 2613 then
     return (← crypto.CryptoJob_KmacTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2582 || t0 == Ptr.code 2588 then
+  if t0 == Ptr.code 2620 || t0 == Ptr.code 2626 then
     return (← crypto.CryptoJob_CheckPrimeTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2584 || t0 == Ptr.code 2590 then
+  if t0 == Ptr.code 2622 || t0 == Ptr.code 2628 then
     return (← crypto.CryptoJob_RandomPrimeTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2586 || t0 == Ptr.code 2592 then
+  if t0 == Ptr.code 2624 || t0 == Ptr.code 2630 then
     return (← crypto.CryptoJob_RandomBytesTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2597 || t0 == Ptr.code 2603 then
+  if t0 == Ptr.code 2635 || t0 == Ptr.code 2641 then
     return (← crypto.CryptoJob_KeyPairGenTraits.AfterThreadPoolWork_5 outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2599 || t0 == Ptr.code 2601 then
+  if t0 == Ptr.code 2637 || t0 == Ptr.code 2639 then
     return (← crypto.CryptoJob_RSACipherTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2610 || t0 == Ptr.code 2612 then
+  if t0 == Ptr.code 2648 || t0 == Ptr.code 2650 then
     return (← crypto.CryptoJob_SignTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2627 || t0 == Ptr.code 2631 then
+  if t0 == Ptr.code 2665 || t0 == Ptr.code 2669 then
     return (← crypto.CryptoJob_KangarooTwelveTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2629 || t0 == Ptr.code 2633 then
+  if t0 == Ptr.code 2667 || t0 == Ptr.code 2671 then
     return (← crypto.CryptoJob_TurboShakeTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2699 then
+  if t0 == Ptr.code 2737 then
     return (← unnamed.QrdeJob.AfterThreadPoolWork outside through object a0)
-  if t0 == Ptr.code 2728 || t0 == Ptr.code 2734 then
+  if t0 == Ptr.code 2766 || t0 == Ptr.code 2772 then
     return (← crypto.CryptoJob_ScryptTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2730 || t0 == Ptr.code 2736 then
+  if t0 == Ptr.code 2768 || t0 == Ptr.code 2774 then
     return (← crypto.CryptoJob_PBKDF2Traits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2732 || t0 == Ptr.code 2738 then
+  if t0 == Ptr.code 2770 || t0 == Ptr.code 2776 then
     return (← crypto.CryptoJob_HKDFTraits.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2759 then
+  if t0 == Ptr.code 2797 then
     return (← fs.CpDirJob.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2761 then
+  if t0 == Ptr.code 2799 then
     return (← fs.WriteFileJob.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2763 then
+  if t0 == Ptr.code 2801 then
     return (← fs.ReadFileJob.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2764 then
+  if t0 == Ptr.code 2802 then
     return (← unnamed.ReadDirRecursiveWork.AfterThreadPoolWork outside through object a0)
-  if t0 == Ptr.code 2881 then
+  if t0 == Ptr.code 2919 then
     return (← sqlite.BackupJob.AfterThreadPoolWork outside through object a0)
-  if t0 == Ptr.code 2927 || t0 == Ptr.code 2937 then
+  if t0 == Ptr.code 2965 || t0 == Ptr.code 2975 then
     return (← unnamed.CompressionStream_ZstdDecompressContext.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2929 || t0 == Ptr.code 2939 then
+  if t0 == Ptr.code 2967 || t0 == Ptr.code 2977 then
     return (← unnamed.CompressionStream_ZstdCompressContext.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2931 || t0 == Ptr.code 2941 then
+  if t0 == Ptr.code 2969 || t0 == Ptr.code 2979 then
     return (← unnamed.CompressionStream_BrotliDecoderContext.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2933 || t0 == Ptr.code 2943 then
+  if t0 == Ptr.code 2971 || t0 == Ptr.code 2981 then
     return (← unnamed.CompressionStream_BrotliEncoderContext.AfterThreadPoolWork outside through (object -ₚ 72) a0)
-  if t0 == Ptr.code 2935 || t0 == Ptr.code 2945 then
+  if t0 == Ptr.code 2973 || t0 == Ptr.code 2983 then
     return (← unnamed.CompressionStream_ZlibContext.AfterThreadPoolWork outside through (object -ₚ 72) a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::crypto::CryptoJob::~CryptoJob``, made here -/
 def called.virtual_ZN4node6crypto9CryptoJobINS0_18SecretKeyGenTraitsEED1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2556 then
+  if t0 == Ptr.code 2594 then
     return (← crypto.KeyGenJob_SecretKeyGenTraits.end_KeyGenJob outside through object)
-  if t0 == Ptr.code 2560 then
+  if t0 == Ptr.code 2598 then
     return (← crypto.CryptoJob_SecretKeyGenTraits.end_CryptoJob outside through object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::worker::(anonymous namespace)::SerializerDelegate::ThrowDataCloneError``, made here -/
+def called.virtual_ZN4node6worker12_GLOBAL__N_118SerializerDelegate19ThrowDataCloneErrorEN2v85LocalINS3_6StringEEE_srcSlashnode_messaging_cc (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2861 then
+    return (← unnamed.SerializerDelegate.ThrowDataCloneError outside through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::tracing::Agent::Disconnect``, made here -/
 def called.virtual_ZN4node7tracing5Agent10DisconnectEi (outside : Outside) (through : Through) (object : Ptr) (a0 : Int32) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2988 then
+  if t0 == Ptr.code 3026 then
     return (← tracing.LegacyTracingAgent.Disconnect outside through object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::tracing::Agent::~Agent``, made here -/
 def called.virtual_ZN4node7tracing5AgentD1Ev (outside : Outside) (through : Through) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2988 then
+  if t0 == Ptr.code 3026 then
     return (← tracing.LegacyTracingAgent.end_LegacyTracingAgent outside through object)
-  if t0 == Ptr.code 2991 then
+  if t0 == Ptr.code 3029 then
     return (← tracing.Agent.end_Agent object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::BaseObject::NestedTransferables``, made here -/
-def called.virtual_ZNK4node10BaseObject19NestedTransferablesEv (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2433 || t0 == Ptr.code 2437 || t0 == Ptr.code 2442 || t0 == Ptr.code 2443 || t0 == Ptr.code 2445 || t0 == Ptr.code 2448 || t0 == Ptr.code 2449 || t0 == Ptr.code 2450 || t0 == Ptr.code 2451 || t0 == Ptr.code 2452 || t0 == Ptr.code 2453 || t0 == Ptr.code 2454 || t0 == Ptr.code 2455 || t0 == Ptr.code 2456 || t0 == Ptr.code 2457 || t0 == Ptr.code 2458 || t0 == Ptr.code 2459 || t0 == Ptr.code 2460 || t0 == Ptr.code 2461 || t0 == Ptr.code 2463 || t0 == Ptr.code 2465 || t0 == Ptr.code 2469 || t0 == Ptr.code 2471 || t0 == Ptr.code 2473 || t0 == Ptr.code 2475 || t0 == Ptr.code 2477 || t0 == Ptr.code 2482 || t0 == Ptr.code 2485 || t0 == Ptr.code 2488 || t0 == Ptr.code 2493 || t0 == Ptr.code 2495 || t0 == Ptr.code 2499 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2504 || t0 == Ptr.code 2505 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2519 || t0 == Ptr.code 2521 || t0 == Ptr.code 2523 || t0 == Ptr.code 2526 || t0 == Ptr.code 2528 || t0 == Ptr.code 2531 || t0 == Ptr.code 2532 || t0 == Ptr.code 2534 || t0 == Ptr.code 2539 || t0 == Ptr.code 2540 || t0 == Ptr.code 2542 || t0 == Ptr.code 2544 || t0 == Ptr.code 2547 || t0 == Ptr.code 2549 || t0 == Ptr.code 2551 || t0 == Ptr.code 2556 || t0 == Ptr.code 2558 || t0 == Ptr.code 2560 || t0 == Ptr.code 2562 || t0 == Ptr.code 2564 || t0 == Ptr.code 2565 || t0 == Ptr.code 2567 || t0 == Ptr.code 2572 || t0 == Ptr.code 2574 || t0 == Ptr.code 2576 || t0 == Ptr.code 2581 || t0 == Ptr.code 2583 || t0 == Ptr.code 2585 || t0 == Ptr.code 2587 || t0 == Ptr.code 2589 || t0 == Ptr.code 2591 || t0 == Ptr.code 2596 || t0 == Ptr.code 2598 || t0 == Ptr.code 2600 || t0 == Ptr.code 2602 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2609 || t0 == Ptr.code 2611 || t0 == Ptr.code 2613 || t0 == Ptr.code 2626 || t0 == Ptr.code 2628 || t0 == Ptr.code 2630 || t0 == Ptr.code 2632 || t0 == Ptr.code 2635 || t0 == Ptr.code 2665 || t0 == Ptr.code 2666 || t0 == Ptr.code 2686 || t0 == Ptr.code 2687 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2704 || t0 == Ptr.code 2706 || t0 == Ptr.code 2710 || t0 == Ptr.code 2712 || t0 == Ptr.code 2713 || t0 == Ptr.code 2727 || t0 == Ptr.code 2729 || t0 == Ptr.code 2731 || t0 == Ptr.code 2733 || t0 == Ptr.code 2735 || t0 == Ptr.code 2737 || t0 == Ptr.code 2739 || t0 == Ptr.code 2740 || t0 == Ptr.code 2741 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2746 || t0 == Ptr.code 2748 || t0 == Ptr.code 2757 || t0 == Ptr.code 2758 || t0 == Ptr.code 2760 || t0 == Ptr.code 2762 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2770 || t0 == Ptr.code 2774 || t0 == Ptr.code 2781 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2789 || t0 == Ptr.code 2798 || t0 == Ptr.code 2807 || t0 == Ptr.code 2809 || t0 == Ptr.code 2810 || t0 == Ptr.code 2811 || t0 == Ptr.code 2817 || t0 == Ptr.code 2821 || t0 == Ptr.code 2826 || t0 == Ptr.code 2856 || t0 == Ptr.code 2859 || t0 == Ptr.code 2861 || t0 == Ptr.code 2865 || t0 == Ptr.code 2866 || t0 == Ptr.code 2867 || t0 == Ptr.code 2875 || t0 == Ptr.code 2876 || t0 == Ptr.code 2877 || t0 == Ptr.code 2878 || t0 == Ptr.code 2879 || t0 == Ptr.code 2880 || t0 == Ptr.code 2882 || t0 == Ptr.code 2884 || t0 == Ptr.code 2890 || t0 == Ptr.code 2891 || t0 == Ptr.code 2892 || t0 == Ptr.code 2893 || t0 == Ptr.code 2895 || t0 == Ptr.code 2898 || t0 == Ptr.code 2899 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2910 || t0 == Ptr.code 2926 || t0 == Ptr.code 2928 || t0 == Ptr.code 2930 || t0 == Ptr.code 2932 || t0 == Ptr.code 2934 || t0 == Ptr.code 2936 || t0 == Ptr.code 2938 || t0 == Ptr.code 2940 || t0 == Ptr.code 2942 || t0 == Ptr.code 2944 || t0 == Ptr.code 2957 || t0 == Ptr.code 2959 || t0 == Ptr.code 2960 || t0 == Ptr.code 2967 || t0 == Ptr.code 2977 || t0 == Ptr.code 2979 || t0 == Ptr.code 2985 || t0 == Ptr.code 2987 || t0 == Ptr.code 2994 || t0 == Ptr.code 2996 || t0 == Ptr.code 3001 || t0 == Ptr.code 3003 then
-    return (← node.BaseObject.NestedTransferables outside through result object)
-  if t0 == Ptr.code 2778 || t0 == Ptr.code 2966 || t0 == Ptr.code 2975 then
-    return (← node.BaseObject.NestedTransferables outside through result ((object -ₚ 16) +ₚ 16))
-  if t0 == Ptr.code 2820 then
-    return (← worker.JSTransferable.NestedTransferables outside through result object)
-  if t0 == Ptr.code 2964 || t0 == Ptr.code 2972 then
-    return (← node.BaseObject.NestedTransferables outside through result ((object -ₚ 24) +ₚ 24))
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::BaseObject::IsNotIndicativeOfMemoryLeakAtExit``, made here -/
-def called.virtual_ZNK4node10BaseObject33IsNotIndicativeOfMemoryLeakAtExitEv (outside : Outside) (through : Through) (object : Ptr) : M Bool := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2433 || t0 == Ptr.code 2437 || t0 == Ptr.code 2442 || t0 == Ptr.code 2443 || t0 == Ptr.code 2445 || t0 == Ptr.code 2448 || t0 == Ptr.code 2449 || t0 == Ptr.code 2450 || t0 == Ptr.code 2451 || t0 == Ptr.code 2452 || t0 == Ptr.code 2453 || t0 == Ptr.code 2454 || t0 == Ptr.code 2455 || t0 == Ptr.code 2456 || t0 == Ptr.code 2457 || t0 == Ptr.code 2458 || t0 == Ptr.code 2459 || t0 == Ptr.code 2460 || t0 == Ptr.code 2461 || t0 == Ptr.code 2463 || t0 == Ptr.code 2465 || t0 == Ptr.code 2469 || t0 == Ptr.code 2471 || t0 == Ptr.code 2503 || t0 == Ptr.code 2504 || t0 == Ptr.code 2505 || t0 == Ptr.code 2523 || t0 == Ptr.code 2531 || t0 == Ptr.code 2539 || t0 == Ptr.code 2564 || t0 == Ptr.code 2565 || t0 == Ptr.code 2567 || t0 == Ptr.code 2576 || t0 == Ptr.code 2606 || t0 == Ptr.code 2607 || t0 == Ptr.code 2608 || t0 == Ptr.code 2613 || t0 == Ptr.code 2635 || t0 == Ptr.code 2665 || t0 == Ptr.code 2666 || t0 == Ptr.code 2687 || t0 == Ptr.code 2697 || t0 == Ptr.code 2698 || t0 == Ptr.code 2704 || t0 == Ptr.code 2710 || t0 == Ptr.code 2712 || t0 == Ptr.code 2713 || t0 == Ptr.code 2739 || t0 == Ptr.code 2740 || t0 == Ptr.code 2741 || t0 == Ptr.code 2742 || t0 == Ptr.code 2744 || t0 == Ptr.code 2746 || t0 == Ptr.code 2748 || t0 == Ptr.code 2757 || t0 == Ptr.code 2765 || t0 == Ptr.code 2767 || t0 == Ptr.code 2770 || t0 == Ptr.code 2774 || t0 == Ptr.code 2781 || t0 == Ptr.code 2784 || t0 == Ptr.code 2786 || t0 == Ptr.code 2789 || t0 == Ptr.code 2798 || t0 == Ptr.code 2809 || t0 == Ptr.code 2810 || t0 == Ptr.code 2811 || t0 == Ptr.code 2817 || t0 == Ptr.code 2820 || t0 == Ptr.code 2826 || t0 == Ptr.code 2856 || t0 == Ptr.code 2859 || t0 == Ptr.code 2861 || t0 == Ptr.code 2865 || t0 == Ptr.code 2866 || t0 == Ptr.code 2867 || t0 == Ptr.code 2875 || t0 == Ptr.code 2876 || t0 == Ptr.code 2877 || t0 == Ptr.code 2878 || t0 == Ptr.code 2879 || t0 == Ptr.code 2880 || t0 == Ptr.code 2882 || t0 == Ptr.code 2890 || t0 == Ptr.code 2891 || t0 == Ptr.code 2892 || t0 == Ptr.code 2893 || t0 == Ptr.code 2895 || t0 == Ptr.code 2898 || t0 == Ptr.code 2904 || t0 == Ptr.code 2905 || t0 == Ptr.code 2906 || t0 == Ptr.code 2907 || t0 == Ptr.code 2908 || t0 == Ptr.code 2909 || t0 == Ptr.code 2926 || t0 == Ptr.code 2928 || t0 == Ptr.code 2930 || t0 == Ptr.code 2932 || t0 == Ptr.code 2934 || t0 == Ptr.code 2936 || t0 == Ptr.code 2938 || t0 == Ptr.code 2940 || t0 == Ptr.code 2942 || t0 == Ptr.code 2944 || t0 == Ptr.code 2967 || t0 == Ptr.code 2977 || t0 == Ptr.code 2979 || t0 == Ptr.code 2987 || t0 == Ptr.code 3001 || t0 == Ptr.code 3003 then
-    return (← node.BaseObject.IsNotIndicativeOfMemoryLeakAtExit outside through object)
-  if t0 == Ptr.code 2473 || t0 == Ptr.code 2475 || t0 == Ptr.code 2477 || t0 == Ptr.code 2482 || t0 == Ptr.code 2686 || t0 == Ptr.code 2695 || t0 == Ptr.code 2696 || t0 == Ptr.code 2821 || t0 == Ptr.code 2884 || t0 == Ptr.code 2899 || t0 == Ptr.code 2957 || t0 == Ptr.code 2959 || t0 == Ptr.code 2960 || t0 == Ptr.code 2985 || t0 == Ptr.code 2994 || t0 == Ptr.code 2996 then
-    return (← node.HandleWrap.IsNotIndicativeOfMemoryLeakAtExit outside through object)
-  if t0 == Ptr.code 2485 || t0 == Ptr.code 2488 then
-    return (← crypto.CryptoJob_AESCipherTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2493 || t0 == Ptr.code 2495 then
-    return (← crypto.CryptoJob_Argon2Traits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2499 || t0 == Ptr.code 2501 then
-    return (← crypto.CryptoJob.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2509 || t0 == Ptr.code 2515 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2511 || t0 == Ptr.code 2513 then
-    return (← crypto.CryptoJob_DHBitsTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2519 || t0 == Ptr.code 2521 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.IsNotIndicativeOfMemoryLeakAtExit_2 object)
-  if t0 == Ptr.code 2526 || t0 == Ptr.code 2528 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.IsNotIndicativeOfMemoryLeakAtExit_3 object)
-  if t0 == Ptr.code 2532 || t0 == Ptr.code 2534 then
-    return (← crypto.CryptoJob_HashTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2540 || t0 == Ptr.code 2542 then
-    return (← crypto.CryptoJob_HmacTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2544 || t0 == Ptr.code 2551 then
-    return (← crypto.CryptoJob_KEMEncapsulateTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2547 || t0 == Ptr.code 2549 then
-    return (← crypto.CryptoJob_KEMDecapsulateTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2556 || t0 == Ptr.code 2560 then
-    return (← crypto.CryptoJob_SecretKeyGenTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2558 || t0 == Ptr.code 2562 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.IsNotIndicativeOfMemoryLeakAtExit_4 object)
-  if t0 == Ptr.code 2572 || t0 == Ptr.code 2574 then
-    return (← crypto.CryptoJob_KmacTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2581 || t0 == Ptr.code 2587 then
-    return (← crypto.CryptoJob_CheckPrimeTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2583 || t0 == Ptr.code 2589 then
-    return (← crypto.CryptoJob_RandomPrimeTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2585 || t0 == Ptr.code 2591 then
-    return (← crypto.CryptoJob_RandomBytesTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2596 || t0 == Ptr.code 2602 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.IsNotIndicativeOfMemoryLeakAtExit_5 object)
-  if t0 == Ptr.code 2598 || t0 == Ptr.code 2600 then
-    return (← crypto.CryptoJob_RSACipherTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2609 || t0 == Ptr.code 2611 then
-    return (← crypto.CryptoJob_SignTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2626 || t0 == Ptr.code 2630 then
-    return (← crypto.CryptoJob_KangarooTwelveTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2628 || t0 == Ptr.code 2632 then
-    return (← crypto.CryptoJob_TurboShakeTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2706 then
-    return (← loader.ModuleWrap.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2727 || t0 == Ptr.code 2733 then
-    return (← crypto.CryptoJob_ScryptTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2729 || t0 == Ptr.code 2735 then
-    return (← crypto.CryptoJob_PBKDF2Traits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2731 || t0 == Ptr.code 2737 then
-    return (← crypto.CryptoJob_HKDFTraits.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2758 then
-    return (← fs.CpDirJob.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2760 then
-    return (← fs.WriteFileJob.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2762 then
-    return (← fs.ReadFileJob.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2778 then
-    return (← node.SimpleShutdownWrap_ReqWrap.IsNotIndicativeOfMemoryLeakAtExit outside through (object -ₚ 16))
-  if t0 == Ptr.code 2807 then
-    return (← http_parser.Parser.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2910 then
-    return (← worker.Worker.IsNotIndicativeOfMemoryLeakAtExit object)
-  if t0 == Ptr.code 2964 then
-    return (← node.SimpleWriteWrap_AsyncWrap.IsNotIndicativeOfMemoryLeakAtExit outside through (object -ₚ 24))
-  if t0 == Ptr.code 2966 then
-    return (← node.SimpleShutdownWrap_AsyncWrap.IsNotIndicativeOfMemoryLeakAtExit outside through (object -ₚ 16))
-  if t0 == Ptr.code 2972 then
-    return (← node.SimpleWriteWrap_ReqWrap.IsNotIndicativeOfMemoryLeakAtExit outside through (object -ₚ 24))
-  if t0 == Ptr.code 2975 then
-    return (← node.SimpleShutdownWrap_ReqWrap.IsNotIndicativeOfMemoryLeakAtExit_2 outside through (object -ₚ 16))
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::MemoryRetainer::MemoryInfo``, made here -/
 def called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE (outside : Outside) (through : Through) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2439 then
+  if t0 == Ptr.code 2477 then
     return (← node.BaseObjectList.MemoryInfo outside through (object -ₚ 16) a0)
-  if t0 == Ptr.code 2442 then
+  if t0 == Ptr.code 2480 then
     return (← cares_wrap.ChannelWrap.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2443 then
+  if t0 == Ptr.code 2481 then
     return (← cares_wrap.GetNameInfoReqWrap.MemoryInfo object a0)
-  if t0 == Ptr.code 2445 then
-    return (← cares_wrap.GetAddrInfoReqWrap.MemoryInfo object a0)
-  if t0 == Ptr.code 2448 then
-    return (← cares_wrap.QueryWrap_TxtTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2449 then
-    return (← cares_wrap.QueryWrap_TlsaTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2450 then
-    return (← cares_wrap.QueryWrap_SoaTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2451 then
-    return (← cares_wrap.QueryWrap_SrvTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2452 then
-    return (← cares_wrap.QueryWrap_PtrTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2453 then
-    return (← cares_wrap.QueryWrap_NsTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2454 then
-    return (← cares_wrap.QueryWrap_NaptrTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2455 then
-    return (← cares_wrap.QueryWrap_MxTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2456 then
-    return (← cares_wrap.QueryWrap_CnameTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2457 then
-    return (← cares_wrap.QueryWrap_CaaTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2458 then
-    return (← cares_wrap.QueryWrap_AaaaTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2459 then
-    return (← cares_wrap.QueryWrap_AnyTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2460 then
-    return (← cares_wrap.QueryWrap_ATraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2461 then
-    return (← cares_wrap.QueryWrap_ReverseTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2462 then
-    return (← cares_wrap.NodeAresTask.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2469 then
-    return (← node.ConnectWrap.MemoryInfo object a0)
   if t0 == Ptr.code 2483 then
-    return (← node.CppgcWrapperList.MemoryInfo outside through (object -ₚ 16) a0)
-  if t0 == Ptr.code 2484 then
-    return (← crypto.AESCipherConfig.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2485 then
-    return (← crypto.CipherJob_AESCipherTraits.MemoryInfo outside through object a0)
+    return (← cares_wrap.GetAddrInfoReqWrap.MemoryInfo object a0)
+  if t0 == Ptr.code 2486 then
+    return (← cares_wrap.QueryWrap_TxtTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2487 then
-    return (← crypto.KeyObjectData.MemoryInfo outside through object a0)
+    return (← cares_wrap.QueryWrap_TlsaTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2488 then
-    return (← crypto.CryptoJob_AESCipherTraits.MemoryInfo outside through object a0)
+    return (← cares_wrap.QueryWrap_SoaTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2489 then
+    return (← cares_wrap.QueryWrap_SrvTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2490 then
-    return (← crypto.CryptoErrorStore.MemoryInfo object a0)
+    return (← cares_wrap.QueryWrap_PtrTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2491 then
+    return (← cares_wrap.QueryWrap_NsTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2492 then
-    return (← crypto.Argon2Config.MemoryInfo outside through object a0)
+    return (← cares_wrap.QueryWrap_NaptrTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2493 then
-    return (← crypto.DeriveBitsJob_Argon2Traits.MemoryInfo outside through object a0)
+    return (← cares_wrap.QueryWrap_MxTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2494 then
+    return (← cares_wrap.QueryWrap_CnameTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2495 then
-    return (← crypto.CryptoJob_Argon2Traits.MemoryInfo outside through object a0)
+    return (← cares_wrap.QueryWrap_CaaTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2496 then
+    return (← cares_wrap.QueryWrap_AaaaTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2497 then
-    return (← crypto.NodeBIO.MemoryInfo through object a0)
+    return (← cares_wrap.QueryWrap_AnyTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2498 then
-    return (← crypto.ChaCha20Poly1305CipherConfig.MemoryInfo outside through object a0)
+    return (← cares_wrap.QueryWrap_ATraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2499 then
-    return (← crypto.CipherJob.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2501 then
-    return (← crypto.CryptoJob.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2503 then
-    return (← crypto.CipherBase.MemoryInfo through object a0)
-  if t0 == Ptr.code 2504 then
-    return (← crypto.SecureContext.MemoryInfo through object a0)
-  if t0 == Ptr.code 2505 then
-    return (← crypto.DiffieHellman.MemoryInfo through object a0)
-  if t0 == Ptr.code 2506 then
-    return (← crypto.DHBitsConfig.MemoryInfo object a0)
+    return (← cares_wrap.QueryWrap_ReverseTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2500 then
+    return (← cares_wrap.NodeAresTask.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2507 then
-    return (← crypto.DhKeyPairParams.MemoryInfo object a0)
-  if t0 == Ptr.code 2508 then
-    return (← crypto.KeyPairGenConfig_DhKeyPairParams.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2509 || t0 == Ptr.code 2515 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2511 then
-    return (← crypto.DeriveBitsJob_DHBitsTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2513 then
-    return (← crypto.CryptoJob_DHBitsTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2517 then
-    return (← crypto.DsaKeyPairParams.MemoryInfo object a0)
-  if t0 == Ptr.code 2518 then
-    return (← crypto.KeyPairGenConfig_DsaKeyPairParams.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2519 || t0 == Ptr.code 2521 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo_2 outside through object a0)
+    return (← node.ConnectWrap.MemoryInfo object a0)
+  if t0 == Ptr.code 2521 then
+    return (← node.CppgcWrapperList.MemoryInfo outside through (object -ₚ 16) a0)
+  if t0 == Ptr.code 2522 then
+    return (← crypto.AESCipherConfig.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2523 then
-    return (← crypto.ECDH.MemoryInfo through object a0)
-  if t0 == Ptr.code 2524 then
-    return (← crypto.EcKeyPairParams.MemoryInfo through object a0)
+    return (← crypto.CipherJob_AESCipherTraits.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2525 then
-    return (← crypto.KeyPairGenConfig_EcKeyPairParams.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2526 || t0 == Ptr.code 2528 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo_3 outside through object a0)
+    return (← crypto.KeyObjectData.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2526 then
+    return (← crypto.CryptoJob_AESCipherTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2528 then
+    return (← crypto.CryptoErrorStore.MemoryInfo object a0)
   if t0 == Ptr.code 2530 then
-    return (← crypto.HashConfig.MemoryInfo outside through object a0)
+    return (← crypto.Argon2Config.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2531 then
-    return (← crypto.Hash.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2532 then
-    return (← crypto.DeriveBitsJob_HashTraits.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2534 then
-    return (← crypto.CryptoJob_HashTraits.MemoryInfo outside through object a0)
+    return (← crypto.DeriveBitsJob_Argon2Traits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2533 then
+    return (← crypto.CryptoJob_Argon2Traits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2535 then
+    return (← crypto.NodeBIO.MemoryInfo through object a0)
   if t0 == Ptr.code 2536 then
-    return (← crypto.CShakeOptions.MemoryInfo through object a0)
+    return (← crypto.ChaCha20Poly1305CipherConfig.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2537 then
-    return (← crypto.HKDFConfig.MemoryInfo outside through object a0)
-  if t0 == Ptr.code 2538 then
-    return (← crypto.HmacConfig.MemoryInfo outside through object a0)
+    return (← crypto.CipherJob.MemoryInfo outside through object a0)
   if t0 == Ptr.code 2539 then
-    return (← crypto.Hmac.MemoryInfo through object a0)
-  if t0 == Ptr.code 2540 then
-    return (← crypto.DeriveBitsJob_HmacTraits.MemoryInfo outside through object a0)
+    return (← crypto.CryptoJob.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2541 then
+    return (← crypto.CipherBase.MemoryInfo through object a0)
   if t0 == Ptr.code 2542 then
-    return (← crypto.CryptoJob_HmacTraits.MemoryInfo outside through object a0)
+    return (← crypto.SecureContext.MemoryInfo through object a0)
+  if t0 == Ptr.code 2543 then
+    return (← crypto.DiffieHellman.MemoryInfo through object a0)
   if t0 == Ptr.code 2544 then
+    return (← crypto.DHBitsConfig.MemoryInfo object a0)
+  if t0 == Ptr.code 2545 then
+    return (← crypto.DhKeyPairParams.MemoryInfo object a0)
+  if t0 == Ptr.code 2546 then
+    return (← crypto.KeyPairGenConfig_DhKeyPairParams.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2547 || t0 == Ptr.code 2553 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2549 then
+    return (← crypto.DeriveBitsJob_DHBitsTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2551 then
+    return (← crypto.CryptoJob_DHBitsTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2555 then
+    return (← crypto.DsaKeyPairParams.MemoryInfo object a0)
+  if t0 == Ptr.code 2556 then
+    return (← crypto.KeyPairGenConfig_DsaKeyPairParams.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2557 || t0 == Ptr.code 2559 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo_2 outside through object a0)
+  if t0 == Ptr.code 2561 then
+    return (← crypto.ECDH.MemoryInfo through object a0)
+  if t0 == Ptr.code 2562 then
+    return (← crypto.EcKeyPairParams.MemoryInfo through object a0)
+  if t0 == Ptr.code 2563 then
+    return (← crypto.KeyPairGenConfig_EcKeyPairParams.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2564 || t0 == Ptr.code 2566 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfo_3 outside through object a0)
+  if t0 == Ptr.code 2568 then
+    return (← crypto.HashConfig.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2569 then
+    return (← crypto.Hash.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2570 then
+    return (← crypto.DeriveBitsJob_HashTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2572 then
+    return (← crypto.CryptoJob_HashTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2574 then
+    return (← crypto.CShakeOptions.MemoryInfo through object a0)
+  if t0 == Ptr.code 2575 then
+    return (← crypto.HKDFConfig.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2576 then
+    return (← crypto.HmacConfig.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2577 then
+    return (← crypto.Hmac.MemoryInfo through object a0)
+  if t0 == Ptr.code 2578 then
+    return (← crypto.DeriveBitsJob_HmacTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2580 then
+    return (← crypto.CryptoJob_HmacTraits.MemoryInfo outside through object a0)
+  if t0 == Ptr.code 2582 then
     return (← crypto.KEMEncapsulateJob.MemoryInfo outside through object a0)
   let from_0 : Unit ← called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE.from_0 outside through object a0 t0 -- :0
   return from_0
@@ -758,125 +684,125 @@ def called.virtual_ZNK4node14MemoryRetainer10MemoryInfoEPNS_13MemoryTrackerE (ou
 /-- `a virtual call of `node::MemoryRetainer::MemoryInfoName``, made here -/
 def called.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv (outside : Outside) (through : Through) (object : Ptr) : M Ptr := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2433 || t0 == Ptr.code 2463 || t0 == Ptr.code 2465 || t0 == Ptr.code 2471 || t0 == Ptr.code 2473 || t0 == Ptr.code 2475 || t0 == Ptr.code 2477 || t0 == Ptr.code 2482 || t0 == Ptr.code 2742 || t0 == Ptr.code 2748 || t0 == Ptr.code 2936 || t0 == Ptr.code 2938 || t0 == Ptr.code 2940 || t0 == Ptr.code 2942 || t0 == Ptr.code 2944 || t0 == Ptr.code 2977 || t0 == Ptr.code 2979 || t0 == Ptr.code 3003 then
+  if t0 == Ptr.code 2471 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2520 || t0 == Ptr.code 2780 || t0 == Ptr.code 2786 || t0 == Ptr.code 2974 || t0 == Ptr.code 2976 || t0 == Ptr.code 2978 || t0 == Ptr.code 2980 || t0 == Ptr.code 2982 || t0 == Ptr.code 3015 || t0 == Ptr.code 3017 || t0 == Ptr.code 3041 then
     return (← node.AsyncWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2439 then
+  if t0 == Ptr.code 2477 then
     return (← node.BaseObjectList.MemoryInfoName (object -ₚ 16))
-  if t0 == Ptr.code 2442 then
+  if t0 == Ptr.code 2480 then
     return (← cares_wrap.ChannelWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2443 then
+  if t0 == Ptr.code 2481 then
     return (← cares_wrap.GetNameInfoReqWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2445 then
-    return (← cares_wrap.GetAddrInfoReqWrap.MemoryInfoName object)
-  if t0 == Ptr.code 2448 then
-    return (← cares_wrap.QueryWrap_TxtTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2449 then
-    return (← cares_wrap.QueryWrap_TlsaTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2450 then
-    return (← cares_wrap.QueryWrap_SoaTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2451 then
-    return (← cares_wrap.QueryWrap_SrvTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2452 then
-    return (← cares_wrap.QueryWrap_PtrTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2453 then
-    return (← cares_wrap.QueryWrap_NsTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2454 then
-    return (← cares_wrap.QueryWrap_NaptrTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2455 then
-    return (← cares_wrap.QueryWrap_MxTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2456 then
-    return (← cares_wrap.QueryWrap_CnameTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2457 then
-    return (← cares_wrap.QueryWrap_CaaTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2458 then
-    return (← cares_wrap.QueryWrap_AaaaTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2459 then
-    return (← cares_wrap.QueryWrap_AnyTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2460 then
-    return (← cares_wrap.QueryWrap_ATraits.MemoryInfoName object)
-  if t0 == Ptr.code 2461 then
-    return (← cares_wrap.QueryWrap_ReverseTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2462 then
-    return (← cares_wrap.NodeAresTask.MemoryInfoName object)
-  if t0 == Ptr.code 2469 then
-    return (← node.ConnectWrap.MemoryInfoName object)
   if t0 == Ptr.code 2483 then
-    return (← node.CppgcWrapperList.MemoryInfoName (object -ₚ 16))
-  if t0 == Ptr.code 2484 then
-    return (← crypto.AESCipherConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2485 || t0 == Ptr.code 2488 then
-    return (← crypto.CryptoJob_AESCipherTraits.MemoryInfoName object)
+    return (← cares_wrap.GetAddrInfoReqWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2486 then
+    return (← cares_wrap.QueryWrap_TxtTraits.MemoryInfoName object)
   if t0 == Ptr.code 2487 then
-    return (← crypto.KeyObjectData.MemoryInfoName object)
+    return (← cares_wrap.QueryWrap_TlsaTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2488 then
+    return (← cares_wrap.QueryWrap_SoaTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2489 then
+    return (← cares_wrap.QueryWrap_SrvTraits.MemoryInfoName object)
   if t0 == Ptr.code 2490 then
-    return (← crypto.CryptoErrorStore.MemoryInfoName object)
+    return (← cares_wrap.QueryWrap_PtrTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2491 then
+    return (← cares_wrap.QueryWrap_NsTraits.MemoryInfoName object)
   if t0 == Ptr.code 2492 then
-    return (← crypto.Argon2Config.MemoryInfoName object)
-  if t0 == Ptr.code 2493 || t0 == Ptr.code 2495 then
-    return (← crypto.CryptoJob_Argon2Traits.MemoryInfoName object)
+    return (← cares_wrap.QueryWrap_NaptrTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2493 then
+    return (← cares_wrap.QueryWrap_MxTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2494 then
+    return (← cares_wrap.QueryWrap_CnameTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2495 then
+    return (← cares_wrap.QueryWrap_CaaTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2496 then
+    return (← cares_wrap.QueryWrap_AaaaTraits.MemoryInfoName object)
   if t0 == Ptr.code 2497 then
-    return (← crypto.NodeBIO.MemoryInfoName object)
+    return (← cares_wrap.QueryWrap_AnyTraits.MemoryInfoName object)
   if t0 == Ptr.code 2498 then
-    return (← crypto.ChaCha20Poly1305CipherConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2499 || t0 == Ptr.code 2501 then
-    return (← crypto.CryptoJob.MemoryInfoName object)
-  if t0 == Ptr.code 2503 then
-    return (← crypto.CipherBase.MemoryInfoName object)
-  if t0 == Ptr.code 2504 then
-    return (← crypto.SecureContext.MemoryInfoName object)
-  if t0 == Ptr.code 2505 then
-    return (← crypto.DiffieHellman.MemoryInfoName object)
-  if t0 == Ptr.code 2506 then
-    return (← crypto.DHBitsConfig.MemoryInfoName object)
+    return (← cares_wrap.QueryWrap_ATraits.MemoryInfoName object)
+  if t0 == Ptr.code 2499 then
+    return (← cares_wrap.QueryWrap_ReverseTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2500 then
+    return (← cares_wrap.NodeAresTask.MemoryInfoName object)
   if t0 == Ptr.code 2507 then
-    return (← crypto.DhKeyPairParams.MemoryInfoName object)
-  if t0 == Ptr.code 2508 then
-    return (← crypto.KeyPairGenConfig_DhKeyPairParams.MemoryInfoName object)
-  if t0 == Ptr.code 2509 || t0 == Ptr.code 2515 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2511 || t0 == Ptr.code 2513 then
-    return (← crypto.CryptoJob_DHBitsTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2517 then
-    return (← crypto.DsaKeyPairParams.MemoryInfoName object)
-  if t0 == Ptr.code 2518 then
-    return (← crypto.KeyPairGenConfig_DsaKeyPairParams.MemoryInfoName object)
-  if t0 == Ptr.code 2519 || t0 == Ptr.code 2521 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_2 object)
-  if t0 == Ptr.code 2523 then
-    return (← crypto.ECDH.MemoryInfoName object)
-  if t0 == Ptr.code 2524 then
-    return (← crypto.EcKeyPairParams.MemoryInfoName object)
+    return (← node.ConnectWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2521 then
+    return (← node.CppgcWrapperList.MemoryInfoName (object -ₚ 16))
+  if t0 == Ptr.code 2522 then
+    return (← crypto.AESCipherConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2523 || t0 == Ptr.code 2526 then
+    return (← crypto.CryptoJob_AESCipherTraits.MemoryInfoName object)
   if t0 == Ptr.code 2525 then
-    return (← crypto.KeyPairGenConfig_EcKeyPairParams.MemoryInfoName object)
-  if t0 == Ptr.code 2526 || t0 == Ptr.code 2528 then
-    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_3 object)
+    return (← crypto.KeyObjectData.MemoryInfoName object)
+  if t0 == Ptr.code 2528 then
+    return (← crypto.CryptoErrorStore.MemoryInfoName object)
   if t0 == Ptr.code 2530 then
-    return (← crypto.HashConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2531 then
-    return (← crypto.Hash.MemoryInfoName object)
-  if t0 == Ptr.code 2532 || t0 == Ptr.code 2534 then
-    return (← crypto.CryptoJob_HashTraits.MemoryInfoName object)
+    return (← crypto.Argon2Config.MemoryInfoName object)
+  if t0 == Ptr.code 2531 || t0 == Ptr.code 2533 then
+    return (← crypto.CryptoJob_Argon2Traits.MemoryInfoName object)
+  if t0 == Ptr.code 2535 then
+    return (← crypto.NodeBIO.MemoryInfoName object)
   if t0 == Ptr.code 2536 then
-    return (← crypto.CShakeOptions.MemoryInfoName object)
-  if t0 == Ptr.code 2537 then
-    return (← crypto.HKDFConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2538 then
-    return (← crypto.HmacConfig.MemoryInfoName object)
-  if t0 == Ptr.code 2539 then
-    return (← crypto.Hmac.MemoryInfoName object)
-  if t0 == Ptr.code 2540 || t0 == Ptr.code 2542 then
-    return (← crypto.CryptoJob_HmacTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2544 || t0 == Ptr.code 2551 then
-    return (← crypto.CryptoJob_KEMEncapsulateTraits.MemoryInfoName object)
+    return (← crypto.ChaCha20Poly1305CipherConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2537 || t0 == Ptr.code 2539 then
+    return (← crypto.CryptoJob.MemoryInfoName object)
+  if t0 == Ptr.code 2541 then
+    return (← crypto.CipherBase.MemoryInfoName object)
+  if t0 == Ptr.code 2542 then
+    return (← crypto.SecureContext.MemoryInfoName object)
+  if t0 == Ptr.code 2543 then
+    return (← crypto.DiffieHellman.MemoryInfoName object)
+  if t0 == Ptr.code 2544 then
+    return (← crypto.DHBitsConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2545 then
+    return (← crypto.DhKeyPairParams.MemoryInfoName object)
   if t0 == Ptr.code 2546 then
-    return (← crypto.KEMConfiguration.MemoryInfoName object)
-  if t0 == Ptr.code 2547 || t0 == Ptr.code 2549 then
-    return (← crypto.CryptoJob_KEMDecapsulateTraits.MemoryInfoName object)
-  if t0 == Ptr.code 2553 then
-    return (← crypto.NamedKeyPairParams.MemoryInfoName object)
-  if t0 == Ptr.code 2554 then
-    return (← crypto.KeyPairGenConfig_NamedKeyPairParams.MemoryInfoName object)
+    return (← crypto.KeyPairGenConfig_DhKeyPairParams.MemoryInfoName object)
+  if t0 == Ptr.code 2547 || t0 == Ptr.code 2553 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2549 || t0 == Ptr.code 2551 then
+    return (← crypto.CryptoJob_DHBitsTraits.MemoryInfoName object)
   if t0 == Ptr.code 2555 then
+    return (← crypto.DsaKeyPairParams.MemoryInfoName object)
+  if t0 == Ptr.code 2556 then
+    return (← crypto.KeyPairGenConfig_DsaKeyPairParams.MemoryInfoName object)
+  if t0 == Ptr.code 2557 || t0 == Ptr.code 2559 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_2 object)
+  if t0 == Ptr.code 2561 then
+    return (← crypto.ECDH.MemoryInfoName object)
+  if t0 == Ptr.code 2562 then
+    return (← crypto.EcKeyPairParams.MemoryInfoName object)
+  if t0 == Ptr.code 2563 then
+    return (← crypto.KeyPairGenConfig_EcKeyPairParams.MemoryInfoName object)
+  if t0 == Ptr.code 2564 || t0 == Ptr.code 2566 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_3 object)
+  if t0 == Ptr.code 2568 then
+    return (← crypto.HashConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2569 then
+    return (← crypto.Hash.MemoryInfoName object)
+  if t0 == Ptr.code 2570 || t0 == Ptr.code 2572 then
+    return (← crypto.CryptoJob_HashTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2574 then
+    return (← crypto.CShakeOptions.MemoryInfoName object)
+  if t0 == Ptr.code 2575 then
+    return (← crypto.HKDFConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2576 then
+    return (← crypto.HmacConfig.MemoryInfoName object)
+  if t0 == Ptr.code 2577 then
+    return (← crypto.Hmac.MemoryInfoName object)
+  if t0 == Ptr.code 2578 || t0 == Ptr.code 2580 then
+    return (← crypto.CryptoJob_HmacTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2582 || t0 == Ptr.code 2589 then
+    return (← crypto.CryptoJob_KEMEncapsulateTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2584 then
+    return (← crypto.KEMConfiguration.MemoryInfoName object)
+  if t0 == Ptr.code 2585 || t0 == Ptr.code 2587 then
+    return (← crypto.CryptoJob_KEMDecapsulateTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2591 then
+    return (← crypto.NamedKeyPairParams.MemoryInfoName object)
+  if t0 == Ptr.code 2592 then
+    return (← crypto.KeyPairGenConfig_NamedKeyPairParams.MemoryInfoName object)
+  if t0 == Ptr.code 2593 then
     return (← crypto.SecretKeyGenConfig.MemoryInfoName object)
   let from_0 : Ptr ← called.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv.from_0 outside through object t0 -- :0
   return from_0
@@ -884,276 +810,561 @@ def called.virtual_ZNK4node14MemoryRetainer14MemoryInfoNameEv (outside : Outside
 /-- `a virtual call of `node::MemoryRetainer::SelfSize``, made here -/
 def called.virtual_ZNK4node14MemoryRetainer8SelfSizeEv (object : Ptr) : M UInt64 := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2439 then
+  if t0 == Ptr.code 2477 then
     return (← node.BaseObjectList.SelfSize (object -ₚ 16))
-  if t0 == Ptr.code 2442 then
+  if t0 == Ptr.code 2480 then
     return (← cares_wrap.ChannelWrap.SelfSize object)
-  if t0 == Ptr.code 2443 then
+  if t0 == Ptr.code 2481 then
     return (← cares_wrap.GetNameInfoReqWrap.SelfSize object)
-  if t0 == Ptr.code 2445 then
-    return (← cares_wrap.GetAddrInfoReqWrap.SelfSize object)
-  if t0 == Ptr.code 2448 then
-    return (← cares_wrap.QueryWrap_TxtTraits.SelfSize object)
-  if t0 == Ptr.code 2449 then
-    return (← cares_wrap.QueryWrap_TlsaTraits.SelfSize object)
-  if t0 == Ptr.code 2450 then
-    return (← cares_wrap.QueryWrap_SoaTraits.SelfSize object)
-  if t0 == Ptr.code 2451 then
-    return (← cares_wrap.QueryWrap_SrvTraits.SelfSize object)
-  if t0 == Ptr.code 2452 then
-    return (← cares_wrap.QueryWrap_PtrTraits.SelfSize object)
-  if t0 == Ptr.code 2453 then
-    return (← cares_wrap.QueryWrap_NsTraits.SelfSize object)
-  if t0 == Ptr.code 2454 then
-    return (← cares_wrap.QueryWrap_NaptrTraits.SelfSize object)
-  if t0 == Ptr.code 2455 then
-    return (← cares_wrap.QueryWrap_MxTraits.SelfSize object)
-  if t0 == Ptr.code 2456 then
-    return (← cares_wrap.QueryWrap_CnameTraits.SelfSize object)
-  if t0 == Ptr.code 2457 then
-    return (← cares_wrap.QueryWrap_CaaTraits.SelfSize object)
-  if t0 == Ptr.code 2458 then
-    return (← cares_wrap.QueryWrap_AaaaTraits.SelfSize object)
-  if t0 == Ptr.code 2459 then
-    return (← cares_wrap.QueryWrap_AnyTraits.SelfSize object)
-  if t0 == Ptr.code 2460 then
-    return (← cares_wrap.QueryWrap_ATraits.SelfSize object)
-  if t0 == Ptr.code 2461 then
-    return (← cares_wrap.QueryWrap_ReverseTraits.SelfSize object)
-  if t0 == Ptr.code 2462 then
-    return (← cares_wrap.NodeAresTask.SelfSize object)
-  if t0 == Ptr.code 2469 then
-    return (← node.ConnectWrap.SelfSize object)
   if t0 == Ptr.code 2483 then
-    return (← node.CppgcWrapperList.SelfSize (object -ₚ 16))
-  if t0 == Ptr.code 2484 then
-    return (← crypto.AESCipherConfig.SelfSize object)
-  if t0 == Ptr.code 2485 then
-    return (← crypto.CipherJob_AESCipherTraits.SelfSize object)
+    return (← cares_wrap.GetAddrInfoReqWrap.SelfSize object)
+  if t0 == Ptr.code 2486 then
+    return (← cares_wrap.QueryWrap_TxtTraits.SelfSize object)
   if t0 == Ptr.code 2487 then
-    return (← crypto.KeyObjectData.SelfSize object)
+    return (← cares_wrap.QueryWrap_TlsaTraits.SelfSize object)
+  if t0 == Ptr.code 2488 then
+    return (← cares_wrap.QueryWrap_SoaTraits.SelfSize object)
+  if t0 == Ptr.code 2489 then
+    return (← cares_wrap.QueryWrap_SrvTraits.SelfSize object)
   if t0 == Ptr.code 2490 then
-    return (← crypto.CryptoErrorStore.SelfSize object)
+    return (← cares_wrap.QueryWrap_PtrTraits.SelfSize object)
+  if t0 == Ptr.code 2491 then
+    return (← cares_wrap.QueryWrap_NsTraits.SelfSize object)
   if t0 == Ptr.code 2492 then
-    return (← crypto.Argon2Config.SelfSize object)
+    return (← cares_wrap.QueryWrap_NaptrTraits.SelfSize object)
   if t0 == Ptr.code 2493 then
-    return (← crypto.DeriveBitsJob_Argon2Traits.SelfSize object)
+    return (← cares_wrap.QueryWrap_MxTraits.SelfSize object)
+  if t0 == Ptr.code 2494 then
+    return (← cares_wrap.QueryWrap_CnameTraits.SelfSize object)
+  if t0 == Ptr.code 2495 then
+    return (← cares_wrap.QueryWrap_CaaTraits.SelfSize object)
+  if t0 == Ptr.code 2496 then
+    return (← cares_wrap.QueryWrap_AaaaTraits.SelfSize object)
   if t0 == Ptr.code 2497 then
-    return (← crypto.NodeBIO.SelfSize object)
+    return (← cares_wrap.QueryWrap_AnyTraits.SelfSize object)
   if t0 == Ptr.code 2498 then
-    return (← crypto.ChaCha20Poly1305CipherConfig.SelfSize object)
+    return (← cares_wrap.QueryWrap_ATraits.SelfSize object)
   if t0 == Ptr.code 2499 then
-    return (← crypto.CipherJob.SelfSize object)
-  if t0 == Ptr.code 2503 then
-    return (← crypto.CipherBase.SelfSize object)
-  if t0 == Ptr.code 2504 then
-    return (← crypto.SecureContext.SelfSize object)
-  if t0 == Ptr.code 2505 then
-    return (← crypto.DiffieHellman.SelfSize object)
-  if t0 == Ptr.code 2506 then
-    return (← crypto.DHBitsConfig.SelfSize object)
+    return (← cares_wrap.QueryWrap_ReverseTraits.SelfSize object)
+  if t0 == Ptr.code 2500 then
+    return (← cares_wrap.NodeAresTask.SelfSize object)
   if t0 == Ptr.code 2507 then
-    return (← crypto.DhKeyPairParams.SelfSize object)
-  if t0 == Ptr.code 2508 then
-    return (← crypto.KeyPairGenConfig_DhKeyPairParams.SelfSize object)
-  if t0 == Ptr.code 2509 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize object)
-  if t0 == Ptr.code 2511 then
-    return (← crypto.DeriveBitsJob_DHBitsTraits.SelfSize object)
-  if t0 == Ptr.code 2517 then
-    return (← crypto.DsaKeyPairParams.SelfSize object)
-  if t0 == Ptr.code 2518 then
-    return (← crypto.KeyPairGenConfig_DsaKeyPairParams.SelfSize object)
-  if t0 == Ptr.code 2519 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize_2 object)
+    return (← node.ConnectWrap.SelfSize object)
+  if t0 == Ptr.code 2521 then
+    return (← node.CppgcWrapperList.SelfSize (object -ₚ 16))
+  if t0 == Ptr.code 2522 then
+    return (← crypto.AESCipherConfig.SelfSize object)
   if t0 == Ptr.code 2523 then
-    return (← crypto.ECDH.SelfSize object)
-  if t0 == Ptr.code 2524 then
-    return (← crypto.EcKeyPairParams.SelfSize object)
+    return (← crypto.CipherJob_AESCipherTraits.SelfSize object)
   if t0 == Ptr.code 2525 then
-    return (← crypto.KeyPairGenConfig_EcKeyPairParams.SelfSize object)
-  if t0 == Ptr.code 2526 then
-    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize_3 object)
+    return (← crypto.KeyObjectData.SelfSize object)
+  if t0 == Ptr.code 2528 then
+    return (← crypto.CryptoErrorStore.SelfSize object)
   if t0 == Ptr.code 2530 then
-    return (← crypto.HashConfig.SelfSize object)
+    return (← crypto.Argon2Config.SelfSize object)
   if t0 == Ptr.code 2531 then
-    return (← crypto.Hash.SelfSize object)
-  if t0 == Ptr.code 2532 then
-    return (← crypto.DeriveBitsJob_HashTraits.SelfSize object)
+    return (← crypto.DeriveBitsJob_Argon2Traits.SelfSize object)
+  if t0 == Ptr.code 2535 then
+    return (← crypto.NodeBIO.SelfSize object)
   if t0 == Ptr.code 2536 then
-    return (← crypto.CShakeOptions.SelfSize object)
+    return (← crypto.ChaCha20Poly1305CipherConfig.SelfSize object)
   if t0 == Ptr.code 2537 then
-    return (← crypto.HKDFConfig.SelfSize object)
-  if t0 == Ptr.code 2538 then
-    return (← crypto.HmacConfig.SelfSize object)
-  if t0 == Ptr.code 2539 then
-    return (← crypto.Hmac.SelfSize object)
-  if t0 == Ptr.code 2540 then
-    return (← crypto.DeriveBitsJob_HmacTraits.SelfSize object)
+    return (← crypto.CipherJob.SelfSize object)
+  if t0 == Ptr.code 2541 then
+    return (← crypto.CipherBase.SelfSize object)
+  if t0 == Ptr.code 2542 then
+    return (← crypto.SecureContext.SelfSize object)
+  if t0 == Ptr.code 2543 then
+    return (← crypto.DiffieHellman.SelfSize object)
   if t0 == Ptr.code 2544 then
-    return (← crypto.KEMEncapsulateJob.SelfSize object)
+    return (← crypto.DHBitsConfig.SelfSize object)
+  if t0 == Ptr.code 2545 then
+    return (← crypto.DhKeyPairParams.SelfSize object)
   if t0 == Ptr.code 2546 then
-    return (← crypto.KEMConfiguration.SelfSize object)
+    return (← crypto.KeyPairGenConfig_DhKeyPairParams.SelfSize object)
   if t0 == Ptr.code 2547 then
-    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.SelfSize object)
-  if t0 == Ptr.code 2553 then
-    return (← crypto.NamedKeyPairParams.SelfSize object)
-  if t0 == Ptr.code 2554 then
-    return (← crypto.KeyPairGenConfig_NamedKeyPairParams.SelfSize object)
+    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize object)
+  if t0 == Ptr.code 2549 then
+    return (← crypto.DeriveBitsJob_DHBitsTraits.SelfSize object)
   if t0 == Ptr.code 2555 then
-    return (← crypto.SecretKeyGenConfig.SelfSize object)
+    return (← crypto.DsaKeyPairParams.SelfSize object)
   if t0 == Ptr.code 2556 then
+    return (← crypto.KeyPairGenConfig_DsaKeyPairParams.SelfSize object)
+  if t0 == Ptr.code 2557 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize_2 object)
+  if t0 == Ptr.code 2561 then
+    return (← crypto.ECDH.SelfSize object)
+  if t0 == Ptr.code 2562 then
+    return (← crypto.EcKeyPairParams.SelfSize object)
+  if t0 == Ptr.code 2563 then
+    return (← crypto.KeyPairGenConfig_EcKeyPairParams.SelfSize object)
+  if t0 == Ptr.code 2564 then
+    return (← crypto.KeyGenJob_KeyPairGenTraits.SelfSize_3 object)
+  if t0 == Ptr.code 2568 then
+    return (← crypto.HashConfig.SelfSize object)
+  if t0 == Ptr.code 2569 then
+    return (← crypto.Hash.SelfSize object)
+  if t0 == Ptr.code 2570 then
+    return (← crypto.DeriveBitsJob_HashTraits.SelfSize object)
+  if t0 == Ptr.code 2574 then
+    return (← crypto.CShakeOptions.SelfSize object)
+  if t0 == Ptr.code 2575 then
+    return (← crypto.HKDFConfig.SelfSize object)
+  if t0 == Ptr.code 2576 then
+    return (← crypto.HmacConfig.SelfSize object)
+  if t0 == Ptr.code 2577 then
+    return (← crypto.Hmac.SelfSize object)
+  if t0 == Ptr.code 2578 then
+    return (← crypto.DeriveBitsJob_HmacTraits.SelfSize object)
+  if t0 == Ptr.code 2582 then
+    return (← crypto.KEMEncapsulateJob.SelfSize object)
+  if t0 == Ptr.code 2584 then
+    return (← crypto.KEMConfiguration.SelfSize object)
+  if t0 == Ptr.code 2585 then
+    return (← crypto.DeriveBitsJob_KEMDecapsulateTraits.SelfSize object)
+  if t0 == Ptr.code 2591 then
+    return (← crypto.NamedKeyPairParams.SelfSize object)
+  if t0 == Ptr.code 2592 then
+    return (← crypto.KeyPairGenConfig_NamedKeyPairParams.SelfSize object)
+  if t0 == Ptr.code 2593 then
+    return (← crypto.SecretKeyGenConfig.SelfSize object)
+  if t0 == Ptr.code 2594 then
     return (← crypto.KeyGenJob_SecretKeyGenTraits.SelfSize object)
   let from_0 : UInt64 ← called.virtual_ZNK4node14MemoryRetainer8SelfSizeEv.from_0 object t0 -- :0
   return from_0
 
-/-- `a virtual call of `node::Realm::async_hooks_binding``, made here -/
-def called.virtual_ZNK4node5Realm19async_hooks_bindingEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.async_hooks_binding result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.async_hooks_binding outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::Realm::buffer_prototype_object``, made here -/
-def called.virtual_ZNK4node5Realm23buffer_prototype_objectEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.buffer_prototype_object result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.buffer_prototype_object outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::Realm::async_hooks_init_function``, made here -/
-def called.virtual_ZNK4node5Realm25async_hooks_init_functionEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.async_hooks_init_function result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.async_hooks_init_function outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::Realm::async_hooks_after_function``, made here -/
-def called.virtual_ZNK4node5Realm26async_hooks_after_functionEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.async_hooks_after_function result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.async_hooks_after_function outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::Realm::async_hooks_before_function``, made here -/
-def called.virtual_ZNK4node5Realm27async_hooks_before_functionEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.async_hooks_before_function result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.async_hooks_before_function outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::Realm::async_hooks_destroy_function``, made here -/
-def called.virtual_ZNK4node5Realm28async_hooks_destroy_functionEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.async_hooks_destroy_function result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.async_hooks_destroy_function outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::Realm::async_hooks_callback_trampoline``, made here -/
-def called.virtual_ZNK4node5Realm31async_hooks_callback_trampolineEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.async_hooks_callback_trampoline result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.async_hooks_callback_trampoline outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::Realm::enhance_fatal_stack_after_inspector``, made here -/
-def called.virtual_ZNK4node5Realm35enhance_fatal_stack_after_inspectorEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.enhance_fatal_stack_after_inspector result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.enhance_fatal_stack_after_inspector outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::Realm::async_hooks_promise_resolve_function``, made here -/
-def called.virtual_ZNK4node5Realm36async_hooks_promise_resolve_functionEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.async_hooks_promise_resolve_function result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.async_hooks_promise_resolve_function outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::Realm::crypto_key_object_public_constructor``, made here -/
-def called.virtual_ZNK4node5Realm36crypto_key_object_public_constructorEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
-    return (← node.PrincipalRealm.crypto_key_object_public_constructor result object)
-  if t0 == Ptr.code 2863 then
-    return (← shadow_realm.ShadowRealm.crypto_key_object_public_constructor outside result object)
-  undefined "a virtual function of an object that has none"
-
 /-- `a virtual call of `node::Realm::crypto_key_object_secret_constructor``, made here -/
 def called.virtual_ZNK4node5Realm36crypto_key_object_secret_constructorEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.crypto_key_object_secret_constructor result object)
-  if t0 == Ptr.code 2863 then
+  if t0 == Ptr.code 2901 then
     return (← shadow_realm.ShadowRealm.crypto_key_object_secret_constructor outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::enhance_fatal_stack_before_inspector``, made here -/
+def called.virtual_ZNK4node5Realm36enhance_fatal_stack_before_inspectorEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.enhance_fatal_stack_before_inspector result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.enhance_fatal_stack_before_inspector outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::host_import_meta_resolve_initializer``, made here -/
+def called.virtual_ZNK4node5Realm36host_import_meta_resolve_initializerEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.host_import_meta_resolve_initializer result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.host_import_meta_resolve_initializer outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::http2session_on_frame_error_function``, made here -/
+def called.virtual_ZNK4node5Realm36http2session_on_frame_error_functionEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.http2session_on_frame_error_function result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.http2session_on_frame_error_function outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::http2session_on_goaway_data_function``, made here -/
+def called.virtual_ZNK4node5Realm36http2session_on_goaway_data_functionEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.http2session_on_goaway_data_function result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.http2session_on_goaway_data_function outside result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::Realm::crypto_internal_cryptokey_constructor``, made here -/
 def called.virtual_ZNK4node5Realm37crypto_internal_cryptokey_constructorEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.crypto_internal_cryptokey_constructor result object)
-  if t0 == Ptr.code 2863 then
+  if t0 == Ptr.code 2901 then
     return (← shadow_realm.ShadowRealm.crypto_internal_cryptokey_constructor outside result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::Realm::crypto_key_object_private_constructor``, made here -/
 def called.virtual_ZNK4node5Realm37crypto_key_object_private_constructorEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.crypto_key_object_private_constructor result object)
-  if t0 == Ptr.code 2863 then
+  if t0 == Ptr.code 2901 then
     return (← shadow_realm.ShadowRealm.crypto_key_object_private_constructor outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::http2session_on_stream_close_function``, made here -/
+def called.virtual_ZNK4node5Realm37http2session_on_stream_close_functionEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.http2session_on_stream_close_function result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.http2session_on_stream_close_function outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::inspector_console_extension_installer``, made here -/
+def called.virtual_ZNK4node5Realm37inspector_console_extension_installerEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.inspector_console_extension_installer result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.inspector_console_extension_installer outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::primordials_safe_map_prototype_object``, made here -/
+def called.virtual_ZNK4node5Realm37primordials_safe_map_prototype_objectEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.primordials_safe_map_prototype_object result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.primordials_safe_map_prototype_object outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::primordials_safe_set_prototype_object``, made here -/
+def called.virtual_ZNK4node5Realm37primordials_safe_set_prototype_objectEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.primordials_safe_set_prototype_object result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.primordials_safe_set_prototype_object outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::host_import_module_dynamically_callback``, made here -/
+def called.virtual_ZNK4node5Realm39host_import_module_dynamically_callbackEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.host_import_module_dynamically_callback result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.host_import_module_dynamically_callback outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::http2session_on_stream_trailers_function``, made here -/
+def called.virtual_ZNK4node5Realm40http2session_on_stream_trailers_functionEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.http2session_on_stream_trailers_function result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.http2session_on_stream_trailers_function outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::primordials_safe_weak_map_prototype_object``, made here -/
+def called.virtual_ZNK4node5Realm42primordials_safe_weak_map_prototype_objectEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.primordials_safe_weak_map_prototype_object result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.primordials_safe_weak_map_prototype_object outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::primordials_safe_weak_set_prototype_object``, made here -/
+def called.virtual_ZNK4node5Realm42primordials_safe_weak_set_prototype_objectEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.primordials_safe_weak_set_prototype_object result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.primordials_safe_weak_set_prototype_object outside result object)
+  undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::Realm::host_initialize_import_meta_object_callback``, made here -/
+def called.virtual_ZNK4node5Realm43host_initialize_import_meta_object_callbackEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2895 then
+    return (← node.PrincipalRealm.host_initialize_import_meta_object_callback result object)
+  if t0 == Ptr.code 2901 then
+    return (← shadow_realm.ShadowRealm.host_initialize_import_meta_object_callback outside result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::Realm::crypto_internal_x509_certificate_constructor``, made here -/
 def called.virtual_ZNK4node5Realm44crypto_internal_x509_certificate_constructorEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 then
+  if t0 == Ptr.code 2895 then
     return (← node.PrincipalRealm.crypto_internal_x509_certificate_constructor result object)
-  if t0 == Ptr.code 2863 then
+  if t0 == Ptr.code 2901 then
     return (← shadow_realm.ShadowRealm.crypto_internal_x509_certificate_constructor outside result object)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::Realm::context``, made here -/
 def called.virtual_ZNK4node5Realm7contextEv (outside : Outside) (result : Ptr) (object : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2857 || t0 == Ptr.code 2858 then
+  if t0 == Ptr.code 2895 || t0 == Ptr.code 2896 then
     return (← node.Realm.context result object)
-  if t0 == Ptr.code 2863 then
+  if t0 == Ptr.code 2901 then
     return (← shadow_realm.ShadowRealm.context outside result object)
-  undefined "a virtual function of an object that has none"
-
-/-- `a virtual call of `node::NgHeader::GetName``, made here -/
-def called.virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE7GetNameEPNS1_12Http2SessionE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
-  let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2792 then
-    return (← node.NgHeader_Http2HeaderTraits.GetName outside through result object a0)
   undefined "a virtual function of an object that has none"
 
 /-- `a virtual call of `node::NgHeader::GetValue``, made here -/
 def called.virtual_ZNK4node8NgHeaderINS_5http217Http2HeaderTraitsEE8GetValueEPNS1_12Http2SessionE (outside : Outside) (through : Through) (result : Ptr) (object : Ptr) (a0 : Ptr) : M Unit := do
   let t0 : Ptr ← load Ptr object
-  if t0 == Ptr.code 2792 then
+  if t0 == Ptr.code 2830 then
     return (← node.NgHeader_Http2HeaderTraits.GetValue outside through result object a0)
   undefined "a virtual function of an object that has none"
+
+/-- `a virtual call of `node::AsyncWrap::MemoryInfoName``, made here -/
+def called.virtual_ZNK4node9AsyncWrap14MemoryInfoNameEv (outside : Outside) (through : Through) (object : Ptr) : M Ptr := do
+  let t0 : Ptr ← load Ptr object
+  if t0 == Ptr.code 2471 || t0 == Ptr.code 2501 || t0 == Ptr.code 2503 || t0 == Ptr.code 2509 || t0 == Ptr.code 2511 || t0 == Ptr.code 2513 || t0 == Ptr.code 2515 || t0 == Ptr.code 2520 || t0 == Ptr.code 2780 || t0 == Ptr.code 2786 || t0 == Ptr.code 2974 || t0 == Ptr.code 2976 || t0 == Ptr.code 2978 || t0 == Ptr.code 2980 || t0 == Ptr.code 2982 || t0 == Ptr.code 3015 || t0 == Ptr.code 3017 || t0 == Ptr.code 3041 then
+    return (← node.AsyncWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2480 then
+    return (← cares_wrap.ChannelWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2481 then
+    return (← cares_wrap.GetNameInfoReqWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2483 then
+    return (← cares_wrap.GetAddrInfoReqWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2486 then
+    return (← cares_wrap.QueryWrap_TxtTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2487 then
+    return (← cares_wrap.QueryWrap_TlsaTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2488 then
+    return (← cares_wrap.QueryWrap_SoaTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2489 then
+    return (← cares_wrap.QueryWrap_SrvTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2490 then
+    return (← cares_wrap.QueryWrap_PtrTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2491 then
+    return (← cares_wrap.QueryWrap_NsTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2492 then
+    return (← cares_wrap.QueryWrap_NaptrTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2493 then
+    return (← cares_wrap.QueryWrap_MxTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2494 then
+    return (← cares_wrap.QueryWrap_CnameTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2495 then
+    return (← cares_wrap.QueryWrap_CaaTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2496 then
+    return (← cares_wrap.QueryWrap_AaaaTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2497 then
+    return (← cares_wrap.QueryWrap_AnyTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2498 then
+    return (← cares_wrap.QueryWrap_ATraits.MemoryInfoName object)
+  if t0 == Ptr.code 2499 then
+    return (← cares_wrap.QueryWrap_ReverseTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2507 then
+    return (← node.ConnectWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2523 || t0 == Ptr.code 2526 then
+    return (← crypto.CryptoJob_AESCipherTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2531 || t0 == Ptr.code 2533 then
+    return (← crypto.CryptoJob_Argon2Traits.MemoryInfoName object)
+  if t0 == Ptr.code 2537 || t0 == Ptr.code 2539 then
+    return (← crypto.CryptoJob.MemoryInfoName object)
+  if t0 == Ptr.code 2547 || t0 == Ptr.code 2553 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2549 || t0 == Ptr.code 2551 then
+    return (← crypto.CryptoJob_DHBitsTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2557 || t0 == Ptr.code 2559 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_2 object)
+  if t0 == Ptr.code 2564 || t0 == Ptr.code 2566 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_3 object)
+  if t0 == Ptr.code 2570 || t0 == Ptr.code 2572 then
+    return (← crypto.CryptoJob_HashTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2578 || t0 == Ptr.code 2580 then
+    return (← crypto.CryptoJob_HmacTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2582 || t0 == Ptr.code 2589 then
+    return (← crypto.CryptoJob_KEMEncapsulateTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2585 || t0 == Ptr.code 2587 then
+    return (← crypto.CryptoJob_KEMDecapsulateTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2594 || t0 == Ptr.code 2598 then
+    return (← crypto.CryptoJob_SecretKeyGenTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2596 || t0 == Ptr.code 2600 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_4 object)
+  if t0 == Ptr.code 2610 || t0 == Ptr.code 2612 then
+    return (← crypto.CryptoJob_KmacTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2619 || t0 == Ptr.code 2625 then
+    return (← crypto.CryptoJob_CheckPrimeTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2621 || t0 == Ptr.code 2627 then
+    return (← crypto.CryptoJob_RandomPrimeTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2623 || t0 == Ptr.code 2629 then
+    return (← crypto.CryptoJob_RandomBytesTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2634 || t0 == Ptr.code 2640 then
+    return (← crypto.CryptoJob_KeyPairGenTraits.MemoryInfoName_5 object)
+  if t0 == Ptr.code 2636 || t0 == Ptr.code 2638 then
+    return (← crypto.CryptoJob_RSACipherTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2647 || t0 == Ptr.code 2649 then
+    return (← crypto.CryptoJob_SignTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2651 then
+    return (← crypto.TLSWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2664 || t0 == Ptr.code 2668 then
+    return (← crypto.CryptoJob_KangarooTwelveTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2666 || t0 == Ptr.code 2670 then
+    return (← crypto.CryptoJob_TurboShakeTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2724 then
+    return (← unnamed.FSEventWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2725 then
+    return (← unnamed.HeapSnapshotStream.MemoryInfoName object)
+  if t0 == Ptr.code 2733 then
+    return (← node.IterationHistogram.MemoryInfoName object)
+  if t0 == Ptr.code 2734 then
+    return (← node.IntervalHistogram.MemoryInfoName object)
+  if t0 == Ptr.code 2742 then
+    return (← node.JSStream.MemoryInfoName object)
+  if t0 == Ptr.code 2750 then
+    return (← Blob.Reader.MemoryInfoName object)
+  if t0 == Ptr.code 2765 || t0 == Ptr.code 2771 then
+    return (← crypto.CryptoJob_ScryptTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2767 || t0 == Ptr.code 2773 then
+    return (← crypto.CryptoJob_PBKDF2Traits.MemoryInfoName object)
+  if t0 == Ptr.code 2769 || t0 == Ptr.code 2775 then
+    return (← crypto.CryptoJob_HKDFTraits.MemoryInfoName object)
+  if t0 == Ptr.code 2779 then
+    return (← fs_dir.DirHandle.MemoryInfoName object)
+  if t0 == Ptr.code 2782 then
+    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfoName object)
+  if t0 == Ptr.code 2784 then
+    return (← fs.FSReqPromise_AliasedBufferBase.MemoryInfoName_2 object)
+  if t0 == Ptr.code 2796 then
+    return (← fs.CpDirJob.MemoryInfoName object)
+  if t0 == Ptr.code 2798 then
+    return (← fs.WriteFileJob.MemoryInfoName object)
+  if t0 == Ptr.code 2800 then
+    return (← fs.ReadFileJob.MemoryInfoName object)
+  if t0 == Ptr.code 2803 then
+    return (← fs.FileHandleReadWrap.MemoryInfoName object)
+  if t0 == Ptr.code 2805 then
+    return (← FileHandle.CloseReq.MemoryInfoName object)
+  if t0 == Ptr.code 2808 then
+    return (← fs.FileHandle.MemoryInfoName object)
+  let from_0 : Ptr ← called.virtual_ZNK4node9AsyncWrap14MemoryInfoNameEv.from_0 outside through object t0 -- :0
+  return from_0
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Int32_Ptr_Ptr_Unit (outside : Outside) (through : Through) (f : Ptr) (a0 : Int32) (a1 : Ptr) (a2 : Ptr) : M Unit := do
+  if f == Ptr.code 813 then
+    return (← node.TrapWebAssemblyOrContinue outside through a0 a1 a2)
+  if f == Ptr.code 815 then
+    return (← node.SignalExit outside through a0 a1 a2)
+  if f == Ptr.code 816 then
+    return (← node.Environment.TracePromises outside through a0 a1 a2)
+  if f == Ptr.code 2191 then
+    return (← node.SigintWatchdogHelper.HandleSignal outside a0 a1 a2)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Int32_Ptr_Ptr_Unit f a0 a1 a2)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Bool (outside : Outside) (f : Ptr) (a0 : Ptr) : M Bool := do
+  if f == Ptr.code 0 then
+    return (← log_iter_next a0)
+  if f == Ptr.code 1 then
+    return (← iter_linear_next a0)
+  if f == Ptr.code 2 then
+    return (← recorded_iter_next a0)
+  if f == Ptr.code 3 then
+    return (← percentile_iter_next outside a0)
+  if f == Ptr.code 4 then
+    return (← all_values_iter_next a0)
+  if f == Ptr.code 113 then
+    return (← node.ShouldAbortOnUncaughtException outside a0)
+  if f == Ptr.code 913 then
+    return (← node.IsConfigFileFlag a0)
+  if f == Ptr.code 1284 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_2 a0)
+  if f == Ptr.code 1286 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_4 a0)
+  if f == Ptr.code 1288 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_6 a0)
+  if f == Ptr.code 1290 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_8 a0)
+  if f == Ptr.code 1292 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_10 a0)
+  if f == Ptr.code 1294 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_12 a0)
+  if f == Ptr.code 1296 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_14 a0)
+  if f == Ptr.code 1298 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_16 a0)
+  if f == Ptr.code 1300 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_18 a0)
+  if f == Ptr.code 1302 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_20 a0)
+  if f == Ptr.code 1304 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_22 a0)
+  if f == Ptr.code 1306 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_24 a0)
+  if f == Ptr.code 1308 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_26 a0)
+  if f == Ptr.code 1310 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_28 a0)
+  if f == Ptr.code 1312 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_30 a0)
+  if f == Ptr.code 1314 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_32 a0)
+  if f == Ptr.code 1316 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_34 a0)
+  if f == Ptr.code 1318 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_36 a0)
+  if f == Ptr.code 1320 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_38 a0)
+  if f == Ptr.code 1322 then
+    return (← PerProcessOptionsParser.PerProcessOptionsParser.invoke_40 a0)
+  if f == Ptr.code 1325 then
+    return (← PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_2 a0)
+  if f == Ptr.code 1327 then
+    return (← PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_4 a0)
+  if f == Ptr.code 1329 then
+    return (← PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_6 a0)
+  if f == Ptr.code 1331 then
+    return (← PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_8 a0)
+  if f == Ptr.code 1333 then
+    return (← PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_10 a0)
+  if f == Ptr.code 1335 then
+    return (← PerIsolateOptionsParser.PerIsolateOptionsParser.invoke_12 a0)
+  if f == Ptr.code 1338 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_2 a0)
+  if f == Ptr.code 1340 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_4 a0)
+  if f == Ptr.code 1342 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_6 a0)
+  if f == Ptr.code 1344 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_8 a0)
+  if f == Ptr.code 1346 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_10 a0)
+  if f == Ptr.code 1348 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_12 a0)
+  if f == Ptr.code 1350 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_14 a0)
+  if f == Ptr.code 1352 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_16 a0)
+  if f == Ptr.code 1354 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_18 a0)
+  if f == Ptr.code 1356 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_20 a0)
+  if f == Ptr.code 1358 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_22 a0)
+  if f == Ptr.code 1360 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_24 a0)
+  if f == Ptr.code 1362 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_26 a0)
+  if f == Ptr.code 1364 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_28 a0)
+  if f == Ptr.code 1366 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_30 a0)
+  if f == Ptr.code 1368 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_32 a0)
+  if f == Ptr.code 1370 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_34 a0)
+  if f == Ptr.code 1372 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_36 a0)
+  if f == Ptr.code 1374 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_38 a0)
+  if f == Ptr.code 1376 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_40 a0)
+  if f == Ptr.code 1378 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_42 a0)
+  if f == Ptr.code 1380 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_44 a0)
+  if f == Ptr.code 1382 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_46 a0)
+  if f == Ptr.code 1384 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_48 a0)
+  if f == Ptr.code 1386 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_50 a0)
+  if f == Ptr.code 1388 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_52 a0)
+  if f == Ptr.code 1390 then
+    return (← EnvironmentOptionsParser.EnvironmentOptionsParser.invoke_54 a0)
+  let from_0 : Bool ← called.byPointer_Ptr_Bool.from_0 outside f a0 -- :0
+  return from_0
 
 end NodeProgram.Gen

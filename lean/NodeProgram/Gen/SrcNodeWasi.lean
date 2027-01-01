@@ -29,13 +29,13 @@ def wasi.WASI.CheckAllocatedSize (outside : Outside) (through : Through) (this :
   let mut previous_size' : UInt64 := previous_size
   let t1 : UInt64 ← load UInt64 (this +ₚ at_wasi_WASI_current_uvwasi_memory) -- :108
   if (!(decide (t1 ≥ previous_size'))) then
-    let t2 : Bool ← load Bool (Ptr.to 19055 0)
+    let t2 : Bool ← load Bool (Ptr.to 19284 0)
     if !t2 then
-      store ((Ptr.to 19052 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19053 0)
-      store ((Ptr.to 19052 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19054 0)
-      store ((Ptr.to 19052 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19056 0)
-      store (Ptr.to 19055 0) true
-    node.Assert outside through (Ptr.to 19052 0)
+      store ((Ptr.to 19281 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19282 0)
+      store ((Ptr.to 19281 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 19283 0)
+      store ((Ptr.to 19281 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19285 0)
+      store (Ptr.to 19284 0) true
+    node.Assert outside through (Ptr.to 19281 0)
     stop (.check "line 108")
 
 end NodeProgram.Gen

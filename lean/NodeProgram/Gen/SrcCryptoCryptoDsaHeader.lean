@@ -12,22 +12,22 @@ open Node.Cpp
 
 /-- `node::crypto::DsaKeyGenTraits::JobName`, src/crypto/crypto_dsa.h:26 -/
 def crypto.DsaKeyGenTraits.JobName : M Ptr := do
-  return (Ptr.to 4046 0)
+  return (Ptr.to 4344 0)
 
 /-- `node::crypto::DsaKeyPairParams::DsaKeyPairParams`, src/crypto/crypto_dsa.h:14 -/
 def crypto.DsaKeyPairParams.DsaKeyPairParams_14 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2517)
+  store this (Ptr.code 2555)
 
 /-- `node::crypto::DsaKeyPairParams::~DsaKeyPairParams`, src/crypto/crypto_dsa.h:14 -/
 def crypto.DsaKeyPairParams.end_DsaKeyPairParams (this : Ptr) : M Unit := do
-  store this (Ptr.code 2517)
+  store this (Ptr.code 2555)
   node.MemoryRetainer.end_MemoryRetainer this -- :14
 
 /-- `node::crypto::DsaKeyPairParams::DsaKeyPairParams`, src/crypto/crypto_dsa.h:14 -/
 def crypto.DsaKeyPairParams.DsaKeyPairParams_14_2 (this : Ptr) (unnamed' : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123_2 this unnamed'
-  store this (Ptr.code 2517)
+  store this (Ptr.code 2555)
   let t1 : UInt32 ← load UInt32 (unnamed' +ₚ at_crypto_DsaKeyPairParams_modulus_bits)
   store (this +ₚ at_crypto_DsaKeyPairParams_modulus_bits) t1
   let t2 : Int32 ← load Int32 (unnamed' +ₚ at_crypto_DsaKeyPairParams_divisor_bits)
@@ -39,7 +39,7 @@ def crypto.DsaKeyPairParams.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::DsaKeyPairParams::MemoryInfoName`, src/crypto/crypto_dsa.h:18 -/
 def crypto.DsaKeyPairParams.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4023 0) -- :18
+  return (Ptr.to 4321 0) -- :18
 
 /-- `node::crypto::DsaKeyPairParams::MemoryInfo`, src/crypto/crypto_dsa.h:17 -/
 def crypto.DsaKeyPairParams.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do

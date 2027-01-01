@@ -13,7 +13,7 @@ open Node.Cpp
 
 /-- `node::url::BindingData::~BindingData`, src/node_url.h:36 -/
 def url.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2890)
+  store this (Ptr.code 2928)
   node.AliasedBufferBase_unsigned_int_Uint32Array.end_AliasedBufferBase outside (this +ₚ at_url_BindingData_url_components_buffer) -- :36
   node.SnapshotableObject.end_SnapshotableObject outside through this
 

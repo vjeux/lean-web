@@ -13,10 +13,10 @@ open Node.Cpp
 /-- `node::mem::NgLibMemoryManager::MakeAllocator`, src/node_mem-inl.h:15 -/
 def mem.NgLibMemoryManager_Http2Session_nghttp2_mem.MakeAllocator (result : Ptr) (this : Ptr) : M Unit := do
   store (result +ₚ at_nghttp2_mem_mem_user_data) (this -ₚ 96) -- :16
-  store (result +ₚ at_nghttp2_mem_malloc) (Ptr.code 1143)
-  store (result +ₚ at_nghttp2_mem_free) (Ptr.code 1144)
-  store (result +ₚ at_nghttp2_mem_calloc) (Ptr.code 1145)
-  store (result +ₚ at_nghttp2_mem_realloc) (Ptr.code 1146)
+  store (result +ₚ at_nghttp2_mem_malloc) (Ptr.code 1182)
+  store (result +ₚ at_nghttp2_mem_free) (Ptr.code 1183)
+  store (result +ₚ at_nghttp2_mem_calloc) (Ptr.code 1184)
+  store (result +ₚ at_nghttp2_mem_realloc) (Ptr.code 1185)
   return ()
 
 /-- `node::mem::kReserveSizeAndAlign`, src/node_mem-inl.h:11 -/
@@ -32,10 +32,10 @@ def node.mem.kReserveSizeAndAlign : M UInt64 := do
 /-- `node::mem::NgLibMemoryManager::MakeAllocator`, src/node_mem-inl.h:15 -/
 def mem.NgLibMemoryManager_WASI_uvwasi_mem_s.MakeAllocator (result : Ptr) (this : Ptr) : M Unit := do
   store (result +ₚ at_uvwasi_mem_s_mem_user_data) (this -ₚ 48) -- :16
-  store (result +ₚ at_uvwasi_mem_s_malloc) (Ptr.code 2140)
-  store (result +ₚ at_uvwasi_mem_s_free) (Ptr.code 2141)
-  store (result +ₚ at_uvwasi_mem_s_calloc) (Ptr.code 2142)
-  store (result +ₚ at_uvwasi_mem_s_realloc) (Ptr.code 2143)
+  store (result +ₚ at_uvwasi_mem_s_malloc) (Ptr.code 2178)
+  store (result +ₚ at_uvwasi_mem_s_free) (Ptr.code 2179)
+  store (result +ₚ at_uvwasi_mem_s_calloc) (Ptr.code 2180)
+  store (result +ₚ at_uvwasi_mem_s_realloc) (Ptr.code 2181)
   return ()
 
 /-- `node::mem::kReserveSizeAndAlign`, src/node_mem-inl.h:11 -/

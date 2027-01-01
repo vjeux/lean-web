@@ -34,24 +34,24 @@ def node.InternalCallbackScope.Close.part_231 (outside : Outside) (through : Thr
   let t61 : Ptr ← load Ptr (this +ₚ at_node_InternalCallbackScope_env) -- :231
   let t62 : Double ← node.Environment.execution_async_id t61
   if (!(Double.eq t62 (Double.ofWhole (0 : Int32)))) then
-    let t63 : Bool ← load Bool (Ptr.to 396 0)
+    let t63 : Bool ← load Bool (Ptr.to 700 0)
     if !t63 then
-      store ((Ptr.to 393 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 394 0)
-      store ((Ptr.to 393 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 395 0)
-      store ((Ptr.to 393 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 397 0)
-      store (Ptr.to 396 0) true
-    node.Assert outside through (Ptr.to 393 0)
+      store ((Ptr.to 697 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 698 0)
+      store ((Ptr.to 697 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 699 0)
+      store ((Ptr.to 697 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 701 0)
+      store (Ptr.to 700 0) true
+    node.Assert outside through (Ptr.to 697 0)
     stop (.check "line 231")
   let t64 : Ptr ← load Ptr (this +ₚ at_node_InternalCallbackScope_env) -- :232
   let t65 : Double ← node.Environment.trigger_async_id t64
   if (!(Double.eq t65 (Double.ofWhole (0 : Int32)))) then
-    let t66 : Bool ← load Bool (Ptr.to 401 0)
+    let t66 : Bool ← load Bool (Ptr.to 705 0)
     if !t66 then
-      store ((Ptr.to 398 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 399 0)
-      store ((Ptr.to 398 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 400 0)
-      store ((Ptr.to 398 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 397 0)
-      store (Ptr.to 401 0) true
-    node.Assert outside through (Ptr.to 398 0)
+      store ((Ptr.to 702 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 703 0)
+      store ((Ptr.to 702 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 704 0)
+      store ((Ptr.to 702 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 701 0)
+      store (Ptr.to 705 0) true
+    node.Assert outside through (Ptr.to 702 0)
     stop (.check "line 232")
   return ()
 

@@ -39,12 +39,12 @@ open Node.Cpp
 /-- `node::crypto::Hash::RegisterExternalReferences`, src/crypto/crypto_hash.cc:603 -/
 def crypto.Hash.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 284) -- :604
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 285) -- :605
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 286) -- :606
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 287) -- :607
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 288) -- :608
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 289) -- :609
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 323) -- :604
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 324) -- :605
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 325) -- :606
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 326) -- :607
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 327) -- :608
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 328) -- :609
   crypto.DeriveBitsJob_HashTraits.RegisterExternalReferences registry' -- :611
 
 /-- `node::crypto::HashTraits::AdditionalConfig`, src/crypto/crypto_hash.cc:828 :861 -/
@@ -64,7 +64,7 @@ def crypto.HashTraits.AdditionalConfig.part_861 (outside : Outside) (through : T
     let t38 : UInt64 ← outside.openssl.EVP_MD_get_flags t37
     if ((t38 &&& (cast UInt64 (2 : Int32))) == (cast UInt64 (0 : Int32))) then
       let t39 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :867
-      std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 4244 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t39 (Ptr.to 4542 0)
       node.THROW_ERR_CRYPTO_INVALID_DIGEST outside through env t39
       v8.Nothing_3 result -- :868
       node.Utf8Value.end_Utf8Value digest
@@ -107,7 +107,7 @@ def Hash.HashUpdate.invoke (hash' : Ptr) (args : Ptr) (data' : Ptr) (size' : UIn
 
 /-- `node::crypto::Hash::HashUpdate::::operator void (*)(node::crypto::Hash *, const v8::FunctionCallbackInfo<v8::Value> &, const char *, unsigned long)`, src/crypto/crypto_hash.cc:750 -/
 def Hash.HashUpdate.operator_void_CallStarCallnode__crypto__Hash_Star__const_v8__FunctionCallbackInfoLessv8__ValueMore_And__const_char_Star__unsigned_long (this : Ptr) : M Ptr := do
-  return (Ptr.code 283) -- :750
+  return (Ptr.code 322) -- :750
 
 /-- `node::crypto::Hash::HashUpdate`, src/crypto/crypto_hash.cc:740 -/
 def crypto.Hash.HashUpdate_740 (outside : Outside) (this : Ptr) (data' : Ptr) (len : UInt64) : M Bool := do
@@ -131,7 +131,7 @@ def Hash.HashUpdate.operatorCall (outside : Outside) (through : Through) (this :
   let mut env : Ptr := t1
   if (decide (size'2 > (cast UInt64 (2147483647 : Int32)))) then -- :755
     let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3087 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t2 (Ptr.to 3387 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t2
     return ()
   let t3 : Bool ← crypto.Hash.HashUpdate_740 outside hash'2 data'2 size'2 -- :757
@@ -143,7 +143,7 @@ def Hash.HashUpdate.operatorCall (outside : Outside) (through : Through) (this :
 /-- `node::crypto::MarkInvalidXofLength`, src/crypto/crypto_hash.cc:391 -/
 def node.crypto.MarkInvalidXofLength (outside : Outside) : M Unit := do
   outside.openssl.ERR_new -- :393
-  outside.openssl.ERR_set_debug (Ptr.to 4304 0) (393 : Int32) (Ptr.to 195 0)
+  outside.openssl.ERR_set_debug (Ptr.to 4602 0) (393 : Int32) (Ptr.to 195 0)
   let t1 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (6 : Int32) (178 : Int32) Ptr.null t1
 
@@ -153,7 +153,7 @@ def crypto.Hash.Hash_49 (outside : Outside) (through : Through) (this : Ptr) (en
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 wrap
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2531)
+  store this (Ptr.code 2569)
   ncrypto.EVPMDCtxPointer.EVPMDCtxPointer_8076 through (this +ₚ at_crypto_Hash_mdctx)
   store (this +ₚ at_crypto_Hash_md_len) (cast UInt32 (0 : Int32))
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_Hash_digest)
@@ -325,12 +325,12 @@ def node.crypto.OneShotDigestWithMD.part_428 (outside : Outside) (args : Ptr) (a
       let t53 : Ptr ← outside.openssl.OBJ_nid2sn t52
       let mut name : Ptr := t53
       if (name != Ptr.null) then -- :435
-        let t54 : Int32 ← Library.strcmp name (Ptr.to 4246 0) -- :436
+        let t54 : Int32 ← Library.strcmp name (Ptr.to 4544 0) -- :436
         if (t54 == (0 : Int32)) then
           let t55 : Int32 := (16 : Int32) -- :437
           store output_length t55
         else
-          let t56 : Int32 ← Library.strcmp name (Ptr.to 4247 0) -- :438
+          let t56 : Int32 ← Library.strcmp name (Ptr.to 4545 0) -- :438
           if (t56 == (0 : Int32)) then
             let t57 : Int32 := (32 : Int32) -- :439
             store output_length t57
@@ -377,7 +377,7 @@ def node.crypto.SaveSupportedProviderHashAlgorithms (outside : Outside) (md : Pt
   let mut arg' : Ptr := arg
   let context : Ptr ← alloc size_of_node_crypto_ProviderHashNameContext -- :223
   store (context +ₚ at_crypto_ProviderHashNameContext_env) arg'
-  let t1 : Int32 ← outside.openssl.EVP_MD_names_do_all md' (Ptr.code 292) context -- :226
+  let t1 : Int32 ← outside.openssl.EVP_MD_names_do_all md' (Ptr.code 331) context -- :226
 
 /-- `node::crypto::SaveSupportedProviderHashName::::operator()`, src/crypto/crypto_hash.cc:207 -/
 def crypto.SaveSupportedProviderHashName.operatorCall (this : Ptr) (c : UInt8) : M Int8 := do

@@ -181,50 +181,126 @@ structure OutsideBrotli where
 structure OutsideC where
   /-- `_Exit` -/
   Exit : Int32 → M Unit
+  /-- `accept4` -/
+  accept4 : Int32 → Ptr → Ptr → Int32 → M Int32
+  /-- `access` -/
+  access : Ptr → Int32 → M Int32
   /-- `atexit` -/
   atexit : Ptr → M Int32
   /-- `atoll` -/
   atoll : Ptr → M Int64
   /-- `backtrace` -/
   backtrace : Ptr → Int32 → M Int32
+  /-- `bind` -/
+  bind : Int32 → Ptr → UInt32 → M Int32
+  /-- `cfmakeraw` -/
+  cfmakeraw : Ptr → M Unit
+  /-- `chdir` -/
+  chdir : Ptr → M Int32
+  /-- `chmod` -/
+  chmod : Ptr → UInt32 → M Int32
+  /-- `chown` -/
+  chown : Ptr → UInt32 → UInt32 → M Int32
+  /-- `clock_getres` -/
+  clock_getres : Int32 → Ptr → M Int32
+  /-- `clock_gettime` -/
+  clock_gettime : Int32 → Ptr → M Int32
+  /-- `closedir` -/
+  closedir : Ptr → M Int32
+  /-- `__cmsg_nxthdr` -/
+  cmsg_nxthdr : Ptr → Ptr → M Ptr
+  /-- `connect` -/
+  connect : Int32 → Ptr → UInt32 → M Int32
   /-- `dladdr` -/
   dladdr : Ptr → Ptr → M Int32
   /-- `dlclose` -/
   dlclose : Ptr → M Int32
+  /-- `dlerror` -/
+  dlerror : M Ptr
   /-- `dlsym` -/
   dlsym : Ptr → Ptr → M Ptr
   /-- `dup` -/
   dup : Int32 → M Int32
   /-- `dup2` -/
   dup2 : Int32 → Int32 → M Int32
+  /-- `dup3` -/
+  dup3 : Int32 → Int32 → Int32 → M Int32
+  /-- `epoll_create1` -/
+  epoll_create1 : Int32 → M Int32
+  /-- `epoll_ctl` -/
+  epoll_ctl : Int32 → Int32 → Int32 → Ptr → M Int32
+  /-- `epoll_pwait` -/
+  epoll_pwait : Int32 → Ptr → Int32 → Int32 → Ptr → M Int32
   /-- `erfc` -/
   erfc : Double → M Double
   /-- `__errno_location` -/
   errno_location : M Ptr
+  /-- `eventfd` -/
+  eventfd : UInt32 → Int32 → M Int32
   /-- `execve` -/
   execve : Ptr → Ptr → Ptr → M Int32
-  /-- `exit` -/
+  /-- `execvp` -/
+  execvp : Ptr → Ptr → M Int32
+  /-- `_exit` -/
   exit : Int32 → M Unit
+  /-- `exit` -/
+  exit_2 : Int32 → M Unit
   /-- `exp` -/
   exp : Double → M Double
+  /-- `fchmod` -/
+  fchmod : Int32 → UInt32 → M Int32
+  /-- `fchown` -/
+  fchown : Int32 → UInt32 → UInt32 → M Int32
   /-- `fclose` -/
   fclose : Ptr → M Int32
   /-- `fcntl` -/
   fcntl : Int32 → Int32 → Ptr → M Int32
+  /-- `fcntl` -/
+  fcntl_2 : Int32 → Int32 → Ptr → M Int32
+  /-- `fdatasync` -/
+  fdatasync : Int32 → M Int32
+  /-- `fdopen` -/
+  fdopen : Int32 → Ptr → M Ptr
   /-- `fflush` -/
   fflush : Ptr → M Int32
+  /-- `fgets` -/
+  fgets : Ptr → Int32 → Ptr → M Ptr
   /-- `fopen` -/
   fopen : Ptr → Ptr → M Ptr
+  /-- `fork` -/
+  fork : M Int32
   /-- `fprintf` -/
   fprintf : Ptr → Ptr → Ptr → M Int32
+  /-- `freeaddrinfo` -/
+  freeaddrinfo : Ptr → M Unit
+  /-- `freeifaddrs` -/
+  freeifaddrs : Ptr → M Unit
+  /-- `fscanf` -/
+  fscanf : Ptr → Ptr → Ptr → M Int32
   /-- `fstat` -/
   fstat : Int32 → Ptr → M Int32
+  /-- `fstat` -/
+  fstat_2 : Int32 → Ptr → M Int32
+  /-- `fstatfs` -/
+  fstatfs : Int32 → Ptr → M Int32
+  /-- `fsync` -/
+  fsync : Int32 → M Int32
+  /-- `ftruncate` -/
+  ftruncate : Int32 → Int64 → M Int32
+  /-- `futimens` -/
+  futimens : Int32 → Ptr → M Int32
   /-- `fwrite` -/
   fwrite : Ptr → UInt64 → UInt64 → Ptr → M UInt64
+  /-- `getaddrinfo` -/
+  getaddrinfo : Ptr → Ptr → Ptr → Ptr → M Int32
   /-- `getauxval` -/
   getauxval : UInt64 → M UInt64
+  /-- `getcwd` -/
+  getcwd : Ptr → UInt64 → M Ptr
   /-- `getegid` -/
   getegid : M UInt32
+  /-- `getenv` -/
+  getenv : Ptr → M Ptr
   /-- `geteuid` -/
   geteuid : M UInt32
   /-- `getgid` -/
@@ -233,30 +309,72 @@ structure OutsideC where
   getgrnam_r : Ptr → Ptr → Ptr → UInt64 → Ptr → M Int32
   /-- `getgroups` -/
   getgroups : Int32 → Ptr → M Int32
+  /-- `gethostname` -/
+  gethostname : Ptr → UInt64 → M Int32
+  /-- `getifaddrs` -/
+  getifaddrs : Ptr → M Int32
+  /-- `getnameinfo` -/
+  getnameinfo : Ptr → UInt32 → Ptr → UInt32 → Ptr → UInt32 → Int32 → M Int32
   /-- `getpagesize` -/
   getpagesize : M Int32
+  /-- `getpeername` -/
+  getpeername : Int32 → Ptr → Ptr → M Int32
   /-- `getpid` -/
   getpid : M Int32
+  /-- `getppid` -/
+  getppid : M Int32
+  /-- `getpriority` -/
+  getpriority : UInt32 → UInt32 → M Int32
   /-- `getpwnam_r` -/
   getpwnam_r : Ptr → Ptr → Ptr → UInt64 → Ptr → M Int32
   /-- `getpwuid_r` -/
   getpwuid_r : UInt32 → Ptr → Ptr → UInt64 → Ptr → M Int32
   /-- `getrlimit` -/
-  getrlimit : Int32 → Ptr → M Int32
+  getrlimit : UInt32 → Ptr → M Int32
+  /-- `getrlimit` -/
+  getrlimit_2 : Int32 → Ptr → M Int32
+  /-- `getrusage` -/
+  getrusage : Int32 → Ptr → M Int32
+  /-- `getsockname` -/
+  getsockname : Int32 → Ptr → Ptr → M Int32
   /-- `getsockopt` -/
   getsockopt : Int32 → Int32 → Int32 → Ptr → Ptr → M Int32
   /-- `gettimeofday` -/
   gettimeofday : Ptr → Ptr → M Int32
   /-- `getuid` -/
   getuid : M UInt32
+  /-- `gnu_dev_makedev` -/
+  gnu_dev_makedev : UInt32 → UInt32 → M UInt64
+  /-- `gnu_get_libc_version` -/
+  gnu_get_libc_version : M Ptr
+  /-- `if_indextoname` -/
+  if_indextoname : UInt32 → Ptr → M Ptr
+  /-- `if_nametoindex` -/
+  if_nametoindex : Ptr → M UInt32
   /-- `initgroups` -/
   initgroups : Ptr → UInt32 → M Int32
+  /-- `inotify_add_watch` -/
+  inotify_add_watch : Int32 → Ptr → UInt32 → M Int32
+  /-- `inotify_init1` -/
+  inotify_init1 : Int32 → M Int32
+  /-- `inotify_rm_watch` -/
+  inotify_rm_watch : Int32 → Int32 → M Int32
+  /-- `ioctl` -/
+  ioctl : Int32 → UInt64 → Ptr → M Int32
+  /-- `isatty` -/
+  isatty : Int32 → M Int32
   /-- `isxdigit` -/
   isxdigit : Int32 → M Int32
   /-- `kill` -/
   kill : Int32 → Int32 → M Int32
+  /-- `lchown` -/
+  lchown : Ptr → UInt32 → UInt32 → M Int32
   /-- `lgamma` -/
   lgamma : Double → M Double
+  /-- `link` -/
+  link : Ptr → Ptr → M Int32
+  /-- `listen` -/
+  listen : Int32 → Int32 → M Int32
   /-- `llabs` -/
   llabs : Int64 → M Int64
   /-- `llround` -/
@@ -269,76 +387,258 @@ structure OutsideC where
   log1p : Double → M Double
   /-- `log2` -/
   log2 : Double → M Double
+  /-- `lstat` -/
+  lstat : Ptr → Ptr → M Int32
+  /-- `memmem` -/
+  memmem : Ptr → UInt64 → Ptr → UInt64 → M Ptr
   /-- `memrchr` -/
   memrchr : Ptr → Int32 → UInt64 → M Ptr
+  /-- `mkdir` -/
+  mkdir : Ptr → UInt32 → M Int32
+  /-- `mkdtemp` -/
+  mkdtemp : Ptr → M Ptr
+  /-- `mkstemp` -/
+  mkstemp : Ptr → M Int32
+  /-- `mmap` -/
+  mmap : Ptr → UInt64 → Int32 → Int32 → Int32 → Int64 → M Ptr
   /-- `msync` -/
   msync : Ptr → UInt64 → Int32 → M Int32
+  /-- `munmap` -/
+  munmap : Ptr → UInt64 → M Int32
+  /-- `nanosleep` -/
+  nanosleep : Ptr → Ptr → M Int32
   /-- `open` -/
   open_ : Ptr → Int32 → Ptr → M Int32
+  /-- `open` -/
+  open__2 : Ptr → Int32 → Ptr → M Int32
+  /-- `opendir` -/
+  opendir : Ptr → M Ptr
+  /-- `pathconf` -/
+  pathconf : Ptr → Int32 → M Int64
+  /-- `perror` -/
+  perror : Ptr → M Unit
+  /-- `pipe2` -/
+  pipe2 : Ptr → Int32 → M Int32
+  /-- `environ` -/
+  place_of_environ : M Ptr
+  /-- `in6addr_any` -/
+  place_of_in6addr_any : M Ptr
   /-- `stderr` -/
   place_of_stderr : M Ptr
   /-- `stdout` -/
   place_of_stdout : M Ptr
+  /-- `poll` -/
+  poll : Ptr → UInt64 → Int32 → M Int32
+  /-- `pow` -/
+  pow : Double → Double → M Double
+  /-- `prctl` -/
+  prctl : Int32 → Ptr → M Int32
+  /-- `pread` -/
+  pread : Int32 → Ptr → UInt64 → Int64 → M Int64
   /-- `printf` -/
   printf : Ptr → Ptr → M Int32
+  /-- `pthread_atfork` -/
+  pthread_atfork : Ptr → Ptr → Ptr → M Int32
+  /-- `pthread_attr_destroy` -/
+  pthread_attr_destroy : Ptr → M Int32
+  /-- `pthread_attr_init` -/
+  pthread_attr_init : Ptr → M Int32
+  /-- `pthread_attr_setstacksize` -/
+  pthread_attr_setstacksize : Ptr → UInt64 → M Int32
+  /-- `pthread_cond_broadcast` -/
+  pthread_cond_broadcast : Ptr → M Int32
+  /-- `pthread_cond_destroy` -/
+  pthread_cond_destroy : Ptr → M Int32
+  /-- `pthread_cond_init` -/
+  pthread_cond_init : Ptr → Ptr → M Int32
+  /-- `pthread_cond_signal` -/
+  pthread_cond_signal : Ptr → M Int32
+  /-- `pthread_cond_timedwait` -/
+  pthread_cond_timedwait : Ptr → Ptr → Ptr → M Int32
+  /-- `pthread_cond_wait` -/
+  pthread_cond_wait : Ptr → Ptr → M Int32
+  /-- `pthread_condattr_destroy` -/
+  pthread_condattr_destroy : Ptr → M Int32
+  /-- `pthread_condattr_init` -/
+  pthread_condattr_init : Ptr → M Int32
+  /-- `pthread_condattr_setclock` -/
+  pthread_condattr_setclock : Ptr → Int32 → M Int32
   /-- `pthread_create` -/
   pthread_create : Ptr → Ptr → Ptr → Ptr → M Int32
   /-- `pthread_join` -/
   pthread_join : UInt64 → Ptr → M Int32
+  /-- `pthread_mutex_destroy` -/
+  pthread_mutex_destroy : Ptr → M Int32
+  /-- `pthread_mutex_init` -/
+  pthread_mutex_init : Ptr → Ptr → M Int32
+  /-- `pthread_mutex_lock` -/
+  pthread_mutex_lock : Ptr → M Int32
+  /-- `pthread_mutex_unlock` -/
+  pthread_mutex_unlock : Ptr → M Int32
+  /-- `pthread_once` -/
+  pthread_once : Ptr → Ptr → M Int32
+  /-- `pthread_rwlock_destroy` -/
+  pthread_rwlock_destroy : Ptr → M Int32
+  /-- `pthread_rwlock_init` -/
+  pthread_rwlock_init : Ptr → Ptr → M Int32
+  /-- `pthread_rwlock_rdlock` -/
+  pthread_rwlock_rdlock : Ptr → M Int32
+  /-- `pthread_rwlock_unlock` -/
+  pthread_rwlock_unlock : Ptr → M Int32
+  /-- `pthread_rwlock_wrlock` -/
+  pthread_rwlock_wrlock : Ptr → M Int32
+  /-- `pthread_self` -/
+  pthread_self : M UInt64
+  /-- `pthread_setname_np` -/
+  pthread_setname_np : UInt64 → Ptr → M Int32
   /-- `pthread_sigmask` -/
   pthread_sigmask : Int32 → Ptr → Ptr → M Int32
+  /-- `pwrite` -/
+  pwrite : Int32 → Ptr → UInt64 → Int64 → M Int64
   /-- `raise` -/
   raise : Int32 → M Int32
+  /-- `read` -/
+  read_ : Int32 → Ptr → UInt64 → M Int64
+  /-- `readdir` -/
+  readdir : Ptr → M Ptr
+  /-- `readlink` -/
+  readlink : Ptr → Ptr → UInt64 → M Int64
+  /-- `readv` -/
+  readv : Int32 → Ptr → Int32 → M Int64
+  /-- `realpath` -/
+  realpath : Ptr → Ptr → M Ptr
   /-- `recv` -/
   recv : Int32 → Ptr → UInt64 → Int32 → M Int64
+  /-- `recvmmsg` -/
+  recvmmsg : Int32 → Ptr → UInt32 → Int32 → Ptr → M Int32
+  /-- `recvmsg` -/
+  recvmsg : Int32 → Ptr → Int32 → M Int64
+  /-- `rename` -/
+  rename : Ptr → Ptr → M Int32
+  /-- `rmdir` -/
+  rmdir : Ptr → M Int32
+  /-- `scandir` -/
+  scandir : Ptr → Ptr → Ptr → Ptr → M Int32
+  /-- `__sched_cpucount` -/
+  sched_cpucount : UInt64 → Ptr → M Int32
+  /-- `sched_getaffinity` -/
+  sched_getaffinity : Int32 → UInt64 → Ptr → M Int32
+  /-- `sched_yield` -/
+  sched_yield : M Int32
+  /-- `sem_destroy` -/
+  sem_destroy : Ptr → M Int32
+  /-- `sem_init` -/
+  sem_init : Ptr → Int32 → UInt32 → M Int32
+  /-- `sem_post` -/
+  sem_post : Ptr → M Int32
+  /-- `sem_wait` -/
+  sem_wait : Ptr → M Int32
+  /-- `sendfile` -/
+  sendfile : Int32 → Int32 → Ptr → UInt64 → M Int64
+  /-- `sendmmsg` -/
+  sendmmsg : Int32 → Ptr → UInt32 → Int32 → M Int32
+  /-- `sendmsg` -/
+  sendmsg : Int32 → Ptr → Int32 → M Int64
   /-- `setegid` -/
   setegid : UInt32 → M Int32
+  /-- `setenv` -/
+  setenv : Ptr → Ptr → Int32 → M Int32
   /-- `seteuid` -/
   seteuid : UInt32 → M Int32
   /-- `setgid` -/
   setgid : UInt32 → M Int32
   /-- `setgroups` -/
   setgroups : UInt64 → Ptr → M Int32
+  /-- `setpriority` -/
+  setpriority : UInt32 → UInt32 → Int32 → M Int32
   /-- `setrlimit` -/
   setrlimit : Int32 → Ptr → M Int32
+  /-- `setsid` -/
+  setsid : M Int32
   /-- `setsockopt` -/
   setsockopt : Int32 → Int32 → Int32 → Ptr → UInt32 → M Int32
   /-- `setuid` -/
   setuid : UInt32 → M Int32
   /-- `setvbuf` -/
   setvbuf : Ptr → Ptr → Int32 → UInt64 → M Int32
+  /-- `shutdown` -/
+  shutdown : Int32 → Int32 → M Int32
   /-- `sigaction` -/
   sigaction : Int32 → Ptr → Ptr → M Int32
   /-- `sigaddset` -/
   sigaddset : Ptr → Int32 → M Int32
+  /-- `sigdelset` -/
+  sigdelset : Ptr → Int32 → M Int32
   /-- `sigemptyset` -/
   sigemptyset : Ptr → M Int32
   /-- `sigfillset` -/
   sigfillset : Ptr → M Int32
+  /-- `signal` -/
+  signal : Int32 → Ptr → M Ptr
+  /-- `sigprocmask` -/
+  sigprocmask : Int32 → Ptr → Ptr → M Int32
   /-- `sleep` -/
   sleep : UInt32 → M UInt32
+  /-- `socket` -/
+  socket : Int32 → Int32 → Int32 → M Int32
+  /-- `socketpair` -/
+  socketpair : Int32 → Int32 → Int32 → Ptr → M Int32
+  /-- `sscanf` -/
+  sscanf : Ptr → Ptr → Ptr → M Int32
+  /-- `stat` -/
+  stat : Ptr → Ptr → M Int32
+  /-- `statfs` -/
+  statfs : Ptr → Ptr → M Int32
+  /-- `strcspn` -/
+  strcspn : Ptr → Ptr → M UInt64
   /-- `strdup` -/
   strdup : Ptr → M Ptr
   /-- `strerror` -/
   strerror : Int32 → M Ptr
   /-- `strncpy` -/
   strncpy : Ptr → Ptr → UInt64 → M Ptr
+  /-- `strnlen` -/
+  strnlen : Ptr → UInt64 → M UInt64
+  /-- `strstr` -/
+  strstr : Ptr → Ptr → M Ptr
   /-- `strtod` -/
   strtod : Ptr → Ptr → M Double
   /-- `strtoull` -/
   strtoull : Ptr → Ptr → Int32 → M UInt64
+  /-- `symlink` -/
+  symlink : Ptr → Ptr → M Int32
   /-- `syscall` -/
   syscall : Int64 → Ptr → M Int64
+  /-- `sysconf` -/
+  sysconf : Int32 → M Int64
+  /-- `sysinfo` -/
+  sysinfo : Ptr → M Int32
   /-- `tcgetattr` -/
   tcgetattr : Int32 → Ptr → M Int32
   /-- `tcsetattr` -/
   tcsetattr : Int32 → Int32 → Ptr → M Int32
   /-- `trunc` -/
   trunc : Double → M Double
+  /-- `ttyname_r` -/
+  ttyname_r : Int32 → Ptr → UInt64 → M Int32
   /-- `tzset` -/
   tzset : M Unit
   /-- `umask` -/
   umask : UInt32 → M UInt32
+  /-- `uname` -/
+  uname : Ptr → M Int32
+  /-- `unlink` -/
+  unlink : Ptr → M Int32
+  /-- `unsetenv` -/
+  unsetenv : Ptr → M Int32
+  /-- `utimensat` -/
+  utimensat : Int32 → Ptr → Ptr → Int32 → M Int32
+  /-- `waitpid` -/
+  waitpid : Int32 → Ptr → Int32 → M Int32
+  /-- `write` -/
+  write_ : Int32 → Ptr → UInt64 → M Int64
+  /-- `writev` -/
+  writev : Int32 → Ptr → Int32 → M Int64
 
 /-- What is called here and stands elsewhere, of `cares`. -/
 structure OutsideCares where
@@ -475,6 +775,10 @@ structure OutsideGiven where
   /-- `a function that others gave` -/
   byPointer_Int32_Ptr_Int32 : Ptr → Int32 → Ptr → M Int32
   /-- `a function that others gave` -/
+  byPointer_Int32_Ptr_Int32_Int64_Int64 : Ptr → Int32 → Ptr → Int32 → Int64 → M Int64
+  /-- `a function that others gave` -/
+  byPointer_Int32_Ptr_Ptr_Int32 : Ptr → Int32 → Ptr → Ptr → M Int32
+  /-- `a function that others gave` -/
   byPointer_Int32_Ptr_Ptr_Unit : Ptr → Int32 → Ptr → Ptr → M Unit
   /-- `a function that others gave` -/
   byPointer_Ptr_Bool : Ptr → Ptr → M Bool
@@ -489,6 +793,8 @@ structure OutsideGiven where
   /-- `a function that others gave` -/
   byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Int32 → Int32 → Ptr → M Int32
   /-- `a function that others gave` -/
+  byPointer_Ptr_Int32_Int32_Unit : Ptr → Ptr → Int32 → Int32 → M Unit
+  /-- `a function that others gave` -/
   byPointer_Ptr_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Ptr → M Int32
   /-- `a function that others gave` -/
   byPointer_Ptr_Int32_Ptr_Ptr_Unit : Ptr → Ptr → Int32 → Ptr → Ptr → M Unit
@@ -501,7 +807,13 @@ structure OutsideGiven where
   /-- `a function that others gave` -/
   byPointer_Ptr_Int64_Int32_Ptr_Int32 : Ptr → Ptr → Int64 → Int32 → Ptr → M Int32
   /-- `a function that others gave` -/
+  byPointer_Ptr_Int64_Int32_Unit : Ptr → Ptr → Int64 → Int32 → M Unit
+  /-- `a function that others gave` -/
   byPointer_Ptr_Int64_Ptr_Int32 : Ptr → Ptr → Int64 → Ptr → M Int32
+  /-- `a function that others gave` -/
+  byPointer_Ptr_Int64_Ptr_Ptr_UInt32_Unit : Ptr → Ptr → Int64 → Ptr → Ptr → UInt32 → M Unit
+  /-- `a function that others gave` -/
+  byPointer_Ptr_Int64_Ptr_Unit : Ptr → Ptr → Int64 → Ptr → M Unit
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr : Ptr → Ptr → M Ptr
   /-- `a function that others gave` -/
@@ -514,6 +826,8 @@ structure OutsideGiven where
   byPointer_Ptr_Ptr_Int32_Int32 : Ptr → Ptr → Ptr → Int32 → M Int32
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Ptr → Int32 → Int32 → Ptr → M Int32
+  /-- `a function that others gave` -/
+  byPointer_Ptr_Ptr_Int32_Int32_Unit : Ptr → Ptr → Ptr → Int32 → Int32 → M Unit
   /-- `a function that others gave` -/
   byPointer_Ptr_Ptr_Int32_Int64_Int32 : Ptr → Ptr → Ptr → Int32 → Int64 → M Int32
   /-- `a function that others gave` -/
@@ -607,58 +921,17 @@ structure OutsideGiven where
   /-- `a function that others gave` -/
   byPointer_Ptr_UInt32_UInt32 : Ptr → Ptr → UInt32 → M UInt32
   /-- `a function that others gave` -/
+  byPointer_Ptr_UInt64_Ptr : Ptr → Ptr → UInt64 → M Ptr
+  /-- `a function that others gave` -/
+  byPointer_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → UInt64 → Ptr → M Unit
+  /-- `a function that others gave` -/
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit : Ptr → Ptr → UInt64 → UInt8 → Ptr → UInt64 → M Unit
   /-- `a function that others gave` -/
   byPointer_Ptr_Unit : Ptr → Ptr → M Unit
-
-/-- What is called here and stands elsewhere, of `histogram`. -/
-structure OutsideHistogram where
-  /-- `hdr_add` -/
-  hdr_add : Ptr → Ptr → M Int64
-  /-- `hdr_close` -/
-  hdr_close : Ptr → M Unit
-  /-- `hdr_count_at_value` -/
-  hdr_count_at_value : Ptr → Int64 → M Int64
-  /-- `hdr_get_memory_size` -/
-  hdr_get_memory_size : Ptr → M UInt64
-  /-- `hdr_init` -/
-  hdr_init : Int64 → Int64 → Int32 → Ptr → M Int32
-  /-- `hdr_iter_init` -/
-  hdr_iter_init : Ptr → Ptr → M Unit
-  /-- `hdr_iter_linear_init` -/
-  hdr_iter_linear_init : Ptr → Ptr → Int64 → M Unit
-  /-- `hdr_iter_log_init` -/
-  hdr_iter_log_init : Ptr → Ptr → Int64 → Double → M Unit
-  /-- `hdr_iter_next` -/
-  hdr_iter_next : Ptr → M Bool
-  /-- `hdr_iter_percentile_init` -/
-  hdr_iter_percentile_init : Ptr → Ptr → Int32 → M Unit
-  /-- `hdr_iter_recorded_init` -/
-  hdr_iter_recorded_init : Ptr → Ptr → M Unit
-  /-- `hdr_max` -/
-  hdr_max : Ptr → M Int64
-  /-- `hdr_mean` -/
-  hdr_mean : Ptr → M Double
-  /-- `hdr_median_equivalent_value` -/
-  hdr_median_equivalent_value : Ptr → Int64 → M Int64
-  /-- `hdr_min` -/
-  hdr_min : Ptr → M Int64
-  /-- `hdr_record_corrected_value` -/
-  hdr_record_corrected_value : Ptr → Int64 → Int64 → M Bool
-  /-- `hdr_record_value` -/
-  hdr_record_value : Ptr → Int64 → M Bool
-  /-- `hdr_reset` -/
-  hdr_reset : Ptr → M Unit
-  /-- `hdr_reset_internal_counters` -/
-  hdr_reset_internal_counters : Ptr → M Unit
-  /-- `hdr_size_of_equivalent_value_range` -/
-  hdr_size_of_equivalent_value_range : Ptr → Int64 → M Int64
-  /-- `hdr_stddev` -/
-  hdr_stddev : Ptr → M Double
-  /-- `hdr_value_at_percentile` -/
-  hdr_value_at_percentile : Ptr → Double → M Int64
-  /-- `hdr_value_at_percentiles` -/
-  hdr_value_at_percentiles : Ptr → Ptr → Ptr → UInt64 → M Int32
+  /-- `a function that others gave` -/
+  byPointer_UInt64_Ptr : Ptr → UInt64 → M Ptr
+  /-- `a function that others gave` -/
+  byPointer_UInt64_UInt64_Ptr : Ptr → UInt64 → UInt64 → M Ptr
 
 /-- What is called here and stands elsewhere, of `icu`. -/
 structure OutsideIcu where
@@ -2685,461 +2958,6 @@ structure OutsideSqlite where
   /-- `sqlite3session_patchset` -/
   sqlite3session_patchset : Ptr → Ptr → Ptr → M Int32
 
-/-- What is called here and stands elsewhere, of `uv`. -/
-structure OutsideUv where
-  /-- `uv_accept` -/
-  uv_accept : Ptr → Ptr → M Int32
-  /-- `uv_async_init` -/
-  uv_async_init : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_async_send` -/
-  uv_async_send : Ptr → M Int32
-  /-- `uv_available_parallelism` -/
-  uv_available_parallelism : M UInt32
-  /-- `uv_backend_timeout` -/
-  uv_backend_timeout : Ptr → M Int32
-  /-- `uv_buf_init` -/
-  uv_buf_init : Ptr → Ptr → UInt32 → M Unit
-  /-- `uv_cancel` -/
-  uv_cancel : Ptr → M Int32
-  /-- `uv_chdir` -/
-  uv_chdir : Ptr → M Int32
-  /-- `uv_check_init` -/
-  uv_check_init : Ptr → Ptr → M Int32
-  /-- `uv_check_start` -/
-  uv_check_start : Ptr → Ptr → M Int32
-  /-- `uv_check_stop` -/
-  uv_check_stop : Ptr → M Int32
-  /-- `uv_close` -/
-  uv_close : Ptr → Ptr → M Unit
-  /-- `uv_cond_broadcast` -/
-  uv_cond_broadcast : Ptr → M Unit
-  /-- `uv_cond_destroy` -/
-  uv_cond_destroy : Ptr → M Unit
-  /-- `uv_cond_init` -/
-  uv_cond_init : Ptr → M Int32
-  /-- `uv_cond_signal` -/
-  uv_cond_signal : Ptr → M Unit
-  /-- `uv_cond_timedwait` -/
-  uv_cond_timedwait : Ptr → Ptr → UInt64 → M Int32
-  /-- `uv_cond_wait` -/
-  uv_cond_wait : Ptr → Ptr → M Unit
-  /-- `uv_cpu_info` -/
-  uv_cpu_info : Ptr → Ptr → M Int32
-  /-- `uv_cwd` -/
-  uv_cwd : Ptr → Ptr → M Int32
-  /-- `uv_default_loop` -/
-  uv_default_loop : M Ptr
-  /-- `uv_disable_stdio_inheritance` -/
-  uv_disable_stdio_inheritance : M Unit
-  /-- `uv_err_name` -/
-  uv_err_name : Int32 → M Ptr
-  /-- `uv_err_name_r` -/
-  uv_err_name_r : Int32 → Ptr → UInt64 → M Ptr
-  /-- `uv_exepath` -/
-  uv_exepath : Ptr → Ptr → M Int32
-  /-- `uv_fileno` -/
-  uv_fileno : Ptr → Ptr → M Int32
-  /-- `uv_free_cpu_info` -/
-  uv_free_cpu_info : Ptr → Int32 → M Unit
-  /-- `uv_free_interface_addresses` -/
-  uv_free_interface_addresses : Ptr → Int32 → M Unit
-  /-- `uv_freeaddrinfo` -/
-  uv_freeaddrinfo : Ptr → M Unit
-  /-- `uv_fs_access` -/
-  uv_fs_access : Ptr → Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_chmod` -/
-  uv_fs_chmod : Ptr → Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_chown` -/
-  uv_fs_chown : Ptr → Ptr → Ptr → UInt32 → UInt32 → Ptr → M Int32
-  /-- `uv_fs_close` -/
-  uv_fs_close : Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_closedir` -/
-  uv_fs_closedir : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_copyfile` -/
-  uv_fs_copyfile : Ptr → Ptr → Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_event_getpath` -/
-  uv_fs_event_getpath : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_event_init` -/
-  uv_fs_event_init : Ptr → Ptr → M Int32
-  /-- `uv_fs_event_start` -/
-  uv_fs_event_start : Ptr → Ptr → Ptr → UInt32 → M Int32
-  /-- `uv_fs_fchmod` -/
-  uv_fs_fchmod : Ptr → Ptr → Int32 → Int32 → Ptr → M Int32
-  /-- `uv_fs_fchown` -/
-  uv_fs_fchown : Ptr → Ptr → Int32 → UInt32 → UInt32 → Ptr → M Int32
-  /-- `uv_fs_fdatasync` -/
-  uv_fs_fdatasync : Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_fstat` -/
-  uv_fs_fstat : Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_fsync` -/
-  uv_fs_fsync : Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_ftruncate` -/
-  uv_fs_ftruncate : Ptr → Ptr → Int32 → Int64 → Ptr → M Int32
-  /-- `uv_fs_futime` -/
-  uv_fs_futime : Ptr → Ptr → Int32 → Double → Double → Ptr → M Int32
-  /-- `uv_fs_lchown` -/
-  uv_fs_lchown : Ptr → Ptr → Ptr → UInt32 → UInt32 → Ptr → M Int32
-  /-- `uv_fs_link` -/
-  uv_fs_link : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_lstat` -/
-  uv_fs_lstat : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_lutime` -/
-  uv_fs_lutime : Ptr → Ptr → Ptr → Double → Double → Ptr → M Int32
-  /-- `uv_fs_mkdir` -/
-  uv_fs_mkdir : Ptr → Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_mkdtemp` -/
-  uv_fs_mkdtemp : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_mkstemp` -/
-  uv_fs_mkstemp : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_open` -/
-  uv_fs_open : Ptr → Ptr → Ptr → Int32 → Int32 → Ptr → M Int32
-  /-- `uv_fs_opendir` -/
-  uv_fs_opendir : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_poll_getpath` -/
-  uv_fs_poll_getpath : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_poll_init` -/
-  uv_fs_poll_init : Ptr → Ptr → M Int32
-  /-- `uv_fs_poll_start` -/
-  uv_fs_poll_start : Ptr → Ptr → Ptr → UInt32 → M Int32
-  /-- `uv_fs_read` -/
-  uv_fs_read : Ptr → Ptr → Int32 → Ptr → UInt32 → Int64 → Ptr → M Int32
-  /-- `uv_fs_readdir` -/
-  uv_fs_readdir : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_readlink` -/
-  uv_fs_readlink : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_realpath` -/
-  uv_fs_realpath : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_rename` -/
-  uv_fs_rename : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_req_cleanup` -/
-  uv_fs_req_cleanup : Ptr → M Unit
-  /-- `uv_fs_rmdir` -/
-  uv_fs_rmdir : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_scandir` -/
-  uv_fs_scandir : Ptr → Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_scandir_next` -/
-  uv_fs_scandir_next : Ptr → Ptr → M Int32
-  /-- `uv_fs_stat` -/
-  uv_fs_stat : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_statfs` -/
-  uv_fs_statfs : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_symlink` -/
-  uv_fs_symlink : Ptr → Ptr → Ptr → Ptr → Int32 → Ptr → M Int32
-  /-- `uv_fs_unlink` -/
-  uv_fs_unlink : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_fs_utime` -/
-  uv_fs_utime : Ptr → Ptr → Ptr → Double → Double → Ptr → M Int32
-  /-- `uv_fs_write` -/
-  uv_fs_write : Ptr → Ptr → Int32 → Ptr → UInt32 → Int64 → Ptr → M Int32
-  /-- `uv_get_available_memory` -/
-  uv_get_available_memory : M UInt64
-  /-- `uv_get_constrained_memory` -/
-  uv_get_constrained_memory : M UInt64
-  /-- `uv_get_free_memory` -/
-  uv_get_free_memory : M UInt64
-  /-- `uv_get_process_title` -/
-  uv_get_process_title : Ptr → UInt64 → M Int32
-  /-- `uv_get_total_memory` -/
-  uv_get_total_memory : M UInt64
-  /-- `uv_getaddrinfo` -/
-  uv_getaddrinfo : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_getnameinfo` -/
-  uv_getnameinfo : Ptr → Ptr → Ptr → Ptr → Int32 → M Int32
-  /-- `uv_getrusage` -/
-  uv_getrusage : Ptr → M Int32
-  /-- `uv_getrusage_thread` -/
-  uv_getrusage_thread : Ptr → M Int32
-  /-- `uv_gettimeofday` -/
-  uv_gettimeofday : Ptr → M Int32
-  /-- `uv_guess_handle` -/
-  uv_guess_handle : Int32 → M UInt32
-  /-- `uv_handle_type_name` -/
-  uv_handle_type_name : UInt32 → M Ptr
-  /-- `uv_has_ref` -/
-  uv_has_ref : Ptr → M Int32
-  /-- `uv_hrtime` -/
-  uv_hrtime : M UInt64
-  /-- `uv_idle_init` -/
-  uv_idle_init : Ptr → Ptr → M Int32
-  /-- `uv_idle_start` -/
-  uv_idle_start : Ptr → Ptr → M Int32
-  /-- `uv_idle_stop` -/
-  uv_idle_stop : Ptr → M Int32
-  /-- `uv_if_indextoiid` -/
-  uv_if_indextoiid : UInt32 → Ptr → Ptr → M Int32
-  /-- `uv_inet_ntop` -/
-  uv_inet_ntop : Int32 → Ptr → Ptr → UInt64 → M Int32
-  /-- `uv_inet_pton` -/
-  uv_inet_pton : Int32 → Ptr → Ptr → M Int32
-  /-- `uv_interface_addresses` -/
-  uv_interface_addresses : Ptr → Ptr → M Int32
-  /-- `uv_ip4_addr` -/
-  uv_ip4_addr : Ptr → Int32 → Ptr → M Int32
-  /-- `uv_ip4_name` -/
-  uv_ip4_name : Ptr → Ptr → UInt64 → M Int32
-  /-- `uv_ip6_addr` -/
-  uv_ip6_addr : Ptr → Int32 → Ptr → M Int32
-  /-- `uv_ip6_name` -/
-  uv_ip6_name : Ptr → Ptr → UInt64 → M Int32
-  /-- `uv_is_active` -/
-  uv_is_active : Ptr → M Int32
-  /-- `uv_is_closing` -/
-  uv_is_closing : Ptr → M Int32
-  /-- `uv_is_readable` -/
-  uv_is_readable : Ptr → M Int32
-  /-- `uv_is_writable` -/
-  uv_is_writable : Ptr → M Int32
-  /-- `uv_kill` -/
-  uv_kill : Int32 → Int32 → M Int32
-  /-- `uv_library_shutdown` -/
-  uv_library_shutdown : M Unit
-  /-- `uv_listen` -/
-  uv_listen : Ptr → Int32 → Ptr → M Int32
-  /-- `uv_loadavg` -/
-  uv_loadavg : Ptr → M Unit
-  /-- `uv_loop_alive` -/
-  uv_loop_alive : Ptr → M Int32
-  /-- `uv_loop_close` -/
-  uv_loop_close : Ptr → M Int32
-  /-- `uv_loop_configure` -/
-  uv_loop_configure : Ptr → UInt32 → Ptr → M Int32
-  /-- `uv_loop_init` -/
-  uv_loop_init : Ptr → M Int32
-  /-- `uv_metrics_idle_time` -/
-  uv_metrics_idle_time : Ptr → M UInt64
-  /-- `uv_metrics_info` -/
-  uv_metrics_info : Ptr → Ptr → M Int32
-  /-- `uv_mutex_destroy` -/
-  uv_mutex_destroy : Ptr → M Unit
-  /-- `uv_mutex_init` -/
-  uv_mutex_init : Ptr → M Int32
-  /-- `uv_mutex_lock` -/
-  uv_mutex_lock : Ptr → M Unit
-  /-- `uv_mutex_unlock` -/
-  uv_mutex_unlock : Ptr → M Unit
-  /-- `uv_now` -/
-  uv_now : Ptr → M UInt64
-  /-- `uv_once` -/
-  uv_once : Ptr → Ptr → M Unit
-  /-- `uv_os_environ` -/
-  uv_os_environ : Ptr → Ptr → M Int32
-  /-- `uv_os_free_environ` -/
-  uv_os_free_environ : Ptr → Int32 → M Unit
-  /-- `uv_os_free_passwd` -/
-  uv_os_free_passwd : Ptr → M Unit
-  /-- `uv_os_get_passwd` -/
-  uv_os_get_passwd : Ptr → M Int32
-  /-- `uv_os_getenv` -/
-  uv_os_getenv : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_os_gethostname` -/
-  uv_os_gethostname : Ptr → Ptr → M Int32
-  /-- `uv_os_getpid` -/
-  uv_os_getpid : M Int32
-  /-- `uv_os_getppid` -/
-  uv_os_getppid : M Int32
-  /-- `uv_os_getpriority` -/
-  uv_os_getpriority : Int32 → Ptr → M Int32
-  /-- `uv_os_homedir` -/
-  uv_os_homedir : Ptr → Ptr → M Int32
-  /-- `uv_os_setenv` -/
-  uv_os_setenv : Ptr → Ptr → M Int32
-  /-- `uv_os_setpriority` -/
-  uv_os_setpriority : Int32 → Int32 → M Int32
-  /-- `uv_os_uname` -/
-  uv_os_uname : Ptr → M Int32
-  /-- `uv_os_unsetenv` -/
-  uv_os_unsetenv : Ptr → M Int32
-  /-- `uv_pipe_bind2` -/
-  uv_pipe_bind2 : Ptr → Ptr → UInt64 → UInt32 → M Int32
-  /-- `uv_pipe_chmod` -/
-  uv_pipe_chmod : Ptr → Int32 → M Int32
-  /-- `uv_pipe_connect2` -/
-  uv_pipe_connect2 : Ptr → Ptr → Ptr → UInt64 → UInt32 → Ptr → M Int32
-  /-- `uv_pipe_init` -/
-  uv_pipe_init : Ptr → Ptr → Int32 → M Int32
-  /-- `uv_pipe_open` -/
-  uv_pipe_open : Ptr → Int32 → M Int32
-  /-- `uv_pipe_pending_count` -/
-  uv_pipe_pending_count : Ptr → M Int32
-  /-- `uv_pipe_pending_type` -/
-  uv_pipe_pending_type : Ptr → M UInt32
-  /-- `uv_poll_init_socket` -/
-  uv_poll_init_socket : Ptr → Ptr → Int32 → M Int32
-  /-- `uv_poll_start` -/
-  uv_poll_start : Ptr → Int32 → Ptr → M Int32
-  /-- `uv_prepare_init` -/
-  uv_prepare_init : Ptr → Ptr → M Int32
-  /-- `uv_prepare_start` -/
-  uv_prepare_start : Ptr → Ptr → M Int32
-  /-- `uv_prepare_stop` -/
-  uv_prepare_stop : Ptr → M Int32
-  /-- `uv_process_get_pid` -/
-  uv_process_get_pid : Ptr → M Int32
-  /-- `uv_process_kill` -/
-  uv_process_kill : Ptr → Int32 → M Int32
-  /-- `uv_queue_work` -/
-  uv_queue_work : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_read_start` -/
-  uv_read_start : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_read_stop` -/
-  uv_read_stop : Ptr → M Int32
-  /-- `uv_recv_buffer_size` -/
-  uv_recv_buffer_size : Ptr → Ptr → M Int32
-  /-- `uv_ref` -/
-  uv_ref : Ptr → M Unit
-  /-- `uv_resident_set_memory` -/
-  uv_resident_set_memory : Ptr → M Int32
-  /-- `uv_run` -/
-  uv_run : Ptr → UInt32 → M Int32
-  /-- `uv_rwlock_destroy` -/
-  uv_rwlock_destroy : Ptr → M Unit
-  /-- `uv_rwlock_init` -/
-  uv_rwlock_init : Ptr → M Int32
-  /-- `uv_rwlock_rdlock` -/
-  uv_rwlock_rdlock : Ptr → M Unit
-  /-- `uv_rwlock_rdunlock` -/
-  uv_rwlock_rdunlock : Ptr → M Unit
-  /-- `uv_rwlock_wrlock` -/
-  uv_rwlock_wrlock : Ptr → M Unit
-  /-- `uv_rwlock_wrunlock` -/
-  uv_rwlock_wrunlock : Ptr → M Unit
-  /-- `uv_sem_destroy` -/
-  uv_sem_destroy : Ptr → M Unit
-  /-- `uv_sem_init` -/
-  uv_sem_init : Ptr → UInt32 → M Int32
-  /-- `uv_sem_post` -/
-  uv_sem_post : Ptr → M Unit
-  /-- `uv_sem_wait` -/
-  uv_sem_wait : Ptr → M Unit
-  /-- `uv_send_buffer_size` -/
-  uv_send_buffer_size : Ptr → Ptr → M Int32
-  /-- `uv_set_process_title` -/
-  uv_set_process_title : Ptr → M Int32
-  /-- `uv_setup_args` -/
-  uv_setup_args : Int32 → Ptr → M Ptr
-  /-- `uv_shutdown` -/
-  uv_shutdown : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_signal_init` -/
-  uv_signal_init : Ptr → Ptr → M Int32
-  /-- `uv_signal_start` -/
-  uv_signal_start : Ptr → Ptr → Int32 → M Int32
-  /-- `uv_signal_stop` -/
-  uv_signal_stop : Ptr → M Int32
-  /-- `uv_sleep` -/
-  uv_sleep : UInt32 → M Unit
-  /-- `uv_spawn` -/
-  uv_spawn : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_stop` -/
-  uv_stop : Ptr → M Unit
-  /-- `uv_stream_set_blocking` -/
-  uv_stream_set_blocking : Ptr → Int32 → M Int32
-  /-- `uv_strerror` -/
-  uv_strerror : Int32 → M Ptr
-  /-- `uv_strerror_r` -/
-  uv_strerror_r : Int32 → Ptr → UInt64 → M Ptr
-  /-- `uv_tcp_bind` -/
-  uv_tcp_bind : Ptr → Ptr → UInt32 → M Int32
-  /-- `uv_tcp_close_reset` -/
-  uv_tcp_close_reset : Ptr → Ptr → M Int32
-  /-- `uv_tcp_connect` -/
-  uv_tcp_connect : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_tcp_getpeername` -/
-  uv_tcp_getpeername : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_tcp_getsockname` -/
-  uv_tcp_getsockname : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_tcp_init` -/
-  uv_tcp_init : Ptr → Ptr → M Int32
-  /-- `uv_tcp_keepalive_ex` -/
-  uv_tcp_keepalive_ex : Ptr → Int32 → UInt32 → UInt32 → UInt32 → M Int32
-  /-- `uv_tcp_nodelay` -/
-  uv_tcp_nodelay : Ptr → Int32 → M Int32
-  /-- `uv_tcp_open` -/
-  uv_tcp_open : Ptr → Int32 → M Int32
-  /-- `uv_thread_create` -/
-  uv_thread_create : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_thread_create_ex` -/
-  uv_thread_create_ex : Ptr → Ptr → Ptr → Ptr → M Int32
-  /-- `uv_thread_join` -/
-  uv_thread_join : Ptr → M Int32
-  /-- `uv_thread_setname` -/
-  uv_thread_setname : Ptr → M Int32
-  /-- `uv_timer_again` -/
-  uv_timer_again : Ptr → M Int32
-  /-- `uv_timer_get_due_in` -/
-  uv_timer_get_due_in : Ptr → M UInt64
-  /-- `uv_timer_init` -/
-  uv_timer_init : Ptr → Ptr → M Int32
-  /-- `uv_timer_start` -/
-  uv_timer_start : Ptr → Ptr → UInt64 → UInt64 → M Int32
-  /-- `uv_timer_stop` -/
-  uv_timer_stop : Ptr → M Int32
-  /-- `uv_translate_sys_error` -/
-  uv_translate_sys_error : Int32 → M Int32
-  /-- `uv_try_write` -/
-  uv_try_write : Ptr → Ptr → UInt32 → M Int32
-  /-- `uv_tty_get_winsize` -/
-  uv_tty_get_winsize : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_tty_init` -/
-  uv_tty_init : Ptr → Ptr → Int32 → Int32 → M Int32
-  /-- `uv_tty_reset_mode` -/
-  uv_tty_reset_mode : M Int32
-  /-- `uv_tty_set_mode` -/
-  uv_tty_set_mode : Ptr → UInt32 → M Int32
-  /-- `uv_udp_bind` -/
-  uv_udp_bind : Ptr → Ptr → UInt32 → M Int32
-  /-- `uv_udp_connect` -/
-  uv_udp_connect : Ptr → Ptr → M Int32
-  /-- `uv_udp_get_send_queue_count` -/
-  uv_udp_get_send_queue_count : Ptr → M UInt64
-  /-- `uv_udp_get_send_queue_size` -/
-  uv_udp_get_send_queue_size : Ptr → M UInt64
-  /-- `uv_udp_getpeername` -/
-  uv_udp_getpeername : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_udp_getsockname` -/
-  uv_udp_getsockname : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_udp_init` -/
-  uv_udp_init : Ptr → Ptr → M Int32
-  /-- `uv_udp_open` -/
-  uv_udp_open : Ptr → Int32 → M Int32
-  /-- `uv_udp_recv_start` -/
-  uv_udp_recv_start : Ptr → Ptr → Ptr → M Int32
-  /-- `uv_udp_recv_stop` -/
-  uv_udp_recv_stop : Ptr → M Int32
-  /-- `uv_udp_send` -/
-  uv_udp_send : Ptr → Ptr → Ptr → UInt32 → Ptr → Ptr → M Int32
-  /-- `uv_udp_set_broadcast` -/
-  uv_udp_set_broadcast : Ptr → Int32 → M Int32
-  /-- `uv_udp_set_membership` -/
-  uv_udp_set_membership : Ptr → Ptr → Ptr → UInt32 → M Int32
-  /-- `uv_udp_set_multicast_interface` -/
-  uv_udp_set_multicast_interface : Ptr → Ptr → M Int32
-  /-- `uv_udp_set_multicast_loop` -/
-  uv_udp_set_multicast_loop : Ptr → Int32 → M Int32
-  /-- `uv_udp_set_multicast_ttl` -/
-  uv_udp_set_multicast_ttl : Ptr → Int32 → M Int32
-  /-- `uv_udp_set_source_membership` -/
-  uv_udp_set_source_membership : Ptr → Ptr → Ptr → Ptr → UInt32 → M Int32
-  /-- `uv_udp_set_ttl` -/
-  uv_udp_set_ttl : Ptr → Int32 → M Int32
-  /-- `uv_udp_try_send` -/
-  uv_udp_try_send : Ptr → Ptr → UInt32 → Ptr → M Int32
-  /-- `uv_unref` -/
-  uv_unref : Ptr → M Unit
-  /-- `uv_update_time` -/
-  uv_update_time : Ptr → M Unit
-  /-- `uv_uptime` -/
-  uv_uptime : Ptr → M Int32
-  /-- `uv_version` -/
-  uv_version : M UInt32
-  /-- `uv_version_string` -/
-  uv_version_string : M Ptr
-  /-- `uv_walk` -/
-  uv_walk : Ptr → Ptr → Ptr → M Unit
-  /-- `uv_write` -/
-  uv_write : Ptr → Ptr → Ptr → UInt32 → Ptr → M Int32
-  /-- `uv_write2` -/
-  uv_write2 : Ptr → Ptr → Ptr → UInt32 → Ptr → Ptr → M Int32
-
 /-- What is called here and stands elsewhere, of `uvwasi`. -/
 structure OutsideUvwasi where
   /-- `uvwasi_args_get` -/
@@ -4952,7 +4770,6 @@ structure Outside where
   cares : OutsideCares
   cpp : OutsideCpp
   given : OutsideGiven
-  histogram : OutsideHistogram
   icu : OutsideIcu
   inspector : OutsideInspector
   llhttp : OutsideLlhttp
@@ -4964,7 +4781,6 @@ structure Outside where
   simdjson : OutsideSimdjson
   simdutf : OutsideSimdutf
   sqlite : OutsideSqlite
-  uv : OutsideUv
   uvwasi : OutsideUvwasi
   v8 : OutsideV8
   zlib : OutsideZlib
@@ -4975,6 +4791,8 @@ structure Through where
   byPointer_Int32_Bool : Ptr → Int32 → M Bool
   byPointer_Int32_Ptr : Ptr → Int32 → M Ptr
   byPointer_Int32_Ptr_Int32 : Ptr → Int32 → Ptr → M Int32
+  byPointer_Int32_Ptr_Int32_Int64_Int64 : Ptr → Int32 → Ptr → Int32 → Int64 → M Int64
+  byPointer_Int32_Ptr_Ptr_Int32 : Ptr → Int32 → Ptr → Ptr → M Int32
   byPointer_Int32_Ptr_Ptr_Unit : Ptr → Int32 → Ptr → Ptr → M Unit
   byPointer_Ptr_Bool : Ptr → Ptr → M Bool
   byPointer_Ptr_Bool_Unit : Ptr → Ptr → Bool → M Unit
@@ -4982,19 +4800,24 @@ structure Through where
   byPointer_Ptr_Int32_Int32 : Ptr → Ptr → Int32 → M Int32
   byPointer_Ptr_Int32_Int32_Int32_Int32 : Ptr → Ptr → Int32 → Int32 → Int32 → M Int32
   byPointer_Ptr_Int32_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Int32 → Int32 → Ptr → M Int32
+  byPointer_Ptr_Int32_Int32_Unit : Ptr → Ptr → Int32 → Int32 → M Unit
   byPointer_Ptr_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Ptr → M Int32
   byPointer_Ptr_Int32_Ptr_Ptr_Unit : Ptr → Ptr → Int32 → Ptr → Ptr → M Unit
   byPointer_Ptr_Int32_Ptr_Unit : Ptr → Ptr → Int32 → Ptr → M Unit
   byPointer_Ptr_Int32_Unit : Ptr → Ptr → Int32 → M Unit
   byPointer_Ptr_Int64_Int32 : Ptr → Ptr → Int64 → M Int32
   byPointer_Ptr_Int64_Int32_Ptr_Int32 : Ptr → Ptr → Int64 → Int32 → Ptr → M Int32
+  byPointer_Ptr_Int64_Int32_Unit : Ptr → Ptr → Int64 → Int32 → M Unit
   byPointer_Ptr_Int64_Ptr_Int32 : Ptr → Ptr → Int64 → Ptr → M Int32
+  byPointer_Ptr_Int64_Ptr_Ptr_UInt32_Unit : Ptr → Ptr → Int64 → Ptr → Ptr → UInt32 → M Unit
+  byPointer_Ptr_Int64_Ptr_Unit : Ptr → Ptr → Int64 → Ptr → M Unit
   byPointer_Ptr_Ptr : Ptr → Ptr → M Ptr
   byPointer_Ptr_Ptr_Bool : Ptr → Ptr → Ptr → M Bool
   byPointer_Ptr_Ptr_Int32 : Ptr → Ptr → Ptr → M Int32
   byPointer_Ptr_Ptr_Int32_Double_Double_Ptr_Int32 : Ptr → Ptr → Ptr → Int32 → Double → Double → Ptr → M Int32
   byPointer_Ptr_Ptr_Int32_Int32 : Ptr → Ptr → Ptr → Int32 → M Int32
   byPointer_Ptr_Ptr_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Ptr → Int32 → Int32 → Ptr → M Int32
+  byPointer_Ptr_Ptr_Int32_Int32_Unit : Ptr → Ptr → Ptr → Int32 → Int32 → M Unit
   byPointer_Ptr_Ptr_Int32_Int64_Int32 : Ptr → Ptr → Ptr → Int32 → Int64 → M Int32
   byPointer_Ptr_Ptr_Int32_Int64_Ptr_Int32 : Ptr → Ptr → Ptr → Int32 → Int64 → Ptr → M Int32
   byPointer_Ptr_Ptr_Int32_Ptr_Int32 : Ptr → Ptr → Ptr → Int32 → Ptr → M Int32
@@ -5041,8 +4864,12 @@ structure Through where
   byPointer_Ptr_Ptr_UInt32_Unit : Ptr → Ptr → Ptr → UInt32 → M Unit
   byPointer_Ptr_Ptr_Unit : Ptr → Ptr → Ptr → M Unit
   byPointer_Ptr_UInt32_UInt32 : Ptr → Ptr → UInt32 → M UInt32
+  byPointer_Ptr_UInt64_Ptr : Ptr → Ptr → UInt64 → M Ptr
+  byPointer_Ptr_UInt64_Ptr_Unit : Ptr → Ptr → UInt64 → Ptr → M Unit
   byPointer_Ptr_UInt64_UInt8_Ptr_UInt64_Unit : Ptr → Ptr → UInt64 → UInt8 → Ptr → UInt64 → M Unit
   byPointer_Ptr_Unit : Ptr → Ptr → M Unit
+  byPointer_UInt64_Ptr : Ptr → UInt64 → M Ptr
+  byPointer_UInt64_UInt64_Ptr : Ptr → UInt64 → UInt64 → M Ptr
   virtual_ZN2v811ArrayBuffer9Allocator21AllocateUninitializedEm : Ptr → UInt64 → M Ptr
   virtual_ZN2v811ArrayBuffer9Allocator4FreeEPvm : Ptr → Ptr → UInt64 → M Unit
   virtual_ZN2v811ArrayBuffer9Allocator8AllocateEm : Ptr → UInt64 → M Ptr

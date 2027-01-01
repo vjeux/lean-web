@@ -28,10 +28,10 @@ open Node.Cpp
 /-- `node::task_queue::RegisterExternalReferences`, src/node_task_queue.cc:184 -/
 def node.task_queue.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1862) -- :185
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1863) -- :186
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1864) -- :187
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1865) -- :188
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1900) -- :185
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1901) -- :186
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1902) -- :187
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1903) -- :188
 
 /-- `_register_external_reference_task_queue`, src/node_task_queue.cc:195 -/
 def register_external_reference_task_queue (registry : Ptr) : M Unit := do
@@ -45,7 +45,7 @@ def node.task_queue.Initialize.from_175 (outside : Outside) (through : Through) 
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_33 outside constant_name' isolate'2 (Ptr.to 18252 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_33 outside constant_name' isolate'2 (Ptr.to 18481 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole v8.kPromiseHandlerAddedAfterReject)
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -69,7 +69,7 @@ def node.task_queue.Initialize.from_175 (outside : Outside) (through : Through) 
   node.Environment.context through t40 env
   let t41 : Ptr ← alloc size_of_v8_Local_Value
   let t42 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_19 outside through t42 isolate (Ptr.to 18253 0)
+  node.FIXED_ONE_BYTE_STRING_19 outside through t42 isolate (Ptr.to 18482 0)
   v8.Local_Value.Local_380_3 t41 t42
   let t43 : Ptr ← alloc size_of_v8_Local_Value
   let t44 : Ptr ← alloc size_of_v8_Local_Object
@@ -82,8 +82,8 @@ def node.task_queue.Initialize.from_175 (outside : Outside) (through : Through) 
   let t46 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t46 target
   let t47 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 18254 0)
-  node.SetMethod_2 outside t45 t46 t47 (Ptr.code 1865)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t47 (Ptr.to 18483 0)
+  node.SetMethod_2 outside t45 t46 t47 (Ptr.code 1903)
   return ()
 
 /-- `node::task_queue::Initialize`, src/node_task_queue.cc:159 -/
@@ -100,29 +100,29 @@ def node.task_queue.Initialize (outside : Outside) (through : Through) (target :
   let t5 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t5 target
   let t6 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 18247 0)
-  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 1862)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t6 (Ptr.to 18476 0)
+  node.SetMethod_2 outside t4 t5 t6 (Ptr.code 1900)
   let t7 : Ptr ← alloc size_of_v8_Local_Context -- :167
   v8.Local_Context.Local_360 t7 context
   let t8 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t8 target
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 18248 0)
-  node.SetMethod_2 outside t7 t8 t9 (Ptr.code 1863)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 18477 0)
+  node.SetMethod_2 outside t7 t8 t9 (Ptr.code 1901)
   let t10 : Ptr ← alloc size_of_v8_Local_Context -- :168
   v8.Local_Context.Local_360 t10 context
   let t11 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t11 target
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 18249 0)
-  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 1864)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 18478 0)
+  node.SetMethod_2 outside t10 t11 t12 (Ptr.code 1902)
   let t13 : Ptr ← alloc size_of_v8_Maybe_bool -- :169
   let t14 : Ptr ← v8.Local_Object.operatorMinusMore target
   let t15 : Ptr ← alloc size_of_v8_Local_Context
   node.Environment.context through t15 env
   let t16 : Ptr ← alloc size_of_v8_Local_Value
   let t17 : Ptr ← alloc size_of_v8_Local_String
-  node.FIXED_ONE_BYTE_STRING_15 outside through t17 isolate (Ptr.to 18250 0)
+  node.FIXED_ONE_BYTE_STRING_15 outside through t17 isolate (Ptr.to 18479 0)
   v8.Local_Value.Local_380_3 t16 t17
   let t18 : Ptr ← alloc size_of_v8_Local_Value
   let t19 : Ptr ← alloc size_of_v8_Local_Uint8Array
@@ -139,7 +139,7 @@ def node.task_queue.Initialize (outside : Outside) (through : Through) (target :
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_32 outside constant_name isolate' (Ptr.to 18251 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_32 outside constant_name isolate' (Ptr.to 18480 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole v8.kPromiseRejectWithNoHandler)
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -169,13 +169,13 @@ def node.task_queue.SetPromiseRejectCallback (outside : Outside) (through : Thro
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsFunction t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 18257 0)
+    let t5 : Bool ← load Bool (Ptr.to 18486 0)
     if !t5 then
-      store ((Ptr.to 18255 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18256 0)
-      store ((Ptr.to 18255 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6747 0)
-      store ((Ptr.to 18255 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18258 0)
-      store (Ptr.to 18257 0) true
-    node.Assert outside through (Ptr.to 18255 0)
+      store ((Ptr.to 18484 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18485 0)
+      store ((Ptr.to 18484 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
+      store ((Ptr.to 18484 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18487 0)
+      store (Ptr.to 18486 0) true
+    node.Assert outside through (Ptr.to 18484 0)
     stop (.check "line 155")
   let t6 : Ptr ← alloc size_of_v8_Local_Function -- :156
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -192,13 +192,13 @@ def node.task_queue.SetTickCallback (outside : Outside) (through : Through) (arg
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsFunction t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 18261 0)
+    let t5 : Bool ← load Bool (Ptr.to 18490 0)
     if !t5 then
-      store ((Ptr.to 18259 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18260 0)
-      store ((Ptr.to 18259 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6747 0)
-      store ((Ptr.to 18259 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18262 0)
-      store (Ptr.to 18261 0) true
-    node.Assert outside through (Ptr.to 18259 0)
+      store ((Ptr.to 18488 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18489 0)
+      store ((Ptr.to 18488 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
+      store ((Ptr.to 18488 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18491 0)
+      store (Ptr.to 18490 0) true
+    node.Assert outside through (Ptr.to 18488 0)
     stop (.check "line 147")
   let t6 : Ptr ← alloc size_of_v8_Local_Function -- :148
   let t7 : Ptr ← alloc size_of_v8_Local_Value
@@ -226,13 +226,13 @@ def node.task_queue.EnqueueMicrotask (outside : Outside) (through : Through) (ar
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsFunction t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 18265 0)
+    let t5 : Bool ← load Bool (Ptr.to 18494 0)
     if !t5 then
-      store ((Ptr.to 18263 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18264 0)
-      store ((Ptr.to 18263 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6747 0)
-      store ((Ptr.to 18263 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18266 0)
-      store (Ptr.to 18265 0) true
-    node.Assert outside through (Ptr.to 18263 0)
+      store ((Ptr.to 18492 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18493 0)
+      store ((Ptr.to 18492 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
+      store ((Ptr.to 18492 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18495 0)
+      store (Ptr.to 18494 0) true
+    node.Assert outside through (Ptr.to 18492 0)
     stop (.check "line 134")
   let t6 : Ptr ← alloc size_of_v8_Local_Context -- :136
   outside.v8.v8_Isolate_GetCurrentContext t6 isolate
@@ -251,34 +251,34 @@ def node.PromiseRejectCallback.part_76 (outside : Outside) (through : Through) (
   outside.v8.v8_Undefined t33 isolate
   v8.Local_Value.Local_380 t32 t33
   let t34 : Ptr ← v8.Local_Value.operatorIs_360_2 value t32
-  let t35 : UInt64 ← std.atomic_base.operatorPlusPlus_184 (Ptr.to 18269 0) (0 : Int32) -- :77
-  let t36 : Bool ← load Bool (Ptr.to 18283 0) -- :78
+  let t35 : UInt64 ← std.atomic_base.operatorPlusPlus_184 (Ptr.to 18498 0) (0 : Int32) -- :77
+  let t36 : Bool ← load Bool (Ptr.to 18512 0) -- :78
   if !t36 then
-    std.atomic_long.atomic_241 (Ptr.to 18282 0) (cast Int64 (0 : Int32))
-    store (Ptr.to 18283 0) true
+    std.atomic_long.atomic_241 (Ptr.to 18511 0) (cast Int64 (0 : Int32))
+    store (Ptr.to 18512 0) true
   let mut trace_event_unique_category_group_enabled83 : Ptr := (default : Ptr)
   let t37 : UInt32 ← std.memory_order_seq_cst_43
-  let t38 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 18282 0) t37
+  let t38 : Int64 ← std.atomic_base_long_0.load__65 (Ptr.to 18511 0) t37
   let t39 : Ptr := (pointerOf (cast UInt64 t38))
   trace_event_unique_category_group_enabled83 := t39
   if (!(trace_event_unique_category_group_enabled83 != Ptr.null)) then
-    let t40 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 18278 0)
+    let t40 : Ptr ← tracing.TraceEventHelper.GetCategoryGroupEnabled through (Ptr.to 18507 0)
     let t41 : Ptr := t40
     trace_event_unique_category_group_enabled83 := t41
     let t42 : UInt64 ← numberOf trace_event_unique_category_group_enabled83
     let t43 : UInt32 ← std.memory_order_seq_cst_43
-    std.atomic_base_long_0.store__57 (Ptr.to 18282 0) (cast Int64 t42) t43
+    std.atomic_base_long_0.store__57 (Ptr.to 18511 0) (cast Int64 t42) t43
   let t44 : UInt8 ← load UInt8 trace_event_unique_category_group_enabled83
   if (isTrue ((cast Int32 t44) &&& ((cast Int32 k.kEnabledForRecording_CategoryGroupEnabledFlags) ||| (cast Int32 k.kEnabledForEventCallback_CategoryGroupEnabledFlags)))) then
     let t45 : UInt64 ← node.tracing.kNoId_29
     let t46 : UInt64 ← node.tracing.kNoId_29
     let t47 : Ptr ← alloc 4
-    let t48 : UInt64 ← std.atomic_base_unsigned_long_0.operator_unsigned_long_70 (Ptr.to 18267 0)
+    let t48 : UInt64 ← std.atomic_base_unsigned_long_0.operator_unsigned_long_70 (Ptr.to 18496 0)
     store t47 (cast Int32 t48)
     let t49 : Ptr ← alloc 4
-    let t50 : UInt64 ← std.atomic_base_unsigned_long_0.operator_unsigned_long_70 (Ptr.to 18269 0)
+    let t50 : UInt64 ← std.atomic_base_unsigned_long_0.operator_unsigned_long_70 (Ptr.to 18498 0)
     store t49 (cast Int32 t50)
-    let t51 : UInt64 ← node.tracing.AddTraceEvent_12 through (67 : Int8) trace_event_unique_category_group_enabled83 (Ptr.to 18279 0) Ptr.null t45 t46 (cast UInt32 (0 : Int32)) (Ptr.to 18280 0) t47 (Ptr.to 18281 0) t49
+    let t51 : UInt64 ← node.tracing.AddTraceEvent_12 through (67 : Int8) trace_event_unique_category_group_enabled83 (Ptr.to 18508 0) Ptr.null t45 t46 (cast UInt32 (0 : Int32)) (Ptr.to 18509 0) t47 (Ptr.to 18510 0) t49
   return ()
 
 /-- `node::PromiseRejectCallback`, src/node_task_queue.cc:44 :75 -/
@@ -303,7 +303,7 @@ def node.GetAssignedPromiseAsyncId (outside : Outside) (through : Through) (resu
   outside.v8.v8_Object_Get t1 t2 t3 t4
   let t5 : Bool ← v8.MaybeLocal_Value.ToLocal t1 maybe_async_id
   if (!t5) then
-    v8.Just_12 result (Ptr.to 18245 0) -- :37
+    v8.Just_12 result (Ptr.to 18474 0) -- :37
     return ()
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore maybe_async_id -- :39
   let t7 : Bool ← outside.v8.v8_Value_IsNumber t6
@@ -313,7 +313,7 @@ def node.GetAssignedPromiseAsyncId (outside : Outside) (through : Through) (resu
     node.Environment.context through t9 env'
     outside.v8.v8_Value_NumberValue result t8 t9
   else
-    v8.Just_12 result (Ptr.to 18245 0)
+    v8.Just_12 result (Ptr.to 18474 0)
   return ()
 
 end NodeProgram.Gen

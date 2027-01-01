@@ -14,94 +14,94 @@ open Node.Cpp
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_19 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_ThreadsafeCopyOnWrite_Impl) (make := fun p => discard (std.construct_at_151 outside through p a0)) (ends := Ptr.code 868) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_ThreadsafeCopyOnWrite_Impl) (make := fun p => discard (std.construct_at_151 outside through p a0)) (ends := Ptr.code 907) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_18 (outside : Outside) (through : Through) (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_builtins_BuiltinLoader_BuiltinCodeCache) (make := fun p => discard (std.construct_at_149 outside through p)) (ends := Ptr.code 867) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_builtins_BuiltinLoader_BuiltinCodeCache) (make := fun p => discard (std.construct_at_149 outside through p)) (ends := Ptr.code 906) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_11 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_EnvironmentOptions) (make := fun p => discard (std.construct_at_95 p a0)) (ends := Ptr.code 632) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_EnvironmentOptions) (make := fun p => discard (std.construct_at_95 p a0)) (ends := Ptr.code 671) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_5 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_BufferValue) (make := fun p => discard (std.construct_at_77 outside through p a0 a1)) (ends := Ptr.code 554) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_BufferValue) (make := fun p => discard (std.construct_at_77 outside through p a0 a1)) (ends := Ptr.code 593) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_48 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_ProcessTimeoutWatchdog_State) (make := fun p => discard (std.construct_at_333 outside through p a0 a1 a2)) (ends := Ptr.code 2160) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_ProcessTimeoutWatchdog_State) (make := fun p => discard (std.construct_at_333 outside through p a0 a1 a2)) (ends := Ptr.code 2198) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_22 (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_RealEnvStore) (make := fun p => discard (std.construct_at_185 p)) (ends := Ptr.code 960) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_RealEnvStore) (make := fun p => discard (std.construct_at_185 p)) (ends := Ptr.code 999) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_31 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_BitFieldOptionField) (make := fun p => discard (std.construct_at_243 p a0 a1)) (ends := Ptr.code 1523) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_BitFieldOptionField) (make := fun p => discard (std.construct_at_243 p a0 a1)) (ends := Ptr.code 1562) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_29 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_string) (make := fun p => discard (std.construct_at_239 p a0)) (ends := Ptr.code 1521) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_string) (make := fun p => discard (std.construct_at_239 p a0)) (ends := Ptr.code 1560) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_30 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_long) (make := fun p => discard (std.construct_at_241 p a0)) (ends := Ptr.code 1522) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_long) (make := fun p => discard (std.construct_at_241 p a0)) (ends := Ptr.code 1561) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_28 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_vector) (make := fun p => discard (std.construct_at_237 p a0)) (ends := Ptr.code 1520) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_vector) (make := fun p => discard (std.construct_at_237 p a0)) (ends := Ptr.code 1559) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_34 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_BitFieldOptionField) (make := fun p => discard (std.construct_at_257 p a0 a1)) (ends := Ptr.code 1527) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_BitFieldOptionField) (make := fun p => discard (std.construct_at_257 p a0 a1)) (ends := Ptr.code 1566) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_33 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_long) (make := fun p => discard (std.construct_at_255 p a0)) (ends := Ptr.code 1526) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_long) (make := fun p => discard (std.construct_at_255 p a0)) (ends := Ptr.code 1565) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_32 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_string) (make := fun p => discard (std.construct_at_253 p a0)) (ends := Ptr.code 1525) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_string) (make := fun p => discard (std.construct_at_253 p a0)) (ends := Ptr.code 1564) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_39 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_BitFieldOptionField) (make := fun p => discard (std.construct_at_275 p a0 a1)) (ends := Ptr.code 1533) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_BitFieldOptionField) (make := fun p => discard (std.construct_at_275 p a0 a1)) (ends := Ptr.code 1572) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_36 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_string) (make := fun p => discard (std.construct_at_269 p a0)) (ends := Ptr.code 1530) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_string) (make := fun p => discard (std.construct_at_269 p a0)) (ends := Ptr.code 1569) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_35 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_vector) (make := fun p => discard (std.construct_at_267 p a0)) (ends := Ptr.code 1529) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_vector) (make := fun p => discard (std.construct_at_267 p a0)) (ends := Ptr.code 1568) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_38 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_unsigned_long) (make := fun p => discard (std.construct_at_273 p a0)) (ends := Ptr.code 1532) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_unsigned_long) (make := fun p => discard (std.construct_at_273 p a0)) (ends := Ptr.code 1571) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_37 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_long) (make := fun p => discard (std.construct_at_271 p a0)) (ends := Ptr.code 1531) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_long) (make := fun p => discard (std.construct_at_271 p a0)) (ends := Ptr.code 1570) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_40 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_HostPort) (make := fun p => discard (std.construct_at_281 p a0)) (ends := Ptr.code 1534) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_HostPort) (make := fun p => discard (std.construct_at_281 p a0)) (ends := Ptr.code 1573) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_42 (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_BitFieldOptionField) (make := fun p => discard (std.construct_at_285 p a0 a1)) (ends := Ptr.code 1536) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_BitFieldOptionField) (make := fun p => discard (std.construct_at_285 p a0 a1)) (ends := Ptr.code 1575) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_41 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_string) (make := fun p => discard (std.construct_at_283 p a0)) (ends := Ptr.code 1535) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_options_parser_OptionsParser_SimpleOptionField_string) (make := fun p => discard (std.construct_at_283 p a0)) (ends := Ptr.code 1574) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_45 (result : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_SocketAddress) (make := fun p => discard (std.construct_at_305 p)) (ends := Ptr.code 1697) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_SocketAddress) (make := fun p => discard (std.construct_at_305 p)) (ends := Ptr.code 1736) (enables := none) result
 
 /-- `std::make_shared`, __memory/shared_ptr.h:740 -/
 def std.make_shared_49 (result : Ptr) (a0 : Ptr) : M Unit := do
-  Std.Shared.made (bytes := size_of_node_EnvironmentOptions) (make := fun p => discard (std.construct_at_95 p a0)) (ends := Ptr.code 2219) (enables := none) result
+  Std.Shared.made (bytes := size_of_node_EnvironmentOptions) (make := fun p => discard (std.construct_at_95 p a0)) (ends := Ptr.code 2257) (enables := none) result
 
 end NodeProgram.Gen

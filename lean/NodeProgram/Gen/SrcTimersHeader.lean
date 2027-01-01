@@ -20,7 +20,7 @@ def timers.BindingData.binding_type_int : M UInt8 := do
 
 /-- `node::timers::BindingData::MemoryInfoName`, src/timers.h:24 -/
 def timers.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :24
+  return (Ptr.to 7583 0) -- :24
 
 /-- `node::timers::BindingData::SelfSize`, src/timers.h:23 -/
 def timers.BindingData.SelfSize (this : Ptr) : M UInt64 := do

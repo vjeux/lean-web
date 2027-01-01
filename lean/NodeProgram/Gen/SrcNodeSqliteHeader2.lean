@@ -58,7 +58,7 @@ def sqlite.DatabaseOpenConfiguration.DatabaseOpenConfiguration_91 (this : Ptr) (
 
 /-- `node::sqlite::BindingData::~BindingData`, src/node_sqlite.h:206 -/
 def sqlite.BindingData.end_BindingData (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2882)
+  store this (Ptr.code 2920)
   std.weak_ptr_SiblingGroup.end_weak_ptr (this +ₚ at_sqlite_BindingData_permission_vfs) -- :206
   std.unordered_set.end_unordered_set_2 (this +ₚ at_sqlite_BindingData_open_databases)
   node.BaseObject.end_BaseObject outside through this

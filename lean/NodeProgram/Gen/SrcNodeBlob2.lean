@@ -48,7 +48,7 @@ open Node.Cpp
 
 /-- `_register_blob`, src/node_blob.cc:618 -/
 def register_blob : M Unit := do
-  node.node_module_register (Ptr.to 10350 0) -- :618
+  node.node_module_register (Ptr.to 10642 0) -- :618
 
 /-- `node::BlobBindingData::BlobBindingData`, src/node_blob.cc:551 -/
 def node.BlobBindingData.BlobBindingData_551 (outside : Outside) (through : Through) (this : Ptr) (realm : Ptr) (wrap : Ptr) : M Unit := do
@@ -57,7 +57,7 @@ def node.BlobBindingData.BlobBindingData_551 (outside : Outside) (through : Thro
   v8.Local_Object.Local_360 t1 wrap
   let t2 : UInt8 ← node.BlobBindingData.type_int
   node.SnapshotableObject.SnapshotableObject_1356 outside through this realm' t1 t2
-  store this (Ptr.code 2710)
+  store this (Ptr.code 2748)
   std.unordered_map.unordered_map_1100 (this +ₚ at_node_BlobBindingData_data_objects)
   node.BaseObject.MakeWeak outside through this -- :553
 
@@ -79,12 +79,12 @@ def node.BlobBindingData.get_data_object (outside : Outside) (through : Through)
 /-- `node::BlobBindingData::MemoryInfo`, src/node_blob.cc:556 -/
 def node.BlobBindingData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_169_11 outside through tracker' (Ptr.to 10356 0) (this +ₚ at_node_BlobBindingData_data_objects) (Ptr.to 10357 0) Ptr.null true -- :557
+  node.MemoryTracker.TrackField_169_11 outside through tracker' (Ptr.to 10648 0) (this +ₚ at_node_BlobBindingData_data_objects) (Ptr.to 10649 0) Ptr.null true -- :557
 
 /-- `node::BlobBindingData::StoredDataObject::MemoryInfo`, src/node_blob.cc:540 -/
 def BlobBindingData.StoredDataObject.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_161_3 outside through tracker' (Ptr.to 10314 0) (this +ₚ at_BlobBindingData_StoredDataObject_blob) (Ptr.to 10358 0) -- :542
+  node.MemoryTracker.TrackField_161_3 outside through tracker' (Ptr.to 10606 0) (this +ₚ at_BlobBindingData_StoredDataObject_blob) (Ptr.to 10650 0) -- :542
 
 /-- `node::Blob::GetDataObject`, src/node_blob.cc:511 :522 -/
 def node.Blob.GetDataObject.part_522 (outside : Outside) (through : Through) (args : Ptr) (isolate : Ptr) (key : Ptr) (stored : Ptr) : M (Option Unit) := do
@@ -124,13 +124,13 @@ def node.Blob.GetDataObject (outside : Outside) (through : Through) (args : Ptr)
   let t2 : Ptr ← v8.Local_Value.operatorMinusMore t1
   let t3 : Bool ← outside.v8.v8_Value_IsString t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 10361 0)
+    let t4 : Bool ← load Bool (Ptr.to 10653 0)
     if !t4 then
-      store ((Ptr.to 10359 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10360 0)
-      store ((Ptr.to 10359 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 10359 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10362 0)
-      store (Ptr.to 10361 0) true
-    node.Assert outside through (Ptr.to 10359 0)
+      store ((Ptr.to 10651 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10652 0)
+      store ((Ptr.to 10651 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 10651 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10654 0)
+      store (Ptr.to 10653 0) true
+    node.Assert outside through (Ptr.to 10651 0)
     stop (.check "line 512")
   let t5 : Ptr ← node.Realm.GetCurrent_28 outside args -- :513
   let mut realm : Ptr := t5
@@ -173,18 +173,18 @@ def node.Blob.GetConstructorTemplate.part_160 (outside : Outside) (through : Thr
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :163
   let t10 : Ptr ← alloc size_of_v8_Local_String
   let t11 : Ptr ← node.Environment.isolate env'
-  node.FIXED_ONE_BYTE_STRING_6 outside through t10 t11 (Ptr.to 10416 0)
+  node.FIXED_ONE_BYTE_STRING_6 outside through t10 t11 (Ptr.to 10708 0)
   outside.v8.v8_FunctionTemplate_SetClassName t9 t10
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :164
   v8.Local_FunctionTemplate.Local_360 t12 result
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 10417 0)
-  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 781)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 10709 0)
+  node.SetProtoMethod outside isolate t12 t13 (Ptr.code 820)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :165
   v8.Local_FunctionTemplate.Local_360 t14 result
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 10418 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 782)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 10710 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 821)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :166
   v8.Local_FunctionTemplate.Local_360 t16 result
   node.Environment.set_blob_constructor_template outside through env' t16
@@ -288,20 +288,20 @@ def Blob.Reader.GetConstructorTemplate.part_319 (outside : Outside) (through : T
   let t9 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore result -- :323
   let t10 : Ptr ← alloc size_of_v8_Local_String
   let t11 : Ptr ← node.Environment.isolate env'
-  node.FIXED_ONE_BYTE_STRING_12 outside through t10 t11 (Ptr.to 10398 0)
+  node.FIXED_ONE_BYTE_STRING_12 outside through t10 t11 (Ptr.to 10690 0)
   outside.v8.v8_FunctionTemplate_SetClassName t9 t10
   let t12 : Ptr ← node.Environment.isolate env' -- :324
   let t13 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t13 result
   let t14 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10399 0)
-  node.SetProtoMethod outside t12 t13 t14 (Ptr.code 786)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t14 (Ptr.to 10691 0)
+  node.SetProtoMethod outside t12 t13 t14 (Ptr.code 825)
   let t15 : Ptr ← node.Environment.isolate env' -- :325
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t16 result
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 10400 0)
-  node.SetProtoMethod outside t15 t16 t17 (Ptr.code 787)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 10692 0)
+  node.SetProtoMethod outside t15 t16 t17 (Ptr.code 826)
   let t18 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :326
   v8.Local_FunctionTemplate.Local_360 t18 result
   node.Environment.set_blob_reader_constructor_template outside through env' t18
@@ -334,7 +334,7 @@ def node.Blob.Slice (outside : Outside) (through : Through) (result : Ptr) (this
 /-- `node::Blob::MemoryInfo`, src/node_blob.cc:286 -/
 def node.Blob.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_151_4 outside through tracker' (Ptr.to 6919 0) (this +ₚ at_node_Blob_data_queue) (Ptr.to 6916 0) -- :287
+  node.MemoryTracker.TrackField_151_4 outside through tracker' (Ptr.to 7217 0) (this +ₚ at_node_Blob_data_queue) (Ptr.to 7214 0) -- :287
 
 /-- `node::Blob::ToSlice`, src/node_blob.cc:274 -/
 def node.Blob.ToSlice (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -356,26 +356,26 @@ def node.Blob.ToSlice (outside : Outside) (through : Through) (args : Ptr) : M U
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsNumber t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 10403 0)
+    let t10 : Bool ← load Bool (Ptr.to 10695 0)
     if !t10 then
-      store ((Ptr.to 10401 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10402 0)
-      store ((Ptr.to 10401 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 983 0)
-      store ((Ptr.to 10401 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10404 0)
-      store (Ptr.to 10403 0) true
-    node.Assert outside through (Ptr.to 10401 0)
+      store ((Ptr.to 10693 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10694 0)
+      store ((Ptr.to 10693 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1287 0)
+      store ((Ptr.to 10693 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10696 0)
+      store (Ptr.to 10695 0) true
+    node.Assert outside through (Ptr.to 10693 0)
     stop (.check "line 278")
   let t11 : Ptr ← alloc size_of_v8_Local_Value -- :279
   outside.v8.v8_FunctionCallbackInfo_operatorAt t11 args (1 : Int32)
   let t12 : Ptr ← v8.Local_Value.operatorMinusMore t11
   let t13 : Bool ← outside.v8.v8_Value_IsNumber t12
   if (!t13) then
-    let t14 : Bool ← load Bool (Ptr.to 10407 0)
+    let t14 : Bool ← load Bool (Ptr.to 10699 0)
     if !t14 then
-      store ((Ptr.to 10405 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10406 0)
-      store ((Ptr.to 10405 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 997 0)
-      store ((Ptr.to 10405 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10404 0)
-      store (Ptr.to 10407 0) true
-    node.Assert outside through (Ptr.to 10405 0)
+      store ((Ptr.to 10697 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10698 0)
+      store ((Ptr.to 10697 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1301 0)
+      store ((Ptr.to 10697 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10696 0)
+      store (Ptr.to 10699 0) true
+    node.Assert outside through (Ptr.to 10697 0)
     stop (.check "line 279")
   let t15 : Ptr ← alloc size_of_v8_Local_Number -- :280
   let t16 : Ptr ← alloc size_of_v8_Local_Value
@@ -412,13 +412,13 @@ def node.unnamed.Concat.part_77 (outside : Outside) (through : Through) (views' 
   let t22 : Ptr ← v8.Local_Value.operatorMinusMore val -- :78
   let t23 : Bool ← outside.v8.v8_Value_IsArrayBufferView t22
   if (!t23) then
-    let t24 : Bool ← load Bool (Ptr.to 10437 0)
+    let t24 : Bool ← load Bool (Ptr.to 10729 0)
     if !t24 then
-      store ((Ptr.to 10434 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10435 0)
-      store ((Ptr.to 10434 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10436 0)
-      store ((Ptr.to 10434 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10433 0)
-      store (Ptr.to 10437 0) true
-    node.Assert outside through (Ptr.to 10434 0)
+      store ((Ptr.to 10726 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10727 0)
+      store ((Ptr.to 10726 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10728 0)
+      store ((Ptr.to 10726 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10725 0)
+      store (Ptr.to 10729 0) true
+    node.Assert outside through (Ptr.to 10726 0)
     stop (.check "line 78")
   let view : Ptr ← alloc size_of_v8_Local_ArrayBufferView -- :79
   v8.Local_Value.As_10 view val

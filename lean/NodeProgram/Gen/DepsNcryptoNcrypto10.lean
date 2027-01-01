@@ -342,7 +342,7 @@ def ncrypto.CipherCache.insert (outside : Outside) (through : Through) (this : P
   let t28 : UInt64 ← load UInt64 id'2 -- :5608
   let t29 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402 through (this +ₚ at_ncrypto_CipherCache_ciphers) t28
   let t30 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t29
-  let t31 : Int32 ← outside.openssl.EVP_CIPHER_names_do_all t30 (Ptr.code 1) aliases
+  let t31 : Int32 ← outside.openssl.EVP_CIPHER_names_do_all t30 (Ptr.code 6) aliases
   let range1 : Ptr := aliases -- :5609
   let begin1 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.begin_348 begin1 range1
@@ -787,7 +787,7 @@ def ncrypto.DigestCache.insert.from_5498 (outside : Outside) (through : Through)
   std.vector_string_allocator.vector_133 aliases
   let t35 : Ptr ← std.vector_unique_ptr_allocator.operatorAt_402_2 through (this +ₚ at_ncrypto_DigestCache_digests) index' -- :5508
   let t36 : Ptr ← std.unique_ptr_evp_md_st_FunctionDeleter.get t35
-  let t37 : Int32 ← outside.openssl.EVP_MD_names_do_all t36 (Ptr.code 1) aliases
+  let t37 : Int32 ← outside.openssl.EVP_MD_names_do_all t36 (Ptr.code 6) aliases
   let range1 : Ptr := aliases -- :5509
   let begin1 : Ptr ← alloc size_of_std_wrap_iter_2
   std.vector_export_entry_allocator.begin_348 begin1 range1

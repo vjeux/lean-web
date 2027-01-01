@@ -48,11 +48,11 @@ def node.DeserializeNodeInternalFields.part_1478 (outside : Outside) (through : 
     let t20 : Ptr ← alloc 8
     let t21 : Ptr ← v8.Local_Object.operatorStar holder
     store t20 t21
-    node.per_process.Debug_15 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17480 0) t20 (Ptr.to 17482 0)
+    node.per_process.Debug_15 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17711 0) t20 (Ptr.to 17713 0)
     let t22 : Ptr ← alloc size_of_v8_Local_Object
     v8.Local_Object.Local_360 t22 holder
     let t23 : Ptr ← node.InternalFieldInfoBase.Copy_6 info
-    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1687) t22 index' t23
+    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1726) t22 index' t23
   else
     node.DeserializeNodeInternalFields.part_1478_2 outside through holder index' env info t15 -- :1478
   return ()
@@ -72,7 +72,7 @@ def node.DeserializeNodeInternalFields (outside : Outside) (through : Through) (
   let t5 : Ptr ← alloc 4
   let t6 : Int32 ← load Int32 (payload +ₚ at_v8_StartupData_raw_size)
   store t5 t6
-  node.per_process.Debug_17 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17474 0) t2 t3 t5
+  node.per_process.Debug_17 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17705 0) t2 t3 t5
   let mut env : Ptr := callback_data' -- :1441
   if (index' == (cast Int32 node.BaseObject.kEmbedderType)) then -- :1444
     let mut size' : Int32 := (cast Int32 (2 : UInt64)) -- :1445
@@ -81,13 +81,13 @@ def node.DeserializeNodeInternalFields (outside : Outside) (through : Through) (
     let t8 : Ptr ← Library.memcpy read_data t7 (cast UInt64 size')
     let t9 : UInt8 ← load UInt8 (read_data +ₚ at_node_EmbedderTypeInfo_mode) -- :1450
     if (!(t9 == EmbedderTypeInfo.MemoryMode.kBaseObject)) then
-      let t10 : Bool ← load Bool (Ptr.to 17478 0)
+      let t10 : Bool ← load Bool (Ptr.to 17709 0)
       if !t10 then
-        store ((Ptr.to 17475 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17476 0)
-        store ((Ptr.to 17475 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17477 0)
-        store ((Ptr.to 17475 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17479 0)
-        store (Ptr.to 17478 0) true
-      node.Assert outside through (Ptr.to 17475 0)
+        store ((Ptr.to 17706 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 17707 0)
+        store ((Ptr.to 17706 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 17708 0)
+        store ((Ptr.to 17706 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 17710 0)
+        store (Ptr.to 17709 0) true
+      node.Assert outside through (Ptr.to 17706 0)
       stop (.check "line 1450")
     let t11 : Ptr ← node.Environment.isolate_data env -- :1451
     let t12 : Ptr ← alloc size_of_v8_Local_Object
@@ -102,11 +102,11 @@ def node.DeserializeNodeInternalFields (outside : Outside) (through : Through) (
     let t16 : Ptr ← alloc 8 -- :1476
     let t17 : Ptr ← v8.Local_Object.operatorStar holder
     store t16 t17
-    node.per_process.Debug_16 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17480 0) t16 (Ptr.to 17481 0)
+    node.per_process.Debug_16 outside through node.DebugCategory.MKSNAPSHOT (Ptr.to 17711 0) t16 (Ptr.to 17712 0)
     let t18 : Ptr ← alloc size_of_v8_Local_Object
     v8.Local_Object.Local_360 t18 holder
     let t19 : Ptr ← node.InternalFieldInfoBase.Copy_7 info
-    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1686) t18 index' t19
+    node.Environment.EnqueueDeserializeRequest outside env (Ptr.code 1725) t18 index' t19
   else
     node.DeserializeNodeInternalFields.part_1478 outside through holder index' env info t15 -- :1478
   return ()

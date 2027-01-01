@@ -6,6 +6,10 @@ import NodeProgram.Gen.SrcNodeRealmInlHeader
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcUtilHeader2
 import NodeProgram.Gen.SrcNodeRealmInlHeader2
+import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
+import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.SrcNodeRealmInlHeader3
+import NodeProgram.Gen.SrcEnv6
 import NodeProgram.Gen.SrcNodeRealmInlHeader6
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -39,7 +43,7 @@ def timers.BindingData.CreatePerContextProperties (outside : Outside) (through :
   let t9 : Ptr ← alloc size_of_v8_Local_Value
   let t10 : Ptr ← alloc size_of_v8_Local_String
   let t11 : Ptr ← node.Realm.isolate realm
-  node.FIXED_ONE_BYTE_STRING_18 outside through t10 t11 (Ptr.to 21703 0)
+  node.FIXED_ONE_BYTE_STRING_18 outside through t10 t11 (Ptr.to 21930 0)
   v8.Local_Value.Local_380_3 t9 t10
   let t12 : Ptr ← alloc size_of_v8_Local_Value
   let t13 : Ptr ← alloc size_of_v8_Local_Uint32Array
@@ -56,7 +60,7 @@ def timers.BindingData.CreatePerContextProperties (outside : Outside) (through :
   let t19 : Ptr ← alloc size_of_v8_Local_Value
   let t20 : Ptr ← alloc size_of_v8_Local_String
   let t21 : Ptr ← node.Realm.isolate realm
-  node.FIXED_ONE_BYTE_STRING_13 outside through t20 t21 (Ptr.to 21704 0)
+  node.FIXED_ONE_BYTE_STRING_13 outside through t20 t21 (Ptr.to 21931 0)
   v8.Local_Value.Local_380_3 t19 t20
   let t22 : Ptr ← alloc size_of_v8_Local_Value
   let t23 : Ptr ← alloc size_of_v8_Local_Int32Array
@@ -75,5 +79,32 @@ def timers.BindingData.Deserialize (outside : Outside) (through : Through) (cont
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 holder
   node.Realm.DeserializeBindingData_10 outside through t1 t2
+
+/-- `node::timers::BindingData::GetLibuvNowImpl`, src/timers.cc:43 -/
+def timers.BindingData.GetLibuvNowImpl (outside : Outside) (through : Through) (data' : Ptr) : M Double := do
+  let mut data'2 : Ptr := data'
+  let t1 : Ptr ← node.BaseObject.env data'2 -- :44
+  let t2 : UInt64 ← node.Environment.GetNowUint64 outside through t1
+  return (Double.ofWhole t2)
+
+/-- `node::timers::BindingData::FastGetLibuvNow`, src/timers.cc:38 -/
+def timers.BindingData.FastGetLibuvNow (outside : Outside) (through : Through) (receiver : Ptr) : M Double := do
+  let t1 : Ptr ← alloc size_of_v8_Local_Value -- :40
+  v8.Local_Value.Local_360_2 t1 receiver
+  let t2 : Ptr ← node.BaseObject.FromJSObject_108_23 outside t1
+  let t3 : Double ← timers.BindingData.GetLibuvNowImpl outside through t2
+  return t3
+
+/-- `node::timers::BindingData::SlowGetLibuvNow`, src/timers.cc:33 -/
+def timers.BindingData.SlowGetLibuvNow (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
+  let t1 : Ptr ← node.Realm.GetBindingData_70_5 outside through args -- :34
+  let t2 : Double ← timers.BindingData.GetLibuvNowImpl outside through t1
+  let mut now : Double := t2
+  let t3 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :35
+  v8.FunctionCallbackInfo_Value.GetReturnValue t3 args
+  let t4 : Ptr ← alloc size_of_v8_Local_Number
+  let t5 : Ptr ← v8.FunctionCallbackInfo_Value.GetIsolate args
+  outside.v8.v8_Number_New t4 t5 now
+  outside.v8.v8_ReturnValue_Set_2_3 t3 t4
 
 end NodeProgram.Gen

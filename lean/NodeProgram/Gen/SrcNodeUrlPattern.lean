@@ -30,18 +30,18 @@ open Node.Cpp
 /-- `node::url_pattern::RegisterExternalReferences`, src/node_url_pattern.cc:665 -/
 def node.url_pattern.RegisterExternalReferences (registry : Ptr) : M Unit := do
   let mut registry' : Ptr := registry
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1943) -- :666
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1944) -- :669
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1945)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1946)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1947)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1948)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1949)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1950)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1951)
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1952) -- :671
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1953) -- :672
-  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1954) -- :673
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1981) -- :666
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1982) -- :669
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1983)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1984)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1985)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1986)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1987)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1988)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1989)
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1990) -- :671
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1991) -- :672
+  node.ExternalReferenceRegistry.Register_39 registry' (Ptr.code 1992) -- :673
 
 /-- `_register_external_reference_url_pattern`, src/node_url_pattern.cc:727 -/
 def register_external_reference_url_pattern (registry : Ptr) : M Unit := do
@@ -106,7 +106,7 @@ def url_pattern.unnamed.ParseURLPatternMatchArgs.part_606 (outside : Outside) (t
     node.Utf8Value.end_Utf8Value base_url_value
   else
     let t50 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :610
-    std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 18508 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t50 (Ptr.to 18737 0)
     node.THROW_ERR_INVALID_ARG_TYPE outside through env' t50
     return some false -- :611
   return none
@@ -119,7 +119,7 @@ def url_pattern.unnamed.ParseURLPatternMatchArgs.part_604 (outside : Outside) (t
   let t38 : Bool ← outside.v8.v8_Value_IsNull t37
   if t38 then
     let t39 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :605
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t39 (Ptr.to 18507 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t39 (Ptr.to 18736 0)
     let t40 : Ptr ← std.optional_string.operatorIs_741_4 (out' +ₚ at_unnamed_URLPatternMatchArgs_base_url) t39
     std.basic_string_char_char_traits_allocator.end_basic_string t39
   else
@@ -150,7 +150,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_377 (key : Ptr) (value : Ptr) 
   let t37 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :377
   std.basic_string_view_char_char_traits.basic_string_view_312 t37 key
   let t38 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 7972 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t38 (Ptr.to 8269 0)
   let t39 : Bool ← std.operatorIsIs t37 t38
   if t39 then
     let t40 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :378
@@ -161,7 +161,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_377 (key : Ptr) (value : Ptr) 
     let t42 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :379
     std.basic_string_view_char_char_traits.basic_string_view_312 t42 key
     let t43 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 7905 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t43 (Ptr.to 8203 0)
     let t44 : Bool ← std.operatorIsIs t42 t43
     if t44 then
       let t45 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :380
@@ -175,7 +175,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_375 (key : Ptr) (value : Ptr) 
   let t32 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :375
   std.basic_string_view_char_char_traits.basic_string_view_312 t32 key
   let t33 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 8090 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t33 (Ptr.to 8385 0)
   let t34 : Bool ← std.operatorIsIs t32 t33
   if t34 then
     let t35 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :376
@@ -191,7 +191,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_373 (key : Ptr) (value : Ptr) 
   let t27 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :373
   std.basic_string_view_char_char_traits.basic_string_view_312 t27 key
   let t28 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 8059 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t28 (Ptr.to 8355 0)
   let t29 : Bool ← std.operatorIsIs t27 t28
   if t29 then
     let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :374
@@ -207,7 +207,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_371 (key : Ptr) (value : Ptr) 
   let t22 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :371
   std.basic_string_view_char_char_traits.basic_string_view_312 t22 key
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 1620 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 1924 0)
   let t24 : Bool ← std.operatorIsIs t22 t23
   if t24 then
     let t25 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :372
@@ -223,7 +223,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_369 (key : Ptr) (value : Ptr) 
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :369
   std.basic_string_view_char_char_traits.basic_string_view_312 t17 key
   let t18 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 1643 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t18 (Ptr.to 1947 0)
   let t19 : Bool ← std.operatorIsIs t17 t18
   if t19 then
     let t20 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :370
@@ -239,7 +239,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_367 (key : Ptr) (value : Ptr) 
   let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :367
   std.basic_string_view_char_char_traits.basic_string_view_312 t12 key
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 8057 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 8353 0)
   let t14 : Bool ← std.operatorIsIs t12 t13
   if t14 then
     let t15 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :368
@@ -255,7 +255,7 @@ def URLPatternInit.FromJsObject.operatorCall.part_365 (key : Ptr) (value : Ptr) 
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :365
   std.basic_string_view_char_char_traits.basic_string_view_312 t7 key
   let t8 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 8129 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t8 (Ptr.to 8423 0)
   let t9 : Bool ← std.operatorIsIs t7 t8
   if t9 then
     let t10 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :366
@@ -272,7 +272,7 @@ def URLPatternInit.FromJsObject.operatorCall (this : Ptr) (key : Ptr) (value : P
   let t2 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :363
   std.basic_string_view_char_char_traits.basic_string_view_312 t2 key
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 8073 0)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 8368 0)
   let t4 : Bool ← std.operatorIsIs t2 t3
   if t4 then
     let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :364
@@ -289,7 +289,7 @@ def url_pattern.URLPattern.URLPattern_163 (outside : Outside) (through : Through
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2891)
+  store this (Ptr.code 2929)
   ada.url_pattern_URLPatternRegexProvider.url_pattern_6072 outside (this +ₚ at_url_pattern_URLPattern_url_pattern) url_pattern'
   v8.Global_Value.Global_354 (this +ₚ at_url_pattern_URLPattern_protocol)
   v8.Global_Value.Global_354 (this +ₚ at_url_pattern_URLPattern_username)
@@ -310,13 +310,13 @@ def url_pattern.URLPattern.New.part_210 (outside : Outside) (through : Through) 
   node.BufferValue.BufferValue_164 outside through input_buffer t18 t19
   let t20 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 input_buffer -- :211
   if (!(t20 != Ptr.null)) then
-    let t21 : Bool ← load Bool (Ptr.to 18521 0)
+    let t21 : Bool ← load Bool (Ptr.to 18750 0)
     if !t21 then
-      store ((Ptr.to 18518 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18519 0)
-      store ((Ptr.to 18518 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18520 0)
-      store ((Ptr.to 18518 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18517 0)
-      store (Ptr.to 18521 0) true
-    node.Assert outside through (Ptr.to 18518 0)
+      store ((Ptr.to 18747 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18748 0)
+      store ((Ptr.to 18747 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18749 0)
+      store ((Ptr.to 18747 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
+      store (Ptr.to 18750 0) true
+    node.Assert outside through (Ptr.to 18747 0)
     stop (.check "line 211")
   let t22 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :212
   node.MaybeStackBuffer_char_1024.ToString t22 input_buffer
@@ -334,13 +334,13 @@ def url_pattern.URLPattern.New.part_233 (outside : Outside) (through : Through) 
   node.BufferValue.BufferValue_164 outside through base_url_buffer t37 t38
   let t39 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 base_url_buffer -- :234
   if (!(t39 != Ptr.null)) then
-    let t40 : Bool ← load Bool (Ptr.to 18526 0)
+    let t40 : Bool ← load Bool (Ptr.to 18755 0)
     if !t40 then
-      store ((Ptr.to 18523 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18524 0)
-      store ((Ptr.to 18523 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18525 0)
-      store ((Ptr.to 18523 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18517 0)
-      store (Ptr.to 18526 0) true
-    node.Assert outside through (Ptr.to 18523 0)
+      store ((Ptr.to 18752 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18753 0)
+      store ((Ptr.to 18752 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18754 0)
+      store ((Ptr.to 18752 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
+      store (Ptr.to 18755 0) true
+    node.Assert outside through (Ptr.to 18752 0)
     stop (.check "line 234")
   let t41 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :235
   node.MaybeStackBuffer_char_1024.ToString t41 base_url_buffer
@@ -358,13 +358,13 @@ def url_pattern.URLPattern.New.part_260 (outside : Outside) (through : Through) 
   node.BufferValue.BufferValue_164 outside through base_url_buffer' t72 t73
   let t74 : Ptr ← node.MaybeStackBuffer_char_1024.operatorStar_420 base_url_buffer' -- :261
   if (!(t74 != Ptr.null)) then
-    let t75 : Bool ← load Bool (Ptr.to 18536 0)
+    let t75 : Bool ← load Bool (Ptr.to 18765 0)
     if !t75 then
-      store ((Ptr.to 18534 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18535 0)
-      store ((Ptr.to 18534 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18525 0)
-      store ((Ptr.to 18534 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18517 0)
-      store (Ptr.to 18536 0) true
-    node.Assert outside through (Ptr.to 18534 0)
+      store ((Ptr.to 18763 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 18764 0)
+      store ((Ptr.to 18763 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 18754 0)
+      store ((Ptr.to 18763 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 18746 0)
+      store (Ptr.to 18765 0) true
+    node.Assert outside through (Ptr.to 18763 0)
     stop (.check "line 261")
   let t76 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :262
   node.MaybeStackBuffer_char_1024.ToString t76 base_url_buffer'
@@ -383,10 +383,10 @@ def node.MemoryRetainerTraits.SelfSize (value : Ptr) : M UInt64 := do
 
 /-- `node::MemoryRetainerTraits::MemoryInfoName`, src/node_url_pattern.cc:44 -/
 def node.MemoryRetainerTraits.MemoryInfoName (value : Ptr) : M Ptr := do
-  return (Ptr.to 18546 0) -- :45
+  return (Ptr.to 18775 0) -- :45
 
 /-- `node::MemoryRetainerTraits::MemoryInfoName`, src/node_url_pattern.cc:28 -/
 def node.MemoryRetainerTraits_url_pattern_void.MemoryInfoName (value : Ptr) : M Ptr := do
-  return (Ptr.to 18549 0) -- :29
+  return (Ptr.to 18778 0) -- :29
 
 end NodeProgram.Gen

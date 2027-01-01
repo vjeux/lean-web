@@ -22,13 +22,13 @@ def node.ParseEncoding (outside : Outside) (through : Through) (isolate : Ptr) (
   let mut default_encoding' : UInt32 := default_encoding
   let t1 : Bool ← api_internal.IndirectHandleBase.IsEmpty encoding_v -- :128
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 445 0)
+    let t2 : Bool ← load Bool (Ptr.to 749 0)
     if !t2 then
-      store ((Ptr.to 442 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 443 0)
-      store ((Ptr.to 442 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 444 0)
-      store ((Ptr.to 442 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 446 0)
-      store (Ptr.to 445 0) true
-    node.Assert outside through (Ptr.to 442 0)
+      store ((Ptr.to 746 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 747 0)
+      store ((Ptr.to 746 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 748 0)
+      store ((Ptr.to 746 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 750 0)
+      store (Ptr.to 749 0) true
+    node.Assert outside through (Ptr.to 746 0)
     stop (.check "line 128")
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore encoding_v -- :130
   let t4 : Bool ← outside.v8.v8_Value_IsString t3

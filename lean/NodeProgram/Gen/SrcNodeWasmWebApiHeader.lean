@@ -20,14 +20,14 @@ def wasm_web_api.WasmStreamingObject.WasmStreamingObject_27 (outside : Outside) 
   let t1 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t1 object
   node.BaseObject.BaseObject_35 outside through this env' t1
-  store this (Ptr.code 2898)
+  store this (Ptr.code 2936)
   std.shared_ptr_Data.shared_ptr_326 (this +ₚ at_wasm_web_api_WasmStreamingObject_streaming)
   store (this +ₚ at_wasm_web_api_WasmStreamingObject_wasm_size) (cast UInt64 (0 : Int32))
   node.BaseObject.MakeWeak outside through this -- :29
 
 /-- `node::wasm_web_api::WasmStreamingObject::~WasmStreamingObject`, src/node_wasm_web_api.h:32 -/
 def wasm_web_api.WasmStreamingObject.end_WasmStreamingObject (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2898)
+  store this (Ptr.code 2936)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through (this +ₚ at_wasm_web_api_WasmStreamingObject_streaming) -- :32
   node.BaseObject.end_BaseObject outside through this
 
@@ -37,6 +37,6 @@ def wasm_web_api.WasmStreamingObject.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::wasm_web_api::WasmStreamingObject::MemoryInfoName`, src/node_wasm_web_api.h:20 -/
 def wasm_web_api.WasmStreamingObject.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 19640 0) -- :20
+  return (Ptr.to 19869 0) -- :20
 
 end NodeProgram.Gen

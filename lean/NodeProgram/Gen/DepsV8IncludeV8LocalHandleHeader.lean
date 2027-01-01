@@ -807,7 +807,7 @@ def v8.Local_Value.Local_504 (this : Ptr) (do_not_check : Ptr) : M Unit := do
 /-- `v8::internal::LocalUnchecked::LocalUnchecked`, deps/v8/include/v8-local-handle.h:549 -/
 def internal.LocalUnchecked_Value.LocalUnchecked_549 (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_api_internal_StackAllocated_no_checking_tag
-  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 433 0)
+  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 737 0)
   v8.Local_Value.Local_504 this t1
 
 /-- `v8::LocalVector::make_allocator`, deps/v8/include/v8-local-handle.h:607 -/
@@ -1394,7 +1394,7 @@ def v8.Local_String.Local_506 (this : Ptr) (other : Ptr) (do_not_check : Ptr) : 
 /-- `v8::internal::LocalUnchecked::LocalUnchecked`, deps/v8/include/v8-local-handle.h:561 -/
 def internal.LocalUnchecked_String.LocalUnchecked_561 (this : Ptr) (other : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_api_internal_StackAllocated_no_checking_tag
-  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 433 0)
+  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 737 0)
   v8.Local_String.Local_506 this other t1
 
 /-- `v8::Local::Local`, deps/v8/include/v8-local-handle.h:504 -/
@@ -1408,7 +1408,7 @@ def v8.Local_String.Local_504 (this : Ptr) (do_not_check : Ptr) : M Unit := do
 /-- `v8::internal::LocalUnchecked::LocalUnchecked`, deps/v8/include/v8-local-handle.h:549 -/
 def internal.LocalUnchecked_String.LocalUnchecked_549 (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_api_internal_StackAllocated_no_checking_tag
-  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 433 0)
+  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 737 0)
   v8.Local_String.Local_504 this t1
 
 /-- `v8::LocalVector::make_allocator`, deps/v8/include/v8-local-handle.h:607 -/
@@ -1754,7 +1754,7 @@ def v8.Local_Name.Local_504 (this : Ptr) (do_not_check : Ptr) : M Unit := do
 /-- `v8::internal::LocalUnchecked::LocalUnchecked`, deps/v8/include/v8-local-handle.h:549 -/
 def internal.LocalUnchecked_Name.LocalUnchecked_549 (this : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_api_internal_StackAllocated_no_checking_tag
-  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 433 0)
+  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 737 0)
   v8.Local_Name.Local_504 this t1
 
 /-- `v8::Local::Local`, deps/v8/include/v8-local-handle.h:506 -/
@@ -1767,7 +1767,7 @@ def v8.Local_Name.Local_506 (this : Ptr) (other : Ptr) (do_not_check : Ptr) : M 
 /-- `v8::internal::LocalUnchecked::LocalUnchecked`, deps/v8/include/v8-local-handle.h:561 -/
 def internal.LocalUnchecked_Name.LocalUnchecked_561 (this : Ptr) (other : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_api_internal_StackAllocated_no_checking_tag
-  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 433 0)
+  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 737 0)
   v8.Local_Name.Local_506 this other t1
 
 /-- `v8::LocalVector::make_allocator`, deps/v8/include/v8-local-handle.h:607 -/
@@ -1786,7 +1786,7 @@ def v8.Local_Value.Local_506 (this : Ptr) (other : Ptr) (do_not_check : Ptr) : M
 /-- `v8::internal::LocalUnchecked::LocalUnchecked`, deps/v8/include/v8-local-handle.h:561 -/
 def internal.LocalUnchecked_Value.LocalUnchecked_561 (this : Ptr) (other : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_v8_api_internal_StackAllocated_no_checking_tag
-  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 433 0)
+  StackAllocated.no_checking_tag.no_checking_tag_18 t1 (Ptr.to 737 0)
   v8.Local_Value.Local_506 this other t1
 
 /-- `v8::LocalBase::operator=`, deps/v8/include/v8-local-handle.h:291 -/

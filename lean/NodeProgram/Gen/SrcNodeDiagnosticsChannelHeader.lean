@@ -49,11 +49,11 @@ def diagnostics_channel.Channel.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::diagnostics_channel::Channel::MemoryInfoName`, src/node_diagnostics_channel.h:106 -/
 def diagnostics_channel.Channel.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 12089 0) -- :106
+  return (Ptr.to 12323 0) -- :106
 
 /-- `node::diagnostics_channel::BindingData::MemoryInfoName`, src/node_diagnostics_channel.h:41 -/
 def diagnostics_channel.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :41
+  return (Ptr.to 7583 0) -- :41
 
 /-- `node::diagnostics_channel::BindingData::SelfSize`, src/node_diagnostics_channel.h:40 -/
 def diagnostics_channel.BindingData.SelfSize (this : Ptr) : M UInt64 := do

@@ -234,6 +234,27 @@ mod tests {
         assert_eq!(wrong, Vec::<String>::new(), "`cargo run -p node-source -- forms` writes them");
     }
 
+    /// spec 021 FR25: a function that is said to let the processor only wait has nothing but that instruction on x86-64, as the source has it.
+    #[test]
+    fn what_only_waits_does_nothing_else() {
+        go_to_the_root();
+        let set = Versions::load(Path::new(".")).unwrap();
+        let Some(source) = set.set("latest").unwrap().if_there(units::TEXT).unwrap() else {
+            eprintln!("not run: `node-source` has not been fetched");
+            return;
+        };
+        for (name, file, asm) in config::PAUSES {
+            let text = std::fs::read_to_string(source.join(file)).unwrap();
+            let (_, body) = text.split_once(&format!("static void {name}(void) {{\n")).unwrap();
+            let body = body.split_once("\n}\n").unwrap().0;
+            assert!(body.starts_with(asm), "{name}: {body}");
+            // The other branches are for other processors.
+            let rest = body[asm.len()..].lines().next().unwrap();
+            assert_eq!(rest.trim(), "/* a.k.a. PAUSE */", "{name}");
+            assert!(body[asm.len()..].lines().nth(1).unwrap().starts_with("#elif "), "{name}");
+        }
+    }
+
     /// spec 021 FR1, FR24: the functions that take only objects of their class as `this` are those of the pinned program that refuse any other.
     #[test]
     fn receivers_are_the_programs() {

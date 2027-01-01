@@ -2,6 +2,7 @@
 import NodeProgram.Gen.Decided
 import NodeProgram.Gen.Decided3
 import NodeProgram.Gen.SrcEnv
+import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.Decided5
 import NodeProgram.Gen.SrcNodeBuffer
@@ -10,7 +11,6 @@ import NodeProgram.Gen.SrcNodeErrors2
 import NodeProgram.Gen.SrcNodeBuffer2
 import NodeProgram.Gen.Decided6
 import NodeProgram.Gen.SrcNodeErrors4
-import NodeProgram.Gen.SrcNodePlatform
 import NodeProgram.Gen.SrcNodeBlob
 import NodeProgram.Gen.SrcNodeContextify
 import NodeProgram.Gen.SrcNodeCredentials2
@@ -27,7 +27,9 @@ import NodeProgram.Gen.SrcNodeOs
 import NodeProgram.Gen.SrcNodeProcessMethods
 import NodeProgram.Gen.SrcNodeSerdes
 import NodeProgram.Gen.SrcNodeHttp2
+import NodeProgram.Gen.Decided9
 import NodeProgram.Gen.SrcReqWrapInlHeader
+import NodeProgram.Gen.DepsHistogramSrcHdrHistogram2
 import NodeProgram.Gen.Decided10
 import NodeProgram.Gen.SrcModuleWrap
 import NodeProgram.Gen.SrcNodeBuiltins
@@ -40,9 +42,10 @@ import NodeProgram.Gen.SrcHistogram2
 import NodeProgram.Gen.SrcNodeSqlite
 import NodeProgram.Gen.Decided12
 import NodeProgram.Gen.SrcEnv6
-import NodeProgram.Gen.SrcNodePlatform4
+import NodeProgram.Gen.SrcNodePlatform6
 import NodeProgram.Gen.SrcNodeCredentials3
 import NodeProgram.Gen.SrcEncodingBinding2
+import NodeProgram.Gen.SrcNodeLocks2
 import NodeProgram.Gen.SrcModuleWrap2
 import NodeProgram.Gen.SrcHistogram3
 import NodeProgram.Gen.SrcInternalOnlyV82
@@ -55,105 +58,101 @@ import NodeProgram.Gen.SrcNodeModules2
 import NodeProgram.Gen.SrcNodeOs2
 import NodeProgram.Gen.SrcNodeProcessMethods2
 import NodeProgram.Gen.DepsV8IncludeCppgcInternalFinalizerTraitHeader
-import NodeProgram.Gen.SrcNodeFile5
 import NodeProgram.Gen.Decided13
 import NodeProgram.Gen.SrcNodeErrors6
 import NodeProgram.Gen.SrcNodePerf2
 import NodeProgram.Gen.SrcNodeFile6
-import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcNodeI18n2
 import NodeProgram.Gen.SrcNodeDir2
+import NodeProgram.Gen.SrcNodeFile7
 import NodeProgram.Gen.SrcNodeFile8
 import NodeProgram.Gen.SrcNodeHttpParser3
 import NodeProgram.Gen.SrcEnv7
+import NodeProgram.Gen.SrcHeapUtils2
 import NodeProgram.Gen.SrcNodeContextify2
 import NodeProgram.Gen.SrcNodeEnvVar4
 import NodeProgram.Gen.SrcNodeFile9
 import NodeProgram.Gen.SrcHistogram4
 import NodeProgram.Gen.SrcNodeBlob3
-import NodeProgram.Gen.SrcNodeContextify3
-import NodeProgram.Gen.SrcNodeFile10
-import NodeProgram.Gen.SrcNodeHttp24
+import NodeProgram.Gen.SrcNodeFile11
 import NodeProgram.Gen.SrcNodeHttp25
 import NodeProgram.Gen.SrcNodeProcessMethods3
-import NodeProgram.Gen.SrcNodeSqlite3
+import NodeProgram.Gen.SrcNodeSqlite4
 import NodeProgram.Gen.Decided14
 import NodeProgram.Gen.SrcCryptoCryptoX5093
-import NodeProgram.Gen.SrcDataqueueQueue4
 import NodeProgram.Gen.SrcNodeBinding2
 import NodeProgram.Gen.SrcHandleWrap4
 import NodeProgram.Gen.SrcHistogram5
 import NodeProgram.Gen.SrcHistogram6
 import NodeProgram.Gen.SrcHistogramHeader2
-import NodeProgram.Gen.SrcModuleWrap3
 import NodeProgram.Gen.SrcNodeOptions3
 import NodeProgram.Gen.SrcNodeBuiltins3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader11
-import NodeProgram.Gen.SrcNodeFile11
-import NodeProgram.Gen.SrcNodeFile12
 import NodeProgram.Gen.SrcNodeHttp26
-import NodeProgram.Gen.SrcNodeLocks3
-import NodeProgram.Gen.SrcNodeMessaging4
+import NodeProgram.Gen.SrcNodeMessaging3
 import NodeProgram.Gen.SrcNodeOs3
 import NodeProgram.Gen.SrcNodeProcessHeader2
 import NodeProgram.Gen.SrcNodeProcessObject3
-import NodeProgram.Gen.SrcNodeSerdes3
-import NodeProgram.Gen.SrcNodeSockaddr2
+import NodeProgram.Gen.SrcNodeShadowRealm3
 import NodeProgram.Gen.SrcNodeSqlite5
+import NodeProgram.Gen.SrcNodeSqlite6
 import NodeProgram.Gen.SrcApiEnvironment5
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader3
 import NodeProgram.Gen.SrcCryptoCryptoX5094
 import NodeProgram.Gen.SrcCryptoCryptoX5095
-import NodeProgram.Gen.Decided15
+import NodeProgram.Gen.SrcDataqueueQueue4
 import NodeProgram.Gen.SrcFsEventWrap3
 import NodeProgram.Gen.SrcHeapUtils3
 import NodeProgram.Gen.SrcHistogram7
-import NodeProgram.Gen.SrcHistogram8
 import NodeProgram.Gen.SrcHistogramHeader3
 import NodeProgram.Gen.SrcJsStream2
+import NodeProgram.Gen.SrcModuleWrap4
 import NodeProgram.Gen.SrcNodeBuffer4
 import NodeProgram.Gen.SrcNodeBuffer5
 import NodeProgram.Gen.SrcNodeBuffer6
 import NodeProgram.Gen.SrcNodeCjsLexer3
 import NodeProgram.Gen.SrcNodeContextify4
-import NodeProgram.Gen.SrcNodeContextify5
 import NodeProgram.Gen.SrcNodeCredentials4
 import NodeProgram.Gen.SrcNodeDir3
-import NodeProgram.Gen.SrcNodeHttpParser4
-import NodeProgram.Gen.SrcNodeI18n3
-import NodeProgram.Gen.SrcNodePlatform6
-import NodeProgram.Gen.SrcNodeShadowRealm3
-import NodeProgram.Gen.SrcNodeSqlite6
-import NodeProgram.Gen.SrcNodeSqlite7
-import NodeProgram.Gen.SrcNodeSqlite8
-import NodeProgram.Gen.SrcCryptoCryptoUtilHeader16
-import NodeProgram.Gen.SrcHistogram9
-import NodeProgram.Gen.SrcModuleWrap4
-import NodeProgram.Gen.SrcNodeBlob4
 import NodeProgram.Gen.SrcNodeFile13
 import NodeProgram.Gen.SrcNodeFile14
 import NodeProgram.Gen.SrcNodeFile15
+import NodeProgram.Gen.SrcNodeHttpParser4
+import NodeProgram.Gen.SrcNodeI18n3
+import NodeProgram.Gen.SrcNodePlatform8
+import NodeProgram.Gen.SrcNodeSerdes3
+import NodeProgram.Gen.SrcNodeSqlite7
+import NodeProgram.Gen.SrcNodeSqlite8
+import NodeProgram.Gen.SrcCryptoCryptoUtilHeader16
+import NodeProgram.Gen.Decided15
+import NodeProgram.Gen.SrcHistogram9
+import NodeProgram.Gen.SrcModuleWrap5
+import NodeProgram.Gen.SrcNodeBlob4
+import NodeProgram.Gen.SrcNodeContextify5
+import NodeProgram.Gen.SrcNodeContextify6
 import NodeProgram.Gen.SrcNodeFile16
 import NodeProgram.Gen.SrcNodeFile17
 import NodeProgram.Gen.SrcNodeFile18
 import NodeProgram.Gen.SrcNodeFile19
 import NodeProgram.Gen.SrcNodeFile20
+import NodeProgram.Gen.SrcNodeFile21
+import NodeProgram.Gen.SrcNodeFile22
 import NodeProgram.Gen.SrcNodeHttp212
 import NodeProgram.Gen.SrcNodeHttp213
 import NodeProgram.Gen.SrcNodeHttp214
-import NodeProgram.Gen.SrcNodeLocks5
-import NodeProgram.Gen.SrcNodeMessaging5
+import NodeProgram.Gen.SrcNodeLocks4
+import NodeProgram.Gen.SrcNodeMessaging4
 import NodeProgram.Gen.SrcNodeModules3
 import NodeProgram.Gen.SrcNodeModules4
 import NodeProgram.Gen.SrcNodeOptions5
 import NodeProgram.Gen.SrcNodePerf3
 import NodeProgram.Gen.SrcNodeProcessMethods4
+import NodeProgram.Gen.SrcNodeSockaddr2
 import NodeProgram.Gen.SrcNodeSockaddr3
 import NodeProgram.Gen.SrcNodeSqlite9
 import NodeProgram.Gen.SrcNodeSqlite10
 import NodeProgram.Gen.SrcNodeSqlite11
 import NodeProgram.Gen.SrcNodeSqlite12
-import NodeProgram.Gen.SrcNodeSqlite13
 import NodeProgram.Gen.LibraryMadeHere2
 
 /-! Node's C++, function by function (spec 021 FR25). -/
@@ -167,1501 +166,1501 @@ open Node.Cpp
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_17 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 1726 then
-    return (← sqlite.Database.New outside through a0)
-  if f == Ptr.code 1727 then
-    return (← sqlite.Database.Open_2153 outside through a0)
-  if f == Ptr.code 1728 then
-    return (← sqlite.Database.Close outside through a0)
-  if f == Ptr.code 1729 then
-    return (← sqlite.Database.Dispose outside through a0)
-  if f == Ptr.code 1730 then
-    return (← sqlite.Database.Prepare outside through a0)
-  if f == Ptr.code 1731 then
-    return (← sqlite.Database.Exec outside through a0)
-  if f == Ptr.code 1732 then
-    return (← sqlite.Database.CustomFunction outside through a0)
-  if f == Ptr.code 1733 then
-    return (← sqlite.Database.CreateTagStore outside through a0)
-  if f == Ptr.code 1734 then
-    return (← sqlite.Database.Location outside through a0)
-  if f == Ptr.code 1735 then
-    return (← sqlite.Database.AggregateFunction outside through a0)
-  if f == Ptr.code 1736 then
-    return (← sqlite.Database.CreateSession outside through a0)
-  if f == Ptr.code 1737 then
-    return (← sqlite.Database.ApplyChangeset outside through a0)
-  if f == Ptr.code 1738 then
-    return (← sqlite.Database.EnableLoadExtension outside through a0)
-  if f == Ptr.code 1739 then
-    return (← sqlite.Database.EnableDefensive outside through a0)
-  if f == Ptr.code 1740 then
-    return (← sqlite.Database.LoadExtension outside through a0)
-  if f == Ptr.code 1741 then
-    return (← sqlite.Database.Serialize outside through a0)
-  if f == Ptr.code 1742 then
-    return (← sqlite.Database.Deserialize outside through a0)
-  if f == Ptr.code 1743 then
-    return (← sqlite.Database.SetAuthorizer outside through a0)
-  if f == Ptr.code 1744 then
-    return (← sqlite.Database.CreateModule outside through a0)
   if f == Ptr.code 1745 then
-    return (← sqlite.Database.IsOpenGetter outside a0)
+    return (← node.SocketAddressBlockListWrap.AddSubnet outside through a0)
   if f == Ptr.code 1746 then
-    return (← sqlite.Database.IsTransactionGetter outside through a0)
+    return (← node.SocketAddressBlockListWrap.RemoveAddress outside through a0)
   if f == Ptr.code 1747 then
-    return (← sqlite.Database.LimitsGetter outside through a0)
+    return (← node.SocketAddressBlockListWrap.RemoveRange outside through a0)
   if f == Ptr.code 1748 then
-    return (← node.sqlite.Backup outside through a0)
+    return (← node.SocketAddressBlockListWrap.RemoveSubnet outside through a0)
   if f == Ptr.code 1749 then
-    return (← node.sqlite.IllegalConstructor outside through a0)
+    return (← node.SocketAddressBlockListWrap.Check outside through a0)
   if f == Ptr.code 1750 then
-    return (← sqlite.Session.Changeset_2 outside through a0)
+    return (← node.SocketAddressBlockListWrap.CheckString outside through a0)
   if f == Ptr.code 1751 then
-    return (← sqlite.Session.Changeset outside through a0)
+    return (← node.SocketAddressBlockListWrap.GetRules outside through a0)
   if f == Ptr.code 1752 then
-    return (← sqlite.Session.Close outside through a0)
+    return (← node.SocketAddressBlockListWrap.GetSize outside a0)
   if f == Ptr.code 1753 then
-    return (← sqlite.Session.Dispose outside through a0)
+    return (← node.SocketAddressBlockListWrap.Clear outside through a0)
   if f == Ptr.code 1754 then
-    return (← sqlite.StatementIterator.Next outside through a0)
-  if f == Ptr.code 1755 then
-    return (← sqlite.StatementIterator.Return outside through a0)
-  if f == Ptr.code 1756 then
-    return (← sqlite.Statement.Iterate outside through a0)
-  if f == Ptr.code 1757 then
-    return (← sqlite.Statement.All outside through a0)
-  if f == Ptr.code 1758 then
-    return (← sqlite.Statement.Get outside through a0)
-  if f == Ptr.code 1759 then
-    return (← sqlite.Statement.Run outside through a0)
-  if f == Ptr.code 1760 then
-    return (← sqlite.Statement.Columns outside through a0)
-  if f == Ptr.code 1761 then
-    return (← sqlite.Statement.SourceSQLGetter outside through a0)
-  if f == Ptr.code 1762 then
-    return (← sqlite.Statement.ExpandedSQLGetter outside through a0)
+    return (← Std.ended_71 outside through a0)
   if f == Ptr.code 1763 then
-    return (← sqlite.Statement.Stat outside through a0)
-  if f == Ptr.code 1764 then
-    return (← sqlite.Statement.ResetStats outside through a0)
+    return (← Std.targetEnded_40 outside through a0)
   if f == Ptr.code 1765 then
-    return (← sqlite.Statement.SetAllowBareNamedParameters outside through a0)
+    return (← sqlite.Database.New outside through a0)
   if f == Ptr.code 1766 then
-    return (← sqlite.Statement.SetAllowUnknownNamedParameters outside through a0)
+    return (← sqlite.Database.Open_2153 outside through a0)
   if f == Ptr.code 1767 then
-    return (← sqlite.Statement.SetReadBigInts outside through a0)
+    return (← sqlite.Database.Close outside through a0)
   if f == Ptr.code 1768 then
-    return (← sqlite.Statement.SetReturnArrays outside through a0)
+    return (← sqlite.Database.Dispose outside through a0)
   if f == Ptr.code 1769 then
-    return (← sqlite.Statement.Close_3561 outside through a0)
+    return (← sqlite.Database.Prepare outside through a0)
   if f == Ptr.code 1770 then
-    return (← sqlite.Statement.Dispose outside through a0)
+    return (← sqlite.Database.Exec outside through a0)
   if f == Ptr.code 1771 then
-    return (← sqlite.SQLTagStore.Get outside through a0)
+    return (← sqlite.Database.CustomFunction outside through a0)
   if f == Ptr.code 1772 then
-    return (← sqlite.SQLTagStore.All outside through a0)
+    return (← sqlite.Database.CreateTagStore outside through a0)
   if f == Ptr.code 1773 then
-    return (← sqlite.SQLTagStore.Iterate outside through a0)
+    return (← sqlite.Database.Location outside through a0)
   if f == Ptr.code 1774 then
-    return (← sqlite.SQLTagStore.Run outside through a0)
+    return (← sqlite.Database.AggregateFunction outside through a0)
   if f == Ptr.code 1775 then
-    return (← sqlite.SQLTagStore.Clear outside through a0)
+    return (← sqlite.Database.CreateSession outside through a0)
   if f == Ptr.code 1776 then
-    return (← sqlite.SQLTagStore.CapacityGetter outside a0)
+    return (← sqlite.Database.ApplyChangeset outside through a0)
   if f == Ptr.code 1777 then
-    return (← sqlite.SQLTagStore.DatabaseGetter outside a0)
+    return (← sqlite.Database.EnableLoadExtension outside through a0)
   if f == Ptr.code 1778 then
-    return (← sqlite.SQLTagStore.SizeGetter outside a0)
+    return (← sqlite.Database.EnableDefensive outside through a0)
   if f == Ptr.code 1779 then
-    return (← Std.ended_72 outside a0)
+    return (← sqlite.Database.LoadExtension outside through a0)
   if f == Ptr.code 1780 then
-    return (← Library.free a0)
+    return (← sqlite.Database.Serialize outside through a0)
+  if f == Ptr.code 1781 then
+    return (← sqlite.Database.Deserialize outside through a0)
+  if f == Ptr.code 1782 then
+    return (← sqlite.Database.SetAuthorizer outside through a0)
   if f == Ptr.code 1783 then
-    return (← Std.targetEnded_41 a0)
+    return (← sqlite.Database.CreateModule outside through a0)
+  if f == Ptr.code 1784 then
+    return (← sqlite.Database.IsOpenGetter outside a0)
+  if f == Ptr.code 1785 then
+    return (← sqlite.Database.IsTransactionGetter outside through a0)
   if f == Ptr.code 1786 then
-    return (← Std.targetEnded_42 a0)
+    return (← sqlite.Database.LimitsGetter outside through a0)
+  if f == Ptr.code 1787 then
+    return (← node.sqlite.Backup outside through a0)
+  if f == Ptr.code 1788 then
+    return (← node.sqlite.IllegalConstructor outside through a0)
+  if f == Ptr.code 1789 then
+    return (← sqlite.Session.Changeset_2 outside through a0)
   if f == Ptr.code 1790 then
-    return (← sqlite.VirtualTableModule.xDestroyModule outside a0)
+    return (← sqlite.Session.Changeset outside through a0)
+  if f == Ptr.code 1791 then
+    return (← sqlite.Session.Close outside through a0)
   if f == Ptr.code 1792 then
-    return (← sqlite.CustomAggregate.xValue outside through a0)
+    return (← sqlite.Session.Dispose outside through a0)
+  if f == Ptr.code 1793 then
+    return (← sqlite.StatementIterator.Next outside through a0)
   if f == Ptr.code 1794 then
-    return (← sqlite.CustomAggregate.xFinal outside through a0)
+    return (← sqlite.StatementIterator.Return outside through a0)
+  if f == Ptr.code 1795 then
+    return (← sqlite.Statement.Iterate outside through a0)
+  if f == Ptr.code 1796 then
+    return (← sqlite.Statement.All outside through a0)
+  if f == Ptr.code 1797 then
+    return (← sqlite.Statement.Get outside through a0)
+  if f == Ptr.code 1798 then
+    return (← sqlite.Statement.Run outside through a0)
+  if f == Ptr.code 1799 then
+    return (← sqlite.Statement.Columns outside through a0)
+  if f == Ptr.code 1800 then
+    return (← sqlite.Statement.SourceSQLGetter outside through a0)
+  if f == Ptr.code 1801 then
+    return (← sqlite.Statement.ExpandedSQLGetter outside through a0)
+  if f == Ptr.code 1802 then
+    return (← sqlite.Statement.Stat outside through a0)
+  if f == Ptr.code 1803 then
+    return (← sqlite.Statement.ResetStats outside through a0)
+  if f == Ptr.code 1804 then
+    return (← sqlite.Statement.SetAllowBareNamedParameters outside through a0)
+  if f == Ptr.code 1805 then
+    return (← sqlite.Statement.SetAllowUnknownNamedParameters outside through a0)
+  if f == Ptr.code 1806 then
+    return (← sqlite.Statement.SetReadBigInts outside through a0)
+  if f == Ptr.code 1807 then
+    return (← sqlite.Statement.SetReturnArrays outside through a0)
+  if f == Ptr.code 1808 then
+    return (← sqlite.Statement.Close_3561 outside through a0)
+  if f == Ptr.code 1809 then
+    return (← sqlite.Statement.Dispose outside through a0)
+  if f == Ptr.code 1810 then
+    return (← sqlite.SQLTagStore.Get outside through a0)
+  if f == Ptr.code 1811 then
+    return (← sqlite.SQLTagStore.All outside through a0)
+  if f == Ptr.code 1812 then
+    return (← sqlite.SQLTagStore.Iterate outside through a0)
+  if f == Ptr.code 1813 then
+    return (← sqlite.SQLTagStore.Run outside through a0)
   let from_0_18 : Unit ← called.byPointer_Ptr_Unit.from_0_18 outside through f a0 -- :0
   return from_0_18
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_16 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 1640 then
-    return (← refused.node_report_ShouldReportOnFatalError a0)
-  if f == Ptr.code 1641 then
-    return (← refused.node_report_SetReportOnFatalError a0)
-  if f == Ptr.code 1642 then
-    return (← refused.node_report_ShouldReportOnSignal a0)
-  if f == Ptr.code 1643 then
-    return (← refused.node_report_SetReportOnSignal a0)
-  if f == Ptr.code 1644 then
-    return (← refused.node_report_ShouldReportOnUncaughtException a0)
-  if f == Ptr.code 1645 then
-    return (← refused.node_report_SetReportOnUncaughtException a0)
-  if f == Ptr.code 1647 then
-    return (← refused.node_sea_IsSea a0)
-  if f == Ptr.code 1648 then
-    return (← refused.node_sea_IsVfsEnabled a0)
-  if f == Ptr.code 1649 then
-    return (← refused.node_sea_IsVfsArchiveEnabled a0)
-  if f == Ptr.code 1650 then
-    return (← refused.node_sea_IsExperimentalSeaWarningNeeded a0)
-  if f == Ptr.code 1651 then
-    return (← refused.node_sea_GetAsset a0)
-  if f == Ptr.code 1652 then
-    return (← refused.node_sea_GetAssetKeys a0)
-  if f == Ptr.code 1653 then
-    return (← refused.node_sea_GetMainCode a0)
-  if f == Ptr.code 1655 then
-    return (← Std.targetEnded_39 a0)
-  if f == Ptr.code 1659 then
-    return (← serdes.SerializerContext.New outside through a0)
-  if f == Ptr.code 1660 then
-    return (← serdes.SerializerContext.WriteHeader outside a0)
-  if f == Ptr.code 1661 then
-    return (← serdes.SerializerContext.WriteValue outside through a0)
-  if f == Ptr.code 1662 then
-    return (← serdes.SerializerContext.ReleaseBuffer outside through a0)
-  if f == Ptr.code 1663 then
-    return (← serdes.SerializerContext.TransferArrayBuffer outside through a0)
-  if f == Ptr.code 1664 then
-    return (← serdes.SerializerContext.WriteUint32 outside through a0)
-  if f == Ptr.code 1665 then
-    return (← serdes.SerializerContext.WriteUint64 outside through a0)
-  if f == Ptr.code 1666 then
-    return (← serdes.SerializerContext.WriteDouble outside through a0)
-  if f == Ptr.code 1667 then
-    return (← serdes.SerializerContext.WriteRawBytes outside through a0)
   if f == Ptr.code 1668 then
-    return (← serdes.SerializerContext.SetTreatArrayBufferViewsAsHostObjects outside a0)
+    return (← refused.node_report_SetCompact a0)
   if f == Ptr.code 1669 then
-    return (← serdes.DeserializerContext.New outside through a0)
+    return (← refused.node_report_GetExcludeNetwork a0)
   if f == Ptr.code 1670 then
-    return (← serdes.DeserializerContext.ReadHeader outside through a0)
+    return (← refused.node_report_SetExcludeNetwork a0)
   if f == Ptr.code 1671 then
-    return (← serdes.DeserializerContext.ReadValue outside through a0)
+    return (← refused.node_report_GetExcludeEnv a0)
   if f == Ptr.code 1672 then
-    return (← serdes.DeserializerContext.GetWireFormatVersion outside a0)
+    return (← refused.node_report_SetExcludeEnv a0)
   if f == Ptr.code 1673 then
-    return (← serdes.DeserializerContext.TransferArrayBuffer outside through a0)
+    return (← refused.node_report_GetDirectory a0)
   if f == Ptr.code 1674 then
-    return (← serdes.DeserializerContext.ReadUint32 outside through a0)
+    return (← refused.node_report_SetDirectory a0)
   if f == Ptr.code 1675 then
-    return (← serdes.DeserializerContext.ReadUint64 outside through a0)
+    return (← refused.node_report_GetFilename a0)
   if f == Ptr.code 1676 then
-    return (← serdes.DeserializerContext.ReadDouble outside through a0)
+    return (← refused.node_report_SetFilename a0)
   if f == Ptr.code 1677 then
-    return (← serdes.DeserializerContext.ReadRawBytes outside through a0)
+    return (← refused.node_report_GetSignal a0)
+  if f == Ptr.code 1678 then
+    return (← refused.node_report_SetSignal a0)
   if f == Ptr.code 1679 then
-    return (← shadow_realm.ShadowRealm.WeakCallback outside through a0)
+    return (← refused.node_report_ShouldReportOnFatalError a0)
   if f == Ptr.code 1680 then
-    return (← shadow_realm.ShadowRealm.DeleteMe through a0)
+    return (← refused.node_report_SetReportOnFatalError a0)
   if f == Ptr.code 1681 then
-    return (← refused.node_RunEmbedderPreload a0)
+    return (← refused.node_report_ShouldReportOnSignal a0)
   if f == Ptr.code 1682 then
-    return (← refused.node_CompileSerializeMain a0)
+    return (← refused.node_report_SetReportOnSignal a0)
   if f == Ptr.code 1683 then
-    return (← refused.node_SetSerializeCallback a0)
+    return (← refused.node_report_ShouldReportOnUncaughtException a0)
   if f == Ptr.code 1684 then
-    return (← refused.node_SetDeserializeCallback a0)
-  if f == Ptr.code 1685 then
-    return (← refused.node_SetDeserializeMainFunction a0)
-  if f == Ptr.code 1697 then
-    return (← Std.ended_70 a0)
+    return (← refused.node_report_SetReportOnUncaughtException a0)
+  if f == Ptr.code 1686 then
+    return (← refused.node_sea_IsSea a0)
+  if f == Ptr.code 1687 then
+    return (← refused.node_sea_IsVfsEnabled a0)
+  if f == Ptr.code 1688 then
+    return (← refused.node_sea_IsVfsArchiveEnabled a0)
+  if f == Ptr.code 1689 then
+    return (← refused.node_sea_IsExperimentalSeaWarningNeeded a0)
+  if f == Ptr.code 1690 then
+    return (← refused.node_sea_GetAsset a0)
+  if f == Ptr.code 1691 then
+    return (← refused.node_sea_GetAssetKeys a0)
+  if f == Ptr.code 1692 then
+    return (← refused.node_sea_GetMainCode a0)
+  if f == Ptr.code 1694 then
+    return (← Std.targetEnded_39 a0)
   if f == Ptr.code 1698 then
-    return (← node.SocketAddressBase.New outside through a0)
+    return (← serdes.SerializerContext.New outside through a0)
   if f == Ptr.code 1699 then
-    return (← node.SocketAddressBase.Detail outside through a0)
+    return (← serdes.SerializerContext.WriteHeader outside a0)
   if f == Ptr.code 1700 then
-    return (← node.SocketAddressBase.LegacyDetail outside through a0)
+    return (← serdes.SerializerContext.WriteValue outside through a0)
   if f == Ptr.code 1701 then
-    return (← node.SocketAddressBase.GetFlowLabel outside a0)
+    return (← serdes.SerializerContext.ReleaseBuffer outside through a0)
   if f == Ptr.code 1702 then
-    return (← node.SocketAddressBlockListWrap.New_846 outside through a0)
+    return (← serdes.SerializerContext.TransferArrayBuffer outside through a0)
   if f == Ptr.code 1703 then
-    return (← node.SocketAddressBlockListWrap.AddAddress outside through a0)
+    return (← serdes.SerializerContext.WriteUint32 outside through a0)
   if f == Ptr.code 1704 then
-    return (← node.SocketAddressBlockListWrap.AddAddresses outside through a0)
+    return (← serdes.SerializerContext.WriteUint64 outside through a0)
   if f == Ptr.code 1705 then
-    return (← node.SocketAddressBlockListWrap.AddRange outside through a0)
+    return (← serdes.SerializerContext.WriteDouble outside through a0)
   if f == Ptr.code 1706 then
-    return (← node.SocketAddressBlockListWrap.AddSubnet outside through a0)
+    return (← serdes.SerializerContext.WriteRawBytes outside through a0)
   if f == Ptr.code 1707 then
-    return (← node.SocketAddressBlockListWrap.RemoveAddress outside through a0)
+    return (← serdes.SerializerContext.SetTreatArrayBufferViewsAsHostObjects outside a0)
   if f == Ptr.code 1708 then
-    return (← node.SocketAddressBlockListWrap.RemoveRange outside through a0)
+    return (← serdes.DeserializerContext.New outside through a0)
   if f == Ptr.code 1709 then
-    return (← node.SocketAddressBlockListWrap.RemoveSubnet outside through a0)
+    return (← serdes.DeserializerContext.ReadHeader outside through a0)
   if f == Ptr.code 1710 then
-    return (← node.SocketAddressBlockListWrap.Check outside through a0)
+    return (← serdes.DeserializerContext.ReadValue outside through a0)
   if f == Ptr.code 1711 then
-    return (← node.SocketAddressBlockListWrap.CheckString outside through a0)
+    return (← serdes.DeserializerContext.GetWireFormatVersion outside a0)
   if f == Ptr.code 1712 then
-    return (← node.SocketAddressBlockListWrap.GetRules outside through a0)
+    return (← serdes.DeserializerContext.TransferArrayBuffer outside through a0)
   if f == Ptr.code 1713 then
-    return (← node.SocketAddressBlockListWrap.GetSize outside a0)
+    return (← serdes.DeserializerContext.ReadUint32 outside through a0)
   if f == Ptr.code 1714 then
-    return (← node.SocketAddressBlockListWrap.Clear outside through a0)
+    return (← serdes.DeserializerContext.ReadUint64 outside through a0)
   if f == Ptr.code 1715 then
-    return (← Std.ended_71 outside through a0)
+    return (← serdes.DeserializerContext.ReadDouble outside through a0)
+  if f == Ptr.code 1716 then
+    return (← serdes.DeserializerContext.ReadRawBytes outside through a0)
+  if f == Ptr.code 1718 then
+    return (← shadow_realm.ShadowRealm.WeakCallback outside through a0)
+  if f == Ptr.code 1719 then
+    return (← shadow_realm.ShadowRealm.DeleteMe through a0)
+  if f == Ptr.code 1720 then
+    return (← refused.node_RunEmbedderPreload a0)
+  if f == Ptr.code 1721 then
+    return (← refused.node_CompileSerializeMain a0)
+  if f == Ptr.code 1722 then
+    return (← refused.node_SetSerializeCallback a0)
+  if f == Ptr.code 1723 then
+    return (← refused.node_SetDeserializeCallback a0)
   if f == Ptr.code 1724 then
-    return (← Std.targetEnded_40 outside through a0)
+    return (← refused.node_SetDeserializeMainFunction a0)
+  if f == Ptr.code 1736 then
+    return (← Std.ended_70 a0)
+  if f == Ptr.code 1737 then
+    return (← node.SocketAddressBase.New outside through a0)
+  if f == Ptr.code 1738 then
+    return (← node.SocketAddressBase.Detail outside through a0)
+  if f == Ptr.code 1739 then
+    return (← node.SocketAddressBase.LegacyDetail outside through a0)
+  if f == Ptr.code 1740 then
+    return (← node.SocketAddressBase.GetFlowLabel outside a0)
+  if f == Ptr.code 1741 then
+    return (← node.SocketAddressBlockListWrap.New_846 outside through a0)
+  if f == Ptr.code 1742 then
+    return (← node.SocketAddressBlockListWrap.AddAddress outside through a0)
+  if f == Ptr.code 1743 then
+    return (← node.SocketAddressBlockListWrap.AddAddresses outside through a0)
+  if f == Ptr.code 1744 then
+    return (← node.SocketAddressBlockListWrap.AddRange outside through a0)
   let from_0_17 : Unit ← called.byPointer_Ptr_Unit.from_0_17 outside through f a0 -- :0
   return from_0_17
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_15 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 1573 then
-    return (← PerIsolatePlatformData.FlushForegroundTasksInternal.invoke a0)
-  if f == Ptr.code 1574 then
-    return (← FlushForegroundTasksInternal.operatorCall.invoke a0)
-  if f == Ptr.code 1575 then
-    return (← node.PerIsolatePlatformData.RunForegroundTask_616 outside through a0)
-  if f == Ptr.code 1577 then
-    return (← Std.targetEnded_38 a0)
-  if f == Ptr.code 1578 then
-    return (← function.alloc_func.operatorCall_38 outside through a0)
-  if f == Ptr.code 1579 then
-    return (← Std.ended_68 outside through a0)
-  if f == Ptr.code 1580 then
-    return (← Std.ended_69 outside through a0)
-  if f == Ptr.code 1581 then
-    return (← PerIsolatePlatformData.Shutdown.invoke a0)
-  if f == Ptr.code 1582 then
-    return (← node.PerIsolatePlatformData.FlushTasks outside through a0)
-  if f == Ptr.code 1583 then
-    return (← node.unnamed.PlatformWorkerThread outside through a0)
-  if f == Ptr.code 1584 then
-    return (← DelayedTaskScheduler.TakeTimerTask.invoke a0)
-  if f == Ptr.code 1585 then
-    return (← WorkerThreadsTaskRunner.DelayedTaskScheduler.RunTask outside through a0)
-  if f == Ptr.code 1586 then
-    return (← StopTask.Run.invoke a0)
-  if f == Ptr.code 1587 then
-    return (← WorkerThreadsTaskRunner.DelayedTaskScheduler.FlushTasks outside through a0)
-  if f == Ptr.code 1588 then
-    return (← DelayedTaskScheduler.Start.invoke a0)
-  if f == Ptr.code 1589 then
-    return (← node.DebugProcess outside through a0)
-  if f == Ptr.code 1590 then
-    return (← node.DebugEnd outside a0)
-  if f == Ptr.code 1591 then
-    return (← node.Abort through a0)
   if f == Ptr.code 1592 then
-    return (← node.CauseSegfault a0)
-  if f == Ptr.code 1593 then
-    return (← node.Chdir outside through a0)
-  if f == Ptr.code 1594 then
-    return (← node.Umask outside through a0)
-  if f == Ptr.code 1595 then
-    return (← node.RawDebug outside through a0)
-  if f == Ptr.code 1596 then
-    return (← node.MemoryUsage outside through a0)
+    return (← node.os.GetOSInformation outside through a0)
   if f == Ptr.code 1597 then
-    return (← node.GetConstrainedMemory outside a0)
+    return (← node.performance.SetupPerformanceObservers outside through a0)
   if f == Ptr.code 1598 then
-    return (← node.GetAvailableMemory outside a0)
+    return (← node.performance.UpdateGarbageCollectionTracking outside through a0)
   if f == Ptr.code 1599 then
-    return (← node.Rss outside through a0)
+    return (← node.performance.Notify outside through a0)
   if f == Ptr.code 1600 then
-    return (← node.CPUUsage outside through a0)
+    return (← node.performance.LoopIdleTime outside a0)
   if f == Ptr.code 1601 then
-    return (← node.ThreadCPUUsage outside through a0)
+    return (← node.performance.CreateELDHistogram outside through a0)
   if f == Ptr.code 1602 then
-    return (← node.ResourceUsage outside through a0)
+    return (← node.performance.MarkBootstrapComplete outside through a0)
   if f == Ptr.code 1603 then
-    return (← node.GetActiveRequests outside through a0)
+    return (← node.performance.UvMetricsInfo outside through a0)
   if f == Ptr.code 1604 then
-    return (← node.GetActiveHandles outside through a0)
+    return (← node.performance.SlowPerformanceNow outside a0)
   if f == Ptr.code 1605 then
-    return (← node.GetActiveResourcesInfo outside through a0)
-  if f == Ptr.code 1606 then
-    return (← node.Kill outside through a0)
-  if f == Ptr.code 1607 then
-    return (← node.Cwd outside through a0)
+    return (← performance.CreateELDHistogram.invoke a0)
   if f == Ptr.code 1608 then
-    return (← refused.node_binding_DLOpen a0)
-  if f == Ptr.code 1609 then
-    return (← refused.node_binding_DLOpenBinary a0)
-  if f == Ptr.code 1610 then
-    return (← node.ReallyExit outside through a0)
-  if f == Ptr.code 1611 then
-    return (← node.Execve outside through a0)
+    return (← node.performance.GarbageCollectionCleanupHook outside a0)
   if f == Ptr.code 1612 then
-    return (← node.Uptime outside a0)
+    return (← PerIsolatePlatformData.FlushForegroundTasksInternal.invoke a0)
   if f == Ptr.code 1613 then
-    return (← node.PatchProcessObject outside through a0)
+    return (← FlushForegroundTasksInternal.operatorCall.invoke a0)
   if f == Ptr.code 1614 then
-    return (← node.LoadEnvFile outside through a0)
-  if f == Ptr.code 1615 then
-    return (← node.process.SetEmitWarningSync outside through a0)
+    return (← node.PerIsolatePlatformData.RunForegroundTask_616 outside through a0)
   if f == Ptr.code 1616 then
-    return (← process.BindingData.SlowHrtime outside a0)
+    return (← Std.targetEnded_38 a0)
   if f == Ptr.code 1617 then
-    return (← process.BindingData.SlowHrtimeBigInt outside a0)
+    return (← function.alloc_func.operatorCall_38 outside through a0)
   if f == Ptr.code 1618 then
-    return (← process.BindingData.FastHrtime outside a0)
+    return (← Std.ended_68 outside through a0)
   if f == Ptr.code 1619 then
-    return (← process.BindingData.FastHrtimeBigInt outside a0)
+    return (← Std.ended_69 outside through a0)
+  if f == Ptr.code 1620 then
+    return (← PerIsolatePlatformData.Shutdown.invoke a0)
+  if f == Ptr.code 1621 then
+    return (← node.PerIsolatePlatformData.FlushTasks outside through a0)
+  if f == Ptr.code 1622 then
+    return (← node.unnamed.PlatformWorkerThread outside through a0)
+  if f == Ptr.code 1623 then
+    return (← DelayedTaskScheduler.TakeTimerTask.invoke a0)
+  if f == Ptr.code 1624 then
+    return (← WorkerThreadsTaskRunner.DelayedTaskScheduler.RunTask outside through a0)
+  if f == Ptr.code 1625 then
+    return (← StopTask.Run.invoke a0)
   if f == Ptr.code 1626 then
-    return (← refused.node_report_WriteReport a0)
+    return (← WorkerThreadsTaskRunner.DelayedTaskScheduler.FlushTasks outside through a0)
   if f == Ptr.code 1627 then
-    return (← refused.node_report_GetReport a0)
+    return (← DelayedTaskScheduler.Start.invoke a0)
   if f == Ptr.code 1628 then
-    return (← refused.node_report_GetCompact a0)
+    return (← node.DebugProcess outside through a0)
   if f == Ptr.code 1629 then
-    return (← refused.node_report_SetCompact a0)
+    return (← node.DebugEnd outside a0)
   if f == Ptr.code 1630 then
-    return (← refused.node_report_GetExcludeNetwork a0)
+    return (← node.Abort through a0)
   if f == Ptr.code 1631 then
-    return (← refused.node_report_SetExcludeNetwork a0)
+    return (← node.CauseSegfault a0)
   if f == Ptr.code 1632 then
-    return (← refused.node_report_GetExcludeEnv a0)
+    return (← node.Chdir outside through a0)
   if f == Ptr.code 1633 then
-    return (← refused.node_report_SetExcludeEnv a0)
+    return (← node.Umask outside through a0)
   if f == Ptr.code 1634 then
-    return (← refused.node_report_GetDirectory a0)
+    return (← node.RawDebug outside through a0)
   if f == Ptr.code 1635 then
-    return (← refused.node_report_SetDirectory a0)
+    return (← node.MemoryUsage outside through a0)
   if f == Ptr.code 1636 then
-    return (← refused.node_report_GetFilename a0)
+    return (← node.GetConstrainedMemory outside a0)
   if f == Ptr.code 1637 then
-    return (← refused.node_report_SetFilename a0)
+    return (← node.GetAvailableMemory outside a0)
   if f == Ptr.code 1638 then
-    return (← refused.node_report_GetSignal a0)
+    return (← node.Rss outside through a0)
   if f == Ptr.code 1639 then
-    return (← refused.node_report_SetSignal a0)
+    return (← node.CPUUsage outside through a0)
+  if f == Ptr.code 1640 then
+    return (← node.ThreadCPUUsage outside through a0)
+  if f == Ptr.code 1641 then
+    return (← node.ResourceUsage outside through a0)
+  if f == Ptr.code 1642 then
+    return (← node.GetActiveRequests outside through a0)
+  if f == Ptr.code 1643 then
+    return (← node.GetActiveHandles outside through a0)
+  if f == Ptr.code 1644 then
+    return (← node.GetActiveResourcesInfo outside through a0)
+  if f == Ptr.code 1645 then
+    return (← node.Kill outside through a0)
+  if f == Ptr.code 1646 then
+    return (← node.Cwd outside through a0)
+  if f == Ptr.code 1647 then
+    return (← refused.node_binding_DLOpen a0)
+  if f == Ptr.code 1648 then
+    return (← refused.node_binding_DLOpenBinary a0)
+  if f == Ptr.code 1649 then
+    return (← node.ReallyExit outside through a0)
+  if f == Ptr.code 1650 then
+    return (← node.Execve outside through a0)
+  if f == Ptr.code 1651 then
+    return (← node.Uptime outside a0)
+  if f == Ptr.code 1652 then
+    return (← node.PatchProcessObject outside through a0)
+  if f == Ptr.code 1653 then
+    return (← node.LoadEnvFile outside through a0)
+  if f == Ptr.code 1654 then
+    return (← node.process.SetEmitWarningSync outside through a0)
+  if f == Ptr.code 1655 then
+    return (← process.BindingData.SlowHrtime outside a0)
+  if f == Ptr.code 1656 then
+    return (← process.BindingData.SlowHrtimeBigInt outside a0)
+  if f == Ptr.code 1657 then
+    return (← process.BindingData.FastHrtime outside a0)
+  if f == Ptr.code 1658 then
+    return (← process.BindingData.FastHrtimeBigInt outside a0)
+  if f == Ptr.code 1665 then
+    return (← refused.node_report_WriteReport a0)
+  if f == Ptr.code 1666 then
+    return (← refused.node_report_GetReport a0)
+  if f == Ptr.code 1667 then
+    return (← refused.node_report_GetCompact a0)
   let from_0_16 : Unit ← called.byPointer_Ptr_Unit.from_0_16 outside through f a0 -- :0
   return from_0_16
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_14 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 1225 then
+  if f == Ptr.code 1251 then
+    return (← worker.MessagePort.MoveToContext outside through a0)
+  if f == Ptr.code 1252 then
+    return (← worker.unnamed.SetDeserializerCreateObjectFunction outside through a0)
+  if f == Ptr.code 1253 then
+    return (← worker.unnamed.StructuredClone outside through a0)
+  if f == Ptr.code 1254 then
+    return (← worker.unnamed.ExposeLazyDOMExceptionProperty outside through a0)
+  if f == Ptr.code 1256 then
+    return (← Std.ended_45 outside through a0)
+  if f == Ptr.code 1257 then
+    return (← Std.ended_46 outside a0)
+  if f == Ptr.code 1258 then
+    return (← MessagePort.MessagePort.invoke a0)
+  if f == Ptr.code 1260 then
+    return (← modules.BindingData.ReadPackageJSON outside through a0)
+  if f == Ptr.code 1261 then
+    return (← modules.BindingData.ParsePackageJSONBinding outside through a0)
+  if f == Ptr.code 1262 then
+    return (← modules.BindingData.GetNearestParentPackageJSONType outside through a0)
+  if f == Ptr.code 1263 then
+    return (← modules.BindingData.GetNearestParentPackageJSON outside through a0)
+  if f == Ptr.code 1264 then
     return (← modules.BindingData.GetRootPackageJSON outside through a0)
-  if f == Ptr.code 1226 then
+  if f == Ptr.code 1265 then
     return (← modules.BindingData.GetPackageScopeConfig_2 outside through a0)
-  if f == Ptr.code 1227 then
+  if f == Ptr.code 1266 then
     return (← modules.BindingData.GetPackageScopeConfig outside through a0)
-  if f == Ptr.code 1228 then
+  if f == Ptr.code 1267 then
     return (← node.modules.EnableCompileCache outside through a0)
-  if f == Ptr.code 1229 then
+  if f == Ptr.code 1268 then
     return (← node.modules.GetCompileCacheDir outside through a0)
-  if f == Ptr.code 1230 then
+  if f == Ptr.code 1269 then
     return (← node.modules.FlushCompileCache outside through a0)
-  if f == Ptr.code 1231 then
+  if f == Ptr.code 1270 then
     return (← node.modules.GetCompileCacheEntry outside through a0)
-  if f == Ptr.code 1232 then
+  if f == Ptr.code 1271 then
     return (← node.modules.SaveCompileCacheEntry outside through a0)
-  if f == Ptr.code 1235 then
+  if f == Ptr.code 1274 then
     return (← Std.targetEnded_37 a0)
-  if f == Ptr.code 1237 then
+  if f == Ptr.code 1276 then
     return (← node.options_parser.GetCLIOptionsValues outside through a0)
-  if f == Ptr.code 1238 then
+  if f == Ptr.code 1277 then
     return (← node.options_parser.GetCLIOptionsInfo outside through a0)
-  if f == Ptr.code 1239 then
+  if f == Ptr.code 1278 then
     return (← node.options_parser.GetOptionsAsFlags outside through a0)
-  if f == Ptr.code 1240 then
+  if f == Ptr.code 1279 then
     return (← node.options_parser.GetEmbedderOptions outside through a0)
-  if f == Ptr.code 1241 then
+  if f == Ptr.code 1280 then
     return (← node.options_parser.GetEnvOptionsInputType outside through a0)
-  if f == Ptr.code 1242 then
+  if f == Ptr.code 1281 then
     return (← node.options_parser.GetNamespaceOptionsInputType outside through a0)
-  if f == Ptr.code 1243 then
+  if f == Ptr.code 1282 then
     return (← node.options_parser.ParseNodeOptionsEnvVarBinding outside through a0)
-  if f == Ptr.code 1519 then
-    return (← Std.ended_47 through a0)
-  if f == Ptr.code 1520 then
-    return (← Std.ended_48 a0)
-  if f == Ptr.code 1521 then
-    return (← Std.ended_49 a0)
-  if f == Ptr.code 1522 then
-    return (← Std.ended_50 a0)
-  if f == Ptr.code 1523 then
-    return (← Std.ended_51 a0)
-  if f == Ptr.code 1524 then
-    return (← Std.ended_52 through a0)
-  if f == Ptr.code 1525 then
-    return (← Std.ended_53 a0)
-  if f == Ptr.code 1526 then
-    return (← Std.ended_54 a0)
-  if f == Ptr.code 1527 then
-    return (← Std.ended_55 a0)
-  if f == Ptr.code 1528 then
-    return (← Std.ended_56 through a0)
-  if f == Ptr.code 1529 then
-    return (← Std.ended_57 a0)
-  if f == Ptr.code 1530 then
-    return (← Std.ended_58 a0)
-  if f == Ptr.code 1531 then
-    return (← Std.ended_59 a0)
-  if f == Ptr.code 1532 then
-    return (← Std.ended_60 a0)
-  if f == Ptr.code 1533 then
-    return (← Std.ended_61 a0)
-  if f == Ptr.code 1534 then
-    return (← Std.ended_62 a0)
-  if f == Ptr.code 1535 then
-    return (← Std.ended_63 a0)
-  if f == Ptr.code 1536 then
-    return (← Std.ended_64 a0)
-  if f == Ptr.code 1537 then
-    return (← Std.ended_65 through a0)
-  if f == Ptr.code 1538 then
-    return (← Std.ended_66 through a0)
-  if f == Ptr.code 1539 then
-    return (← Std.ended_67 through a0)
-  if f == Ptr.code 1541 then
-    return (← node.os.GetHostname outside through a0)
-  if f == Ptr.code 1542 then
-    return (← node.os.GetLoadAvg outside through a0)
-  if f == Ptr.code 1543 then
-    return (← node.os.GetUptime outside through a0)
-  if f == Ptr.code 1544 then
-    return (← node.os.GetTotalMemory outside a0)
-  if f == Ptr.code 1545 then
-    return (← node.os.GetFreeMemory outside a0)
-  if f == Ptr.code 1546 then
-    return (← node.os.GetCPUInfo outside a0)
-  if f == Ptr.code 1547 then
-    return (← node.os.GetInterfaceAddresses outside through a0)
-  if f == Ptr.code 1548 then
-    return (← node.os.GetHomeDirectory outside through a0)
-  if f == Ptr.code 1549 then
-    return (← node.os.GetUserInfo outside through a0)
-  if f == Ptr.code 1550 then
-    return (← node.os.SetPriority outside through a0)
-  if f == Ptr.code 1551 then
-    return (← node.os.GetPriority outside through a0)
-  if f == Ptr.code 1552 then
-    return (← node.os.GetAvailableParallelism outside a0)
-  if f == Ptr.code 1553 then
-    return (← node.os.GetOSInformation outside through a0)
   if f == Ptr.code 1558 then
-    return (← node.performance.SetupPerformanceObservers outside through a0)
+    return (← Std.ended_47 through a0)
   if f == Ptr.code 1559 then
-    return (← node.performance.UpdateGarbageCollectionTracking outside through a0)
+    return (← Std.ended_48 a0)
   if f == Ptr.code 1560 then
-    return (← node.performance.Notify outside through a0)
+    return (← Std.ended_49 a0)
   if f == Ptr.code 1561 then
-    return (← node.performance.LoopIdleTime outside a0)
+    return (← Std.ended_50 a0)
   if f == Ptr.code 1562 then
-    return (← node.performance.CreateELDHistogram outside through a0)
+    return (← Std.ended_51 a0)
   if f == Ptr.code 1563 then
-    return (← node.performance.MarkBootstrapComplete outside through a0)
+    return (← Std.ended_52 through a0)
   if f == Ptr.code 1564 then
-    return (← node.performance.UvMetricsInfo outside through a0)
+    return (← Std.ended_53 a0)
   if f == Ptr.code 1565 then
-    return (← node.performance.SlowPerformanceNow outside a0)
+    return (← Std.ended_54 a0)
   if f == Ptr.code 1566 then
-    return (← performance.CreateELDHistogram.invoke a0)
+    return (← Std.ended_55 a0)
+  if f == Ptr.code 1567 then
+    return (← Std.ended_56 through a0)
+  if f == Ptr.code 1568 then
+    return (← Std.ended_57 a0)
   if f == Ptr.code 1569 then
-    return (← node.performance.GarbageCollectionCleanupHook outside a0)
+    return (← Std.ended_58 a0)
+  if f == Ptr.code 1570 then
+    return (← Std.ended_59 a0)
+  if f == Ptr.code 1571 then
+    return (← Std.ended_60 a0)
+  if f == Ptr.code 1572 then
+    return (← Std.ended_61 a0)
+  if f == Ptr.code 1573 then
+    return (← Std.ended_62 a0)
+  if f == Ptr.code 1574 then
+    return (← Std.ended_63 a0)
+  if f == Ptr.code 1575 then
+    return (← Std.ended_64 a0)
+  if f == Ptr.code 1576 then
+    return (← Std.ended_65 through a0)
+  if f == Ptr.code 1577 then
+    return (← Std.ended_66 through a0)
+  if f == Ptr.code 1578 then
+    return (← Std.ended_67 through a0)
+  if f == Ptr.code 1580 then
+    return (← node.os.GetHostname outside through a0)
+  if f == Ptr.code 1581 then
+    return (← node.os.GetLoadAvg outside through a0)
+  if f == Ptr.code 1582 then
+    return (← node.os.GetUptime outside through a0)
+  if f == Ptr.code 1583 then
+    return (← node.os.GetTotalMemory outside a0)
+  if f == Ptr.code 1584 then
+    return (← node.os.GetFreeMemory outside a0)
+  if f == Ptr.code 1585 then
+    return (← node.os.GetCPUInfo outside through a0)
+  if f == Ptr.code 1586 then
+    return (← node.os.GetInterfaceAddresses outside through a0)
+  if f == Ptr.code 1587 then
+    return (← node.os.GetHomeDirectory outside through a0)
+  if f == Ptr.code 1588 then
+    return (← node.os.GetUserInfo outside through a0)
+  if f == Ptr.code 1589 then
+    return (← node.os.SetPriority outside through a0)
+  if f == Ptr.code 1590 then
+    return (← node.os.GetPriority outside through a0)
+  if f == Ptr.code 1591 then
+    return (← node.os.GetAvailableParallelism outside a0)
   let from_0_15 : Unit ← called.byPointer_Ptr_Unit.from_0_15 outside through f a0 -- :0
   return from_0_15
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_13 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 1119 then
-    return (← http2.Http2Session.RefreshSettings outside through a0)
-  if f == Ptr.code 1120 then
-    return (← http2.Http2Session.SetGracefulClose outside through a0)
-  if f == Ptr.code 1122 then
-    return (← Std.ended_42 outside a0)
-  if f == Ptr.code 1140 then
-    return (← outside.nghttp2.nghttp2_session_callbacks_del a0)
-  if f == Ptr.code 1141 then
-    return (← outside.nghttp2.nghttp2_session_del a0)
-  if f == Ptr.code 1142 then
-    return (← outside.nghttp2.nghttp2_option_del a0)
+  if f == Ptr.code 1147 then
+    return (← http2.Http2Session.Receive outside through a0)
   if f == Ptr.code 1148 then
-    return (← http_parser.Parser.New outside through a0)
+    return (← http2.Http2Session.Destroy outside through a0)
   if f == Ptr.code 1149 then
-    return (← http_parser.Parser.Close outside through a0)
+    return (← http2.Http2Session.Goaway_3241 outside through a0)
   if f == Ptr.code 1150 then
-    return (← http_parser.Parser.Free outside through a0)
+    return (← http2.Http2Session.HasPendingData_793 outside a0)
   if f == Ptr.code 1151 then
-    return (← http_parser.Parser.Remove outside a0)
+    return (← http2.Http2Session.Settings outside through a0)
   if f == Ptr.code 1152 then
-    return (← http_parser.Parser.Execute_694 outside through a0)
+    return (← http2.Http2Session.Request outside through a0)
   if f == Ptr.code 1153 then
-    return (← http_parser.Parser.Finish outside through a0)
+    return (← http2.Http2Session.SetNextStreamID outside through a0)
   if f == Ptr.code 1154 then
-    return (← http_parser.Parser.Initialize outside through a0)
+    return (← http2.Http2Session.SetLocalWindowSize outside through a0)
   if f == Ptr.code 1155 then
-    return (← http_parser.Parser.Pause_2 outside through a0)
+    return (← http2.Http2Session.UpdateChunksSent outside through a0)
   if f == Ptr.code 1156 then
-    return (← http_parser.Parser.Pause outside through a0)
+    return (← http2.Http2Session.RefreshState outside through a0)
   if f == Ptr.code 1157 then
-    return (← http_parser.Parser.Consume outside through a0)
+    return (← http2.Http2Session.RefreshSettings_2 outside through a0)
   if f == Ptr.code 1158 then
-    return (← http_parser.Parser.Unconsume outside through a0)
+    return (← http2.Http2Session.RefreshSettings outside through a0)
   if f == Ptr.code 1159 then
-    return (← http_parser.Parser.GetCurrentBuffer outside through a0)
-  if f == Ptr.code 1160 then
-    return (← http_parser.ConnectionsList.New outside through a0)
+    return (← http2.Http2Session.SetGracefulClose outside through a0)
   if f == Ptr.code 1161 then
-    return (← http_parser.ConnectionsList.All outside a0)
-  if f == Ptr.code 1162 then
-    return (← http_parser.ConnectionsList.Idle outside a0)
-  if f == Ptr.code 1163 then
-    return (← http_parser.ConnectionsList.Active outside a0)
-  if f == Ptr.code 1164 then
-    return (← http_parser.ConnectionsList.Expired outside through a0)
-  if f == Ptr.code 1177 then
-    return (← node.i18n.GetStringWidth outside through a0)
-  if f == Ptr.code 1178 then
-    return (← i18n.unnamed.ICUErrorName outside through a0)
+    return (← Std.ended_42 outside a0)
   if f == Ptr.code 1179 then
-    return (← i18n.unnamed.Transcode outside through a0)
+    return (← outside.nghttp2.nghttp2_session_callbacks_del a0)
   if f == Ptr.code 1180 then
-    return (← i18n.ConverterObject.Create outside through a0)
+    return (← outside.nghttp2.nghttp2_session_del a0)
   if f == Ptr.code 1181 then
-    return (← i18n.ConverterObject.Decode outside through a0)
-  if f == Ptr.code 1182 then
-    return (← i18n.ConverterObject.Has outside through a0)
+    return (← outside.nghttp2.nghttp2_option_del a0)
+  if f == Ptr.code 1187 then
+    return (← http_parser.Parser.New outside through a0)
+  if f == Ptr.code 1188 then
+    return (← http_parser.Parser.Close outside through a0)
+  if f == Ptr.code 1189 then
+    return (← http_parser.Parser.Free outside through a0)
   if f == Ptr.code 1190 then
-    return (← node.ipc_serdes.Serialize outside through a0)
+    return (← http_parser.Parser.Remove outside a0)
   if f == Ptr.code 1191 then
-    return (← node.ipc_serdes.Deserialize outside through a0)
+    return (← http_parser.Parser.Execute_694 outside through a0)
   if f == Ptr.code 1192 then
-    return (← Std.ended_43 outside a0)
+    return (← http_parser.Parser.Finish outside through a0)
+  if f == Ptr.code 1193 then
+    return (← http_parser.Parser.Initialize outside through a0)
   if f == Ptr.code 1194 then
-    return (← locks.LockManager.Request outside through a0)
+    return (← http_parser.Parser.Pause_2 outside through a0)
   if f == Ptr.code 1195 then
-    return (← locks.LockManager.Query outside through a0)
+    return (← http_parser.Parser.Pause outside through a0)
   if f == Ptr.code 1196 then
-    return (← worker.locks.OnLockCallbackFulfilled outside through a0)
+    return (← http_parser.Parser.Consume outside through a0)
   if f == Ptr.code 1197 then
-    return (← worker.locks.OnLockCallbackRejected outside through a0)
+    return (← http_parser.Parser.Unconsume outside through a0)
   if f == Ptr.code 1198 then
-    return (← worker.locks.OnIfAvailableFulfill outside a0)
+    return (← http_parser.Parser.GetCurrentBuffer outside through a0)
   if f == Ptr.code 1199 then
-    return (← worker.locks.OnIfAvailableReject outside a0)
+    return (← http_parser.ConnectionsList.New outside through a0)
   if f == Ptr.code 1200 then
-    return (← locks.LockManager.OnEnvironmentCleanup outside through a0)
+    return (← http_parser.ConnectionsList.All outside a0)
   if f == Ptr.code 1201 then
-    return (← Std.ended_44 outside a0)
+    return (← http_parser.ConnectionsList.Idle outside a0)
+  if f == Ptr.code 1202 then
+    return (← http_parser.ConnectionsList.Active outside a0)
   if f == Ptr.code 1203 then
-    return (← node.FreeEnvironment outside through a0)
-  if f == Ptr.code 1204 then
-    return (← worker.unnamed.MessageChannel outside through a0)
-  if f == Ptr.code 1205 then
-    return (← worker.unnamed.BroadcastChannel outside through a0)
-  if f == Ptr.code 1206 then
-    return (← worker.MessagePort.New_730 outside through a0)
-  if f == Ptr.code 1207 then
-    return (← worker.MessagePort.PostMessage_1084 outside through a0)
-  if f == Ptr.code 1208 then
-    return (← worker.MessagePort.Start_1130 outside through a0)
-  if f == Ptr.code 1209 then
-    return (← worker.MessagePort.Stop__1139 outside through a0)
-  if f == Ptr.code 1210 then
-    return (← worker.MessagePort.Drain outside through a0)
-  if f == Ptr.code 1211 then
-    return (← worker.MessagePort.ReceiveMessage_1155 outside through a0)
-  if f == Ptr.code 1212 then
-    return (← worker.MessagePort.MoveToContext outside through a0)
-  if f == Ptr.code 1213 then
-    return (← worker.unnamed.SetDeserializerCreateObjectFunction outside through a0)
-  if f == Ptr.code 1214 then
-    return (← worker.unnamed.StructuredClone outside through a0)
-  if f == Ptr.code 1215 then
-    return (← worker.unnamed.ExposeLazyDOMExceptionProperty outside through a0)
+    return (← http_parser.ConnectionsList.Expired outside through a0)
+  if f == Ptr.code 1216 then
+    return (← node.i18n.GetStringWidth outside through a0)
   if f == Ptr.code 1217 then
-    return (← Std.ended_45 outside through a0)
+    return (← i18n.unnamed.ICUErrorName outside through a0)
   if f == Ptr.code 1218 then
-    return (← Std.ended_46 outside a0)
+    return (← i18n.unnamed.Transcode outside through a0)
   if f == Ptr.code 1219 then
-    return (← MessagePort.MessagePort.invoke a0)
+    return (← i18n.ConverterObject.Create outside through a0)
+  if f == Ptr.code 1220 then
+    return (← i18n.ConverterObject.Decode outside through a0)
   if f == Ptr.code 1221 then
-    return (← modules.BindingData.ReadPackageJSON outside through a0)
-  if f == Ptr.code 1222 then
-    return (← modules.BindingData.ParsePackageJSONBinding outside through a0)
-  if f == Ptr.code 1223 then
-    return (← modules.BindingData.GetNearestParentPackageJSONType outside through a0)
-  if f == Ptr.code 1224 then
-    return (← modules.BindingData.GetNearestParentPackageJSON outside through a0)
+    return (← i18n.ConverterObject.Has outside through a0)
+  if f == Ptr.code 1229 then
+    return (← node.ipc_serdes.Serialize outside through a0)
+  if f == Ptr.code 1230 then
+    return (← node.ipc_serdes.Deserialize outside through a0)
+  if f == Ptr.code 1231 then
+    return (← Std.ended_43 outside a0)
+  if f == Ptr.code 1233 then
+    return (← locks.LockManager.Request outside through a0)
+  if f == Ptr.code 1234 then
+    return (← locks.LockManager.Query outside through a0)
+  if f == Ptr.code 1235 then
+    return (← worker.locks.OnLockCallbackFulfilled outside through a0)
+  if f == Ptr.code 1236 then
+    return (← worker.locks.OnLockCallbackRejected outside through a0)
+  if f == Ptr.code 1237 then
+    return (← worker.locks.OnIfAvailableFulfill outside a0)
+  if f == Ptr.code 1238 then
+    return (← worker.locks.OnIfAvailableReject outside a0)
+  if f == Ptr.code 1239 then
+    return (← locks.LockManager.OnEnvironmentCleanup outside through a0)
+  if f == Ptr.code 1240 then
+    return (← Std.ended_44 outside a0)
+  if f == Ptr.code 1242 then
+    return (← node.FreeEnvironment outside through a0)
+  if f == Ptr.code 1243 then
+    return (← worker.unnamed.MessageChannel outside through a0)
+  if f == Ptr.code 1244 then
+    return (← worker.unnamed.BroadcastChannel outside through a0)
+  if f == Ptr.code 1245 then
+    return (← worker.MessagePort.New_730 outside through a0)
+  if f == Ptr.code 1246 then
+    return (← worker.MessagePort.PostMessage_1084 outside through a0)
+  if f == Ptr.code 1247 then
+    return (← worker.MessagePort.Start_1130 outside through a0)
+  if f == Ptr.code 1248 then
+    return (← worker.MessagePort.Stop__1139 outside through a0)
+  if f == Ptr.code 1249 then
+    return (← worker.MessagePort.Drain outside through a0)
+  if f == Ptr.code 1250 then
+    return (← worker.MessagePort.ReceiveMessage_1155 outside through a0)
   let from_0_14 : Unit ← called.byPointer_Ptr_Unit.from_0_14 outside through f a0 -- :0
   return from_0_14
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_12 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 1021 then
-    return (← node.fs.LUTimes outside through a0)
-  if f == Ptr.code 1022 then
-    return (← node.fs.Mkdtemp outside through a0)
-  if f == Ptr.code 1023 then
-    return (← node.fs.Mkstemp outside through a0)
-  if f == Ptr.code 1024 then
-    return (← node.fs.NewFSReqCallback outside through a0)
-  if f == Ptr.code 1025 then
-    return (← node.fs.CancelFSReq outside through a0)
-  if f == Ptr.code 1026 then
-    return (← fs.FileHandle.New_292 outside through a0)
-  if f == Ptr.code 1027 then
-    return (← fs.FileHandle.Close_552 outside through a0)
-  if f == Ptr.code 1028 then
-    return (← fs.FileHandle.CloseSync outside through a0)
-  if f == Ptr.code 1029 then
-    return (← fs.FileHandle.ReleaseFD outside through a0)
-  if f == Ptr.code 1030 then
-    return (← fs.BindingData.LegacyMainResolve outside through a0)
-  if f == Ptr.code 1032 then
-    return (← Std.targetEnded_36 a0)
-  if f == Ptr.code 1034 then
-    return (← node.fs.AfterMkstemp outside through a0)
-  if f == Ptr.code 1035 then
-    return (← node.fs.AfterMkstempFileHandle outside through a0)
-  if f == Ptr.code 1037 then
-    return (← node.fs.AfterStringPath outside through a0)
-  if f == Ptr.code 1039 then
-    return (← node.fs.AfterNoArgs outside through a0)
-  if f == Ptr.code 1048 then
-    return (← node.fs.AfterInteger outside through a0)
+  if f == Ptr.code 1049 then
+    return (← node.fs.CpSyncOverrideFile outside through a0)
+  if f == Ptr.code 1050 then
+    return (← node.fs.CpSyncCopyDir outside through a0)
+  if f == Ptr.code 1051 then
+    return (← fs.CpDirJob.New outside through a0)
+  if f == Ptr.code 1052 then
+    return (← fs.CpDirJob.Run outside through a0)
+  if f == Ptr.code 1053 then
+    return (← node.fs.Chmod outside through a0)
   if f == Ptr.code 1054 then
-    return (← node.fs.AfterOpenFileHandle outside through a0)
+    return (← node.fs.FChmod outside through a0)
   if f == Ptr.code 1055 then
-    return (← Std.ended_41 outside through a0)
+    return (← node.fs.Chown outside through a0)
   if f == Ptr.code 1056 then
-    return (← RecursiveReadDir.MaybeStartHelper.invoke a0)
+    return (← node.fs.FChown outside through a0)
   if f == Ptr.code 1057 then
-    return (← node.fs.AfterScanDir outside through a0)
+    return (← node.fs.LChown outside through a0)
+  if f == Ptr.code 1058 then
+    return (← node.fs.UTimes outside through a0)
   if f == Ptr.code 1059 then
-    return (← node.fs.AfterStringPtr outside through a0)
+    return (← node.fs.FUTimes outside through a0)
+  if f == Ptr.code 1060 then
+    return (← node.fs.LUTimes outside through a0)
   if f == Ptr.code 1061 then
-    return (← node.fs.AfterMkdirp outside through a0)
+    return (← node.fs.Mkdtemp outside through a0)
+  if f == Ptr.code 1062 then
+    return (← node.fs.Mkstemp outside through a0)
+  if f == Ptr.code 1063 then
+    return (← node.fs.NewFSReqCallback outside through a0)
   if f == Ptr.code 1064 then
-    return (← fs.MKDirpAsync.invoke a0)
+    return (← node.fs.CancelFSReq outside through a0)
   if f == Ptr.code 1065 then
-    return (← MKDirpAsync.operatorCall.invoke a0)
-  if f == Ptr.code 1075 then
-    return (← node.fs.AfterStatFs outside through a0)
-  if f == Ptr.code 1077 then
-    return (← node.fs.AfterStat outside through a0)
-  if f == Ptr.code 1081 then
-    return (← node.fs.AfterStatNoThrowIfNoEntry outside through a0)
-  if f == Ptr.code 1085 then
-    return (← FileHandle.DoShutdown.invoke a0)
-  if f == Ptr.code 1086 then
-    return (← FileHandle.ReadStart.invoke a0)
+    return (← fs.FileHandle.New_292 outside through a0)
+  if f == Ptr.code 1066 then
+    return (← fs.FileHandle.Close_552 outside through a0)
+  if f == Ptr.code 1067 then
+    return (← fs.FileHandle.CloseSync outside through a0)
+  if f == Ptr.code 1068 then
+    return (← fs.FileHandle.ReleaseFD outside through a0)
+  if f == Ptr.code 1069 then
+    return (← fs.BindingData.LegacyMainResolve outside through a0)
+  if f == Ptr.code 1071 then
+    return (← Std.targetEnded_36 a0)
+  if f == Ptr.code 1073 then
+    return (← node.fs.AfterMkstemp outside through a0)
+  if f == Ptr.code 1074 then
+    return (← node.fs.AfterMkstempFileHandle outside through a0)
+  if f == Ptr.code 1076 then
+    return (← node.fs.AfterStringPath outside through a0)
+  if f == Ptr.code 1078 then
+    return (← node.fs.AfterNoArgs outside through a0)
   if f == Ptr.code 1087 then
-    return (← FileHandle.ClosePromise.invoke a0)
-  if f == Ptr.code 1089 then
-    return (← node.http2.HttpErrorString outside through a0)
-  if f == Ptr.code 1090 then
-    return (← node.http2.RefreshDefaultSettings outside through a0)
-  if f == Ptr.code 1091 then
-    return (← node.http2.PackSettings outside through a0)
-  if f == Ptr.code 1092 then
-    return (← node.http2.SetCallbackFunctions outside through a0)
+    return (← node.fs.AfterInteger outside through a0)
   if f == Ptr.code 1093 then
-    return (← http2.Http2Stream.GetID outside a0)
+    return (← node.fs.AfterOpenFileHandle outside through a0)
   if f == Ptr.code 1094 then
-    return (← http2.Http2Stream.Destroy_3352 outside through a0)
+    return (← Std.ended_41 outside through a0)
   if f == Ptr.code 1095 then
-    return (← http2.Http2Stream.Priority outside through a0)
+    return (← RecursiveReadDir.MaybeStartHelper.invoke a0)
   if f == Ptr.code 1096 then
-    return (← http2.Http2Stream.PushPromise outside through a0)
-  if f == Ptr.code 1097 then
-    return (← http2.Http2Stream.Info outside through a0)
+    return (← node.fs.AfterScanDir outside through a0)
   if f == Ptr.code 1098 then
-    return (← http2.Http2Stream.Trailers outside through a0)
-  if f == Ptr.code 1099 then
-    return (← http2.Http2Stream.Respond outside through a0)
+    return (← node.fs.AfterStringPtr outside through a0)
   if f == Ptr.code 1100 then
-    return (← http2.Http2Stream.RstStream outside through a0)
-  if f == Ptr.code 1101 then
-    return (← http2.Http2Stream.RefreshState outside through a0)
-  if f == Ptr.code 1102 then
-    return (← http2.Http2Stream.ConsumeInbound outside through a0)
+    return (← node.fs.AfterMkdirp outside through a0)
   if f == Ptr.code 1103 then
-    return (← http2.Http2Session.New outside through a0)
+    return (← fs.MKDirpAsync.invoke a0)
   if f == Ptr.code 1104 then
-    return (← http2.Http2Session.Origin_3494 outside through a0)
-  if f == Ptr.code 1105 then
-    return (← http2.Http2Session.AltSvc_3459 outside through a0)
-  if f == Ptr.code 1106 then
-    return (← http2.Http2Session.Ping outside through a0)
-  if f == Ptr.code 1107 then
-    return (← http2.Http2Session.Consume_3158 outside through a0)
-  if f == Ptr.code 1108 then
-    return (← http2.Http2Session.Receive outside through a0)
-  if f == Ptr.code 1109 then
-    return (← http2.Http2Session.Destroy outside through a0)
-  if f == Ptr.code 1110 then
-    return (← http2.Http2Session.Goaway_3241 outside through a0)
-  if f == Ptr.code 1111 then
-    return (← http2.Http2Session.HasPendingData_793 outside a0)
-  if f == Ptr.code 1112 then
-    return (← http2.Http2Session.Settings outside through a0)
-  if f == Ptr.code 1113 then
-    return (← http2.Http2Session.Request outside through a0)
+    return (← MKDirpAsync.operatorCall.invoke a0)
   if f == Ptr.code 1114 then
-    return (← http2.Http2Session.SetNextStreamID outside through a0)
-  if f == Ptr.code 1115 then
-    return (← http2.Http2Session.SetLocalWindowSize outside through a0)
+    return (← node.fs.AfterStatFs outside through a0)
   if f == Ptr.code 1116 then
-    return (← http2.Http2Session.UpdateChunksSent outside through a0)
-  if f == Ptr.code 1117 then
-    return (← http2.Http2Session.RefreshState outside through a0)
-  if f == Ptr.code 1118 then
-    return (← http2.Http2Session.RefreshSettings_2 outside through a0)
+    return (← node.fs.AfterStat outside through a0)
+  if f == Ptr.code 1120 then
+    return (← node.fs.AfterStatNoThrowIfNoEntry outside through a0)
+  if f == Ptr.code 1124 then
+    return (← FileHandle.DoShutdown.invoke a0)
+  if f == Ptr.code 1125 then
+    return (← FileHandle.ReadStart.invoke a0)
+  if f == Ptr.code 1126 then
+    return (← FileHandle.ClosePromise.invoke a0)
+  if f == Ptr.code 1128 then
+    return (← node.http2.HttpErrorString outside through a0)
+  if f == Ptr.code 1129 then
+    return (← node.http2.RefreshDefaultSettings outside through a0)
+  if f == Ptr.code 1130 then
+    return (← node.http2.PackSettings outside through a0)
+  if f == Ptr.code 1131 then
+    return (← node.http2.SetCallbackFunctions outside through a0)
+  if f == Ptr.code 1132 then
+    return (← http2.Http2Stream.GetID outside a0)
+  if f == Ptr.code 1133 then
+    return (← http2.Http2Stream.Destroy_3352 outside through a0)
+  if f == Ptr.code 1134 then
+    return (← http2.Http2Stream.Priority outside through a0)
+  if f == Ptr.code 1135 then
+    return (← http2.Http2Stream.PushPromise outside through a0)
+  if f == Ptr.code 1136 then
+    return (← http2.Http2Stream.Info outside through a0)
+  if f == Ptr.code 1137 then
+    return (← http2.Http2Stream.Trailers outside through a0)
+  if f == Ptr.code 1138 then
+    return (← http2.Http2Stream.Respond outside through a0)
+  if f == Ptr.code 1139 then
+    return (← http2.Http2Stream.RstStream outside through a0)
+  if f == Ptr.code 1140 then
+    return (← http2.Http2Stream.RefreshState outside through a0)
+  if f == Ptr.code 1141 then
+    return (← http2.Http2Stream.ConsumeInbound outside through a0)
+  if f == Ptr.code 1142 then
+    return (← http2.Http2Session.New outside through a0)
+  if f == Ptr.code 1143 then
+    return (← http2.Http2Session.Origin_3494 outside through a0)
+  if f == Ptr.code 1144 then
+    return (← http2.Http2Session.AltSvc_3459 outside through a0)
+  if f == Ptr.code 1145 then
+    return (← http2.Http2Session.Ping outside through a0)
+  if f == Ptr.code 1146 then
+    return (← http2.Http2Session.Consume_3158 outside through a0)
   let from_0_13 : Unit ← called.byPointer_Ptr_Unit.from_0_13 outside through f a0 -- :0
   return from_0_13
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_11 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 952 then
-    return (← node.EnvEnumerator outside through a0)
-  if f == Ptr.code 959 then
-    return (← Std.ended_39 outside a0)
-  if f == Ptr.code 960 then
-    return (← Std.ended_40 a0)
-  if f == Ptr.code 961 then
-    return (← node.errors.SetPrepareStackTraceCallback outside through a0)
-  if f == Ptr.code 962 then
-    return (← node.errors.SetGetSourceMapErrorSource outside through a0)
-  if f == Ptr.code 963 then
-    return (← node.errors.SetSourceMapsEnabled outside through a0)
-  if f == Ptr.code 964 then
-    return (← node.errors.SetMaybeCacheGeneratedSourceMap outside through a0)
-  if f == Ptr.code 965 then
-    return (← node.errors.SetEnhanceStackForFatalException outside through a0)
-  if f == Ptr.code 966 then
-    return (← node.errors.NoSideEffectsToString outside a0)
-  if f == Ptr.code 967 then
-    return (← node.errors.TriggerUncaughtException_3 outside through a0)
-  if f == Ptr.code 968 then
-    return (← node.errors.GetErrorSourcePositions outside through a0)
-  if f == Ptr.code 972 then
-    return (← node.fs.Access outside through a0)
+  if f == Ptr.code 970 then
+    return (← diagnostics_channel.BindingData.NotifyChannelActive outside through a0)
+  if f == Ptr.code 971 then
+    return (← diagnostics_channel.BindingData.NotifyChannelInactive outside through a0)
   if f == Ptr.code 973 then
-    return (← node.fs.GetFormatOfExtensionlessFile outside through a0)
+    return (← node.fs_dir.OpenDir outside through a0)
   if f == Ptr.code 974 then
-    return (← node.fs.Close outside through a0)
+    return (← node.fs_dir.OpenDirSync outside through a0)
   if f == Ptr.code 975 then
-    return (← node.fs.ExistsSync outside through a0)
+    return (← fs_dir.DirHandle.New_113 outside through a0)
   if f == Ptr.code 976 then
-    return (← node.fs.Open outside through a0)
+    return (← fs_dir.DirHandle.Read outside through a0)
   if f == Ptr.code 977 then
-    return (← fs.ReadFileJob.New outside through a0)
+    return (← fs_dir.DirHandle.Close outside through a0)
   if f == Ptr.code 978 then
-    return (← fs.ReadFileJob.Run outside through a0)
-  if f == Ptr.code 979 then
-    return (← fs.WriteFileJob.New outside through a0)
+    return (← node.fs_dir.AfterOpenDir outside through a0)
   if f == Ptr.code 980 then
-    return (← fs.WriteFileJob.Run outside through a0)
-  if f == Ptr.code 981 then
-    return (← node.fs.OpenFileHandle outside through a0)
+    return (← node.fs_dir.AfterDirRead outside through a0)
   if f == Ptr.code 982 then
-    return (← node.fs.Read outside through a0)
-  if f == Ptr.code 983 then
-    return (← node.fs.ReadFileUtf8 outside through a0)
+    return (← node.fs_dir.AfterClose outside through a0)
   if f == Ptr.code 984 then
-    return (← node.fs.ReadBuffers outside through a0)
-  if f == Ptr.code 985 then
-    return (← node.fs.Fdatasync outside through a0)
-  if f == Ptr.code 986 then
-    return (← node.fs.Fsync outside through a0)
-  if f == Ptr.code 987 then
-    return (← node.fs.Rename outside through a0)
-  if f == Ptr.code 988 then
-    return (← node.fs.FTruncate outside through a0)
-  if f == Ptr.code 989 then
-    return (← node.fs.RMDir outside through a0)
-  if f == Ptr.code 990 then
-    return (← node.fs.RmSync outside through a0)
+    return (← node.MakeLibuvRequestCallback.Wrapper_3 outside through a0)
   if f == Ptr.code 991 then
-    return (← node.fs.MKDir outside through a0)
-  if f == Ptr.code 992 then
-    return (← node.fs.ReadDir outside through a0)
-  if f == Ptr.code 993 then
-    return (← node.fs.ReadDirRecursive outside through a0)
-  if f == Ptr.code 994 then
-    return (← node.fs.InternalModuleStat outside through a0)
-  if f == Ptr.code 995 then
-    return (← node.fs.Stat outside through a0)
-  if f == Ptr.code 996 then
-    return (← node.fs.LStat outside through a0)
-  if f == Ptr.code 997 then
-    return (← node.fs.FStat outside through a0)
+    return (← node.EnvEnumerator outside through a0)
   if f == Ptr.code 998 then
-    return (← node.fs.StatFs outside through a0)
+    return (← Std.ended_39 outside a0)
   if f == Ptr.code 999 then
-    return (← node.fs.Link outside through a0)
+    return (← Std.ended_40 a0)
   if f == Ptr.code 1000 then
-    return (← node.fs.Symlink outside through a0)
+    return (← node.errors.SetPrepareStackTraceCallback outside through a0)
   if f == Ptr.code 1001 then
-    return (← node.fs.ReadLink outside through a0)
+    return (← node.errors.SetGetSourceMapErrorSource outside through a0)
   if f == Ptr.code 1002 then
-    return (← node.fs.Unlink outside through a0)
+    return (← node.errors.SetSourceMapsEnabled outside through a0)
   if f == Ptr.code 1003 then
-    return (← node.fs.WriteBuffer outside through a0)
+    return (← node.errors.SetMaybeCacheGeneratedSourceMap outside through a0)
   if f == Ptr.code 1004 then
-    return (← node.fs.WriteBuffers outside through a0)
+    return (← node.errors.SetEnhanceStackForFatalException outside through a0)
   if f == Ptr.code 1005 then
-    return (← node.fs.WriteString outside through a0)
+    return (← node.errors.NoSideEffectsToString outside a0)
   if f == Ptr.code 1006 then
-    return (← node.fs.WriteFileUtf8 outside through a0)
+    return (← node.errors.TriggerUncaughtException_3 outside through a0)
   if f == Ptr.code 1007 then
-    return (← node.fs.RealPath outside through a0)
-  if f == Ptr.code 1008 then
-    return (← node.fs.CopyFile outside through a0)
-  if f == Ptr.code 1009 then
-    return (← node.fs.CpSyncCheckPaths outside through a0)
-  if f == Ptr.code 1010 then
-    return (← node.fs.CpSyncOverrideFile outside through a0)
+    return (← node.errors.GetErrorSourcePositions outside through a0)
   if f == Ptr.code 1011 then
-    return (← node.fs.CpSyncCopyDir outside through a0)
+    return (← node.fs.Access outside through a0)
   if f == Ptr.code 1012 then
-    return (← fs.CpDirJob.New outside through a0)
+    return (← node.fs.GetFormatOfExtensionlessFile outside through a0)
   if f == Ptr.code 1013 then
-    return (← fs.CpDirJob.Run outside through a0)
+    return (← node.fs.Close outside through a0)
   if f == Ptr.code 1014 then
-    return (← node.fs.Chmod outside through a0)
+    return (← node.fs.ExistsSync outside through a0)
   if f == Ptr.code 1015 then
-    return (← node.fs.FChmod outside through a0)
+    return (← node.fs.Open outside through a0)
   if f == Ptr.code 1016 then
-    return (← node.fs.Chown outside through a0)
+    return (← fs.ReadFileJob.New outside through a0)
   if f == Ptr.code 1017 then
-    return (← node.fs.FChown outside through a0)
+    return (← fs.ReadFileJob.Run outside through a0)
   if f == Ptr.code 1018 then
-    return (← node.fs.LChown outside through a0)
+    return (← fs.WriteFileJob.New outside through a0)
   if f == Ptr.code 1019 then
-    return (← node.fs.UTimes outside through a0)
+    return (← fs.WriteFileJob.Run outside through a0)
   if f == Ptr.code 1020 then
-    return (← node.fs.FUTimes outside through a0)
+    return (← node.fs.OpenFileHandle outside through a0)
+  if f == Ptr.code 1021 then
+    return (← node.fs.Read outside through a0)
+  if f == Ptr.code 1022 then
+    return (← node.fs.ReadFileUtf8 outside through a0)
+  if f == Ptr.code 1023 then
+    return (← node.fs.ReadBuffers outside through a0)
+  if f == Ptr.code 1024 then
+    return (← node.fs.Fdatasync outside through a0)
+  if f == Ptr.code 1025 then
+    return (← node.fs.Fsync outside through a0)
+  if f == Ptr.code 1026 then
+    return (← node.fs.Rename outside through a0)
+  if f == Ptr.code 1027 then
+    return (← node.fs.FTruncate outside through a0)
+  if f == Ptr.code 1028 then
+    return (← node.fs.RMDir outside through a0)
+  if f == Ptr.code 1029 then
+    return (← node.fs.RmSync outside through a0)
+  if f == Ptr.code 1030 then
+    return (← node.fs.MKDir outside through a0)
+  if f == Ptr.code 1031 then
+    return (← node.fs.ReadDir outside through a0)
+  if f == Ptr.code 1032 then
+    return (← node.fs.ReadDirRecursive outside through a0)
+  if f == Ptr.code 1033 then
+    return (← node.fs.InternalModuleStat outside through a0)
+  if f == Ptr.code 1034 then
+    return (← node.fs.Stat outside through a0)
+  if f == Ptr.code 1035 then
+    return (← node.fs.LStat outside through a0)
+  if f == Ptr.code 1036 then
+    return (← node.fs.FStat outside through a0)
+  if f == Ptr.code 1037 then
+    return (← node.fs.StatFs outside through a0)
+  if f == Ptr.code 1038 then
+    return (← node.fs.Link outside through a0)
+  if f == Ptr.code 1039 then
+    return (← node.fs.Symlink outside through a0)
+  if f == Ptr.code 1040 then
+    return (← node.fs.ReadLink outside through a0)
+  if f == Ptr.code 1041 then
+    return (← node.fs.Unlink outside through a0)
+  if f == Ptr.code 1042 then
+    return (← node.fs.WriteBuffer outside through a0)
+  if f == Ptr.code 1043 then
+    return (← node.fs.WriteBuffers outside through a0)
+  if f == Ptr.code 1044 then
+    return (← node.fs.WriteString outside through a0)
+  if f == Ptr.code 1045 then
+    return (← node.fs.WriteFileUtf8 outside through a0)
+  if f == Ptr.code 1046 then
+    return (← node.fs.RealPath outside through a0)
+  if f == Ptr.code 1047 then
+    return (← node.fs.CopyFile outside through a0)
+  if f == Ptr.code 1048 then
+    return (← node.fs.CpSyncCheckPaths outside through a0)
   let from_0_12 : Unit ← called.byPointer_Ptr_Unit.from_0_12 outside through f a0 -- :0
   return from_0_12
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_10 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 834 then
-    return (← Buffer.unnamed.Btoa outside through a0)
-  if f == Ptr.code 835 then
-    return (← Buffer.unnamed.SetDetachKey outside through a0)
-  if f == Ptr.code 836 then
-    return (← Std.ended_33 outside a0)
-  if f == Ptr.code 859 then
-    return (← builtins.BuiltinLoader.GetCacheUsage outside through a0)
-  if f == Ptr.code 860 then
-    return (← builtins.BuiltinLoader.CompileFunction outside through a0)
-  if f == Ptr.code 861 then
-    return (← builtins.BuiltinLoader.HasCachedBuiltins outside a0)
   if f == Ptr.code 862 then
-    return (← node.builtins.SetInternalLoaders outside through a0)
+    return (← Buffer.unnamed.StringWrite_3 outside through a0)
+  if f == Ptr.code 863 then
+    return (← Buffer.unnamed.StringWrite_7 outside through a0)
   if f == Ptr.code 864 then
-    return (← builtins.BuiltinLoader.ImportBuiltinSourceTextModule_832 outside through a0)
+    return (← Buffer.unnamed.StringWrite_6 outside through a0)
+  if f == Ptr.code 865 then
+    return (← Buffer.unnamed.StringWrite_2 outside through a0)
   if f == Ptr.code 866 then
-    return (← Std.ended_34 outside a0)
+    return (← Buffer.unnamed.StringWrite_5 outside through a0)
   if f == Ptr.code 867 then
-    return (← Std.ended_35 outside a0)
+    return (← Buffer.unnamed.StringWrite_4 outside through a0)
   if f == Ptr.code 868 then
-    return (← Std.ended_36 outside a0)
+    return (← Buffer.unnamed.StringWrite outside through a0)
+  if f == Ptr.code 869 then
+    return (← Buffer.unnamed.CopyArrayBuffer outside through a0)
   if f == Ptr.code 870 then
-    return (← node.cjs_lexer.Parse outside through a0)
+    return (← Buffer.unnamed.CreateUnsafeArrayBuffer outside through a0)
+  if f == Ptr.code 871 then
+    return (← Buffer.unnamed.ArrayBufferAlignedOffset outside through a0)
   if f == Ptr.code 872 then
-    return (← node.GetDefaultLocale outside through a0)
+    return (← Buffer.unnamed.Atob outside through a0)
+  if f == Ptr.code 873 then
+    return (← Buffer.unnamed.Btoa outside through a0)
+  if f == Ptr.code 874 then
+    return (← Buffer.unnamed.SetDetachKey outside through a0)
   if f == Ptr.code 875 then
-    return (← Std.ended_37 through a0)
-  if f == Ptr.code 876 then
-    return (← Std.ended_38 through a0)
-  if f == Ptr.code 878 then
-    return (← node.contextify.CompileFunctionForCJSLoader outside through a0)
-  if f == Ptr.code 879 then
-    return (← node.contextify.StartSigintWatchdog outside through a0)
-  if f == Ptr.code 880 then
-    return (← node.contextify.StopSigintWatchdog outside through a0)
-  if f == Ptr.code 881 then
-    return (← node.contextify.WatchdogHasPendingSigint outside a0)
-  if f == Ptr.code 882 then
-    return (← node.contextify.MeasureMemory outside through a0)
-  if f == Ptr.code 883 then
-    return (← node.contextify.ContainsModuleSyntax outside through a0)
-  if f == Ptr.code 884 then
-    return (← contextify.ContextifyFunction.CompileFunction outside through a0)
-  if f == Ptr.code 885 then
-    return (← contextify.ContextifyScript.New_967 outside through a0)
-  if f == Ptr.code 886 then
-    return (← contextify.ContextifyScript.CreateCachedData outside through a0)
-  if f == Ptr.code 887 then
-    return (← contextify.ContextifyScript.RunInContext outside through a0)
-  if f == Ptr.code 888 then
-    return (← contextify.ContextifyContext.MakeContext outside through a0)
-  if f == Ptr.code 894 then
-    return (← contextify.ContextifyContext.PropertyEnumeratorCallback outside through a0)
-  if f == Ptr.code 902 then
-    return (← contextify.ContextifyContext.IndexedPropertyEnumeratorCallback outside through a0)
-  if f == Ptr.code 904 then
-    return (← internal.FinalizerTrait_Wrappable.Finalize through a0)
+    return (← Std.ended_33 outside a0)
+  if f == Ptr.code 898 then
+    return (← builtins.BuiltinLoader.GetCacheUsage outside through a0)
+  if f == Ptr.code 899 then
+    return (← builtins.BuiltinLoader.CompileFunction outside through a0)
+  if f == Ptr.code 900 then
+    return (← builtins.BuiltinLoader.HasCachedBuiltins outside a0)
+  if f == Ptr.code 901 then
+    return (← node.builtins.SetInternalLoaders outside through a0)
+  if f == Ptr.code 903 then
+    return (← builtins.BuiltinLoader.ImportBuiltinSourceTextModule_832 outside through a0)
+  if f == Ptr.code 905 then
+    return (← Std.ended_34 outside a0)
+  if f == Ptr.code 906 then
+    return (← Std.ended_35 outside a0)
+  if f == Ptr.code 907 then
+    return (← Std.ended_36 outside a0)
   if f == Ptr.code 909 then
-    return (← node.credentials.SafeGetenv outside through a0)
-  if f == Ptr.code 910 then
-    return (← node.credentials.GetTempDir outside through a0)
+    return (← node.cjs_lexer.Parse outside through a0)
   if f == Ptr.code 911 then
-    return (← node.credentials.GetUid outside through a0)
-  if f == Ptr.code 912 then
-    return (← node.credentials.GetEUid outside through a0)
-  if f == Ptr.code 913 then
-    return (← node.credentials.GetGid outside through a0)
+    return (← node.GetDefaultLocale outside through a0)
   if f == Ptr.code 914 then
-    return (← node.credentials.GetEGid outside through a0)
+    return (← Std.ended_37 through a0)
   if f == Ptr.code 915 then
-    return (← node.credentials.GetGroups outside through a0)
-  if f == Ptr.code 916 then
-    return (← node.credentials.InitGroups outside through a0)
+    return (← Std.ended_38 through a0)
   if f == Ptr.code 917 then
-    return (← node.credentials.SetEGid outside through a0)
+    return (← node.contextify.CompileFunctionForCJSLoader outside through a0)
   if f == Ptr.code 918 then
-    return (← node.credentials.SetEUid outside through a0)
+    return (← node.contextify.StartSigintWatchdog outside through a0)
   if f == Ptr.code 919 then
-    return (← node.credentials.SetGid outside through a0)
+    return (← node.contextify.StopSigintWatchdog outside through a0)
   if f == Ptr.code 920 then
-    return (← node.credentials.SetUid outside through a0)
+    return (← node.contextify.WatchdogHasPendingSigint outside a0)
   if f == Ptr.code 921 then
-    return (← node.credentials.SetGroups outside through a0)
+    return (← node.contextify.MeasureMemory outside through a0)
+  if f == Ptr.code 922 then
+    return (← node.contextify.ContainsModuleSyntax outside through a0)
   if f == Ptr.code 923 then
-    return (← crypto.DeriveBitsJob_ScryptTraits.New outside through a0)
+    return (← contextify.ContextifyFunction.CompileFunction outside through a0)
   if f == Ptr.code 924 then
-    return (← crypto.DeriveBitsJob_PBKDF2Traits.New outside through a0)
+    return (← contextify.ContextifyScript.New_967 outside through a0)
   if f == Ptr.code 925 then
-    return (← crypto.DeriveBitsJob_HKDFTraits.New outside through a0)
+    return (← contextify.ContextifyScript.CreateCachedData outside through a0)
   if f == Ptr.code 926 then
-    return (← crypto.CryptoJob_ScryptTraits.Run outside through a0)
+    return (← contextify.ContextifyScript.RunInContext outside through a0)
   if f == Ptr.code 927 then
-    return (← crypto.CryptoJob_PBKDF2Traits.Run outside through a0)
-  if f == Ptr.code 928 then
-    return (← crypto.CryptoJob_HKDFTraits.Run outside through a0)
-  if f == Ptr.code 930 then
-    return (← diagnostics_channel.BindingData.LinkNativeChannel outside through a0)
-  if f == Ptr.code 931 then
-    return (← diagnostics_channel.BindingData.NotifyChannelActive outside through a0)
-  if f == Ptr.code 932 then
-    return (← diagnostics_channel.BindingData.NotifyChannelInactive outside through a0)
-  if f == Ptr.code 934 then
-    return (← node.fs_dir.OpenDir outside through a0)
-  if f == Ptr.code 935 then
-    return (← node.fs_dir.OpenDirSync outside through a0)
-  if f == Ptr.code 936 then
-    return (← fs_dir.DirHandle.New_113 outside through a0)
-  if f == Ptr.code 937 then
-    return (← fs_dir.DirHandle.Read outside through a0)
-  if f == Ptr.code 938 then
-    return (← fs_dir.DirHandle.Close outside through a0)
-  if f == Ptr.code 939 then
-    return (← node.fs_dir.AfterOpenDir outside through a0)
+    return (← contextify.ContextifyContext.MakeContext outside through a0)
+  if f == Ptr.code 933 then
+    return (← contextify.ContextifyContext.PropertyEnumeratorCallback outside through a0)
   if f == Ptr.code 941 then
-    return (← node.fs_dir.AfterDirRead outside through a0)
+    return (← contextify.ContextifyContext.IndexedPropertyEnumeratorCallback outside through a0)
   if f == Ptr.code 943 then
-    return (← node.fs_dir.AfterClose outside through a0)
-  if f == Ptr.code 945 then
-    return (← node.MakeLibuvRequestCallback.Wrapper_3 outside through a0)
+    return (← internal.FinalizerTrait_Wrappable.Finalize through a0)
+  if f == Ptr.code 948 then
+    return (← node.credentials.SafeGetenv outside through a0)
+  if f == Ptr.code 949 then
+    return (← node.credentials.GetTempDir outside through a0)
+  if f == Ptr.code 950 then
+    return (← node.credentials.GetUid outside through a0)
+  if f == Ptr.code 951 then
+    return (← node.credentials.GetEUid outside through a0)
+  if f == Ptr.code 952 then
+    return (← node.credentials.GetGid outside through a0)
+  if f == Ptr.code 953 then
+    return (← node.credentials.GetEGid outside through a0)
+  if f == Ptr.code 954 then
+    return (← node.credentials.GetGroups outside through a0)
+  if f == Ptr.code 955 then
+    return (← node.credentials.InitGroups outside through a0)
+  if f == Ptr.code 956 then
+    return (← node.credentials.SetEGid outside through a0)
+  if f == Ptr.code 957 then
+    return (← node.credentials.SetEUid outside through a0)
+  if f == Ptr.code 958 then
+    return (← node.credentials.SetGid outside through a0)
+  if f == Ptr.code 959 then
+    return (← node.credentials.SetUid outside through a0)
+  if f == Ptr.code 960 then
+    return (← node.credentials.SetGroups outside through a0)
+  if f == Ptr.code 962 then
+    return (← crypto.DeriveBitsJob_ScryptTraits.New outside through a0)
+  if f == Ptr.code 963 then
+    return (← crypto.DeriveBitsJob_PBKDF2Traits.New outside through a0)
+  if f == Ptr.code 964 then
+    return (← crypto.DeriveBitsJob_HKDFTraits.New outside through a0)
+  if f == Ptr.code 965 then
+    return (← crypto.CryptoJob_ScryptTraits.Run outside through a0)
+  if f == Ptr.code 966 then
+    return (← crypto.CryptoJob_PBKDF2Traits.Run outside through a0)
+  if f == Ptr.code 967 then
+    return (← crypto.CryptoJob_HKDFTraits.Run outside through a0)
+  if f == Ptr.code 969 then
+    return (← diagnostics_channel.BindingData.LinkNativeChannel outside through a0)
   let from_0_11 : Unit ← called.byPointer_Ptr_Unit.from_0_11 outside through f a0 -- :0
   return from_0_11
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_9 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 754 then
-    return (← loader.ModuleWrap.GetError outside a0)
-  if f == Ptr.code 756 then
-    return (← loader.ModuleWrap.CreateRequiredModuleFacade outside through a0)
-  if f == Ptr.code 757 then
-    return (← loader.ModuleWrap.SetImportModuleDynamicallyCallback outside through a0)
-  if f == Ptr.code 758 then
-    return (← loader.ModuleWrap.SetInitializeImportMetaObjectCallback outside through a0)
-  if f == Ptr.code 759 then
-    return (← loader.ModuleWrap.SetImportMetaResolveInitializer outside through a0)
-  if f == Ptr.code 760 then
-    return (← node.loader.ThrowIfPromiseRejected outside through a0)
-  if f == Ptr.code 773 then
-    return (← Std.ended_31 a0)
-  if f == Ptr.code 778 then
-    return (← node.binding.GetLinkedBinding outside through a0)
-  if f == Ptr.code 779 then
-    return (← node.binding.GetInternalBinding outside through a0)
-  if f == Ptr.code 780 then
-    return (← node.Blob.New outside through a0)
-  if f == Ptr.code 781 then
-    return (← node.Blob.GetReader outside through a0)
   if f == Ptr.code 782 then
-    return (← node.Blob.ToSlice outside through a0)
+    return (← loader.ModuleWrap.Link outside through a0)
   if f == Ptr.code 783 then
-    return (← node.Blob.StoreDataObject outside through a0)
+    return (← loader.ModuleWrap.GetModuleRequests outside through a0)
   if f == Ptr.code 784 then
-    return (← node.Blob.GetDataObject outside through a0)
+    return (← loader.ModuleWrap.EvaluateSync outside through a0)
   if f == Ptr.code 785 then
-    return (← node.Blob.RevokeObjectURL outside through a0)
+    return (← loader.ModuleWrap.Instantiate outside through a0)
   if f == Ptr.code 786 then
-    return (← Blob.Reader.Pull outside through a0)
+    return (← loader.ModuleWrap.Evaluate outside through a0)
   if f == Ptr.code 787 then
-    return (← Blob.Reader.SetWakeup outside through a0)
+    return (← loader.ModuleWrap.SetSyntheticExport outside through a0)
   if f == Ptr.code 788 then
-    return (← node.unnamed.Concat outside through a0)
+    return (← loader.ModuleWrap.SetModuleSourceObject outside through a0)
   if f == Ptr.code 789 then
-    return (← node.unnamed.BlobFromFilePath outside through a0)
+    return (← loader.ModuleWrap.GetModuleSourceObject outside through a0)
   if f == Ptr.code 790 then
-    return (← Std.ended_32 outside a0)
+    return (← loader.ModuleWrap.CreateCachedData outside through a0)
+  if f == Ptr.code 791 then
+    return (← loader.ModuleWrap.GetNamespace outside through a0)
   if f == Ptr.code 792 then
-    return (← Std.targetEnded_35 a0)
+    return (← loader.ModuleWrap.GetStatus outside a0)
+  if f == Ptr.code 793 then
+    return (← loader.ModuleWrap.GetError outside a0)
   if f == Ptr.code 795 then
-    return (← Buffer.unnamed.SetBufferPrototype outside through a0)
+    return (← loader.ModuleWrap.CreateRequiredModuleFacade outside through a0)
   if f == Ptr.code 796 then
-    return (← Buffer.unnamed.SlowByteLengthUtf8 outside through a0)
+    return (← loader.ModuleWrap.SetImportModuleDynamicallyCallback outside through a0)
   if f == Ptr.code 797 then
-    return (← Buffer.unnamed.ByteLengthUtf8FastFallback outside a0)
+    return (← loader.ModuleWrap.SetInitializeImportMetaObjectCallback outside through a0)
   if f == Ptr.code 798 then
-    return (← Buffer.unnamed.SlowCopy outside a0)
+    return (← loader.ModuleWrap.SetImportMetaResolveInitializer outside through a0)
   if f == Ptr.code 799 then
-    return (← Buffer.unnamed.Compare outside through a0)
-  if f == Ptr.code 800 then
-    return (← Buffer.unnamed.CompareOffset outside through a0)
-  if f == Ptr.code 801 then
-    return (← Buffer.unnamed.Fill outside through a0)
-  if f == Ptr.code 802 then
-    return (← Buffer.unnamed.IndexOfBuffer outside through a0)
-  if f == Ptr.code 803 then
-    return (← Buffer.unnamed.SlowIndexOfNumber outside through a0)
-  if f == Ptr.code 804 then
-    return (← Buffer.unnamed.IndexOfString outside through a0)
-  if f == Ptr.code 805 then
-    return (← Buffer.unnamed.Swap16 outside through a0)
-  if f == Ptr.code 806 then
-    return (← Buffer.unnamed.Swap32 outside through a0)
-  if f == Ptr.code 807 then
-    return (← Buffer.unnamed.Swap64 outside through a0)
-  if f == Ptr.code 808 then
-    return (← Buffer.unnamed.IsUtf8 outside through a0)
-  if f == Ptr.code 809 then
-    return (← Buffer.unnamed.IsAscii outside through a0)
-  if f == Ptr.code 810 then
-    return (← Buffer.unnamed.IsLatin1 outside through a0)
-  if f == Ptr.code 811 then
-    return (← Buffer.unnamed.Mask outside through a0)
+    return (← node.loader.ThrowIfPromiseRejected outside through a0)
   if f == Ptr.code 812 then
-    return (← Buffer.unnamed.StringLengthUtf8 outside through a0)
-  if f == Ptr.code 813 then
-    return (← Buffer.unnamed.StringSlice_7 outside through a0)
-  if f == Ptr.code 814 then
-    return (← Buffer.unnamed.StringSlice_6 outside through a0)
-  if f == Ptr.code 815 then
-    return (← Buffer.unnamed.StringSlice_5 outside through a0)
-  if f == Ptr.code 816 then
-    return (← Buffer.unnamed.StringSlice_4 outside through a0)
+    return (← Std.ended_31 a0)
   if f == Ptr.code 817 then
-    return (← Buffer.unnamed.StringSlice_3 outside through a0)
+    return (← node.binding.GetLinkedBinding outside through a0)
   if f == Ptr.code 818 then
-    return (← Buffer.unnamed.StringSlice_2 outside through a0)
+    return (← node.binding.GetInternalBinding outside through a0)
   if f == Ptr.code 819 then
-    return (← Buffer.unnamed.StringSlice outside through a0)
+    return (← node.Blob.New outside through a0)
   if f == Ptr.code 820 then
-    return (← Buffer.unnamed.SlowWriteString_3 outside through a0)
+    return (← node.Blob.GetReader outside through a0)
   if f == Ptr.code 821 then
-    return (← Buffer.unnamed.SlowWriteString_2 outside through a0)
+    return (← node.Blob.ToSlice outside through a0)
   if f == Ptr.code 822 then
-    return (← Buffer.unnamed.SlowWriteString outside through a0)
+    return (← node.Blob.StoreDataObject outside through a0)
   if f == Ptr.code 823 then
-    return (← Buffer.unnamed.StringWrite_3 outside through a0)
+    return (← node.Blob.GetDataObject outside through a0)
   if f == Ptr.code 824 then
-    return (← Buffer.unnamed.StringWrite_7 outside through a0)
+    return (← node.Blob.RevokeObjectURL outside through a0)
   if f == Ptr.code 825 then
-    return (← Buffer.unnamed.StringWrite_6 outside through a0)
+    return (← Blob.Reader.Pull outside through a0)
   if f == Ptr.code 826 then
-    return (← Buffer.unnamed.StringWrite_2 outside through a0)
+    return (← Blob.Reader.SetWakeup outside through a0)
   if f == Ptr.code 827 then
-    return (← Buffer.unnamed.StringWrite_5 outside through a0)
+    return (← node.unnamed.Concat outside through a0)
   if f == Ptr.code 828 then
-    return (← Buffer.unnamed.StringWrite_4 outside through a0)
+    return (← node.unnamed.BlobFromFilePath outside through a0)
   if f == Ptr.code 829 then
-    return (← Buffer.unnamed.StringWrite outside through a0)
-  if f == Ptr.code 830 then
-    return (← Buffer.unnamed.CopyArrayBuffer outside through a0)
+    return (← Std.ended_32 outside a0)
   if f == Ptr.code 831 then
-    return (← Buffer.unnamed.CreateUnsafeArrayBuffer outside through a0)
-  if f == Ptr.code 832 then
-    return (← Buffer.unnamed.ArrayBufferAlignedOffset outside through a0)
-  if f == Ptr.code 833 then
-    return (← Buffer.unnamed.Atob outside through a0)
+    return (← Std.targetEnded_35 a0)
+  if f == Ptr.code 834 then
+    return (← Buffer.unnamed.SetBufferPrototype outside through a0)
+  if f == Ptr.code 835 then
+    return (← Buffer.unnamed.SlowByteLengthUtf8 outside through a0)
+  if f == Ptr.code 836 then
+    return (← Buffer.unnamed.ByteLengthUtf8FastFallback outside a0)
+  if f == Ptr.code 837 then
+    return (← Buffer.unnamed.SlowCopy outside a0)
+  if f == Ptr.code 838 then
+    return (← Buffer.unnamed.Compare outside through a0)
+  if f == Ptr.code 839 then
+    return (← Buffer.unnamed.CompareOffset outside through a0)
+  if f == Ptr.code 840 then
+    return (← Buffer.unnamed.Fill outside through a0)
+  if f == Ptr.code 841 then
+    return (← Buffer.unnamed.IndexOfBuffer outside through a0)
+  if f == Ptr.code 842 then
+    return (← Buffer.unnamed.SlowIndexOfNumber outside through a0)
+  if f == Ptr.code 843 then
+    return (← Buffer.unnamed.IndexOfString outside through a0)
+  if f == Ptr.code 844 then
+    return (← Buffer.unnamed.Swap16 outside through a0)
+  if f == Ptr.code 845 then
+    return (← Buffer.unnamed.Swap32 outside through a0)
+  if f == Ptr.code 846 then
+    return (← Buffer.unnamed.Swap64 outside through a0)
+  if f == Ptr.code 847 then
+    return (← Buffer.unnamed.IsUtf8 outside through a0)
+  if f == Ptr.code 848 then
+    return (← Buffer.unnamed.IsAscii outside through a0)
+  if f == Ptr.code 849 then
+    return (← Buffer.unnamed.IsLatin1 outside through a0)
+  if f == Ptr.code 850 then
+    return (← Buffer.unnamed.Mask outside through a0)
+  if f == Ptr.code 851 then
+    return (← Buffer.unnamed.StringLengthUtf8 outside through a0)
+  if f == Ptr.code 852 then
+    return (← Buffer.unnamed.StringSlice_7 outside through a0)
+  if f == Ptr.code 853 then
+    return (← Buffer.unnamed.StringSlice_6 outside through a0)
+  if f == Ptr.code 854 then
+    return (← Buffer.unnamed.StringSlice_5 outside through a0)
+  if f == Ptr.code 855 then
+    return (← Buffer.unnamed.StringSlice_4 outside through a0)
+  if f == Ptr.code 856 then
+    return (← Buffer.unnamed.StringSlice_3 outside through a0)
+  if f == Ptr.code 857 then
+    return (← Buffer.unnamed.StringSlice_2 outside through a0)
+  if f == Ptr.code 858 then
+    return (← Buffer.unnamed.StringSlice outside through a0)
+  if f == Ptr.code 859 then
+    return (← Buffer.unnamed.SlowWriteString_3 outside through a0)
+  if f == Ptr.code 860 then
+    return (← Buffer.unnamed.SlowWriteString_2 outside through a0)
+  if f == Ptr.code 861 then
+    return (← Buffer.unnamed.SlowWriteString outside through a0)
   let from_0_10 : Unit ← called.byPointer_Ptr_Unit.from_0_10 outside through f a0 -- :0
   return from_0_10
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_8 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 674 then
-    return (← node.HistogramImpl.GetExceeds outside a0)
-  if f == Ptr.code 675 then
-    return (← node.HistogramImpl.GetExceedsBigInt outside a0)
-  if f == Ptr.code 676 then
-    return (← node.HistogramImpl.GetMin outside a0)
-  if f == Ptr.code 677 then
-    return (← node.HistogramImpl.GetMinBigInt outside a0)
-  if f == Ptr.code 678 then
-    return (← node.HistogramImpl.GetMax outside a0)
-  if f == Ptr.code 679 then
-    return (← node.HistogramImpl.GetMaxBigInt outside a0)
-  if f == Ptr.code 680 then
-    return (← node.HistogramImpl.GetMean outside a0)
-  if f == Ptr.code 681 then
-    return (← node.HistogramImpl.GetStddev outside a0)
-  if f == Ptr.code 682 then
-    return (← node.HistogramImpl.GetPercentile outside through a0)
-  if f == Ptr.code 683 then
-    return (← node.HistogramImpl.GetPercentileBigInt outside through a0)
-  if f == Ptr.code 684 then
-    return (← node.HistogramImpl.GetPercentiles outside through a0)
-  if f == Ptr.code 685 then
-    return (← node.HistogramImpl.GetPercentilesBigInt outside through a0)
-  if f == Ptr.code 686 then
-    return (← node.HistogramImpl.DoReset outside through a0)
-  if f == Ptr.code 687 then
-    return (← node.HistogramImpl.GetSkewness outside a0)
-  if f == Ptr.code 688 then
-    return (← node.HistogramImpl.GetKurtosis outside a0)
-  if f == Ptr.code 689 then
-    return (← node.HistogramImpl.GetCdf outside through a0)
-  if f == Ptr.code 690 then
-    return (← node.HistogramImpl.GetCountAt outside through a0)
-  if f == Ptr.code 691 then
-    return (← node.HistogramImpl.GetKsTest outside a0)
-  if f == Ptr.code 692 then
-    return (← node.HistogramImpl.GetPercentilesAt outside through a0)
-  if f == Ptr.code 693 then
-    return (← node.HistogramImpl.GetLinearBuckets outside through a0)
-  if f == Ptr.code 694 then
-    return (← node.HistogramImpl.GetLogBuckets outside through a0)
-  if f == Ptr.code 695 then
-    return (← node.HistogramImpl.GetMeanCI outside through a0)
-  if f == Ptr.code 696 then
-    return (← node.HistogramImpl.GetWelchTest outside through a0)
-  if f == Ptr.code 697 then
-    return (← node.HistogramImpl.GetMannWhitneyTest outside a0)
-  if f == Ptr.code 698 then
-    return (← node.HistogramImpl.GetCohensD outside a0)
-  if f == Ptr.code 699 then
-    return (← node.HistogramImpl.GetCliffsD outside a0)
-  if f == Ptr.code 700 then
-    return (← node.HistogramImpl.GetPercentileCI outside through a0)
-  if f == Ptr.code 701 then
-    return (← node.HistogramImpl.GetQrde outside through a0)
   if f == Ptr.code 702 then
-    return (← node.HistogramImpl.GetEwmaMean outside a0)
+    return (← node.SlidingWindowHistogram.Snapshot outside through a0)
   if f == Ptr.code 703 then
-    return (← node.HistogramImpl.GetEwmaStddev outside a0)
+    return (← node.SlidingWindowHistogram.Reset outside a0)
   if f == Ptr.code 704 then
-    return (← node.HistogramImpl.GetEwmaErrorRate outside a0)
+    return (← node.HistogramImpl.DoImport outside through a0)
   if f == Ptr.code 705 then
-    return (← node.HistogramImpl.DoExport outside through a0)
+    return (← node.HistogramBase.New outside through a0)
   if f == Ptr.code 706 then
-    return (← node.HistogramImpl.DoSnapshot outside through a0)
+    return (← node.HistogramBase.Add outside through a0)
   if f == Ptr.code 707 then
-    return (← node.HistogramImpl.DoDiff outside through a0)
+    return (← node.HistogramBase.Subtract outside through a0)
   if f == Ptr.code 708 then
-    return (← node.HistogramImpl.GetResetCount outside a0)
+    return (← node.HistogramBase.Record outside through a0)
   if f == Ptr.code 709 then
-    return (← Std.ended_29 a0)
+    return (← node.HistogramBase.RecordDelta outside through a0)
   if f == Ptr.code 710 then
-    return (← Std.ended_30 outside through a0)
+    return (← node.HistogramBase.RecordCorrected outside through a0)
   if f == Ptr.code 711 then
-    return (← outside.histogram.hdr_close a0)
+    return (← node.HistogramImpl.GetCount outside a0)
   if f == Ptr.code 712 then
-    return (← node.HistogramImpl.FastReset outside through a0)
+    return (← node.HistogramImpl.GetCountBigInt outside a0)
+  if f == Ptr.code 713 then
+    return (← node.HistogramImpl.GetExceeds outside a0)
+  if f == Ptr.code 714 then
+    return (← node.HistogramImpl.GetExceedsBigInt outside a0)
+  if f == Ptr.code 715 then
+    return (← node.HistogramImpl.GetMin outside a0)
+  if f == Ptr.code 716 then
+    return (← node.HistogramImpl.GetMinBigInt outside a0)
+  if f == Ptr.code 717 then
+    return (← node.HistogramImpl.GetMax outside a0)
+  if f == Ptr.code 718 then
+    return (← node.HistogramImpl.GetMaxBigInt outside a0)
+  if f == Ptr.code 719 then
+    return (← node.HistogramImpl.GetMean outside through a0)
+  if f == Ptr.code 720 then
+    return (← node.HistogramImpl.GetStddev outside through a0)
+  if f == Ptr.code 721 then
+    return (← node.HistogramImpl.GetPercentile outside through a0)
+  if f == Ptr.code 722 then
+    return (← node.HistogramImpl.GetPercentileBigInt outside through a0)
+  if f == Ptr.code 723 then
+    return (← node.HistogramImpl.GetPercentiles outside through a0)
+  if f == Ptr.code 724 then
+    return (← node.HistogramImpl.GetPercentilesBigInt outside through a0)
+  if f == Ptr.code 725 then
+    return (← node.HistogramImpl.DoReset outside through a0)
+  if f == Ptr.code 726 then
+    return (← node.HistogramImpl.GetSkewness outside through a0)
+  if f == Ptr.code 727 then
+    return (← node.HistogramImpl.GetKurtosis outside through a0)
   if f == Ptr.code 728 then
-    return (← node.HistogramBase.FastRecordDelta outside through a0)
+    return (← node.HistogramImpl.GetCdf outside through a0)
+  if f == Ptr.code 729 then
+    return (← node.HistogramImpl.GetCountAt outside through a0)
+  if f == Ptr.code 730 then
+    return (← node.HistogramImpl.GetKsTest outside a0)
   if f == Ptr.code 731 then
-    return (← node.IntervalHistogram.FastStop outside a0)
+    return (← node.HistogramImpl.GetPercentilesAt outside through a0)
+  if f == Ptr.code 732 then
+    return (← node.HistogramImpl.GetLinearBuckets outside through a0)
   if f == Ptr.code 733 then
-    return (← node.IterationHistogram.FastStop outside a0)
+    return (← node.HistogramImpl.GetLogBuckets outside through a0)
   if f == Ptr.code 734 then
-    return (← node.internal_only_v8.QueryObjects outside through a0)
+    return (← node.HistogramImpl.GetMeanCI outside through a0)
+  if f == Ptr.code 735 then
+    return (← node.HistogramImpl.GetWelchTest outside through a0)
   if f == Ptr.code 736 then
-    return (← node.JSStream.New outside through a0)
+    return (← node.HistogramImpl.GetMannWhitneyTest outside a0)
   if f == Ptr.code 737 then
-    return (← node.JSStream.Finish_2 outside through a0)
+    return (← node.HistogramImpl.GetCohensD outside through a0)
   if f == Ptr.code 738 then
-    return (← node.JSStream.Finish outside through a0)
+    return (← node.HistogramImpl.GetCliffsD outside a0)
   if f == Ptr.code 739 then
-    return (← node.JSStream.ReadBuffer outside through a0)
+    return (← node.HistogramImpl.GetPercentileCI outside through a0)
   if f == Ptr.code 740 then
-    return (← node.JSStream.EmitEOF outside through a0)
+    return (← node.HistogramImpl.GetQrde outside through a0)
+  if f == Ptr.code 741 then
+    return (← node.HistogramImpl.GetEwmaMean outside a0)
   if f == Ptr.code 742 then
-    return (← loader.ModuleWrap.New outside through a0)
+    return (← node.HistogramImpl.GetEwmaStddev outside a0)
   if f == Ptr.code 743 then
-    return (← loader.ModuleWrap.Link outside through a0)
+    return (← node.HistogramImpl.GetEwmaErrorRate outside a0)
   if f == Ptr.code 744 then
-    return (← loader.ModuleWrap.GetModuleRequests outside through a0)
+    return (← node.HistogramImpl.DoExport outside through a0)
   if f == Ptr.code 745 then
-    return (← loader.ModuleWrap.EvaluateSync outside through a0)
+    return (← node.HistogramImpl.DoSnapshot outside through a0)
   if f == Ptr.code 746 then
-    return (← loader.ModuleWrap.Instantiate outside through a0)
+    return (← node.HistogramImpl.DoDiff outside through a0)
   if f == Ptr.code 747 then
-    return (← loader.ModuleWrap.Evaluate outside through a0)
+    return (← node.HistogramImpl.GetResetCount outside a0)
   if f == Ptr.code 748 then
-    return (← loader.ModuleWrap.SetSyntheticExport outside through a0)
+    return (← Std.ended_29 a0)
   if f == Ptr.code 749 then
-    return (← loader.ModuleWrap.SetModuleSourceObject outside through a0)
+    return (← Std.ended_30 outside through a0)
   if f == Ptr.code 750 then
-    return (← loader.ModuleWrap.GetModuleSourceObject outside through a0)
+    return (← hdr_close a0)
   if f == Ptr.code 751 then
-    return (← loader.ModuleWrap.CreateCachedData outside through a0)
-  if f == Ptr.code 752 then
-    return (← loader.ModuleWrap.GetNamespace outside through a0)
-  if f == Ptr.code 753 then
-    return (← loader.ModuleWrap.GetStatus outside a0)
+    return (← node.HistogramImpl.FastReset outside through a0)
+  if f == Ptr.code 767 then
+    return (← node.HistogramBase.FastRecordDelta outside through a0)
+  if f == Ptr.code 770 then
+    return (← node.IntervalHistogram.FastStop outside through a0)
+  if f == Ptr.code 772 then
+    return (← node.IterationHistogram.FastStop outside a0)
+  if f == Ptr.code 773 then
+    return (← node.internal_only_v8.QueryObjects outside through a0)
+  if f == Ptr.code 775 then
+    return (← node.JSStream.New outside through a0)
+  if f == Ptr.code 776 then
+    return (← node.JSStream.Finish_2 outside through a0)
+  if f == Ptr.code 777 then
+    return (← node.JSStream.Finish outside through a0)
+  if f == Ptr.code 778 then
+    return (← node.JSStream.ReadBuffer outside through a0)
+  if f == Ptr.code 779 then
+    return (← node.JSStream.EmitEOF outside through a0)
+  if f == Ptr.code 781 then
+    return (← loader.ModuleWrap.New outside through a0)
   let from_0_9 : Unit ← called.byPointer_Ptr_Unit.from_0_9 outside through f a0 -- :0
   return from_0_9
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_7 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 588 then
-    return (← Std.targetEnded_26 a0)
-  if f == Ptr.code 591 then
-    return (← Std.targetEnded_27 a0)
-  if f == Ptr.code 594 then
-    return (← Std.targetEnded_28 through a0)
-  if f == Ptr.code 597 then
-    return (← Std.targetEnded_29 a0)
   if f == Ptr.code 600 then
-    return (← Std.targetEnded_30 a0)
-  if f == Ptr.code 603 then
-    return (← Std.targetEnded_31 a0)
-  if f == Ptr.code 606 then
-    return (← Std.targetEnded_32 a0)
+    return (← Std.targetEnded_18 through a0)
+  if f == Ptr.code 602 then
+    return (← Std.ended_20 a0)
+  if f == Ptr.code 604 then
+    return (← Std.targetEnded_19 a0)
+  if f == Ptr.code 607 then
+    return (← Std.targetEnded_20 a0)
   if f == Ptr.code 609 then
-    return (← Std.targetEnded_33 through a0)
+    return (← Std.ended_21 through a0)
+  if f == Ptr.code 610 then
+    return (← Std.ended_22 through a0)
   if f == Ptr.code 612 then
-    return (← encoding_binding.BindingData.EncodeInto outside through a0)
-  if f == Ptr.code 613 then
-    return (← encoding_binding.BindingData.EncodeUtf8String outside through a0)
-  if f == Ptr.code 614 then
-    return (← encoding_binding.BindingData.DecodeUTF8 outside through a0)
+    return (← Std.targetEnded_21 a0)
   if f == Ptr.code 615 then
-    return (← encoding_binding.BindingData.ToASCII outside through a0)
-  if f == Ptr.code 616 then
-    return (← encoding_binding.BindingData.ToUnicode outside through a0)
-  if f == Ptr.code 617 then
-    return (← Std.ended_23 outside a0)
-  if f == Ptr.code 619 then
-    return (← Environment.ToggleImmediateRef.invoke a0)
-  if f == Ptr.code 620 then
-    return (← node.Environment.RunTimers outside through a0)
-  if f == Ptr.code 622 then
-    return (← Environment.StartProfilerIdleNotifier.invoke a0)
-  if f == Ptr.code 623 then
-    return (← Environment.StartProfilerIdleNotifier.invoke_2 a0)
+    return (← Std.targetEnded_22 a0)
+  if f == Ptr.code 618 then
+    return (← Std.targetEnded_23 a0)
+  if f == Ptr.code 621 then
+    return (← Std.targetEnded_24 a0)
   if f == Ptr.code 624 then
-    return (← Environment.EnableCompileCache.invoke a0)
-  if f == Ptr.code 625 then
-    return (← Environment.InitializeLibuv.invoke a0)
-  if f == Ptr.code 626 then
-    return (← node.Environment.CheckImmediate outside through a0)
-  if f == Ptr.code 629 then
-    return (← Std.targetEnded_34 a0)
-  if f == Ptr.code 632 then
-    return (← Std.ended_24 a0)
+    return (← Std.targetEnded_25 a0)
+  if f == Ptr.code 627 then
+    return (← Std.targetEnded_26 a0)
+  if f == Ptr.code 630 then
+    return (← Std.targetEnded_27 a0)
   if f == Ptr.code 633 then
-    return (← Std.ended_25 outside a0)
-  if f == Ptr.code 634 then
-    return (← Std.ended_26 outside a0)
-  if f == Ptr.code 635 then
-    return (← Std.ended_27 through a0)
-  if f == Ptr.code 637 then
-    return (← Environment.CloseHandle.invoke_3 a0)
+    return (← Std.targetEnded_28 through a0)
+  if f == Ptr.code 636 then
+    return (← Std.targetEnded_29 a0)
   if f == Ptr.code 639 then
-    return (← unnamed.FSEventWrap.New outside through a0)
-  if f == Ptr.code 640 then
-    return (← unnamed.FSEventWrap.Start outside through a0)
-  if f == Ptr.code 641 then
-    return (← unnamed.FSEventWrap.GetInitialized outside through a0)
-  if f == Ptr.code 643 then
-    return (← node.HandleWrap.Close_65 outside through a0)
-  if f == Ptr.code 644 then
-    return (← node.HandleWrap.HasRef_58 outside through a0)
+    return (← Std.targetEnded_30 a0)
+  if f == Ptr.code 642 then
+    return (← Std.targetEnded_31 a0)
   if f == Ptr.code 645 then
-    return (← node.HandleWrap.Ref outside through a0)
-  if f == Ptr.code 646 then
-    return (← node.HandleWrap.Unref outside through a0)
-  if f == Ptr.code 647 then
-    return (← node.HandleWrap.OnClose_135 outside through a0)
+    return (← Std.targetEnded_32 a0)
   if f == Ptr.code 648 then
-    return (← node.heap.BuildEmbedderGraph outside through a0)
-  if f == Ptr.code 649 then
-    return (← node.heap.TriggerHeapSnapshot outside through a0)
-  if f == Ptr.code 650 then
-    return (← node.heap.CreateHeapSnapshotStream outside through a0)
+    return (← Std.targetEnded_33 through a0)
   if f == Ptr.code 651 then
-    return (← node.heap.DeleteHeapSnapshot outside a0)
+    return (← encoding_binding.BindingData.EncodeInto outside through a0)
+  if f == Ptr.code 652 then
+    return (← encoding_binding.BindingData.EncodeUtf8String outside through a0)
   if f == Ptr.code 653 then
-    return (← Std.ended_28 outside a0)
+    return (← encoding_binding.BindingData.DecodeUTF8 outside through a0)
   if f == Ptr.code 654 then
-    return (← node.IterationHistogram.CheckCB outside through a0)
+    return (← encoding_binding.BindingData.ToASCII outside through a0)
   if f == Ptr.code 655 then
-    return (← node.IterationHistogram.PrepareCB outside a0)
+    return (← encoding_binding.BindingData.ToUnicode outside through a0)
   if f == Ptr.code 656 then
-    return (← node.HandleHistogramMixin_IterationHistogram.Start outside through a0)
-  if f == Ptr.code 657 then
-    return (← node.HandleHistogramMixin_IterationHistogram.Stop_ outside a0)
+    return (← Std.ended_23 outside a0)
   if f == Ptr.code 658 then
-    return (← node.IntervalHistogram.TimerCB through a0)
+    return (← Environment.ToggleImmediateRef.invoke a0)
   if f == Ptr.code 659 then
-    return (← node.HandleHistogramMixin_IntervalHistogram.Start outside through a0)
-  if f == Ptr.code 660 then
-    return (← node.HandleHistogramMixin_IntervalHistogram.Stop_ outside a0)
+    return (← node.Environment.RunTimers outside through a0)
   if f == Ptr.code 661 then
-    return (← node.SlidingWindowHistogram.New outside through a0)
+    return (← Environment.StartProfilerIdleNotifier.invoke a0)
   if f == Ptr.code 662 then
-    return (← node.SlidingWindowHistogram.Record outside through a0)
+    return (← Environment.StartProfilerIdleNotifier.invoke_2 a0)
   if f == Ptr.code 663 then
-    return (← node.SlidingWindowHistogram.Snapshot outside through a0)
+    return (← Environment.EnableCompileCache.invoke a0)
   if f == Ptr.code 664 then
-    return (← node.SlidingWindowHistogram.Reset outside a0)
+    return (← Environment.InitializeLibuv.invoke a0)
   if f == Ptr.code 665 then
-    return (← node.HistogramImpl.DoImport outside through a0)
-  if f == Ptr.code 666 then
-    return (← node.HistogramBase.New outside through a0)
-  if f == Ptr.code 667 then
-    return (← node.HistogramBase.Add outside through a0)
+    return (← node.Environment.CheckImmediate outside through a0)
   if f == Ptr.code 668 then
-    return (← node.HistogramBase.Subtract outside through a0)
-  if f == Ptr.code 669 then
-    return (← node.HistogramBase.Record outside through a0)
-  if f == Ptr.code 670 then
-    return (← node.HistogramBase.RecordDelta outside through a0)
+    return (← Std.targetEnded_34 a0)
   if f == Ptr.code 671 then
-    return (← node.HistogramBase.RecordCorrected outside through a0)
+    return (← Std.ended_24 a0)
   if f == Ptr.code 672 then
-    return (← node.HistogramImpl.GetCount outside a0)
+    return (← Std.ended_25 outside a0)
   if f == Ptr.code 673 then
-    return (← node.HistogramImpl.GetCountBigInt outside a0)
+    return (← Std.ended_26 outside a0)
+  if f == Ptr.code 674 then
+    return (← Std.ended_27 through a0)
+  if f == Ptr.code 676 then
+    return (← Environment.CloseHandle.invoke_3 a0)
+  if f == Ptr.code 678 then
+    return (← unnamed.FSEventWrap.New outside through a0)
+  if f == Ptr.code 679 then
+    return (← unnamed.FSEventWrap.Start outside through a0)
+  if f == Ptr.code 680 then
+    return (← unnamed.FSEventWrap.GetInitialized outside through a0)
+  if f == Ptr.code 682 then
+    return (← node.HandleWrap.Close_65 outside through a0)
+  if f == Ptr.code 683 then
+    return (← node.HandleWrap.HasRef_58 outside through a0)
+  if f == Ptr.code 684 then
+    return (← node.HandleWrap.Ref outside through a0)
+  if f == Ptr.code 685 then
+    return (← node.HandleWrap.Unref outside through a0)
+  if f == Ptr.code 686 then
+    return (← node.HandleWrap.OnClose_135 outside through a0)
+  if f == Ptr.code 687 then
+    return (← node.heap.BuildEmbedderGraph outside through a0)
+  if f == Ptr.code 688 then
+    return (← node.heap.TriggerHeapSnapshot outside through a0)
+  if f == Ptr.code 689 then
+    return (← node.heap.CreateHeapSnapshotStream outside through a0)
+  if f == Ptr.code 690 then
+    return (← node.heap.DeleteHeapSnapshot outside a0)
+  if f == Ptr.code 692 then
+    return (← Std.ended_28 outside a0)
+  if f == Ptr.code 693 then
+    return (← node.IterationHistogram.CheckCB outside through a0)
+  if f == Ptr.code 694 then
+    return (← node.IterationHistogram.PrepareCB outside a0)
+  if f == Ptr.code 695 then
+    return (← node.HandleHistogramMixin_IterationHistogram.Start outside through a0)
+  if f == Ptr.code 696 then
+    return (← node.HandleHistogramMixin_IterationHistogram.Stop_ outside a0)
+  if f == Ptr.code 697 then
+    return (← node.IntervalHistogram.TimerCB through a0)
+  if f == Ptr.code 698 then
+    return (← node.HandleHistogramMixin_IntervalHistogram.Start outside through a0)
+  if f == Ptr.code 699 then
+    return (← node.HandleHistogramMixin_IntervalHistogram.Stop_ outside through a0)
+  if f == Ptr.code 700 then
+    return (← node.SlidingWindowHistogram.New outside through a0)
+  if f == Ptr.code 701 then
+    return (← node.SlidingWindowHistogram.Record outside through a0)
   let from_0_8 : Unit ← called.byPointer_Ptr_Unit.from_0_8 outside through f a0 -- :0
   return from_0_8
 
 /-- `a call through a pointer`, made here :0 -/
 def called.byPointer_Ptr_Unit.from_0_6 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Unit := do
-  if f == Ptr.code 486 then
-    return (← crypto.unnamed.ValidFrom outside through a0)
-  if f == Ptr.code 487 then
-    return (← crypto.unnamed.ValidToDate outside through a0)
-  if f == Ptr.code 488 then
-    return (← crypto.unnamed.ValidFromDate outside through a0)
-  if f == Ptr.code 489 then
-    return (← crypto.unnamed.SignatureAlgorithm outside a0)
-  if f == Ptr.code 490 then
-    return (← crypto.unnamed.SignatureAlgorithmOID outside a0)
-  if f == Ptr.code 491 then
-    return (← crypto.unnamed.Fingerprint_3 outside a0)
-  if f == Ptr.code 492 then
-    return (← crypto.unnamed.Fingerprint_2 outside a0)
-  if f == Ptr.code 493 then
-    return (← crypto.unnamed.Fingerprint outside a0)
-  if f == Ptr.code 494 then
-    return (← crypto.unnamed.KeyUsage outside through a0)
-  if f == Ptr.code 495 then
-    return (← crypto.unnamed.SerialNumber outside through a0)
-  if f == Ptr.code 496 then
-    return (← crypto.unnamed.Pem outside through a0)
-  if f == Ptr.code 497 then
-    return (← crypto.unnamed.Der outside through a0)
-  if f == Ptr.code 498 then
-    return (← crypto.unnamed.Version outside a0)
-  if f == Ptr.code 499 then
-    return (← crypto.unnamed.SubjectName outside through a0)
-  if f == Ptr.code 500 then
-    return (← crypto.unnamed.IssuerName outside through a0)
-  if f == Ptr.code 501 then
-    return (← crypto.unnamed.Extensions outside through a0)
-  if f == Ptr.code 502 then
-    return (← crypto.unnamed.Tbs outside through a0)
-  if f == Ptr.code 503 then
-    return (← crypto.unnamed.Signature outside through a0)
-  if f == Ptr.code 504 then
-    return (← crypto.unnamed.PublicKey outside through a0)
-  if f == Ptr.code 505 then
-    return (← crypto.unnamed.CheckCA outside a0)
-  if f == Ptr.code 506 then
-    return (← crypto.unnamed.CheckHost outside through a0)
-  if f == Ptr.code 507 then
-    return (← crypto.unnamed.CheckEmail outside through a0)
-  if f == Ptr.code 508 then
-    return (← crypto.unnamed.CheckIP outside through a0)
-  if f == Ptr.code 509 then
-    return (← crypto.unnamed.CheckIssued outside through a0)
-  if f == Ptr.code 510 then
-    return (← crypto.unnamed.CheckPrivateKey outside through a0)
-  if f == Ptr.code 511 then
-    return (← crypto.unnamed.CheckPublicKey outside through a0)
-  if f == Ptr.code 512 then
-    return (← crypto.unnamed.ToLegacy outside through a0)
-  if f == Ptr.code 513 then
-    return (← crypto.unnamed.GetIssuerCert outside through a0)
+  if f == Ptr.code 514 then
+    return (← crypto.X509Certificate.CreateX509CertificateClass outside through a0)
   if f == Ptr.code 515 then
-    return (← Std.targetEnded_7 a0)
+    return (← crypto.X509Certificate.IsX509Certificate outside through a0)
+  if f == Ptr.code 516 then
+    return (← crypto.X509Certificate.NewFromHandle outside through a0)
+  if f == Ptr.code 517 then
+    return (← crypto.unnamed.Parse outside through a0)
   if f == Ptr.code 518 then
-    return (← Std.targetEnded_8 a0)
+    return (← crypto.X509Certificate.ParseSnapshot outside through a0)
+  if f == Ptr.code 519 then
+    return (← crypto.X509Certificate.GetSnapshot outside through a0)
+  if f == Ptr.code 520 then
+    return (← crypto.unnamed.Subject outside through a0)
+  if f == Ptr.code 521 then
+    return (← crypto.unnamed.SubjectAltName outside through a0)
+  if f == Ptr.code 522 then
+    return (← crypto.unnamed.InfoAccess outside through a0)
   if f == Ptr.code 523 then
-    return (← Std.targetEnded_9 a0)
+    return (← crypto.unnamed.Issuer outside through a0)
+  if f == Ptr.code 524 then
+    return (← crypto.unnamed.ValidTo outside through a0)
+  if f == Ptr.code 525 then
+    return (← crypto.unnamed.ValidFrom outside through a0)
   if f == Ptr.code 526 then
-    return (← Std.ended_11 outside a0)
+    return (← crypto.unnamed.ValidToDate outside through a0)
   if f == Ptr.code 527 then
-    return (← Std.ended_12 through a0)
+    return (← crypto.unnamed.ValidFromDate outside through a0)
   if f == Ptr.code 528 then
-    return (← Std.ended_13 through a0)
+    return (← crypto.unnamed.SignatureAlgorithm outside a0)
   if f == Ptr.code 529 then
-    return (← Std.ended_14 through a0)
+    return (← crypto.unnamed.SignatureAlgorithmOID outside a0)
+  if f == Ptr.code 530 then
+    return (← crypto.unnamed.Fingerprint_3 outside a0)
   if f == Ptr.code 531 then
-    return (← Std.targetEnded_10 a0)
+    return (← crypto.unnamed.Fingerprint_2 outside a0)
+  if f == Ptr.code 532 then
+    return (← crypto.unnamed.Fingerprint outside a0)
+  if f == Ptr.code 533 then
+    return (← crypto.unnamed.KeyUsage outside through a0)
   if f == Ptr.code 534 then
-    return (← Std.targetEnded_11 a0)
+    return (← crypto.unnamed.SerialNumber outside through a0)
+  if f == Ptr.code 535 then
+    return (← crypto.unnamed.Pem outside through a0)
+  if f == Ptr.code 536 then
+    return (← crypto.unnamed.Der outside through a0)
   if f == Ptr.code 537 then
-    return (← Std.targetEnded_12 a0)
+    return (← crypto.unnamed.Version outside a0)
+  if f == Ptr.code 538 then
+    return (← crypto.unnamed.SubjectName outside through a0)
   if f == Ptr.code 539 then
-    return (← Std.ended_15 outside a0)
+    return (← crypto.unnamed.IssuerName outside through a0)
+  if f == Ptr.code 540 then
+    return (← crypto.unnamed.Extensions outside through a0)
   if f == Ptr.code 541 then
-    return (← Std.targetEnded_13 a0)
+    return (← crypto.unnamed.Tbs outside through a0)
+  if f == Ptr.code 542 then
+    return (← crypto.unnamed.Signature outside through a0)
+  if f == Ptr.code 543 then
+    return (← crypto.unnamed.PublicKey outside through a0)
   if f == Ptr.code 544 then
-    return (← Std.targetEnded_14 a0)
+    return (← crypto.unnamed.CheckCA outside a0)
+  if f == Ptr.code 545 then
+    return (← crypto.unnamed.CheckHost outside through a0)
+  if f == Ptr.code 546 then
+    return (← crypto.unnamed.CheckEmail outside through a0)
   if f == Ptr.code 547 then
-    return (← Std.targetEnded_15 a0)
+    return (← crypto.unnamed.CheckIP outside through a0)
+  if f == Ptr.code 548 then
+    return (← crypto.unnamed.CheckIssued outside through a0)
+  if f == Ptr.code 549 then
+    return (← crypto.unnamed.CheckPrivateKey outside through a0)
   if f == Ptr.code 550 then
-    return (← Std.targetEnded_16 through a0)
+    return (← crypto.unnamed.CheckPublicKey outside through a0)
+  if f == Ptr.code 551 then
+    return (← crypto.unnamed.ToLegacy outside through a0)
   if f == Ptr.code 552 then
-    return (← FdEntry.ReaderImpl.cleanup outside through a0)
-  if f == Ptr.code 553 then
-    return (← Std.ended_16 outside through a0)
+    return (← crypto.unnamed.GetIssuerCert outside through a0)
   if f == Ptr.code 554 then
-    return (← Std.ended_17 a0)
-  if f == Ptr.code 555 then
-    return (← Std.ended_18 through a0)
-  if f == Ptr.code 556 then
-    return (← Std.ended_19 a0)
-  if f == Ptr.code 558 then
-    return (← Std.targetEnded_17 a0)
-  if f == Ptr.code 561 then
-    return (← Std.targetEnded_18 through a0)
-  if f == Ptr.code 563 then
-    return (← Std.ended_20 a0)
+    return (← Std.targetEnded_7 a0)
+  if f == Ptr.code 557 then
+    return (← Std.targetEnded_8 a0)
+  if f == Ptr.code 562 then
+    return (← Std.targetEnded_9 a0)
   if f == Ptr.code 565 then
-    return (← Std.targetEnded_19 a0)
+    return (← Std.ended_11 outside a0)
+  if f == Ptr.code 566 then
+    return (← Std.ended_12 through a0)
+  if f == Ptr.code 567 then
+    return (← Std.ended_13 through a0)
   if f == Ptr.code 568 then
-    return (← Std.targetEnded_20 a0)
+    return (← Std.ended_14 through a0)
   if f == Ptr.code 570 then
-    return (← Std.ended_21 through a0)
-  if f == Ptr.code 571 then
-    return (← Std.ended_22 through a0)
+    return (← Std.targetEnded_10 a0)
   if f == Ptr.code 573 then
-    return (← Std.targetEnded_21 a0)
+    return (← Std.targetEnded_11 a0)
   if f == Ptr.code 576 then
-    return (← Std.targetEnded_22 a0)
-  if f == Ptr.code 579 then
-    return (← Std.targetEnded_23 a0)
-  if f == Ptr.code 582 then
-    return (← Std.targetEnded_24 a0)
-  if f == Ptr.code 585 then
-    return (← Std.targetEnded_25 a0)
+    return (← Std.targetEnded_12 a0)
+  if f == Ptr.code 578 then
+    return (← Std.ended_15 outside a0)
+  if f == Ptr.code 580 then
+    return (← Std.targetEnded_13 a0)
+  if f == Ptr.code 583 then
+    return (← Std.targetEnded_14 a0)
+  if f == Ptr.code 586 then
+    return (← Std.targetEnded_15 a0)
+  if f == Ptr.code 589 then
+    return (← Std.targetEnded_16 through a0)
+  if f == Ptr.code 591 then
+    return (← FdEntry.ReaderImpl.cleanup outside through a0)
+  if f == Ptr.code 592 then
+    return (← Std.ended_16 outside through a0)
+  if f == Ptr.code 593 then
+    return (← Std.ended_17 a0)
+  if f == Ptr.code 594 then
+    return (← Std.ended_18 through a0)
+  if f == Ptr.code 595 then
+    return (← Std.ended_19 a0)
+  if f == Ptr.code 597 then
+    return (← Std.targetEnded_17 a0)
   let from_0_7 : Unit ← called.byPointer_Ptr_Unit.from_0_7 outside through f a0 -- :0
   return from_0_7
 

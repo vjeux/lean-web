@@ -100,13 +100,13 @@ def crypto.ScryptTraits.AdditionalConfig.from_83 (outside : Outside) (through : 
   store (params' +ₚ at_crypto_ScryptConfig_length) t59
   let t60 : Int32 ← load Int32 (params' +ₚ at_crypto_ScryptConfig_length) -- :86
   if (!(decide (t60 ≥ (0 : Int32)))) then
-    let t61 : Bool ← load Bool (Ptr.to 5765 0)
+    let t61 : Bool ← load Bool (Ptr.to 6063 0)
     if !t61 then
-      store ((Ptr.to 5762 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5763 0)
-      store ((Ptr.to 5762 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5764 0)
-      store ((Ptr.to 5762 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5747 0)
-      store (Ptr.to 5765 0) true
-    node.Assert outside through (Ptr.to 5762 0)
+      store ((Ptr.to 6060 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6061 0)
+      store ((Ptr.to 6060 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6062 0)
+      store ((Ptr.to 6060 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6045 0)
+      store (Ptr.to 6063 0) true
+    node.Assert outside through (Ptr.to 6060 0)
     stop (.check "line 86")
   let mark_pop_error_on_return : Ptr ← alloc size_of_ncrypto_MarkPopErrorOnReturn -- :88
   ncrypto.MarkPopErrorOnReturn.MarkPopErrorOnReturn_374 outside mark_pop_error_on_return Ptr.null
@@ -122,7 +122,7 @@ def crypto.ScryptTraits.AdditionalConfig.from_83 (outside : Outside) (through : 
       let buf : Ptr ← alloc 256 -- :95
       outside.openssl.ERR_error_string_n (cast UInt64 err) buf (256 : UInt64) -- :96
       let t68 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :97
-      std.basic_string_view_char_char_traits.basic_string_view_351 t68 (Ptr.to 5766 0)
+      std.basic_string_view_char_char_traits.basic_string_view_351 t68 (Ptr.to 6064 0)
       node.THROW_ERR_CRYPTO_INVALID_SCRYPT_PARAMS_3 outside through env t68 buf
     else
       node.THROW_ERR_CRYPTO_INVALID_SCRYPT_PARAMS outside through env -- :100
@@ -140,39 +140,39 @@ def crypto.ScryptTraits.AdditionalConfig.from_76 (outside : Outside) (through : 
   let t23 : Ptr ← v8.Local_Value.operatorMinusMore t22
   let t24 : Bool ← outside.v8.v8_Value_IsUint32 t23
   if (!t24) then
-    let t25 : Bool ← load Bool (Ptr.to 5753 0)
+    let t25 : Bool ← load Bool (Ptr.to 6051 0)
     if !t25 then
-      store ((Ptr.to 5751 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5752 0)
-      store ((Ptr.to 5751 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2873 0)
-      store ((Ptr.to 5751 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5747 0)
-      store (Ptr.to 5753 0) true
-    node.Assert outside through (Ptr.to 5751 0)
+      store ((Ptr.to 6049 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6050 0)
+      store ((Ptr.to 6049 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3173 0)
+      store ((Ptr.to 6049 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6045 0)
+      store (Ptr.to 6051 0) true
+    node.Assert outside through (Ptr.to 6049 0)
     stop (.check "line 76")
   let t26 : Ptr ← alloc size_of_v8_Local_Value -- :77
   outside.v8.v8_FunctionCallbackInfo_operatorAt t26 args (cast Int32 (offset' + (cast UInt32 (5 : Int32))))
   let t27 : Ptr ← v8.Local_Value.operatorMinusMore t26
   let t28 : Bool ← outside.v8.v8_Value_IsNumber t27
   if (!t28) then
-    let t29 : Bool ← load Bool (Ptr.to 5757 0)
+    let t29 : Bool ← load Bool (Ptr.to 6055 0)
     if !t29 then
-      store ((Ptr.to 5754 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5755 0)
-      store ((Ptr.to 5754 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5756 0)
-      store ((Ptr.to 5754 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5747 0)
-      store (Ptr.to 5757 0) true
-    node.Assert outside through (Ptr.to 5754 0)
+      store ((Ptr.to 6052 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6053 0)
+      store ((Ptr.to 6052 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6054 0)
+      store ((Ptr.to 6052 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6045 0)
+      store (Ptr.to 6055 0) true
+    node.Assert outside through (Ptr.to 6052 0)
     stop (.check "line 77")
   let t30 : Ptr ← alloc size_of_v8_Local_Value -- :78
   outside.v8.v8_FunctionCallbackInfo_operatorAt t30 args (cast Int32 (offset' + (cast UInt32 (6 : Int32))))
   let t31 : Ptr ← v8.Local_Value.operatorMinusMore t30
   let t32 : Bool ← outside.v8.v8_Value_IsInt32 t31
   if (!t32) then
-    let t33 : Bool ← load Bool (Ptr.to 5761 0)
+    let t33 : Bool ← load Bool (Ptr.to 6059 0)
     if !t33 then
-      store ((Ptr.to 5758 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5759 0)
-      store ((Ptr.to 5758 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5760 0)
-      store ((Ptr.to 5758 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5747 0)
-      store (Ptr.to 5761 0) true
-    node.Assert outside through (Ptr.to 5758 0)
+      store ((Ptr.to 6056 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6057 0)
+      store ((Ptr.to 6056 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6058 0)
+      store ((Ptr.to 6056 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6045 0)
+      store (Ptr.to 6059 0) true
+    node.Assert outside through (Ptr.to 6056 0)
     stop (.check "line 78")
   let t34 : Ptr ← alloc size_of_v8_Local_Uint32 -- :80
   let t35 : Ptr ← alloc size_of_v8_Local_Value
@@ -219,14 +219,14 @@ def crypto.ScryptTraits.AdditionalConfig (outside : Outside) (through : Through)
   let t4 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 pass -- :60
   if (!t4) then
     let t5 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :61
-    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 2859 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t5 (Ptr.to 3159 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t5
     v8.Nothing_3 result -- :62
     return ()
   let t6 : Bool ← crypto.ArrayBufferOrViewContents_char.CheckSizeInt32 salt -- :65
   if (!t6) then
     let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :66
-    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 2860 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 3160 0)
     node.THROW_ERR_OUT_OF_RANGE outside through env t7
     v8.Nothing_3 result -- :67
     return ()
@@ -251,26 +251,26 @@ def crypto.ScryptTraits.AdditionalConfig (outside : Outside) (through : Through)
   let t15 : Ptr ← v8.Local_Value.operatorMinusMore t14
   let t16 : Bool ← outside.v8.v8_Value_IsUint32 t15
   if (!t16) then
-    let t17 : Bool ← load Bool (Ptr.to 5746 0)
+    let t17 : Bool ← load Bool (Ptr.to 6044 0)
     if !t17 then
-      store ((Ptr.to 5744 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5745 0)
-      store ((Ptr.to 5744 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2865 0)
-      store ((Ptr.to 5744 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5747 0)
-      store (Ptr.to 5746 0) true
-    node.Assert outside through (Ptr.to 5744 0)
+      store ((Ptr.to 6042 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6043 0)
+      store ((Ptr.to 6042 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3165 0)
+      store ((Ptr.to 6042 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6045 0)
+      store (Ptr.to 6044 0) true
+    node.Assert outside through (Ptr.to 6042 0)
     stop (.check "line 74")
   let t18 : Ptr ← alloc size_of_v8_Local_Value -- :75
   outside.v8.v8_FunctionCallbackInfo_operatorAt t18 args (cast Int32 (offset' + (cast UInt32 (3 : Int32))))
   let t19 : Ptr ← v8.Local_Value.operatorMinusMore t18
   let t20 : Bool ← outside.v8.v8_Value_IsUint32 t19
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 5750 0)
+    let t21 : Bool ← load Bool (Ptr.to 6048 0)
     if !t21 then
-      store ((Ptr.to 5748 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5749 0)
-      store ((Ptr.to 5748 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2869 0)
-      store ((Ptr.to 5748 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5747 0)
-      store (Ptr.to 5750 0) true
-    node.Assert outside through (Ptr.to 5748 0)
+      store ((Ptr.to 6046 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 6047 0)
+      store ((Ptr.to 6046 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3169 0)
+      store ((Ptr.to 6046 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 6045 0)
+      store (Ptr.to 6048 0) true
+    node.Assert outside through (Ptr.to 6046 0)
     stop (.check "line 75")
   let from_76 : Unit ← crypto.ScryptTraits.AdditionalConfig.from_76 outside through result args offset' params' env -- :76
   return from_76
@@ -293,7 +293,7 @@ def crypto.ScryptConfig.MemoryInfo (outside : Outside) (through : Through) (this
 /-- `node::crypto::ScryptConfig::ScryptConfig`, src/crypto/crypto_scrypt.cc:24 -/
 def crypto.ScryptConfig.ScryptConfig_24 (this : Ptr) (other : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2604)
+  store this (Ptr.code 2642)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_ScryptConfig_pass) (other +ₚ at_crypto_ScryptConfig_pass)
   crypto.ByteSource.ByteSource_727 (this +ₚ at_crypto_ScryptConfig_salt) (other +ₚ at_crypto_ScryptConfig_salt)
   let t1 : UInt32 ← load UInt32 (other +ₚ at_crypto_ScryptConfig_N)

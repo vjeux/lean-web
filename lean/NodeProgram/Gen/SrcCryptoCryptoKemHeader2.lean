@@ -27,13 +27,13 @@ def KEMEncapsulateJob.Output.end_Output (outside : Outside) (this : Ptr) : M Uni
 /-- `node::crypto::KEMConfiguration::KEMConfiguration`, src/crypto/crypto_kem.h:24 -/
 def crypto.KEMConfiguration.KEMConfiguration_24 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2546)
+  store this (Ptr.code 2584)
   crypto.KeyObjectData.KeyObjectData_1049 (this +ₚ at_crypto_KEMConfiguration_key) Ptr.null
   crypto.ByteSource.ByteSource_198 (this +ₚ at_crypto_KEMConfiguration_ciphertext)
 
 /-- `node::crypto::KEMConfiguration::~KEMConfiguration`, src/crypto/crypto_kem.h:20 -/
 def crypto.KEMConfiguration.end_KEMConfiguration (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2546)
+  store this (Ptr.code 2584)
   crypto.ByteSource.end_ByteSource outside (this +ₚ at_crypto_KEMConfiguration_ciphertext) -- :20
   crypto.KeyObjectData.end_KeyObjectData through (this +ₚ at_crypto_KEMConfiguration_key)
   node.MemoryRetainer.end_MemoryRetainer this

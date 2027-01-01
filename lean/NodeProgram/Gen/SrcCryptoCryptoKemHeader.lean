@@ -12,11 +12,11 @@ open Node.Cpp
 
 /-- `node::crypto::KEMDecapsulateTraits::JobName`, src/crypto/crypto_kem.h:78 -/
 def crypto.KEMDecapsulateTraits.JobName : M Ptr := do
-  return (Ptr.to 4488 0)
+  return (Ptr.to 4786 0)
 
 /-- `node::crypto::KEMEncapsulateTraits::JobName`, src/crypto/crypto_kem.h:35 -/
 def crypto.KEMEncapsulateTraits.JobName : M Ptr := do
-  return (Ptr.to 4519 0)
+  return (Ptr.to 4817 0)
 
 /-- `node::crypto::KEMEncapsulateTraits::Provider`, src/crypto/crypto_kem.h:37 -/
 def crypto.KEMEncapsulateTraits.Provider : M UInt32 := do
@@ -32,7 +32,7 @@ def crypto.KEMConfiguration.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::KEMConfiguration::MemoryInfoName`, src/crypto/crypto_kem.h:29 -/
 def crypto.KEMConfiguration.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4478 0) -- :29
+  return (Ptr.to 4776 0) -- :29
 
 /-- `node::crypto::KEMDecapsulateTraits::Provider`, src/crypto/crypto_kem.h:80 -/
 def crypto.KEMDecapsulateTraits.Provider : M UInt32 := do

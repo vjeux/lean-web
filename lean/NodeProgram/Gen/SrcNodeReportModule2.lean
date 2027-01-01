@@ -12,6 +12,6 @@ open Node.Cpp
 
 /-- `_register_report`, src/node_report_module.cc:257 -/
 def register_report : M Unit := do
-  node.node_module_register (Ptr.to 17392 0) -- :257
+  node.node_module_register (Ptr.to 17623 0) -- :257
 
 end NodeProgram.Gen

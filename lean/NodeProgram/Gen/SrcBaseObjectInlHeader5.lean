@@ -30,13 +30,13 @@ def node.BaseObjectPtrImpl_WorkerHeapSnapshotTaker_0.BaseObjectPtrImpl_193 (outs
   store ((this +ₚ at_node_BaseObjectPtrImpl_WorkerHeapSnapshotTaker_0_data) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_WorkerHeapSnapshotTaker_0.pointer_data outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 20071 0)
+    let t3 : Bool ← load Bool (Ptr.to 20299 0)
     if !t3 then
-      store ((Ptr.to 20070 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 20070 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 20070 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20072 0)
-      store (Ptr.to 20071 0) true
-    node.Assert outside through (Ptr.to 20070 0)
+      store ((Ptr.to 20298 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 20298 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 20298 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20300 0)
+      store (Ptr.to 20299 0) true
+    node.Assert outside through (Ptr.to 20298 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_WorkerHeapSnapshotTaker_0.get this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -58,13 +58,13 @@ def node.BaseObjectPtrImpl.BaseObjectPtrImpl_193_18 (outside : Outside) (through
   store ((this +ₚ at_node_BaseObjectPtrImpl_data_18) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl.pointer_data_18 outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 20074 0)
+    let t3 : Bool ← load Bool (Ptr.to 20302 0)
     if !t3 then
-      store ((Ptr.to 20073 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 20073 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 20073 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20075 0)
-      store (Ptr.to 20074 0) true
-    node.Assert outside through (Ptr.to 20073 0)
+      store ((Ptr.to 20301 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 20301 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 20301 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20303 0)
+      store (Ptr.to 20302 0) true
+    node.Assert outside through (Ptr.to 20301 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl.get_18 this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -86,13 +86,13 @@ def node.BaseObjectPtrImpl_WorkerHeapProfileTaker_0.BaseObjectPtrImpl_193 (outsi
   store ((this +ₚ at_node_BaseObjectPtrImpl_WorkerHeapProfileTaker_0_data) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_WorkerHeapProfileTaker_0.pointer_data outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 20077 0)
+    let t3 : Bool ← load Bool (Ptr.to 20305 0)
     if !t3 then
-      store ((Ptr.to 20076 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 20076 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 20076 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20078 0)
-      store (Ptr.to 20077 0) true
-    node.Assert outside through (Ptr.to 20076 0)
+      store ((Ptr.to 20304 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 20304 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 20304 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20306 0)
+      store (Ptr.to 20305 0) true
+    node.Assert outside through (Ptr.to 20304 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_WorkerHeapProfileTaker_0.get this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -114,13 +114,13 @@ def node.BaseObjectPtrImpl_WorkerCpuProfileTaker_0.BaseObjectPtrImpl_193 (outsid
   store ((this +ₚ at_node_BaseObjectPtrImpl_WorkerCpuProfileTaker_0_data) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_WorkerCpuProfileTaker_0.pointer_data outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 20080 0)
+    let t3 : Bool ← load Bool (Ptr.to 20308 0)
     if !t3 then
-      store ((Ptr.to 20079 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 20079 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 20079 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20081 0)
-      store (Ptr.to 20080 0) true
-    node.Assert outside through (Ptr.to 20079 0)
+      store ((Ptr.to 20307 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 20307 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 20307 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20309 0)
+      store (Ptr.to 20308 0) true
+    node.Assert outside through (Ptr.to 20307 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_WorkerCpuProfileTaker_0.get this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -142,13 +142,13 @@ def node.BaseObjectPtrImpl_WorkerCpuUsageTaker_0.BaseObjectPtrImpl_193 (outside 
   store ((this +ₚ at_node_BaseObjectPtrImpl_WorkerCpuUsageTaker_0_data) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_WorkerCpuUsageTaker_0.pointer_data outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 20083 0)
+    let t3 : Bool ← load Bool (Ptr.to 20311 0)
     if !t3 then
-      store ((Ptr.to 20082 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 20082 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 20082 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20084 0)
-      store (Ptr.to 20083 0) true
-    node.Assert outside through (Ptr.to 20082 0)
+      store ((Ptr.to 20310 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 20310 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 20310 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20312 0)
+      store (Ptr.to 20311 0) true
+    node.Assert outside through (Ptr.to 20310 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_WorkerCpuUsageTaker_0.get this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -163,13 +163,13 @@ def node.BaseObjectPtrImpl_ReqWrap_0.BaseObjectPtrImpl_193_4 (outside : Outside)
   store ((this +ₚ at_node_BaseObjectPtrImpl_ReqWrap_0_data_4) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_ReqWrap_0.pointer_data_4 outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 20978 0)
+    let t3 : Bool ← load Bool (Ptr.to 21206 0)
     if !t3 then
-      store ((Ptr.to 20977 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 20977 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 20977 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20979 0)
-      store (Ptr.to 20978 0) true
-    node.Assert outside through (Ptr.to 20977 0)
+      store ((Ptr.to 21205 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 21205 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 21205 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21207 0)
+      store (Ptr.to 21206 0) true
+    node.Assert outside through (Ptr.to 21205 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_ReqWrap_0.get_4 this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -198,13 +198,13 @@ def node.BaseObjectPtrImpl_StreamPipe_0.BaseObjectPtrImpl_193 (outside : Outside
   store ((this +ₚ at_node_BaseObjectPtrImpl_StreamPipe_0_data) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_StreamPipe_0.pointer_data outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 21424 0)
+    let t3 : Bool ← load Bool (Ptr.to 21652 0)
     if !t3 then
-      store ((Ptr.to 21423 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 21423 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 21423 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21425 0)
-      store (Ptr.to 21424 0) true
-    node.Assert outside through (Ptr.to 21423 0)
+      store ((Ptr.to 21651 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 21651 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 21651 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21653 0)
+      store (Ptr.to 21652 0) true
+    node.Assert outside through (Ptr.to 21651 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_StreamPipe_0.get this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -224,13 +224,13 @@ def node.BaseObjectPtrImpl_ReqWrap_0.BaseObjectPtrImpl_193_5 (outside : Outside)
   store ((this +ₚ at_node_BaseObjectPtrImpl_ReqWrap_0_data_5) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_ReqWrap_0.pointer_data_5 outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 21498 0)
+    let t3 : Bool ← load Bool (Ptr.to 21725 0)
     if !t3 then
-      store ((Ptr.to 21497 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 21497 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 21497 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21499 0)
-      store (Ptr.to 21498 0) true
-    node.Assert outside through (Ptr.to 21497 0)
+      store ((Ptr.to 21724 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 21724 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 21724 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21726 0)
+      store (Ptr.to 21725 0) true
+    node.Assert outside through (Ptr.to 21724 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_ReqWrap_0.get_5 this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -252,13 +252,13 @@ def node.BaseObjectPtrImpl_ReqWrap_0.BaseObjectPtrImpl_193_6 (outside : Outside)
   store ((this +ₚ at_node_BaseObjectPtrImpl_ReqWrap_0_data_6) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_ReqWrap_0.pointer_data_6 outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 21501 0)
+    let t3 : Bool ← load Bool (Ptr.to 21728 0)
     if !t3 then
-      store ((Ptr.to 21500 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 21500 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 21500 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21502 0)
-      store (Ptr.to 21501 0) true
-    node.Assert outside through (Ptr.to 21500 0)
+      store ((Ptr.to 21727 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 21727 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 21727 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21729 0)
+      store (Ptr.to 21728 0) true
+    node.Assert outside through (Ptr.to 21727 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_ReqWrap_0.get_6 this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -280,13 +280,13 @@ def node.BaseObjectPtrImpl_SendWrap_0.BaseObjectPtrImpl_193 (outside : Outside) 
   store ((this +ₚ at_node_BaseObjectPtrImpl_SendWrap_0_data) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_SendWrap_0.pointer_data outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 21973 0)
+    let t3 : Bool ← load Bool (Ptr.to 22200 0)
     if !t3 then
-      store ((Ptr.to 21972 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 21972 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 21972 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21974 0)
-      store (Ptr.to 21973 0) true
-    node.Assert outside through (Ptr.to 21972 0)
+      store ((Ptr.to 22199 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 22199 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 22199 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22201 0)
+      store (Ptr.to 22200 0) true
+    node.Assert outside through (Ptr.to 22199 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_SendWrap_0.get this -- :203
   node.BaseObject.increase_refcount outside through t4
@@ -308,13 +308,13 @@ def node.BaseObjectPtrImpl_ReqWrap_0.BaseObjectPtrImpl_193_7 (outside : Outside)
   store ((this +ₚ at_node_BaseObjectPtrImpl_ReqWrap_0_data_7) +ₚ at_node_BaseObjectPtrImpl_target) t1
   let t2 : Ptr ← node.BaseObjectPtrImpl_ReqWrap_0.pointer_data_7 outside through this -- :202
   if (!(t2 != Ptr.null)) then
-    let t3 : Bool ← load Bool (Ptr.to 21970 0)
+    let t3 : Bool ← load Bool (Ptr.to 22197 0)
     if !t3 then
-      store ((Ptr.to 21969 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2231 0)
-      store ((Ptr.to 21969 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2232 0)
-      store ((Ptr.to 21969 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21971 0)
-      store (Ptr.to 21970 0) true
-    node.Assert outside through (Ptr.to 21969 0)
+      store ((Ptr.to 22196 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2531 0)
+      store ((Ptr.to 22196 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2532 0)
+      store ((Ptr.to 22196 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 22198 0)
+      store (Ptr.to 22197 0) true
+    node.Assert outside through (Ptr.to 22196 0)
     stop (.check "line 202")
   let t4 : Ptr ← node.BaseObjectPtrImpl_ReqWrap_0.get_7 this -- :203
   node.BaseObject.increase_refcount outside through t4

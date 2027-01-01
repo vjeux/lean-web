@@ -17,13 +17,13 @@ open Node.Cpp
 def wasm_web_api.WasmStreamingObject.New (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Bool ← outside.v8.v8_FunctionCallbackInfo_IsConstructCall args -- :78
   if (!t1) then
-    let t2 : Bool ← load Bool (Ptr.to 19628 0)
+    let t2 : Bool ← load Bool (Ptr.to 19857 0)
     if !t2 then
-      store ((Ptr.to 19626 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19627 0)
-      store ((Ptr.to 19626 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1802 0)
-      store ((Ptr.to 19626 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19629 0)
-      store (Ptr.to 19628 0) true
-    node.Assert outside through (Ptr.to 19626 0)
+      store ((Ptr.to 19855 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 19856 0)
+      store ((Ptr.to 19855 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2106 0)
+      store ((Ptr.to 19855 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 19858 0)
+      store (Ptr.to 19857 0) true
+    node.Assert outside through (Ptr.to 19855 0)
     stop (.check "line 78")
   let t3 : Ptr ← node.Environment.GetCurrent_203 outside args -- :79
   let mut env : Ptr := t3

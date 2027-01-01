@@ -12,7 +12,7 @@ open Node.Cpp
 
 /-- `node::crypto::HmacTraits::JobName`, src/crypto/crypto_hmac.h:62 -/
 def crypto.HmacTraits.JobName : M Ptr := do
-  return (Ptr.to 4430 0)
+  return (Ptr.to 4728 0)
 
 /-- `node::crypto::HmacConfig::SelfSize`, src/crypto/crypto_hmac.h:57 -/
 def crypto.HmacConfig.SelfSize (this : Ptr) : M UInt64 := do
@@ -20,7 +20,7 @@ def crypto.HmacConfig.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::HmacConfig::MemoryInfoName`, src/crypto/crypto_hmac.h:56 -/
 def crypto.HmacConfig.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4420 0) -- :56
+  return (Ptr.to 4718 0) -- :56
 
 /-- `node::crypto::Hmac::SelfSize`, src/crypto/crypto_hmac.h:23 -/
 def crypto.Hmac.SelfSize (this : Ptr) : M UInt64 := do
@@ -28,7 +28,7 @@ def crypto.Hmac.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::Hmac::MemoryInfoName`, src/crypto/crypto_hmac.h:22 -/
 def crypto.Hmac.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 4419 0) -- :22
+  return (Ptr.to 4717 0) -- :22
 
 /-- `node::crypto::HmacTraits::Provider`, src/crypto/crypto_hmac.h:66 -/
 def crypto.HmacTraits.Provider : M UInt32 := do

@@ -11,6 +11,7 @@ import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.SrcDebugUtilsHeader
 import NodeProgram.Gen.SrcDebugUtilsInlHeader3
+import NodeProgram.Gen.DepsUvSrcUnixFs
 import NodeProgram.Gen.SrcDebugUtilsInlHeader4
 import NodeProgram.Gen.SrcDebugUtilsInlHeader8
 
@@ -44,35 +45,6 @@ def node.CompileCacheHandler.Debug (outside : Outside) (through : Through) (this
     let t4 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
     std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
     node.FPrintF outside through t3 t4 args args'
-
-/-- `node::CompileCacheHandler::Enable`, src/compile_cache.cc:556 :593 -/
-def node.CompileCacheHandler.Enable.part_593 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (cache_tag : Ptr) (absolute_cache_dir_base : Ptr) (cache_dir_with_tag : Ptr) : M (Option Unit) := do
-  let stat_req : Ptr ← alloc size_of_uv_fs_s -- :593
-  let t23 : Ptr ← std.basic_string_char_char_traits_allocator.c_str cache_dir_with_tag -- :594
-  let t24 : Int32 ← outside.uv.uv_fs_stat Ptr.null stat_req t23 Ptr.null
-  let mut err : Int32 := t24
-  let mut t26 : Bool := (err == (0 : Int32)) -- :597
-  if t26 then
-    let t25 : UInt64 ← load UInt64 ((stat_req +ₚ at_uv_fs_s_statbuf) +ₚ at_uv_stat_t_st_mode)
-    t26 := ((t25 &&& (cast UInt64 (61440 : Int32))) == (cast UInt64 (16384 : Int32)))
-  let t27 : Bool := t26
-  let mut is_dir : Bool := t27
-  outside.uv.uv_fs_req_cleanup stat_req -- :598
-  let t28 : Ptr ← alloc 8 -- :599
-  store t28 (if is_dir then (Ptr.to 2321 0) else (Ptr.to 2322 0))
-  node.CompileCacheHandler.Debug outside through this (Ptr.to 2320 0) cache_dir_with_tag t28
-  if (!is_dir) then -- :602
-    let t30 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :603
-    std.basic_string_char_char_traits_allocator.operatorPlus_2 t30 (Ptr.to 2323 0) cache_dir_with_tag
-    let t31 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 (result +ₚ at_node_CompileCacheEnableResult_message) t30
-    std.basic_string_char_char_traits_allocator.end_basic_string t30
-    let t32 : UInt8 := node.CompileCacheEnableStatus.FAILED -- :605
-    store (result +ₚ at_node_CompileCacheEnableResult_status) t32
-    std.basic_string_char_char_traits_allocator.end_basic_string cache_dir_with_tag -- :606
-    std.basic_string_char_char_traits_allocator.end_basic_string absolute_cache_dir_base
-    std.basic_string_char_char_traits_allocator.end_basic_string cache_tag
-    return some ()
-  return none
 
 /-- `node::(anonymous namespace)::Uint32ToHex`, src/compile_cache.cc:28 :32 -/
 def node.unnamed.Uint32ToHex.loop_32 (result : Ptr) (crc' : UInt32) (i₀ : Int32) : M Int32 := do
@@ -115,10 +87,10 @@ def node.unnamed.GetCacheVersionTag (outside : Outside) (result : Ptr) (option :
   let t2 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t3 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
   let t4 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t4 (Ptr.to 2370 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t4 (Ptr.to 2670 0)
   std.operatorPlus_5 t3 t4 (45 : Int8)
   let t5 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
-  std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 2371 0)
+  std.basic_string_char_char_traits_allocator.basic_string_1082 t5 (Ptr.to 2671 0)
   std.operatorPlus t2 t3 t5
   std.operatorPlus_5 t1 t2 (45 : Int8)
   let t6 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
@@ -157,24 +129,24 @@ def node.CompileCacheHandler.CompileCacheHandler_546 (this : Ptr) (env : Ptr) : 
   std.unordered_map.unordered_map_1100 (this +ₚ at_node_CompileCacheHandler_compiler_cache_store)
 
 /-- `node::CompileCacheHandler::Persist::::operator()`, src/compile_cache.cc:522 -/
-def CompileCacheHandler.Persist.operatorCall (outside : Outside) (this : Ptr) : M Unit := do
+def CompileCacheHandler.Persist.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
-  outside.uv.uv_fs_req_cleanup t1 -- :522
+  uv_fs_req_cleanup outside through t1 -- :522
 
 /-- `node::CompileCacheHandler::Persist::::operator()`, src/compile_cache.cc:509 -/
-def CompileCacheHandler.Persist.operatorCall_2 (outside : Outside) (this : Ptr) : M Unit := do
+def CompileCacheHandler.Persist.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
-  outside.uv.uv_fs_req_cleanup t1 -- :509
+  uv_fs_req_cleanup outside through t1 -- :509
 
 /-- `node::CompileCacheHandler::Persist::::operator()`, src/compile_cache.cc:499 -/
-def CompileCacheHandler.Persist.operatorCall_3 (outside : Outside) (this : Ptr) : M Unit := do
+def CompileCacheHandler.Persist.operatorCall_3 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
-  outside.uv.uv_fs_req_cleanup t1 -- :499
+  uv_fs_req_cleanup outside through t1 -- :499
 
 /-- `node::CompileCacheHandler::Persist::::operator()`, src/compile_cache.cc:467 -/
-def CompileCacheHandler.Persist.operatorCall_4 (outside : Outside) (this : Ptr) : M Unit := do
+def CompileCacheHandler.Persist.operatorCall_4 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
-  outside.uv.uv_fs_req_cleanup t1 -- :467
+  uv_fs_req_cleanup outside through t1 -- :467
 
 /-- `node::kCacheMagicNumber`, src/compile_cache.cc:96 -/
 def node.kCacheMagicNumber : M UInt32 := do
@@ -185,19 +157,19 @@ def node.CompileCacheEntry.type_name (outside : Outside) (through : Through) (th
   let t1 : UInt8 ← load UInt8 (this +ₚ at_node_CompileCacheEntry_type) -- :99
   let t2 : UInt8 := t1
   if t2 == (0 : UInt8) then
-    return (Ptr.to 2363 0) -- :101
+    return (Ptr.to 2663 0) -- :101
   else if t2 == (1 : UInt8) then
-    return (Ptr.to 2364 0) -- :103
+    return (Ptr.to 2664 0) -- :103
   else if t2 == (2 : UInt8) then
-    return (Ptr.to 2365 0) -- :105
+    return (Ptr.to 2665 0) -- :105
   else
-    let t3 : Bool ← load Bool (Ptr.to 2368 0) -- :107
+    let t3 : Bool ← load Bool (Ptr.to 2668 0) -- :107
     if !t3 then
-      store ((Ptr.to 2366 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2367 0)
-      store ((Ptr.to 2366 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 938 0)
-      store ((Ptr.to 2366 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2369 0)
-      store (Ptr.to 2368 0) true
-    node.Assert outside through (Ptr.to 2366 0)
+      store ((Ptr.to 2666 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2667 0)
+      store ((Ptr.to 2666 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1242 0)
+      store ((Ptr.to 2666 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2669 0)
+      store (Ptr.to 2668 0) true
+    node.Assert outside through (Ptr.to 2666 0)
     stop (.check "line 107")
   undefined "the end of a function that gives something"
 
@@ -336,26 +308,10 @@ def node.CompileCacheHandler.Debug_10 (outside : Outside) (through : Through) (t
     std.basic_string_view_char_char_traits.basic_string_view_351 t4 format'2
     node.FPrintF_9 outside through t3 t4 args
 
-/-- `node::CompileCacheHandler::ReadCacheFile::::operator()`, src/compile_cache.cc:128 -/
-def CompileCacheHandler.ReadCacheFile.operatorCall (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  let close_req : Ptr ← alloc size_of_uv_fs_s -- :129
-  let t1 : Int32 ← load Int32 this -- :130
-  let t2 : Int32 ← outside.uv.uv_fs_close Ptr.null close_req t1 Ptr.null
-  if (!((0 : Int32) == t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 2350 0)
-    if !t3 then
-      store ((Ptr.to 2347 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2348 0)
-      store ((Ptr.to 2347 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2349 0)
-      store ((Ptr.to 2347 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 2351 0)
-      store (Ptr.to 2350 0) true
-    node.Assert outside through (Ptr.to 2347 0)
-    stop (.check "line 130")
-  outside.uv.uv_fs_req_cleanup close_req -- :131
-
 /-- `node::CompileCacheHandler::ReadCacheFile::::operator()`, src/compile_cache.cc:118 -/
-def CompileCacheHandler.ReadCacheFile.operatorCall_2 (outside : Outside) (this : Ptr) : M Unit := do
+def CompileCacheHandler.ReadCacheFile.operatorCall_2 (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← load Ptr this
-  outside.uv.uv_fs_req_cleanup t1 -- :118
+  uv_fs_req_cleanup outside through t1 -- :118
 
 /-- `node::CompileCacheHandler::ReadCacheFile::::(lambda at ../src/compile_cache.cc:128:35)`, src/compile_cache.cc:128 -/
 def CompileCacheHandler.ReadCacheFile.lambda_128 (this : Ptr) (unnamed' : Ptr) : M Unit := do

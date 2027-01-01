@@ -22,8 +22,8 @@ import NodeProgram.Gen.SrcNodeBlob
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader5
 import NodeProgram.Gen.LibraryVectorVectorHeader4
 import NodeProgram.Gen.LibraryVectorVectorHeader5
-import NodeProgram.Gen.SrcAsyncWrap8
-import NodeProgram.Gen.SrcAsyncWrap10
+import NodeProgram.Gen.SrcAsyncWrap9
+import NodeProgram.Gen.SrcAsyncWrap11
 import NodeProgram.Gen.SrcUtilInlHeader7
 import NodeProgram.Gen.SrcNodeBlob2
 
@@ -150,13 +150,13 @@ def Blob.Reader.Pull (outside : Outside) (through : Through) (args : Ptr) : M Un
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsFunction t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 10392 0)
+    let t12 : Bool ← load Bool (Ptr.to 10684 0)
     if !t12 then
-      store ((Ptr.to 10390 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10391 0)
-      store ((Ptr.to 10390 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 6747 0)
-      store ((Ptr.to 10390 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10393 0)
-      store (Ptr.to 10392 0) true
-    node.Assert outside through (Ptr.to 10390 0)
+      store ((Ptr.to 10682 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10683 0)
+      store ((Ptr.to 10682 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7045 0)
+      store ((Ptr.to 10682 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10685 0)
+      store (Ptr.to 10684 0) true
+    node.Assert outside through (Ptr.to 10682 0)
     stop (.check "line 350")
   let fn' : Ptr ← alloc size_of_v8_Local_Function -- :351
   let t13 : Ptr ← alloc size_of_v8_Local_Value
@@ -165,13 +165,13 @@ def Blob.Reader.Pull (outside : Outside) (through : Through) (args : Ptr) : M Un
   let t14 : Ptr ← v8.Local_Function.operatorMinusMore fn' -- :352
   let t15 : Bool ← outside.v8.v8_Object_IsConstructor t14
   if (!(!t15)) then
-    let t16 : Bool ← load Bool (Ptr.to 10397 0)
+    let t16 : Bool ← load Bool (Ptr.to 10689 0)
     if !t16 then
-      store ((Ptr.to 10394 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10395 0)
-      store ((Ptr.to 10394 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10396 0)
-      store ((Ptr.to 10394 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10393 0)
-      store (Ptr.to 10397 0) true
-    node.Assert outside through (Ptr.to 10394 0)
+      store ((Ptr.to 10686 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10687 0)
+      store ((Ptr.to 10686 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10688 0)
+      store ((Ptr.to 10686 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10685 0)
+      store (Ptr.to 10689 0) true
+    node.Assert outside through (Ptr.to 10686 0)
     stop (.check "line 352")
   let t17 : Ptr ← load Ptr reader -- :354
   let t18 : Bool ← load Bool (t17 +ₚ at_Blob_Reader_eos)
@@ -225,7 +225,7 @@ def Blob.Reader.Reader_303 (outside : Outside) (through : Through) (this : Ptr) 
   v8.Local_Object.Local_360 t1 obj
   let t2 : Double ← node.AsyncWrap.kInvalidAsyncId_23
   node.AsyncWrap.AsyncWrap_533 outside through this env' t1 node.AsyncWrap.PROVIDER_BLOBREADER t2
-  store this (Ptr.code 2712)
+  store this (Ptr.code 2750)
   let t3 : Ptr ← node.BaseObjectPtrImpl_Blob_0.operatorMinusMore strong_ptr
   let t4 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t3 +ₚ at_node_Blob_data_queue)
   through.virtual_ZN4node9DataQueue10get_readerEv (this +ₚ at_Blob_Reader_inner) t4
@@ -246,13 +246,13 @@ def node.unnamed.Concat (outside : Outside) (through : Through) (args : Ptr) : M
   let t3 : Ptr ← v8.Local_Value.operatorMinusMore t2
   let t4 : Bool ← outside.v8.v8_Value_IsArray t3
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 10432 0)
+    let t5 : Bool ← load Bool (Ptr.to 10724 0)
     if !t5 then
-      store ((Ptr.to 10430 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10431 0)
-      store ((Ptr.to 10430 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1569 0)
-      store ((Ptr.to 10430 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10433 0)
-      store (Ptr.to 10432 0) true
-    node.Assert outside through (Ptr.to 10430 0)
+      store ((Ptr.to 10722 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10723 0)
+      store ((Ptr.to 10722 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1873 0)
+      store ((Ptr.to 10722 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10725 0)
+      store (Ptr.to 10724 0) true
+    node.Assert outside through (Ptr.to 10722 0)
     stop (.check "line 53")
   let array' : Ptr ← alloc size_of_v8_Local_Array -- :54
   let t6 : Ptr ← alloc size_of_v8_Local_Value

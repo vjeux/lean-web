@@ -5,6 +5,7 @@ import NodeProgram.Gen.SrcEnvInlHeader
 import NodeProgram.Gen.SrcEnvHeader
 import NodeProgram.Gen.DepsV8IncludeV8FunctionCallbackHeader
 import NodeProgram.Gen.SrcBaseObjectInlHeader3
+import NodeProgram.Gen.DepsUvSrcUnixSignal2
 import NodeProgram.Gen.SrcEnvInlHeader2
 import NodeProgram.Gen.SrcInspectorAgentHeader
 import NodeProgram.Gen.SrcNodeBinding
@@ -22,7 +23,7 @@ open Node.Cpp
 
 /-- `_register_signal_wrap`, src/signal_wrap.cc:177 -/
 def register_signal_wrap : M Unit := do
-  node.node_module_register (Ptr.to 21054 0) -- :177
+  node.node_module_register (Ptr.to 21282 0) -- :177
 
 /-- `node::(anonymous namespace)::SignalWrap::Start`, src/signal_wrap.cc:105 -/
 def unnamed.SignalWrap.Start (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -59,13 +60,13 @@ def unnamed.SignalWrap.Start (outside : Outside) (through : Through) (args : Ptr
     let t16 : Bool ← inspector.Agent.IsListening t15
     if t16 then
       let t17 : Ptr ← alloc size_of_v8_Maybe_bool -- :115
-      node.ProcessEmitWarning_2 outside through t17 env' (Ptr.to 21060 0)
+      node.ProcessEmitWarning_2 outside through t17 env' (Ptr.to 21288 0)
       return () -- :117
   let t18 : Ptr ← load Ptr wrap -- :121
   let t19 : Ptr ← alloc size_of_node_unnamed_SignalWrap_Start
   let t20 : Ptr ← SignalWrap.Start.operator_void_CallStarCalluv_signal_s_Star__int t19
   let t21 : Int32 ← load Int32 signum
-  let t22 : Int32 ← outside.uv.uv_signal_start (t18 +ₚ at_unnamed_SignalWrap_handle) t20 t21
+  let t22 : Int32 ← uv_signal_start outside (t18 +ₚ at_unnamed_SignalWrap_handle) t20 t21
   let mut err : Int32 := t22
   if (err == (0 : Int32)) then -- :133
     unnamed.SignalWrap.Start.part_134 outside through wrap signum -- :134

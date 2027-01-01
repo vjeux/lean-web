@@ -24,7 +24,7 @@ def encoding_binding.BindingData.type_int : M UInt8 := do
 
 /-- `node::encoding_binding::BindingData::MemoryInfoName`, src/encoding_binding.h:29 -/
 def encoding_binding.BindingData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 7285 0) -- :29
+  return (Ptr.to 7583 0) -- :29
 
 /-- `node::encoding_binding::BindingData::SelfSize`, src/encoding_binding.h:28 -/
 def encoding_binding.BindingData.SelfSize (this : Ptr) : M UInt64 := do

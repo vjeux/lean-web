@@ -563,7 +563,7 @@ def ncrypto.ConfigurePqcEncoding.invoke (provider : Ptr) (unnamed' : Ptr) : M In
 
 /-- `ncrypto::ConfigurePqcEncoding::::operator int (*)(ossl_provider_st *, void *)`, deps/ncrypto/ncrypto.cc:3576 -/
 def ncrypto.ConfigurePqcEncoding.operator_int_CallStarCallossl_provider_st_Star__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 19) -- :3576
+  return (Ptr.code 24) -- :3576
 
 /-- `ncrypto::ConfigurePqcEncoding::::operator()`, deps/ncrypto/ncrypto.cc:3576 -/
 def ncrypto.ConfigurePqcEncoding.operatorCall (outside : Outside) (this : Ptr) (provider : Ptr) (unnamed' : Ptr) : M Int32 := do
@@ -1594,7 +1594,7 @@ def ncrypto.unnamed.CopyStringBytes (outside : Outside) (value : Ptr) (output : 
 def unnamed.ASN1SequenceDeleter.operatorCall (outside : Outside) (this : Ptr) (sequence : Ptr) : M Unit := do
   let mut sequence' : Ptr := sequence
   let t1 : Ptr ← outside.openssl.ossl_check_ASN1_TYPE_sk_type sequence' -- :61
-  let t2 : Ptr ← outside.openssl.ossl_check_ASN1_TYPE_freefunc_type (Ptr.code 25)
+  let t2 : Ptr ← outside.openssl.ossl_check_ASN1_TYPE_freefunc_type (Ptr.code 30)
   outside.openssl.OPENSSL_sk_pop_free t1 t2
 
 /-- `ncrypto::(anonymous namespace)::CanConvertNameValueToUtf8`, deps/ncrypto/ncrypto.cc:1660 -/
@@ -1693,6 +1693,6 @@ def ncrypto.BignumPointer.One (outside : Outside) : M Ptr := do
 
 /-- `ncrypto::BignumPointer::generate::::operator int (*)(int, int, bn_gencb_st *)`, deps/ncrypto/ncrypto.cc:802 -/
 def BignumPointer.generate.operator_int_CallStarCallint__int__bn_gencb_st_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 23) -- :802
+  return (Ptr.code 28) -- :802
 
 end NodeProgram.Gen

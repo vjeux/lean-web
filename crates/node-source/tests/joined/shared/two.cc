@@ -29,3 +29,9 @@ int length_there(const char* s) { int n = 0; while (s[n]) n++; return n; }
 const void* text_there() { return "four"; }
 int shared_static_there(int by) { return shared_static(by); }
 }
+// In no namespace, as in C: each of these names is also that of a variable in the other file.
+static int by_file(int n) { return n + 5; }
+static int twice(int n) { return by_file(n) * 2; }
+int used_there(int n) { return twice(n) + by_file(n); }
+namespace sample {
+}

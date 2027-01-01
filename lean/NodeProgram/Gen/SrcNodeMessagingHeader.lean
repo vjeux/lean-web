@@ -19,11 +19,11 @@ open Node.Cpp
 /-- `node::worker::TransferData::TransferData`, src/node_messaging.h:24 -/
 def worker.TransferData.TransferData_24 (this : Ptr) : M Unit := do
   node.MemoryRetainer.MemoryRetainer_123 this
-  store this (Ptr.code 2570)
+  store this (Ptr.code 2608)
 
 /-- `node::worker::TransferData::~TransferData`, src/node_messaging.h:24 -/
 def worker.TransferData.end_TransferData (this : Ptr) : M Unit := do
-  store this (Ptr.code 2570)
+  store this (Ptr.code 2608)
   node.MemoryRetainer.end_MemoryRetainer this -- :24
 
 /-- `node::worker::SiblingGroup::SiblingGroup`, src/node_messaging.h:131 -/
@@ -54,7 +54,7 @@ def worker.Message.has_transferables (this : Ptr) : M Bool := do
 
 /-- `node::worker::JSTransferable::Data::~Data`, src/node_messaging.h:358 -/
 def JSTransferable.Data.end_Data (outside : Outside) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2819)
+  store this (Ptr.code 2857)
   v8.Global_Value.end_Global outside (this +ₚ at_JSTransferable_Data_data) -- :358
   std.basic_string_char_char_traits_allocator.end_basic_string (this +ₚ at_JSTransferable_Data_deserialize_info)
   worker.TransferData.end_TransferData this
@@ -65,7 +65,7 @@ def JSTransferable.Data.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::JSTransferable::Data::MemoryInfoName`, src/node_messaging.h:371 -/
 def JSTransferable.Data.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15750 0) -- :371
+  return (Ptr.to 15982 0) -- :371
 
 /-- `node::worker::JSTransferable::Data::MemoryInfo`, src/node_messaging.h:370 -/
 def JSTransferable.Data.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -77,7 +77,7 @@ def worker.JSTransferable.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::JSTransferable::MemoryInfoName`, src/node_messaging.h:347 -/
 def worker.JSTransferable.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15594 0) -- :347
+  return (Ptr.to 15826 0) -- :347
 
 /-- `node::worker::JSTransferable::MemoryInfo`, src/node_messaging.h:346 -/
 def worker.JSTransferable.MemoryInfo (this : Ptr) (tracker : Ptr) : M Unit := do
@@ -89,7 +89,7 @@ def worker.MessagePort.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::MessagePort::MemoryInfoName`, src/node_messaging.h:296 -/
 def worker.MessagePort.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 8013 0) -- :296
+  return (Ptr.to 8309 0) -- :296
 
 /-- `node::worker::MessagePortData::SelfSize`, src/node_messaging.h:206 -/
 def worker.MessagePortData.SelfSize (this : Ptr) : M UInt64 := do
@@ -97,7 +97,7 @@ def worker.MessagePortData.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::MessagePortData::MemoryInfoName`, src/node_messaging.h:205 -/
 def worker.MessagePortData.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15751 0) -- :205
+  return (Ptr.to 15983 0) -- :205
 
 /-- `node::worker::Message::SelfSize`, src/node_messaging.h:109 -/
 def worker.Message.SelfSize (this : Ptr) : M UInt64 := do
@@ -105,6 +105,6 @@ def worker.Message.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::worker::Message::MemoryInfoName`, src/node_messaging.h:108 -/
 def worker.Message.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 15752 0) -- :108
+  return (Ptr.to 15984 0) -- :108
 
 end NodeProgram.Gen

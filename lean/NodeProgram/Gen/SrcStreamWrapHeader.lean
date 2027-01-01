@@ -13,8 +13,8 @@ open Node.Cpp
 
 /-- `node::LibuvStreamWrap::~LibuvStreamWrap`, src/stream_wrap.h:36 -/
 def node.LibuvStreamWrap.end_LibuvStreamWrap (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2477)
-  store (this +ₚ 104) (Ptr.code 2478)
+  store this (Ptr.code 2515)
+  store (this +ₚ 104) (Ptr.code 2516)
   node.StreamBase.end_StreamBase outside through (this +ₚ 104) -- :36
   node.HandleWrap.end_HandleWrap outside through this
 
@@ -35,13 +35,13 @@ def node.LibuvStreamWrap.stream (this : Ptr) : M Ptr := do
 def node.LibuvStreamWrap.is_named_pipe (this : Ptr) : M Bool := do
   let t1 : Ptr ← node.LibuvStreamWrap.stream this -- :71
   let t2 : UInt32 ← load UInt32 (t1 +ₚ at_uv_stream_s_type)
-  return ((cast Int32 t2) == (cast Int32 k.UV_NAMED_PIPE))
+  return ((cast Int32 t2) == (cast Int32 k.UV_NAMED_PIPE_2))
 
 /-- `node::LibuvStreamWrap::is_tcp`, src/stream_wrap.h:79 -/
 def node.LibuvStreamWrap.is_tcp (this : Ptr) : M Bool := do
   let t1 : Ptr ← node.LibuvStreamWrap.stream this -- :80
   let t2 : UInt32 ← load UInt32 (t1 +ₚ at_uv_stream_s_type)
-  return ((cast Int32 t2) == (cast Int32 k.UV_TCP))
+  return ((cast Int32 t2) == (cast Int32 k.UV_TCP_2))
 
 /-- `node::LibuvStreamWrap::is_named_pipe_ipc`, src/stream_wrap.h:74 -/
 def node.LibuvStreamWrap.is_named_pipe_ipc (this : Ptr) : M Bool := do

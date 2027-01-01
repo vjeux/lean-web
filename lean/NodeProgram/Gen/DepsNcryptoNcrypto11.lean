@@ -648,7 +648,7 @@ def ncrypto.SafeX509InfoAccessPrint (outside : Outside) (through : Through) (out
   ok := loop_1363.1
   i := loop_1363.2
   let t39 : Ptr ← outside.openssl.ossl_check_ACCESS_DESCRIPTION_sk_type descs -- :1385
-  let t40 : Ptr ← outside.openssl.ossl_check_ACCESS_DESCRIPTION_freefunc_type (Ptr.code 21)
+  let t40 : Ptr ← outside.openssl.ossl_check_ACCESS_DESCRIPTION_freefunc_type (Ptr.code 26)
   outside.openssl.OPENSSL_sk_pop_free t39 t40
   return ok -- :1391
 
@@ -807,7 +807,7 @@ def ncrypto.SafeX509SubjectAltNamePrint (outside : Outside) (through : Through) 
   ok := loop_1327.1
   i := loop_1327.2
   let t20 : Ptr ← outside.openssl.ossl_check_GENERAL_NAME_sk_type names -- :1342
-  let t21 : Ptr ← outside.openssl.ossl_check_GENERAL_NAME_freefunc_type (Ptr.code 22)
+  let t21 : Ptr ← outside.openssl.ossl_check_GENERAL_NAME_freefunc_type (Ptr.code 27)
   outside.openssl.OPENSSL_sk_pop_free t20 t21
   return ok -- :1344
 

@@ -6,6 +6,7 @@ import NodeProgram.Gen.LibraryString2
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader
 import NodeProgram.Gen.LibraryMemorySharedPtrHeader
 import NodeProgram.Gen.LibraryVectorVectorHeader
+import NodeProgram.Gen.DepsUvSrcUnixCore2
 import NodeProgram.Gen.SrcDebugUtilsInlHeader2
 import NodeProgram.Gen.LibraryOptional
 import NodeProgram.Gen.LibraryAtomicAtomicHeader
@@ -17,7 +18,7 @@ import NodeProgram.Gen.SrcNodeSnapshotable
 import NodeProgram.Gen.SrcNodeOptions
 import NodeProgram.Gen.SrcNodeConfigFile
 import NodeProgram.Gen.LibraryVectorVectorHeader4
-import NodeProgram.Gen.SrcNodeDotenv2
+import NodeProgram.Gen.SrcNodeDotenv3
 import NodeProgram.Gen.SrcNodeOptions3
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader10
 import NodeProgram.Gen.SrcNode4
@@ -37,22 +38,22 @@ open Node.Cpp
 /-- `node::InitializeNodeWithArgsInternal`, src/node.cc:872 :960 -/
 def node.InitializeNodeWithArgsInternal.part_960 (outside : Outside) (through : Through) (errors'2 : Ptr) (node_options_from_config : Ptr) (config_path : Ptr) : M Unit := do
   let t42 : Ptr ← std.optional_string_view.operatorStar_812 config_path -- :960
-  let t43 : UInt32 ← node.ConfigReader.ParseConfig outside through (Ptr.to 10017 0) t42
+  let t43 : UInt32 ← node.ConfigReader.ParseConfig outside through (Ptr.to 10310 0) t42
   let t44 : Int32 := (cast Int32 t43)
   if t44 == (0 : Int32) then
     pure ()
   else
     node.InitializeNodeWithArgsInternal.part_964 outside through errors'2 config_path t44 -- :964
   let t52 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :972
-  node.ConfigReader.GetNodeOptions t52 (Ptr.to 10017 0)
+  node.ConfigReader.GetNodeOptions t52 (Ptr.to 10310 0)
   let t53 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_1250 node_options_from_config t52
   std.basic_string_char_char_traits_allocator.end_basic_string t52
   let env_argv_from_config : Ptr ← alloc size_of_std_vector_string_allocator -- :974
   node.ParseNodeOptionsEnvVar env_argv_from_config node_options_from_config errors'2
   let t54 : UInt64 ← std.vector_string_allocator.size env_argv_from_config -- :980
-  let t55 : UInt64 ← node.ConfigReader.GetFlagsSize (Ptr.to 10017 0)
+  let t55 : UInt64 ← node.ConfigReader.GetFlagsSize (Ptr.to 10310 0)
   if (t54 != t55) then
-    let t56 : Ptr ← std.vector_string_allocator.emplace_back_6 errors'2 (Ptr.to 10090 0) -- :982
+    let t56 : Ptr ← std.vector_string_allocator.emplace_back_6 errors'2 (Ptr.to 10383 0) -- :982
   std.vector_string_allocator.end_vector env_argv_from_config
   return ()
 
@@ -61,11 +62,11 @@ def node.InitializeNodeWithArgsInternal.from_952 (outside : Outside) (through : 
   let node_options_from_config : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :952
   std.basic_string_char_char_traits_allocator.basic_string_1006 node_options_from_config
   let config_path : Ptr ← alloc size_of_std_optional_string_view -- :953
-  node.ConfigReader.GetDataFromArgs outside through config_path (Ptr.to 10017 0) argv'
-  let t38 : Bool ← node.ConfigReader.HasInvalidDefaultConfigFileArgument (Ptr.to 10017 0) -- :954
+  node.ConfigReader.GetDataFromArgs outside through config_path (Ptr.to 10310 0) argv'
+  let t38 : Bool ← node.ConfigReader.HasInvalidDefaultConfigFileArgument (Ptr.to 10310 0) -- :954
   if t38 then
     let t39 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :955
-    std.basic_string_char_char_traits_allocator.basic_string_1082 t39 (Ptr.to 10085 0)
+    std.basic_string_char_char_traits_allocator.basic_string_1082 t39 (Ptr.to 10378 0)
     std.vector_string_allocator.push_back_454 errors'2 t39
     std.basic_string_char_char_traits_allocator.end_basic_string t39
     let t40 : Int32 := node.ExitCode.kInvalidCommandLineArgument -- :957
@@ -91,40 +92,40 @@ def node.InitializeNodeWithArgsInternal (outside : Outside) (through : Through) 
   let mut errors'2 : Ptr := errors'
   let mut flags'2 : UInt32 := flags'
   let t1 : UInt32 ← std.memory_order_seq_cst_27 -- :878
-  let t2 : Bool ← std.atomic_base_bool_0.exchange_74 (Ptr.to 10026 0) true t1
+  let t2 : Bool ← std.atomic_base_bool_0.exchange_74 (Ptr.to 10319 0) true t1
   if (!(!t2)) then
-    let t3 : Bool ← load Bool (Ptr.to 10069 0)
+    let t3 : Bool ← load Bool (Ptr.to 10362 0)
     if !t3 then
-      store ((Ptr.to 10066 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10067 0)
-      store ((Ptr.to 10066 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10068 0)
-      store ((Ptr.to 10066 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10070 0)
-      store (Ptr.to 10069 0) true
-    node.Assert outside through (Ptr.to 10066 0)
+      store ((Ptr.to 10359 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10360 0)
+      store ((Ptr.to 10359 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10361 0)
+      store ((Ptr.to 10359 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10363 0)
+      store (Ptr.to 10362 0) true
+    node.Assert outside through (Ptr.to 10359 0)
     stop (.check "line 878")
-  let t4 : UInt64 ← outside.uv.uv_hrtime -- :881
+  let t4 : UInt64 ← uv_hrtime outside -- :881
   let t5 : UInt64 := t4
-  store (Ptr.to 10019 0) t5
+  store (Ptr.to 10312 0) t5
   node.binding.RegisterBuiltinBindings outside -- :884
   if ((!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kEnableStdioInheritance))) && (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoStdioInitialization)))) then -- :887
-    outside.uv.uv_disable_stdio_inheritance -- :889
-  let t6 : Ptr ← (pure (Ptr.to 15984 0)) -- :894
+    uv_disable_stdio_inheritance outside -- :889
+  let t6 : Ptr ← (pure (Ptr.to 16215 0)) -- :894
   let t7 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t6
   let t8 : Ptr ← std.vector_string_allocator.operatorIs_1016 (t7 +ₚ at_node_PerProcessOptions_cmdline) argv'
-  outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10071 0) -- :899
+  outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10364 0) -- :899
   let mut t13 : Bool := (!(!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kGeneratePredictableSnapshot)))) -- :908
   if !t13 then
-    let t9 : Ptr ← (pure (Ptr.to 15984 0))
+    let t9 : Ptr ← (pure (Ptr.to 16215 0))
     let t10 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t9
     let t11 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t10 +ₚ at_node_PerProcessOptions_per_isolate)
     let t12 : Bool ← loadBits Bool 4 1 (t11 +ₚ at_node_PerIsolateOptions_build_snapshot)
     t13 := t12
   let t14 : Bool := t13
   if t14 then
-    outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10072 0) -- :910
-    outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10073 0) -- :911
-  outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10074 0) -- :916
+    outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10365 0) -- :910
+    outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10366 0) -- :911
+  outside.v8.v8_V8_SetFlagsFromString_2 (Ptr.to 10367 0) -- :916
   let t15 : Ptr ← alloc size_of_std_shared_ptr_EnvironmentOptions -- :918
-  let t16 : Ptr ← (pure (Ptr.to 15984 0))
+  let t16 : Ptr ← (pure (Ptr.to 16215 0))
   let t17 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t16
   let t18 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (t17 +ₚ at_node_PerProcessOptions_per_isolate)
   std.shared_ptr_EnvironmentOptions.shared_ptr_473 t15 (t18 +ₚ at_node_PerIsolateOptions_per_env)
@@ -163,7 +164,7 @@ def node.LoadSnapshotData.part_1584 (outside : Outside) (through : Through) (sna
     let t11 : Ptr ← outside.c.place_of_stderr -- :1595
     let t12 : Ptr ← load Ptr t11
     let t13 : Ptr ← alloc 0
-    let t14 : Int32 ← outside.c.fprintf t12 (Ptr.to 10034 0) t13
+    let t14 : Int32 ← outside.c.fprintf t12 (Ptr.to 10327 0) t13
     let t15 : Bool := false -- :1596
     std.unique_ptr.end_unique_ptr_114 outside through read_data
     return t15
@@ -184,11 +185,11 @@ def node.LoadSnapshotData.part_1581 (outside : Outside) (through : Through) (sna
 /-- `node::LoadSnapshotData`, src/node.cc:1574 :1605 -/
 def node.LoadSnapshotData.part_1605 (outside : Outside) (through : Through) (snapshot_data_ptr' : Ptr) : M Bool := do
   let filename : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1605
-  let t21 : Ptr ← (pure (Ptr.to 15984 0))
+  let t21 : Ptr ← (pure (Ptr.to 16215 0))
   let t22 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t21
   std.basic_string_char_char_traits_allocator.basic_string_1022 filename (t22 +ₚ at_node_PerProcessOptions_snapshot_blob)
   let t23 : Ptr ← std.basic_string_char_char_traits_allocator.c_str filename -- :1606
-  let t24 : Ptr ← outside.c.fopen t23 (Ptr.to 10035 0)
+  let t24 : Ptr ← outside.c.fopen t23 (Ptr.to 10328 0)
   let mut fp : Ptr := t24
   if (fp == Ptr.null) then -- :1607
     let t25 : Ptr ← outside.c.place_of_stderr -- :1608
@@ -196,7 +197,7 @@ def node.LoadSnapshotData.part_1605 (outside : Outside) (through : Through) (sna
     let t27 : Ptr ← std.basic_string_char_char_traits_allocator.c_str filename
     let t28 : Ptr ← alloc 8
     store t28 t27
-    let t29 : Int32 ← outside.c.fprintf t26 (Ptr.to 10036 0) t28
+    let t29 : Int32 ← outside.c.fprintf t26 (Ptr.to 10329 0) t28
     let t30 : Bool := false -- :1609
     std.basic_string_char_char_traits_allocator.end_basic_string filename
     return t30
@@ -231,7 +232,7 @@ def node.LoadSnapshotData (outside : Outside) (through : Through) (snapshot_data
       return answer
   let mut t19 : Bool := (!is_sea) -- :1604
   if t19 then
-    let t16 : Ptr ← (pure (Ptr.to 15984 0))
+    let t16 : Ptr ← (pure (Ptr.to 16215 0))
     let t17 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t16
     let t18 : Bool ← std.basic_string_char_char_traits_allocator.empty (t17 +ₚ at_node_PerProcessOptions_snapshot_blob)
     t19 := (!t18)
@@ -239,7 +240,7 @@ def node.LoadSnapshotData (outside : Outside) (through : Through) (snapshot_data
   if t20 then
     let part_1605 : Bool ← node.LoadSnapshotData.part_1605 outside through snapshot_data_ptr' -- :1605
     return part_1605
-  let t38 : Ptr ← (pure (Ptr.to 15984 0)) -- :1621
+  let t38 : Ptr ← (pure (Ptr.to 16215 0)) -- :1621
   let t39 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t38
   let t40 : Bool ← loadBits Bool 2 1 (t39 +ₚ at_node_PerProcessOptions_node_snapshot)
   if t40 then
@@ -264,7 +265,7 @@ def node.StartInternal.loop_1649 (outside : Outside) (through : Through) (result
     let t10 : Ptr ← outside.c.place_of_stderr -- :1650
     let t11 : Ptr ← load Ptr t10
     let t12 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 10027 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t12 (Ptr.to 10320 0)
     let t13 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore result'
     let t14 : Ptr ← through.virtual_ZNK4node24InitializationResultImpl4argsEv t13
     let t15 : Ptr ← std.vector_string_allocator.at__415 t14 (cast UInt64 (0 : Int32))

@@ -45,13 +45,13 @@ def crypto.NativeCryptoKey.CloneForMessaging (outside : Outside) (through : Thro
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore algorithm_v -- :2011
   let t6 : Bool ← outside.v8.v8_Value_IsObject t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 4729 0)
+    let t7 : Bool ← load Bool (Ptr.to 5027 0)
     if !t7 then
-      store ((Ptr.to 4727 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4728 0)
-      store ((Ptr.to 4727 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4717 0)
-      store ((Ptr.to 4727 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4730 0)
-      store (Ptr.to 4729 0) true
-    node.Assert outside through (Ptr.to 4727 0)
+      store ((Ptr.to 5025 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5026 0)
+      store ((Ptr.to 5025 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5015 0)
+      store ((Ptr.to 5025 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5028 0)
+      store (Ptr.to 5027 0) true
+    node.Assert outside through (Ptr.to 5025 0)
     stop (.check "line 2011")
   let algorithm_copy : Ptr ← alloc size_of_v8_Global_Object -- :2012
   let t8 : Ptr ← alloc size_of_v8_Local_Object
@@ -129,13 +129,13 @@ def crypto.KeyObjectHandle.GetKeyDetail (outside : Outside) (through : Through) 
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsObject t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 4907 0)
+    let t10 : Bool ← load Bool (Ptr.to 5205 0)
     if !t10 then
-      store ((Ptr.to 4905 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 4906 0)
-      store ((Ptr.to 4905 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 988 0)
-      store ((Ptr.to 4905 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4908 0)
-      store (Ptr.to 4907 0) true
-    node.Assert outside through (Ptr.to 4905 0)
+      store ((Ptr.to 5203 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5204 0)
+      store ((Ptr.to 5203 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1292 0)
+      store ((Ptr.to 5203 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5206 0)
+      store (Ptr.to 5205 0) true
+    node.Assert outside through (Ptr.to 5203 0)
     stop (.check "line 1344")
   let t11 : Ptr ← load Ptr key -- :1346
   let t12 : Ptr ← crypto.KeyObjectHandle.Data t11

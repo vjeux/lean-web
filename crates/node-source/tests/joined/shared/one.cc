@@ -36,3 +36,6 @@ int second_base() { Both b(3); Second* s = &b; Shape* p = &b; return s->other() 
 int second_base_there() { Both b(3); return ask(&b); }
 int shared_statics() { int a = shared_static(4); int b = shared_static_there(9); return a * 100 + b * 10 + log_of_ends(); }
 int arrays() { table[2] += 5; return table[2] * 10 + length_there("") + table[3]; }
+int variable_like_a_function(int by_file) { int twice = by_file * 2; return twice + used_there(1) * 100; }
+static int own_here(int n) { return n + 1; }
+int variable_like_its_own(int n) { int r = own_here(n); { int own_here = r * 2; r = own_here + 3; } return r + own_here(0); }

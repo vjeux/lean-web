@@ -16,6 +16,6 @@ def shadow_realm.ShadowRealm.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::shadow_realm::ShadowRealm::MemoryInfoName`, src/node_shadow_realm.h:16 -/
 def shadow_realm.ShadowRealm.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 17463 0) -- :16
+  return (Ptr.to 17694 0) -- :16
 
 end NodeProgram.Gen

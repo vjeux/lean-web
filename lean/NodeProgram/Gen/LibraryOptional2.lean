@@ -5,8 +5,6 @@ import NodeProgram.Gen.Decided3
 import NodeProgram.Gen.Decided4
 import NodeProgram.Gen.Decided5
 import NodeProgram.Gen.LibraryMemoryConstructAtHeader
-import NodeProgram.Gen.LibraryUtilityInPlaceHeader
-import NodeProgram.Gen.SrcNodeWatchdog
 
 /-! Node's C++, function by function (spec 021 FR25). -/
 
@@ -129,40 +127,6 @@ def std.optional_vector.value_838 (this : Ptr) : M Ptr := do
 def std.optional_unsigned_int.operatorIs_741 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Optional.assignValue (Tp := Std.Element.plain 4 "UInt32") (make := fun p => discard (std.construct_at_89 p a0)) (assign_value := fun p => Std.assigned_18 p a0) this a0)
 
-/-- `std::__optional_destruct_base::__optional_destruct_base`, optional:306 -/
-def std.optional_destruct_base_Watchdog_0.optional_destruct_base_306 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr args
-  let t2 : Int64 ← load Int64 args'
-  let t3 : Ptr ← load Ptr args'2
-  node.Watchdog.Watchdog_51 outside through (this +ₚ at_std_optional_destruct_base___val) t1 (cast UInt64 t2) t3
-  store (this +ₚ at_std_optional_destruct_base_Watchdog_0___engaged) true
-
-/-- `std::__optional_storage_base::__optional_destruct_base`, optional:358 -/
-def std.optional_storage_base_Watchdog_0.optional_destruct_base (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_destruct_base_Watchdog_0.optional_destruct_base_306 outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::__optional_copy_base::__optional_destruct_base`, optional:473 -/
-def std.optional_copy_base_Watchdog_0.optional_destruct_base (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_storage_base_Watchdog_0.optional_destruct_base outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::__optional_move_base::__optional_destruct_base`, optional:494 -/
-def std.optional_move_base_Watchdog_0.optional_destruct_base (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_copy_base_Watchdog_0.optional_destruct_base outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::__optional_copy_assign_base::__optional_destruct_base`, optional:517 -/
-def std.optional_copy_assign_base_Watchdog_0.optional_destruct_base (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_move_base_Watchdog_0.optional_destruct_base outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::__optional_move_assign_base::__optional_destruct_base`, optional:542 -/
-def std.optional_move_assign_base_Watchdog_0.optional_destruct_base (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_copy_assign_base_Watchdog_0.optional_destruct_base outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::optional::optional`, optional:679 -/
-def std.optional_Watchdog.optional_679 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_in_place_t
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 9860 0)
-  std.optional_move_assign_base_Watchdog_0.optional_destruct_base outside through this t1 args args' args'2
-
 /-- `std::optional::operator=`, optional:741 -/
 def std.optional.operatorIs_741 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Optional.assignValue (Tp := Std.Element.plain 8 "Ptr") (make := fun p => discard (std.construct_at_117 p a0)) (assign_value := fun p => Std.assigned_20 p a0) this a0)
@@ -174,40 +138,6 @@ def std.optional_string_view.operatorIs_741_4 (this : Ptr) (a0 : Ptr) : M Ptr :=
 /-- `std::optional::operator=`, optional:741 -/
 def std.optional_string_view.operatorIs_741_3 (this : Ptr) (a0 : Ptr) : M Ptr := do
   return (← Std.Optional.assignValue (Tp := element_std_basic_string_view_char_char_traits_14) (make := fun p => discard (std.construct_at_161 p a0)) (assign_value := fun p => Std.assigned_23 p a0) this a0)
-
-/-- `std::__optional_destruct_base::__optional_destruct_base`, optional:306 -/
-def std.optional_destruct_base_Watchdog_0.optional_destruct_base_306_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : Ptr ← load Ptr args
-  let t2 : Int64 ← load Int64 args'
-  let t3 : Ptr ← load Ptr args'2
-  node.Watchdog.Watchdog_51 outside through (this +ₚ at_std_optional_destruct_base___val) t1 (cast UInt64 t2) t3
-  store (this +ₚ at_std_optional_destruct_base_Watchdog_0___engaged) true
-
-/-- `std::__optional_storage_base::__optional_destruct_base`, optional:358 -/
-def std.optional_storage_base_Watchdog_0.optional_destruct_base_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_destruct_base_Watchdog_0.optional_destruct_base_306_2 outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::__optional_copy_base::__optional_destruct_base`, optional:473 -/
-def std.optional_copy_base_Watchdog_0.optional_destruct_base_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_storage_base_Watchdog_0.optional_destruct_base_2 outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::__optional_move_base::__optional_destruct_base`, optional:494 -/
-def std.optional_move_base_Watchdog_0.optional_destruct_base_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_copy_base_Watchdog_0.optional_destruct_base_2 outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::__optional_copy_assign_base::__optional_destruct_base`, optional:517 -/
-def std.optional_copy_assign_base_Watchdog_0.optional_destruct_base_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_move_base_Watchdog_0.optional_destruct_base_2 outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::__optional_move_assign_base::__optional_destruct_base`, optional:542 -/
-def std.optional_move_assign_base_Watchdog_0.optional_destruct_base_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (unnamed'2 : Ptr) (unnamed'3 : Ptr) (unnamed'4 : Ptr) : M Unit := do
-  std.optional_copy_assign_base_Watchdog_0.optional_destruct_base_2 outside through this unnamed' unnamed'2 unnamed'3 unnamed'4
-
-/-- `std::optional::optional`, optional:679 -/
-def std.optional_Watchdog.optional_679_2 (outside : Outside) (through : Through) (this : Ptr) (unnamed' : Ptr) (args : Ptr) (args' : Ptr) (args'2 : Ptr) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_in_place_t
-  std.in_place_t.in_place_t_25 t1 (Ptr.to 9860 0)
-  std.optional_move_assign_base_Watchdog_0.optional_destruct_base_2 outside through this t1 args args' args'2
 
 /-- `std::make_optional`, optional:1263 -/
 def std.make_optional_3 (result : Ptr) (a0 : Ptr) : M Unit := do

@@ -36,7 +36,7 @@ open Node.Cpp
 
 /-- `_register_encoding_binding`, src/encoding_binding.cc:539 -/
 def register_encoding_binding : M Unit := do
-  node.node_module_register (Ptr.to 7205 0) -- :539
+  node.node_module_register (Ptr.to 7503 0) -- :539
 
 /-- `node::encoding_binding::BindingData::ToUnicode`, src/encoding_binding.cc:496 -/
 def encoding_binding.BindingData.ToUnicode (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
@@ -44,26 +44,26 @@ def encoding_binding.BindingData.ToUnicode (outside : Outside) (through : Throug
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :498
   if (!(decide (t2 ≥ (1 : Int32)))) then
-    let t3 : Bool ← load Bool (Ptr.to 7213 0)
+    let t3 : Bool ← load Bool (Ptr.to 7511 0)
     if !t3 then
-      store ((Ptr.to 7211 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7212 0)
-      store ((Ptr.to 7211 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3325 0)
-      store ((Ptr.to 7211 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7214 0)
-      store (Ptr.to 7213 0) true
-    node.Assert outside through (Ptr.to 7211 0)
+      store ((Ptr.to 7509 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7510 0)
+      store ((Ptr.to 7509 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
+      store ((Ptr.to 7509 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7512 0)
+      store (Ptr.to 7511 0) true
+    node.Assert outside through (Ptr.to 7509 0)
     stop (.check "line 498")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :499
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsString t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 7217 0)
+    let t7 : Bool ← load Bool (Ptr.to 7515 0)
     if !t7 then
-      store ((Ptr.to 7215 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7216 0)
-      store ((Ptr.to 7215 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 7215 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7214 0)
-      store (Ptr.to 7217 0) true
-    node.Assert outside through (Ptr.to 7215 0)
+      store ((Ptr.to 7513 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7514 0)
+      store ((Ptr.to 7513 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 7513 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7512 0)
+      store (Ptr.to 7515 0) true
+    node.Assert outside through (Ptr.to 7513 0)
     stop (.check "line 499")
   let input : Ptr ← alloc size_of_node_Utf8Value -- :501
   let t8 : Ptr ← node.Environment.isolate env
@@ -99,26 +99,26 @@ def encoding_binding.BindingData.ToASCII (outside : Outside) (through : Through)
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :485
   if (!(decide (t2 ≥ (1 : Int32)))) then
-    let t3 : Bool ← load Bool (Ptr.to 7220 0)
+    let t3 : Bool ← load Bool (Ptr.to 7518 0)
     if !t3 then
-      store ((Ptr.to 7218 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7219 0)
-      store ((Ptr.to 7218 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3325 0)
-      store ((Ptr.to 7218 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7221 0)
-      store (Ptr.to 7220 0) true
-    node.Assert outside through (Ptr.to 7218 0)
+      store ((Ptr.to 7516 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7517 0)
+      store ((Ptr.to 7516 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
+      store ((Ptr.to 7516 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7519 0)
+      store (Ptr.to 7518 0) true
+    node.Assert outside through (Ptr.to 7516 0)
     stop (.check "line 485")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :486
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
   let t5 : Ptr ← v8.Local_Value.operatorMinusMore t4
   let t6 : Bool ← outside.v8.v8_Value_IsString t5
   if (!t6) then
-    let t7 : Bool ← load Bool (Ptr.to 7224 0)
+    let t7 : Bool ← load Bool (Ptr.to 7522 0)
     if !t7 then
-      store ((Ptr.to 7222 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7223 0)
-      store ((Ptr.to 7222 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 7222 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7221 0)
-      store (Ptr.to 7224 0) true
-    node.Assert outside through (Ptr.to 7222 0)
+      store ((Ptr.to 7520 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7521 0)
+      store ((Ptr.to 7520 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 7520 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7519 0)
+      store (Ptr.to 7522 0) true
+    node.Assert outside through (Ptr.to 7520 0)
     stop (.check "line 486")
   let input : Ptr ← alloc size_of_node_Utf8Value -- :488
   let t8 : Ptr ← node.Environment.isolate env
@@ -174,7 +174,7 @@ def encoding_binding.BindingData.DecodeUTF8.part_455 (outside : Outside) (throug
   if (isTrue t52) then
     let t53 : Ptr ← node.Environment.isolate env -- :467
     let t54 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 7231 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t54 (Ptr.to 7529 0)
     node.THROW_ERR_ENCODING_INVALID_ENCODED_DATA outside through t53 t54
     std.unique_ptr.end_unique_ptr_91 data_copy
     return some ()
@@ -204,7 +204,7 @@ def encoding_binding.BindingData.DecodeUTF8.from_434 (outside : Outside) (throug
     let t40 : Ptr := t39
     data' := t40
   if ((!ignore_bom) && (decide (length ≥ (cast UInt64 (3 : Int32))))) then -- :446
-    let t41 : Int32 ← Library.memcmp data' (Ptr.to 7230 0) (cast UInt64 (3 : Int32)) -- :447
+    let t41 : Int32 ← Library.memcmp data' (Ptr.to 7528 0) (cast UInt64 (3 : Int32)) -- :447
     if (t41 == (0 : Int32)) then
       let t42 : Ptr ← forward data' (toInt (3 : Int32)) 1 -- :448
       let t43 : Ptr := t42
@@ -246,13 +246,13 @@ def encoding_binding.BindingData.DecodeUTF8 (outside : Outside) (through : Throu
   let mut env : Ptr := t1
   let t2 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :416
   if (!(decide (t2 ≥ (1 : Int32)))) then
-    let t3 : Bool ← load Bool (Ptr.to 7227 0)
+    let t3 : Bool ← load Bool (Ptr.to 7525 0)
     if !t3 then
-      store ((Ptr.to 7225 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7226 0)
-      store ((Ptr.to 7225 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3325 0)
-      store ((Ptr.to 7225 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7228 0)
-      store (Ptr.to 7227 0) true
-    node.Assert outside through (Ptr.to 7225 0)
+      store ((Ptr.to 7523 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7524 0)
+      store ((Ptr.to 7523 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3625 0)
+      store ((Ptr.to 7523 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7526 0)
+      store (Ptr.to 7525 0) true
+    node.Assert outside through (Ptr.to 7523 0)
     stop (.check "line 416")
   let t4 : Ptr ← alloc size_of_v8_Local_Value -- :417
   outside.v8.v8_FunctionCallbackInfo_operatorAt t4 args (0 : Int32)
@@ -274,7 +274,7 @@ def encoding_binding.BindingData.DecodeUTF8 (outside : Outside) (through : Throu
   if (!t14) then
     let t15 : Ptr ← node.Environment.isolate env -- :420
     let t16 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-    std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 7229 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t16 (Ptr.to 7527 0)
     node.THROW_ERR_INVALID_ARG_TYPE_2 outside through t15 t16
     return ()
   let t17 : Ptr ← alloc size_of_v8_Local_Value -- :426
@@ -309,39 +309,39 @@ def encoding_binding.BindingData.DecodeUTF8 (outside : Outside) (through : Throu
 def encoding_binding.BindingData.EncodeInto (outside : Outside) (through : Through) (args : Ptr) : M Unit := do
   let t1 : Int32 ← v8.FunctionCallbackInfo_Value.Length args -- :189
   if (!(decide (t1 ≥ (2 : Int32)))) then
-    let t2 : Bool ← load Bool (Ptr.to 7249 0)
+    let t2 : Bool ← load Bool (Ptr.to 7547 0)
     if !t2 then
-      store ((Ptr.to 7247 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7248 0)
-      store ((Ptr.to 7247 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5370 0)
-      store ((Ptr.to 7247 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7250 0)
-      store (Ptr.to 7249 0) true
-    node.Assert outside through (Ptr.to 7247 0)
+      store ((Ptr.to 7545 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7546 0)
+      store ((Ptr.to 7545 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5668 0)
+      store ((Ptr.to 7545 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7548 0)
+      store (Ptr.to 7547 0) true
+    node.Assert outside through (Ptr.to 7545 0)
     stop (.check "line 189")
   let t3 : Ptr ← alloc size_of_v8_Local_Value -- :190
   outside.v8.v8_FunctionCallbackInfo_operatorAt t3 args (0 : Int32)
   let t4 : Ptr ← v8.Local_Value.operatorMinusMore t3
   let t5 : Bool ← outside.v8.v8_Value_IsString t4
   if (!t5) then
-    let t6 : Bool ← load Bool (Ptr.to 7253 0)
+    let t6 : Bool ← load Bool (Ptr.to 7551 0)
     if !t6 then
-      store ((Ptr.to 7251 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7252 0)
-      store ((Ptr.to 7251 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1558 0)
-      store ((Ptr.to 7251 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7250 0)
-      store (Ptr.to 7253 0) true
-    node.Assert outside through (Ptr.to 7251 0)
+      store ((Ptr.to 7549 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7550 0)
+      store ((Ptr.to 7549 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1862 0)
+      store ((Ptr.to 7549 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7548 0)
+      store (Ptr.to 7551 0) true
+    node.Assert outside through (Ptr.to 7549 0)
     stop (.check "line 190")
   let t7 : Ptr ← alloc size_of_v8_Local_Value -- :191
   outside.v8.v8_FunctionCallbackInfo_operatorAt t7 args (1 : Int32)
   let t8 : Ptr ← v8.Local_Value.operatorMinusMore t7
   let t9 : Bool ← outside.v8.v8_Value_IsUint8Array t8
   if (!t9) then
-    let t10 : Bool ← load Bool (Ptr.to 7257 0)
+    let t10 : Bool ← load Bool (Ptr.to 7555 0)
     if !t10 then
-      store ((Ptr.to 7254 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7255 0)
-      store ((Ptr.to 7254 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7256 0)
-      store ((Ptr.to 7254 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7250 0)
-      store (Ptr.to 7257 0) true
-    node.Assert outside through (Ptr.to 7254 0)
+      store ((Ptr.to 7552 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 7553 0)
+      store ((Ptr.to 7552 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 7554 0)
+      store ((Ptr.to 7552 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 7548 0)
+      store (Ptr.to 7555 0) true
+    node.Assert outside through (Ptr.to 7552 0)
     stop (.check "line 191")
   let t11 : Ptr ← node.Realm.GetCurrent_28 outside args -- :193
   let mut realm : Ptr := t11
@@ -380,6 +380,6 @@ def encoding_binding.BindingData.EncodeInto (outside : Outside) (through : Throu
 /-- `node::encoding_binding::BindingData::MemoryInfo`, src/encoding_binding.cc:32 -/
 def encoding_binding.BindingData.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7268 0) (this +ₚ at_encoding_binding_BindingData_encode_into_results_buffer) Ptr.null -- :33
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 7566 0) (this +ₚ at_encoding_binding_BindingData_encode_into_results_buffer) Ptr.null -- :33
 
 end NodeProgram.Gen

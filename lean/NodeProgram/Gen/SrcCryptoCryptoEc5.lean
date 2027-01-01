@@ -26,7 +26,7 @@ def crypto.ECDH.Initialize.from_69 (outside : Outside) (through : Through) (targ
   let context' : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context' isolate'
   let constant_name : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_10 outside constant_name isolate' (Ptr.to 4171 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_10 outside constant_name isolate' (Ptr.to 4469 0) v8.NewStringType.kInternalized
   let constant_value : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value isolate' (Double.ofWhole (1 : Int32))
   let mut constant_attributes : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -49,7 +49,7 @@ def crypto.ECDH.Initialize.from_69 (outside : Outside) (through : Through) (targ
   let context'2 : Ptr ← alloc size_of_v8_Local_Context
   outside.v8.v8_Isolate_GetCurrentContext context'2 isolate'2
   let constant_name' : Ptr ← alloc size_of_v8_Local_String
-  v8.String.NewFromUtf8Literal_474_13 outside constant_name' isolate'2 (Ptr.to 4172 0) v8.NewStringType.kInternalized
+  v8.String.NewFromUtf8Literal_474_13 outside constant_name' isolate'2 (Ptr.to 4470 0) v8.NewStringType.kInternalized
   let constant_value' : Ptr ← alloc size_of_v8_Local_Number
   outside.v8.v8_Number_New constant_value' isolate'2 (Double.ofWhole (0 : Int32))
   let mut constant_attributes' : UInt32 := (cast UInt32 ((cast Int32 v8.ReadOnly) ||| (cast Int32 v8.DontDelete)))
@@ -80,7 +80,7 @@ def crypto.ECDH.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let t2 : Ptr ← alloc size_of_v8_Local_Signature
   zero size_of_v8_Local_Signature t2
   v8.Local_Signature.Local_371 t2
-  node.NewFunctionTemplate outside t' isolate (Ptr.code 272) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
+  node.NewFunctionTemplate outside t' isolate (Ptr.code 311) t2 v8.ConstructorBehavior.kAllow v8.SideEffectType.kHasSideEffect Ptr.null
   let t3 : Ptr ← alloc size_of_v8_Local_ObjectTemplate -- :55
   let t4 : Ptr ← v8.Local_FunctionTemplate.operatorMinusMore t'
   outside.v8.v8_FunctionTemplate_InstanceTemplate t3 t4
@@ -89,54 +89,54 @@ def crypto.ECDH.Initialize (outside : Outside) (through : Through) (env : Ptr) (
   let t6 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :57
   v8.Local_FunctionTemplate.Local_360 t6 t'
   let t7 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 3823 0)
-  node.SetProtoMethod outside isolate t6 t7 (Ptr.code 273)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t7 (Ptr.to 4121 0)
+  node.SetProtoMethod outside isolate t6 t7 (Ptr.code 312)
   let t8 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :58
   v8.Local_FunctionTemplate.Local_360 t8 t'
   let t9 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 3824 0)
-  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 274)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t9 (Ptr.to 4122 0)
+  node.SetProtoMethod outside isolate t8 t9 (Ptr.code 313)
   let t10 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :59
   v8.Local_FunctionTemplate.Local_360 t10 t'
   let t11 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 3827 0)
-  node.SetProtoMethodNoSideEffect outside isolate t10 t11 (Ptr.code 275)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t11 (Ptr.to 4125 0)
+  node.SetProtoMethodNoSideEffect outside isolate t10 t11 (Ptr.code 314)
   let t12 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :60
   v8.Local_FunctionTemplate.Local_360 t12 t'
   let t13 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 3828 0)
-  node.SetProtoMethodNoSideEffect outside isolate t12 t13 (Ptr.code 276)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t13 (Ptr.to 4126 0)
+  node.SetProtoMethodNoSideEffect outside isolate t12 t13 (Ptr.code 315)
   let t14 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :61
   v8.Local_FunctionTemplate.Local_360 t14 t'
   let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 3829 0)
-  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 277)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 4127 0)
+  node.SetProtoMethod outside isolate t14 t15 (Ptr.code 316)
   let t16 : Ptr ← alloc size_of_v8_Local_FunctionTemplate -- :62
   v8.Local_FunctionTemplate.Local_360 t16 t'
   let t17 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 3830 0)
-  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 278)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t17 (Ptr.to 4128 0)
+  node.SetProtoMethod outside isolate t16 t17 (Ptr.code 317)
   let t18 : Ptr ← alloc size_of_v8_Local_Context -- :64
   v8.Local_Context.Local_360 t18 context
   let t19 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t19 target
   let t20 : Ptr ← alloc size_of_v8_Local_FunctionTemplate
   v8.Local_FunctionTemplate.Local_360 t20 t'
-  node.SetConstructorFunction_4 outside t18 t19 (Ptr.to 4168 0) t20 node.SetConstructorFunctionFlag.SET_CLASS_NAME
+  node.SetConstructorFunction_4 outside t18 t19 (Ptr.to 4466 0) t20 node.SetConstructorFunctionFlag.SET_CLASS_NAME
   let t21 : Ptr ← alloc size_of_v8_Local_Context -- :66
   v8.Local_Context.Local_360 t21 context
   let t22 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t22 target
   let t23 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 4169 0)
-  node.SetMethodNoSideEffect_2 outside t21 t22 t23 (Ptr.code 279)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t23 (Ptr.to 4467 0)
+  node.SetMethodNoSideEffect_2 outside t21 t22 t23 (Ptr.code 318)
   let t24 : Ptr ← alloc size_of_v8_Local_Context -- :67
   v8.Local_Context.Local_360 t24 context
   let t25 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t25 target
   let t26 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 4170 0)
-  node.SetMethodNoSideEffect_2 outside t24 t25 t26 (Ptr.code 280)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t26 (Ptr.to 4468 0)
+  node.SetMethodNoSideEffect_2 outside t24 t25 t26 (Ptr.code 319)
   let from_69 : Unit ← crypto.ECDH.Initialize.from_69 outside through target env' -- :69
   return from_69
 

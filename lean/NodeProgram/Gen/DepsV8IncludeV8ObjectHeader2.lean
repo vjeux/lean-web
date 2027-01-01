@@ -12,12 +12,12 @@ open Node.Cpp
 
 /-- `v8::Object::Wrappable::~Wrappable`, deps/v8/include/v8-object.h:584 -/
 def Object.Wrappable.end_Wrappable (this : Ptr) : M Unit := do
-  store this (Ptr.code 2724)
+  store this (Ptr.code 2762)
   cppgc.NameProvider.end_NameProvider this -- :584
 
 /-- `v8::Object::Wrappable::Wrappable`, deps/v8/include/v8-object.h:584 -/
 def Object.Wrappable.Wrappable_584 (this : Ptr) : M Unit := do
   cppgc.NameProvider.NameProvider_26 this
-  store this (Ptr.code 2724)
+  store this (Ptr.code 2762)
 
 end NodeProgram.Gen

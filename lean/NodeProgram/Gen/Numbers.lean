@@ -10,6 +10,204 @@ namespace NodeProgram.Gen
 
 open Node.Cpp
 
+/-- The place of `hdr_histogram_bucket_config::bucket_count`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_bucket_count : Nat := 52
+
+/-- The place of `hdr_histogram_bucket_config::counts_len`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_counts_len : Nat := 56
+
+/-- The place of `hdr_histogram_bucket_config::highest_trackable_value`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_highest_trackable_value : Nat := 8
+
+/-- The place of `hdr_histogram_bucket_config::lowest_discernible_value`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_lowest_discernible_value : Nat := 0
+
+/-- The place of `hdr_histogram_bucket_config::significant_figures`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_significant_figures : Nat := 24
+
+/-- The place of `hdr_histogram_bucket_config::sub_bucket_count`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_sub_bucket_count : Nat := 48
+
+/-- The place of `hdr_histogram_bucket_config::sub_bucket_half_count`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_sub_bucket_half_count : Nat := 36
+
+/-- The place of `hdr_histogram_bucket_config::sub_bucket_half_count_magnitude`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_sub_bucket_half_count_magnitude : Nat := 32
+
+/-- The place of `hdr_histogram_bucket_config::sub_bucket_mask`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_sub_bucket_mask : Nat := 40
+
+/-- The place of `hdr_histogram_bucket_config::unit_magnitude`. -/
+@[simp] abbrev at_hdr_histogram_bucket_config_unit_magnitude : Nat := 16
+
+/-- The place of `hdr_histogram::bucket_count`. -/
+@[simp] abbrev at_hdr_histogram_bucket_count : Nat := 44
+
+/-- The place of `hdr_histogram::conversion_ratio`. -/
+@[simp] abbrev at_hdr_histogram_conversion_ratio : Nat := 72
+
+/-- The place of `hdr_histogram::counts`. -/
+@[simp] abbrev at_hdr_histogram_counts : Nat := 96
+
+/-- The place of `hdr_histogram::counts_len`. -/
+@[simp] abbrev at_hdr_histogram_counts_len : Nat := 80
+
+/-- The place of `hdr_histogram::highest_trackable_value`. -/
+@[simp] abbrev at_hdr_histogram_highest_trackable_value : Nat := 8
+
+/-- The place of `hdr_histogram::lowest_discernible_value`. -/
+@[simp] abbrev at_hdr_histogram_lowest_discernible_value : Nat := 0
+
+/-- The place of `hdr_histogram::max_value`. -/
+@[simp] abbrev at_hdr_histogram_max_value : Nat := 56
+
+/-- The place of `hdr_histogram::min_value`. -/
+@[simp] abbrev at_hdr_histogram_min_value : Nat := 48
+
+/-- The place of `hdr_histogram::normalizing_index_offset`. -/
+@[simp] abbrev at_hdr_histogram_normalizing_index_offset : Nat := 64
+
+/-- The place of `hdr_histogram::significant_figures`. -/
+@[simp] abbrev at_hdr_histogram_significant_figures : Nat := 20
+
+/-- The place of `hdr_histogram::sub_bucket_count`. -/
+@[simp] abbrev at_hdr_histogram_sub_bucket_count : Nat := 40
+
+/-- The place of `hdr_histogram::sub_bucket_half_count`. -/
+@[simp] abbrev at_hdr_histogram_sub_bucket_half_count : Nat := 28
+
+/-- The place of `hdr_histogram::sub_bucket_half_count_magnitude`. -/
+@[simp] abbrev at_hdr_histogram_sub_bucket_half_count_magnitude : Nat := 24
+
+/-- The place of `hdr_histogram::sub_bucket_mask`. -/
+@[simp] abbrev at_hdr_histogram_sub_bucket_mask : Nat := 32
+
+/-- The place of `hdr_histogram::total_count`. -/
+@[simp] abbrev at_hdr_histogram_total_count : Nat := 88
+
+/-- The place of `hdr_histogram::unit_magnitude`. -/
+@[simp] abbrev at_hdr_histogram_unit_magnitude : Nat := 16
+
+/-- The place of `hdr_iter::_next_fp`. -/
+@[simp] abbrev at_hdr_iter__next_fp : Nat := 120
+
+/-- The place of `hdr_iter::count`. -/
+@[simp] abbrev at_hdr_iter_count : Nat := 24
+
+/-- The place of `hdr_iter::counts_index`. -/
+@[simp] abbrev at_hdr_iter_counts_index : Nat := 8
+
+/-- The place of `hdr_iter::cumulative_count`. -/
+@[simp] abbrev at_hdr_iter_cumulative_count : Nat := 32
+
+/-- The place of `hdr_iter::h`. -/
+@[simp] abbrev at_hdr_iter_h : Nat := 0
+
+/-- The place of `hdr_iter::highest_equivalent_value`. -/
+@[simp] abbrev at_hdr_iter_highest_equivalent_value : Nat := 48
+
+/-- The place of `hdr_iter::::linear`. -/
+@[simp] abbrev at_hdr_iter_linear : Nat := 0
+
+/-- The place of `hdr_iter_linear::count_added_in_this_iteration_step`. -/
+@[simp] abbrev at_hdr_iter_linear_count_added_in_this_iteration_step : Nat := 8
+
+/-- The place of `hdr_iter_linear::next_value_reporting_level`. -/
+@[simp] abbrev at_hdr_iter_linear_next_value_reporting_level : Nat := 16
+
+/-- The place of `hdr_iter_linear::next_value_reporting_level_lowest_equivalent`. -/
+@[simp] abbrev at_hdr_iter_linear_next_value_reporting_level_lowest_equivalent : Nat := 24
+
+/-- The place of `hdr_iter_linear::value_units_per_bucket`. -/
+@[simp] abbrev at_hdr_iter_linear_value_units_per_bucket : Nat := 0
+
+/-- The place of `hdr_iter::::log`. -/
+@[simp] abbrev at_hdr_iter_log : Nat := 0
+
+/-- The place of `hdr_iter_log::count_added_in_this_iteration_step`. -/
+@[simp] abbrev at_hdr_iter_log_count_added_in_this_iteration_step : Nat := 8
+
+/-- The place of `hdr_iter_log::log_base`. -/
+@[simp] abbrev at_hdr_iter_log_log_base : Nat := 0
+
+/-- The place of `hdr_iter_log::next_value_reporting_level`. -/
+@[simp] abbrev at_hdr_iter_log_next_value_reporting_level : Nat := 16
+
+/-- The place of `hdr_iter_log::next_value_reporting_level_lowest_equivalent`. -/
+@[simp] abbrev at_hdr_iter_log_next_value_reporting_level_lowest_equivalent : Nat := 24
+
+/-- The place of `hdr_iter::lowest_equivalent_value`. -/
+@[simp] abbrev at_hdr_iter_lowest_equivalent_value : Nat := 56
+
+/-- The place of `hdr_iter::median_equivalent_value`. -/
+@[simp] abbrev at_hdr_iter_median_equivalent_value : Nat := 64
+
+/-- The place of `hdr_iter::::percentiles`. -/
+@[simp] abbrev at_hdr_iter_percentiles : Nat := 0
+
+/-- The place of `hdr_iter_percentiles::percentile`. -/
+@[simp] abbrev at_hdr_iter_percentiles_percentile : Nat := 16
+
+/-- The place of `hdr_iter_percentiles::percentile_to_iterate_to`. -/
+@[simp] abbrev at_hdr_iter_percentiles_percentile_to_iterate_to : Nat := 8
+
+/-- The place of `hdr_iter_percentiles::seen_last_value`. -/
+@[simp] abbrev at_hdr_iter_percentiles_seen_last_value : Nat := 0
+
+/-- The place of `hdr_iter_percentiles::ticks_per_half_distance`. -/
+@[simp] abbrev at_hdr_iter_percentiles_ticks_per_half_distance : Nat := 4
+
+/-- The place of `hdr_iter::::recorded`. -/
+@[simp] abbrev at_hdr_iter_recorded : Nat := 0
+
+/-- The place of `hdr_iter_recorded::count_added_in_this_iteration_step`. -/
+@[simp] abbrev at_hdr_iter_recorded_count_added_in_this_iteration_step : Nat := 0
+
+/-- The place of `hdr_iter::specifics`. -/
+@[simp] abbrev at_hdr_iter_specifics : Nat := 88
+
+/-- The place of `hdr_iter::total_count`. -/
+@[simp] abbrev at_hdr_iter_total_count : Nat := 16
+
+/-- The place of `hdr_iter::value`. -/
+@[simp] abbrev at_hdr_iter_value : Nat := 40
+
+/-- The place of `hdr_iter::value_iterated_from`. -/
+@[simp] abbrev at_hdr_iter_value_iterated_from : Nat := 72
+
+/-- The place of `hdr_iter::value_iterated_to`. -/
+@[simp] abbrev at_hdr_iter_value_iterated_to : Nat := 80
+
+/-- `get_value_from_idx_up_to_count_scalar::BLK`, deps/histogram/src/hdr_histogram.c:797 -/
+@[simp] abbrev get_value_from_idx_up_to_count_scalar.BLK : Int32 := (4 : Int32)
+
+/-- `hdr_value_at_percentiles::BATCH_SCAN_BLOCK`, deps/histogram/src/hdr_histogram.c:981 -/
+@[simp] abbrev hdr_value_at_percentiles.BATCH_SCAN_BLOCK : Int32 := (8 : Int32)
+
+/-- How many bytes a `hdr_histogram` has. -/
+@[simp] abbrev size_of_hdr_histogram : Nat := 104
+
+/-- How many bytes a `hdr_histogram_bucket_config` has. -/
+@[simp] abbrev size_of_hdr_histogram_bucket_config : Nat := 64
+
+/-- How many bytes a `hdr_iter` has. -/
+@[simp] abbrev size_of_hdr_iter : Nat := 128
+
+/-- How many bytes a `hdr_iter::` has. -/
+@[simp] abbrev size_of_hdr_iter_2 : Nat := 32
+
+/-- How many bytes a `hdr_iter_linear` has. -/
+@[simp] abbrev size_of_hdr_iter_linear : Nat := 32
+
+/-- How many bytes a `hdr_iter_log` has. -/
+@[simp] abbrev size_of_hdr_iter_log : Nat := 32
+
+/-- How many bytes a `hdr_iter_percentiles` has. -/
+@[simp] abbrev size_of_hdr_iter_percentiles : Nat := 24
+
+/-- How many bytes a `hdr_iter_recorded` has. -/
+@[simp] abbrev size_of_hdr_iter_recorded : Nat := 8
+
 /-- The place of `lexer::CJSLexer::STAR_EXPORT_STACK_END`. -/
 @[simp] abbrev at_lexer_CJSLexer_STAR_EXPORT_STACK_END : Nat := 32824
 
@@ -1516,6 +1714,3084 @@ open Node.Cpp
 /-- `ncrypto::(anonymous namespace)::AltNameOption::UTF8`, deps/ncrypto/ncrypto.cc:1027 -/
 @[simp] abbrev unnamed.AltNameOption.UTF8 : Int32 := (1 : Int32)
 
+/-- The place of `poll_ctx::busy_polling`. -/
+@[simp] abbrev at_poll_ctx_busy_polling : Nat := 8
+
+/-- The place of `poll_ctx::fs_req`. -/
+@[simp] abbrev at_poll_ctx_fs_req : Nat := 192
+
+/-- The place of `poll_ctx::interval`. -/
+@[simp] abbrev at_poll_ctx_interval : Nat := 12
+
+/-- The place of `poll_ctx::loop`. -/
+@[simp] abbrev at_poll_ctx_loop : Nat := 24
+
+/-- The place of `poll_ctx::parent_handle`. -/
+@[simp] abbrev at_poll_ctx_parent_handle : Nat := 0
+
+/-- The place of `poll_ctx::path`. -/
+@[simp] abbrev at_poll_ctx_path : Nat := 800
+
+/-- The place of `poll_ctx::poll_cb`. -/
+@[simp] abbrev at_poll_ctx_poll_cb : Nat := 32
+
+/-- The place of `poll_ctx::previous`. -/
+@[simp] abbrev at_poll_ctx_previous : Nat := 792
+
+/-- The place of `poll_ctx::start_time`. -/
+@[simp] abbrev at_poll_ctx_start_time : Nat := 16
+
+/-- The place of `poll_ctx::statbuf`. -/
+@[simp] abbrev at_poll_ctx_statbuf : Nat := 632
+
+/-- The place of `poll_ctx::timer_handle`. -/
+@[simp] abbrev at_poll_ctx_timer_handle : Nat := 40
+
+/-- The place of `uv__queue::next`. -/
+@[simp] abbrev at_uv__queue_next : Nat := 0
+
+/-- The place of `uv__queue::prev`. -/
+@[simp] abbrev at_uv__queue_prev : Nat := 8
+
+/-- The place of `uv_fs_poll_s::flags`. -/
+@[simp] abbrev at_uv_fs_poll_s_flags : Nat := 88
+
+/-- The place of `uv_fs_poll_s::loop`. -/
+@[simp] abbrev at_uv_fs_poll_s_loop : Nat := 8
+
+/-- The place of `uv_fs_poll_s::poll_ctx`. -/
+@[simp] abbrev at_uv_fs_poll_s_poll_ctx : Nat := 96
+
+/-- The place of `uv_fs_s::result`. -/
+@[simp] abbrev at_uv_fs_s_result : Nat := 88
+
+/-- The place of `uv_fs_s::statbuf`. -/
+@[simp] abbrev at_uv_fs_s_statbuf : Nat := 112
+
+/-- The place of `uv_handle_s::flags`. -/
+@[simp] abbrev at_uv_handle_s_flags : Nat := 88
+
+/-- The place of `uv_handle_s::handle_queue`. -/
+@[simp] abbrev at_uv_handle_s_handle_queue : Nat := 32
+
+/-- The place of `uv_handle_s::loop`. -/
+@[simp] abbrev at_uv_handle_s_loop : Nat := 8
+
+/-- The place of `uv_handle_s::next_closing`. -/
+@[simp] abbrev at_uv_handle_s_next_closing : Nat := 80
+
+/-- The place of `uv_handle_s::type`. -/
+@[simp] abbrev at_uv_handle_s_type : Nat := 16
+
+/-- The place of `uv_loop_s::active_handles`. -/
+@[simp] abbrev at_uv_loop_s_active_handles : Nat := 8
+
+/-- The place of `uv_loop_s::handle_queue`. -/
+@[simp] abbrev at_uv_loop_s_handle_queue : Nat := 16
+
+/-- The place of `uv_stat_t::st_birthtim`. -/
+@[simp] abbrev at_uv_stat_t_st_birthtim : Nat := 144
+
+/-- The place of `uv_stat_t::st_ctim`. -/
+@[simp] abbrev at_uv_stat_t_st_ctim : Nat := 128
+
+/-- The place of `uv_stat_t::st_dev`. -/
+@[simp] abbrev at_uv_stat_t_st_dev : Nat := 0
+
+/-- The place of `uv_stat_t::st_flags`. -/
+@[simp] abbrev at_uv_stat_t_st_flags : Nat := 80
+
+/-- The place of `uv_stat_t::st_gen`. -/
+@[simp] abbrev at_uv_stat_t_st_gen : Nat := 88
+
+/-- The place of `uv_stat_t::st_gid`. -/
+@[simp] abbrev at_uv_stat_t_st_gid : Nat := 32
+
+/-- The place of `uv_stat_t::st_ino`. -/
+@[simp] abbrev at_uv_stat_t_st_ino : Nat := 48
+
+/-- The place of `uv_stat_t::st_mode`. -/
+@[simp] abbrev at_uv_stat_t_st_mode : Nat := 8
+
+/-- The place of `uv_stat_t::st_mtim`. -/
+@[simp] abbrev at_uv_stat_t_st_mtim : Nat := 112
+
+/-- The place of `uv_stat_t::st_size`. -/
+@[simp] abbrev at_uv_stat_t_st_size : Nat := 56
+
+/-- The place of `uv_stat_t::st_uid`. -/
+@[simp] abbrev at_uv_stat_t_st_uid : Nat := 24
+
+/-- The place of `uv_timer_s::flags`. -/
+@[simp] abbrev at_uv_timer_s_flags : Nat := 88
+
+/-- The place of `uv_timer_s::loop`. -/
+@[simp] abbrev at_uv_timer_s_loop : Nat := 8
+
+/-- The place of `uv_timespec_t::tv_nsec`. -/
+@[simp] abbrev at_uv_timespec_t_tv_nsec : Nat := 8
+
+/-- The place of `uv_timespec_t::tv_sec`. -/
+@[simp] abbrev at_uv_timespec_t_tv_sec : Nat := 0
+
+/-- `UV_EINVAL`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EINVAL : Int32 := (-22 : Int32)
+
+/-- `UV_ENOBUFS`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOBUFS : Int32 := (-105 : Int32)
+
+/-- `UV_ENOMEM`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOMEM : Int32 := (-12 : Int32)
+
+/-- `UV_FS_POLL`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_FS_POLL : Int32 := (4 : Int32)
+
+/-- `UV_HANDLE_ACTIVE`, deps/uv/src/uv-common.h:84 -/
+@[simp] abbrev k.UV_HANDLE_ACTIVE : Int32 := (4 : Int32)
+
+/-- `UV_HANDLE_CLOSED`, deps/uv/src/uv-common.h:83 -/
+@[simp] abbrev k.UV_HANDLE_CLOSED : Int32 := (2 : Int32)
+
+/-- `UV_HANDLE_CLOSING`, deps/uv/src/uv-common.h:82 -/
+@[simp] abbrev k.UV_HANDLE_CLOSING : Int32 := (1 : Int32)
+
+/-- `UV_HANDLE_INTERNAL`, deps/uv/src/uv-common.h:86 -/
+@[simp] abbrev k.UV_HANDLE_INTERNAL : Int32 := (16 : Int32)
+
+/-- `UV_HANDLE_REF`, deps/uv/src/uv-common.h:85 -/
+@[simp] abbrev k.UV_HANDLE_REF : Int32 := (8 : Int32)
+
+/-- How many bytes a `poll_ctx` has. -/
+@[simp] abbrev size_of_poll_ctx : Nat := 808
+
+/-- How many bytes a `uv__queue` has. -/
+@[simp] abbrev size_of_uv__queue : Nat := 16
+
+/-- How many bytes a `uv_fs_poll_s` has. -/
+@[simp] abbrev size_of_uv_fs_poll_s : Nat := 104
+
+/-- How many bytes a `uv_fs_s` has. -/
+@[simp] abbrev size_of_uv_fs_s : Nat := 440
+
+/-- How many bytes a `uv_handle_s` has. -/
+@[simp] abbrev size_of_uv_handle_s : Nat := 96
+
+/-- How many bytes a `uv_loop_s` has. -/
+@[simp] abbrev size_of_uv_loop_s : Nat := 848
+
+/-- How many bytes a `uv_stat_t` has. -/
+@[simp] abbrev size_of_uv_stat_t : Nat := 160
+
+/-- How many bytes a `uv_timer_s` has. -/
+@[simp] abbrev size_of_uv_timer_s : Nat := 152
+
+/-- How many bytes a `uv_timespec_t` has. -/
+@[simp] abbrev size_of_uv_timespec_t : Nat := 16
+
+/-- `UV_E2BIG`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_E2BIG : Int32 := (-7 : Int32)
+
+/-- The place of `inet_ntop6::::base`. -/
+@[simp] abbrev at_inet_ntop6_base : Nat := 0
+
+/-- The place of `inet_ntop6::::len`. -/
+@[simp] abbrev at_inet_ntop6_len : Nat := 4
+
+/-- `UV_EAFNOSUPPORT`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAFNOSUPPORT : Int32 := (-97 : Int32)
+
+/-- `UV_ENOSPC`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOSPC : Int32 := (-28 : Int32)
+
+/-- How many bytes a `inet_ntop6::` has. -/
+@[simp] abbrev size_of_inet_ntop6 : Nat := 8
+
+/-- The place of `uv__loop_internal_fields_s::current_timeout`. -/
+@[simp] abbrev at_uv__loop_internal_fields_s_current_timeout : Nat := 192
+
+/-- The place of `uv__loop_internal_fields_s::loop_metrics`. -/
+@[simp] abbrev at_uv__loop_internal_fields_s_loop_metrics : Nat := 8
+
+/-- The place of `uv__loop_metrics_s::metrics`. -/
+@[simp] abbrev at_uv__loop_metrics_s_metrics : Nat := 0
+
+/-- The place of `uv__work::done`. -/
+@[simp] abbrev at_uv__work_done : Nat := 8
+
+/-- The place of `uv__work::loop`. -/
+@[simp] abbrev at_uv__work_loop : Nat := 16
+
+/-- The place of `uv__work::work`. -/
+@[simp] abbrev at_uv__work_work : Nat := 0
+
+/-- The place of `uv__work::wq`. -/
+@[simp] abbrev at_uv__work_wq : Nat := 24
+
+/-- The place of `uv_fs_s::loop`. -/
+@[simp] abbrev at_uv_fs_s_loop : Nat := 72
+
+/-- The place of `uv_fs_s::work_req`. -/
+@[simp] abbrev at_uv_fs_s_work_req : Nat := 336
+
+/-- The place of `uv_getaddrinfo_s::loop`. -/
+@[simp] abbrev at_uv_getaddrinfo_s_loop : Nat := 64
+
+/-- The place of `uv_getaddrinfo_s::work_req`. -/
+@[simp] abbrev at_uv_getaddrinfo_s_work_req : Nat := 72
+
+/-- The place of `uv_getnameinfo_s::loop`. -/
+@[simp] abbrev at_uv_getnameinfo_s_loop : Nat := 64
+
+/-- The place of `uv_getnameinfo_s::work_req`. -/
+@[simp] abbrev at_uv_getnameinfo_s_work_req : Nat := 72
+
+/-- The place of `uv_loop_s::active_reqs`. -/
+@[simp] abbrev at_uv_loop_s_active_reqs : Nat := 32
+
+/-- The place of `uv_loop_s::::count`. -/
+@[simp] abbrev at_uv_loop_s_count : Nat := 0
+
+/-- The place of `uv_loop_s::internal_fields`. -/
+@[simp] abbrev at_uv_loop_s_internal_fields : Nat := 40
+
+/-- The place of `uv_loop_s::wq`. -/
+@[simp] abbrev at_uv_loop_s_wq : Nat := 120
+
+/-- The place of `uv_loop_s::wq_async`. -/
+@[simp] abbrev at_uv_loop_s_wq_async : Nat := 176
+
+/-- The place of `uv_loop_s::wq_mutex`. -/
+@[simp] abbrev at_uv_loop_s_wq_mutex : Nat := 136
+
+/-- The place of `uv_metrics_s::events`. -/
+@[simp] abbrev at_uv_metrics_s_events : Nat := 8
+
+/-- The place of `uv_metrics_s::events_waiting`. -/
+@[simp] abbrev at_uv_metrics_s_events_waiting : Nat := 16
+
+/-- The place of `uv_random_s::loop`. -/
+@[simp] abbrev at_uv_random_s_loop : Nat := 64
+
+/-- The place of `uv_random_s::work_req`. -/
+@[simp] abbrev at_uv_random_s_work_req : Nat := 104
+
+/-- The place of `uv_req_s::type`. -/
+@[simp] abbrev at_uv_req_s_type : Nat := 8
+
+/-- The place of `uv_thread_options_s::flags`. -/
+@[simp] abbrev at_uv_thread_options_s_flags : Nat := 0
+
+/-- The place of `uv_thread_options_s::stack_size`. -/
+@[simp] abbrev at_uv_thread_options_s_stack_size : Nat := 8
+
+/-- The place of `uv_work_s::after_work_cb`. -/
+@[simp] abbrev at_uv_work_s_after_work_cb : Nat := 80
+
+/-- The place of `uv_work_s::loop`. -/
+@[simp] abbrev at_uv_work_s_loop : Nat := 64
+
+/-- The place of `uv_work_s::type`. -/
+@[simp] abbrev at_uv_work_s_type : Nat := 8
+
+/-- The place of `uv_work_s::work_cb`. -/
+@[simp] abbrev at_uv_work_s_work_cb : Nat := 72
+
+/-- The place of `uv_work_s::work_req`. -/
+@[simp] abbrev at_uv_work_s_work_req : Nat := 88
+
+/-- `UV_EBUSY`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EBUSY : Int32 := (-16 : Int32)
+
+/-- `UV_ECANCELED`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ECANCELED : Int32 := (-125 : Int32)
+
+/-- `UV_FS`, deps/uv/include/uv.h:210 -/
+@[simp] abbrev k.UV_FS : Int32 := (6 : Int32)
+
+/-- `UV_GETADDRINFO`, deps/uv/include/uv.h:210 -/
+@[simp] abbrev k.UV_GETADDRINFO : Int32 := (8 : Int32)
+
+/-- `UV_GETNAMEINFO`, deps/uv/include/uv.h:210 -/
+@[simp] abbrev k.UV_GETNAMEINFO : Int32 := (9 : Int32)
+
+/-- `UV_RANDOM`, deps/uv/include/uv.h:210 -/
+@[simp] abbrev k.UV_RANDOM : Int32 := (10 : Int32)
+
+/-- `UV_THREAD_HAS_STACK_SIZE`, deps/uv/include/uv.h:1899 -/
+@[simp] abbrev k.UV_THREAD_HAS_STACK_SIZE : Int32 := (1 : Int32)
+
+/-- `UV_WORK`, deps/uv/include/uv.h:210 -/
+@[simp] abbrev k.UV_WORK : Int32 := (7 : Int32)
+
+/-- `UV__WORK_CPU`, deps/uv/src/uv-common.h:214 -/
+@[simp] abbrev k.UV__WORK_CPU : Int32 := (0 : Int32)
+
+/-- `UV__WORK_SLOW_IO`, deps/uv/src/uv-common.h:216 -/
+@[simp] abbrev k.UV__WORK_SLOW_IO : Int32 := (2 : Int32)
+
+/-- How many bytes a `pthread_cond_t` has. -/
+@[simp] abbrev size_of_pthread_cond_t : Nat := 48
+
+/-- How many bytes a `pthread_mutex_t` has. -/
+@[simp] abbrev size_of_pthread_mutex_t : Nat := 40
+
+/-- How many bytes a `sem_t` has. -/
+@[simp] abbrev size_of_sem_t : Nat := 32
+
+/-- How many bytes a `uv__loop_internal_fields_s` has. -/
+@[simp] abbrev size_of_uv__loop_internal_fields_s : Nat := 448
+
+/-- How many bytes a `uv__loop_metrics_s` has. -/
+@[simp] abbrev size_of_uv__loop_metrics_s : Nat := 184
+
+/-- How many bytes a `uv__work` has. -/
+@[simp] abbrev size_of_uv__work : Nat := 40
+
+/-- How many bytes a `uv_getaddrinfo_s` has. -/
+@[simp] abbrev size_of_uv_getaddrinfo_s : Nat := 160
+
+/-- How many bytes a `uv_getnameinfo_s` has. -/
+@[simp] abbrev size_of_uv_getnameinfo_s : Nat := 1320
+
+/-- How many bytes a `uv_loop_s::` has. -/
+@[simp] abbrev size_of_uv_loop_s_2 : Nat := 8
+
+/-- How many bytes a `uv_metrics_s` has. -/
+@[simp] abbrev size_of_uv_metrics_s : Nat := 128
+
+/-- How many bytes a `uv_random_s` has. -/
+@[simp] abbrev size_of_uv_random_s : Nat := 144
+
+/-- How many bytes a `uv_req_s` has. -/
+@[simp] abbrev size_of_uv_req_s : Nat := 64
+
+/-- How many bytes a `uv_thread_options_s` has. -/
+@[simp] abbrev size_of_uv_thread_options_s : Nat := 16
+
+/-- How many bytes a `uv_work_s` has. -/
+@[simp] abbrev size_of_uv_work_s : Nat := 128
+
+/-- The place of `heap::min`. -/
+@[simp] abbrev at_heap_min : Nat := 0
+
+/-- The place of `heap::nelts`. -/
+@[simp] abbrev at_heap_nelts : Nat := 8
+
+/-- The place of `heap_node::left`. -/
+@[simp] abbrev at_heap_node_left : Nat := 0
+
+/-- The place of `heap_node::parent`. -/
+@[simp] abbrev at_heap_node_parent : Nat := 16
+
+/-- The place of `heap_node::right`. -/
+@[simp] abbrev at_heap_node_right : Nat := 8
+
+/-- The place of `uv_loop_s::time`. -/
+@[simp] abbrev at_uv_loop_s_time : Nat := 544
+
+/-- The place of `uv_loop_s::timer_counter`. -/
+@[simp] abbrev at_uv_loop_s_timer_counter : Nat := 536
+
+/-- The place of `uv_loop_s::timer_heap`. -/
+@[simp] abbrev at_uv_loop_s_timer_heap : Nat := 520
+
+/-- The place of `uv_timer_s::::heap`. -/
+@[simp] abbrev at_uv_timer_s_heap : Nat := 0
+
+/-- The place of `uv_timer_s::node`. -/
+@[simp] abbrev at_uv_timer_s_node : Nat := 104
+
+/-- The place of `uv_timer_s::::queue`. -/
+@[simp] abbrev at_uv_timer_s_queue : Nat := 0
+
+/-- The place of `uv_timer_s::repeat`. -/
+@[simp] abbrev at_uv_timer_s_repeat : Nat := 136
+
+/-- The place of `uv_timer_s::start_id`. -/
+@[simp] abbrev at_uv_timer_s_start_id : Nat := 144
+
+/-- The place of `uv_timer_s::timeout`. -/
+@[simp] abbrev at_uv_timer_s_timeout : Nat := 128
+
+/-- The place of `uv_timer_s::timer_cb`. -/
+@[simp] abbrev at_uv_timer_s_timer_cb : Nat := 96
+
+/-- `UV_TIMER`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_TIMER : Int32 := (13 : Int32)
+
+/-- How many bytes a `heap` has. -/
+@[simp] abbrev size_of_heap : Nat := 16
+
+/-- How many bytes a `heap_node` has. -/
+@[simp] abbrev size_of_heap_node : Nat := 24
+
+/-- How many bytes a `uv_timer_s::` has. -/
+@[simp] abbrev size_of_uv_timer_s_2 : Nat := 24
+
+/-- The place of `uv__io_s::fd`. -/
+@[simp] abbrev at_uv__io_s_fd : Nat := 48
+
+/-- The place of `uv_async_s::async_cb`. -/
+@[simp] abbrev at_uv_async_s_async_cb : Nat := 96
+
+/-- The place of `uv_async_s::::fd`. -/
+@[simp] abbrev at_uv_async_s_fd : Nat := 0
+
+/-- The place of `uv_async_s::flags`. -/
+@[simp] abbrev at_uv_async_s_flags : Nat := 88
+
+/-- The place of `uv_async_s::loop`. -/
+@[simp] abbrev at_uv_async_s_loop : Nat := 8
+
+/-- The place of `uv_async_s::pending`. -/
+@[simp] abbrev at_uv_async_s_pending : Nat := 120
+
+/-- The place of `uv_async_s::queue`. -/
+@[simp] abbrev at_uv_async_s_queue : Nat := 104
+
+/-- The place of `uv_async_s::u`. -/
+@[simp] abbrev at_uv_async_s_u : Nat := 48
+
+/-- The place of `uv_loop_s::async_handles`. -/
+@[simp] abbrev at_uv_loop_s_async_handles : Nat := 432
+
+/-- The place of `uv_loop_s::async_io_watcher`. -/
+@[simp] abbrev at_uv_loop_s_async_io_watcher : Nat := 456
+
+/-- The place of `uv_loop_s::async_wfd`. -/
+@[simp] abbrev at_uv_loop_s_async_wfd : Nat := 512
+
+/-- `EFD_CLOEXEC`, generic-glibc/bits/eventfd.h:27 -/
+@[simp] abbrev k.EFD_CLOEXEC : Int32 := (524288 : Int32)
+
+/-- `EFD_NONBLOCK`, generic-glibc/bits/eventfd.h:29 -/
+@[simp] abbrev k.EFD_NONBLOCK : Int32 := (2048 : Int32)
+
+/-- `UV_ASYNC`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_ASYNC : Int32 := (1 : Int32)
+
+/-- `UV__ASYNC_IO`, deps/uv/src/unix/internal.h:267 -/
+@[simp] abbrev k.UV__ASYNC_IO : Int32 := (2 : Int32)
+
+/-- How many bytes a `uv__io_s` has. -/
+@[simp] abbrev size_of_uv__io_s : Nat := 56
+
+/-- How many bytes a `uv_async_s` has. -/
+@[simp] abbrev size_of_uv_async_s : Nat := 128
+
+/-- How many bytes a `uv_async_s::` has. -/
+@[simp] abbrev size_of_uv_async_s_2 : Nat := 32
+
+/-- The place of `__SOCKADDR_ARG::__sockaddr__`. -/
+@[simp] abbrev at_SOCKADDR_ARG___sockaddr : Nat := 0
+
+/-- The place of `passwd::pw_dir`. -/
+@[simp] abbrev at_passwd_pw_dir : Nat := 32
+
+/-- The place of `passwd::pw_gid`. -/
+@[simp] abbrev at_passwd_pw_gid : Nat := 20
+
+/-- The place of `passwd::pw_name`. -/
+@[simp] abbrev at_passwd_pw_name : Nat := 0
+
+/-- The place of `passwd::pw_shell`. -/
+@[simp] abbrev at_passwd_pw_shell : Nat := 40
+
+/-- The place of `passwd::pw_uid`. -/
+@[simp] abbrev at_passwd_pw_uid : Nat := 16
+
+/-- The place of `rlimit::rlim_cur`. -/
+@[simp] abbrev at_rlimit_rlim_cur : Nat := 0
+
+/-- The place of `rusage::::ru_idrss`. -/
+@[simp] abbrev at_rusage_ru_idrss : Nat := 0
+
+/-- The place of `rusage::::ru_inblock`. -/
+@[simp] abbrev at_rusage_ru_inblock : Nat := 0
+
+/-- The place of `rusage::::ru_isrss`. -/
+@[simp] abbrev at_rusage_ru_isrss : Nat := 0
+
+/-- The place of `rusage::::ru_ixrss`. -/
+@[simp] abbrev at_rusage_ru_ixrss : Nat := 0
+
+/-- The place of `rusage::::ru_majflt`. -/
+@[simp] abbrev at_rusage_ru_majflt : Nat := 0
+
+/-- The place of `rusage::::ru_maxrss`. -/
+@[simp] abbrev at_rusage_ru_maxrss : Nat := 0
+
+/-- The place of `rusage::::ru_minflt`. -/
+@[simp] abbrev at_rusage_ru_minflt : Nat := 0
+
+/-- The place of `rusage::::ru_msgrcv`. -/
+@[simp] abbrev at_rusage_ru_msgrcv : Nat := 0
+
+/-- The place of `rusage::::ru_msgsnd`. -/
+@[simp] abbrev at_rusage_ru_msgsnd : Nat := 0
+
+/-- The place of `rusage::::ru_nivcsw`. -/
+@[simp] abbrev at_rusage_ru_nivcsw : Nat := 0
+
+/-- The place of `rusage::::ru_nsignals`. -/
+@[simp] abbrev at_rusage_ru_nsignals : Nat := 0
+
+/-- The place of `rusage::::ru_nswap`. -/
+@[simp] abbrev at_rusage_ru_nswap : Nat := 0
+
+/-- The place of `rusage::::ru_nvcsw`. -/
+@[simp] abbrev at_rusage_ru_nvcsw : Nat := 0
+
+/-- The place of `rusage::::ru_oublock`. -/
+@[simp] abbrev at_rusage_ru_oublock : Nat := 0
+
+/-- The place of `rusage::ru_stime`. -/
+@[simp] abbrev at_rusage_ru_stime : Nat := 16
+
+/-- The place of `rusage::ru_utime`. -/
+@[simp] abbrev at_rusage_ru_utime : Nat := 0
+
+/-- The place of `timespec::tv_nsec`. -/
+@[simp] abbrev at_timespec_tv_nsec : Nat := 8
+
+/-- The place of `timespec::tv_sec`. -/
+@[simp] abbrev at_timespec_tv_sec : Nat := 0
+
+/-- The place of `timeval::tv_sec`. -/
+@[simp] abbrev at_timeval_tv_sec : Nat := 0
+
+/-- The place of `timeval::tv_usec`. -/
+@[simp] abbrev at_timeval_tv_usec : Nat := 8
+
+/-- The place of `utsname::machine`. -/
+@[simp] abbrev at_utsname_machine : Nat := 260
+
+/-- The place of `utsname::release`. -/
+@[simp] abbrev at_utsname_release : Nat := 130
+
+/-- The place of `utsname::sysname`. -/
+@[simp] abbrev at_utsname_sysname : Nat := 0
+
+/-- The place of `utsname::version`. -/
+@[simp] abbrev at_utsname_version : Nat := 195
+
+/-- The place of `uv__io_s::bits`. -/
+@[simp] abbrev at_uv__io_s_bits : Nat := 0
+
+/-- The place of `uv__io_s::events`. -/
+@[simp] abbrev at_uv__io_s_events : Nat := 44
+
+/-- The place of `uv__io_s::pending_queue`. -/
+@[simp] abbrev at_uv__io_s_pending_queue : Nat := 8
+
+/-- The place of `uv__io_s::pevents`. -/
+@[simp] abbrev at_uv__io_s_pevents : Nat := 40
+
+/-- The place of `uv__io_s::watcher_queue`. -/
+@[simp] abbrev at_uv__io_s_watcher_queue : Nat := 24
+
+/-- The place of `uv_env_item_s::name`. -/
+@[simp] abbrev at_uv_env_item_s_name : Nat := 0
+
+/-- The place of `uv_env_item_s::value`. -/
+@[simp] abbrev at_uv_env_item_s_value : Nat := 8
+
+/-- The place of `uv_handle_s::close_cb`. -/
+@[simp] abbrev at_uv_handle_s_close_cb : Nat := 24
+
+/-- The place of `uv_loop_s::closing_handles`. -/
+@[simp] abbrev at_uv_loop_s_closing_handles : Nat := 360
+
+/-- The place of `uv_loop_s::flags`. -/
+@[simp] abbrev at_uv_loop_s_flags : Nat := 56
+
+/-- The place of `uv_loop_s::idle_handles`. -/
+@[simp] abbrev at_uv_loop_s_idle_handles : Nat := 416
+
+/-- The place of `uv_loop_s::nfds`. -/
+@[simp] abbrev at_uv_loop_s_nfds : Nat := 116
+
+/-- The place of `uv_loop_s::nwatchers`. -/
+@[simp] abbrev at_uv_loop_s_nwatchers : Nat := 112
+
+/-- The place of `uv_loop_s::pending_queue`. -/
+@[simp] abbrev at_uv_loop_s_pending_queue : Nat := 72
+
+/-- The place of `uv_loop_s::stop_flag`. -/
+@[simp] abbrev at_uv_loop_s_stop_flag : Nat := 48
+
+/-- The place of `uv_loop_s::watcher_queue`. -/
+@[simp] abbrev at_uv_loop_s_watcher_queue : Nat := 88
+
+/-- The place of `uv_loop_s::watchers`. -/
+@[simp] abbrev at_uv_loop_s_watchers : Nat := 104
+
+/-- The place of `uv_metrics_s::loop_count`. -/
+@[simp] abbrev at_uv_metrics_s_loop_count : Nat := 0
+
+/-- The place of `uv_passwd_s::gid`. -/
+@[simp] abbrev at_uv_passwd_s_gid : Nat := 16
+
+/-- The place of `uv_passwd_s::homedir`. -/
+@[simp] abbrev at_uv_passwd_s_homedir : Nat := 32
+
+/-- The place of `uv_passwd_s::shell`. -/
+@[simp] abbrev at_uv_passwd_s_shell : Nat := 24
+
+/-- The place of `uv_passwd_s::uid`. -/
+@[simp] abbrev at_uv_passwd_s_uid : Nat := 8
+
+/-- The place of `uv_passwd_s::username`. -/
+@[simp] abbrev at_uv_passwd_s_username : Nat := 0
+
+/-- The place of `uv_poll_s::io_watcher`. -/
+@[simp] abbrev at_uv_poll_s_io_watcher : Nat := 104
+
+/-- The place of `uv_rusage_t::ru_idrss`. -/
+@[simp] abbrev at_uv_rusage_t_ru_idrss : Nat := 48
+
+/-- The place of `uv_rusage_t::ru_inblock`. -/
+@[simp] abbrev at_uv_rusage_t_ru_inblock : Nat := 88
+
+/-- The place of `uv_rusage_t::ru_isrss`. -/
+@[simp] abbrev at_uv_rusage_t_ru_isrss : Nat := 56
+
+/-- The place of `uv_rusage_t::ru_ixrss`. -/
+@[simp] abbrev at_uv_rusage_t_ru_ixrss : Nat := 40
+
+/-- The place of `uv_rusage_t::ru_majflt`. -/
+@[simp] abbrev at_uv_rusage_t_ru_majflt : Nat := 72
+
+/-- The place of `uv_rusage_t::ru_maxrss`. -/
+@[simp] abbrev at_uv_rusage_t_ru_maxrss : Nat := 32
+
+/-- The place of `uv_rusage_t::ru_minflt`. -/
+@[simp] abbrev at_uv_rusage_t_ru_minflt : Nat := 64
+
+/-- The place of `uv_rusage_t::ru_msgrcv`. -/
+@[simp] abbrev at_uv_rusage_t_ru_msgrcv : Nat := 112
+
+/-- The place of `uv_rusage_t::ru_msgsnd`. -/
+@[simp] abbrev at_uv_rusage_t_ru_msgsnd : Nat := 104
+
+/-- The place of `uv_rusage_t::ru_nivcsw`. -/
+@[simp] abbrev at_uv_rusage_t_ru_nivcsw : Nat := 136
+
+/-- The place of `uv_rusage_t::ru_nsignals`. -/
+@[simp] abbrev at_uv_rusage_t_ru_nsignals : Nat := 120
+
+/-- The place of `uv_rusage_t::ru_nswap`. -/
+@[simp] abbrev at_uv_rusage_t_ru_nswap : Nat := 80
+
+/-- The place of `uv_rusage_t::ru_nvcsw`. -/
+@[simp] abbrev at_uv_rusage_t_ru_nvcsw : Nat := 128
+
+/-- The place of `uv_rusage_t::ru_oublock`. -/
+@[simp] abbrev at_uv_rusage_t_ru_oublock : Nat := 96
+
+/-- The place of `uv_rusage_t::ru_stime`. -/
+@[simp] abbrev at_uv_rusage_t_ru_stime : Nat := 16
+
+/-- The place of `uv_rusage_t::ru_utime`. -/
+@[simp] abbrev at_uv_rusage_t_ru_utime : Nat := 0
+
+/-- The place of `uv_signal_s::caught_signals`. -/
+@[simp] abbrev at_uv_signal_s_caught_signals : Nat := 144
+
+/-- The place of `uv_signal_s::dispatched_signals`. -/
+@[simp] abbrev at_uv_signal_s_dispatched_signals : Nat := 148
+
+/-- The place of `uv_stream_s::io_watcher`. -/
+@[simp] abbrev at_uv_stream_s_io_watcher : Nat := 136
+
+/-- The place of `uv_timeval64_t::tv_sec`. -/
+@[simp] abbrev at_uv_timeval64_t_tv_sec : Nat := 0
+
+/-- The place of `uv_timeval64_t::tv_usec`. -/
+@[simp] abbrev at_uv_timeval64_t_tv_usec : Nat := 8
+
+/-- The place of `uv_timeval_t::tv_sec`. -/
+@[simp] abbrev at_uv_timeval_t_tv_sec : Nat := 0
+
+/-- The place of `uv_timeval_t::tv_usec`. -/
+@[simp] abbrev at_uv_timeval_t_tv_usec : Nat := 8
+
+/-- The place of `uv_udp_s::io_watcher`. -/
+@[simp] abbrev at_uv_udp_s_io_watcher : Nat := 128
+
+/-- The place of `uv_utsname_s::machine`. -/
+@[simp] abbrev at_uv_utsname_s_machine : Nat := 768
+
+/-- The place of `uv_utsname_s::release`. -/
+@[simp] abbrev at_uv_utsname_s_release : Nat := 256
+
+/-- The place of `uv_utsname_s::sysname`. -/
+@[simp] abbrev at_uv_utsname_s_sysname : Nat := 0
+
+/-- The place of `uv_utsname_s::version`. -/
+@[simp] abbrev at_uv_utsname_s_version : Nat := 512
+
+/-- `MSG_CMSG_CLOEXEC`, generic-glibc/bits/socket.h:256 -/
+@[simp] abbrev k.MSG_CMSG_CLOEXEC : Int32 := (1073741824 : Int32)
+
+/-- `PRIO_PROCESS`, generic-glibc/bits/resource.h:189 -/
+@[simp] abbrev k.PRIO_PROCESS : Int32 := (0 : Int32)
+
+/-- `RLIMIT_AS`, generic-glibc/bits/resource.h:67 -/
+@[simp] abbrev k.RLIMIT_AS : Int32 := (9 : Int32)
+
+/-- `RLIMIT_DATA`, generic-glibc/bits/resource.h:42 -/
+@[simp] abbrev k.RLIMIT_DATA : Int32 := (2 : Int32)
+
+/-- `RUSAGE_SELF`, generic-glibc/bits/resource.h:161 -/
+@[simp] abbrev k.RUSAGE_SELF : Int32 := (0 : Int32)
+
+/-- `RUSAGE_THREAD`, generic-glibc/bits/resource.h:171 -/
+@[simp] abbrev k.RUSAGE_THREAD : Int32 := (1 : Int32)
+
+/-- `_SC_NPROCESSORS_ONLN`, generic-glibc/bits/confname.h:252 -/
+@[simp] abbrev k.SC_NPROCESSORS_ONLN : Int32 := (84 : Int32)
+
+/-- `SOCK_CLOEXEC`, generic-glibc/bits/socket_type.h:49 -/
+@[simp] abbrev k.SOCK_CLOEXEC : Int32 := (524288 : Int32)
+
+/-- `SOCK_NONBLOCK`, generic-glibc/bits/socket_type.h:52 -/
+@[simp] abbrev k.SOCK_NONBLOCK : Int32 := (2048 : Int32)
+
+/-- `UV_CHECK`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_CHECK : Int32 := (2 : Int32)
+
+/-- `UV_CLOCK_FAST`, deps/uv/src/unix/internal.h:184 -/
+@[simp] abbrev k.UV_CLOCK_FAST : Int32 := (1 : Int32)
+
+/-- `UV_CLOCK_PRECISE`, deps/uv/src/unix/internal.h:183 -/
+@[simp] abbrev k.UV_CLOCK_PRECISE : Int32 := (0 : Int32)
+
+/-- `UV_EBADF`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EBADF : Int32 := (-9 : Int32)
+
+/-- `UV_EINTR`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EINTR : Int32 := (-4 : Int32)
+
+/-- `UV_ENOENT`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOENT : Int32 := (-2 : Int32)
+
+/-- `UV_ENOTSUP`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOTSUP : Int32 := (-95 : Int32)
+
+/-- `UV_FS_EVENT`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_FS_EVENT : Int32 := (3 : Int32)
+
+/-- `UV_IDLE`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_IDLE : Int32 := (6 : Int32)
+
+/-- `UV_LOOP_REAP_CHILDREN`, deps/uv/src/unix/internal.h:172 -/
+@[simp] abbrev k.UV_LOOP_REAP_CHILDREN : Int32 := (2 : Int32)
+
+/-- `UV_NAMED_PIPE`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_NAMED_PIPE : Int32 := (7 : Int32)
+
+/-- `UV_POLL`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_POLL : Int32 := (8 : Int32)
+
+/-- `UV_PREPARE`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_PREPARE : Int32 := (9 : Int32)
+
+/-- `UV_PROCESS`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_PROCESS : Int32 := (10 : Int32)
+
+/-- `UV_RUN_DEFAULT`, deps/uv/include/uv.h:269 -/
+@[simp] abbrev k.UV_RUN_DEFAULT : Int32 := (0 : Int32)
+
+/-- `UV_RUN_NOWAIT`, deps/uv/include/uv.h:271 -/
+@[simp] abbrev k.UV_RUN_NOWAIT : Int32 := (2 : Int32)
+
+/-- `UV_RUN_ONCE`, deps/uv/include/uv.h:270 -/
+@[simp] abbrev k.UV_RUN_ONCE : Int32 := (1 : Int32)
+
+/-- `UV_SIGNAL`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_SIGNAL : Int32 := (16 : Int32)
+
+/-- `UV_TCP`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_TCP : Int32 := (12 : Int32)
+
+/-- `UV_TTY`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_TTY : Int32 := (14 : Int32)
+
+/-- `UV_UDP`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_UDP : Int32 := (15 : Int32)
+
+/-- `UV__AHAFS_EVENT`, deps/uv/src/unix/internal.h:266 -/
+@[simp] abbrev k.UV__AHAFS_EVENT : Int32 := (1 : Int32)
+
+/-- `UV__FS_EVENT`, deps/uv/src/unix/internal.h:268 -/
+@[simp] abbrev k.UV__FS_EVENT : Int32 := (3 : Int32)
+
+/-- `UV__FS_EVENT_READ`, deps/uv/src/unix/internal.h:269 -/
+@[simp] abbrev k.UV__FS_EVENT_READ : Int32 := (4 : Int32)
+
+/-- `UV__INOTIFY_READ`, deps/uv/src/unix/internal.h:270 -/
+@[simp] abbrev k.UV__INOTIFY_READ : Int32 := (5 : Int32)
+
+/-- `UV__NO_IO_CB`, deps/uv/src/unix/internal.h:265 -/
+@[simp] abbrev k.UV__NO_IO_CB : Int32 := (0 : Int32)
+
+/-- `UV__POLL_IO`, deps/uv/src/unix/internal.h:271 -/
+@[simp] abbrev k.UV__POLL_IO : Int32 := (6 : Int32)
+
+/-- `UV__SERVER_IO`, deps/uv/src/unix/internal.h:273 -/
+@[simp] abbrev k.UV__SERVER_IO : Int32 := (8 : Int32)
+
+/-- `UV__STREAM_IO`, deps/uv/src/unix/internal.h:274 -/
+@[simp] abbrev k.UV__STREAM_IO : Int32 := (9 : Int32)
+
+/-- `UV__UDP_IO`, deps/uv/src/unix/internal.h:275 -/
+@[simp] abbrev k.UV__UDP_IO : Int32 := (10 : Int32)
+
+/-- How many bytes a `__SOCKADDR_ARG` has. -/
+@[simp] abbrev size_of_SOCKADDR_ARG : Nat := 8
+
+/-- How many bytes a `cpu_set_t` has. -/
+@[simp] abbrev size_of_cpu_set_t : Nat := 128
+
+/-- How many bytes a `passwd` has. -/
+@[simp] abbrev size_of_passwd : Nat := 48
+
+/-- How many bytes a `rlimit` has. -/
+@[simp] abbrev size_of_rlimit : Nat := 16
+
+/-- How many bytes a `rusage` has. -/
+@[simp] abbrev size_of_rusage : Nat := 144
+
+/-- How many bytes a `rusage::` has. -/
+@[simp] abbrev size_of_rusage_2 : Nat := 8
+
+/-- How many bytes a `timespec` has. -/
+@[simp] abbrev size_of_timespec : Nat := 16
+
+/-- How many bytes a `timeval` has. -/
+@[simp] abbrev size_of_timeval : Nat := 16
+
+/-- How many bytes a `utsname` has. -/
+@[simp] abbrev size_of_utsname : Nat := 390
+
+/-- How many bytes a `uv_env_item_s` has. -/
+@[simp] abbrev size_of_uv_env_item_s : Nat := 16
+
+/-- How many bytes a `uv_passwd_s` has. -/
+@[simp] abbrev size_of_uv_passwd_s : Nat := 40
+
+/-- How many bytes a `uv_poll_s` has. -/
+@[simp] abbrev size_of_uv_poll_s : Nat := 160
+
+/-- How many bytes a `uv_rusage_t` has. -/
+@[simp] abbrev size_of_uv_rusage_t : Nat := 144
+
+/-- How many bytes a `uv_signal_s` has. -/
+@[simp] abbrev size_of_uv_signal_s : Nat := 152
+
+/-- How many bytes a `uv_stream_s` has. -/
+@[simp] abbrev size_of_uv_stream_s : Nat := 248
+
+/-- How many bytes a `uv_timeval64_t` has. -/
+@[simp] abbrev size_of_uv_timeval64_t : Nat := 16
+
+/-- How many bytes a `uv_timeval_t` has. -/
+@[simp] abbrev size_of_uv_timeval_t : Nat := 16
+
+/-- How many bytes a `uv_udp_s` has. -/
+@[simp] abbrev size_of_uv_udp_s : Nat := 216
+
+/-- How many bytes a `uv_utsname_s` has. -/
+@[simp] abbrev size_of_uv_utsname_s : Nat := 1024
+
+/-- The place of `dirent::d_name`. -/
+@[simp] abbrev at_dirent_d_name : Nat := 19
+
+/-- The place of `iovec::iov_base`. -/
+@[simp] abbrev at_iovec_iov_base : Nat := 0
+
+/-- The place of `iovec::iov_len`. -/
+@[simp] abbrev at_iovec_iov_len : Nat := 8
+
+/-- The place of `pollfd::events`. -/
+@[simp] abbrev at_pollfd_events : Nat := 4
+
+/-- The place of `pollfd::fd`. -/
+@[simp] abbrev at_pollfd_fd : Nat := 0
+
+/-- The place of `pollfd::revents`. -/
+@[simp] abbrev at_pollfd_revents : Nat := 6
+
+/-- The place of `stat::st_atim`. -/
+@[simp] abbrev at_stat_st_atim : Nat := 72
+
+/-- The place of `stat::st_blksize`. -/
+@[simp] abbrev at_stat_st_blksize : Nat := 56
+
+/-- The place of `stat::st_blocks`. -/
+@[simp] abbrev at_stat_st_blocks : Nat := 64
+
+/-- The place of `stat::st_ctim`. -/
+@[simp] abbrev at_stat_st_ctim : Nat := 104
+
+/-- The place of `stat::st_dev`. -/
+@[simp] abbrev at_stat_st_dev : Nat := 0
+
+/-- The place of `stat::st_gid`. -/
+@[simp] abbrev at_stat_st_gid : Nat := 32
+
+/-- The place of `stat::st_ino`. -/
+@[simp] abbrev at_stat_st_ino : Nat := 8
+
+/-- The place of `stat::st_mode`. -/
+@[simp] abbrev at_stat_st_mode : Nat := 24
+
+/-- The place of `stat::st_mtim`. -/
+@[simp] abbrev at_stat_st_mtim : Nat := 88
+
+/-- The place of `stat::st_nlink`. -/
+@[simp] abbrev at_stat_st_nlink : Nat := 16
+
+/-- The place of `stat::st_rdev`. -/
+@[simp] abbrev at_stat_st_rdev : Nat := 40
+
+/-- The place of `stat::st_size`. -/
+@[simp] abbrev at_stat_st_size : Nat := 48
+
+/-- The place of `stat::st_uid`. -/
+@[simp] abbrev at_stat_st_uid : Nat := 28
+
+/-- The place of `statfs::f_bavail`. -/
+@[simp] abbrev at_statfs_f_bavail : Nat := 32
+
+/-- The place of `statfs::f_bfree`. -/
+@[simp] abbrev at_statfs_f_bfree : Nat := 24
+
+/-- The place of `statfs::f_blocks`. -/
+@[simp] abbrev at_statfs_f_blocks : Nat := 16
+
+/-- The place of `statfs::f_bsize`. -/
+@[simp] abbrev at_statfs_f_bsize : Nat := 8
+
+/-- The place of `statfs::f_ffree`. -/
+@[simp] abbrev at_statfs_f_ffree : Nat := 48
+
+/-- The place of `statfs::f_files`. -/
+@[simp] abbrev at_statfs_f_files : Nat := 40
+
+/-- The place of `statfs::f_frsize`. -/
+@[simp] abbrev at_statfs_f_frsize : Nat := 72
+
+/-- The place of `statfs::f_type`. -/
+@[simp] abbrev at_statfs_f_type : Nat := 0
+
+/-- The place of `uv__preadv_or_pwritev::::f`. -/
+@[simp] abbrev at_uv__preadv_or_pwritev_f : Nat := 0
+
+/-- The place of `uv__preadv_or_pwritev::::p`. -/
+@[simp] abbrev at_uv__preadv_or_pwritev_p : Nat := 0
+
+/-- The place of `uv_buf_t::base`. -/
+@[simp] abbrev at_uv_buf_t_base : Nat := 0
+
+/-- The place of `uv_buf_t::len`. -/
+@[simp] abbrev at_uv_buf_t_len : Nat := 8
+
+/-- The place of `uv_dir_s::dir`. -/
+@[simp] abbrev at_uv_dir_s_dir : Nat := 48
+
+/-- The place of `uv_dir_s::dirents`. -/
+@[simp] abbrev at_uv_dir_s_dirents : Nat := 0
+
+/-- The place of `uv_dir_s::nentries`. -/
+@[simp] abbrev at_uv_dir_s_nentries : Nat := 8
+
+/-- The place of `uv_dirent_s::name`. -/
+@[simp] abbrev at_uv_dirent_s_name : Nat := 0
+
+/-- The place of `uv_dirent_s::type`. -/
+@[simp] abbrev at_uv_dirent_s_type : Nat := 8
+
+/-- The place of `uv_fs_s::atime`. -/
+@[simp] abbrev at_uv_fs_s_atime : Nat := 320
+
+/-- The place of `uv_fs_s::bufs`. -/
+@[simp] abbrev at_uv_fs_s_bufs : Nat := 296
+
+/-- The place of `uv_fs_s::bufsml`. -/
+@[simp] abbrev at_uv_fs_s_bufsml : Nat := 376
+
+/-- The place of `uv_fs_s::cb`. -/
+@[simp] abbrev at_uv_fs_s_cb : Nat := 80
+
+/-- The place of `uv_fs_s::file`. -/
+@[simp] abbrev at_uv_fs_s_file : Nat := 280
+
+/-- The place of `uv_fs_s::flags`. -/
+@[simp] abbrev at_uv_fs_s_flags : Nat := 284
+
+/-- The place of `uv_fs_s::fs_type`. -/
+@[simp] abbrev at_uv_fs_s_fs_type : Nat := 64
+
+/-- The place of `uv_fs_s::gid`. -/
+@[simp] abbrev at_uv_fs_s_gid : Nat := 316
+
+/-- The place of `uv_fs_s::mode`. -/
+@[simp] abbrev at_uv_fs_s_mode : Nat := 288
+
+/-- The place of `uv_fs_s::mtime`. -/
+@[simp] abbrev at_uv_fs_s_mtime : Nat := 328
+
+/-- The place of `uv_fs_s::nbufs`. -/
+@[simp] abbrev at_uv_fs_s_nbufs : Nat := 292
+
+/-- The place of `uv_fs_s::new_path`. -/
+@[simp] abbrev at_uv_fs_s_new_path : Nat := 272
+
+/-- The place of `uv_fs_s::off`. -/
+@[simp] abbrev at_uv_fs_s_off : Nat := 304
+
+/-- The place of `uv_fs_s::path`. -/
+@[simp] abbrev at_uv_fs_s_path : Nat := 104
+
+/-- The place of `uv_fs_s::ptr`. -/
+@[simp] abbrev at_uv_fs_s_ptr : Nat := 96
+
+/-- The place of `uv_fs_s::type`. -/
+@[simp] abbrev at_uv_fs_s_type : Nat := 8
+
+/-- The place of `uv_fs_s::uid`. -/
+@[simp] abbrev at_uv_fs_s_uid : Nat := 312
+
+/-- The place of `uv_loop_s::cloexec_lock`. -/
+@[simp] abbrev at_uv_loop_s_cloexec_lock : Nat := 304
+
+/-- The place of `uv_stat_t::st_atim`. -/
+@[simp] abbrev at_uv_stat_t_st_atim : Nat := 96
+
+/-- The place of `uv_stat_t::st_blksize`. -/
+@[simp] abbrev at_uv_stat_t_st_blksize : Nat := 64
+
+/-- The place of `uv_stat_t::st_blocks`. -/
+@[simp] abbrev at_uv_stat_t_st_blocks : Nat := 72
+
+/-- The place of `uv_stat_t::st_nlink`. -/
+@[simp] abbrev at_uv_stat_t_st_nlink : Nat := 16
+
+/-- The place of `uv_stat_t::st_rdev`. -/
+@[simp] abbrev at_uv_stat_t_st_rdev : Nat := 40
+
+/-- The place of `uv_statfs_s::f_bavail`. -/
+@[simp] abbrev at_uv_statfs_s_f_bavail : Nat := 32
+
+/-- The place of `uv_statfs_s::f_bfree`. -/
+@[simp] abbrev at_uv_statfs_s_f_bfree : Nat := 24
+
+/-- The place of `uv_statfs_s::f_blocks`. -/
+@[simp] abbrev at_uv_statfs_s_f_blocks : Nat := 16
+
+/-- The place of `uv_statfs_s::f_bsize`. -/
+@[simp] abbrev at_uv_statfs_s_f_bsize : Nat := 8
+
+/-- The place of `uv_statfs_s::f_ffree`. -/
+@[simp] abbrev at_uv_statfs_s_f_ffree : Nat := 48
+
+/-- The place of `uv_statfs_s::f_files`. -/
+@[simp] abbrev at_uv_statfs_s_f_files : Nat := 40
+
+/-- The place of `uv_statfs_s::f_frsize`. -/
+@[simp] abbrev at_uv_statfs_s_f_frsize : Nat := 56
+
+/-- The place of `uv_statfs_s::f_type`. -/
+@[simp] abbrev at_uv_statfs_s_f_type : Nat := 0
+
+/-- `_PC_PATH_MAX`, generic-glibc/bits/confname.h:34 -/
+@[simp] abbrev k.PC_PATH_MAX : Int32 := (4 : Int32)
+
+/-- `UV_EACCES`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EACCES : Int32 := (-13 : Int32)
+
+/-- `UV_ENOSYS`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOSYS : Int32 := (-38 : Int32)
+
+/-- `UV_EPERM`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EPERM : Int32 := (-1 : Int32)
+
+/-- `UV_FS_ACCESS`, deps/uv/include/uv.h:1415 -/
+@[simp] abbrev k.UV_FS_ACCESS : Int32 := (12 : Int32)
+
+/-- `UV_FS_CHMOD`, deps/uv/include/uv.h:1416 -/
+@[simp] abbrev k.UV_FS_CHMOD : Int32 := (13 : Int32)
+
+/-- `UV_FS_CHOWN`, deps/uv/include/uv.h:1429 -/
+@[simp] abbrev k.UV_FS_CHOWN : Int32 := (26 : Int32)
+
+/-- `UV_FS_CLOSE`, deps/uv/include/uv.h:1405 -/
+@[simp] abbrev k.UV_FS_CLOSE : Int32 := (2 : Int32)
+
+/-- `UV_FS_CLOSEDIR`, deps/uv/include/uv.h:1436 -/
+@[simp] abbrev k.UV_FS_CLOSEDIR : Int32 := (33 : Int32)
+
+/-- `UV_FS_COPYFILE`, deps/uv/include/uv.h:1432 -/
+@[simp] abbrev k.UV_FS_COPYFILE : Int32 := (29 : Int32)
+
+/-- `UV_FS_FCHMOD`, deps/uv/include/uv.h:1417 -/
+@[simp] abbrev k.UV_FS_FCHMOD : Int32 := (14 : Int32)
+
+/-- `UV_FS_FCHOWN`, deps/uv/include/uv.h:1430 -/
+@[simp] abbrev k.UV_FS_FCHOWN : Int32 := (27 : Int32)
+
+/-- `UV_FS_FDATASYNC`, deps/uv/include/uv.h:1419 -/
+@[simp] abbrev k.UV_FS_FDATASYNC : Int32 := (16 : Int32)
+
+/-- `UV_FS_FSTAT`, deps/uv/include/uv.h:1411 -/
+@[simp] abbrev k.UV_FS_FSTAT : Int32 := (8 : Int32)
+
+/-- `UV_FS_FSYNC`, deps/uv/include/uv.h:1418 -/
+@[simp] abbrev k.UV_FS_FSYNC : Int32 := (15 : Int32)
+
+/-- `UV_FS_FTRUNCATE`, deps/uv/include/uv.h:1412 -/
+@[simp] abbrev k.UV_FS_FTRUNCATE : Int32 := (9 : Int32)
+
+/-- `UV_FS_FUTIME`, deps/uv/include/uv.h:1414 -/
+@[simp] abbrev k.UV_FS_FUTIME : Int32 := (11 : Int32)
+
+/-- `UV_FS_LCHOWN`, deps/uv/include/uv.h:1433 -/
+@[simp] abbrev k.UV_FS_LCHOWN : Int32 := (30 : Int32)
+
+/-- `UV_FS_LINK`, deps/uv/include/uv.h:1426 -/
+@[simp] abbrev k.UV_FS_LINK : Int32 := (23 : Int32)
+
+/-- `UV_FS_LSTAT`, deps/uv/include/uv.h:1410 -/
+@[simp] abbrev k.UV_FS_LSTAT : Int32 := (7 : Int32)
+
+/-- `UV_FS_LUTIME`, deps/uv/include/uv.h:1439 -/
+@[simp] abbrev k.UV_FS_LUTIME : Int32 := (36 : Int32)
+
+/-- `UV_FS_MKDIR`, deps/uv/include/uv.h:1422 -/
+@[simp] abbrev k.UV_FS_MKDIR : Int32 := (19 : Int32)
+
+/-- `UV_FS_MKDTEMP`, deps/uv/include/uv.h:1423 -/
+@[simp] abbrev k.UV_FS_MKDTEMP : Int32 := (20 : Int32)
+
+/-- `UV_FS_MKSTEMP`, deps/uv/include/uv.h:1438 -/
+@[simp] abbrev k.UV_FS_MKSTEMP : Int32 := (35 : Int32)
+
+/-- `UV_FS_OPEN`, deps/uv/include/uv.h:1404 -/
+@[simp] abbrev k.UV_FS_OPEN : Int32 := (1 : Int32)
+
+/-- `UV_FS_OPENDIR`, deps/uv/include/uv.h:1434 -/
+@[simp] abbrev k.UV_FS_OPENDIR : Int32 := (31 : Int32)
+
+/-- `UV_FS_READ`, deps/uv/include/uv.h:1406 -/
+@[simp] abbrev k.UV_FS_READ : Int32 := (3 : Int32)
+
+/-- `UV_FS_READDIR`, deps/uv/include/uv.h:1435 -/
+@[simp] abbrev k.UV_FS_READDIR : Int32 := (32 : Int32)
+
+/-- `UV_FS_READLINK`, deps/uv/include/uv.h:1428 -/
+@[simp] abbrev k.UV_FS_READLINK : Int32 := (25 : Int32)
+
+/-- `UV_FS_REALPATH`, deps/uv/include/uv.h:1431 -/
+@[simp] abbrev k.UV_FS_REALPATH : Int32 := (28 : Int32)
+
+/-- `UV_FS_RENAME`, deps/uv/include/uv.h:1424 -/
+@[simp] abbrev k.UV_FS_RENAME : Int32 := (21 : Int32)
+
+/-- `UV_FS_RMDIR`, deps/uv/include/uv.h:1421 -/
+@[simp] abbrev k.UV_FS_RMDIR : Int32 := (18 : Int32)
+
+/-- `UV_FS_SCANDIR`, deps/uv/include/uv.h:1425 -/
+@[simp] abbrev k.UV_FS_SCANDIR : Int32 := (22 : Int32)
+
+/-- `UV_FS_SENDFILE`, deps/uv/include/uv.h:1408 -/
+@[simp] abbrev k.UV_FS_SENDFILE : Int32 := (5 : Int32)
+
+/-- `UV_FS_STAT`, deps/uv/include/uv.h:1409 -/
+@[simp] abbrev k.UV_FS_STAT : Int32 := (6 : Int32)
+
+/-- `UV_FS_STATFS`, deps/uv/include/uv.h:1437 -/
+@[simp] abbrev k.UV_FS_STATFS : Int32 := (34 : Int32)
+
+/-- `UV_FS_SYMLINK`, deps/uv/include/uv.h:1427 -/
+@[simp] abbrev k.UV_FS_SYMLINK : Int32 := (24 : Int32)
+
+/-- `UV_FS_UNLINK`, deps/uv/include/uv.h:1420 -/
+@[simp] abbrev k.UV_FS_UNLINK : Int32 := (17 : Int32)
+
+/-- `UV_FS_UTIME`, deps/uv/include/uv.h:1413 -/
+@[simp] abbrev k.UV_FS_UTIME : Int32 := (10 : Int32)
+
+/-- `UV_FS_WRITE`, deps/uv/include/uv.h:1407 -/
+@[simp] abbrev k.UV_FS_WRITE : Int32 := (4 : Int32)
+
+/-- `UV__WORK_FAST_IO`, deps/uv/src/uv-common.h:215 -/
+@[simp] abbrev k.UV__WORK_FAST_IO : Int32 := (1 : Int32)
+
+/-- How many bytes a `dirent` has. -/
+@[simp] abbrev size_of_dirent : Nat := 280
+
+/-- How many bytes a `iovec` has. -/
+@[simp] abbrev size_of_iovec : Nat := 16
+
+/-- How many bytes a `pollfd` has. -/
+@[simp] abbrev size_of_pollfd : Nat := 8
+
+/-- How many bytes a `stat` has. -/
+@[simp] abbrev size_of_stat : Nat := 144
+
+/-- How many bytes a `statfs` has. -/
+@[simp] abbrev size_of_statfs : Nat := 120
+
+/-- How many bytes a `uv__preadv_or_pwritev::` has. -/
+@[simp] abbrev size_of_uv__preadv_or_pwritev : Nat := 8
+
+/-- How many bytes a `uv__statx` has. -/
+@[simp] abbrev size_of_uv__statx : Nat := 256
+
+/-- How many bytes a `uv_buf_t` has. -/
+@[simp] abbrev size_of_uv_buf_t : Nat := 16
+
+/-- How many bytes a `uv_dir_s` has. -/
+@[simp] abbrev size_of_uv_dir_s : Nat := 56
+
+/-- How many bytes a `uv_dirent_s` has. -/
+@[simp] abbrev size_of_uv_dirent_s : Nat := 16
+
+/-- How many bytes a `uv_statfs_s` has. -/
+@[simp] abbrev size_of_uv_statfs_s : Nat := 88
+
+/-- The place of `uv_getaddrinfo_s::addrinfo`. -/
+@[simp] abbrev at_uv_getaddrinfo_s_addrinfo : Nat := 144
+
+/-- The place of `uv_getaddrinfo_s::cb`. -/
+@[simp] abbrev at_uv_getaddrinfo_s_cb : Nat := 112
+
+/-- The place of `uv_getaddrinfo_s::hints`. -/
+@[simp] abbrev at_uv_getaddrinfo_s_hints : Nat := 120
+
+/-- The place of `uv_getaddrinfo_s::hostname`. -/
+@[simp] abbrev at_uv_getaddrinfo_s_hostname : Nat := 128
+
+/-- The place of `uv_getaddrinfo_s::retcode`. -/
+@[simp] abbrev at_uv_getaddrinfo_s_retcode : Nat := 152
+
+/-- The place of `uv_getaddrinfo_s::service`. -/
+@[simp] abbrev at_uv_getaddrinfo_s_service : Nat := 136
+
+/-- The place of `uv_getaddrinfo_s::type`. -/
+@[simp] abbrev at_uv_getaddrinfo_s_type : Nat := 8
+
+/-- `UV_EAI_ADDRFAMILY`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_ADDRFAMILY : Int32 := (-3000 : Int32)
+
+/-- `UV_EAI_AGAIN`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_AGAIN : Int32 := (-3001 : Int32)
+
+/-- `UV_EAI_BADFLAGS`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_BADFLAGS : Int32 := (-3002 : Int32)
+
+/-- `UV_EAI_CANCELED`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_CANCELED : Int32 := (-3003 : Int32)
+
+/-- `UV_EAI_FAIL`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_FAIL : Int32 := (-3004 : Int32)
+
+/-- `UV_EAI_FAMILY`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_FAMILY : Int32 := (-3005 : Int32)
+
+/-- `UV_EAI_MEMORY`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_MEMORY : Int32 := (-3006 : Int32)
+
+/-- `UV_EAI_NODATA`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_NODATA : Int32 := (-3007 : Int32)
+
+/-- `UV_EAI_NONAME`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_NONAME : Int32 := (-3008 : Int32)
+
+/-- `UV_EAI_OVERFLOW`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_OVERFLOW : Int32 := (-3009 : Int32)
+
+/-- `UV_EAI_SERVICE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_SERVICE : Int32 := (-3010 : Int32)
+
+/-- `UV_EAI_SOCKTYPE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_SOCKTYPE : Int32 := (-3011 : Int32)
+
+/-- The place of `sockaddr::sa_family`. -/
+@[simp] abbrev at_sockaddr_sa_family : Nat := 0
+
+/-- The place of `sockaddr_storage::ss_family`. -/
+@[simp] abbrev at_sockaddr_storage_ss_family : Nat := 0
+
+/-- The place of `uv_getnameinfo_s::flags`. -/
+@[simp] abbrev at_uv_getnameinfo_s_flags : Nat := 248
+
+/-- The place of `uv_getnameinfo_s::getnameinfo_cb`. -/
+@[simp] abbrev at_uv_getnameinfo_s_getnameinfo_cb : Nat := 112
+
+/-- The place of `uv_getnameinfo_s::host`. -/
+@[simp] abbrev at_uv_getnameinfo_s_host : Nat := 252
+
+/-- The place of `uv_getnameinfo_s::retcode`. -/
+@[simp] abbrev at_uv_getnameinfo_s_retcode : Nat := 1312
+
+/-- The place of `uv_getnameinfo_s::service`. -/
+@[simp] abbrev at_uv_getnameinfo_s_service : Nat := 1277
+
+/-- The place of `uv_getnameinfo_s::storage`. -/
+@[simp] abbrev at_uv_getnameinfo_s_storage : Nat := 120
+
+/-- The place of `uv_getnameinfo_s::type`. -/
+@[simp] abbrev at_uv_getnameinfo_s_type : Nat := 8
+
+/-- How many bytes a `sockaddr` has. -/
+@[simp] abbrev size_of_sockaddr : Nat := 16
+
+/-- How many bytes a `sockaddr_storage` has. -/
+@[simp] abbrev size_of_sockaddr_storage : Nat := 128
+
+/-- The place of `epoll_data::fd`. -/
+@[simp] abbrev at_epoll_data_fd : Nat := 0
+
+/-- The place of `epoll_event::data`. -/
+@[simp] abbrev at_epoll_event_data : Nat := 4
+
+/-- The place of `epoll_event::events`. -/
+@[simp] abbrev at_epoll_event_events : Nat := 0
+
+/-- The place of `ifaddrs::ifa_addr`. -/
+@[simp] abbrev at_ifaddrs_ifa_addr : Nat := 24
+
+/-- The place of `ifaddrs::ifa_flags`. -/
+@[simp] abbrev at_ifaddrs_ifa_flags : Nat := 16
+
+/-- The place of `ifaddrs::ifa_name`. -/
+@[simp] abbrev at_ifaddrs_ifa_name : Nat := 8
+
+/-- The place of `ifaddrs::ifa_netmask`. -/
+@[simp] abbrev at_ifaddrs_ifa_netmask : Nat := 32
+
+/-- The place of `ifaddrs::ifa_next`. -/
+@[simp] abbrev at_ifaddrs_ifa_next : Nat := 0
+
+/-- The place of `inotify_event::len`. -/
+@[simp] abbrev at_inotify_event_len : Nat := 12
+
+/-- The place of `inotify_event::mask`. -/
+@[simp] abbrev at_inotify_event_mask : Nat := 4
+
+/-- The place of `inotify_event::wd`. -/
+@[simp] abbrev at_inotify_event_wd : Nat := 0
+
+/-- The place of `sockaddr_ll::sll_addr`. -/
+@[simp] abbrev at_sockaddr_ll_sll_addr : Nat := 12
+
+/-- The place of `sysinfo::freeram`. -/
+@[simp] abbrev at_sysinfo_freeram : Nat := 40
+
+/-- The place of `sysinfo::loads`. -/
+@[simp] abbrev at_sysinfo_loads : Nat := 8
+
+/-- The place of `sysinfo::mem_unit`. -/
+@[simp] abbrev at_sysinfo_mem_unit : Nat := 104
+
+/-- The place of `sysinfo::totalram`. -/
+@[simp] abbrev at_sysinfo_totalram : Nat := 32
+
+/-- The place of `uv__invalidate::events`. -/
+@[simp] abbrev at_uv__invalidate_events : Nat := 8
+
+/-- The place of `uv__invalidate::nfds`. -/
+@[simp] abbrev at_uv__invalidate_nfds : Nat := 16
+
+/-- The place of `uv__invalidate::prep`. -/
+@[simp] abbrev at_uv__invalidate_prep : Nat := 0
+
+/-- The place of `uv__io_cqring_offsets::cqes`. -/
+@[simp] abbrev at_uv__io_cqring_offsets_cqes : Nat := 20
+
+/-- The place of `uv__io_cqring_offsets::head`. -/
+@[simp] abbrev at_uv__io_cqring_offsets_head : Nat := 0
+
+/-- The place of `uv__io_cqring_offsets::ring_mask`. -/
+@[simp] abbrev at_uv__io_cqring_offsets_ring_mask : Nat := 8
+
+/-- The place of `uv__io_cqring_offsets::tail`. -/
+@[simp] abbrev at_uv__io_cqring_offsets_tail : Nat := 4
+
+/-- The place of `uv__io_sqring_offsets::array`. -/
+@[simp] abbrev at_uv__io_sqring_offsets_array : Nat := 24
+
+/-- The place of `uv__io_sqring_offsets::flags`. -/
+@[simp] abbrev at_uv__io_sqring_offsets_flags : Nat := 16
+
+/-- The place of `uv__io_sqring_offsets::head`. -/
+@[simp] abbrev at_uv__io_sqring_offsets_head : Nat := 0
+
+/-- The place of `uv__io_sqring_offsets::ring_mask`. -/
+@[simp] abbrev at_uv__io_sqring_offsets_ring_mask : Nat := 8
+
+/-- The place of `uv__io_sqring_offsets::tail`. -/
+@[simp] abbrev at_uv__io_sqring_offsets_tail : Nat := 4
+
+/-- The place of `uv__io_uring_cqe::res`. -/
+@[simp] abbrev at_uv__io_uring_cqe_res : Nat := 8
+
+/-- The place of `uv__io_uring_cqe::user_data`. -/
+@[simp] abbrev at_uv__io_uring_cqe_user_data : Nat := 0
+
+/-- The place of `uv__io_uring_params::cq_entries`. -/
+@[simp] abbrev at_uv__io_uring_params_cq_entries : Nat := 4
+
+/-- The place of `uv__io_uring_params::cq_off`. -/
+@[simp] abbrev at_uv__io_uring_params_cq_off : Nat := 80
+
+/-- The place of `uv__io_uring_params::features`. -/
+@[simp] abbrev at_uv__io_uring_params_features : Nat := 20
+
+/-- The place of `uv__io_uring_params::flags`. -/
+@[simp] abbrev at_uv__io_uring_params_flags : Nat := 8
+
+/-- The place of `uv__io_uring_params::sq_entries`. -/
+@[simp] abbrev at_uv__io_uring_params_sq_entries : Nat := 0
+
+/-- The place of `uv__io_uring_params::sq_off`. -/
+@[simp] abbrev at_uv__io_uring_params_sq_off : Nat := 40
+
+/-- The place of `uv__io_uring_params::sq_thread_idle`. -/
+@[simp] abbrev at_uv__io_uring_params_sq_thread_idle : Nat := 16
+
+/-- The place of `uv__io_uring_sqe::::addr`. -/
+@[simp] abbrev at_uv__io_uring_sqe_addr : Nat := 0
+
+/-- The place of `uv__io_uring_sqe::::addr2`. -/
+@[simp] abbrev at_uv__io_uring_sqe_addr2 : Nat := 0
+
+/-- The place of `uv__io_uring_sqe::fd`. -/
+@[simp] abbrev at_uv__io_uring_sqe_fd : Nat := 4
+
+/-- The place of `uv__io_uring_sqe::::fsync_flags`. -/
+@[simp] abbrev at_uv__io_uring_sqe_fsync_flags : Nat := 0
+
+/-- The place of `uv__io_uring_sqe::len`. -/
+@[simp] abbrev at_uv__io_uring_sqe_len : Nat := 24
+
+/-- The place of `uv__io_uring_sqe::::off`. -/
+@[simp] abbrev at_uv__io_uring_sqe_off : Nat := 0
+
+/-- The place of `uv__io_uring_sqe::opcode`. -/
+@[simp] abbrev at_uv__io_uring_sqe_opcode : Nat := 0
+
+/-- The place of `uv__io_uring_sqe::::open_flags`. -/
+@[simp] abbrev at_uv__io_uring_sqe_open_flags : Nat := 0
+
+/-- The place of `uv__io_uring_sqe::::statx_flags`. -/
+@[simp] abbrev at_uv__io_uring_sqe_statx_flags : Nat := 0
+
+/-- The place of `uv__io_uring_sqe::user_data`. -/
+@[simp] abbrev at_uv__io_uring_sqe_user_data : Nat := 32
+
+/-- The place of `uv__iou::cqe`. -/
+@[simp] abbrev at_uv__iou_cqe : Nat := 64
+
+/-- The place of `uv__iou::cqhead`. -/
+@[simp] abbrev at_uv__iou_cqhead : Nat := 32
+
+/-- The place of `uv__iou::cqlen`. -/
+@[simp] abbrev at_uv__iou_cqlen : Nat := 88
+
+/-- The place of `uv__iou::cqmask`. -/
+@[simp] abbrev at_uv__iou_cqmask : Nat := 48
+
+/-- The place of `uv__iou::cqtail`. -/
+@[simp] abbrev at_uv__iou_cqtail : Nat := 40
+
+/-- The place of `uv__iou::in_flight`. -/
+@[simp] abbrev at_uv__iou_in_flight : Nat := 116
+
+/-- The place of `uv__iou::maxlen`. -/
+@[simp] abbrev at_uv__iou_maxlen : Nat := 96
+
+/-- The place of `uv__iou::ringfd`. -/
+@[simp] abbrev at_uv__iou_ringfd : Nat := 112
+
+/-- The place of `uv__iou::sq`. -/
+@[simp] abbrev at_uv__iou_sq : Nat := 56
+
+/-- The place of `uv__iou::sqe`. -/
+@[simp] abbrev at_uv__iou_sqe : Nat := 72
+
+/-- The place of `uv__iou::sqelen`. -/
+@[simp] abbrev at_uv__iou_sqelen : Nat := 104
+
+/-- The place of `uv__iou::sqflags`. -/
+@[simp] abbrev at_uv__iou_sqflags : Nat := 24
+
+/-- The place of `uv__iou::sqhead`. -/
+@[simp] abbrev at_uv__iou_sqhead : Nat := 0
+
+/-- The place of `uv__iou::sqlen`. -/
+@[simp] abbrev at_uv__iou_sqlen : Nat := 80
+
+/-- The place of `uv__iou::sqmask`. -/
+@[simp] abbrev at_uv__iou_sqmask : Nat := 16
+
+/-- The place of `uv__iou::sqtail`. -/
+@[simp] abbrev at_uv__iou_sqtail : Nat := 8
+
+/-- The place of `uv__loop_internal_fields_s::ctl`. -/
+@[simp] abbrev at_uv__loop_internal_fields_s_ctl : Nat := 200
+
+/-- The place of `uv__loop_internal_fields_s::flags`. -/
+@[simp] abbrev at_uv__loop_internal_fields_s_flags : Nat := 0
+
+/-- The place of `uv__loop_internal_fields_s::inv`. -/
+@[simp] abbrev at_uv__loop_internal_fields_s_inv : Nat := 440
+
+/-- The place of `uv__loop_internal_fields_s::iou`. -/
+@[simp] abbrev at_uv__loop_internal_fields_s_iou : Nat := 320
+
+/-- The place of `uv__statx::stx_atime`. -/
+@[simp] abbrev at_uv__statx_stx_atime : Nat := 64
+
+/-- The place of `uv__statx::stx_blksize`. -/
+@[simp] abbrev at_uv__statx_stx_blksize : Nat := 4
+
+/-- The place of `uv__statx::stx_blocks`. -/
+@[simp] abbrev at_uv__statx_stx_blocks : Nat := 48
+
+/-- The place of `uv__statx::stx_btime`. -/
+@[simp] abbrev at_uv__statx_stx_btime : Nat := 80
+
+/-- The place of `uv__statx::stx_ctime`. -/
+@[simp] abbrev at_uv__statx_stx_ctime : Nat := 96
+
+/-- The place of `uv__statx::stx_dev_major`. -/
+@[simp] abbrev at_uv__statx_stx_dev_major : Nat := 136
+
+/-- The place of `uv__statx::stx_dev_minor`. -/
+@[simp] abbrev at_uv__statx_stx_dev_minor : Nat := 140
+
+/-- The place of `uv__statx::stx_gid`. -/
+@[simp] abbrev at_uv__statx_stx_gid : Nat := 24
+
+/-- The place of `uv__statx::stx_ino`. -/
+@[simp] abbrev at_uv__statx_stx_ino : Nat := 32
+
+/-- The place of `uv__statx::stx_mode`. -/
+@[simp] abbrev at_uv__statx_stx_mode : Nat := 28
+
+/-- The place of `uv__statx::stx_mtime`. -/
+@[simp] abbrev at_uv__statx_stx_mtime : Nat := 112
+
+/-- The place of `uv__statx::stx_nlink`. -/
+@[simp] abbrev at_uv__statx_stx_nlink : Nat := 16
+
+/-- The place of `uv__statx::stx_rdev_major`. -/
+@[simp] abbrev at_uv__statx_stx_rdev_major : Nat := 128
+
+/-- The place of `uv__statx::stx_rdev_minor`. -/
+@[simp] abbrev at_uv__statx_stx_rdev_minor : Nat := 132
+
+/-- The place of `uv__statx::stx_size`. -/
+@[simp] abbrev at_uv__statx_stx_size : Nat := 40
+
+/-- The place of `uv__statx::stx_uid`. -/
+@[simp] abbrev at_uv__statx_stx_uid : Nat := 20
+
+/-- The place of `uv__statx_timestamp::tv_nsec`. -/
+@[simp] abbrev at_uv__statx_timestamp_tv_nsec : Nat := 8
+
+/-- The place of `uv__statx_timestamp::tv_sec`. -/
+@[simp] abbrev at_uv__statx_timestamp_tv_sec : Nat := 0
+
+/-- The place of `uv_cpu_info::cpu::freq`. -/
+@[simp] abbrev at_uv_cpu_info_cpu_freq : Nat := 0
+
+/-- The place of `uv_cpu_info::cpu::idle`. -/
+@[simp] abbrev at_uv_cpu_info_cpu_idle : Nat := 32
+
+/-- The place of `uv_cpu_info::cpu::irq`. -/
+@[simp] abbrev at_uv_cpu_info_cpu_irq : Nat := 40
+
+/-- The place of `uv_cpu_info::cpu::model`. -/
+@[simp] abbrev at_uv_cpu_info_cpu_model : Nat := 48
+
+/-- The place of `uv_cpu_info::cpu::nice`. -/
+@[simp] abbrev at_uv_cpu_info_cpu_nice : Nat := 16
+
+/-- The place of `uv_cpu_info::cpu::sys`. -/
+@[simp] abbrev at_uv_cpu_info_cpu_sys : Nat := 24
+
+/-- The place of `uv_cpu_info::cpu::user`. -/
+@[simp] abbrev at_uv_cpu_info_cpu_user : Nat := 8
+
+/-- The place of `uv_cpu_info_s::cpu_times`. -/
+@[simp] abbrev at_uv_cpu_info_s_cpu_times : Nat := 16
+
+/-- The place of `uv_cpu_info_s::model`. -/
+@[simp] abbrev at_uv_cpu_info_s_model : Nat := 0
+
+/-- The place of `uv_cpu_info_s::speed`. -/
+@[simp] abbrev at_uv_cpu_info_s_speed : Nat := 8
+
+/-- The place of `uv_cpu_times_s::idle`. -/
+@[simp] abbrev at_uv_cpu_times_s_idle : Nat := 24
+
+/-- The place of `uv_cpu_times_s::irq`. -/
+@[simp] abbrev at_uv_cpu_times_s_irq : Nat := 32
+
+/-- The place of `uv_cpu_times_s::nice`. -/
+@[simp] abbrev at_uv_cpu_times_s_nice : Nat := 8
+
+/-- The place of `uv_cpu_times_s::sys`. -/
+@[simp] abbrev at_uv_cpu_times_s_sys : Nat := 16
+
+/-- The place of `uv_cpu_times_s::user`. -/
+@[simp] abbrev at_uv_cpu_times_s_user : Nat := 0
+
+/-- The place of `uv_fs_event_s::cb`. -/
+@[simp] abbrev at_uv_fs_event_s_cb : Nat := 104
+
+/-- The place of `uv_fs_event_s::flags`. -/
+@[simp] abbrev at_uv_fs_event_s_flags : Nat := 88
+
+/-- The place of `uv_fs_event_s::loop`. -/
+@[simp] abbrev at_uv_fs_event_s_loop : Nat := 8
+
+/-- The place of `uv_fs_event_s::path`. -/
+@[simp] abbrev at_uv_fs_event_s_path : Nat := 96
+
+/-- The place of `uv_fs_event_s::watchers`. -/
+@[simp] abbrev at_uv_fs_event_s_watchers : Nat := 112
+
+/-- The place of `uv_fs_event_s::wd`. -/
+@[simp] abbrev at_uv_fs_event_s_wd : Nat := 128
+
+/-- The place of `uv_interface_address_s::address`. -/
+@[simp] abbrev at_uv_interface_address_s_address : Nat := 20
+
+/-- The place of `uv_interface_address_s::::address4`. -/
+@[simp] abbrev at_uv_interface_address_s_address4 : Nat := 0
+
+/-- The place of `uv_interface_address_s::::address6`. -/
+@[simp] abbrev at_uv_interface_address_s_address6 : Nat := 0
+
+/-- The place of `uv_interface_address_s::is_internal`. -/
+@[simp] abbrev at_uv_interface_address_s_is_internal : Nat := 16
+
+/-- The place of `uv_interface_address_s::name`. -/
+@[simp] abbrev at_uv_interface_address_s_name : Nat := 0
+
+/-- The place of `uv_interface_address_s::netmask`. -/
+@[simp] abbrev at_uv_interface_address_s_netmask : Nat := 48
+
+/-- The place of `uv_interface_address_s::::netmask4`. -/
+@[simp] abbrev at_uv_interface_address_s_netmask4 : Nat := 0
+
+/-- The place of `uv_interface_address_s::::netmask6`. -/
+@[simp] abbrev at_uv_interface_address_s_netmask6 : Nat := 0
+
+/-- The place of `uv_interface_address_s::phys_addr`. -/
+@[simp] abbrev at_uv_interface_address_s_phys_addr : Nat := 8
+
+/-- The place of `uv_loop_s::backend_fd`. -/
+@[simp] abbrev at_uv_loop_s_backend_fd : Nat := 64
+
+/-- The place of `uv_loop_s::inotify_fd`. -/
+@[simp] abbrev at_uv_loop_s_inotify_fd : Nat := 840
+
+/-- The place of `uv_loop_s::inotify_read_watcher`. -/
+@[simp] abbrev at_uv_loop_s_inotify_read_watcher : Nat := 776
+
+/-- The place of `uv_loop_s::inotify_watchers`. -/
+@[simp] abbrev at_uv_loop_s_inotify_watchers : Nat := 832
+
+/-- The place of `uv_loop_s::signal_io_watcher`. -/
+@[simp] abbrev at_uv_loop_s_signal_io_watcher : Nat := 560
+
+/-- The place of `watcher_list::entry`. -/
+@[simp] abbrev at_watcher_list_entry : Nat := 0
+
+/-- The place of `watcher_list::iterating`. -/
+@[simp] abbrev at_watcher_list_iterating : Nat := 48
+
+/-- The place of `watcher_list::path`. -/
+@[simp] abbrev at_watcher_list_path : Nat := 56
+
+/-- The place of `watcher_list::::rbe_color`. -/
+@[simp] abbrev at_watcher_list_rbe_color : Nat := 24
+
+/-- The place of `watcher_list::::rbe_left`. -/
+@[simp] abbrev at_watcher_list_rbe_left : Nat := 0
+
+/-- The place of `watcher_list::::rbe_parent`. -/
+@[simp] abbrev at_watcher_list_rbe_parent : Nat := 16
+
+/-- The place of `watcher_list::::rbe_right`. -/
+@[simp] abbrev at_watcher_list_rbe_right : Nat := 8
+
+/-- The place of `watcher_list::watchers`. -/
+@[simp] abbrev at_watcher_list_watchers : Nat := 32
+
+/-- The place of `watcher_list::wd`. -/
+@[simp] abbrev at_watcher_list_wd : Nat := 64
+
+/-- The place of `watcher_root::rbh_root`. -/
+@[simp] abbrev at_watcher_root_rbh_root : Nat := 0
+
+/-- `IFF_LOOPBACK`, generic-glibc/net/if.h:50 -/
+@[simp] abbrev k.IFF_LOOPBACK : Int32 := (8 : Int32)
+
+/-- `IFF_RUNNING`, generic-glibc/net/if.h:56 -/
+@[simp] abbrev k.IFF_RUNNING : Int32 := (64 : Int32)
+
+/-- `IFF_UP`, generic-glibc/net/if.h:44 -/
+@[simp] abbrev k.IFF_UP : Int32 := (1 : Int32)
+
+/-- `IN_CLOEXEC`, generic-glibc/bits/inotify.h:25 -/
+@[simp] abbrev k.IN_CLOEXEC : Int32 := (524288 : Int32)
+
+/-- `IN_NONBLOCK`, generic-glibc/bits/inotify.h:27 -/
+@[simp] abbrev k.IN_NONBLOCK : Int32 := (2048 : Int32)
+
+/-- `_SC_PAGESIZE`, generic-glibc/bits/confname.h:133 -/
+@[simp] abbrev k.SC_PAGESIZE : Int32 := (30 : Int32)
+
+/-- `UV_CHANGE`, deps/uv/include/uv.h:1688 -/
+@[simp] abbrev k.UV_CHANGE : Int32 := (2 : Int32)
+
+/-- `UV_EIO`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EIO : Int32 := (-5 : Int32)
+
+/-- `UV_LOOP_BLOCK_SIGPROF`, deps/uv/src/unix/internal.h:171 -/
+@[simp] abbrev k.UV_LOOP_BLOCK_SIGPROF : Int32 := (1 : Int32)
+
+/-- `UV_LOOP_ENABLE_IO_URING_SQPOLL`, deps/uv/src/unix/internal.h:173 -/
+@[simp] abbrev k.UV_LOOP_ENABLE_IO_URING_SQPOLL : Int32 := (4 : Int32)
+
+/-- `UV_METRICS_IDLE_TIME`, deps/uv/include/uv.h:263 -/
+@[simp] abbrev k.UV_METRICS_IDLE_TIME : Int32 := (1 : Int32)
+
+/-- `UV_RENAME`, deps/uv/include/uv.h:1687 -/
+@[simp] abbrev k.UV_RENAME : Int32 := (1 : Int32)
+
+/-- `UV__EXCLUDE_IFADDR`, deps/uv/src/unix/internal.h:179 -/
+@[simp] abbrev k.UV__EXCLUDE_IFADDR : Int32 := (1 : Int32)
+
+/-- `UV__EXCLUDE_IFPHYS`, deps/uv/src/unix/internal.h:178 -/
+@[simp] abbrev k.UV__EXCLUDE_IFPHYS : Int32 := (0 : Int32)
+
+/-- `UV__IORING_ENTER_GETEVENTS`, deps/uv/src/unix/linux.c:155 -/
+@[simp] abbrev k.UV__IORING_ENTER_GETEVENTS : Int32 := (1 : Int32)
+
+/-- `UV__IORING_ENTER_SQ_WAKEUP`, deps/uv/src/unix/linux.c:156 -/
+@[simp] abbrev k.UV__IORING_ENTER_SQ_WAKEUP : Int32 := (2 : Int32)
+
+/-- `UV__IORING_FEAT_NODROP`, deps/uv/src/unix/linux.c:134 -/
+@[simp] abbrev k.UV__IORING_FEAT_NODROP : Int32 := (2 : Int32)
+
+/-- `UV__IORING_FEAT_RSRC_TAGS`, deps/uv/src/unix/linux.c:135 -/
+@[simp] abbrev k.UV__IORING_FEAT_RSRC_TAGS : Int32 := (1024 : Int32)
+
+/-- `UV__IORING_FEAT_SINGLE_MMAP`, deps/uv/src/unix/linux.c:133 -/
+@[simp] abbrev k.UV__IORING_FEAT_SINGLE_MMAP : Int32 := (1 : Int32)
+
+/-- `UV__IORING_OP_CLOSE`, deps/uv/src/unix/linux.c:143 -/
+@[simp] abbrev k.UV__IORING_OP_CLOSE : Int32 := (19 : Int32)
+
+/-- `UV__IORING_OP_EPOLL_CTL`, deps/uv/src/unix/linux.c:145 -/
+@[simp] abbrev k.UV__IORING_OP_EPOLL_CTL : Int32 := (29 : Int32)
+
+/-- `UV__IORING_OP_FSYNC`, deps/uv/src/unix/linux.c:141 -/
+@[simp] abbrev k.UV__IORING_OP_FSYNC : Int32 := (3 : Int32)
+
+/-- `UV__IORING_OP_FTRUNCATE`, deps/uv/src/unix/linux.c:151 -/
+@[simp] abbrev k.UV__IORING_OP_FTRUNCATE : Int32 := (55 : Int32)
+
+/-- `UV__IORING_OP_LINKAT`, deps/uv/src/unix/linux.c:150 -/
+@[simp] abbrev k.UV__IORING_OP_LINKAT : Int32 := (39 : Int32)
+
+/-- `UV__IORING_OP_MKDIRAT`, deps/uv/src/unix/linux.c:148 -/
+@[simp] abbrev k.UV__IORING_OP_MKDIRAT : Int32 := (37 : Int32)
+
+/-- `UV__IORING_OP_OPENAT`, deps/uv/src/unix/linux.c:142 -/
+@[simp] abbrev k.UV__IORING_OP_OPENAT : Int32 := (18 : Int32)
+
+/-- `UV__IORING_OP_READV`, deps/uv/src/unix/linux.c:139 -/
+@[simp] abbrev k.UV__IORING_OP_READV : Int32 := (1 : Int32)
+
+/-- `UV__IORING_OP_RENAMEAT`, deps/uv/src/unix/linux.c:146 -/
+@[simp] abbrev k.UV__IORING_OP_RENAMEAT : Int32 := (35 : Int32)
+
+/-- `UV__IORING_OP_STATX`, deps/uv/src/unix/linux.c:144 -/
+@[simp] abbrev k.UV__IORING_OP_STATX : Int32 := (21 : Int32)
+
+/-- `UV__IORING_OP_SYMLINKAT`, deps/uv/src/unix/linux.c:149 -/
+@[simp] abbrev k.UV__IORING_OP_SYMLINKAT : Int32 := (38 : Int32)
+
+/-- `UV__IORING_OP_UNLINKAT`, deps/uv/src/unix/linux.c:147 -/
+@[simp] abbrev k.UV__IORING_OP_UNLINKAT : Int32 := (36 : Int32)
+
+/-- `UV__IORING_OP_WRITEV`, deps/uv/src/unix/linux.c:140 -/
+@[simp] abbrev k.UV__IORING_OP_WRITEV : Int32 := (2 : Int32)
+
+/-- `UV__IORING_SETUP_NO_SQARRAY`, deps/uv/src/unix/linux.c:129 -/
+@[simp] abbrev k.UV__IORING_SETUP_NO_SQARRAY : Int32 := (65536 : Int32)
+
+/-- `UV__IORING_SETUP_SQPOLL`, deps/uv/src/unix/linux.c:128 -/
+@[simp] abbrev k.UV__IORING_SETUP_SQPOLL : Int32 := (2 : Int32)
+
+/-- `UV__IORING_SQ_CQ_OVERFLOW`, deps/uv/src/unix/linux.c:161 -/
+@[simp] abbrev k.UV__IORING_SQ_CQ_OVERFLOW : Int32 := (2 : Int32)
+
+/-- `UV__IORING_SQ_NEED_WAKEUP`, deps/uv/src/unix/linux.c:160 -/
+@[simp] abbrev k.UV__IORING_SQ_NEED_WAKEUP : Int32 := (1 : Int32)
+
+/-- How many bytes a `epoll_data` has. -/
+@[simp] abbrev size_of_epoll_data : Nat := 8
+
+/-- How many bytes a `epoll_event` has. -/
+@[simp] abbrev size_of_epoll_event : Nat := 12
+
+/-- How many bytes a `ifaddrs` has. -/
+@[simp] abbrev size_of_ifaddrs : Nat := 56
+
+/-- How many bytes a `inotify_event` has. -/
+@[simp] abbrev size_of_inotify_event : Nat := 16
+
+/-- How many bytes a `__sigset_t` has. -/
+@[simp] abbrev size_of_sigset_t : Nat := 128
+
+/-- How many bytes a `sockaddr_in` has. -/
+@[simp] abbrev size_of_sockaddr_in : Nat := 16
+
+/-- How many bytes a `sockaddr_in6` has. -/
+@[simp] abbrev size_of_sockaddr_in6 : Nat := 28
+
+/-- How many bytes a `sockaddr_ll` has. -/
+@[simp] abbrev size_of_sockaddr_ll : Nat := 20
+
+/-- How many bytes a `sysinfo` has. -/
+@[simp] abbrev size_of_sysinfo : Nat := 112
+
+/-- How many bytes a `uv__invalidate` has. -/
+@[simp] abbrev size_of_uv__invalidate : Nat := 24
+
+/-- How many bytes a `uv__io_cqring_offsets` has. -/
+@[simp] abbrev size_of_uv__io_cqring_offsets : Nat := 40
+
+/-- How many bytes a `uv__io_sqring_offsets` has. -/
+@[simp] abbrev size_of_uv__io_sqring_offsets : Nat := 40
+
+/-- How many bytes a `uv__io_uring_cqe` has. -/
+@[simp] abbrev size_of_uv__io_uring_cqe : Nat := 16
+
+/-- How many bytes a `uv__io_uring_params` has. -/
+@[simp] abbrev size_of_uv__io_uring_params : Nat := 120
+
+/-- How many bytes a `uv__io_uring_sqe` has. -/
+@[simp] abbrev size_of_uv__io_uring_sqe : Nat := 64
+
+/-- How many bytes a `uv__io_uring_sqe::` has. -/
+@[simp] abbrev size_of_uv__io_uring_sqe_2 : Nat := 8
+
+/-- How many bytes a `uv__io_uring_sqe::` has. -/
+@[simp] abbrev size_of_uv__io_uring_sqe_3 : Nat := 4
+
+/-- How many bytes a `uv__iou` has. -/
+@[simp] abbrev size_of_uv__iou : Nat := 120
+
+/-- How many bytes a `uv__statx_timestamp` has. -/
+@[simp] abbrev size_of_uv__statx_timestamp : Nat := 16
+
+/-- How many bytes a `uv_cpu_info::cpu` has. -/
+@[simp] abbrev size_of_uv_cpu_info_cpu : Nat := 56
+
+/-- How many bytes a `uv_cpu_info_s` has. -/
+@[simp] abbrev size_of_uv_cpu_info_s : Nat := 56
+
+/-- How many bytes a `uv_cpu_times_s` has. -/
+@[simp] abbrev size_of_uv_cpu_times_s : Nat := 40
+
+/-- How many bytes a `uv_fs_event_s` has. -/
+@[simp] abbrev size_of_uv_fs_event_s : Nat := 136
+
+/-- How many bytes a `uv_interface_address_s` has. -/
+@[simp] abbrev size_of_uv_interface_address_s : Nat := 80
+
+/-- How many bytes a `uv_interface_address_s::` has. -/
+@[simp] abbrev size_of_uv_interface_address_s_2 : Nat := 28
+
+/-- How many bytes a `watcher_list` has. -/
+@[simp] abbrev size_of_watcher_list : Nat := 72
+
+/-- How many bytes a `watcher_list::` has. -/
+@[simp] abbrev size_of_watcher_list_2 : Nat := 32
+
+/-- How many bytes a `watcher_root` has. -/
+@[simp] abbrev size_of_watcher_root : Nat := 8
+
+/-- The place of `uv_check_s::check_cb`. -/
+@[simp] abbrev at_uv_check_s_check_cb : Nat := 96
+
+/-- The place of `uv_check_s::flags`. -/
+@[simp] abbrev at_uv_check_s_flags : Nat := 88
+
+/-- The place of `uv_check_s::loop`. -/
+@[simp] abbrev at_uv_check_s_loop : Nat := 8
+
+/-- The place of `uv_check_s::queue`. -/
+@[simp] abbrev at_uv_check_s_queue : Nat := 104
+
+/-- The place of `uv_idle_s::flags`. -/
+@[simp] abbrev at_uv_idle_s_flags : Nat := 88
+
+/-- The place of `uv_idle_s::idle_cb`. -/
+@[simp] abbrev at_uv_idle_s_idle_cb : Nat := 96
+
+/-- The place of `uv_idle_s::loop`. -/
+@[simp] abbrev at_uv_idle_s_loop : Nat := 8
+
+/-- The place of `uv_idle_s::queue`. -/
+@[simp] abbrev at_uv_idle_s_queue : Nat := 104
+
+/-- The place of `uv_loop_s::check_handles`. -/
+@[simp] abbrev at_uv_loop_s_check_handles : Nat := 400
+
+/-- The place of `uv_loop_s::prepare_handles`. -/
+@[simp] abbrev at_uv_loop_s_prepare_handles : Nat := 384
+
+/-- The place of `uv_prepare_s::flags`. -/
+@[simp] abbrev at_uv_prepare_s_flags : Nat := 88
+
+/-- The place of `uv_prepare_s::loop`. -/
+@[simp] abbrev at_uv_prepare_s_loop : Nat := 8
+
+/-- The place of `uv_prepare_s::prepare_cb`. -/
+@[simp] abbrev at_uv_prepare_s_prepare_cb : Nat := 96
+
+/-- The place of `uv_prepare_s::queue`. -/
+@[simp] abbrev at_uv_prepare_s_queue : Nat := 104
+
+/-- How many bytes a `uv_check_s` has. -/
+@[simp] abbrev size_of_uv_check_s : Nat := 120
+
+/-- How many bytes a `uv_idle_s` has. -/
+@[simp] abbrev size_of_uv_idle_s : Nat := 120
+
+/-- How many bytes a `uv_prepare_s` has. -/
+@[simp] abbrev size_of_uv_prepare_s : Nat := 120
+
+/-- The place of `uv__loop_metrics_s::lock`. -/
+@[simp] abbrev at_uv__loop_metrics_s_lock : Nat := 144
+
+/-- The place of `uv_loop_s::data`. -/
+@[simp] abbrev at_uv_loop_s_data : Nat := 0
+
+/-- The place of `uv_loop_s::emfile_fd`. -/
+@[simp] abbrev at_uv_loop_s_emfile_fd : Nat := 768
+
+/-- The place of `uv_loop_s::process_handles`. -/
+@[simp] abbrev at_uv_loop_s_process_handles : Nat := 368
+
+/-- The place of `uv_loop_s::signal_pipefd`. -/
+@[simp] abbrev at_uv_loop_s_signal_pipefd : Nat := 552
+
+/-- `UV_LOOP_BLOCK_SIGNAL`, deps/uv/include/uv.h:262 -/
+@[simp] abbrev k.UV_LOOP_BLOCK_SIGNAL : Int32 := (0 : Int32)
+
+/-- `UV_LOOP_USE_IO_URING_SQPOLL`, deps/uv/include/uv.h:264 -/
+@[simp] abbrev k.UV_LOOP_USE_IO_URING_SQPOLL : Int32 := (2 : Int32)
+
+/-- The place of `__CONST_SOCKADDR_ARG::__sockaddr__`. -/
+@[simp] abbrev at_CONST_SOCKADDR_ARG___sockaddr : Nat := 0
+
+/-- The place of `sockaddr_un::sun_family`. -/
+@[simp] abbrev at_sockaddr_un_sun_family : Nat := 0
+
+/-- The place of `sockaddr_un::sun_path`. -/
+@[simp] abbrev at_sockaddr_un_sun_path : Nat := 2
+
+/-- The place of `uv__stream_queued_fds_s::offset`. -/
+@[simp] abbrev at_uv__stream_queued_fds_s_offset : Nat := 4
+
+/-- The place of `uv_connect_s::cb`. -/
+@[simp] abbrev at_uv_connect_s_cb : Nat := 64
+
+/-- The place of `uv_connect_s::handle`. -/
+@[simp] abbrev at_uv_connect_s_handle : Nat := 72
+
+/-- The place of `uv_connect_s::queue`. -/
+@[simp] abbrev at_uv_connect_s_queue : Nat := 80
+
+/-- The place of `uv_connect_s::type`. -/
+@[simp] abbrev at_uv_connect_s_type : Nat := 8
+
+/-- The place of `uv_pipe_s::accepted_fd`. -/
+@[simp] abbrev at_uv_pipe_s_accepted_fd : Nat := 236
+
+/-- The place of `uv_pipe_s::connect_req`. -/
+@[simp] abbrev at_uv_pipe_s_connect_req : Nat := 120
+
+/-- The place of `uv_pipe_s::connection_cb`. -/
+@[simp] abbrev at_uv_pipe_s_connection_cb : Nat := 224
+
+/-- The place of `uv_pipe_s::delayed_error`. -/
+@[simp] abbrev at_uv_pipe_s_delayed_error : Nat := 232
+
+/-- The place of `uv_pipe_s::flags`. -/
+@[simp] abbrev at_uv_pipe_s_flags : Nat := 88
+
+/-- The place of `uv_pipe_s::io_watcher`. -/
+@[simp] abbrev at_uv_pipe_s_io_watcher : Nat := 136
+
+/-- The place of `uv_pipe_s::ipc`. -/
+@[simp] abbrev at_uv_pipe_s_ipc : Nat := 248
+
+/-- The place of `uv_pipe_s::loop`. -/
+@[simp] abbrev at_uv_pipe_s_loop : Nat := 8
+
+/-- The place of `uv_pipe_s::pipe_fname`. -/
+@[simp] abbrev at_uv_pipe_s_pipe_fname : Nat := 256
+
+/-- The place of `uv_pipe_s::queued_fds`. -/
+@[simp] abbrev at_uv_pipe_s_queued_fds : Nat := 240
+
+/-- The place of `uv_pipe_s::shutdown_req`. -/
+@[simp] abbrev at_uv_pipe_s_shutdown_req : Nat := 128
+
+/-- `SOCK_STREAM`, generic-glibc/bits/socket_type.h:26 -/
+@[simp] abbrev k.SOCK_STREAM : Int32 := (1 : Int32)
+
+/-- `UV_CONNECT`, deps/uv/include/uv.h:210 -/
+@[simp] abbrev k.UV_CONNECT : Int32 := (2 : Int32)
+
+/-- `UV_EEXIST`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EEXIST : Int32 := (-17 : Int32)
+
+/-- `UV_HANDLE_BOUND`, deps/uv/src/uv-common.h:97 -/
+@[simp] abbrev k.UV_HANDLE_BOUND : Int32 := (8192 : Int32)
+
+/-- `UV_HANDLE_READABLE`, deps/uv/src/uv-common.h:98 -/
+@[simp] abbrev k.UV_HANDLE_READABLE : Int32 := (16384 : Int32)
+
+/-- `UV_HANDLE_WRITABLE`, deps/uv/src/uv-common.h:99 -/
+@[simp] abbrev k.UV_HANDLE_WRITABLE : Int32 := (32768 : Int32)
+
+/-- `UV_NONBLOCK_PIPE`, deps/uv/include/uv.h:1052 -/
+@[simp] abbrev k.UV_NONBLOCK_PIPE : Int32 := (64 : Int32)
+
+/-- `UV_PIPE_NO_TRUNCATE`, deps/uv/include/uv.h:859 -/
+@[simp] abbrev k.UV_PIPE_NO_TRUNCATE : Int32 := (1 : Int32)
+
+/-- `UV_READABLE`, deps/uv/include/uv.h:911 -/
+@[simp] abbrev k.UV_READABLE : Int32 := (1 : Int32)
+
+/-- `UV_UNKNOWN_HANDLE`, deps/uv/include/uv.h:199 -/
+@[simp] abbrev k.UV_UNKNOWN_HANDLE : Int32 := (0 : Int32)
+
+/-- `UV_WRITABLE`, deps/uv/include/uv.h:912 -/
+@[simp] abbrev k.UV_WRITABLE : Int32 := (2 : Int32)
+
+/-- How many bytes a `__CONST_SOCKADDR_ARG` has. -/
+@[simp] abbrev size_of_CONST_SOCKADDR_ARG : Nat := 8
+
+/-- How many bytes a `sockaddr_un` has. -/
+@[simp] abbrev size_of_sockaddr_un : Nat := 110
+
+/-- How many bytes a `uv__stream_queued_fds_s` has. -/
+@[simp] abbrev size_of_uv__stream_queued_fds_s : Nat := 12
+
+/-- How many bytes a `uv_connect_s` has. -/
+@[simp] abbrev size_of_uv_connect_s : Nat := 96
+
+/-- How many bytes a `uv_pipe_s` has. -/
+@[simp] abbrev size_of_uv_pipe_s : Nat := 264
+
+/-- The place of `uv_poll_s::flags`. -/
+@[simp] abbrev at_uv_poll_s_flags : Nat := 88
+
+/-- The place of `uv_poll_s::loop`. -/
+@[simp] abbrev at_uv_poll_s_loop : Nat := 8
+
+/-- The place of `uv_poll_s::poll_cb`. -/
+@[simp] abbrev at_uv_poll_s_poll_cb : Nat := 96
+
+/-- `UV_DISCONNECT`, deps/uv/include/uv.h:913 -/
+@[simp] abbrev k.UV_DISCONNECT : Int32 := (4 : Int32)
+
+/-- `UV_ENOTTY`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOTTY : Int32 := (-25 : Int32)
+
+/-- `UV_PRIORITIZED`, deps/uv/include/uv.h:914 -/
+@[simp] abbrev k.UV_PRIORITIZED : Int32 := (8 : Int32)
+
+/-- The place of `uv_loop_s::child_watcher`. -/
+@[simp] abbrev at_uv_loop_s_child_watcher : Nat := 616
+
+/-- The place of `uv_process_options_s::args`. -/
+@[simp] abbrev at_uv_process_options_s_args : Nat := 16
+
+/-- The place of `uv_process_options_s::cwd`. -/
+@[simp] abbrev at_uv_process_options_s_cwd : Nat := 32
+
+/-- The place of `uv_process_options_s::env`. -/
+@[simp] abbrev at_uv_process_options_s_env : Nat := 24
+
+/-- The place of `uv_process_options_s::exit_cb`. -/
+@[simp] abbrev at_uv_process_options_s_exit_cb : Nat := 0
+
+/-- The place of `uv_process_options_s::file`. -/
+@[simp] abbrev at_uv_process_options_s_file : Nat := 8
+
+/-- The place of `uv_process_options_s::flags`. -/
+@[simp] abbrev at_uv_process_options_s_flags : Nat := 40
+
+/-- The place of `uv_process_options_s::gid`. -/
+@[simp] abbrev at_uv_process_options_s_gid : Nat := 60
+
+/-- The place of `uv_process_options_s::stdio`. -/
+@[simp] abbrev at_uv_process_options_s_stdio : Nat := 48
+
+/-- The place of `uv_process_options_s::stdio_count`. -/
+@[simp] abbrev at_uv_process_options_s_stdio_count : Nat := 44
+
+/-- The place of `uv_process_options_s::uid`. -/
+@[simp] abbrev at_uv_process_options_s_uid : Nat := 56
+
+/-- The place of `uv_process_s::exit_cb`. -/
+@[simp] abbrev at_uv_process_s_exit_cb : Nat := 96
+
+/-- The place of `uv_process_s::flags`. -/
+@[simp] abbrev at_uv_process_s_flags : Nat := 88
+
+/-- The place of `uv_process_s::handle_queue`. -/
+@[simp] abbrev at_uv_process_s_handle_queue : Nat := 32
+
+/-- The place of `uv_process_s::loop`. -/
+@[simp] abbrev at_uv_process_s_loop : Nat := 8
+
+/-- The place of `uv_process_s::pid`. -/
+@[simp] abbrev at_uv_process_s_pid : Nat := 104
+
+/-- The place of `uv_process_s::queue`. -/
+@[simp] abbrev at_uv_process_s_queue : Nat := 112
+
+/-- The place of `uv_process_s::status`. -/
+@[simp] abbrev at_uv_process_s_status : Nat := 128
+
+/-- The place of `uv_signal_s::flags`. -/
+@[simp] abbrev at_uv_signal_s_flags : Nat := 88
+
+/-- The place of `uv_signal_s::loop`. -/
+@[simp] abbrev at_uv_signal_s_loop : Nat := 8
+
+/-- The place of `uv_stdio_container_s::data`. -/
+@[simp] abbrev at_uv_stdio_container_s_data : Nat := 8
+
+/-- The place of `uv_stdio_container_s::::fd`. -/
+@[simp] abbrev at_uv_stdio_container_s_fd : Nat := 0
+
+/-- The place of `uv_stdio_container_s::flags`. -/
+@[simp] abbrev at_uv_stdio_container_s_flags : Nat := 0
+
+/-- The place of `uv_stdio_container_s::::stream`. -/
+@[simp] abbrev at_uv_stdio_container_s_stream : Nat := 0
+
+/-- The place of `uv_stream_s::type`. -/
+@[simp] abbrev at_uv_stream_s_type : Nat := 16
+
+/-- `UV_CREATE_PIPE`, deps/uv/include/uv.h:1034 -/
+@[simp] abbrev k.UV_CREATE_PIPE : Int32 := (1 : Int32)
+
+/-- `UV_EPIPE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EPIPE : Int32 := (-32 : Int32)
+
+/-- `UV_IGNORE`, deps/uv/include/uv.h:1033 -/
+@[simp] abbrev k.UV_IGNORE : Int32 := (0 : Int32)
+
+/-- `UV_INHERIT_FD`, deps/uv/include/uv.h:1035 -/
+@[simp] abbrev k.UV_INHERIT_FD : Int32 := (2 : Int32)
+
+/-- `UV_INHERIT_STREAM`, deps/uv/include/uv.h:1036 -/
+@[simp] abbrev k.UV_INHERIT_STREAM : Int32 := (4 : Int32)
+
+/-- `UV_PROCESS_DETACHED`, deps/uv/include/uv.h:1139 -/
+@[simp] abbrev k.UV_PROCESS_DETACHED : Int32 := (8 : Int32)
+
+/-- `UV_PROCESS_SETGID`, deps/uv/include/uv.h:1125 -/
+@[simp] abbrev k.UV_PROCESS_SETGID : Int32 := (2 : Int32)
+
+/-- `UV_PROCESS_SETUID`, deps/uv/include/uv.h:1119 -/
+@[simp] abbrev k.UV_PROCESS_SETUID : Int32 := (1 : Int32)
+
+/-- `UV_READABLE_PIPE`, deps/uv/include/uv.h:1043 -/
+@[simp] abbrev k.UV_READABLE_PIPE : Int32 := (16 : Int32)
+
+/-- `UV_WRITABLE_PIPE`, deps/uv/include/uv.h:1044 -/
+@[simp] abbrev k.UV_WRITABLE_PIPE : Int32 := (32 : Int32)
+
+/-- How many bytes a `uv_process_options_s` has. -/
+@[simp] abbrev size_of_uv_process_options_s : Nat := 64
+
+/-- How many bytes a `uv_process_s` has. -/
+@[simp] abbrev size_of_uv_process_s : Nat := 136
+
+/-- How many bytes a `uv_stdio_container_s` has. -/
+@[simp] abbrev size_of_uv_stdio_container_s : Nat := 16
+
+/-- How many bytes a `uv_stdio_container_s::` has. -/
+@[simp] abbrev size_of_uv_stdio_container_s_2 : Nat := 8
+
+/-- The place of `uv__process_title::cap`. -/
+@[simp] abbrev at_uv__process_title_cap : Nat := 16
+
+/-- The place of `uv__process_title::len`. -/
+@[simp] abbrev at_uv__process_title_len : Nat := 8
+
+/-- The place of `uv__process_title::str`. -/
+@[simp] abbrev at_uv__process_title_str : Nat := 0
+
+/-- How many bytes a `uv__process_title` has. -/
+@[simp] abbrev size_of_uv__process_title : Nat := 24
+
+/-- The place of `sigaction::__sigaction_handler`. -/
+@[simp] abbrev at_sigaction___sigaction_handler : Nat := 0
+
+/-- The place of `sigaction::sa_flags`. -/
+@[simp] abbrev at_sigaction_sa_flags : Nat := 136
+
+/-- The place of `sigaction::::sa_handler`. -/
+@[simp] abbrev at_sigaction_sa_handler : Nat := 0
+
+/-- The place of `sigaction::sa_mask`. -/
+@[simp] abbrev at_sigaction_sa_mask : Nat := 8
+
+/-- The place of `uv__signal_msg_t::handle`. -/
+@[simp] abbrev at_uv__signal_msg_t_handle : Nat := 0
+
+/-- The place of `uv__signal_msg_t::signum`. -/
+@[simp] abbrev at_uv__signal_msg_t_signum : Nat := 8
+
+/-- The place of `uv__signal_tree_s::rbh_root`. -/
+@[simp] abbrev at_uv__signal_tree_s_rbh_root : Nat := 0
+
+/-- The place of `uv_signal_s::::rbe_color`. -/
+@[simp] abbrev at_uv_signal_s_rbe_color : Nat := 24
+
+/-- The place of `uv_signal_s::::rbe_left`. -/
+@[simp] abbrev at_uv_signal_s_rbe_left : Nat := 0
+
+/-- The place of `uv_signal_s::::rbe_parent`. -/
+@[simp] abbrev at_uv_signal_s_rbe_parent : Nat := 16
+
+/-- The place of `uv_signal_s::::rbe_right`. -/
+@[simp] abbrev at_uv_signal_s_rbe_right : Nat := 8
+
+/-- The place of `uv_signal_s::signal_cb`. -/
+@[simp] abbrev at_uv_signal_s_signal_cb : Nat := 96
+
+/-- The place of `uv_signal_s::signum`. -/
+@[simp] abbrev at_uv_signal_s_signum : Nat := 104
+
+/-- The place of `uv_signal_s::tree_entry`. -/
+@[simp] abbrev at_uv_signal_s_tree_entry : Nat := 112
+
+/-- `UV_SIGNAL_ONE_SHOT`, deps/uv/src/uv-common.h:134 -/
+@[simp] abbrev k.UV_SIGNAL_ONE_SHOT : Int32 := (33554432 : Int32)
+
+/-- `UV__SIGNAL_EVENT`, deps/uv/src/unix/internal.h:272 -/
+@[simp] abbrev k.UV__SIGNAL_EVENT : Int32 := (7 : Int32)
+
+/-- How many bytes a `sigaction` has. -/
+@[simp] abbrev size_of_sigaction : Nat := 152
+
+/-- How many bytes a `sigaction::` has. -/
+@[simp] abbrev size_of_sigaction_2 : Nat := 8
+
+/-- How many bytes a `uv__signal_msg_t` has. -/
+@[simp] abbrev size_of_uv__signal_msg_t : Nat := 16
+
+/-- How many bytes a `uv__signal_tree_s` has. -/
+@[simp] abbrev size_of_uv__signal_tree_s : Nat := 8
+
+/-- How many bytes a `uv_signal_s::` has. -/
+@[simp] abbrev size_of_uv_signal_s_2 : Nat := 32
+
+/-- The place of `cmsghdr::__cmsg_data`. -/
+@[simp] abbrev at_cmsghdr___cmsg_data : Nat := 16
+
+/-- The place of `cmsghdr::cmsg_len`. -/
+@[simp] abbrev at_cmsghdr_cmsg_len : Nat := 0
+
+/-- The place of `cmsghdr::cmsg_level`. -/
+@[simp] abbrev at_cmsghdr_cmsg_level : Nat := 8
+
+/-- The place of `cmsghdr::cmsg_type`. -/
+@[simp] abbrev at_cmsghdr_cmsg_type : Nat := 12
+
+/-- The place of `msghdr::msg_control`. -/
+@[simp] abbrev at_msghdr_msg_control : Nat := 32
+
+/-- The place of `msghdr::msg_controllen`. -/
+@[simp] abbrev at_msghdr_msg_controllen : Nat := 40
+
+/-- The place of `msghdr::msg_flags`. -/
+@[simp] abbrev at_msghdr_msg_flags : Nat := 48
+
+/-- The place of `msghdr::msg_iov`. -/
+@[simp] abbrev at_msghdr_msg_iov : Nat := 16
+
+/-- The place of `msghdr::msg_iovlen`. -/
+@[simp] abbrev at_msghdr_msg_iovlen : Nat := 24
+
+/-- The place of `msghdr::msg_name`. -/
+@[simp] abbrev at_msghdr_msg_name : Nat := 0
+
+/-- The place of `msghdr::msg_namelen`. -/
+@[simp] abbrev at_msghdr_msg_namelen : Nat := 8
+
+/-- The place of `uv__cmsg::hdr`. -/
+@[simp] abbrev at_uv__cmsg_hdr : Nat := 0
+
+/-- The place of `uv__stream_queued_fds_s::fds`. -/
+@[simp] abbrev at_uv__stream_queued_fds_s_fds : Nat := 8
+
+/-- The place of `uv__stream_queued_fds_s::size`. -/
+@[simp] abbrev at_uv__stream_queued_fds_s_size : Nat := 0
+
+/-- The place of `uv_shutdown_s::cb`. -/
+@[simp] abbrev at_uv_shutdown_s_cb : Nat := 72
+
+/-- The place of `uv_shutdown_s::handle`. -/
+@[simp] abbrev at_uv_shutdown_s_handle : Nat := 64
+
+/-- The place of `uv_shutdown_s::type`. -/
+@[simp] abbrev at_uv_shutdown_s_type : Nat := 8
+
+/-- The place of `uv_stream_s::accepted_fd`. -/
+@[simp] abbrev at_uv_stream_s_accepted_fd : Nat := 236
+
+/-- The place of `uv_stream_s::alloc_cb`. -/
+@[simp] abbrev at_uv_stream_s_alloc_cb : Nat := 104
+
+/-- The place of `uv_stream_s::close_cb`. -/
+@[simp] abbrev at_uv_stream_s_close_cb : Nat := 24
+
+/-- The place of `uv_stream_s::connect_req`. -/
+@[simp] abbrev at_uv_stream_s_connect_req : Nat := 120
+
+/-- The place of `uv_stream_s::connection_cb`. -/
+@[simp] abbrev at_uv_stream_s_connection_cb : Nat := 224
+
+/-- The place of `uv_stream_s::delayed_error`. -/
+@[simp] abbrev at_uv_stream_s_delayed_error : Nat := 232
+
+/-- The place of `uv_stream_s::flags`. -/
+@[simp] abbrev at_uv_stream_s_flags : Nat := 88
+
+/-- The place of `uv_stream_s::loop`. -/
+@[simp] abbrev at_uv_stream_s_loop : Nat := 8
+
+/-- The place of `uv_stream_s::queued_fds`. -/
+@[simp] abbrev at_uv_stream_s_queued_fds : Nat := 240
+
+/-- The place of `uv_stream_s::read_cb`. -/
+@[simp] abbrev at_uv_stream_s_read_cb : Nat := 112
+
+/-- The place of `uv_stream_s::shutdown_req`. -/
+@[simp] abbrev at_uv_stream_s_shutdown_req : Nat := 128
+
+/-- The place of `uv_stream_s::write_completed_queue`. -/
+@[simp] abbrev at_uv_stream_s_write_completed_queue : Nat := 208
+
+/-- The place of `uv_stream_s::write_queue`. -/
+@[simp] abbrev at_uv_stream_s_write_queue : Nat := 192
+
+/-- The place of `uv_stream_s::write_queue_size`. -/
+@[simp] abbrev at_uv_stream_s_write_queue_size : Nat := 96
+
+/-- The place of `uv_write_s::bufs`. -/
+@[simp] abbrev at_uv_write_s_bufs : Nat := 112
+
+/-- The place of `uv_write_s::bufsml`. -/
+@[simp] abbrev at_uv_write_s_bufsml : Nat := 128
+
+/-- The place of `uv_write_s::cb`. -/
+@[simp] abbrev at_uv_write_s_cb : Nat := 64
+
+/-- The place of `uv_write_s::error`. -/
+@[simp] abbrev at_uv_write_s_error : Nat := 124
+
+/-- The place of `uv_write_s::handle`. -/
+@[simp] abbrev at_uv_write_s_handle : Nat := 80
+
+/-- The place of `uv_write_s::nbufs`. -/
+@[simp] abbrev at_uv_write_s_nbufs : Nat := 120
+
+/-- The place of `uv_write_s::queue`. -/
+@[simp] abbrev at_uv_write_s_queue : Nat := 88
+
+/-- The place of `uv_write_s::send_handle`. -/
+@[simp] abbrev at_uv_write_s_send_handle : Nat := 72
+
+/-- The place of `uv_write_s::type`. -/
+@[simp] abbrev at_uv_write_s_type : Nat := 8
+
+/-- The place of `uv_write_s::write_index`. -/
+@[simp] abbrev at_uv_write_s_write_index : Nat := 104
+
+/-- `SCM_RIGHTS`, generic-glibc/bits/socket.h:368 -/
+@[simp] abbrev k.SCM_RIGHTS : Int32 := (1 : Int32)
+
+/-- `SHUT_WR`, generic-glibc/sys/socket.h:45 -/
+@[simp] abbrev k.SHUT_WR : Int32 := (1 : Int32)
+
+/-- `UV_EAGAIN`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAGAIN : Int32 := (-11 : Int32)
+
+/-- `UV_EMFILE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EMFILE : Int32 := (-24 : Int32)
+
+/-- `UV_ENFILE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENFILE : Int32 := (-23 : Int32)
+
+/-- `UV_ENOTCONN`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOTCONN : Int32 := (-107 : Int32)
+
+/-- `UV_EOF`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EOF : Int32 := (-4095 : Int32)
+
+/-- `UV_HANDLE_BLOCKING_WRITES`, deps/uv/src/uv-common.h:104 -/
+@[simp] abbrev k.UV_HANDLE_BLOCKING_WRITES : Int32 := (1048576 : Int32)
+
+/-- `UV_HANDLE_READING`, deps/uv/src/uv-common.h:96 -/
+@[simp] abbrev k.UV_HANDLE_READING : Int32 := (4096 : Int32)
+
+/-- `UV_HANDLE_READ_EOF`, deps/uv/src/uv-common.h:93 -/
+@[simp] abbrev k.UV_HANDLE_READ_EOF : Int32 := (2048 : Int32)
+
+/-- `UV_HANDLE_SHUT`, deps/uv/src/uv-common.h:92 -/
+@[simp] abbrev k.UV_HANDLE_SHUT : Int32 := (512 : Int32)
+
+/-- `UV_HANDLE_TCP_KEEPALIVE`, deps/uv/src/uv-common.h:112 -/
+@[simp] abbrev k.UV_HANDLE_TCP_KEEPALIVE : Int32 := (33554432 : Int32)
+
+/-- `UV_HANDLE_TCP_NODELAY`, deps/uv/src/uv-common.h:111 -/
+@[simp] abbrev k.UV_HANDLE_TCP_NODELAY : Int32 := (16777216 : Int32)
+
+/-- `UV_SHUTDOWN`, deps/uv/include/uv.h:210 -/
+@[simp] abbrev k.UV_SHUTDOWN : Int32 := (4 : Int32)
+
+/-- `UV_WRITE`, deps/uv/include/uv.h:210 -/
+@[simp] abbrev k.UV_WRITE : Int32 := (3 : Int32)
+
+/-- How many bytes a `cmsghdr` has. -/
+@[simp] abbrev size_of_cmsghdr : Nat := 16
+
+/-- How many bytes a `msghdr` has. -/
+@[simp] abbrev size_of_msghdr : Nat := 56
+
+/-- How many bytes a `uv__cmsg` has. -/
+@[simp] abbrev size_of_uv__cmsg : Nat := 256
+
+/-- How many bytes a `uv_shutdown_s` has. -/
+@[simp] abbrev size_of_uv_shutdown_s : Nat := 80
+
+/-- How many bytes a `uv_write_s` has. -/
+@[simp] abbrev size_of_uv_write_s : Nat := 192
+
+/-- The place of `linger::l_linger`. -/
+@[simp] abbrev at_linger_l_linger : Nat := 4
+
+/-- The place of `linger::l_onoff`. -/
+@[simp] abbrev at_linger_l_onoff : Nat := 0
+
+/-- The place of `sockaddr_in6::sin6_addr`. -/
+@[simp] abbrev at_sockaddr_in6_sin6_addr : Nat := 8
+
+/-- The place of `sockaddr_in6::sin6_port`. -/
+@[simp] abbrev at_sockaddr_in6_sin6_port : Nat := 2
+
+/-- The place of `sockaddr_in6::sin6_scope_id`. -/
+@[simp] abbrev at_sockaddr_in6_sin6_scope_id : Nat := 24
+
+/-- The place of `sockaddr_in::sin_port`. -/
+@[simp] abbrev at_sockaddr_in_sin_port : Nat := 2
+
+/-- The place of `uv__sockaddr::addr`. -/
+@[simp] abbrev at_uv__sockaddr_addr : Nat := 0
+
+/-- The place of `uv__sockaddr::in`. -/
+@[simp] abbrev at_uv__sockaddr_in : Nat := 0
+
+/-- The place of `uv__sockaddr::in6`. -/
+@[simp] abbrev at_uv__sockaddr_in6 : Nat := 0
+
+/-- The place of `uv_tcp_s::connect_req`. -/
+@[simp] abbrev at_uv_tcp_s_connect_req : Nat := 120
+
+/-- The place of `uv_tcp_s::connection_cb`. -/
+@[simp] abbrev at_uv_tcp_s_connection_cb : Nat := 224
+
+/-- The place of `uv_tcp_s::delayed_error`. -/
+@[simp] abbrev at_uv_tcp_s_delayed_error : Nat := 232
+
+/-- The place of `uv_tcp_s::flags`. -/
+@[simp] abbrev at_uv_tcp_s_flags : Nat := 88
+
+/-- The place of `uv_tcp_s::handle_queue`. -/
+@[simp] abbrev at_uv_tcp_s_handle_queue : Nat := 32
+
+/-- The place of `uv_tcp_s::io_watcher`. -/
+@[simp] abbrev at_uv_tcp_s_io_watcher : Nat := 136
+
+/-- The place of `uv_tcp_s::loop`. -/
+@[simp] abbrev at_uv_tcp_s_loop : Nat := 8
+
+/-- The place of `uv_tcp_s::shutdown_req`. -/
+@[simp] abbrev at_uv_tcp_s_shutdown_req : Nat := 128
+
+/-- `IPPROTO_IPV6`, generic-glibc/netinet/in.h:64 -/
+@[simp] abbrev k.IPPROTO_IPV6 : Int32 := (41 : Int32)
+
+/-- `IPPROTO_TCP`, generic-glibc/netinet/in.h:50 -/
+@[simp] abbrev k.IPPROTO_TCP : Int32 := (6 : Int32)
+
+/-- `UV_EALREADY`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EALREADY : Int32 := (-114 : Int32)
+
+/-- `UV_HANDLE_IPV6`, deps/uv/src/uv-common.h:108 -/
+@[simp] abbrev k.UV_HANDLE_IPV6 : Int32 := (4194304 : Int32)
+
+/-- `UV_TCP_IPV6ONLY`, deps/uv/include/uv.h:614 -/
+@[simp] abbrev k.UV_TCP_IPV6ONLY : Int32 := (1 : Int32)
+
+/-- `UV_TCP_REUSEPORT`, deps/uv/include/uv.h:625 -/
+@[simp] abbrev k.UV_TCP_REUSEPORT : Int32 := (2 : Int32)
+
+/-- How many bytes a `linger` has. -/
+@[simp] abbrev size_of_linger : Nat := 8
+
+/-- How many bytes a `uv__sockaddr` has. -/
+@[simp] abbrev size_of_uv__sockaddr : Nat := 28
+
+/-- How many bytes a `uv_tcp_s` has. -/
+@[simp] abbrev size_of_uv_tcp_s : Nat := 248
+
+/-- The place of `uv_semaphore_s::cond`. -/
+@[simp] abbrev at_uv_semaphore_s_cond : Nat := 40
+
+/-- The place of `uv_semaphore_s::mutex`. -/
+@[simp] abbrev at_uv_semaphore_s_mutex : Nat := 0
+
+/-- The place of `uv_semaphore_s::value`. -/
+@[simp] abbrev at_uv_semaphore_s_value : Nat := 88
+
+/-- The place of `uv_thread_create_ex::::in`. -/
+@[simp] abbrev at_uv_thread_create_ex_in : Nat := 0
+
+/-- The place of `uv_thread_create_ex::::out`. -/
+@[simp] abbrev at_uv_thread_create_ex_out : Nat := 0
+
+/-- `RLIMIT_STACK`, generic-glibc/bits/resource.h:46 -/
+@[simp] abbrev k.RLIMIT_STACK : Int32 := (3 : Int32)
+
+/-- `UV_ETIMEDOUT`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ETIMEDOUT : Int32 := (-110 : Int32)
+
+/-- `UV_THREAD_NO_FLAGS`, deps/uv/include/uv.h:1898 -/
+@[simp] abbrev k.UV_THREAD_NO_FLAGS : Int32 := (0 : Int32)
+
+/-- How many bytes a `pthread_attr_t` has. -/
+@[simp] abbrev size_of_pthread_attr_t : Nat := 56
+
+/-- How many bytes a `pthread_condattr_t` has. -/
+@[simp] abbrev size_of_pthread_condattr_t : Nat := 4
+
+/-- How many bytes a `uv_semaphore_s` has. -/
+@[simp] abbrev size_of_uv_semaphore_s : Nat := 96
+
+/-- How many bytes a `uv_thread_create_ex::` has. -/
+@[simp] abbrev size_of_uv_thread_create_ex : Nat := 8
+
+/-- The place of `termios::c_cc`. -/
+@[simp] abbrev at_termios_c_cc : Nat := 17
+
+/-- The place of `termios::c_cflag`. -/
+@[simp] abbrev at_termios_c_cflag : Nat := 8
+
+/-- The place of `termios::c_iflag`. -/
+@[simp] abbrev at_termios_c_iflag : Nat := 0
+
+/-- The place of `termios::c_lflag`. -/
+@[simp] abbrev at_termios_c_lflag : Nat := 12
+
+/-- The place of `termios::c_oflag`. -/
+@[simp] abbrev at_termios_c_oflag : Nat := 4
+
+/-- The place of `uv_tty_s::io_watcher`. -/
+@[simp] abbrev at_uv_tty_s_io_watcher : Nat := 136
+
+/-- The place of `uv_tty_s::mode`. -/
+@[simp] abbrev at_uv_tty_s_mode : Nat := 308
+
+/-- The place of `uv_tty_s::orig_termios`. -/
+@[simp] abbrev at_uv_tty_s_orig_termios : Nat := 248
+
+/-- The place of `winsize::ws_col`. -/
+@[simp] abbrev at_winsize_ws_col : Nat := 2
+
+/-- The place of `winsize::ws_row`. -/
+@[simp] abbrev at_winsize_ws_row : Nat := 0
+
+/-- `SOCK_DGRAM`, generic-glibc/bits/socket_type.h:29 -/
+@[simp] abbrev k.SOCK_DGRAM : Int32 := (2 : Int32)
+
+/-- `UV_FILE`, deps/uv/include/uv.h:203 -/
+@[simp] abbrev k.UV_FILE : Int32 := (17 : Int32)
+
+/-- `UV_TTY_MODE_IO`, deps/uv/include/uv.h:821 -/
+@[simp] abbrev k.UV_TTY_MODE_IO : Int32 := (2 : Int32)
+
+/-- `UV_TTY_MODE_NORMAL`, deps/uv/include/uv.h:814 -/
+@[simp] abbrev k.UV_TTY_MODE_NORMAL : Int32 := (0 : Int32)
+
+/-- `UV_TTY_MODE_RAW`, deps/uv/include/uv.h:819 -/
+@[simp] abbrev k.UV_TTY_MODE_RAW : Int32 := (1 : Int32)
+
+/-- `UV_TTY_MODE_RAW_VT`, deps/uv/include/uv.h:823 -/
+@[simp] abbrev k.UV_TTY_MODE_RAW_VT : Int32 := (3 : Int32)
+
+/-- How many bytes a `termios` has. -/
+@[simp] abbrev size_of_termios : Nat := 60
+
+/-- How many bytes a `uv_tty_s` has. -/
+@[simp] abbrev size_of_uv_tty_s : Nat := 312
+
+/-- How many bytes a `winsize` has. -/
+@[simp] abbrev size_of_winsize : Nat := 8
+
+/-- The place of `group_source_req::gsr_group`. -/
+@[simp] abbrev at_group_source_req_gsr_group : Nat := 8
+
+/-- The place of `group_source_req::gsr_interface`. -/
+@[simp] abbrev at_group_source_req_gsr_interface : Nat := 0
+
+/-- The place of `group_source_req::gsr_source`. -/
+@[simp] abbrev at_group_source_req_gsr_source : Nat := 136
+
+/-- The place of `in_addr::s_addr`. -/
+@[simp] abbrev at_in_addr_s_addr : Nat := 0
+
+/-- The place of `ip_mreq::imr_interface`. -/
+@[simp] abbrev at_ip_mreq_imr_interface : Nat := 4
+
+/-- The place of `ip_mreq::imr_multiaddr`. -/
+@[simp] abbrev at_ip_mreq_imr_multiaddr : Nat := 0
+
+/-- The place of `ip_mreq_source::imr_interface`. -/
+@[simp] abbrev at_ip_mreq_source_imr_interface : Nat := 4
+
+/-- The place of `ip_mreq_source::imr_multiaddr`. -/
+@[simp] abbrev at_ip_mreq_source_imr_multiaddr : Nat := 0
+
+/-- The place of `ip_mreq_source::imr_sourceaddr`. -/
+@[simp] abbrev at_ip_mreq_source_imr_sourceaddr : Nat := 8
+
+/-- The place of `ipv6_mreq::ipv6mr_interface`. -/
+@[simp] abbrev at_ipv6_mreq_ipv6mr_interface : Nat := 16
+
+/-- The place of `ipv6_mreq::ipv6mr_multiaddr`. -/
+@[simp] abbrev at_ipv6_mreq_ipv6mr_multiaddr : Nat := 0
+
+/-- The place of `mmsghdr::msg_hdr`. -/
+@[simp] abbrev at_mmsghdr_msg_hdr : Nat := 0
+
+/-- The place of `mmsghdr::msg_len`. -/
+@[simp] abbrev at_mmsghdr_msg_len : Nat := 56
+
+/-- The place of `sock_extended_err::ee_errno`. -/
+@[simp] abbrev at_sock_extended_err_ee_errno : Nat := 0
+
+/-- The place of `sockaddr_in6::sin6_family`. -/
+@[simp] abbrev at_sockaddr_in6_sin6_family : Nat := 0
+
+/-- The place of `sockaddr_in::sin_addr`. -/
+@[simp] abbrev at_sockaddr_in_sin_addr : Nat := 4
+
+/-- The place of `sockaddr_in::sin_family`. -/
+@[simp] abbrev at_sockaddr_in_sin_family : Nat := 0
+
+/-- The place of `uv_udp_s::alloc_cb`. -/
+@[simp] abbrev at_uv_udp_s_alloc_cb : Nat := 112
+
+/-- The place of `uv_udp_s::flags`. -/
+@[simp] abbrev at_uv_udp_s_flags : Nat := 88
+
+/-- The place of `uv_udp_s::loop`. -/
+@[simp] abbrev at_uv_udp_s_loop : Nat := 8
+
+/-- The place of `uv_udp_s::recv_cb`. -/
+@[simp] abbrev at_uv_udp_s_recv_cb : Nat := 120
+
+/-- The place of `uv_udp_s::send_queue_count`. -/
+@[simp] abbrev at_uv_udp_s_send_queue_count : Nat := 104
+
+/-- The place of `uv_udp_s::send_queue_size`. -/
+@[simp] abbrev at_uv_udp_s_send_queue_size : Nat := 96
+
+/-- The place of `uv_udp_s::write_completed_queue`. -/
+@[simp] abbrev at_uv_udp_s_write_completed_queue : Nat := 200
+
+/-- The place of `uv_udp_s::write_queue`. -/
+@[simp] abbrev at_uv_udp_s_write_queue : Nat := 184
+
+/-- The place of `uv_udp_send_s::::addr`. -/
+@[simp] abbrev at_uv_udp_send_s_addr : Nat := 0
+
+/-- The place of `uv_udp_send_s::bufs`. -/
+@[simp] abbrev at_uv_udp_send_s_bufs : Nat := 232
+
+/-- The place of `uv_udp_send_s::bufsml`. -/
+@[simp] abbrev at_uv_udp_send_s_bufsml : Nat := 256
+
+/-- The place of `uv_udp_send_s::handle`. -/
+@[simp] abbrev at_uv_udp_send_s_handle : Nat := 64
+
+/-- The place of `uv_udp_send_s::nbufs`. -/
+@[simp] abbrev at_uv_udp_send_s_nbufs : Nat := 224
+
+/-- The place of `uv_udp_send_s::queue`. -/
+@[simp] abbrev at_uv_udp_send_s_queue : Nat := 80
+
+/-- The place of `uv_udp_send_s::send_cb`. -/
+@[simp] abbrev at_uv_udp_send_s_send_cb : Nat := 248
+
+/-- The place of `uv_udp_send_s::status`. -/
+@[simp] abbrev at_uv_udp_send_s_status : Nat := 240
+
+/-- The place of `uv_udp_send_s::::storage`. -/
+@[simp] abbrev at_uv_udp_send_s_storage : Nat := 0
+
+/-- The place of `uv_udp_send_s::type`. -/
+@[simp] abbrev at_uv_udp_send_s_type : Nat := 8
+
+/-- The place of `uv_udp_send_s::u`. -/
+@[simp] abbrev at_uv_udp_send_s_u : Nat := 96
+
+/-- `IPPROTO_IP`, generic-glibc/netinet/in.h:42 -/
+@[simp] abbrev k.IPPROTO_IP : Int32 := (0 : Int32)
+
+/-- `MSG_ERRQUEUE`, generic-glibc/bits/socket.h:239 -/
+@[simp] abbrev k.MSG_ERRQUEUE : Int32 := (8192 : Int32)
+
+/-- `MSG_TRUNC`, generic-glibc/bits/socket.h:223 -/
+@[simp] abbrev k.MSG_TRUNC : Int32 := (32 : Int32)
+
+/-- `UV_HANDLE_UDP_CONNECTED`, deps/uv/src/uv-common.h:119 -/
+@[simp] abbrev k.UV_HANDLE_UDP_CONNECTED : Int32 := (33554432 : Int32)
+
+/-- `UV_HANDLE_UDP_PROCESSING`, deps/uv/src/uv-common.h:118 -/
+@[simp] abbrev k.UV_HANDLE_UDP_PROCESSING : Int32 := (16777216 : Int32)
+
+/-- `UV_HANDLE_UDP_RECVMMSG`, deps/uv/src/uv-common.h:120 -/
+@[simp] abbrev k.UV_HANDLE_UDP_RECVMMSG : Int32 := (67108864 : Int32)
+
+/-- `UV_JOIN_GROUP`, deps/uv/include/uv.h:419 -/
+@[simp] abbrev k.UV_JOIN_GROUP : Int32 := (1 : Int32)
+
+/-- `UV_LEAVE_GROUP`, deps/uv/include/uv.h:418 -/
+@[simp] abbrev k.UV_LEAVE_GROUP : Int32 := (0 : Int32)
+
+/-- `UV_UDP_IPV6ONLY`, deps/uv/include/uv.h:658 -/
+@[simp] abbrev k.UV_UDP_IPV6ONLY : Int32 := (1 : Int32)
+
+/-- `UV_UDP_LINUX_RECVERR`, deps/uv/include/uv.h:694 -/
+@[simp] abbrev k.UV_UDP_LINUX_RECVERR : Int32 := (32 : Int32)
+
+/-- `UV_UDP_MMSG_CHUNK`, deps/uv/include/uv.h:680 -/
+@[simp] abbrev k.UV_UDP_MMSG_CHUNK : Int32 := (8 : Int32)
+
+/-- `UV_UDP_MMSG_FREE`, deps/uv/include/uv.h:686 -/
+@[simp] abbrev k.UV_UDP_MMSG_FREE : Int32 := (16 : Int32)
+
+/-- `UV_UDP_PARTIAL`, deps/uv/include/uv.h:663 -/
+@[simp] abbrev k.UV_UDP_PARTIAL : Int32 := (2 : Int32)
+
+/-- `UV_UDP_REUSEADDR`, deps/uv/include/uv.h:675 -/
+@[simp] abbrev k.UV_UDP_REUSEADDR : Int32 := (4 : Int32)
+
+/-- `UV_UDP_REUSEPORT`, deps/uv/include/uv.h:706 -/
+@[simp] abbrev k.UV_UDP_REUSEPORT : Int32 := (64 : Int32)
+
+/-- `UV_UDP_SEND`, deps/uv/include/uv.h:210 -/
+@[simp] abbrev k.UV_UDP_SEND : Int32 := (5 : Int32)
+
+/-- How many bytes a `group_source_req` has. -/
+@[simp] abbrev size_of_group_source_req : Nat := 264
+
+/-- How many bytes a `in6_addr` has. -/
+@[simp] abbrev size_of_in6_addr : Nat := 16
+
+/-- How many bytes a `in_addr` has. -/
+@[simp] abbrev size_of_in_addr : Nat := 4
+
+/-- How many bytes a `ip_mreq` has. -/
+@[simp] abbrev size_of_ip_mreq : Nat := 8
+
+/-- How many bytes a `ip_mreq_source` has. -/
+@[simp] abbrev size_of_ip_mreq_source : Nat := 12
+
+/-- How many bytes a `ipv6_mreq` has. -/
+@[simp] abbrev size_of_ipv6_mreq : Nat := 20
+
+/-- How many bytes a `mmsghdr` has. -/
+@[simp] abbrev size_of_mmsghdr : Nat := 64
+
+/-- How many bytes a `sock_extended_err` has. -/
+@[simp] abbrev size_of_sock_extended_err : Nat := 16
+
+/-- How many bytes a `uv_udp_send_s` has. -/
+@[simp] abbrev size_of_uv_udp_send_s : Nat := 320
+
+/-- How many bytes a `uv_udp_send_s::` has. -/
+@[simp] abbrev size_of_uv_udp_send_s_2 : Nat := 128
+
+/-- `uv__udp_sendmsg::N`, deps/uv/src/unix/udp.c:1463 -/
+@[simp] abbrev uv__udp_sendmsg.N : Int32 := (20 : Int32)
+
+/-- The place of `dirent::d_type`. -/
+@[simp] abbrev at_dirent_d_type : Nat := 18
+
+/-- The place of `uv__allocator_t::local_calloc`. -/
+@[simp] abbrev at_uv__allocator_t_local_calloc : Nat := 16
+
+/-- The place of `uv__allocator_t::local_free`. -/
+@[simp] abbrev at_uv__allocator_t_local_free : Nat := 24
+
+/-- The place of `uv__allocator_t::local_malloc`. -/
+@[simp] abbrev at_uv__allocator_t_local_malloc : Nat := 0
+
+/-- The place of `uv__allocator_t::local_realloc`. -/
+@[simp] abbrev at_uv__allocator_t_local_realloc : Nat := 8
+
+/-- The place of `uv__loop_metrics_s::provider_entry_time`. -/
+@[simp] abbrev at_uv__loop_metrics_s_provider_entry_time : Nat := 128
+
+/-- The place of `uv__loop_metrics_s::provider_idle_time`. -/
+@[simp] abbrev at_uv__loop_metrics_s_provider_idle_time : Nat := 136
+
+/-- The place of `uv_tcp_s::type`. -/
+@[simp] abbrev at_uv_tcp_s_type : Nat := 16
+
+/-- The place of `uv_udp_s::type`. -/
+@[simp] abbrev at_uv_udp_s_type : Nat := 16
+
+/-- `DT_BLK`, generic-glibc/dirent.h:107 -/
+@[simp] abbrev k.DT_BLK : Int32 := (6 : Int32)
+
+/-- `DT_CHR`, generic-glibc/dirent.h:103 -/
+@[simp] abbrev k.DT_CHR : Int32 := (2 : Int32)
+
+/-- `DT_DIR`, generic-glibc/dirent.h:105 -/
+@[simp] abbrev k.DT_DIR : Int32 := (4 : Int32)
+
+/-- `DT_FIFO`, generic-glibc/dirent.h:101 -/
+@[simp] abbrev k.DT_FIFO : Int32 := (1 : Int32)
+
+/-- `DT_LNK`, generic-glibc/dirent.h:111 -/
+@[simp] abbrev k.DT_LNK : Int32 := (10 : Int32)
+
+/-- `DT_REG`, generic-glibc/dirent.h:109 -/
+@[simp] abbrev k.DT_REG : Int32 := (8 : Int32)
+
+/-- `DT_SOCK`, generic-glibc/dirent.h:113 -/
+@[simp] abbrev k.DT_SOCK : Int32 := (12 : Int32)
+
+/-- `UV_DIRENT_BLOCK`, deps/uv/include/uv.h:1275 -/
+@[simp] abbrev k.UV_DIRENT_BLOCK : Int32 := (7 : Int32)
+
+/-- `UV_DIRENT_CHAR`, deps/uv/include/uv.h:1274 -/
+@[simp] abbrev k.UV_DIRENT_CHAR : Int32 := (6 : Int32)
+
+/-- `UV_DIRENT_DIR`, deps/uv/include/uv.h:1270 -/
+@[simp] abbrev k.UV_DIRENT_DIR : Int32 := (2 : Int32)
+
+/-- `UV_DIRENT_FIFO`, deps/uv/include/uv.h:1272 -/
+@[simp] abbrev k.UV_DIRENT_FIFO : Int32 := (4 : Int32)
+
+/-- `UV_DIRENT_FILE`, deps/uv/include/uv.h:1269 -/
+@[simp] abbrev k.UV_DIRENT_FILE : Int32 := (1 : Int32)
+
+/-- `UV_DIRENT_LINK`, deps/uv/include/uv.h:1271 -/
+@[simp] abbrev k.UV_DIRENT_LINK : Int32 := (3 : Int32)
+
+/-- `UV_DIRENT_SOCKET`, deps/uv/include/uv.h:1273 -/
+@[simp] abbrev k.UV_DIRENT_SOCKET : Int32 := (5 : Int32)
+
+/-- `UV_DIRENT_UNKNOWN`, deps/uv/include/uv.h:1268 -/
+@[simp] abbrev k.UV_DIRENT_UNKNOWN : Int32 := (0 : Int32)
+
+/-- `UV_EADDRINUSE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EADDRINUSE : Int32 := (-98 : Int32)
+
+/-- `UV_EADDRNOTAVAIL`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EADDRNOTAVAIL : Int32 := (-99 : Int32)
+
+/-- `UV_EAI_BADHINTS`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_BADHINTS : Int32 := (-3013 : Int32)
+
+/-- `UV_EAI_PROTOCOL`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EAI_PROTOCOL : Int32 := (-3014 : Int32)
+
+/-- `UV_ECHARSET`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ECHARSET : Int32 := (-4080 : Int32)
+
+/-- `UV_ECONNABORTED`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ECONNABORTED : Int32 := (-103 : Int32)
+
+/-- `UV_ECONNREFUSED`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ECONNREFUSED : Int32 := (-111 : Int32)
+
+/-- `UV_ECONNRESET`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ECONNRESET : Int32 := (-104 : Int32)
+
+/-- `UV_EDESTADDRREQ`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EDESTADDRREQ : Int32 := (-89 : Int32)
+
+/-- `UV_EFAULT`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EFAULT : Int32 := (-14 : Int32)
+
+/-- `UV_EFBIG`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EFBIG : Int32 := (-27 : Int32)
+
+/-- `UV_EFTYPE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EFTYPE : Int32 := (-4028 : Int32)
+
+/-- `UV_EHOSTDOWN`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EHOSTDOWN : Int32 := (-112 : Int32)
+
+/-- `UV_EHOSTUNREACH`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EHOSTUNREACH : Int32 := (-113 : Int32)
+
+/-- `UV_EILSEQ`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EILSEQ : Int32 := (-84 : Int32)
+
+/-- `UV_EISCONN`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EISCONN : Int32 := (-106 : Int32)
+
+/-- `UV_EISDIR`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EISDIR : Int32 := (-21 : Int32)
+
+/-- `UV_ELOOP`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ELOOP : Int32 := (-40 : Int32)
+
+/-- `UV_EMLINK`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EMLINK : Int32 := (-31 : Int32)
+
+/-- `UV_EMSGSIZE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EMSGSIZE : Int32 := (-90 : Int32)
+
+/-- `UV_ENAMETOOLONG`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENAMETOOLONG : Int32 := (-36 : Int32)
+
+/-- `UV_ENETDOWN`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENETDOWN : Int32 := (-100 : Int32)
+
+/-- `UV_ENETUNREACH`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENETUNREACH : Int32 := (-101 : Int32)
+
+/-- `UV_ENODATA`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENODATA : Int32 := (-61 : Int32)
+
+/-- `UV_ENODEV`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENODEV : Int32 := (-19 : Int32)
+
+/-- `UV_ENOEXEC`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOEXEC : Int32 := (-8 : Int32)
+
+/-- `UV_ENONET`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENONET : Int32 := (-64 : Int32)
+
+/-- `UV_ENOPROTOOPT`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOPROTOOPT : Int32 := (-92 : Int32)
+
+/-- `UV_ENOTDIR`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOTDIR : Int32 := (-20 : Int32)
+
+/-- `UV_ENOTEMPTY`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOTEMPTY : Int32 := (-39 : Int32)
+
+/-- `UV_ENOTSOCK`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENOTSOCK : Int32 := (-88 : Int32)
+
+/-- `UV_ENXIO`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ENXIO : Int32 := (-6 : Int32)
+
+/-- `UV_EOVERFLOW`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EOVERFLOW : Int32 := (-75 : Int32)
+
+/-- `UV_EPROTO`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EPROTO : Int32 := (-71 : Int32)
+
+/-- `UV_EPROTONOSUPPORT`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EPROTONOSUPPORT : Int32 := (-93 : Int32)
+
+/-- `UV_EPROTOTYPE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EPROTOTYPE : Int32 := (-91 : Int32)
+
+/-- `UV_ERANGE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ERANGE : Int32 := (-34 : Int32)
+
+/-- `UV_EREMOTEIO`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EREMOTEIO : Int32 := (-121 : Int32)
+
+/-- `UV_EROFS`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EROFS : Int32 := (-30 : Int32)
+
+/-- `UV_ESHUTDOWN`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ESHUTDOWN : Int32 := (-108 : Int32)
+
+/-- `UV_ESOCKTNOSUPPORT`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ESOCKTNOSUPPORT : Int32 := (-94 : Int32)
+
+/-- `UV_ESPIPE`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ESPIPE : Int32 := (-29 : Int32)
+
+/-- `UV_ESRCH`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ESRCH : Int32 := (-3 : Int32)
+
+/-- `UV_ETXTBSY`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_ETXTBSY : Int32 := (-26 : Int32)
+
+/-- `UV_EUNATCH`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EUNATCH : Int32 := (-49 : Int32)
+
+/-- `UV_EXDEV`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_EXDEV : Int32 := (-18 : Int32)
+
+/-- `UV_UDP_RECVMMSG`, deps/uv/include/uv.h:710 -/
+@[simp] abbrev k.UV_UDP_RECVMMSG : Int32 := (256 : Int32)
+
+/-- `UV_UNKNOWN`, deps/uv/include/uv.h:193 -/
+@[simp] abbrev k.UV_UNKNOWN : Int32 := (-4094 : Int32)
+
+/-- How many bytes a `uv__allocator_t` has. -/
+@[simp] abbrev size_of_uv__allocator_t : Nat := 32
+
+/-- `UV_HANDLE`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_HANDLE : Int32 := (5 : Int32)
+
+/-- `UV_HANDLE_TYPE_MAX`, deps/uv/include/uv.h:204 -/
+@[simp] abbrev k.UV_HANDLE_TYPE_MAX : Int32 := (18 : Int32)
+
+/-- `UV_STREAM`, deps/uv/include/uv.h:201 -/
+@[simp] abbrev k.UV_STREAM : Int32 := (11 : Int32)
+
 /-- The place of `std::pair::first` of <const node::builtins::BuiltinSourceType, std::vector<std::string>>. -/
 @[simp] abbrev at_std_pair_BuiltinSourceType_vector_first : Nat := 0
 
@@ -1934,7 +5210,7 @@ open Node.Cpp
 @[simp] abbrev at_v8_Maybe_bool_has_value : Nat := 0
 
 /-- `UV_RUN_DEFAULT`, deps/uv/include/uv.h:269 -/
-@[simp] abbrev k.UV_RUN_DEFAULT : UInt32 := (0 : UInt32)
+@[simp] abbrev k.UV_RUN_DEFAULT_2 : UInt32 := (0 : UInt32)
 
 /-- `node::performance::NODE_PERFORMANCE_MILESTONE_LOOP_EXIT`, src/node_perf_common.h:47 -/
 @[simp] abbrev node.performance.NODE_PERFORMANCE_MILESTONE_LOOP_EXIT : UInt32 := (6 : UInt32)
@@ -3865,9 +7141,6 @@ open Node.Cpp
 /-- The place of `hostent::h_name`. -/
 @[simp] abbrev at_hostent_h_name : Nat := 0
 
-/-- The place of `in_addr::s_addr`. -/
-@[simp] abbrev at_in_addr_s_addr : Nat := 0
-
 /-- The place of `node::BaseObjectPtrImpl::data_` of <node::cares_wrap::ChannelWrap, 0>. -/
 @[simp] abbrev at_node_BaseObjectPtrImpl_ChannelWrap_0_data : Nat := 0
 
@@ -4093,12 +7366,6 @@ open Node.Cpp
 /-- The place of `node::permission::Permission::warning_only_`. -/
 @[simp] abbrev at_permission_Permission_warning_only : Nat := 177
 
-/-- The place of `sockaddr_in6::sin6_addr`. -/
-@[simp] abbrev at_sockaddr_in6_sin6_addr : Nat := 8
-
-/-- The place of `sockaddr_in::sin_addr`. -/
-@[simp] abbrev at_sockaddr_in_sin_addr : Nat := 4
-
 /-- The place of `node::tracing::TraceStringWithCopy::str_`. -/
 @[simp] abbrev at_tracing_TraceStringWithCopy_str : Nat := 0
 
@@ -4220,22 +7487,13 @@ open Node.Cpp
 @[simp] abbrev k.ARES_SUCCESS : UInt32 := (0 : UInt32)
 
 /-- `SOCK_STREAM`, generic-glibc/bits/socket_type.h:26 -/
-@[simp] abbrev k.SOCK_STREAM : UInt32 := (1 : UInt32)
-
-/-- `UV_EACCES`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EACCES : Int32 := (-13 : Int32)
-
-/-- `UV_EAI_NODATA`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EAI_NODATA : Int32 := (-3007 : Int32)
-
-/-- `UV_EINVAL`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EINVAL : Int32 := (-22 : Int32)
+@[simp] abbrev k.SOCK_STREAM_2 : UInt32 := (1 : UInt32)
 
 /-- `UV_READABLE`, deps/uv/include/uv.h:911 -/
-@[simp] abbrev k.UV_READABLE : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_READABLE_2 : UInt32 := (1 : UInt32)
 
 /-- `UV_WRITABLE`, deps/uv/include/uv.h:912 -/
-@[simp] abbrev k.UV_WRITABLE : UInt32 := (2 : UInt32)
+@[simp] abbrev k.UV_WRITABLE_2 : UInt32 := (2 : UInt32)
 
 /-- `ns_t_a`, deps/cares/include/ares_nameser.h:115 -/
 @[simp] abbrev k.ns_t_a : UInt32 := (1 : UInt32)
@@ -4305,9 +7563,6 @@ open Node.Cpp
 
 /-- How many bytes a `hostent` has. -/
 @[simp] abbrev size_of_hostent : Nat := 32
-
-/-- How many bytes a `in_addr` has. -/
-@[simp] abbrev size_of_in_addr : Nat := 4
 
 /-- How many bytes a `node::BaseObjectPtrImpl<node::cares_wrap::ChannelWrap, 0>` has. -/
 @[simp] abbrev size_of_node_BaseObjectPtrImpl_ChannelWrap_0 : Nat := 8
@@ -4501,15 +7756,6 @@ open Node.Cpp
 /-- How many bytes a `node::tracing::TraceStringWithCopy` has. -/
 @[simp] abbrev size_of_node_tracing_TraceStringWithCopy : Nat := 8
 
-/-- How many bytes a `sockaddr_in` has. -/
-@[simp] abbrev size_of_sockaddr_in : Nat := 16
-
-/-- How many bytes a `sockaddr_in6` has. -/
-@[simp] abbrev size_of_sockaddr_in6 : Nat := 28
-
-/-- How many bytes a `sockaddr_storage` has. -/
-@[simp] abbrev size_of_sockaddr_storage : Nat := 128
-
 /-- How many bytes a `std::__hash_const_iterator<std::__hash_node<node::cares_wrap::NodeAresTask *, void *> *>` has. -/
 @[simp] abbrev size_of_std_hash_const_iterator : Nat := 8
 
@@ -4647,21 +7893,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::vector<ares_addrttl, std::allocator<ares_addrttl>>` has. -/
 @[simp] abbrev size_of_std_vector_ares_addrttl_allocator : Nat := 24
-
-/-- How many bytes a `uv_getaddrinfo_s` has. -/
-@[simp] abbrev size_of_uv_getaddrinfo_s : Nat := 160
-
-/-- How many bytes a `uv_getnameinfo_s` has. -/
-@[simp] abbrev size_of_uv_getnameinfo_s : Nat := 1320
-
-/-- How many bytes a `uv_handle_s` has. -/
-@[simp] abbrev size_of_uv_handle_s : Nat := 96
-
-/-- How many bytes a `uv_poll_s` has. -/
-@[simp] abbrev size_of_uv_poll_s : Nat := 160
-
-/-- How many bytes a `uv_timer_s` has. -/
-@[simp] abbrev size_of_uv_timer_s : Nat := 152
 
 /-- How many bytes a `v8::LocalBase<v8::Array>` has. -/
 @[simp] abbrev size_of_v8_LocalBase_Array : Nat := 8
@@ -4852,29 +8083,8 @@ open Node.Cpp
 /-- The place of `std::pair::second` of <const unsigned int, std::unique_ptr<node::CompileCacheEntry>>. -/
 @[simp] abbrev at_std_pair_unsigned_int_unique_ptr_second : Nat := 8
 
-/-- The place of `uv_buf_t::base`. -/
-@[simp] abbrev at_uv_buf_t_base : Nat := 0
-
-/-- The place of `uv_buf_t::len`. -/
-@[simp] abbrev at_uv_buf_t_len : Nat := 8
-
-/-- The place of `uv_fs_s::path`. -/
-@[simp] abbrev at_uv_fs_s_path : Nat := 104
-
-/-- The place of `uv_fs_s::result`. -/
-@[simp] abbrev at_uv_fs_s_result : Nat := 88
-
-/-- The place of `uv_fs_s::statbuf`. -/
-@[simp] abbrev at_uv_fs_s_statbuf : Nat := 112
-
-/-- The place of `uv_stat_t::st_mode`. -/
-@[simp] abbrev at_uv_stat_t_st_mode : Nat := 8
-
 /-- `std::filesystem::path::auto_format`, __filesystem/path.h:402 -/
 @[simp] abbrev filesystem.path.auto_format : UInt8 := (0 : UInt8)
-
-/-- `UV_EEXIST`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EEXIST : Int32 := (-17 : Int32)
 
 /-- `node::CachedCodeType::kStrippedTypeScript`, src/compile_cache.h:23 -/
 @[simp] abbrev node.CachedCodeType.kStrippedTypeScript : UInt8 := (2 : UInt8)
@@ -4981,15 +8191,6 @@ open Node.Cpp
 /-- How many bytes a `std::__wrap_iter<const char *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_11 : Nat := 8
 
-/-- How many bytes a `uv_buf_t` has. -/
-@[simp] abbrev size_of_uv_buf_t : Nat := 16
-
-/-- How many bytes a `uv_fs_s` has. -/
-@[simp] abbrev size_of_uv_fs_s : Nat := 440
-
-/-- How many bytes a `uv_stat_t` has. -/
-@[simp] abbrev size_of_uv_stat_t : Nat := 160
-
 /-- How many bytes a `v8::Local<v8::Module>` has. -/
 @[simp] abbrev size_of_v8_Local_Module : Nat := 8
 
@@ -5010,9 +8211,6 @@ open Node.Cpp
 
 /-- How many bytes a `node::ReqWrap<uv_connect_s>` has. -/
 @[simp] abbrev size_of_node_ReqWrap_uv_connect_s : Nat := 200
-
-/-- How many bytes a `uv_connect_s` has. -/
-@[simp] abbrev size_of_uv_connect_s : Nat := 96
 
 /-- The place of `node::BaseObjectPtrImpl::data_` of <node::ConnectWrap, 0>. -/
 @[simp] abbrev at_node_BaseObjectPtrImpl_ConnectWrap_0_data : Nat := 0
@@ -5050,9 +8248,6 @@ open Node.Cpp
 /-- The place of `node::StreamBase::env_`. -/
 @[simp] abbrev at_node_StreamBase_env : Nat := 32
 
-/-- The place of `uv_connect_s::handle`. -/
-@[simp] abbrev at_uv_connect_s_handle : Nat := 72
-
 /-- The place of `uv_stream_s::data`. -/
 @[simp] abbrev at_uv_stream_s_data : Nat := 0
 
@@ -5082,9 +8277,6 @@ open Node.Cpp
 
 /-- How many bytes a `node::StreamBase` has. -/
 @[simp] abbrev size_of_node_StreamBase : Nat := 64
-
-/-- How many bytes a `uv_stream_s` has. -/
-@[simp] abbrev size_of_uv_stream_s : Nat := 248
 
 /-- The place of `cppgc::internal::PersistentBase::raw_`. -/
 @[simp] abbrev at_internal_PersistentBase_raw : Nat := 0
@@ -5244,9 +8436,6 @@ open Node.Cpp
 
 /-- `node::crypto::WebCryptoCipherStatus::OK`, src/crypto/crypto_cipher.h:131 -/
 @[simp] abbrev crypto.WebCryptoCipherStatus.OK : Int32 := (0 : Int32)
-
-/-- `UV_ECANCELED`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_ECANCELED : Int32 := (-125 : Int32)
 
 /-- `node::crypto::kCryptoJobAsync`, src/crypto/crypto_util.h:295 -/
 @[simp] abbrev node.crypto.kCryptoJobAsync : UInt32 := (0 : UInt32)
@@ -5863,12 +9052,6 @@ open Node.Cpp
 /-- The place of `node::PerProcessOptions::ssl_openssl_cert_store`. -/
 @[simp] abbrev at_node_PerProcessOptions_ssl_openssl_cert_store : Nat := 584
 
-/-- The place of `uv_dirent_s::name`. -/
-@[simp] abbrev at_uv_dirent_s_name : Nat := 0
-
-/-- The place of `uv_fs_s::ptr`. -/
-@[simp] abbrev at_uv_fs_s_ptr : Nat := 96
-
 /-- The place of `v8::Maybe::has_value_` of <long>. -/
 @[simp] abbrev at_v8_Maybe_long_has_value : Nat := 0
 
@@ -5877,9 +9060,6 @@ open Node.Cpp
 
 /-- `node::crypto::NodeCryptoError::ENGINE_NOT_FOUND`, src/crypto/crypto_util.h:126 -/
 @[simp] abbrev crypto.NodeCryptoError.ENGINE_NOT_FOUND : Int32 := (8 : Int32)
-
-/-- `UV_EOF`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EOF : Int32 := (-4095 : Int32)
 
 /-- `node::DebugCategory::CRYPTO`, src/debug_utils.h:71 -/
 @[simp] abbrev node.DebugCategory.CRYPTO : UInt32 := (70 : UInt32)
@@ -5952,9 +9132,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::__wrap_iter<const ncrypto::X509Pointer *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_15 : Nat := 8
-
-/-- How many bytes a `uv_dirent_s` has. -/
-@[simp] abbrev size_of_uv_dirent_s : Nat := 16
 
 /-- How many bytes a `v8::Global<v8::Value>` has. -/
 @[simp] abbrev size_of_v8_Global_Value : Nat := 8
@@ -7882,12 +11059,6 @@ open Node.Cpp
 /-- `node::crypto::TLSWrap::kInternalFieldCount`, src/crypto/crypto_tls.h:47 -/
 @[simp] abbrev crypto.TLSWrap.kInternalFieldCount : UInt32 := (6 : UInt32)
 
-/-- `UV_ENOBUFS`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_ENOBUFS : Int32 := (-105 : Int32)
-
-/-- `UV_EPROTO`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EPROTO : Int32 := (-71 : Int32)
-
 /-- `node::StreamBase::kSlot`, src/stream_base.h:322 -/
 @[simp] abbrev node.StreamBase.kSlot : UInt32 := (1 : UInt32)
 
@@ -8731,57 +11902,6 @@ open Node.Cpp
 /-- The place of `node::(anonymous namespace)::NonIdempotentDataQueueReader::pull_pending_`. -/
 @[simp] abbrev at_unnamed_NonIdempotentDataQueueReader_pull_pending : Nat := 65
 
-/-- The place of `uv_stat_t::st_atim`. -/
-@[simp] abbrev at_uv_stat_t_st_atim : Nat := 96
-
-/-- The place of `uv_stat_t::st_birthtim`. -/
-@[simp] abbrev at_uv_stat_t_st_birthtim : Nat := 144
-
-/-- The place of `uv_stat_t::st_blksize`. -/
-@[simp] abbrev at_uv_stat_t_st_blksize : Nat := 64
-
-/-- The place of `uv_stat_t::st_blocks`. -/
-@[simp] abbrev at_uv_stat_t_st_blocks : Nat := 72
-
-/-- The place of `uv_stat_t::st_ctim`. -/
-@[simp] abbrev at_uv_stat_t_st_ctim : Nat := 128
-
-/-- The place of `uv_stat_t::st_dev`. -/
-@[simp] abbrev at_uv_stat_t_st_dev : Nat := 0
-
-/-- The place of `uv_stat_t::st_flags`. -/
-@[simp] abbrev at_uv_stat_t_st_flags : Nat := 80
-
-/-- The place of `uv_stat_t::st_gen`. -/
-@[simp] abbrev at_uv_stat_t_st_gen : Nat := 88
-
-/-- The place of `uv_stat_t::st_gid`. -/
-@[simp] abbrev at_uv_stat_t_st_gid : Nat := 32
-
-/-- The place of `uv_stat_t::st_ino`. -/
-@[simp] abbrev at_uv_stat_t_st_ino : Nat := 48
-
-/-- The place of `uv_stat_t::st_mtim`. -/
-@[simp] abbrev at_uv_stat_t_st_mtim : Nat := 112
-
-/-- The place of `uv_stat_t::st_nlink`. -/
-@[simp] abbrev at_uv_stat_t_st_nlink : Nat := 16
-
-/-- The place of `uv_stat_t::st_rdev`. -/
-@[simp] abbrev at_uv_stat_t_st_rdev : Nat := 40
-
-/-- The place of `uv_stat_t::st_size`. -/
-@[simp] abbrev at_uv_stat_t_st_size : Nat := 56
-
-/-- The place of `uv_stat_t::st_uid`. -/
-@[simp] abbrev at_uv_stat_t_st_uid : Nat := 24
-
-/-- The place of `uv_timespec_t::tv_nsec`. -/
-@[simp] abbrev at_uv_timespec_t_tv_nsec : Nat := 8
-
-/-- The place of `uv_timespec_t::tv_sec`. -/
-@[simp] abbrev at_uv_timespec_t_tv_sec : Nat := 0
-
 /-- `node::BindingDataType::k_fs_binding_data`, src/base_object_types.h:47 -/
 @[simp] abbrev node.BindingDataType.k_fs_binding_data : UInt8 := (2 : UInt8)
 
@@ -9058,9 +12178,6 @@ open Node.Cpp
 /-- How many bytes a `std::__wrap_iter<node::DataQueue::BackpressureListener **>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_23 : Nat := 8
 
-/-- How many bytes a `uv_timespec_t` has. -/
-@[simp] abbrev size_of_uv_timespec_t : Nat := 16
-
 /-- The place of `Dl_info::dli_fname`. -/
 @[simp] abbrev at_Dl_info_dli_fname : Nat := 0
 
@@ -9090,12 +12207,6 @@ open Node.Cpp
 
 /-- The place of `node::PosixSymbolDebuggingContext::pagesize_`. -/
 @[simp] abbrev at_node_PosixSymbolDebuggingContext_pagesize : Nat := 8
-
-/-- The place of `uv_handle_s::close_cb`. -/
-@[simp] abbrev at_uv_handle_s_close_cb : Nat := 24
-
-/-- The place of `uv_handle_s::type`. -/
-@[simp] abbrev at_uv_handle_s_type : Nat := 16
 
 /-- The place of `v8::MaybeLocal::local_` of <v8::StackTrace>. -/
 @[simp] abbrev at_v8_MaybeLocal_StackTrace_local : Nat := 0
@@ -11849,7 +14960,7 @@ open Node.Cpp
 @[simp] abbrev cppgc.EmbedderStackState.kMayContainHeapPointers : Int32 := (0 : Int32)
 
 /-- `UV_RUN_ONCE`, deps/uv/include/uv.h:270 -/
-@[simp] abbrev k.UV_RUN_ONCE : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_RUN_ONCE_2 : UInt32 := (1 : UInt32)
 
 /-- `node::loader::ModuleWrap::kInternalFieldCount`, src/module_wrap.h:103 -/
 @[simp] abbrev loader.ModuleWrap.kInternalFieldCount : UInt32 := (7 : UInt32)
@@ -12371,13 +15482,13 @@ open Node.Cpp
 @[simp] abbrev at_uv_fs_event_s_data : Nat := 0
 
 /-- `UV_CHANGE`, deps/uv/include/uv.h:1688 -/
-@[simp] abbrev k.UV_CHANGE : UInt32 := (2 : UInt32)
+@[simp] abbrev k.UV_CHANGE_2 : UInt32 := (2 : UInt32)
 
 /-- `UV_FS_EVENT_RECURSIVE`, deps/uv/include/uv.h:1766 -/
 @[simp] abbrev k.UV_FS_EVENT_RECURSIVE : UInt32 := (4 : UInt32)
 
 /-- `UV_RENAME`, deps/uv/include/uv.h:1687 -/
-@[simp] abbrev k.UV_RENAME : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_RENAME_2 : UInt32 := (1 : UInt32)
 
 /-- `node::HandleWrap::kClosed`, src/handle_wrap.h:102 -/
 @[simp] abbrev node.HandleWrap.kClosed : UInt32 := (2 : UInt32)
@@ -12387,9 +15498,6 @@ open Node.Cpp
 
 /-- How many bytes a `node::(anonymous namespace)::FSEventWrap` has. -/
 @[simp] abbrev size_of_node_unnamed_FSEventWrap : Nat := 280
-
-/-- How many bytes a `uv_fs_event_s` has. -/
-@[simp] abbrev size_of_uv_fs_event_s : Nat := 136
 
 /-- The place of `node::BaseObjectPtrImpl::data_` of <node::HandleWrap, 0>. -/
 @[simp] abbrev at_node_BaseObjectPtrImpl_HandleWrap_0_data : Nat := 0
@@ -12630,72 +15738,6 @@ open Node.Cpp
 
 /-- The place of `node::MutexBase::ScopedReadLock::mutex_`. -/
 @[simp] abbrev at_MutexBase_ScopedReadLock_mutex : Nat := 0
-
-/-- The place of `hdr_histogram::conversion_ratio`. -/
-@[simp] abbrev at_hdr_histogram_conversion_ratio : Nat := 72
-
-/-- The place of `hdr_histogram::counts`. -/
-@[simp] abbrev at_hdr_histogram_counts : Nat := 96
-
-/-- The place of `hdr_histogram::counts_len`. -/
-@[simp] abbrev at_hdr_histogram_counts_len : Nat := 80
-
-/-- The place of `hdr_histogram::highest_trackable_value`. -/
-@[simp] abbrev at_hdr_histogram_highest_trackable_value : Nat := 8
-
-/-- The place of `hdr_histogram::lowest_discernible_value`. -/
-@[simp] abbrev at_hdr_histogram_lowest_discernible_value : Nat := 0
-
-/-- The place of `hdr_histogram::max_value`. -/
-@[simp] abbrev at_hdr_histogram_max_value : Nat := 56
-
-/-- The place of `hdr_histogram::min_value`. -/
-@[simp] abbrev at_hdr_histogram_min_value : Nat := 48
-
-/-- The place of `hdr_histogram::normalizing_index_offset`. -/
-@[simp] abbrev at_hdr_histogram_normalizing_index_offset : Nat := 64
-
-/-- The place of `hdr_histogram::significant_figures`. -/
-@[simp] abbrev at_hdr_histogram_significant_figures : Nat := 20
-
-/-- The place of `hdr_histogram::total_count`. -/
-@[simp] abbrev at_hdr_histogram_total_count : Nat := 88
-
-/-- The place of `hdr_iter::count`. -/
-@[simp] abbrev at_hdr_iter_count : Nat := 24
-
-/-- The place of `hdr_iter::cumulative_count`. -/
-@[simp] abbrev at_hdr_iter_cumulative_count : Nat := 32
-
-/-- The place of `hdr_iter::highest_equivalent_value`. -/
-@[simp] abbrev at_hdr_iter_highest_equivalent_value : Nat := 48
-
-/-- The place of `hdr_iter::::linear`. -/
-@[simp] abbrev at_hdr_iter_linear : Nat := 0
-
-/-- The place of `hdr_iter_linear::count_added_in_this_iteration_step`. -/
-@[simp] abbrev at_hdr_iter_linear_count_added_in_this_iteration_step : Nat := 8
-
-/-- The place of `hdr_iter::::log`. -/
-@[simp] abbrev at_hdr_iter_log : Nat := 0
-
-/-- The place of `hdr_iter_log::count_added_in_this_iteration_step`. -/
-@[simp] abbrev at_hdr_iter_log_count_added_in_this_iteration_step : Nat := 8
-
-/-- The place of `hdr_iter::median_equivalent_value`. -/
-@[simp] abbrev at_hdr_iter_median_equivalent_value : Nat := 64
-
-/-- The place of `hdr_iter::::percentiles`. -/
-@[simp] abbrev at_hdr_iter_percentiles : Nat := 0
-
-/-- The place of `hdr_iter_percentiles::percentile`. -/
-@[simp] abbrev at_hdr_iter_percentiles_percentile : Nat := 16
-
-/-- The place of `hdr_iter::specifics`. -/
-@[simp] abbrev at_hdr_iter_specifics : Nat := 88
-
-/-- The place of `hdr_iter::value`. -/
-@[simp] abbrev at_hdr_iter_value : Nat := 40
 
 /-- The place of `v8::internal::CFunctionBuilderWithFunction::fn_` of <v8::CTypeInfoBuilder<void>, v8::CTypeInfoBuilder<v8::Local<v8::Value>>, v8::CTypeInfoBuilder<bool>>. -/
 @[simp] abbrev at_internal_CFunctionBuilderWithFunction_fn_2 : Nat := 0
@@ -12970,9 +16012,6 @@ open Node.Cpp
 /-- The place of `node::(anonymous namespace)::QrdeResult::quantiles`. -/
 @[simp] abbrev at_unnamed_QrdeResult_quantiles : Nat := 0
 
-/-- The place of `uv_prepare_s::loop`. -/
-@[simp] abbrev at_uv_prepare_s_loop : Nat := 8
-
 /-- `node::HistogramBase::kInternalFieldCount`, src/histogram.h:317 -/
 @[simp] abbrev node.HistogramBase.kInternalFieldCount : UInt32 := (4 : UInt32)
 
@@ -12984,24 +16023,6 @@ open Node.Cpp
 
 /-- `node::IterationHistogram::kInternalFieldCount`, src/histogram.h:551 -/
 @[simp] abbrev node.IterationHistogram.kInternalFieldCount : UInt32 := (4 : UInt32)
-
-/-- How many bytes a `hdr_histogram` has. -/
-@[simp] abbrev size_of_hdr_histogram : Nat := 104
-
-/-- How many bytes a `hdr_iter` has. -/
-@[simp] abbrev size_of_hdr_iter : Nat := 128
-
-/-- How many bytes a `hdr_iter::` has. -/
-@[simp] abbrev size_of_hdr_iter_2 : Nat := 32
-
-/-- How many bytes a `hdr_iter_linear` has. -/
-@[simp] abbrev size_of_hdr_iter_linear : Nat := 32
-
-/-- How many bytes a `hdr_iter_log` has. -/
-@[simp] abbrev size_of_hdr_iter_log : Nat := 32
-
-/-- How many bytes a `hdr_iter_percentiles` has. -/
-@[simp] abbrev size_of_hdr_iter_percentiles : Nat := 24
 
 /-- How many bytes a `node::BaseObjectPtrImpl<node::HistogramBase, 0>` has. -/
 @[simp] abbrev size_of_node_BaseObjectPtrImpl_HistogramBase_0 : Nat := 8
@@ -13188,9 +16209,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::__wrap_iter<const std::shared_ptr<node::Histogram> *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_38 : Nat := 8
-
-/-- How many bytes a `uv_prepare_s` has. -/
-@[simp] abbrev size_of_uv_prepare_s : Nat := 120
 
 /-- How many bytes a `v8::LocalBase<v8::BigInt>` has. -/
 @[simp] abbrev size_of_v8_LocalBase_BigInt : Nat := 8
@@ -13930,9 +16948,6 @@ open Node.Cpp
 /-- The place of `node::options_parser::OptionMappingDetails::type`. -/
 @[simp] abbrev at_options_parser_OptionMappingDetails_type : Nat := 0
 
-/-- The place of `rlimit::rlim_cur`. -/
-@[simp] abbrev at_rlimit_rlim_cur : Nat := 0
-
 /-- The place of `rlimit::rlim_max`. -/
 @[simp] abbrev at_rlimit_rlim_max : Nat := 8
 
@@ -13942,26 +16957,8 @@ open Node.Cpp
 /-- The place of `node::sea::SeaResource::main_code_or_snapshot`. -/
 @[simp] abbrev at_sea_SeaResource_main_code_or_snapshot : Nat := 24
 
-/-- The place of `sigaction::__sigaction_handler`. -/
-@[simp] abbrev at_sigaction___sigaction_handler : Nat := 0
-
-/-- The place of `sigaction::sa_flags`. -/
-@[simp] abbrev at_sigaction_sa_flags : Nat := 136
-
-/-- The place of `sigaction::::sa_handler`. -/
-@[simp] abbrev at_sigaction_sa_handler : Nat := 0
-
-/-- The place of `sigaction::sa_mask`. -/
-@[simp] abbrev at_sigaction_sa_mask : Nat := 8
-
 /-- The place of `sigaction::::sa_sigaction`. -/
 @[simp] abbrev at_sigaction_sa_sigaction : Nat := 0
-
-/-- The place of `stat::st_dev`. -/
-@[simp] abbrev at_stat_st_dev : Nat := 0
-
-/-- The place of `stat::st_ino`. -/
-@[simp] abbrev at_stat_st_ino : Nat := 8
 
 /-- The place of `std::tuple::__base_` of <int &, char **&>. -/
 @[simp] abbrev at_std_tuple___base : Nat := 0
@@ -13976,19 +16973,19 @@ open Node.Cpp
 @[simp] abbrev internal.SmiTagging.kSmiValueSize : UInt32 := (32 : UInt32)
 
 /-- `RLIMIT_AS`, generic-glibc/bits/resource.h:67 -/
-@[simp] abbrev k.RLIMIT_AS : UInt32 := (9 : UInt32)
+@[simp] abbrev k.RLIMIT_AS_2 : UInt32 := (9 : UInt32)
 
 /-- `RLIMIT_NOFILE`, generic-glibc/bits/resource.h:61 -/
 @[simp] abbrev k.RLIMIT_NOFILE : UInt32 := (7 : UInt32)
 
 /-- `UV_LOOP_BLOCK_SIGNAL`, deps/uv/include/uv.h:262 -/
-@[simp] abbrev k.UV_LOOP_BLOCK_SIGNAL : UInt32 := (0 : UInt32)
+@[simp] abbrev k.UV_LOOP_BLOCK_SIGNAL_2 : UInt32 := (0 : UInt32)
 
 /-- `UV_METRICS_IDLE_TIME`, deps/uv/include/uv.h:263 -/
-@[simp] abbrev k.UV_METRICS_IDLE_TIME : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_METRICS_IDLE_TIME_2 : UInt32 := (1 : UInt32)
 
 /-- `UV_TTY`, deps/uv/include/uv.h:201 -/
-@[simp] abbrev k.UV_TTY : UInt32 := (14 : UInt32)
+@[simp] abbrev k.UV_TTY_2 : UInt32 := (14 : UInt32)
 
 /-- `node::EnvironmentFlags::kNoWaitForInspectorFrontend`, src/node.h:655 -/
 @[simp] abbrev node.EnvironmentFlags.kNoWaitForInspectorFrontend : UInt64 := (2048 : UInt64)
@@ -14118,21 +17115,6 @@ open Node.Cpp
 
 /-- How many bytes a `node::options_parser::OptionMappingDetails` has. -/
 @[simp] abbrev size_of_node_options_parser_OptionMappingDetails : Nat := 40
-
-/-- How many bytes a `rlimit` has. -/
-@[simp] abbrev size_of_rlimit : Nat := 16
-
-/-- How many bytes a `sigaction` has. -/
-@[simp] abbrev size_of_sigaction : Nat := 152
-
-/-- How many bytes a `sigaction::` has. -/
-@[simp] abbrev size_of_sigaction_2 : Nat := 8
-
-/-- How many bytes a `__sigset_t` has. -/
-@[simp] abbrev size_of_sigset_t : Nat := 128
-
-/-- How many bytes a `stat` has. -/
-@[simp] abbrev size_of_stat : Nat := 144
 
 /-- How many bytes a `std::atomic<void (*)(int, siginfo_t *, void *)>` has. -/
 @[simp] abbrev size_of_std_atomic : Nat := 8
@@ -15158,31 +18140,31 @@ open Node.Cpp
 @[simp] abbrev size_of_std_unordered_set : Nat := 56
 
 /-- `UV_DIRENT_BLOCK`, deps/uv/include/uv.h:1275 -/
-@[simp] abbrev k.UV_DIRENT_BLOCK : UInt32 := (7 : UInt32)
+@[simp] abbrev k.UV_DIRENT_BLOCK_2 : UInt32 := (7 : UInt32)
 
 /-- `UV_DIRENT_CHAR`, deps/uv/include/uv.h:1274 -/
-@[simp] abbrev k.UV_DIRENT_CHAR : UInt32 := (6 : UInt32)
+@[simp] abbrev k.UV_DIRENT_CHAR_2 : UInt32 := (6 : UInt32)
 
 /-- `UV_DIRENT_DIR`, deps/uv/include/uv.h:1270 -/
-@[simp] abbrev k.UV_DIRENT_DIR : UInt32 := (2 : UInt32)
+@[simp] abbrev k.UV_DIRENT_DIR_2 : UInt32 := (2 : UInt32)
 
 /-- `UV_DIRENT_FIFO`, deps/uv/include/uv.h:1272 -/
-@[simp] abbrev k.UV_DIRENT_FIFO : UInt32 := (4 : UInt32)
+@[simp] abbrev k.UV_DIRENT_FIFO_2 : UInt32 := (4 : UInt32)
 
 /-- `UV_DIRENT_FILE`, deps/uv/include/uv.h:1269 -/
-@[simp] abbrev k.UV_DIRENT_FILE : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_DIRENT_FILE_2 : UInt32 := (1 : UInt32)
 
 /-- `UV_DIRENT_LINK`, deps/uv/include/uv.h:1271 -/
-@[simp] abbrev k.UV_DIRENT_LINK : UInt32 := (3 : UInt32)
+@[simp] abbrev k.UV_DIRENT_LINK_2 : UInt32 := (3 : UInt32)
 
 /-- `UV_DIRENT_SOCKET`, deps/uv/include/uv.h:1273 -/
-@[simp] abbrev k.UV_DIRENT_SOCKET : UInt32 := (5 : UInt32)
+@[simp] abbrev k.UV_DIRENT_SOCKET_2 : UInt32 := (5 : UInt32)
 
 /-- `UV_DIRENT_UNKNOWN`, deps/uv/include/uv.h:1268 -/
-@[simp] abbrev k.UV_DIRENT_UNKNOWN : UInt32 := (0 : UInt32)
+@[simp] abbrev k.UV_DIRENT_UNKNOWN_2 : UInt32 := (0 : UInt32)
 
 /-- `UV_UDP_REUSEADDR`, deps/uv/include/uv.h:675 -/
-@[simp] abbrev k.UV_UDP_REUSEADDR : UInt32 := (4 : UInt32)
+@[simp] abbrev k.UV_UDP_REUSEADDR_2 : UInt32 := (4 : UInt32)
 
 /-- The place of `node::contextify::ContextOptions::allow_code_gen_strings`. -/
 @[simp] abbrev at_contextify_ContextOptions_allow_code_gen_strings : Nat := 16
@@ -15595,12 +18577,6 @@ open Node.Cpp
 /-- The place of `node::MaybeStackBuffer::length_` of <unsigned int, 64>. -/
 @[simp] abbrev at_node_MaybeStackBuffer_unsigned_int_64_length : Nat := 0
 
-/-- The place of `passwd::pw_name`. -/
-@[simp] abbrev at_passwd_pw_name : Nat := 0
-
-/-- The place of `passwd::pw_uid`. -/
-@[simp] abbrev at_passwd_pw_uid : Nat := 16
-
 /-- The place of `__user_cap_data_struct::effective`. -/
 @[simp] abbrev at_user_cap_data_struct_effective : Nat := 0
 
@@ -15624,9 +18600,6 @@ open Node.Cpp
 
 /-- How many bytes a `node::credentials::GetTempDir::` has. -/
 @[simp] abbrev size_of_node_credentials_GetTempDir : Nat := 16
-
-/-- How many bytes a `passwd` has. -/
-@[simp] abbrev size_of_passwd : Nat := 48
 
 /-- How many bytes a `__user_cap_data_struct` has. -/
 @[simp] abbrev size_of_user_cap_data_struct : Nat := 12
@@ -15925,44 +18898,8 @@ open Node.Cpp
 /-- The place of `node::ReqWrap::req_` of <uv_fs_s>. -/
 @[simp] abbrev at_node_ReqWrap_uv_fs_s_req : Nat := 104
 
-/-- The place of `uv_dir_s::dirents`. -/
-@[simp] abbrev at_uv_dir_s_dirents : Nat := 0
-
-/-- The place of `uv_dir_s::nentries`. -/
-@[simp] abbrev at_uv_dir_s_nentries : Nat := 8
-
-/-- The place of `uv_dirent_s::type`. -/
-@[simp] abbrev at_uv_dirent_s_type : Nat := 8
-
 /-- The place of `uv_fs_s::data`. -/
 @[simp] abbrev at_uv_fs_s_data : Nat := 0
-
-/-- The place of `uv_fs_s::fs_type`. -/
-@[simp] abbrev at_uv_fs_s_fs_type : Nat := 64
-
-/-- The place of `uv_statfs_s::f_bavail`. -/
-@[simp] abbrev at_uv_statfs_s_f_bavail : Nat := 32
-
-/-- The place of `uv_statfs_s::f_bfree`. -/
-@[simp] abbrev at_uv_statfs_s_f_bfree : Nat := 24
-
-/-- The place of `uv_statfs_s::f_blocks`. -/
-@[simp] abbrev at_uv_statfs_s_f_blocks : Nat := 16
-
-/-- The place of `uv_statfs_s::f_bsize`. -/
-@[simp] abbrev at_uv_statfs_s_f_bsize : Nat := 8
-
-/-- The place of `uv_statfs_s::f_ffree`. -/
-@[simp] abbrev at_uv_statfs_s_f_ffree : Nat := 48
-
-/-- The place of `uv_statfs_s::f_files`. -/
-@[simp] abbrev at_uv_statfs_s_f_files : Nat := 40
-
-/-- The place of `uv_statfs_s::f_frsize`. -/
-@[simp] abbrev at_uv_statfs_s_f_frsize : Nat := 56
-
-/-- The place of `uv_statfs_s::f_type`. -/
-@[simp] abbrev at_uv_statfs_s_f_type : Nat := 0
 
 /-- `node::fs::FsStatFsOffset::kBAvail`, src/node_file.h:50 -/
 @[simp] abbrev fs.FsStatFsOffset.kBAvail : Int32 := (5 : Int32)
@@ -16048,15 +18985,6 @@ open Node.Cpp
 /-- `node::fs::FsStatsOffset::kUid`, src/node_file.h:21 -/
 @[simp] abbrev fs.FsStatsOffset.kUid : Int32 := (3 : Int32)
 
-/-- `UV_FS_CLOSEDIR`, deps/uv/include/uv.h:1436 -/
-@[simp] abbrev k.UV_FS_CLOSEDIR : Int32 := (33 : Int32)
-
-/-- `UV_FS_OPENDIR`, deps/uv/include/uv.h:1434 -/
-@[simp] abbrev k.UV_FS_OPENDIR : Int32 := (31 : Int32)
-
-/-- `UV_FS_READDIR`, deps/uv/include/uv.h:1435 -/
-@[simp] abbrev k.UV_FS_READDIR : Int32 := (32 : Int32)
-
 /-- How many bytes a `node::AliasedBufferBase<long, v8::BigInt64Array>` has. -/
 @[simp] abbrev size_of_node_AliasedBufferBase_long_BigInt64Array : Nat := 56
 
@@ -16137,12 +19065,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_dir.cc:149:25)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_dir.cc:149:25)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_102 : Nat := 8
-
-/-- How many bytes a `uv_dir_s` has. -/
-@[simp] abbrev size_of_uv_dir_s : Nat := 56
-
-/-- How many bytes a `uv_statfs_s` has. -/
-@[simp] abbrev size_of_uv_statfs_s : Nat := 88
 
 /-- How many bytes a `v8::Global<v8::BigInt64Array>` has. -/
 @[simp] abbrev size_of_v8_Global_BigInt64Array : Nat := 8
@@ -16279,15 +19201,6 @@ open Node.Cpp
 /-- The place of `node::TraceEnvVarOptions::print_native_stack`. -/
 @[simp] abbrev at_node_TraceEnvVarOptions_print_native_stack : Nat := 0
 
-/-- The place of `uv_env_item_s::name`. -/
-@[simp] abbrev at_uv_env_item_s_name : Nat := 0
-
-/-- The place of `uv_env_item_s::value`. -/
-@[simp] abbrev at_uv_env_item_s_value : Nat := 8
-
-/-- `UV_ENOENT`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_ENOENT : Int32 := (-2 : Int32)
-
 /-- How many bytes a `node::KVStore` has. -/
 @[simp] abbrev size_of_node_KVStore : Nat := 8
 
@@ -16329,9 +19242,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::shared_ptr<node::RealEnvStore>` has. -/
 @[simp] abbrev size_of_std_shared_ptr_RealEnvStore : Nat := 16
-
-/-- How many bytes a `uv_env_item_s` has. -/
-@[simp] abbrev size_of_uv_env_item_s : Nat := 16
 
 /-- `node::errors::TryCatchScope::CatchMode::kFatal`, src/node_errors.h:318 -/
 @[simp] abbrev TryCatchScope.CatchMode.kFatal : Int32 := (1 : Int32)
@@ -16912,114 +19822,6 @@ open Node.Cpp
 /-- `node::fs::FileHandle::kInternalFieldCount`, src/node_file.h:338 -/
 @[simp] abbrev fs.FileHandle.kInternalFieldCount : UInt32 := (8 : UInt32)
 
-/-- `UV_EBUSY`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EBUSY : Int32 := (-16 : Int32)
-
-/-- `UV_ENOMEM`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_ENOMEM : Int32 := (-12 : Int32)
-
-/-- `UV_ENOSYS`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_ENOSYS : Int32 := (-38 : Int32)
-
-/-- `UV_ENOTDIR`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_ENOTDIR : Int32 := (-20 : Int32)
-
-/-- `UV_FS_ACCESS`, deps/uv/include/uv.h:1415 -/
-@[simp] abbrev k.UV_FS_ACCESS : Int32 := (12 : Int32)
-
-/-- `UV_FS_CHMOD`, deps/uv/include/uv.h:1416 -/
-@[simp] abbrev k.UV_FS_CHMOD : Int32 := (13 : Int32)
-
-/-- `UV_FS_CHOWN`, deps/uv/include/uv.h:1429 -/
-@[simp] abbrev k.UV_FS_CHOWN : Int32 := (26 : Int32)
-
-/-- `UV_FS_CLOSE`, deps/uv/include/uv.h:1405 -/
-@[simp] abbrev k.UV_FS_CLOSE : Int32 := (2 : Int32)
-
-/-- `UV_FS_COPYFILE`, deps/uv/include/uv.h:1432 -/
-@[simp] abbrev k.UV_FS_COPYFILE : Int32 := (29 : Int32)
-
-/-- `UV_FS_FCHMOD`, deps/uv/include/uv.h:1417 -/
-@[simp] abbrev k.UV_FS_FCHMOD : Int32 := (14 : Int32)
-
-/-- `UV_FS_FCHOWN`, deps/uv/include/uv.h:1430 -/
-@[simp] abbrev k.UV_FS_FCHOWN : Int32 := (27 : Int32)
-
-/-- `UV_FS_FDATASYNC`, deps/uv/include/uv.h:1419 -/
-@[simp] abbrev k.UV_FS_FDATASYNC : Int32 := (16 : Int32)
-
-/-- `UV_FS_FSTAT`, deps/uv/include/uv.h:1411 -/
-@[simp] abbrev k.UV_FS_FSTAT : Int32 := (8 : Int32)
-
-/-- `UV_FS_FSYNC`, deps/uv/include/uv.h:1418 -/
-@[simp] abbrev k.UV_FS_FSYNC : Int32 := (15 : Int32)
-
-/-- `UV_FS_FTRUNCATE`, deps/uv/include/uv.h:1412 -/
-@[simp] abbrev k.UV_FS_FTRUNCATE : Int32 := (9 : Int32)
-
-/-- `UV_FS_FUTIME`, deps/uv/include/uv.h:1414 -/
-@[simp] abbrev k.UV_FS_FUTIME : Int32 := (11 : Int32)
-
-/-- `UV_FS_LCHOWN`, deps/uv/include/uv.h:1433 -/
-@[simp] abbrev k.UV_FS_LCHOWN : Int32 := (30 : Int32)
-
-/-- `UV_FS_LINK`, deps/uv/include/uv.h:1426 -/
-@[simp] abbrev k.UV_FS_LINK : Int32 := (23 : Int32)
-
-/-- `UV_FS_LSTAT`, deps/uv/include/uv.h:1410 -/
-@[simp] abbrev k.UV_FS_LSTAT : Int32 := (7 : Int32)
-
-/-- `UV_FS_LUTIME`, deps/uv/include/uv.h:1439 -/
-@[simp] abbrev k.UV_FS_LUTIME : Int32 := (36 : Int32)
-
-/-- `UV_FS_MKDTEMP`, deps/uv/include/uv.h:1423 -/
-@[simp] abbrev k.UV_FS_MKDTEMP : Int32 := (20 : Int32)
-
-/-- `UV_FS_MKSTEMP`, deps/uv/include/uv.h:1438 -/
-@[simp] abbrev k.UV_FS_MKSTEMP : Int32 := (35 : Int32)
-
-/-- `UV_FS_OPEN`, deps/uv/include/uv.h:1404 -/
-@[simp] abbrev k.UV_FS_OPEN : Int32 := (1 : Int32)
-
-/-- `UV_FS_READ`, deps/uv/include/uv.h:1406 -/
-@[simp] abbrev k.UV_FS_READ : Int32 := (3 : Int32)
-
-/-- `UV_FS_READLINK`, deps/uv/include/uv.h:1428 -/
-@[simp] abbrev k.UV_FS_READLINK : Int32 := (25 : Int32)
-
-/-- `UV_FS_REALPATH`, deps/uv/include/uv.h:1431 -/
-@[simp] abbrev k.UV_FS_REALPATH : Int32 := (28 : Int32)
-
-/-- `UV_FS_RENAME`, deps/uv/include/uv.h:1424 -/
-@[simp] abbrev k.UV_FS_RENAME : Int32 := (21 : Int32)
-
-/-- `UV_FS_RMDIR`, deps/uv/include/uv.h:1421 -/
-@[simp] abbrev k.UV_FS_RMDIR : Int32 := (18 : Int32)
-
-/-- `UV_FS_SCANDIR`, deps/uv/include/uv.h:1425 -/
-@[simp] abbrev k.UV_FS_SCANDIR : Int32 := (22 : Int32)
-
-/-- `UV_FS_STAT`, deps/uv/include/uv.h:1409 -/
-@[simp] abbrev k.UV_FS_STAT : Int32 := (6 : Int32)
-
-/-- `UV_FS_STATFS`, deps/uv/include/uv.h:1437 -/
-@[simp] abbrev k.UV_FS_STATFS : Int32 := (34 : Int32)
-
-/-- `UV_FS_SYMLINK`, deps/uv/include/uv.h:1427 -/
-@[simp] abbrev k.UV_FS_SYMLINK : Int32 := (24 : Int32)
-
-/-- `UV_FS_UNLINK`, deps/uv/include/uv.h:1420 -/
-@[simp] abbrev k.UV_FS_UNLINK : Int32 := (17 : Int32)
-
-/-- `UV_FS_UTIME`, deps/uv/include/uv.h:1413 -/
-@[simp] abbrev k.UV_FS_UTIME : Int32 := (10 : Int32)
-
-/-- `UV_FS_WRITE`, deps/uv/include/uv.h:1407 -/
-@[simp] abbrev k.UV_FS_WRITE : Int32 := (4 : Int32)
-
-/-- `UV_UNKNOWN`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_UNKNOWN : Int32 := (-4094 : Int32)
-
 /-- `node::BaseObject::kTransferable`, src/base_object.h:167 -/
 @[simp] abbrev node.BaseObject.kTransferable : UInt32 := (1 : UInt32)
 
@@ -17490,12 +20292,6 @@ open Node.Cpp
 
 /-- `node::fs::(anonymous namespace)::CpError::kUv`, src/node_file.cc:4794 -/
 @[simp] abbrev unnamed.CpError.kUv : UInt32 := (2 : UInt32)
-
-/-- `UV_EFBIG`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EFBIG : Int32 := (-27 : Int32)
-
-/-- `UV_EIO`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EIO : Int32 := (-5 : Int32)
 
 /-- How many bytes a `node::ReadFileSync::` has. -/
 @[simp] abbrev size_of_node_ReadFileSync : Nat := 8
@@ -18363,9 +21159,6 @@ open Node.Cpp
 
 /-- `NGHTTP2_STREAM_STATE_RESERVED_REMOTE`, deps/nghttp2/lib/includes/nghttp2/nghttp2.h:6733 -/
 @[simp] abbrev k.NGHTTP2_STREAM_STATE_RESERVED_REMOTE : UInt32 := (4 : UInt32)
-
-/-- `UV_EPIPE`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EPIPE : Int32 := (-32 : Int32)
 
 /-- `node::BindingDataType::k_http2_binding_data`, src/base_object_types.h:47 -/
 @[simp] abbrev node.BindingDataType.k_http2_binding_data : UInt8 := (10 : UInt8)
@@ -20122,9 +22915,6 @@ open Node.Cpp
 /-- The place of `std::pair::second` of <const std::string, std::optional<node::modules::BindingData::PackageConfig>>. -/
 @[simp] abbrev at_std_pair_string_optional_second : Nat := 32
 
-/-- `UV_EISDIR`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EISDIR : Int32 := (-21 : Int32)
-
 /-- `node::BindingDataType::k_modules_binding_data`, src/base_object_types.h:47 -/
 @[simp] abbrev node.BindingDataType.k_modules_binding_data : UInt8 := (9 : UInt8)
 
@@ -20734,90 +23524,6 @@ open Node.Cpp
 /-- The place of `node::OnScopeLeaveImpl::fn_` of <(lambda at ../src/node_os.cc:217:20)>. -/
 @[simp] abbrev at_node_OnScopeLeaveImpl_fn_40 : Nat := 0
 
-/-- The place of `sockaddr_in6::sin6_scope_id`. -/
-@[simp] abbrev at_sockaddr_in6_sin6_scope_id : Nat := 24
-
-/-- The place of `sockaddr_in::sin_family`. -/
-@[simp] abbrev at_sockaddr_in_sin_family : Nat := 0
-
-/-- The place of `uv_cpu_info_s::cpu_times`. -/
-@[simp] abbrev at_uv_cpu_info_s_cpu_times : Nat := 16
-
-/-- The place of `uv_cpu_info_s::model`. -/
-@[simp] abbrev at_uv_cpu_info_s_model : Nat := 0
-
-/-- The place of `uv_cpu_info_s::speed`. -/
-@[simp] abbrev at_uv_cpu_info_s_speed : Nat := 8
-
-/-- The place of `uv_cpu_times_s::idle`. -/
-@[simp] abbrev at_uv_cpu_times_s_idle : Nat := 24
-
-/-- The place of `uv_cpu_times_s::irq`. -/
-@[simp] abbrev at_uv_cpu_times_s_irq : Nat := 32
-
-/-- The place of `uv_cpu_times_s::nice`. -/
-@[simp] abbrev at_uv_cpu_times_s_nice : Nat := 8
-
-/-- The place of `uv_cpu_times_s::sys`. -/
-@[simp] abbrev at_uv_cpu_times_s_sys : Nat := 16
-
-/-- The place of `uv_cpu_times_s::user`. -/
-@[simp] abbrev at_uv_cpu_times_s_user : Nat := 0
-
-/-- The place of `uv_interface_address_s::address`. -/
-@[simp] abbrev at_uv_interface_address_s_address : Nat := 20
-
-/-- The place of `uv_interface_address_s::::address4`. -/
-@[simp] abbrev at_uv_interface_address_s_address4 : Nat := 0
-
-/-- The place of `uv_interface_address_s::::address6`. -/
-@[simp] abbrev at_uv_interface_address_s_address6 : Nat := 0
-
-/-- The place of `uv_interface_address_s::is_internal`. -/
-@[simp] abbrev at_uv_interface_address_s_is_internal : Nat := 16
-
-/-- The place of `uv_interface_address_s::name`. -/
-@[simp] abbrev at_uv_interface_address_s_name : Nat := 0
-
-/-- The place of `uv_interface_address_s::netmask`. -/
-@[simp] abbrev at_uv_interface_address_s_netmask : Nat := 48
-
-/-- The place of `uv_interface_address_s::::netmask4`. -/
-@[simp] abbrev at_uv_interface_address_s_netmask4 : Nat := 0
-
-/-- The place of `uv_interface_address_s::::netmask6`. -/
-@[simp] abbrev at_uv_interface_address_s_netmask6 : Nat := 0
-
-/-- The place of `uv_interface_address_s::phys_addr`. -/
-@[simp] abbrev at_uv_interface_address_s_phys_addr : Nat := 8
-
-/-- The place of `uv_passwd_s::gid`. -/
-@[simp] abbrev at_uv_passwd_s_gid : Nat := 16
-
-/-- The place of `uv_passwd_s::homedir`. -/
-@[simp] abbrev at_uv_passwd_s_homedir : Nat := 32
-
-/-- The place of `uv_passwd_s::shell`. -/
-@[simp] abbrev at_uv_passwd_s_shell : Nat := 24
-
-/-- The place of `uv_passwd_s::uid`. -/
-@[simp] abbrev at_uv_passwd_s_uid : Nat := 8
-
-/-- The place of `uv_passwd_s::username`. -/
-@[simp] abbrev at_uv_passwd_s_username : Nat := 0
-
-/-- The place of `uv_utsname_s::machine`. -/
-@[simp] abbrev at_uv_utsname_s_machine : Nat := 768
-
-/-- The place of `uv_utsname_s::release`. -/
-@[simp] abbrev at_uv_utsname_s_release : Nat := 256
-
-/-- The place of `uv_utsname_s::sysname`. -/
-@[simp] abbrev at_uv_utsname_s_sysname : Nat := 0
-
-/-- The place of `uv_utsname_s::version`. -/
-@[simp] abbrev at_uv_utsname_s_version : Nat := 512
-
 /-- How many bytes a `node::OnScopeLeaveImpl<(lambda at ../src/node_os.cc:324:35)>` has. -/
 @[simp] abbrev size_of_node_OnScopeLeaveImpl_39 : Nat := 16
 
@@ -20832,24 +23538,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::array<char, 18>` has. -/
 @[simp] abbrev size_of_std_array_char_18 : Nat := 18
-
-/-- How many bytes a `uv_cpu_info_s` has. -/
-@[simp] abbrev size_of_uv_cpu_info_s : Nat := 56
-
-/-- How many bytes a `uv_cpu_times_s` has. -/
-@[simp] abbrev size_of_uv_cpu_times_s : Nat := 40
-
-/-- How many bytes a `uv_interface_address_s` has. -/
-@[simp] abbrev size_of_uv_interface_address_s : Nat := 80
-
-/-- How many bytes a `uv_interface_address_s::` has. -/
-@[simp] abbrev size_of_uv_interface_address_s_2 : Nat := 28
-
-/-- How many bytes a `uv_passwd_s` has. -/
-@[simp] abbrev size_of_uv_passwd_s : Nat := 40
-
-/-- How many bytes a `uv_utsname_s` has. -/
-@[simp] abbrev size_of_uv_utsname_s : Nat := 1024
 
 /-- How many bytes a `v8::internal::CFunctionBuilderWithFunction<v8::CTypeInfoBuilder<unsigned int>, v8::CTypeInfoBuilder<v8::Local<v8::Value>>>` has. -/
 @[simp] abbrev size_of_v8_internal_CFunctionBuilderWithFunction_20 : Nat := 8
@@ -20901,15 +23589,6 @@ open Node.Cpp
 
 /-- The place of `node::performance::PerformanceEntry::start_time` of <node::performance::GCPerformanceEntryTraits>. -/
 @[simp] abbrev at_performance_PerformanceEntry_GCPerformanceEntryTraits_start_time : Nat := 32
-
-/-- The place of `uv_metrics_s::events`. -/
-@[simp] abbrev at_uv_metrics_s_events : Nat := 8
-
-/-- The place of `uv_metrics_s::events_waiting`. -/
-@[simp] abbrev at_uv_metrics_s_events_waiting : Nat := 16
-
-/-- The place of `uv_metrics_s::loop_count`. -/
-@[simp] abbrev at_uv_metrics_s_loop_count : Nat := 0
 
 /-- The place of `v8::MaybeLocal::local_` of <v8::BigUint64Array>. -/
 @[simp] abbrev at_v8_MaybeLocal_BigUint64Array_local : Nat := 0
@@ -21000,9 +23679,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::unique_ptr<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_perf.cc:238:21)>, std::default_delete<node::CallbackQueue<void, node::Environment *>::CallbackImpl<(lambda at ../src/node_perf.cc:238:21)>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_127 : Nat := 8
-
-/-- How many bytes a `uv_metrics_s` has. -/
-@[simp] abbrev size_of_uv_metrics_s : Nat := 128
 
 /-- How many bytes a `v8::Global<v8::BigUint64Array>` has. -/
 @[simp] abbrev size_of_v8_Global_BigUint64Array : Nat := 8
@@ -21274,18 +23950,6 @@ open Node.Cpp
 /-- The place of `uv_async_s::data`. -/
 @[simp] abbrev at_uv_async_s_data : Nat := 0
 
-/-- The place of `uv_async_s::loop`. -/
-@[simp] abbrev at_uv_async_s_loop : Nat := 8
-
-/-- The place of `uv_loop_s::data`. -/
-@[simp] abbrev at_uv_loop_s_data : Nat := 0
-
-/-- The place of `uv_timer_s::loop`. -/
-@[simp] abbrev at_uv_timer_s_loop : Nat := 8
-
-/-- `UV_ETIMEDOUT`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_ETIMEDOUT : Int32 := (-110 : Int32)
-
 /-- `node::PlatformDebugLogLevel::kMinimal`, src/node_platform.h:107 -/
 @[simp] abbrev node.PlatformDebugLogLevel.kMinimal : Int32 := (1 : Int32)
 
@@ -21469,12 +24133,6 @@ open Node.Cpp
 /-- How many bytes a `std::__wrap_iter<std::unique_ptr<v8::Task> *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_72 : Nat := 8
 
-/-- How many bytes a `uv_async_s` has. -/
-@[simp] abbrev size_of_uv_async_s : Nat := 128
-
-/-- How many bytes a `uv_loop_s` has. -/
-@[simp] abbrev size_of_uv_loop_s : Nat := 848
-
 /-- How many bytes a `v8::HighAllocationThroughputObserver` has. -/
 @[simp] abbrev size_of_v8_HighAllocationThroughputObserver : Nat := 8
 
@@ -21495,60 +24153,6 @@ open Node.Cpp
 
 /-- The place of `node::process::BindingData::internal_field_info_`. -/
 @[simp] abbrev at_process_BindingData_internal_field_info : Nat := 112
-
-/-- The place of `uv_rusage_t::ru_idrss`. -/
-@[simp] abbrev at_uv_rusage_t_ru_idrss : Nat := 48
-
-/-- The place of `uv_rusage_t::ru_inblock`. -/
-@[simp] abbrev at_uv_rusage_t_ru_inblock : Nat := 88
-
-/-- The place of `uv_rusage_t::ru_isrss`. -/
-@[simp] abbrev at_uv_rusage_t_ru_isrss : Nat := 56
-
-/-- The place of `uv_rusage_t::ru_ixrss`. -/
-@[simp] abbrev at_uv_rusage_t_ru_ixrss : Nat := 40
-
-/-- The place of `uv_rusage_t::ru_majflt`. -/
-@[simp] abbrev at_uv_rusage_t_ru_majflt : Nat := 72
-
-/-- The place of `uv_rusage_t::ru_maxrss`. -/
-@[simp] abbrev at_uv_rusage_t_ru_maxrss : Nat := 32
-
-/-- The place of `uv_rusage_t::ru_minflt`. -/
-@[simp] abbrev at_uv_rusage_t_ru_minflt : Nat := 64
-
-/-- The place of `uv_rusage_t::ru_msgrcv`. -/
-@[simp] abbrev at_uv_rusage_t_ru_msgrcv : Nat := 112
-
-/-- The place of `uv_rusage_t::ru_msgsnd`. -/
-@[simp] abbrev at_uv_rusage_t_ru_msgsnd : Nat := 104
-
-/-- The place of `uv_rusage_t::ru_nivcsw`. -/
-@[simp] abbrev at_uv_rusage_t_ru_nivcsw : Nat := 136
-
-/-- The place of `uv_rusage_t::ru_nsignals`. -/
-@[simp] abbrev at_uv_rusage_t_ru_nsignals : Nat := 120
-
-/-- The place of `uv_rusage_t::ru_nswap`. -/
-@[simp] abbrev at_uv_rusage_t_ru_nswap : Nat := 80
-
-/-- The place of `uv_rusage_t::ru_nvcsw`. -/
-@[simp] abbrev at_uv_rusage_t_ru_nvcsw : Nat := 128
-
-/-- The place of `uv_rusage_t::ru_oublock`. -/
-@[simp] abbrev at_uv_rusage_t_ru_oublock : Nat := 96
-
-/-- The place of `uv_rusage_t::ru_stime`. -/
-@[simp] abbrev at_uv_rusage_t_ru_stime : Nat := 16
-
-/-- The place of `uv_rusage_t::ru_utime`. -/
-@[simp] abbrev at_uv_rusage_t_ru_utime : Nat := 0
-
-/-- The place of `uv_timeval_t::tv_sec`. -/
-@[simp] abbrev at_uv_timeval_t_tv_sec : Nat := 0
-
-/-- The place of `uv_timeval_t::tv_usec`. -/
-@[simp] abbrev at_uv_timeval_t_tv_usec : Nat := 8
 
 /-- The place of `v8::HeapStatistics::external_memory_`. -/
 @[simp] abbrev at_v8_HeapStatistics_external_memory : Nat := 56
@@ -21573,12 +24177,6 @@ open Node.Cpp
 
 /-- How many bytes a `node::process::BindingData::InternalFieldInfo` has. -/
 @[simp] abbrev size_of_node_process_BindingData_InternalFieldInfo : Nat := 24
-
-/-- How many bytes a `uv_rusage_t` has. -/
-@[simp] abbrev size_of_uv_rusage_t : Nat := 144
-
-/-- How many bytes a `uv_timeval_t` has. -/
-@[simp] abbrev size_of_uv_timeval_t : Nat := 16
 
 /-- How many bytes a `v8::HeapStatistics` has. -/
 @[simp] abbrev size_of_v8_HeapStatistics : Nat := 120
@@ -22138,26 +24736,11 @@ open Node.Cpp
 /-- The place of `sockaddr_in6::sin6_flowinfo`. -/
 @[simp] abbrev at_sockaddr_in6_sin6_flowinfo : Nat := 4
 
-/-- The place of `sockaddr_in6::sin6_port`. -/
-@[simp] abbrev at_sockaddr_in6_sin6_port : Nat := 2
-
-/-- The place of `sockaddr_in::sin_port`. -/
-@[simp] abbrev at_sockaddr_in_sin_port : Nat := 2
-
 /-- The place of `sockaddr_in::sin_zero`. -/
 @[simp] abbrev at_sockaddr_in_sin_zero : Nat := 8
 
-/-- The place of `sockaddr::sa_family`. -/
-@[simp] abbrev at_sockaddr_sa_family : Nat := 0
-
-/-- The place of `sockaddr_storage::ss_family`. -/
-@[simp] abbrev at_sockaddr_storage_ss_family : Nat := 0
-
 /-- The place of `std::partial_ordering::__value_`. -/
 @[simp] abbrev at_std_partial_ordering___value : Nat := 0
-
-/-- How many bytes a `in6_addr` has. -/
-@[simp] abbrev size_of_in6_addr : Nat := 16
 
 /-- How many bytes a `in6_addr::` has. -/
 @[simp] abbrev size_of_in6_addr_2 : Nat := 16
@@ -22197,9 +24780,6 @@ open Node.Cpp
 
 /-- How many bytes a `node::SocketAddressBlockList::SubnetTrie::Node` has. -/
 @[simp] abbrev size_of_node_SocketAddressBlockList_SubnetTrie_Node : Nat := 24
-
-/-- How many bytes a `sockaddr` has. -/
-@[simp] abbrev size_of_sockaddr : Nat := 16
 
 /-- How many bytes a `std::__hash_map_iterator<std::__hash_iterator<std::__hash_node<std::__hash_value_type<node::SocketAddress, node::SocketAddress>, void *> *>>` has. -/
 @[simp] abbrev size_of_std_hash_map_iterator___hash_iterator_30 : Nat := 8
@@ -23482,71 +26062,14 @@ open Node.Cpp
 /-- The place of `node::task_runner::ProcessRunner::script_name_`. -/
 @[simp] abbrev at_task_runner_ProcessRunner_script_name : Nat := 440
 
-/-- The place of `uv__queue::next`. -/
-@[simp] abbrev at_uv__queue_next : Nat := 0
-
-/-- The place of `uv__queue::prev`. -/
-@[simp] abbrev at_uv__queue_prev : Nat := 8
-
-/-- The place of `uv_process_options_s::args`. -/
-@[simp] abbrev at_uv_process_options_s_args : Nat := 16
-
-/-- The place of `uv_process_options_s::cwd`. -/
-@[simp] abbrev at_uv_process_options_s_cwd : Nat := 32
-
-/-- The place of `uv_process_options_s::env`. -/
-@[simp] abbrev at_uv_process_options_s_env : Nat := 24
-
-/-- The place of `uv_process_options_s::exit_cb`. -/
-@[simp] abbrev at_uv_process_options_s_exit_cb : Nat := 0
-
-/-- The place of `uv_process_options_s::file`. -/
-@[simp] abbrev at_uv_process_options_s_file : Nat := 8
-
-/-- The place of `uv_process_options_s::flags`. -/
-@[simp] abbrev at_uv_process_options_s_flags : Nat := 40
-
-/-- The place of `uv_process_options_s::gid`. -/
-@[simp] abbrev at_uv_process_options_s_gid : Nat := 60
-
-/-- The place of `uv_process_options_s::stdio`. -/
-@[simp] abbrev at_uv_process_options_s_stdio : Nat := 48
-
-/-- The place of `uv_process_options_s::stdio_count`. -/
-@[simp] abbrev at_uv_process_options_s_stdio_count : Nat := 44
-
-/-- The place of `uv_process_options_s::uid`. -/
-@[simp] abbrev at_uv_process_options_s_uid : Nat := 56
-
 /-- The place of `uv_process_s::close_cb`. -/
 @[simp] abbrev at_uv_process_s_close_cb : Nat := 24
 
 /-- The place of `uv_process_s::data`. -/
 @[simp] abbrev at_uv_process_s_data : Nat := 0
 
-/-- The place of `uv_process_s::exit_cb`. -/
-@[simp] abbrev at_uv_process_s_exit_cb : Nat := 96
-
-/-- The place of `uv_process_s::flags`. -/
-@[simp] abbrev at_uv_process_s_flags : Nat := 88
-
-/-- The place of `uv_process_s::handle_queue`. -/
-@[simp] abbrev at_uv_process_s_handle_queue : Nat := 32
-
-/-- The place of `uv_process_s::loop`. -/
-@[simp] abbrev at_uv_process_s_loop : Nat := 8
-
 /-- The place of `uv_process_s::next_closing`. -/
 @[simp] abbrev at_uv_process_s_next_closing : Nat := 80
-
-/-- The place of `uv_process_s::pid`. -/
-@[simp] abbrev at_uv_process_s_pid : Nat := 104
-
-/-- The place of `uv_process_s::queue`. -/
-@[simp] abbrev at_uv_process_s_queue : Nat := 112
-
-/-- The place of `uv_process_s::status`. -/
-@[simp] abbrev at_uv_process_s_status : Nat := 128
 
 /-- The place of `uv_process_s::type`. -/
 @[simp] abbrev at_uv_process_s_type : Nat := 16
@@ -23554,17 +26077,8 @@ open Node.Cpp
 /-- The place of `uv_process_s::u`. -/
 @[simp] abbrev at_uv_process_s_u : Nat := 48
 
-/-- The place of `uv_stdio_container_s::data`. -/
-@[simp] abbrev at_uv_stdio_container_s_data : Nat := 8
-
-/-- The place of `uv_stdio_container_s::::fd`. -/
-@[simp] abbrev at_uv_stdio_container_s_fd : Nat := 0
-
-/-- The place of `uv_stdio_container_s::flags`. -/
-@[simp] abbrev at_uv_stdio_container_s_flags : Nat := 0
-
 /-- `UV_INHERIT_FD`, deps/uv/include/uv.h:1035 -/
-@[simp] abbrev k.UV_INHERIT_FD : UInt32 := (2 : UInt32)
+@[simp] abbrev k.UV_INHERIT_FD_2 : UInt32 := (2 : UInt32)
 
 /-- How many bytes a `node::task_runner::ProcessRunner` has. -/
 @[simp] abbrev size_of_node_task_runner_ProcessRunner : Nat := 504
@@ -23605,23 +26119,8 @@ open Node.Cpp
 /-- How many bytes a `std::unique_ptr<std::__node<char>, std::default_delete<std::__node<char>>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr___node_default_delete : Nat := 8
 
-/-- How many bytes a `uv__queue` has. -/
-@[simp] abbrev size_of_uv__queue : Nat := 16
-
-/-- How many bytes a `uv_process_options_s` has. -/
-@[simp] abbrev size_of_uv_process_options_s : Nat := 64
-
 /-- How many bytes a `uv_process_s::` has. -/
-@[simp] abbrev size_of_uv_process_s : Nat := 32
-
-/-- How many bytes a `uv_process_s` has. -/
-@[simp] abbrev size_of_uv_process_s_2 : Nat := 136
-
-/-- How many bytes a `uv_stdio_container_s::` has. -/
-@[simp] abbrev size_of_uv_stdio_container_s : Nat := 8
-
-/-- How many bytes a `uv_stdio_container_s` has. -/
-@[simp] abbrev size_of_uv_stdio_container_s_2 : Nat := 16
+@[simp] abbrev size_of_uv_process_s_2 : Nat := 32
 
 /-- `std::regex_constants::ECMAScript`, regex:852 -/
 @[simp] abbrev std.regex_constants.ECMAScript : UInt32 := (0 : UInt32)
@@ -24106,12 +26605,6 @@ open Node.Cpp
 /-- The place of `node::JSONOutputStream::out_stream_`. -/
 @[simp] abbrev at_node_JSONOutputStream_out_stream : Nat := 8
 
-/-- The place of `uv_timeval64_t::tv_sec`. -/
-@[simp] abbrev at_uv_timeval64_t_tv_sec : Nat := 0
-
-/-- The place of `uv_timeval64_t::tv_usec`. -/
-@[simp] abbrev at_uv_timeval64_t_tv_usec : Nat := 8
-
 /-- The place of `v8::HeapCodeStatistics::bytecode_and_metadata_size_`. -/
 @[simp] abbrev at_v8_HeapCodeStatistics_bytecode_and_metadata_size : Nat := 8
 
@@ -24237,9 +26730,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::unique_ptr<node::JSONOutputStream, std::default_delete<node::JSONOutputStream>>` has. -/
 @[simp] abbrev size_of_std_unique_ptr_146 : Nat := 8
-
-/-- How many bytes a `uv_timeval64_t` has. -/
-@[simp] abbrev size_of_uv_timeval64_t : Nat := 16
 
 /-- How many bytes a `v8::HeapCodeStatistics` has. -/
 @[simp] abbrev size_of_v8_HeapCodeStatistics : Nat := 32
@@ -24911,10 +27401,10 @@ open Node.Cpp
 @[simp] abbrev at_worker_Worker_thread_id : Nat := 264
 
 /-- `UV_FS_EVENT`, deps/uv/include/uv.h:201 -/
-@[simp] abbrev k.UV_FS_EVENT : UInt32 := (3 : UInt32)
+@[simp] abbrev k.UV_FS_EVENT_2 : UInt32 := (3 : UInt32)
 
 /-- `UV_PROCESS`, deps/uv/include/uv.h:201 -/
-@[simp] abbrev k.UV_PROCESS : UInt32 := (10 : UInt32)
+@[simp] abbrev k.UV_PROCESS_2 : UInt32 := (10 : UInt32)
 
 /-- `node::SignalPropagation::kContinuePropagation`, src/node_watchdog.h:43 -/
 @[simp] abbrev node.SignalPropagation.kContinuePropagation : Int32 := (0 : Int32)
@@ -25111,12 +27601,6 @@ open Node.Cpp
 /-- The place of `type::ru_utime`. -/
 @[simp] abbrev at_type_ru_utime : Nat := 0
 
-/-- The place of `uv_thread_options_s::flags`. -/
-@[simp] abbrev at_uv_thread_options_s_flags : Nat := 0
-
-/-- The place of `uv_thread_options_s::stack_size`. -/
-@[simp] abbrev at_uv_thread_options_s_stack_size : Nat := 8
-
 /-- The place of `v8::ResourceConstraints::code_range_size_`. -/
 @[simp] abbrev at_v8_ResourceConstraints_code_range_size : Nat := 0
 
@@ -25199,7 +27683,7 @@ open Node.Cpp
 @[simp] abbrev at_worker_Worker_tid : Nat := 152
 
 /-- `UV_THREAD_HAS_STACK_SIZE`, deps/uv/include/uv.h:1899 -/
-@[simp] abbrev k.UV_THREAD_HAS_STACK_SIZE : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_THREAD_HAS_STACK_SIZE_2 : UInt32 := (1 : UInt32)
 
 /-- `node::EnvironmentFlags::kHideConsoleWindows`, src/node.h:629 -/
 @[simp] abbrev node.EnvironmentFlags.kHideConsoleWindows : UInt64 := (32 : UInt64)
@@ -25449,9 +27933,6 @@ open Node.Cpp
 
 /-- How many bytes a `type` has. -/
 @[simp] abbrev size_of_type : Nat := 144
-
-/-- How many bytes a `uv_thread_options_s` has. -/
-@[simp] abbrev size_of_uv_thread_options_s : Nat := 16
 
 /-- The place of `node::(anonymous namespace)::CompressionStream::AllocScope::stream`. -/
 @[simp] abbrev at_CompressionStream_AllocScope_stream : Nat := 0
@@ -26438,7 +28919,7 @@ open Node.Cpp
 @[simp] abbrev at_node_ContainerOfHelper_uv_connect_s_ReqWrap_pointer : Nat := 0
 
 /-- `UV_PIPE_NO_TRUNCATE`, deps/uv/include/uv.h:859 -/
-@[simp] abbrev k.UV_PIPE_NO_TRUNCATE : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_PIPE_NO_TRUNCATE_2 : UInt32 := (1 : UInt32)
 
 /-- `node::LibuvStreamWrap::kInternalFieldCount`, src/stream_wrap.h:39 -/
 @[simp] abbrev node.LibuvStreamWrap.kInternalFieldCount : UInt32 := (6 : UInt32)
@@ -26467,9 +28948,6 @@ open Node.Cpp
 /-- The place of `node::(anonymous namespace)::ProcessWrap::process_`. -/
 @[simp] abbrev at_unnamed_ProcessWrap_process : Nat := 104
 
-/-- The place of `uv_stdio_container_s::::stream`. -/
-@[simp] abbrev at_uv_stdio_container_s_stream : Nat := 0
-
 /-- The place of `v8::Maybe::has_value_` of <uv_stream_s *>. -/
 @[simp] abbrev at_v8_Maybe_has_value_3 : Nat := 0
 
@@ -26477,28 +28955,25 @@ open Node.Cpp
 @[simp] abbrev at_v8_Maybe_value_3 : Nat := 8
 
 /-- `UV_CREATE_PIPE`, deps/uv/include/uv.h:1034 -/
-@[simp] abbrev k.UV_CREATE_PIPE : UInt32 := (1 : UInt32)
-
-/-- `UV_ESRCH`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_ESRCH : Int32 := (-3 : Int32)
+@[simp] abbrev k.UV_CREATE_PIPE_2 : UInt32 := (1 : UInt32)
 
 /-- `UV_IGNORE`, deps/uv/include/uv.h:1033 -/
-@[simp] abbrev k.UV_IGNORE : UInt32 := (0 : UInt32)
+@[simp] abbrev k.UV_IGNORE_2 : UInt32 := (0 : UInt32)
 
 /-- `UV_INHERIT_STREAM`, deps/uv/include/uv.h:1036 -/
-@[simp] abbrev k.UV_INHERIT_STREAM : UInt32 := (4 : UInt32)
+@[simp] abbrev k.UV_INHERIT_STREAM_2 : UInt32 := (4 : UInt32)
 
 /-- `UV_OVERLAPPED_PIPE`, deps/uv/include/uv.h:1053 -/
 @[simp] abbrev k.UV_OVERLAPPED_PIPE : UInt32 := (64 : UInt32)
 
 /-- `UV_PROCESS_DETACHED`, deps/uv/include/uv.h:1139 -/
-@[simp] abbrev k.UV_PROCESS_DETACHED : UInt32 := (8 : UInt32)
+@[simp] abbrev k.UV_PROCESS_DETACHED_2 : UInt32 := (8 : UInt32)
 
 /-- `UV_PROCESS_SETGID`, deps/uv/include/uv.h:1125 -/
-@[simp] abbrev k.UV_PROCESS_SETGID : UInt32 := (2 : UInt32)
+@[simp] abbrev k.UV_PROCESS_SETGID_2 : UInt32 := (2 : UInt32)
 
 /-- `UV_PROCESS_SETUID`, deps/uv/include/uv.h:1119 -/
-@[simp] abbrev k.UV_PROCESS_SETUID : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_PROCESS_SETUID_2 : UInt32 := (1 : UInt32)
 
 /-- `UV_PROCESS_WINDOWS_HIDE`, deps/uv/include/uv.h:1144 -/
 @[simp] abbrev k.UV_PROCESS_WINDOWS_HIDE : UInt32 := (16 : UInt32)
@@ -26510,10 +28985,10 @@ open Node.Cpp
 @[simp] abbrev k.UV_PROCESS_WINDOWS_VERBATIM_ARGUMENTS : UInt32 := (4 : UInt32)
 
 /-- `UV_READABLE_PIPE`, deps/uv/include/uv.h:1043 -/
-@[simp] abbrev k.UV_READABLE_PIPE : UInt32 := (16 : UInt32)
+@[simp] abbrev k.UV_READABLE_PIPE_2 : UInt32 := (16 : UInt32)
 
 /-- `UV_WRITABLE_PIPE`, deps/uv/include/uv.h:1044 -/
-@[simp] abbrev k.UV_WRITABLE_PIPE : UInt32 := (32 : UInt32)
+@[simp] abbrev k.UV_WRITABLE_PIPE_2 : UInt32 := (32 : UInt32)
 
 /-- `node::(anonymous namespace)::kProcessFlagDetached`, src/process_wrap.cc:59 -/
 @[simp] abbrev node.unnamed.kProcessFlagDetached : UInt32 := (1 : UInt32)
@@ -26545,9 +29020,6 @@ open Node.Cpp
 /-- The place of `node::(anonymous namespace)::SignalWrap::handle_`. -/
 @[simp] abbrev at_unnamed_SignalWrap_handle : Nat := 104
 
-/-- The place of `uv_signal_s::signum`. -/
-@[simp] abbrev at_uv_signal_s_signum : Nat := 104
-
 /-- How many bytes a `node::ContainerOfHelper<uv_signal_s, node::(anonymous namespace)::SignalWrap>` has. -/
 @[simp] abbrev size_of_node_ContainerOfHelper_uv_signal_s_SignalWrap : Nat := 8
 
@@ -26562,9 +29034,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::pair<const int, long>` has. -/
 @[simp] abbrev size_of_std_pair_int_long_2 : Nat := 16
-
-/-- How many bytes a `uv_signal_s` has. -/
-@[simp] abbrev size_of_uv_signal_s : Nat := 152
 
 /-- The place of `node::SyncProcessOutputBuffer::data_`. -/
 @[simp] abbrev at_node_SyncProcessOutputBuffer_data : Nat := 0
@@ -26680,15 +29149,6 @@ open Node.Cpp
 /-- The place of `uv_pipe_s::data`. -/
 @[simp] abbrev at_uv_pipe_s_data : Nat := 0
 
-/-- The place of `uv_shutdown_s::handle`. -/
-@[simp] abbrev at_uv_shutdown_s_handle : Nat := 64
-
-/-- The place of `uv_write_s::handle`. -/
-@[simp] abbrev at_uv_write_s_handle : Nat := 80
-
-/-- `UV_ENOTCONN`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_ENOTCONN : Int32 := (-107 : Int32)
-
 /-- `node::SyncProcessRunner::kHandlesClosed`, src/spawn_sync.h:138 -/
 @[simp] abbrev node.SyncProcessRunner.kHandlesClosed : UInt32 := (2 : UInt32)
 
@@ -26727,15 +29187,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::__wrap_iter<std::unique_ptr<node::SyncProcessStdioPipe> *>` has. -/
 @[simp] abbrev size_of_std_wrap_iter_90 : Nat := 8
-
-/-- How many bytes a `uv_pipe_s` has. -/
-@[simp] abbrev size_of_uv_pipe_s : Nat := 264
-
-/-- How many bytes a `uv_shutdown_s` has. -/
-@[simp] abbrev size_of_uv_shutdown_s : Nat := 80
-
-/-- How many bytes a `uv_write_s` has. -/
-@[simp] abbrev size_of_uv_write_s : Nat := 192
 
 /-- The place of `node::CustomBufferJSListener::backing_store_`. -/
 @[simp] abbrev at_node_CustomBufferJSListener_backing_store : Nat := 24
@@ -26911,17 +29362,8 @@ open Node.Cpp
 /-- The place of `node::ReqWrap::req_` of <uv_write_s>. -/
 @[simp] abbrev at_node_ReqWrap_uv_write_s_req : Nat := 104
 
-/-- The place of `uv_pipe_s::ipc`. -/
-@[simp] abbrev at_uv_pipe_s_ipc : Nat := 248
-
 /-- The place of `uv_shutdown_s::data`. -/
 @[simp] abbrev at_uv_shutdown_s_data : Nat := 0
-
-/-- The place of `uv_stream_s::type`. -/
-@[simp] abbrev at_uv_stream_s_type : Nat := 16
-
-/-- The place of `uv_stream_s::write_queue_size`. -/
-@[simp] abbrev at_uv_stream_s_write_queue_size : Nat := 96
 
 /-- The place of `uv_write_s::data`. -/
 @[simp] abbrev at_uv_write_s_data : Nat := 0
@@ -26932,20 +29374,17 @@ open Node.Cpp
 /-- `MSG_PEEK`, generic-glibc/bits/socket.h:210 -/
 @[simp] abbrev k.MSG_PEEK : UInt32 := (2 : UInt32)
 
-/-- `UV_EAGAIN`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EAGAIN : Int32 := (-11 : Int32)
-
 /-- `UV_NAMED_PIPE`, deps/uv/include/uv.h:201 -/
-@[simp] abbrev k.UV_NAMED_PIPE : UInt32 := (7 : UInt32)
+@[simp] abbrev k.UV_NAMED_PIPE_2 : UInt32 := (7 : UInt32)
 
 /-- `UV_TCP`, deps/uv/include/uv.h:201 -/
-@[simp] abbrev k.UV_TCP : UInt32 := (12 : UInt32)
+@[simp] abbrev k.UV_TCP_2 : UInt32 := (12 : UInt32)
 
 /-- `UV_UDP`, deps/uv/include/uv.h:201 -/
-@[simp] abbrev k.UV_UDP : UInt32 := (15 : UInt32)
+@[simp] abbrev k.UV_UDP_2 : UInt32 := (15 : UInt32)
 
 /-- `UV_UNKNOWN_HANDLE`, deps/uv/include/uv.h:199 -/
-@[simp] abbrev k.UV_UNKNOWN_HANDLE : UInt32 := (0 : UInt32)
+@[simp] abbrev k.UV_UNKNOWN_HANDLE_2 : UInt32 := (0 : UInt32)
 
 /-- `node::StreamReq::kInternalFieldCount`, src/stream_base.h:44 -/
 @[simp] abbrev node.StreamReq.kInternalFieldCount : UInt32 := (4 : UInt32)
@@ -27107,19 +29546,16 @@ open Node.Cpp
 @[simp] abbrev at_in6_addr___u6_addr32 : Nat := 0
 
 /-- `IPPROTO_IP`, generic-glibc/netinet/in.h:42 -/
-@[simp] abbrev k.IPPROTO_IP : UInt32 := (0 : UInt32)
+@[simp] abbrev k.IPPROTO_IP_2 : UInt32 := (0 : UInt32)
 
 /-- `IPPROTO_IPV6`, generic-glibc/netinet/in.h:64 -/
-@[simp] abbrev k.IPPROTO_IPV6 : UInt32 := (41 : UInt32)
-
-/-- `UV_EBADF`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EBADF : Int32 := (-9 : Int32)
+@[simp] abbrev k.IPPROTO_IPV6_2 : UInt32 := (41 : UInt32)
 
 /-- `UV_TCP_IPV6ONLY`, deps/uv/include/uv.h:614 -/
-@[simp] abbrev k.UV_TCP_IPV6ONLY : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_TCP_IPV6ONLY_2 : UInt32 := (1 : UInt32)
 
 /-- `UV_TCP_REUSEPORT`, deps/uv/include/uv.h:625 -/
-@[simp] abbrev k.UV_TCP_REUSEPORT : UInt32 := (2 : UInt32)
+@[simp] abbrev k.UV_TCP_REUSEPORT_2 : UInt32 := (2 : UInt32)
 
 /-- `node::TCPWrap::SERVER`, src/tcp_wrap.h:40 -/
 @[simp] abbrev node.TCPWrap.SERVER : UInt32 := (1 : UInt32)
@@ -27344,13 +29780,13 @@ open Node.Cpp
 @[simp] abbrev at_node_TTYWrap_handle : Nat := 176
 
 /-- `UV_TTY_MODE_IO`, deps/uv/include/uv.h:821 -/
-@[simp] abbrev k.UV_TTY_MODE_IO : UInt32 := (2 : UInt32)
+@[simp] abbrev k.UV_TTY_MODE_IO_2 : UInt32 := (2 : UInt32)
 
 /-- `UV_TTY_MODE_NORMAL`, deps/uv/include/uv.h:814 -/
-@[simp] abbrev k.UV_TTY_MODE_NORMAL : UInt32 := (0 : UInt32)
+@[simp] abbrev k.UV_TTY_MODE_NORMAL_2 : UInt32 := (0 : UInt32)
 
 /-- `UV_TTY_MODE_RAW_VT`, deps/uv/include/uv.h:823 -/
-@[simp] abbrev k.UV_TTY_MODE_RAW_VT : UInt32 := (3 : UInt32)
+@[simp] abbrev k.UV_TTY_MODE_RAW_VT_2 : UInt32 := (3 : UInt32)
 
 /-- How many bytes a `node::TTYWrap` has. -/
 @[simp] abbrev size_of_node_TTYWrap : Nat := 488
@@ -27400,23 +29836,17 @@ open Node.Cpp
 /-- The place of `uv_udp_send_s::data`. -/
 @[simp] abbrev at_uv_udp_send_s_data : Nat := 0
 
-/-- The place of `uv_udp_send_s::handle`. -/
-@[simp] abbrev at_uv_udp_send_s_handle : Nat := 64
-
-/-- `UV_EALREADY`, deps/uv/include/uv.h:193 -/
-@[simp] abbrev k.UV_EALREADY : Int32 := (-114 : Int32)
-
 /-- `UV_JOIN_GROUP`, deps/uv/include/uv.h:419 -/
-@[simp] abbrev k.UV_JOIN_GROUP : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_JOIN_GROUP_2 : UInt32 := (1 : UInt32)
 
 /-- `UV_LEAVE_GROUP`, deps/uv/include/uv.h:418 -/
-@[simp] abbrev k.UV_LEAVE_GROUP : UInt32 := (0 : UInt32)
+@[simp] abbrev k.UV_LEAVE_GROUP_2 : UInt32 := (0 : UInt32)
 
 /-- `UV_UDP_IPV6ONLY`, deps/uv/include/uv.h:658 -/
-@[simp] abbrev k.UV_UDP_IPV6ONLY : UInt32 := (1 : UInt32)
+@[simp] abbrev k.UV_UDP_IPV6ONLY_2 : UInt32 := (1 : UInt32)
 
 /-- `UV_UDP_REUSEPORT`, deps/uv/include/uv.h:706 -/
-@[simp] abbrev k.UV_UDP_REUSEPORT : UInt32 := (64 : UInt32)
+@[simp] abbrev k.UV_UDP_REUSEPORT_2 : UInt32 := (64 : UInt32)
 
 /-- `node::UDPWrapBase::kInternalFieldCount`, src/udp_wrap.h:84 -/
 @[simp] abbrev node.UDPWrapBase.kInternalFieldCount : UInt32 := (4 : UInt32)
@@ -27454,17 +29884,11 @@ open Node.Cpp
 /-- How many bytes a `node::UDPWrap::Send::` has. -/
 @[simp] abbrev size_of_node_UDPWrap_Send : Nat := 1
 
-/-- How many bytes a `uv_udp_send_s` has. -/
-@[simp] abbrev size_of_uv_udp_send_s : Nat := 320
-
 /-- The place of `std::__iom_t4::__fill_` of <char>. -/
 @[simp] abbrev at_std_iom_t4_char___fill : Nat := 0
 
 /-- The place of `std::__iom_t6::__n_`. -/
 @[simp] abbrev at_std_iom_t6___n : Nat := 0
-
-/-- The place of `timeval::tv_sec`. -/
-@[simp] abbrev at_timeval_tv_sec : Nat := 0
 
 /-- How many bytes a `std::atomic<int>` has. -/
 @[simp] abbrev size_of_std_atomic_int : Nat := 4
@@ -27474,9 +29898,6 @@ open Node.Cpp
 
 /-- How many bytes a `std::__iom_t6` has. -/
 @[simp] abbrev size_of_std_iom_t6 : Nat := 4
-
-/-- How many bytes a `timeval` has. -/
-@[simp] abbrev size_of_timeval : Nat := 16
 
 /-- The place of `node::per_process::UVError::message`. -/
 @[simp] abbrev at_per_process_UVError_message : Nat := 16

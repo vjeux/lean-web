@@ -33,9 +33,13 @@ def std.optional_EncapsulateResult.optional_673 (outside : Outside) (this : Ptr)
 def std.optional_EncapsulateResult.optional_690 (outside : Outside) (this : Ptr) (a0 : Ptr) : M Unit := do
   Std.Optional.ofValue (Tp := element_ncrypto_KEM_EncapsulateResult outside) (make := fun p => Std.made_6 p a0) this a0
 
-/-- `std::make_optional`, optional:1268 -/
-def std.make_optional_2 (outside : Outside) (through : Through) (result : Ptr) (a0 : Ptr) (a1 : Ptr) : M Unit := do
-  Std.Optional.made (call := Std.called_157 outside through result a0 a1)
+/-- `std::optional::optional`, optional:673 -/
+def std.optional_SigintWatchdog.optional_673 (outside : Outside) (through : Through) (this : Ptr) (a0 : Ptr) : M Unit := do
+  Std.Optional.ofNone (Tp := element_node_SigintWatchdog outside through) this a0
+
+/-- `std::optional::~optional`, optional:582 -/
+def std.optional_SigintWatchdog.end_optional (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
+  Std.Optional.finish (Tp := element_node_SigintWatchdog outside through) this
 
 /-- `std::__optional_storage_base::has_value`, optional:360 -/
 def std.optional_storage_base_lexer_analysis_0.has_value (this : Ptr) : M Bool := do

@@ -38,8 +38,8 @@ def crypto.Random.Initialize (outside : Outside) (through : Through) (env : Ptr)
   let t2 : Ptr ← alloc size_of_v8_Local_Object
   v8.Local_Object.Local_360 t2 target
   let t3 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
-  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 5380 0)
-  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 348)
+  std.basic_string_view_char_char_traits.basic_string_view_351 t3 (Ptr.to 5678 0)
+  node.SetMethod_2 outside t1 t2 t3 (Ptr.code 387)
   let t4 : Ptr ← alloc size_of_v8_Local_Object -- :272
   v8.Local_Object.Local_360 t4 target
   crypto.DeriveBitsJob_RandomBytesTraits.Initialize outside through env' t4
@@ -53,23 +53,23 @@ def crypto.Random.Initialize (outside : Outside) (through : Through) (env : Ptr)
 /-- `node::crypto::Random::RandomFillSync`, src/crypto/crypto_random.cc:232 :248 -/
 def crypto.Random.RandomFillSync.from_248 (outside : Outside) (through : Through) (env : Ptr) (in_ : Ptr) (byte_offset : UInt32) (size' : UInt32) : M Unit := do
   if (!(decide ((byte_offset + size') ≥ byte_offset))) then -- :248
-    let t25 : Bool ← load Bool (Ptr.to 5395 0)
+    let t25 : Bool ← load Bool (Ptr.to 5693 0)
     if !t25 then
-      store ((Ptr.to 5392 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5393 0)
-      store ((Ptr.to 5392 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5394 0)
-      store ((Ptr.to 5392 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5384 0)
-      store (Ptr.to 5395 0) true
-    node.Assert outside through (Ptr.to 5392 0)
+      store ((Ptr.to 5690 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5691 0)
+      store ((Ptr.to 5690 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5692 0)
+      store ((Ptr.to 5690 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5682 0)
+      store (Ptr.to 5693 0) true
+    node.Assert outside through (Ptr.to 5690 0)
     stop (.check "line 248")
   let t26 : UInt64 ← crypto.ArrayBufferOrViewContents_unsigned_char.size in_ -- :249
   if (!(decide ((cast UInt64 (byte_offset + size')) ≤ t26))) then
-    let t27 : Bool ← load Bool (Ptr.to 5399 0)
+    let t27 : Bool ← load Bool (Ptr.to 5697 0)
     if !t27 then
-      store ((Ptr.to 5396 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5397 0)
-      store ((Ptr.to 5396 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5398 0)
-      store ((Ptr.to 5396 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5384 0)
-      store (Ptr.to 5399 0) true
-    node.Assert outside through (Ptr.to 5396 0)
+      store ((Ptr.to 5694 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5695 0)
+      store ((Ptr.to 5694 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 5696 0)
+      store ((Ptr.to 5694 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5682 0)
+      store (Ptr.to 5697 0) true
+    node.Assert outside through (Ptr.to 5694 0)
     stop (.check "line 249")
   node.Environment.PrintSyncTrace outside through env -- :251
   let t28 : UInt64 ← outside.openssl.ERR_peek_error -- :252
@@ -89,7 +89,7 @@ def crypto.Random.RandomFillSync.from_248 (outside : Outside) (through : Through
   let t33 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :260
   if t33 then
     crypto.CryptoErrorStore.Insert outside through errors' crypto.NodeCryptoError.DERIVING_BITS_FAILED -- :261
-    crypto.CryptoErrorStore.SetNodeErrorCode errors' (Ptr.to 2899 0) -- :262
+    crypto.CryptoErrorStore.SetNodeErrorCode errors' (Ptr.to 3199 0) -- :262
   let exception' : Ptr ← alloc size_of_v8_Local_Value -- :264
   v8.Local_Value.Local_371 exception'
   let t34 : Ptr ← alloc size_of_v8_MaybeLocal_Value -- :265
@@ -115,46 +115,46 @@ def crypto.Random.RandomFillSync (outside : Outside) (through : Through) (args :
   outside.v8.v8_FunctionCallbackInfo_operatorAt t2 args (0 : Int32)
   let t3 : Bool ← node.crypto.IsAnyBufferSource outside t2
   if (!t3) then
-    let t4 : Bool ← load Bool (Ptr.to 5383 0)
+    let t4 : Bool ← load Bool (Ptr.to 5681 0)
     if !t4 then
-      store ((Ptr.to 5381 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5382 0)
-      store ((Ptr.to 5381 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4095 0)
-      store ((Ptr.to 5381 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5384 0)
-      store (Ptr.to 5383 0) true
-    node.Assert outside through (Ptr.to 5381 0)
+      store ((Ptr.to 5679 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5680 0)
+      store ((Ptr.to 5679 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 4393 0)
+      store ((Ptr.to 5679 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5682 0)
+      store (Ptr.to 5681 0) true
+    node.Assert outside through (Ptr.to 5679 0)
     stop (.check "line 234")
   let t5 : Ptr ← alloc size_of_v8_Local_Value -- :235
   outside.v8.v8_FunctionCallbackInfo_operatorAt t5 args (1 : Int32)
   let t6 : Ptr ← v8.Local_Value.operatorMinusMore t5
   let t7 : Bool ← outside.v8.v8_Value_IsUint32 t6
   if (!t7) then
-    let t8 : Bool ← load Bool (Ptr.to 5387 0)
+    let t8 : Bool ← load Bool (Ptr.to 5685 0)
     if !t8 then
-      store ((Ptr.to 5385 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5386 0)
-      store ((Ptr.to 5385 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2724 0)
-      store ((Ptr.to 5385 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5384 0)
-      store (Ptr.to 5387 0) true
-    node.Assert outside through (Ptr.to 5385 0)
+      store ((Ptr.to 5683 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5684 0)
+      store ((Ptr.to 5683 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3024 0)
+      store ((Ptr.to 5683 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5682 0)
+      store (Ptr.to 5685 0) true
+    node.Assert outside through (Ptr.to 5683 0)
     stop (.check "line 235")
   let t9 : Ptr ← alloc size_of_v8_Local_Value -- :236
   outside.v8.v8_FunctionCallbackInfo_operatorAt t9 args (2 : Int32)
   let t10 : Ptr ← v8.Local_Value.operatorMinusMore t9
   let t11 : Bool ← outside.v8.v8_Value_IsUint32 t10
   if (!t11) then
-    let t12 : Bool ← load Bool (Ptr.to 5390 0)
+    let t12 : Bool ← load Bool (Ptr.to 5688 0)
     if !t12 then
-      store ((Ptr.to 5388 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5389 0)
-      store ((Ptr.to 5388 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1610 0)
-      store ((Ptr.to 5388 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5384 0)
-      store (Ptr.to 5390 0) true
-    node.Assert outside through (Ptr.to 5388 0)
+      store ((Ptr.to 5686 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 5687 0)
+      store ((Ptr.to 5686 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 1914 0)
+      store ((Ptr.to 5686 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 5682 0)
+      store (Ptr.to 5688 0) true
+    node.Assert outside through (Ptr.to 5686 0)
     stop (.check "line 236")
   let t13 : Ptr ← alloc size_of_v8_Local_Value -- :238
   outside.v8.v8_FunctionCallbackInfo_operatorAt t13 args (0 : Int32)
   let t14 : Bool ← crypto.unnamed.IsImmutableBufferSource outside t13
   if t14 then
     let t15 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :239
-    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 5391 0)
+    std.basic_string_view_char_char_traits.basic_string_view_351 t15 (Ptr.to 5689 0)
     node.THROW_ERR_INVALID_ARG_VALUE outside through env t15
     return ()
   let in_ : Ptr ← alloc size_of_node_crypto_ArrayBufferOrViewContents_unsigned_char -- :244

@@ -13,7 +13,7 @@ open Node.Cpp
 
 /-- `node::crypto::Mac::~Mac`, src/crypto/crypto_mac.h:15 -/
 def crypto.Mac.end_Mac (outside : Outside) (through : Through) (this : Ptr) : M Unit := do
-  store this (Ptr.code 2576)
+  store this (Ptr.code 2614)
   ncrypto.EVPMacCtxPointer.end_EVPMacCtxPointer through (this +ₚ at_crypto_Mac_context) -- :15
   node.BaseObject.end_BaseObject outside through this
 
@@ -23,6 +23,6 @@ def crypto.Mac.SelfSize (this : Ptr) : M UInt64 := do
 
 /-- `node::crypto::Mac::MemoryInfoName`, src/crypto/crypto_mac.h:21 -/
 def crypto.Mac.MemoryInfoName (this : Ptr) : M Ptr := do
-  return (Ptr.to 5269 0) -- :21
+  return (Ptr.to 5567 0) -- :21
 
 end NodeProgram.Gen

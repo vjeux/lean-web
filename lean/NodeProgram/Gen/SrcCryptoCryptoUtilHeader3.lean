@@ -48,52 +48,52 @@ def crypto.CryptoErrorStore.Insert (outside : Outside) (through : Through) (this
   let mut error_string : Ptr := Ptr.null -- :173
   let t1 : Int32 := error' -- :174
   if t1 == (0 : Int32) then
-    let t2 : Ptr := (Ptr.to 2803 0) -- :177
+    let t2 : Ptr := (Ptr.to 3103 0) -- :177
     error_string := t2
   else if t1 == (1 : Int32) then
-    let t3 : Ptr := (Ptr.to 2804 0)
+    let t3 : Ptr := (Ptr.to 3104 0)
     error_string := t3
   else if t1 == (2 : Int32) then
-    let t4 : Ptr := (Ptr.to 2805 0)
+    let t4 : Ptr := (Ptr.to 3105 0)
     error_string := t4
   else if t1 == (3 : Int32) then
-    let t5 : Ptr := (Ptr.to 2806 0)
+    let t5 : Ptr := (Ptr.to 3106 0)
     error_string := t5
   else if t1 == (4 : Int32) then
-    let t6 : Ptr := (Ptr.to 2807 0)
+    let t6 : Ptr := (Ptr.to 3107 0)
     error_string := t6
   else if t1 == (5 : Int32) then
-    let t7 : Ptr := (Ptr.to 2808 0)
+    let t7 : Ptr := (Ptr.to 3108 0)
     error_string := t7
   else if t1 == (6 : Int32) then
-    let t8 : Ptr := (Ptr.to 2809 0)
+    let t8 : Ptr := (Ptr.to 3109 0)
     error_string := t8
   else if t1 == (7 : Int32) then
-    let t9 : Ptr := (Ptr.to 2810 0)
+    let t9 : Ptr := (Ptr.to 3110 0)
     error_string := t9
   else if t1 == (8 : Int32) then
-    let t10 : Ptr := (Ptr.to 2811 0)
+    let t10 : Ptr := (Ptr.to 3111 0)
     error_string := t10
   else if t1 == (9 : Int32) then
-    let t11 : Ptr := (Ptr.to 2812 0)
+    let t11 : Ptr := (Ptr.to 3112 0)
     error_string := t11
   else if t1 == (10 : Int32) then
-    let t12 : Ptr := (Ptr.to 2813 0)
+    let t12 : Ptr := (Ptr.to 3113 0)
     error_string := t12
   else if t1 == (11 : Int32) then
-    let t13 : Ptr := (Ptr.to 2814 0)
+    let t13 : Ptr := (Ptr.to 3114 0)
     error_string := t13
   else if t1 == (12 : Int32) then
-    let t14 : Ptr := (Ptr.to 2815 0)
+    let t14 : Ptr := (Ptr.to 3115 0)
     error_string := t14
   else if t1 == (13 : Int32) then
-    let t15 : Ptr := (Ptr.to 2816 0)
+    let t15 : Ptr := (Ptr.to 3116 0)
     error_string := t15
   else if t1 == (14 : Int32) then
-    let t16 : Ptr := (Ptr.to 2817 0)
+    let t16 : Ptr := (Ptr.to 3117 0)
     error_string := t16
   else if t1 == (15 : Int32) then
-    let t17 : Ptr := (Ptr.to 2818 0)
+    let t17 : Ptr := (Ptr.to 3118 0)
     error_string := t17
   let t18 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :180
   let t19 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits
@@ -299,13 +299,13 @@ def node.crypto.Decode_2 (outside : Outside) (through : Through) (args : Ptr) (c
 def crypto.DeriveBitsJob_HashTraits.ToResult.part_650 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (err' : Ptr) (result'2 : Ptr) (env : Ptr) (errors' : Ptr) : M (Option Unit) := do
   let t4 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :650
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4331 0)
+    let t5 : Bool ← load Bool (Ptr.to 4629 0)
     if !t5 then
-      store ((Ptr.to 4330 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2885 0)
-      store ((Ptr.to 4330 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2886 0)
-      store ((Ptr.to 4330 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4332 0)
-      store (Ptr.to 4331 0) true
-    node.Assert outside through (Ptr.to 4330 0)
+      store ((Ptr.to 4628 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3185 0)
+      store ((Ptr.to 4628 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3186 0)
+      store ((Ptr.to 4628 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4630 0)
+      store (Ptr.to 4629 0) true
+    node.Assert outside through (Ptr.to 4628 0)
     stop (.check "line 650")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :651
   let t7 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -339,7 +339,7 @@ def crypto.CryptoJob_HashTraits.ResolveWebCrypto.part_540 (outside : Outside) (e
     let t37 : Ptr ← alloc size_of_v8_Local_String
     let t38 : Ptr ← node.Environment.isolate env
     let t39 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t37 t38 (Ptr.to 2741 0) t39 v8.NewStringType.kNormal
+    node.OneByteString outside t37 t38 (Ptr.to 3041 0) t39 v8.NewStringType.kNormal
     let t40 : Ptr ← alloc size_of_v8_Local_Value
     zero size_of_v8_Local_Value t40
     v8.Local_Value.Local_371 t40
@@ -515,24 +515,24 @@ def crypto.CryptoJob_HashTraits.Run.part_483 (outside : Outside) (through : Thro
   let t30 : Ptr ← forward ret (toInt (0 : Int32)) 8 -- :483
   let t31 : Bool ← api_internal.IndirectHandleBase.IsEmpty t30
   if (!(!t31)) then
-    let t32 : Bool ← load Bool (Ptr.to 4344 0)
+    let t32 : Bool ← load Bool (Ptr.to 4642 0)
     if !t32 then
-      store ((Ptr.to 4343 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2750 0)
-      store ((Ptr.to 4343 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2751 0)
-      store ((Ptr.to 4343 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4342 0)
-      store (Ptr.to 4344 0) true
-    node.Assert outside through (Ptr.to 4343 0)
+      store ((Ptr.to 4641 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3050 0)
+      store ((Ptr.to 4641 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3051 0)
+      store ((Ptr.to 4641 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4640 0)
+      store (Ptr.to 4642 0) true
+    node.Assert outside through (Ptr.to 4641 0)
     stop (.check "line 483")
   let t33 : Ptr ← forward ret (toInt (1 : Int32)) 8 -- :484
   let t34 : Bool ← api_internal.IndirectHandleBase.IsEmpty t33
   if (!(!t34)) then
-    let t35 : Bool ← load Bool (Ptr.to 4346 0)
+    let t35 : Bool ← load Bool (Ptr.to 4644 0)
     if !t35 then
-      store ((Ptr.to 4345 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2754 0)
-      store ((Ptr.to 4345 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2755 0)
-      store ((Ptr.to 4345 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4342 0)
-      store (Ptr.to 4346 0) true
-    node.Assert outside through (Ptr.to 4345 0)
+      store ((Ptr.to 4643 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3054 0)
+      store ((Ptr.to 4643 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3055 0)
+      store ((Ptr.to 4643 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4640 0)
+      store (Ptr.to 4644 0) true
+    node.Assert outside through (Ptr.to 4643 0)
     stop (.check "line 484")
   let t36 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :485
   v8.FunctionCallbackInfo_Value.GetReturnValue t36 args
@@ -559,23 +559,23 @@ def crypto.CryptoJob_HashTraits.Run.from_482 (outside : Outside) (through : Thro
 def crypto.CryptoJob_HashTraits.AfterThreadPoolWork.part_382 (outside : Outside) (through : Through) (err : Ptr) (try_catch : Ptr) : M Unit := do
   let t18 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :382
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 4353 0)
+    let t19 : Bool ← load Bool (Ptr.to 4651 0)
     if !t19 then
-      store ((Ptr.to 4352 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2770 0)
-      store ((Ptr.to 4352 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2771 0)
-      store ((Ptr.to 4352 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4349 0)
-      store (Ptr.to 4353 0) true
-    node.Assert outside through (Ptr.to 4352 0)
+      store ((Ptr.to 4650 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3070 0)
+      store ((Ptr.to 4650 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 4650 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4647 0)
+      store (Ptr.to 4651 0) true
+    node.Assert outside through (Ptr.to 4650 0)
     stop (.check "line 382")
   let t20 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :383
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 4355 0)
+    let t21 : Bool ← load Bool (Ptr.to 4653 0)
     if !t21 then
-      store ((Ptr.to 4354 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2774 0)
-      store ((Ptr.to 4354 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-      store ((Ptr.to 4354 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4349 0)
-      store (Ptr.to 4355 0) true
-    node.Assert outside through (Ptr.to 4354 0)
+      store ((Ptr.to 4652 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3074 0)
+      store ((Ptr.to 4652 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 4652 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4647 0)
+      store (Ptr.to 4653 0) true
+    node.Assert outside through (Ptr.to 4652 0)
     stop (.check "line 383")
   let t22 : Ptr ← alloc size_of_v8_Local_Value -- :384
   outside.v8.v8_TryCatch_Exception t22 try_catch
@@ -586,23 +586,23 @@ def crypto.CryptoJob_HashTraits.AfterThreadPoolWork.part_382 (outside : Outside)
 def crypto.CryptoJob_HashTraits.AfterThreadPoolWork.part_425 (outside : Outside) (through : Through) (exception'2 : Ptr) (try_catch'2 : Ptr) : M Unit := do
   let t51 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch'2 -- :425
   if (!t51) then
-    let t52 : Bool ← load Bool (Ptr.to 4363 0)
+    let t52 : Bool ← load Bool (Ptr.to 4661 0)
     if !t52 then
-      store ((Ptr.to 4362 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2788 0)
-      store ((Ptr.to 4362 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2771 0)
-      store ((Ptr.to 4362 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4349 0)
-      store (Ptr.to 4363 0) true
-    node.Assert outside through (Ptr.to 4362 0)
+      store ((Ptr.to 4660 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3088 0)
+      store ((Ptr.to 4660 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 4660 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4647 0)
+      store (Ptr.to 4661 0) true
+    node.Assert outside through (Ptr.to 4660 0)
     stop (.check "line 425")
   let t53 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch'2 -- :426
   if (!t53) then
-    let t54 : Bool ← load Bool (Ptr.to 4365 0)
+    let t54 : Bool ← load Bool (Ptr.to 4663 0)
     if !t54 then
-      store ((Ptr.to 4364 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2791 0)
-      store ((Ptr.to 4364 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-      store ((Ptr.to 4364 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4349 0)
-      store (Ptr.to 4365 0) true
-    node.Assert outside through (Ptr.to 4364 0)
+      store ((Ptr.to 4662 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3091 0)
+      store ((Ptr.to 4662 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 4662 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4647 0)
+      store (Ptr.to 4663 0) true
+    node.Assert outside through (Ptr.to 4662 0)
     stop (.check "line 426")
   let t55 : Ptr ← alloc size_of_v8_Local_Value -- :427
   outside.v8.v8_TryCatch_Exception t55 try_catch'2
@@ -672,8 +672,8 @@ def node.crypto.Decode_3 (outside : Outside) (through : Through) (args : Ptr) (c
 /-- `node::crypto::CryptoJob::MemoryInfo`, src/crypto/crypto_util.h:453 -/
 def crypto.CryptoJob_HmacTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2757 0) (this +ₚ at_crypto_CryptoJob_HmacTraits_params) Ptr.null -- :454
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2758 0) (this +ₚ at_crypto_CryptoJob_HmacTraits_errors) Ptr.null -- :455
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_CryptoJob_HmacTraits_params) Ptr.null -- :454
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3058 0) (this +ₚ at_crypto_CryptoJob_HmacTraits_errors) Ptr.null -- :455
 
 /-- `node::crypto::DeriveBitsJob::SelfSize`, src/crypto/crypto_util.h:670 -/
 def crypto.DeriveBitsJob_HmacTraits.SelfSize (this : Ptr) : M UInt64 := do
@@ -687,13 +687,13 @@ def crypto.CryptoJob_HmacTraits.params (this : Ptr) : M Ptr := do
 def crypto.DeriveBitsJob_HmacTraits.ToResult.part_650 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (err' : Ptr) (result'2 : Ptr) (env : Ptr) (errors' : Ptr) : M (Option Unit) := do
   let t4 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :650
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4422 0)
+    let t5 : Bool ← load Bool (Ptr.to 4720 0)
     if !t5 then
-      store ((Ptr.to 4421 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2885 0)
-      store ((Ptr.to 4421 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2886 0)
-      store ((Ptr.to 4421 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4423 0)
-      store (Ptr.to 4422 0) true
-    node.Assert outside through (Ptr.to 4421 0)
+      store ((Ptr.to 4719 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3185 0)
+      store ((Ptr.to 4719 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3186 0)
+      store ((Ptr.to 4719 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4721 0)
+      store (Ptr.to 4720 0) true
+    node.Assert outside through (Ptr.to 4719 0)
     stop (.check "line 650")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :651
   let t7 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -736,7 +736,7 @@ def crypto.CryptoJob_HmacTraits.ResolveWebCrypto.part_540 (outside : Outside) (e
     let t37 : Ptr ← alloc size_of_v8_Local_String
     let t38 : Ptr ← node.Environment.isolate env
     let t39 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t37 t38 (Ptr.to 2741 0) t39 v8.NewStringType.kNormal
+    node.OneByteString outside t37 t38 (Ptr.to 3041 0) t39 v8.NewStringType.kNormal
     let t40 : Ptr ← alloc size_of_v8_Local_Value
     zero size_of_v8_Local_Value t40
     v8.Local_Value.Local_371 t40
@@ -912,24 +912,24 @@ def crypto.CryptoJob_HmacTraits.Run.part_483 (outside : Outside) (through : Thro
   let t30 : Ptr ← forward ret (toInt (0 : Int32)) 8 -- :483
   let t31 : Bool ← api_internal.IndirectHandleBase.IsEmpty t30
   if (!(!t31)) then
-    let t32 : Bool ← load Bool (Ptr.to 4435 0)
+    let t32 : Bool ← load Bool (Ptr.to 4733 0)
     if !t32 then
-      store ((Ptr.to 4434 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2750 0)
-      store ((Ptr.to 4434 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2751 0)
-      store ((Ptr.to 4434 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4433 0)
-      store (Ptr.to 4435 0) true
-    node.Assert outside through (Ptr.to 4434 0)
+      store ((Ptr.to 4732 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3050 0)
+      store ((Ptr.to 4732 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3051 0)
+      store ((Ptr.to 4732 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4731 0)
+      store (Ptr.to 4733 0) true
+    node.Assert outside through (Ptr.to 4732 0)
     stop (.check "line 483")
   let t33 : Ptr ← forward ret (toInt (1 : Int32)) 8 -- :484
   let t34 : Bool ← api_internal.IndirectHandleBase.IsEmpty t33
   if (!(!t34)) then
-    let t35 : Bool ← load Bool (Ptr.to 4437 0)
+    let t35 : Bool ← load Bool (Ptr.to 4735 0)
     if !t35 then
-      store ((Ptr.to 4436 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2754 0)
-      store ((Ptr.to 4436 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2755 0)
-      store ((Ptr.to 4436 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4433 0)
-      store (Ptr.to 4437 0) true
-    node.Assert outside through (Ptr.to 4436 0)
+      store ((Ptr.to 4734 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3054 0)
+      store ((Ptr.to 4734 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3055 0)
+      store ((Ptr.to 4734 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4731 0)
+      store (Ptr.to 4735 0) true
+    node.Assert outside through (Ptr.to 4734 0)
     stop (.check "line 484")
   let t36 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :485
   v8.FunctionCallbackInfo_Value.GetReturnValue t36 args
@@ -961,23 +961,23 @@ def crypto.CryptoJob_HmacTraits.MemoryInfoName (this : Ptr) : M Ptr := do
 def crypto.CryptoJob_HmacTraits.AfterThreadPoolWork.part_382 (outside : Outside) (through : Through) (err : Ptr) (try_catch : Ptr) : M Unit := do
   let t18 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :382
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 4444 0)
+    let t19 : Bool ← load Bool (Ptr.to 4742 0)
     if !t19 then
-      store ((Ptr.to 4443 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2770 0)
-      store ((Ptr.to 4443 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2771 0)
-      store ((Ptr.to 4443 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4440 0)
-      store (Ptr.to 4444 0) true
-    node.Assert outside through (Ptr.to 4443 0)
+      store ((Ptr.to 4741 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3070 0)
+      store ((Ptr.to 4741 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 4741 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4738 0)
+      store (Ptr.to 4742 0) true
+    node.Assert outside through (Ptr.to 4741 0)
     stop (.check "line 382")
   let t20 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :383
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 4446 0)
+    let t21 : Bool ← load Bool (Ptr.to 4744 0)
     if !t21 then
-      store ((Ptr.to 4445 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2774 0)
-      store ((Ptr.to 4445 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-      store ((Ptr.to 4445 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4440 0)
-      store (Ptr.to 4446 0) true
-    node.Assert outside through (Ptr.to 4445 0)
+      store ((Ptr.to 4743 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3074 0)
+      store ((Ptr.to 4743 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 4743 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4738 0)
+      store (Ptr.to 4744 0) true
+    node.Assert outside through (Ptr.to 4743 0)
     stop (.check "line 383")
   let t22 : Ptr ← alloc size_of_v8_Local_Value -- :384
   outside.v8.v8_TryCatch_Exception t22 try_catch
@@ -988,23 +988,23 @@ def crypto.CryptoJob_HmacTraits.AfterThreadPoolWork.part_382 (outside : Outside)
 def crypto.CryptoJob_HmacTraits.AfterThreadPoolWork.part_425 (outside : Outside) (through : Through) (exception'2 : Ptr) (try_catch'2 : Ptr) : M Unit := do
   let t51 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch'2 -- :425
   if (!t51) then
-    let t52 : Bool ← load Bool (Ptr.to 4454 0)
+    let t52 : Bool ← load Bool (Ptr.to 4752 0)
     if !t52 then
-      store ((Ptr.to 4453 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2788 0)
-      store ((Ptr.to 4453 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2771 0)
-      store ((Ptr.to 4453 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4440 0)
-      store (Ptr.to 4454 0) true
-    node.Assert outside through (Ptr.to 4453 0)
+      store ((Ptr.to 4751 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3088 0)
+      store ((Ptr.to 4751 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 4751 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4738 0)
+      store (Ptr.to 4752 0) true
+    node.Assert outside through (Ptr.to 4751 0)
     stop (.check "line 425")
   let t53 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch'2 -- :426
   if (!t53) then
-    let t54 : Bool ← load Bool (Ptr.to 4456 0)
+    let t54 : Bool ← load Bool (Ptr.to 4754 0)
     if !t54 then
-      store ((Ptr.to 4455 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2791 0)
-      store ((Ptr.to 4455 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-      store ((Ptr.to 4455 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4440 0)
-      store (Ptr.to 4456 0) true
-    node.Assert outside through (Ptr.to 4455 0)
+      store ((Ptr.to 4753 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3091 0)
+      store ((Ptr.to 4753 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 4753 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4738 0)
+      store (Ptr.to 4754 0) true
+    node.Assert outside through (Ptr.to 4753 0)
     stop (.check "line 426")
   let t55 : Ptr ← alloc size_of_v8_Local_Value -- :427
   outside.v8.v8_TryCatch_Exception t55 try_catch'2
@@ -1014,8 +1014,8 @@ def crypto.CryptoJob_HmacTraits.AfterThreadPoolWork.part_425 (outside : Outside)
 /-- `node::crypto::CryptoJob::MemoryInfo`, src/crypto/crypto_util.h:453 -/
 def crypto.CryptoJob_KEMEncapsulateTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2757 0) (this +ₚ at_crypto_CryptoJob_KEMEncapsulateTraits_params) Ptr.null -- :454
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2758 0) (this +ₚ at_crypto_CryptoJob_KEMEncapsulateTraits_errors) Ptr.null -- :455
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_CryptoJob_KEMEncapsulateTraits_params) Ptr.null -- :454
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3058 0) (this +ₚ at_crypto_CryptoJob_KEMEncapsulateTraits_errors) Ptr.null -- :455
 
 /-- `node::crypto::CryptoJob::mode`, src/crypto/crypto_util.h:443 -/
 def crypto.CryptoJob_KEMEncapsulateTraits.mode (this : Ptr) : M UInt32 := do
@@ -1033,8 +1033,8 @@ def crypto.CryptoJob_KEMEncapsulateTraits.params (this : Ptr) : M Ptr := do
 /-- `node::crypto::CryptoJob::MemoryInfo`, src/crypto/crypto_util.h:453 -/
 def crypto.CryptoJob_KEMDecapsulateTraits.MemoryInfo (outside : Outside) (through : Through) (this : Ptr) (tracker : Ptr) : M Unit := do
   let mut tracker' : Ptr := tracker
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2757 0) (this +ₚ at_crypto_CryptoJob_KEMDecapsulateTraits_params) Ptr.null -- :454
-  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 2758 0) (this +ₚ at_crypto_CryptoJob_KEMDecapsulateTraits_errors) Ptr.null -- :455
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3057 0) (this +ₚ at_crypto_CryptoJob_KEMDecapsulateTraits_params) Ptr.null -- :454
+  node.MemoryTracker.TrackField_122 outside through tracker' (Ptr.to 3058 0) (this +ₚ at_crypto_CryptoJob_KEMDecapsulateTraits_errors) Ptr.null -- :455
 
 /-- `node::crypto::DeriveBitsJob::SelfSize`, src/crypto/crypto_util.h:670 -/
 def crypto.DeriveBitsJob_KEMDecapsulateTraits.SelfSize (this : Ptr) : M UInt64 := do
@@ -1048,13 +1048,13 @@ def crypto.CryptoJob_KEMDecapsulateTraits.params (this : Ptr) : M Ptr := do
 def crypto.DeriveBitsJob_KEMDecapsulateTraits.ToResult.part_650 (outside : Outside) (through : Through) (result : Ptr) (this : Ptr) (err' : Ptr) (result'2 : Ptr) (env : Ptr) (errors' : Ptr) : M (Option Unit) := do
   let t4 : Bool ← crypto.CryptoErrorStore.Empty errors' -- :650
   if (!t4) then
-    let t5 : Bool ← load Bool (Ptr.to 4480 0)
+    let t5 : Bool ← load Bool (Ptr.to 4778 0)
     if !t5 then
-      store ((Ptr.to 4479 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2885 0)
-      store ((Ptr.to 4479 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2886 0)
-      store ((Ptr.to 4479 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4481 0)
-      store (Ptr.to 4480 0) true
-    node.Assert outside through (Ptr.to 4479 0)
+      store ((Ptr.to 4777 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3185 0)
+      store ((Ptr.to 4777 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3186 0)
+      store ((Ptr.to 4777 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4779 0)
+      store (Ptr.to 4778 0) true
+    node.Assert outside through (Ptr.to 4777 0)
     stop (.check "line 650")
   let t6 : Ptr ← alloc size_of_v8_Local_Value -- :651
   let t7 : Ptr ← alloc size_of_v8_Local_Primitive
@@ -1097,7 +1097,7 @@ def crypto.CryptoJob_KEMDecapsulateTraits.ResolveWebCrypto.part_540 (outside : O
     let t37 : Ptr ← alloc size_of_v8_Local_String
     let t38 : Ptr ← node.Environment.isolate env
     let t39 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t37 t38 (Ptr.to 2741 0) t39 v8.NewStringType.kNormal
+    node.OneByteString outside t37 t38 (Ptr.to 3041 0) t39 v8.NewStringType.kNormal
     let t40 : Ptr ← alloc size_of_v8_Local_Value
     zero size_of_v8_Local_Value t40
     v8.Local_Value.Local_371 t40
@@ -1273,24 +1273,24 @@ def crypto.CryptoJob_KEMDecapsulateTraits.Run.part_483 (outside : Outside) (thro
   let t30 : Ptr ← forward ret (toInt (0 : Int32)) 8 -- :483
   let t31 : Bool ← api_internal.IndirectHandleBase.IsEmpty t30
   if (!(!t31)) then
-    let t32 : Bool ← load Bool (Ptr.to 4493 0)
+    let t32 : Bool ← load Bool (Ptr.to 4791 0)
     if !t32 then
-      store ((Ptr.to 4492 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2750 0)
-      store ((Ptr.to 4492 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2751 0)
-      store ((Ptr.to 4492 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4491 0)
-      store (Ptr.to 4493 0) true
-    node.Assert outside through (Ptr.to 4492 0)
+      store ((Ptr.to 4790 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3050 0)
+      store ((Ptr.to 4790 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3051 0)
+      store ((Ptr.to 4790 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4789 0)
+      store (Ptr.to 4791 0) true
+    node.Assert outside through (Ptr.to 4790 0)
     stop (.check "line 483")
   let t33 : Ptr ← forward ret (toInt (1 : Int32)) 8 -- :484
   let t34 : Bool ← api_internal.IndirectHandleBase.IsEmpty t33
   if (!(!t34)) then
-    let t35 : Bool ← load Bool (Ptr.to 4495 0)
+    let t35 : Bool ← load Bool (Ptr.to 4793 0)
     if !t35 then
-      store ((Ptr.to 4494 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2754 0)
-      store ((Ptr.to 4494 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2755 0)
-      store ((Ptr.to 4494 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4491 0)
-      store (Ptr.to 4495 0) true
-    node.Assert outside through (Ptr.to 4494 0)
+      store ((Ptr.to 4792 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3054 0)
+      store ((Ptr.to 4792 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3055 0)
+      store ((Ptr.to 4792 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4789 0)
+      store (Ptr.to 4793 0) true
+    node.Assert outside through (Ptr.to 4792 0)
     stop (.check "line 484")
   let t36 : Ptr ← alloc size_of_v8_ReturnValue_Value -- :485
   v8.FunctionCallbackInfo_Value.GetReturnValue t36 args
@@ -1322,23 +1322,23 @@ def crypto.CryptoJob_KEMDecapsulateTraits.MemoryInfoName (this : Ptr) : M Ptr :=
 def crypto.CryptoJob_KEMDecapsulateTraits.AfterThreadPoolWork.part_382 (outside : Outside) (through : Through) (err : Ptr) (try_catch : Ptr) : M Unit := do
   let t18 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch -- :382
   if (!t18) then
-    let t19 : Bool ← load Bool (Ptr.to 4502 0)
+    let t19 : Bool ← load Bool (Ptr.to 4800 0)
     if !t19 then
-      store ((Ptr.to 4501 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2770 0)
-      store ((Ptr.to 4501 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2771 0)
-      store ((Ptr.to 4501 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4498 0)
-      store (Ptr.to 4502 0) true
-    node.Assert outside through (Ptr.to 4501 0)
+      store ((Ptr.to 4799 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3070 0)
+      store ((Ptr.to 4799 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 4799 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4796 0)
+      store (Ptr.to 4800 0) true
+    node.Assert outside through (Ptr.to 4799 0)
     stop (.check "line 382")
   let t20 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch -- :383
   if (!t20) then
-    let t21 : Bool ← load Bool (Ptr.to 4504 0)
+    let t21 : Bool ← load Bool (Ptr.to 4802 0)
     if !t21 then
-      store ((Ptr.to 4503 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2774 0)
-      store ((Ptr.to 4503 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-      store ((Ptr.to 4503 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4498 0)
-      store (Ptr.to 4504 0) true
-    node.Assert outside through (Ptr.to 4503 0)
+      store ((Ptr.to 4801 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3074 0)
+      store ((Ptr.to 4801 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 4801 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4796 0)
+      store (Ptr.to 4802 0) true
+    node.Assert outside through (Ptr.to 4801 0)
     stop (.check "line 383")
   let t22 : Ptr ← alloc size_of_v8_Local_Value -- :384
   outside.v8.v8_TryCatch_Exception t22 try_catch
@@ -1349,23 +1349,23 @@ def crypto.CryptoJob_KEMDecapsulateTraits.AfterThreadPoolWork.part_382 (outside 
 def crypto.CryptoJob_KEMDecapsulateTraits.AfterThreadPoolWork.part_425 (outside : Outside) (through : Through) (exception'2 : Ptr) (try_catch'2 : Ptr) : M Unit := do
   let t51 : Bool ← outside.v8.v8_TryCatch_HasCaught try_catch'2 -- :425
   if (!t51) then
-    let t52 : Bool ← load Bool (Ptr.to 4512 0)
+    let t52 : Bool ← load Bool (Ptr.to 4810 0)
     if !t52 then
-      store ((Ptr.to 4511 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2788 0)
-      store ((Ptr.to 4511 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2771 0)
-      store ((Ptr.to 4511 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4498 0)
-      store (Ptr.to 4512 0) true
-    node.Assert outside through (Ptr.to 4511 0)
+      store ((Ptr.to 4809 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3088 0)
+      store ((Ptr.to 4809 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3071 0)
+      store ((Ptr.to 4809 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4796 0)
+      store (Ptr.to 4810 0) true
+    node.Assert outside through (Ptr.to 4809 0)
     stop (.check "line 425")
   let t53 : Bool ← outside.v8.v8_TryCatch_CanContinue try_catch'2 -- :426
   if (!t53) then
-    let t54 : Bool ← load Bool (Ptr.to 4514 0)
+    let t54 : Bool ← load Bool (Ptr.to 4812 0)
     if !t54 then
-      store ((Ptr.to 4513 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 2791 0)
-      store ((Ptr.to 4513 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 2775 0)
-      store ((Ptr.to 4513 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4498 0)
-      store (Ptr.to 4514 0) true
-    node.Assert outside through (Ptr.to 4513 0)
+      store ((Ptr.to 4811 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 3091 0)
+      store ((Ptr.to 4811 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 3075 0)
+      store ((Ptr.to 4811 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 4796 0)
+      store (Ptr.to 4812 0) true
+    node.Assert outside through (Ptr.to 4811 0)
     stop (.check "line 426")
   let t55 : Ptr ← alloc size_of_v8_Local_Value -- :427
   outside.v8.v8_TryCatch_Exception t55 try_catch'2
@@ -1393,7 +1393,7 @@ def crypto.CryptoJob_KEMEncapsulateTraits.ResolveWebCrypto.part_540 (outside : O
     let t37 : Ptr ← alloc size_of_v8_Local_String
     let t38 : Ptr ← node.Environment.isolate env
     let t39 : Int32 ← negate (1 : Int32)
-    node.OneByteString outside t37 t38 (Ptr.to 2741 0) t39 v8.NewStringType.kNormal
+    node.OneByteString outside t37 t38 (Ptr.to 3041 0) t39 v8.NewStringType.kNormal
     let t40 : Ptr ← alloc size_of_v8_Local_Value
     zero size_of_v8_Local_Value t40
     v8.Local_Value.Local_371 t40

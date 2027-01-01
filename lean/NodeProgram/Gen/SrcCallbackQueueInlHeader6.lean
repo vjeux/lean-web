@@ -41,14 +41,14 @@ def CallbackQueue.CallbackImpl.Call_14 (outside : Outside) (through : Through) (
 def CallbackQueue.CallbackImpl.CallbackImpl_82_31 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2618)
+  store this (Ptr.code 2656)
   TLSWrap.ScheduleDeferredCycle.lambda_1390 (this +ₚ at_CallbackQueue_CallbackImpl_callback_5) callback
 
 /-- `node::CallbackQueue::CallbackImpl::CallbackImpl`, src/callback_queue-inl.h:82 -/
 def CallbackQueue.CallbackImpl.CallbackImpl_82_32 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2619)
+  store this (Ptr.code 2657)
   TLSWrap.DoWrite.lambda_1218 (this +ₚ at_CallbackQueue_CallbackImpl_callback_6) callback
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
@@ -115,7 +115,7 @@ def node.CallbackQueue.CreateCallback_48 (through : Through) (result : Ptr) (thi
 def CallbackQueue.CallbackImpl.CallbackImpl_82_53 (through : Through) (this : Ptr) (callback : Ptr) (flags : UInt32) : M Unit := do
   let mut flags' : UInt32 := flags
   CallbackQueue.Callback.Callback_60 through this flags'
-  store this (Ptr.code 2883)
+  store this (Ptr.code 2921)
   SQLitePermissionVFS.AllowsDatabase.lambda_521 (this +ₚ at_CallbackQueue_CallbackImpl_callback_27) callback
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
@@ -137,11 +137,35 @@ def node.CallbackQueue.CreateCallback_56 (outside : Outside) (through : Through)
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
+def CallbackQueue.CallbackImpl.Call_58 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
+  let at_args : Ptr ← alloc 8
+  store at_args args
+  let t1 : Ptr ← load Ptr at_args -- :90
+  GetHeapStatistics.operatorCall.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_38) t1
+  return ()
+
+/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
+def CallbackQueue.CallbackImpl.Call_59 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
+  let at_args : Ptr ← alloc 8
+  store at_args args
+  let t1 : Ptr ← load Ptr at_args -- :90
+  Worker.StopHeapProfile.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_39) t1
+  return ()
+
+/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
 def CallbackQueue.CallbackImpl.Call_60 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
   let at_args : Ptr ← alloc 8
   store at_args args
   let t1 : Ptr ← load Ptr at_args -- :90
   StopHeapProfile.operatorCall.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_40) t1
+  return ()
+
+/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
+def CallbackQueue.CallbackImpl.Call_61 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
+  let at_args : Ptr ← alloc 8
+  store at_args args
+  let t1 : Ptr ← load Ptr at_args -- :90
+  Worker.StartHeapProfile.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_41) t1
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
@@ -153,6 +177,14 @@ def CallbackQueue.CallbackImpl.Call_62 (outside : Outside) (through : Through) (
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
+def CallbackQueue.CallbackImpl.Call_63 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
+  let at_args : Ptr ← alloc 8
+  store at_args args
+  let t1 : Ptr ← load Ptr at_args -- :90
+  Worker.StopCpuProfile.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_43) t1
+  return ()
+
+/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
 def CallbackQueue.CallbackImpl.Call_64 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
   let at_args : Ptr ← alloc 8
   store at_args args
@@ -161,11 +193,35 @@ def CallbackQueue.CallbackImpl.Call_64 (outside : Outside) (through : Through) (
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
+def CallbackQueue.CallbackImpl.Call_65 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
+  let at_args : Ptr ← alloc 8
+  store at_args args
+  let t1 : Ptr ← load Ptr at_args -- :90
+  Worker.StartCpuProfile.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_31) t1
+  return ()
+
+/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
 def CallbackQueue.CallbackImpl.Call_66 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
   let at_args : Ptr ← alloc 8
   store at_args args
   let t1 : Ptr ← load Ptr at_args -- :90
   StartCpuProfile.operatorCall.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_32) t1
+  return ()
+
+/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
+def CallbackQueue.CallbackImpl.Call_67 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
+  let at_args : Ptr ← alloc 8
+  store at_args args
+  let t1 : Ptr ← load Ptr at_args -- :90
+  Worker.CpuUsage.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_33) t1
+  return ()
+
+/-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/
+def CallbackQueue.CallbackImpl.Call_68 (outside : Outside) (through : Through) (this : Ptr) (args : Ptr) : M Unit := do
+  let at_args : Ptr ← alloc 8
+  store at_args args
+  let t1 : Ptr ← load Ptr at_args -- :90
+  CpuUsage.operatorCall.operatorCall outside through (this +ₚ at_CallbackQueue_CallbackImpl_callback_34) t1
   return ()
 
 /-- `node::CallbackQueue::CallbackImpl::Call`, src/callback_queue-inl.h:89 -/

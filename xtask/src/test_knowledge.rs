@@ -178,9 +178,17 @@ fn yes() -> bool {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SuiteName {
-    /// By their paths.
+    /// By their paths. A generator gives the modules of a long list numbers, and a list that grows has other ones in them, so `Gen/Variables*.lean` is each of these.
     modules: Vec<String>,
     why: String,
+}
+
+/// Whether a path of the list means a module: itself, or a generated one with a number in the place of `*`.
+fn means(listed: &str, path: &str) -> bool {
+    let Some((before, behind)) = listed.split_once('*') else { return listed == path };
+    let number = path.strip_prefix(before).and_then(|rest| rest.strip_suffix(behind));
+    generate::is_generated(path)
+        && number.is_some_and(|number| !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// One line of the exceptions.
@@ -215,6 +223,12 @@ impl Listed {
         for (suite, SuiteName { modules, why }) in &listed.suites {
             ensure!(!why.trim().is_empty(), "`{suite}` does not say what else it is the name of");
             ensure!(!modules.is_empty(), "`{suite}` does not say in which modules");
+            for module in modules.iter().filter(|module| module.contains('*')) {
+                ensure!(
+                    generate::is_generated(module),
+                    "{module}: only what a generator numbers can be meant so"
+                );
+            }
         }
         Ok(listed)
     }
@@ -752,7 +766,7 @@ fn names_of_suites(modules: &[Module], suites: &BTreeSet<String>, listed: &Liste
             let Literal::Text(text) = literal else { continue };
             let Some(suite) = suites.get(&text) else { continue };
             let may =
-                listed.get(suite).and_then(|name| name.modules.iter().find(|path| **path == module.path));
+                listed.get(suite).and_then(|name| name.modules.iter().find(|path| means(path, &module.path)));
             match may {
                 Some(path) => drop(needed.insert((suite, path))),
                 None => findings.push(Finding::new(
@@ -2118,9 +2132,19 @@ mod tests {
         assert_eq!(found(&[(one, text), (other, text)], listed), [other]);
         assert_eq!(found(&[(one, "def a := 1")], listed), [LIST]);
         assert_eq!(found(&[("lean/Ecma/ATest.lean", text)], ""), Vec::<String>::new());
+        // What a generator numbers, whichever number it gets; and nothing else.
+        let numbered =
+            "[suites.demo262]\nmodules = [\"lean/Ecma/Gen/List*.lean\"]\nwhy = \"the name of a library\"\n";
+        let all = ["lean/Ecma/Gen/List2.lean", "lean/Ecma/Gen/List13.lean"];
+        assert_eq!(found(&all.map(|path| (path, text)), numbered), Vec::<String>::new());
+        for path in ["lean/Ecma/Gen/List.lean", "lean/Ecma/Gen/ListOf2.lean", "lean/Ecma/Gen/List2/A.lean"] {
+            assert_eq!(found(&[(all[0], text), (path, text)], numbered), [path]);
+        }
+        assert_eq!(found(&[(all[0], "def a := 1")], numbered), [LIST]);
         for wrong in [
             "[suites.demo262]\nmodules = []\nwhy = \"x\"\n",
             "[suites.demo262]\nmodules = [\"a\"]\nwhy = \" \"\n",
+            "[suites.demo262]\nmodules = [\"lean/Ecma/List*.lean\"]\nwhy = \"x\"\n",
         ] {
             assert!(Listed::read(wrong).is_err(), "{wrong}");
         }

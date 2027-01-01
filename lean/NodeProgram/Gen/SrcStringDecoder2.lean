@@ -12,6 +12,6 @@ open Node.Cpp
 
 /-- `_register_string_decoder`, src/string_decoder.cc:338 -/
 def register_string_decoder : M Unit := do
-  node.node_module_register (Ptr.to 21566 0) -- :338
+  node.node_module_register (Ptr.to 21793 0) -- :338
 
 end NodeProgram.Gen
