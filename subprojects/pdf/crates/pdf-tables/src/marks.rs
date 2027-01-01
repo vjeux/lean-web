@@ -501,6 +501,13 @@ mod tests {
         );
     }
 
+    /// spec 006 FR15: the first sentence of a table is not the tenth, and the first letters of a word are as good as all.
+    #[test]
+    fn a_number_in_a_name_is_read_to_its_end() {
+        assert!(begins_with("table_93/1", "table_93/1") && begins_with("table_93/1", "table_93"));
+        assert!(!begins_with("table_93/10", "table_93/1") && !begins_with("table_93/1", "table_9"));
+    }
+
     #[test]
     fn the_same_words_have_one_mark() {
         let units: BTreeMap<String, String> = [("table_1/1", "0xa"), ("table_2/3", "0xa"), ("7.1/1", "0xb")]
