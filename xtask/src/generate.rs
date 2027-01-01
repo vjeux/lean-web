@@ -1479,12 +1479,16 @@ mod tests {
         assert_eq!(
             inputs(&["Run"]).unwrap(),
             set(&[
+                "adobe-core14-metrics",
+                "adobe-glyph-list",
                 "cldr",
                 "ecma262",
                 "ecma262-draft",
                 "ecma402",
                 "ecma404",
                 "encoding",
+                "icc",
+                "icc-v2",
                 "iso-4217",
                 "khronos-data-format",
                 "node-source",

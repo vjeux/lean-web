@@ -1,13 +1,14 @@
 import Protocol.Batch
 import Raster.Blink.Canvas
 import Raster.Blink.Playback
+import Raster.Run.Icc
 
 /-!
 # The program that draws
 
 It answers what `crates/raster-tests` asks (spec 065 FR7): calls on a canvas of some size, which draw in black on nothing. It gives
 the alpha of each pixel in hexadecimal digits, as a browser's canvas has it, and what the calls threw. Numbers are the bits of
-binary64 numbers, for JSON has only integers here.
+binary64 numbers, for JSON has only integers here. A request with `"icc"` is about a profile (`Raster.Run.Icc`).
 -/
 
 namespace Raster.Run
@@ -159,8 +160,17 @@ def canvas (width height : Nat) (calls : List Call) (setup : Skia.Setup) :
       | none => do return (← act c call).map (·, errors)
   return last.map fun (c, errors) => (c.alphas, errors)
 
+/-- What is said of a profile in a file, with that of a second device where the request names one. -/
+def ofProfile (path : String) (request : Json) : IO Json := do
+  let data ← IO.FS.readBinFile path
+  let other? ← ((request.field? "to").bind Json.str?).mapM fun other => IO.FS.readBinFile other
+  match profileAnswer data other? request with
+  | .ok json => return json
+  | .error why => return .obj [("error", .str why)]
+
 /-- What is drawn, and what the calls threw. -/
 def answer (request : Json) : Except String (IO Json) := do
+  if let some path := (request.field? "icc").bind Json.str? then return ofProfile path request
   let width ← request.get "width" Json.nat?
   let height ← request.get "height" Json.nat?
   let calls ← (← request.get "path" Json.arr?).mapM readCall

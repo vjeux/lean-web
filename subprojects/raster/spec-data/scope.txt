@@ -98,3 +98,16 @@ svg2 without TextLayoutAuto, TextLayoutAutoNotes, TextLayoutContentArea, InlineS
 # SVG fonts are in for what WebKit draws of them. It asks its own numbers for these.
 svg11 without FontFaceElement/prose-63..64, FontFaceElement/prose-69..76, FontFaceElement/prose-81..82, FontFaceElement/prose-87..118, GlyphElement/prose-69..69, GlyphElement/prose-72..76: nothing that a browser or Node does reaches it: WebKit draws a glyph's `d` and none of its children, and `font-size`, `panose-1`, `stemv`, `stemh`, `slope`, `accent-height`, `widths`, `bbox`, the baselines, and the lines under, through and over a text change nothing
 svg11 without ColorRenderingProperty/requirement-1..4, SVGEvents/table-1..1: in svg2: a wish about speed and quality that changes no number in any engine, and its table of events
+
+# ICC profiles, versions 4 and 2. What engines read of them is in spec 065 FR14: the header, the tags of transforms, `chad`, `cicp` and `wtpt`. Qcms reads `desc` too, and Firefox sends it home and shows it to nobody.
+icc without 2, 3.2, H: it only introduces, compares or registers: other documents, abbreviations, and what version 5 is
+icc without G: in icc-v2, icc: the same tags in tables once more, which 8 and 9 have
+icc without B, C: nothing that a browser or Node does reaches it: how a profile goes into other files, for which each format has its own rule, and into PostScript
+icc without D: it only introduces, compares or registers: why the connection space is what it is, whose numbers are in 6, and how a profile is measured
+icc without 10.2, 10.4, 10.5, 10.7, 10.8, 10.9, 10.14, 10.15, 10.19, 10.20, 10.21, 10.23, 10.24, 10.25, 10.26, 10.27, 10.28, 10.29, 10.30: nothing that a browser or Node does reaches it: types of tags that describe a device, a profile or how it was made, and that no transform uses
+icc-v2 without ▯ International Color Consortium^®: it only introduces, compares or registers: the license, the table of contents and the lists of tables
+icc-v2 without 0, 1, 2, 5.2, D, F: it only introduces, compares or registers: what the format is for, other documents, abbreviations, how to think of the connection space, and what changed
+icc-v2 without B.1, B.2, B.3: nothing that a browser or Node does reaches it: profiles in PICT, EPS and TIFF files
+icc-v2 without B.5: nothing that a browser or Node does reaches it: profiles in GIF files, which no engine looks at
+icc-v2 without C: nothing that a browser or Node does reaches it: color spaces for PostScript
+icc-v2 without 6.5.1, 6.5.2, 6.5.4, 6.5.5, 6.5.6, 6.5.9, 6.5.10, 6.5.12, 6.5.13, 6.5.15, 6.5.16, 6.5.17, 6.5.18, 6.5.19, 6.5.20, 6.5.21, 6.5.22, 6.5.23, 6.5.24, 6.5.25: nothing that a browser or Node does reaches it: types of tags that describe a device, a profile or how it was made, and that no transform uses

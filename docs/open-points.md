@@ -876,7 +876,23 @@ Where ISO 21496-1 leaves whoever applies a map without an answer (spec 066 FR13)
 | §6.3, what light the number 1 is for an image whose function is for absolute light | Headroom is counted from the white of the baseline image | ? | 203 cd/m², as CSS Color HDR has it for white (`Raster.referenceWhite`), of 10,000 with the number 16 and of 1,000 with 18, for which ITU-R BT.2100 has a power of 1.2 |
 | §5.3.4, images whose primaries have different white points | Nothing | ? | The linear Bradford transform, as the ICC's specification has it (`Raster.Primaries.between?`) |
 | C.2.3, a map that can't be used | The baseline image is shown | Chromium shows nothing of the file ([disagreements](disagreements.md#avif-with-heif-and-miaf)) | The baseline image, if the numbers can be read. An item that ends early, or with another number of inputs, is none, and the next one of its group is shown |
-| §5.3, images whose colors are said by an ICC profile | They have the colors of the profile | ? | The map isn't applied, since nothing reads such a profile yet |
+| §5.3, images whose colors are said by an ICC profile | They have the colors of the profile | ? | The map isn't applied yet |
+
+## ICC profiles
+
+Where ICC.1:2022 and ICC.1:2001-04 leave whoever applies a profile without an answer (spec 065 FR14). What skcms does is from its source in Chromium 159.0.8154.112 (`modules/skcms`), and from the values that it has beside its test profiles.
+
+| Where | What the texts say | What skcms does | Here |
+|---|---|---|---|
+| ICC.1:2022 10.10 to 10.13, ICC.1:2001-04 6.5.7, 6.5.8: values between those of a table with more than one channel | They speak of linear interpolation, and not of how it goes in more than one dimension | The sum over all corners of a cell, each by the product of its shares | Along one axis after the other, which is the same sum (`Raster.Icc.Element.interpolated`) |
+| ICC.1:2022 10.11, ICC.1:2001-04 6.5.8: `lut8Type` with X, Y and Z | It is left to the implementation | The bytes are X, Y and Z themselves, 255 for 1 | 255 for 1 + 32767/32768, as 16 bits have it (`Raster.Icc.Encoding.scales`) |
+| ICC.1:2022 10.18, a formula without a value for a number | The behavior is undefined | It refuses a profile whose formula falls, or has a negative power or a number below 0 under the power, and takes 0 for the others | A whole power of a number below 0 is that power. Any other one has no value, and the color none (`Raster.Icc.Curve.raised`) |
+| ICC.1:2022 F.2 and F.3, a curve that can't be turned around | The behavior is undefined | It goes to no device with a curve of values, but for a program that asks for a formula in its place | No color (`Raster.Icc.Curve.inverse?`) |
+| ICC.1:2022 F.3, a color that a device with a matrix doesn't have | Nothing | Each channel is cut to 0 and 1 | The same (`Raster.Icc.Profile.device?`) |
+| ICC.1:2022 7.3.1, two tags with one name, which may not be | Nothing | The first one counts | The same (`Raster.Icc.Profile.tag?`) |
+| ICC.1:2022 7.2.2, bytes behind the size that the header says | Nothing | They are not looked at | The same (`Raster.Icc.Profile.read?`) |
+| ICC.1:2022 8.10.2, a tag that can't be read | It says what is used when a tag isn't there, or has a step that nobody knows | The profile is refused | As if the tag weren't there (`Raster.Icc.Profile.way?`) |
+| ICC.1:2022 6.3.4.3, colors from tables of version 2 to tables of version 4, for the perceptual intent | The darkest color should be scaled, and who does it isn't said | Nothing is scaled | The one who connects the two profiles does it, where both have tables (`Raster.Icc.blackScaled`) |
 
 ## Network protocols
 

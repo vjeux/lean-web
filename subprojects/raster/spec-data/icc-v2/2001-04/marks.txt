@@ -1,0 +1,1918 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+3/1 Raster.Icc.Profile.read?
+  Any color management system, application, utility or device driver that
+3/2 out it asks something of tools that check or write documents, or of user agents that are no browser
+  Any profile-gener- ating software and/or hardware that is in conformance
+3/3 reader
+  ICC conforming software will use the ICC profiles in an appropriate
+4/1 head
+  For the purposes of this specification, the following definitions shall
+4.1/1 reader
+  A data element is aligned with respect to a data type if the address of
+4.2/1 reader
+  A sequence of bytes, each containing a graphic character from ISO/IEC
+4.3/1 Raster.bigEndian
+  Addressing the bytes within a 16, 32 or 64-bit value from the most
+4.4/1 Raster.bigEndian
+  An 8-bit unsigned binary integer.
+4.5/1 reader
+  The number of bytes from the beginning of a field.
+4.6/1 Raster.Icc.fixed
+  A method of encoding a real number into binary by putting an implied
+4.6/2 Raster.Icc.fixed
+  See Table 3 in 5.3.3 for an example.
+4.6/3 reader
+  Many of the tag types contain fixed point numbers.
+4.6/4 reader
+  Several references can be found (MetaFonts, etc.) illustrating the
+4.7/1 reader
+  The character coded in position 0/0 of ISO/IEC 646.
+4.8/1 reader
+  An abstract color space used to connect the source and destination
+4.8/2 reader
+  See A.1 for a full description.
+4.9/1 Raster.Icc.Intent
+  A particular gamut mapping style or method of converting colors in one
+4.9/2 reader
+  See Annex A for a more complete description of the rendering intents used
+5.1/1 reader
+  All numeric values in this specification are expressed in decimal, unless
+5.1/2 reader
+  A letter “h” is suffixed to denote a hexadecimal value.
+5.1/3 reader
+  Literal strings are denoted in this specification by enclosing them in
+5.3.1/1 Raster.Icc.Header.of
+  A 12-byte value representation of the time and date.
+5.3.1/2 Raster.Icc.Header.of
+  The actual values are encoded as 16-bit unsigned integers.
+5.3.1/3 head
+  Byte Offset Content Encoded as...
+5.3.1/4 Raster.Icc.Header.of, Raster.Icc.Profile.problemsOfHeader
+  0..1 number of the year (actual year, e.g. 1994) uInt16Number 2..3 number
+5.3.2/1 out nothing that a browser or Node does reaches it
+  This type is used to associate a normalized device code with a
+5.3.2/2 out nothing that a browser or Node does reaches it
+  Byte Offset Content Encoded as...
+5.3.2/3 out nothing that a browser or Node does reaches it
+  0..1 16-bit number encoding the interval [DeviceMin to uInt16Number
+5.3.2/4 out nothing that a browser or Node does reaches it
+  2..3 reserved, must be zero 4..7 measurement value s15Fixed16Number
+5.3.3/1 Raster.Icc.fixed
+  This type represents a fixed signed 4-byte/32-bit quantity which has 16
+5.3.3/2 Raster.Icc.fixed
+  An example of this encoding is:
+5.3.3/3 Raster.Icc.fixed
+  -32768.0 80000000h
+5.3.3/4 Raster.Icc.fixed
+  0 00000000h 1.0 00010000h 32767 + (65535/65536) 7FFFFFFFh
+5.3.4/1 out nothing that a browser or Node does reaches it
+  This type represents a fixed unsigned 4-byte/32-bit quantity which has 16
+5.3.4/2 out nothing that a browser or Node does reaches it
+  An example of this encoding is:
+5.3.4/3 out nothing that a browser or Node does reaches it
+  0 00000000h 1.0 00010000h 65535 + (65535/65536) FFFFFFFFh
+5.3.5/1 Raster.Icc.smallFixed
+  This type represents a fixed unsigned 2-byte/16-bit quantity which has 8
+5.3.5/2 Raster.Icc.smallFixed
+  An example of this encoding is:
+5.3.5/3 Raster.Icc.smallFixed
+  0 0000h 1.0 0100h 255 + (255/256) FFFFh
+5.3.6/1 Raster.bigEndian
+  This type represents a generic unsigned 2-byte/16-bit quantity.
+5.3.7/1 Raster.bigEndian
+  This type represents a generic unsigned 4-byte/32-bit quantity.
+5.3.8/1 Raster.bigEndian
+  This type represents a generic unsigned 8-byte/64-bit quantity.
+5.3.9/1 Raster.bigEndian
+  This type represents a generic unsigned 1-byte/8-bit quantity.
+5.3.10/1 Raster.Icc.point
+  This type represents a set of three fixed signed 4-byte/32-bit quantities
+5.3.10/2 head
+  Byte Offset Content Encoded as...
+5.3.10/3 Raster.Icc.point
+  0..3 CIE X s15Fixed16Number 4..7 CIE Y s15Fixed16Number 8..11 CIE Z
+5.3.10/4 reader
+  For relative tristimulus values, the XYZNumbers are scaled such that a
+5.3.10/5 out it asks something of authors, and nothing of who reads what they make
+  Tristimulus values must be non-negative.
+5.3.11/1 head
+  Hexadecimal
+5.3.11/2 Raster.Icc.code
+  00 nul 01 soh 02 stx 03 etx 04 eot 05 enq 06 ack 07 bel
+5.3.11/3 Raster.Icc.code
+  08 bs 09 ht 0a nl 0b vt 0c np 0d cr 0e so 0f si
+5.3.11/4 Raster.Icc.code
+  10 dle 11 dc1 12 dc2 13 dc3 14 dc4 15 nak 16 syn 17 etb
+5.3.11/5 Raster.Icc.code
+  18 can 19 em 1a sub 1b esc 1c fs 1d gs 1e rs 1f us 20 sp 21 ! 22 “ 23 #
+5.3.11/6 head
+  Decimal
+5.3.11/7 Raster.Icc.code
+  0 nul 1 soh 2 stx 3 etx 4 eot 5 enq 6 ack 7 bel
+5.3.11/8 Raster.Icc.code
+  8 bs 9 ht 10 nl 11 vt 12 np 13 cr 14 so 15 si
+5.3.11/9 Raster.Icc.code
+  16 dle 17 dc1 18 dc2 19 dc3 20 dc4 21 nak 22 syn 23 etb
+5.3.11/10 Raster.Icc.code
+  24 can 25 em 26 sub 27 esc 28 fs 29 gs 30 rs 31 us
+5.3.11/11 Raster.Icc.code
+  32 sp 33 ! 34 “ 35 # 36 $ 37 % 38 & 39 ‘ 40 ( 41 ) 42 * 43 + 44 , 45
+5.3.11/12 Raster.Icc.code
+  64 @ 65 A 66 B 67 C 68 D 69 E 70 F 71 G
+5.3.11/13 Raster.Icc.code
+  72 H 73 I 74 J 75 K 76 L 77 M 78 N 79 O
+5.3.11/14 Raster.Icc.code
+  80 P 81 Q 82 R 83 S 84 T 85 U 86 V 87 W
+5.3.11/15 Raster.Icc.code
+  88 X 89 Y 90 Z 91 [ 92 \ 93 ] 94 ^ 95 _ 96 ` 97 a 98 b 99 c 100 d 101 e
+6/1 Raster.Icc.Profile.read?
+  An ICC profile shall include the following elements, in the order shown
+6/2 Raster.Icc.Profile.read?
+  Profile Header 128 bytes
+6/3 Raster.Icc.Profile.read?
+  Tag Count 4 bytes Tag _{Sig} _{Size} _{12 bytes for} Table _{each tag}
+6/4 Raster.Icc.Profile.read?
+  Tagged ^{various sizes} Element Data
+6/5 reader
+  First, the 128-byte file header as defined in 6.1.
+6/6 reader
+  Second, the tag table as defined in 6.2.
+6/7 reader
+  Third, the tag data elements in accordance with the requirements of 6.3,
+6/8 reader
+  The information necessary to understand and create the Tag Element Data
+6/9 reader
+  Each class, and subclass, of device (e.g.: input, RGB) requires the use
+6/10 reader
+  These relationships are described in 6.3.
+6/11 reader
+  Tags themselves are described in 6.4.
+6/12 reader
+  However tag descriptions draw upon a series of commonly used “tag
+6/13 reader
+  The definition of the basic number types used for data encoding are found
+6/14 Raster.bigEndian
+  All profile data must be encoded as big-endian.
+6/15 reader
+  All color spaces used in this specification shall be in accordance with
+6.1/1 reader
+  The profile header provides the necessary information to allow a
+6.1/2 head
+  Table 9 gives the byte position, content and encoding of the profile
+6.1/3 reader
+  This header provides a set of parameters at the beginning of the profile
+6.1/4 out it asks something of authors, and nothing of who reads what they make
+  For color transformation profiles, the device profile dependent fields
+6.1/5 reader
+  Having a fixed length header allows for performance enhancements in the
+6.1/6 head
+  Byte Offset Content Encoded as...
+6.1/7 Raster.Icc.Header.of
+  0..3 Profile size uInt32Number 4..7 CMM Type signature see below 8..11
+6.1/8 Raster.Icc.Header.of
+  “the canonical input space”]
+6.1/9 Raster.Icc.Header.of
+  20..23 Profile Connection Space (PCS) [i.e. “the canonical see below
+6.1/10 Raster.Icc.Header.of
+  output space”]
+6.1/11 Raster.Icc.Header.of
+  24..35 Date and time this profile was first created dateTimeNumber 36..39
+6.1/12 Raster.Icc.Header.of
+  distributed processing and caching options
+6.1/13 Raster.Icc.Header.of
+  48..51 Device manufacturer of the device for which this see below
+6.1/14 Raster.Icc.Header.of
+  profile is created
+6.1/15 Raster.Icc.Header.of
+  52..55 Device model of the device for which this profile is see below
+6.1/16 Raster.Icc.Header.of
+  created
+6.1/17 Raster.Icc.Header.of
+  56..63 Device attributes unique to the particular device setup see below
+6.1/18 Raster.Icc.Header.of
+  such as media type
+6.1/19 Raster.Icc.Header.of
+  64..67 Rendering Intent see below
+6.1/20 Raster.Icc.Header.of
+  68..79 The XYZ values of the illuminant of the Profile Con- XYZNumber
+6.1/21 Raster.Icc.Profile.problemsOfHeader
+  This must correspond to D50.
+6.1/22 reader
+  It is explained in more detail in A.1.
+6.1/23 Raster.Icc.Header.of, Raster.Icc.Profile.problemsOfHeader
+  80..83 Profile Creator signature see below 84..127 44 bytes reserved for
+6.1.1/1 Raster.Icc.Header.of
+  The total size of the profile in bytes.
+6.1.2/1 Raster.Icc.Header.of
+  Identifies the preferred CMM to be used.
+6.1.2/2 out it asks something of authors, and nothing of who reads what they make
+  The signatures must be registered in order to avoid conflicts (see 0.7).
+6.1.2/3 out it asks something of authors, and nothing of who reads what they make
+  If no CMM is preferred, this field should be set to zero.
+6.1.3/1 Raster.Icc.Header.major
+  Profile version number where the first 8 bits are the major revision and
+6.1.3/2 reader
+  The major and minor revision are set by the International Color
+6.1.3/3 reader
+  The current profile version number is "2.4.0" (encoded as 02400000h).
+6.1.3/4 head
+  The encoding is such that:
+6.1.3/5 Raster.Icc.Header.major, Raster.Icc.Profile.problemsOfHeader
+  Byte Offset Content 0 Major Revision in Binary-Coded Decimal 1 Minor
+6.1.3/6 reader
+  A major revision change will only happen when a profile specification
+6.1.3/7 reader
+  For example, the addition of new required tags would cause the major
+6.1.3/8 reader
+  A minor version change will occur when new profiles can still be used by
+6.1.3/9 reader
+  For example, the addition of new optional tags would cause the minor
+6.1.4/1 reader
+  There are three basic classes of device profiles: Input, Display and
+6.1.4/2 reader
+  Within each of these classes there can be a variety of subclasses, such
+6.1.4/3 head
+  These basic classes have the following signatures:
+6.1.4/4 Raster.Icc.Profile.names
+  Device Class Signature Hex Encoding Input Device profile ‘scnr’
+6.1.4/5 reader
+  In addition to the three basic device profile classes, four additional
+6.1.4/6 reader
+  These profiles provide a standard implementation for use by the CMM in
+6.1.4/7 reader
+  These four profile classes are: device link, color space conversion,
+6.1.4/8 reader
+  DeviceLink profiles provide a mechanism in which to save and store a
+6.1.4/9 reader
+  This is extremely useful for workflow issues where a combination of
+6.1.4/10 reader
+  ColorSpace Conversion profiles are used as a convenient method for CMMs
+6.1.4/11 reader
+  The Abstract color profiles provide a generic method for users to make
+6.1.4/12 reader
+  Named Color profiles can be thought of as sibling profiles to device
+6.1.4/13 reader
+  For a given device there would be one or more device profiles to handle
+6.1.4/14 reader
+  There might be multiple named color profiles to account for different
+6.1.4/15 head
+  These profiles have the following signatures:
+6.1.4/16 Raster.Icc.Profile.names
+  Profile Class Signature Hex Encoding DeviceLink profile ‘link’
+6.1.5/1 head
+  The encoding is such that:
+6.1.5/2 Raster.Icc.Profile.names
+  Color Space Signature Hex Encoding XYZData ‘XYZ ’ 58595A20h labData
+6.1.5/3 Raster.Icc.Profile.names
+  5colorData ‘5CLR’ 35434C52h 6colorData ‘6CLR’ 36434C52h
+6.1.6/1 head
+  The encoding is such that:
+6.1.6/2 Raster.Icc.Profile.problemsOfHeader
+  Profile Connection Color Space Signature Hex Encoding XYZData ‘XYZ ’
+6.1.6/3 Raster.Icc.Profile.problemsOfHeader
+  When the profile is a DeviceLink profile, the Profile Connection Space
+6.1.6/4 Raster.Icc.Profile.problemsOfHeader
+  (See 6.1.5)
+6.1.7/1 Raster.Icc.Header.of
+  Signature to indicate the primary platform/operating system framework for
+6.1.7/2 head
+  The encoding is such that:
+6.1.7/3 Raster.Icc.Profile.names
+  Primary Platform Signature Hex Encoding Apple Computer, Inc. ‘APPL’
+6.1.7/4 Raster.Icc.Profile.problemsOfHeader
+  If there is no primary platform, this field should be set to zero.
+6.1.8/1 Raster.Icc.Header.of
+  Flags to indicate various hints for the CMM such as distributed
+6.1.8/2 Raster.Icc.Profile.problemsOfHeader
+  The least- significant 16 bits are reserved for the ICC.
+6.1.8/3 head
+  The encoding is such that:
+6.1.8/4 Raster.Icc.Profile.problemsOfHeader
+  Flags Bit Position Embedded Profile (0 if not embedded, 1 if embedded in
+6.1.8/5 Raster.Icc.Profile.problemsOfHeader
+  Profile cannot be used independently from the embedded color data 1 (set
+6.1.9/1 reader
+  The signatures for various manufacturers and models are listed in a
+6.1.9/2 out it asks something of authors, and nothing of who reads what they make
+  New signatures must be registered with the ICC (see 0.7).
+6.1.10/1 Raster.Icc.Header.of
+  Attributes unique to the particular device setup such as media type.
+6.1.10/2 Raster.Icc.Profile.problemsOfHeader
+  The least-significant 32 bits of this 64-bit value are reserved for the
+6.1.10/3 head
+  The encoding is such that (with “on” having value 1 and “off”
+6.1.10/4 Raster.Icc.Profile.problemsOfHeader
+  Attribute Bit Position Reflective (off) or Transparency (on) 0 Glossy
+6.1.10/5 reader
+  Notice that bits 0, 1, 2, and 3 describe the media, not the device.
+6.1.10/6 reader
+  For example, a profile for a color scanner that has been loaded with
+6.1.10/7 reader
+  If the media is not inherently "color" or "black & white" (such as the
+6.1.10/8 reader
+  Thus, an inkjet printer loaded with a color ink cartridge can be thought
+6.1.11/1 Raster.Icc.Intent
+  Perceptual, media-relative colorimetric, saturation and ICC-absolute
+6.1.11/2 Raster.Icc.Profile.problemsOfHeader
+  The least-significant 16 bits are reserved for the ICC.
+6.1.11/3 head
+  The encoding is such that:
+6.1.11/4 Raster.Icc.Intent.ofNumber?
+  Rendering Intent Value Perceptual 0 Media-Relative Colorimetric 1
+6.1.11/5 reader
+  The rendering intent specifies the style of reproduction which should be
+6.1.11/6 reader
+  In a sequence of profiles, it applies to the combination of this profile
+6.1.11/7 reader
+  Typically, the user or application will set the rendering intent
+6.1.11/8 reader
+  Therefore, this flag may not have any meaning until the profile is used
+6.1.12/1 Raster.Icc.Header.of
+  Identifies the creator of the profile.
+6.1.12/2 out it asks something of authors, and nothing of who reads what they make
+  The signatures are from the group of signatures used for the device
+6.2/1 reader
+  The tag table acts as a table of contents for the tags and tag element
+6.2/2 Raster.Icc.Profile.read?
+  The first four bytes contain a count of the number of tags in the table
+6.2/3 Raster.Icc.Profile.problemsOfTags
+  The tags within the table are not required to be in any particular order.
+6.2/4 Raster.Icc.Profile.problemsOfTags
+  Each tag signature in the tag table must be unique; a profile cannot
+6.2/5 head
+  Individual tag structures within the Tag Table:
+6.2/6 head
+  Byte Offset Content Encoded as...
+6.2/7 Raster.Icc.Profile.read?
+  0..3 Tag Signature 4..7 Offset to beginning of tag data uInt32Number
+6.2.1/1 Raster.Icc.Profile.read?
+  A four-byte value registered with the ICC (see 0.7).
+6.2.2/1 Raster.Icc.Profile.read?
+  The address of the tag data element.
+6.2.2/2 Raster.Icc.Profile.read?
+  This is the number of bytes from the beginning of the profile data stream
+6.2.2/3 reader
+  For profiles that are not embedded in images, this number is the same as
+6.2.2/4 Raster.Icc.Profile.problemsOfTags
+  All tag data is required to start on a 4-byte boundary (relative to the
+6.2.2/5 Raster.Icc.Profile.problemsOfTags
+  This means that the least-significant two bits of each offset must be
+6.2.3/1 Raster.Icc.Profile.read?
+  The number of bytes in the tag data element.
+6.2.3/2 Raster.Icc.Profile.read?
+  The element size must be for the actual data and must not include any
+6.2.3/3 Raster.Icc.Profile.read?
+  An element may have any size (up to the limit imposed by the 32-bit
+6.3/1 reader
+  This clause provides a top level view of what tags are required for each
+6.3/2 reader
+  A general description for each tag is included in this clause.
+6.3/3 reader
+  Note that these descriptions assume two things; every profile contains a
+6.3/4 Raster.Icc.Profile.required
+  The explicitly listed tags are those which are required in order to
+6.3/5 reader
+  In general, multi-dimensional tables refer to lookup tables with more
+6.3/6 reader
+  The intent of requiring tags with profiles is to provide a common base
+6.3/7 reader
+  If a custom CMM is not present, then the default CMM will have enough
+6.3/8 reader
+  The particular models implied by the required data are also described
+6.3/9 reader
+  While this data might not provide the highest level of quality obtainable
+6.3/10 reader
+  In the following tables, the term "undefined" means that the use of the
+6.3/11 reader
+  The ICC recommends that such tags not be included in profiles.
+6.3/12 reader
+  If the tag is present, its use is implementation dependent.
+6.3/13 reader
+  In general, the BToAxTags represent the inverse operation of the
+6.3/14 Raster.Icc.Intent.table
+  Note that AToB1Tag and BToA1Tag are used to provide both of the
+6.3/15 Raster.Icc.Profile.problemsOfTags
+  Note that tags may reference the same tag data.
+6.3/16 Raster.Icc.Profile.way?
+  If an optional transformation tag is not present, the general fall back
+6.3/17 reader
+  The interpretation of some tags are context dependent.
+6.3/18 reader
+  This dependency is described below in Table 20.
+6.3/19 Raster.Icc.Profile.way?
+  Profile TRC/ Class AToB0Tag AToB1Tag AToB2Tag matrix BToA0Tag BToA1Tag
+6.3/20 Raster.Icc.Profile.way?
+  DeviceLink Device1 to undefined undefined undefined undefined undefined
+6.3/21 Raster.Icc.Profile.way?
+  Named undefined undefined undefined undefined undefined undefined
+6.3/22 Raster.Icc.Profile.way?
+  Color
+6.3.1/1 reader
+  This profile represents input devices such as scanners and digital
+6.3.1.1/1 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.1.1/2 Raster.Icc.Profile.required
+  the profile name for display
+6.3.1.1/3 Raster.Icc.Profile.required
+  grayTRCTag Gray tone reproduction curve (TRC) mediaWhitePointTag Media
+6.3.1.1/4 head
+  The mathematical model implied by this data is:
+6.3.1.1/5 Raster.Icc.Profile.connected?
+  connection = grayTRC[device] (1)
+6.3.1.1/6 Raster.Icc.Profile.connected?
+  This represents a simple tone reproduction curve adequate for most
+6.3.1.1/7 Raster.Icc.Profile.connected?
+  The connection values in this equation should represent the achromatic
+6.3.1.1/8 head
+  If the inverse of this is desired, then the following equation is used:
+6.3.1.1/9 Raster.Icc.Profile.device?
+  –1 device = grayTRC [connection] (2)
+6.3.1.1/10 reader
+  AToB0Tag, AToB1Tag, AToB2Tag, BToA0Tag, BToA1Tag, BToA2Tag may be
+6.3.1.1/11 Raster.Icc.Profile.way?
+  If these are present, their usage shall be as defined in Table 20.
+6.3.1.2/1 reader
+  This profile type is often used with devices whose color space is RGB.
+6.3.1.2/2 reader
+  However, any three-component color space can be used.
+6.3.1.2/3 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.1.2/4 Raster.Icc.Profile.required
+  the profile name for display
+6.3.1.2/5 Raster.Icc.Profile.required
+  redColorantTag Red colorant XYZ relative tristimulus values
+6.3.1.2/6 head
+  The forward mathematical model implied by this data is:
+6.3.1.2/7 Raster.Icc.Profile.connected?
+  linear = redTRC[device ]
+6.3.1.2/8 Raster.Icc.Profile.connected?
+  r r linear = greenTRC[device ] (3) g g
+6.3.1.2/9 Raster.Icc.Profile.connected?
+  linear = blueTRC[device ]
+6.3.1.2/10 Raster.Icc.Profile.connected?
+  b b connection redColorant greenColorant blueColorant linear X X X X r
+6.3.1.2/11 reader
+  This represents a simple linearization followed by a linear mixing model.
+6.3.1.2/12 reader
+  The three tone reproduction curves linearize the raw values with respect
+6.3.1.2/13 Raster.Icc.Profile.connected?
+  The 3x3 matrix converts these linearized values into XYZ values for the
+6.3.1.2/14 head
+  The inverse model is given by the following equations:
+6.3.1.2/15 Raster.Icc.Profile.device?
+  –1 linear redColorant greenColorant blueColorant connection
+6.3.1.2/16 Raster.Icc.Profile.device?
+  r X X X X linear = redColorant greenColorant blueColorant connection (5)
+6.3.1.2/17 Raster.Icc.Profile.device?
+  –1 device = redTRC [linear ] r r
+6.3.1.2/18 Raster.Icc.Profile.device?
+  –1 (6) device = greenTRC [linear ] g g
+6.3.1.2/19 Raster.Icc.Profile.device?
+  –1 device = blueTRC [linear ]
+6.3.1.2/20 Raster.Icc.Profile.device?
+  b b
+6.3.1.2/21 Raster.Icc.Profile.columns?
+  Only the CIEXYZ encoding of the profile connection space can be used with
+6.3.1.2/22 reader
+  This pro- file may be used for any device which has a three-component
+6.3.1.2/23 Raster.Icc.Profile.columns?
+  If the color space is not RGB, then device_r, device_g, and device_b in
+6.3.1.2/24 Raster.Icc.Profile.required
+  An AToB0Tag must be included if the CIELAB encoding of the profile
+6.3.1.2/25 reader
+  Additional multidimensional tags (AToB0Tag, AToB1Tag, AToB2Tag, BToA0Tag,
+6.3.1.2/26 Raster.Icc.Profile.way?
+  If these are present, their usage shall be as defined in Table 20.
+6.3.1.2/27 reader
+  In addition, a gamutTag may be included.
+6.3.1.2/28 reader
+  The usage of this tag is identical as in output profiles (Section
+6.3.1.3/1 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.1.3/2 Raster.Icc.Profile.required
+  the profile name for display
+6.3.1.3/3 Raster.Icc.Profile.required
+  AToB0Tag Device to PCS: 8-bit or 16-bit data mediaWhitePointTag Media XYZ
+6.3.1.3/4 Raster.Icc.Profile.stepsOf?
+  The AToB0Tag represents a device model described by the lut8Type or
+6.3.1.3/5 Raster.Icc.Element.older?
+  This tag provides the parameter data for an algorithm that includes a set
+6.3.1.3/6 reader
+  The mathematical model implied by this data is described in detail in
+6.3.1.3/7 reader
+  Additional multidimensional tags (AToB1Tag, AToB2Tag, BToA0Tag, BToA1Tag,
+6.3.1.3/8 Raster.Icc.Profile.way?
+  If these are present, their usage shall be as defined in Table 20.
+6.3.1.3/9 reader
+  In addition, a gamutTag may be included.
+6.3.1.3/10 reader
+  The usage of this tag is identical as in output profiles (Section
+6.3.2/1 reader
+  This profile represents display devices such as monitors.
+6.3.2.1/1 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.2.1/2 Raster.Icc.Profile.required
+  the profile name for display
+6.3.2.1/3 Raster.Icc.Profile.required
+  grayTRCTag Gray tone reproduction curve mediaWhitePointTag Media XYZ
+6.3.2.1/4 head
+  The mathematical model implied by this data is:
+6.3.2.1/5 Raster.Icc.Profile.connected?
+  connection = grayTRC[device] (7)
+6.3.2.1/6 Raster.Icc.Profile.connected?
+  This represents a simple tone reproduction curve adequate for most
+6.3.2.1/7 Raster.Icc.Profile.connected?
+  The connection values in this equation should represent the achromatic
+6.3.2.1/8 head
+  If the inverse of this is desired, then the following equation is used:
+6.3.2.1/9 Raster.Icc.Profile.device?
+  –1 device = grayTRC [connection] (8)
+6.3.2.1/10 reader
+  AToB0Tag, AToB1Tag, AToB2Tag, BToA0Tag, BToA1Tag, BToA2Tag may be
+6.3.2.1/11 Raster.Icc.Profile.way?
+  If these are present, their usage shall be as defined in Table 20.
+6.3.2.2/1 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.2.2/2 Raster.Icc.Profile.required
+  the profile name for display
+6.3.2.2/3 Raster.Icc.Profile.required
+  redColorantTag Relative XYZ values of red phosphor greenColorantTag
+6.3.2.2/4 reader
+  This model is based on a three non-interdependent per-channel tone
+6.3.2.2/5 head
+  The mathematical model implied by this data is:
+6.3.2.2/6 Raster.Icc.Profile.connected?
+  linear = redTRC[device ]
+6.3.2.2/7 Raster.Icc.Profile.connected?
+  r r linear = greenTRC[device ] (9) g g
+6.3.2.2/8 Raster.Icc.Profile.connected?
+  linear = blueTRC[device ]
+6.3.2.2/9 Raster.Icc.Profile.connected?
+  b b connection redColorant greenColorant blueColorant linear X X X X r
+6.3.2.2/10 reader
+  This represents a simple linearization followed by a linear mixing model.
+6.3.2.2/11 reader
+  The three tone reproduction curves linearize the raw values with respect
+6.3.2.2/12 Raster.Icc.Profile.connected?
+  The 3x3 matrix converts these linearized values into XYZ values for the
+6.3.2.2/13 head
+  The inverse model is given by the following equations:
+6.3.2.2/14 Raster.Icc.Profile.device?
+  –1 linear redColorant greenColorant blueColorant connection
+6.3.2.2/15 Raster.Icc.Profile.device?
+  r X X X X linear = redColorant greenColorant blueColorant connection (11)
+6.3.2.2/16 Raster.Icc.Profile.device?
+  –1 device = redTRC [linear ] r r
+6.3.2.2/17 Raster.Icc.Profile.device?
+  –1 (12) device = greenTRC [linear ] g g
+6.3.2.2/18 Raster.Icc.Profile.device?
+  –1 device = blueTRC [linear ]
+6.3.2.2/19 Raster.Icc.Profile.device?
+  b b
+6.3.2.2/20 Raster.Icc.Profile.columns?
+  Only the CIEXYZ encoding of the profile connection space can be used with
+6.3.2.2/21 Raster.Icc.Profile.required; issue icc-slips
+  A multidi- mensional table tag must be included if the CIELAB encoding of
+6.3.2.2/22 reader
+  Additional multidimensional tags (AToB0Tag, AToB1Tag, AToB2Tag, BToA0Tag,
+6.3.2.2/23 Raster.Icc.Profile.way?
+  If these are present, their usage shall be as defined in Table 20.
+6.3.2.2/24 reader
+  In addition, a gamutTag may be included.
+6.3.2.2/25 reader
+  The usage of this tag is identical as in output profiles (Section
+6.3.3/1 reader
+  This profile represents output devices such as printers and film
+6.3.3/2 Raster.Icc.Profile.problemsOfTypes
+  The LUT tags that are required by the printer profiles contain either the
+6.3.3/3 Raster.Icc.Element.older?
+  The LUT algorithm for profile connection space to device space
+6.3.3.1/1 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.3.1/2 Raster.Icc.Profile.required
+  the profile name for display
+6.3.3.1/3 Raster.Icc.Profile.required
+  grayTRCTag Gray tone reproduction curve mediaWhitePointTag Media XYZ
+6.3.3.1/4 head
+  The mathematical model implied by this data is:
+6.3.3.1/5 Raster.Icc.Profile.connected?
+  connection = grayTRC[device] (13)
+6.3.3.1/6 Raster.Icc.Profile.connected?
+  This represents a simple tone reproduction curve adequate for most
+6.3.3.1/7 Raster.Icc.Profile.connected?
+  The connection values in this equation should represent the achromatic
+6.3.3.1/8 head
+  If the inverse of this is desired, then the following equation is used:
+6.3.3.1/9 Raster.Icc.Profile.device?
+  –1 device = grayTRC [connection] (14)
+6.3.3.1/10 reader
+  AToB0Tag, AToB1Tag, AToB2Tag, BToA0Tag, BToA1Tag, BToA2Tag may be
+6.3.3.1/11 Raster.Icc.Profile.way?
+  If these are present, their usage shall be as defined in Table 20.
+6.3.3.1/12 reader
+  Note: The output values are the control values and not the "K" (black)
+6.3.3.2/1 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.3.2/2 Raster.Icc.Profile.required
+  the profile name for display
+6.3.3.2/3 Raster.Icc.Profile.required
+  AToB0Tag Device to PCS: 8-bit or 16-bit data: intent of 0 BToA0Tag PCS to
+6.3.3.2/4 Raster.Icc.Profile.stepsOf?
+  These tags represent a device model described in 6.5.8 or 6.5.7.
+6.3.3.2/5 Raster.Icc.Profile.way?
+  The intent values described in these tags directly correlate to the value
+6.3.3.2/6 Raster.Icc.Profile.way?
+  Each of the first three intents are associated with a specific tag.
+6.3.3.2/7 Raster.Icc.convert?
+  The fourth intent, ICC-absolute colorime- try, is obtained by modifying
+6.3.3.2/8 Raster.Icc.Profile.way?
+  It is permissible to reference the same tag for all of these intents and
+6.3.3.2/9 Raster.Icc.Element.older?
+  In essence, each of these tags provides the parameter data for an
+6.3.3.2/10 reader
+  The algorithmic details of this model and the intent of each tag is given
+6.3.4.1/1 reader
+  This profile represents a one-way link or connection between devices.
+6.3.4.1/2 reader
+  It does not represent any device model nor can it be embedded into
+6.3.4.1/3 head
+  Tag Name General Description
+6.3.4.1/4 Raster.Icc.Profile.required
+  profileDescriptionTag Structure containing invariant and localizable
+6.3.4.1/5 Raster.Icc.Profile.required
+  AToB0Tag Actual transformation parameter structure; 8-bit or 16-bit
+6.3.4.1/6 Raster.Icc.Profile.required
+  data
+6.3.4.1/7 Raster.Icc.Profile.required
+  profileSequenceDescTag An array of descriptions of the profile sequence
+6.3.4.1/8 Raster.Icc.Profile.way?
+  The single AToB0Tag may contain any of the four possible rendering
+6.3.4.1/9 Raster.Icc.Profile.way?
+  The rendering intent used is indicated in the header of the profile.
+6.3.4.1/10 Raster.Icc.Profile.stepsOf?
+  The AToB0Tag represents a device model described in 6.5.7 or 6.5.8.
+6.3.4.1/11 Raster.Icc.Element.older?
+  This tag provides the parameter data for an algorithm that includes a 3x3
+6.3.4.1/12 reader
+  The algorithmic details of this model and the intent of each tag is given
+6.3.4.1/13 Raster.Icc.Profile.linked?
+  This is a pre-evaluated transform that cannot be undone.
+6.3.4.1/14 out it asks something of authors, and nothing of who reads what they make
+  The color space of data in the DeviceLink profile will be the same as the
+6.3.4.1/15 out it asks something of authors, and nothing of who reads what they make
+  The profile connection space will be the same as the color space of the
+6.3.4.2/1 reader
+  This profile provides the relevant information to perform a color space
+6.3.4.2/2 reader
+  It does not represent any device model.
+6.3.4.2/3 reader
+  ColorSpace Conversion pro- files may be embedded in images.
+6.3.4.2/4 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.4.2/5 Raster.Icc.Profile.required
+  profile name for display
+6.3.4.2/6 Raster.Icc.Profile.required
+  BToA0Tag Inverse transformation parameter structure; 8-bit or 16-bit
+6.3.4.2/7 Raster.Icc.Profile.required
+  data
+6.3.4.2/8 Raster.Icc.Profile.required
+  AToB0Tag Actual transformation parameter structure; 8-bit or 16-bit data
+6.3.4.2/9 Raster.Icc.Profile.stepsOf?
+  The AToB0Tag and BToA0Tag represent a model described in 6.5.7 or 6.5.8.
+6.3.4.2/10 Raster.Icc.Element.older?
+  This tag provides the param- eter data for an algorithm that includes a
+6.3.4.2/11 reader
+  The algorithmic details of this model and the intent of each tag is given
+6.3.4.2/12 out it asks something of authors, and nothing of who reads what they make
+  For color transformation profiles, the device profile dependent fields
+6.3.4.2/13 reader
+  Additional multidimensional tags (AToB1Tag, AToB2Tag., BToA1Tag,
+6.3.4.2/14 Raster.Icc.Profile.way?
+  If these are present, their usage shall be as defined in Table 20.
+6.3.4.2/15 reader
+  In addition, a gamutTag may be included.
+6.3.4.2/16 reader
+  The usage of this tag is identical as in output profiles (Section
+6.3.4.3/1 reader
+  This profile represents abstract transforms and does not represent any
+6.3.4.3/2 Raster.Icc.Profile.way?
+  Color transforma- tions using abstract profiles are performed from PCS to
+6.3.4.3/3 out it asks something of authors, and nothing of who reads what they make
+  Abstract profiles cannot be embedded in images.
+6.3.4.3/4 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.4.3/5 Raster.Icc.Profile.required
+  the profile name for display
+6.3.4.3/6 Raster.Icc.Profile.required
+  AToB0Tag Actual transformation parameter structure; 8-bit or 16-bit
+6.3.4.3/7 Raster.Icc.Profile.required
+  data
+6.3.4.3/8 Raster.Icc.Profile.required
+  mediaWhitePointTag Media XYZ white point copyrightTag 7-bit ASCII profile
+6.3.4.3/9 Raster.Icc.Profile.stepsOf?
+  The AToB0Tag represents a PCS to PCS model described by the lut8Type or
+6.3.4.3/10 Raster.Icc.Element.older?
+  This tag provides the parameter data for an algorithm that includes a 3x3
+6.3.4.3/11 reader
+  The algorithmic details of this model and the intent of each tag is given
+6.3.4.4/1 reader
+  Named color profiles can be thought of as sibling profiles to device
+6.3.4.4/2 reader
+  For a given device there would be one or more device profiles to handle
+6.3.4.4/3 reader
+  There might be multiple named color profiles to account for different
+6.3.4.4/4 Raster.Icc.Profile.named?
+  This profile provides a PCS and optional device representa- tion for a
+6.3.4.4/5 reader
+  Named color profiles are device-specific in that their data is shaped for
+6.3.4.4/6 Raster.Icc.Profile.required
+  Tag Name General Description profileDescriptionTag Structure containing
+6.3.4.4/7 Raster.Icc.Profile.required
+  the profile name for display
+6.3.4.4/8 Raster.Icc.Profile.required
+  namedColor2Tag PCS and optional device representation for named colors
+6.3.4.4/9 Raster.Icc.Profile.named?
+  The namedColor2Tag provides a PCS and optional device representation for
+6.3.4.4/10 reader
+  The PCS representation is provided to support general color management
+6.3.4.4/11 reader
+  It is very useful for display and emulation of the named colors.
+6.3.4.4/12 reader
+  When using a named color profile with the device for which it is
+6.3.4.4/13 reader
+  The PCS representation in conjunction with the device’s output profile
+6.3.4.4/14 reader
+  The exactness of this approximation is a function of the accuracy of the
+6.3.4.4/15 reader
+  The combination of the PCS and device representations provides for
+6.4/1 reader
+  This clause specifies the individual tags used to create all possible
+6.4/2 reader
+  The appropriate tag typing is indicated with each individual tag
+6.4/3 reader
+  Note that the signature indicates only the type of data and does not
+6.4/4 Raster.Icc.Profile.problemsOfTypes
+  In addition to the tags listed below, any of the previously defined tags
+6.4/5 reader
+  Tag Name General Description AToB0Tag Multidimensional transformation
+6.4/6 reader
+  outputResponseTag Description of the desired device response preview0Tag
+6.4/7 reader
+  shape
+6.4/8 reader
+  technologyTag Device technology information such as LCD, CRT, Dye Sub-
+6.4/9 reader
+  ucrbgTag Under color removal and black generation description
+6.4.1/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘A2B0’ (41324230h)
+6.4.1/2 Raster.Icc.Profile.way?
+  Device to PCS: 8-bit or 16-bit data.
+6.4.1/3 Raster.Icc.Profile.stepsOf?
+  The processing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.2/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘A2B1’ (41324231h)
+6.4.2/2 Raster.Icc.Profile.way?
+  Device to PCS: 8-bit or 16-bit data.
+6.4.2/3 Raster.Icc.Profile.stepsOf?
+  The processing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.3/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘A2B2’ (41324232h)
+6.4.3/2 Raster.Icc.Profile.stepsOf?
+  The processing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.4/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: XYZType Tag Signature: ‘bXYZ’ (6258595Ah)
+6.4.4/2 Raster.Icc.Profile.columns?
+  The relative XYZ values of blue phosphor or colorant.
+6.4.5/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: curveType Tag Signature: ‘bTRC’ (62545243h)
+6.4.5/2 Raster.Icc.Profile.columns?
+  Blue channel tone reproduction curve.
+6.4.5/3 reader
+  The first element represents no colorant (white) or phosphors (black) and
+6.4.6/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘B2A0’ (42324130h)
+6.4.6/2 Raster.Icc.Profile.way?
+  PCS to Device space: 8-bit or 16-bit data.
+6.4.6/3 Raster.Icc.Profile.stepsOf?
+  The processing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.7/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘B2A1’ (42324131h)
+6.4.7/2 Raster.Icc.Profile.way?
+  PCS to Device space: 8-bit or 16-bit data.
+6.4.7/3 Raster.Icc.Profile.stepsOf?
+  The processing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.8/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘B2A2’ (42324132h)
+6.4.8/2 Raster.Icc.Profile.way?
+  PCS to Device space: 8-bit or 16-bit data.
+6.4.8/3 Raster.Icc.Profile.stepsOf?
+  The processing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.9/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: dateTimeType Tag Signature: ‘calt’ (63616C74h)
+6.4.9/2 reader
+  Profile calibration date and time.
+6.4.9/3 reader
+  Initially, this tag matches the contents of the profile header’s
+6.4.9/4 reader
+  This allows applications and utilities to verify if this profile matches
+6.4.10/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: textType Tag Signature: ‘targ’ (74617267h)
+6.4.10/2 reader
+  This tag contains the measurement data for a characterization target such
+6.4.10/3 reader
+  This tag is provided so that distributed utilities can create transforms
+6.4.10/4 out it asks something of authors, and nothing of who reads what they make
+  The tag embeds the exact data file format defined in the ANSI or ISO
+6.4.10/5 reader
+  Examples are the data formats described in ANSI IT8.7/1-1993 section 4.10
+6.4.10/6 reader
+  Each of these file formats contains an identifying character string as
+6.4.10/7 reader
+  This provides the facilities to include a wide range of targets using a
+6.4.10/8 reader
+  Note: The IT8 specifications do not currently have a keyword which
+6.4.10/9 reader
+  An addition to enable this additional data set is being considered by the
+6.4.11/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: s15Fixed16ArrayType Tag Signature: 'chad' (63686164h)
+6.4.11/2 Raster.Icc.Profile.adaptation?
+  This tag converts the input XYZ color, measured at a device's specific
+6.4.11/3 reader
+  The tag reflects the survey of the currently used methods of conversion,
+6.4.11/4 Raster.Icc.Profile.adaptation?
+  Such a 3 by 3 chromatic adaptation matrix is organized as a 9-element
+6.4.11/5 Raster.Icc.Profile.adaptation?
+  Similarly as in the other occurrences of a 3 by 3 matrix in the ICC tags,
+6.4.11/6 Raster.Icc.Profile.adaptation?
+  array = (15) a0 a1 a2 a3 a4 a5 a6 a7 a8 Xpcs a0 a1 a2 Xsrc Ypcs = (16) a3
+6.4.11/7 Raster.Icc.Profile.adaptation?
+  Where XYZsrc represents the value in the actual device viewing condition
+6.4.11/8 Raster.Primaries.adapted?
+  The chromatic adaptation matrix is a combination of three separate
+6.4.11/9 Raster.Primaries.adapted?
+  1) Conversion of source CIE XYZ tristimulus values to cone response
+6.4.11/10 Raster.Primaries.adapted?
+  2) Adjustment of the cone response values for an observer’s chromatic
+6.4.11/11 Raster.Primaries.adapted?
+  3) Conversion of the adjusted cone response tristimulus back to CIE XYZ
+6.4.12/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: chromaticityType Tag Signature: ‘chrm’ (6368726Dh) The data
+6.4.13/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: textType Tag Signature: ‘cprt’ (63707274h)
+6.4.13/2 reader
+  This tag contains the 7-bit ASCII text copyright information for the
+6.4.14/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: crdInfoType Tag Signature: ‘crdi’ (63726469h)
+6.4.14/2 reader
+  This tag contains the PostScript product name to which this profile
+6.4.14/3 reader
+  Recall that a single profile can generate multiple CRDs.
+6.4.14/4 reader
+  See C.1 for information about using this tag.
+6.4.15/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: textDescriptionType Tag Signature: ‘dmnd’ (646D6E64h)
+6.4.15/2 reader
+  Structure containing invariant and localizable versions of the device
+6.4.15/3 reader
+  The content of this structure is described in 6.5.17.
+6.4.16/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: textDescriptionType Tag Signature: ‘dmdd’ (646D6464h)
+6.4.16/2 reader
+  Structure containing invariant and localizable versions of the device
+6.4.16/3 reader
+  The content of this structure is described in 6.5.17.
+6.4.17/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: deviceSettingsType Tag Signature: ‘devs’ (64657673h)
+6.4.17/2 reader
+  This tag specifies the device settings for which the profile is valid.
+6.4.17/3 reader
+  These settings are usually specific to a platform, so they are specified
+6.4.17/4 reader
+  The profile creator decides which platforms need to be supported.
+6.4.17/5 reader
+  The profile may be valid only for certain combination of settings like a
+6.4.17/6 reader
+  Therefore, for each platform there are groupings or combinations of set-
+6.4.17/7 reader
+  Under each grouping, multiple values can be specified for each setting.
+6.4.17/8 reader
+  For example, if the profile is valid for resolutions a and b with media
+6.4.17/9 reader
+  The content of this structure is described in 6.5.6.
+6.4.18/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘gamt’ (67616D74h)
+6.4.18/2 reader
+  Out of gamut tag: 8-bit or 16-bit data.
+6.4.18/3 reader
+  The processing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.18/4 Raster.Icc.Profile.problemsOfContents
+  This tag takes PCS values as its input and produces a single channel of
+6.4.18/5 out nothing that a browser or Node does reaches it
+  If the output value is 0, the PCS color is in-gamut.
+6.4.18/6 out nothing that a browser or Node does reaches it
+  If the output is non-zero, the PCS color is out-of-gamut, with the number
+6.4.19/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: curveType Tag Signature: ‘kTRC’ (6B545243h)
+6.4.19/2 Raster.Icc.Profile.connected?
+  Gray tone reproduction curve.
+6.4.19/3 Raster.Icc.Profile.connected?
+  The tone reproduction curve provides the necessary information to convert
+6.4.19/4 Raster.Icc.Profile.connected?
+  The first ele- ment represents no colorant (white) or phosphors (black)
+6.4.20/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: XYZType Tag Signature: ‘gXYZ’ (6758595Ah)
+6.4.20/2 Raster.Icc.Profile.columns?
+  Relative XYZ values of green phosphor or colorant.
+6.4.21/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: curveType Tag Signature: ‘gTRC’ (67545243h)
+6.4.21/2 Raster.Icc.Profile.columns?
+  Green channel tone reproduction curve.
+6.4.21/3 reader
+  The first element represents no colorant (white) or phosphors (black) and
+6.4.22/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: XYZType Tag Signature: ‘lumi’ (6C756D69h)
+6.4.22/2 reader
+  Absolute luminance of emissive devices in candelas per square meter as
+6.4.22/3 reader
+  The X and Z channels are ignored in all cases.
+6.4.23/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: measurementType Tag Signature: ‘meas’ (6D656173h)
+6.4.23/2 reader
+  Alternative measurement specification such as a D65 illuminant instead of
+6.4.24/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: XYZType Tag Signature: ‘bkpt’ (626B7074h)
+6.4.24/2 out nothing that a browser or Node does reaches it
+  This tag specifies the media black point.
+6.4.24/3 out nothing that a browser or Node does reaches it
+  It is referenced to the profile connection space so that the media black
+6.4.24/4 out nothing that a browser or Node does reaches it
+  If this tag is not present, it is assumed to be (0,0,0).
+6.4.25/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: XYZType Tag Signature: ‘wtpt’ (77747074h)
+6.4.25/2 Raster.Icc.Profile.mediaWhite
+  This tag specifies the media white point and is used for generating
+6.4.25/3 reader
+  See Annex A for a more complete description of its use.
+6.4.26/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: namedColorType Tag Signature: ‘ncol’ (6E636F6Ch)
+6.4.26/2 out it asks something of authors, and nothing of who reads what they make
+  NOTE: This tag is obsolete, and should not be used in new profiles.
+6.4.26/3 out it asks something of authors, and nothing of who reads what they make
+  Use namedColor2Tag instead.
+6.4.26/4 reader
+  Named color reference transformation for converting between named color
+6.4.27/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: namedColor2Type Tag Signature: ‘ncl2’ (6E636C32h)
+6.4.27/2 Raster.Icc.Profile.named?
+  Named color information providing a PCS and optional device
+6.4.27/3 out it asks something of authors, and nothing of who reads what they make
+  The namedColorTag should no longer be used.
+6.4.28/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: responseCurveSet16Type Tag Signature: ‘resp’ (72657370h)
+6.4.28/2 reader
+  Structure containing a description of the device response for which the
+6.4.28/3 reader
+  The content of this structure is described in 6.5.13.
+6.4.28/4 reader
+  NOTE: The user’s attention is called to the possibility that the use of
+6.4.28/5 reader
+  By publication of this specification, no position is taken with respect
+6.4.28/6 reader
+  The patent holder has, however, filed a statement of willingness to grant
+6.4.28/7 reader
+  Details may be obtained from the publisher.
+6.4.29/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘pre0’ (70726530h)
+6.4.29/2 out nothing that a browser or Node does reaches it
+  The process- ing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.30/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘pre1’ (70726531h)
+6.4.30/2 out nothing that a browser or Node does reaches it
+  Preview transformation from the PCS to device space and back to the PCS:
+6.4.30/3 out nothing that a browser or Node does reaches it
+  The pro- cessing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.31/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: lut8Type or lut16Type Tag Signature: ‘pre2’ (70726532h)
+6.4.31/2 out nothing that a browser or Node does reaches it
+  Preview transformation from PCS to device space and back to the PCS:
+6.4.31/3 out nothing that a browser or Node does reaches it
+  The process- ing mechanisms are described in 6.5.7 and 6.5.8.
+6.4.32/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: textDescriptionType Tag Signature: ‘desc’ (64657363h)
+6.4.32/2 reader
+  Structure containing invariant and localizable versions of the profile
+6.4.32/3 reader
+  The content of this structure is described in 6.5.17.
+6.4.32/4 reader
+  This invariant description has no fixed relationship to the actual
+6.4.33/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: profileSequenceDescType Tag Signature: ‘pseq’ (70736571h)
+6.4.33/2 reader
+  Structure containing a description of the profile sequence from source to
+6.4.33/3 reader
+  The content of this structure is described in 6.5.12.
+6.4.34/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: dataType Tag Signature: ‘psd0’ (70736430h)
+6.4.34/2 reader
+  PostScript Level 2 Type 1 color rendering dictionary (CRD) for the
+6.4.34/3 reader
+  This tag provides the dictionary operand to the setcolorrendering
+6.4.34/4 reader
+  This tag can be used in conjunction with the setcolorrendering operator
+6.4.34/5 reader
+  See Annex C for the relationship between the ICC profile data and
+6.4.35/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: dataType Tag Signature: ‘psd1’ (70736431h) PostScript Level
+6.4.35/2 reader
+  This tag provides the dictionary operand to the setcolorrendering
+6.4.35/3 reader
+  This tag can be used in conjunction with the setcolorrendering operator
+6.4.35/4 reader
+  See Annex C for the relationship between the ICC profile data and
+6.4.36/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: dataType Tag Signature: ‘psd2’ (70736432h)
+6.4.36/2 reader
+  PostScript Level 2 Type 1 CRD for the Saturation rendering intent.
+6.4.36/3 reader
+  This tag provides the dictionary oper- and to the setcolorrendering
+6.4.36/4 reader
+  This tag can be used in conjunction with the setcolorrendering oper- ator
+6.4.36/5 reader
+  See Annex C for the relationship between the ICC profile data and
+6.4.37/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: dataType Tag Signature: ‘psd3’ (70736433h)
+6.4.37/2 reader
+  PostScript Level 2 Type 1 CRD for the ICC-Absolute Colorimetric rendering
+6.4.37/3 reader
+  This tag provides the dictionary operand to the setcolorrendering
+6.4.37/4 reader
+  This tag can be used in conjunction with the setcolorrendering operator
+6.4.37/5 reader
+  See Annex C for the relationship between the ICC profile data and
+6.4.38/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: dataType Tag Signature: ‘ps2s’ (70733273h)
+6.4.38/2 reader
+  PostScript Level 2 color space array.
+6.4.38/3 reader
+  This tag provides the array operand to the setcolorspace operator.
+6.4.38/4 reader
+  For color spaces that fit within the original PostScript Level 2 device
+6.4.38/5 reader
+  For color spaces that fit only within extensions to this model, operator
+6.4.38/6 reader
+  An example of this would be for Calibrated CMYK input color spaces which
+6.4.38/7 reader
+  In such cases where the necessary PostScript Level 2 support is not
+6.4.38/8 reader
+  In the latter case, the PostScript Level 1 color operators are used to
+6.4.38/9 reader
+  The PostScript contained in this tag expects the associated color values
+6.4.38/10 reader
+  See Annex C for the relationship between the ICC profile data and
+6.4.39/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: dataType Tag Signature: ‘ps2i’ (70733269h)
+6.4.39/2 reader
+  PostScript Level 2 rendering intent.
+6.4.39/3 reader
+  This tag provides the operand to the findcolorrendering operator.
+6.4.39/4 reader
+  Standard values for ps2RenderingIntentTag are media-relative
+6.4.39/5 reader
+  These intents are meant to correspond to the rendering intents of the
+6.4.39/6 reader
+  See Annex C for the relationship between the ICC profile data and
+6.4.40/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: XYZType Tag Signature: ‘rXYZ’ (7258595Ah)
+6.4.40/2 Raster.Icc.Profile.columns?
+  Relative XYZ values of red phosphor or colorant.
+6.4.41/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: curveType Tag Signature: ‘rTRC’ (72545243h)
+6.4.41/2 Raster.Icc.Profile.columns?
+  Red channel tone reproduction curve.
+6.4.41/3 reader
+  The first element represents no colorant (white) or phosphors (black) and
+6.4.42/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: textDescriptionType Tag Signature: ‘scrd’ (73637264h)
+6.4.42/2 reader
+  Structure containing invariant and localizable versions of the screening
+6.4.42/3 reader
+  The content of this structure is described in 6.5.17.
+6.4.43/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: screeningType Tag Signature: ‘scrn’ (7363726Eh)
+6.4.43/2 reader
+  This tag contains screening information for a variable number of
+6.4.44/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: signatureType Tag Signature: ‘tech’ (74656368h)
+6.4.44/2 out nothing that a browser or Node does reaches it
+  Device technology information such as CRT, Dye Sublimation, etc. The
+6.4.44/3 out nothing that a browser or Node does reaches it
+  Technology Signature Hex Encoding Film Scanner ‘fscn’ 6673636Eh
+6.4.44/4 out nothing that a browser or Node does reaches it
+  Electrostatic Printer ‘esta’ 65737461h Dye Sublimation Printer
+6.4.45/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: ucrbgType Tag Signature: ‘bfd ’ (62666420h)
+6.4.45/2 reader
+  Under color removal and black generation specification.
+6.4.45/3 reader
+  This tag contains curve information for both under color removal and
+6.4.45/4 reader
+  The content of this structure is described in 6.5.20.
+6.4.45/5 reader
+  This tag provides descriptive information only and is not involved in the
+6.4.46/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: textDescriptionType Tag Signature: ‘vued’ (76756564h)
+6.4.46/2 reader
+  Structure containing invariant and localizable versions of the viewing
+6.4.46/3 reader
+  The content of this struc- ture is described in 6.5.17.
+6.4.47/1 Raster.Icc.Profile.names, Raster.Icc.Profile.problemsOfTypes
+  Tag Type: viewingConditionsType Tag Signature: ‘view’ (76696577h)
+6.4.47/2 reader
+  Viewing conditions parameters.
+6.4.47/3 reader
+  The content of this structure is described in 6.5.25.
+6.5/1 reader
+  This clause specifies the type and structure definitions used to create
+6.5/2 reader
+  The data type description identifiers are indicated at the right margin
+6.5/3 reader
+  An effort was made to make sure one-byte, two-byte and four-byte data
+6.5/4 reader
+  This required occasionally including extra spaces indicated with
+6.5/5 reader
+  Value 0 is defined to be of “unknown value” for all enumerated data
+6.5/6 Raster.Icc.Profile.typeOf
+  All tags, including private tags, have as their first four bytes (0..3) a
+6.5/7 reader
+  This encourages tag type reuse and allows profile parsers to reuse code
+6.5/8 Raster.Icc.Profile.problemsOfTypes
+  The second four bytes (4..7) are reserved for future expansion and must
+6.5/9 out it asks something of authors, and nothing of who reads what they make
+  Each new tag signa- ture and tag type signature must be registered with
+6.5/10 reader
+  Where not specified otherwise, the least-significant 16 bits of all
+6.5/11 Raster.Icc.code
+  When 7-bit ASCII text representation is specified in types below, each
+6.5/12 Raster.Icc.code
+  The details are presented in 5.3.11.
+6.5.3/1 Raster.Icc.Curve.read?
+  The curveType contains a 4-byte count value and a one-dimensional table
+6.5.3/2 head
+  The byte stream is given below.
+6.5.3/3 head
+  Byte Offset Content Encoded as...
+6.5.3/4 Raster.Icc.Curve.read?
+  0..3 ‘curv’ (63757276h) type signature 4..7 reserved, must be set to
+6.5.3/5 Raster.Icc.Curve.read?
+  ending with the entry count-1.
+6.5.3/6 Raster.Icc.Curve.read?
+  The count value specifies the number of entries in the curve table except
+6.5.3/7 Raster.Icc.Curve.read?
+  when count is 0, then a linear response (slope equal to 1.0) is assumed,
+6.5.3/8 Raster.Icc.Curve.read?
+  when count is 1, then the data entry is interpreted as a simple gamma
+6.5.3/9 Raster.Icc.Curve.read?
+  Gamma is interpreted canonically and not as an inverse.
+6.5.3/10 Raster.Icc.Numbers.most
+  Otherwise, the 16-bit unsigned integers in the range 0 to 65535 linearly
+6.5.7/1 Raster.Icc.Element.older?
+  This structure converts an input color into an output color using tables
+6.5.7/2 Raster.Icc.Element.older?
+  This type con- tains four processing elements: a 3 by 3 matrix (only used
+6.5.7/3 Raster.Icc.Element.older?
+  Data is processed using these elements via the following sequence:
+6.5.7/4 Raster.Icc.Element.older?
+  (matrix) ⇒ (1d input tables) ⇒ (multidimensional lookup table) ⇒
+6.5.7/5 Raster.Icc.Element.older?
+  Byte Offset Content Encoded as... 0..3 ‘mft2’ (6D667432h)
+6.5.7/6 Raster.Icc.Element.older?
+  with 2-byte precision] type signature
+6.5.7/7 Raster.Icc.Element.older?
+  4..7 reserved, must be set to 0 8 Number of Input Channels uInt8Number 9
+6.5.7/8 Raster.Icc.Element.older?
+  each side)
+6.5.7/9 Raster.Icc.Element.older?
+  11 Reserved for padding (required to be 00h) 12..15 Encoded e00 parameter
+6.5.7/10 reader
+  The input, output, and grid tables contained in a lut16Type each embodies
+6.5.7/11 Raster.Icc.Curve.sampledAt
+  The domain of each of these tables is defined to consist of all real
+6.5.7/12 Raster.Icc.Curve.sampledAt
+  The first entry is located at 0.0, the last entry at 65535.0, and
+6.5.7/13 Raster.Icc.Curve.sampledAt
+  For the input and output tables, M is the number of entries in the table.
+6.5.7/14 Raster.Icc.Curve.sampledAt
+  For the CLUT, M is the number of grid points along each dimension.
+6.5.7/15 Raster.Icc.Curve.sampledAt
+  Note that since the incre- ment of 65535.0/(M-1) is not necessarily an
+6.5.7/16 Raster.Icc.Curve.at_
+  The range of a function used to generate the contents of a table is
+6.5.7/17 out it asks something of authors, and nothing of who reads what they make
+  Because the contents of a table are encoded using 16 bits of preci- sion,
+6.5.7/18 Raster.Icc.Curve.at_
+  This means that both the domain and range of the functions represented by
+6.5.7/19 reader
+  In many situations it is necessary to convert between these 16-bit values
+6.5.7/20 reader
+  See Annex A for additional guidance on this topic.
+6.5.7/21 Raster.Icc.Profile.stepsOf?
+  The color space used on the PCS side of a lut16Type tag (which may be
+6.5.7/22 Raster.Icc.Profile.stepsOf?
+  This field does not distinguish between 8-bit and 16-bit PCS encodings.
+6.5.7/23 Raster.Icc.Profile.stepsOf?
+  For the lut16Type tag, the 'Lab' signature is defined to specify the
+6.5.7/24 Raster.Icc.Profile.stepsOf?
+  Note that this definition only applies to the encoding used as the
+6.5.7/25 Raster.Icc.Profile.stepsOf?
+  It does NOT apply when these signatures are used on the "Color Space of
+6.5.7/26 Raster.Icc.Element.older?
+  The matrix is organized as a 3 by 3 array.
+6.5.7/27 Raster.Icc.Element.older?
+  The dimension corresponding to the matrix rows varies least rapidly and
+6.5.7/28 Raster.Icc.Element.older?
+  e00 e01 e02 e10 e11 e12 e20 e21 e22
+6.5.7/29 Raster.Icc.Element.older?
+  When using the matrix of an output profile, and the input data is XYZ, we
+6.5.7/30 Raster.Icc.Element.older?
+  X' e00 e01 e02 X Y' = e10 e11 e12 Y (17) Z' e20 e21 e22 Z
+6.5.7/31 Raster.Icc.Element.run; issue icc-slips
+  Each input X, Y or Z is an unsigned 1.15 number and each matrix entry is
+6.5.7/32 Raster.Icc.Element.run; issue icc-slips
+  There- fore, each multiplication in the matrix multiply is 1.15 * s15.16
+6.5.7/33 Raster.Icc.Element.run; issue icc-slips
+  From this sum we take bits 31..16 as the unsigned integer result for X',
+6.5.7/34 Raster.Icc.Element.run; issue icc-slips
+  These are then used as the inputs to the input tables of the
+6.5.7/35 Raster.Icc.Element.run; issue icc-slips
+  This normalization is used since the number of fractional bits in the
+6.5.7/36 Raster.Icc.Profile.problemsOfContents
+  The matrix is mandated to be an identity matrix unless the input is in
+6.5.7/37 reader
+  The input tables are arrays of 16-bit unsigned values.
+6.5.7/38 Raster.Icc.Element.older?
+  Each input table consists of a minimum of two and a maximum of 4096
+6.5.7/39 reader
+  Each input table entry is appropriately normalized to the range 0-65535.
+6.5.7/40 Raster.Icc.Element.older?
+  The inputTable is of size (InputChannels * inputTableEntries * 2) bytes.
+6.5.7/41 Raster.Icc.Element.older?
+  When stored in this tag, the one-dimensional lookup tables are assumed to
+6.5.7/42 Raster.Icc.Element.interpolated
+  The CLUT is organized as an n-dimensional array with a given number of
+6.5.7/43 Raster.Icc.Element.interpolated
+  The dimension corresponding to the first input channel varies least
+6.5.7/44 Raster.Icc.Element.interpolated
+  Each grid point value contains m two-byte integers, where m is the number
+6.5.7/45 Raster.Icc.Element.interpolated
+  The first sequential two-byte integer of the entry contains the function
+6.5.7/46 reader
+  Each two-byte integer in the CLUT is appropriately normalized to the
+6.5.7/47 Raster.Icc.Element.older?
+  The equation for computing the byte size of the CLUT is:
+6.5.7/48 Raster.Icc.Element.older?
+  InputChannels
+6.5.7/49 Raster.Icc.Element.older?
+  CLUTSize = GridPoints • OutputChannels • 2 (18)
+6.5.7/50 reader
+  The output tables are arrays of 16-bit unsigned values.
+6.5.7/51 Raster.Icc.Element.older?
+  Each output table consists of a minimum of two and a maximum of 4096
+6.5.7/52 reader
+  Each output table entry is appropriately normalized to the range 0 -
+6.5.7/53 Raster.Icc.Element.older?
+  The outputTable is of size (OutputChannels * outputTableEntries * 2)
+6.5.7/54 Raster.Icc.Element.older?
+  When stored in this tag, the one-dimensional lookup tables are assumed to
+6.5.7/55 Raster.Icc.channels?
+  When using this type, it is necessary to assign each color space
+6.5.7/56 Raster.Icc.channels?
+  The following table shows these assignments.
+6.5.7/57 Raster.Icc.channels?
+  The channels are numbered according to the order in which their table
+6.5.7/58 Raster.Icc.channels?
+  Note that additional color spaces can be added simply by defining the
+6.5.7/59 Raster.Icc.channels?
+  Color Space Channel 1 Channel 2 Channel 3 Channel 4 ‘XYZ ’ X Y Z
+6.5.7/60 Raster.Icc.channels?
+  ‘CMYK’ C M Y K
+6.5.7/61 Raster.Icc.channels?
+  ‘CMY ’ C M Y ‘2CLR’ Ch. 1 Ch. 2 ‘3CLR’ Ch. 1 Ch. 2 Ch. 3
+6.5.8/1 Raster.Icc.Element.older?
+  This structure converts an input color into an output color using tables
+6.5.8/2 Raster.Icc.Element.older?
+  This type contains four processing elements: a 3 by 3 matrix (only used
+6.5.8/3 Raster.Icc.Element.older?
+  Data is processed using these elements via the following sequence:
+6.5.8/4 Raster.Icc.Element.older?
+  (matrix) ⇒ (1d input tables) ⇒ (multidimensional lookup table) ⇒
+6.5.8/5 Raster.Icc.Element.older?
+  Byte Offset Content Encoded as... 0..3 ‘mft1’ (6D667431h)
+6.5.8/6 Raster.Icc.Element.older?
+  with 1-byte precision] type signature
+6.5.8/7 Raster.Icc.Element.older?
+  4..7 reserved, must be set to 0 8 Number of Input Channels uInt8Number 9
+6.5.8/8 Raster.Icc.Element.older?
+  each side)
+6.5.8/9 Raster.Icc.Element.older?
+  11 Reserved for padding (fill with 00h) 12..15 Encoded e00 parameter
+6.5.8/10 reader
+  The input, output, and grid tables contained in a lut8Type each embodies
+6.5.8/11 Raster.Icc.Curve.sampledAt
+  The domain of each of these tables is defined to consist of all real
+6.5.8/12 Raster.Icc.Curve.sampledAt
+  The first entry is located at 0.0, the last entry at 255.0, and
+6.5.8/13 Raster.Icc.Curve.sampledAt
+  For the input and output tables, M is 256.
+6.5.8/14 Raster.Icc.Curve.sampledAt
+  For the CLUT, M is the num- ber of grid points along each dimension.
+6.5.8/15 Raster.Icc.Curve.sampledAt
+  Note that since the increment of 255.0/(M-1) is not necessarily an
+6.5.8/16 Raster.Icc.Curve.at_
+  The range of a function used to generate the contents of a table is
+6.5.8/17 out it asks something of authors, and nothing of who reads what they make
+  Because the contents of a table are encoded using 8 bits of precision, it
+6.5.8/18 Raster.Icc.Curve.at_
+  This means that both the domain and range of the functions represented by
+6.5.8/19 reader
+  In many situations it is necessary to convert between these 8-bit values
+6.5.8/20 reader
+  See Annex A for additional guidance on this topic.
+6.5.8/21 Raster.Icc.Profile.stepsOf?
+  The color space used on the PCS side of a lut8Type tag (which may be
+6.5.8/22 Raster.Icc.Profile.stepsOf?
+  This field does not distinguish between 8-bit and 16-bit PCS encodings.
+6.5.8/23 Raster.Icc.Profile.stepsOf?
+  For the lut8Type tag, the 'Lab' signature is defined to specify the 8-bit
+6.5.8/24 Raster.Icc.Profile.stepsOf?
+  Note that this definition only applies to the encoding used as the
+6.5.8/25 Raster.Icc.Profile.stepsOf?
+  It does NOT apply when these signatures are used on the "Color Space of
+6.5.8/26 Raster.Icc.Profile.stepsOf?
+  An 8-bit XYZ PCS has not been defined, so the interpretation of a
+6.5.8/27 out it asks something of authors, and nothing of who reads what they make
+  Because of the resulting ambiguity and because an 8-bit linear quantiza-
+6.5.8/28 Raster.Icc.Element.older?
+  The matrix is organized as a 3 by 3 array.
+6.5.8/29 Raster.Icc.Element.older?
+  The dimension corresponding to the matrix rows varies least rapidly and
+6.5.8/30 Raster.Icc.Element.older?
+  e00 e01 e02 e10 e11 e12 e20 e21 e22
+6.5.8/31 Raster.Icc.Element.older?
+  When using the matrix of an output profile, and the input data is XYZ, we
+6.5.8/32 Raster.Icc.Element.older?
+  X' e00 e01 e02 X Y' = e10 e11 e12 Y (19) Z' e20 e21 e22 Z
+6.5.8/33 Raster.Icc.Element.run; issue icc-slips
+  Each input X, Y or Z is an unsigned 1.15 number and each matrix entry is
+6.5.8/34 Raster.Icc.Element.run; issue icc-slips
+  There- fore, each multiplication in the matrix multiply is 1.15 * s15.16
+6.5.8/35 Raster.Icc.Element.run; issue icc-slips
+  From this sum we take bits 31..16 as the unsigned integer result for X',
+6.5.8/36 Raster.Icc.Element.run; issue icc-slips
+  These are then scaled to the range 0-255 and used as the inputs to the
+6.5.8/37 Raster.Icc.Element.run; issue icc-slips
+  This nor- malization is used since the number of fractional bits in the
+6.5.8/38 Raster.Icc.Profile.problemsOfContents
+  The matrix is mandated to be an identity matrix unless the input is in
+6.5.8/39 reader
+  The input tables are arrays of 8-bit unsigned values.
+6.5.8/40 Raster.Icc.Element.older?
+  Each input table consists of 256 one-byte integers.
+6.5.8/41 reader
+  Each input table entry is appropriately normalized to the range 0-255.
+6.5.8/42 Raster.Icc.Element.older?
+  The inputTable is of size (InputChannels * 256) bytes.
+6.5.8/43 Raster.Icc.Element.older?
+  When stored in this tag, the one-dimensional lookup tables are assumed to
+6.5.8/44 Raster.Icc.Element.interpolated
+  The CLUT is organized as an n-dimensional array with a given number of
+6.5.8/45 Raster.Icc.Element.interpolated
+  The dimension corresponding to the first input channel varies least
+6.5.8/46 Raster.Icc.Element.interpolated
+  Each grid point value is an m-byte array, where m is the number of output
+6.5.8/47 Raster.Icc.Element.interpolated
+  The first sequential byte of the entry contains the function value for
+6.5.8/48 reader
+  Each byte in the CLUT is appropriately normalized to the range 0 - 255.
+6.5.8/49 Raster.Icc.Element.older?
+  The equation for computing the byte size of the CLUT is:
+6.5.8/50 Raster.Icc.Element.older?
+  InputChannels
+6.5.8/51 Raster.Icc.Element.older?
+  CLUTSize = GridPoints • OutputChannels (20)
+6.5.8/52 reader
+  The output tables are arrays of 8-bit unsigned values.
+6.5.8/53 Raster.Icc.Element.older?
+  Each output table consists of 256 one-byte integers.
+6.5.8/54 reader
+  Each output table entry is appropriately normalized to the range 0 - 255.
+6.5.8/55 Raster.Icc.Element.older?
+  The outputTable is of size (OutputChannels * 256) bytes.
+6.5.8/56 Raster.Icc.Element.older?
+  When stored in this tag, the one-dimensional lookup tables are assumed to
+6.5.8/57 Raster.Icc.channels?
+  When using this type, it is necessary to assign each color space
+6.5.8/58 Raster.Icc.channels?
+  The following table shows these assignments.
+6.5.8/59 Raster.Icc.channels?
+  The channels are numbered according to the order in which their table
+6.5.8/60 Raster.Icc.channels?
+  Note that additional color spaces can be added simply by defining the
+6.5.8/61 Raster.Icc.channels?
+  Color Space Channel 1 Channel 2 Channel 3 Channel 4 ‘XYZ ’ X Y Z
+6.5.8/62 Raster.Icc.channels?
+  ‘CMYK’ C M Y K
+6.5.8/63 Raster.Icc.channels?
+  ‘CMY ’ C M Y ‘2CLR’ Ch. 1 Ch. 2 ‘3CLR’ Ch. 1 Ch. 2 Ch. 3
+6.5.11/1 Raster.Icc.Profile.named?
+  The namedColor2Type is a count value and array of structures that provide
+6.5.11/2 Raster.Icc.Profile.named?
+  For each named color, a PCS and optional device representation of the
+6.5.11/3 Raster.Icc.Profile.named?
+  Both representations are 16-bit values.
+6.5.11/4 Raster.Icc.Profile.problemsOfContents
+  The device representation corresponds to the header’s “color space of
+6.5.11/5 Raster.Icc.Profile.problemsOfContents
+  This representation should be consistent with the “number of device
+6.5.11/6 Raster.Icc.Profile.named?
+  If this field is 0, device coordinates are not provided.
+6.5.11/7 Raster.Icc.Profile.placeOf?
+  The PCS rep- resentation corresponds to the header’s PCS field.
+6.5.11/8 Raster.Icc.Profile.placeOf?
+  The PCS representation is always provided.
+6.5.11/9 Raster.Icc.Profile.named?
+  Color names are fixed-length, 32-byte fields including null termination.
+6.5.11/10 out it asks something of authors, and nothing of who reads what they make
+  In order to maintain maximum portability, it is strongly recommended that
+6.5.11/11 out it asks something of authors, and nothing of who reads what they make
+  The namedColorType should no longer be used.
+6.5.11/12 Raster.Icc.Profile.named?
+  Byte Offset Content Encoded as... 0..3 ‘ncl2’ (6E636C32h) type
+6.5.11/13 Raster.Icc.Profile.named?
+  reserved for ICC use)
+6.5.11/14 Raster.Icc.Profile.named?
+  12..15 count of named colors uInt32Number 16..19 number of device
+6.5.11/15 Raster.Icc.Profile.named?
+  color
+6.5.11/16 Raster.Icc.Profile.named?
+  20..51 prefix for each color name (32-byte field includ- 7-bit ASCII
+6.5.11/17 Raster.Icc.Profile.named?
+  ing null termination)
+6.5.11/18 Raster.Icc.Profile.named?
+  52..83 suffix for each color name (32-byte field includ- 7-bit ASCII
+6.5.11/19 Raster.Icc.Profile.named?
+  ing null termination)
+6.5.11/20 Raster.Icc.Profile.named?
+  84..115 first color root name (32-byte field including null 7-bit ASCII
+6.5.11/21 Raster.Icc.Profile.named?
+  termination)
+6.5.11/22 Raster.Icc.Profile.placeOf?
+  116..121 first named color’s PCS coordinates.
+6.5.11/23 Raster.Icc.Profile.placeOf?
+  The uInt16Number[] encoding is the same as the encodings for the PCS
+6.5.11/24 Raster.Icc.Profile.placeOf?
+  The number of coordinates is consistent with the header’s PCS.
+6.5.11/25 Raster.Icc.Profile.named?
+  122..y first named color’s device coordinates.
+6.5.11/26 Raster.Icc.Profile.named?
+  For uInt16Number[] each coordinate, 0000h represents the mini- mum value
+6.5.11/27 Raster.Icc.Profile.named?
+  The number of coordinates is given by the "number of device coordinates"
+6.5.11/28 Raster.Icc.Profile.named?
+  If the "number of device coordinates" field is 0, this field is not
+6.5.11/29 Raster.Icc.Profile.named?
+  y+1..z if count > 1 the remaining count-1 colors are described in a
+6.5.14/1 Raster.Icc.Profile.adaptation?
+  This type represents an array of generic 4-byte/32-bit fixed point
+6.5.14/2 Raster.Icc.Profile.adaptation?
+  The number of values is deter- mined from the size of the tag.
+6.5.14/3 head
+  Byte Offset Content
+6.5.14/4 Raster.Icc.Profile.adaptation?
+  0..3 ‘sf32’ (73663332h) type signature 4..7 reserved, must be set to
+6.5.26/1 Raster.Icc.Profile.point?
+  The XYZType contains an array of three encoded values for the XYZ
+6.5.26/2 Raster.Icc.Profile.point?
+  The number of sets of values is determined from the size of the tag.
+6.5.26/3 head
+  The byte stream is given below.
+6.5.26/4 out it asks something of authors, and nothing of who reads what they make
+  Tristimulus values must be non-negative.
+6.5.26/5 reader
+  The signed encoding allows for implementation optimizations by minimizing
+6.5.26/6 head
+  Byte Offset Content Encoded as...
+6.5.26/7 Raster.Icc.Profile.point?
+  0..3 ‘XYZ ’ (58595A20h) type signature 4..7 reserved, must be set to
+A/1 reader
+  The International Color Profile Format supports a variety of both
+A/2 reader
+  The CIE color spaces are defined in CIE publication 15.2 on Colorimetry.
+A/3 reader
+  A subset of the CIEXYZ based spaces are also defined as connection
+A/4 reader
+  The device dependent spaces below are only representa- tive and other
+A/5 reader
+  Derivative Base Space Description Space
+A/6 reader
+  CIEXYZ base CIE device-independent color space CIELAB GRAY monochrome
+A.1/1 reader
+  A key component of these profiles is a well-defined profile connection
+A.1/2 reader
+  This space is the interface which provides an unambiguous connection
+A.1/3 reader
+  The profile connection space is based on the CIE 1931 standard observer.
+A.1/4 reader
+  This experimen- tally derived standard observer provides a very good
+A.1/5 reader
+  Unlike device dependent color spaces, if two colors have the same CIE
+A.1/6 reader
+  Because the imagery is typically produced for a wide variety of viewing
+A.1/8 reader
+  The profile connection space is defined as the CIE colorimetry which will
+A.1/9 reader
+  This refer- ence corresponds to an ideal reflection print viewed in an
+A.1/10 reader
+  The default measurement parameters for the profile connection space and
+A.1/11 reader
+  Essentially this defines a standard illumi- nant of D50, the 1931 CIE
+A.1/12 reader
+  The reference viewing condition shall be ISO 3664 viewing condition P2
+A.1/13 reader
+  This is a graphics arts and photography print viewing environment with a
+A.1/14 reader
+  One of the first steps in profile building involves measuring the
+A.1/15 reader
+  If the imaging media or viewing environment differ from the reference, it
+A.1/16 reader
+  These adaptations account for such differences as white point
+A.1/17 reader
+  Currently, it is the responsibil- ity of the profile builder to do this
+A.1/18 reader
+  However, the possibility of allowing a variable illuminant in the PCS is
+A.1/19 Raster.Icc.Profile.problemsOfHeader, Raster.Icc.white
+  For this reason, a PCS illuminant field is in the profile header, but
+A.1/20 reader
+  The PCS is based on media-relative colorimetry.
+A.1/21 reader
+  This is in comparison to ICC-absolute colorimetry.
+A.1/22 reader
+  In ICC- absolute colorimetry colors are represented with respect to the
+A.1/23 reader
+  In media-rela- tive colorimetry, colors are represented with respect to a
+A.1/24 Raster.Icc.convert?
+  The translation from media-relative colorimetry XYZ data, XYZ_r to
+A.1/25 Raster.Icc.convert?
+  ⎛X ⎞
+A.1/26 Raster.Icc.convert?
+  mw X = ⎜-------------⎟ ⋅ X (A.1) a X r ⎝
+A.1/27 Raster.Icc.convert?
+  i ⎠
+A.1/28 Raster.Icc.convert?
+  ⎛Y ⎞
+A.1/29 Raster.Icc.convert?
+  mw Y = ⎜-------------⎟ ⋅ Y (A.2) a Y r ⎝ i ⎠
+A.1/30 Raster.Icc.convert?
+  ⎛Z ⎞
+A.1/31 Raster.Icc.convert?
+  mw Z = ⎜-------------⎟ ⋅ Z (A.3) a Z r
+A.1/32 Raster.Icc.convert?
+  ⎝ i ⎠
+A.1/33 Raster.Icc.convert?
+  where XYZ_{mw} represents the chromatically adapted media white point as
+A.1/34 reader
+  The actual media and actual viewing conditions will typically differ from
+A.1/35 reader
+  The pro- file specification defines tags which provide information about
+A.1/36 reader
+  These tags may be used by a CMM to provide functionality beyond that of
+A.1/37 reader
+  For example, an advanced CMM could use the tags to adjust colorimetry
+A.1/38 reader
+  A tag is also provided to describe the viewing environment.
+A.1/39 reader
+  This information is useful in choosing a profile appropriate for the
+A.1/40 reader
+  There are many ways of encoding CIE colorimetry.
+A.1/41 reader
+  This specification provides three methods in order to satisfy conflicting
+A.1/42 reader
+  These encodings, an 8-bit/component CIELAB encoding, a 16-bit/component
+A.1/43 reader
+  The CIEXYZ space represents a linear transformation of the derived
+A.1/44 reader
+  This uniformness allows color errors to be equally weighted throughout
+A.1/45 reader
+  While supporting multiple CIE encodings increases the complexity of color
+A.1/46 reader
+  It is important to understand that the PCS encodings do not represent a
+A.1/47 reader
+  The purpose of the encodings is to allow points within the space to be
+A.1/48 Raster.Icc.convert?
+  Since the pro- cessing models benefit from interpolation between table
+A.1/49 Raster.Icc.convert?
+  The AToB results should not be rounded to the nearest encod- ing value.
+A.1/50 Raster.Icc.Encoding.scales
+  For the CIEXYZ encoding, each component (X, Y, and Z) is encoded as a
+A.1/51 head
+  An example of this encoding is:
+A.1/52 Raster.Icc.Encoding.scales
+  0 0000h 1.0 8000h 1 + (32767/32768) FFFFh
+A.1/53 reader
+  The encoding encompasses a large range of values.
+A.1/54 reader
+  However, not all encodable values are useable.
+A.1/55 reader
+  Since the PCS represents an ideal reflection print, and the media is a
+A.1/56 Raster.Icc.white
+  values are those of the PCS illuminant (specified in the profile
+A.1/57 Raster.Icc.Encoding.scales
+  For the CIELAB PCS encodings, the L* values have a different encoding
+A.1/58 Raster.Icc.Encoding.scales
+  The L* encoding is:
+A.1/59 Raster.Icc.Encoding.scales
+  Value (L*) 8-bit 16-bit 0 00h 0000h 100.0 FFh FF00h 100 + (25500/65280)
+A.1/60 reader
+  You can convert between the 8-bit and 16-bit encodings by multiplying or
+A.1/61 Raster.Icc.Encoding.decode
+  Although the 16-bit encoding can represent values slightly greater than
+A.1/62 Raster.Icc.Encoding.scales
+  The a* and b* encoding is:
+A.1/63 Raster.Icc.Encoding.scales
+  Value (a* or b*) 8-bit 16-bit
+A.1/64 Raster.Icc.Encoding.scales
+  -128.0 00h 0000h
+A.1/65 Raster.Icc.Encoding.scales
+  0 80h 8000h 127.0 FFh FF00h 127 + (255/256) none FFFFh
+A.1/66 reader
+  Note that this is not "two’s complement" encoding, but a linear scaling
+A.1/67 reader
+  This encoding was chosen to prevent discontinuities in CLUTs when going
+A.1/68 reader
+  You can convert between the 8-bit and 16-bit encodings by multiplying or
+A.1/69 reader
+  Note that the 16-bit encoding can represent values slightly greater than
+A.1/70 reader
+  Since a* and b* have no defined limits, these are valid PCS values.
+A.1/71 reader
+  Because of the way that PCS encodings map to input tables, the BToAn tags
+A.1/72 reader
+  However, the results of sending invalid values to these tags is up to the
+A.1/73 reader
+  An important point to be made is that the PCS is not necessarily intended
+A.1/74 reader
+  A sep- arate series of “interchange color spaces” may be defined in a
+A.1/75 reader
+  The design choices made for these spaces (colorimetric encoding,
+A.1/76 Raster.Icc.white
+  ^{1)} For a D50 illuminant, the largest valid XYZ values are [0.9642,
+A.1/77 reader
+  Note that the PCS illuminant values are stored in s15.16 format, so you
+A.2/1 reader
+  CMMs or other applications that use ICC tags to perform color
+A.2/2 reader
+  First, because the color values being pro- cessed (such as image pixels)
+A.2/3 reader
+  Sec- ond, because there is more than one PCS encoding, it may be
+A.2/4 reader
+  These two types of additional processing may be thought of as primarily
+A.2/5 Raster.Icc.Numbers.most
+  In the first (external) case, the appropriate conversion method is to
+A.2/6 Raster.Icc.Numbers.most
+  (2^M-1)/(2^N-1), where N is the starting number of bits and M is the
+A.2/7 Raster.Icc.Numbers.most
+  This converts a
+A.2/8 Raster.Icc.Numbers.most
+  number with values from 0 to (2^N-1) to a number with values from 0 to
+A.2/9 reader
+  For example, to prepare an
+A.2/10 reader
+  8-bit image value for input to a lut16Type tag the scale factor is
+A.2/11 reader
+  Note that the colors represented by the scaled numbers (be they device
+A.2/12 reader
+  For example, if a particular image value represents an L* of 31.0, then
+A.2/13 reader
+  Additionally, if an integer value is required from the scaling operation,
+A.2/14 Raster.Icc.Encoding.decode, Raster.Icc.Encoding.encode
+  In the second (internal) case, the appropriate conversion uses the CIE
+A.2/15 reader
+  Additionally, special attention should be paid to the colors
+A.2/16 Raster.Icc.Encoding.scales
+  For example, conversion from the 8-bit encodings to the 16-bit encodings
+A.2/17 reader
+  This is because both the precision and the representable extremes of the
+A.3/1 reader
+  In general, actual device gamuts will not be large enough to reproduce
+A.3/2 reader
+  Four rendering intents (gamut mapping styles) are provided to address
+A.3/3 reader
+  Each one represents a different compromise.
+A.3/4 reader
+  The colorimetric rendering intents operate on measurement based
+A.3/5 reader
+  This adaptation will usually be indicated in the chromaticAdaptationTag.
+A.3/6 reader
+  The other rendering intents oper- ate on colorimetric values which are
+A.3.1/1 reader
+  The colorimetric intents preserve the relationships between in-gamut
+A.3.1/2 reader
+  Mapping of out-of-gamut colors is not specified but should be consistent
+A.3.1.1/1 Raster.Icc.Profile.mediaWhite
+  The mediaWhitePointTag contains CIE 1931 XYZ colorimetry of the white
+A.3.1.1/2 out it asks something of authors, and nothing of who reads what they make
+  If the viewer completely adapts to the white point of the medium (as is
+A.3.1.1/3 out it asks something of authors, and nothing of who reads what they make
+  If chromatic adaptation is being applied to the PCS val- ues, the
+A.3.1.2/1 reader
+  This intent rescales the in-gamut, chromatically adapted tristimulus
+A.3.1.2/2 reader
+  It is useful for colors that have already been mapped to a medium with a
+A.3.1.3/1 Raster.Icc.convert?
+  For this intent, the chromatically adapted tristimulus values of the
+A.3.1.3/2 reader
+  It is useful for spot colors and when simulating one medium on another
+A.3.1.3/3 reader
+  Note that this definition of ICC-absolute colorimetry is actually called
+A.3.1.4/1 Raster.Icc.convert?
+  Profiles do not contain a separate transform for the ICC-absolute
+A.3.1.4/2 Raster.Icc.convert?
+  When this intent is needed, it is generated using the media-relative
+A.3.1.4/3 Raster.Icc.convert?
+  This applies to profiles using the TRC/matrix model, which is defined to
+A.3.2/1 reader
+  The exact gamut mapping of the perceptual intent is vendor specific and
+A.3.2/2 reader
+  It is useful for general reproduction of images, particularly pictorial
+A.3.3/1 reader
+  The exact gamut mapping of the saturation intent is vendor specific and
+A.3.3/2 reader
+  It is useful for images which contain objects such as charts or diagrams.
+B/1 reader
+  This annex details the requirements and options for embedding device
+B/2 out it asks something of authors, and nothing of who reads what they make
+  All profiles except Abstract and DeviceLink profiles can be embedded.
+B/3 out it asks something of authors, and nothing of who reads what they make
+  The complete profile must be embedded with all tags intact and unchanged.
+B.4/1 reader
+  The JPEG standard (ISO/IEC 10918-1) supports application specific data
+B.4/2 reader
+  These segments may be used for tagging images with ICC profiles.
+B.4/3 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+  The APP2 marker is used to introduce the tag.
+B.4/4 reader
+  Given that there are only 15 supported APP markers, there is a chance of
+B.4/5 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+  ICC tags are thus identified by beginning the data with a special null
+B.4/6 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+  The length field of a JPEG marker is only two bytes long; the length of
+B.4/7 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+  Hence, the values 0 and 1 are not legal lengths.
+B.4/8 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+  This would limit maximum data length to 65533.
+B.4/9 reader
+  The identification sequence would lower this even further.
+B.4/10 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+  As it is quite possible for an ICC profile to be longer than this, a
+B.4/11 reader
+  A mechanism to identify each chunk in sequence order would thus be
+B.4/12 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+  The identifier sequence is followed by one byte indicating the sequence
+B.4/13 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+  All chunks in the sequence must indicate the same total number of chunks.
+B.4/14 reader
+  The one-byte chunk count limits the size of embeddable profiles to
+E/1 reader
+  This document is intended to describe the Chromatic Adaptation Tag in
+E/2 reader
+  The first part provides examples of popular adaptation methods used today
+E/3 reader
+  The second part outlines the steps CMMs should take in dealing with the
+E.1/1 out it asks something of authors, and nothing of who reads what they make
+  Although this is an optional tag, profile applications should include
+E.1/2 out it asks something of authors, and nothing of who reads what they make
+  If there is no chromatic adaptation required, because the actual viewing
+E.1/3 reader
+  Examples of chromatic adaptation methods which can be described by the
+E.1.1/1 reader
+  The following von Kries matrix is used for computations of cone response
+E.1.1/2 reader
+  ρ 0.40024 0.70760 –0.08081 X X
+E.1.1/3 reader
+  (E.1) = = M γ –0.22630 1.16532 0.04570 Y ^{vKries} Y β 0.0 0.0
+E.1.1/4 reader
+  The calculations of corresponding (visually equivalent) CIE XYZ values
+E.1.1/5 reader
+  X_{pcs} ρ_{pcs} ⁄ ρ_{src} 0 0 X_{src} Y_{pcs} = M_{vKries}^{–1} 0
+E.1.1/6 reader
+  (E.2) Z_{pcs} 0 0 β_{pcs} ⁄ β_{src} Z_{src}
+E.1.1/7 reader
+  Where:
+E.1.1/8 reader
+  ρ_{src} X_{WPsrc} = M (E.3) γ_{src} vKries Y_{WPsrc} β_{src} Z_{WPsrc}
+E.1.1/9 reader
+  XYZWPsrc represents the illuminant of the actual device viewing
+E.1.1/10 reader
+  Therefore, the chromatic adaptation matrix Madapt can be derived by
+E.1.1/11 reader
+  ρ_{pcs} ⁄ ρ_{src} 0 0 M_{adapt} = M_{vKries}^{–1} 0 ϒ_{pcs} ⁄
+E.1.1/12 reader
+  (E.5) 0 0 β_{pcs} ⁄ β_{src}
+E.1.2/1 reader
+  When full adaptation is assumed and a negligible non-linearity in the
+E.1.2/2 reader
+  Under the above assumption both become the same variant of a cone-space
+E.1.2/3 head
+  Similarly as in von Kries method, the cone response values can be found
+E.1.2/4 Raster.Primaries.bradford
+  ρ 0.8951 0.2664 –0.1614 X X
+E.1.2/5 Raster.Primaries.bradford
+  (E.6) = = M γ –0.7502 1.7135 0.0367 Y ^{BFD} Y β 0.0389 –0.0685
+E.1.2/6 Raster.Primaries.adapted?
+  The calculations of corresponding (visually equivalent) CIE XYZ values
+E.1.2/7 Raster.Primaries.adapted?
+  ρ_{pcs} ⁄ ρ_{src} 0 0 M_{adapt} = M_{BFD}^{–1} 0 ϒ_{pcs} ⁄
+E.1.2/8 Raster.Primaries.adapted?
+  (E.7) 0 0 β_{pcs} ⁄ β_{src}
+E.1.2/9 head
+  Where:
+E.1.2/10 Raster.Primaries.adapted?
+  ρ_{src} X_{WPsrc} = M (E.8) γ_{src} BFD Y_{WPsrc} β_{src} Z_{WPsrc}
+E.1.2/11 Raster.Primaries.adapted?
+  XYWPpcs represents the illuminant of the reference viewing condition.
+E.1.3/1 reader
+  “ Wrong” von Kries transformation.
+E.1.3/2 reader
+  This method consists of applying the von Kries type transformation to
+E.1.3/3 reader
+  The calculation of corresponding (visually equivalent) CIE XYZ values
+E.1.3/4 reader
+  X_{pcs} X_{WPpcs} ⁄ X_{WPsrc} 0 0 X_{src} Y_{pcs} = 0 Y_{WPpcs} ⁄
+E.1.3/5 reader
+  (E.10) Z_{pcs} 0 0 Z_{WPpcs} ⁄ Z_{WPsrc} Z_{src}
+E.1.3/6 reader
+  Where XYZWPpcs represents the illuminant of the reference viewing
+E.1.3/7 reader
+  In this case the chromatic adaptation matrix is the above 3 by 3 matrix.
+E.2/1 out nothing that a browser or Node does reaches it
+  The CMM should look at the source and destination profiles to determine
+E.2/2 out nothing that a browser or Node does reaches it
+  There are several possibilities:
+E.2/4 out nothing that a browser or Node does reaches it
+  Neither profile has the chromaticAdaptationTag.
+E.2/5 out nothing that a browser or Node does reaches it
+  No action can be taken.
+E.2/7 out nothing that a browser or Node does reaches it
+  Both profiles have the chromaticAdaptationTag.
+E.2/8 out nothing that a browser or Node does reaches it
+  If the same method is used, no action should be taken.
+E.2/9 out nothing that a browser or Node does reaches it
+  If different methods are used, undo them first before using a consistent
+E.2/11 out nothing that a browser or Node does reaches it
+  Only one profile has chromaticAdaptationTag.
+E.2/12 out nothing that a browser or Node does reaches it
+  Processing is implementation dependent.
+E.2/13 out nothing that a browser or Node does reaches it
+  Here is a step by step example of how to do the adjustments in the CMM if
+E.2/14 out nothing that a browser or Node does reaches it
+  Step 1.
+E.2/15 out nothing that a browser or Node does reaches it
+  Determine if the two methods are the same.
+E.2/16 out nothing that a browser or Node does reaches it
+  If the two matrices are identical, the chromatic adapta- tion methods are
+E.2/17 out nothing that a browser or Node does reaches it
+  If the matrices are different, the methods could still be the same while
+E.2/18 out nothing that a browser or Node does reaches it
+  One easy way to test this is: if M1 and M2 represent the chromatic
+E.2/19 out nothing that a browser or Node does reaches it
+  We can stop here if two algorithms are the same.
+E.2/20 out nothing that a browser or Node does reaches it
+  Step 2.
+E.2/21 out nothing that a browser or Node does reaches it
+  Determine the actual device viewing illuminant for profile 1.
+E.2/22 out nothing that a browser or Node does reaches it
+  This can be achieved by applying the inverse chromatic adaptation matrix
+E.2/23 out nothing that a browser or Node does reaches it
+  Step 3.
+E.2/24 out nothing that a browser or Node does reaches it
+  Invert the red, green, and blue values stored in the colorant tags to the
+E.2/25 out nothing that a browser or Node does reaches it
+  This is accomplished by applying the inverse of the chromatic adaptation
+E.2/26 out nothing that a browser or Node does reaches it
+  Step 4.
+E.2/27 out nothing that a browser or Node does reaches it
+  Calculate the new chromatic adaptation matrix.
+E.2/28 out nothing that a browser or Node does reaches it
+  Follow the examples ofE.1.
+E.2/29 out nothing that a browser or Node does reaches it
+  Use your favorite cone response matrix and generate a new matrix.
+E.2/30 out nothing that a browser or Node does reaches it
+  Step 5.
+E.2/31 out nothing that a browser or Node does reaches it
+  Generate new D50 relative colorant values for red, green, and blue by
+E.2/32 out nothing that a browser or Node does reaches it
+  Step 6.
+E.2/33 out nothing that a browser or Node does reaches it
+  Repeat steps 2 to 5 for profile 2.
+E.2/34 out nothing that a browser or Node does reaches it
+  For profiles with LUT tags, the adjustments can be made after the values

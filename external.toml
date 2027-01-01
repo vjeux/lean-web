@@ -2397,7 +2397,7 @@ license = "W3C Software and Document License"
 # ITU-R is its revision and the month of that.
 [icc]
 title = "ICC.1, Image technology colour management, version 4 of the profile format"
-used-by = ["conformance pdf/pages"]
+used-by = ["gen", "conformance pdf/pages"]
 latest = { fixed = "the last revision of version 4 of the profile format; the ICC lists its specifications on color.org without a page that names the newest" }
 
 [icc.versions.2022-05]
@@ -2407,7 +2407,7 @@ license = "the ICC's, which gives it out free of charge and keeps all rights"
 
 [icc-v2]
 title = "ICC.1, File Format for Color Profiles, version 2, which most profiles in images have"
-used-by = ["conformance pdf/pages"]
+used-by = ["gen", "conformance pdf/pages"]
 latest = { fixed = "the last revision of version 2 of the profile format" }
 
 [icc-v2.versions.2001-04]

@@ -1,0 +1,21 @@
+[package]
+name = "icc-texts"
+description = "The two texts of ICC profiles: their tags, types, signatures and required tags as Lean (spec 065 FR14)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[package.metadata.gen]
+writes = "lean/Raster/Color/Icc/Gen/"
+reads = ["adobe-core14-metrics", "adobe-glyph-list", "encoding", "icc", "icc-v2"]
+
+[dependencies]
+anyhow.workspace = true
+codecs-notation = { path = "../../../codecs/crates/codecs-notation" }
+generated.workspace = true
+versions.workspace = true
+
+[lints]
+workspace = true

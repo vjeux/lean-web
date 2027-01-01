@@ -19,7 +19,7 @@ import Protocol.Batch
 * `"rules": true`, for the rules of Microsoft's pages that a bitmap or an icon breaks, `"problems"`;
 * `"samples": <bytes>`, by the text, for the samples of each component as hexadecimal digits, if it has no more bytes of them.
 
-The answer has `"ended"`, `done` or the name of what stopped it, and then `"profile"`, `"width"`, `"height"` and `"bits"` for a sample. By the text it has also `"process"`, `"arithmetic"`, `"problems"`, `"whole"`, whether the end
+The answer has `"ended"`, `done` or the name of what stopped it, and then `"profile"`, `"width"`, `"height"` and `"bits"` for a sample. By the text it has also `"process"`, `"arithmetic"`, `"icc"`, the MD5 sum of its ICC profile, `"problems"`, `"whole"`, whether the end
 of the image was there, and `"components"`: of each one its identifier, its size and the MD5 of its samples row by row, two bytes for each when it has more than 8 bits, the higher one first. For a browser it has `"colors"`, what the
 components are, and `"shown"`: of each line of the image the MD5 of its pixels, each with its samples beside each other, and of all these sums the MD5.
 
@@ -65,7 +65,9 @@ def byText (data : ByteArray) (limits : Limits) (most : Nat) : Json := match dec
   | .error why => .obj [("ended", .str (nameOf why)), ("profile", .str "text")]
   | .ok d => .obj [
     ("ended", .str "done"), ("profile", .str "text"), ("width", .num d.width), ("height", .num d.height), ("bits", .num d.precision), ("components", componentsOf d.precision most d.components),
-    ("process", .str (nameOf d.coding.process)), ("arithmetic", .bool d.coding.isArithmetic), ("problems", .arr (d.problems.toList.map fun one => .str (nameOf one))), ("whole", .bool d.isWhole)]
+    ("process", .str (nameOf d.coding.process)), ("arithmetic", .bool d.coding.isArithmetic), ("problems", .arr (d.problems.toList.map fun one => .str (nameOf one))), ("whole", .bool d.isWhole),
+    -- The sum of the ICC profile that stands in its segments, put together.
+    ("icc", (d.said.profile.map fun own => .str (sum own)).getD .null)]
 
 /-- What browsers show of it. -/
 def inBrowsers (data : ByteArray) (limits : Limits) : Json := match Libjpeg.show_ data limits with
