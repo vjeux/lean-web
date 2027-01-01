@@ -1,0 +1,9 @@
+# not yet: chromium, firefox, webkit
+# A value of `text-overflow` (CSS Overflow 4 §4.1) that no browser takes. The page `tests/profiles/css/declarations/` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1 2027.
+
+setProperty ¦ text-overflow ¦ fade
+
+standard:
+"text-overflow: fade;"
+chromium, firefox, webkit:
+""

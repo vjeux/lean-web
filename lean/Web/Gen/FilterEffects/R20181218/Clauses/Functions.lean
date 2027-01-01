@@ -447,31 +447,36 @@ def «SerializeAFilterFunction» : Alg :=
       [
         .let_ 0x01 n%"argument"
           (.call n%"ItemAt" [.field (.var n%"function") n%"arguments", .lit (.math 0 1)]),
-        .if_ 0x02 (.is (.field (.var n%"function") n%"name") (.lit (.string u%"drop-shadow")))
+        .if_ 0x02 (.is (.var n%"argument") (.lit (.enum n%"left out")))
           [
-            .let_ 0x0201 n%"lengths"
-              (.call n%"Concatenate"
+            .return_ 0x0200
+              (.prim .stringConcat [.field (.var n%"function") n%"name", .lit (.string u%"()")])] [],
+        .let_ 0x03 n%"parts" (.list []),
+        .if_ 0x04 (.is (.field (.var n%"function") n%"name") (.lit (.string u%"drop-shadow")))
+          [
+            .if_ 0x0401
+              (.not (.is (.field (.var n%"argument") n%"color") (.lit (.enum n%"left out"))))
+              [.act 0x040100 .append [.field (.var n%"argument") n%"color", .var n%"parts"]] [],
+            .act 0x0402 .append [.field (.var n%"argument") n%"offset-x", .var n%"parts"],
+            .act 0x0403 .append [.field (.var n%"argument") n%"offset-y", .var n%"parts"],
+            .if_ 0x0404
+              (.or
                 [
-                  .list
-                    [
-                      .call n%"SerializeACSSValue" [.field (.var n%"argument") n%"offset-x"],
-                      .call n%"SerializeACSSValue" [.field (.var n%"argument") n%"offset-y"],
-                      .call n%"SerializeACSSValue" [.field (.var n%"argument") n%"blur"]],
-                  .lit (.string u%" ")]),
-            .return_ 0x0202
-              (.prim .stringConcat
-                [
-                  .lit (.string u%"drop-shadow("),
-                  .call n%"SerializeACSSValue" [.field (.var n%"argument") n%"color"],
-                  .lit (.string u%" "),
-                  .var n%"lengths",
-                  .lit (.string u%")")])] [],
-        .return_ 0x03
+                  .not (.hasField (.var n%"argument") n%"lengths"),
+                  .compare .eq (.field (.var n%"argument") n%"lengths") (.lit (.math 3 1))])
+              [.act 0x040400 .append [.field (.var n%"argument") n%"blur", .var n%"parts"]] []]
+          [.set 0x0500 (.var n%"parts") (.list [.var n%"argument"])],
+        .let_ 0x06 n%"texts" (.list []),
+        .forEach 0x07 n%"one" (.var n%"parts")
+          [
+            .act 0x0700 .append
+              [.call n%"SerializeTheComponentValue" [.var n%"one"], .var n%"texts"]],
+        .return_ 0x08
           (.prim .stringConcat
             [
               .field (.var n%"function") n%"name",
               .lit (.string u%"("),
-              .call n%"SerializeACSSValue" [.var n%"argument"],
+              .call n%"Concatenate" [.var n%"texts", .lit (.string u%" ")],
               .lit (.string u%")")])] }
 
 def «AddFilters» : Alg :=

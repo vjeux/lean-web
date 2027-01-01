@@ -1,0 +1,32 @@
+# Values with two or four sides, without those that are the same anyway (§3.5, §5).
+
+helper border-radii: “If the second value is omitted it is copied from the first.”; “If the left is missing, it is the same as the right; if the bottom is missing, it is the same as the top; if the right is missing, it is the same as the top.” (CSS Backgrounds 3, 5.3)
+
+  operation TheShortestSides(values)
+    let out = #copy(values)
+    if #listLength(out) = 4 and AreWrittenTheSame(out[3], out[1]) is true then #removeLast(out)
+    if #listLength(out) = 3 and AreWrittenTheSame(out[2], out[0]) is true then #removeLast(out)
+    if #listLength(out) = 2 and AreWrittenTheSame(out[1], out[0]) is true then #removeLast(out)
+    return out
+
+helper border-radii: the radii of one corner. The form with a solidus is new in this text, and the one without it says the same (CSSOM 1, 6.7.2: “If either of the above syntactic translations would be less backwards-compatible, do not perform them.”)
+
+  operation SerializeACornerRadius(radii)
+    let parts = « »
+    for each one in TheShortestSides(radii) do #append(SerializeANumericCSSValue(one), parts)
+    return Concatenate(parts, " ")
+
+helper border-image-slice: the same of the slices of an image, which can have `fill` behind them
+
+  operation TheShortestSlices(values)
+    if #last(values) is ~fill~ then return #listConcat(TheShortestSides(#take(values, #listLength(values) - 1)), « ~fill~ »)
+    return TheShortestSides(values)
+
+prose corner-sizing-shorthand: If values are given before and after the slash, then the values before the slash set the horizontal radii and the values after the slash set the vertical radii.
+
+  operation TheShortestRadii(axes)
+    let out = « »
+    for each axis in axes do #append(TheShortestSides(axis), out)
+    if #listLength(out) = 2 then
+      if #listLength(out[0]) = #listLength(out[1]) and every at in TheExclusiveRange(0, #listLength(out[0])) satisfies (AreWrittenTheSame(out[0][at], out[1][at]) is true) then #removeLast(out)
+    return out

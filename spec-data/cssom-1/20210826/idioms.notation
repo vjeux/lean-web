@@ -1,0 +1,78 @@
+# How identifiers, strings, URLs and lists are written in CSS (§2.1, Common Serializing Idioms).
+
+prose escape-a-character: To escape a character means to create a string of *"\"* (U+005C), followed by the character.
+
+  operation EscapeACharacter(character)
+    return ConcatenationOf(« <U+005C REVERSE SOLIDUS>, character »)
+
+prose escape-a-character-as-code-point: To escape a character as code point means to create a string of *"\"* (U+005C), followed by the Unicode code point as the smallest possible number of hexadecimal digits in the range 0-9 a-f (U+0030 to U+0039 and U+0061 to U+0066) to represent the code point in base 16, followed by a single SPACE (U+0020).
+
+  operation EscapeACharacterAsCodePoint(character)
+    return ConcatenationOf(« <U+005C REVERSE SOLIDUS>, #lowercaseHex(#numericValue(character)), <U+0020 SPACE> »)
+
+helper common-serializing-idioms: “is in the range [\1-\1f] (U+0001 to U+001F) or is U+007F”
+
+  operation IsAControlCharacter(character)
+    let value = #numericValue(character)
+    if value >= 1 and value <= 31 or value = 127 then return true else return false
+
+prose serialize-an-identifier: To serialize an identifier means to create a string represented by the concatenation of, for each character of the identifier:
+
+  operation SerializeAnIdentifier(identifier)
+    let characters = StringToCodePoints(identifier)
+    let parts = « »
+    let position = 0
+    for each character in characters
+      if character is <U+0000 NULL> then #append(<U+FFFD REPLACEMENT CHARACTER>, parts)
+      else if IsAControlCharacter(character) is true then #append(EscapeACharacterAsCodePoint(character), parts)
+      else if position = 0 and IsAnASCIIDigit(character) is true then #append(EscapeACharacterAsCodePoint(character), parts)
+      else if position = 1 and IsAnASCIIDigit(character) is true and characters[0] is <U+002D HYPHEN-MINUS> then #append(EscapeACharacterAsCodePoint(character), parts)
+      else if position = 0 and character is <U+002D HYPHEN-MINUS> and #listLength(characters) = 1 then #append(EscapeACharacter(character), parts)
+      else if IsACharacterOfAnIdentifier(character) is true then #append(character, parts)
+      else #append(EscapeACharacter(character), parts)
+      set position = position + 1
+    return ConcatenationOf(parts)
+
+prose common-serializing-idioms: If the character is not handled by one of the above rules and is greater than or equal to U+0080, is *"-"* (U+002D) or *"_"* (U+005F), or is in one of the ranges [0-9] (U+0030 to U+0039), [A-Z] (U+0041 to U+005A), or \[a-z] (U+0061 to U+007A), then the character itself.
+
+  operation IsACharacterOfAnIdentifier(character)
+    if #numericValue(character) >= 128 or character is one of (<U+002D HYPHEN-MINUS>, <U+005F LOW LINE>) or IsAnASCIIAlphanumeric(character) is true then return true else return false
+
+prose serialize-a-string: To serialize a string means to create a string represented by '*"' (U+0022), followed by the result of applying the rules below to each character of the given string, followed by '"*' (U+0022):
+
+  operation SerializeAStringInCSS(string)
+    let parts = « <U+0022 QUOTATION MARK> »
+    for each character in StringToCodePoints(string)
+      if character is <U+0000 NULL> then #append(<U+FFFD REPLACEMENT CHARACTER>, parts)
+      else if IsAControlCharacter(character) is true then #append(EscapeACharacterAsCodePoint(character), parts)
+      else if character is one of (<U+0022 QUOTATION MARK>, <U+005C REVERSE SOLIDUS>) then #append(EscapeACharacter(character), parts)
+      else #append(character, parts)
+    #append(<U+0022 QUOTATION MARK>, parts)
+    return ConcatenationOf(parts)
+
+prose serialize-a-url: To serialize a URL means to create a string represented by *"url("*, followed by the serialization of the URL as a string, followed by *")"*.
+
+  operation SerializeAURLInCSS(url)
+    return #stringConcat("url(", SerializeAStringInCSS(url), ")")
+
+prose serialize-a-local: To serialize a LOCAL means to create a string represented by *"local("*, followed by the serialization of the LOCAL as a string, followed by *")"*.
+
+  operation SerializeALocal(name)
+    return #stringConcat("local(", SerializeAStringInCSS(name), ")")
+
+prose serialize-a-comma-separated-list: To serialize a comma-separated list concatenate all items of the list in list order while separating them by *", "*, i.e., COMMA (U+002C) followed by a single SPACE (U+0020).
+
+  operation SerializeACommaSeparatedList(list)
+    return Concatenate(list, ", ")
+
+prose serialize-a-whitespace-separated-list: To serialize a whitespace-separated list concatenate all items of the list in list order while separating them by *" "*, i.e., a single SPACE (U+0020).
+
+  operation SerializeAWhitespaceSeparatedList(list)
+    return Concatenate(list, " ")
+
+# The `CSS` namespace (§8.1).
+
+prose dom-css-escape: The `escape`(_ident_) operation must return the result of invoking serialize an identifier of _ident_.
+
+  operation static CSS.escape(ident)
+    return SerializeAnIdentifier(ident)

@@ -229,7 +229,7 @@ def «TheResultOfTheOperation» : Alg :=
                   .prim .div
                     [
                       .prim .mul [.var n%"result", .lit (.number (.rational 180 1))],
-                      .prim .toNumber [.call n%"Pi" []]],
+                      .call n%"TheValueOfAConstant" [.lit (.string u%"pi")]],
                   .lit (.string u%"deg")])] [],
         .if_ 0x08
           (.isOneOf (.field (.var n%"root") n%"name")

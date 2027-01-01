@@ -20,3 +20,25 @@ data css-display-4-properties: what the text says of each in its table
     "propdef-reading-flow" => "reading-flow" => "normal | source-order | flex-visual | flex-flow | grid-rows | grid-columns | grid-order" => "normal" => "block, flex and grid containers" => "no" => "n/a" => ~empty~ => "as specified" => "per grammar" => "not animatable"
     "propdef-reading-order" => "reading-order" => "<integer>" => "0" => "Direct block-level, grid item, or flex item children of a reading flow container." => "no" => "n/a" => ~empty~ => "specified integer" => "per grammar" => "by computed value type"
     "propdef-visibility" => "visibility" => "visible | hidden | force-hidden | collapse" => "visible" => "all elements" => "yes" => "N/A" => "visual" => "as specified" => "per grammar" => "discrete"
+
+data the-display-properties/table-1: what the text says of each in its table
+
+  table the-display-properties/table-1 ("Short display", "Full display")
+    "block" => "block flow"
+    "flow-root" => "block flow-root"
+    "inline" => "inline flow"
+    "inline-block" => "inline flow-root"
+    "run-in" => "run-in flow"
+    "list-item" => "block flow list-item"
+    "inline list-item" => "inline flow list-item"
+    "flex" => "block flex"
+    "inline-flex" => "inline flex"
+    "grid" => "block grid"
+    "inline-grid" => "inline grid"
+    "ruby" => "inline ruby"
+    "block ruby" => "block ruby"
+    "table" => "block table"
+    "inline-table" => "inline table"
+    "<display-internal> types" => "—"
+    "none" => "—"
+    "contents" => "—"

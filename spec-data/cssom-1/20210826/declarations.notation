@@ -1,0 +1,189 @@
+# CSS declarations (§6.5) and declaration blocks (§6.6). A declaration is a Record `CSS declaration`, and a block is a `CSSStyleDeclaration` object.
+#
+# The value of a declaration is what the grammar of its property makes of its component values (CSS Values 4, `MatchAgainstTheGrammar`), which has the same in it as their list: `SerializeACSSValue` writes the list again. That of a custom
+# property is a `custom value`, and one with `var()` in it an `unsubstituted value` (CSS Variables 1).
+
+prose css-declaration: A CSS declaration is an abstract concept that is not exposed as an object in the DOM. A CSS declaration has the following associated properties:
+
+  operation ACSSDeclaration(property, value, important)
+    return CSS declaration { [[property name]]: property, [[value]]: value, [[important flag]]: important, [[case-sensitive flag]]: IsCustomPropertyNameString(property) }
+
+prose css-declaration-blocks: Set if the object is a computed style declaration, rather than a specified style. Unless otherwise stated it is unset.
+
+  fields CSSStyleDeclaration
+    [[computed flag]]: Boolean default false
+
+prose css-declaration-blocks: The CSS declarations associated with the object.
+
+  fields CSSStyleDeclaration
+    [[declarations]]: List of CSS declaration default « »
+
+prose css-declaration-blocks: The CSS rule that the CSS declaration block is associated with, if any, or null otherwise.
+
+  fields CSSStyleDeclaration
+    [[parent CSS rule]]: (null | CSSRule) default null
+
+prose css-declaration-blocks: The `Element` that the CSS declaration block is associated with, if any, or null otherwise.
+
+  fields CSSStyleDeclaration
+    [[owner node]]: (null | Element) default null
+
+prose css-declaration-blocks: Unset by default. Set when the CSS declaration block is updating the owner node's `style` attribute.
+
+  fields CSSStyleDeclaration
+    [[updating flag]]: Boolean default false
+
+# Parsing and the order of what comes of it.
+
+clause parse-a-css-declaration-block: To parse a CSS declaration block from a string _string_, follow these steps:
+
+  operation ParseACSSDeclarationBlock(string)
+    let declarations = TheDeclarationsInAStyleAttribute(string)
+    let parsedDeclarations = « »
+    for each declaration in declarations
+      let parsedDeclaration = TheDeclarationsSpecifiedBy(declaration)
+      if parsedDeclaration is not null then set parsedDeclarations = #listConcat(parsedDeclarations, parsedDeclaration)
+    return parsedDeclarations
+
+helper parse-a-css-declaration-block: “the result of parsing _declaration_ according to the appropriate CSS specifications”: a List, for a shorthand stands for its longhands, or null where the whole declaration is dropped
+
+  operation TheDeclarationsSpecifiedBy(declaration)
+    let property = ThePropertyWithTheName(declaration.[[name]])
+    if IsCustomPropertyNameString(property) is true then
+      let value = TheValueOfACustomPropertyDeclaration(declaration)
+      if value is ~failure~ then return null else return « ACSSDeclaration(property, value, declaration.[[important]]) »
+    if IsASupportedCSSProperty(property) is false then return null
+    return TheDeclarationsOfAValue(property, declaration.[[value]], declaration.[[important]])
+
+helper parse-a-css-declaration-block: the declarations that a property gives with some component values, or null where its grammar doesn't match them
+
+  operation TheDeclarationsOfAValue(property, values, important)
+    if IsAShorthand(property) is false then
+      let value = TheValueOfADeclaration(property, values)
+      if value is ~failure~ then return null else return « ACSSDeclaration(property, value, important) »
+    let expansion = ExpandAShorthand(property, values)
+    if expansion is ~failure~ then return null
+    let out = « »
+    for each one in expansion do #append(ACSSDeclaration(one.[[property]], one.[[value]], important), out)
+    return out
+
+prose supported-css-property: The term supported CSS property refers to a CSS property that the user agent implements, including any vendor-prefixed properties, but excluding custom properties. A supported CSS property must be in its lowercase form for the purpose of comparisons in this specification.
+
+  operation IsASupportedCSSProperty(property)
+    return IsAProperty(property)
+
+prose concept-declarations-specified-order: The specified order for declarations is the same as specified, but with shorthand properties expanded into their longhand properties, in canonical order. If a property is specified more than once (after shorthand expansion), only the one with greatest cascading order must be represented, at the same relative position as it was specified.
+
+  operation InSpecifiedOrder(declarations)
+    let out = « »
+    for each declaration in declarations
+      let other = TheDeclarationOf(out, declaration.[[property name]])
+      if other is null then #append(declaration, out)
+      else if other.[[important flag]] is false or declaration.[[important flag]] is true then
+        #remove(other, out)
+        #append(declaration, out)
+    return out
+
+helper dom-cssstyledeclaration-getpropertyvalue: “a case-sensitive match for a property name of a CSS declaration in the declarations”: that declaration, or null
+
+  operation TheDeclarationOf(declarations, property)
+    for each declaration in declarations
+      if declaration.[[property name]] is property then return declaration
+    return null
+
+# Writing a block.
+
+clause serialize-a-css-declaration: To serialize a CSS declaration with property name _property_, value _value_ and optionally an important flag set, follow these steps:
+
+  operation SerializeACSSDeclaration(property, value, important)
+    let s = ""
+    set s = Appended(s, property)
+    set s = Appended(s, ": ")
+    set s = Appended(s, value)
+    if important is true then set s = Appended(s, " !important")
+    set s = Appended(s, ";")
+    return s
+
+# “Continue with the steps labeled declaration loop” begins that loop anew, which passes over what has been written already: what comes next is the next declaration. “continue with the steps labeled shorthand loop” goes on with the
+# next shorthand: were that loop begun anew, it would never end.
+
+clause serialize-a-css-declaration-block: To serialize a CSS declaration block _declarationBlock_ means to run the steps below:
+
+  operation SerializeACSSDeclarationBlock(declarationBlock)
+    let list = « »
+    let alreadySerialized = « »
+    [declaration loop] for each declaration in declarationBlock.[[declarations]]
+      let property = declaration.[[property name]]
+      if alreadySerialized contains property then continue
+      let shorthands = TheShorthandsInPreferredOrder(property)
+      [shorthand loop] for each shorthand in shorthands
+        let longhands = all one in declarationBlock.[[declarations]] satisfying (alreadySerialized does not contain one.[[property name]] and MapsToOneOf(one.[[property name]], shorthands) is true)
+        if AreAllLonghandsThere(shorthand, longhands) is false then continue
+        let currentLonghands = « »
+        set currentLonghands = #listConcat(currentLonghands, all one in longhands satisfying (TheLonghandsOf(shorthand) contains one.[[property name]]))
+        if some one in currentLonghands satisfies (one.[[important flag]] is true) and some one in currentLonghands satisfies (one.[[important flag]] is false) then continue
+        if IsAnotherMappingLogicInBetween(declarationBlock.[[declarations]], currentLonghands) is true then continue
+        let value = SerializeACSSValue(currentLonghands)
+        if value is "" then continue
+        let serializedDeclaration = SerializeACSSDeclaration(shorthand, value, currentLonghands[0].[[important flag]])
+        #append(serializedDeclaration, list)
+        for each one in currentLonghands do #append(one.[[property name]], alreadySerialized)
+        jump to "declaration loop"
+      let value = SerializeACSSValue(declaration)
+      let serializedDeclaration = SerializeACSSDeclaration(property, value, declaration.[[important flag]])
+      #append(serializedDeclaration, list)
+      #append(property, alreadySerialized)
+    return Concatenate(list, " ")
+
+# Shorthands. `TheLonghandsOf` has the longhands of each, in canonical order (CSS Cascade 5).
+
+helper serialize-a-css-declaration-block: “If _property_ maps to one or more shorthand properties, let _shorthands_ be an array of those shorthand properties, in preferred order”
+
+  operation TheShorthandsInPreferredOrder(property)
+    return InPreferredOrder(TheShorthandsOf(property))
+
+prose concept-shorthands-preferred-order: The preferred order of a list of shorthand properties _shorthands_ is as follows:
+
+  operation InPreferredOrder(shorthands)
+    let ordered = #sortedStrings(shorthands)
+    set ordered = #listConcat(all one in ordered satisfying (StartsWith(one, "-") is false), all one in ordered satisfying (StartsWith(one, "-") is true))
+    set ordered = #listConcat(all one in ordered satisfying (StartsWith(one, "-") is false or StartsWith(one, "-webkit-") is true), all one in ordered satisfying (StartsWith(one, "-") is true and StartsWith(one, "-webkit-") is false))
+    let counted = « »
+    for each one in ordered do #append(Record { [[name]]: one, [[place]]: 0 - #listLength(TheLonghandsOf(one)) }, counted)
+    let names = « »
+    for each one in #sortedBy(counted, [[place]]) do #append(one.[[name]], names)
+    return names
+
+helper serialize-a-css-declaration-block: “maps to one or more shorthand properties”: the shorthands of a longhand, which the agent keeps once somebody has asked for them
+
+  operation TheShorthandsOf(property)
+    if #agentRecord() has no field [[shorthands]] then set #agentRecord().[[shorthands]] = ordered map { [[entries]]: « » }
+    let known = EntryWithKey(#agentRecord().[[shorthands]], property)
+    if known is not ~none~ then return known.[[value]]
+    let out = all one in TheShorthandsThatSet(property) satisfying (IsUsedWhenSerializing(one) is true)
+    perform MapSet(#agentRecord().[[shorthands]], property, out)
+    return out
+
+helper serialize-a-css-declaration-block: “the CSSOM will not use them when serializing declarations” (CSS Cascade 5, 3.1), which is said of legacy shorthands. All engines write a single longhand by its own name, too: `print-color-adjust`, and not `color-adjust`
+
+  operation IsUsedWhenSerializing(shorthand)
+    if IsALegacyShorthand(shorthand) is true or #listLength(TheLonghandsOf(shorthand)) = 1 then return false else return true
+
+helper serialize-a-css-declaration-block: “have a property name that maps to one of the shorthand properties in _shorthands_”
+
+  operation MapsToOneOf(property, shorthands)
+    note "The first of them is `all`, which nearly every property maps to."
+    if some one in shorthands satisfies (TheLonghandsOf(one) contains property) then return true else return false
+
+helper serialize-a-css-declaration-block: “all properties that map to _shorthand_ are … present in _longhands_”
+
+  operation AreAllLonghandsThere(shorthand, longhands)
+    let all = TheLonghandsOf(shorthand)
+    note "A block has one declaration for a property, so fewer declarations than longhands are not all of them."
+    if #listLength(longhands) < #listLength(all) then return false
+    if every property in all satisfies (TheDeclarationOf(longhands, property) is not null) then return true else return false
+
+helper dom-cssstyledeclaration-getpropertyvalue: “If important flags of all declarations in _list_ are same”
+
+  operation AreTheImportantFlagsTheSame(list)
+    if every one in list satisfies (one.[[important flag]] is list[0].[[important flag]]) then return true else return false

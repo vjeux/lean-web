@@ -337,4 +337,70 @@ def «css-display-4-properties:2:11» : List (Lit × Lit) :=
     (.string u%"reading-order", .string u%"by computed value type"),
     (.string u%"visibility", .string u%"discrete")]
 
+set_option exponentiation.threshold 16777216 in
+def «the-display-properties/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"block", .string u%"block flow"),
+    (.string u%"flow-root", .string u%"block flow-root"),
+    (.string u%"inline", .string u%"inline flow"),
+    (.string u%"inline-block", .string u%"inline flow-root"),
+    (.string u%"run-in", .string u%"run-in flow"),
+    (.string u%"list-item", .string u%"block flow list-item"),
+    (.string u%"inline list-item", .string u%"inline flow list-item"),
+    (.string u%"flex", .string u%"block flex"),
+    (.string u%"inline-flex", .string u%"inline flex"),
+    (.string u%"grid", .string u%"block grid"),
+    (.string u%"inline-grid", .string u%"inline grid"),
+    (.string u%"ruby", .string u%"inline ruby"),
+    (.string u%"block ruby", .string u%"block ruby"),
+    (.string u%"table", .string u%"block table"),
+    (.string u%"inline-table", .string u%"inline table"),
+    (.string u%"<display-internal> types", .string u%"—"),
+    (.string u%"none", .string u%"—"),
+    (.string u%"contents", .string u%"—")]
+
+set_option exponentiation.threshold 16777216 in
+def «the-display-properties/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"block", .string u%"block flow"),
+    (.string u%"flow-root", .string u%"block flow-root"),
+    (.string u%"inline", .string u%"inline flow"),
+    (.string u%"inline-block", .string u%"inline flow-root"),
+    (.string u%"run-in", .string u%"run-in flow"),
+    (.string u%"list-item", .string u%"block flow list-item"),
+    (.string u%"inline list-item", .string u%"inline flow list-item"),
+    (.string u%"flex", .string u%"block flex"),
+    (.string u%"inline-flex", .string u%"inline flex"),
+    (.string u%"grid", .string u%"block grid"),
+    (.string u%"inline-grid", .string u%"inline grid"),
+    (.string u%"ruby", .string u%"inline ruby"),
+    (.string u%"block ruby", .string u%"block ruby"),
+    (.string u%"table", .string u%"block table"),
+    (.string u%"inline-table", .string u%"inline table"),
+    (.string u%"<display-internal> types", .string u%"—"),
+    (.string u%"none", .string u%"—"),
+    (.string u%"contents", .string u%"—")]
+
+set_option exponentiation.threshold 16777216 in
+def «the-display-properties/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"block", .string u%"block flow"),
+    (.string u%"flow-root", .string u%"block flow-root"),
+    (.string u%"inline", .string u%"inline flow"),
+    (.string u%"inline-block", .string u%"inline flow-root"),
+    (.string u%"run-in", .string u%"run-in flow"),
+    (.string u%"list-item", .string u%"block flow list-item"),
+    (.string u%"inline list-item", .string u%"inline flow list-item"),
+    (.string u%"flex", .string u%"block flex"),
+    (.string u%"inline-flex", .string u%"inline flex"),
+    (.string u%"grid", .string u%"block grid"),
+    (.string u%"inline-grid", .string u%"inline grid"),
+    (.string u%"ruby", .string u%"inline ruby"),
+    (.string u%"block ruby", .string u%"block ruby"),
+    (.string u%"table", .string u%"block table"),
+    (.string u%"inline-table", .string u%"inline table"),
+    (.string u%"<display-internal> types", .string u%"—"),
+    (.string u%"none", .string u%"—"),
+    (.string u%"contents", .string u%"—")]
+
 end Web.Gen.CssDisplay4.R20261203

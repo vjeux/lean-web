@@ -1,0 +1,31 @@
+# How positions, sizes and repetitions of backgrounds are written (§2.3, §2.7.1, §2.10.1).
+
+prose bg-position-serialization: The specified value and computed value of the <bg-position> type serialize exactly as defined in for <position>. For 3-value productions (which are not valid in <position>), the specified value serialization is identical to the equivalent 4-value syntax except that the omitted offset remains omitted.
+
+  operation SerializeABackgroundPosition(position)
+    if #listLength(position) is not 3 then return SerializeTheSpecifiedValueOfAPosition(position)
+    let parts = « »
+    let other = « »
+    for each one in position
+      if one is one of (~left~, ~right~, ~top~, ~bottom~, ~center~) and not #isEmpty(parts) and (one is not ~center~ or #listLength(parts) = 2) or not #isEmpty(other) then #append(TheTextOfAComponent(one), other)
+      else #append(TheTextOfAComponent(one), parts)
+    if position[0] is one of (~top~, ~bottom~) or other[0] is one of ("left", "right") then return Concatenate(#listConcat(other, parts), " ")
+    return Concatenate(#listConcat(parts, other), " ")
+
+prose bg-size-serialization: The specified value and computed value of the <bg-size> type always serialize as two values, even when the second value is auto, due to the shortest, most backwards-compatible serialization principle.
+
+  operation TheTwoValuesOfASize(size)
+    if #listLength(size) = 1 and size[0] is not one of (~auto~, ~cover~, ~contain~) then return « size[0], ~auto~ »
+    if #listLength(size) = 2 and size[0] is ~auto~ and size[1] is ~auto~ then return « ~auto~ »
+    return size
+
+helper background-repeat: one layer of a size or of a repetition: “Single values for <repeat-style> have the following meanings”, by which `repeat no-repeat` is `repeat-x`, and two that are the same are one
+
+  operation TheShortestPartOfABackground(type, value)
+    if type is "<bg-size>" then return TheTwoValuesOfASize(value)
+    if #listLength(value) = 1 and value[0] is a List then return « TheShortestPartOfABackground(type, value[0]) »
+    if #listLength(value) is not 2 then return value
+    if value[0] is value[1] then return « value[0] »
+    if value[0] is ~repeat~ and value[1] is ~no-repeat~ then return « ~repeat-x~ »
+    if value[0] is ~no-repeat~ and value[1] is ~repeat~ then return « ~repeat-y~ »
+    return value

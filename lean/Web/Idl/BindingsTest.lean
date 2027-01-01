@@ -235,6 +235,13 @@ theorem names_of_what_an_object_has :
         | some (v, σ) => Web.InfraTest.same (show_ σ 2 v) (.xs [.e n%"Prototype", .e n%"MapData"])
         | none => false) = true := by decide +kernel
 
+/-- spec 022 FR1 (CSSOM 1 §6.7.2): the letters of a keyword, which the grammar of a property has given as an enum. Any other value has none. -/
+theorem names_of_enums :
+    let of (v : V) := (bindings (source []) 0 n%"TheNameOfAnEnum" [match v with | .e name => .enum name | .s units => .str (M.strLit units) | _ => .null]).bind fun f => match f M.empty with
+      | .value v _ _ => some (show_ M.empty 2 v)
+      | _ => none
+    (of (.e n%"scale-down")).any (Web.InfraTest.same · (.s u%"scale-down")) = true ∧ (of (.s u%"a")).any (Web.InfraTest.same · .null) = true := by decide +kernel
+
 /-! ## Attributes that reflect a content attribute (HTML §2.6.2) -/
 
 idl_fragment thatReflects := "[Exposed=Window] interface Reflecting {

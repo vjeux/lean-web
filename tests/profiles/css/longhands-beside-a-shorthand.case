@@ -1,0 +1,14 @@
+# not yet: chromium, firefox, webkit
+# The longhands that no shorthand stands for stand in the order in which they were declared (CSSOM 1 §6.6). Each browser has an order of its own for what a shorthand sets. The page
+# `tests/profiles/css/declarations/` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1 2027.
+
+cssText ¦ font: 12px a; font-kerning: none
+
+standard:
+"font-style: normal; font-variant: normal; font-weight: normal; font-width: normal; font-size: 12px; line-height: normal; font-family: a; font-size-adjust: none; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-language-override: normal; font-kerning: none;"
+chromium:
+"font-style: normal; font-variant: normal; font-size-adjust: none; font-language-override: normal; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-weight: normal; font-stretch: normal; font-size: 12px; line-height: normal; font-family: a; font-kerning: none;"
+firefox:
+"font-style: normal; font-variant: normal; font-weight: normal; font-width: normal; font-size: 12px; line-height: normal; font-family: a; font-optical-sizing: auto; font-variation-settings: normal; font-feature-settings: normal; font-language-override: normal; font-size-adjust: none; font-kerning: none;"
+webkit:
+"font-style: normal; font-variant-caps: normal; font-weight: normal; font-width: normal; font-size: 12px; line-height: normal; font-family: a; font-size-adjust: none; font-variant-alternates: normal; font-variant-ligatures: normal; font-variant-numeric: normal; font-variant-east-asian: normal; font-variant-position: normal; font-variant-emoji: normal; font-feature-settings: normal; font-optical-sizing: auto; font-variation-settings: normal; font-kerning: none;"

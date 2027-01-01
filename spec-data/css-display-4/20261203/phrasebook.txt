@@ -1,0 +1,4 @@
+# What the steps of CSS Display 4 look up in the tables of its page (docs/notation.md, "Web standards").
+
+[tables]
+the-display-properties/table-1: 1 2

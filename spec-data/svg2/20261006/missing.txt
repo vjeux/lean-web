@@ -10,11 +10,9 @@ HasDecodingErrors: TheDecodedImageOf
 IsAScrollContainer: IsAFocusableElement
 LayOutAsIfAbsolutelyPositioned: TheCSSLayoutOf
 NewXMLParser: ParseADocumentFrom
-ParseACSSDeclarationBlock: TheDeclarationsOfTheStyleAttribute
 ParseXML: ParseADocumentFrom
 Selection.addRange: AddARangeToTheSelectionOf
 Selection.removeAllRanges: RemoveAllRangesOfTheSelection, RemoveAllRangesOfTheSelectionOf
-SerializeACSSValue: ALengthInCSSSyntaxClosestTo
 ShouldRequestBeBlockedByContentSecurityPolicy: IsAccessPrevented
 TheColorOfTheBackgroundAt: TheColorAt
 TheColorOfTheBordersAt: TheColorAt

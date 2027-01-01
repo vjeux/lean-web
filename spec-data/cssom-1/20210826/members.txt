@@ -1,0 +1,5 @@
+CSS.escape: static CSS.escape
+CSSStyleDeclaration.getPropertyPriority: GetPropertyPriority
+CSSStyleDeclaration.getPropertyValue: GetPropertyValue
+CSSStyleDeclaration.removeProperty: RemovePropertyOfABlock
+CSSStyleDeclaration.setProperty: SetPropertyOfABlock

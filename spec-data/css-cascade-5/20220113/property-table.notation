@@ -1,0 +1,37 @@
+# What steps of other texts look up in the table of all properties.
+
+helper shorthand-property: whether any text defines a property with a name
+
+  operation IsAProperty(name)
+    if #isInTable(~css-properties~, "Name", name) then return true else return false
+
+helper shorthand-property: the logical property group of a longhand (CSS Logical Properties 1, §4: “Each longhand property can belong to at most one logical property group”), or the empty String
+
+  operation TheLogicalPropertyGroupOf(property)
+    if IsAProperty(property) is false then return ""
+    return #tableValue(~css-properties~, "Name", property, "Logical property group")
+
+helper aliasing: the names of all properties that an author can write, with the legacy names that stand for another one. The custom ones are none of them, which have a row for all
+
+  operation TheNamesOfAllPropertiesAndTheirAliases()
+    let out = all name in TheNamesOfAllProperties() satisfying (StartsWith(name, "--") is false)
+    set out = #listConcat(out, TheLegacyNamesWithAPrefix())
+    for each name in « "font-stretch", "word-wrap", "grid-row-gap", "grid-column-gap", "grid-gap", "-webkit-appearance", "-webkit-user-select" » do #append(name, out)
+    return out
+
+prose aliasing: These shorthands are defined to be legacy shorthands, and their use is deprecated. They otherwise behave exactly as regular shorthands, except that the CSSOM will not use them when serializing declarations.
+
+  operation IsALegacyShorthand(name)
+    if name is one of ("page-break-before", "page-break-after", "page-break-inside") then return true else return false
+
+
+
+helper shorthand-property: the shorthands that set a longhand, those of which another shorthand is a part among them
+
+  operation TheShorthandsThatSet(property)
+    let out = « »
+    for each row in #tableRows(~css-shorthands~)
+      if row.[[Longhands]] contains property then
+        for each one in #listConcat(« row.[[Name]] », TheShorthandsThatSet(row.[[Name]])) do if out does not contain one then #append(one, out)
+    if out does not contain "all" and IsAShorthand(property) is false and property is not one of ("direction", "unicode-bidi") and StartsWith(property, "--") is false then #append("all", out)
+    return out

@@ -28,8 +28,8 @@ prose calc-range: However, the value resulting from a top-level calculation must
   operation ClampedToTheRange(node, type, range)
     let value = node.[[value]]
     if value is NaN𝔽 or value = 0 then return ANumericValue(+0𝔽, node.[[unit]])
-    if range is not null and range[0] is not ~-∞~ and value < TheNumberOfABound(range[0]) then set value = #toNumber(TheNumberOfABound(range[0]))
-    if range is not null and range[1] is not ~∞~ and value > TheNumberOfABound(range[1]) then set value = #toNumber(TheNumberOfABound(range[1]))
+    if range is not null and range[0] is not ~-∞~ and value < TheNumberOfABound(range[0]) then set value = TheNumberOfABound(range[0])
+    if range is not null and range[1] is not ~∞~ and value > TheNumberOfABound(range[1]) then set value = TheNumberOfABound(range[1])
     let largest = TheLargestNumberSupported(node.[[unit]], type)
     if #toNumber(largest) < value then set value = #toNumber(largest)
     let least = 0 - largest

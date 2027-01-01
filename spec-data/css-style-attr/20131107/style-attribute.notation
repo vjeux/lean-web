@@ -3,10 +3,15 @@
 prose syntax: The interpreter must parse the style attribute's value using the same forward-compatible parsing rules that apply to parsing declaration block contents in a normal CSS style sheet.
 
   operation TheDeclarationsInAStyleAttribute(value)
+    note "“See chapter 4 of the CSS2.1 specification for details”: “User agents must handle unexpected tokens encountered while parsing a declaration by reading until the end of the declaration, while observing the rules for matching pairs of (), [], {} …” (4.2). So no rule begins here, as one does in a style sheet, and a block is a part of the declaration that it stands in."
+    let input = NormalizeIntoATokenStream(value)
     let declarations = « »
-    for each one in ParseABlocksContents(value)
-      if one is a List then
-        for each declaration in one do #append(declaration, declarations)
+    while TheNextToken(input).[[type]] is not "EOF-token"
+      if TheNextToken(input).[[type]] is one of ("whitespace-token", "semicolon-token") then perform DiscardAToken(input)
+      else if TheNextToken(input).[[type]] is "at-keyword-token" then perform ConsumeAnAtRule(input)
+      else
+        let declaration = ConsumeADeclaration(input)
+        if declaration is not ~nothing~ then #append(declaration, declarations)
     return declarations
 
 prose interpret: The declarations in a style attribute apply to the element to which the attribute belongs.

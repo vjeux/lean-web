@@ -1,0 +1,33 @@
+# What the steps of CSS Easing Functions 2 say, one by one.
+
+[line]
+if position is one of (~jump-end~, ~end~) then return #stringConcat("steps(", SerializeANumericCSSValue(steps), ")")
+  If the step position is jump-end or end, serialize as steps(<integer>).
+return #stringConcat("steps(", SerializeANumericCSSValue(steps), ", ", TheNameOfAnEnum(position), ")")
+  Otherwise, serialize as steps(<integer>, <step-position>).
+let function = linear easing function { [[points]]: « » }
+  Let _function_ be a new linear easing function.
+let largestInput = -∞
+  Let _largestInput_ be negative infinity.
+if #listLength(stopList) < 2 then return ~failure~
+  If there are less than two items in _stopList_, then return failure.
+let point = linear easing point { [[input]]: null, [[output]]: stop.[[number]] }
+  Let _point_ be a new linear easing point with its output set to _stop_'s <number> as a number.
+if not #isEmpty(stop.[[lengths]]) then
+  If _stop_ has a <linear-stop-length>, then:
+set point.[[input]] = #max(stop.[[lengths]][0], largestInput)
+  Set _point_'s input to whichever is greater: _stop_'s <linear-stop-length>'s first <percentage> as a number, or _largestInput_.
+if #listLength(stop.[[lengths]]) = 2 then
+  If _stop_'s <linear-stop-length> has a second <percentage>, then:
+let extraPoint = linear easing point { [[input]]: null, [[output]]: stop.[[number]] }
+  Let _extraPoint_ be a new linear easing point with its output set to _stop_'s <number> as a number.
+set extraPoint.[[input]] = #max(stop.[[lengths]][1], largestInput)
+  Set _extraPoint_'s input to whichever is greater: _stop_'s <linear-stop-length>'s second <percentage> as a number, or _largestInput_.
+else if stop is #last(stopList) then set point.[[input]] = #max(1, largestInput)
+  Otherwise, if _stop_ is the last item in _stopList_, then set _point_'s input to whichever is greater: 1 or _largestInput_.
+perform GiveTheInputsInBetween(function.[[points]])
+  For runs of items in _function_'s points that have a null input, assign a number to the input by linearly interpolating between the closest previous and next points that have a non-null input.
+set output = Appended(output, SerializeANumericCSSValue(point.[[output]]))
+  Append the computed value of _point_'s output, as a <number>, to _output_.
+set output = Appended(output, SerializeANumericCSSValue(percentage { [[percentage]]: point.[[input]] * 100 }))
+  Append the computed value of _point_'s input, as a <percentage>, to _output_.

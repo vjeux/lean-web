@@ -31,8 +31,8 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"AsAColorOfTheParser" «AsAColorOfTheParser»
-    (.node n%"IsANumericValue" «IsANumericValue»
+  .node n%"ContainsAPercentage" «ContainsAPercentage»
+    (.node n%"IsAViewportUnit" «IsAViewportUnit»
       (.node n%"IsAMultiplier" «IsAMultiplier»
         (.node n%"TheItemFor" «TheItemFor»
           (.node n%"Remainder" «Remainder»
@@ -64,166 +64,169 @@ def algs : NameMap Alg :=
               (.node n%"ANumericValue" «ANumericValue»
                 (.node n%"TheMostCount" «TheMostCount» .leaf .leaf)
                 (.node n%"AddedPosition" «AddedPosition» .leaf .leaf)))))
-        (.node n%"IsAnOddInteger" «IsAnOddInteger»
-          (.node n%"TheSumNegated" «TheSumNegated»
+        (.node n%"IsWhitespaceAt" «IsWhitespaceAt»
+          (.node n%"TheXHeightFor" «TheXHeightFor»
             (.node n%"TheLeastCount" «TheLeastCount»
               (.node n%"TheGrammarsIn" «TheGrammarsIn»
                 (.node n%"TheBaseTypeOf" «TheBaseTypeOf»
                   (.node n%"IsTheOperator" «IsTheOperator» .leaf .leaf) .leaf)
                 (.node n%"TheKeywordFor" «TheKeywordFor» .leaf .leaf))
-              (.node n%"TheSmallestOf" «TheSmallestOf»
-                (.node n%"TheSequenceIn" «TheSequenceIn» .leaf .leaf)
-                (.node n%"TheStrategyIn" «TheStrategyIn» .leaf .leaf)))
-            (.node n%"InDevicePixels" «InDevicePixels»
-              (.node n%"DoesATypeMatch" «DoesATypeMatch»
-                (.node n%"AnOperatorNode" «AnOperatorNode»
-                  (.node n%"TheXHeightFor" «TheXHeightFor» .leaf .leaf) .leaf)
-                (.node n%"HasMoreOfASign" «HasMoreOfASign» .leaf .leaf))
-              (.node n%"IsADashedIdent" «IsADashedIdent»
-                (.node n%"IsACustomIdent" «IsACustomIdent» .leaf .leaf)
-                (.node n%"IsALesserRatio" «IsALesserRatio» .leaf .leaf))))
-          (.node n%"TheLengthOfOne" «TheLengthOfOne»
-            (.node n%"SerializeALeaf" «SerializeALeaf»
-              (.node n%"MatchedByOneOf" «MatchedByOneOf»
-                (.node n%"MatchedByAPart" «MatchedByAPart»
-                  (.node n%"IsWhitespaceAt" «IsWhitespaceAt» .leaf .leaf) .leaf)
-                (.node n%"NothingIsKnown" «NothingIsKnown» .leaf .leaf))
-              (.node n%"TheDimensionOf" «TheDimensionOf»
-                (.node n%"TheComputedURL" «TheComputedURL» .leaf .leaf)
-                (.node n%"TheLeafNodesOf" «TheLeafNodesOf» .leaf .leaf)))
-            (.node n%"ADimensionToken" «ADimensionToken»
-              (.node n%"TheValueOfAURL" «TheValueOfAURL»
-                (.node n%"TheValueOfASum" «TheValueOfASum»
-                  (.node n%"TheTypeOfAUnit" «TheTypeOfAUnit» .leaf .leaf) .leaf)
-                (.node n%"ACopyOfACSSType" «ACopyOfACSSType» .leaf .leaf))
-              (.node n%"HowManyATermHas" «HowManyATermHas»
-                (.node n%"CanItBeComputed" «CanItBeComputed» .leaf .leaf)
-                (.node n%"IsAMathFunction" «IsAMathFunction» .leaf .leaf))))))
-      (.node n%"TheClampedValueOf" «TheClampedValueOf»
-        (.node n%"TheAbsoluteValue" «TheAbsoluteValue»
-          (.node n%"ThePartsBetween" «ThePartsBetween»
-            (.node n%"SerializeARatio" «SerializeARatio»
-              (.node n%"MatchedAsAnItem" «MatchedAsAnItem»
-                (.node n%"IsInfiniteOrNaN" «IsInfiniteOrNaN»
-                  (.node n%"IsAViewportUnit" «IsAViewportUnit» .leaf .leaf) .leaf)
-                (.node n%"MatchedByAComma" «MatchedByAComma» .leaf .leaf))
-              (.node n%"TheDefinitionOf" «TheDefinitionOf»
-                (.node n%"TheCapHeightFor" «TheCapHeightFor» .leaf .leaf)
-                (.node n%"TheNameAsAnEnum" «TheNameAsAnEnum» .leaf .leaf)))
-            (.node n%"IsTheKeywordNone" «IsTheKeywordNone»
-              (.node n%"TheValueOfAType" «TheValueOfAType»
-                (.node n%"TheValueItemsOf" «TheValueItemsOf»
-                  (.node n%"TheSideOfAnAxis" «TheSideOfAnAxis» .leaf .leaf) .leaf)
-                (.node n%"IsARangeOfCounts" «IsARangeOfCounts» .leaf .leaf))
-              (.node n%"NothingForEachOf" «NothingForEachOf»
-                (.node n%"MultiplyTwoTypes" «MultiplyTwoTypes» .leaf .leaf)
-                (.node n%"RaisedToThePower" «RaisedToThePower» .leaf .leaf))))
-          (.node n%"InterpolatedRatio" «InterpolatedRatio»
-            (.node n%"AURLWithTheString" «AURLWithTheString»
-              (.node n%"TheSineOfANumber" «TheSineOfANumber»
-                (.node n%"TheSignOfANumber" «TheSignOfANumber»
-                  (.node n%"TheLineHeightFor" «TheLineHeightFor» .leaf .leaf) .leaf)
-                (.node n%"TheValueOfABlock" «TheValueOfABlock» .leaf .leaf))
-              (.node n%"ClampedToTheRange" «ClampedToTheRange»
-                (.node n%"CanItBeMultiplied" «CanItBeMultiplied» .leaf .leaf)
-                (.node n%"HaveTheSamePowers" «HaveTheSamePowers» .leaf .leaf)))
-            (.node n%"MatchedByOneValue" «MatchedByOneValue»
-              (.node n%"IsTheOperatorNode" «IsTheOperatorNode»
-                (.node n%"IsACSSWideKeyword" «IsACSSWideKeyword»
-                  (.node n%"InterpolatedValue" «InterpolatedValue» .leaf .leaf) .leaf)
-                (.node n%"MatchedAsOneValue" «MatchedAsOneValue» .leaf .leaf))
-              (.node n%"MatchedRepeatedly" «MatchedRepeatedly»
-                (.node n%"MatchedInAnyOrder" «MatchedInAnyOrder» .leaf .leaf)
-                (.node n%"ParseACalculation" «ParseACalculation» .leaf .leaf)))))
-        (.node n%"TheAngleToThePoint" «TheAngleToThePoint»
-          (.node n%"WithOtherChildren" «WithOtherChildren»
-            (.node n%"ThePartsThatMatch" «ThePartsThatMatch»
-              (.node n%"TheNumberOfAToken" «TheNumberOfAToken»
-                (.node n%"TheNumberOfABound" «TheNumberOfABound»
-                  (.node n%"TheItemsThatMatch" «TheItemsThatMatch» .leaf .leaf) .leaf)
-                (.node n%"TheOnlyBaseTypeOf" «TheOnlyBaseTypeOf» .leaf .leaf))
-              (.node n%"TheTextualValueOf" «TheTextualValueOf»
-                (.node n%"TheProductsOfASum" «TheProductsOfASum» .leaf .leaf)
-                (.node n%"TheTypeOfAProduct" «TheTypeOfAProduct» .leaf .leaf)))
-            (.node n%"InterpolatedNumber" «InterpolatedNumber»
-              (.node n%"HasTheLocalURLFlag" «HasTheLocalURLFlag»
-                (.node n%"AnArgumentOfAColor" «AnArgumentOfAColor»
-                  (.node n%"WithTheMultiplier" «WithTheMultiplier» .leaf .leaf) .leaf)
-                (.node n%"InTheCanonicalUnit" «InTheCanonicalUnit» .leaf .leaf))
-              (.node n%"MatchedByAnyValues" «MatchedByAnyValues»
-                (.node n%"IsADegenerateRatio" «IsADegenerateRatio» .leaf .leaf)
-                (.node n%"TakesAQuirkyLength" «TakesAQuirkyLength» .leaf .leaf))))
-          (.node n%"TheUnitOfABaseType" «TheUnitOfABaseType»
-            (.node n%"TheNumberToCompare" «TheNumberToCompare»
-              (.node n%"TheCosineOfANumber" «TheCosineOfANumber»
-                (.node n%"TheCanonicalUnitOf" «TheCanonicalUnitOf»
-                  (.node n%"TheBaseTypeOfAType" «TheBaseTypeOfAType» .leaf .leaf) .leaf)
-                (.node n%"TheMultiplesAround" «TheMultiplesAround» .leaf .leaf))
-              (.node n%"ThePlaceOfTheValue" «ThePlaceOfTheValue»
-                (.node n%"TheOperatorNodeFor" «TheOperatorNodeFor» .leaf .leaf)
-                (.node n%"TheTypeThatItGives" «TheTypeThatItGives» .leaf .leaf)))
-            (.node n%"WithOneForEachUnit" «WithOneForEachUnit»
-              (.node n%"TheValuesThatMatch" «TheValuesThatMatch»
-                (.node n%"TheValueOfALiteral" «TheValueOfALiteral»
-                  (.node n%"TheUsedLengthOfOne" «TheUsedLengthOfOne» .leaf .leaf) .leaf)
-                (.node n%"TheViewportSizeFor" «TheViewportSizeFor» .leaf .leaf))
-              (.node n%"APlaceWithoutValues" «APlaceWithoutValues»
-                (.node n%"WithOnePercentHint" «WithOnePercentHint» .leaf .leaf)
-                (.node n%"ApplyThePercentHint" «ApplyThePercentHint» .leaf .leaf)))))))
+              (.node n%"TheStrategyIn" «TheStrategyIn»
+                (.node n%"TheSmallestOf" «TheSmallestOf»
+                  (.node n%"TheSequenceIn" «TheSequenceIn» .leaf .leaf) .leaf)
+                (.node n%"TheSumNegated" «TheSumNegated» .leaf .leaf)))
+            (.node n%"IsACustomIdent" «IsACustomIdent»
+              (.node n%"HasMoreOfASign" «HasMoreOfASign»
+                (.node n%"DoesATypeMatch" «DoesATypeMatch»
+                  (.node n%"AnOperatorNode" «AnOperatorNode» .leaf .leaf) .leaf)
+                (.node n%"InDevicePixels" «InDevicePixels» .leaf .leaf))
+              (.node n%"IsALesserRatio" «IsALesserRatio»
+                (.node n%"IsADashedIdent" «IsADashedIdent» .leaf .leaf)
+                (.node n%"IsAnOddInteger" «IsAnOddInteger» .leaf .leaf))))
+          (.node n%"TheTypeOfAUnit" «TheTypeOfAUnit»
+            (.node n%"TheComputedURL" «TheComputedURL»
+              (.node n%"NothingIsKnown" «NothingIsKnown»
+                (.node n%"MatchedByOneOf" «MatchedByOneOf»
+                  (.node n%"MatchedByAPart" «MatchedByAPart» .leaf .leaf) .leaf)
+                (.node n%"SerializeALeaf" «SerializeALeaf» .leaf .leaf))
+              (.node n%"TheLeafNodesOf" «TheLeafNodesOf»
+                (.node n%"TheDimensionOf" «TheDimensionOf» .leaf .leaf)
+                (.node n%"TheLengthOfOne" «TheLengthOfOne» .leaf .leaf)))
+            (.node n%"CanItBeComputed" «CanItBeComputed»
+              (.node n%"ACopyOfACSSType" «ACopyOfACSSType»
+                (.node n%"TheValueOfAURL" «TheValueOfAURL»
+                  (.node n%"TheValueOfASum" «TheValueOfASum» .leaf .leaf) .leaf)
+                (.node n%"ADimensionToken" «ADimensionToken» .leaf .leaf))
+              (.node n%"IsAMathFunction" «IsAMathFunction»
+                (.node n%"HowManyATermHas" «HowManyATermHas» .leaf .leaf)
+                (.node n%"IsANumericValue" «IsANumericValue» .leaf .leaf))))))
+      (.node n%"TheNumberOfABound" «TheNumberOfABound»
+        (.node n%"TheSignOfANumber" «TheSignOfANumber»
+          (.node n%"TheValueItemsOf" «TheValueItemsOf»
+            (.node n%"TheCapHeightFor" «TheCapHeightFor»
+              (.node n%"MatchedByAComma" «MatchedByAComma»
+                (.node n%"MatchedAsAnItem" «MatchedAsAnItem»
+                  (.node n%"IsInfiniteOrNaN" «IsInfiniteOrNaN» .leaf .leaf) .leaf)
+                (.node n%"SerializeARatio" «SerializeARatio» .leaf .leaf))
+              (.node n%"ThePartsBetween" «ThePartsBetween»
+                (.node n%"TheNameAsAnEnum" «TheNameAsAnEnum»
+                  (.node n%"TheDefinitionOf" «TheDefinitionOf» .leaf .leaf) .leaf)
+                (.node n%"TheSideOfAnAxis" «TheSideOfAnAxis» .leaf .leaf)))
+            (.node n%"NothingForEachOf" «NothingForEachOf»
+              (.node n%"IsTheKeywordNone" «IsTheKeywordNone»
+                (.node n%"IsARangeOfCounts" «IsARangeOfCounts»
+                  (.node n%"TheValueOfAType" «TheValueOfAType» .leaf .leaf) .leaf)
+                (.node n%"MultiplyTwoTypes" «MultiplyTwoTypes» .leaf .leaf))
+              (.node n%"TheAbsoluteValue" «TheAbsoluteValue»
+                (.node n%"RaisedToThePower" «RaisedToThePower» .leaf .leaf)
+                (.node n%"TheLineHeightFor" «TheLineHeightFor» .leaf .leaf))))
+          (.node n%"IsACSSWideKeyword" «IsACSSWideKeyword»
+            (.node n%"ClampedToTheRange" «ClampedToTheRange»
+              (.node n%"AURLWithTheString" «AURLWithTheString»
+                (.node n%"TheValueOfABlock" «TheValueOfABlock»
+                  (.node n%"TheSineOfANumber" «TheSineOfANumber» .leaf .leaf) .leaf)
+                (.node n%"CanItBeMultiplied" «CanItBeMultiplied» .leaf .leaf))
+              (.node n%"InterpolatedRatio" «InterpolatedRatio»
+                (.node n%"HaveTheSamePowers" «HaveTheSamePowers» .leaf .leaf)
+                (.node n%"InterpolatedValue" «InterpolatedValue» .leaf .leaf)))
+            (.node n%"MatchedRepeatedly" «MatchedRepeatedly»
+              (.node n%"MatchedByOneValue" «MatchedByOneValue»
+                (.node n%"MatchedAsOneValue" «MatchedAsOneValue»
+                  (.node n%"IsTheOperatorNode" «IsTheOperatorNode» .leaf .leaf) .leaf)
+                (.node n%"MatchedInAnyOrder" «MatchedInAnyOrder» .leaf .leaf))
+              (.node n%"TheClampedValueOf" «TheClampedValueOf»
+                (.node n%"ParseACalculation" «ParseACalculation» .leaf .leaf)
+                (.node n%"TheItemsThatMatch" «TheItemsThatMatch» .leaf .leaf)))))
+        (.node n%"TheCanonicalUnitOf" «TheCanonicalUnitOf»
+          (.node n%"AnArgumentOfAColor" «AnArgumentOfAColor»
+            (.node n%"TheTextualValueOf" «TheTextualValueOf»
+              (.node n%"ThePartsThatMatch" «ThePartsThatMatch»
+                (.node n%"TheOnlyBaseTypeOf" «TheOnlyBaseTypeOf»
+                  (.node n%"TheNumberOfAToken" «TheNumberOfAToken» .leaf .leaf) .leaf)
+                (.node n%"TheProductsOfASum" «TheProductsOfASum» .leaf .leaf))
+              (.node n%"WithOtherChildren" «WithOtherChildren»
+                (.node n%"TheTypeOfAProduct" «TheTypeOfAProduct» .leaf .leaf)
+                (.node n%"WithTheMultiplier" «WithTheMultiplier» .leaf .leaf)))
+            (.node n%"MatchedByAnyValues" «MatchedByAnyValues»
+              (.node n%"InterpolatedNumber" «InterpolatedNumber»
+                (.node n%"InTheCanonicalUnit" «InTheCanonicalUnit»
+                  (.node n%"HasTheLocalURLFlag" «HasTheLocalURLFlag» .leaf .leaf) .leaf)
+                (.node n%"IsADegenerateRatio" «IsADegenerateRatio» .leaf .leaf))
+              (.node n%"TheAngleToThePoint" «TheAngleToThePoint»
+                (.node n%"TakesAQuirkyLength" «TakesAQuirkyLength» .leaf .leaf)
+                (.node n%"TheBaseTypeOfAType" «TheBaseTypeOfAType» .leaf .leaf))))
+          (.node n%"TheValueOfALiteral" «TheValueOfALiteral»
+            (.node n%"ThePlaceOfTheValue" «ThePlaceOfTheValue»
+              (.node n%"TheNumberToCompare" «TheNumberToCompare»
+                (.node n%"TheMultiplesAround" «TheMultiplesAround»
+                  (.node n%"TheCosineOfANumber" «TheCosineOfANumber» .leaf .leaf) .leaf)
+                (.node n%"TheOperatorNodeFor" «TheOperatorNodeFor» .leaf .leaf))
+              (.node n%"TheUnitOfABaseType" «TheUnitOfABaseType»
+                (.node n%"TheTypeThatItGives" «TheTypeThatItGives» .leaf .leaf)
+                (.node n%"TheUsedLengthOfOne" «TheUsedLengthOfOne» .leaf .leaf)))
+            (.node n%"APlaceWithoutValues" «APlaceWithoutValues»
+              (.node n%"WithOneForEachUnit" «WithOneForEachUnit»
+                (.node n%"TheViewportSizeFor" «TheViewportSizeFor»
+                  (.node n%"TheValuesThatMatch" «TheValuesThatMatch» .leaf .leaf) .leaf)
+                (.node n%"WithOnePercentHint" «WithOnePercentHint» .leaf .leaf))
+              (.node n%"AsAColorOfTheParser" «AsAColorOfTheParser»
+                (.node n%"ApplyThePercentHint" «ApplyThePercentHint» .leaf .leaf)
+                (.node n%"CanItBeComputedWith" «CanItBeComputedWith» .leaf .leaf)))))))
     (.node n%"IsAPropertyWithAGrammar" «IsAPropertyWithAGrammar»
-      (.node n%"WithInThePlaceOfARun" «WithInThePlaceOfARun»
-        (.node n%"TheSumMultipliedOut" «TheSumMultipliedOut»
-          (.node n%"IsOutsideOfTheSines" «IsOutsideOfTheSines»
-            (.node n%"IsACalcOperatorNode" «IsACalcOperatorNode»
-              (.node n%"FetchAStyleResource" «FetchAStyleResource»
-                (.node n%"ContainsAPercentage" «ContainsAPercentage»
-                  (.node n%"CanItBeComputedWith" «CanItBeComputedWith» .leaf .leaf) .leaf)
-                (.node n%"InterpolatedInteger" «InterpolatedInteger» .leaf .leaf))
-              (.node n%"IsANumericValueWith" «IsANumericValueWith»
-                (.node n%"IsAFontRelativeUnit" «IsAFontRelativeUnit» .leaf .leaf)
-                (.node n%"IsDefinedByAGrammar" «IsDefinedByAGrammar» .leaf .leaf)))
-            (.node n%"TheConsistentTypeOf" «TheConsistentTypeOf»
-              (.node n%"TheCSSWideKeywordIn" «TheCSSWideKeywordIn»
-                (.node n%"MatchedInTheirOrder" «MatchedInTheirOrder»
-                  (.node n%"MakeATypeConsistent" «MakeATypeConsistent» .leaf .leaf) .leaf)
-                (.node n%"TheCanonicalUnitFor" «TheCanonicalUnitFor» .leaf .leaf))
-              (.node n%"TheOffsetFromAnEdge" «TheOffsetFromAnEdge»
-                (.node n%"TheFilterFunctionIn" «TheFilterFunctionIn» .leaf .leaf)
-                (.node n%"TheRunsOfAProductIn" «TheRunsOfAProductIn» .leaf .leaf))))
-          (.node n%"WithOneNumberForAll" «WithOneNumberForAll»
-            (.node n%"TheValueOfAFunction" «TheValueOfAFunction»
-              (.node n%"TheTypeOfACalcValue" «TheTypeOfACalcValue»
-                (.node n%"TheTextOfAComponent" «TheTextOfAComponent»
-                  (.node n%"TheTangentOfANumber" «TheTangentOfANumber» .leaf .leaf) .leaf)
-                (.node n%"TheUnitOfTheFirstOf" «TheUnitOfTheFirstOf» .leaf .leaf))
-              (.node n%"WithANodeBehindEach" «WithANodeBehindEach»
-                (.node n%"TheValueThatMatches" «TheValueThatMatches» .leaf .leaf)
-                (.node n%"WithOneInThePlaceOf" «WithOneInThePlaceOf» .leaf .leaf)))
-            (.node n%"TheArgumentsOfAColor" «TheArgumentsOfAColor»
-              (.node n%"IsLessInACalculation" «IsLessInACalculation»
-                (.node n%"InterpolatedPosition" «InterpolatedPosition»
-                  (.node n%"CanHaveSeveralValues" «CanHaveSeveralValues» .leaf .leaf) .leaf)
-                (.node n%"TheAdvanceMeasureFor" «TheAdvanceMeasureFor» .leaf .leaf))
-              (.node n%"ThePlaceBehindAComma" «ThePlaceBehindAComma»
-                (.node n%"TheLengthOfARootUnit" «TheLengthOfARootUnit» .leaf .leaf)
-                (.node n%"TheStringOfAURLValue" «TheStringOfAURLValue» .leaf .leaf)))))
+      (.node n%"WithTheEntriesOfBoth" «WithTheEntriesOfBoth»
+        (.node n%"TheTextOfAComponent" «TheTextOfAComponent»
+          (.node n%"MayAnotherTypeClaim" «MayAnotherTypeClaim»
+            (.node n%"IsANumericValueWith" «IsANumericValueWith»
+              (.node n%"IsACalcOperatorNode" «IsACalcOperatorNode»
+                (.node n%"InterpolatedInteger" «InterpolatedInteger»
+                  (.node n%"FetchAStyleResource" «FetchAStyleResource» .leaf .leaf) .leaf)
+                (.node n%"IsAFontRelativeUnit" «IsAFontRelativeUnit» .leaf .leaf))
+              (.node n%"MakeATypeConsistent" «MakeATypeConsistent»
+                (.node n%"IsOutsideOfTheSines" «IsOutsideOfTheSines»
+                  (.node n%"IsDefinedByAGrammar" «IsDefinedByAGrammar» .leaf .leaf) .leaf)
+                (.node n%"MatchedInTheirOrder" «MatchedInTheirOrder» .leaf .leaf)))
+            (.node n%"TheOffsetFromAnEdge" «TheOffsetFromAnEdge»
+              (.node n%"TheConsistentTypeOf" «TheConsistentTypeOf»
+                (.node n%"TheCanonicalUnitFor" «TheCanonicalUnitFor»
+                  (.node n%"TheCSSWideKeywordIn" «TheCSSWideKeywordIn» .leaf .leaf) .leaf)
+                (.node n%"TheFilterFunctionIn" «TheFilterFunctionIn» .leaf .leaf))
+              (.node n%"TheSumMultipliedOut" «TheSumMultipliedOut»
+                (.node n%"TheRunsOfAProductIn" «TheRunsOfAProductIn» .leaf .leaf)
+                (.node n%"TheTangentOfANumber" «TheTangentOfANumber» .leaf .leaf))))
+          (.node n%"CanHaveSeveralValues" «CanHaveSeveralValues»
+            (.node n%"TheValueThatMatches" «TheValueThatMatches»
+              (.node n%"TheValueOfAConstant" «TheValueOfAConstant»
+                (.node n%"TheUnitOfTheFirstOf" «TheUnitOfTheFirstOf»
+                  (.node n%"TheTypeOfACalcValue" «TheTypeOfACalcValue» .leaf .leaf) .leaf)
+                (.node n%"TheValueOfAFunction" «TheValueOfAFunction» .leaf .leaf))
+              (.node n%"WithOneInThePlaceOf" «WithOneInThePlaceOf»
+                (.node n%"WithANodeBehindEach" «WithANodeBehindEach» .leaf .leaf)
+                (.node n%"WithOneNumberForAll" «WithOneNumberForAll» .leaf .leaf)))
+            (.node n%"TheLengthOfARootUnit" «TheLengthOfARootUnit»
+              (.node n%"TheAdvanceMeasureFor" «TheAdvanceMeasureFor»
+                (.node n%"IsLessInACalculation" «IsLessInACalculation»
+                  (.node n%"InterpolatedPosition" «InterpolatedPosition» .leaf .leaf) .leaf)
+                (.node n%"TheArgumentsOfAColor" «TheArgumentsOfAColor» .leaf .leaf))
+              (.node n%"TheStringOfAURLValue" «TheStringOfAURLValue»
+                (.node n%"ThePlaceBehindAComma" «ThePlaceBehindAComma» .leaf .leaf)
+                (.node n%"WithInThePlaceOfARun" «WithInThePlaceOfARun» .leaf .leaf)))))
         (.node n%"SerializeAMathFunction" «SerializeAMathFunction»
-          (.node n%"TheLogarithmOfANumber" «TheLogarithmOfANumber»
-            (.node n%"TakesTheLowerMultiple" «TakesTheLowerMultiple»
-              (.node n%"ACommaSeparatedListOf" «ACommaSeparatedListOf»
-                (.node n%"WithTheImpliedCenter" «WithTheImpliedCenter»
-                  (.node n%"WithTheEntriesOfBoth" «WithTheEntriesOfBoth» .leaf .leaf) .leaf)
-                (.node n%"IsAParenthesizedBlock" «IsAParenthesizedBlock» .leaf .leaf))
-              (.node n%"TheElementOfALocalURL" «TheElementOfALocalURL»
-                (.node n%"TheChildrenSerialized" «TheChildrenSerialized» .leaf .leaf)
-                (.node n%"TheLengthOfALocalUnit" «TheLengthOfALocalUnit» .leaf .leaf)))
-            (.node n%"WithInThePlaceOfALeaf" «WithInThePlaceOfALeaf»
-              (.node n%"TheTypeOfACalcKeyword" «TheTypeOfACalcKeyword»
-                (.node n%"ThePercentageResolved" «ThePercentageResolved»
-                  (.node n%"TheOffsetOfAComponent" «TheOffsetOfAComponent» .leaf .leaf) .leaf)
-                (.node n%"TheTypeOfACalculation" «TheTypeOfACalculation» .leaf .leaf))
-              (.node n%"AddedWithoutAProcedure" «AddedWithoutAProcedure»
-                (.node n%"AFunctionWithTheValues" «AFunctionWithTheValues» .leaf .leaf)
+          (.node n%"TheOffsetOfAComponent" «TheOffsetOfAComponent»
+            (.node n%"TheChildrenSerialized" «TheChildrenSerialized»
+              (.node n%"IsAParenthesizedBlock" «IsAParenthesizedBlock»
+                (.node n%"ACommaSeparatedListOf" «ACommaSeparatedListOf»
+                  (.node n%"WithTheImpliedCenter" «WithTheImpliedCenter» .leaf .leaf) .leaf)
+                (.node n%"TakesTheLowerMultiple" «TakesTheLowerMultiple» .leaf .leaf))
+              (.node n%"TheLengthOfALocalUnit" «TheLengthOfALocalUnit»
+                (.node n%"TheElementOfALocalURL" «TheElementOfALocalURL» .leaf .leaf)
+                (.node n%"TheLogarithmOfANumber" «TheLogarithmOfANumber» .leaf .leaf)))
+            (.node n%"AFunctionWithTheValues" «AFunctionWithTheValues»
+              (.node n%"TheTypeOfACalculation" «TheTypeOfACalculation»
+                (.node n%"TheTypeOfACalcKeyword" «TheTypeOfACalcKeyword»
+                  (.node n%"ThePercentageResolved" «ThePercentageResolved» .leaf .leaf) .leaf)
+                (.node n%"WithInThePlaceOfALeaf" «WithInThePlaceOfALeaf» .leaf .leaf))
+              (.node n%"ClaimsWhatIsAnothersIn" «ClaimsWhatIsAnothersIn»
+                (.node n%"AddedWithoutAProcedure" «AddedWithoutAProcedure» .leaf .leaf)
                 (.node n%"MatchAgainstTheGrammar" «MatchAgainstTheGrammar» .leaf .leaf))))
           (.node n%"TheShadowWithTheValues" «TheShadowWithTheValues»
             (.node n%"TheItemsOfACalculation" «TheItemsOfACalculation»
@@ -242,72 +245,73 @@ def algs : NameMap Alg :=
               (.node n%"IsABracketThatIsWritten" «IsABracketThatIsWritten»
                 (.node n%"HasTheNumberOfArguments" «HasTheNumberOfArguments» .leaf .leaf)
                 (.node n%"IsANegativeNumericValue" «IsANegativeNumericValue» .leaf .leaf))))))
-      (.node n%"TheInverseCosineOfANumber" «TheInverseCosineOfANumber»
-        (.node n%"RoundToTheNearestInteger" «RoundToTheNearestInteger»
-          (.node n%"TheExponentialOfANumber" «TheExponentialOfANumber»
+      (.node n%"TheLargestNumberSupported" «TheLargestNumberSupported»
+        (.node n%"SimplifyACalculationTree" «SimplifyACalculationTree»
+          (.node n%"TheInverseSineOfANumber" «TheInverseSineOfANumber»
             (.node n%"TheAngleToAPointFarAway" «TheAngleToAPointFarAway»
               (.node n%"RaisedToAnInfinitePower" «RaisedToAnInfinitePower»
                 (.node n%"IsWithinTheRangeOfAType" «IsWithinTheRangeOfAType»
                   (.node n%"IsARootFontRelativeUnit" «IsARootFontRelativeUnit» .leaf .leaf) .leaf)
                 (.node n%"SerializeAnIntegerValue" «SerializeAnIntegerValue» .leaf .leaf))
-              (.node n%"TheDevicePixelsPerPixel" «TheDevicePixelsPerPixel»
-                (.node n%"TheCoordinatedValueList" «TheCoordinatedValueList» .leaf .leaf)
-                (.node n%"TheDimensionSoManyTimes" «TheDimensionSoManyTimes» .leaf .leaf)))
-            (.node n%"TheTypeOfATerminalValue" «TheTypeOfATerminalValue»
-              (.node n%"TheProductOfTheChildren" «TheProductOfTheChildren»
-                (.node n%"TheNumberOrPercentageIn" «TheNumberOrPercentageIn»
-                  (.node n%"TheInverseSineOfANumber" «TheInverseSineOfANumber» .leaf .leaf) .leaf)
-                (.node n%"TheResultOfTheOperation" «TheResultOfTheOperation» .leaf .leaf))
-              (.node n%"WithoutTheirParentheses" «WithoutTheirParentheses»
-                (.node n%"TheValueOfANumericValue" «TheValueOfANumericValue» .leaf .leaf)
-                (.node n%"IsALocalFontRelativeUnit" «IsALocalFontRelativeUnit» .leaf .leaf))))
-          (.node n%"WithTheChildrenOfTheSame" «WithTheChildrenOfTheSame»
-            (.node n%"ThePowerOfZeroOrInfinity" «ThePowerOfZeroOrInfinity»
-              (.node n%"TheLengthOfAViewportUnit" «TheLengthOfAViewportUnit»
-                (.node n%"TheChildrenWithTheUnitOf" «TheChildrenWithTheUnitOf»
-                  (.node n%"SimplifyACalculationTree" «SimplifyACalculationTree» .leaf .leaf) .leaf)
-                (.node n%"TheLengthOfTheVectorWith" «TheLengthOfTheVectorWith» .leaf .leaf))
-              (.node n%"TheTrigonometricResultOf" «TheTrigonometricResultOf»
-                (.node n%"TheResultOfAMathFunction" «TheResultOfAMathFunction» .leaf .leaf)
-                (.node n%"TheWidthOrHeightInATable" «TheWidthOrHeightInATable» .leaf .leaf)))
-            (.node n%"SortACalculationsChildren" «SortACalculationsChildren»
-              (.node n%"SerializeANumericCSSValue" «SerializeANumericCSSValue»
-                (.node n%"SerializeACalculationTree" «SerializeACalculationTree»
-                  (.node n%"IsATypeWithAValueOfItsOwn" «IsATypeWithAValueOfItsOwn» .leaf .leaf)
+              (.node n%"TheDimensionSoManyTimes" «TheDimensionSoManyTimes»
+                (.node n%"TheDevicePixelsPerPixel" «TheDevicePixelsPerPixel»
+                  (.node n%"TheCoordinatedValueList" «TheCoordinatedValueList» .leaf .leaf) .leaf)
+                (.node n%"TheExponentialOfANumber" «TheExponentialOfANumber» .leaf .leaf)))
+            (.node n%"TheValueOfANumericValue" «TheValueOfANumericValue»
+              (.node n%"TheResultOfTheOperation" «TheResultOfTheOperation»
+                (.node n%"TheProductOfTheChildren" «TheProductOfTheChildren»
+                  (.node n%"TheNumberOrPercentageIn" «TheNumberOrPercentageIn» .leaf .leaf) .leaf)
+                (.node n%"TheTypeOfATerminalValue" «TheTypeOfATerminalValue» .leaf .leaf))
+              (.node n%"IsALocalFontRelativeUnit" «IsALocalFontRelativeUnit»
+                (.node n%"WithoutTheirParentheses" «WithoutTheirParentheses» .leaf .leaf)
+                (.node n%"RoundToTheNearestInteger" «RoundToTheNearestInteger» .leaf .leaf))))
+          (.node n%"IsATypeWithAValueOfItsOwn" «IsATypeWithAValueOfItsOwn»
+            (.node n%"TheResultOfAMathFunction" «TheResultOfAMathFunction»
+              (.node n%"TheLengthOfTheVectorWith" «TheLengthOfTheVectorWith»
+                (.node n%"TheLengthOfAViewportUnit" «TheLengthOfAViewportUnit»
+                  (.node n%"TheChildrenWithTheUnitOf" «TheChildrenWithTheUnitOf» .leaf .leaf) .leaf)
+                (.node n%"ThePowerOfZeroOrInfinity" «ThePowerOfZeroOrInfinity» .leaf .leaf))
+              (.node n%"TheWidthOrHeightInATable" «TheWidthOrHeightInATable»
+                (.node n%"TheTrigonometricResultOf" «TheTrigonometricResultOf» .leaf .leaf)
+                (.node n%"WithTheChildrenOfTheSame" «WithTheChildrenOfTheSame» .leaf .leaf)))
+            (.node n%"TheArgumentsBetweenCommas" «TheArgumentsBetweenCommas»
+              (.node n%"SnapALengthAsABorderWidth" «SnapALengthAsABorderWidth»
+                (.node n%"SerializeANumericCSSValue" «SerializeANumericCSSValue»
+                  (.node n%"SerializeACalculationTree" «SerializeACalculationTree» .leaf .leaf)
                   .leaf)
-                (.node n%"SnapALengthAsABorderWidth" «SnapALengthAsABorderWidth» .leaf .leaf))
-              (.node n%"TheChildrenBeyondTheFirst" «TheChildrenBeyondTheFirst»
-                (.node n%"TheArgumentsBetweenCommas" «TheArgumentsBetweenCommas» .leaf .leaf)
-                (.node n%"TheDimensionsByTheirUnits" «TheDimensionsByTheirUnits» .leaf .leaf)))))
-        (.node n%"ConvertedToTheCanonicalUnit" «ConvertedToTheCanonicalUnit»
-          (.node n%"CanItBeComparedWithItsLike" «CanItBeComparedWithItsLike»
-            (.node n%"TheTypeThatPercentagesAre" «TheTypeThatPercentagesAre»
-              (.node n%"TheParentForRelativeUnits" «TheParentForRelativeUnits»
-                (.node n%"TheNumberOfDevicePixelsIn" «TheNumberOfDevicePixelsIn»
-                  (.node n%"TheLargestNumberSupported" «TheLargestNumberSupported» .leaf .leaf)
+                (.node n%"SortACalculationsChildren" «SortACalculationsChildren» .leaf .leaf))
+              (.node n%"TheDimensionsByTheirUnits" «TheDimensionsByTheirUnits»
+                (.node n%"TheChildrenBeyondTheFirst" «TheChildrenBeyondTheFirst» .leaf .leaf)
+                (.node n%"TheInverseCosineOfANumber" «TheInverseCosineOfANumber» .leaf .leaf)))))
+        (.node n%"TheBaseTypeOfATerminalValue" «TheBaseTypeOfATerminalValue»
+          (.node n%"CanThePercentageBeResolved" «CanThePercentageBeResolved»
+            (.node n%"TheVariantOfAViewportUnit" «TheVariantOfAViewportUnit»
+              (.node n%"TheStringInASerializedURL" «TheStringInASerializedURL»
+                (.node n%"TheParentForRelativeUnits" «TheParentForRelativeUnits»
+                  (.node n%"TheNumberOfDevicePixelsIn" «TheNumberOfDevicePixelsIn» .leaf .leaf)
                   .leaf)
-                (.node n%"TheStringInASerializedURL" «TheStringInASerializedURL» .leaf .leaf))
-              (.node n%"WithItsChildrenSimplified" «WithItsChildrenSimplified»
-                (.node n%"TheVariantOfAViewportUnit" «TheVariantOfAViewportUnit» .leaf .leaf)
-                (.node n%"WithUnitsForQuirkyLengths" «WithUnitsForQuirkyLengths» .leaf .leaf)))
-            (.node n%"TheLengthWithInitialValues" «TheLengthWithInitialValues»
-              (.node n%"TheDifferenceWithTheSignOf" «TheDifferenceWithTheSignOf»
-                (.node n%"TheDefinitionInASentenceOf" «TheDefinitionInASentenceOf»
-                  (.node n%"CanThePercentageBeResolved" «CanThePercentageBeResolved» .leaf .leaf)
+                (.node n%"TheTypeThatPercentagesAre" «TheTypeThatPercentagesAre» .leaf .leaf))
+              (.node n%"WithUnitsForQuirkyLengths" «WithUnitsForQuirkyLengths»
+                (.node n%"WithItsChildrenSimplified" «WithItsChildrenSimplified» .leaf .leaf)
+                (.node n%"CanItBeComparedWithItsLike" «CanItBeComparedWithItsLike» .leaf .leaf)))
+            (.node n%"TheTwoComponentsSerialized" «TheTwoComponentsSerialized»
+              (.node n%"TheInverseTangentOfANumber" «TheInverseTangentOfANumber»
+                (.node n%"TheDifferenceWithTheSignOf" «TheDifferenceWithTheSignOf»
+                  (.node n%"TheDefinitionInASentenceOf" «TheDefinitionInASentenceOf» .leaf .leaf)
                   .leaf)
-                (.node n%"TheInverseTangentOfANumber" «TheInverseTangentOfANumber» .leaf .leaf))
-              (.node n%"TheValueOfAMathFunctionFor" «TheValueOfAMathFunctionFor»
-                (.node n%"TheTwoComponentsSerialized" «TheTwoComponentsSerialized» .leaf .leaf)
-                (.node n%"CanHaveMoreThanOneComponent" «CanHaveMoreThanOneComponent» .leaf .leaf))))
+                (.node n%"TheLengthWithInitialValues" «TheLengthWithInitialValues» .leaf .leaf))
+              (.node n%"CanHaveMoreThanOneComponent" «CanHaveMoreThanOneComponent»
+                (.node n%"TheValueOfAMathFunctionFor" «TheValueOfAMathFunctionFor» .leaf .leaf)
+                (.node n%"ConvertedToTheCanonicalUnit" «ConvertedToTheCanonicalUnit» .leaf .leaf))))
           (.node n%"AsOffsetsFromTheTopLeftCorner" «AsOffsetsFromTheTopLeftCorner»
-            (.node n%"TheResultForQuartersOfATurn" «TheResultForQuartersOfATurn»
-              (.node n%"TheInternalRepresentationOf" «TheInternalRepresentationOf»
-                (.node n%"TheFourComponentsSerialized" «TheFourComponentsSerialized»
-                  (.node n%"TheBaseTypeOfATerminalValue" «TheBaseTypeOfATerminalValue» .leaf .leaf)
+            (.node n%"WithoutADimensionThatIsZero" «WithoutADimensionThatIsZero»
+              (.node n%"ThePercentageAsTheOtherType" «ThePercentageAsTheOtherType»
+                (.node n%"TheInternalRepresentationOf" «TheInternalRepresentationOf»
+                  (.node n%"TheFourComponentsSerialized" «TheFourComponentsSerialized» .leaf .leaf)
                   .leaf)
-                (.node n%"ThePercentageAsTheOtherType" «ThePercentageAsTheOtherType» .leaf .leaf))
+                (.node n%"TheResultForQuartersOfATurn" «TheResultForQuartersOfATurn» .leaf .leaf))
               (.node n%"RoundedToAMultipleOfInfinity" «RoundedToAMultipleOfInfinity»
-                (.node n%"WithoutADimensionThatIsZero" «WithoutADimensionThatIsZero» .leaf .leaf)
+                (.node n%"AreArgumentsThatTheTextTakes" «AreArgumentsThatTheTextTakes» .leaf .leaf)
                 (.node n%"TheValueOfATypeOfAnotherText" «TheValueOfATypeOfAnotherText» .leaf .leaf)))
             (.node n%"TheIdeographicAdvanceMeasureFor" «TheIdeographicAdvanceMeasureFor»
               (.node n%"IsAnIntegerNumberOfDevicePixels" «IsAnIntegerNumberOfDevicePixels»

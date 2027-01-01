@@ -37,9 +37,9 @@ def «TheDefinitionInASentenceOf» : Alg :=
         .if_ 0x06 (.is (.var n%"name") (.lit (.string u%"<content-replacement>")))
           [.return_ 0x0600 (.lit (.string u%"<image>"))] [],
         .if_ 0x07 (.is (.var n%"name") (.lit (.string u%"<counter-name>")))
-          [.return_ 0x0700 (.lit (.string u%"<custom-ident>"))] [],
+          [.return_ 0x0700 (.lit (.string u%"<custom-ident-but-none>"))] [],
         .if_ 0x08 (.is (.var n%"name") (.lit (.string u%"<counter-style-name>")))
-          [.return_ 0x0800 (.lit (.string u%"<custom-ident>"))] [],
+          [.return_ 0x0800 (.lit (.string u%"<custom-ident-but-none>"))] [],
         .if_ 0x09 (.is (.var n%"name") (.lit (.string u%"<outline-line-style>")))
           [
             .return_ 0x0900
@@ -107,6 +107,17 @@ def «TheDefinitionInASentenceOf» : Alg :=
           [.return_ 0x1A00 (.lit (.string u%"<dashed-ident>"))] [],
         .if_ 0x1B (.is (.var n%"name") (.lit (.string u%"<url-modifier>")))
           [.return_ 0x1B00 (.lit (.string u%"<ident> | <function-token>"))] [],
-        .return_ 0x1C (.lit .null)] }
+        .if_ 0x1C (.is (.var n%"name") (.lit (.string u%"<fade()>")))
+          [.return_ 0x1C00 (.lit (.string u%"fade( [ <length> | <percentage> ] )"))] [],
+        .if_ 0x1D (.is (.var n%"name") (.lit (.string u%"<radii>")))
+          [.return_ 0x1D00 (.lit (.string u%"<length-percentage [0,∞]>{1,4}"))] [],
+        .if_ 0x1E (.is (.var n%"name") (.lit (.string u%"<radial-extent-or-length>")))
+          [
+            .return_ 0x1E00
+              (.lit
+                (.string
+                  u%"closest-corner | closest-side | farthest-corner | farthest-side | <length-percentage [0,∞]>"))]
+          [],
+        .return_ 0x1F (.lit .null)] }
 
 end Web.Gen.CssValues4.R20240312

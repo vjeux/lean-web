@@ -2,6 +2,7 @@
 import Ecma.Notation.Program
 import Web.Gen.CssGrid2.R20250326.Clauses.Shorthands
 import Web.Gen.CssGrid2.R20250326.Clauses.Tables
+import Web.Gen.CssGrid2.R20250326.Clauses.TemplateAreas
 
 /-! The tables of CSS Grid Layout Module Level 2, 20250326, and its program. -/
 
@@ -11,14 +12,18 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheValuesOfAPlacement" «TheValuesOfAPlacement»
-    (.node n%"TheRowsOfTheStrings" «TheRowsOfTheStrings»
+  .node n%"WithoutEmptyLineNames" «WithoutEmptyLineNames»
+    (.node n%"TheShortestAutoFlow" «TheShortestAutoFlow»
       (.node n%"WithMoreLineNames" «WithMoreLineNames»
-        (.node n%"TheValuesOfGrid" «TheValuesOfGrid» .leaf .leaf) .leaf)
-      (.node n%"TheComponentsOfParts" «TheComponentsOfParts» .leaf .leaf))
-    (.node n%"TheFlowOfAnAutoFlowGrid" «TheFlowOfAnAutoFlowGrid»
-      (.node n%"TheLineForAnOmittedOne" «TheLineForAnOmittedOne» .leaf .leaf)
-      (.node n%"TheValuesOfGridTemplate" «TheValuesOfGridTemplate» .leaf .leaf))
+        (.node n%"TheValuesOfGrid" «TheValuesOfGrid» .leaf .leaf)
+        (.node n%"TheRowsOfTheStrings" «TheRowsOfTheStrings» .leaf .leaf))
+      (.node n%"TheValuesOfAPlacement" «TheValuesOfAPlacement»
+        (.node n%"TheComponentsOfParts" «TheComponentsOfParts» .leaf .leaf) .leaf))
+    (.node n%"TheValuesOfGridTemplate" «TheValuesOfGridTemplate»
+      (.node n%"TheFlowOfAnAutoFlowGrid" «TheFlowOfAnAutoFlowGrid»
+        (.node n%"TheLineForAnOmittedOne" «TheLineForAnOmittedOne» .leaf .leaf) .leaf)
+      (.node n%"TheShortestTemplateAreas" «TheShortestTemplateAreas»
+        (.node n%"SerializeATemplateString" «SerializeATemplateString» .leaf .leaf) .leaf))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

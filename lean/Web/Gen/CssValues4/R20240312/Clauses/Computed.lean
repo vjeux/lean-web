@@ -101,8 +101,7 @@ def «ClampedToTheRange» : Alg :=
                 (.call n%"TheNumberOfABound" [.call n%"ItemAt" [.var n%"range", .lit (.math 0 1)]])])
           [
             .set 0x0300 (.var n%"value")
-              (.prim .toNumber
-                [.call n%"TheNumberOfABound" [.call n%"ItemAt" [.var n%"range", .lit (.math 0 1)]]])]
+              (.call n%"TheNumberOfABound" [.call n%"ItemAt" [.var n%"range", .lit (.math 0 1)]])]
           [],
         .if_ 0x04
           (.and
@@ -113,8 +112,7 @@ def «ClampedToTheRange» : Alg :=
                 (.call n%"TheNumberOfABound" [.call n%"ItemAt" [.var n%"range", .lit (.math 1 1)]])])
           [
             .set 0x0400 (.var n%"value")
-              (.prim .toNumber
-                [.call n%"TheNumberOfABound" [.call n%"ItemAt" [.var n%"range", .lit (.math 1 1)]]])]
+              (.call n%"TheNumberOfABound" [.call n%"ItemAt" [.var n%"range", .lit (.math 1 1)]])]
           [],
         .let_ 0x05 n%"largest"
           (.call n%"TheLargestNumberSupported" [.field (.var n%"node") n%"unit", .var n%"type"]),

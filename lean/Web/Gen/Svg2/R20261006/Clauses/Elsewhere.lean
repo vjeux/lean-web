@@ -12,7 +12,7 @@ def «ALengthInCSSSyntaxClosestTo» : Alg :=
     clause := n%"__svg__SVGLength__valueAsString",
     params := [{ name := n%"value" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.call n%"SerializeACSSValue" [.var n%"value"])] }
+    body := .steps [.return_ 0x01 (.call n%"SerializeTheComponentValue" [.var n%"value"])] }
 
 def «ActivatesAHyperlink» : Alg :=
   { id := n%"ActivatesAHyperlink",

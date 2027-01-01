@@ -14,7 +14,7 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheDegreesOfAUnit" «TheDegreesOfAUnit»
+  .node n%"TheFormOfTheSpace" «TheFormOfTheSpace»
     (.node n%"TheColorOfRGB" «TheColorOfRGB»
       (.node n%"AnSRGBColor" «AnSRGBColor»
         (.node n%"RgbToHsl" «RgbToHsl»
@@ -72,78 +72,80 @@ def algs : NameMap Alg :=
               (.node n%"HasOnlyHexDigits" «HasOnlyHexDigits»
                 (.node n%"ADecreasingAngle" «ADecreasingAngle» .leaf .leaf) .leaf)
               (.node n%"HasTheWhiteOfD50" «HasTheWhiteOfD50» .leaf .leaf))))
-        (.node n%"WithoutAnyChroma" «WithoutAnyChroma»
-          (.node n%"TheNumberBetween" «TheNumberBetween»
+        (.node n%"AnIncreasingAngle" «AnIncreasingAngle»
+          (.node n%"TheQuirkyColorOf" «TheQuirkyColorOf»
             (.node n%"TheMatrixFromXYZ" «TheMatrixFromXYZ»
               (.node n%"TheHundredthsFor" «TheHundredthsFor»
                 (.node n%"TheHexNotationOf" «TheHexNotationOf» .leaf .leaf) .leaf)
-              (.node n%"TheNormalizedHue" «TheNormalizedHue» .leaf .leaf))
-            (.node n%"TransparentBlack" «TransparentBlack»
-              (.node n%"TheXYZSpaceNamed" «TheXYZSpaceNamed»
-                (.node n%"TheQuirkyColorOf" «TheQuirkyColorOf» .leaf .leaf) .leaf)
-              (.node n%"WithZerosInFront" «WithZerosInFront» .leaf .leaf)))
-          (.node n%"InterpolatedColor" «InterpolatedColor»
-            (.node n%"ClippedToTheGamut" «ClippedToTheGamut»
-              (.node n%"BetweenComponents" «BetweenComponents»
-                (.node n%"AnIncreasingAngle" «AnIncreasingAngle» .leaf .leaf) .leaf)
-              (.node n%"ConvertComponents" «ConvertComponents» .leaf .leaf))
-            (.node n%"TakesAQuirkyColor" «TakesAQuirkyColor»
-              (.node n%"IsTheHuePowerless" «IsTheHuePowerless»
-                (.node n%"IsAnAbsoluteColor" «IsAnAbsoluteColor» .leaf .leaf) .leaf)
-              (.node n%"TheComponentOfRGB" «TheComponentOfRGB» .leaf .leaf))))))
-    (.node n%"TheLongerOfTheTwoArcs" «TheLongerOfTheTwoArcs»
-      (.node n%"TheCurveOfLabUndone" «TheCurveOfLabUndone»
-        (.node n%"WithoutAnyHueInHWB" «WithoutAnyHueInHWB»
-          (.node n%"IsLegacySyntaxKept" «IsLegacySyntaxKept»
-            (.node n%"TheSpaceOfAnImage" «TheSpaceOfAnImage»
-              (.node n%"TheHueOfTheVector" «TheHueOfTheVector»
-                (.node n%"TheFormOfTheSpace" «TheFormOfTheSpace» .leaf .leaf) .leaf)
-              (.node n%"AreComponentsEqual" «AreComponentsEqual»
-                (.node n%"TheSystemColorFor" «TheSystemColorFor» .leaf .leaf) .leaf))
-            (.node n%"TheIndexOfTheHueIn" «TheIndexOfTheHueIn»
-              (.node n%"TheComputedColorOf" «TheComputedColorOf»
-                (.node n%"TheColorOfAKeyword" «TheColorOfAKeyword» .leaf .leaf) .leaf)
-              (.node n%"WithTheHuesFixedUp" «WithTheHuesFixedUp» .leaf .leaf)))
-          (.node n%"TheAlphaOfHexDigits" «TheAlphaOfHexDigits»
-            (.node n%"ParseACSSColorValue" «ParseACSSColorValue»
-              (.node n%"DoColorsStayTheSame" «DoColorsStayTheSame»
-                (.node n%"AreEquivalentColors" «AreEquivalentColors» .leaf .leaf) .leaf)
-              (.node n%"TheAccentColorNamed" «TheAccentColorNamed» .leaf .leaf))
-            (.node n%"TheColorOfAFunction" «TheColorOfAFunction»
-              (.node n%"TheColorInTheMiddle" «TheColorInTheMiddle»
-                (.node n%"TheAnalogousIndexIn" «TheAnalogousIndexIn» .leaf .leaf) .leaf)
-              (.node n%"TheColorOfHexDigits" «TheColorOfHexDigits» .leaf .leaf))))
-        (.node n%"TheSerializedOpacity" «TheSerializedOpacity»
-          (.node n%"TheValueOfAHexDigit" «TheValueOfAHexDigit»
-            (.node n%"TheNumberWithDigits" «TheNumberWithDigits»
-              (.node n%"TheHueByTheGreatest" «TheHueByTheGreatest»
-                (.node n%"TheFourComponentsOf" «TheFourComponentsOf» .leaf .leaf) .leaf)
-              (.node n%"TheSRGBComponentsOf" «TheSRGBComponentsOf» .leaf .leaf))
-            (.node n%"SerializeAnSRGBColor" «SerializeAnSRGBColor»
-              (.node n%"InTheRectangularForm" «InTheRectangularForm»
-                (.node n%"EachComponentBetween" «EachComponentBetween» .leaf .leaf) .leaf)
-              (.node n%"SupportsLegacySyntax" «SupportsLegacySyntax» .leaf .leaf)))
-          (.node n%"PreparedForConversion" «PreparedForConversion»
-            (.node n%"AdaptedToAnotherWhite" «AdaptedToAnotherWhite»
-              (.node n%"WithoutZerosAtTheEnd" «WithoutZerosAtTheEnd»
-                (.node n%"TheSpaceForComparing" «TheSpaceForComparing» .leaf .leaf) .leaf)
-              (.node n%"LinearLightInProPhoto" «LinearLightInProPhoto» .leaf .leaf))
-            (.node n%"TheContrastingColorTo" «TheContrastingColorTo»
-              (.node n%"TheComputedOpacityFor" «TheComputedOpacityFor»
-                (.node n%"SerializeALegacyAlpha" «SerializeALegacyAlpha» .leaf .leaf) .leaf)
-              (.node n%"TheCurrentSystemColor" «TheCurrentSystemColor» .leaf .leaf)))))
+              (.node n%"TheNumberBetween" «TheNumberBetween»
+                (.node n%"TheNormalizedHue" «TheNormalizedHue» .leaf .leaf) .leaf))
+            (.node n%"WithZerosInFront" «WithZerosInFront»
+              (.node n%"TransparentBlack" «TransparentBlack»
+                (.node n%"TheXYZSpaceNamed" «TheXYZSpaceNamed» .leaf .leaf) .leaf)
+              (.node n%"WithoutAnyChroma" «WithoutAnyChroma» .leaf .leaf)))
+          (.node n%"IsAnAbsoluteColor" «IsAnAbsoluteColor»
+            (.node n%"ConvertComponents" «ConvertComponents»
+              (.node n%"ClippedToTheGamut" «ClippedToTheGamut»
+                (.node n%"BetweenComponents" «BetweenComponents» .leaf .leaf) .leaf)
+              (.node n%"InterpolatedColor" «InterpolatedColor» .leaf .leaf))
+            (.node n%"TheComponentOfRGB" «TheComponentOfRGB»
+              (.node n%"TakesAQuirkyColor" «TakesAQuirkyColor»
+                (.node n%"IsTheHuePowerless" «IsTheHuePowerless» .leaf .leaf) .leaf)
+              (.node n%"TheDegreesOfAUnit" «TheDegreesOfAUnit» .leaf .leaf))))))
+    (.node n%"TheRectangularSpaceOf" «TheRectangularSpaceOf»
+      (.node n%"TheFourComponentsOf" «TheFourComponentsOf»
+        (.node n%"AreEquivalentColors" «AreEquivalentColors»
+          (.node n%"TheColorOfAKeyword" «TheColorOfAKeyword»
+            (.node n%"TheSystemColorFor" «TheSystemColorFor»
+              (.node n%"TheSpaceOfAnImage" «TheSpaceOfAnImage»
+                (.node n%"TheHueOfTheVector" «TheHueOfTheVector» .leaf .leaf) .leaf)
+              (.node n%"IsLegacySyntaxKept" «IsLegacySyntaxKept»
+                (.node n%"AreComponentsEqual" «AreComponentsEqual» .leaf .leaf) .leaf))
+            (.node n%"WithTheHuesFixedUp" «WithTheHuesFixedUp»
+              (.node n%"TheIndexOfTheHueIn" «TheIndexOfTheHueIn»
+                (.node n%"TheComputedColorOf" «TheComputedColorOf» .leaf .leaf) .leaf)
+              (.node n%"WithoutAnyHueInHWB" «WithoutAnyHueInHWB» .leaf .leaf)))
+          (.node n%"TheAnalogousIndexIn" «TheAnalogousIndexIn»
+            (.node n%"TheAccentColorNamed" «TheAccentColorNamed»
+              (.node n%"ParseACSSColorValue" «ParseACSSColorValue»
+                (.node n%"DoColorsStayTheSame" «DoColorsStayTheSame» .leaf .leaf) .leaf)
+              (.node n%"TheAlphaOfHexDigits" «TheAlphaOfHexDigits» .leaf .leaf))
+            (.node n%"TheColorOfHexDigits" «TheColorOfHexDigits»
+              (.node n%"TheColorOfAFunction" «TheColorOfAFunction»
+                (.node n%"TheColorInTheMiddle" «TheColorInTheMiddle» .leaf .leaf) .leaf)
+              (.node n%"TheCurveOfLabUndone" «TheCurveOfLabUndone» .leaf .leaf))))
+        (.node n%"TheSpaceForComparing" «TheSpaceForComparing»
+          (.node n%"HasAnOpenCalculation" «HasAnOpenCalculation»
+            (.node n%"TheSRGBComponentsOf" «TheSRGBComponentsOf»
+              (.node n%"TheNumberWithDigits" «TheNumberWithDigits»
+                (.node n%"TheHueByTheGreatest" «TheHueByTheGreatest» .leaf .leaf) .leaf)
+              (.node n%"EachComponentBetween" «EachComponentBetween»
+                (.node n%"TheValueOfAHexDigit" «TheValueOfAHexDigit» .leaf .leaf) .leaf))
+            (.node n%"SupportsLegacySyntax" «SupportsLegacySyntax»
+              (.node n%"SerializeAnSRGBColor" «SerializeAnSRGBColor»
+                (.node n%"InTheRectangularForm" «InTheRectangularForm» .leaf .leaf) .leaf)
+              (.node n%"TheSerializedOpacity" «TheSerializedOpacity» .leaf .leaf)))
+          (.node n%"SerializeALegacyAlpha" «SerializeALegacyAlpha»
+            (.node n%"LinearLightInProPhoto" «LinearLightInProPhoto»
+              (.node n%"AdaptedToAnotherWhite" «AdaptedToAnotherWhite»
+                (.node n%"WithoutZerosAtTheEnd" «WithoutZerosAtTheEnd» .leaf .leaf) .leaf)
+              (.node n%"PreparedForConversion" «PreparedForConversion» .leaf .leaf))
+            (.node n%"TheCurrentSystemColor" «TheCurrentSystemColor»
+              (.node n%"TheContrastingColorTo" «TheContrastingColorTo»
+                (.node n%"TheComputedOpacityFor" «TheComputedOpacityFor» .leaf .leaf) .leaf)
+              (.node n%"TheLongerOfTheTwoArcs" «TheLongerOfTheTwoArcs» .leaf .leaf)))))
       (.node n%"SerializeAPolarSRGBColor" «SerializeAPolarSRGBColor»
-        (.node n%"TheSpaceOfALargerVideo" «TheSpaceOfALargerVideo»
-          (.node n%"SerializeAColorForHTML" «SerializeAColorForHTML»
-            (.node n%"HasOneKindOfComponents" «HasOneKindOfComponents»
-              (.node n%"WithTheCarriedForward" «WithTheCarriedForward»
-                (.node n%"TheRectangularSpaceOf" «TheRectangularSpaceOf» .leaf .leaf) .leaf)
-              (.node n%"IsAPhysicalOutputSpace" «IsAPhysicalOutputSpace»
-                (.node n%"IsAFunctionWellWritten" «IsAFunctionWellWritten» .leaf .leaf) .leaf))
-            (.node n%"TheSerializedComponent" «TheSerializedComponent»
-              (.node n%"TheRelativeLuminanceOf" «TheRelativeLuminanceOf»
-                (.node n%"TheColorOfASystemColor" «TheColorOfASystemColor» .leaf .leaf) .leaf)
-              (.node n%"TheShorterOfTheTwoArcs" «TheShorterOfTheTwoArcs» .leaf .leaf)))
+        (.node n%"TheValueOfACalculation" «TheValueOfACalculation»
+          (.node n%"TheColorOfASystemColor" «TheColorOfASystemColor»
+            (.node n%"IsAFunctionWellWritten" «IsAFunctionWellWritten»
+              (.node n%"HasOneKindOfComponents" «HasOneKindOfComponents»
+                (.node n%"WithTheCarriedForward" «WithTheCarriedForward» .leaf .leaf) .leaf)
+              (.node n%"SerializeAColorForHTML" «SerializeAColorForHTML»
+                (.node n%"IsAPhysicalOutputSpace" «IsAPhysicalOutputSpace» .leaf .leaf) .leaf))
+            (.node n%"TheShorterOfTheTwoArcs" «TheShorterOfTheTwoArcs»
+              (.node n%"TheSerializedComponent" «TheSerializedComponent»
+                (.node n%"TheRelativeLuminanceOf" «TheRelativeLuminanceOf» .leaf .leaf) .leaf)
+              (.node n%"TheSpaceOfALargerVideo" «TheSpaceOfALargerVideo» .leaf .leaf)))
           (.node n%"TheComputedValueOfColor" «TheComputedValueOfColor»
             (.node n%"SerializeADeclaredColor" «SerializeADeclaredColor»
               (.node n%"SerializeAColorFunction" «SerializeAColorFunction»

@@ -65,7 +65,7 @@ helper simplify-a-calculation-tree: “the result of running _root_'s operation 
     for each child in root.[[children]] do #append(child.[[value]], numbers)
     if root.[[name]] is one of ("sin", "cos", "tan") then return ANumericValue(TheTrigonometricResultOf(root.[[name]], numbers[0], unit), "")
     let result = TheResultOfAMathFunction(root.[[name]], numbers, root.[[strategy]])
-    if root.[[name]] is one of ("asin", "acos", "atan", "atan2") then return ANumericValue(result * 180𝔽 / #toNumber(Pi()), "deg")
+    if root.[[name]] is one of ("asin", "acos", "atan", "atan2") then return ANumericValue(result * 180𝔽 / TheValueOfAConstant("pi"), "deg")
     if root.[[name]] is one of ("pow", "sqrt", "log", "exp", "sign") then set unit = ""
     return ANumericValue(result, unit)
 

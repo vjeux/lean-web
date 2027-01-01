@@ -4,5 +4,4 @@
 
 [operations]
 InterpolatedAsAnImage: InterpolateFilterImages
-SerializeACSSValue: SerializeAFilterFunction
 TheInkOverflowAreaOf: TheVisualContentBoxOf

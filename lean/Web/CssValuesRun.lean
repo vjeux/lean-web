@@ -3,6 +3,7 @@ import Ecma.Gen.Es2026.Clauses.EcmascriptLanguageTypes
 import Web.CssSyntaxRun
 import Web.Gen.CssValues4.R20240312.Program
 import Web.Gen.CssColor.R20261217.Program
+import Web.Gen.Cssom1.R20210826.Program
 import Web.Gen.Svg2.R20261006.Program
 import Web.Gen.Webidl.R202609.Program
 import Web.RealsRun
@@ -51,7 +52,7 @@ def between : Alg :=
       isOf 7 u%"<position>" [.return_ 0x0700 (.call n%"TheTwoComponentsSerialized" [.call n%"InterpolatedPosition" args])],
       .return_ 8 (text (.call n%"InterpolatedValue" args))] }
 
-/-- The text with all that its steps call: CSS Syntax 3 and its texts, the real functions of HTML and SVG 2, and how SVG 2 writes a number. -/
+/-- The text with all that its steps call: CSS Syntax 3 and its texts, the real functions of HTML and SVG 2, and how CSSOM writes a number. -/
 def program : Machine.Program :=
   let language := [Ecma.Gen.Es2026.«StringToCodePoints», Ecma.Gen.Es2026.«CodePointsToString», Ecma.Gen.Es2026.«CodePointAt», Ecma.Gen.Es2026.«UTF16EncodeCodePoint»,
     Ecma.Gen.Es2026.«UTF16SurrogatePairToCodePoint»]
@@ -59,7 +60,7 @@ def program : Machine.Program :=
   let others := [Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, Web.Gen.CssSyntax3.R20261001.program].flatMap (·.algs.toList)
   let real := Web.RealsRun.ofTheHost.map fun a => (a.id, a)
   let isReal (a : Name × Alg) : Bool := real.any fun one => Nat.beq one.1 a.1
-  let later := [Web.Gen.Svg2.R20261006.program, Web.Gen.Webidl.R202609.program, Web.Gen.CssColor.R20261217.program].flatMap fun p => p.algs.toList.filter (!isReal ·)
+  let later := [Web.Gen.Cssom1.R20210826.program, Web.Gen.Svg2.R20261006.program, Web.Gen.Webidl.R202609.program, Web.Gen.CssColor.R20261217.program].flatMap fun p => p.algs.toList.filter (!isReal ·)
   let numbers := [Ecma.Gen.Es2026.«ToString», Ecma.Gen.Es2026.«Number::toString»].map fun a => (a.id, a)
   let own := text.algs.toList.filter fun a => !(a.1 == n%"TheUsedLengthOfOne")
   let tables := .ofEntries (text.tables.toList ++ Web.Gen.CssColor.R20261217.program.tables.toList)

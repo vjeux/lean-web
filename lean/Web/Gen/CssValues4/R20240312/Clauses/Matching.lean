@@ -14,8 +14,14 @@ def «AFirstPlace» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.record n%"place" [n%"at", n%"comma", n%"begun", n%"found", n%"parts"]
-            [.lit (.math 0 1), .lit (.bool false), .lit (.bool false), .list [], .list []])] }
+          (.record n%"place" [n%"at", n%"comma", n%"begun", n%"claimed", n%"found", n%"parts"]
+            [
+              .lit (.math 0 1),
+              .lit (.bool false),
+              .lit (.bool false),
+              .lit (.math 0 1),
+              .list [],
+              .list []])] }
 
 def «APlaceBehind» : Alg :=
   { id := n%"APlaceBehind",
@@ -25,11 +31,12 @@ def «APlaceBehind» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.record n%"place" [n%"at", n%"comma", n%"begun", n%"found", n%"parts"]
+          (.record n%"place" [n%"at", n%"comma", n%"begun", n%"claimed", n%"found", n%"parts"]
             [
               .prim .add [.field (.var n%"place") n%"at", .var n%"count"],
               .lit (.bool false),
               .lit (.bool true),
+              .field (.var n%"place") n%"claimed",
               .prim .listConcat [.field (.var n%"place") n%"found", .var n%"found"],
               .field (.var n%"place") n%"parts"])] }
 
@@ -100,20 +107,67 @@ def «CanHaveSeveralValues» : Alg :=
 
 def «AddAPlace» : Alg :=
   { id := n%"AddAPlace",
-    clause := n%"component-combinators",
+    clause := n%"custom-idents",
     params := [{ name := n%"place" }, { name := n%"places" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.forall_ n%"other" (.var n%"places")
-            (.or
+        .note 0x01,
+        .forEach 0x02 n%"index"
+          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"places"]])
+          [
+            .let_ 0x0201 n%"other" (.call n%"ItemAt" [.var n%"places", .var n%"index"]),
+            .if_ 0x0202
+              (.and
+                [
+                  .is (.field (.var n%"other") n%"at") (.field (.var n%"place") n%"at"),
+                  .is (.field (.var n%"other") n%"comma") (.field (.var n%"place") n%"comma"),
+                  .is (.field (.var n%"other") n%"begun") (.field (.var n%"place") n%"begun")])
               [
-                .not (.is (.field (.var n%"other") n%"at") (.field (.var n%"place") n%"at")),
-                .not (.is (.field (.var n%"other") n%"comma") (.field (.var n%"place") n%"comma")),
-                .not (.is (.field (.var n%"other") n%"begun") (.field (.var n%"place") n%"begun"))]))
-          [.act 0x0100 .append [.var n%"place", .var n%"places"]] [],
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+                .if_ 0x020201
+                  (.is (.call n%"ClaimsWhatIsAnothersIn" [.var n%"other", .var n%"place"])
+                    (.lit (.bool true)))
+                  [
+                    .perform 0x02020100
+                      (.call n%"SetItemAt" [.var n%"places", .var n%"index", .var n%"place"])] [],
+                .return_ 0x020202 (.lit (.enum n%"unused"))] []],
+        .act 0x03 .append [.var n%"place", .var n%"places"],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «ClaimsWhatIsAnothersIn» : Alg :=
+  { id := n%"ClaimsWhatIsAnothersIn",
+    clause := n%"custom-idents",
+    params := [{ name := n%"first" }, { name := n%"second" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"index"
+          (.call n%"TheExclusiveRange"
+            [
+              .lit (.math 0 1),
+              .prim .min
+                [
+                  .call n%"SizeOf" [.field (.var n%"first") n%"parts"],
+                  .call n%"SizeOf" [.field (.var n%"second") n%"parts"]]])
+          [
+            .let_ 0x0101 n%"a"
+              (.call n%"ItemAt" [.field (.var n%"first") n%"parts", .var n%"index"]),
+            .let_ 0x0102 n%"b"
+              (.call n%"ItemAt" [.field (.var n%"second") n%"parts", .var n%"index"]),
+            .if_ 0x0103
+              (.or
+                [
+                  .not (.is (.field (.var n%"a") n%"name") (.field (.var n%"b") n%"name")),
+                  .not (.is (.field (.var n%"a") n%"claimed") (.field (.var n%"b") n%"claimed"))])
+              [
+                .if_ 0x010301
+                  (.and
+                    [
+                      .compare .eq (.field (.var n%"b") n%"claimed") (.lit (.math 0 1)),
+                      .compare .gt (.field (.var n%"a") n%"claimed") (.lit (.math 0 1))])
+                  [.return_ 0x01030100 (.lit (.bool true))]
+                  [.return_ 0x01030100 (.lit (.bool false))]] []],
+        .return_ 0x02 (.lit (.bool false))] }
 
 def «MatchedFrom» : Alg :=
   { id := n%"MatchedFrom",
@@ -427,11 +481,12 @@ def «MatchedByAComma» : Alg :=
         .return_ 0x03
           (.list
             [
-              .record n%"place" [n%"at", n%"comma", n%"begun", n%"found", n%"parts"]
+              .record n%"place" [n%"at", n%"comma", n%"begun", n%"claimed", n%"found", n%"parts"]
                 [
                   .field (.var n%"place") n%"at",
                   .lit (.bool true),
                   .lit (.bool true),
+                  .field (.var n%"place") n%"claimed",
                   .field (.var n%"place") n%"found",
                   .field (.var n%"place") n%"parts"]])] }
 
@@ -464,11 +519,12 @@ def «MatchedAsOneValue» : Alg :=
               [.set 0x020200 (.var n%"found") (.list [.var n%"found"])] [],
             .act 0x0203 .append
               [
-                .record n%"place" [n%"at", n%"comma", n%"begun", n%"found", n%"parts"]
+                .record n%"place" [n%"at", n%"comma", n%"begun", n%"claimed", n%"found", n%"parts"]
                   [
                     .field (.var n%"end") n%"at",
                     .field (.var n%"end") n%"comma",
                     .field (.var n%"end") n%"begun",
+                    .field (.var n%"end") n%"claimed",
                     .prim .listConcat [.field (.var n%"place") n%"found", .var n%"found"],
                     .field (.var n%"end") n%"parts"],
                 .var n%"ends"]],
@@ -494,14 +550,16 @@ def «MatchedByAPart» : Alg :=
         .forEach 0x05 n%"end" (.var n%"ends")
           [
             .let_ 0x0501 n%"part"
-              (.record n%"part" [n%"name", n%"begin", n%"values"]
+              (.record n%"part" [n%"name", n%"begin", n%"values", n%"claimed"]
                 [
                   .field (.var n%"grammar") n%"name",
                   .var n%"begin",
                   .prim .take
                     [
                       .prim .drop [.var n%"values", .var n%"begin"],
-                      .prim .sub [.field (.var n%"end") n%"at", .var n%"begin"]]]),
+                      .prim .sub [.field (.var n%"end") n%"at", .var n%"begin"]],
+                  .prim .sub
+                    [.field (.var n%"end") n%"claimed", .field (.var n%"place") n%"claimed"]]),
             .set 0x0502 (.field (.var n%"end") n%"parts")
               (.prim .listConcat [.field (.var n%"place") n%"parts", .list [.var n%"part"]])],
         .return_ 0x06 (.var n%"ends")] }
@@ -632,7 +690,39 @@ def «MatchedByOneValue» : Alg :=
         .let_ 0x07 n%"value" (.call n%"ItemAt" [.var n%"values", .field (.var n%"begin") n%"at"]),
         .let_ 0x08 n%"found" (.call n%"TheValueThatMatches" [.var n%"value", .var n%"grammar"]),
         .if_ 0x09 (.is (.var n%"found") (.lit (.enum n%"failure"))) [.return_ 0x0900 (.list [])] [],
-        .return_ 0x0A
-          (.list [.call n%"APlaceBehind" [.var n%"begin", .lit (.math 1 1), .var n%"found"]])] }
+        .let_ 0x0A n%"behind"
+          (.call n%"APlaceBehind" [.var n%"begin", .lit (.math 1 1), .var n%"found"]),
+        .if_ 0x0B
+          (.is (.call n%"MayAnotherTypeClaim" [.var n%"value", .var n%"grammar", .var n%"found"])
+            (.lit (.bool true)))
+          [
+            .set 0x0B00 (.field (.var n%"behind") n%"claimed")
+              (.prim .add [.field (.var n%"behind") n%"claimed", .lit (.math 1 1)])] [],
+        .return_ 0x0C (.list [.var n%"behind"])] }
+
+set_option exponentiation.threshold 16777216 in
+def «MayAnotherTypeClaim» : Alg :=
+  { id := n%"MayAnotherTypeClaim",
+    clause := n%"lengths",
+    params := [{ name := n%"value" }, { name := n%"grammar" }, { name := n%"found" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .if_ 0x02 (.not (.is (.field (.var n%"grammar") n%"kind") (.lit (.enum n%"type"))))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
+          (.isOneOf (.field (.var n%"grammar") n%"name")
+            [
+              .lit (.string u%"<custom-ident>"),
+              .lit (.string u%"<custom-ident-but-none>"),
+              .lit (.string u%"<ident>")]) [.return_ 0x0300 (.lit (.bool true))] [],
+        .if_ 0x04
+          (.and
+            [
+              .is (.field (.var n%"value") n%"type") (.lit (.string u%"number-token")),
+              .isA (.call n%"ItemAt" [.var n%"found", .lit (.math 0 1)]) (.record n%"dimension")])
+          [.return_ 0x0400 (.lit (.bool true))] [.return_ 0x0400 (.lit (.bool false))],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 end Web.Gen.CssValues4.R20240312

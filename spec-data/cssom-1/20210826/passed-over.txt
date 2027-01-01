@@ -1,0 +1,13 @@
+# Why a meaning here does not call what a link in its words leads to (spec 020 FR1): each reason stands before the meanings that it is true of.
+
+ACSSDeclaration: the kind of what a list of declarations holds, and not a new one
+  #remove(TheDeclarationOf(thisObject.[[declarations]], longhand), thisObject.[[declarations]]); set $a = true
+  for each $b in $a.[[declarations]]
+  if IsAShorthand($a) is false and TheDeclarationOf(thisObject.[[declarations]], $a) is not null then #remove(TheDeclarationOf(thisObject.[[declarations]], $a), thisObject.[[declarations]]); set $b = true
+  if TheDeclarationOf(thisObject.[[declarations]], $a) is not null and TheDeclarationOf(thisObject.[[declarations]], $a).[[important flag]] is true then return $b
+  if TheDeclarationOf(thisObject.[[declarations]], $a) is null then continue
+  if some one in $a satisfies (one.[[important flag]] is true) and some one in $a satisfies (one.[[important flag]] is false) then continue
+  let $b = TheDeclarationOf(thisObject.[[declarations]], $a)
+  let $d = SerializeACSSDeclaration($a, $b, $c[0].[[important flag]])
+  let $d = all one in $a.[[declarations]] satisfying ($b does not contain one.[[property name]] and MapsToOneOf(one.[[property name]], $c) is true)
+  set $c = #listConcat($c, all one in $a satisfying (TheLonghandsOf($b) contains one.[[property name]]))

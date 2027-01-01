@@ -1,0 +1,100 @@
+# How easing functions are written (§2.5, §2.1.3).
+
+clause serialization/1: Step easing functions, whether they are specified using the steps() function or either of the step-start or step-end keywords, are serialized as follows:
+
+  operation SerializeAStepEasingFunction(steps, position)
+    if position is one of (~jump-end~, ~end~) then return #stringConcat("steps(", SerializeANumericCSSValue(steps), ")")
+    return #stringConcat("steps(", SerializeANumericCSSValue(steps), ", ", TheNameOfAnEnum(position), ")")
+
+clause create-a-linear-easing-function: To create a linear easing function given a list of <linear-stop>s _stopList_, perform the following. It returns a linear easing function or failure.
+
+  operation CreateALinearEasingFunction(stopList)
+    let function = linear easing function { [[points]]: « » }
+    let largestInput = -∞
+    if #listLength(stopList) < 2 then return ~failure~
+    for each stop in stopList
+      let point = linear easing point { [[input]]: null, [[output]]: stop.[[number]] }
+      #append(point, function.[[points]])
+      if not #isEmpty(stop.[[lengths]]) then
+        set point.[[input]] = #max(stop.[[lengths]][0], largestInput)
+        set largestInput = point.[[input]]
+        if #listLength(stop.[[lengths]]) = 2 then
+          let extraPoint = linear easing point { [[input]]: null, [[output]]: stop.[[number]] }
+          #append(extraPoint, function.[[points]])
+          set extraPoint.[[input]] = #max(stop.[[lengths]][1], largestInput)
+          set largestInput = extraPoint.[[input]]
+      else if stop is #first(stopList) then
+        set point.[[input]] = 0
+        set largestInput = 0
+      else if stop is #last(stopList) then set point.[[input]] = #max(1, largestInput)
+    perform GiveTheInputsInBetween(function.[[points]])
+    return function
+
+helper create-a-linear-easing-function: “For runs of items in _function_'s points that have a null input, assign a number to the input by linearly interpolating between the closest previous and next points that have a non-null input.”
+
+  operation GiveTheInputsInBetween(points)
+    let before = 0
+    for each index in TheExclusiveRange(0, #listLength(points))
+      if points[index].[[input]] is not null then
+        let count = index - before
+        for each step in TheExclusiveRange(1, count)
+          set points[before + step].[[input]] = points[before].[[input]] + (points[index].[[input]] - points[before].[[input]]) * step / count
+        set before = index
+    return ~unused~
+
+clause linear-easing-function-serialized-computed-value: To get a linear easing function's (_linearEasingFunction_) serialized computed value, perform the following. It returns a string.
+
+  operation SerializedComputedValueOfALinearEasingFunction(linearEasingFunction)
+    let output = "linear("
+    for each point in linearEasingFunction.[[points]]
+      if point is not #first(linearEasingFunction.[[points]]) then set output = Appended(output, ", ")
+      set output = Appended(output, SerializeANumericCSSValue(point.[[output]]))
+      set output = Appended(output, " ")
+      set output = Appended(output, SerializeANumericCSSValue(percentage { [[percentage]]: point.[[input]] * 100 }))
+    set output = Appended(output, ")")
+    return output
+
+prose serialization: The keyword values ease, linear, ease-in, ease-out, and ease-in-out are serialized as-is, that is, they are not converted to the equivalent cubic-bezier() or linear() function before serializing.
+
+  operation SerializeAnEasingFunction(value)
+    if value is a List then return SerializeAnEasingFunction(value[0])
+    if value is ~step-start~ then return SerializeAStepEasingFunction(1, ~start~)
+    if value is ~step-end~ then return SerializeAStepEasingFunction(1, ~end~)
+    if value is not a function value then return TheNameOfAnEnum(value)
+    let values = value.[[arguments]]
+    if value.[[name]] is ~linear~ then return SerializeALinearEasingFunction(values)
+    if value.[[name]] is ~steps~ then
+      if #listLength(values) = 2 then return SerializeAStepEasingFunction(values[0], values[1])
+      return SerializeAStepEasingFunction(values[0], ~end~)
+    let parts = « »
+    for each one in values do #append(SerializeANumericCSSValue(one), parts)
+    return #stringConcat("cubic-bezier(", Concatenate(parts, ", "), ")")
+
+prose serialization: A linear easing function created via linear() is serialized by getting its serialized computed value.
+
+  operation SerializeALinearEasingFunction(stops)
+    let function = CreateALinearEasingFunction(TheLinearStopsIn(stops))
+    assert function is not ~failure~
+    return SerializedComputedValueOfALinearEasingFunction(function)
+
+prose linear-easing-function-syntax: linear() is parsed into a linear easing function by calling create a linear easing function, passing in its <linear-stop-list> as a list of <linear-stop>s.
+
+  operation IsALinearEasingFunction(values)
+    if CreateALinearEasingFunction(TheLinearStopsIn(values)) is ~failure~ then return false else return true
+
+helper linear-easing-function-syntax: the <linear-stop>s of a `linear()`: each has a number, and none, one or two percentages
+
+  operation TheLinearStopsIn(values)
+    let out = « »
+    for each item in TheItemsOfALinearStopList(values)
+      let stop = linear stop { [[number]]: null, [[lengths]]: « » }
+      for each one in TheSingleValuesIn(« item »)
+        if one is a percentage then #append(one.[[percentage]] / 100, stop.[[lengths]]) else set stop.[[number]] = one
+      #append(stop, out)
+    return out
+
+helper linear-easing-function-syntax: the items of the list, which is one argument
+
+  operation TheItemsOfALinearStopList(values)
+    if #listLength(values) = 1 and values[0] is a List then return values[0]
+    return values

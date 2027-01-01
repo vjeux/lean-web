@@ -1,5 +1,6 @@
 import Protocol.Batch
 import Web.CssCascadeRun
+import Web.CssDeclarationsRun
 import Web.CssShorthandsRun
 
 /-!
@@ -17,6 +18,7 @@ def given (page question : String) (shown : List (Option String)) : Option (Exce
   let parts := question.splitOn " ¦ "
   if page == "cascade" then some (.ok (Web.CssCascade.computed (parts.map fun part => part.trimAscii.toString)))
   else if page == "values" then some (Web.CssValues.answer parts)
+  else if page == "declarations" then some (.ok (Web.CssDeclarations.shown parts))
   else if page == "shorthands" then some (if Web.CssValues.hasOneOf question ["sibling-index()"] then .error "the functions of CSS Values 5" else .ok (Web.CssShorthands.expanded question shown))
   else none
 

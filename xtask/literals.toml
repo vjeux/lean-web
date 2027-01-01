@@ -208,6 +208,7 @@
 "setAttributes" = "the name of a file system operation (spec 014 FR4)"
 "sticky-replace-from-the-start" = "the name of one of our corrections (spec 010 FR7), which its page in `docs/spec-issues/` and its program in `tests/profiles/` have too"
 "storageWrite" = "the name of an effect (spec 014 FR19)"
+"crispedges" = "the word `crispEdges` of `shape-rendering` (SVG 2 §13.10.2) in small letters, as a keyword of CSS has them"
 "TheRange" = "our name for an operation of Infra, section 5.1.3"
 "timeZoneIdentifiers" = "the name of a primitive of the machine"
 "IdentifierReference." = "the end of the name of an algorithm, Evaluation of the first form of |IdentifierReference| (ECMA-262 §13.1.3)"

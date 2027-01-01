@@ -1,0 +1,9 @@
+# not yet: chromium, firefox, webkit
+# No pinned text has the property `zoom`. All three have it. The page `tests/profiles/css/declarations/` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1 2027.
+
+setProperty ¦ zoom ¦ 50%
+
+standard:
+""
+chromium, firefox, webkit:
+"zoom: 50%;"

@@ -1803,11 +1803,17 @@ def «ThePathOfAPathElement» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"value" (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"d")]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"none")))
-          [.return_ 0x0200 (.call n%"NewPath" [])] [],
-        .if_ 0x03 (.isA (.var n%"value") .string)
-          [.return_ 0x0300 (.call n%"ThePathOfSVGPathData" [.var n%"value"])] [],
-        .return_ 0x04
+        .note 0x02,
+        .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"none")))
+          [.return_ 0x0300 (.call n%"NewPath" [])] [],
+        .if_ 0x04 (.isA (.var n%"value") .string)
+          [.return_ 0x0400 (.call n%"ThePathOfSVGPathData" [.var n%"value"])] [],
+        .if_ 0x05 (.isA (.var n%"value") (.record n%"function value"))
+          [
+            .return_ 0x0500
+              (.call n%"ThePathOfSVGPathData"
+                [.field (.prim .last [.field (.var n%"value") n%"arguments"]) n%"string"])] [],
+        .return_ 0x06
           (.call n%"ThePathOfCommands"
             [
               .call n%"MappedWith"
@@ -1815,7 +1821,7 @@ def «ThePathOfAPathElement» : Alg :=
                   .var n%"value",
                   .closure false [{ name := n%"one" }] []
                     [
-                      .return_ 0x0400
+                      .return_ 0x0600
                         (.prim .listConcat
                           [
                             .list [.field (.var n%"one") n%"letter"],

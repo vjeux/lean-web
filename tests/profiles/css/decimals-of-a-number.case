@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# A number is written with at most six decimals (CSSOM 1 §6.7.2). Chromium and Firefox write six digits that count, and WebKit has the number with 32 bits. The page `tests/profiles/css/values/` asks it.
+# Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1 2027.
+
+computed ¦ calc(33.3333333%)
+
+standard:
+"33.333333%"
+chromium, firefox:
+"33.3333%"
+webkit:
+"33.333332%"

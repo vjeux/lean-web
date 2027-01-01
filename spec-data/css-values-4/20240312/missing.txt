@@ -4,7 +4,6 @@
 
 [operations]
 ApplyTheURLRequestModifierStepsOf: FetchAStyleResource
-SerializeTheComponentValue: SerializeALeaf
 TheAdvanceMeasureOfAGlyph: TheAdvanceMeasureFor, TheIdeographicAdvanceMeasureFor
 TheMetricOfTheFirstAvailableFont: TheCapHeightFor, TheLineHeightFor, TheXHeightFor
 TheMetricOfTheInitialFont: TheLengthWithInitialValues

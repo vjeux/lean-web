@@ -43,7 +43,7 @@ def «TheDefinitionOf» : Alg :=
           [
             .return_ 0x0400
               (.prim .tableValue [.lit (.enum n%"css-grammars:1:2"), .var n%"function"])] [],
-        .return_ 0x05 (.lit .null)] }
+        .return_ 0x05 (.call n%"TheDefinitionInASentenceOf" [.var n%"name"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «IsATypeWithAValueOfItsOwn» : Alg :=

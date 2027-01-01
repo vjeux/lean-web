@@ -1,0 +1,9 @@
+# How the name of an animation is written (§3).
+
+prose keyframes: A @keyframes block has a name given by the <custom-ident> or <string> in its prelude. The two syntaxes are equivalent in functionality; the name is the value of the ident or string. As normal for <custom-ident>s and <string>s, the names are fully case-sensitive; two names are equal only if they are codepoint-by-codepoint equal. The <custom-ident> additionally excludes the none keyword.
+
+  operation SerializeAKeyframesName(name)
+    if name is not a CSS string then return SerializeAnIdentifier(name)
+    let text = name.[[string]]
+    if text is "" or IsACSSWideKeyword(text) is true or IsAnASCIICaseInsensitiveMatch(text, "none") is true or IsAnASCIICaseInsensitiveMatch(text, "default") is true then return SerializeAStringInCSS(text)
+    return SerializeAnIdentifier(text)

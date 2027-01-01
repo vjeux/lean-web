@@ -408,11 +408,16 @@ helper shorthand: the shorthands of all texts, each with its longhands in their 
 helper shorthand-property: the longhands of a shorthand, and none for any other property
 
   operation TheLonghandsOf(property)
+    note "The agent keeps them once somebody has asked for them, as those of `all`."
     if property is "all" then return TheLonghandsOfAll()
+    if #agentRecord() has no field [[longhands]] then set #agentRecord().[[longhands]] = ordered map { [[entries]]: « » }
+    let known = EntryWithKey(#agentRecord().[[longhands]], property)
+    if known is not ~none~ then return known.[[value]]
     let out = « »
-    if IsAShorthand(property) is false then return out
-    for each name in TheSubPropertiesOf(property)
-      if IsAShorthand(name) is true then set out = #listConcat(out, TheLonghandsOf(name)) else #append(name, out)
+    if IsAShorthand(property) is true then
+      for each name in TheSubPropertiesOf(property)
+        if IsAShorthand(name) is true then set out = #listConcat(out, TheLonghandsOf(name)) else #append(name, out)
+    perform MapSet(#agentRecord().[[longhands]], property, out)
     return out
 
 helper shorthand-property: whether a property is a shorthand
@@ -425,10 +430,13 @@ helper shorthand-property: whether a property is a shorthand
 prose all-shorthand: The all property is a shorthand that resets all CSS properties except direction and unicode-bidi. It only accepts the CSS-wide keywords. It does not reset custom properties.
 
   operation TheLonghandsOfAll()
-    let out = « »
-    for each name in TheNamesOfAllProperties()
-      if name is not one of ("all", "direction", "unicode-bidi") and IsAShorthand(name) is false then #append(name, out)
-    return out
+    note "The agent keeps them once somebody has asked for them: they are more than three hundred, and the same each time."
+    if #agentRecord() has no field [[longhands of all]] then
+      let out = « »
+      for each name in TheNamesOfAllProperties()
+        if name is not one of ("all", "direction", "unicode-bidi") and StartsWith(name, "--") is false and IsAShorthand(name) is false then #append(name, out)
+      set #agentRecord().[[longhands of all]] = out
+    return #agentRecord().[[longhands of all]]
 
 # Other names and syntaxes (3.1).
 
@@ -474,4 +482,6 @@ helper legacy-name-alias: the property that a legacy name stands for, by the tex
     if name is "grid-column-gap" then return "column-gap"
     if name is "grid-gap" then return "gap"
     if name is "-webkit-appearance" then return "appearance"
+    if name is "-webkit-user-select" then return "user-select"
+    if name is "-webkit-background-size" then return "background-size"
     return null

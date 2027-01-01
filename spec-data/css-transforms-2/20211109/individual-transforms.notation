@@ -1,0 +1,67 @@
+# How `translate`, `rotate` and `scale` are written (§5.1). A value is a List of what stands in it, without its keyword `none`.
+
+prose individual-transform-serialization: If a translation is specified, the property must serialize with one through three values. (As usual, if the second and third values are 0px, the default, or if only the third value is 0px, then those 0px values must be omitted when serializing).
+
+  operation TheShortestTranslation(values)
+    let out = #copy(values)
+    if #listLength(out) = 3 and IsNoLength(out[2]) is true then #removeLast(out)
+    if #listLength(out) = 2 and IsNoLength(out[1]) is true then #removeLast(out)
+    return out
+
+helper individual-transform-serialization: whether a value is “0px, the default”: a percentage is none
+
+  operation IsNoLength(value)
+    if value is a dimension and value.[[value]] = 0 then return true else return false
+
+prose individual-transform-serialization: If a rotation about the z axis (that is, in 2D) is specified, the property must serialize as just an <angle>.
+
+  operation TheShortestRotation(values)
+    let angle = null
+    let axis = « »
+    for each one in values
+      if one is a dimension or one is a math function then set angle = one
+      else if one is ~x~ then set axis = « 1, 0, 0 »
+      else if one is ~y~ then set axis = « 0, 1, 0 »
+      else if one is ~z~ then set axis = « 0, 0, 1 »
+      else #append(one, axis)
+    if #isEmpty(axis) or IsAlongTheAxis(axis, 2) is true and axis[2] > 0 then return « angle »
+    return TheAxisWithTheAngle(axis, angle)
+
+prose individual-transform-serialization: If any other rotation is specified, the property must serialize with an axis specified. If the axis is parallel with the x or y axes, it must serialize as the appropriate keyword.
+
+  operation TheAxisWithTheAngle(axis, angle)
+    if IsAlongTheAxis(axis, 0) is true then return « ~x~, TheAngleAround(axis[0], angle) »
+    if IsAlongTheAxis(axis, 1) is true then return « ~y~, TheAngleAround(axis[1], angle) »
+    if IsAlongTheAxis(axis, 2) is true then return « TheAngleAround(axis[2], angle) »
+    return « axis[0], axis[1], axis[2], angle »
+
+helper individual-transform-serialization: “parallel with the x or y axes”: of three numbers the other two are 0
+
+  operation IsAlongTheAxis(axis, which)
+    if some one in axis satisfies (one is not a mathematical value) then return false
+    if axis[which] = 0 then return false
+    for each index in TheExclusiveRange(0, 3)
+      if index is not which and axis[index] is not 0 then return false
+    return true
+
+helper individual-transform-serialization: a rotation around an axis that points the other way turns the other way
+
+  operation TheAngleAround(length, angle)
+    if length > 0 or angle is not a dimension then return angle
+    return dimension { [[value]]: 0 - angle.[[value]], [[unit]]: angle.[[unit]] }
+
+prose individual-transform-serialization: If a scale is specified, the property must serialize with only one through three values. As usual, if the third value is 1, the default, then it is omitted when serializing. If the third value is omitted and the second value is the same as the first (the default), then the second value is also omitted when serializing.
+
+  operation TheShortestScaling(values)
+    let out = TheNumbersForPercentages(values)
+    if #listLength(out) = 3 and out[2] is 1 then #removeLast(out)
+    if #listLength(out) = 2 and out[1] is out[0] then #removeLast(out)
+    return out
+
+prose individual-transforms: A <percentage> is equivalent to a <number>, for example scale: 100% is equivalent to scale: 1. Numbers are used during serialization of specified and computed values.
+
+  operation TheNumbersForPercentages(values)
+    let out = « »
+    for each one in values
+      if one is a percentage then #append(one.[[percentage]] / 100, out) else #append(one, out)
+    return out

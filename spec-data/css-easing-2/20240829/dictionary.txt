@@ -5,3 +5,68 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+#first($a)
+  the first ⟦item⟧(infra#list-item) in $a
+  the first ⟦item⟧(infra#list-item) of $a
+$a.[[input]]
+  $a's ⟦input⟧(#linear-easing-point-input)
+$a.[[points]]
+  $a's ⟦points⟧(#linear-easing-function-points)
+
+[cond]
+$a is $b
+  $a is $b
+$a is not $b
+  $a is not $b
+
+[step]
+set $b = Appended($b, $a)
+  append $a to $b
+
+[line]
+#append($a, $b)
+  ⟦Append⟧(infra#list-append) $a to $b.
+else if $a is #last($b) then set $c.[[input]] = #max(1, $d)
+  Otherwise, if $a is the last ⟦item⟧(infra#list-item) in $b, then set $c's ⟦input⟧(#linear-easing-point-input) to whichever is greater: 1 or $d.
+else if $a then
+  Otherwise, if $a, then:
+for each $b in $a
+  ⟦For each⟧(infra#list-iterate) _$b_ in $a:
+if #listLength($a) < 2 then return ~failure~
+  If there are less than two ⟦items⟧(infra#list-item) in $a, then return failure.
+if #listLength($a.[[lengths]]) = 2 then
+  If $a's ⟦<linear-stop-length>⟧(#typedef-linear-stop-length) has a second ⟦<percentage>⟧(css-values-4#percentage-value), then:
+if $a then $b
+  If $a, $b.
+if not #isEmpty($a.[[lengths]]) then
+  If $a has a ⟦<linear-stop-length>⟧(#typedef-linear-stop-length), then:
+if position is one of (~jump-end~, ~end~) then return #stringConcat("steps(", SerializeANumericCSSValue(steps), ")")
+  If the ⟦step position⟧(#step-position) is ⟦jump-end⟧(#valdef-steps-jump-end) or ⟦end⟧(#valdef-steps-end), serialize as ⟦steps(<integer>)⟧(#funcdef-step-easing-function-steps).
+let $a = -∞
+  Let _$a_ be negative infinity.
+let $a = linear easing function { [[points]]: « » }
+  Let _$a_ be a new ⟦linear easing function⟧(#linear-easing-function).
+let $b = $a
+  Let _$b_ be $a.
+let $b = linear easing point { [[input]]: null, [[output]]: $a.[[number]] }
+  Let _$b_ be a new ⟦linear easing point⟧(#linear-easing-point) with its ⟦output⟧(#linear-easing-point-output) set to $a's ⟦<number>⟧(css-values-4#number-value) as a number.
+perform GiveTheInputsInBetween($a.[[points]])
+  For runs of ⟦items⟧(infra#list-item) in $a's ⟦points⟧(#linear-easing-function-points) that have a null ⟦input⟧(#linear-easing-point-input), assign a number to the input by linearly interpolating between the closest previous and next points that have a non-null input.
+return #stringConcat("steps(", SerializeANumericCSSValue(steps), ", ", TheNameOfAnEnum(position), ")")
+  Otherwise, serialize as ⟦steps(<integer>, <step-position>)⟧(#funcdef-step-easing-function-steps).
+return $a
+  Return $a.
+set $a = $b
+  Set $a to $b.
+set $a.[[input]] = #max($b.[[lengths]][0], $c)
+  Set $a's ⟦input⟧(#linear-easing-point-input) to whichever is greater: $b's ⟦<linear-stop-length>⟧(#typedef-linear-stop-length)'s first ⟦<percentage>⟧(css-values-4#percentage-value) as a number, or $c.
+set $a.[[input]] = #max($b.[[lengths]][1], $c)
+  Set $a's ⟦input⟧(#linear-easing-point-input) to whichever is greater: $b's ⟦<linear-stop-length>⟧(#typedef-linear-stop-length)'s second ⟦<percentage>⟧(css-values-4#percentage-value) as a number, or $c.
+set $b = Appended($b, $a)
+  Append $a to $b.
+set $b = Appended($b, SerializeANumericCSSValue($a.[[output]]))
+  Append the computed value of $a's ⟦output⟧(#linear-easing-point-output), as a ⟦<number>⟧(css-values-4#number-value), to $b.
+set $b = Appended($b, SerializeANumericCSSValue(percentage { [[percentage]]: $a.[[input]] * 100 }))
+  Append the computed value of $a's ⟦input⟧(#linear-easing-point-input), as a ⟦<percentage>⟧(css-values-4#percentage-value), to $b.

@@ -408,7 +408,7 @@ def «TheTrigonometricResultOf» : Alg :=
               (.prim .div
                 [
                   .prim .mul [.var n%"A", .lit (.number (.rational 180 1))],
-                  .prim .toNumber [.call n%"Pi" []]])] [],
+                  .call n%"TheValueOfAConstant" [.lit (.string u%"pi")]])] [],
         .let_ 0x04 n%"quarters" (.prim .div [.prim .toMath [.var n%"degrees"], .lit (.math 90 1)]),
         .if_ 0x05
           (.and
@@ -424,7 +424,7 @@ def «TheTrigonometricResultOf» : Alg :=
             .set 0x0700 (.var n%"angle")
               (.prim .div
                 [
-                  .prim .mul [.var n%"A", .prim .toNumber [.call n%"Pi" []]],
+                  .prim .mul [.var n%"A", .call n%"TheValueOfAConstant" [.lit (.string u%"pi")]],
                   .lit (.number (.rational 180 1))])] [],
         .return_ 0x08
           (.call n%"TheResultOfAMathFunction"
@@ -570,7 +570,7 @@ def «TheAngleToThePoint» : Alg :=
             .if_ 0x0102 (.is (.call n%"HasAMinus" [.var n%"Y"]) (.lit (.bool true)))
               [.return_ 0x010200 (.prim .toNumber [.prim .sub [.lit (.math 0 1), .call n%"Pi" []]])]
               [],
-            .return_ 0x0103 (.prim .toNumber [.call n%"Pi" []])] [],
+            .return_ 0x0103 (.call n%"TheValueOfAConstant" [.lit (.string u%"pi")])] [],
         .if_ 0x02 (.or [.not (.pred .isFinite [.var n%"Y"]), .not (.pred .isFinite [.var n%"X"])])
           [.return_ 0x0200 (.call n%"TheAngleToAPointFarAway" [.var n%"Y", .var n%"X"])] [],
         .return_ 0x03

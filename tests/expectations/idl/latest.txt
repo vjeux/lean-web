@@ -31,7 +31,6 @@ fail (docs/disagreements.md, webidl/members-of-the-first-svg): `.prototype.getPa
 
 fail: it gives "undefined", and "function" in every browser
   expressions/windows/37
-  expressions/windows/38
 
 fail: it gives "undefined,undefined,function", and "function,function,function" in every browser
   expressions/windows/36
@@ -44,30 +43,27 @@ fail: it gives throws ReferenceError, and true in every browser
   expressions/windows/30
   expressions/windows/31
 
-fail: it gives throws TypeError, and "" in every browser
-  expressions/reflections/11
-
 fail: it gives throws TypeError, and "1" in every browser
   expressions/controls/21
 
-fail: it gives throws TypeError, and "height: 1px;" in every browser
-  expressions/reflections/10
-
-fail: it gives throws TypeError, and "opacity: 0.5;" in every browser
-  expressions/reflections/8
-
-fail: it gives throws TypeError, and "redb2" in every browser
-  expressions/reflections/9
-
 fail (docs/disagreements.md, webidl/iterators-that-are-inherited): it lacks `.prototype[@@iterator]`, which every browser has
   window/HTMLOptionsCollection
+
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.elementSources`, get "get elementSources"/0 ec
+  window/CSS
 
 fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.namespaceInstance`, "namespaceInstance"/1 wec
   window/WebAssembly
   worker/WebAssembly
 
+fail (docs/disagreements.md, webidl/properties-of-a-declaration): no browser has `.prototype.WebkitLineClamp`, get "get WebkitLineClamp"/0, set "set WebkitLineClamp"/1 ec
+  window/CSSStyleDeclaration
+
 fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.controls`, get "get controls"/0, set "set controls"/1 ec
   window/HTMLImageElement
+
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.fontNamedInstance`, get "get fontNamedInstance"/0, set "set fontNamedInstance"/1 ec
+  window/CSSFontFaceDescriptors
 
 fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.onafterprint`, get "get onafterprint"/0, set "set onafterprint"/1 ec
   window/SVGSVGElement
@@ -91,14 +87,14 @@ crash: stuck: InitializeTheAttribute, step 2.0: animationName, in InitializeTheA
 crash: stuck: InitializeTheAttribute, step 2.0: elapsedTime, in InitializeTheAttribute < InnerEventCreationSteps < ConstructEvent < new Event < RunTheMethodSteps#01 < RunStepsOn < RunTheMethodSteps < CreateA…
   expressions/events/24
 
+skip: no text here declares `SUPPORTS_RULE`
+  window/CSSRule
+
 skip: no text here declares `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `side`
   window/SVGTextPathElement
 
-skip: no text here declares `activeViewTransition`, `adoptedStyleSheets`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock` and 21…
+skip: no text here declares `activeViewTransition`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock`, `fonts` and 19 more
   window/Document
-
-skip: no text here declares `adoptedStyleSheets`, `elementFromPoint`, `elementsFromPoint`, `fullscreenElement`, `getAnimations`, `pointerLockElement`, `styleSheets`
-  window/ShadowRoot
 
 skip: no text here declares `animate`, `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAutoComplete`, `ariaBrailleLabel`, `ariaBrailleRoleDescription`, `ariaBusy`, `ariaChecked` and 66 more
   window/Element
@@ -113,10 +109,10 @@ skip: no text here declares `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAu
 skip: no text here declares `async`
   window/SVGScriptElement
 
-skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `offsetParent`, `offsetTop`, `offsetWidth`, `oncontentvisibilityautostatechange`, `onselectionchange` and 2 more
+skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `offsetParent`, `offsetTop`, `offsetWidth`, `oncontentvisibilityautostatechange`, `onselectionchange` and 1 more
   window/HTMLElement
 
-skip: no text here declares `attributeStyleMap`, `oncontentvisibilityautostatechange`, `onselectionchange`, `onselectstart`, `style`
+skip: no text here declares `attributeStyleMap`, `oncontentvisibilityautostatechange`, `onselectionchange`, `onselectstart`
   window/MathMLElement
   window/SVGElement
 
@@ -150,6 +146,9 @@ skip: no text here declares `drawElementImageToTexture`
   window/GPUQueue
   worker/GPUQueue
 
+skip: no text here declares `elementFromPoint`, `elementsFromPoint`, `fullscreenElement`, `getAnimations`, `pointerLockElement`
+  window/ShadowRoot
+
 skip: no text here declares `getBoundingClientRect`, `getClientRects`
   window/Range
 
@@ -180,11 +179,11 @@ skip: no text here declares `ongamepadconnected`, `ongamepaddisconnected`
 skip: no text here declares `setJavascriptURLs`
   window/Sanitizer
 
-skip: no text here declares `sheet`
-  window/HTMLLinkElement
-  window/HTMLStyleElement
-  window/ProcessingInstruction
-  window/SVGStyleElement
+skip: no text here declares `styleMap`
+  window/CSSStyleRule
+
+skip: no text here declares `supportsText`
+  window/CSSImportRule
 
 skip: no text here declares `webkitEntries`, `webkitdirectory`
   window/HTMLInputElement
@@ -242,19 +241,14 @@ skip: no text here declares it yet
   window/BrowserCaptureMediaStreamTrack
   window/BufferedChangeEvent
   window/CSPViolationReportBody
-  window/CSS
   window/CSSAnimation
   window/CSSConditionRule
   window/CSSContainerRule
-  window/CSSCounterStyleRule
   window/CSSFunctionDeclarations
   window/CSSFunctionDescriptors
   window/CSSFunctionRule
-  window/CSSGroupingRule
   window/CSSImageValue
-  window/CSSImportRule
   window/CSSKeywordValue
-  window/CSSMarginRule
   window/CSSMathClamp
   window/CSSMathInvert
   window/CSSMathMax
@@ -266,11 +260,9 @@ skip: no text here declares it yet
   window/CSSMatrixComponent
   window/CSSMediaRule
   window/CSSMozDocumentRule
-  window/CSSNamespaceRule
   window/CSSNumericArray
   window/CSSNumericValue
   window/CSSPageDescriptors
-  window/CSSPageRule
   window/CSSPerspective
   window/CSSPositionTryDescriptors
   window/CSSPositionTryRule
@@ -279,17 +271,12 @@ skip: no text here declares it yet
   window/CSSPropertyRule
   window/CSSPseudoElement
   window/CSSRotate
-  window/CSSRule
-  window/CSSRuleList
   window/CSSScale
   window/CSSSkew
   window/CSSSkewX
   window/CSSSkewY
   window/CSSStartingStyleRule
-  window/CSSStyleDeclaration
   window/CSSStyleProperties
-  window/CSSStyleRule
-  window/CSSStyleSheet
   window/CSSStyleValue
   window/CSSSupportsRule
   window/CSSTransformComponent
@@ -470,7 +457,6 @@ skip: no text here declares it yet
   window/MediaKeyStatusMap
   window/MediaKeySystemAccess
   window/MediaKeys
-  window/MediaList
   window/MediaMetadata
   window/MediaQueryList
   window/MediaQueryListEvent
@@ -633,8 +619,6 @@ skip: no text here declares it yet
   window/StorageBucketManager
   window/StylePropertyMap
   window/StylePropertyMapReadOnly
-  window/StyleSheet
-  window/StyleSheetList
   window/Subscriber
   window/SubtleCrypto
   window/Summarizer
@@ -992,23 +976,6 @@ skip: unsupported: AnimationFrameProvider.requestAnimationFrame
 skip: unsupported: AnimationTimeline, which it inherits from
   window/ScrollTimeline
   window/ViewTimeline
-
-skip: unsupported: CSSGroupingRule, which it inherits from
-  window/CSSLayerBlockRule
-  window/CSSScopeRule
-
-skip: unsupported: CSSRule, which it inherits from
-  window/CSSFontFaceRule
-  window/CSSFontFeatureValuesRule
-  window/CSSFontPaletteValuesRule
-  window/CSSKeyframeRule
-  window/CSSKeyframesRule
-  window/CSSLayerStatementRule
-  window/CSSNestedDeclarations
-  window/CSSViewTransitionRule
-
-skip: unsupported: CSSStyleDeclaration, which it inherits from
-  window/CSSFontFaceDescriptors
 
 skip: unsupported: PerformanceEntry, which it inherits from
   window/VisibilityStateEntry

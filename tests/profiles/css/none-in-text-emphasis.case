@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# What has its initial value can be left out (CSSOM 1 §6.7.2). All three write it. The page `tests/profiles/css/declarations/` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1
+# 2027.
+
+cssText ¦ text-emphasis: none red
+
+standard:
+"text-emphasis: red;"
+chromium, firefox:
+"text-emphasis: none red;"
+webkit:
+"text-emphasis-style: none; text-emphasis-color: red;"

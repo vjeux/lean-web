@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 const PAGES: &str = "profiles/css";
 
 /// The pages whose questions `lean-web-css` can answer.
-const ASKED: [&str; 3] = ["cascade", "values", "shorthands"];
+const ASKED: [&str; 4] = ["cascade", "declarations", "shorthands", "values"];
 
 /// What stands between the parts of a question whose answers lie in groups.
 const BEHIND: &str = " ¦ ";

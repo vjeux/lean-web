@@ -29,6 +29,10 @@ And two for the structured clones of HTML §2.7 (`spec-data/html/`):
 * `PerformTheStepsGiven ( steps, arguments )`: the serialization, deserialization, transfer or transfer-receiving steps of an interface go on, each parameter with the value that has its name.
 * `NamesOfWhatAnObjectHas ( object )`: the names of its internal slots and of its own internal methods, for “any internal slot other than”.
 
+And one for CSSOM §6.7.2 (`spec-data/cssom-1/`):
+
+* `TheNameOfAnEnum ( value )`: the letters of an enum, which stands for a keyword in a value: “The keyword converted to ASCII lowercase”. Null for a value that is no enum.
+
 `bindings` has them by their names, and is one place that every text's program gets them from (`Web.environment`).
 -/
 
@@ -218,8 +222,16 @@ def performTheStepsGiven (S : Source) (steps : AlgId) (arguments : Ref) : StoreO
 /-- The names of the internal slots of an object, as far as one has a value, and of the internal methods that it has for itself: “If _value_ has any internal slot other than” some (HTML §2.7.3). -/
 def namesOfWhatAnObjectHas (object : Ref) : StoreOp M := fun σ => made (list ((M.fields σ object).map fun one => .enum one.1)) σ
 
+/-- The letters of an enum, or null for any other value. -/
+def nameOfAnEnum : Value M → StoreOp M
+  | .enum name => pure (str (M := M) name.bytes)
+  | _ => pure .null
+
 /-- The operations by their names and arguments (`spec-data/webidl/2026-09/phrasebook.txt` and `spec-data/dom/2026-12/phrasebook.txt`, `[host]`). `agent` is the Record of the only agent that a page has. -/
 def bindings (S : Source) (agent : Ref) (alg : AlgId) (args : List (Value M)) : Option (StoreOp M) :=
+  match Nat.beq alg n%"TheNameOfAnEnum", args with
+  | true, [value] => some (nameOfAnEnum value)
+  | _, _ =>
   match args with
   | [] => called alg [
       (n%"DeclareTheInterfaces", fun σ => match declarations S agent σ with | (_, σ) => .value Host.unused σ ()),

@@ -132,4 +132,14 @@ def «TheValuesOfFontVariant» : Alg :=
                             [.field (.var n%"longhand") n%"values", .list [.var n%"one"]])]] []]],
         .return_ 0x06 (.var n%"given")] }
 
+def «TheInitialValueInProse» : Alg :=
+  { id := n%"TheInitialValueInProse",
+    clause := n%"font-family-prop",
+    params := [{ name := n%"property" }, { name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .assert 0x01 (.is (.var n%"property") (.lit (.string u%"font-family"))),
+        .return_ 0x02 (.list [.lit (.enum n%"serif")])] }
+
 end Web.Gen.CssFonts4.R20261203

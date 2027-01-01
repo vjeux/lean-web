@@ -88,8 +88,28 @@ prose missing: For all other purposes, a missing component behaves as a zero val
 helper rgb-functions: “Percent reference range”: a percentage as the number that 100% stands for
 
   operation TheNumberFor(value, whole)
+    if value is a math function then return TheNumberFor(TheValueOfACalculation(value), whole)
     if IsAPercentage(value) is true then return value.[[percentage]] * whole / 100
     return value
+
+helper resolving-sRGB-values: whether a calculation in a color isn’t “simplified down to a single value” before there is an element, as `calc(1em / 1px)`: such a color is valid by its grammar alone
+
+  operation HasAnOpenCalculation(color)
+    if color is not a color function then return false
+    if some one in #listConcat(color.[[arguments]], « color.[[alpha]] ») satisfies (one is a math function and one.[[tree]] is not a numeric value) then return true else return false
+
+helper rgb-functions: a calculation that is one number, one percentage or one angle once it is simplified. “NaN does not escape a top-level calculation; it's censored into a zero value”, and “Infinities do not escape a top-level calculation; they're clamped to the minimum or maximum value allowed in the context” (CSS Values 4, 10.9.1)
+
+  operation TheValueOfACalculation(function)
+    let tree = function.[[tree]]
+    if tree is not a numeric value then return TheComputedValueOfACalculation(function)
+    let value = 0
+    if #isFinite(tree.[[value]]) then set value = #toMath(tree.[[value]])
+    else if tree.[[value]] is +∞𝔽 then set value = 10 ^ 30
+    else if tree.[[value]] is -∞𝔽 then set value = 0 - 10 ^ 30
+    if tree.[[unit]] is "" then return value
+    if tree.[[unit]] is "%" then return percentage { [[percentage]]: value }
+    return dimension { [[value]]: value, [[unit]]: tree.[[unit]] }
 
 helper rgb-functions: a component “clamped to the ranges defined here at parsed-value time”
 
@@ -108,6 +128,7 @@ prose hue-syntax: Because this value is so often given in degrees, the argument 
 
   operation TheHueOf(value)
     if value is ~none~ then return ~none~
+    if value is a math function then return TheHueOf(TheValueOfACalculation(value))
     if value is a mathematical value then return TheNormalizedHue(value)
     return TheNormalizedHue(value.[[value]] * TheDegreesOfAUnit(value.[[unit]]))
 

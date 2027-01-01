@@ -1,0 +1,46 @@
+# The strings of `grid-template-areas` (§7.3, §7.3.1).
+
+prose serialize-template: When serializing either the specified or computed value of a <string> value of grid-template-areas, each null cell token is serialized as a single *"."* (U+002E FULL STOP), and consecutive cell tokens are separated by a single space (U+0020 SPACE), with all other white space elided.
+
+  operation SerializeATemplateString(string)
+    let cells = « »
+    let name = « »
+    let isInDots = false
+    for each character in StringToCodePoints(string)
+      let isADot = false
+      if character is <U+002E FULL STOP> then set isADot = true
+      if not #isEmpty(name) and (isADot is true or IsWhitespace(character) is true) then
+        #append(CodePointsToString(name), cells)
+        set name = « »
+      if isADot is true and isInDots is false then #append(".", cells)
+      if isADot is false and IsWhitespace(character) is false then #append(character, name)
+      set isInDots = isADot
+    if not #isEmpty(name) then #append(CodePointsToString(name), cells)
+    return Concatenate(cells, " ")
+
+# Other values of grids, without what they have anyway.
+
+prose grid-auto-flow-property: The auto-placement algorithm places items by filling each row in turn, adding new rows as necessary. If neither row nor column is provided, row is assumed.
+
+  operation TheShortestAutoFlow(value)
+    if #listLength(value) = 2 and value[0] is ~row~ then return « ~dense~ » else return value
+
+helper line-name-set: “A line name set is a (potentially empty) set of identifiers representing line names.”: an empty one names nothing, so it can go. In the list of a `subgrid` it stays, for there each set is a line (§9)
+
+  operation WithoutEmptyLineNames(tracks)
+    if tracks[0] is ~subgrid~ then return tracks
+    let out = « »
+    for each one in tracks
+      if one is a List then
+        if not #isEmpty(one) then #append(WithoutEmptyLineNames(one), out)
+      else if one is a function value and one.[[name]] is ~repeat~ then #append(function value { [[name]]: one.[[name]], [[arguments]]: WithoutEmptyLineNames(one.[[arguments]]) }, out)
+      else #append(one, out)
+    return out
+
+helper serialize-template: the strings of a value, each as the sentence has it
+
+  operation TheShortestTemplateAreas(strings)
+    let out = « »
+    for each one in strings
+      if one is a CSS string then #append(CSS string { [[string]]: SerializeATemplateString(one.[[string]]) }, out) else #append(one, out)
+    return out

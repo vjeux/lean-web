@@ -43,3 +43,10 @@ prose font-variant-prop: The value normal resets all subproperties of font-varia
         if TheValueOfADeclaration(longhand.[[property]], « one ») is not ~failure~ then
           if longhand.[[values]] is ~left out~ then set longhand.[[values]] = « one » else set longhand.[[values]] = #listConcat(longhand.[[values]], « one »)
     return given
+
+open font-family-prop: depends on user agent
+  chosen: `serif`, as Firefox has it. Chromium has the name of a font there, and WebKit a name of its own
+
+  operation TheInitialValueInProse(property, element)
+    assert property is "font-family"
+    return « ~serif~ »

@@ -1,0 +1,8 @@
+# The names with `-webkit-` that stand for a property (§3.4.1).
+
+helper css-simple-aliases: “The following -webkit- vendor prefixed properties must be supported as legacy name aliases of the corresponding unprefixed property”: these names. One row has a remark behind its name
+
+  operation TheLegacyNamesWithAPrefix()
+    let out = « »
+    for each row in #tableRows(~css-simple-aliases/table-1~) do #append(StrictlySplit(row.[[-webkit- prefixed property alias]], <U+0020 SPACE>)[0], out)
+    return out

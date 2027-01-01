@@ -203,14 +203,69 @@ def «TheNumberFor» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"IsAPercentage" [.var n%"value"]) (.lit (.bool true)))
+        .if_ 0x01 (.isA (.var n%"value") (.record n%"math function"))
           [
             .return_ 0x0100
+              (.call n%"TheNumberFor"
+                [.call n%"TheValueOfACalculation" [.var n%"value"], .var n%"whole"])] [],
+        .if_ 0x02 (.is (.call n%"IsAPercentage" [.var n%"value"]) (.lit (.bool true)))
+          [
+            .return_ 0x0200
               (.prim .div
                 [
                   .prim .mul [.field (.var n%"value") n%"percentage", .var n%"whole"],
                   .lit (.math 100 1)])] [],
-        .return_ 0x02 (.var n%"value")] }
+        .return_ 0x03 (.var n%"value")] }
+
+def «HasAnOpenCalculation» : Alg :=
+  { id := n%"HasAnOpenCalculation",
+    clause := n%"resolving-sRGB-values",
+    params := [{ name := n%"color" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.isA (.var n%"color") (.record n%"color function")))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.exists_ n%"one"
+            (.prim .listConcat
+              [.field (.var n%"color") n%"arguments", .list [.field (.var n%"color") n%"alpha"]])
+            (.and
+              [
+                .isA (.var n%"one") (.record n%"math function"),
+                .not (.isA (.field (.var n%"one") n%"tree") (.record n%"numeric value"))]))
+          [.return_ 0x0200 (.lit (.bool true))] [.return_ 0x0200 (.lit (.bool false))],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «TheValueOfACalculation» : Alg :=
+  { id := n%"TheValueOfACalculation",
+    clause := n%"rgb-functions",
+    params := [{ name := n%"function" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"tree" (.field (.var n%"function") n%"tree"),
+        .if_ 0x02 (.not (.isA (.var n%"tree") (.record n%"numeric value")))
+          [.return_ 0x0200 (.call n%"TheComputedValueOfACalculation" [.var n%"function"])] [],
+        .let_ 0x03 n%"value" (.lit (.math 0 1)),
+        .if_ 0x04 (.pred .isFinite [.field (.var n%"tree") n%"value"])
+          [.set 0x0400 (.var n%"value") (.prim .toMath [.field (.var n%"tree") n%"value"])]
+          [
+            .if_ 0x05 (.is (.field (.var n%"tree") n%"value") (.lit (.number (.infinity false))))
+              [.set 0x0500 (.var n%"value") (.prim .pow [.lit (.math 10 1), .lit (.math 30 1)])]
+              [
+                .if_ 0x06 (.is (.field (.var n%"tree") n%"value") (.lit (.number (.infinity true))))
+                  [
+                    .set 0x0600 (.var n%"value")
+                      (.prim .sub
+                        [.lit (.math 0 1), .prim .pow [.lit (.math 10 1), .lit (.math 30 1)]])] []]],
+        .if_ 0x07 (.is (.field (.var n%"tree") n%"unit") (.lit (.string u%"")))
+          [.return_ 0x0700 (.var n%"value")] [],
+        .if_ 0x08 (.is (.field (.var n%"tree") n%"unit") (.lit (.string u%"%")))
+          [.return_ 0x0800 (.record n%"percentage" [n%"percentage"] [.var n%"value"])] [],
+        .return_ 0x09
+          (.record n%"dimension" [n%"value", n%"unit"]
+            [.var n%"value", .field (.var n%"tree") n%"unit"])] }
 
 def «TheNumberBetween» : Alg :=
   { id := n%"TheNumberBetween",
@@ -250,9 +305,12 @@ def «TheHueOf» : Alg :=
       [
         .if_ 0x01 (.is (.var n%"value") (.lit (.enum n%"none")))
           [.return_ 0x0100 (.lit (.enum n%"none"))] [],
-        .if_ 0x02 (.isA (.var n%"value") (.kind .mathematicalValue))
-          [.return_ 0x0200 (.call n%"TheNormalizedHue" [.var n%"value"])] [],
-        .return_ 0x03
+        .if_ 0x02 (.isA (.var n%"value") (.record n%"math function"))
+          [.return_ 0x0200 (.call n%"TheHueOf" [.call n%"TheValueOfACalculation" [.var n%"value"]])]
+          [],
+        .if_ 0x03 (.isA (.var n%"value") (.kind .mathematicalValue))
+          [.return_ 0x0300 (.call n%"TheNormalizedHue" [.var n%"value"])] [],
+        .return_ 0x04
           (.call n%"TheNormalizedHue"
             [
               .prim .mul

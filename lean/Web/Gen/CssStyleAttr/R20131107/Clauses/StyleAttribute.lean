@@ -14,14 +14,28 @@ def «TheDeclarationsInAStyleAttribute» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"declarations" (.list []),
-        .forEach 0x02 n%"one" (.call n%"ParseABlocksContents" [.var n%"value"])
+        .note 0x01,
+        .let_ 0x02 n%"input" (.call n%"NormalizeIntoATokenStream" [.var n%"value"]),
+        .let_ 0x03 n%"declarations" (.list []),
+        .while_ 0x04
+          (.not
+            (.is (.field (.call n%"TheNextToken" [.var n%"input"]) n%"type")
+              (.lit (.string u%"EOF-token"))))
           [
-            .if_ 0x0201 (.isA (.var n%"one") (.kind .list))
+            .if_ 0x0401
+              (.isOneOf (.field (.call n%"TheNextToken" [.var n%"input"]) n%"type")
+                [.lit (.string u%"whitespace-token"), .lit (.string u%"semicolon-token")])
+              [.perform 0x040100 (.call n%"DiscardAToken" [.var n%"input"])]
               [
-                .forEach 0x020101 n%"declaration" (.var n%"one")
-                  [.act 0x02010100 .append [.var n%"declaration", .var n%"declarations"]]] []],
-        .return_ 0x03 (.var n%"declarations")] }
+                .if_ 0x0402
+                  (.is (.field (.call n%"TheNextToken" [.var n%"input"]) n%"type")
+                    (.lit (.string u%"at-keyword-token")))
+                  [.perform 0x040200 (.call n%"ConsumeAnAtRule" [.var n%"input"])]
+                  [
+                    .let_ 0x040301 n%"declaration" (.call n%"ConsumeADeclaration" [.var n%"input"]),
+                    .if_ 0x040302 (.not (.is (.var n%"declaration") (.lit (.enum n%"nothing"))))
+                      [.act 0x04030200 .append [.var n%"declaration", .var n%"declarations"]] []]]],
+        .return_ 0x05 (.var n%"declarations")] }
 
 def «TheDeclarationsOfTheStyleAttributeOf» : Alg :=
   { id := n%"TheDeclarationsOfTheStyleAttributeOf",

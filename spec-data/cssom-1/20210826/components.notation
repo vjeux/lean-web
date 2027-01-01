@@ -1,0 +1,269 @@
+# Writing single component values (§6.7.2, serialize a CSS component value), and what can be left out of a value.
+
+# A value of a type that no grammar defines.
+
+clause serialize-a-css-component-value: To serialize a CSS component value depends on the component, as follows:
+
+  operation SerializeACSSComponentValue(value)
+    if TheNameOfAnEnum(value) is not null then
+      return TheNameOfAnEnum(value)
+    else if IsANumericValueOfTheType(value, "<angle>") is true then
+      return SerializeANumericCSSValue(value)
+    else if value is a hex or value is a color function or value is a color or value is a system color then
+      return RunSteps(closure())
+        if IsAColorThatIsKept(value) is true then return AsciiLowercase(value)
+        else return SerializeADeclaredColor(value)
+    else if value is an alpha value then
+      if value.[[value]] is an integer then
+        let alpha = value.[[value]]
+        if some one in TheExclusiveRange(0, 101) satisfies (TheNearestInteger(one * 2.55) = alpha) then let rounded = TheHundredthsFor(alpha)
+        else let rounded = TheNearestInteger(alpha / 0.255) / 1000
+        return SerializeANumericCSSValue(rounded)
+      else return SerializeANumericCSSValue(value.[[value]])
+    else if value is a counter then
+      return RunSteps(closure())
+        let s = ""
+        if #listLength(value.[[values]]) = 3 then set s = Appended(s, "counters(")
+        if #listLength(value.[[values]]) = 2 then set s = Appended(s, "counter(")
+        let list = WithoutTheDecimalStyle(value.[[values]])
+        for each index in TheExclusiveRange(0, #listLength(list)) do set list[index] = SerializeACSSComponentValue(list[index])
+        set s = Appended(s, SerializeACommaSeparatedList(list))
+        set s = Appended(s, ")")
+        return s
+    else if IsANumericValueOfTheType(value, "<frequency>") is true then
+      return SerializeANumericCSSValue(value)
+    else if value is a String then
+      return SerializeAnIdentifier(value)
+    else if value is an integer then
+      return SerializeANumericCSSValue(value)
+    else if IsANumericValueOfTheType(value, "<length>") is true then
+      return SerializeANumericCSSValue(value)
+    else if value is a mathematical value then
+      return SerializeANumericCSSValue(value)
+    else if value is a percentage then
+      return SerializeANumericCSSValue(value)
+    else if IsANumericValueOfTheType(value, "<resolution>") is true then
+      return SerializeANumericCSSValue(value)
+    else if value is a ratio then
+      return SerializeARatio(value.[[values]])
+    else if value is a shape then
+      return RunSteps(closure())
+        let s = "rect("
+        let list = #copy(value.[[values]])
+        for each index in TheExclusiveRange(0, #listLength(list)) do set list[index] = SerializeACSSComponentValue(list[index])
+        set s = Appended(s, SerializeACommaSeparatedList(list))
+        set s = Appended(s, ")")
+        return s
+    else if value is a CSS string then
+      return SerializeAStringInCSS(value.[[string]])
+    else if IsANumericValueOfTheType(value, "<time>") is true then
+      return SerializeANumericCSSValue(value)
+    else if value is a url value then
+      return SerializeAURLValue(value)
+
+
+helper serialize-a-css-component-value: “If the color was explicitly specified by the author”: only its name is kept as it is. CSS Color 4 takes the place of this sentence (16.2.1): “the ASCII lowercase keyword value is retained”, and a color of any other form is written as a computed one
+
+  operation IsAColorThatIsKept(value)
+    if value is a String then return true else return false
+
+helper serialize-a-css-component-value: the same of the values that later texts have added: the functions of transforms and of filters, a math function, and a part of a value that stands for its own text
+
+  operation SerializeTheComponentValue(value)
+    if value is a transform function then return SerializeATransformFunction(value)
+    if value is a filter function then return SerializeAFilterFunction(value)
+    if value is a CSS token or value is a CSS function or value is a simple block then return TheSourceTextOf(« value »)
+    if value is a math function or value is a dimension then return SerializeANumericCSSValue(value)
+    return SerializeACSSComponentValue(value)
+
+helper serialize-a-css-component-value: whether a value is one that a type gives, so that of several alternatives of a grammar the one is written that matched
+
+  operation IsAValueOfTheType(value, type)
+    if type is "<color>" then
+      if value is ~currentcolor~ or value is a String or value is a hex or value is a color function or value is a color or value is a system color then return true else return false
+    if type is one of ("<url>", "<url-token>") then
+      if value is a url value then return true else return false
+    if type is one of ("<string>", "<string-token>") then
+      if value is a CSS string then return true else return false
+    if type is "<transform-function>" then
+      if value is a transform function then return true else return false
+    if type is "<filter-function>" then
+      if value is a filter function then return true else return false
+    if type is one of ("<ident>", "<ident-token>", "<custom-ident>", "<custom-ident-but-none>", "<dashed-ident>", "<custom-property-name>") then
+      if value is a String then return true else return false
+    if type is one of ("<hash-token>", "<function-token>") then
+      if value is a CSS token or value is a CSS function then return true else return false
+    return IsANumericValueOfTheType(value, type)
+
+helper serialize-a-css-component-value: a number, a percentage or a dimension of the type that a grammar asks for
+
+  operation IsANumericValueOfTheType(value, type)
+    if value is a math function then
+      if value.[[type]] is type then return true else return false
+    if value is a percentage then
+      if type is "<percentage>" or EndsWith(type, "-percentage>") is true then return true else return false
+    if value is a dimension then
+      let base = TheBaseTypeOfAType(type)
+      if type is "<dimension>" or base is not null and TheBaseTypeOf(value.[[unit]]) is base then return true else return false
+    if value is a mathematical value and type is one of ("<number>", "<integer>", "<zero>", "<number-percentage>") then return true else return false
+
+# Addresses and functions.
+
+prose serialize-a-url: To serialize a URL means to create a string represented by *"url("*, followed by the serialization of the URL as a string, followed by *")"*.
+
+  operation SerializeAURLValue(url)
+    if url.[[name]] is "url" and #isEmpty(url.[[modifiers]]) then return SerializeAURLInCSS(url.[[url function]])
+    let parts = « SerializeAStringInCSS(url.[[url function]]) »
+    for each one in url.[[modifiers]] do #append(TheSourceTextOf(« one »), parts)
+    return #stringConcat(url.[[name]], "(", Concatenate(parts, " "), ")")
+
+helper serialize-a-css-component-value: a function of a transform (CSS Transforms 1, 4.1), by the grammar that its text has for it. “A <percentage> is equivalent to a <number>” in those that scale (CSS Transforms 2, 5)
+
+  operation SerializeATransformFunction(function)
+    let values = function.[[arguments]]
+    if StartsWith(TheNameOfAnEnum(function.[[name]]), "scale") is true then set values = TheNumbersForPercentages(values)
+    let value = function value { [[name]]: function.[[name]], [[arguments]]: values }
+    let text = TheComponentValuesOfATree(TheGrammarOf(#stringConcat("<", TheNameOfATransformFunctionAsWritten(function), "()>")), value)[0]
+    note "A grammar that is read has its names in small letters."
+    let name = TheNameOfATransformFunctionAsWritten(function)
+    return #stringConcat(name, #substringFrom(text, StringLength(name)))
+
+helper serialize-a-css-component-value: the name of a function of a transform in its grammar, which writes some with capital letters: `translateX()`
+
+  operation TheNameOfATransformFunctionAsWritten(function)
+    let name = TheNameOfAnEnum(function.[[name]])
+    for each one in « "translateX", "translateY", "translateZ", "scaleX", "scaleY", "scaleZ", "rotateX", "rotateY", "rotateZ", "skewX", "skewY" »
+      if AsciiLowercase(one) is name then return one
+    return name
+
+# What can be left out. Each text says what a value is without one of its parts; `TheShortestValueOf` asks the text of a property or of a type, and gives its value without them.
+
+helper serialize-a-css-value: “If component values can be omitted or replaced with a shorter representation without changing the meaning of the value, omit/replace them.”
+
+  operation TheShortestValueOf(name, value)
+    if value is not a List then return value
+    if name is one of ("translate", "rotate", "scale") then
+      if value[0] is ~none~ then return value
+      if name is "translate" then return TheShortestTranslation(value)
+      if name is "rotate" then return TheShortestRotation(value)
+      return TheShortestScaling(value)
+    if name is "transform-origin" then return TheShortestOrigin(value)
+    if name is one of ("border-spacing", "border-image-repeat", "border-image-width", "border-image-outset", "mask-border-repeat", "mask-border-width", "mask-border-outset", "scroll-snap-align") then return TheShortestSides(value)
+    if name is one of ("border-image-slice", "mask-border-slice") then return TheShortestSlices(value)
+    if name is "border-radius" then return TheShortestRadii(value)
+    if name is one of ("counter-reset", "counter-set") then return WithANumberForEachCounter(value, 0)
+    if name is "counter-increment" then return WithANumberForEachCounter(value, 1)
+    if name is one of ("grid-template-columns", "grid-template-rows") then return WithoutEmptyLineNames(value)
+    if name is "grid-template-areas" then return TheShortestTemplateAreas(value)
+    if name is "overflow-clip-margin" then return TheShortestClipMargin(value)
+    if name is "grid-auto-flow" then return TheShortestAutoFlow(value)
+    if name is one of ("clip-path", "shape-outside", "offset-path") then return WithoutTheBoxThatIsMeantAnyway(name, value)
+    if name is one of ("<bg-size>", "<repeat-style>") then return TheShortestPartOfABackground(name, value)
+    if name is one of ("font-style", "font-size-adjust", "<feature-tag-value>") then return TheShortestPartOfAFont(name, value)
+    if name is "hyphenate-limit-chars" then return TheShortestLimits(value)
+    if name is one of ("animation-range-start", "animation-range-end", "view-timeline-inset") then return TheShortestPartsOfATimeline(name, value)
+    if name is "offset-rotate" then return TheShortestRotationOfAnOffset(value)
+    if name is one of ("paint-order", "stroke-dasharray") then return TheShortestPartOfAStroke(name, value)
+    if name is "scroll-snap-type" then return WithoutTheStrictnessThatIsMeantAnyway(value)
+    if name is "<baseline-position>" then return WithoutTheFirstOfABaseline(value)
+    if name is "<image-set-option>" then return TheWholeOptionOfAnImageSet(value)
+    return value
+
+helper serialize-a-css-value: the same of what stands in a function
+
+  operation TheShortestArgumentsOf(name, values)
+    if #isEmpty(values) then return values
+    if name is one of ("circle", "ellipse", "inset", "rect", "xywh", "polygon", "path", "shape") then return TheShortestArgumentsOfAShape(name, values)
+    if EndsWith(name, "-gradient") is true then return TheShortestArgumentsOfAGradient(name, values)
+    if name is one of ("counter", "counters") then return WithoutTheDecimalStyle(values)
+    if name is "ray" then return all one in values satisfying (one is not ~closest-side~)
+    if name is one of ("scroll", "view") then return TheShortestArgumentsOfATimeline(values)
+    return values
+
+helper serialize-a-css-value: a value whose text says how it is written, or ~no form of its own~. A `0` of the type `<zero>` stands for an angle: “The unit identifier may be omitted if the <angle> is zero.” (CSS Images 3, 3.1.1)
+
+  operation TheTextOfAValueOfAType(name, value)
+    if name is "<color>" and IsAValueOfTheType(value, name) is true then
+      if HasAnOpenCalculation(value) is true then return SerializeAnOpenColor(value) else return SerializeADeclaredColor(value)
+    if name is "<border-radius>" and value is a List then return SerializeACornerRadius(value)
+    if name is one of ("<position>", "<bg-position>") and IsAPositionAsAValue(value) is true then return SerializeABackgroundPosition(ThePositionIn(value))
+    if name is "<ratio>" and value is a List then return SerializeARatio(WithTheSecondNumber(value))
+    if name is one of ("<alpha-value>", "<opacity-value>") and value is a percentage then return SerializeADeclaredOpacity(value)
+    if name is "<font-family-name>" and (value is a String or value is a CSS string or value is a List) then return SerializeAFontFamilyName(value)
+    if name is "<keyframes-name>" and (value is a String or value is a CSS string) then return SerializeAKeyframesName(value)
+    if name is "<counter-style-name>" and value is a String then return SerializeAnIdentifier(TheNameOfACounterStyle(value))
+    if name is "<easing-function>" then return SerializeAnEasingFunction(value)
+
+    if name is "<zero>" and value is 0 then return "0deg"
+    return ~no form of its own~
+
+helper serialize-a-css-value: whether a value is a position: keywords and lengths, and no keyword that stands for something else, such as `auto`
+
+  operation IsAPositionAsAValue(value)
+    for each one in ThePositionIn(value)
+      let name = TheNameOfAnEnum(one)
+      if name is not null and name is not one of ("left", "center", "right", "top", "bottom") then return false
+      if name is null and IsANumericValueOfTheType(one, "<length-percentage>") is false then return false
+    return true
+
+helper serialize-a-css-value: a position as a List, also where it has one value
+
+  operation ThePositionIn(value)
+    if value is not a List then return « value »
+    if #listLength(value) = 1 and value[0] is a List then return value[0]
+    return value
+
+
+helper serialize-a-css-value: the names of the keywords of a value, where a List is for a type with several
+
+  operation TheNamesOfTheEnums(values)
+    let out = « »
+    for each one in TheSingleValuesIn(values) do #append(TheNameOfAnEnum(one), out)
+    return out
+
+helper serialize-a-css-value: the values in a List and in the Lists in it
+
+  operation TheSingleValuesIn(values)
+    let out = « »
+    for each one in values
+      if one is a List then set out = #listConcat(out, TheSingleValuesIn(one)) else #append(one, out)
+    return out
+
+helper serialize-a-css-value: whether two values are written the same
+
+  operation AreWrittenTheSame(first, second)
+    if first is a String and second is a String then
+      if first is second then return true else return false
+    if first is a List or second is a List then return false
+    if SerializeTheComponentValue(first) is SerializeTheComponentValue(second) then return true else return false
+
+helper serialize-a-css-value: a second number that is “defaulting to 1” (CSS Values 4, 5.7)
+
+  operation WithTheSecondNumber(ratio)
+    if #listLength(ratio) = 1 then return « ratio[0], 1 » else return ratio
+
+helper serialize-a-css-component-value: a color with a calculation that nobody can resolve before there is an element: its function with its arguments, as all engines write it
+
+  operation SerializeAnOpenColor(color)
+    let texts = « »
+    for each one in color.[[arguments]] do #append(SerializeTheComponentValue(one), texts)
+    if color.[[has commas]] is true then
+      if color.[[alpha]] is not ~omitted~ then #append(SerializeTheComponentValue(color.[[alpha]]), texts)
+      return #stringConcat(color.[[name]], "(", Concatenate(texts, ", "), ")")
+    let text = Concatenate(texts, " ")
+    if color.[[alpha]] is not ~omitted~ then set text = #stringConcat(text, " / ", SerializeTheComponentValue(color.[[alpha]]))
+    return #stringConcat(color.[[name]], "(", text, ")")
+
+helper serialize-a-css-component-value: “A base-ten number using digits 0-9 (U+0030 to U+0039) in the shortest form possible, using *"."* to separate decimals (if any), rounding the value if necessary to not produce more than 6 decimals, preceded by *"-"* (U+002D) if it is negative.”
+
+  operation SerializeANumberInCSS(value)
+    note "A value is exact here, and is rounded to a Number first, which WebKit has for it. All engines write the 0 in front of a point."
+    let number = value
+    if value is not a Number then set number = #toNumber(value)
+    set number = #toMath(number)
+    let units = #floor(#abs(number) * 10 ^ 6 + 1 / 2)
+    let whole = #floor(units / 10 ^ 6)
+    let fraction = WithoutZerosAtTheEnd(CodeUnitSubstringToTheEnd(SerializeAnInteger(10 ^ 6 + units - whole * 10 ^ 6), 1))
+    let text = SerializeAnInteger(whole)
+    if fraction is not "" then set text = #stringConcat(text, ".", fraction)
+    if number < 0 and units > 0 then return #stringConcat("-", text) else return text

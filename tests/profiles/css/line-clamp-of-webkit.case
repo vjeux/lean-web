@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# A shorthand of the same three longhands as `line-clamp` (CSS Overflow 4 §5.4), which are what is written, since `line-clamp` is the first one that maps to them (CSSOM 1 §6.7.2). The page
+# `tests/profiles/css/declarations/` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1 2027.
+
+setProperty ¦ -webkit-line-clamp ¦ 2
+
+standard:
+"max-lines: 2; block-ellipsis: auto; continue: -webkit-discard;"
+chromium, firefox:
+"-webkit-line-clamp: 2;"
+webkit:
+"line-clamp: 2 -webkit-legacy;"

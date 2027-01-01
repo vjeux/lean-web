@@ -1,0 +1,104 @@
+# What gradients and sets of images are without the parts that they have anyway (§2.4, §3, §8).
+
+prose serialization: To serialize any function defined in this module, serialize it per its individual grammar, in the order its grammar is written in, omitting components when possible without changing the meaning, joining space-separated tokens with a single space, and following each serialized comma with a single space.
+
+  operation TheShortestArgumentsOfAGradient(name, values)
+    if values[0] is not a List then return values
+    let given = values[0]
+    let out = « »
+    for each one in #take(given, #listLength(given) - 1)
+      if one is a List and one[0] is ~in~ then
+        if IsTheColorSpaceThatIsMeantAnyway(one, TheColorsIn(#last(given))) is false then #append(WithoutTheShorterHue(one), out)
+      else #append(one, out)
+    if EndsWith(name, "linear-gradient") is true then set out = TheShortestGradientLine(out)
+    else if EndsWith(name, "radial-gradient") is true then set out = TheShortestEndingShape(out)
+    else set out = TheShortestTurn(out)
+    #append(WithAStopForEachPosition(#last(given)), out)
+    return « out »
+
+prose color-stop-syntax: A color stop with two positions is equivalent to specifying two color stops with the same color, one for each position.
+
+  operation WithAStopForEachPosition(stops)
+    let first = WithAStopForEachPositionOf(stops[0])
+    let out = « first[0] »
+    for each one in #drop(first, 1) do #append(« one », out)
+    for each item in #drop(stops, 1)
+      let stop = #last(item)
+      let own = WithAStopForEachPositionOf(stop)
+      for each at in TheExclusiveRange(0, #listLength(own))
+        if at = 0 then #append(#listConcat(#take(item, #listLength(item) - 1), « own[0] »), out) else #append(« own[at] », out)
+    return out
+
+helper color-stop-syntax: the stops that one stop stands for. The first one of a gradient stands by itself, and each other one in a List that can have a hint in front of it
+
+  operation WithAStopForEachPositionOf(stop)
+    if #listLength(stop) < 2 then return « stop »
+    if stop[1] is not a List then return « stop »
+    if #listLength(stop[1]) < 2 then return « stop »
+    return « « stop[0], « stop[1][0] » », « stop[0], « stop[1][1] » » »
+
+helper coloring-gradient-line: the colors of a list of stops
+
+  operation TheColorsIn(stops)
+    let out = « stops[0][0] »
+    for each item in #drop(stops, 1) do #append(#last(item)[0], out)
+    return out
+
+prose coloring-gradient-line: If no <color-interpolation-method> is specified in the gradient function, the color space used for gradient interpolation is the default interpolation color space, Oklab, as defined in.
+
+  operation IsTheColorSpaceThatIsMeantAnyway(method, colors)
+    note "“legacy sRGB content interpolates in the sRGB space by default” (CSS Color 4, 12.1)."
+    if every color in colors satisfies (IsLegacySRGBContent(color) is true) then let space = ~srgb~ else let space = ~oklab~
+    if method[1] is space then return true else return false
+
+helper coloring-gradient-line: “legacy sRGB content”: a name, a hash, and the functions whose colors have been sRGB since CSS Color 3
+
+  operation IsLegacySRGBContent(color)
+    if color is a color function then
+      if color.[[name]] is one of ("rgb", "rgba", "hsl", "hsla", "hwb") then return true else return false
+    return true
+
+helper coloring-gradient-line: “Unless otherwise specified, if no specific hue interpolation algorithm is selected by the host syntax, the default is shorter.” (CSS Color 4, 12.4)
+
+  operation WithoutTheShorterHue(method)
+    if #listLength(method) = 3 then
+      if method[2][0] is ~shorter~ then return #take(method, 2)
+    return method
+
+prose conic-gradient-syntax: The entire gradient is rotated by this angle. If omitted, defaults to 0deg. The unit identifier may be omitted if the <angle> is zero.
+
+  operation TheShortestTurn(values)
+    if #listLength(values) > 1 and values[0] is ~from~ then
+      if values[1] is 0 then return WithoutTheCenter(#drop(values, 2))
+      if values[1] is a dimension and values[1].[[value]] = 0 then return WithoutTheCenter(#drop(values, 2))
+    return WithoutTheCenter(values)
+
+prose conic-gradient-gradient-center: If this argument is omitted, it defaults to center.
+
+  operation WithoutTheCenter(values)
+    let out = « »
+    let index = 0
+    while index < #listLength(values)
+      if values[index] is ~at~ and IsTheCenter(values[index + 1]) is true then set index = index + 2
+      else
+        #append(values[index], out)
+        set index = index + 1
+    return out
+
+helper conic-gradient-gradient-center: whether a position is the center, by its keyword or by percentages
+
+  operation IsTheCenter(position)
+    if position is not a List then return IsTheCenter(« position »)
+    if every one in position satisfies (one is ~center~ or one is a percentage and one.[[percentage]] = 50) then return true else return false
+
+prose image-set-notation: It also defaults the image's natural resolution to 1x, but if some other source of data supplies a natural resolution, that resolution must be honored instead.
+
+  operation TheWholeOptionOfAnImageSet(option)
+    note "“Each <string> inside image-set() represents a <url>.”"
+    let image = option[0]
+    if image is a CSS string then set image = url value { [[url function]]: image.[[string]], [[name]]: "url", [[modifiers]]: « » }
+    let resolution = dimension { [[value]]: 1, [[unit]]: "x" }
+    let type = « »
+    for each one in #drop(option, 1)
+      if one is a function value then set type = « one » else set resolution = one
+    return #listConcat(« image, resolution », type)

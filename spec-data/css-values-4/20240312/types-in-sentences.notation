@@ -28,6 +28,10 @@
 # - <supports-condition-name>: css-conditional-5, §4
 # - <extension-name>: mediaqueries-5, §11.1
 # - <url-modifier>: css-values-4, §4.5.4
+# - <custom-ident-but-none>: css-transitions-1, §2.1, and css-animations-1, §3: as <custom-ident>, which “also excludes the keyword none”
+# - <fade()>: css-overflow-4, §4.1: “fade( [ <length> | <percentage> ] )”
+# - <radii>: css-borders, §3.5: what stands on one side of the solidus in `border-radius`
+# - <radial-extent-or-length>: css-shapes, §3.1: one radius of a circle or an ellipse
 
 helper component-types: what matches a type whose text says it in a sentence; null for any other one.
 
@@ -38,8 +42,8 @@ helper component-types: what matches a type whose text says it in a sentence; nu
     if name is "<generic-voice>" then return "[ child | young | old ]? [ male | female | neutral ] <integer [1,∞]>?"
     if name is "<palette-identifier>" then return "<dashed-ident>"
     if name is "<content-replacement>" then return "<image>"
-    if name is "<counter-name>" then return "<custom-ident>"
-    if name is "<counter-style-name>" then return "<custom-ident>"
+    if name is "<counter-name>" then return "<custom-ident-but-none>"
+    if name is "<counter-style-name>" then return "<custom-ident-but-none>"
     if name is "<outline-line-style>" then return "none | dotted | dashed | solid | double | groove | ridge | inset | outset"
     if name is "<url-set>" then return "image-set( [ <url> | <string> ] [ <resolution> || type( <string> ) ]? # )"
     if name is "<id>" then return "<hash-token>"
@@ -59,4 +63,7 @@ helper component-types: what matches a type whose text says it in a sentence; nu
     if name is "<supports-condition-name>" then return "<dashed-ident>"
     if name is "<extension-name>" then return "<dashed-ident>"
     if name is "<url-modifier>" then return "<ident> | <function-token>"
+    if name is "<fade()>" then return "fade( [ <length> | <percentage> ] )"
+    if name is "<radii>" then return "<length-percentage [0,∞]>{1,4}"
+    if name is "<radial-extent-or-length>" then return "closest-corner | closest-side | farthest-corner | farthest-side | <length-percentage [0,∞]>"
     return null

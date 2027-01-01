@@ -118,10 +118,17 @@ prose serialization-of-filter-functions: To serialize the <filter-function>, ser
 
   operation SerializeAFilterFunction(function)
     let argument = function.[[arguments]][0]
+    if argument is ~left out~ then return #stringConcat(function.[[name]], "()")
+    let parts = « »
     if function.[[name]] is "drop-shadow" then
-      let lengths = Concatenate(« SerializeACSSValue(argument.[[offset-x]]), SerializeACSSValue(argument.[[offset-y]]), SerializeACSSValue(argument.[[blur]]) », " ")
-      return #stringConcat("drop-shadow(", SerializeACSSValue(argument.[[color]]), " ", lengths, ")")
-    return #stringConcat(function.[[name]], "(", SerializeACSSValue(argument), ")")
+      if argument.[[color]] is not ~left out~ then #append(argument.[[color]], parts)
+      #append(argument.[[offset-x]], parts)
+      #append(argument.[[offset-y]], parts)
+      if argument has no field [[lengths]] or argument.[[lengths]] = 3 then #append(argument.[[blur]], parts)
+    else set parts = « argument »
+    let texts = « »
+    for each one in parts do #append(SerializeTheComponentValue(one), texts)
+    return #stringConcat(function.[[name]], "(", Concatenate(texts, " "), ")")
 
 # Combining and interpolating.
 

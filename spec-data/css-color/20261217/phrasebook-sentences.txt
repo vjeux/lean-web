@@ -94,8 +94,6 @@ IsAnAbsoluteColor: css-color-5#color-mix
 TheComputedOpacityFor: css-cascade-5#computed
 TheSpaceOfAnImage: css-images#image-processing
 TheComputedValueOfColor: css-cascade-5#computed
-SerializeADeclaredColor: cssom-1#serialize-a-css-value
-SerializeADeclaredOpacity: cssom-1#serialize-a-css-value
 TheQuirkyColorOf: css-syntax-3#css-parse-something-according-to-a-css-grammar
 TakesAQuirkyColor: css-syntax-3#css-parse-something-according-to-a-css-grammar
 

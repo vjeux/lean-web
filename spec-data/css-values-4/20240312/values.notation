@@ -38,8 +38,15 @@ prose component-functions: The syntax of a functional notation is defined as a s
   operation TheValueOfAFunction(value, grammar)
     if value.[[type]] is not "CSS function" or IsAnASCIICaseInsensitiveMatch(value.[[name]], grammar.[[name]]) is false then return ~failure~
     let arguments = TheValuesThatMatch(value.[[value]], grammar.[[items]][0])
-    if arguments is ~failure~ then return ~failure~
+    if arguments is ~failure~ or AreArgumentsThatTheTextTakes(grammar.[[name]], arguments) is false then return ~failure~
     return « function value { [[name]]: TheNameAsAnEnum(grammar.[[name]]), [[arguments]]: arguments } »
+
+helper component-functions: whether the text of a function takes what its grammar matches: a `linear()` with two stops at least (CSS Easing 2, 2.1.3), and a `path()` whose string is “an SVG Path data string” that isn't empty (CSS Shapes 1, 3.1)
+
+  operation AreArgumentsThatTheTextTakes(name, arguments)
+    if name is "linear" then return IsALinearEasingFunction(arguments)
+    if name is "path" then return IsAPathDataStringOfAShape(#last(arguments).[[string]])
+    return true
 
 helper component-types: the values in a block that its grammar matches
 
@@ -110,15 +117,17 @@ prose numeric-ranges: If no range is indicated, either by using the bracketed ra
 helper numeric-ranges: a quantity in its canonical unit, where it has one: 0 is 0 in any unit, so a bound of 0 needs none
 
   operation TheNumberToCompare(number, unit)
+    note "As a Number, for radians have π in them."
     let canonical = TheCanonicalUnitOf(unit)
-    if canonical is null then return number
-    return number * canonical[2]
+    if canonical is null then return #toNumber(number)
+    if AsciiLowercase(unit) is "rad" then return #toNumber(number) * 180𝔽 / TheValueOfAConstant("pi")
+    return #toNumber(number) * #toNumber(canonical[2])
 
 helper numeric-ranges: the same of a bound, a number or a dimension
 
   operation TheNumberOfABound(bound)
     if bound.[[type]] is "dimension-token" then return TheNumberToCompare(bound.[[value]], bound.[[unit]])
-    return bound.[[value]]
+    return #toNumber(bound.[[value]])
 
 helper css-textual-data-types: identifiers, strings, URLs and the other types that are about a token, by their names; or failure
 
@@ -129,11 +138,14 @@ helper css-textual-data-types: identifiers, strings, URLs and the other types th
     if type is "<custom-ident>" then
       if IsACustomIdent(value) is true then return value.[[value]]
       return ~failure~
+    if type is "<custom-ident-but-none>" then
+      if IsACustomIdent(value) is true and IsAnASCIICaseInsensitiveMatch(value.[[value]], "none") is false then return value.[[value]]
+      return ~failure~
     if type is "<dashed-ident>" or type is "<custom-property-name>" then
       if IsADashedIdent(value) is true then return value.[[value]]
       return ~failure~
     if type is "<string>" or type is "<string-token>" then
-      if value.[[type]] is "string-token" then return value.[[value]]
+      if value.[[type]] is "string-token" then return CSS string { [[string]]: value.[[value]] }
       return ~failure~
     if type is "<url-token>" then
       if value.[[type]] is "url-token" then return value.[[value]]
@@ -152,7 +164,7 @@ helper component-types: the types that other texts give a value: CSS Color a col
   operation TheValueOfATypeOfAnotherText(value, type)
     if type is "<color>" then
       let color = AsAColorOfTheParser(value)
-      if TheColorFor(color) is ~invalid~ then return ~failure~ else return color
+      if HasAnOpenCalculation(color) is true or TheColorFor(color) is not ~invalid~ then return color else return ~failure~
     if type is "<transform-function>" then return TheTransformFunctionIn(value)
     if type is "<filter-function>" then return TheFilterFunctionIn(value)
     return TheValueOfATypeThatNothingDefines(value, type)
@@ -244,4 +256,5 @@ helper component-types: the color and the lengths of a shadow, in whichever orde
       if one is a dimension or one is a math function then #append(one, lengths) else set color = one
     let blur = dimension { [[value]]: 0, [[unit]]: "px" }
     if #listLength(lengths) = 3 then set blur = lengths[2]
-    return Record { [[color]]: color, [[offset-x]]: lengths[0], [[offset-y]]: lengths[1], [[blur]]: blur }
+    note "[[lengths]] says how many its author wrote: a blur that was left out isn't written back."
+    return Record { [[color]]: color, [[offset-x]]: lengths[0], [[offset-y]]: lengths[1], [[blur]]: blur, [[lengths]]: #listLength(lengths) }

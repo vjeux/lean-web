@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# A system font sets all longhands (CSS Fonts 4 §2.7). All three remember its name, and ours writes what the longhands have then. The page `tests/profiles/css/declarations/` asks it. Chromium
+# 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1 2027.
+
+cssText ¦ font: caption
+
+standard:
+"font: medium serif;"
+chromium, firefox:
+"font: caption;"
+webkit:
+"font-style: caption; font-variant-caps: caption; font-weight: caption; font-width: caption; font-size: caption; line-height: caption; font-family: caption; font-size-adjust: caption; font-kerning: caption; font-variant-alternates: caption; font-variant-ligatures: caption; font-variant-numeric: caption; font-variant-east-asian: caption; font-variant-position: caption; font-variant-emoji: caption; font-feature-settings: caption; font-optical-sizing: caption; font-variation-settings: caption;"

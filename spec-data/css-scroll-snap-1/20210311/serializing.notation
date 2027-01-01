@@ -1,0 +1,6 @@
+# What `scroll-snap-type` is without the strictness that it has anyway (§4.1).
+
+prose scroll-snap-type: If no strictness value is specified, proximity is assumed.
+
+  operation WithoutTheStrictnessThatIsMeantAnyway(value)
+    if #last(value) is ~proximity~ then return « value[0] » else return value

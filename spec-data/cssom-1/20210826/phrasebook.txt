@@ -1,0 +1,29 @@
+# What the words of the CSS Object Model mean in the steps (docs/notation.md, "Web standards").
+
+[definitions]
+parse-a-css-declaration-block: operation ParseACSSDeclarationBlock(string)
+serialize-a-css-declaration: operation SerializeACSSDeclaration(property, value, important)
+serialize-a-css-declaration-block: operation SerializeACSSDeclarationBlock(declarationBlock)
+update-style-attribute-for: operation UpdateStyleAttributeFor(declarationBlock)
+set-a-css-declaration: operation SetACSSDeclaration(property, componentValueList, important, declarations)
+css-property-to-idl-attribute: operation CSSPropertyToIDLAttribute(property, lowercaseFirst)
+idl-attribute-to-css-property: operation IDLAttributeToCSSProperty(attribute, dashPrefix)
+parse-a-css-value: operation ParseACSSValue(value, property)
+serialize-a-css-value: operation SerializeACSSValue(declaration)
+serialize-a-css-component-value: operation SerializeTheComponentValue(value)
+serialize-an-identifier: operation SerializeAnIdentifier(identifier)
+serialize-a-string: operation SerializeAStringInCSS(string)
+serialize-a-url: operation SerializeAURLInCSS(url)
+serialize-a-comma-separated-list: operation SerializeACommaSeparatedList(list)
+serialize-a-whitespace-separated-list: operation SerializeAWhitespaceSeparatedList(list)
+
+[line]
+return ThrowCompletion(NewDOMException("$n"))
+  throw a(n) `$n` exception
+
+[test]
+thisObject.[[computed flag]] is true
+  the computed flag is set
+
+[host]
+serialize-a-css-component-value: host operation TheNameOfAnEnum(value)

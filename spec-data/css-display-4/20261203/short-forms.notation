@@ -1,0 +1,36 @@
+# The short form of a value of `display` (§2).
+
+prose outer-role: If a <display-outside> value is specified but <display-inside> is omitted, the element's inner display type defaults to flow.
+
+  operation TheInnerDisplayTypeIn(keywords)
+    for each name in « "flow", "flow-root", "table", "flex", "grid", "ruby", "math", "grid-lanes" »
+      if keywords contains name then return name
+    return "flow"
+
+prose inner-model: If a <display-inside> value is specified but <display-outside> is omitted, the element's outer display type defaults to block—​except for ruby, which defaults to inline.
+
+  operation TheOuterDisplayTypeIn(keywords)
+    for each name in « "block", "inline", "run-in" »
+      if keywords contains name then return name
+    if keywords contains "ruby" or keywords contains "math" then return "inline"
+    return "block"
+
+helper the-display-properties: “Following the precedence rules of “most backwards-compatible, then shortest”, serialization of equivalent `display` values uses the “Short `display`” column.”: the short form of the keywords of a value, whatever their order
+
+  operation TheShortDisplayOf(keywords)
+    if #listLength(keywords) = 1 and keywords[0] is not one of ("flow", "block", "inline", "run-in", "ruby", "math") then return keywords[0]
+    let full = #stringConcat(TheOuterDisplayTypeIn(keywords), " ", TheInnerDisplayTypeIn(keywords))
+    if keywords contains "list-item" then return TheShortListItemOf(TheOuterDisplayTypeIn(keywords), TheInnerDisplayTypeIn(keywords))
+    for each row in #tableRows(~the-display-properties/table-1~)
+      if row.[[Full display]] is full then return row.[[Short display]]
+    if full is "inline math" then return "math"
+    return full
+
+helper the-display-properties: the same of a list item, of which the table has the two with the inner type `flow`
+
+  operation TheShortListItemOf(outer, inner)
+    let words = « »
+    if outer is not "block" then #append(outer, words)
+    if inner is not "flow" then #append(inner, words)
+    #append("list-item", words)
+    return Concatenate(words, " ")

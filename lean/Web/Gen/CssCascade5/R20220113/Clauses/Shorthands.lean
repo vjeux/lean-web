@@ -2343,19 +2343,31 @@ def «TheLonghandsOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.var n%"property") (.lit (.string u%"all")))
-          [.return_ 0x0100 (.call n%"TheLonghandsOfAll" [])] [],
-        .let_ 0x02 n%"out" (.list []),
-        .if_ 0x03 (.is (.call n%"IsAShorthand" [.var n%"property"]) (.lit (.bool false)))
-          [.return_ 0x0300 (.var n%"out")] [],
-        .forEach 0x04 n%"name" (.call n%"TheSubPropertiesOf" [.var n%"property"])
+        .note 0x01,
+        .if_ 0x02 (.is (.var n%"property") (.lit (.string u%"all")))
+          [.return_ 0x0200 (.call n%"TheLonghandsOfAll" [])] [],
+        .if_ 0x03 (.not (.hasField (.prim .agentRecord []) n%"longhands"))
           [
-            .if_ 0x0401 (.is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool true)))
+            .set 0x0300 (.field (.prim .agentRecord []) n%"longhands")
+              (.record n%"ordered map" [n%"entries"] [.list []])] [],
+        .let_ 0x04 n%"known"
+          (.call n%"EntryWithKey" [.field (.prim .agentRecord []) n%"longhands", .var n%"property"]),
+        .if_ 0x05 (.not (.is (.var n%"known") (.lit (.enum n%"none"))))
+          [.return_ 0x0500 (.field (.var n%"known") n%"value")] [],
+        .let_ 0x06 n%"out" (.list []),
+        .if_ 0x07 (.is (.call n%"IsAShorthand" [.var n%"property"]) (.lit (.bool true)))
+          [
+            .forEach 0x0701 n%"name" (.call n%"TheSubPropertiesOf" [.var n%"property"])
               [
-                .set 0x040100 (.var n%"out")
-                  (.prim .listConcat [.var n%"out", .call n%"TheLonghandsOf" [.var n%"name"]])]
-              [.act 0x040100 .append [.var n%"name", .var n%"out"]]],
-        .return_ 0x05 (.var n%"out")] }
+                .if_ 0x070101 (.is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool true)))
+                  [
+                    .set 0x07010100 (.var n%"out")
+                      (.prim .listConcat [.var n%"out", .call n%"TheLonghandsOf" [.var n%"name"]])]
+                  [.act 0x07010100 .append [.var n%"name", .var n%"out"]]]] [],
+        .perform 0x08
+          (.call n%"MapSet"
+            [.field (.prim .agentRecord []) n%"longhands", .var n%"property", .var n%"out"]),
+        .return_ 0x09 (.var n%"out")] }
 
 def «IsAShorthand» : Alg :=
   { id := n%"IsAShorthand",
@@ -2378,21 +2390,27 @@ def «TheLonghandsOfAll» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"out" (.list []),
-        .forEach 0x02 n%"name" (.call n%"TheNamesOfAllProperties" [])
+        .note 0x01,
+        .if_ 0x02 (.not (.hasField (.prim .agentRecord []) n%"longhands of all"))
           [
-            .if_ 0x0201
-              (.and
-                [
-                  .not
-                    (.isOneOf (.var n%"name")
-                      [
-                        .lit (.string u%"all"),
-                        .lit (.string u%"direction"),
-                        .lit (.string u%"unicode-bidi")]),
-                  .is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool false))])
-              [.act 0x020100 .append [.var n%"name", .var n%"out"]] []],
-        .return_ 0x03 (.var n%"out")] }
+            .let_ 0x0201 n%"out" (.list []),
+            .forEach 0x0202 n%"name" (.call n%"TheNamesOfAllProperties" [])
+              [
+                .if_ 0x020201
+                  (.and
+                    [
+                      .not
+                        (.isOneOf (.var n%"name")
+                          [
+                            .lit (.string u%"all"),
+                            .lit (.string u%"direction"),
+                            .lit (.string u%"unicode-bidi")]),
+                      .is (.call n%"StartsWith" [.var n%"name", .lit (.string u%"--")])
+                        (.lit (.bool false)),
+                      .is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool false))])
+                  [.act 0x02020100 .append [.var n%"name", .var n%"out"]] []],
+            .set 0x0203 (.field (.prim .agentRecord []) n%"longhands of all") (.var n%"out")] [],
+        .return_ 0x03 (.field (.prim .agentRecord []) n%"longhands of all")] }
 
 def «TheValuesWithoutLegacyAliases» : Alg :=
   { id := n%"TheValuesWithoutLegacyAliases",
@@ -2477,7 +2495,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"--*"),
                   .lit (.string u%"the guaranteed-invalid value"),
@@ -2487,7 +2506,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"specified value with variables substituted, or the guaranteed-invalid value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-variables-1")],
+                  .lit (.string u%"css-variables-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2496,7 +2516,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"-webkit-line-clamp"),
                   .lit (.string u%"none"),
@@ -2504,7 +2525,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2513,7 +2535,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"-webkit-text-fill-color"),
                   .lit (.string u%"currentcolor"),
@@ -2521,7 +2544,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed color"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"compat")],
+                  .lit (.string u%"compat"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2530,7 +2554,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"-webkit-text-stroke"),
                   .lit (.string u%"See individual properties"),
@@ -2538,7 +2563,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"See individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"See individual properties"),
-                  .lit (.string u%"compat")],
+                  .lit (.string u%"compat"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2547,7 +2573,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"-webkit-text-stroke-color"),
                   .lit (.string u%"currentcolor"),
@@ -2555,7 +2582,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed color"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"compat")],
+                  .lit (.string u%"compat"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2564,7 +2592,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"-webkit-text-stroke-width"),
                   .lit (.string u%"0"),
@@ -2572,7 +2601,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"compat")],
+                  .lit (.string u%"compat"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2581,7 +2611,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"accent-color"),
                   .lit (.string u%"auto"),
@@ -2589,7 +2620,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed color"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2598,7 +2630,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"align-content"),
                   .lit (.string u%"normal"),
@@ -2606,7 +2639,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-align-3")],
+                  .lit (.string u%"css-align-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2615,7 +2649,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"align-items"),
                   .lit (.string u%"normal"),
@@ -2623,7 +2658,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-align-3")],
+                  .lit (.string u%"css-align-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2632,7 +2668,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"align-self"),
                   .lit (.string u%"auto"),
@@ -2640,7 +2677,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-align-3")],
+                  .lit (.string u%"css-align-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2649,7 +2687,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"alignment-baseline"),
                   .lit (.string u%"baseline"),
@@ -2657,7 +2696,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2666,7 +2706,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"all"),
                   .lit (.string u%"see individual properties"),
@@ -2674,7 +2715,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-cascade-5")],
+                  .lit (.string u%"css-cascade-5"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2683,7 +2725,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"anchor-name"),
                   .lit (.string u%"none"),
@@ -2691,7 +2734,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-anchor-position-1")],
+                  .lit (.string u%"css-anchor-position-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2700,7 +2744,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"anchor-scope"),
                   .lit (.string u%"none"),
@@ -2708,7 +2753,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-anchor-position-1")],
+                  .lit (.string u%"css-anchor-position-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2717,7 +2763,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation"),
                   .lit (.string u%"see individual properties"),
@@ -2725,7 +2772,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-1")],
+                  .lit (.string u%"css-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2734,7 +2782,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-composition"),
                   .lit (.string u%"replace"),
@@ -2742,7 +2791,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a keyword as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-2")],
+                  .lit (.string u%"css-animations-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2751,7 +2801,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-delay"),
                   .lit (.string u%"0s"),
@@ -2759,7 +2810,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a duration"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-1")],
+                  .lit (.string u%"css-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2768,7 +2820,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-direction"),
                   .lit (.string u%"normal"),
@@ -2776,7 +2829,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a keyword as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-1")],
+                  .lit (.string u%"css-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2785,7 +2839,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-duration"),
                   .lit (.string u%"auto"),
@@ -2793,7 +2848,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item either a time or the keyword auto"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-2")],
+                  .lit (.string u%"css-animations-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2802,7 +2858,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-fill-mode"),
                   .lit (.string u%"none"),
@@ -2810,7 +2867,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a keyword as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-1")],
+                  .lit (.string u%"css-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2819,7 +2877,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-iteration-count"),
                   .lit (.string u%"1"),
@@ -2827,7 +2886,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item either a number or the keyword infinite"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-1")],
+                  .lit (.string u%"css-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2836,7 +2896,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-name"),
                   .lit (.string u%"none"),
@@ -2846,7 +2907,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"list, each item either a case-sensitive css identifier or the keyword none"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-1")],
+                  .lit (.string u%"css-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2855,7 +2917,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-play-state"),
                   .lit (.string u%"running"),
@@ -2863,7 +2926,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a keyword as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-1")],
+                  .lit (.string u%"css-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2872,7 +2936,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-range"),
                   .lit (.string u%"see individual properties"),
@@ -2880,7 +2945,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2889,7 +2955,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-range-end"),
                   .lit (.string u%"normal"),
@@ -2901,7 +2968,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"relative to the specified named timeline range if one was specified, else to the entire timeline"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2910,7 +2978,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-range-start"),
                   .lit (.string u%"normal"),
@@ -2922,7 +2991,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"relative to the specified named timeline range if one was specified, else to the entire timeline"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2931,7 +3001,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-timeline"),
                   .lit (.string u%"auto"),
@@ -2941,7 +3012,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"list, each item either a case-sensitive css identifier or the keywords none, auto."),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-2")],
+                  .lit (.string u%"css-animations-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2950,7 +3022,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-timing-function"),
                   .lit (.string u%"ease"),
@@ -2958,7 +3031,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a computed <easing-function>"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-animations-1")],
+                  .lit (.string u%"css-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2967,7 +3041,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"animation-trigger"),
                   .lit (.string u%"none"),
@@ -2975,7 +3050,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -2984,7 +3060,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"appearance"),
                   .lit (.string u%"none"),
@@ -2992,7 +3069,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3001,7 +3079,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"aspect-ratio"),
                   .lit (.string u%"auto"),
@@ -3009,7 +3088,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword or a pair of numbers"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3018,7 +3098,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"backdrop-filter"),
                   .lit (.string u%"none"),
@@ -3026,7 +3107,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see prose in Filter Effects 1 § 14. Animation of Filters."),
-                  .lit (.string u%"filter-effects-2")],
+                  .lit (.string u%"filter-effects-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3035,7 +3117,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"backface-visibility"),
                   .lit (.string u%"visible"),
@@ -3043,7 +3126,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-transforms-2")],
+                  .lit (.string u%"css-transforms-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3052,7 +3136,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background"),
                   .lit (.string u%"see individual properties"),
@@ -3060,7 +3145,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3069,7 +3155,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-attachment"),
                   .lit (.string u%"scroll"),
@@ -3077,7 +3164,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item the keyword as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3086,7 +3174,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-blend-mode"),
                   .lit (.string u%"normal"),
@@ -3094,7 +3183,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"compositing")],
+                  .lit (.string u%"compositing"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3103,7 +3193,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-clip"),
                   .lit (.string u%"border-box"),
@@ -3111,7 +3202,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3120,7 +3212,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-color"),
                   .lit (.string u%"transparent"),
@@ -3128,7 +3221,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed color"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3137,7 +3231,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-image"),
                   .lit (.string u%"none"),
@@ -3145,7 +3240,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item either an <image> or the keyword none"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3154,7 +3250,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-origin"),
                   .lit (.string u%"padding-box"),
@@ -3162,7 +3259,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a keyword as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3171,7 +3269,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-position"),
                   .lit (.string u%"0% 0%"),
@@ -3183,7 +3282,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to size of background positioning area minus size of background image; see text"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3192,7 +3292,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-position-block"),
                   .lit (.string u%"0%"),
@@ -3204,7 +3305,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to size of background positioning area minus size of background image"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"background-position")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3213,7 +3315,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-position-inline"),
                   .lit (.string u%"0%"),
@@ -3225,7 +3328,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to inline-size of background positioning area minus inline-size of background image"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"background-position")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3234,7 +3338,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-position-x"),
                   .lit (.string u%"0%"),
@@ -3246,7 +3351,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to width of background positioning area minus width of background image"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"background-position")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3255,7 +3361,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-position-y"),
                   .lit (.string u%"0%"),
@@ -3267,7 +3374,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to height of background positioning area minus height of background image"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"background-position")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3276,7 +3384,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-repeat"),
                   .lit (.string u%"repeat"),
@@ -3284,7 +3393,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a pair of keywords, one per dimension"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3293,7 +3403,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-repeat-block"),
                   .lit (.string u%"repeat"),
@@ -3301,7 +3412,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"background-repeat")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3310,7 +3422,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-repeat-inline"),
                   .lit (.string u%"repeat"),
@@ -3318,7 +3431,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"background-repeat")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3327,7 +3441,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-repeat-x"),
                   .lit (.string u%"repeat"),
@@ -3335,7 +3450,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"background-repeat")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3344,7 +3460,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-repeat-y"),
                   .lit (.string u%"repeat"),
@@ -3352,7 +3469,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"background-repeat")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3361,7 +3479,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-size"),
                   .lit (.string u%"auto"),
@@ -3371,7 +3490,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"list, each item a pair of sizes (one per axis) each represented as either a keyword or a computed <length-percentage> value"),
                   .lit (.string u%"see text"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3380,7 +3500,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"background-tbd"),
                   .lit (.string u%"see individual properties"),
@@ -3388,7 +3509,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-backgrounds-4")],
+                  .lit (.string u%"css-backgrounds-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3397,7 +3519,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"baseline-shift"),
                   .lit (.string u%"0"),
@@ -3405,7 +3528,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the specified keyword or a computed <length-percentage> value"),
                   .lit (.string u%"refer to the used value of line-height"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3414,7 +3538,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"baseline-source"),
                   .lit (.string u%"auto"),
@@ -3422,7 +3547,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3431,7 +3557,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"block-ellipsis"),
                   .lit (.string u%"none"),
@@ -3439,7 +3566,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3448,7 +3576,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"block-size"),
                   .lit (.string u%"auto"),
@@ -3456,7 +3585,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value type, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3465,7 +3595,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"bookmark-label"),
                   .lit (.string u%"content(text)"),
@@ -3473,7 +3604,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-content-3")],
+                  .lit (.string u%"css-content-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3482,7 +3614,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"bookmark-level"),
                   .lit (.string u%"none"),
@@ -3490,7 +3623,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none or the specified integer"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-content-3")],
+                  .lit (.string u%"css-content-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3499,7 +3633,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"bookmark-state"),
                   .lit (.string u%"open"),
@@ -3507,7 +3642,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-content-3")],
+                  .lit (.string u%"css-content-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3516,7 +3652,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border"),
                   .lit (.string u%"see individual properties"),
@@ -3524,7 +3661,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3533,7 +3671,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block"),
                   .lit (.string u%"see individual properties"),
@@ -3541,7 +3680,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3550,7 +3690,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-clip"),
                   .lit (.string u%"see individual properties"),
@@ -3558,7 +3699,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3567,7 +3709,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-color"),
                   .lit (.string u%"see individual properties"),
@@ -3575,7 +3718,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3584,7 +3728,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-end"),
                   .lit (.string u%"See individual properties"),
@@ -3592,7 +3737,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3601,7 +3747,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-end-clip"),
                   .lit (.string u%"none"),
@@ -3611,7 +3758,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"none, or a list consisting of absolute lengths, or percentages as specified"),
                   .lit (.string u%"refer to length of border-edge side"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-clip")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3620,7 +3768,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-end-color"),
                   .lit (.string u%"currentcolor"),
@@ -3628,7 +3777,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color and/or a one-dimensional image function"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-color")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3637,7 +3787,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-end-radius"),
                   .lit (.string u%"0"),
@@ -3645,7 +3796,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3654,7 +3806,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-end-style"),
                   .lit (.string u%"none"),
@@ -3662,7 +3815,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-style")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3671,7 +3825,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-end-width"),
                   .lit (.string u%"medium"),
@@ -3681,7 +3836,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"absolute length, snapped as a border width; zero if the border style is none or hidden"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-width")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3690,7 +3846,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-start"),
                   .lit (.string u%"See individual properties"),
@@ -3698,7 +3855,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3707,7 +3865,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-start-clip"),
                   .lit (.string u%"none"),
@@ -3717,7 +3876,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"none, or a list consisting of absolute lengths, or percentages as specified"),
                   .lit (.string u%"refer to length of border-edge side"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-clip")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3726,7 +3886,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-start-color"),
                   .lit (.string u%"currentcolor"),
@@ -3734,7 +3895,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color and/or a one-dimensional image function"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-color")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3743,7 +3905,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-start-radius"),
                   .lit (.string u%"0"),
@@ -3751,7 +3914,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3760,7 +3924,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-start-style"),
                   .lit (.string u%"none"),
@@ -3768,7 +3933,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-style")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3777,7 +3943,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-start-width"),
                   .lit (.string u%"medium"),
@@ -3787,7 +3954,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"absolute length, snapped as a border width; zero if the border style is none or hidden"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-width")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3796,7 +3964,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-style"),
                   .lit (.string u%"see individual properties"),
@@ -3804,7 +3973,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3813,7 +3983,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-block-width"),
                   .lit (.string u%"see individual properties"),
@@ -3821,7 +3992,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3830,7 +4002,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-bottom"),
                   .lit (.string u%"See individual properties"),
@@ -3838,7 +4011,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3847,7 +4021,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-bottom-clip"),
                   .lit (.string u%"none"),
@@ -3857,7 +4032,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"none, or a list consisting of absolute lengths, or percentages as specified"),
                   .lit (.string u%"refer to length of border-edge side"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-clip")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3866,7 +4042,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-bottom-color"),
                   .lit (.string u%"currentcolor"),
@@ -3874,7 +4051,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color and/or a one-dimensional image function"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-color")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3883,7 +4061,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-bottom-left-radius"),
                   .lit (.string u%"0"),
@@ -3891,7 +4070,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"pair of computed <length-percentage> values"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-radius")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3900,7 +4080,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-bottom-radius"),
                   .lit (.string u%"0"),
@@ -3908,7 +4089,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3917,7 +4099,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-bottom-right-radius"),
                   .lit (.string u%"0"),
@@ -3925,7 +4108,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"pair of computed <length-percentage> values"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-radius")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3934,7 +4118,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-bottom-style"),
                   .lit (.string u%"none"),
@@ -3942,7 +4127,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-style")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3951,7 +4137,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-bottom-width"),
                   .lit (.string u%"medium"),
@@ -3961,7 +4148,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"absolute length, snapped as a border width; zero if the border style is none or hidden"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-width")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3970,7 +4158,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-boundary"),
                   .lit (.string u%"none"),
@@ -3978,7 +4167,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-round-display-1")],
+                  .lit (.string u%"css-round-display-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -3987,7 +4177,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-clip"),
                   .lit (.string u%"see individual properties"),
@@ -3995,7 +4186,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4004,7 +4196,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-collapse"),
                   .lit (.string u%"separate"),
@@ -4012,7 +4205,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-tables-3")],
+                  .lit (.string u%"css-tables-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4021,7 +4215,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-color"),
                   .lit (.string u%"see individual properties"),
@@ -4029,7 +4224,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4038,7 +4234,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-end-end-radius"),
                   .lit (.string u%"0"),
@@ -4046,7 +4243,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"pair of computed <length-percentage> values"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-radius")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4055,7 +4253,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-end-start-radius"),
                   .lit (.string u%"0"),
@@ -4063,7 +4262,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"pair of computed <length-percentage> values"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-radius")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4072,7 +4272,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-image"),
                   .lit (.string u%"See individual properties"),
@@ -4080,7 +4281,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"See individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"See individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4089,7 +4291,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-image-outset"),
                   .lit (.string u%"0"),
@@ -4097,7 +4300,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"four values, each a number or absolute length"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4106,7 +4310,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-image-repeat"),
                   .lit (.string u%"stretch"),
@@ -4114,7 +4319,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"two keywords, one per axis"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4123,7 +4329,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-image-slice"),
                   .lit (.string u%"100%"),
@@ -4133,7 +4340,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"four values, each either a number or percentage; plus a fill keyword if specified"),
                   .lit (.string u%"refer to size of the border image"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4142,7 +4350,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-image-source"),
                   .lit (.string u%"none"),
@@ -4150,7 +4359,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none or the computed <image>"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4159,7 +4369,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-image-width"),
                   .lit (.string u%"1"),
@@ -4169,7 +4380,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"four values, each either a number, the keyword auto, or a computed <length-percentage> value"),
                   .lit (.string u%"Relative to width/height of the border image area"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4178,7 +4390,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline"),
                   .lit (.string u%"see individual properties"),
@@ -4186,7 +4399,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4195,7 +4409,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-clip"),
                   .lit (.string u%"see individual properties"),
@@ -4203,7 +4418,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4212,7 +4428,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-color"),
                   .lit (.string u%"see individual properties"),
@@ -4220,7 +4437,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4229,7 +4447,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-end"),
                   .lit (.string u%"See individual properties"),
@@ -4237,7 +4456,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4246,7 +4466,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-end-clip"),
                   .lit (.string u%"none"),
@@ -4256,7 +4477,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"none, or a list consisting of absolute lengths, or percentages as specified"),
                   .lit (.string u%"refer to length of border-edge side"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-clip")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4265,7 +4487,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-end-color"),
                   .lit (.string u%"currentcolor"),
@@ -4273,7 +4496,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color and/or a one-dimensional image function"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-color")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4282,7 +4506,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-end-radius"),
                   .lit (.string u%"0"),
@@ -4290,7 +4515,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4299,7 +4525,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-end-style"),
                   .lit (.string u%"none"),
@@ -4307,7 +4534,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-style")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4316,7 +4544,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-end-width"),
                   .lit (.string u%"medium"),
@@ -4326,7 +4555,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"absolute length, snapped as a border width; zero if the border style is none or hidden"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-width")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4335,7 +4565,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-start"),
                   .lit (.string u%"See individual properties"),
@@ -4343,7 +4574,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4352,7 +4584,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-start-clip"),
                   .lit (.string u%"none"),
@@ -4362,7 +4595,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"none, or a list consisting of absolute lengths, or percentages as specified"),
                   .lit (.string u%"refer to length of border-edge side"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-clip")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4371,7 +4605,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-start-color"),
                   .lit (.string u%"currentcolor"),
@@ -4379,7 +4614,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color and/or a one-dimensional image function"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-color")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4388,7 +4624,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-start-radius"),
                   .lit (.string u%"0"),
@@ -4396,7 +4633,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4405,7 +4643,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-start-style"),
                   .lit (.string u%"none"),
@@ -4413,7 +4652,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-style")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4422,7 +4662,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-start-width"),
                   .lit (.string u%"medium"),
@@ -4432,7 +4673,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"absolute length, snapped as a border width; zero if the border style is none or hidden"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-width")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4441,7 +4683,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-style"),
                   .lit (.string u%"see individual properties"),
@@ -4449,7 +4692,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4458,7 +4702,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-inline-width"),
                   .lit (.string u%"see individual properties"),
@@ -4466,7 +4711,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4475,7 +4721,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-left"),
                   .lit (.string u%"See individual properties"),
@@ -4483,7 +4730,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4492,7 +4740,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-left-clip"),
                   .lit (.string u%"none"),
@@ -4502,7 +4751,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"none, or a list consisting of absolute lengths, or percentages as specified"),
                   .lit (.string u%"refer to length of border-edge side"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-clip")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4511,7 +4761,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-left-color"),
                   .lit (.string u%"currentcolor"),
@@ -4519,7 +4770,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color and/or a one-dimensional image function"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-color")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4528,7 +4780,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-left-radius"),
                   .lit (.string u%"0"),
@@ -4536,7 +4789,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4545,7 +4799,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-left-style"),
                   .lit (.string u%"none"),
@@ -4553,7 +4808,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-style")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4562,7 +4818,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-left-width"),
                   .lit (.string u%"medium"),
@@ -4572,7 +4829,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"absolute length, snapped as a border width; zero if the border style is none or hidden"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-width")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4581,7 +4839,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-limit"),
                   .lit (.string u%"all"),
@@ -4589,7 +4848,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"relative to border-box"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4598,7 +4858,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-radius"),
                   .lit (.string u%"see individual properties"),
@@ -4606,7 +4867,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4615,7 +4877,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-right"),
                   .lit (.string u%"See individual properties"),
@@ -4623,7 +4886,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4632,7 +4896,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-right-clip"),
                   .lit (.string u%"none"),
@@ -4642,7 +4907,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"none, or a list consisting of absolute lengths, or percentages as specified"),
                   .lit (.string u%"refer to length of border-edge side"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-clip")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4651,7 +4917,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-right-color"),
                   .lit (.string u%"currentcolor"),
@@ -4659,7 +4926,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color and/or a one-dimensional image function"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-color")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4668,7 +4936,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-right-radius"),
                   .lit (.string u%"0"),
@@ -4676,7 +4945,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4685,7 +4955,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-right-style"),
                   .lit (.string u%"none"),
@@ -4693,7 +4964,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-style")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4702,7 +4974,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-right-width"),
                   .lit (.string u%"medium"),
@@ -4712,7 +4985,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"absolute length, snapped as a border width; zero if the border style is none or hidden"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-width")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4721,7 +4995,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-shape"),
                   .lit (.string u%"none"),
@@ -4729,7 +5004,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a computed color"),
                   .lit (.string u%"see prose"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4738,7 +5014,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-spacing"),
                   .lit (.string u%"0px 0px"),
@@ -4746,7 +5023,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"two absolute lengths"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-tables-3")],
+                  .lit (.string u%"css-tables-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4755,7 +5033,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-start-end-radius"),
                   .lit (.string u%"0"),
@@ -4763,7 +5042,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"pair of computed <length-percentage> values"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-radius")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4772,7 +5052,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-start-start-radius"),
                   .lit (.string u%"0"),
@@ -4780,7 +5061,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"pair of computed <length-percentage> values"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-radius")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4789,7 +5071,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-style"),
                   .lit (.string u%"see individual properties"),
@@ -4797,7 +5080,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4806,7 +5090,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-top"),
                   .lit (.string u%"See individual properties"),
@@ -4814,7 +5099,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4823,7 +5109,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-top-clip"),
                   .lit (.string u%"none"),
@@ -4833,7 +5120,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"none, or a list consisting of absolute lengths, or percentages as specified"),
                   .lit (.string u%"refer to length of border-edge side"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-clip")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4842,7 +5130,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-top-color"),
                   .lit (.string u%"currentcolor"),
@@ -4850,7 +5139,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color and/or a one-dimensional image function"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-color")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4859,7 +5149,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-top-left-radius"),
                   .lit (.string u%"0"),
@@ -4867,7 +5158,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"pair of computed <length-percentage> values"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-radius")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4876,7 +5168,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-top-radius"),
                   .lit (.string u%"0"),
@@ -4884,7 +5177,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4893,7 +5187,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-top-right-radius"),
                   .lit (.string u%"0"),
@@ -4901,7 +5196,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"pair of computed <length-percentage> values"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-radius")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4910,7 +5206,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-top-style"),
                   .lit (.string u%"none"),
@@ -4918,7 +5215,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-style")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4927,7 +5225,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-top-width"),
                   .lit (.string u%"medium"),
@@ -4937,7 +5236,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"absolute length, snapped as a border width; zero if the border style is none or hidden"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"border-width")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4946,7 +5246,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"border-width"),
                   .lit (.string u%"see individual properties"),
@@ -4954,7 +5255,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4963,7 +5265,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"bottom"),
                   .lit (.string u%"auto"),
@@ -4971,7 +5274,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"refer to size of containing block; see prose"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-position-3")],
+                  .lit (.string u%"css-position-3"),
+                  .lit (.string u%"inset")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4980,7 +5284,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"box-decoration-break"),
                   .lit (.string u%"slice"),
@@ -4988,7 +5293,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-break-4")],
+                  .lit (.string u%"css-break-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -4997,7 +5303,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"box-shadow"),
                   .lit (.string u%"none"),
@@ -5005,7 +5312,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5014,7 +5322,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"box-shadow-blur"),
                   .lit (.string u%"0"),
@@ -5022,7 +5331,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a <length>"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5031,7 +5341,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"box-shadow-color"),
                   .lit (.string u%"currentcolor"),
@@ -5039,7 +5350,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a computed color"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5048,7 +5360,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"box-shadow-offset"),
                   .lit (.string u%"none"),
@@ -5060,7 +5373,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"by computed value, treating none as 0 0 when interpolated with non-none values."),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5069,7 +5383,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"box-shadow-position"),
                   .lit (.string u%"outset"),
@@ -5077,7 +5392,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item one of the keywords"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5086,7 +5402,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"box-shadow-spread"),
                   .lit (.string u%"0"),
@@ -5094,7 +5411,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a <length>"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5103,7 +5421,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"box-sizing"),
                   .lit (.string u%"content-box"),
@@ -5111,7 +5430,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5120,7 +5440,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"break-after"),
                   .lit (.string u%"auto"),
@@ -5128,7 +5449,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-break-4")],
+                  .lit (.string u%"css-break-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5137,7 +5459,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"break-before"),
                   .lit (.string u%"auto"),
@@ -5145,7 +5468,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-break-4")],
+                  .lit (.string u%"css-break-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5154,7 +5478,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"break-inside"),
                   .lit (.string u%"auto"),
@@ -5162,7 +5487,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-break-4")],
+                  .lit (.string u%"css-break-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5171,7 +5497,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"caption-side"),
                   .lit (.string u%"top"),
@@ -5179,7 +5506,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-tables-3")],
+                  .lit (.string u%"css-tables-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5188,7 +5516,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"caret"),
                   .lit (.string u%"auto"),
@@ -5196,7 +5525,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5205,7 +5535,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"caret-animation"),
                   .lit (.string u%"auto"),
@@ -5213,7 +5544,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5222,7 +5554,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"caret-color"),
                   .lit (.string u%"auto"),
@@ -5232,7 +5565,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"The computed value for auto is auto. For <color> values, see CSS Color 4 § 14. Resolving <color> Values."),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5241,7 +5575,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"caret-shape"),
                   .lit (.string u%"auto"),
@@ -5249,7 +5584,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5258,7 +5594,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"clear"),
                   .lit (.string u%"none"),
@@ -5266,7 +5603,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css2")],
+                  .lit (.string u%"css2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5275,7 +5613,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"clip"),
                   .lit (.string u%"auto"),
@@ -5283,7 +5622,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5292,7 +5632,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"clip-path"),
                   .lit (.string u%"none"),
@@ -5300,7 +5641,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, but with <url> values made absolute"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5309,7 +5651,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"clip-rule"),
                   .lit (.string u%"nonzero"),
@@ -5317,7 +5660,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5326,7 +5670,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"color"),
                   .lit (.string u%"CanvasText"),
@@ -5334,7 +5679,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed color, see resolving color values"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-color")],
+                  .lit (.string u%"css-color"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5343,7 +5689,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"color-adjust"),
                   .lit (.string u%"see individual properties"),
@@ -5351,7 +5698,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-color-adjust-1")],
+                  .lit (.string u%"css-color-adjust-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5360,7 +5708,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"color-interpolation"),
                   .lit (.string u%"sRGB"),
@@ -5368,7 +5717,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5377,7 +5727,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"color-interpolation-filters"),
                   .lit (.string u%"linearRGB"),
@@ -5385,7 +5736,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"filter-effects")],
+                  .lit (.string u%"filter-effects"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5394,7 +5746,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"color-scheme"),
                   .lit (.string u%"normal"),
@@ -5404,7 +5757,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword normal, or an ordered list of specified color scheme keywords"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-color-adjust-1")],
+                  .lit (.string u%"css-color-adjust-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5413,7 +5767,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-count"),
                   .lit (.string u%"auto"),
@@ -5421,7 +5776,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-multicol-2")],
+                  .lit (.string u%"css-multicol-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5430,7 +5786,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-fill"),
                   .lit (.string u%"balance"),
@@ -5438,7 +5795,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-multicol-2")],
+                  .lit (.string u%"css-multicol-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5447,7 +5805,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-gap"),
                   .lit (.string u%"normal"),
@@ -5455,7 +5814,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword, else a computed <length-percentage> value"),
                   .lit (.string u%"see § 2.3 Percentages In gap Properties"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5464,7 +5824,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule"),
                   .lit (.string u%"see individual properties"),
@@ -5472,7 +5833,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5481,7 +5843,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-break"),
                   .lit (.string u%"normal"),
@@ -5489,7 +5852,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5498,7 +5862,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-color"),
                   .lit (.string u%"currentcolor"),
@@ -5506,7 +5871,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"repeatable list, see § 4.7 Interpolation of list values."),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5515,7 +5881,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-inset"),
                   .lit (.string u%"see individual properties"),
@@ -5523,7 +5890,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5532,7 +5900,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-inset-cap"),
                   .lit (.string u%"see individual properties"),
@@ -5540,7 +5909,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5549,7 +5919,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-inset-cap-end"),
                   .lit (.string u%"0"),
@@ -5557,7 +5928,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"refer to the crossing gap width"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5566,7 +5938,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-inset-cap-start"),
                   .lit (.string u%"0"),
@@ -5574,7 +5947,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"refer to the crossing gap width"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5583,7 +5957,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-inset-end"),
                   .lit (.string u%"see individual properties"),
@@ -5591,7 +5966,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5600,7 +5976,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-inset-junction"),
                   .lit (.string u%"see individual properties"),
@@ -5608,7 +5985,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5617,7 +5995,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-inset-junction-end"),
                   .lit (.string u%"0"),
@@ -5625,7 +6004,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"refer to the crossing gap width"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5634,7 +6014,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-inset-junction-start"),
                   .lit (.string u%"0"),
@@ -5642,7 +6023,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"refer to the crossing gap width"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5651,7 +6033,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-inset-start"),
                   .lit (.string u%"see individual properties"),
@@ -5659,7 +6042,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5668,7 +6052,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-style"),
                   .lit (.string u%"none"),
@@ -5676,7 +6061,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5685,7 +6071,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-visibility-items"),
                   .lit (.string u%"normal"),
@@ -5693,7 +6080,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5702,7 +6090,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-rule-width"),
                   .lit (.string u%"medium"),
@@ -5710,7 +6099,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list of absolute lengths, snapped as a border width"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"repeatable list, see § 4.7 Interpolation of list values."),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5719,7 +6109,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-span"),
                   .lit (.string u%"none"),
@@ -5727,7 +6118,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-multicol-2")],
+                  .lit (.string u%"css-multicol-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5736,7 +6128,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"column-width"),
                   .lit (.string u%"auto"),
@@ -5744,7 +6137,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or an absolute length"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-multicol-2")],
+                  .lit (.string u%"css-multicol-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5753,7 +6147,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"columns"),
                   .lit (.string u%"see individual properties"),
@@ -5761,7 +6156,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-multicol-2")],
+                  .lit (.string u%"css-multicol-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5770,7 +6166,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"contain"),
                   .lit (.string u%"none"),
@@ -5778,7 +6175,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none or one or more of size, layout, paint"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-contain-2")],
+                  .lit (.string u%"css-contain-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5787,7 +6185,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"contain-intrinsic-block-size"),
                   .lit (.string u%"none"),
@@ -5795,7 +6194,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length> values computed"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"contain-intrinsic-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5804,7 +6204,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"contain-intrinsic-height"),
                   .lit (.string u%"none"),
@@ -5812,7 +6213,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length> values computed"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"contain-intrinsic-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5821,7 +6223,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"contain-intrinsic-inline-size"),
                   .lit (.string u%"none"),
@@ -5829,7 +6232,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length> values computed"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"contain-intrinsic-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5838,7 +6242,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"contain-intrinsic-size"),
                   .lit (.string u%"see individual properties"),
@@ -5846,7 +6251,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5855,7 +6261,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"contain-intrinsic-width"),
                   .lit (.string u%"none"),
@@ -5863,7 +6270,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length> values computed"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"contain-intrinsic-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5872,7 +6280,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"container"),
                   .lit (.string u%"see individual properties"),
@@ -5880,7 +6289,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-conditional-5")],
+                  .lit (.string u%"css-conditional-5"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5889,7 +6299,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"container-name"),
                   .lit (.string u%"none"),
@@ -5897,7 +6308,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none, or an ordered list of identifiers"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-conditional-5")],
+                  .lit (.string u%"css-conditional-5"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5906,7 +6318,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"container-type"),
                   .lit (.string u%"normal"),
@@ -5914,7 +6327,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-conditional-5")],
+                  .lit (.string u%"css-conditional-5"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5923,7 +6337,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"content"),
                   .lit (.string u%"normal"),
@@ -5931,7 +6346,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"See prose below"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-content-3")],
+                  .lit (.string u%"css-content-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5940,7 +6356,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"content-visibility"),
                   .lit (.string u%"visible"),
@@ -5948,7 +6365,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-contain-2")],
+                  .lit (.string u%"css-contain-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5957,7 +6375,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"continue"),
                   .lit (.string u%"auto"),
@@ -5965,7 +6384,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see below"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-5")],
+                  .lit (.string u%"css-overflow-5"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5974,7 +6394,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner"),
                   .lit (.string u%"0"),
@@ -5982,7 +6403,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -5991,7 +6413,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-block-end"),
                   .lit (.string u%"0"),
@@ -5999,7 +6422,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6008,7 +6432,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-block-end-shape"),
                   .lit (.string u%"see individual properties"),
@@ -6016,7 +6441,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6025,7 +6451,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-block-start"),
                   .lit (.string u%"0"),
@@ -6033,7 +6460,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6042,7 +6470,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-block-start-shape"),
                   .lit (.string u%"see individual properties"),
@@ -6050,7 +6479,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6059,7 +6489,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-bottom"),
                   .lit (.string u%"0"),
@@ -6067,7 +6498,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6076,7 +6508,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-bottom-left"),
                   .lit (.string u%"0"),
@@ -6084,7 +6517,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6093,7 +6527,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-bottom-left-shape"),
                   .lit (.string u%"round"),
@@ -6101,7 +6536,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the corresponding superellipse() value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see superellipse interpolation"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"corner-shape")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6110,7 +6546,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-bottom-right"),
                   .lit (.string u%"0"),
@@ -6118,7 +6555,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6127,7 +6565,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-bottom-right-shape"),
                   .lit (.string u%"round"),
@@ -6135,7 +6574,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the corresponding superellipse() value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see superellipse interpolation"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"corner-shape")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6144,7 +6584,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-bottom-shape"),
                   .lit (.string u%"see individual properties"),
@@ -6152,7 +6593,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6161,7 +6603,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-end-end"),
                   .lit (.string u%"0"),
@@ -6169,7 +6612,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6178,7 +6622,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-end-end-shape"),
                   .lit (.string u%"round"),
@@ -6186,7 +6631,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the corresponding superellipse() value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see superellipse interpolation"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"corner-shape")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6195,7 +6641,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-end-start"),
                   .lit (.string u%"0"),
@@ -6203,7 +6650,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6212,7 +6660,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-end-start-shape"),
                   .lit (.string u%"round"),
@@ -6220,7 +6669,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the corresponding superellipse() value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see superellipse interpolation"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"corner-shape")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6229,7 +6679,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-inline-end"),
                   .lit (.string u%"0"),
@@ -6237,7 +6688,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6246,7 +6698,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-inline-end-shape"),
                   .lit (.string u%"see individual properties"),
@@ -6254,7 +6707,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6263,7 +6717,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-inline-start"),
                   .lit (.string u%"0"),
@@ -6271,7 +6726,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6280,7 +6736,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-inline-start-shape"),
                   .lit (.string u%"see individual properties"),
@@ -6288,7 +6745,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6297,7 +6755,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-left"),
                   .lit (.string u%"0"),
@@ -6305,7 +6764,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6314,7 +6774,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-left-shape"),
                   .lit (.string u%"see individual properties"),
@@ -6322,7 +6783,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6331,7 +6793,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-right"),
                   .lit (.string u%"0"),
@@ -6339,7 +6802,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6348,7 +6812,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-right-shape"),
                   .lit (.string u%"see individual properties"),
@@ -6356,7 +6821,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6365,7 +6831,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-shape"),
                   .lit (.string u%"round"),
@@ -6373,7 +6840,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6382,7 +6850,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-start-end"),
                   .lit (.string u%"0"),
@@ -6390,7 +6859,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6399,7 +6869,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-start-end-shape"),
                   .lit (.string u%"round"),
@@ -6407,7 +6878,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the corresponding superellipse() value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see superellipse interpolation"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"corner-shape")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6416,7 +6888,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-start-start"),
                   .lit (.string u%"0"),
@@ -6424,7 +6897,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6433,7 +6907,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-start-start-shape"),
                   .lit (.string u%"round"),
@@ -6441,7 +6916,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the corresponding superellipse() value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see superellipse interpolation"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"corner-shape")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6450,7 +6926,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-top"),
                   .lit (.string u%"0"),
@@ -6458,7 +6935,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6467,7 +6945,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-top-left"),
                   .lit (.string u%"0"),
@@ -6475,7 +6954,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6484,7 +6964,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-top-left-shape"),
                   .lit (.string u%"round"),
@@ -6492,7 +6973,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the corresponding superellipse() value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see superellipse interpolation"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"corner-shape")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6501,7 +6983,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-top-right"),
                   .lit (.string u%"0"),
@@ -6509,7 +6992,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"Refer to corresponding dimension of the border box."),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6518,7 +7002,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-top-right-shape"),
                   .lit (.string u%"round"),
@@ -6526,7 +7011,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the corresponding superellipse() value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see superellipse interpolation"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"corner-shape")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6535,7 +7021,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"corner-top-shape"),
                   .lit (.string u%"see individual properties"),
@@ -6543,7 +7030,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-borders")],
+                  .lit (.string u%"css-borders"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6552,7 +7040,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"counter-increment"),
                   .lit (.string u%"none"),
@@ -6562,7 +7051,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword none or a list, each item an identifier paired with an integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-lists-3")],
+                  .lit (.string u%"css-lists-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6571,7 +7061,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"counter-reset"),
                   .lit (.string u%"none"),
@@ -6581,7 +7072,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword none or a list, each item an identifier paired with an integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-lists-3")],
+                  .lit (.string u%"css-lists-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6590,7 +7082,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"counter-set"),
                   .lit (.string u%"none"),
@@ -6600,7 +7093,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword none or a list, each item an identifier paired with an integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-lists-3")],
+                  .lit (.string u%"css-lists-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6609,7 +7103,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"cue"),
                   .lit (.string u%"N/A (see individual properties)"),
@@ -6617,7 +7112,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"N/A (see individual properties)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6626,7 +7122,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"cue-after"),
                   .lit (.string u%"none"),
@@ -6634,7 +7131,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6643,7 +7141,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"cue-before"),
                   .lit (.string u%"none"),
@@ -6651,7 +7150,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6660,7 +7160,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"cursor"),
                   .lit (.string u%"auto"),
@@ -6669,7 +7170,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string u%"as specified, except with any relative URLs converted to absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6678,7 +7180,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"cx"),
                   .lit (.string u%"0"),
@@ -6686,7 +7189,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length or percentage"),
                   .lit (.string u%"refer to the width of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6695,7 +7199,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"cy"),
                   .lit (.string u%"0"),
@@ -6703,7 +7208,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length or percentage"),
                   .lit (.string u%"refer to the height of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6712,7 +7218,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"d"),
                   .lit (.string u%"none"),
@@ -6720,7 +7227,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"See prose"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6729,7 +7237,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"direction"),
                   .lit (.string u%"ltr"),
@@ -6737,7 +7246,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-writing-modes-4")],
+                  .lit (.string u%"css-writing-modes-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6746,7 +7256,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"display"),
                   .lit (.string u%"inline"),
@@ -6756,7 +7267,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"a pair of keywords representing the inner and outer display types plus optional list-item flag, or a <display-internal> or <display-box> keyword; see prose in a variety of specs for computation rules"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see § 2.9 Animating and Interpolating display"),
-                  .lit (.string u%"css-display-4")],
+                  .lit (.string u%"css-display-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6765,7 +7277,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"display-visibility"),
                   .lit (.string u%"normal"),
@@ -6773,7 +7286,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see § 2.9 Animating and Interpolating display"),
-                  .lit (.string u%"css-display-4")],
+                  .lit (.string u%"css-display-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6782,7 +7296,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"dominant-baseline"),
                   .lit (.string u%"auto"),
@@ -6790,7 +7305,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6799,7 +7315,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"empty-cells"),
                   .lit (.string u%"show"),
@@ -6807,7 +7324,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-tables-3")],
+                  .lit (.string u%"css-tables-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6816,7 +7334,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"event-trigger"),
                   .lit (.string u%"none"),
@@ -6824,7 +7343,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6833,7 +7353,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"event-trigger-name"),
                   .lit (.string u%"none"),
@@ -6841,7 +7362,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6850,7 +7372,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"event-trigger-source"),
                   .lit (.string u%"none"),
@@ -6858,7 +7381,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6867,7 +7391,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill"),
                   .lit (.string u%"black"),
@@ -6877,7 +7402,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"as specified, but with <color> values computed and <url> values made absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6886,7 +7412,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill-break"),
                   .lit (.string u%"bounding-box"),
@@ -6894,7 +7421,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6903,7 +7431,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill-color"),
                   .lit (.string u%"currentcolor"),
@@ -6911,7 +7440,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6920,7 +7450,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill-image"),
                   .lit (.string u%"none"),
@@ -6928,7 +7459,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with URLs made absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6937,7 +7469,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill-opacity"),
                   .lit (.string u%"1"),
@@ -6947,7 +7480,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the specified value converted to a number, clamped to the range [0,1]"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6956,7 +7490,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill-origin"),
                   .lit (.string u%"match-parent"),
@@ -6964,7 +7499,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6973,7 +7509,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill-position"),
                   .lit (.string u%"0% 0%"),
@@ -6983,7 +7520,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"A list, each item consisting of: a pair of offsets (horizontal and vertical) from the top left origin each given as a combination of an absolute length and a percentage"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -6992,7 +7530,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill-repeat"),
                   .lit (.string u%"repeat"),
@@ -7001,7 +7540,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string u%"A list, each item consisting of: two keywords, one per dimension"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7010,7 +7550,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill-rule"),
                   .lit (.string u%"nonzero"),
@@ -7018,7 +7559,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7027,7 +7569,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"fill-size"),
                   .lit (.string u%"auto"),
@@ -7037,7 +7580,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"as specified, but with lengths made absolute and omitted auto keywords filled in"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7046,7 +7590,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"filter"),
                   .lit (.string u%"none"),
@@ -7054,7 +7599,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"filter-effects")],
+                  .lit (.string u%"filter-effects"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7063,7 +7609,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flex"),
                   .lit (.string u%"0 1 auto"),
@@ -7071,7 +7618,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-flexbox-1")],
+                  .lit (.string u%"css-flexbox-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7080,7 +7628,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flex-basis"),
                   .lit (.string u%"auto"),
@@ -7088,7 +7637,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword or a computed <length-percentage> value"),
                   .lit (.string u%"relative to the flex container’s inner main size"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-flexbox-1")],
+                  .lit (.string u%"css-flexbox-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7097,7 +7647,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flex-direction"),
                   .lit (.string u%"row"),
@@ -7105,7 +7656,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-flexbox-1")],
+                  .lit (.string u%"css-flexbox-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7114,7 +7666,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flex-flow"),
                   .lit (.string u%"see individual properties"),
@@ -7122,7 +7675,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-flexbox-1")],
+                  .lit (.string u%"css-flexbox-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7131,7 +7685,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flex-grow"),
                   .lit (.string u%"0"),
@@ -7139,7 +7694,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified number"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-flexbox-1")],
+                  .lit (.string u%"css-flexbox-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7148,7 +7704,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flex-shrink"),
                   .lit (.string u%"1"),
@@ -7156,7 +7713,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"number"),
-                  .lit (.string u%"css-flexbox-1")],
+                  .lit (.string u%"css-flexbox-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7165,7 +7723,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flex-wrap"),
                   .lit (.string u%"nowrap"),
@@ -7173,7 +7732,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-flexbox-1")],
+                  .lit (.string u%"css-flexbox-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7182,7 +7742,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"float"),
                   .lit (.string u%"none"),
@@ -7190,7 +7751,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css2")],
+                  .lit (.string u%"css2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7199,7 +7761,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flood-color"),
                   .lit (.string u%"black"),
@@ -7207,7 +7770,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"filter-effects")],
+                  .lit (.string u%"filter-effects"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7216,7 +7780,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flood-opacity"),
                   .lit (.string u%"1"),
@@ -7226,7 +7791,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the specified value converted to a number, clamped to the range [0,1]"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"filter-effects")],
+                  .lit (.string u%"filter-effects"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7235,7 +7801,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"flow-tolerance"),
                   .lit (.string u%"normal"),
@@ -7245,7 +7812,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"relative to the grid-axis content box size of the grid lanes container"),
                   .lit (.string u%"as length"),
-                  .lit (.string u%"css-grid-3")],
+                  .lit (.string u%"css-grid-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7254,7 +7822,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font"),
                   .lit (.string u%"see individual properties"),
@@ -7262,7 +7831,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7271,7 +7841,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-family"),
                   .lit (.string u%"depends on user agent"),
@@ -7279,7 +7850,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a string and/or <generic-font-family> keywords"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7288,7 +7860,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-feature-settings"),
                   .lit (.string u%"normal"),
@@ -7296,7 +7869,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7305,7 +7879,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-kerning"),
                   .lit (.string u%"auto"),
@@ -7313,7 +7888,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7322,7 +7898,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-language-override"),
                   .lit (.string u%"normal"),
@@ -7330,7 +7907,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified string or the keyword none"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7339,7 +7917,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-optical-sizing"),
                   .lit (.string u%"auto"),
@@ -7347,7 +7926,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7356,7 +7936,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-palette"),
                   .lit (.string u%"normal"),
@@ -7366,7 +7947,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"specified keyword, identifier or <palette-mix()> function. <palette-mix()> must be simplified to a single keyword or identifier if resulting palette is equivalent."),
                   .lit (.string u%"N/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7375,7 +7957,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-size"),
                   .lit (.string u%"medium"),
@@ -7383,7 +7966,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length"),
                   .lit (.string u%"refer to parent element’s font size"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7392,7 +7976,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-size-adjust"),
                   .lit (.string u%"none"),
@@ -7401,7 +7986,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"N/A"),
                   .lit
                     (.string u%"discrete if the keywords differ, otherwise by computed value type"),
-                  .lit (.string u%"css-fonts-5")],
+                  .lit (.string u%"css-fonts-5"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7410,7 +7996,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-style"),
                   .lit (.string u%"normal"),
@@ -7418,7 +8005,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword specified, plus angle in degrees if specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type; normal animates as oblique 0deg"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7427,7 +8015,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-synthesis"),
                   .lit (.string u%"weight style small-caps position"),
@@ -7435,7 +8024,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7444,7 +8034,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-synthesis-position"),
                   .lit (.string u%"auto"),
@@ -7452,7 +8043,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7461,7 +8053,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-synthesis-small-caps"),
                   .lit (.string u%"auto"),
@@ -7469,7 +8062,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7478,7 +8072,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-synthesis-style"),
                   .lit (.string u%"auto"),
@@ -7486,7 +8081,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7495,7 +8091,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-synthesis-weight"),
                   .lit (.string u%"auto"),
@@ -7503,7 +8100,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7512,7 +8110,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-variant"),
                   .lit (.string u%"normal"),
@@ -7520,7 +8119,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7529,7 +8129,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-variant-alternates"),
                   .lit (.string u%"normal"),
@@ -7537,7 +8138,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7546,7 +8148,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-variant-caps"),
                   .lit (.string u%"normal"),
@@ -7554,7 +8157,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7563,7 +8167,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-variant-east-asian"),
                   .lit (.string u%"normal"),
@@ -7571,7 +8176,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7580,7 +8186,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-variant-emoji"),
                   .lit (.string u%"normal"),
@@ -7588,7 +8195,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7597,7 +8205,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-variant-ligatures"),
                   .lit (.string u%"normal"),
@@ -7605,7 +8214,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7614,7 +8224,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-variant-numeric"),
                   .lit (.string u%"normal"),
@@ -7622,7 +8233,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7631,7 +8243,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-variant-position"),
                   .lit (.string u%"normal"),
@@ -7639,7 +8252,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7648,7 +8262,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-variation-settings"),
                   .lit (.string u%"normal"),
@@ -7658,7 +8273,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword normal or a list, each item a string paired with a number"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7667,7 +8283,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-weight"),
                   .lit (.string u%"normal"),
@@ -7675,7 +8292,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a number, see below"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7684,7 +8302,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"font-width"),
                   .lit (.string u%"normal"),
@@ -7692,7 +8311,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a percentage, see below"),
                   .lit (.string u%"Not resolved"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-fonts-4")],
+                  .lit (.string u%"css-fonts-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7701,7 +8321,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"forced-color-adjust"),
                   .lit (.string u%"auto"),
@@ -7709,7 +8330,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-color-adjust-1")],
+                  .lit (.string u%"css-color-adjust-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7718,7 +8340,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"frame-sizing"),
                   .lit (.string u%"auto"),
@@ -7726,7 +8349,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7735,7 +8359,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"gap"),
                   .lit (.string u%"see individual properties"),
@@ -7743,7 +8368,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"refer to corresponding dimension of the content area"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7752,7 +8378,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"glyph-orientation-vertical"),
                   .lit (.string u%"n/a"),
@@ -7760,7 +8387,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"n/a"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-writing-modes-4")],
+                  .lit (.string u%"css-writing-modes-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7769,7 +8397,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid"),
                   .lit (.string u%"none"),
@@ -7777,7 +8406,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7786,7 +8416,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-area"),
                   .lit (.string u%"auto"),
@@ -7794,7 +8425,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7803,7 +8435,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-auto-columns"),
                   .lit (.string u%"auto"),
@@ -7813,7 +8446,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"if the list lengths match, by computed value type per item; discrete otherwise"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7822,7 +8456,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-auto-flow"),
                   .lit (.string u%"row"),
@@ -7830,7 +8465,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7839,7 +8475,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-auto-rows"),
                   .lit (.string u%"auto"),
@@ -7849,7 +8486,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"if the list lengths match, by computed value type per item; discrete otherwise"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7858,7 +8496,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-column"),
                   .lit (.string u%"auto"),
@@ -7866,7 +8505,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7875,7 +8515,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-column-end"),
                   .lit (.string u%"auto"),
@@ -7883,7 +8524,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword, identifier, and/or integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7892,7 +8534,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-column-start"),
                   .lit (.string u%"auto"),
@@ -7900,7 +8543,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword, identifier, and/or integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7909,7 +8553,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-row"),
                   .lit (.string u%"auto"),
@@ -7917,7 +8562,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7926,7 +8572,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-row-end"),
                   .lit (.string u%"auto"),
@@ -7934,7 +8581,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword, identifier, and/or integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7943,7 +8591,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-row-start"),
                   .lit (.string u%"auto"),
@@ -7951,7 +8600,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword, identifier, and/or integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7960,7 +8610,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-template"),
                   .lit (.string u%"none"),
@@ -7968,7 +8619,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7977,7 +8629,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-template-areas"),
                   .lit (.string u%"none"),
@@ -7985,7 +8638,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none or a list of string values"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -7994,7 +8648,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-template-columns"),
                   .lit (.string u%"none"),
@@ -8004,7 +8659,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"if the list lengths match, by computed value type per item in the computed track list (see § 7.2.5 Computed Value of a Track Listing and § 7.2.3.3 Interpolation/Combination of repeat()); discrete otherwise"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8013,7 +8669,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"grid-template-rows"),
                   .lit (.string u%"none"),
@@ -8023,7 +8680,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"if the list lengths match, by computed value type per item in the computed track list (see § 7.2.5 Computed Value of a Track Listing and § 7.2.3.3 Interpolation/Combination of repeat()); discrete otherwise"),
-                  .lit (.string u%"css-grid-2")],
+                  .lit (.string u%"css-grid-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8032,7 +8690,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"hanging-punctuation"),
                   .lit (.string u%"none"),
@@ -8040,7 +8699,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8049,7 +8709,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"height"),
                   .lit (.string u%"auto"),
@@ -8057,7 +8718,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value type, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8066,7 +8728,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"hyphenate-character"),
                   .lit (.string u%"auto"),
@@ -8074,7 +8737,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8083,7 +8747,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"hyphenate-limit-chars"),
                   .lit (.string u%"auto"),
@@ -8091,7 +8756,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"three values, each either the auto keyword or an integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8100,7 +8766,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"hyphenate-limit-last"),
                   .lit (.string u%"none"),
@@ -8108,7 +8775,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8117,7 +8785,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"hyphenate-limit-lines"),
                   .lit (.string u%"no-limit"),
@@ -8125,7 +8794,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword or integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8134,7 +8804,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"hyphenate-limit-zone"),
                   .lit (.string u%"0"),
@@ -8142,7 +8813,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed <length-percentage> value"),
                   .lit (.string u%"refers to length of the line box"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8151,7 +8823,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"hyphens"),
                   .lit (.string u%"manual"),
@@ -8159,7 +8832,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8168,7 +8842,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"image-orientation"),
                   .lit (.string u%"from-image"),
@@ -8178,7 +8853,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the specified keyword, or an <angle>, rounded and normalized (see text), plus optionally a flip keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-images")],
+                  .lit (.string u%"css-images"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8187,7 +8863,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"image-rendering"),
                   .lit (.string u%"auto"),
@@ -8195,7 +8872,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-images")],
+                  .lit (.string u%"css-images"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8204,7 +8882,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"image-resolution"),
                   .lit (.string u%"1dppx"),
@@ -8214,7 +8893,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"specified keyword(s) and/or <resolution> (possibly adjusted for snap, see below)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-images-4")],
+                  .lit (.string u%"css-images-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8223,7 +8903,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"initial-letter"),
                   .lit (.string u%"normal"),
@@ -8231,7 +8912,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword normal or a number paired with an integer"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8240,7 +8922,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"initial-letter-align"),
                   .lit (.string u%"alphabetic"),
@@ -8248,7 +8931,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8257,7 +8941,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"initial-letter-wrap"),
                   .lit (.string u%"none"),
@@ -8265,7 +8950,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword or computed <length-percentage> value"),
                   .lit (.string u%"relative to logical width of (last fragment of) initial letter"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8274,7 +8960,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"inline-size"),
                   .lit (.string u%"auto"),
@@ -8282,7 +8969,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value type, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8291,7 +8979,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"inline-sizing"),
                   .lit (.string u%"normal"),
@@ -8299,7 +8988,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8308,7 +8998,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"inset"),
                   .lit (.string u%"auto"),
@@ -8316,7 +9007,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-position-3")],
+                  .lit (.string u%"css-position-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8325,7 +9017,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"inset-block"),
                   .lit (.string u%"auto"),
@@ -8333,7 +9026,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-position-3")],
+                  .lit (.string u%"css-position-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8342,7 +9036,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"inset-block-end"),
                   .lit (.string u%"auto"),
@@ -8350,7 +9045,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding top/right/bottom/left properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"inset")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8359,7 +9055,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"inset-block-start"),
                   .lit (.string u%"auto"),
@@ -8367,7 +9064,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding top/right/bottom/left properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"inset")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8376,7 +9074,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"inset-inline"),
                   .lit (.string u%"auto"),
@@ -8384,7 +9083,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-position-3")],
+                  .lit (.string u%"css-position-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8393,7 +9093,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"inset-inline-end"),
                   .lit (.string u%"auto"),
@@ -8401,7 +9102,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding top/right/bottom/left properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"inset")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8410,7 +9112,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"inset-inline-start"),
                   .lit (.string u%"auto"),
@@ -8418,7 +9121,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding top/right/bottom/left properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"inset")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8427,7 +9131,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"interactivity"),
                   .lit (.string u%"auto"),
@@ -8435,7 +9140,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8444,7 +9150,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"interest-delay"),
                   .lit (.string u%"see individual properties"),
@@ -8452,7 +9159,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8461,7 +9169,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"interest-delay-end"),
                   .lit (.string u%"normal"),
@@ -8469,7 +9178,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword normal or a computed time"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8478,7 +9188,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"interest-delay-start"),
                   .lit (.string u%"normal"),
@@ -8486,7 +9197,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword normal or a computed time"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8495,7 +9207,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"interpolate-size"),
                   .lit (.string u%"numeric-only"),
@@ -8503,7 +9216,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-values-5")],
+                  .lit (.string u%"css-values-5"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8512,7 +9226,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"isolation"),
                   .lit (.string u%"auto"),
@@ -8520,7 +9235,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"compositing")],
+                  .lit (.string u%"compositing"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8529,7 +9245,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"item-cross"),
                   .lit (.string u%"auto"),
@@ -8537,7 +9254,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-3")],
+                  .lit (.string u%"css-grid-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8546,7 +9264,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"item-direction"),
                   .lit (.string u%"auto"),
@@ -8554,7 +9273,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-3")],
+                  .lit (.string u%"css-grid-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8563,7 +9283,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"item-flow"),
                   .lit (.string u%"see individual properties"),
@@ -8571,7 +9292,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-grid-3")],
+                  .lit (.string u%"css-grid-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8580,7 +9302,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"item-pack"),
                   .lit (.string u%"normal"),
@@ -8588,7 +9311,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-3")],
+                  .lit (.string u%"css-grid-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8597,7 +9321,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"item-track"),
                   .lit (.string u%"auto"),
@@ -8605,7 +9330,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-3")],
+                  .lit (.string u%"css-grid-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8614,7 +9340,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"item-wrap"),
                   .lit (.string u%"auto"),
@@ -8622,7 +9349,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-grid-3")],
+                  .lit (.string u%"css-grid-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8631,7 +9359,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"justify-content"),
                   .lit (.string u%"normal"),
@@ -8639,7 +9368,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-align-3")],
+                  .lit (.string u%"css-align-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8648,7 +9378,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"justify-items"),
                   .lit (.string u%"legacy"),
@@ -8656,7 +9387,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s), except for legacy (see prose)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-align-3")],
+                  .lit (.string u%"css-align-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8665,7 +9397,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"justify-self"),
                   .lit (.string u%"auto"),
@@ -8673,7 +9406,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-align-3")],
+                  .lit (.string u%"css-align-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8682,7 +9416,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"left"),
                   .lit (.string u%"auto"),
@@ -8690,7 +9425,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"refer to size of containing block; see prose"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-position-3")],
+                  .lit (.string u%"css-position-3"),
+                  .lit (.string u%"inset")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8699,7 +9435,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"letter-spacing"),
                   .lit (.string u%"normal"),
@@ -8707,7 +9444,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length and/or a percentage"),
                   .lit (.string u%"relative to used font-size"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8716,7 +9454,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"lighting-color"),
                   .lit (.string u%"white"),
@@ -8724,7 +9463,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"filter-effects")],
+                  .lit (.string u%"filter-effects"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8733,7 +9473,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"line-break"),
                   .lit (.string u%"auto"),
@@ -8741,7 +9482,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8750,7 +9492,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"line-clamp"),
                   .lit (.string u%"none"),
@@ -8758,7 +9501,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8767,7 +9511,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"line-fit-edge"),
                   .lit (.string u%"leading"),
@@ -8775,7 +9520,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8784,7 +9530,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"line-height"),
                   .lit (.string u%"normal"),
@@ -8792,7 +9539,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the specified keyword, a number, or a computed <length> value"),
                   .lit (.string u%"computed relative to 1em"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8801,7 +9549,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"line-padding"),
                   .lit (.string u%"0"),
@@ -8809,7 +9558,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8818,7 +9568,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"link-parameters"),
                   .lit (.string u%"none"),
@@ -8826,7 +9577,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-link-params-1")],
+                  .lit (.string u%"css-link-params-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8835,7 +9587,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"list-style"),
                   .lit (.string u%"see individual properties"),
@@ -8843,7 +9596,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-lists-3")],
+                  .lit (.string u%"css-lists-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8852,7 +9606,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"list-style-image"),
                   .lit (.string u%"none"),
@@ -8860,7 +9615,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword noneor the computed <image>"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-lists-3")],
+                  .lit (.string u%"css-lists-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8869,7 +9625,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"list-style-position"),
                   .lit (.string u%"outside"),
@@ -8877,7 +9634,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"keyword, but see prose"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-lists-3")],
+                  .lit (.string u%"css-lists-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8886,7 +9644,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"list-style-type"),
                   .lit (.string u%"disc"),
@@ -8894,7 +9653,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-lists-3")],
+                  .lit (.string u%"css-lists-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8903,7 +9663,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin"),
                   .lit (.string u%"0"),
@@ -8911,7 +9672,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8920,7 +9682,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-block"),
                   .lit (.string u%"see individual properties"),
@@ -8928,7 +9691,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8937,7 +9701,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-block-end"),
                   .lit (.string u%"0"),
@@ -8945,7 +9710,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding margin-* properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8954,7 +9720,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-block-start"),
                   .lit (.string u%"0"),
@@ -8962,7 +9729,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding margin-* properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8971,7 +9739,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-bottom"),
                   .lit (.string u%"0"),
@@ -8979,7 +9748,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8988,7 +9758,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-break"),
                   .lit (.string u%"auto"),
@@ -8996,7 +9767,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-break-4")],
+                  .lit (.string u%"css-break-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9005,7 +9777,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-inline"),
                   .lit (.string u%"see individual properties"),
@@ -9013,7 +9786,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9022,7 +9796,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-inline-end"),
                   .lit (.string u%"0"),
@@ -9030,7 +9805,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding margin-* properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9039,7 +9815,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-inline-start"),
                   .lit (.string u%"0"),
@@ -9047,7 +9824,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding margin-* properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9056,7 +9834,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-left"),
                   .lit (.string u%"0"),
@@ -9064,7 +9843,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9073,7 +9853,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-right"),
                   .lit (.string u%"0"),
@@ -9081,7 +9862,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9090,7 +9872,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-top"),
                   .lit (.string u%"0"),
@@ -9098,7 +9881,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9107,7 +9891,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"margin-trim"),
                   .lit (.string u%"none"),
@@ -9115,7 +9900,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a set of zero to four keywords indicating which sides to trim"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9124,7 +9910,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"marker"),
                   .lit (.string u%"not defined for shorthand properties"),
@@ -9132,7 +9919,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9141,7 +9929,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"marker-end"),
                   .lit (.string u%"none"),
@@ -9151,7 +9940,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"as specified, but with <url> values (that are part of a <marker-ref>) made absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9160,7 +9950,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"marker-mid"),
                   .lit (.string u%"none"),
@@ -9170,7 +9961,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"as specified, but with <url> values (that are part of a <marker-ref>) made absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9179,7 +9971,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"marker-side"),
                   .lit (.string u%"match-self"),
@@ -9187,7 +9980,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-lists-3")],
+                  .lit (.string u%"css-lists-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9196,7 +9990,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"marker-start"),
                   .lit (.string u%"none"),
@@ -9206,7 +10001,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"as specified, but with <url> values (that are part of a <marker-ref>) made absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9215,7 +10011,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask"),
                   .lit (.string u%"see individual properties"),
@@ -9223,7 +10020,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9232,7 +10030,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-border"),
                   .lit (.string u%"See individual properties"),
@@ -9240,7 +10039,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"See individual properties"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"See individual properties"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9249,7 +10049,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-border-mode"),
                   .lit (.string u%"alpha"),
@@ -9257,7 +10058,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9266,7 +10068,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-border-outset"),
                   .lit (.string u%"0"),
@@ -9274,7 +10077,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"all <length>s made absolute, otherwise as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9283,7 +10087,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-border-repeat"),
                   .lit (.string u%"stretch"),
@@ -9291,7 +10096,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9300,7 +10106,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-border-slice"),
                   .lit (.string u%"0"),
@@ -9308,7 +10115,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"refer to size of the mask border image"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9317,7 +10125,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-border-source"),
                   .lit (.string u%"none"),
@@ -9325,7 +10134,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"they keyword none or the computed <image>"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9334,7 +10144,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-border-width"),
                   .lit (.string u%"auto"),
@@ -9342,7 +10153,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"all <length>s made absolute, otherwise as specified"),
                   .lit (.string u%"relative to width/height of the mask border image area"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9351,7 +10163,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-clip"),
                   .lit (.string u%"border-box"),
@@ -9359,7 +10172,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9368,7 +10182,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-composite"),
                   .lit (.string u%"add"),
@@ -9376,7 +10191,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9385,7 +10201,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-image"),
                   .lit (.string u%"none"),
@@ -9393,7 +10210,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none, a computed <image>, or a computed <url>"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9402,7 +10220,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-mode"),
                   .lit (.string u%"match-source"),
@@ -9410,7 +10229,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9419,7 +10239,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-origin"),
                   .lit (.string u%"border-box"),
@@ -9427,7 +10248,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9436,7 +10258,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-position"),
                   .lit (.string u%"0% 0%"),
@@ -9448,7 +10271,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to size of mask painting area minus size of mask layer image; see text background-position [CSS3BG]"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9457,7 +10281,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-repeat"),
                   .lit (.string u%"repeat"),
@@ -9465,7 +10290,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Consists of: two keywords, one per dimension"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9474,7 +10300,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-size"),
                   .lit (.string u%"auto"),
@@ -9482,7 +10309,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, but with lengths made absolute"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"repeatable list"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9491,7 +10319,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mask-type"),
                   .lit (.string u%"luminance"),
@@ -9499,7 +10328,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-masking")],
+                  .lit (.string u%"css-masking"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9508,7 +10338,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"math-depth"),
                   .lit (.string u%"0"),
@@ -9516,7 +10347,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an integer, see below"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"mathml-core")],
+                  .lit (.string u%"mathml-core"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9525,7 +10357,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"math-shift"),
                   .lit (.string u%"normal"),
@@ -9533,7 +10366,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"mathml-core")],
+                  .lit (.string u%"mathml-core"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9542,7 +10376,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"math-style"),
                   .lit (.string u%"normal"),
@@ -9550,7 +10385,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"mathml-core")],
+                  .lit (.string u%"mathml-core"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9559,7 +10395,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"max-block-size"),
                   .lit (.string u%"none"),
@@ -9567,7 +10404,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"max-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9576,7 +10414,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"max-height"),
                   .lit (.string u%"none"),
@@ -9584,7 +10423,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"max-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9593,7 +10433,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"max-inline-size"),
                   .lit (.string u%"none"),
@@ -9601,7 +10442,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"max-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9610,7 +10452,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"max-lines"),
                   .lit (.string u%"none"),
@@ -9618,7 +10461,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none or an integer"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9627,7 +10471,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"max-size"),
                   .lit (.string u%"none"),
@@ -9635,7 +10480,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9644,7 +10490,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"max-width"),
                   .lit (.string u%"none"),
@@ -9652,7 +10499,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"max-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9661,7 +10509,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"min-block-size"),
                   .lit (.string u%"auto"),
@@ -9669,7 +10518,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"min-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9678,7 +10528,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"min-height"),
                   .lit (.string u%"auto"),
@@ -9686,7 +10537,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"min-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9695,7 +10547,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"min-inline-size"),
                   .lit (.string u%"auto"),
@@ -9703,7 +10556,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"min-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9712,7 +10566,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"min-intrinsic-sizing"),
                   .lit (.string u%"legacy"),
@@ -9720,7 +10575,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9729,7 +10585,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"min-size"),
                   .lit (.string u%"auto"),
@@ -9737,7 +10594,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9746,7 +10604,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"min-width"),
                   .lit (.string u%"auto"),
@@ -9754,7 +10613,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"min-size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9763,7 +10623,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"mix-blend-mode"),
                   .lit (.string u%"normal"),
@@ -9771,7 +10632,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"compositing")],
+                  .lit (.string u%"compositing"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9780,7 +10642,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"nav-down"),
                   .lit (.string u%"auto"),
@@ -9788,7 +10651,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9797,7 +10661,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"nav-left"),
                   .lit (.string u%"auto"),
@@ -9805,7 +10670,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9814,7 +10680,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"nav-right"),
                   .lit (.string u%"auto"),
@@ -9822,7 +10689,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9831,7 +10699,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"nav-up"),
                   .lit (.string u%"auto"),
@@ -9839,7 +10708,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9848,7 +10718,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"object-fit"),
                   .lit (.string u%"fill"),
@@ -9856,7 +10727,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-images-4")],
+                  .lit (.string u%"css-images-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9865,7 +10737,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"object-position"),
                   .lit (.string u%"50% 50%"),
@@ -9873,7 +10746,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as for background-position"),
                   .lit (.string u%"refer to width and height of element itself"),
                   .lit (.string u%"as for background-position"),
-                  .lit (.string u%"css-images")],
+                  .lit (.string u%"css-images"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9882,7 +10756,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"offset"),
                   .lit (.string u%"see individual properties"),
@@ -9890,7 +10765,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"motion-1")],
+                  .lit (.string u%"motion-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9899,7 +10775,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"offset-anchor"),
                   .lit (.string u%"auto"),
@@ -9908,7 +10785,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string u%"relative to the width and the height of the element’s reference box"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"motion-1")],
+                  .lit (.string u%"motion-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9917,7 +10795,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"offset-distance"),
                   .lit (.string u%"0"),
@@ -9925,7 +10804,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a computed <length-percentage> value"),
                   .lit (.string u%"relative to the offset path length"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"motion-1")],
+                  .lit (.string u%"motion-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9934,7 +10814,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"offset-path"),
                   .lit (.string u%"none"),
@@ -9942,7 +10823,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"motion-1")],
+                  .lit (.string u%"motion-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9951,7 +10833,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"offset-position"),
                   .lit (.string u%"normal"),
@@ -9959,7 +10842,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"The normal or auto keywords, or a computed <position>"),
                   .lit (.string u%"Refer to the size of containing block"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"motion-1")],
+                  .lit (.string u%"motion-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9968,7 +10852,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"offset-rotate"),
                   .lit (.string u%"auto"),
@@ -9976,7 +10861,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed <angle> value, optionally preceded by auto"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"motion-1")],
+                  .lit (.string u%"motion-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -9985,7 +10871,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"opacity"),
                   .lit (.string u%"1"),
@@ -9993,7 +10880,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified number, clamped to the range [0,1]"),
                   .lit (.string u%"map to the range [0,1]"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-color")],
+                  .lit (.string u%"css-color"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10002,7 +10890,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"order"),
                   .lit (.string u%"0"),
@@ -10010,7 +10899,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-display-4")],
+                  .lit (.string u%"css-display-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10019,7 +10909,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"orphans"),
                   .lit (.string u%"2"),
@@ -10027,7 +10918,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-break-4")],
+                  .lit (.string u%"css-break-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10036,7 +10928,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"outline"),
                   .lit (.string u%"see individual properties"),
@@ -10044,7 +10937,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10053,7 +10947,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"outline-color"),
                   .lit (.string u%"auto"),
@@ -10061,7 +10956,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see below"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10070,7 +10966,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"outline-offset"),
                   .lit (.string u%"0"),
@@ -10078,7 +10975,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10087,7 +10985,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"outline-style"),
                   .lit (.string u%"none"),
@@ -10095,7 +10994,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10104,7 +11004,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"outline-width"),
                   .lit (.string u%"medium"),
@@ -10112,7 +11013,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length, snapped as a border width"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10121,7 +11023,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow"),
                   .lit (.string u%"visible"),
@@ -10129,7 +11032,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-3")],
+                  .lit (.string u%"css-overflow-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10138,7 +11042,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-anchor"),
                   .lit (.string u%"auto"),
@@ -10146,7 +11051,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-scroll-anchoring-1")],
+                  .lit (.string u%"css-scroll-anchoring-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10155,7 +11061,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-block"),
                   .lit (.string u%"visible"),
@@ -10163,7 +11070,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"usually specified value, but see text"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-3")],
+                  .lit (.string u%"css-overflow-3"),
+                  .lit (.string u%"overflow")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10172,7 +11080,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin"),
                   .lit (.string u%"0px"),
@@ -10182,7 +11091,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"per computed value if the <visual-box> values match; otherwise discrete"),
-                  .lit (.string u%"css-overflow-3")],
+                  .lit (.string u%"css-overflow-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10191,7 +11101,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-block"),
                   .lit (.string u%"0px"),
@@ -10199,7 +11110,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10208,7 +11120,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-block-end"),
                   .lit (.string u%"0px"),
@@ -10218,7 +11131,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"per computed value if the <visual-box> values match; otherwise discrete"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"overflow-clip-margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10227,7 +11141,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-block-start"),
                   .lit (.string u%"0px"),
@@ -10237,7 +11152,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"per computed value if the <visual-box> values match; otherwise discrete"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"overflow-clip-margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10246,7 +11162,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-bottom"),
                   .lit (.string u%"0px"),
@@ -10256,7 +11173,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"per computed value if the <visual-box> values match; otherwise discrete"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"overflow-clip-margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10265,7 +11183,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-inline"),
                   .lit (.string u%"0px"),
@@ -10273,7 +11192,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10282,7 +11202,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-inline-end"),
                   .lit (.string u%"0px"),
@@ -10292,7 +11213,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"per computed value if the <visual-box> values match; otherwise discrete"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"overflow-clip-margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10301,7 +11223,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-inline-start"),
                   .lit (.string u%"0px"),
@@ -10311,7 +11234,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"per computed value if the <visual-box> values match; otherwise discrete"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"overflow-clip-margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10320,7 +11244,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-left"),
                   .lit (.string u%"0px"),
@@ -10330,7 +11255,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"per computed value if the <visual-box> values match; otherwise discrete"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"overflow-clip-margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10339,7 +11265,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-right"),
                   .lit (.string u%"0px"),
@@ -10349,7 +11276,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"per computed value if the <visual-box> values match; otherwise discrete"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"overflow-clip-margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10358,7 +11286,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-clip-margin-top"),
                   .lit (.string u%"0px"),
@@ -10368,7 +11297,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string
                       u%"per computed value if the <visual-box> values match; otherwise discrete"),
-                  .lit (.string u%"css-overflow-4")],
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"overflow-clip-margin")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10377,7 +11307,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-inline"),
                   .lit (.string u%"visible"),
@@ -10385,7 +11316,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"usually specified value, but see text"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-3")],
+                  .lit (.string u%"css-overflow-3"),
+                  .lit (.string u%"overflow")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10394,7 +11326,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-wrap"),
                   .lit (.string u%"normal"),
@@ -10402,7 +11335,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10411,7 +11345,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-x"),
                   .lit (.string u%"visible"),
@@ -10419,7 +11354,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"usually specified value, but see text"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-3")],
+                  .lit (.string u%"css-overflow-3"),
+                  .lit (.string u%"overflow")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10428,7 +11364,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overflow-y"),
                   .lit (.string u%"visible"),
@@ -10436,7 +11373,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"usually specified value, but see text"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-3")],
+                  .lit (.string u%"css-overflow-3"),
+                  .lit (.string u%"overflow")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10445,7 +11383,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overlay"),
                   .lit (.string u%"none"),
@@ -10453,7 +11392,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"see prose"),
-                  .lit (.string u%"css-position-4")],
+                  .lit (.string u%"css-position-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10462,7 +11402,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overscroll-behavior"),
                   .lit (.string u%"auto auto"),
@@ -10470,7 +11411,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%": discrete"),
-                  .lit (.string u%"css-overscroll-1")],
+                  .lit (.string u%"css-overscroll-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10479,7 +11421,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overscroll-behavior-block"),
                   .lit (.string u%"auto"),
@@ -10487,7 +11430,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%": discrete"),
-                  .lit (.string u%"css-overscroll-1")],
+                  .lit (.string u%"css-overscroll-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10496,7 +11440,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overscroll-behavior-inline"),
                   .lit (.string u%"auto"),
@@ -10504,7 +11449,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%": discrete"),
-                  .lit (.string u%"css-overscroll-1")],
+                  .lit (.string u%"css-overscroll-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10513,7 +11459,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overscroll-behavior-x"),
                   .lit (.string u%"auto"),
@@ -10521,7 +11468,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%": discrete"),
-                  .lit (.string u%"css-overscroll-1")],
+                  .lit (.string u%"css-overscroll-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10530,7 +11478,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"overscroll-behavior-y"),
                   .lit (.string u%"auto"),
@@ -10538,7 +11487,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%": discrete"),
-                  .lit (.string u%"css-overscroll-1")],
+                  .lit (.string u%"css-overscroll-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10547,7 +11497,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding"),
                   .lit (.string u%"0"),
@@ -10555,7 +11506,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10564,7 +11516,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-block"),
                   .lit (.string u%"see individual properties"),
@@ -10572,7 +11525,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10581,7 +11535,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-block-end"),
                   .lit (.string u%"0"),
@@ -10589,7 +11544,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding padding-* properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"padding")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10598,7 +11554,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-block-start"),
                   .lit (.string u%"0"),
@@ -10606,7 +11563,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding padding-* properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"padding")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10615,7 +11573,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-bottom"),
                   .lit (.string u%"0"),
@@ -10623,7 +11582,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a computed <length-percentage> value"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"padding")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10632,7 +11592,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-inline"),
                   .lit (.string u%"see individual properties"),
@@ -10640,7 +11601,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10649,7 +11611,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-inline-end"),
                   .lit (.string u%"0"),
@@ -10657,7 +11620,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding padding-* properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"padding")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10666,7 +11630,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-inline-start"),
                   .lit (.string u%"0"),
@@ -10674,7 +11639,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as corresponding padding-* properties"),
                   .lit (.string u%"As for the corresponding physical property"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-logical-1")],
+                  .lit (.string u%"css-logical-1"),
+                  .lit (.string u%"padding")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10683,7 +11649,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-left"),
                   .lit (.string u%"0"),
@@ -10691,7 +11658,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a computed <length-percentage> value"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"padding")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10700,7 +11668,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-right"),
                   .lit (.string u%"0"),
@@ -10708,7 +11677,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a computed <length-percentage> value"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"padding")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10717,7 +11687,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"padding-top"),
                   .lit (.string u%"0"),
@@ -10725,7 +11696,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a computed <length-percentage> value"),
                   .lit (.string u%"refer to logical width of containing block"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-box-4")],
+                  .lit (.string u%"css-box-4"),
+                  .lit (.string u%"padding")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10734,7 +11706,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"page"),
                   .lit (.string u%"auto"),
@@ -10742,7 +11715,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-page-3")],
+                  .lit (.string u%"css-page-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10751,7 +11725,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"page-break-after"),
                   .lit (.string u%"auto"),
@@ -10759,7 +11734,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css2")],
+                  .lit (.string u%"css2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10768,7 +11744,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"page-break-before"),
                   .lit (.string u%"auto"),
@@ -10776,7 +11753,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css2")],
+                  .lit (.string u%"css2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10785,7 +11763,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"page-break-inside"),
                   .lit (.string u%"auto"),
@@ -10793,7 +11772,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css2")],
+                  .lit (.string u%"css2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10802,7 +11782,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"paint-order"),
                   .lit (.string u%"normal"),
@@ -10810,7 +11791,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10819,7 +11801,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"path-length"),
                   .lit (.string u%"none"),
@@ -10827,7 +11810,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none, or an absolute length"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10836,7 +11820,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"pause"),
                   .lit (.string u%"N/A (see individual properties)"),
@@ -10844,7 +11829,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"N/A (see individual properties)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10853,7 +11839,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"pause-after"),
                   .lit (.string u%"none"),
@@ -10861,7 +11848,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10870,7 +11858,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"pause-before"),
                   .lit (.string u%"none"),
@@ -10878,7 +11867,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10887,7 +11877,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"perspective"),
                   .lit (.string u%"none"),
@@ -10895,7 +11886,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none or an absolute length"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-transforms-2")],
+                  .lit (.string u%"css-transforms-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10904,7 +11896,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"perspective-origin"),
                   .lit (.string u%"50% 50%"),
@@ -10912,7 +11905,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see background-position"),
                   .lit (.string u%"refer to the size of the reference box"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-transforms-2")],
+                  .lit (.string u%"css-transforms-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10921,7 +11915,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"place-content"),
                   .lit (.string u%"normal"),
@@ -10929,7 +11924,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-align-3")],
+                  .lit (.string u%"css-align-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10938,7 +11934,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"place-items"),
                   .lit (.string u%"see individual properties"),
@@ -10946,7 +11943,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-align-3")],
+                  .lit (.string u%"css-align-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10955,7 +11953,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"place-self"),
                   .lit (.string u%"auto"),
@@ -10963,7 +11962,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-align-3")],
+                  .lit (.string u%"css-align-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10972,7 +11972,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"pointer-events"),
                   .lit (.string u%"auto"),
@@ -10980,7 +11981,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -10989,7 +11991,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"position"),
                   .lit (.string u%"static"),
@@ -10997,7 +12000,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-position-3")],
+                  .lit (.string u%"css-position-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11006,7 +12010,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"position-anchor"),
                   .lit (.string u%"normal"),
@@ -11014,7 +12019,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-anchor-position-1")],
+                  .lit (.string u%"css-anchor-position-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11023,7 +12029,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"position-area"),
                   .lit (.string u%"none"),
@@ -11033,7 +12040,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword none or a pair of keywords, see § 3.1.3 Computed Value and Serialization of <position-area>"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-anchor-position-1")],
+                  .lit (.string u%"css-anchor-position-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11042,7 +12050,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"position-try"),
                   .lit (.string u%"see individual properties"),
@@ -11050,7 +12059,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-anchor-position-1")],
+                  .lit (.string u%"css-anchor-position-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11059,7 +12069,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"position-try-fallbacks"),
                   .lit (.string u%"none"),
@@ -11067,7 +12078,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-anchor-position-1")],
+                  .lit (.string u%"css-anchor-position-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11076,7 +12088,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"position-try-order"),
                   .lit (.string u%"normal"),
@@ -11084,7 +12097,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-anchor-position-1")],
+                  .lit (.string u%"css-anchor-position-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11093,7 +12107,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"position-visibility"),
                   .lit (.string u%"anchors-visible"),
@@ -11101,7 +12116,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-anchor-position-1")],
+                  .lit (.string u%"css-anchor-position-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11110,7 +12126,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"print-color-adjust"),
                   .lit (.string u%"economy"),
@@ -11118,7 +12135,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-color-adjust-1")],
+                  .lit (.string u%"css-color-adjust-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11127,7 +12145,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"quotes"),
                   .lit (.string u%"auto"),
@@ -11137,7 +12156,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword none, the keyword auto or match-parent, or a list, each item a pair of string values"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-content-3")],
+                  .lit (.string u%"css-content-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11146,7 +12166,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"r"),
                   .lit (.string u%"0"),
@@ -11156,7 +12177,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to the normalized diagonal of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11165,7 +12187,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"reading-flow"),
                   .lit (.string u%"normal"),
@@ -11173,7 +12196,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-display-4")],
+                  .lit (.string u%"css-display-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11182,7 +12206,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"reading-order"),
                   .lit (.string u%"0"),
@@ -11190,7 +12215,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-display-4")],
+                  .lit (.string u%"css-display-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11199,7 +12225,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"resize"),
                   .lit (.string u%"none"),
@@ -11207,7 +12234,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11216,7 +12244,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rest"),
                   .lit (.string u%"N/A (see individual properties)"),
@@ -11224,7 +12253,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"N/A (see individual properties)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11233,7 +12263,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rest-after"),
                   .lit (.string u%"none"),
@@ -11241,7 +12272,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11250,7 +12282,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rest-before"),
                   .lit (.string u%"none"),
@@ -11258,7 +12291,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11267,7 +12301,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"right"),
                   .lit (.string u%"auto"),
@@ -11275,7 +12310,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"refer to size of containing block; see prose"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-position-3")],
+                  .lit (.string u%"css-position-3"),
+                  .lit (.string u%"inset")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11284,7 +12320,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rotate"),
                   .lit (.string u%"none"),
@@ -11294,7 +12331,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword none, or an <angle> with an axis consisting of a list of three <number>s"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"as SLERP, but see below for none"),
-                  .lit (.string u%"css-transforms-2")],
+                  .lit (.string u%"css-transforms-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11303,7 +12341,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-gap"),
                   .lit (.string u%"normal"),
@@ -11311,7 +12350,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword, else a computed <length-percentage> value"),
                   .lit (.string u%"see § 2.3 Percentages In gap Properties"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11320,7 +12360,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule"),
                   .lit (.string u%"see individual properties"),
@@ -11328,7 +12369,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11337,7 +12379,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-break"),
                   .lit (.string u%"normal"),
@@ -11345,7 +12388,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11354,7 +12398,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-color"),
                   .lit (.string u%"currentcolor"),
@@ -11362,7 +12407,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"repeatable list, see § 4.7 Interpolation of list values."),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11371,7 +12417,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-inset"),
                   .lit (.string u%"see individual properties"),
@@ -11379,7 +12426,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11388,7 +12436,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-inset-cap"),
                   .lit (.string u%"see individual properties"),
@@ -11396,7 +12445,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11405,7 +12455,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-inset-cap-end"),
                   .lit (.string u%"0"),
@@ -11413,7 +12464,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"refer to the crossing gap width"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11422,7 +12474,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-inset-cap-start"),
                   .lit (.string u%"0"),
@@ -11430,7 +12483,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"refer to the crossing gap width"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11439,7 +12493,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-inset-end"),
                   .lit (.string u%"see individual properties"),
@@ -11447,7 +12502,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11456,7 +12512,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-inset-junction"),
                   .lit (.string u%"see individual properties"),
@@ -11464,7 +12521,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11473,7 +12531,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-inset-junction-end"),
                   .lit (.string u%"0"),
@@ -11481,7 +12540,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"refer to the crossing gap width"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11490,7 +12550,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-inset-junction-start"),
                   .lit (.string u%"0"),
@@ -11498,7 +12559,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"refer to the crossing gap width"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11507,7 +12569,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-inset-start"),
                   .lit (.string u%"see individual properties"),
@@ -11515,7 +12578,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11524,7 +12588,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-style"),
                   .lit (.string u%"none"),
@@ -11532,7 +12597,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11541,7 +12607,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-visibility-items"),
                   .lit (.string u%"normal"),
@@ -11549,7 +12616,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11558,7 +12626,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"row-rule-width"),
                   .lit (.string u%"medium"),
@@ -11566,7 +12635,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list of absolute lengths, snapped as a border width"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"repeatable list, see § 4.7 Interpolation of list values."),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11575,7 +12645,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"ruby-align"),
                   .lit (.string u%"space-around"),
@@ -11583,7 +12654,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-ruby-1")],
+                  .lit (.string u%"css-ruby-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11592,7 +12664,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"ruby-merge"),
                   .lit (.string u%"separate"),
@@ -11600,7 +12673,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-ruby-1")],
+                  .lit (.string u%"css-ruby-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11609,7 +12683,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"ruby-overhang"),
                   .lit (.string u%"auto"),
@@ -11617,7 +12692,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-ruby-1")],
+                  .lit (.string u%"css-ruby-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11626,7 +12702,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"ruby-position"),
                   .lit (.string u%"alternate"),
@@ -11634,7 +12711,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ruby-1")],
+                  .lit (.string u%"css-ruby-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11643,7 +12721,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule"),
                   .lit (.string u%"see individual properties"),
@@ -11651,7 +12730,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11660,7 +12740,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-break"),
                   .lit (.string u%"see individual properties"),
@@ -11668,7 +12749,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11677,7 +12759,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-color"),
                   .lit (.string u%"see individual properties"),
@@ -11685,7 +12768,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11694,7 +12778,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-inset"),
                   .lit (.string u%"see individual properties"),
@@ -11702,7 +12787,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11711,7 +12797,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-inset-cap"),
                   .lit (.string u%"see individual properties"),
@@ -11719,7 +12806,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11728,7 +12816,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-inset-end"),
                   .lit (.string u%"see individual properties"),
@@ -11736,7 +12825,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11745,7 +12835,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-inset-junction"),
                   .lit (.string u%"see individual properties"),
@@ -11753,7 +12844,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11762,7 +12854,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-inset-start"),
                   .lit (.string u%"see individual properties"),
@@ -11770,7 +12863,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11779,7 +12873,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-overlap"),
                   .lit (.string u%"row-over-column"),
@@ -11787,7 +12882,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11796,7 +12892,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-style"),
                   .lit (.string u%"see individual properties"),
@@ -11804,7 +12901,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11813,7 +12911,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-visibility-items"),
                   .lit (.string u%"see individual properties"),
@@ -11821,7 +12920,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11830,7 +12930,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rule-width"),
                   .lit (.string u%"see individual properties"),
@@ -11838,7 +12939,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-gaps-1")],
+                  .lit (.string u%"css-gaps-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11847,7 +12949,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"rx"),
                   .lit (.string u%"auto"),
@@ -11855,7 +12958,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length or percentage"),
                   .lit (.string u%"refer to the width of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11864,7 +12968,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"ry"),
                   .lit (.string u%"auto"),
@@ -11872,7 +12977,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length or percentage"),
                   .lit (.string u%"refer to the height of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11881,7 +12987,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scale"),
                   .lit (.string u%"none"),
@@ -11889,7 +12996,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none, or a list of 3 <number>s"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value, but see below for none"),
-                  .lit (.string u%"css-transforms-2")],
+                  .lit (.string u%"css-transforms-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11898,7 +13006,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-behavior"),
                   .lit (.string u%"auto"),
@@ -11906,7 +13015,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-overflow-3")],
+                  .lit (.string u%"css-overflow-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11915,7 +13025,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin"),
                   .lit (.string u%"0"),
@@ -11923,7 +13034,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"per side, an absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11932,7 +13044,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-block"),
                   .lit (.string u%"0"),
@@ -11940,7 +13053,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11949,7 +13063,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-block-end"),
                   .lit (.string u%"0"),
@@ -11957,7 +13072,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11966,7 +13082,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-block-start"),
                   .lit (.string u%"0"),
@@ -11974,7 +13091,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -11983,7 +13101,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-bottom"),
                   .lit (.string u%"0"),
@@ -11991,7 +13110,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12000,7 +13120,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-inline"),
                   .lit (.string u%"0"),
@@ -12008,7 +13129,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12017,7 +13139,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-inline-end"),
                   .lit (.string u%"0"),
@@ -12025,7 +13148,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12034,7 +13158,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-inline-start"),
                   .lit (.string u%"0"),
@@ -12042,7 +13167,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12051,7 +13177,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-left"),
                   .lit (.string u%"0"),
@@ -12059,7 +13186,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12068,7 +13196,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-right"),
                   .lit (.string u%"0"),
@@ -12076,7 +13205,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12085,7 +13215,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-margin-top"),
                   .lit (.string u%"0"),
@@ -12093,7 +13224,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12102,7 +13234,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-marker-group"),
                   .lit (.string u%"none"),
@@ -12110,7 +13243,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-5")],
+                  .lit (.string u%"css-overflow-5"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12119,7 +13253,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding"),
                   .lit (.string u%"auto"),
@@ -12131,7 +13266,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"relative to the corresponding dimension of the scroll container’s scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12140,7 +13276,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-block"),
                   .lit (.string u%"auto"),
@@ -12148,7 +13285,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12157,7 +13295,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-block-end"),
                   .lit (.string u%"auto"),
@@ -12165,7 +13304,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12174,7 +13314,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-block-start"),
                   .lit (.string u%"auto"),
@@ -12182,7 +13323,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12191,7 +13333,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-bottom"),
                   .lit (.string u%"auto"),
@@ -12199,7 +13342,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12208,7 +13352,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-inline"),
                   .lit (.string u%"auto"),
@@ -12216,7 +13361,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12225,7 +13371,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-inline-end"),
                   .lit (.string u%"auto"),
@@ -12233,7 +13380,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12242,7 +13390,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-inline-start"),
                   .lit (.string u%"auto"),
@@ -12250,7 +13399,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12259,7 +13409,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-left"),
                   .lit (.string u%"auto"),
@@ -12267,7 +13418,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12276,7 +13428,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-right"),
                   .lit (.string u%"auto"),
@@ -12284,7 +13437,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12293,7 +13447,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-padding-top"),
                   .lit (.string u%"auto"),
@@ -12301,7 +13456,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"relative to the scroll container’s scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12310,7 +13466,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-snap-align"),
                   .lit (.string u%"none"),
@@ -12318,7 +13475,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"two keywords"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12327,7 +13485,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-snap-stop"),
                   .lit (.string u%"normal"),
@@ -12335,7 +13494,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12344,7 +13504,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-snap-type"),
                   .lit (.string u%"none"),
@@ -12352,7 +13513,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-scroll-snap-1")],
+                  .lit (.string u%"css-scroll-snap-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12361,7 +13523,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-start-target"),
                   .lit (.string u%"none"),
@@ -12369,7 +13532,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"none"),
-                  .lit (.string u%"css-scroll-snap-2")],
+                  .lit (.string u%"css-scroll-snap-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12378,7 +13542,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-timeline"),
                   .lit (.string u%"see individual properties"),
@@ -12386,7 +13551,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12395,7 +13561,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-timeline-axis"),
                   .lit (.string u%"block"),
@@ -12403,7 +13570,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a list of the keywords specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12412,7 +13580,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scroll-timeline-name"),
                   .lit (.string u%"none"),
@@ -12420,7 +13589,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none or a list of CSS identifiers"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12429,7 +13599,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scrollbar-color"),
                   .lit (.string u%"auto"),
@@ -12437,7 +13608,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword or two computed colors"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-scrollbars-1")],
+                  .lit (.string u%"css-scrollbars-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12446,7 +13618,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scrollbar-gutter"),
                   .lit (.string u%"auto"),
@@ -12454,7 +13627,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-3")],
+                  .lit (.string u%"css-overflow-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12463,7 +13637,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"scrollbar-width"),
                   .lit (.string u%"auto"),
@@ -12471,7 +13646,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-scrollbars-1")],
+                  .lit (.string u%"css-scrollbars-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12480,7 +13656,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"shape-image-threshold"),
                   .lit (.string u%"0"),
@@ -12488,7 +13665,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified number, clamped to the range [0,1]"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-shapes")],
+                  .lit (.string u%"css-shapes"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12497,7 +13675,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"shape-inside"),
                   .lit (.string u%"auto"),
@@ -12507,7 +13686,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"computed lengths for <basic-shape>, the absolute URI for <uri>, otherwise as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-round-display-1")],
+                  .lit (.string u%"css-round-display-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12516,7 +13696,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"shape-margin"),
                   .lit (.string u%"0"),
@@ -12524,7 +13705,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed <length-percentage> value"),
                   .lit (.string u%"refer to the inline size of the containing block"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-shapes")],
+                  .lit (.string u%"css-shapes"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12533,7 +13715,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"shape-outside"),
                   .lit (.string u%"none"),
@@ -12543,7 +13726,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"as defined for <basic-shape> (with <shape-box> following, if supplied); else the computed <image>; else the keyword as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"as defined for <basic-shape>, otherwise discrete"),
-                  .lit (.string u%"css-shapes")],
+                  .lit (.string u%"css-shapes"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12552,7 +13736,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"shape-rendering"),
                   .lit (.string u%"auto"),
@@ -12560,7 +13745,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12569,7 +13755,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"size"),
                   .lit (.string u%"auto"),
@@ -12577,7 +13764,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-sizing-4")],
+                  .lit (.string u%"css-sizing-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12586,7 +13774,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"slider-orientation"),
                   .lit (.string u%"auto"),
@@ -12594,7 +13783,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-forms-1")],
+                  .lit (.string u%"css-forms-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12603,7 +13793,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"speak"),
                   .lit (.string u%"auto"),
@@ -12611,7 +13802,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12620,7 +13812,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"speak-as"),
                   .lit (.string u%"normal"),
@@ -12628,7 +13821,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12637,7 +13831,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stop-color"),
                   .lit (.string u%"black"),
@@ -12645,7 +13840,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%""),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12654,7 +13850,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stop-opacity"),
                   .lit (.string u%"1"),
@@ -12664,7 +13861,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the specified value converted to a number, clamped to the range [0,1]"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12673,7 +13871,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"string-set"),
                   .lit (.string u%"none"),
@@ -12683,7 +13882,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword none or a list, each item an identifier paired with a list of string values"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-content-3")],
+                  .lit (.string u%"css-content-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12692,7 +13892,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke"),
                   .lit (.string u%"none"),
@@ -12702,7 +13903,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"as specified, but with <color> values computed and <url> values made absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12711,7 +13913,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-align"),
                   .lit (.string u%"center"),
@@ -12719,7 +13922,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12728,7 +13932,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-break"),
                   .lit (.string u%"bounding-box"),
@@ -12736,7 +13941,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12745,7 +13951,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-color"),
                   .lit (.string u%"transparent"),
@@ -12753,7 +13960,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the computed color"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12762,7 +13970,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-dash-corner"),
                   .lit (.string u%"none"),
@@ -12770,7 +13979,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value, with lengths made absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12779,7 +13989,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-dash-justify"),
                   .lit (.string u%"none"),
@@ -12787,7 +13998,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value, with lengths made absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12796,7 +14008,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-dasharray"),
                   .lit (.string u%"none"),
@@ -12808,7 +14021,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to the normalized diagonal of the current SVG viewport (see Units)"),
                   .lit (.string u%"See prose"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12817,7 +14031,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-dashoffset"),
                   .lit (.string u%"0"),
@@ -12829,7 +14044,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to the normalized diagonal of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12838,7 +14054,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-image"),
                   .lit (.string u%"none"),
@@ -12846,7 +14063,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with URLs made absolute"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12855,7 +14073,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-linecap"),
                   .lit (.string u%"butt"),
@@ -12863,7 +14082,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12872,7 +14092,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-linejoin"),
                   .lit (.string u%"miter"),
@@ -12880,7 +14101,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12889,7 +14111,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-miterlimit"),
                   .lit (.string u%"4"),
@@ -12897,7 +14120,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12906,7 +14130,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-opacity"),
                   .lit (.string u%"1"),
@@ -12916,7 +14141,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the specified value converted to a number, clamped to the range [0,1]"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12925,7 +14151,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-origin"),
                   .lit (.string u%"match-parent"),
@@ -12933,7 +14160,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12942,7 +14170,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-position"),
                   .lit (.string u%"0% 0%"),
@@ -12952,7 +14181,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"A list, each item consisting of: a pair of offsets (horizontal and vertical) from the top left origin each given as a combination of an absolute length and a percentage"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12961,7 +14191,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-repeat"),
                   .lit (.string u%"repeat"),
@@ -12970,7 +14201,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string u%"A list, each item consisting of: two keywords, one per dimension"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12979,7 +14211,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-size"),
                   .lit (.string u%"auto"),
@@ -12989,7 +14222,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"as specified, but with lengths made absolute and omitted auto keywords filled in"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%""),
-                  .lit (.string u%"fill-stroke-3")],
+                  .lit (.string u%"fill-stroke-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12998,7 +14232,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"stroke-width"),
                   .lit (.string u%"1px"),
@@ -13010,7 +14245,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"refer to the normalized diagonal of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13019,7 +14255,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"tab-size"),
                   .lit (.string u%"8"),
@@ -13027,7 +14264,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the specified number or absolute length"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13036,7 +14274,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"table-layout"),
                   .lit (.string u%"auto"),
@@ -13044,7 +14283,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-tables-3")],
+                  .lit (.string u%"css-tables-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13053,7 +14293,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-align"),
                   .lit (.string u%"start"),
@@ -13061,7 +14302,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13070,7 +14312,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-align-all"),
                   .lit (.string u%"start"),
@@ -13080,7 +14323,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"keyword as specified, except for match-parent which computes as defined above"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13089,7 +14333,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-align-last"),
                   .lit (.string u%"auto"),
@@ -13099,7 +14344,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"keyword as specified, except for match-parent which computes as defined above"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13108,7 +14354,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-anchor"),
                   .lit (.string u%"start"),
@@ -13116,7 +14363,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13125,7 +14373,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-autospace"),
                   .lit (.string u%"normal"),
@@ -13133,7 +14382,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13142,7 +14392,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-box"),
                   .lit (.string u%"normal"),
@@ -13150,7 +14401,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13159,7 +14411,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-box-edge"),
                   .lit (.string u%"auto"),
@@ -13167,7 +14420,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13176,7 +14430,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-box-trim"),
                   .lit (.string u%"none"),
@@ -13184,7 +14439,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13193,7 +14449,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-combine-upright"),
                   .lit (.string u%"none"),
@@ -13201,7 +14458,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword, plus integer if digits"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-writing-modes-4")],
+                  .lit (.string u%"css-writing-modes-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13210,7 +14468,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration"),
                   .lit (.string u%"see individual properties"),
@@ -13218,7 +14477,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13227,7 +14487,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-color"),
                   .lit (.string u%"currentcolor"),
@@ -13235,7 +14496,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed color"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13244,7 +14506,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-line"),
                   .lit (.string u%"none"),
@@ -13252,7 +14515,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13261,7 +14525,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-skip"),
                   .lit (.string u%"See individual properties"),
@@ -13269,7 +14534,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"See individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13278,7 +14544,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-skip-box"),
                   .lit (.string u%"none"),
@@ -13286,7 +14553,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13295,7 +14563,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-skip-ink"),
                   .lit (.string u%"auto"),
@@ -13303,7 +14572,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13312,7 +14582,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-skip-inset"),
                   .lit (.string u%"none"),
@@ -13320,7 +14591,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13329,7 +14601,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-skip-self"),
                   .lit (.string u%"objects"),
@@ -13337,7 +14610,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13346,7 +14620,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-skip-spaces"),
                   .lit (.string u%"start end"),
@@ -13354,7 +14629,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13363,7 +14639,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-style"),
                   .lit (.string u%"solid"),
@@ -13371,7 +14648,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13380,7 +14658,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-decoration-thickness"),
                   .lit (.string u%"auto"),
@@ -13388,7 +14667,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword or absolute length"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13397,7 +14677,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-emphasis"),
                   .lit (.string u%"see individual properties"),
@@ -13405,7 +14686,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13414,7 +14696,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-emphasis-color"),
                   .lit (.string u%"currentcolor"),
@@ -13422,7 +14705,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed color"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13431,7 +14715,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-emphasis-position"),
                   .lit (.string u%"over right"),
@@ -13439,7 +14724,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13448,7 +14734,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-emphasis-skip"),
                   .lit (.string u%"spaces punctuation"),
@@ -13456,7 +14743,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13465,7 +14753,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-emphasis-style"),
                   .lit (.string u%"none"),
@@ -13475,7 +14764,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the keyword none, a pair of keywords representing the shape and fill, or a string"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13484,7 +14774,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-group-align"),
                   .lit (.string u%"none"),
@@ -13492,7 +14783,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13501,7 +14793,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-indent"),
                   .lit (.string u%"0"),
@@ -13509,7 +14802,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"computed <length-percentage> value, plus any specified keywords"),
                   .lit (.string u%"refers to block container’s own inline-axis inner size"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13518,7 +14812,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-justify"),
                   .lit (.string u%"auto"),
@@ -13526,7 +14821,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword (except for the distribute legacy value)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13535,7 +14831,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-orientation"),
                   .lit (.string u%"mixed"),
@@ -13543,7 +14840,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-writing-modes-4")],
+                  .lit (.string u%"css-writing-modes-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13552,15 +14850,17 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-overflow"),
                   .lit (.string u%"clip"),
                   .lit (.string u%"no"),
-                  .lit (.string u%"specified keyword"),
-                  .lit (.string u%"N/A"),
-                  .lit (.string u%"discrete"),
-                  .lit (.string u%"css-overflow-3")],
+                  .lit (.string u%"as specified, with lengths made absolute"),
+                  .lit (.string u%"refer to the width of the line box"),
+                  .lit (.string u%"by computed value type"),
+                  .lit (.string u%"css-overflow-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13569,7 +14869,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-rendering"),
                   .lit (.string u%"auto"),
@@ -13577,7 +14878,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13586,7 +14888,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-shadow"),
                   .lit (.string u%"none"),
@@ -13596,7 +14899,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"either the keyword none or a list, each item consisting of four absolute lengths plus a computed color and optionally also an inset keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"as shadow list"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13605,7 +14909,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-spacing"),
                   .lit (.string u%"see individual properties"),
@@ -13613,7 +14918,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13622,7 +14928,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-spacing-trim"),
                   .lit (.string u%"normal"),
@@ -13630,7 +14937,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13639,7 +14947,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-transform"),
                   .lit (.string u%"none"),
@@ -13647,7 +14956,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13656,7 +14966,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-underline-offset"),
                   .lit (.string u%"auto"),
@@ -13664,7 +14975,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword or absolute length"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13673,7 +14985,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-underline-position"),
                   .lit (.string u%"auto"),
@@ -13681,7 +14994,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-decor-4")],
+                  .lit (.string u%"css-text-decor-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13690,7 +15004,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-wrap"),
                   .lit (.string u%"wrap"),
@@ -13698,7 +15013,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13707,7 +15023,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-wrap-mode"),
                   .lit (.string u%"wrap"),
@@ -13715,7 +15032,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13724,7 +15042,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"text-wrap-style"),
                   .lit (.string u%"auto"),
@@ -13732,7 +15051,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13741,7 +15061,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-scope"),
                   .lit (.string u%"none"),
@@ -13749,7 +15070,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none or a list of CSS identifiers"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13758,7 +15080,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger"),
                   .lit (.string u%"see individual properties"),
@@ -13766,7 +15089,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13775,7 +15099,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger-activation-range"),
                   .lit (.string u%"see individual properties"),
@@ -13783,7 +15108,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13792,7 +15118,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger-activation-range-end"),
                   .lit (.string u%"normal"),
@@ -13804,7 +15131,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"relative to the specified named timeline range if one was specified, else to the entire timeline"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13813,7 +15141,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger-activation-range-start"),
                   .lit (.string u%"normal"),
@@ -13825,7 +15154,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"relative to the specified named timeline range if one was specified, else to the entire timeline"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13834,7 +15164,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger-active-range"),
                   .lit (.string u%"see individual properties"),
@@ -13842,7 +15173,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13851,7 +15183,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger-active-range-end"),
                   .lit (.string u%"auto"),
@@ -13863,7 +15196,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"relative to the specified named timeline range if one was specified, else to the entire timeline"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13872,7 +15206,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger-active-range-start"),
                   .lit (.string u%"auto"),
@@ -13884,7 +15219,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"relative to the specified named timeline range if one was specified, else to the entire timeline"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13893,7 +15229,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger-name"),
                   .lit (.string u%"none"),
@@ -13901,7 +15238,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13910,7 +15248,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger-range"),
                   .lit (.string u%"see individual properties"),
@@ -13918,7 +15257,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13927,7 +15267,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"timeline-trigger-source"),
                   .lit (.string u%"auto"),
@@ -13935,7 +15276,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13944,7 +15286,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"top"),
                   .lit (.string u%"auto"),
@@ -13952,7 +15295,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword auto or a computed <length-percentage> value"),
                   .lit (.string u%"refer to size of containing block; see prose"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-position-3")],
+                  .lit (.string u%"css-position-3"),
+                  .lit (.string u%"inset")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13961,7 +15305,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"touch-action"),
                   .lit (.string u%"auto"),
@@ -13969,7 +15314,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"Same as specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"compat")],
+                  .lit (.string u%"compat"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13978,7 +15324,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transform"),
                   .lit (.string u%"none"),
@@ -13986,7 +15333,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, but with lengths made absolute"),
                   .lit (.string u%"refer to the size of reference box"),
                   .lit (.string u%"transform list, see interpolation rules"),
-                  .lit (.string u%"css-transforms")],
+                  .lit (.string u%"css-transforms"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -13995,7 +15343,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transform-box"),
                   .lit (.string u%"view-box"),
@@ -14003,7 +15352,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-transforms")],
+                  .lit (.string u%"css-transforms"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14012,7 +15362,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transform-origin"),
                   .lit (.string u%"50% 50%"),
@@ -14020,7 +15371,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see background-position"),
                   .lit (.string u%"refer to the size of reference box"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"css-transforms")],
+                  .lit (.string u%"css-transforms"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14029,7 +15381,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transform-style"),
                   .lit (.string u%"flat"),
@@ -14037,7 +15390,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-transforms-2")],
+                  .lit (.string u%"css-transforms-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14046,7 +15400,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transition"),
                   .lit (.string u%"see individual properties"),
@@ -14054,7 +15409,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-transitions-1")],
+                  .lit (.string u%"css-transitions-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14063,7 +15419,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transition-behavior"),
                   .lit (.string u%"normal"),
@@ -14071,7 +15428,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-transitions-2")],
+                  .lit (.string u%"css-transitions-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14080,7 +15438,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transition-delay"),
                   .lit (.string u%"0s"),
@@ -14088,7 +15447,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a duration"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-transitions-1")],
+                  .lit (.string u%"css-transitions-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14097,7 +15457,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transition-duration"),
                   .lit (.string u%"0s"),
@@ -14105,7 +15466,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"list, each item a duration"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-transitions-1")],
+                  .lit (.string u%"css-transitions-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14114,7 +15476,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transition-property"),
                   .lit (.string u%"all"),
@@ -14122,7 +15485,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none else a list of identifiers"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-transitions-1")],
+                  .lit (.string u%"css-transitions-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14131,7 +15495,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"transition-timing-function"),
                   .lit (.string u%"ease"),
@@ -14139,7 +15504,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-transitions-1")],
+                  .lit (.string u%"css-transitions-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14148,7 +15514,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"translate"),
                   .lit (.string u%"none"),
@@ -14160,7 +15527,8 @@ def «TheNamesOfAllProperties» : Alg :=
                     (.string
                       u%"relative to the width of the reference box (for the first value) or the height (for the second value)"),
                   .lit (.string u%"by computed value, but see below for none"),
-                  .lit (.string u%"css-transforms-2")],
+                  .lit (.string u%"css-transforms-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14169,7 +15537,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"trigger-scope"),
                   .lit (.string u%"none"),
@@ -14177,7 +15546,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"animation-triggers-1")],
+                  .lit (.string u%"animation-triggers-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14186,7 +15556,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"unicode-bidi"),
                   .lit (.string u%"normal"),
@@ -14194,7 +15565,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-writing-modes-4")],
+                  .lit (.string u%"css-writing-modes-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14203,7 +15575,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"user-select"),
                   .lit (.string u%"auto"),
@@ -14211,7 +15584,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-ui-4")],
+                  .lit (.string u%"css-ui-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14220,7 +15594,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"vector-effect"),
                   .lit (.string u%"none"),
@@ -14228,7 +15603,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14237,7 +15613,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"vertical-align"),
                   .lit (.string u%"baseline"),
@@ -14245,7 +15622,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"css-inline-3")],
+                  .lit (.string u%"css-inline-3"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14254,7 +15632,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"view-timeline"),
                   .lit (.string u%"see individual properties"),
@@ -14262,7 +15641,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
                   .lit (.string u%"see individual properties"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14271,7 +15651,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"view-timeline-axis"),
                   .lit (.string u%"block"),
@@ -14279,7 +15660,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"a list of the keywords specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14288,7 +15670,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"view-timeline-inset"),
                   .lit (.string u%"auto"),
@@ -14299,7 +15682,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit
                     (.string u%"relative to the corresponding dimension of the relevant scrollport"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14308,7 +15692,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"view-timeline-name"),
                   .lit (.string u%"none"),
@@ -14316,7 +15701,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"the keyword none or a list of CSS identifiers"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"scroll-animations-1")],
+                  .lit (.string u%"scroll-animations-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14325,7 +15711,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"view-transition-class"),
                   .lit (.string u%"none"),
@@ -14333,7 +15720,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-view-transitions-2")],
+                  .lit (.string u%"css-view-transitions-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14342,7 +15730,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"view-transition-group"),
                   .lit (.string u%"normal"),
@@ -14350,7 +15739,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-view-transitions-2")],
+                  .lit (.string u%"css-view-transitions-2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14359,7 +15749,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"view-transition-name"),
                   .lit (.string u%"none"),
@@ -14367,7 +15758,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-view-transitions-1")],
+                  .lit (.string u%"css-view-transitions-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14376,7 +15768,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"visibility"),
                   .lit (.string u%"visible"),
@@ -14384,7 +15777,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-display-4")],
+                  .lit (.string u%"css-display-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14393,7 +15787,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"voice-balance"),
                   .lit (.string u%"center"),
@@ -14403,7 +15798,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"the specified value resolved to a <number> between -100 and 100 (inclusive)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14412,7 +15808,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"voice-duration"),
                   .lit (.string u%"auto"),
@@ -14420,7 +15817,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14429,7 +15827,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"voice-family"),
                   .lit (.string u%"implementation-dependent"),
@@ -14437,7 +15836,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14446,7 +15846,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"voice-pitch"),
                   .lit (.string u%"medium"),
@@ -14456,7 +15857,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"one of the predefined pitch keywords if only the keyword is specified by itself, otherwise an absolute frequency calculated by converting the keyword value (if any) to a fixed frequency based on the current voice-family and by applying the specified relative offset (if any)"),
                   .lit (.string u%"refer to inherited value"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14465,7 +15867,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"voice-range"),
                   .lit (.string u%"medium"),
@@ -14475,7 +15878,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"one of the predefined pitch keywords if only the keyword is specified by itself, otherwise an absolute frequency calculated by converting the keyword value (if any) to a fixed frequency based on the current voice-family and by applying the specified relative offset (if any)"),
                   .lit (.string u%"refer to inherited value"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14484,7 +15888,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"voice-rate"),
                   .lit (.string u%"normal"),
@@ -14494,7 +15899,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"a keyword value, and optionally also a percentage relative to the keyword (if not 100%)"),
                   .lit (.string u%"refer to default value"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14503,7 +15909,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"voice-stress"),
                   .lit (.string u%"normal"),
@@ -14511,7 +15918,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14520,7 +15928,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"voice-volume"),
                   .lit (.string u%"medium"),
@@ -14530,7 +15939,8 @@ def «TheNamesOfAllProperties» : Alg :=
                       u%"silent, or a keyword value and optionally also a decibel offset (if not zero)"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css-speech-1")],
+                  .lit (.string u%"css-speech-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14539,7 +15949,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"white-space"),
                   .lit (.string u%"normal"),
@@ -14547,7 +15958,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14556,7 +15968,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"white-space-collapse"),
                   .lit (.string u%"collapse"),
@@ -14564,7 +15977,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14573,7 +15987,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"white-space-trim"),
                   .lit (.string u%"none"),
@@ -14581,7 +15996,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword(s)"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14590,7 +16006,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"widows"),
                   .lit (.string u%"2"),
@@ -14598,7 +16015,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified integer"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-break-4")],
+                  .lit (.string u%"css-break-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14607,7 +16025,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"width"),
                   .lit (.string u%"auto"),
@@ -14615,7 +16034,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified, with <length-percentage> values computed"),
                   .lit (.string u%"relative to width/height of containing block"),
                   .lit (.string u%"by computed value type, recursing into fit-content()"),
-                  .lit (.string u%"css-sizing-3")],
+                  .lit (.string u%"css-sizing-3"),
+                  .lit (.string u%"size")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14624,7 +16044,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"will-change"),
                   .lit (.string u%"auto"),
@@ -14632,7 +16053,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-will-change-1")],
+                  .lit (.string u%"css-will-change-1"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14641,7 +16063,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"word-break"),
                   .lit (.string u%"normal"),
@@ -14649,7 +16072,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14658,7 +16082,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"word-space-transform"),
                   .lit (.string u%"none"),
@@ -14666,7 +16091,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14675,7 +16101,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"word-spacing"),
                   .lit (.string u%"normal"),
@@ -14683,7 +16110,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length and/or a percentage"),
                   .lit (.string u%"relative to used font-size"),
                   .lit (.string u%"by computed value type"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14692,7 +16120,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"wrap-after"),
                   .lit (.string u%"auto"),
@@ -14700,7 +16129,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14709,7 +16139,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"wrap-before"),
                   .lit (.string u%"auto"),
@@ -14717,7 +16148,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14726,7 +16158,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"wrap-inside"),
                   .lit (.string u%"auto"),
@@ -14734,7 +16167,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified keyword"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
-                  .lit (.string u%"css-text-4")],
+                  .lit (.string u%"css-text-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14743,7 +16177,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"writing-mode"),
                   .lit (.string u%"horizontal-tb"),
@@ -14751,7 +16186,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"specified value"),
                   .lit (.string u%"n/a"),
                   .lit (.string u%"not animatable"),
-                  .lit (.string u%"css-writing-modes-4")],
+                  .lit (.string u%"css-writing-modes-4"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14760,7 +16196,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"x"),
                   .lit (.string u%"0"),
@@ -14768,7 +16205,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length or percentage"),
                   .lit (.string u%"refer to the width of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14777,7 +16215,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"y"),
                   .lit (.string u%"0"),
@@ -14785,7 +16224,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length or percentage"),
                   .lit (.string u%"refer to the height of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")],
+                  .lit (.string u%"svg2"),
+                  .lit (.string u%"")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -14794,7 +16234,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Computed value",
                   n%"Percentages",
                   n%"Animation type",
-                  n%"Text"]
+                  n%"Text",
+                  n%"Logical property group"]
                 [
                   .lit (.string u%"z-index"),
                   .lit (.string u%"auto"),
@@ -14802,7 +16243,8 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"as specified"),
                   .lit (.string u%"N/A"),
                   .lit (.string u%""),
-                  .lit (.string u%"css2")]])
+                  .lit (.string u%"css2"),
+                  .lit (.string u%"")]])
           [.act 0x0200 .append [.field (.var n%"row") n%"Name", .var n%"out"]],
         .return_ 0x03 (.var n%"out")] }
 
@@ -14831,6 +16273,10 @@ def «TheLegacyNameAliasOf» : Alg :=
           [.return_ 0x0600 (.lit (.string u%"gap"))] [],
         .if_ 0x07 (.is (.var n%"name") (.lit (.string u%"-webkit-appearance")))
           [.return_ 0x0700 (.lit (.string u%"appearance"))] [],
-        .return_ 0x08 (.lit .null)] }
+        .if_ 0x08 (.is (.var n%"name") (.lit (.string u%"-webkit-user-select")))
+          [.return_ 0x0800 (.lit (.string u%"user-select"))] [],
+        .if_ 0x09 (.is (.var n%"name") (.lit (.string u%"-webkit-background-size")))
+          [.return_ 0x0900 (.lit (.string u%"background-size"))] [],
+        .return_ 0x0A (.lit .null)] }
 
 end Web.Gen.CssCascade5.R20220113

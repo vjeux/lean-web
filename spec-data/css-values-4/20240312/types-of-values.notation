@@ -13,7 +13,7 @@ prose component-types: Functional notations and their arguments. These are writt
     if EndsWith(name, "()>") is false then return TheDefinitionInASentenceOf(name)
     let function = CodePointSubstring(name, 1, CodePointLength(name) - 2)
     if #isInTable(~css-grammars~, "Name", function) then return #tableValue(~css-grammars~, "Name", function, "Definition")
-    return null
+    return TheDefinitionInASentenceOf(name)
 
 helper component-types: the types that no grammar says, or whose texts give a value of their own to what the grammar matches: a color, a function of a transform or of a filter, a URL
 

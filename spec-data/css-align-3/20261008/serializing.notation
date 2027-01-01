@@ -1,0 +1,6 @@
+# How alignments to a baseline are written (§4.2).
+
+helper baseline-values: “Because they are equivalent, and baseline is shorter, the CSSOM serializes first baseline as baseline.”
+
+  operation WithoutTheFirstOfABaseline(value)
+    if value[0] is ~first~ then return #drop(value, 1) else return value

@@ -1,0 +1,6 @@
+# The state of a style sheet (§6.1.1). What makes one and what its members are comes with §6.1.2 and §6.2.
+
+prose css-style-sheets: The base URL to use when resolving relative URLs in the stylesheet. Null by default. Only non-null for stylesheets that have constructed flag set.
+
+  fields CSSStyleSheet
+    [[stylesheet base URL]]: (null | URL record) default null

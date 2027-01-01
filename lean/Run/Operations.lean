@@ -220,14 +220,14 @@ def ownSteps : List Alg := [
       [.field (.call n%"ParseAStylesheet" [var n%"css"]) n%"rules", .lit (.enum n%"author"), .lit (.math 0 1), var n%"document", .list [], var n%"owner"]),
     .let_ 3 n%"won" (.call n%"TheCascadedValueIn" [.call n%"TheOutputOfTheCascade" [.call n%"TheDeclaredValuesFor" [var n%"element", var n%"name"]]]),
     .if_ 4 (.is (var n%"won") (.lit (.enum n%"none"))) [.return_ 0x0400 (str u%"")] [],
-    .return_ 5 (.call n%"SerializeACSSValue" [at_ n%"won" n%"value"])],
+    .return_ 5 (.call n%"Operations.TheTextOfAValue" [at_ n%"won" n%"value"])],
   /- `computedValue(element, css, owner, name)`: the text of the computed value of a property by CSS Cascade 5 and CSS Variables 1, when this is the only style sheet. -/
   Host.Test.function n%"Operations.computedValue" [n%"element", n%"css", n%"owner", n%"name"] [
     .let_ 1 n%"document" (at_ n%"element" n%"node document"),
     .if_ 2 (.is (at_ n%"document" n%"style sheet of a case") null) [.set 0x0200 (at_ n%"document" n%"style sheet of a case") (.record n%"cascading style sheet" [n%"rules", n%"origin", n%"context", n%"root", n%"layer", n%"style sheet"]
       [.field (.call n%"ParseAStylesheet" [var n%"css"]) n%"rules", .lit (.enum n%"author"), .lit (.math 0 1), var n%"document", .list [], var n%"owner"])] [],
     .if_ 3 (.is (.call n%"StartsWith" [var n%"name", str u%"--"]) yes) [.return_ 0x0300 (.call n%"SerializeACustomValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])] [],
-    .return_ 4 (.call n%"SerializeACSSValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])],
+    .return_ 4 (.call n%"Operations.TheTextOfAValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])],
   /- The computed value of a property where a page has set what an element has: that value, or the initial one of SVG 2's table. -/
   step n%"TheComputedValueOf" [n%"element", n%"name"] [
     .if_ 1 (.is (at_ n%"element" n%"node document") null) [] [.if_ 0x0100 (.is (.field (at_ n%"element" n%"node document") n%"style sheet of a case") null) [] [.return_ 0x010000 (.call n%"OfTheText.TheComputedValueOf" [var n%"element", var n%"name"])]],
@@ -248,7 +248,7 @@ def ownSteps : List Alg := [
     .let_ 1 n%"value" (.call n%"TheComputedValueOf" [var n%"element", var n%"name"]),
     .if_ 2 (.is (var n%"value") (.lit (.enum n%"currentcolor"))) [.set 0x0200 (var n%"value") (.call n%"ResolvedColor" [var n%"value", var n%"element"])] [],
     .let_ 3 n%"text" (.call n%"Operations.TheResolvedLengthAsText" [var n%"name", var n%"value"]),
-    .if_ 4 (.is (var n%"text") null) [.return_ 0x0400 (.call n%"SerializeACSSValue" [var n%"value"])] [],
+    .if_ 4 (.is (var n%"text") null) [.return_ 0x0400 (.call n%"Operations.TheTextOfAValue" [var n%"value"])] [],
     .return_ 5 (var n%"text")],
   /- `activate(element)`: what a click does to a link, whose event a page makes. -/
   Host.Test.function n%"Operations.activate" [n%"element"] [.perform 1 (.call n%"WhenALinkIsActivated" [var n%"element", str u%"activation"]), .return_ 2 (.lit .undefined)],
@@ -299,7 +299,7 @@ def ownAtoms : List Alg := ([
   (n%"Operations.APoint", [n%"x", n%"y"]), (n%"Operations.PutTheAnimatedValue", [n%"style", n%"name", n%"value", n%"above"]), (n%"Operations.TheColorWordOf", [n%"name", n%"text"]), (n%"Operations.TheResolvedLengthAsText", [n%"name", n%"value"]),
   (n%"Operations.IsImportant", [n%"element", n%"name"]), (n%"Operations.DeclareTheRules", [n%"style", n%"element", n%"above"]),
   (n%"DocumentBaseURL", [n%"document"]), (n%"TheDefaultURLSearchVariance", []), (n%"TheMediaDataOf", [n%"resource"]), (n%"HasDecodingErrors", [n%"media"]), (n%"Operations.TheXMLIn", [n%"text"]),
-  (n%"TheComputedStyleOf", [n%"element"]), (n%"TheDeclarationThatWinsFor", [n%"element", n%"name"]), (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"SerializeACSSValue", [n%"value"]),
+  (n%"TheComputedStyleOf", [n%"element"]), (n%"TheDeclarationThatWinsFor", [n%"element", n%"name"]), (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"Operations.TheTextOfAValue", [n%"value"]),
   (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]),
   (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInheritedValueOf", [n%"element", n%"name"]), (n%"IsAScrollContainer", [n%"element"]), (n%"TheRectangleOfABox", [n%"element", n%"box"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
   (n%"TheColorOfTheBackgroundAt", [n%"element", n%"place"]), (n%"TheColorOfTheBordersAt", [n%"element", n%"place"]), (n%"TheColorOfTheContentAt", [n%"element", n%"block", n%"place"]),
@@ -888,7 +888,7 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   /- What `getComputedStyle()` shows: a number of a length has the unit that it stands for (SVG 2, §13.5.3), and a `letter-spacing` of zero is `normal` (CSS Text 3, §7.2). -/
   | n%"Operations.TheResolvedLengthAsText", [name, v] =>
     let kind := ((properties.find? (·.1 == stringOf name)).map (·.2.2.2)).getD ""
-    -- A length with another unit than pixels is shown by `SerializeACSSValue`.
+    -- A length with another unit than pixels is shown by `Operations.TheTextOfAValue`.
     let pixels? (v : Value M) : Option Rat := match v with
       | .record _ => if stringOf (field σ n%"unit" v) == "px" then ratOf (field σ n%"value" v) else none
       | v => ratOf v
@@ -968,7 +968,7 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   | n%"Operations.Parsed", [input, grammar] => match valueByGrammar (stringOf input) (stringOf grammar) with
     | some v => made (make v σ)
     | none => value (.enum n%"failure")
-  | n%"SerializeACSSValue", [v] => match v with
+  | n%"Operations.TheTextOfAValue", [v] => match v with
     | .record r => if (match M.field σ r n%"url function" with | .absent => false | _ => true) then value (.str (M.strLit (.ofString s!"url({stringOf (M.field σ r n%"url function")})"))) else
       match ratOf (M.field σ r n%"percentage"), ratOf (M.field σ r n%"value"), M.field σ r n%"space" with
       | some q, _, _ => value (.str (M.strLit (.ofString (decimal q ++ "%"))))

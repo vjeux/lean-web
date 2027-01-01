@@ -169,11 +169,11 @@ helper trig-infinities: the sine, cosine or tangent of an angle in degrees or ra
   operation TheTrigonometricResultOf(name, A, unit)
     if A is NaN𝔽 or not #isFinite(A) then return NaN𝔽
     let degrees = A
-    if unit is "" then set degrees = A * 180𝔽 / #toNumber(Pi())
+    if unit is "" then set degrees = A * 180𝔽 / TheValueOfAConstant("pi")
     let quarters = #toMath(degrees) / 90
     if A is not 0 and quarters is an integer then return TheResultForQuartersOfATurn(name, A, quarters modulo 4)
     let angle = A
-    if unit is "deg" then set angle = A * #toNumber(Pi()) / 180𝔽
+    if unit is "deg" then set angle = A * TheValueOfAConstant("pi") / 180𝔽
     return TheResultOfAMathFunction(name, « angle », "nearest")
 
 helper trig-infinities: what it is for 0, 1, 2 or 3 quarters of a turn: “it should return +∞ for the asymptotes at `90deg + N*360deg`, and −∞ for the asymptotes at `-90deg + N*360deg`”
@@ -232,7 +232,7 @@ prose funcdef-atan2: The returned angle must be normalized to the interval (-180
     if Y = 0 then
       if HasAMinus(X) is false then return Y
       if HasAMinus(Y) is true then return #toNumber(0 - Pi())
-      return #toNumber(Pi())
+      return TheValueOfAConstant("pi")
     if not #isFinite(Y) or not #isFinite(X) then return TheAngleToAPointFarAway(Y, X)
     return #toNumber(TheAngleOfTheVector(#toMath(X), #toMath(Y)))
 

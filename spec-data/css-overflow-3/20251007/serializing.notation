@@ -1,0 +1,13 @@
+# What `overflow-clip-margin` is without the parts that it has anyway (§3.2).
+
+prose overflow-clip-margin: The specified offset dictates how much the overflow clip edge is expanded from the specified box edge Negative values are invalid. Defaults to zero if omitted.
+
+  operation TheShortestClipMargin(value)
+    let out = WithoutTheBoxOfAClipMargin(value)
+    if #listLength(out) = 2 and out[1] is a dimension and out[1].[[value]] = 0 then #removeLast(out)
+    if #isEmpty(out) then return « dimension { [[value]]: 0, [[unit]]: "px" } » else return out
+
+prose overflow-clip-margin: If omitted, defaults to padding-box.
+
+  operation WithoutTheBoxOfAClipMargin(value)
+    return all one in value satisfying (one is not ~padding-box~)

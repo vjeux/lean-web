@@ -24,6 +24,7 @@ const NOT: &[(&str, &str, &str)] = &[
     ("<paint>", "fill-stroke-3", "no engine paints with pictures, and SVG 2 says what each does"),
     ("'text-decoration'", "css2", "CSS Text Decoration 3 has made a shorthand of it"),
     ("'property-name'", "css2", "it shows what the definition of a property looks like"),
+    ("'text-overflow'", "css-overflow-3", "CSS Overflow 4 has strings, as all three engines have them"),
 ];
 
 /// What matches where all engines read a grammar otherwise than its text, each with its page in `docs/spec-issues/`.
@@ -38,6 +39,46 @@ const INSTEAD: &[(&str, &str, &str)] = &[
         "<'transition-duration'> || <easing-function> || <'transition-delay'> || <transition-behavior-value> || [ none | <single-transition-property> ]",
         "shorthands-as-engines-read-them",
     ),
+    // “Negative values are invalid” (CSS Sizing 3, 3.2), and the two that take no `none` (CSS Transitions 1, 2.1; CSS Animations 1, 3).
+    (
+        "<box-size>",
+        "<length-percentage [0,∞]> | stretch | contain | min-content | max-content | fit-content | fit-content() | calc-size()",
+        "grammars-with-their-sentences",
+    ),
+    ("<single-transition-property>", "all | <custom-ident-but-none>", "grammars-with-their-sentences"),
+    ("<keyframes-name>", "<custom-ident-but-none> | <string>", "grammars-with-their-sentences"),
+    // “Two <length-percentage> values are invalid” in a circle, and an ellipse has two (CSS Shapes 1, 3.1).
+    (
+        "<circle()>",
+        "circle( <radial-extent-or-length>? [ at <position> ]? )",
+        "grammars-with-their-sentences",
+    ),
+    (
+        "<ellipse()>",
+        "ellipse( [ <radial-extent-or-length>{2} ]? [ at <position> ]? )",
+        "grammars-with-their-sentences",
+    ),
+    // “User agents must support separation with commas, but may also support separation without commas (but not a combination)” (CSS Masking 1, appendix A), and all do. In a shape `rect()` has percentages.
+    (
+        "'clip'",
+        "rect( [ <length> | auto ] , [ <length> | auto ] , [ <length> | auto ] , [ <length> | auto ] ) | rect( [ <length> | auto ]{4} ) | auto",
+        "grammars-with-their-sentences",
+    ),
+    // What stands in front of the solidus and what behind it, each as one value.
+    ("'border-radius'", "<radii> [ / <radii> ]?", "grammars-with-their-sentences"),
+    // “The order”, which `||` loses (SVG 2, 13.8).
+    (
+        "'paint-order'",
+        "normal | fill [ stroke [ markers ]? | markers [ stroke ]? ]? | stroke [ fill [ markers ]? | markers [ fill ]? ]? | markers [ fill [ stroke ]? | stroke [ fill ]? ]?",
+        "grammars-with-their-sentences",
+    ),
+    // A comma behind the first place, and a function in the place of a string.
+    (
+        "<shape()>",
+        "shape( <'fill-rule'>? from <position> , <shape-command># )",
+        "grammars-as-engines-read-them",
+    ),
+    ("'d'", "none | path( <string> )", "grammars-as-engines-read-them"),
     ("'scroll-timeline-name'", "[ none | <dashed-ident> ]#", "shorthands-as-engines-read-them"),
     ("'view-timeline-name'", "[ none | <dashed-ident> ]#", "shorthands-as-engines-read-them"),
     ("<font-family-name>", "<string> | <custom-ident> | <ident> <ident>+", "shorthands-as-engines-read-them"),
@@ -55,6 +96,9 @@ pub const PROPERTIES: &str = "css-properties";
 /// The cells that a step looks up.
 const CELLS: [&str; 5] = ["Initial", "Inherited", "Computed value", "Percentages", "Animation type"];
 
+/// The last of them: the newest text with one in this column says it, for the newest text of a property can leave it out, as CSS Sizing 4 does for `width`.
+const GROUP: &str = "Logical property group";
+
 /// A text, its version, and a definition that it has.
 struct Said {
     text: String,
@@ -69,7 +113,8 @@ fn cells(row: &Term) -> Vec<String> {
         Term::Node("string", parts) => parts[0].text().replace("\\\"", "\"").replace("\\\\", "\\"),
         _ => String::new(),
     };
-    row.parts().iter().map(string).collect()
+    // SVG 2 writes a property in a grammar with the quotes of its prose: `<‘opacity’>`.
+    row.parts().iter().map(string).map(|cell| cell.replace("<‘", "<'").replace("’>", "'>")).collect()
 }
 
 /// The entries with the tables of a text, and its version. None of a text that is left out.
@@ -150,6 +195,8 @@ struct Property {
     version: String,
     /// By `CELLS`.
     cells: Vec<String>,
+    /// By `GROUP`.
+    group: String,
 }
 
 /// What the tables of a text say of its properties, by the name.
@@ -169,7 +216,8 @@ fn properties_of(web: &Web, scope: &Scope, out: &mut BTreeMap<String, Vec<Proper
                 continue;
             }
             let (text, version) = (web.name.clone(), version.clone());
-            let own = Property { text, version, cells: CELLS.iter().map(|cell| of(cell)).collect() };
+            let cells = CELLS.iter().map(|cell| of(cell)).collect();
+            let own = Property { text, version, cells, group: of(GROUP) };
             out.entry(of("Name")).or_default().push(own);
         }
     }
@@ -222,10 +270,14 @@ fn file_of_properties(library: &Library) -> Result<(PathBuf, String)> {
     }
     let rows = all.iter().filter_map(|(name, said)| {
         let one = the_newest_property(name, said)?;
-        let cells = [name].into_iter().chain(&one.cells).chain([&one.text]);
+        let group =
+            said.iter().filter(|one| !one.group.is_empty()).max_by_key(|one| (&one.version, &one.text));
+        let nothing = String::new();
+        let group = group.map_or(&nothing, |one| &one.group);
+        let cells = [name].into_iter().chain(&one.cells).chain([&one.text, group]);
         Some(Term::Node("row", cells.map(|cell| string(cell)).collect()))
     });
-    let columns = ["Name"].iter().chain(&CELLS).chain(&["Text"]).map(ToString::to_string).collect();
+    let columns = ["Name"].iter().chain(&CELLS).chain(&["Text", GROUP]).map(ToString::to_string).collect();
     let table = file::Table { id: PROPERTIES.to_string(), columns, rows: rows.collect() };
     let words = "what each property has in its definition table, by the newest text that fills it in";
     Ok((web.data.join(format!("{PROPERTIES}.notation")), with_its_head(table, words)))

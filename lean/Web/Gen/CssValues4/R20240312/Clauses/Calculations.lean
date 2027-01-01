@@ -433,6 +433,20 @@ def «TheStrategyIn» : Alg :=
           [.return_ 0x0400 (.var n%"name")] [.return_ 0x0400 (.lit .null)],
         .return_ 0x05 (.lit (.enum n%"unused"))] }
 
+def «TheValueOfAConstant» : Alg :=
+  { id := n%"TheValueOfAConstant",
+    clause := n%"calc-constants",
+    params := [{ name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"e")))
+          [.return_ 0x0100 (.lit (.number (.rational 27182818284590452354 10000000000000000000)))]
+          [],
+        .note 0x02,
+        .assert 0x03 (.is (.var n%"name") (.lit (.string u%"pi"))),
+        .return_ 0x04 (.lit (.number (.rational 31415926535897932 10000000000000000)))] }
+
 def «TheValueOfACalcKeyword» : Alg :=
   { id := n%"TheValueOfACalcKeyword",
     clause := n%"calc-constants",
@@ -440,28 +454,25 @@ def «TheValueOfACalcKeyword» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"node") n%"name") (.lit (.string u%"e")))
+        .if_ 0x01
+          (.isOneOf (.field (.var n%"node") n%"name") [.lit (.string u%"e"), .lit (.string u%"pi")])
           [
             .return_ 0x0100
               (.call n%"ANumericValue"
                 [
-                  .prim .toNumber [.call n%"TheExponentialOf" [.lit (.math 1 1)]],
+                  .call n%"TheValueOfAConstant" [.field (.var n%"node") n%"name"],
                   .lit (.string u%"")])] [],
-        .if_ 0x02 (.is (.field (.var n%"node") n%"name") (.lit (.string u%"pi")))
+        .if_ 0x02 (.is (.field (.var n%"node") n%"name") (.lit (.string u%"infinity")))
           [
             .return_ 0x0200
-              (.call n%"ANumericValue" [.prim .toNumber [.call n%"Pi" []], .lit (.string u%"")])] [],
-        .if_ 0x03 (.is (.field (.var n%"node") n%"name") (.lit (.string u%"infinity")))
+              (.call n%"ANumericValue" [.lit (.number (.infinity false)), .lit (.string u%"")])] [],
+        .if_ 0x03 (.is (.field (.var n%"node") n%"name") (.lit (.string u%"-infinity")))
           [
             .return_ 0x0300
-              (.call n%"ANumericValue" [.lit (.number (.infinity false)), .lit (.string u%"")])] [],
-        .if_ 0x04 (.is (.field (.var n%"node") n%"name") (.lit (.string u%"-infinity")))
-          [
-            .return_ 0x0400
               (.call n%"ANumericValue" [.lit (.number (.infinity true)), .lit (.string u%"")])] [],
-        .if_ 0x05 (.is (.field (.var n%"node") n%"name") (.lit (.string u%"nan")))
-          [.return_ 0x0500 (.call n%"ANumericValue" [.lit (.number .nan), .lit (.string u%"")])] [],
-        .return_ 0x06 (.lit .null)] }
+        .if_ 0x04 (.is (.field (.var n%"node") n%"name") (.lit (.string u%"nan")))
+          [.return_ 0x0400 (.call n%"ANumericValue" [.lit (.number .nan), .lit (.string u%"")])] [],
+        .return_ 0x05 (.lit .null)] }
 
 def «IsACalcKeywordThatCanBeResolved» : Alg :=
   { id := n%"IsACalcKeywordThatCanBeResolved",
@@ -666,7 +677,7 @@ def «SerializeANumericValue» : Alg :=
         .return_ 0x02
           (.prim .stringConcat
             [
-              .call n%"ANumberInCSSSyntaxClosestTo" [.field (.var n%"node") n%"value"],
+              .call n%"SerializeANumberInCSS" [.field (.var n%"node") n%"value"],
               .field (.var n%"node") n%"unit"])] }
 
 def «SerializeAnIntegerValue» : Alg :=

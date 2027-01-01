@@ -1,0 +1,7 @@
+# What `offset-rotate` is without an angle that turns nothing (§2.4).
+
+prose offset-rotate-property: If specified with an <angle>, the angle is added to the rotation component.
+
+  operation TheShortestRotationOfAnOffset(value)
+    note "An angle of 0 adds nothing, and two of three engines write it all the same."
+    return value

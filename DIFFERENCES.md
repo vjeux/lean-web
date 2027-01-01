@@ -3073,6 +3073,24 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: the suite `css`, `shorthands/…`.
 
+### How a declared value is written, and two grammars (CSSOM 1 §6.7.2; CSS Shapes 1 §3.1; SVG 2 §9.3.2)
+
+- **The reference**: an angle and a frequency are written in their canonical unit, a time in seconds, a resolution in `dppx`, an address as the absolute one, a number in the shortest form, `.5`, and what can be left out isn't there: `counter-increment: a`. A path's string stays as it was written. `shape()` has no comma behind its first position, and the value of `d` is a string.
+- **Here** ([values-that-browsers-write-otherwise](docs/spec-issues/values-that-browsers-write-otherwise.md), [grammars-as-engines-read-them](docs/spec-issues/grammars-as-engines-read-them.md)): units and addresses as their author wrote them, `0.5`, `counter-increment: a 1`, the commands of a path anew, a comma in `shape()`, and `path()` for `d`, in every profile.
+- **Why**: the three browsers agree against the text, and a program that reads `element.style.cssText` sees it.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked with the page of `tests/profiles/css/declarations` on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the suite `css`, `declarations/…`.
+
+### The declarations of a `style` attribute, and what a block begins (CSS Syntax 3 §5.5.5, CSSOM 1 §6.6)
+
+- **The reference**: CSSOM parses a block of declarations with “parse a list of declarations” of CSS Syntax, which the pinned text hasn't got any more: it has “parse a block's contents” in its place, where `a { } color: red` is a nested rule and then a declaration.
+- **Here**: a `style` attribute and `cssText` have declarations alone, as CSS Style Attributes §3 says with CSS 2 §4.2: a block is a part of the declaration that it stands in, so `a { } color: red; top: 1px` has `top` only.
+- **Why**: the newer text leaves the older one without what it refers to, and the three browsers agree.
+- **All three browsers**: as above, and `tests/idl/expressions.txt`, topic `styles`.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the suite `idl`, `expressions/styles/…`.
+
 ### `:scope` in a fragment, and `:lang()` (Selectors 4 §7.2, §8.5)
 
 - **The reference**: `:scope` stands for a fragment or a shadow root on which `querySelectorAll()` is called, as the parent of what is in it; `:lang()` compares language tags in their canonical extlang form, so that `:lang(zh)` matches `cmn`; and `:lang("")` matches what has no language.

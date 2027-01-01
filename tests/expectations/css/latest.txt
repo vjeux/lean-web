@@ -13,32 +13,135 @@
 # run says the same.
 
 run cascade
+run declarations
 run shorthands
 run values
 
-fail: “between ¦ textIndent: 10px to calc(infinity * 1px) at 0.25” gives "8.38861e+06px" and not "3.35544e+07px" (chromium), "8.50706e37px" (firefox), "8388614px" (webkit)
+fail (docs/disagreements.md, css/infinite-length): “between ¦ textIndent: 10px to calc(infinity * 1px) at 0.25” gives "8388614.5px" and not "3.35544e+07px" (chromium), "8.50706e37px" (firefox), "8388614px" (webkit)
   values/30
 
-fail: “between ¦ textIndent: 10px to calc(infinity * 1px) at 0.5” gives "1.67772e+07px" and not "3.35544e+07px" (chromium), "1.70141e38px" (firefox), "16777220px" (webkit)
+fail (docs/disagreements.md, css/infinite-length): “between ¦ textIndent: 10px to calc(infinity * 1px) at 0.5” gives "16777219px" and not "3.35544e+07px" (chromium), "1.70141e38px" (firefox), "16777220px" (webkit)
   values/31
 
-fail: “line-clamp: 2 "x"” gives "continue: ~discard~" and not null (chromium), null (firefox), "block-ellipsis: \"x\"; continue: collapse; max-lines: 2" (webkit)
+fail (docs/disagreements.md, css/decimals-of-a-number): “computed ¦ 1234567.89px” gives "1234567.89px" and not "1.23457e+06px" (chromium), "1234570px" (firefox), "1234567.875px" (webkit)
+  values/53
+
+fail (docs/disagreements.md, css/infinite-length): “computed ¦ calc(-infinity * 1px)” gives "-33554428px" and not "-3.35544e+07px" (chromium), "-3.40282e38px" (firefox), "-33554430px" (webkit)
+  values/68
+
+fail (docs/disagreements.md, css/infinite-length): “computed ¦ calc(1em - infinity * 1px)” gives "-33554428px" and not "-3.35544e+07px" (chromium), "-3.40282e38px" (firefox), "-33554430px" (webkit)
+  values/82
+
+fail (docs/disagreements.md, css/decimals-of-a-number): “computed ¦ calc(1in + 1cm)” gives "133.795276px" and not "133.795px" (chromium), "133.795px" (firefox), "133.795273px" (webkit)
+  values/84
+
+fail (docs/disagreements.md, css/decimals-of-a-number): “computed ¦ calc(33.3333333%)” gives "33.333333%" and not "33.3333%" (chromium), "33.3333%" (firefox), "33.333332%" (webkit)
+  values/128
+
+fail (docs/disagreements.md, css/longhands-beside-a-shorthand): “cssText ¦ all: inherit; color: red” gives "-webkit-text-fill-color: inherit; -webkit-text-stroke: inherit; accent-color: inherit; place-content: inherit; place-items: inherit; place-self: inherit; ve…
+  declarations/5
+
+fail (docs/disagreements.md, css/longhands-beside-a-shorthand): “cssText ¦ font: 12px a; font-kerning: none” gives "font-style: normal; font-variant: normal; font-weight: normal; font-width: normal; font-size: 12px; line-height: normal; font-family: a; font-size-a…
+  declarations/155
+
+fail (docs/disagreements.md, css/system-fonts-in-a-shorthand): “cssText ¦ font: caption” gives "font: medium serif;" and not "font: caption;" (chromium), "font: caption;" (firefox), "font-style: caption; font-variant-caps: caption; font-weight: caption; font-widt…
+  declarations/161
+
+fail (docs/disagreements.md, css/values-that-no-browser-has): “cssText ¦ outline-color: auto” gives "outline-color: auto;" and not "" (chromium), "" (firefox), "" (webkit)
+  declarations/235
+
+fail (docs/disagreements.md, css/none-in-text-emphasis): “cssText ¦ text-emphasis: none red” gives "text-emphasis: red;" and not "text-emphasis: none red;" (chromium), "text-emphasis: none red;" (firefox), "text-emphasis-style: none; text-emphasis-color: re…
+  declarations/274
+
+fail (docs/disagreements.md, css/line-clamp): “line-clamp: 2 "x"” gives "continue: ~discard~" and not null (chromium), null (firefox), "block-ellipsis: \"x\"; continue: collapse; max-lines: 2" (webkit)
   shorthands/488
 
-fail: “line-clamp: 2 none” gives "max-lines: 2; block-ellipsis: ~none~; continue: ~discard~" and not null (chromium), null (firefox), "" (webkit)
+fail (docs/disagreements.md, css/line-clamp): “line-clamp: 2 none” gives "max-lines: 2; block-ellipsis: none; continue: discard" and not null (chromium), null (firefox), "" (webkit)
   shorthands/489
 
-fail: “line-clamp: 2” gives "block-ellipsis: ~auto~; continue: ~discard~" and not null (chromium), null (firefox), "block-ellipsis: ellipsis; continue: collapse; max-lines: 2" (webkit)
+fail (docs/disagreements.md, css/line-clamp): “line-clamp: 2” gives "block-ellipsis: ~auto~; continue: ~discard~" and not null (chromium), null (firefox), "block-ellipsis: ellipsis; continue: collapse; max-lines: 2" (webkit)
   shorthands/487
 
-fail: “line-clamp: none” gives "block-ellipsis: ~none~; continue: ~auto~; max-lines: ~none~" and not null (chromium), null (firefox), "block-ellipsis: no-ellipsis; continue: normal; max-lines: auto" (webkit…
+fail (docs/disagreements.md, css/line-clamp): “line-clamp: none” gives "block-ellipsis: ~none~; continue: ~auto~; max-lines: ~none~" and not null (chromium), null (firefox), "block-ellipsis: no-ellipsis; continue: normal; max-lines: auto" (webkit…
   shorthands/490
 
-fail: “numbers ¦ calc(1e30) ¦ 3” gives "1000000000000000019884624838656" and not "1e+30" (chromium), "1e30" (firefox), "1000000015047466219876688855040" (webkit)
+fail (docs/disagreements.md, css/decimals-of-a-number): “numbers ¦ calc(1e30) ¦ 3” gives "1000000000000000019884624838656" and not "1e+30" (chromium), "1e30" (firefox), "1000000015047466219876688855040" (webkit)
   values/263
 
-fail: “outline-color: auto” gives "outline-color: ~auto~" and not "" (chromium), "" (firefox), "" (webkit)
+fail (docs/disagreements.md, css/values-that-no-browser-has): “outline-color: auto” gives "outline-color: auto" and not "" (chromium), "" (firefox), "" (webkit)
   shorthands/574
+
+fail (docs/disagreements.md, css/values-with-a-webkit-prefix): “setProperty ¦ -webkit-box-flex ¦ 1” gives "" and not "-webkit-box-flex: 1;" (chromium), "-moz-box-flex: 1;" (firefox), "-webkit-box-flex: 1;" (webkit)
+  declarations/323
+
+fail (docs/disagreements.md, css/values-with-a-webkit-prefix): “setProperty ¦ -webkit-box-orient ¦ vertical” gives "" and not "-webkit-box-orient: vertical;" (chromium), "-moz-box-orient: vertical;" (firefox), "-webkit-box-orient: vertical;" (webkit)
+  declarations/324
+
+fail (docs/disagreements.md, css/values-with-a-webkit-prefix): “setProperty ¦ -webkit-box-pack ¦ center” gives "" and not "-webkit-box-pack: center;" (chromium), "-moz-box-pack: center;" (firefox), "-webkit-box-pack: center;" (webkit)
+  declarations/325
+
+fail (docs/disagreements.md, css/line-clamp-of-webkit): “setProperty ¦ -webkit-line-clamp ¦ 2” gives "max-lines: 2; block-ellipsis: auto; continue: -webkit-discard;" and not "-webkit-line-clamp: 2;" (chromium), "-webkit-line-clamp: 2;" (firefox), "line-cla…
+  declarations/327
+
+fail (docs/disagreements.md, css/empty-name-of-an-animation): “setProperty ¦ animation-name ¦ ''” gives "animation-name: \"\";" and not "" (chromium), "" (firefox), "" (webkit)
+  declarations/352
+
+fail (docs/disagreements.md, css/values-with-a-webkit-prefix): “setProperty ¦ background-image ¦ -webkit-gradient(linear, 0 0, 0 1, from(red), to(blue))” gives "" and not "background-image: -webkit-gradient(linear, 0 0, 0 1, from(red), to(blue));" (chromium), "ba…
+  declarations/398
+
+fail (docs/disagreements.md, css/values-with-a-webkit-prefix): “setProperty ¦ background-image ¦ -webkit-linear-gradient(top, red, blue)” gives "" and not "background-image: -webkit-linear-gradient(top, red, blue);" (chromium), "background-image: -webkit-linear-g…
+  declarations/399
+
+fail (docs/disagreements.md, css/values-that-no-browser-has): “setProperty ¦ background-image ¦ element(#a)” gives "background-image: element(#a);" and not "" (chromium), "" (firefox), "" (webkit)
+  declarations/416
+
+fail (docs/disagreements.md, css/values-that-no-browser-has): “setProperty ¦ background-image ¦ radial-gradient(farthest-corner closest-side, red, blue)” gives "background-image: radial-gradient(farthest-corner closest-side, red, blue);" and not "" (chromium), "…
+  declarations/477
+
+fail (docs/disagreements.md, css/colors-from-others): “setProperty ¦ color ¦ color-mix(in srgb, red, blue)” gives "" and not "color: color-mix(in srgb, red, blue);" (chromium), "color: color-mix(in srgb, red, blue);" (firefox), "color: color-mix(in srgb,…
+  declarations/700
+
+fail (docs/disagreements.md, css/colors-from-others): “setProperty ¦ color ¦ light-dark(red, blue)” gives "" and not "color: light-dark(red, blue);" (chromium), "color: light-dark(red, blue);" (firefox), "color: light-dark(red, blue);" (webkit)
+  declarations/708
+
+fail (docs/disagreements.md, css/colors-from-others): “setProperty ¦ color ¦ rgb(from red r g b)” gives "" and not "color: rgb(from red r g b);" (chromium), "color: rgb(from red r g b);" (firefox), "color: rgb(from red r g b);" (webkit)
+  declarations/722
+
+fail (docs/disagreements.md, css/text-with-attr): “setProperty ¦ content ¦ 'a' attr(x) url(a.png)” gives "content: \"a\" attr(x) url(\"a.png\");" and not "content: 'a' attr(x) url(a.png);" (chromium), "content: 'a' attr(x) url(a.png);" (firefox), "co…
+  declarations/747
+
+fail (docs/disagreements.md, css/values-with-a-webkit-prefix): “setProperty ¦ display ¦ -webkit-box” gives "" and not "display: -webkit-box;" (chromium), "display: -webkit-box;" (firefox), "display: -webkit-box;" (webkit)
+  declarations/799
+
+fail (docs/disagreements.md, css/values-that-no-browser-has): “setProperty ¦ display ¦ run-in flow” gives "display: run-in;" and not "" (chromium), "" (firefox), "" (webkit)
+  declarations/824
+
+fail (docs/disagreements.md, css/values-that-no-browser-has): “setProperty ¦ display ¦ run-in” gives "display: run-in;" and not "" (chromium), "" (firefox), "" (webkit)
+  declarations/823
+
+fail (docs/disagreements.md, css/letters-of-a-generic-family): “setProperty ¦ font-family ¦ UI-serif” gives "font-family: ui-serif;" and not "font-family: UI-serif;" (chromium), "font-family: UI-serif;" (firefox), "font-family: UI-serif;" (webkit)
+  declarations/880
+
+fail (docs/disagreements.md, css/values-that-no-browser-has): “setProperty ¦ font-family ¦ generic(kai)” gives "font-family: generic(kai);" and not "" (chromium), "" (firefox), "" (webkit)
+  declarations/886
+
+fail (docs/disagreements.md, css/values-that-no-browser-has): “setProperty ¦ text-combine-upright ¦ digits 2” gives "text-combine-upright: digits 2;" and not "" (chromium), "" (firefox), "" (webkit)
+  declarations/1183
+
+fail (docs/disagreements.md, css/values-that-no-browser-has): “setProperty ¦ text-overflow ¦ fade” gives "text-overflow: fade;" and not "" (chromium), "" (firefox), "" (webkit)
+  declarations/1211
+
+fail (docs/disagreements.md, css/values-that-no-browser-has): “setProperty ¦ user-select ¦ contain” gives "user-select: contain;" and not "" (chromium), "" (firefox), "" (webkit)
+  declarations/1316
+
+fail (docs/disagreements.md, css/zoom): “setProperty ¦ zoom ¦ 1” gives "" and not "zoom: 1;" (chromium), "zoom: 1;" (firefox), "zoom: 1;" (webkit)
+  declarations/1418
+
+fail (docs/disagreements.md, css/zoom): “setProperty ¦ zoom ¦ 50%” gives "" and not "zoom: 50%;" (chromium), "zoom: 50%;" (firefox), "zoom: 50%;" (webkit)
+  declarations/1419
+
+fail (docs/disagreements.md, css/zoom): “setProperty ¦ zoom ¦ normal” gives "" and not "zoom: normal;" (chromium), "zoom: normal;" (firefox), "zoom: normal;" (webkit)
+  declarations/1420
 
 skip: unsupported: the functions of CSS Values 5
   shorthands/318

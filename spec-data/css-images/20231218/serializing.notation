@@ -1,0 +1,32 @@
+# What linear and radial gradients are without the parts that they have anyway (§3.1.1, §3.2.1). Values are as CSS Images 4 has them, whose `serializing.notation` goes through a gradient.
+
+prose linear-gradient-syntax: The first argument to the function specifies the gradient line, which gives the gradient a direction and determines how color-stops are positioned. It may be omitted; if so, it defaults to to bottom.
+
+  operation TheShortestGradientLine(values)
+    if #isEmpty(values) then return values
+    if values[0] is ~to~ and values[1] is a List then
+      if #listLength(values[1]) = 1 and values[1][0] is ~bottom~ then return #drop(values, 2)
+    if values[0] is a dimension and values[0].[[value]] * TheDegreesInTheUnit(values[0].[[unit]]) = 180 then return #drop(values, 1)
+    return values
+
+helper valdef-radial-shape-circle: “If <radial-shape> is omitted, the ending shape defaults to a circle if the <radial-size> is a single <length>, and to an ellipse otherwise.”
+
+  operation TheShortestEndingShape(values)
+    let sizes = all one in values satisfying (one is a List and one[0] is not ~in~ and IsAPositionOfAGradient(values, one) is false)
+    let isCircle = false
+    if values contains ~circle~ then set isCircle = true
+    if not #isEmpty(sizes) then
+      if #listLength(sizes[0]) = 1 and TheNameOfAnEnum(sizes[0][0]) is null then set isCircle = false
+    let out = « »
+    if isCircle is true then #append(~circle~, out)
+    if not #isEmpty(sizes) then
+      note "“Determines the size of the gradient's ending shape. If omitted it defaults to farthest-corner.”"
+      if #listLength(sizes[0]) > 1 or sizes[0][0] is not ~farthest-corner~ then #append(sizes[0], out)
+    return #listConcat(out, WithoutTheCenter(all one in values satisfying (one is not ~circle~ and one is not ~ellipse~ and sizes does not contain one)))
+
+helper radial-gradient-syntax: whether a part of a gradient stands behind `at`
+
+  operation IsAPositionOfAGradient(values, part)
+    for each index in TheExclusiveRange(1, #listLength(values))
+      if values[index] is part and values[index - 1] is ~at~ then return true
+    return false

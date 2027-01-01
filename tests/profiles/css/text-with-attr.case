@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# A value with `attr()` (CSS Values 5 §7.7) is the text that was written in all three. Nothing of that is written here yet. The page `tests/profiles/css/declarations/` asks it. Chromium 159.0.8154.112,
+# Firefox 162.0.2 and WebKit 2413, Jan 1 2027.
+
+setProperty ¦ content ¦ 'a' attr(x) url(a.png)
+
+standard:
+"content: \"a\" attr(x) url(\"a.png\");"
+chromium, firefox:
+"content: 'a' attr(x) url(a.png);"
+webkit:
+"content: \"a\" attr(x) url(a.png);"

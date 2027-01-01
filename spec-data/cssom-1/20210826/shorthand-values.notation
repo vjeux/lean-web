@@ -1,0 +1,471 @@
+# The value of a shorthand from those of its longhands (§6.7.2, serialize a CSS value, step 1): the way back from what CSS Cascade 5 and the texts of the shorthands make of one (`ExpandAShorthand`).
+#
+# A Record `longhand texts` { [[declarations]], [[texts]] } has a List of declarations, one for each longhand, and an ordered map from the name of each to the text of its value.
+
+helper serialize-a-css-value: “serialize a CSS value from a hypothetical declaration of the property _shorthand_ with its value representing the combined values of the declarations in _list_”, or the empty String where the shorthand “cannot exactly represent the values of all the properties in _list_”
+
+  operation SerializeACSSValueAs(shorthand, list)
+    let values = « »
+    for each longhand in TheLonghandsOf(shorthand) do #append(TheDeclarationOf(list, longhand).[[value]], values)
+    if some one in values satisfies (IsAWideKeywordAsAValue(one) is true) then
+      if every one in values satisfies (one is values[0]) then return TheNameOfAnEnum(values[0]) else return ""
+    if some one in values satisfies (one is an unsubstituted value) then
+      if every one in values satisfies (one is an unsubstituted value and one.[[shorthand]] is shorthand and one.[[values]] is values[0].[[values]]) then return TheSourceTextOf(values[0].[[values]]) else return ""
+    let texts = ordered map { [[entries]]: « » }
+    for each longhand in TheLonghandsOf(shorthand) do set texts[longhand] = SerializeACSSValue(TheDeclarationOf(list, longhand))
+    return TheValueOfAShorthandFrom(shorthand, longhand texts { [[declarations]]: list, [[texts]]: texts })
+
+
+helper serialize-a-css-value: the same of values that are none of these, by the form that the table `css-shorthands` has for the shorthand
+
+  operation TheValueOfAShorthandFrom(shorthand, given)
+    let form = TheRowOfAShorthand(shorthand).[[Form]]
+    let names = TheSubPropertiesOf(shorthand)
+    if form is "sides" then return TheShortestOfTheSides(TheTextsFor(given, names))
+    if form is "same" then return TheOneTextOfAll(TheTextsFor(given, names))
+    if form is "copied" then return TheShortestOfTheSides(TheTextsFor(given, names))
+    if shorthand is "border-image" or shorthand is "mask-border" then return TheValueOfABorderImage(given, shorthand)
+    if shorthand is "container" then return WithASolidusInFrontOfTheLast(given, names)
+    if shorthand is "offset" then return TheValueOfOffset(given)
+    if shorthand is "vertical-align" and TheValueOfItsParts(shorthand, given) is "auto" then return "baseline"
+    if form is "parts" or shorthand is one of ("column-rule", "row-rule", "text-box") then return TheValueOfItsParts(shorthand, given)
+    return TheValueInTheFormOfItsText(shorthand, given)
+
+helper serialize-a-css-value: the text of a longhand, or that of a shorthand within another one
+
+  operation TheTextFor(given, name)
+    if IsAShorthand(name) is true then return TheValueOfAShorthandFrom(name, given)
+    return MapGet(given.[[texts]], name, "")
+
+helper serialize-a-css-value: the texts for some names
+
+  operation TheTextsFor(given, names)
+    let out = « »
+    for each name in names do #append(TheTextFor(given, name), out)
+    return out
+
+helper serialize-a-css-value: the text of the initial value of a property, which the agent keeps once somebody has asked for it; of a shorthand that of its first longhand
+
+  operation TheInitialTextOf(property)
+    if IsAShorthand(property) is true then return TheInitialTextOf(TheLonghandsOf(property)[0])
+    if #agentRecord() has no field [[initial texts]] then set #agentRecord().[[initial texts]] = ordered map { [[entries]]: « » }
+    let known = #agentRecord().[[initial texts]]
+    if MapHas(known, property) is false then set known[property] = TheComponentsJoined(TheComponentValuesOf(property, TheInitialValueFor(property, null)))
+    return MapGet(known, property)
+
+helper serialize-a-css-value: whether a longhand, or all longhands of a shorthand, have the initial value
+
+  operation HasTheInitialText(given, name)
+    if IsAShorthand(name) is false then
+      if TheTextFor(given, name) is TheInitialTextOf(name) then return true else return false
+    if every one in TheLonghandsOf(name) satisfies (HasTheInitialText(given, one) is true) then return true else return false
+
+# The forms of the table.
+
+helper serialize-a-css-value: “If component values can be omitted or replaced with a shorter representation without changing the meaning of the value, omit/replace them.”: for two or four sides
+
+  operation TheShortestOfTheSides(texts)
+    if texts contains "" then return ""
+    let out = #copy(texts)
+    if #listLength(out) = 4 and out[3] is out[1] then #removeLast(out)
+    if #listLength(out) = 3 and out[2] is out[0] then #removeLast(out)
+    if #listLength(out) = 2 and out[1] is out[0] then #removeLast(out)
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: one text, where all are the same, or none
+
+  operation TheOneTextOfAll(texts)
+    if every one in texts satisfies (one is texts[0]) then return texts[0] else return ""
+
+helper serialize-a-css-value: a shorthand whose longhands stand in any order, each of which may be left out: those that have another value than the initial one, in the order of the grammar, or the first one where none has. Where one that the shorthand only resets has another value, it can't say that
+
+  operation TheValueOfItsParts(shorthand, given)
+    let names = TheSubPropertiesOf(shorthand)
+    let parts = TheRowOfAShorthand(shorthand).[[Parts]]
+    let out = « »
+    for each at in TheExclusiveRange(0, #listLength(names))
+      if HasTheInitialText(given, names[at]) is false then
+        if parts[at] is "" then return ""
+        let text = TheTextFor(given, names[at])
+        if IsAShorthand(names[at]) is true then set text = TheOneTextOfAll(TheTextsFor(given, TheLonghandsOf(names[at])))
+        if text is "" then return ""
+        #append(text, out)
+    if #isEmpty(out) then return TheInitialTextOf(names[0])
+    return Concatenate(out, " ")
+
+# Forms with a solidus.
+
+helper serialize-a-css-value: two longhands with a solidus between them, where the second one can be left out (CSS Conditional Rules 5, 4.3: “<'container-name'> [ / <'container-type'> ]?”)
+
+  operation WithASolidusInFrontOfTheLast(given, names)
+    if HasTheInitialText(given, names[1]) is true then return TheTextFor(given, names[0])
+    return #stringConcat(TheTextFor(given, names[0]), " / ", TheTextFor(given, names[1]))
+
+helper serialize-a-css-value: an image around a border (CSS Backgrounds 3, 5.6: “<'border-image-source'> || <'border-image-slice'> [ / <'border-image-width'> | / <'border-image-width'>? / <'border-image-outset'> ]? || <'border-image-repeat'>”)
+
+  operation TheValueOfABorderImage(given, shorthand)
+    let names = TheSubPropertiesOf(shorthand)
+    let isOutset = HasTheInitialText(given, names[3])
+    let isWidth = HasTheInitialText(given, names[2])
+    let out = « »
+    if HasTheInitialText(given, names[0]) is false then #append(TheTextFor(given, names[0]), out)
+    if isOutset is false or isWidth is false or HasTheInitialText(given, names[1]) is false then #append(TheTextFor(given, names[1]), out)
+    if isWidth is false then #append(#stringConcat("/ ", TheTextFor(given, names[2])), out)
+    if isOutset is false then
+      if isWidth is true then #append("/", out)
+      #append(#stringConcat("/ ", TheTextFor(given, names[3])), out)
+    for each name in #drop(names, 4)
+      if HasTheInitialText(given, name) is false then #append(TheTextFor(given, name), out)
+    if #isEmpty(out) then return TheInitialTextOf(names[0])
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: the path that a box goes along (Motion Path 1, 4.6: “[ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]? ]! [ / <'offset-anchor'> ]?”)
+
+  operation TheValueOfOffset(given)
+    let out = « »
+    if HasTheInitialText(given, "offset-position") is false then #append(TheTextFor(given, "offset-position"), out)
+    let isPath = HasTheInitialText(given, "offset-path")
+    if isPath is false or HasTheInitialText(given, "offset-distance") is false or HasTheInitialText(given, "offset-rotate") is false then #append(TheTextFor(given, "offset-path"), out)
+    for each name in « "offset-distance", "offset-rotate" »
+      if HasTheInitialText(given, name) is false then #append(TheTextFor(given, name), out)
+    if #isEmpty(out) then #append(TheTextFor(given, "offset-position"), out)
+    if HasTheInitialText(given, "offset-anchor") is false then #append(#stringConcat("/ ", TheTextFor(given, "offset-anchor")), out)
+    return Concatenate(out, " ")
+
+# Shorthands whose own texts say more than a form.
+
+helper serialize-a-css-value: the value of a shorthand with steps of its own, by the words of its text
+
+  operation TheValueInTheFormOfItsText(shorthand, given)
+    if shorthand is one of ("background", "mask", "transition", "animation", "scroll-timeline", "view-timeline", "animation-range", "background-position") then return TheValueOfLayers(shorthand, given)
+    if EndsWith(shorthand, "-radius") is true then return TheValueOfTheRadii(given, TheSubPropertiesOf(shorthand))
+    if shorthand is "flex" then return Concatenate(TheTextsFor(given, TheSubPropertiesOf(shorthand)), " ")
+    if shorthand is "font" then return TheValueOfFont(given)
+    if shorthand is "font-variant" then return TheValueOfFontVariant(given)
+    if shorthand is "font-synthesis" then return TheValueOfFontSynthesis(given)
+    if shorthand is "list-style" then return TheValueOfListStyle(given)
+    if shorthand is "place-content" then return TheShortestOfTheSides(TheTextsFor(given, TheSubPropertiesOf(shorthand)))
+    if shorthand is one of ("grid-area", "grid-row", "grid-column") then return TheValueOfAPlacement(given, TheSubPropertiesOf(shorthand))
+    if shorthand is "grid-template" then return TheValueOfGridTemplate(given)
+    if shorthand is "grid" then return TheValueOfGrid(given)
+    if shorthand is "white-space" then return TheValueOfWhiteSpace(given)
+    if shorthand is one of ("page-break-after", "page-break-before", "page-break-inside") then return TheValueOfAPageBreak(given, TheSubPropertiesOf(shorthand)[0])
+    if shorthand is one of ("line-clamp", "-webkit-line-clamp") then return TheValueOfLineClamp(shorthand, given)
+    return TheChangedPartsOf(given, TheSubPropertiesOf(shorthand), TheTextFor(given, TheSubPropertiesOf(shorthand)[0]))
+
+helper serialize-a-css-value: `always` is what a page break was called (CSS Fragmentation 4, 3.5)
+
+  operation TheValueOfAPageBreak(given, name)
+    if TheTextFor(given, name) is "page" then return "always" else return TheTextFor(given, name)
+
+helper serialize-a-css-value: “none | <integer [1,∞]> <'block-ellipsis'>?” (CSS Overflow 4, 5.3): an ellipsis that isn't there is `auto`, and `continue` is what the shorthand sets
+
+  operation TheValueOfLineClamp(shorthand, given)
+    let lines = TheTextFor(given, "max-lines")
+    let ellipsis = TheTextFor(given, "block-ellipsis")
+    let word = "discard"
+    if shorthand is "-webkit-line-clamp" then set word = "-webkit-discard"
+    if lines is "none" and ellipsis is "none" and TheTextFor(given, "continue") is "auto" then return "none"
+    if lines is "none" or TheTextFor(given, "continue") is not word then return ""
+    if ellipsis is "auto" then return lines
+    if shorthand is "-webkit-line-clamp" then return "" else return #stringConcat(lines, " ", ellipsis)
+
+# Comma-separated lists that belong together.
+
+helper serialize-a-css-value: one layer after the other, each with the values of its place in the lists of all longhands; where these are not of one length, the shorthand can't say that
+
+  operation TheValueOfLayers(shorthand, given)
+    let lists = ordered map { [[entries]]: « » }
+    let count = 0
+    for each name in TheLonghandsOf(shorthand)
+      let list = TheTextsOfTheItems(name, TheDeclarationOf(given.[[declarations]], name).[[value]])
+      set lists[name] = list
+      if IsWithOneValueForAll(name, list) is false then
+        if count = 0 then set count = #listLength(list)
+        else if #listLength(list) is not count then return ""
+    if count = 0 then set count = 1
+    let layers = « »
+    for each at in TheExclusiveRange(0, count)
+      let layer = TheTextOfALayer(shorthand, TheLayerAt(lists, at, count))
+      if layer is "" then return ""
+      #append(layer, layers)
+    return Concatenate(layers, ", ")
+
+helper serialize-a-css-value: the texts of the items in a comma-separated value, or the one text of another
+
+  operation TheTextsOfTheItems(property, value)
+    if value is ~left out~ then return « TheInitialTextOf(property) »
+    if value is not a List or HasItemsBetweenCommas(TheGrammarOf(TheGrammarOfTheValueOf(property))) is false then return « SerializeACSSValue(ACSSDeclaration(property, value, false)) »
+    let out = « »
+    for each item in value do #append(SerializeACSSValue(ACSSDeclaration(property, « item », false)), out)
+    return out
+
+helper serialize-a-css-value: whether the values of a grammar stand between commas, as those of `none | <single-transition-property>#` do
+
+  operation HasItemsBetweenCommas(tree)
+    if tree.[[kind]] is ~repeated~ then return tree.[[commas]]
+    if tree.[[kind]] is ~one of them~ and some item in tree.[[items]] satisfies (HasItemsBetweenCommas(item) is true) then return true else return false
+
+helper serialize-a-css-value: a longhand that has one value for all layers: the color of a background, or one that the shorthand has left out
+
+  operation IsWithOneValueForAll(name, list)
+    if name is one of ("background-color") then return true
+    if #listLength(list) = 1 and list[0] is TheInitialTextOf(name) then return true else return false
+
+helper serialize-a-css-value: what the longhands have for one layer, as a Record of texts: the initial text where a list has one value for all, and the color with the last layer
+
+  operation TheLayerAt(lists, at, count)
+    let texts = ordered map { [[entries]]: « » }
+    for each (name, list) in lists
+      let text = TheInitialTextOf(name)
+      if #listLength(list) = count then set text = list[at]
+      else if at = count - 1 then set text = list[0]
+      set texts[name] = text
+    return longhand texts { [[declarations]]: « », [[texts]]: texts }
+
+helper serialize-a-css-value: one layer of a shorthand: the parts that haven't their initial value, in the order of the grammar
+
+  operation TheTextOfALayer(shorthand, layer)
+    if shorthand is "background-position" then return Concatenate(« TheTextFor(layer, "background-position-x"), TheTextFor(layer, "background-position-y") », " ")
+    if shorthand is "background" then return TheTextOfABackgroundLayer(layer)
+    if shorthand is "mask" then return TheTextOfAMaskLayer(layer)
+    if shorthand is "transition" then return TheTextOfATransition(layer)
+    if shorthand is "animation" then return TheTextOfAnAnimation(layer)
+    if shorthand is "animation-range" then return TheTextOfARange(layer)
+    return TheChangedPartsOf(layer, TheSubPropertiesOf(shorthand), TheTextFor(layer, TheSubPropertiesOf(shorthand)[0]))
+
+helper serialize-a-css-value: the texts of those longhands that haven't the initial value, or another text where all have it
+
+  operation TheChangedPartsOf(layer, names, otherwise)
+    let out = « »
+    for each name in names
+      if HasTheInitialText(layer, name) is false then #append(TheTextFor(layer, name), out)
+    if #isEmpty(out) then return otherwise
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: a layer of a background (CSS Backgrounds 4, 2.11: “<bg-image> || <bg-position> [ / <bg-size> ]? || <repeat-style> || <attachment> || <bg-clip> || <visual-box>”, and the color behind them in the last one)
+
+  operation TheTextOfABackgroundLayer(layer)
+    let out = « »
+    if HasTheInitialText(layer, "background-image") is false then #append(TheTextFor(layer, "background-image"), out)
+    let position = #stringConcat(TheTextFor(layer, "background-position-x"), " ", TheTextFor(layer, "background-position-y"))
+    perform AddThePositionAndTheSize(out, position, "0% 0%", TheTextFor(layer, "background-size"))
+    for each name in « "background-repeat", "background-attachment" »
+      if HasTheInitialText(layer, name) is false then #append(TheTextFor(layer, name), out)
+    perform AddTheTwoBoxes(out, TheTextFor(layer, "background-origin"), TheTextFor(layer, "background-clip"), "padding-box", "border-box")
+    if HasTheInitialText(layer, "background-color") is false then #append(TheTextFor(layer, "background-color"), out)
+    if #isEmpty(out) then return "none"
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: a layer of a mask (CSS Masking 1, 7.10: “<mask-reference> || <position> [ / <bg-size> ]? || <repeat-style> || <geometry-box> || [ <geometry-box> | no-clip ] || <compositing-operator> || <masking-mode>”)
+
+  operation TheTextOfAMaskLayer(layer)
+    let out = « »
+    if HasTheInitialText(layer, "mask-border") is false then return ""
+    if HasTheInitialText(layer, "mask-image") is false then #append(TheTextFor(layer, "mask-image"), out)
+    perform AddThePositionAndTheSize(out, TheTextFor(layer, "mask-position"), TheInitialTextOf("mask-position"), TheTextFor(layer, "mask-size"))
+    if HasTheInitialText(layer, "mask-repeat") is false then #append(TheTextFor(layer, "mask-repeat"), out)
+    perform AddTheTwoBoxes(out, TheTextFor(layer, "mask-origin"), TheTextFor(layer, "mask-clip"), "border-box", "border-box")
+    for each name in « "mask-composite", "mask-mode" »
+      if HasTheInitialText(layer, name) is false then #append(TheTextFor(layer, name), out)
+    if #isEmpty(out) then return "none"
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: “<bg-position> [ / <bg-size> ]?”: a size needs a position in front of it
+
+  operation AddThePositionAndTheSize(out, position, initial, size)
+    if position is not initial or size is not "auto" then #append(position, out)
+    if size is not "auto" then #append(#stringConcat("/ ", size), out)
+    return ~unused~
+
+helper serialize-a-css-value: “If one <visual-box> value is present, then it sets both background-origin and background-clip to that value.” (CSS Backgrounds 4, 2.11)
+
+  operation AddTheTwoBoxes(out, origin, clip, initialOrigin, initialClip)
+    if origin is initialOrigin and clip is initialClip then return ~unused~
+    #append(origin, out)
+    if clip is not origin then #append(clip, out)
+    return ~unused~
+
+helper serialize-a-css-value: a transition (CSS Transitions 1, 2.5: “[ none | <single-transition-property> ] || <time> || <easing-function> || <time>”): the first time is the duration, so a delay needs one in front of it
+
+  operation TheTextOfATransition(layer)
+    let out = « »
+    if HasTheInitialText(layer, "transition-property") is false then #append(TheTextFor(layer, "transition-property"), out)
+    if HasTheInitialText(layer, "transition-duration") is false or HasTheInitialText(layer, "transition-delay") is false then #append(TheTextFor(layer, "transition-duration"), out)
+    for each name in « "transition-timing-function", "transition-delay", "transition-behavior" »
+      if HasTheInitialText(layer, name) is false then #append(TheTextFor(layer, name), out)
+    if #isEmpty(out) then return TheTextFor(layer, "transition-property")
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: an animation (CSS Animations 1, 3.10: “when serializing, default values of other properties must be output in at least the cases necessary to distinguish an animation-name that could be a value of another property, and may be output in additional cases”)
+
+  operation TheTextOfAnAnimation(layer)
+    for each name in « "animation-timeline", "animation-range-start", "animation-range-end" »
+      if HasTheInitialText(layer, name) is false then return ""
+    let isNameOfAnother = MayBeTheValueOfAnotherPartOfAnAnimation(TheTextFor(layer, "animation-name"))
+    let out = « »
+    if isNameOfAnother is true or HasTheInitialText(layer, "animation-duration") is false or HasTheInitialText(layer, "animation-delay") is false then #append(TheTextFor(layer, "animation-duration"), out)
+    for each name in « "animation-timing-function", "animation-delay", "animation-iteration-count", "animation-direction", "animation-fill-mode", "animation-play-state" »
+      if isNameOfAnother is true or HasTheInitialText(layer, name) is false then #append(TheTextFor(layer, name), out)
+    if HasTheInitialText(layer, "animation-name") is false or #isEmpty(out) then #append(TheTextFor(layer, "animation-name"), out)
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: “an animation-name that could be a value of another property”
+
+  operation MayBeTheValueOfAnotherPartOfAnAnimation(name)
+    if name is "none" then return false
+    let values = ParseAListOfComponentValues(name)
+    for each grammar in « "<easing-function>", "<single-animation-iteration-count>", "<single-animation-direction>", "<single-animation-fill-mode>", "<single-animation-play-state>" »
+      if MatchAgainstTheGrammar(values, grammar) is not ~failure~ then return true
+    return false
+
+helper serialize-a-css-value: where an animation begins and ends on its timeline (Scroll-driven Animations 1, 4.3.3: “If <'animation-range-end'> is omitted and <'animation-range-start'> includes a <timeline-range-name> component, then animation-range-end is set to that same <timeline-range-name> and 100%. Otherwise, any omitted longhand is set to its initial value.”)
+
+  operation TheTextOfARange(layer)
+    let start = TheTextFor(layer, "animation-range-start")
+    let end = TheTextFor(layer, "animation-range-end")
+    let name = StrictlySplit(start, <U+0020 SPACE>)[0]
+    if end is "normal" and (name is "normal" or EndsWith(name, "%") is true) then return start
+    if name is not "normal" and end is one of (name, #stringConcat(name, " 100%")) then return start
+    return #stringConcat(start, " ", end)
+
+# Corners, fonts, lists, and spaces.
+
+helper serialize-a-css-value: the radii of corners (CSS Backgrounds 3, 4.1): those for the horizontal axis, and behind a solidus those for the vertical one where they are others
+
+  operation TheValueOfTheRadii(given, names)
+    let horizontal = « »
+    let vertical = « »
+    for each name in names
+      let value = TheDeclarationOf(given.[[declarations]], name).[[value]]
+      if value is ~left out~ then set value = « dimension { [[value]]: 0, [[unit]]: "px" } »
+      #append(SerializeTheComponentValue(#first(value)), horizontal)
+      #append(SerializeTheComponentValue(#last(value)), vertical)
+    let first = TheShortestOfTheSides(horizontal)
+    let second = TheShortestOfTheSides(vertical)
+    if first is second then return first
+    return #stringConcat(first, " / ", second)
+
+helper serialize-a-css-value: a font (CSS Fonts 4, 2.7: “[ [ <'font-style'> || <font-variant-css2> || <'font-weight'> || <font-width-css3> ]? <'font-size'> [ / <'line-height'> ]? <'font-family'># ]”). What the shorthand only resets has to have its initial value, and of two longhands it takes only the values of CSS 2 and CSS Fonts 3
+
+  operation TheValueOfFont(given)
+    for each name in #drop(TheSubPropertiesOf("font"), 7)
+      if HasTheInitialText(given, name) is false then return ""
+    if TheTextFor(given, "font-variant-caps") is not one of ("normal", "small-caps") then return ""
+    if EndsWith(TheTextFor(given, "font-width"), "%") is true then return ""
+    let out = « »
+    for each name in « "font-style", "font-variant-caps", "font-weight", "font-width" »
+      if HasTheInitialText(given, name) is false then #append(TheTextFor(given, name), out)
+    #append(TheTextFor(given, "font-size"), out)
+    if HasTheInitialText(given, "line-height") is false then #append(#stringConcat("/ ", TheTextFor(given, "line-height")), out)
+    #append(TheTextFor(given, "font-family"), out)
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: “The none value sets font-variant-ligatures to 'font-variant-ligatures/none' and resets all other font feature properties to their initial value.” (CSS Fonts 4, 6.11)
+
+  operation TheValueOfFontVariant(given)
+    let names = TheSubPropertiesOf("font-variant")
+    let text = TheChangedPartsOf(given, names, "normal")
+    if TheTextFor(given, "font-variant-ligatures") is "none" and text is not "none" then return ""
+    return text
+
+helper serialize-a-css-value: “none | [ weight || [ style | oblique-only ] || small-caps || position ]” (CSS Fonts 4, 2.8.5)
+
+  operation TheValueOfFontSynthesis(given)
+    let out = « »
+    if TheTextFor(given, "font-synthesis-weight") is "auto" then #append("weight", out)
+    if TheTextFor(given, "font-synthesis-style") is "auto" then #append("style", out)
+    else if TheTextFor(given, "font-synthesis-style") is "oblique-only" then #append("oblique-only", out)
+    if TheTextFor(given, "font-synthesis-small-caps") is "auto" then #append("small-caps", out)
+    if TheTextFor(given, "font-synthesis-position") is "auto" then #append("position", out)
+    if #isEmpty(out) then return "none"
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: a list (CSS Lists 3, 3.4: “a value of none in the shorthand must be applied to whichever of the two properties aren't otherwise set by the shorthand”), so one `none` stands for both
+
+  operation TheValueOfListStyle(given)
+    return TheChangedPartsOf(given, « "list-style-position", "list-style-image", "list-style-type" », TheTextFor(given, "list-style-position"))
+
+helper serialize-a-css-value: white space (CSS Text 4, 3.1, with the table of the keywords of `white-space`)
+
+  operation TheValueOfWhiteSpace(given)
+    let collapse = TheTextFor(given, "white-space-collapse")
+    let wrap = TheTextFor(given, "text-wrap-mode")
+    if HasTheInitialText(given, "white-space-trim") is true then
+      if collapse is "collapse" and wrap is "wrap" then return "normal"
+      if collapse is "preserve" and wrap is "nowrap" then return "pre"
+      if collapse is "preserve" and wrap is "wrap" then return "pre-wrap"
+      if collapse is "preserve-breaks" and wrap is "wrap" then return "pre-line"
+    return TheChangedPartsOf(given, « "white-space-collapse", "text-wrap-mode", "white-space-trim" », "normal")
+
+# Grids.
+
+helper serialize-a-css-value: the place of a grid item (CSS Grid Layout 2, 8.4: “When grid-column-start is omitted, if grid-row-start is a <custom-ident>, all four longhands are set to that value. Otherwise, it is set to auto.”, and the same of the two behind it)
+
+  operation TheValueOfAPlacement(given, names)
+    let lines = TheTextsFor(given, names)
+    let places = « 0, 0 »
+    if #listLength(lines) = 4 then set places = « 0, 0, 0, 1 »
+    while #listLength(lines) > 1 and #last(lines) is TheLineWhenLeftOut(given, names[places[#listLength(lines) - 1]]) do #removeLast(lines)
+    return Concatenate(lines, " / ")
+
+helper serialize-a-css-value: what a line is when it is left out: a name that stands in front of it, or `auto`
+
+  operation TheLineWhenLeftOut(given, name)
+    let value = TheDeclarationOf(given.[[declarations]], name).[[value]]
+    if value is a List and #listLength(value) = 1 and value[0] is a String then return TheTextFor(given, name) else return "auto"
+
+helper serialize-a-css-value: “none | [ <'grid-template-rows'> / <'grid-template-columns'> ] | [ <line-names>? <string> <track-size>? <line-names>? ]+ [ / <explicit-track-list> ]?” (CSS Grid Layout 2, 7.4)
+
+  operation TheValueOfGridTemplate(given)
+    let rows = TheTextFor(given, "grid-template-rows")
+    let columns = TheTextFor(given, "grid-template-columns")
+    if TheTextFor(given, "grid-template-areas") is "none" then
+      if rows is "none" and columns is "none" then return "none"
+      return #stringConcat(rows, " / ", columns)
+    let text = TheStringsWithTheirRows(given)
+    if text is "" or columns is "none" then return text
+    return #stringConcat(text, " / ", columns)
+
+helper serialize-a-css-value: each string with the size of its row behind it, and the names of the lines around it; the empty String where the rows are not as many, or are repeated
+
+  operation TheStringsWithTheirRows(given)
+    let strings = TheDeclarationOf(given.[[declarations]], "grid-template-areas").[[value]]
+    let tracks = TheDeclarationOf(given.[[declarations]], "grid-template-rows").[[value]]
+    if tracks is not a List or strings is not a List then return ""
+    if #listLength(tracks) = 1 and tracks[0] is a List then set tracks = tracks[0]
+    let out = « »
+    let index = 0
+    for each one in tracks
+      if one is a function value and one.[[name]] is ~repeat~ then return ""
+      if one is a List then
+        if not #isEmpty(one) then #append(TheComponentValuesOfOneValue(one, TheGrammarOf("<line-names>"))[0], out)
+      else
+        if index >= #listLength(strings) then return ""
+        #append(SerializeAStringInCSS(SerializeATemplateString(strings[index].[[string]])), out)
+        let size = TheComponentValuesOfATree(TheGrammarOf("<track-size>"), one)
+        if size is ~failure~ then return ""
+        if size[0] is not "auto" then #append(size[0], out)
+        set index = index + 1
+    if index is not #listLength(strings) then return ""
+    return Concatenate(out, " ")
+
+helper serialize-a-css-value: “When serializing, if all the grid-auto-* longhands have their initial values, the grid-template syntax is used.” (CSS Grid Layout 2, 7.8: “<'grid-template'> | <'grid-template-rows'> / [ auto-flow && dense? ] <'grid-auto-columns'>? | [ auto-flow && dense? ] <'grid-auto-rows'>? / <'grid-template-columns'>”)
+
+  operation TheValueOfGrid(given)
+    if HasTheInitialText(given, "grid-auto-flow") is true and HasTheInitialText(given, "grid-auto-rows") is true and HasTheInitialText(given, "grid-auto-columns") is true then return TheValueOfGridTemplate(given)
+    if TheTextFor(given, "grid-template-areas") is not "none" then return ""
+    let words = StrictlySplit(TheTextFor(given, "grid-auto-flow"), <U+0020 SPACE>)
+    let flow = "auto-flow"
+    if words contains "dense" then set flow = #stringConcat(flow, " dense")
+    if words contains "column" then
+      if TheTextFor(given, "grid-template-columns") is not "none" or HasTheInitialText(given, "grid-auto-rows") is false then return ""
+      return #stringConcat(TheTextFor(given, "grid-template-rows"), " / ", flow, TheTextBehindASpace(given, "grid-auto-columns"))
+    if TheTextFor(given, "grid-template-rows") is not "none" or HasTheInitialText(given, "grid-auto-columns") is false then return ""
+    return #stringConcat(flow, TheTextBehindASpace(given, "grid-auto-rows"), " / ", TheTextFor(given, "grid-template-columns"))
+
+helper serialize-a-css-value: a longhand that hasn't the initial value, with a space in front
+
+  operation TheTextBehindASpace(given, name)
+    if HasTheInitialText(given, name) is true then return ""
+    return #stringConcat(" ", TheTextFor(given, name))

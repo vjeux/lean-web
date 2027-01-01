@@ -1229,3 +1229,101 @@ new PointerEvent('pointerdown', { pointerId: 2 }).pointerId
   "31a,1"
 (() => { const f = document.createElement('form'); f.innerHTML = '<input name=a value=1>'; f.a.value = 2; f.reset(); return f.a.value; })()
   "1"
+
+# The `style` of an element, its declarations and the attribute behind them (CSSOM §6.6, §7.1), and `CSS.escape()` (§8.1).
+
+# styles
+(() => { const s = document.createElement('div').style; s.color = 'red'; return s.cssText + '|' + s.length + '|' + s[0] + '|' + s.color; })()
+  "color: red;|1|color|red"
+(() => { const e = document.createElement('div'); e.style.width = '1px'; return e.outerHTML; })()
+  "<div style=\"width: 1px;\"></div>"
+(() => { const e = document.createElement('div'); e.setAttribute('style', 'WIDTH:1px;;foo:bar'); const a = e.getAttribute('style'); e.style.height = '2px'; return a + '|' + e.getAttribute('style'); })()
+  "WIDTH:1px;;foo:bar|width: 1px; height: 2px;"
+(() => { const e = document.createElement('div'); e.setAttribute('style', 'width: 1px'); e.style.width = 'x'; return e.style.width; })()
+  "1px"
+(() => { const e = document.createElement('div'); e.style.width = '1px'; e.style.width = ''; return e.outerHTML; })()
+  "<div style=\"\"></div>"
+(() => { const e = document.createElement('div'), s = e.style; e.setAttribute('style', 'height: 2px'); const a = s.cssText; e.removeAttribute('style'); return a + '|' + s.cssText + '|' + s.length; })()
+  "height: 2px;||0"
+(() => { const e = document.createElement('div'); e.style.width = '1px'; const c = e.cloneNode(); c.style.width = '2px'; return e.style.width + c.style.width + (c.style === e.style); })()
+  "1px2pxfalse"
+(() => { const e = document.createElement('div'); e.style = 'width: 1px'; return e.style.width + (e.style === e.style); })()
+  "1pxtrue"
+(() => { const e = document.createElement('div'), o = new MutationObserver(() => {}); o.observe(e, { attributes: true, attributeOldValue: true }); e.style.width = '1px'; e.style.height = '2px'; return o.takeRecords().map((r) => r.attributeName + ':' + r.oldValue).join(); })()
+  "style:null,style:width: 1px;"
+(() => { const s = document.createElement('div').style; s.cssText = 'width: 1px !important; height: 2px'; return s.getPropertyPriority('WIDTH') + '|' + s.getPropertyPriority('height') + '|' + s.getPropertyPriority('margin') + '|' + s.getPropertyValue('width'); })()
+  "important|||1px"
+(() => { const s = document.createElement('div').style; s.cssText = 'margin: 1px !important'; return s.getPropertyPriority('margin') + '|' + s.getPropertyPriority('margin-top') + '|' + s.margin; })()
+  "important|important|1px"
+(() => { const s = document.createElement('div').style; s.setProperty('width', '1px', 'IMPORTANT'); s.setProperty('height', '1px', 'x'); s.setProperty('top', '1px', null); return s.cssText; })()
+  "width: 1px !important; top: 1px;"
+(() => { const s = document.createElement('div').style; s.cssText = 'width: 1px; height: 1px'; s.setProperty('width', null); return s.cssText; })()
+  "height: 1px;"
+(() => { const s = document.createElement('div').style; s.cssText = 'width: 1px; height: 1px'; s.setProperty('width', ' '); return s.cssText; })()
+  "width: 1px; height: 1px;"
+document.createElement('div').style.setProperty('width')
+  throws TypeError
+document.createElement('div').style.setProperty('width', '1px')
+  undefined
+(() => { const s = document.createElement('div').style; s.cssText = 'width: 1px; margin: 2px'; return s.removeProperty('WIDTH') + '|' + s.removeProperty('top') + '|' + s.cssText; })()
+  "1px||margin: 2px;"
+(() => { const s = document.createElement('div').style; s.cssText = 'margin: 2px'; return s.removeProperty('margin-top') + '|' + s.cssText + '|' + s.margin; })()
+  "2px|margin-right: 2px; margin-bottom: 2px; margin-left: 2px;|"
+(() => { const s = document.createElement('div').style; s.cssText = 'width: 1px; margin: 2px'; return [s.item(0), s.item(1), s.item(9), s.item(-1), s[0], s[9], s.length, 0 in s, 9 in s].join('|'); })()
+  "width|margin-top|||width||5|true|false"
+document.createElement('div').style.item()
+  throws TypeError
+(() => { const s = document.createElement('div').style; s.cssText = 'top: 1px; left: 2px'; return [...s].join() + '|' + Object.keys(s).filter((k) => /^[0-9]+$/.test(k)).join() + '|' + Object.getOwnPropertyNames(s).filter((k) => /^[0-9]+$/.test(k)).join(); })()
+  "top,left|0,1|0,1"
+(() => { const s = document.createElement('div').style; s.backgroundColor = 'red'; s['background-color'] = 'blue'; return s.cssText + '|' + s.backgroundColor; })()
+  "background-color: blue;|blue"
+(() => { const s = document.createElement('div').style; s.WebkitTransform = 'none'; return s.cssText + '|' + s.webkitTransform + '|' + s['-webkit-transform'] + '|' + s.transform; })()
+  "transform: none;|none|none|none"
+(() => { const s = document.createElement('div').style; s.cssFloat = 'left'; return s.cssText + '|' + s.float; })()
+  "float: left;|left"
+(() => { const s = document.createElement('div').style; s.cssText = 'width: 1px; top: 1px'; s.width = null; const a = s.cssText; s.top = undefined; return a + '|' + s.cssText; })()
+  "top: 1px;|top: 1px;"
+(() => { const s = document.createElement('div').style; s.zIndex = 3; s.width = 3; s.opacity = .5; return s.cssText; })()
+  "z-index: 3; opacity: 0.5;"
+(() => { const s = document.createElement('div').style; s.width = '1px !important'; s.color = 'red;'; return s.cssText; })()
+  ""
+(() => { const s = document.createElement('div').style; s.nosuch = '1'; return s.nosuch + '|' + s.cssText + '|' + ('nosuch' in s) + '|' + delete s.nosuch; })()
+  "1||true|true"
+(() => { const s = document.createElement('div').style; s.setProperty('nosuch', '1'); return [s.cssText, s.getPropertyValue('nosuch'), s.removeProperty('nosuch')].join('|'); })()
+  "||"
+(() => { const s = document.createElement('div').style; s.setProperty('--a', ' 1  2 '); return [s.cssText, s.getPropertyValue('--a'), s['--a'], s.getPropertyValue('--A'), s.length, s[0]].join('|'); })()
+  "--a: 1  2;|1  2|||1|--a"
+(() => { const s = document.createElement('div').style; s.cssText = 'margin: var(--x)'; return [s.marginTop, s.margin, s.cssText, s.length].join('|'); })()
+  "|var(--x)|margin: var(--x);|4"
+(() => { const s = document.createElement('div').style; s.cssText = 'margin: var(--x); margin-top: 1px'; return s.cssText; })()
+  "margin-right: ; margin-bottom: ; margin-left: ; margin-top: 1px;"
+document.createElement('div').style.parentRule
+  null
+document.createElement('div').style instanceof CSSStyleDeclaration
+  true
+new CSSStyleDeclaration()
+  throws TypeError
+CSSStyleDeclaration.prototype.setProperty.length
+  2
+(() => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.style.fill = 'red'; return e.getAttribute('style') + '|' + e.style.fill; })()
+  "fill: red;|red"
+typeof document.createElementNS('http://www.w3.org/1998/Math/MathML', 'mi').style
+  "object"
+typeof document.createElementNS('urn:a', 'a').style
+  "undefined"
+(() => { const e = document.createElement('div'); e.setAttributeNS('urn:a', 'style', 'width: 1px'); return e.style.length; })()
+  0
+(() => { const e = document.createElement('div'); e.setAttribute('style', 'a { } color: red; top: 1px'); return e.style.cssText; })()
+  "top: 1px;"
+(() => { const e = document.createElement('div'); e.setAttribute('style', 'color: red; @media x { } height: 1px; } width: 1px'); return e.style.cssText; })()
+  "color: red; height: 1px;"
+(() => { const e = document.createElement('div'); e.setAttribute('style', 'color: red; ( ; ) top: 1px; height: 1px'); return e.style.cssText; })()
+  "color: red; height: 1px;"
+Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'style').set.name
+  "set style"
+['a', '1a', '-', '-1', '--', 'a b', '\0', '\x01', 'ä', 'a.b', '-a', '\x7f', '_'].map((x) => CSS.escape(x)).join('|')
+  "a|\\31 a|\\-|-\\31 |--|a\\ b|�|\\1 |ä|a\\.b|-a|\\7f |_"
+CSS.escape()
+  throws TypeError
+CSS[Symbol.toStringTag] + typeof CSS + CSS.escape.length
+  "CSSobject1"

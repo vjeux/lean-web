@@ -1,0 +1,8 @@
+# What transforms and origins are without the values that they have anyway (§4, §5).
+
+prose transform-origin-property: If only one value is specified, the second value is assumed to be center. If one or two values are specified, the third value is assumed to be 0px.
+
+  operation TheShortestOrigin(values)
+    note "All browsers write the two values, as CSS Values 4 has it for a <position> (9.3), and a third one where there is one."
+    if #listLength(values) = 1 then return WithTheImpliedCenter(values)
+    return values

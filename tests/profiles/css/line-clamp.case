@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# `line-clamp` and its longhands (CSS Overflow 4 §5.3). Chromium and Firefox haven't got it, and WebKit has the newer names of their values. The page `tests/profiles/css/shorthands/` asks it. Chromium
+# 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1 2027.
+
+line-clamp: 2
+
+standard:
+"block-ellipsis: ~auto~; continue: ~discard~"
+chromium, firefox:
+null
+webkit:
+"block-ellipsis: ellipsis; continue: collapse; max-lines: 2"

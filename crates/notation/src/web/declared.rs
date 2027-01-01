@@ -68,6 +68,10 @@ fn with_corrections(idl: &str, all: &[CorrectedIdl]) -> Result<String> {
     Ok(own.join("\n\n") + "\n")
 }
 
+/// What an implementation is to choose, as we have chosen it, with the words that leave it open: “Each implementation chooses to define it as either `USVString` or `DOMString`” (CSSOM §3), where the
+/// page writes both as code. A code unit without its other half stays as it is, as in Chromium; Firefox and WebKit have a `USVString`.
+const CHOSEN: &[(&str, &str)] = &[("cssom-1", "typedef DOMString CSSOMString;")];
+
 /// What a document of another input adds to the IDL of a text.
 struct More {
     input: String,
@@ -251,6 +255,9 @@ pub fn idl_of(library: &Library, web: &Web) -> Result<(String, Vec<String>)> {
     let corrected = corrected_of(web)?;
     if !corrected.is_empty() {
         out = with_corrections(&out, &corrected).with_context(|| format!("the IDL of {}", web.name))?;
+    }
+    for (_, definition) in CHOSEN.iter().filter(|(text, _)| *text == web.name) {
+        out = format!("{definition}\n\n{out}");
     }
     let all = more_of(web)?;
     if all.is_empty() {

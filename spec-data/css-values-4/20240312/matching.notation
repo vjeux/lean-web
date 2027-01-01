@@ -7,12 +7,12 @@
 helper component-whitespace: a place in front of the first value
 
   operation AFirstPlace()
-    return place { [[at]]: 0, [[comma]]: false, [[begun]]: false, [[found]]: « », [[parts]]: « » }
+    return place { [[at]]: 0, [[comma]]: false, [[begun]]: false, [[claimed]]: 0, [[found]]: « », [[parts]]: « » }
 
 helper component-whitespace: a place behind some more values, with what has been found there
 
   operation APlaceBehind(place, count, found)
-    return place { [[at]]: place.[[at]] + count, [[comma]]: false, [[begun]]: true, [[found]]: #listConcat(place.[[found]], found), [[parts]]: place.[[parts]] }
+    return place { [[at]]: place.[[at]] + count, [[comma]]: false, [[begun]]: true, [[claimed]]: place.[[claimed]], [[found]]: #listConcat(place.[[found]], found), [[parts]]: place.[[parts]] }
 
 prose component-whitespace: Unless otherwise specified, white space and/or comments may appear before, after, and/or between components combined using the above combinators and multipliers.
 
@@ -39,11 +39,27 @@ helper component-types: whether what a grammar matches can have more than one va
       if some item in grammar.[[items]] satisfies (CanHaveSeveralValues(item) is true) then return true else return false
     return false
 
-helper component-combinators: each place once, the first one of those that are alike
+prose custom-idents: When parsing positionally-ambiguous keywords in a property value, a <custom-ident> production can only claim the keyword if no other unfulfilled production can claim it.
 
   operation AddAPlace(place, places)
-    if every other in places satisfies (other.[[at]] is not place.[[at]] or other.[[comma]] is not place.[[comma]] or other.[[begun]] is not place.[[begun]]) then #append(place, places)
+    note "Each place is there once. Of those that are alike the first one counts, unless it claims something that the other one has another production for."
+    for each index in TheExclusiveRange(0, #listLength(places))
+      let other = places[index]
+      if other.[[at]] is place.[[at]] and other.[[comma]] is place.[[comma]] and other.[[begun]] is place.[[begun]] then
+        if ClaimsWhatIsAnothersIn(other, place) is true then set places[index] = place
+        return ~unused~
+    #append(place, places)
     return ~unused~
+
+helper custom-idents: whether the first value that two ways of matching take for different productions is claimed by the first of them alone: [[claimed]] counts such values, for a place and for each part
+
+  operation ClaimsWhatIsAnothersIn(first, second)
+    for each index in TheExclusiveRange(0, #min(#listLength(first.[[parts]]), #listLength(second.[[parts]])))
+      let a = first.[[parts]][index]
+      let b = second.[[parts]][index]
+      if a.[[name]] is not b.[[name]] or a.[[claimed]] is not b.[[claimed]] then
+        if b.[[claimed]] = 0 and a.[[claimed]] > 0 then return true else return false
+    return false
 
 helper component-combinators: where a part of a grammar can end that begins at one of some places
 
@@ -156,7 +172,7 @@ prose comb-comma: Commas specified in the grammar are implicitly omissible in so
   operation MatchedByAComma(place)
     note "All items in front of it are left out, or another comma is there that waits for an item."
     if place.[[begun]] is false or place.[[comma]] is true then return « place »
-    return « place { [[at]]: place.[[at]], [[comma]]: true, [[begun]]: true, [[found]]: place.[[found]], [[parts]]: place.[[parts]] } »
+    return « place { [[at]]: place.[[at]], [[comma]]: true, [[begun]]: true, [[claimed]]: place.[[claimed]], [[found]]: place.[[found]], [[parts]]: place.[[parts]] } »
 
 helper comb-comma: the place where a value can begin: where a comma waits, it has to be there, for something stands behind it now
 
@@ -171,7 +187,7 @@ helper component-types: where a grammar can end that a type or a property stands
     for each end in MatchedAt(values, grammar, APlaceWithoutValues(place))
       let found = end.[[found]]
       if CanHaveSeveralValues(grammar) is true then set found = « found »
-      #append(place { [[at]]: end.[[at]], [[comma]]: end.[[comma]], [[begun]]: end.[[begun]], [[found]]: #listConcat(place.[[found]], found), [[parts]]: end.[[parts]] }, ends)
+      #append(place { [[at]]: end.[[at]], [[comma]]: end.[[comma]], [[begun]]: end.[[begun]], [[claimed]]: end.[[claimed]], [[found]]: #listConcat(place.[[found]], found), [[parts]]: end.[[parts]] }, ends)
     return ends
 
 helper component-types: the places behind a part of a grammar that has a name, a keyword, a type or a property, where this is noted among the [[parts]] with the component values that it took
@@ -182,7 +198,7 @@ helper component-types: the places behind a part of a grammar that has a name, a
     let begin = place.[[at]]
     if place.[[comma]] is true then set begin = begin + 1
     for each end in ends
-      let part = part { [[name]]: grammar.[[name]], [[begin]]: begin, [[values]]: #take(#drop(values, begin), end.[[at]] - begin) }
+      let part = part { [[name]]: grammar.[[name]], [[begin]]: begin, [[values]]: #take(#drop(values, begin), end.[[at]] - begin), [[claimed]]: end.[[claimed]] - place.[[claimed]] }
       set end.[[parts]] = #listConcat(place.[[parts]], « part »)
     return ends
 
@@ -228,4 +244,14 @@ helper component-types: the place behind one value that a keyword, a type, a fun
     let value = values[begin.[[at]]]
     let found = TheValueThatMatches(value, grammar)
     if found is ~failure~ then return « »
-    return « APlaceBehind(begin, 1, found) »
+    let behind = APlaceBehind(begin, 1, found)
+    if MayAnotherTypeClaim(value, grammar, found) is true then set behind.[[claimed]] = behind.[[claimed]] + 1
+    return « behind »
+
+prose lengths: However, if a 0 could be parsed as either a <number> or a <length> in a property (such as line-height), it must parse as a <number>.
+
+  operation MayAnotherTypeClaim(value, grammar, found)
+    note "So a length without a unit lets a number go first, and an identifier of the author's a keyword (`AddAPlace`)."
+    if grammar.[[kind]] is not ~type~ then return false
+    if grammar.[[name]] is one of ("<custom-ident>", "<custom-ident-but-none>", "<ident>") then return true
+    if value.[[type]] is "number-token" and found[0] is a dimension then return true else return false

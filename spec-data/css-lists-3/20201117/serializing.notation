@@ -1,0 +1,22 @@
+# What counters are with the numbers that they have anyway (§4, §4.7).
+
+prose counter-reset: Instantiates a counter of the given <counter-name> with a starting value of the given <integer>, defaulting to 0.
+
+  operation WithANumberForEachCounter(values, number)
+    note "All browsers write the number, also where it was left out. `number` is what the property says: 1 for `counter-increment`."
+    if TheNameOfAnEnum(values[0]) is not null then return values
+    let out = « »
+    let isOpen = false
+    for each one in values
+      if one is a String and isOpen is true then #append(number, out)
+      if one is a String then set isOpen = true else set isOpen = false
+      #append(one, out)
+    if isOpen is true then #append(number, out)
+    return out
+
+prose counter-functions: In both cases, if the <counter-style> argument is omitted it defaults to decimal.
+
+  operation WithoutTheDecimalStyle(values)
+    let last = #last(values)
+    if last is a String and AsciiLowercase(last) is "decimal" and #listLength(values) > 1 then return #take(values, #listLength(values) - 1)
+    return values

@@ -107,13 +107,35 @@ def «TheValueOfAFunction» : Alg :=
             [
               .field (.var n%"value") n%"value",
               .call n%"ItemAt" [.field (.var n%"grammar") n%"items", .lit (.math 0 1)]]),
-        .if_ 0x03 (.is (.var n%"arguments") (.lit (.enum n%"failure")))
+        .if_ 0x03
+          (.or
+            [
+              .is (.var n%"arguments") (.lit (.enum n%"failure")),
+              .is
+                (.call n%"AreArgumentsThatTheTextTakes"
+                  [.field (.var n%"grammar") n%"name", .var n%"arguments"]) (.lit (.bool false))])
           [.return_ 0x0300 (.lit (.enum n%"failure"))] [],
         .return_ 0x04
           (.list
             [
               .record n%"function value" [n%"name", n%"arguments"]
                 [.call n%"TheNameAsAnEnum" [.field (.var n%"grammar") n%"name"], .var n%"arguments"]])] }
+
+def «AreArgumentsThatTheTextTakes» : Alg :=
+  { id := n%"AreArgumentsThatTheTextTakes",
+    clause := n%"component-functions",
+    params := [{ name := n%"name" }, { name := n%"arguments" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"name") (.lit (.string u%"linear")))
+          [.return_ 0x0100 (.call n%"IsALinearEasingFunction" [.var n%"arguments"])] [],
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"path")))
+          [
+            .return_ 0x0200
+              (.call n%"IsAPathDataStringOfAShape"
+                [.field (.prim .last [.var n%"arguments"]) n%"string"])] [],
+        .return_ 0x03 (.lit (.bool true))] }
 
 def «TheValueOfABlock» : Alg :=
   { id := n%"TheValueOfABlock",
@@ -376,10 +398,22 @@ def «TheNumberToCompare» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"canonical" (.call n%"TheCanonicalUnitOf" [.var n%"unit"]),
-        .if_ 0x02 (.is (.var n%"canonical") (.lit .null)) [.return_ 0x0200 (.var n%"number")] [],
-        .return_ 0x03
-          (.prim .mul [.var n%"number", .call n%"ItemAt" [.var n%"canonical", .lit (.math 2 1)]])] }
+        .note 0x01,
+        .let_ 0x02 n%"canonical" (.call n%"TheCanonicalUnitOf" [.var n%"unit"]),
+        .if_ 0x03 (.is (.var n%"canonical") (.lit .null))
+          [.return_ 0x0300 (.prim .toNumber [.var n%"number"])] [],
+        .if_ 0x04 (.is (.call n%"AsciiLowercase" [.var n%"unit"]) (.lit (.string u%"rad")))
+          [
+            .return_ 0x0400
+              (.prim .div
+                [
+                  .prim .mul [.prim .toNumber [.var n%"number"], .lit (.number (.rational 180 1))],
+                  .call n%"TheValueOfAConstant" [.lit (.string u%"pi")]])] [],
+        .return_ 0x05
+          (.prim .mul
+            [
+              .prim .toNumber [.var n%"number"],
+              .prim .toNumber [.call n%"ItemAt" [.var n%"canonical", .lit (.math 2 1)]]])] }
 
 def «TheNumberOfABound» : Alg :=
   { id := n%"TheNumberOfABound",
@@ -393,7 +427,7 @@ def «TheNumberOfABound» : Alg :=
             .return_ 0x0100
               (.call n%"TheNumberToCompare"
                 [.field (.var n%"bound") n%"value", .field (.var n%"bound") n%"unit"])] [],
-        .return_ 0x02 (.field (.var n%"bound") n%"value")] }
+        .return_ 0x02 (.prim .toNumber [.field (.var n%"bound") n%"value"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheTextualValueOf» : Alg :=
@@ -417,42 +451,56 @@ def «TheTextualValueOf» : Alg :=
             .if_ 0x0201 (.is (.call n%"IsACustomIdent" [.var n%"value"]) (.lit (.bool true)))
               [.return_ 0x020100 (.field (.var n%"value") n%"value")] [],
             .return_ 0x0202 (.lit (.enum n%"failure"))] [],
-        .if_ 0x03
+        .if_ 0x03 (.is (.var n%"type") (.lit (.string u%"<custom-ident-but-none>")))
+          [
+            .if_ 0x0301
+              (.and
+                [
+                  .is (.call n%"IsACustomIdent" [.var n%"value"]) (.lit (.bool true)),
+                  .is
+                    (.call n%"IsAnASCIICaseInsensitiveMatch"
+                      [.field (.var n%"value") n%"value", .lit (.string u%"none")])
+                    (.lit (.bool false))]) [.return_ 0x030100 (.field (.var n%"value") n%"value")]
+              [],
+            .return_ 0x0302 (.lit (.enum n%"failure"))] [],
+        .if_ 0x04
           (.or
             [
               .is (.var n%"type") (.lit (.string u%"<dashed-ident>")),
               .is (.var n%"type") (.lit (.string u%"<custom-property-name>"))])
           [
-            .if_ 0x0301 (.is (.call n%"IsADashedIdent" [.var n%"value"]) (.lit (.bool true)))
-              [.return_ 0x030100 (.field (.var n%"value") n%"value")] [],
-            .return_ 0x0302 (.lit (.enum n%"failure"))] [],
-        .if_ 0x04
+            .if_ 0x0401 (.is (.call n%"IsADashedIdent" [.var n%"value"]) (.lit (.bool true)))
+              [.return_ 0x040100 (.field (.var n%"value") n%"value")] [],
+            .return_ 0x0402 (.lit (.enum n%"failure"))] [],
+        .if_ 0x05
           (.or
             [
               .is (.var n%"type") (.lit (.string u%"<string>")),
               .is (.var n%"type") (.lit (.string u%"<string-token>"))])
           [
-            .if_ 0x0401 (.is (.field (.var n%"value") n%"type") (.lit (.string u%"string-token")))
-              [.return_ 0x040100 (.field (.var n%"value") n%"value")] [],
-            .return_ 0x0402 (.lit (.enum n%"failure"))] [],
-        .if_ 0x05 (.is (.var n%"type") (.lit (.string u%"<url-token>")))
-          [
-            .if_ 0x0501 (.is (.field (.var n%"value") n%"type") (.lit (.string u%"url-token")))
-              [.return_ 0x050100 (.field (.var n%"value") n%"value")] [],
+            .if_ 0x0501 (.is (.field (.var n%"value") n%"type") (.lit (.string u%"string-token")))
+              [
+                .return_ 0x050100
+                  (.record n%"CSS string" [n%"string"] [.field (.var n%"value") n%"value"])] [],
             .return_ 0x0502 (.lit (.enum n%"failure"))] [],
-        .if_ 0x06 (.is (.var n%"type") (.lit (.string u%"<url>")))
-          [.return_ 0x0600 (.call n%"TheValueOfAURL" [.var n%"value"])] [],
-        .if_ 0x07 (.is (.var n%"type") (.lit (.string u%"<hash-token>")))
+        .if_ 0x06 (.is (.var n%"type") (.lit (.string u%"<url-token>")))
           [
-            .if_ 0x0701 (.is (.field (.var n%"value") n%"type") (.lit (.string u%"hash-token")))
-              [.return_ 0x070100 (.var n%"value")] [],
-            .return_ 0x0702 (.lit (.enum n%"failure"))] [],
-        .if_ 0x08 (.is (.var n%"type") (.lit (.string u%"<function-token>")))
+            .if_ 0x0601 (.is (.field (.var n%"value") n%"type") (.lit (.string u%"url-token")))
+              [.return_ 0x060100 (.field (.var n%"value") n%"value")] [],
+            .return_ 0x0602 (.lit (.enum n%"failure"))] [],
+        .if_ 0x07 (.is (.var n%"type") (.lit (.string u%"<url>")))
+          [.return_ 0x0700 (.call n%"TheValueOfAURL" [.var n%"value"])] [],
+        .if_ 0x08 (.is (.var n%"type") (.lit (.string u%"<hash-token>")))
           [
-            .if_ 0x0801 (.is (.field (.var n%"value") n%"type") (.lit (.string u%"CSS function")))
+            .if_ 0x0801 (.is (.field (.var n%"value") n%"type") (.lit (.string u%"hash-token")))
               [.return_ 0x080100 (.var n%"value")] [],
             .return_ 0x0802 (.lit (.enum n%"failure"))] [],
-        .return_ 0x09 (.call n%"TheValueOfATypeOfAnotherText" [.var n%"value", .var n%"type"])] }
+        .if_ 0x09 (.is (.var n%"type") (.lit (.string u%"<function-token>")))
+          [
+            .if_ 0x0901 (.is (.field (.var n%"value") n%"type") (.lit (.string u%"CSS function")))
+              [.return_ 0x090100 (.var n%"value")] [],
+            .return_ 0x0902 (.lit (.enum n%"failure"))] [],
+        .return_ 0x0A (.call n%"TheValueOfATypeOfAnotherText" [.var n%"value", .var n%"type"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheValueOfATypeOfAnotherText» : Alg :=
@@ -465,8 +513,12 @@ def «TheValueOfATypeOfAnotherText» : Alg :=
         .if_ 0x01 (.is (.var n%"type") (.lit (.string u%"<color>")))
           [
             .let_ 0x0101 n%"color" (.call n%"AsAColorOfTheParser" [.var n%"value"]),
-            .if_ 0x0102 (.is (.call n%"TheColorFor" [.var n%"color"]) (.lit (.enum n%"invalid")))
-              [.return_ 0x010200 (.lit (.enum n%"failure"))] [.return_ 0x010200 (.var n%"color")]]
+            .if_ 0x0102
+              (.or
+                [
+                  .is (.call n%"HasAnOpenCalculation" [.var n%"color"]) (.lit (.bool true)),
+                  .not (.is (.call n%"TheColorFor" [.var n%"color"]) (.lit (.enum n%"invalid")))])
+              [.return_ 0x010200 (.var n%"color")] [.return_ 0x010200 (.lit (.enum n%"failure"))]]
           [],
         .if_ 0x02 (.is (.var n%"type") (.lit (.string u%"<transform-function>")))
           [.return_ 0x0200 (.call n%"TheTransformFunctionIn" [.var n%"value"])] [],
@@ -749,12 +801,14 @@ def «TheShadowWithTheValues» : Alg :=
           (.record n%"dimension" [n%"value", n%"unit"] [.lit (.math 0 1), .lit (.string u%"px")]),
         .if_ 0x05 (.compare .eq (.call n%"SizeOf" [.var n%"lengths"]) (.lit (.math 3 1)))
           [.set 0x0500 (.var n%"blur") (.call n%"ItemAt" [.var n%"lengths", .lit (.math 2 1)])] [],
-        .return_ 0x06
-          (.record n%"Record" [n%"color", n%"offset-x", n%"offset-y", n%"blur"]
+        .note 0x06,
+        .return_ 0x07
+          (.record n%"Record" [n%"color", n%"offset-x", n%"offset-y", n%"blur", n%"lengths"]
             [
               .var n%"color",
               .call n%"ItemAt" [.var n%"lengths", .lit (.math 0 1)],
               .call n%"ItemAt" [.var n%"lengths", .lit (.math 1 1)],
-              .var n%"blur"])] }
+              .var n%"blur",
+              .call n%"SizeOf" [.var n%"lengths"]])] }
 
 end Web.Gen.CssValues4.R20240312

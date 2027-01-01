@@ -1,0 +1,337 @@
+# The `CSSStyleDeclaration` interface (§6.6.1), the `style` attribute of an element (§6.6, §7.1) and the computed style that `getComputedStyle()` gives (§7.2, §9).
+
+# The declarations of an element's `style` attribute.
+
+prose dom-elementcssinlinestyle-style: The `style` attribute must return a CSS declaration block object whose computed flag is unset, whose parent CSS rule is null, and whose owner node is the context object.
+
+  operation get ElementCSSInlineStyle.style(thisObject)
+    if thisObject.[[CSS declaration block of its style attribute]] is null then
+      let block = NewObject(TheInterface("CSSStyleDeclaration"))
+      set block.[[owner node]] = thisObject
+      perform WhenACSSDeclarationBlockObjectIsCreated(block)
+      set thisObject.[[CSS declaration block of its style attribute]] = block
+    return thisObject.[[CSS declaration block of its style attribute]]
+
+helper dom-elementcssinlinestyle-style: “[SameObject]”: the object that an element gives
+
+  fields Element
+    [[CSS declaration block of its style attribute]]: (null | CSSStyleDeclaration) default null
+
+clause css-declaration-blocks/5: When a CSS declaration block object is created, then:
+
+  operation WhenACSSDeclarationBlockObjectIsCreated(declarationBlock)
+    let ownerNode = declarationBlock.[[owner node]]
+    if ownerNode is null or declarationBlock.[[computed flag]] is true then return ~unused~
+    let value = GetAnAttributeByNamespace(null, "style", ownerNode)
+    if value is not null then set declarationBlock.[[declarations]] = InSpecifiedOrder(ParseACSSDeclarationBlock(value.[[value]]))
+
+clause css-declaration-blocks/4: A CSS declaration block has these attribute change steps for its owner node with _localName_, _value_, and _namespace_:
+
+  operation WhenTheStyleAttributeChanges(declarationBlock, localName, value, namespace)
+    if declarationBlock.[[computed flag]] is true then return ~unused~
+    if declarationBlock.[[updating flag]] is true then return ~unused~
+    if localName is not "style" or namespace is not null then return ~unused~
+    if value is null then set declarationBlock.[[declarations]] = « »
+    else set declarationBlock.[[declarations]] = InSpecifiedOrder(ParseACSSDeclarationBlock(value))
+
+helper css-declaration-blocks: “its owner node”: the algorithms of DOM ask each text for its steps when an attribute changes. Only a block that is there can have them, and one that is made later reads the attribute itself
+
+  ignores oldValue: the steps of a block are given the new value alone
+
+  operation attribute change steps of cssom-1(element, localName, oldValue, value, namespace)
+    let block = element.[[CSS declaration block of its style attribute]]
+    if block is not null then perform WhenTheStyleAttributeChanges(block, localName, value, namespace)
+
+clause update-style-attribute-for: To update style attribute for _declarationBlock_ means to run the steps below:
+
+  operation UpdateStyleAttributeFor(declarationBlock)
+    assert declarationBlock.[[computed flag]] is false
+    let ownerNode = declarationBlock.[[owner node]]
+    if ownerNode is null then return ~unused~
+    set declarationBlock.[[updating flag]] = true
+    perform SetAnAttributeValue(ownerNode, "style", SerializeACSSDeclarationBlock(declarationBlock))
+    set declarationBlock.[[updating flag]] = false
+
+# The members of a block.
+
+clause dom-cssstyledeclaration-csstext: Getting the `cssText` attribute must run these steps:
+
+  operation get CSSStyleDeclaration.cssText(thisObject)
+    if thisObject.[[computed flag]] is true then return ""
+    return SerializeACSSDeclarationBlock(thisObject)
+
+clause the-cssstyledeclaration-interface/2: Setting the `cssText` attribute must run these steps:
+
+  operation set CSSStyleDeclaration.cssText(thisObject, givenValue)
+    if thisObject.[[computed flag]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    set thisObject.[[declarations]] = « »
+    let given = ParseACSSDeclarationBlock(givenValue); if not #isEmpty(given) then set thisObject.[[declarations]] = InSpecifiedOrder(given)
+    perform UpdateStyleAttributeFor(thisObject)
+
+prose the-cssstyledeclaration-interface: The object's supported property indices are the numbers in the range zero to one less than the number of CSS declarations in the declarations. If there are no such CSS declarations, then there are no supported property indices.
+
+  operation supported property indices of CSSStyleDeclaration(thisObject)
+    return TheExclusiveRange(0, #listLength(thisObject.[[declarations]]))
+
+prose dom-cssstyledeclaration-length: The `length` attribute must return the number of CSS declarations in the declarations.
+
+  operation get CSSStyleDeclaration.length(thisObject)
+    return #listLength(thisObject.[[declarations]])
+
+prose dom-cssstyledeclaration-item: The `item`(_index_) method must return the property name of the CSS declaration at position _index_.
+
+  operation CSSStyleDeclaration.item(thisObject, index)
+    if index >= #listLength(thisObject.[[declarations]]) then return ""
+    return thisObject.[[declarations]][index].[[property name]]
+
+clause dom-cssstyledeclaration-getpropertyvalue: The `getPropertyValue`(_property_) method must run these steps:
+
+  operation GetPropertyValue(thisObject, property): normal(String) | throw
+    if IsCustomPropertyNameString(property) is false then
+      set property = ThePropertyWithTheName(property)
+      if IsAShorthand(property) is true then
+        let list = « »
+        for each longhand in TheLonghandsOf(property)
+          let declaration = TheDeclarationOf(thisObject.[[declarations]], longhand)
+          if declaration is null then return ""
+          #append(declaration, list)
+        if AreTheImportantFlagsTheSame(list) is true then return SerializeACSSValueAs(property, list)
+        return ""
+    if TheDeclarationOf(thisObject.[[declarations]], property) is not null then return SerializeACSSValue(TheDeclarationOf(thisObject.[[declarations]], property))
+    return ""
+
+clause dom-cssstyledeclaration-getpropertypriority: The `getPropertyPriority`(_property_) method must run these steps:
+
+  operation GetPropertyPriority(thisObject, property): normal(String) | throw
+    if IsCustomPropertyNameString(property) is false then
+      set property = ThePropertyWithTheName(property)
+      if IsAShorthand(property) is true then
+        let list = « »
+        for each longhand in TheLonghandsOf(property) do #append(! GetPropertyPriority(thisObject, longhand), list)
+        if every one in list satisfies (one is "important") then return "important"
+    if TheDeclarationOf(thisObject.[[declarations]], property) is not null and TheDeclarationOf(thisObject.[[declarations]], property).[[important flag]] is true then return "important"
+    return ""
+
+clause dom-cssstyledeclaration-setproperty: The `setProperty`(_property_, _value_, _priority_) method must run these steps:
+
+  operation SetPropertyOfABlock(thisObject, property, value, priority)
+    if thisObject.[[computed flag]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    if IsCustomPropertyNameString(property) is false then
+      set property = ThePropertyWithTheName(property)
+      if IsASupportedCSSProperty(property) is false then return ~unused~
+    if value is "" then return RemovePropertyOfABlock(thisObject, property)
+    if priority is not "" and IsAnASCIICaseInsensitiveMatch(priority, "important") is false then return ~unused~
+    let componentValueList = ParseACSSValue(value, property)
+    if componentValueList is null then return ~unused~
+    let updated = false
+    if IsAShorthand(property) is true then
+      for each longhand in TheLonghandsOf(property)
+        let longhandResult = SetACSSDeclaration(longhand, TheValueForALonghand(longhand, componentValueList), IsAPriorityGiven(priority), thisObject.[[declarations]])
+        if longhandResult is true then set updated = true
+    else set updated = SetACSSDeclaration(property, componentValueList, IsAPriorityGiven(priority), thisObject.[[declarations]])
+    if updated is true then perform UpdateStyleAttributeFor(thisObject)
+
+helper dom-cssstyledeclaration-setproperty: “with the important flag set if _priority_ is not the empty string, and unset otherwise”
+
+  operation IsAPriorityGiven(priority)
+    if priority is not "" then return true else return false
+
+helper dom-cssstyledeclaration-setproperty: “the appropriate value(s) from _componentValueList_”
+
+  operation TheValueForALonghand(longhand, expansion)
+    for each one in expansion
+      if one.[[property]] is longhand then return one.[[value]]
+    return ~initial~
+
+prose set-a-css-declaration: To set a CSS declaration _property_ with a value _componentValueList_ and optionally with an important flag set, in a list of declarations _declarations_, the user agent must ensure the following constraints hold after its steps:
+
+  operation SetACSSDeclaration(property, componentValueList, important, declarations)
+    let targetDeclaration = TheDeclarationOf(declarations, property)
+    if targetDeclaration is not null then
+      if IsAnotherMappingLogicBehind(declarations, targetDeclaration) is false then
+        if targetDeclaration.[[important flag]] is important and IsTheSameValue(targetDeclaration, componentValueList) is true then return false
+        set targetDeclaration.[[value]] = componentValueList
+        set targetDeclaration.[[important flag]] = important
+        return true
+      #remove(targetDeclaration, declarations)
+    #append(ACSSDeclaration(property, componentValueList, important), declarations)
+    return true
+
+helper the-cssstyledeclaration-interface: “The steps must return true if the serialization of _declarations_ was changed as result of the steps.”
+
+  operation IsTheSameValue(declaration, value)
+    return AreTheSame(SerializeACSSValue(declaration), SerializeACSSValue(ACSSDeclaration(declaration.[[property name]], value, false)))
+
+# Logical property groups (CSS Logical Properties 1, §4), which decide where a declaration may stand.
+
+prose the-cssstyledeclaration-interface: If there are CSS declarations in _declarations_ whose property name is in the same logical property group as _property_, but has a different mapping logic, _targetDeclaration_ must be at an index after all of those CSS declarations.
+
+  operation IsAnotherMappingLogicBehind(declarations, targetDeclaration)
+    let isBehind = false
+    for each declaration in declarations
+      if isBehind is true and HasADifferentMappingLogic(declaration.[[property name]], targetDeclaration.[[property name]]) is true then return true
+      if declaration is targetDeclaration then set isBehind = true
+    return false
+
+helper serialize-a-css-declaration-block: “there's any declaration in _declarationBlock_ in between the first and the last longhand in _currentLonghands_ which belongs to the same logical property group, but has a different mapping logic as any of the longhands in _currentLonghands_, and is not in _currentLonghands_”
+
+  operation IsAnotherMappingLogicInBetween(declarations, currentLonghands)
+    let isBetween = false
+    for each declaration in declarations
+      if declaration is #last(currentLonghands) then return false
+      if declaration is #first(currentLonghands) then set isBetween = true
+      if isBetween is true and currentLonghands does not contain declaration then
+        if some one in currentLonghands satisfies (HasADifferentMappingLogic(one.[[property name]], declaration.[[property name]]) is true) then return true
+    return false
+
+helper the-cssstyledeclaration-interface: “in the same logical property group as _property_, but has a different mapping logic” (CSS Logical Properties 1, §4: “Each set of parallel flow-relative properties and physical properties … forms a logical property group”)
+
+  operation HasADifferentMappingLogic(a, b)
+    let group = TheLogicalPropertyGroupOf(a)
+    if group is "" or group is not TheLogicalPropertyGroupOf(b) then return false
+    if IsAFlowRelativeProperty(a) is IsAFlowRelativeProperty(b) then return false else return true
+
+helper the-cssstyledeclaration-interface: “The type of directional or axis mapping (flow-relative or physical) of each such property is called its mapping logic.” (CSS Logical Properties 1, §4): the names of the flow-relative ones have `block` or `inline` in them, or `start` and `end` for a corner
+
+  operation IsAFlowRelativeProperty(property)
+    let words = StrictlySplit(property, <U+002D HYPHEN-MINUS>)
+    if some word in words satisfies (word is one of ("block", "inline", "start", "end")) then return true else return false
+
+# An attribute for each property. The page has three partial interfaces with one attribute each, “where _camelCasedAttribute_ is obtained by running the CSS property to IDL attribute algorithm for _property_”: the same line of IDL as that
+# of `cssFloat`. They are defined when the interface object is made, each with a copy of the Record of `cssFloat` that has another name and other steps.
+
+prose dom-cssstyledeclaration-camel-cased-attribute: For each CSS property _property_ that is a supported CSS property, the following partial interface applies where `camel-cased attribute` is obtained by running the CSS property to IDL attribute algorithm for _property_.
+
+  operation after creating CSSStyleDeclaration(interfaceObject)
+    let interface = TheInterface("CSSStyleDeclaration")
+    let model = the one in interface.[[regular attributes]] satisfying (one.[[identifier]] is "cssFloat")
+    let attributes = « »
+    for each property in TheNamesOfAllPropertiesAndTheirAliases()
+      #append(TheCamelCasedAttributeFor(model, property), attributes)
+      if StartsWith(property, "-webkit-") is true then #append(TheWebkitCasedAttributeFor(model, property), attributes)
+      if ContainsAHyphen(property) is true then #append(TheDashedAttributeFor(model, property), attributes)
+    perform DefineTheAttributes(attributes, interface, ! Get(interfaceObject, "prototype"), interfaceObject.[[Realm]])
+
+helper dom-cssstyledeclaration-camel-cased-attribute: the attribute of a property by its name with capital letters
+
+  operation TheCamelCasedAttributeFor(model, property)
+    let camelCasedAttribute = CSSPropertyToIDLAttribute(property, false)
+    let getter = closure(thisObject)
+      return GetACamelCasedAttribute(camelCasedAttribute, thisObject)
+    let setter = closure(thisObject, givenValue)
+      return SetACamelCasedAttribute(camelCasedAttribute, thisObject, givenValue)
+    return AnAttributeForAProperty(model, camelCasedAttribute, getter, setter)
+
+helper dom-cssstyledeclaration-camel-cased-attribute: the Record of an attribute with the line of IDL of another one
+
+  operation AnAttributeForAProperty(model, name, getter, setter)
+    let attribute = #copy(model)
+    set attribute.[[identifier]] = name
+    set attribute.[[getter steps]] = getter
+    set attribute.[[setter steps]] = setter
+    return attribute
+
+prose the-cssstyledeclaration-interface: For each CSS property _property_ that is a supported CSS property and that begins with the string `-webkit-`, the following partial interface applies where _webkitCasedAttribute_ is obtained by running the CSS property to IDL attribute algorithm for _property_, with the lowercase first flag set.
+
+  operation TheWebkitCasedAttributeFor(model, property)
+    let webkitCasedAttribute = CSSPropertyToIDLAttribute(property, true)
+    let getter = closure(thisObject)
+      return GetAWebkitCasedAttribute(webkitCasedAttribute, thisObject)
+    let setter = closure(thisObject, givenValue)
+      return SetAWebkitCasedAttribute(webkitCasedAttribute, thisObject, givenValue)
+    return AnAttributeForAProperty(model, webkitCasedAttribute, getter, setter)
+
+prose the-cssstyledeclaration-interface: For each CSS property _property_ that is a supported CSS property, except for properties that have no *"-"* (U+002D) in the property name, the following partial interface applies where _dashedAttribute_ is _property_.
+
+  operation TheDashedAttributeFor(model, dashedAttribute)
+    let getter = closure(thisObject)
+      return GetADashedAttribute(dashedAttribute, thisObject)
+    let setter = closure(thisObject, givenValue)
+      return SetADashedAttribute(dashedAttribute, thisObject, givenValue)
+    return AnAttributeForAProperty(model, dashedAttribute, getter, setter)
+
+helper dom-cssstyledeclaration-dashed-attribute: whether a name has a “-” in it
+
+  operation ContainsAHyphen(name)
+    if some c in StringToCodePoints(name) satisfies (c is <U+002D HYPHEN-MINUS>) then return true else return false
+
+prose the-cssstyledeclaration-interface: The _camelCasedAttribute_ attribute, on getting, must return the result of invoking `getPropertyValue()` with the argument being the result of running the IDL attribute to CSS property algorithm for _camelCasedAttribute_.
+
+  operation GetACamelCasedAttribute(camelCasedAttribute, thisObject)
+    return GetPropertyValue(thisObject, IDLAttributeToCSSProperty(camelCasedAttribute, false))
+
+prose the-cssstyledeclaration-interface: Setting the _camelCasedAttribute_ attribute must invoke `setProperty()` with the first argument being the result of running the IDL attribute to CSS property algorithm for _camelCasedAttribute_, as second argument the given value, and no third argument. Any exceptions thrown must be re-thrown.
+
+  operation SetACamelCasedAttribute(camelCasedAttribute, thisObject, givenValue)
+    return SetPropertyOfABlock(thisObject, IDLAttributeToCSSProperty(camelCasedAttribute, false), givenValue, "")
+
+prose dom-cssstyledeclaration-webkit-cased-attribute: The _webkitCasedAttribute_ attribute, on getting, must return the result of invoking `getPropertyValue()` with the argument being the result of running the IDL attribute to CSS property algorithm for _webkitCasedAttribute_, with the dash prefix flag set.
+
+  operation GetAWebkitCasedAttribute(webkitCasedAttribute, thisObject)
+    return GetPropertyValue(thisObject, IDLAttributeToCSSProperty(webkitCasedAttribute, true))
+
+prose the-cssstyledeclaration-interface: Setting the _webkitCasedAttribute_ attribute must invoke `setProperty()` with the first argument being the result of running the IDL attribute to CSS property algorithm for _webkitCasedAttribute_, with the dash prefix flag set, as second argument the given value, and no third argument. Any exceptions thrown must be re-thrown.
+
+  operation SetAWebkitCasedAttribute(webkitCasedAttribute, thisObject, givenValue)
+    return SetPropertyOfABlock(thisObject, IDLAttributeToCSSProperty(webkitCasedAttribute, true), givenValue, "")
+
+prose dom-cssstyledeclaration-dashed-attribute: The _dashedAttribute_ attribute, on getting, must return the result of invoking `getPropertyValue()` with the argument being _dashedAttribute_.
+
+  operation GetADashedAttribute(dashedAttribute, thisObject)
+    return GetPropertyValue(thisObject, dashedAttribute)
+
+prose the-cssstyledeclaration-interface: Setting the _dashedAttribute_ attribute must invoke `setProperty()` with the first argument being _dashedAttribute_, as second argument the given value, and no third argument. Any exceptions thrown must be re-thrown.
+
+  operation SetADashedAttribute(dashedAttribute, thisObject, givenValue)
+    return SetPropertyOfABlock(thisObject, dashedAttribute, givenValue, "")
+
+clause css-property-to-idl-attribute: The CSS property to IDL attribute algorithm for _property_, optionally with a lowercase first flag set, is as follows:
+
+  operation CSSPropertyToIDLAttribute(property, lowercaseFirst)
+    let output = ""
+    let uppercaseNext = false
+    if lowercaseFirst is true then set property = #substringFrom(property, 1)
+    for each c in StringToCodePoints(property)
+      if c is <U+002D HYPHEN-MINUS> then set uppercaseNext = true
+      else if uppercaseNext is true then set uppercaseNext = false; set output = Appended(output, AsciiUppercase(CodePointsToString(« c »)))
+      else set output = Appended(output, c)
+    return output
+
+clause idl-attribute-to-css-property: The IDL attribute to CSS property algorithm for _attribute_, optionally with a dash prefix flag set, is as follows:
+
+  operation IDLAttributeToCSSProperty(attribute, dashPrefix)
+    let output = ""
+    if dashPrefix is true then set output = Appended(output, "-")
+    for each c in StringToCodePoints(attribute)
+      if IsAnASCIIUpperAlpha(c) is true then set output = #stringConcat(output, "-", AsciiLowercase(CodePointsToString(« c »)))
+      else set output = Appended(output, c)
+    return output
+
+prose dom-cssstyledeclaration-parentrule: The `parentRule` attribute must return the parent CSS rule.
+
+  operation get CSSStyleDeclaration.parentRule(thisObject)
+    return thisObject.[[parent CSS rule]]
+
+prose dom-cssstyledeclaration-cssfloat: The `cssFloat` attribute, on getting, must return the result of invoking `getPropertyValue()` with `float` as argument. On setting, the attribute must invoke `setProperty()` with `float` as first argument, as second argument the given value, and no third argument. Any exceptions thrown must be re-thrown.
+
+  operation get CSSStyleDeclaration.cssFloat(thisObject)
+    return GetPropertyValue(thisObject, "float")
+
+prose dom-cssstyledeclaration-cssfloat: On setting, the attribute must invoke `setProperty()` with `float` as first argument, as second argument the given value, and no third argument.
+
+  operation set CSSStyleDeclaration.cssFloat(thisObject, givenValue)
+    return SetPropertyOfABlock(thisObject, "float", givenValue, "")
+
+clause dom-cssstyledeclaration-removeproperty: The `removeProperty`(_property_) method must run these steps:
+
+  operation RemovePropertyOfABlock(thisObject, property)
+    if thisObject.[[computed flag]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    if IsCustomPropertyNameString(property) is false then set property = ThePropertyWithTheName(property)
+    let value = ! GetPropertyValue(thisObject, property)
+    let removed = false
+    for each longhand in TheLonghandsOf(property)
+      if TheDeclarationOf(thisObject.[[declarations]], longhand) is null then continue
+      #remove(TheDeclarationOf(thisObject.[[declarations]], longhand), thisObject.[[declarations]]); set removed = true
+    if IsAShorthand(property) is false and TheDeclarationOf(thisObject.[[declarations]], property) is not null then #remove(TheDeclarationOf(thisObject.[[declarations]], property), thisObject.[[declarations]]); set removed = true
+    if removed is true then perform UpdateStyleAttributeFor(thisObject)
+    return value

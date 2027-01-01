@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# A `CSSStyleDeclaration` has an attribute for each property by the pinned CSSOM, a Working Draft of Aug 26 2021, §6.6.1. Firefox 162.0.2 and WebKit 2413 have them at an interface of their own that inherits from it,
+# `CSSStyleProperties`, as the editors' draft has it since, and Chromium 159.0.8154.112 has each of them as an own property of the object. Jan 1 2027.
+
+[typeof CSSStyleProperties, "width" in CSSStyleDeclaration.prototype, document.createElement("div").style.constructor.name, Object.hasOwn(document.createElement("div").style, "width")].join()
+
+standard:
+"undefined,true,CSSStyleDeclaration,false"
+chromium:
+"undefined,false,CSSStyleDeclaration,true"
+firefox, webkit:
+"function,false,CSSStyleProperties,false"

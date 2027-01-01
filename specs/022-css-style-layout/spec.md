@@ -92,7 +92,7 @@ The CSS Working Group's specifications, each at its latest published version (sp
 |---|---|---|
 | FR1 | `TODO xtask gen --check` (round trip of each CSS standard and its property tables); `review: docs/css-readings.md lists every reading with its differential tests` | integration, review |
 | FR2 | `Web.CssSyntax.nothing_is_wrong` (the tokenizer and the parser on texts with errors); `suite operations/cascade` (nested rules, scopes and namespaces beside three browsers); `TODO suite wpt/css/css-syntax`; `TODO suite wpt/css/css-nesting`, `TODO suite wpt/css/css-namespaces` | conformance |
-| FR3 | `TODO suite wpt/css/cssom`; `TODO suite wpt/css/css-typed-om`, `TODO suite wpt/css/css-properties-values-api` | conformance |
+| FR3 | `suite css/declarations` (what three browsers write for 1,420 declarations) and `suite idl/expressions/styles` (the `style` of an element as an object); `TODO suite wpt/css/cssom`; `TODO suite wpt/css/css-typed-om`, `TODO suite wpt/css/css-properties-values-api` | conformance |
 | FR4 | `suite operations/selectors` (what selectors match, beside three browsers); `TODO suite wpt/css/selectors`; `TODO suite wpt/css/css-pseudo` | conformance |
 | FR5 | `Web.CssCascade.nothing_is_wrong`, `suite css`, `suite operations/cascade`, `suite operations/variables` and `suite css/shorthands` (what three browsers answer to our own pages); `TODO suite wpt/css/css-cascade`, `TODO suite wpt/css/css-variables`; `TODO suite wpt/css/css-values`; `TODO theorem Css.cascade_order` | conformance, proof |
 | FR6 | `TODO only_layout_reads_after_writes_force_layout`; `TODO theorem Css.invalidation_sound` | unit, proof |

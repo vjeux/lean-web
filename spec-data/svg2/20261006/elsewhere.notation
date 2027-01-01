@@ -3,7 +3,7 @@
 helper __svg__SVGLength__valueAsString: the closest <length> in CSS syntax, for a length that is a function
 
   operation ALengthInCSSSyntaxClosestTo(value)
-    return SerializeACSSValue(value)
+    return SerializeTheComponentValue(value)
 
 helper event-processing: the event activates a hyperlink
 

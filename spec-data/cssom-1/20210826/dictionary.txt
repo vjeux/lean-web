@@ -5,3 +5,319 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[expr]
+""
+  the empty string
+$a
+  the string $a
+$a.[[computed flag]]
+  $a's ⟦computed flag⟧(#cssstyledeclaration-computed-flag)
+$a.[[owner node]]
+  $a's ⟦owner node⟧(#cssstyledeclaration-owner-node)
+$a.[[property name]]
+  $a's ⟦property name⟧(#css-declaration-property-name)
+$a.[[updating flag]]
+  $a's ⟦updating flag⟧(#cssstyledeclaration-updating-flag)
+GetAnAttributeByNamespace($a, $b, $c)
+  the result of ⟦getting an attribute⟧(dom#concept-element-attributes-get-by-namespace) given $a, $b, and $c
+SerializeACSSDeclarationBlock($a)
+  the result of ⟦serializing⟧(#serialize-a-css-declaration-block) $a
+SerializeACSSValue($a)
+  the result of invoking ⟦serialize a CSS value⟧(#serialize-a-css-value) of $a
+SerializeACommaSeparatedList($a)
+  the result of invoking ⟦serialize a comma-separated list⟧(#serialize-a-comma-separated-list) on $a
+false
+  false
+null
+  null
+« »
+  a new empty array
+  a new empty list
+  an empty array
+
+[cond]
+$a is $b
+  $a is $b
+$a is false
+  $a is unset
+$a is not $b
+  $a is not $b
+$a is not null
+  $a is not null
+$a or $b
+  $a, or $b
+thisObject.[[computed flag]] is true
+  the ⟦computed flag⟧(#cssstyledeclaration-computed-flag) is set
+
+[step]
+return $a
+  return $a
+return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+  ⟦throw⟧(webidl#dfn-throw) a ⟦`NoModificationAllowedError`⟧(webidl#nomodificationallowederror) exception
+return ~unused~
+  return
+set $b = Appended($b, $a)
+  append $a to $b
+
+[line]
+#append($a, $b)
+  Append $a to $b.
+  Append the $a to $b.
+#remove(TheDeclarationOf(thisObject.[[declarations]], longhand), thisObject.[[declarations]]); set $a = true
+  Remove that ⟦CSS declaration⟧(#css-declaration) and let $a be true.
+assert $a
+  Assert: $a.
+else $a
+  Otherwise, $a.
+else if $a is true then set $a = false; set $c = Appended($c, AsciiUppercase(CodePointsToString(« $b »)))
+  Otherwise, if $a is set, let $a be unset and append $b ⟦converted to ASCII uppercase⟧(infra#ascii-uppercase) to $c.
+else if IsANumericValueOfTheType(value, "<angle>") is true then
+  ↪ ⟦<angle>⟧(css-values-4#angle-value)
+else if IsANumericValueOfTheType(value, "<frequency>") is true then
+  ↪ ⟦<frequency>⟧(css-values-4#frequency-value)
+else if IsANumericValueOfTheType(value, "<length>") is true then
+  ↪ ⟦<length>⟧(css-values-4#length-value)
+else if IsANumericValueOfTheType(value, "<resolution>") is true then
+  ↪ ⟦<resolution>⟧(css-values-4#resolution-value)
+else if IsANumericValueOfTheType(value, "<time>") is true then
+  ↪ ⟦<time>⟧(css-values-4#time-value)
+else if value is a CSS string then
+  ↪ ⟦<string>⟧(css-values-4#string-value) ↪ ⟦<family-name>⟧(css-fonts-4#family-name-value) ↪ ⟦<specific-voice>⟧(css2#value-def-specific-voice)
+else if value is a String then
+  ↪ ⟦<identifier>⟧(css2#value-def-identifier)
+else if value is a counter then
+  ↪ ⟦<counter>⟧(css-lists-3#typedef-counter)
+else if value is a hex or value is a color function or value is a color or value is a system color then
+  ↪ ⟦<color>⟧(css-color#typedef-color)
+else if value is a mathematical value then
+  ↪ ⟦<number>⟧(css-values-4#number-value)
+else if value is a percentage then
+  ↪ ⟦<percentage>⟧(css-values-4#percentage-value)
+else if value is a ratio then
+  ↪ ⟦<ratio>⟧(css-values-4#ratio-value)
+else if value is a shape then
+  ↪ ⟦<shape>⟧(css2#value-def-shape)
+else if value is an alpha value then
+  ↪ ⟦<alphavalue>⟧(css-color-5#alphavalue-def)
+else if value is an integer then
+  ↪ ⟦<integer>⟧(css-values-4#integer-value)
+else if value is an url value then
+  ↪ ⟦<url>⟧(css-values-4#url-value)
+else let $b = TheNearestInteger($a / 0.255) / 1000
+  Otherwise, let _$b_ be $a divided by 0.255 and rounded to the closest integer (rounding up if two values are equally close), divided by 1000.
+else return SerializeADeclaredColor(value)
+  Otherwise, return the value that would be returned if the color were a component of a computed value.
+else return SerializeANumericCSSValue(value.[[value]])
+  Otherwise, return the result of serializing the given value as a <number>.
+else set $a = SetACSSDeclaration($b, $c, IsAPriorityGiven($d), thisObject.[[declarations]])
+  Otherwise, let $a be the result of ⟦set the CSS declaration⟧(#set-a-css-declaration) $b with value $c, with the important flag set if $d is not the empty string, and unset otherwise, and with the list of declarations being the ⟦declarations⟧(#cssstyledeclaration-declarations).
+else set declarationBlock.[[declarations]] = InSpecifiedOrder(ParseACSSDeclarationBlock($a))
+  Otherwise, let the ⟦declarations⟧(#cssstyledeclaration-declarations) be the result of ⟦parse a CSS declaration block⟧(#parse-a-css-declaration-block) from a string $a.
+for each $b in $a
+  For each item _$b_ in $a, follow these substeps:
+  Shorthand loop: For each _$b_ in $a, follow these substeps:
+for each $b in $a.[[declarations]]
+  Declaration loop: For each ⟦CSS declaration⟧(#css-declaration) _$b_ in $a's ⟦declarations⟧(#cssstyledeclaration-declarations), follow these substeps:
+for each $b in StringToCodePoints($a)
+  For each character _$b_ in $a:
+for each $b in TheLonghandsOf($a)
+  For each longhand property _$b_ that $a maps to, in canonical order, follow these substeps:
+  If $a is a shorthand property, for each longhand property _$b_ that $a maps to:
+  for each longhand property _$b_ that $a maps to, in canonical order, follow these substeps:
+for each $d in TheLonghandsOf($b) do #append(! GetPropertyPriority(thisObject, $a), $c)
+  For each longhand property $a that $b maps to, append the result of invoking ⟦`getPropertyPriority()`⟧(#dom-cssstyledeclaration-getpropertypriority) with _$d_ as argument to $c.
+for each index in TheExclusiveRange(0, #listLength($a)) do set $a[index] = SerializeACSSComponentValue($a[index])
+  Let each item in $a be the result of invoking ⟦serialize a CSS component value⟧(#serialize-a-css-component-value) of that item.
+  Let each item in $a be the result of invoking ⟦serialize a CSS component value⟧(#serialize-a-css-component-value) on that item.
+for each one in $a do #append(one.[[property name]], $b)
+  Append the property names of all items of $a to $b.
+if #listLength(value.[[values]]) = 2 then set $b = Appended($b, $a)
+  If <counter> has two CSS component values append the string $a to $b.
+if #listLength(value.[[values]]) = 3 then set $b = Appended($b, $a)
+  If <counter> has three CSS component values append the string $a to $b.
+if $a and IsAnASCIICaseInsensitiveMatch($d, $b) is false then $c
+  If $a and is not an ⟦ASCII case-insensitive⟧(html#ascii-case-insensitive) match for $b, then $c. {$d is not named}
+if $a is "" then continue
+  If $a is the empty string, continue with the steps labeled shorthand loop.
+if $a is "" then return RemovePropertyOfABlock(thisObject, $b)
+  If $a is the empty string, invoke ⟦`removeProperty()`⟧(#dom-cssstyledeclaration-removeproperty) with $b as argument and return.
+if $a is <U+002D HYPHEN-MINUS> then set $b = true
+  If $a is *"-"* (U+002D), let $b be set.
+if $a is not null then set $b = #listConcat($b, $a)
+  If $a is not null, append it to $b.
+if $a is not null then set declarationBlock.[[declarations]] = InSpecifiedOrder(ParseACSSDeclarationBlock($a.[[value]]))
+  If $a is not null, let the ⟦declarations⟧(#cssstyledeclaration-declarations) be the result of ⟦parse a CSS declaration block⟧(#parse-a-css-declaration-block) from a string $a.
+if $a is null or declarationBlock.[[computed flag]] is true then return ~unused~
+  If $a is null, or the ⟦computed flag⟧(#cssstyledeclaration-computed-flag) is set, then return.
+if $a is null then return ""
+  If there is no such shorthand or $a cannot exactly represent the values of all the properties in _list_, return the empty string.
+if $a is null then set declarationBlock.[[declarations]] = « »
+  If $a is null, empty the ⟦declarations⟧(#cssstyledeclaration-declarations).
+if $a is true then perform UpdateStyleAttributeFor(thisObject)
+  If $a is true, ⟦Update style attribute for⟧(#update-style-attribute-for) the ⟦CSS declaration block⟧(#css-declaration-block).
+  If $a is true, ⟦update style attribute for⟧(#update-style-attribute-for) the ⟦CSS declaration block⟧(#css-declaration-block).
+if $a is true then set $b = true
+  If $a is true, let $b be true.
+if $a then $b
+  If $a, then $b.
+if $b contains $a then continue
+  If $a is in $b, continue with the steps labeled declaration loop.
+if AreAllLonghandsThere($a, $b) is false then continue
+  If all properties that map to $a are not present in $b, continue with the steps labeled shorthand loop.
+if AreTheImportantFlagsTheSame($a) is true then return SerializeACSSValueAs(property, $a)
+  If ⟦important flags⟧(#css-declaration-important-flag) of all declarations in $a are same, then return the ⟦serialization⟧(#serialize-a-css-value) of $a.
+if IsAColorThatIsKept(value) is true then return AsciiLowercase(value)
+  If the color was explicitly specified by the author, then return the original, author specified color value.
+if IsAShorthand($a) is false and TheDeclarationOf(thisObject.[[declarations]], $a) is not null then #remove(TheDeclarationOf(thisObject.[[declarations]], $a), thisObject.[[declarations]]); set $b = true
+  Otherwise, if $a is a case-sensitive match for a ⟦property name⟧(#css-declaration-property-name) of a ⟦CSS declaration⟧(#css-declaration) in the ⟦declarations⟧(#cssstyledeclaration-declarations), remove that CSS declaration and let $b be true.
+if IsAShorthand($a) is true then
+  If $a is a shorthand property, follow these substeps:
+  If $a is a shorthand property, then
+  If $a is a shorthand property, then follow these substeps:
+if IsASupportedCSSProperty($a) is false then return ~unused~
+  If $a is not a case-sensitive match for a ⟦supported CSS property⟧(#supported-css-property), then return.
+if IsAnASCIIUpperAlpha($a) is true then set $c = #stringConcat($c, $b, AsciiLowercase(CodePointsToString(« $a »)))
+  If $a is in the range U+0041 to U+005A (ASCII uppercase), append $b (U+002D) followed by $a ⟦converted to ASCII lowercase⟧(infra#ascii-lowercase) to $c.
+if IsAnotherMappingLogicInBetween($a.[[declarations]], $b) is true then continue
+  If there's any declaration in $a in between the first and the last longhand in $b which belongs to the same ⟦logical property group⟧(css-logical-1#logical-property-group), but has a different ⟦mapping logic⟧(css-logical-1#mapping-logic) as any of the longhands in $b, and is not in $b, continue with the steps labeled shorthand loop.
+if IsCustomPropertyNameString($a) is false then
+  If $a is not a ⟦custom property⟧(css-variables-1#custom-property), follow these substeps:
+if IsCustomPropertyNameString($a) is false then set $a = ThePropertyWithTheName($a)
+  If $a is not a ⟦custom property⟧(css-variables-1#custom-property), let $a be $a ⟦converted to ASCII lowercase⟧(infra#ascii-lowercase).
+if TheDeclarationOf(thisObject.[[declarations]], $a) is not null and TheDeclarationOf(thisObject.[[declarations]], $a).[[important flag]] is true then return $b
+  If $a is a case-sensitive match for a ⟦property name⟧(#css-declaration-property-name) of a ⟦CSS declaration⟧(#css-declaration) in the ⟦declarations⟧(#cssstyledeclaration-declarations) that has the ⟦important flag⟧(#css-declaration-important-flag) set, return the string $b.
+if TheDeclarationOf(thisObject.[[declarations]], $a) is not null then return SerializeACSSValue(TheDeclarationOf(thisObject.[[declarations]], $a))
+  If $a is a case-sensitive match for a ⟦property name⟧(#css-declaration-property-name) of a ⟦CSS declaration⟧(#css-declaration) in the ⟦declarations⟧(#cssstyledeclaration-declarations), then return the result of invoking ⟦serialize a CSS value⟧(#serialize-a-css-value) of that declaration.
+if TheDeclarationOf(thisObject.[[declarations]], $a) is null then continue
+  If $a is not a ⟦property name⟧(#css-declaration-property-name) of a ⟦CSS declaration⟧(#css-declaration) in the ⟦declarations⟧(#cssstyledeclaration-declarations), ⟦continue⟧(infra#iteration-continue).
+if TheNameOfAnEnum(value) is not null then
+  ↪ keyword
+if dashPrefix is true then set $b = Appended($b, $a)
+  If the dash prefix flag is set, append $a (U+002D) to $b.
+if declaration is a List then
+  If this algorithm is invoked with a ⟦list⟧(infra#list) _list_:
+if declarationBlock.[[computed flag]] is true then return ~unused~
+  If the ⟦computed flag⟧(#cssstyledeclaration-computed-flag) is set, then return.
+if declarationBlock.[[updating flag]] is true then return ~unused~
+  If the ⟦updating flag⟧(#cssstyledeclaration-updating-flag) is set, then return.
+if every one in $a satisfies (one is $b) then return $b
+  If all items in $a are the string $b, then return the string $b.
+if important is true then set $b = Appended($b, $a)
+  If the important flag is set, append $a (U+0020 U+0021 U+0069 U+006D U+0070 U+006F U+0072 U+0074 U+0061 U+006E U+0074) to $b.
+if lowercaseFirst is true then set $a = #substringFrom($a, 1)
+  If the lowercase first flag is set, remove the first character from $a.
+if matched is ~failure~ then return null
+  If the above step failed, return null.
+if some one in $a satisfies (one.[[important flag]] is true) and some one in $a satisfies (one.[[important flag]] is false) then continue
+  If there is one or more ⟦CSS declarations⟧(#css-declaration) in $a have their ⟦important flag⟧(#css-declaration-important-flag) set and one or more with it unset, continue with the steps labeled shorthand loop.
+if some one in TheExclusiveRange(0, 101) satisfies (TheNearestInteger(one * 2.55) = $a) then let $b = TheHundredthsFor($a)
+  If there exists an integer between 0 and 100 inclusive that, when multiplied with 2.55 and rounded to the closest integer (rounding up if two values are equally close), equals $a, let _$b_ be that integer divided by 100.
+if thisObject.[[computed flag]] is true then return ""
+  If the ⟦computed flag⟧(#cssstyledeclaration-computed-flag) is set, then return the empty string.
+if value.[[value]] is an integer then
+  If the value is internally represented as an integer between 0 and 255 inclusive (i.e. 8-bit unsigned integer), follow these steps:
+jump to "declaration loop"
+  Continue with the steps labeled declaration loop.
+let $a = #copy(value.[[values]])
+  Let _$a_ be a list of the CSS component values belonging to <shape>.
+let $a = TheShorthandThatMapsExactlyTo(declaration)
+  Let _$a_ be the first shorthand property, in ⟦preferred order⟧(#concept-shorthands-preferred-order), that exactly maps to all of the longhand properties in _list_.
+let $a = WithoutTheDecimalStyle(value.[[values]])
+  Let _$a_ be a list of CSS component values belonging to <counter>, omitting the last CSS component value if it is *"decimal"*.
+let $a = declarationBlock.[[owner node]]
+  Let _$a_ be the ⟦owner node⟧(#cssstyledeclaration-owner-node).
+let $a = false
+  Let _$a_ be unset.
+let $a = value.[[value]]
+  Let _$a_ be the given integer.
+let $a = « »
+  Let _$a_ be a new array.
+let $b = ! GetPropertyValue(thisObject, $a)
+  Let _$b_ be the return value of invoking ⟦`getPropertyValue()`⟧(#dom-cssstyledeclaration-getpropertyvalue) with $a as argument.
+let $b = $a
+  Let _$b_ be $a.
+let $b = ParseAListOfComponentValues($a)
+  Let _$b_ be the value returned by invoking ⟦parse a list of component values⟧(css-syntax-3#parse-a-list-of-component-values) from $a.
+let $b = TheComponentValuesOf($a.[[property name]], $a.[[value]])
+  Represent the value of the $a as a ⟦list⟧(infra#list) of CSS component values _$b_ that, when ⟦parsed⟧(css-syntax-3#css-parse-something-according-to-a-css-grammar) according to the property's grammar, would represent that value. Additionally: • If certain component values can appear in any order without changing the meaning of the value (a pattern typically represented by a double bar ⟦||⟧(css-values-4#comb-any) in the value syntax), reorder the component values to use the canonical order of component values as given in the property definition table. • If component values can be omitted or replaced with a shorter representation without changing the meaning of the value, omit/replace them. • If either of the above syntactic translations would be less backwards-compatible, do not perform them.
+let $b = TheDeclarationOf(thisObject.[[declarations]], $a)
+  If $a is a case-sensitive match for a ⟦property name⟧(#css-declaration-property-name) of a ⟦CSS declaration⟧(#css-declaration) in the ⟦declarations⟧(#cssstyledeclaration-declarations), let _$b_ be that CSS declaration, or null otherwise.
+let $b = TheDeclarationsInAStyleAttribute($a)
+  Let _$b_ be the return value of invoking ⟦parse a list of declarations⟧(css-syntax-3#parse-a-list-of-declarations) with $a.
+let $b = TheDeclarationsSpecifiedBy($a)
+  Let _$b_ be the result of parsing $a according to the appropriate CSS specifications, dropping parts that are said to be ignored. If the whole declaration is dropped, let _$b_ be null.
+let $b = TheShorthandsInPreferredOrder($a)
+  If $a maps to one or more shorthand properties, let _$b_ be an array of those shorthand properties, in ⟦preferred order⟧(#concept-shorthands-preferred-order).
+let $c = ParseACSSValue($a, $b)
+  Let _$c_ be the result of ⟦parsing⟧(#parse-a-css-value) $a for property $b.
+let $d = SerializeACSSDeclaration($a, $b, $c.[[important flag]])
+  Let _$d_ be the result of invoking ⟦serialize a CSS declaration⟧(#serialize-a-css-declaration) with property name $a, value $b, and the important flag set if $c has its ⟦important flag⟧(#css-declaration-important-flag) set.
+let $d = SerializeACSSDeclaration($a, $b, $c[0].[[important flag]])
+  Let _$d_ be the result of invoking ⟦serialize a CSS declaration⟧(#serialize-a-css-declaration) with property name $a, value $b, and the important flag set if the ⟦CSS declarations⟧(#css-declaration) in $c have their ⟦important flag⟧(#css-declaration-important-flag) set.
+let $d = SetACSSDeclaration($a, TheValueForALonghand($a, $b), IsAPriorityGiven($c), thisObject.[[declarations]])
+  Let _$d_ be the result of ⟦set the CSS declaration⟧(#set-a-css-declaration) $a with the appropriate value(s) from $b, with the important flag set if $c is not the empty string, and unset otherwise, and with the list of declarations being the ⟦declarations⟧(#cssstyledeclaration-declarations).
+let $d = all one in $a.[[declarations]] satisfying ($b does not contain one.[[property name]] and MapsToOneOf(one.[[property name]], $c) is true)
+  Let _$d_ be an array consisting of all ⟦CSS declarations⟧(#css-declaration) in $a's ⟦declarations⟧(#cssstyledeclaration-declarations) that that are not in $b and have a ⟦property name⟧(#css-declaration-property-name) that maps to one of the shorthand properties in $c.
+let given = ParseACSSDeclarationBlock(givenValue); if not #isEmpty(given) then set thisObject.[[declarations]] = InSpecifiedOrder(given)
+  ⟦Parse⟧(#parse-a-css-declaration-block) the given value and, if the return value is not the empty list, insert the items in the list into the ⟦declarations⟧(#cssstyledeclaration-declarations), in ⟦specified order⟧(#concept-declarations-specified-order).
+let matched = MatchedForTheProperty($a, $b)
+  Match $a against the grammar for the property $b in the CSS specification.
+perform SetAnAttributeValue($a, $b, $c)
+  ⟦Set an attribute value⟧(dom#concept-element-attributes-set-value) for $a using $b and $c.
+perform UpdateStyleAttributeFor(thisObject)
+  ⟦Update style attribute for⟧(#update-style-attribute-for) the ⟦CSS declaration block⟧(#css-declaration-block).
+return $a
+  Return $a.
+return Concatenate($a, $b)
+  Return $a joined with $b (U+0020).
+return RunSteps(closure())
+  If <color> is a component of a resolved value, see ⟦CSS Color 4 § 4.6 Resolving <color> Values⟧(css-color#resolving-color-values). If <color> is a component of a computed value, see ⟦CSS Color 4 § 4.7 Serializing <color> Values⟧(css-color#serializing-color-values). If ⟦<color>⟧(css-color#typedef-color) is a component of a specified value, then return the color as follows:
+  The return value of the following algorithm:
+return SerializeACSSDeclarationBlock(thisObject)
+  Return the result of ⟦serializing⟧(#serialize-a-css-declaration-block) the ⟦declarations⟧(#cssstyledeclaration-declarations).
+return SerializeACSSValueAs($a, declaration)
+  Otherwise, ⟦serialize a CSS value⟧(#serialize-a-css-value) from a hypothetical declaration of the property $a with its value representing the combined values of the declarations in _list_.
+return SerializeANumericCSSValue($a)
+  Return the result of serializing $a as a <number>.
+return SerializeANumericCSSValue(value)
+  A base-ten integer using digits 0-9 (U+0030 to U+0039) in the shortest form possible, preceded by *"-"* (U+002D) if it is negative.
+  A base-ten number using digits 0-9 (U+0030 to U+0039) in the shortest form possible, using *"."* to separate decimals (if any), rounding the value if necessary to not produce more than 6 decimals, preceded by *"-"* (U+002D) if it is negative.
+  The <number> component serialized as per <number> followed by the literal string *"%"* (U+0025).
+  The <number> component serialized as per <number> followed by the unit in canonical form as defined in its respective specification.
+  The <number> component serialized as per <number> followed by the unit in its canonical form as defined in its respective specification.
+  The resolution in dots per ⟦CSS pixel⟧(css-values-4#px) serialized as per <number> followed by the literal string *"dppx"*.
+  The time in seconds serialized as per <number> followed by the literal string *"s"*.
+return SerializeARatio(value.[[values]])
+  The numerator serialized as per <number> followed by the literal string *" / "*, followed by the denominator serialized as per <number>.
+return SerializeAStringInCSS(value.[[string]])
+  The string ⟦serialized as a string⟧(#serialize-a-string).
+return SerializeAURLValue(value)
+  The ⟦absolute-URL string⟧(url#absolute-url-string) ⟦serialized as URL⟧(#serialize-a-url).
+return SerializeAnIdentifier(value)
+  The identifier ⟦serialized as an identifier⟧(#serialize-an-identifier).
+return TheComponentsJoined($a)
+  Join the items of $a into a single string, inserting *" "* (U+0020 SPACE) between each pair of items unless the second item is a *","* (U+002C COMMA) Return the result.
+return TheNameOfAnEnum(value)
+  The keyword ⟦converted to ASCII lowercase⟧(infra#ascii-lowercase).
+return matched
+  Return _list_.
+set $a = EachComponentValueSerialized($a)
+  Replace each component value in $a with the result of invoking ⟦serialize a CSS component value⟧(#serialize-a-css-component-value).
+set $a = ThePropertyWithTheName($a)
+  Let $a be $a ⟦converted to ASCII lowercase⟧(infra#ascii-lowercase).
+set $a = WithoutWhitespaceTokens($a)
+  Remove any ⟦<whitespace-token>⟧(css-syntax-3#typedef-whitespace-token)s from $a.
+set $a = false
+  Unset $a.
+set $a = true
+  Set $a.
+set $b = Appended($b, $a)
+  Append $a (U+0029) to $b.
+  Append $a (U+003A U+0020) to $b.
+  Append $a (U+003B) to $b.
+  Append $a to $b.
+set $c = #listConcat($c, all one in $a satisfying (TheLonghandsOf($b) contains one.[[property name]]))
+  Append all ⟦CSS declarations⟧(#css-declaration) in $a that have a ⟦property name⟧(#css-declaration-property-name) that maps to $b to $c.
+set thisObject.[[declarations]] = « »
+  Empty the ⟦declarations⟧(#cssstyledeclaration-declarations).

@@ -1,0 +1,260 @@
+# CSS values (§6.7): parsing one for a property, and writing one.
+#
+# What a declaration has is no list of component values but what the grammar of its property has made of them (CSS Values 4, `MatchAgainstTheGrammar`): keywords, numbers and functions in their order, without white space and without the commas
+# and slashes that only set things apart. `SerializeACSSValue` goes through the grammar with the value and writes the component values that it stands for: a part of a grammar takes the values where it can begin and gives those where it can end.
+# A Record `writing` says how far somebody is: [[at]], how many of the values are written; and [[text]], a List of Strings, the component values so far, with "," and "/" between them.
+
+# Parsing.
+
+clause parse-a-css-value: To parse a CSS value _value_ for a given _property_ means to follow these steps:
+
+  operation ParseACSSValue(value, property)
+    let list = ParseAListOfComponentValues(value)
+    let matched = MatchedForTheProperty(list, property)
+    if matched is ~failure~ then return null
+    return matched
+
+helper parse-a-css-value: “Match _list_ against the grammar for the property _property_ in the CSS specification.” A value with `!important` in it matches none, and neither does one with a semicolon outside of brackets. For a shorthand it is what the longhands get
+
+  operation MatchedForTheProperty(list, property)
+    let values = WithoutWhitespaceAround(list)
+    if IsCustomPropertyNameString(property) is true then
+      if not #isEmpty(values) and MatchesDeclarationValue(values) is false then return ~failure~
+      return TheValueOfACustomPropertyDeclaration(declaration { [[name]]: property, [[value]]: values, [[important]]: false, [[original text]]: TheSourceTextOf(values) })
+    if #isEmpty(values) or MatchesDeclarationValue(values) is false then return ~failure~
+    if IsAShorthand(property) is true then return ExpandAShorthand(property, values)
+    return TheValueOfADeclaration(property, values)
+
+# Writing the value of one declaration.
+
+clause serialize-a-css-value: To serialize a CSS value of a CSS declaration _declaration_ or a list of longhand CSS declarations _list_, follow these rules:
+
+  operation SerializeACSSValue(declaration)
+    if declaration is a List then
+      let shorthand = TheShorthandThatMapsExactlyTo(declaration)
+      if shorthand is null then return ""
+      return SerializeACSSValueAs(shorthand, declaration)
+    let components = TheComponentValuesOf(declaration.[[property name]], declaration.[[value]])
+    set components = WithoutWhitespaceTokens(components)
+    set components = EachComponentValueSerialized(components)
+    return TheComponentsJoined(components)
+
+helper serialize-a-css-value: “Remove any <whitespace-token>s from _components_.” Going through the grammar leaves none
+
+  operation WithoutWhitespaceTokens(components)
+    return all one in components satisfying (one is not " ")
+
+helper serialize-a-css-value: “Replace each component value in _components_ with the result of invoking serialize a CSS component value.” That happened where each of them was found, for only the grammar says what it is
+
+  operation EachComponentValueSerialized(components)
+    let out = « »
+    for each one in components do if one is a String then #append(one, out) else #append(SerializeTheComponentValue(one), out)
+    return out
+
+helper serialize-a-css-value: “the first shorthand property, in preferred order, that exactly maps to all of the longhand properties in _list_”, or null
+
+  operation TheShorthandThatMapsExactlyTo(list)
+    for each shorthand in TheShorthandsInPreferredOrder(list[0].[[property name]])
+      if MapsExactlyTo(shorthand, list) is true then return shorthand
+    return null
+
+helper serialize-a-css-value: “that exactly maps to all of the longhand properties in _list_”
+
+  operation MapsExactlyTo(shorthand, list)
+    let longhands = TheLonghandsOf(shorthand)
+    if #listLength(longhands) = #listLength(list) and every one in list satisfies (longhands contains one.[[property name]]) then return true else return false
+
+helper serialize-a-css-value: “Represent the value of the _declaration_ as a list of CSS component values _components_ that, when parsed according to the property's grammar, would represent that value.”: here each of them is written already, and a comma is one of them
+
+  operation TheComponentValuesOf(property, value)
+    if value is a custom value then return « SerializeACustomValue(value) »
+    if value is an unsubstituted value then return « TheTextOfAnUnsubstitutedValue(value) »
+    if value is ~left out~ then return TheComponentValuesOf(property, TheInitialValueFor(property, null))
+    if IsAWideKeywordAsAValue(value) is true then return « TheNameOfAnEnum(value) »
+    if property is "display" and value is a List then return « TheShortDisplayOf(TheNamesOfTheEnums(value)) »
+    return TheComponentValuesOfATree(TheGrammarOf(TheGrammarOfTheValueOf(property)), TheShortestValueOf(property, value))
+
+helper serialize-a-css-value: a value with `var()` is written as its author wrote it, and a longhand whose shorthand has one as nothing (CSS Variables 1, 3.2: “serialize to the empty string”)
+
+  operation TheTextOfAnUnsubstitutedValue(value)
+    if value.[[shorthand]] is not null then return ""
+    return TheSourceTextOf(value.[[values]])
+
+helper serialize-a-css-value: whether a value is one of the CSS-wide keywords
+
+  operation IsAWideKeywordAsAValue(value)
+    let name = TheNameOfAnEnum(value)
+    if name is not null and IsACSSWideKeyword(name) is true then return true else return false
+
+helper serialize-a-css-value: “Join the items of _components_ into a single string, inserting *" "* (U+0020 SPACE) between each pair of items unless the second item is a *","* (U+002C COMMA) Return the result.”
+
+  operation TheComponentsJoined(components)
+    let text = ""
+    let isFirst = true
+    for each item in components
+      if isFirst is false and item is not "," then set text = #stringConcat(text, " ")
+      set text = #stringConcat(text, item)
+      set isFirst = false
+    return text
+
+# Going through a grammar. The values stand in its order already, whatever order their author wrote them in.
+
+helper serialize-a-css-value: the component values of a value by a grammar that is read already, where a List stands for several values
+
+  operation TheComponentValuesOfATree(tree, value)
+    let values = « value »
+    if CanHaveSeveralValues(tree) is true then
+      if value is not a List then return ~failure~
+      set values = value
+    return TheComponentValuesOfAll(tree, values)
+
+helper serialize-a-css-value: the component values of a whole List by a part of a grammar
+
+  operation TheComponentValuesOfAll(tree, values)
+    for each writing in WrittenAt(values, tree, writing { [[at]]: 0, [[text]]: « » })
+      if writing.[[at]] = #listLength(values) then return WithoutCommasAtTheEnds(writing.[[text]])
+    return ~failure~
+
+helper serialize-a-css-value: a comma stands only between two values (CSS Values 4, 2.1: “all items preceding the comma have been omitted”, or those that follow it, or “multiple commas would be adjacent”)
+
+  operation WithoutCommasAtTheEnds(components)
+    let out = « »
+    for each item in components
+      if item is not "," or not #isEmpty(out) and #last(out) is not "," then #append(item, out)
+    while not #isEmpty(out) and #last(out) is "," do #removeLast(out)
+    return out
+
+helper serialize-a-css-value: a place behind some more values
+
+  operation AWritingBehind(writing, count, text)
+    return writing { [[at]]: writing.[[at]] + count, [[text]]: #listConcat(writing.[[text]], text) }
+
+helper serialize-a-css-value: some more places, each once
+
+  operation AddWritings(writings, ends)
+    for each writing in writings
+      if every other in ends satisfies (other.[[at]] is not writing.[[at]]) then #append(writing, ends)
+    return ~unused~
+
+helper serialize-a-css-value: where a part of a grammar can end that begins at one of some places
+
+  operation WrittenFrom(values, grammar, writings)
+    let ends = « »
+    for each writing in writings do perform AddWritings(WrittenAt(values, grammar, writing), ends)
+    return ends
+
+helper serialize-a-css-value: “If certain component values can appear in any order without changing the meaning of the value (a pattern typically represented by a double bar || in the value syntax), reorder the component values to use the canonical order of component values as given in the property definition table.”
+
+  operation WrittenAt(values, grammar, writing)
+    if grammar.[[kind]] is one of (~in this order~, ~all of them~) then
+      let writings = « writing »
+      for each item in grammar.[[items]] do set writings = WrittenFrom(values, item, writings)
+      return writings
+    if grammar.[[kind]] is ~one or more of them~ then return WrittenAsSomeOf(values, grammar.[[items]], writing)
+    if grammar.[[kind]] is ~one of them~ then
+      let ends = « »
+      for each item in grammar.[[items]] do perform AddWritings(WrittenAt(values, item, writing), ends)
+      return ends
+    if grammar.[[kind]] is ~repeated~ then return WrittenRepeatedly(values, grammar, writing)
+    if grammar.[[kind]] is ~not nothing~ then return all end in WrittenAt(values, grammar.[[items]][0], writing) satisfying (end.[[at]] > writing.[[at]])
+    if grammar.[[kind]] is ~comma~ then return « AWritingBehind(writing, 0, « "," ») »
+    if grammar.[[kind]] is ~literal~ then return « AWritingBehind(writing, 0, « TheTextOfALiteral(grammar.[[token]]) ») »
+    return WrittenAsOneValue(values, grammar, writing)
+
+helper serialize-a-css-value: a token that the grammar has between two values
+
+  operation TheTextOfALiteral(token)
+    if token.[[type]] is "comma-token" then return ","
+    if token.[[type]] is "ident-token" then return token.[[value]]
+    return CodePointsToString(« token.[[value]] »)
+
+helper serialize-a-css-value: items of which each can be there or not, in their order, and at least one is
+
+  operation WrittenAsSomeOf(values, items, writing)
+    let writings = « writing »
+    for each item in items
+      let ends = « »
+      for each one in writings
+        perform AddWritings(all end in WrittenAt(values, item, one) satisfying (end.[[at]] > one.[[at]]), ends)
+        perform AddWritings(« one », ends)
+      set writings = ends
+    return all end in writings satisfying (end.[[at]] > writing.[[at]])
+
+helper serialize-a-css-value: as many times as the values allow it, and with commas between them where the grammar says so. The longest one comes first
+
+  operation WrittenRepeatedly(values, grammar, writing)
+    let counted = « »
+    let writings = « writing »
+    let count = 0
+    if grammar.[[least]] = 0 then #append(« writing », counted)
+    while not #isEmpty(writings) and (grammar.[[most]] is null or count < grammar.[[most]])
+      let next = « »
+      for each one in writings
+        let begin = one
+        if count > 0 and grammar.[[commas]] is true then set begin = AWritingBehind(one, 0, « "," »)
+        perform AddWritings(all end in WrittenAsAnItem(values, grammar, begin) satisfying (end.[[at]] > one.[[at]]), next)
+      set count = count + 1
+      if count >= grammar.[[least]] then #prepend(next, counted)
+      set writings = next
+    let ends = « »
+    for each some in counted do perform AddWritings(some, ends)
+    return ends
+
+helper serialize-a-css-value: an item of a list. Between commas it is one value, a List where it can have several
+
+  operation WrittenAsAnItem(values, grammar, writing)
+    let item = grammar.[[items]][0]
+    if grammar.[[commas]] is false or CanHaveSeveralValues(item) is false then return WrittenAt(values, item, writing)
+    if writing.[[at]] >= #listLength(values) then return « »
+    let text = TheComponentValuesOfATree(item, values[writing.[[at]]])
+    if text is ~failure~ then return « »
+    return « AWritingBehind(writing, 1, text) »
+
+helper serialize-a-css-value: one value that a keyword, a type, a function or a block has made, or none
+
+  operation WrittenAsOneValue(values, grammar, writing)
+    if writing.[[at]] >= #listLength(values) then return « »
+    let value = values[writing.[[at]]]
+    let text = TheComponentValuesOfOneValue(value, grammar)
+    if text is ~failure~ then return « »
+    return « AWritingBehind(writing, 1, text) »
+
+helper serialize-a-css-value: a type or a property with a grammar of its own goes on with that one
+
+  operation TheComponentValuesOfOneValue(value, grammar)
+    let name = grammar.[[name]]
+    if grammar.[[kind]] is ~keyword~ then
+      if value is TheNameAsAnEnum(name) then return « name » else return ~failure~
+    if grammar.[[kind]] is ~property~ then return TheComponentValuesOfAProperty(name, value)
+    if grammar.[[kind]] is ~function~ then return TheComponentValuesOfAFunction(value, grammar)
+    if grammar.[[kind]] is ~block~ then return TheComponentValuesOfABlock(value, grammar)
+    let text = TheTextOfAValueOfAType(name, value)
+    if text is not ~no form of its own~ then return « text »
+    if IsDefinedByAGrammar(name) is true then return TheComponentValuesOfATree(TheGrammarOf(TheDefinitionOf(name)), TheShortestValueOf(name, value))
+    if name is one of ("<any-value>", "<declaration-value>", "<whole-value>") then return « TheSourceTextOf(value) »
+    if IsAValueOfTheType(value, name) is false then return ~failure~
+    return « SerializeTheComponentValue(value) »
+
+helper serialize-a-css-value: a value of another property, which is one item where that one has a list with commas
+
+  operation TheComponentValuesOfAProperty(name, value)
+    let whole = TheGrammarOf(TheGrammarOfTheValueOf(name))
+    if CanHaveSeveralValues(TheGrammarOfOneValueOf(name)) is true and value is not a List then return ~failure~
+    if whole.[[kind]] is ~repeated~ and whole.[[commas]] is true then return TheComponentValuesOfATree(TheGrammarOfOneValueOf(name), TheShortestValueOf(name, « value »)[0])
+    return TheComponentValuesOfATree(whole, TheShortestValueOf(name, value))
+
+helper serialize-a-css-value: a function: its name, and what is in it in parentheses, without a space beside these
+
+  operation TheComponentValuesOfAFunction(value, grammar)
+    if value is not a function value or value.[[name]] is not TheNameAsAnEnum(grammar.[[name]]) then return ~failure~
+    let inside = TheComponentValuesOfAll(grammar.[[items]][0], TheShortestArgumentsOf(grammar.[[name]], value.[[arguments]]))
+    if inside is ~failure~ then return ~failure~
+    return « #stringConcat(grammar.[[name]], "(", TheComponentsJoined(inside), ")") »
+
+helper serialize-a-css-value: a block in brackets, such as the names of a line
+
+  operation TheComponentValuesOfABlock(value, grammar)
+    if value is not a List then return ~failure~
+    let inside = TheComponentValuesOfAll(grammar.[[items]][0], value)
+    if inside is ~failure~ then return ~failure~
+    return « #stringConcat("[", TheComponentsJoined(inside), "]") »

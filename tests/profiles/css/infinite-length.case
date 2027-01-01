@@ -1,0 +1,14 @@
+# not yet: chromium, firefox, webkit
+# A length can't be larger than the largest one that is supported (CSS Values 4 §10.12), and which one that is stays open. Ours is the largest number of 32 bits that WebKit has for a length, less what it
+# has to spare; WebKit writes that one rounded. The page `tests/profiles/css/values/` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1 2027.
+
+computed ¦ calc(-infinity * 1px)
+
+standard:
+"-33554428px"
+chromium:
+"-3.35544e+07px"
+firefox:
+"-3.40282e38px"
+webkit:
+"-33554430px"

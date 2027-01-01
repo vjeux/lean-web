@@ -1,0 +1,10 @@
+# not yet: chromium, firefox, webkit
+# The old names of a flexbox's values (Compat §3.4.5), which ours hasn't got yet. The page `tests/profiles/css/declarations/` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 1
+# 2027.
+
+setProperty ¦ display ¦ -webkit-box
+
+standard:
+""
+chromium, firefox, webkit:
+"display: -webkit-box;"

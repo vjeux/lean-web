@@ -1,0 +1,253 @@
+# What the steps of the CSS Object Model say, one by one.
+
+[line]
+if TheNameOfAnEnum(value) is not null then
+  ↪ keyword
+return TheNameOfAnEnum(value)
+  The keyword converted to ASCII lowercase.
+else if IsANumericValueOfTheType(value, "<angle>") is true then
+  ↪ <angle>
+return SerializeANumericCSSValue(value)
+  The <number> component serialized as per <number> followed by the unit in canonical form as defined in its respective specification.
+else if value is a hex or value is a color function or value is a color or value is a system color then
+  ↪ <color>
+if IsAColorThatIsKept(value) is true then return AsciiLowercase(value)
+  If the color was explicitly specified by the author, then return the original, author specified color value.
+else return SerializeADeclaredColor(value)
+  Otherwise, return the value that would be returned if the color were a component of a computed value.
+else if value is an alpha value then
+  ↪ <alphavalue>
+if value.[[value]] is an integer then
+  If the value is internally represented as an integer between 0 and 255 inclusive (i.e. 8-bit unsigned integer):
+let alpha = value.[[value]]
+  Let _alpha_ be the given integer.
+if some one in TheExclusiveRange(0, 101) satisfies (TheNearestInteger(one * 2.55) = alpha) then let rounded = TheHundredthsFor(alpha)
+  If there exists an integer between 0 and 100 inclusive that, when multiplied with 2.55 and rounded to the closest integer (rounding up if two values are equally close), equals _alpha_, let _rounded_ be that integer divided by 100.
+else let rounded = TheNearestInteger(alpha / 0.255) / 1000
+  Otherwise, let _rounded_ be _alpha_ divided by 0.255 and rounded to the closest integer (rounding up if two values are equally close), divided by 1000.
+return SerializeANumericCSSValue(rounded)
+  Return the result of serializing _rounded_ as a <number>.
+else return SerializeANumericCSSValue(value.[[value]])
+  Otherwise, return the result of serializing the given value as a <number>.
+else if value is a counter then
+  ↪ <counter>
+return RunSteps(closure())
+  The return value of the following algorithm:
+if #listLength(value.[[values]]) = 3 then set s = Appended(s, "counters(")
+  If <counter> has three CSS component values append the string *"counters("* to _s_.
+if #listLength(value.[[values]]) = 2 then set s = Appended(s, "counter(")
+  If <counter> has two CSS component values append the string *"counter("* to _s_.
+let list = WithoutTheDecimalStyle(value.[[values]])
+  Let _list_ be a list of CSS component values belonging to <counter>, omitting the last CSS component value if it is *"decimal"*.
+for each index in TheExclusiveRange(0, #listLength(list)) do set list[index] = SerializeACSSComponentValue(list[index])
+  Let each item in _list_ be the result of invoking serialize a CSS component value on that item.
+set s = Appended(s, ")")
+  Append *")"* (U+0029) to _s_.
+else if IsANumericValueOfTheType(value, "<frequency>") is true then
+  ↪ <frequency>
+return SerializeANumericCSSValue(value)
+  The <number> component serialized as per <number> followed by the unit in its canonical form as defined in its respective specification.
+else if value is a String then
+  ↪ <identifier>
+return SerializeAnIdentifier(value)
+  The identifier serialized as an identifier.
+else if value is an integer then
+  ↪ <integer>
+return SerializeANumericCSSValue(value)
+  A base-ten integer using digits 0-9 (U+0030 to U+0039) in the shortest form possible, preceded by *"-"* (U+002D) if it is negative.
+else if IsANumericValueOfTheType(value, "<length>") is true then
+  ↪ <length>
+else if value is a mathematical value then
+  ↪ <number>
+return SerializeANumericCSSValue(value)
+  A base-ten number using digits 0-9 (U+0030 to U+0039) in the shortest form possible, using *"."* to separate decimals (if any), rounding the value if necessary to not produce more than 6 decimals, preceded by *"-"* (U+002D) if it is negative.
+else if value is a percentage then
+  ↪ <percentage>
+return SerializeANumericCSSValue(value)
+  The <number> component serialized as per <number> followed by the literal string *"%"* (U+0025).
+else if IsANumericValueOfTheType(value, "<resolution>") is true then
+  ↪ <resolution>
+return SerializeANumericCSSValue(value)
+  The resolution in dots per CSS pixel serialized as per <number> followed by the literal string *"dppx"*.
+else if value is a ratio then
+  ↪ <ratio>
+return SerializeARatio(value.[[values]])
+  The numerator serialized as per <number> followed by the literal string *" / "*, followed by the denominator serialized as per <number>.
+else if value is a shape then
+  ↪ <shape>
+let list = #copy(value.[[values]])
+  Let _list_ be a list of the CSS component values belonging to <shape>.
+for each index in TheExclusiveRange(0, #listLength(list)) do set list[index] = SerializeACSSComponentValue(list[index])
+  Let each item in _list_ be the result of invoking serialize a CSS component value of that item.
+else if value is a CSS string then
+  ↪ <string> ↪ <family-name> ↪ <specific-voice>
+return SerializeAStringInCSS(value.[[string]])
+  The string serialized as a string.
+else if IsANumericValueOfTheType(value, "<time>") is true then
+  ↪ <time>
+return SerializeANumericCSSValue(value)
+  The time in seconds serialized as per <number> followed by the literal string *"s"*.
+else if value is an url value then
+  ↪ <url>
+return SerializeAURLValue(value)
+  The absolute-URL string serialized as URL.
+let ownerNode = declarationBlock.[[owner node]]
+  Let _ownerNode_ be the owner node.
+if ownerNode is null or declarationBlock.[[computed flag]] is true then return ~unused~
+  If _ownerNode_ is null, or the computed flag is set, then return.
+if value is not null then set declarationBlock.[[declarations]] = InSpecifiedOrder(ParseACSSDeclarationBlock(value.[[value]]))
+  If _value_ is not null, let the declarations be the result of parse a CSS declaration block from a string _value_.
+if declarationBlock.[[computed flag]] is true then return ~unused~
+  If the computed flag is set, then return.
+if declarationBlock.[[updating flag]] is true then return ~unused~
+  If the updating flag is set, then return.
+if value is null then set declarationBlock.[[declarations]] = « »
+  If _value_ is null, empty the declarations.
+else set declarationBlock.[[declarations]] = InSpecifiedOrder(ParseACSSDeclarationBlock(value))
+  Otherwise, let the declarations be the result of parse a CSS declaration block from a string _value_.
+if thisObject.[[computed flag]] is true then return ""
+  If the computed flag is set, then return the empty string.
+return SerializeACSSDeclarationBlock(thisObject)
+  Return the result of serializing the declarations.
+set thisObject.[[declarations]] = « »
+  Empty the declarations.
+perform UpdateStyleAttributeFor(thisObject)
+  Update style attribute for the CSS declaration block.
+if IsCustomPropertyNameString(property) is false then
+  If _property_ is not a custom property:
+set property = ThePropertyWithTheName(property)
+  Let _property_ be _property_ converted to ASCII lowercase.
+if IsAShorthand(property) is true then
+  If _property_ is a shorthand property:
+for each longhand in TheLonghandsOf(property)
+  For each longhand property _longhand_ that _property_ maps to, in canonical order:
+let declaration = TheDeclarationOf(thisObject.[[declarations]], longhand)
+  If _longhand_ is a case-sensitive match for a property name of a CSS declaration in the declarations, let _declaration_ be that CSS declaration, or null otherwise.
+#append(declaration, list)
+  Append the _declaration_ to _list_.
+if AreTheImportantFlagsTheSame(list) is true then return SerializeACSSValueAs(property, list)
+  If important flags of all declarations in _list_ are same, then return the serialization of _list_.
+if TheDeclarationOf(thisObject.[[declarations]], property) is not null then return SerializeACSSValue(TheDeclarationOf(thisObject.[[declarations]], property))
+  If _property_ is a case-sensitive match for a property name of a CSS declaration in the declarations, then return the result of invoking serialize a CSS value of that declaration.
+let list = « »
+  Let _list_ be a new array.
+for each longhand in TheLonghandsOf(property) do #append(! GetPropertyPriority(thisObject, longhand), list)
+  For each longhand property _longhand_ that _property_ maps to, append the result of invoking `getPropertyPriority()` with _longhand_ as argument to _list_.
+if every one in list satisfies (one is "important") then return "important"
+  If all items in _list_ are the string *"important"*, then return the string *"important"*.
+if TheDeclarationOf(thisObject.[[declarations]], property) is not null and TheDeclarationOf(thisObject.[[declarations]], property).[[important flag]] is true then return "important"
+  If _property_ is a case-sensitive match for a property name of a CSS declaration in the declarations that has the important flag set, return the string *"important"*.
+if IsASupportedCSSProperty(property) is false then return ~unused~
+  If _property_ is not a case-sensitive match for a supported CSS property, then return.
+if value is "" then return RemovePropertyOfABlock(thisObject, property)
+  If _value_ is the empty string, invoke `removeProperty()` with _property_ as argument and return.
+let componentValueList = ParseACSSValue(value, property)
+  Let _componentValueList_ be the result of parsing _value_ for property _property_.
+let longhandResult = SetACSSDeclaration(longhand, TheValueForALonghand(longhand, componentValueList), IsAPriorityGiven(priority), thisObject.[[declarations]])
+  Let _longhandResult_ be the result of set the CSS declaration _longhand_ with the appropriate value(s) from _componentValueList_, with the important flag set if _priority_ is not the empty string, and unset otherwise, and with the list of declarations being the declarations.
+if longhandResult is true then set updated = true
+  If _longhandResult_ is true, let _updated_ be true.
+else set updated = SetACSSDeclaration(property, componentValueList, IsAPriorityGiven(priority), thisObject.[[declarations]])
+  Otherwise, let _updated_ be the result of set the CSS declaration _property_ with value _componentValueList_, with the important flag set if _priority_ is not the empty string, and unset otherwise, and with the list of declarations being the declarations.
+if updated is true then perform UpdateStyleAttributeFor(thisObject)
+  If _updated_ is true, update style attribute for the CSS declaration block.
+let uppercaseNext = false
+  Let _uppercaseNext_ be unset.
+if lowercaseFirst is true then set property = #substringFrom(property, 1)
+  If the lowercase first flag is set, remove the first character from _property_.
+for each c in StringToCodePoints(property)
+  For each character _c_ in _property_:
+if c is <U+002D HYPHEN-MINUS> then set uppercaseNext = true
+  If _c_ is *"-"* (U+002D), let _uppercaseNext_ be set.
+else if uppercaseNext is true then set uppercaseNext = false; set output = Appended(output, AsciiUppercase(CodePointsToString(« c »)))
+  Otherwise, if _uppercaseNext_ is set, let _uppercaseNext_ be unset and append _c_ converted to ASCII uppercase to _output_.
+if dashPrefix is true then set output = Appended(output, "-")
+  If the dash prefix flag is set, append *"-"* (U+002D) to _output_.
+for each c in StringToCodePoints(attribute)
+  For each character _c_ in _attribute_:
+if IsAnASCIIUpperAlpha(c) is true then set output = #stringConcat(output, "-", AsciiLowercase(CodePointsToString(« c »)))
+  If _c_ is in the range U+0041 to U+005A (ASCII uppercase), append *"-"* (U+002D) followed by _c_ converted to ASCII lowercase to _output_.
+if IsCustomPropertyNameString(property) is false then set property = ThePropertyWithTheName(property)
+  If _property_ is not a custom property, let _property_ be _property_ converted to ASCII lowercase.
+let value = ! GetPropertyValue(thisObject, property)
+  Let _value_ be the return value of invoking `getPropertyValue()` with _property_ as argument.
+for each longhand in TheLonghandsOf(property)
+  If _property_ is a shorthand property, for each longhand property _longhand_ that _property_ maps to:
+if TheDeclarationOf(thisObject.[[declarations]], longhand) is null then continue
+  If _longhand_ is not a property name of a CSS declaration in the declarations, continue.
+if IsAShorthand(property) is false and TheDeclarationOf(thisObject.[[declarations]], property) is not null then #remove(TheDeclarationOf(thisObject.[[declarations]], property), thisObject.[[declarations]]); set removed = true
+  Otherwise, if _property_ is a case-sensitive match for a property name of a CSS declaration in the declarations, remove that CSS declaration and let _removed_ be true.
+if removed is true then perform UpdateStyleAttributeFor(thisObject)
+  If _removed_ is true, Update style attribute for the CSS declaration block.
+let declarations = TheDeclarationsInAStyleAttribute(string)
+  Let _declarations_ be the return value of invoking parse a list of declarations with _string_.
+if parsedDeclaration is not null then set parsedDeclarations = #listConcat(parsedDeclarations, parsedDeclaration)
+  If _parsedDeclaration_ is not null, append it to _parsedDeclarations_.
+set s = Appended(s, ": ")
+  Append *": "* (U+003A U+0020) to _s_.
+if important is true then set s = Appended(s, " !important")
+  If the important flag is set, append *" !important"* (U+0020 U+0021 U+0069 U+006D U+0070 U+006F U+0072 U+0074 U+0061 U+006E U+0074) to _s_.
+set s = Appended(s, ";")
+  Append *";"* (U+003B) to _s_.
+for each declaration in declarationBlock.[[declarations]]
+  For each CSS declaration _declaration_ in _declarationBlock_'s declarations:
+if alreadySerialized contains property then continue
+  If _property_ is in _alreadySerialized_, continue with the steps labeled declaration loop.
+let shorthands = TheShorthandsInPreferredOrder(property)
+  If _property_ maps to one or more shorthand properties, let _shorthands_ be an array of those shorthand properties, in preferred order.
+let longhands = all one in declarationBlock.[[declarations]] satisfying (alreadySerialized does not contain one.[[property name]] and MapsToOneOf(one.[[property name]], shorthands) is true)
+  Let _longhands_ be an array consisting of all CSS declarations in _declarationBlock_'s declarations that that are not in _alreadySerialized_ and have a property name that maps to one of the shorthand properties in _shorthands_.
+if AreAllLonghandsThere(shorthand, longhands) is false then continue
+  If all properties that map to _shorthand_ are not present in _longhands_, continue with the steps labeled shorthand loop.
+set currentLonghands = #listConcat(currentLonghands, all one in longhands satisfying (TheLonghandsOf(shorthand) contains one.[[property name]]))
+  Append all CSS declarations in _longhands_ that have a property name that maps to _shorthand_ to _currentLonghands_.
+if some one in currentLonghands satisfies (one.[[important flag]] is true) and some one in currentLonghands satisfies (one.[[important flag]] is false) then continue
+  If there is one or more CSS declarations in _currentLonghands_ have their important flag set and one or more with it unset, continue with the steps labeled shorthand loop.
+if IsAnotherMappingLogicInBetween(declarationBlock.[[declarations]], currentLonghands) is true then continue
+  If there's any declaration in _declarationBlock_ in between the first and the last longhand in _currentLonghands_ which belongs to the same logical property group, but has a different mapping logic as any of the longhands in _currentLonghands_, and is not in _currentLonghands_, continue with the steps labeled shorthand loop.
+if value is "" then continue
+  If _value_ is the empty string, continue with the steps labeled shorthand loop.
+let serializedDeclaration = SerializeACSSDeclaration(shorthand, value, currentLonghands[0].[[important flag]])
+  Let _serializedDeclaration_ be the result of invoking serialize a CSS declaration with property name _shorthand_, value _value_, and the important flag set if the CSS declarations in _currentLonghands_ have their important flag set.
+#append(serializedDeclaration, list)
+  Append _serializedDeclaration_ to _list_.
+for each one in currentLonghands do #append(one.[[property name]], alreadySerialized)
+  Append the property names of all items of _currentLonghands_ to _alreadySerialized_.
+let serializedDeclaration = SerializeACSSDeclaration(property, value, declaration.[[important flag]])
+  Let _serializedDeclaration_ be the result of invoking serialize a CSS declaration with property name _property_, value _value_, and the important flag set if _declaration_ has its important flag set.
+#append(property, alreadySerialized)
+  Append _property_ to _alreadySerialized_.
+return Concatenate(list, " ")
+  Return _list_ joined with *" "* (U+0020).
+let list = ParseAListOfComponentValues(value)
+  Let _list_ be the value returned by invoking parse a list of component values from _value_.
+let matched = MatchedForTheProperty(list, property)
+  Match _list_ against the grammar for the property _property_ in the CSS specification.
+if matched is ~failure~ then return null
+  If the above step failed, return null.
+return matched
+  Return _list_.
+if declaration is a List then
+  If this algorithm is invoked with a list _list_:
+let shorthand = TheShorthandThatMapsExactlyTo(declaration)
+  Let _shorthand_ be the first shorthand property, in preferred order, that exactly maps to all of the longhand properties in _list_.
+if shorthand is null then return ""
+  If there is no such shorthand or _shorthand_ cannot exactly represent the values of all the properties in _list_, return the empty string.
+return SerializeACSSValueAs(shorthand, declaration)
+  Otherwise, serialize a CSS value from a hypothetical declaration of the property _shorthand_ with its value representing the combined values of the declarations in _list_.
+set components = WithoutWhitespaceTokens(components)
+  Remove any <whitespace-token>s from _components_.
+set components = EachComponentValueSerialized(components)
+  Replace each component value in _components_ with the result of invoking serialize a CSS component value.
+return TheComponentsJoined(components)
+  Join the items of _components_ into a single string, inserting *" "* (U+0020 SPACE) between each pair of items unless the second item is a *","* (U+002C COMMA) Return the result.
+return RunSteps(closure())
+  If <color> is a component of a resolved value, see CSS Color 4 § 4.6 Resolving <color> Values. If <color> is a component of a computed value, see CSS Color 4 § 4.7 Serializing <color> Values. If <color> is a component of a specified value, then return the color as follows:
+let given = ParseACSSDeclarationBlock(givenValue); if not #isEmpty(given) then set thisObject.[[declarations]] = InSpecifiedOrder(given)
+  Parse the given value and, if the return value is not the empty list, insert the items in the list into the declarations, in specified order.
+#remove(TheDeclarationOf(thisObject.[[declarations]], longhand), thisObject.[[declarations]]); set removed = true
+  Remove that CSS declaration and let _removed_ be true.
+let parsedDeclaration = TheDeclarationsSpecifiedBy(declaration)
+  Let _parsedDeclaration_ be the result of parsing _declaration_ according to the appropriate CSS specifications, dropping parts that are said to be ignored. If the whole declaration is dropped, let _parsedDeclaration_ be null.
+let components = TheComponentValuesOf(declaration.[[property name]], declaration.[[value]])
+  Represent the value of the _declaration_ as a list of CSS component values _components_ that, when parsed according to the property's grammar, would represent that value. Additionally: • If certain component values can appear in any order without changing the meaning of the value (a pattern typically represented by a double bar || in the value syntax), reorder the component values to use the canonical order of component values as given in the property definition table. • If component values can be omitted or replaced with a shorter representation without changing the meaning of the value, omit/replace them. • If either of the above syntactic translations would be less backwards-compatible, do not perform them.

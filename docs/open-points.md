@@ -484,10 +484,19 @@ What the Candidate Recommendation Snapshot of Jun 16 2022 leaves open, and what 
 |---|---|---|---|
 | §3.3, `long-variables`, how long a value can get by substitution | “UAs must impose a UA-defined limit on the allowed length of the token stream that a `var()` function expands into” | Not asked | 2,097,152 component values |
 
+## CSS Object Model (CSSOM)
+
+What the Working Draft of Aug 26 2021 leaves open, and what holds here, the same everywhere (spec 022). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 were asked on Jan 1 2027.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §3, `cssomstring-type`, whether a `CSSOMString` can have half of a surrogate pair | “Most strings in CSSOM interfaces use the `CSSOMString` type. Each implementation chooses to define it as either `USVString` or `DOMString`” | `style.setProperty("--x", "a\ud800b")` gives the half back in Chromium, and U+FFFD in its place in Firefox and WebKit. `CSS.escape()` and the strings of `AnimationEvent` keep it in all three | `DOMString` |
+
 ## CSS Fonts Module Level 4
 
 | Where | What the text leaves open | What we chose |
 |---|---|---|
+| [§2.1](https://www.w3.org/TR/2026/WD-css-fonts-4-20261203/#font-family-prop) `font-family-prop` | The initial value of `font-family`, which “depends on user agent” | `serif`, as Firefox 162.0.2 computes it; Chromium 159.0.8154.112 gives `"Times New Roman"` and WebKit 2413 `-webkit-standard` (Jan 1 2027) |
 | [§2.7](https://www.w3.org/TR/2026/WD-css-fonts-4-20261203/#font-prop) `font-prop` | What `font: caption` and the other names of system fonts stand for, where the system has no preferences | each property has its initial value: in the three engines on a machine without a desktop the size, the weight and the style are those of the initial values, and the family is the one that the engine takes for no family |
 
 ## CSS Color 4

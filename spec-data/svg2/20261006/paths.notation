@@ -400,8 +400,10 @@ prose TheDProperty: The d property is used to specify the shape of a 'path' elem
 
   operation ThePathOfAPathElement(element)
     let value = TheComputedValueOf(element, "d")
+    note "The value is a String where it comes from the attribute, and the function `path()` where a style sheet has it (docs/spec-issues/grammars-as-engines-read-them.md)."
     if value is ~none~ then return NewPath()
     if value is a String then return ThePathOfSVGPathData(value)
+    if value is a function value then return ThePathOfSVGPathData(#last(value.[[arguments]]).[[string]])
     return ThePathOfCommands(MappedWith(value, steps(given one: return #listConcat(« one.[[letter]] », one.[[parameters]]))))
 
 prose TheDProperty: For animation, two d property values can only be interpolated smoothly when the path data strings contain have the same structure, (i.e. exactly the same number and types of path data commands which are in the same order). If an animation is specified and the lists of path data commands do not have the same structure, then the values must be interpolated using the discrete animation type.

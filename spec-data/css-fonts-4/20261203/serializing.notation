@@ -1,0 +1,54 @@
+# What the values of fonts are without the parts that they have anyway, and how the name of a family is written (§2.1, §2.4, §6.12).
+
+prose serializing-properties: Unless specifically noted for individual properties, the properties defined in this module follow the principles of CSSOM § 6.7.2 Serializing CSS Values.
+
+  operation TheShortestPartOfAFont(name, value)
+    if name is "font-style" then return TheShortestFontStyle(value)
+    if name is "<feature-tag-value>" then return TheShortestFeature(value)
+    note "`font-size-adjust`: “Specifies the font metric to normalize, defaulting to ex-height” (CSS Fonts 5, 3.4)."
+    if #listLength(value) = 2 and value[0] is ~ex-height~ then return « value[1] »
+    return value
+
+helper font-style-prop: “normal animates as oblique 0deg” (the last line of the table of `font-style`): a face that isn't slanted is the normal one, as two engines write it
+
+  operation TheShortestFontStyle(value)
+    if #listLength(value) = 2 and value[1] is a dimension and value[1].[[value]] = 0 then return « ~normal~ »
+    return value
+
+prose valdef-feature-tag-value-on: A value of on is synonymous with 1 and off is synonymous with 0. If the value is omitted, a value of 1 is assumed.
+
+  operation TheShortestFeature(value)
+    if #listLength(value) = 1 then return value
+    if value[1] is one of (1, ~on~) then return « value[0] »
+    if value[1] is ~off~ then return « value[0], 0 »
+    return value
+
+prose font-family-name-syntax: Font family names that happen to be the same as a font-family keyword value (e.g. CSS-wide keywords such as inherit, or <generic-font-family> keywords such as serif) must be quoted to prevent confusion with the keywords of the same names.
+
+  operation SerializeAFontFamilyName(value)
+    if value is a List and #listLength(value) = 1 then return SerializeAFontFamilyName(value[0])
+    let name = TheNameOfAFontFamily(value)
+    if value is a CSS string and (IsTheNameOfAGenericFamily(name) is true or IsACSSWideKeyword(name) is true or IsAnASCIICaseInsensitiveMatch(name, "default") is true) then return SerializeAStringInCSS(name)
+    if MayStandAsIdentifiers(name) is true then return name
+    return SerializeAStringInCSS(name)
+
+prose font-family-name-syntax: If a sequence of identifiers is given as a <font-family-name>, the computed value is the name converted to a string by joining all the identifiers in the sequence by single spaces.
+
+  operation TheNameOfAFontFamily(value)
+    if value is a CSS string then return value.[[string]]
+    if value is a String then return value
+    if #listLength(value) = 1 then return TheNameOfAFontFamily(value[0])
+    return Concatenate(value, " ")
+
+prose font-family-name-syntax: Font family names other than generic families or system font families must either be given quoted as <string>s, or unquoted as a sequence of one or more <custom-ident>.
+
+  operation MayStandAsIdentifiers(name)
+    note "Firefox and WebKit write a name without quotes where each of its words is an identifier that needs no escape. Chromium quotes each name that has a space in it."
+    for each word in StrictlySplit(name, <U+0020 SPACE>)
+      if word is "" or SerializeAnIdentifier(word) is not word then return false
+    return true
+
+prose font-family-prop: Note that <generic-font-family> keywords cannot be quoted (otherwise they are interpreted as a <font-family-name>).
+
+  operation IsTheNameOfAGenericFamily(name)
+    if MatchAgainstTheGrammar(ParseAListOfComponentValues(name), "<generic-font-family>") is ~failure~ then return false else return true

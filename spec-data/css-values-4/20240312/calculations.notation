@@ -171,13 +171,21 @@ helper typedef-rounding-strategy: “<rounding-strategy> = nearest | up | down |
 
 prose calc-constants: the base of the natural logarithm, approximately equal to 2.7182818284590452354.
 
+  operation TheValueOfAConstant(name)
+    if name is "e" then return 2.7182818284590452354𝔽
+    note "“the ratio of a circle's circumference to its diameter, approximately equal to 3.1415926535897932”"
+    assert name is "pi"
+    return 3.1415926535897932𝔽
+
+helper calc-constants: what a keyword in a calculation stands for, or null for one that a `round()` or `clamp()` has
+
   operation TheValueOfACalcKeyword(node)
-    if node.[[name]] is "e" then return ANumericValue(#toNumber(TheExponentialOf(1)), "")
-    if node.[[name]] is "pi" then return ANumericValue(#toNumber(Pi()), "")
+    if node.[[name]] is one of ("e", "pi") then return ANumericValue(TheValueOfAConstant(node.[[name]]), "")
     if node.[[name]] is "infinity" then return ANumericValue(+∞𝔽, "")
     if node.[[name]] is "-infinity" then return ANumericValue(-∞𝔽, "")
     if node.[[name]] is "nan" then return ANumericValue(NaN𝔽, "")
     return null
+
 
 helper simplify-a-calculation-tree: whether a node is a keyword that has a value
 
@@ -251,7 +259,7 @@ helper serialize-a-math-function: a number, a percentage or a dimension as CSS w
     if IsInfiniteOrNaN(node) is true then
       if node.[[unit]] is "" then return TheKeywordFor(node)
       return ConcatenationOf(« TheKeywordFor(node), " * 1", node.[[unit]] »)
-    return #stringConcat(ANumberInCSSSyntaxClosestTo(node.[[value]]), node.[[unit]])
+    return #stringConcat(SerializeANumberInCSS(node.[[value]]), node.[[unit]])
 
 helper integer: “an integer is one or more decimal digits 0 through 9”: an integer that a property has, with all its digits
 

@@ -1,0 +1,56 @@
+# What values of strokes and of painting are without the parts that they have anyway (§13.5.6, §13.8).
+
+prose PaintOrder: If any of the three keywords are omitted, they are painted last, in the order they would be painted with paint-order: normal.
+
+  operation TheShortestPaintOrder(value)
+    let out = #copy(value)
+    if #listLength(out) = 3 then #removeLast(out)
+    note "Of two, the second one goes where it is what would come next anyway: the first one of those that are left."
+    if #listLength(out) = 2 then
+      let others = all one in « ~fill~, ~stroke~, ~markers~ » satisfying (one is not out[0])
+      if out[1] is others[0] then #removeLast(out)
+    return out
+
+prose StrokeDashing: Specifies a dashing pattern to use. A <dasharray> is a list of comma and/or white space separated <number> or <length-percentage> values.
+
+  operation TheShortestPartOfAStroke(property, value)
+    if property is "paint-order" then return TheShortestPaintOrder(value)
+    note "All engines write a comma between two dashes, so each stands in an item of its own."
+    let out = « »
+    for each one in TheSingleValuesIn(value) do #append(« one », out)
+    return out
+
+# Path data.
+
+helper PathDataErrorHandling: whether path data have no error: then one more command behind them is read, too
+
+  operation HasNoErrorInItsPathData(data)
+    let count = #listLength(TheCommandsOf(data))
+    if #listLength(TheCommandsOf(#stringConcat(data, " M 0 0"))) = count + 1 then return true else return false
+
+helper TheDProperty: path data as all engines write them: each command with its own letter, and one space in front of each number
+
+  operation SerializePathData(data)
+    let parts = « »
+    for each command in TheCommandsOf(data)
+      if command.[[letter]] is "z" then #append("Z", parts) else #append(command.[[letter]], parts)
+      for each one in command.[[parameters]] do #append(SerializeAParameterOfPathData(one), parts)
+    return Concatenate(parts, " ")
+
+helper TheDProperty: a number of path data: six digits that count, with a power of ten where it has more than six in front of its point, or six zeros behind it. A flag is 0 or 1
+
+  operation SerializeAParameterOfPathData(value)
+    if value is true then return "1"
+    if value is false then return "0"
+    let text = ANumberInCSSSyntaxClosestTo(value)
+    if EndsWith(text, "e-05") is true or EndsWith(text, "e-06") is true then
+      if value is a Number then return TheNumberWithDigits(#toMath(value), 11) else return TheNumberWithDigits(value, 11)
+    return WithoutAZeroInThePowerOfTen(text)
+
+helper TheDProperty: `1e+6` in the place of `1e+06`
+
+  operation WithoutAZeroInThePowerOfTen(text)
+    for each sign in « "e+0", "e-0" »
+      let place = StringIndexOf(text, sign, 0)
+      if place is not ~not-found~ then return #stringConcat(CodeUnitSubstringByPositions(text, 0, place + 2), CodeUnitSubstringToTheEnd(text, place + 3))
+    return text

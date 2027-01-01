@@ -16,8 +16,36 @@ unset reader
   The terms set and unset to refer to the true and false values of binary
 supported-styling-language reader
   The term supported styling language refers to CSS.
+terminology/requirement-1 steps dom-cssstyledeclaration-cssfloat, dom-cssstyledeclaration-setproperty
+  #2aa0a5ae52bd87e4
+terminology/prose-4 steps dom-cssstyledeclaration-getpropertyvalue
+  #07310cd13c4ad143
+common-serializing-idioms/prose-1 steps serialize-an-identifier
+  #bf0ad647a3ef42c0
+common-serializing-idioms/prose-2 steps serialize-an-identifier
+  #295a13c7f17dea89
+common-serializing-idioms/prose-3 steps serialize-an-identifier
+  #7892b4da33b43810
+common-serializing-idioms/prose-4 steps serialize-an-identifier
+  #c2a3ba5951830ff6
+common-serializing-idioms/prose-5 steps serialize-an-identifier
+  #658710fa8781ab69
+common-serializing-idioms/prose-7 steps serialize-an-identifier
+  #7c6c505682080020
+common-serializing-idioms/prose-8 steps serialize-a-string
+  #bf0ad647a3ef42c0
+common-serializing-idioms/prose-9 steps serialize-a-string
+  #f72261480abec524
+common-serializing-idioms/prose-10 steps serialize-a-string
+  #e036f2ccb713d27a
+common-serializing-idioms/prose-11 steps serialize-a-string
+  #9556774c9a1fec2c
+cssomstring-type/data-1 choice
+  #3be10a55258b9322
 cssomstring-type/prose-1 head
   Or, alternatively:
+cssomstring-type/data-2 choice
+  #79820b212e8ca6b8
 media-queries/prose-1 reader
   Media queries are defined by. This section defines various concepts
 serializing-media-feature-values/prose-1 out it says how standards are to be written
@@ -62,6 +90,26 @@ the-cssmarginrule-interface/prose-1 reader
   The `CSSMarginRule` interface represents a margin at-rule (e.g.
 the-cssnamespacerule-interface/prose-1 reader
   The `CSSNamespaceRule` interface represents an `@namespace` at-rule.
+css-declarations/prose-1 steps css-declaration
+  #831b3e7369603f88
+css-declarations/prose-2 steps css-declaration
+  #75be8a068c8a3df5
+css-declarations/prose-3 steps css-declaration
+  #2df4a6633a818e75
+css-declarations/prose-4 steps css-declaration
+  #f651940948701b46
+css-declaration-block steps css-declaration-blocks
+  #413e41b671c770ba
+the-cssstyledeclaration-interface/prose-1 reader
+  #a79f7a7d88c6efdf
+the-cssstyledeclaration-interface/requirement-1 steps set-a-css-declaration
+  #888ce5e3e7bdecfe
+the-cssstyledeclaration-interface/requirement-2 steps set-a-css-declaration
+  #9554556cdd3575cb
+the-cssstyledeclaration-interface/requirement-3 steps set-a-css-declaration
+  #d49c5636ec99fdef
+the-cssstyledeclaration-interface/requirement-5 steps set-a-css-declaration
+  #337b7472656c3220
 serializing-css-values/prose-1 head
   <absolute-size>, <border-width>, <border-style>, <bottom>,
 serializing-css-values-examples/prose-1 reader

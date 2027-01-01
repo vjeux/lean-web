@@ -21,7 +21,7 @@ def grammars : List (String × String × String) := [
   ("f( a? )", "F( )", "f()"), ("( <number> )", "(3)", "[3]"), ("<position>", "right 10px top 20%", "[~right~, 10px, ~top~, 20%]"), ("<position>", "top left", "[~left~, ~top~]"), ("<position>", "1px left", "~failure~"),
   -- §4 and §5
   ("<custom-ident>", "inherit", "~failure~"), ("<custom-ident>", "Default", "~failure~"), ("<custom-ident>", "Ab", "\"Ab\""), ("<dashed-ident>", "--x", "\"--x\""), ("<dashed-ident>", "x", "~failure~"),
-  ("<string>", "'a b'", "\"a b\""), ("<url>", "URL('a b' c)", "url(a b)"), ("<url>", "url(a)", "url(a)"), ("<url>", "src('a')", "src(a)"), ("<url>", "src(a)", "~failure~"),
+  ("<string>", "'a b'", "{CSS string: string \"a b\"}"), ("<url>", "URL('a b' c)", "url(a b)"), ("<url>", "url(a)", "url(a)"), ("<url>", "src('a')", "src(a)"), ("<url>", "src(a)", "~failure~"),
   ("<integer>", "1.0", "~failure~"), ("<integer>", "+2", "2"), ("<number>", "1e3", "1000"), ("<number [0,1]>", "2", "~failure~"), ("<percentage>", "5%", "5%"), ("<zero>", "0.0", "0"), ("<zero>", "1", "~failure~"),
   ("<length>", "0", "0px"), ("<length>", "1", "~failure~"), ("<length [0,∞]>", "-1px", "~failure~"), ("<length>", "1s", "~failure~"), ("<length-percentage>", "5%", "5%"), ("<number> | <length>", "0", "0"),
   ("<angle>", "0.5TURN", "0.5turn"), ("<angle [0,180deg]>", "0.6turn", "~failure~"), ("<angle>", "0", "~failure~"), ("<time>", "1S", "1s"), ("<frequency>", "2KHZ", "2khz"), ("<resolution>", "-1dpi", "~failure~"),

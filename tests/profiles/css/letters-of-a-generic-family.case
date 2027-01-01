@@ -1,0 +1,10 @@
+# not yet: chromium, firefox, webkit
+# A keyword is written in small letters (CSSOM 1 §6.7.2). All three keep what the author wrote. The page `tests/profiles/css/declarations/` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit
+# 2413, Jan 1 2027.
+
+setProperty ¦ font-family ¦ UI-serif
+
+standard:
+"font-family: ui-serif;"
+chromium, firefox, webkit:
+"font-family: UI-serif;"

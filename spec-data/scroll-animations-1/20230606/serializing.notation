@@ -1,0 +1,34 @@
+# What ranges and timelines are without the parts that they have anyway (§2.2.1, §3.1.1, §3.4, §4.3).
+
+prose animation-range-start: The animation attachment range starts at the specified point on the timeline measuring from the start of the specified named timeline range. If the <length-percentage> is omitted, it defaults to 0%.
+
+  operation TheShortestStartOfARange(item)
+    if #listLength(item) = 2 and item[1] is a percentage and item[1].[[percentage]] = 0 then return « item[0] »
+    return item
+
+prose animation-range-end: The animation attachment range ends at the specified point on the timeline measuring from the start of the specified named timeline range. If the <length-percentage> is omitted, it defaults to 100%.
+
+  operation TheShortestEndOfARange(item)
+    if #listLength(item) = 2 and item[1] is a percentage and item[1].[[percentage]] = 100 then return « item[0] »
+    return item
+
+helper animation-range-start: the same for each item of a list, and for insets of a view progress timeline: “If the second value is omitted, it is set to the first.” (3.4.3)
+
+  operation TheShortestPartsOfATimeline(property, items)
+    let out = « »
+    for each item in items
+      if property is "animation-range-start" then #append(TheShortestStartOfARange(item), out)
+      else if property is "animation-range-end" then #append(TheShortestEndOfARange(item), out)
+      else #append(TheShortestSides(item), out)
+    return out
+
+prose scroll-notation: By default, scroll() references the block axis of the nearest ancestor scroll container.
+
+  operation TheShortestArgumentsOfATimeline(values)
+    let out = « »
+    for each one in values
+      if one is a List then
+        let insets = TheShortestSides(one)
+        if #listLength(insets) > 1 or insets[0] is not ~auto~ then #append(insets, out)
+      else if one is not one of (~nearest~, ~block~) then #append(one, out)
+    return out
