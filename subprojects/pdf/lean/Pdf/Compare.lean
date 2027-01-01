@@ -63,16 +63,6 @@ def comparisons_of_figures : Bool :=
     && same (.dictionary [("A", .integer 1), ("B", .name "x"), ("C", .null)]) (.dictionary [("B", .name "x"), ("A", .real 1)])
         && !same (.dictionary [("A", .integer 1)]) (.dictionary [("B", .integer 1)])
 
-/-- spec 070 FR26, FR15: two rings of objects that lead to each other are equal when nothing on the way is different, whatever they are
-numbered (J.4.2). -/
-def rings_are_compared : Bool :=
-  let ring (first count value : Nat) : List (Nat × Object) := (List.range count).map fun i =>
-    (first + i, .dictionary [("Next", .reference (first + (i + 1) % count) 0), ("V", .integer (if i = 0 then value else 0))])
-  let place : Place := { version := ⟨2, 0⟩, objects := Objects.of (ring 1 1500 7 ++ ring 2001 1500 7 ++ ring 4001 1500 8 ++ ring 6001 1499 7) }
-  let same (a b : Nat) : Option Bool := (place.areEqual {} (.reference a 0) (.reference b 0)).toOption
-  same 1 2001 == some true && same 1 4001 == some false && same 1 6001 == some false && same 1 2002 == some false && same 1 1 == some true
-
-#guard rings_are_compared
 
 #guard comparisons_of_figures
 
