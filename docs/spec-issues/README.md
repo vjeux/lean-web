@@ -499,4 +499,22 @@ Places where a standard contradicts itself, stops a run, or does not say what it
 | [zstandard-offsets-of-the-window](zstandard-offsets-of-the-window.md) | RFC 8878 §3.1.1.4, beside §3.1.1.3 | Offsets are smaller than the window, and a decoder needs data as far back as the window is long | §3.1.1.4 corrected: not larger | no erratum |
 | [zstandard-treeless-literals](zstandard-treeless-literals.md) | RFC 8878 §3.1.1.3.1.4, beside §3.1.1.3.1.1 | Which block has the tree that literals without one use | §3.1.1.3.1.4 corrected: the last one with a tree | erratum 8668, reported |
 
+## React
+
+vjeux, Jan 1 2027: "I'm pretty sure we'll find bugs in react that way, can you track them in the same place we track spec issues in lean-web". So these pages are about a library and not about a standard: places where React does something else than its documentation says, or where React Compiler changes what a component shows. Each has the version and the function in React, what the documentation says, a small program, what each version shows, and what is known elsewhere. A page is only here when Node and a browser show it with the published React; what only our own machine shows is a mistake of ours. They came up where [lean-react-compiler](https://github.com/vjeux/lean-react-compiler) needed a proof, and from 7,130 components made by chance, without *-0* in them, each rendered six times with and without React Compiler. Of these 92 showed something else: 84 for the array pattern, and six for the regular expression. Two of them changed an array that is one of their properties in some renders, which breaks a rule of React, and have no page. **Nothing of this was reported to React,** and nothing goes there before vjeux has seen the list (spec 002 DEC-5).
+
+| Page | Where in React 19.3.1 or React Compiler 1.0.0 | What it is | Known there, on Jan 1 2027 |
+|---|---|---|---|
+| [react-array-pattern-of-an-iterator](react-array-pattern-of-an-iterator.md) | `computeSignatureForInstruction`, `Destructure` | `const [first] = users.values()` shows the next value in each render | nothing found |
+| [react-assignment-that-throws](react-assignment-that-throws.md) | `PruneMaybeThrows`, `DeadCodeElimination` | A variable loses its value when an assignment in `try` throws | nothing found |
+| [react-component-that-is-called](react-component-that-is-called.md) | `useMemoCache`, in React DOM | Two components that are called as functions get each other’s cache, against a rule of React | nothing found |
+| [react-key-that-is-evaluated-twice](react-key-that-is-evaluated-twice.md) | `BuildHIR`, `AssignmentExpression` | `o[key()] += 1` calls `key` twice | pull request, open ([#38028](https://github.com/react/react/pull/38028)) |
+| [react-minus-zero](react-minus-zero.md) | `CodegenReactiveFunction` | *0* and *-0* are the same for the cache | decided so ([#31359](https://github.com/react/react/issues/31359)) |
+| [react-name-of-a-function](react-name-of-a-function.md) | `CodegenReactiveFunction` | A function that is kept has another `name` | nothing found |
+| [react-read-that-is-not-used](react-read-that-is-not-used.md) | `DeadCodeElimination`, `pruneableValue` | A read that nobody uses is dropped, with the error that it throws | nothing found |
+| [react-regular-expression-that-is-kept](react-regular-expression-that-is-kept.md) | `computeSignatureForInstruction`, `RegExpLiteral` | `/\w+/g` is kept with its `lastIndex`, so `exec` goes on where the last render stopped | pull request, open ([#38949](https://github.com/react/react/pull/38949)) |
+| [react-sentinel-of-an-early-return](react-sentinel-of-an-early-return.md) | `PropagateEarlyReturns` | A hook that returns the compiler’s own symbol returns nothing | nothing found |
+| [react-unused-end-of-an-array-pattern](react-unused-end-of-an-array-pattern.md) | `DeadCodeElimination`, `rewriteInstruction` | `const [first, second] = left` takes one value out of an iterator when nobody reads `second` | nothing found |
+| [react-update-of-a-property](react-update-of-a-property.md) | `BuildHIR`, `UpdateExpression` | `o.n++` makes `"31"` of `"3"` | closed as not planned ([#38147](https://github.com/react/react/issues/38147)) |
+
 A public list with the same purpose is that of [ecma-formal](https://drcarney66.github.io/ecma-formal/errata.html), a transcription of ECMA-262 into another formal language; a page names its entry when it has one for the same place. The pages here are written from the standard's text and from runs of our own.
