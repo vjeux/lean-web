@@ -24,7 +24,7 @@ of the image was there, and `"components"`: of each one its identifier, its size
 components are, and `"shown"`: of each line of the image the MD5 of its pixels, each with its samples beside each other, and of all these sums the MD5.
 
 Of a PNG file the text says how the reading `"stopped"`, whether the image is `"whole"`, its `"problems"`, and of an animation `"plays"`, its `"frames"`, each with the seconds that it is shown as `"num"` and `"den"`, and what is `"wrong"` with it. The pixels are those of the static image and then of the output
-buffer behind each frame, with `"bits"` for each sample, of 16 the higher byte first. A browser's frames have `"milliseconds"`, and one that `"fails"` has no pixels.
+buffer behind each frame, with `"bits"` for each sample, of 16 the higher byte first. A browser's frames have `"milliseconds"`, and one that `"fails"` has no pixels. In front of them stands the picture that an element gives a canvas.
 -/
 
 namespace Images.Run
@@ -182,16 +182,15 @@ def profile (name : String) : Except String Browser.Profile := match name with
   | "webkit" => .ok .webkit
   | other => .error s!"no profile `{other}`"
 
-/-- What a page has of a file: its picture, or the canvas of each frame, one after the other, with how long it is shown in milliseconds, and how often all are played, which is nothing for without end. A frame that fails is a picture without bytes. -/
+/-- What a page has of a file: its picture, and behind that the canvas of each frame, one after the other, with how long it is shown in milliseconds, and how often all are played, which is nothing for without end. A frame that fails is a picture without bytes. -/
 def onPage (hasSum : Bool) (profile : Browser.Profile) (data : ByteArray) : Said := match profile.film? data with
   | none => { json := .obj [("ended", .str "refused")] }
   | some film =>
+    let still := (Bmp.shownOf false film.still).bytes
     let shown := film.frames.map fun one => (one, (one.picture?.map fun p => (Bmp.shownOf false p).bytes).getD .empty)
     let sums := fun (b : ByteArray) => if hasSum then [("md5", Json.str (sum b))] else []
-    { json := .obj ([("ended", .str "done"), ("width", .num film.width), ("height", .num film.height)] ++ match shown with
-        | [(one, bytes)] => if one.milliseconds = 0 then sums bytes else framesOf shown film.plays sums
-        | _ => framesOf shown film.plays sums)
-      bytes := shown.foldl (fun out one => out ++ one.2) .empty }
+    { json := .obj ([("ended", .str "done"), ("width", .num film.still.width), ("height", .num film.still.height)] ++ sums still ++ if shown.isEmpty then [] else framesOf shown film.plays sums)
+      bytes := shown.foldl (fun out one => out ++ one.2) still }
 where
   framesOf (shown : List (Browser.Shown × ByteArray)) (plays : Option Nat) (sums : ByteArray → List (String × Json)) : List (String × Json) :=
     [("plays", plays.elim .null fun n => .num n), ("frames", .arr (shown.map fun (one, bytes) => .obj ([("milliseconds", .num one.milliseconds), ("fails", .bool one.picture?.isNone)] ++ sums bytes)))]

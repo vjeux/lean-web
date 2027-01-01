@@ -45,8 +45,28 @@ def files : List (String × ByteArray) :=
     ("animation", of animation), ("wrong number", of (animation.set 5 (.fdAT ⟨3, store ⟨#[0, 200, 128]⟩⟩))), ("frame cut", of (animation.set 7 (.fdAT ⟨4, (store ⟨#[0, 0, 0]⟩).extract 0 8⟩))),
     ("frame with an odd filter", of (animation.set 7 (.fdAT ⟨4, store ⟨#[9, 0, 0]⟩⟩))), ("too few frames", of (animation.set 1 (.acTL ⟨5, 3⟩))), ("too many frames", of (animation.set 1 (.acTL ⟨2, 3⟩))),
     ("static alone", of ([.IHDR ⟨2, 1, 8, 4, 0, 0, 0⟩, .acTL ⟨2, 1⟩, .IDAT ⟨store ⟨#[0, 10, 255, 20, 255]⟩⟩, control 0 1 1 1 10 0 1, frame 1 [200, 128], control 2 2 0 1 10 0 1, frame 3 [90, 128, 70, 64], .IEND {}])),
-    ("first frame is small", of (animation.set 2 (control 0 1 0 1 2 0 0))), ("nothing in between", of (animation.set 6 (control 3 1 0 0 0 1 1))), ("interlaced", interlaced 15)]
+    ("first frame is small", of (animation.set 2 (control 0 1 0 1 2 0 0))), ("nothing in between", of (animation.set 6 (control 3 1 0 0 0 1 1))), ("interlaced", interlaced 15),
+    ("short frames", short 0 1 false), ("short frames with alpha", short 4 2 false), ("short first frame", short 0 1 true), ("short interlaced frame", shortInterlaced 0), ("odd static image", shortInterlaced 7), ("short behind a cleared one", shortCleared)]
 where
+  /-- An animation of 2 × 2 pixels whose frames have fewer data than they need: one row of two, no row, and one of two. With `isHidden` the static image is none of them. -/
+  short (colorType channels : Nat) (isHidden : Bool) : ByteArray :=
+    let row (a b : UInt8) : List UInt8 := 0 :: (if channels = 1 then [a, b] else [a, 255, b, 128])
+    let frames : List (List UInt8 × Nat × Nat × Nat × Nat) := [(row 50 60, 2, 0, 0, 0), ([0], 1, 1, 1, 1), (row 90 99, 2, 0, 0, 0)]
+    let later := (frames.zipIdx (if isHidden then 0 else 1)).flatMap fun ((data, width, x, dispose, blend), i) =>
+      let n := if isHidden then 2 * i else 2 * i - 1
+      [ChunkData.fcTL ⟨n, width, 2, x, 0, 1, 2, dispose, blend⟩, .fdAT ⟨n + 1, store ⟨data.toArray⟩⟩]
+    fileOf (chunksOf ([.IHDR ⟨2, 2, 8, colorType, 0, 0, 0⟩, .acTL ⟨if isHidden then 3 else 4, 0⟩] ++ (if isHidden then [] else [.fcTL ⟨0, 2, 2, 0, 0, 1, 2, 0, 0⟩]) ++ [.IDAT ⟨store ⟨(row 10 20 ++ row 30 40).toArray⟩⟩] ++ later ++ [.IEND {}]) colorType)
+  /-- An interlaced frame of 4 × 4 pixels at the right lower corner of 5 × 5, with its first two passes and a part of the next one. It is the only frame, and the second row of the static image has this filter. -/
+  shortInterlaced (filter : UInt8) : ByteArray :=
+    let sizes : List (Nat × Nat) := [(1, 1), (1, 1), (2, 1), (1, 2), (3, 1), (2, 3), (5, 2)]
+    let rows := (sizes.flatMap fun (width, height) => List.replicate height width).zipIdx.flatMap fun (width, i) => (if i = 1 then filter else 0) :: (List.range width).map fun x => (20 * i + 7 * x + 5).toUInt8
+    let image := store ⟨rows.toArray⟩
+    fileOf (chunksOf [.IHDR ⟨5, 5, 8, 0, 0, 0, 1⟩, .acTL ⟨1, 1⟩, .IDAT ⟨image⟩, .fcTL ⟨0, 4, 4, 1, 1, 1, 2, 0, 0⟩, .fdAT ⟨1, store ⟨#[0, 200, 0, 100, 0]⟩⟩, .IEND {}] 0)
+  /-- A frame that is taken away behind itself, and one in the same place that replaces it and has one row of two. -/
+  shortCleared : ByteArray :=
+    let column (rows : List UInt8) : ByteArray := store ⟨(rows.flatMap fun v => [0, v]).toArray⟩
+    fileOf (chunksOf [.IHDR ⟨1, 4, 8, 0, 0, 0, 0⟩, .acTL ⟨3, 1⟩, .fcTL ⟨0, 1, 4, 0, 0, 1, 2, 0, 0⟩, .IDAT ⟨column [10, 20, 30, 40]⟩, .fcTL ⟨1, 1, 2, 0, 1, 1, 2, 1, 0⟩, .fdAT ⟨2, column [50, 60]⟩,
+      .fcTL ⟨3, 1, 2, 0, 1, 1, 2, 0, 0⟩, .fdAT ⟨4, column [70]⟩, .IEND {}] 0)
   /-- 8 × 8 samples in seven passes, of which so many bytes of the filtered data are there. -/
   interlaced (n : Nat) : ByteArray :=
     let h : Header := ⟨8, 8, .greyscale, 8, true⟩
@@ -63,11 +83,9 @@ def hexOf (p : Images.Bmp.Picture) : String :=
 /-- What an element shows of a file: its first frame. -/
 def shownIn (profile : Profile) (name : String) : String := match (files.find? (·.1 = name)).bind fun file => profile.film? file.2 with
   | none => "refused"
-  | some film => match film.frames with
-    | [] => hexOf (emptyOf { gray film.width film.height with })
-    | one :: _ => (one.picture?.map hexOf).getD "refused"
+  | some film => hexOf film.still
 
-/-- spec 066 FR9, FR15: each browser shows these files as it did: a gamma with its own arithmetic, primaries or not, what is left of a file that is cut or whose sums are wrong, and the static image of an animation or its first frame. -/
+/-- spec 066 FR9, FR15: each browser shows these files as it did: a gamma with its own arithmetic, primaries or not, what is left of a file that is cut or whose sums are wrong, and the static image of an animation or its first frame, of which there may be only a part. -/
 def small_files_are_shown_as_by_each_browser : Bool :=
   let all : List (String × String × String × String) :=
     [("gamma", "898989ffbcbcbcffe5e5e5ff", "888888ffbababaffe4e4e4ff", "888888ffbababaffe4e4e4ff"),
@@ -96,12 +114,18 @@ def small_files_are_shown_as_by_each_browser : Bool :=
     ("too many frames", "0a0a0aff141414ff", "0a0a0aff141414ff", "0a0a0aff141414ff"),
     ("static alone", "00000000c7c7c780", "00000000c7c7c780", "0a0a0aff6e6e6eff"),
     ("first frame is small", "refused", "00000000c7c7c780", "0a0a0aff141414ff"),
-    ("nothing in between", "0a0a0aff141414ff", "0a0a0aff141414ff", "0a0a0aff141414ff")]
+    ("nothing in between", "0a0a0aff141414ff", "0a0a0aff141414ff", "0a0a0aff141414ff"),
+    ("short frames", "0a0a0aff141414ff1e1e1eff282828ff", "0a0a0aff141414ff1e1e1eff282828ff", "0a0a0aff141414ff1e1e1eff282828ff"),
+    ("short frames with alpha", "0a0a0aff141414801e1e1eff28282880", "0a0a0aff141414801e1e1eff28282880", "0a0a0aff141414801e1e1eff28282880"),
+    ("short first frame", "323232ff3c3c3cff0000000000000000", "323232ff3c3c3cffffffffffffffffff", "323232ff3c3c3cff000000ff000000ff"),
+    ("short interlaced frame", "000000000000000000000000000000000000000000000000c8c8c8ff00000000646464ff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "000000000000000000000000000000000000000000000000c8c8c8ffc8c8c8ff646464ff646464ff00000000c8c8c8ff969696ff646464ff646464ff00000000c8c8c8ff969696ff646464ff646464ff00000000c8c8c8ff969696ff646464ff646464ff", "050505ff7d7d7dff414141ff848484ff191919ffb9b9b9ffc8c8c8ffc8c8c8ff646464ff646464ff696969ffc8c8c8ffc8c8c8ff646464ff646464ffcdcdcdffc8c8c8ffc8c8c8ff646464ff646464ff2d2d2dffc8c8c8ffc8c8c8ff646464ff646464ff"),
+    ("odd static image", "000000000000000000000000000000000000000000000000c8c8c8ff00000000646464ff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff050505ff"),
+    ("short behind a cleared one", "0a0a0aff141414ff1e1e1eff282828ff", "0a0a0aff141414ff1e1e1eff282828ff", "0a0a0aff141414ff1e1e1eff282828ff")]
   all.all fun (name, chromium, firefox, webkit) => shownIn .chromium name == chromium && shownIn .firefox name == firefox && shownIn .webkit name == webkit
 
 #guard small_files_are_shown_as_by_each_browser
 
-/-- spec 066 FR12, FR15: each browser plays these animations as it did, with the milliseconds of each frame: no frame is shorter than 11 of them in Firefox and WebKit, which take 100 then. Where a list is empty, `ImageDecoder` gave no frames. -/
+/-- spec 066 FR12, FR15: each browser plays these animations as it did, with the milliseconds of each frame: no frame is shorter than 11 of them in Firefox and WebKit, which take 100 then. Where a list is empty, `ImageDecoder` gave no frames, or colors that WebKit has multiplied by alpha twice. -/
 def small_animations_are_played_as_by_each_browser : Bool :=
   let all : List (String × List (Nat × String) × List (Nat × String) × List (Nat × String)) :=
     [("animation", [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (0, "0000000000000000"), (1000, "0a0a0aff323232ff")], [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (100, "0000000000000000"), (1000, "0a0a0aff323232ff")], [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (100, "0000000000000000"), (1000, "0a0a0aff323232ff")]),
@@ -109,7 +133,12 @@ def small_animations_are_played_as_by_each_browser : Bool :=
     ("too many frames", [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff")], [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff")], [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff")]),
     ("static alone", [(100, "00000000c7c7c780"), (100, "5a5a5a80949494a0")], [], [(100, "0a0a0aff6e6e6eff"), (100, "323232ff636363ff")]),
     ("first frame is small", [], [], [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (100, "0000000000000000"), (1000, "0a0a0aff323232ff")]),
-    ("nothing in between", [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (0, "0a0a0aff00000000"), (1000, "00000000323232ff")], [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (100, "0a0a0aff00000000"), (1000, "00000000323232ff")], [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (100, "0a0a0aff00000000"), (1000, "00000000323232ff")])]
+    ("nothing in between", [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (0, "0a0a0aff00000000"), (1000, "00000000323232ff")], [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (100, "0a0a0aff00000000"), (1000, "00000000323232ff")], [(500, "0a0a0aff141414ff"), (30, "0a0a0aff6e6e6eff"), (100, "0a0a0aff00000000"), (1000, "00000000323232ff")]),
+    ("short frames", [], [(500, "0a0a0aff141414ff1e1e1eff282828ff"), (500, "323232ff3c3c3cff0000000000000000"), (500, "323232ff3c3c3cff0000000000000000"), (500, "5a5a5aff636363ff0000000000000000")], [(500, "0a0a0aff141414ff1e1e1eff282828ff"), (500, "323232ff3c3c3cff000000ff000000ff"), (500, "323232ff000000ff000000ff000000ff"), (500, "5a5a5aff636363ff000000ff000000ff")]),
+    ("short frames with alpha", [], [(500, "0a0a0aff141414801e1e1eff28282880"), (500, "323232ff3c3c3c800000000000000000"), (500, "323232ff3c3c3c800000000000000000"), (500, "5a5a5aff646464800000000000000000")], []),
+    ("short first frame", [], [], [(500, "323232ff3c3c3cff000000ff000000ff"), (500, "323232ff000000ff000000ff000000ff"), (500, "5a5a5aff636363ff000000ff000000ff")]),
+    ("short interlaced frame", [], [], [(500, "050505ff7d7d7dff414141ff848484ff191919ffb9b9b9ffc8c8c8ffc8c8c8ff646464ff646464ff696969ffc8c8c8ffc8c8c8ff646464ff646464ffcdcdcdffc8c8c8ffc8c8c8ff646464ff646464ff2d2d2dffc8c8c8ffc8c8c8ff646464ff646464ff")]),
+    ("short behind a cleared one", [], [(500, "0a0a0aff141414ff1e1e1eff282828ff"), (500, "0a0a0aff323232ff3c3c3cff282828ff"), (500, "0a0a0aff464646ff3c3c3cff00000000")], [(500, "0a0a0aff141414ff1e1e1eff282828ff"), (500, "0a0a0aff323232ff3c3c3cff282828ff"), (500, "0a0a0aff464646ff000000ff282828ff")])]
   let isAs (profile : Profile) (name : String) (frames : List (Nat × String)) : Bool := frames.isEmpty || match (files.find? (·.1 = name)).bind fun file => profile.film? file.2 with
     | some film => film.frames.map (fun one => (one.milliseconds, (one.picture?.map hexOf).getD "")) == frames
     | none => false

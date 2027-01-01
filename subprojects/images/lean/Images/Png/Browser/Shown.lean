@@ -361,12 +361,12 @@ def Said.hasAlpha (s : Said) : Bool := s.clear.isSome || s.header.type = .greysc
 /-! ## Pictures -/
 
 /-- The pixels of the lines that came, each over all pixels below it and to its right that only later passes have; the others are as `ground` says. "One simple yet pleasing effect can be obtained by expanding each received pixel to fill a rectangle
-covering the yet-to-be-transmitted pixel positions below and to the right of the received pixel." (PNG 3 §13.10) -/
-def paint (h : Header) (pixel : Nat → Nat → UInt32) (ground : UInt32) (done : Nat) : Array UInt32 :=
+covering the yet-to-be-transmitted pixel positions below and to the right of the received pixel." (PNG 3 §13.10) Without `isFilled` each is only in its own place. -/
+def paint (h : Header) (pixel : Nat → Nat → UInt32) (ground : UInt32) (done : Nat) (isFilled : Bool := true) : Array UInt32 :=
   let go := (linesOf h).foldl (init := (Array.replicate (h.width * h.height) ground, 0, done)) fun (out, start, left) one =>
     let p := one.pass
     let here := min left one.rows
-    let (wide, tall) := (p.columnStep - p.column, p.rowStep - p.row)
+    let (wide, tall) := if isFilled then (p.columnStep - p.column, p.rowStep - p.row) else (1, 1)
     let out := here.fold (init := out) fun y _ out => one.pixels.fold (init := out) fun x _ out =>
       let c := pixel (start + y * one.bytes) x
       let (left, top) := (p.column + x * p.columnStep, p.row + y * p.rowStep)
@@ -389,6 +389,12 @@ def combined (h : Header) (one : Lines) (pixel : Nat → Nat → UInt32) (start 
     let c := pixel (start + y * one.bytes) x
     (min (p.rowStep - p.row) (h.height - top)).fold (init := all) fun j _ all => (min (p.columnStep - p.column) (h.width - left)).fold (init := all) fun i _ all => all.set! ((top + j) * h.width + left + i) c
 
+/-- How many rows `ADAM7InterpolatingFilter` has given on in its pass `pass` when it has got `count`: those up to the last one that the pass has, and all where no more of these come. -/
+def givenOn (height pass count : Nat) : Nat :=
+  let down := 2 ^ (3 - (pass - 1) / 2)
+  let last := (count - 1) / down * down
+  if count = 0 then 0 else if 7 ≤ pass then count else if last = (height - 1) / down * down then height else last + 1
+
 /-- `ADAM7InterpolatingFilter` in its pass `pass`, 1 to 7, on the first `count` rows of a picture: in every so many rows it takes every so many pixels as final ones, which are those that this pass and the ones before it have, and makes the others from them, across and then down.
 `below` is what was there before. -/
 def filtered (width height pass count : Nat) (all below : Array UInt32) : Array UInt32 :=
@@ -398,7 +404,7 @@ def filtered (width height pass count : Nat) (all below : Array UInt32) : Array 
   else if 7 ≤ pass then all.extract 0 (count * width) ++ below.extract (count * width) below.size
   else
     let last := (count - 1) / down * down
-    let end_ := if last = (height - 1) / down * down then height else last + 1
+    let end_ := givenOn height pass count
     let row (y : Nat) : Array UInt32 := Array.ofFn fun x : Fin width =>
       let a := x.val / across * across
       let c := all[y * width + a]?.getD 0
@@ -411,19 +417,21 @@ def filtered (width height pass count : Nat) (all below : Array UInt32) : Array 
 
 /-- What Firefox shows of an interlaced image that is cut, with `unseen` where no row has come to.
  libpng gives every row of the image in each pass, those that the pass doesn't have as they were, and the filter is put on them. But each filter that stands in front of it sets it to its first row once more when the pipe is made
-(`ResetToFirstRow` in `ConfigureFilter`), and the filter takes that for the next pass: it is `ahead` passes further than libpng. -/
-def interpolated (h : Header) (pixel : Nat → Nat → UInt32) (ground unseen : UInt32) (done ahead : Nat) : Array UInt32 :=
+(`ResetToFirstRow` in `ConfigureFilter`), and the filter takes that for the next pass: it is `ahead` passes further than libpng. Behind the pixels stands the row that comes next. -/
+def interpolated (h : Header) (pixel : Nat → Nat → UInt32) (ground unseen : UInt32) (done ahead : Nat) : Array UInt32 × Nat :=
   let (w, tall) := (h.width, h.height)
   let empty : Array UInt32 := .replicate (w * tall) ground
   -- libpng passes over those without a column.
   let passes := (h.passes.zip (List.range 7)).filter fun (p, _) => 0 < p.width w
-  (passes.foldl (init := (.replicate (w * tall) unseen, empty, 0, done, true)) fun (shown, own, start, left, isOpen) (p, k) =>
-    if !isOpen then (shown, own, start, left, isOpen) else
+  let go := passes.foldl (init := ((.replicate (w * tall) unseen, 0), empty, 0, done, true)) fun ((shown, next), own, start, left, isOpen) (p, k) =>
+    if !isOpen then ((shown, next), own, start, left, isOpen) else
       let one : Lines := { pass := p, rows := (h.reduced p).rows, pixels := p.width w, bytes := (h.reduced p).rowBytes }
       let here := min left one.rows
       let own := combined h one pixel start here own
       let count := if here = one.rows then tall else min tall (p.row + here * p.rowStep)
-      (filtered w tall (min 7 (k + 1 + ahead)) count own shown, own, start + one.rows * one.bytes, left - here, here = one.rows)).1
+      let pass := min 7 (k + 1 + ahead)
+      ((filtered w tall pass count own shown, if count = 0 then next else givenOn tall pass count), own, start + one.rows * one.bytes, left - here, here = one.rows)
+  go.1
 
 /-- What a file says of its colors, as each browser takes it: Chromium and Firefox from `cICP` on over `iCCP` and `sRGB` to `gAMA` with `cHRM` ("the precedence order", PNG 3 §4.3), each with what is missing or can't be used passed over, and WebKit by a profile only. -/
 def Said.change (s : Said) (profile : Profile) (together : Together) : Change :=
@@ -470,11 +478,23 @@ def linesIn : List Lines → (size : Nat) → Nat
   | [], _ => 0
   | one :: more, size => let here := min one.rows (size / (one.bytes + 1)); here + if here = one.rows then linesIn more (size - here * (one.bytes + 1)) else 0
 
+/-- The row that comes next after so many lines, and whether the first pass isn't through. libpng gives every row of the image in each pass, and those above the first one that the pass has as soon as the pass before is through. -/
+def nextRow (h : Header) (done : Nat) : Nat × Bool :=
+  let go := (h.passes.filter fun p => 0 < p.width h.width).foldl (init := (h.height, done, true, true)) fun (next, left, isFirst, isOpen) p =>
+    if !isOpen then (next, left, isFirst, isOpen) else
+      let rows := (h.reduced p).rows
+      let given := min h.height (p.row + min left rows * p.rowStep)
+      if rows ≤ left then (h.height, left - rows, false, true) else (if given = 0 && !isFirst then h.height else given, 0, isFirst, false)
+  (go.1, go.2.2.1)
+
 /-- Some image data read by a browser: whether all rows came, and the pixels as the browser keeps them: multiplied by alpha, where the file can have any. In WebKit that comes only when they are laid on a canvas, and the frames of an animation that Chromium's `ImageDecoder` gives are not. -/
 structure Kept where
   isWhole : Bool
   /-- Whether a line has a filter that isn't one. -/
   isOdd : Bool := false
+  /-- The row that comes next, which is the height where all rows of a pass came, and whether that is the first pass: then nothing was ever in the rows below. -/
+  next : Nat
+  isFirstPass : Bool
   pixels : Array UInt32
 
 /-- A color as a page gets it from a canvas, whose colors are multiplied by alpha: in Firefox as `UnpremultiplyChunkFallback` has it. -/
@@ -604,8 +624,8 @@ def wideOf (s : Said) (lines : ByteArray) (start k : Nat) : Raster.Skcms.Pixel :
   let isClear : Bool := s.clear.any fun c => (List.range 3).all fun i => at_ i = 256 * byteAt c (2 * i) + byteAt c (2 * i + 1)
   ⟨of 0, of 1, of 2, if count = 4 then of 3 else if isClear then 0 else 1⟩
 
-/-- The pixels of some image data with the size in the header. `isFrame` is for one that isn't the first thing that a page sees of a file, so that Firefox doesn't show it before it is whole. -/
-def kept (profile : Profile) (own : Opened) (h : Header) (run : Run) (start : Nat) (ends : List Nat) (isFrame : Bool := false) : Kept :=
+/-- The pixels of some image data with the size in the header. `isFrame` is for one that isn't the first thing that a page sees of a file, so that Firefox doesn't show it before it is whole, and for all frames of WebKit's. `isFilled` is for `paint`. -/
+def kept (profile : Profile) (own : Opened) (h : Header) (run : Run) (start : Nat) (ends : List Nat) (isFrame : Bool := false) (isFilled : Bool := true) : Kept :=
   let s := { own.said with header := h }
   let (data, given) := inflate profile h run start ends
   let all := linesOf h
@@ -618,16 +638,18 @@ def kept (profile : Profile) (own : Opened) (h : Header) (run : Run) (start : Na
   let significant := if profile = .webkit then (s.significant.map fun b => (b.extract 0 (if h.type = .truecolor || h.type = .truecolorWithAlpha then 3 else 1)).toList.foldl (fun n v => max n v.toNat) 0).getD 0 else 0
   let colors := Colors.of profile s (tonesOf profile gamma significant (h.bitDepth = 16))
   let pixel (start k : Nat) : UInt32 := colors.pixel lines start k
-  let painted := paint h pixel 0 done
+  -- WebKit keeps a frame as rows of samples that are 0 at first, and without one for alpha such a pixel is black.
+  let painted := paint h pixel (if profile = .webkit && isFrame && !s.hasAlpha then 0xff000000 else 0) done isFilled
   let isWhole := done = (all.map (·.rows)).sum
-  let pixels := match profile with
-    | .webkit => painted
-    | .chromium =>
+  let (next, isFirstPass) := nextRow h done
+  let (pixels, next) := match profile with
+    | .webkit => (painted, next)
+    | .chromium => (·, next) <|
       let multiply (all : Array UInt32) : Array UInt32 := if s.hasAlpha then converted multiplied all else all
       -- What the decoder makes of a file whose profile Skia has no space for.
       let isWide : Bool := h.bitDepth = 16 && (h.type = .truecolor || h.type = .truecolorWithAlpha)
       let decoded (change : Raster.Skcms.Pixel → UInt32) : Array UInt32 :=
-        if isWide then paint h (fun start k => change (wideOf s lines start k)) 0 done
+        if isWide then paint h (fun start k => change (wideOf s lines start k)) 0 done isFilled
         else converted (fun c => if c >>> 24 = 0 then 0 else change (numbersOf c)) painted
       match own.change with
       | .blink straight? multiplied? drawn? wide? =>
@@ -648,12 +670,12 @@ def kept (profile : Profile) (own : Opened) (h : Header) (run : Run) (start : Na
       let isGrayFirst : Bool := match own.change with | .qcms isGray _ => isGray | _ => false
       let seen : UInt32 → UInt32 := match change? with | some f => fun c => multiply (f c) | none => multiply
       let change (all : Array UInt32) : Array UInt32 := converted (fun c => if c >>> 24 = 0 then ground else seen c) all
-      if isWhole || isFrame || !h.interlaced then change painted
+      if isWhole || isFrame || !h.interlaced then (change painted, next)
       -- The colors are interpolated as they stand there: behind what changes them and multiplied by alpha, where a picture has one, and before that otherwise, but for a profile for gray.
       else if s.hasAlpha then interpolated h (fun start k => seen (pixel start k)) ground ground done (if change?.isSome && !isGrayFirst then 2 else 1)
       else if isGrayFirst then interpolated h (fun start k => seen (pixel start k)) ground ground done 0
-      else change (interpolated h pixel ground 0 done 1)
-  { isWhole, isOdd := done < (linesIn all given), pixels }
+      else let (all, next) := interpolated h pixel ground 0 done 1; (change all, next)
+  { isWhole, isOdd := done < (linesIn all given), next, isFirstPass, pixels }
 
 /-- A color as WebKit has it in a picture: multiplied by alpha, and then changed by Little CMS. -/
 def Opened.stored (own : Opened) (c : UInt32) : UInt32 := match own.change with
