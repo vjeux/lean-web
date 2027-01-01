@@ -99,6 +99,10 @@ def replaced (c : Choices) (instance_ : Array Int) (axisCount : Nat) : Read (Lis
       | some t => (← t.substitutions.toArray).toList.mapM fun s => return (s.featureIndex, ← s.alternateFeatureOffset.get)
   first records
 
+/-- The features of any text for a client that looks at no scripts and languages: `rvrn` alone, by the first record with this tag (`features_pt#tag-rvrn:2,3`). -/
+def withoutScripts (c : Choices) : Read Language := do
+  return { features := ((← c.features.featureRecords.toArray).toList.findIdx? (·.featureTag = .of "rvrn")).toList }
+
 /-- A feature by its number, with its tag, which it keeps when another table takes its place. The first substitution with its number counts
 (`chapter2#featuretablesubstitution-table`): they are in the order of the numbers (`chapter2#featuretablesubstitution-table:1`), and a search
 that ends at a higher one finds the same. -/

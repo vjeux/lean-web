@@ -246,7 +246,8 @@ fn check_with(
     Ok((verdict, (!without.is_empty()).then(|| format!("{what}: {without}"))))
 }
 
-/// The names of values in the files of `[values]`: every field of a line but the first, which is the property or the code points, without what follows `#`.
+/// The names of values in the files of `[values]`: every field of a line but the first, which is the property or the code points, without what follows `#`. In a file of records
+/// with a field on each line, as `Subtag: Latn`, they are what the fields have; of two with dots between them, as `qaa..qtz`, each is one.
 /// A file that is not of a text whose words may be here, or that is not there, is refused.
 /// `gone` are the inputs that nobody has here: their names are not known then.
 fn values(versions: &Versions, list: &List, gone: &BTreeSet<String>) -> Result<(Vec<String>, Vec<Finding>)> {
@@ -277,8 +278,12 @@ fn values(versions: &Versions, list: &List, gone: &BTreeSet<String>) -> Result<(
         let text = fs::read_to_string(directory.join(path)).with_context(|| format!("reading {file}"))?;
         for line in text.lines() {
             let data = line.split_once('#').map_or(line, |(data, _)| data);
+            let fields: Vec<&str> = match data.split_once(": ") {
+                Some((name, said)) if !name.contains([';', ' ']) => said.split("..").collect(),
+                _ => data.split(';').skip(1).collect(),
+            };
             names.extend(
-                data.split(';').skip(1).map(str::trim).filter(|name| !name.is_empty()).map(str::to_string),
+                fields.into_iter().map(str::trim).filter(|name| !name.is_empty()).map(str::to_string),
             );
         }
     }
@@ -736,6 +741,19 @@ mod tests {
             passes(&scratch, &base).unwrap().0
         };
         assert!(!of_fewer("\"boats/names.txt\" = \"the names of the values\"\n"));
+        // The same names in records with a field on each line.
+        let records: String = names
+            .lines()
+            .flat_map(|line| line.split('#').next().unwrap().split(';').skip(1))
+            .map(|name| format!("%%\nType: boat\nName: {}\n", name.trim()))
+            .collect();
+        let (scratch, _) = with_texts("words-values-records", &[]);
+        fs::write(scratch.0.path("external/lamps/1/a.txt"), &lamps).unwrap();
+        fs::write(scratch.0.path("external/boats/1/names.txt"), records).unwrap();
+        let values = "\"boats/names.txt\" = \"the names of the values\"\n";
+        fs::write(scratch.0.path(LIST), format!("{LICENSES}[texts]\n[values]\n{values}[turns]\n")).unwrap();
+        let base = scratch.commit(&[("Gen/Values.lean", Some(listed))], "Write the values");
+        assert!(passes(&scratch, &base).unwrap().0);
         for wrong in ["\"lamps/a.txt\" = \"a text that may not be here\"\n", "\"boats\" = \"no file\"\n"] {
             assert!(!of(wrong, listed), "{wrong}");
         }

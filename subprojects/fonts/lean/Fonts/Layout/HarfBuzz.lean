@@ -229,6 +229,16 @@ where
     | "myanmar" => ["rphf", "pref", "blwf", "pstf"] ++ presentation
     | "universal" => ["nukt", "akhn", "rphf", "pref", "rkrf", "abvf", "blwf", "half", "pstf", "vatu", "cjct", "haln"] ++ presentation
     | _ => []
+/-- What somebody asks of features, one request after the other, each for the whole text or for a part of it: what counts for the whole text, and what for its parts. Where the last request for a feature is for the whole text, its parts
+don't count. Else all of them do, also those from before one for the whole text. A value has as many bits as the largest one since the last request for the whole text, and eight at most. -/
+def HarfBuzz.asked (all : List (String × Nat × Option (Nat × Nat))) : List (String × Nat) × List (Nat × Nat × String × Nat) :=
+  let own (tag : String) := all.filter (·.1 = tag)
+  let most (tag : String) : Nat := (own tag).foldl (fun most (_, value, part?) => if part?.isNone then value else max most value) 1
+  let cut (tag : String) (value : Nat) : Nat := value % 2 ^ min 8 (if most tag = 0 then 0 else (most tag).log2 + 1)
+  let whole := (all.map (·.1)).eraseDups.filterMap fun tag => ((own tag).filterMap fun (_, value, part?) => if part?.isNone then some value else none).getLast?.map fun value => (tag, cut tag value)
+  let parts := all.filterMap fun (tag, value, part?) => if (own tag).getLast?.any (·.2.2.isNone) then none else part?.map fun (first, stop) => (first, stop, tag, cut tag value)
+  (whole, parts)
+
 /-- Which settings of Apple's registry the tags of OpenType stand for: the type, the setting for on, and the one for off. The program was asked with each of OpenType's registered tags, on and off, in fonts whose `morx` has one rule for each of the 46 settings of a type, for 46 types: 79 tags have a setting. -/
 def HarfBuzz.meanings : List Apple.Meaning :=
   ([("afrc", 11, 1, 0), ("c2pc", 38, 2, 0), ("c2sc", 38, 1, 0), ("calt", 36, 0, 1), ("case", 33, 0, 1), ("clig", 1, 18, 19), ("cpsp", 33, 2, 3), ("cswh", 36, 4, 5), ("dlig", 1, 4, 5), ("expt", 20, 10, 16),

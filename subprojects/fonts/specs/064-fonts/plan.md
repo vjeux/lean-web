@@ -61,4 +61,4 @@ Annex I of the spec has it, from the sources of each version. What it means for 
 
 - **What the fifth edition of ISO/IEC 14496-22 added** (July 2026): fonts of more than 65,535 glyphs (`GLYF`, `LOCA`, `MAXP`, `HMTX`, `DMAP` and the like), cubic curves in `glyf`, `VARC`, and version 2 of `avar`. OpenType 1.9.1 has none of them. FreeType and HarfBuzz read them, and so may browsers. ISO sells the text; its authors' proposals are public.
 - **PNG inside of `sbix` and `CBDT`, and SVG documents.** `Fonts` gives the bytes and where they go; `Images` and spec 023 draw them. `Fonts` does not import `Images`.
-- **What to do with tables that no browser reads**: `JSTF`, `MERG`, `PCLT`, `DSIG`, `EBSC`, `VDMX` and `hdmx` beyond what FreeType takes from them. Their structures are read like all others.
+- **What to do with tables that no browser reads**: `JSTF`, `MERG`, `PCLT` and `hdmx` beyond what FreeType takes from them. Their structures are read like all others. `DSIG`, `EBSC` and `VDMX` have what their pages say of them (Jan 1 2027): `Font.signatures?` gives what a signature is about, and whether it is right is for spec 063.

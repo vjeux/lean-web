@@ -10071,6 +10071,19 @@ files = { "iso15924.txt" = "https://www.unicode.org/iso15924/iso15924.txt" }
 hash = "sha256:d4fc4e3cbcb4b7bf9bbb068b5ee90a2bc3b5835206f81d6a3b7287af86595595"
 license = "(c) ISO and Unicode, Inc.; free to read and copy under Unicode's terms of use"
 
+# The subtags of BCP 47 (RFC 5646 §3), which the table `meta` of a font has: one that is not registered is no subtag.
+
+[language-subtags]
+title = "IANA's Language Subtag Registry"
+used-by = ["gen"]
+kept-for = "until IANA registers or changes a subtag"
+latest = { fixed = "IANA changes the file in place, and its first line says on which day" }
+
+[language-subtags.versions.2026-12-29]
+files = { "language-subtag-registry" = "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry" }
+hash = "sha256:f1835e40307d22ec715c66875a5abb080c1ab64555633d62fb4ee0de9d3506a4"
+license = "Public domain: IANA and the IETF give up their rights in the registries by CC0 1.0"
+
 # Microsoft's Open Specifications: the one that HTTP's authentication with NTLM needs.
 
 [ms-nlmp]

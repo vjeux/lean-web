@@ -1,5 +1,6 @@
 import Fonts.Metrics
 import Fonts.Rules.Cff
+import Fonts.Rules.Layout
 
 /-!
 # All rules together
@@ -10,7 +11,7 @@ What a font says to every rule that the pages of OpenType and Adobe's notes have
 namespace Fonts.Rules
 
 /-- All rules of all texts. -/
-def everything : List Rule := all ++ ofOs2 ++ ofRecom ++ ofCff2 ++ ofCff
+def everything : List Rule := all ++ ofOs2 ++ ofRecom ++ ofCff2 ++ ofCff ++ ofFeatures
 
 /-- The rules that a font breaks, by their sentences. -/
 def broken (f : Font) (strength : Strength := .must) : List String :=

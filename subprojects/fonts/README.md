@@ -155,7 +155,7 @@ def font : ByteArray := Woff.fontOf 0x00010000 [{ tag := .of "post", data := .mk
 
 `Fonts.Incremental` has W3C's Incremental Font Transfer: which patches a font asks for when a page needs more characters, and the font with these patches applied (`Incremental.extended`).
 
-**Ask whether a font is made as the standard asks.** `Fonts.Rules` has what the pages of OpenType and Adobe's notes ask of whoever makes a font, 233 rules, each by the address of its sentence. `Rules.broken` has those that a font breaks:
+**Ask whether a font is made as the standard asks.** `Fonts.Rules` has what the pages of OpenType and Adobe's notes ask of whoever makes a font, 236 rules, each by the address of its sentence. `Rules.broken` has those that a font breaks:
 
 ```lean
 import Fonts.Glyph
@@ -238,13 +238,35 @@ def fitted (data : ByteArray) (glyph : Nat) (size : Rat) : Read (List (Rat × Ra
 -- Except.ok ([(0, 0), (9, 0), (0, (135 : Rat)/8)], [(0, 0), (9, 0), (0, 17)])
 ```
 
+**Ask what a font says of itself.** `Font.styleName?` gives the names of a style, by the table `STAT`: for a font that varies at any place on its axes, and for both models of a family, the one that knows weights and widths and the older one of four styles. `Font.texts` has the texts of a name in each language. The other questions of `Fonts.Said` work the same way: `languages`, the boxes of `ideographs?`, `heightsAt?` and `wantedAt?` a size, and the pictures and bitmaps of a glyph, with `pictureOf?` and `bitmapOf?`.
+
+```lean
+import Fonts.Said
+
+open Fonts
+
+/-- The name of a style in English: that of a model that knows weights and widths, and those of the family and the style in a model of four styles. -/
+def styleAt (data : ByteArray) (values : List (Tag × Int)) : Read (List String × List String × List String) := do
+  let font ← Font.ofFile data
+  let some style ← font.styleName? (values.map fun (tag, value) => (tag, value * 0x10000)) | return ([], [], [])
+  let text (names : List Nat) : Read (List String) := names.flatMapM fun name => do
+    return ((← font.texts name).filter (·.language = 0x409)).map (·.text)
+  return (← text style.style, ← text style.familyOfFour, ← text style.styleOfFour)
+
+-- a light and condensed style is the regular one of a family of its own, where a family has four styles
+#eval return styleAt (← IO.FS.readBinFile "NotoSans.ttf") [(.of "wght", 300), (.of "wdth", 75)]
+-- Except.ok (["Light", "Condensed"], ["Light", "Condensed"], ["Regular"])
+#eval return styleAt (← IO.FS.readBinFile "NotoSans.ttf") []
+-- Except.ok (["Regular"], [], ["Regular"])
+```
+
 **Not there yet:** colors, the instructions as FreeType and skrifa run them, and the pixels that a browser draws, which has its own way to compute them.
 
 ## What is in this folder
 
 - [Spec 064](specs/064-fonts/spec.md) says what it has to do, and which tests hold it to that.
 - `lean/Fonts/` is its library, `Fonts`. It may import `Unicode`, `Compression` and `Raster`, and Lean's own library.
-- `spec-data/opentype/` has the rows of the tables on the pages of the OpenType specification, and `spec-data/cff/` those of Adobe's notes on CFF, each with their own terms ([Microsoft's](spec-data/opentype/1.9.1/LICENSE.md), [Adobe's](spec-data/cff/2003-12/LICENSE.md)). `crates/fonts-tables/` makes the structures of the library and the tables of the notes from them. `crates/fonts-pages/` reads the pages whole, and compares each with what it prints again from what it has read. `crates/fonts-check/` has the suites, and `tests/` what they are expected to do.
+- `spec-data/opentype/` has the rows of the tables on the pages of the OpenType specification, and `spec-data/cff/` those of Adobe's notes on CFF, each with their own terms ([Microsoft's](spec-data/opentype/1.9.1/LICENSE.md), [Adobe's](spec-data/cff/2003-12/LICENSE.md)). `spec-data/language-subtags/` has the subtags of IANA's registry, which the tags for languages in `meta` are made of. `crates/fonts-tables/` makes the structures of the library and the tables of the notes from them. `crates/fonts-pages/` reads the pages whole, and compares each with what it prints again from what it has read. `crates/fonts-check/` has the suites, and `tests/` what they are expected to do.
 
 ## What there is
 
@@ -263,9 +285,11 @@ def fitted (data : ByteArray) (glyph : Nat) (size : Rat) : Read (List (Rat × Ra
 | The scripts that need more than a font says: Arabic and its relatives, Hebrew, Hangul, Thai, Lao, Tibetan, Myanmar, Khmer, nine Indic scripts, and the Universal engine for all others | `Fonts.Script.*` |
 | **The instructions of TrueType**: the interpreter with all its instructions, the programs of a font and a glyph, what ClearType does with older fonts, and the scan converter | `Fonts.Interpreter.*` |
 | What a font says of its lines, its strokes, its classes and where it can be used | `Fonts.Metrics` |
+| What it says of its styles, its languages, its ideographs, its sizes and its signatures, and its glyphs as pictures and bitmaps: `STAT`, `name`, `meta`, `BASE`, `VDMX`, `gasp`, `DSIG`, `sbix`, `EBDT`, `CBDT` and `EBSC` | `Fonts.Said`, `Fonts.Style`, `Fonts.Table.Bitmap` |
+| Where the edges and stems of a `CFF ` glyph go at a size, by the zones of its font | `Fonts.Cff.Zones` |
 | What the pages ask of whoever makes a font, by their sentences | `Fonts.Rules.*` |
 
-What the tables of color, bitmaps and mathematics mean is still to come, step by step in [the plan](specs/064-fonts/plan.md): so far they are read, and nothing is done with them.
+What the tables of vector colors and of mathematics mean is still to come, step by step in [the plan](specs/064-fonts/plan.md): so far they are read, and nothing is done with them.
 
 An outline is what the standard says, on rational numbers, and no engine's roundings are in it. What an engine makes of the same font will be a second answer in a namespace of its own, compared bit for bit with the engine; neither falls back on the other.
 

@@ -1,0 +1,3 @@
+# Terms of the file in this directory
+
+`subtags.txt` is made by `fonts-tables take` from IANA's [Language Subtag Registry](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) of 2026-12-29, which BCP 47 (RFC 5646) has for the subtags of a tag for a language: each subtag with its kind, its prefix and the script that it need not say. IANA and the IETF give up the rights that they may have in their registries by [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode), in their [joint statement](https://www.iana.org/help/licensing-terms) of November 10, 2021.

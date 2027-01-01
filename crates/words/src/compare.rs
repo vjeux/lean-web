@@ -81,13 +81,16 @@ impl Passes {
     }
 
     /// Whether words are a list of such names, one after the other, as a generated file has them: each one of them, and in the file one at least with
-    /// `_` or all in capitals, which no word of a sentence is.
+    /// `_` or all in capitals, which no word of a sentence is, or each one with a capital, as the codes of scripts are.
     fn are_values(&self, text: &str, own: &[Word]) -> bool {
+        let written = |word: &Word| &text[word.place.clone()];
         let is_a_name = |word: &Word| {
-            let written = &text[word.place.clone()];
-            written.contains('_') || written.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+            written(word).contains('_')
+                || written(word).chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
         };
-        own.iter().all(|word| self.values.contains(&word.text)) && own.iter().any(is_a_name)
+        let is_a_code = |word: &Word| written(word).starts_with(|c: char| c.is_ascii_uppercase());
+        own.iter().all(|word| self.values.contains(&word.text))
+            && (own.iter().any(is_a_name) || own.iter().all(is_a_code))
     }
 
     fn first(all: &[Vec<String>], own: &[Word]) -> Option<usize> {
@@ -487,6 +490,12 @@ mod tests {
         assert_eq!(found(sentence, &Passes::default().with_values(&plain)), 1);
         let shouted = sentence.replace("Every lamp", "EVERY LAMP");
         assert_eq!(found(&shouted, &Passes::default().with_values(&plain)), 0);
+        // Each word with a capital is a list of codes, and one without is not.
+        let capital = |word: &str| word[..1].to_uppercase() + &word[1..];
+        let codes: Vec<String> = sentence.split(' ').map(capital).collect();
+        assert_eq!(found(&codes.join(" "), &Passes::default().with_values(&plain)), 0);
+        let without = codes.join(" ").replace("Third", "third");
+        assert_eq!(found(&without, &Passes::default().with_values(&plain)), 1);
     }
 
     /// spec 003 FR14: the attributes of a page's source are looked at, and its text as somebody reads it.

@@ -3,6 +3,7 @@ import Fonts.Run.Fitted
 import Fonts.Run.Glyphs
 import Fonts.Run.Incremental
 import Fonts.Run.Packed
+import Fonts.Run.Said
 import Fonts.Run.Shaping
 import Fonts.Run.Structures
 import Fonts.Run.Tables
@@ -77,7 +78,7 @@ def answer (request : Json) : Except String (IO Json) := do
       match packedOf file request with
       | .ok answer => return answer
       | .error why => throw (.userError why)
-  if ["rules", "metrics", "characters", "merged", "glyphs", "fit"].any asks then
+  if ["rules", "metrics", "said", "characters", "merged", "glyphs", "fit"].any asks then
     let some (.str path) := request.field? "of" | throw "the request is about a font"
     return do
       let other? : Option Font ← match request.field? "like" with
@@ -87,7 +88,7 @@ def answer (request : Json) : Except String (IO Json) := do
       match Font.ofFile data index with
       | .error fault => return .obj [("fault", .str (words fault))]
       | .ok font =>
-        let answer := if asks "rules" then .ok (rulesOf data index font) else if asks "metrics" then metrics font other? request
+        let answer := if asks "rules" then .ok (rulesOf data index font) else if asks "metrics" then metrics font other? request else if asks "said" then said data font request
           else if asks "characters" then charactersOf font request else if asks "merged" then mergedOf font request else if asks "fit" then fittedOf font request
           else glyphsOf font request
         match answer with

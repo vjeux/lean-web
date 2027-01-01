@@ -63,6 +63,8 @@ baselinetags#example-1:2 504bbbbc out it asks something of authors, and nothing 
 cbdt# 3a839d40 reader
 cbdt#table-structure 3f6e89de reader
 cbdt#table-structure:1 bd688221 out it asks something of authors, and nothing of who reads what they make
+cbdt#uncompressed-color-bitmaps:1 535b6827 Fonts.Bitmap.colorAt
+cbdt#compressed-color-bitmaps:1 285846da Fonts.Bitmap.ImageData
 cbdt#compressed-color-bitmaps:2 d7dead68 out it asks something of authors, and nothing of who reads what they make
 cbdt#glyph-metrics 9982b83d Fonts.Bitmap.BigGlyphMetrics, Fonts.Bitmap.SmallGlyphMetrics, Fonts.Bitmap.BitmapSize
 cbdt#glyph-bitmap-data-formats 0b1d3a1a head
@@ -401,6 +403,7 @@ cvt# 4c25b984 Fonts.Rules.ofSizes, Fonts.Rules.broken
 cvt#:1 e1f84eac Fonts.Rules.ofSizes, Fonts.Rules.broken
 dsig#overview d4275431 reader
 dsig#overview:1 3ef50b1c reader
+dsig#table-structure 7b405b2e Fonts.Dsig.DsigHeader, Fonts.Dsig.signedContent, Fonts.Font.signatures?, Fonts.Dsig.canBeSigned
 dsig#signatures-for-font-collection-files:2 7c726a20 Fonts.Dsig.SignatureBlock
 dsig#signatures-for-font-collection-files:3 95df6fdb out it asks something of authors, and nothing of who reads what they make
 dsig#signatures-for-font-collection-files:5 b3bb2e92 Fonts.DirectoryRule
@@ -469,6 +472,7 @@ ebdt# b7de387e reader
 ebdt#table-structure:1 c167f2c9 out it asks something of authors, and nothing of who reads what they make
 ebdt#glyph-bitmap-data-formats:1 090d0477 out it asks something of authors, and nothing of who reads what they make
 ebdt#format-1-small-metrics-byte-aligned-data 038418b3 Fonts.Bitmap.GlyphBitmapFormat1
+ebdt#format-2-small-metrics-bit-aligned-data:1 094d975c Fonts.Bitmap.bitAt
 ebdt#format-3-obsolete a2f39b38 Fonts.Bitmap.IndexSubtable.image
 ebdt#format-4-not-supported-metrics-in-eblc-compressed-data 1e6e1fce Fonts.Bitmap.IndexSubtable.image
 ebdt#format-5-metrics-in-eblc-bit-aligned-image-data-only 562d776e Fonts.Bitmap.GlyphBitmapFormat5
@@ -552,6 +556,9 @@ features_ae#tag-curs:3 d152c719 Fonts.Registry.features, Fonts.Layout.Occasion.i
 features_ae#tag-cv01--cv99:1 ed806474 out it asks something of authors, and nothing of who reads what they make
 features_ae#tag-cv01--cv99:2 424c9571 out it asks something of authors, and nothing of who reads what they make
 features_ae#tag-cv01--cv99:3 48cef57f out it asks something of authors, and nothing of who reads what they make
+features_ae#tag-cv01--cv99:4 bbaa34ae Fonts.Rules.ofFeatures
+features_ae#tag-cv01--cv99:5 2be46708 Fonts.Layout.alternate, Fonts.Rules.ofFeatures
+features_ae#tag-cv01--cv99:6 dca0d05c Fonts.Rules.ofFeatures
 features_ae#tag-cv01--cv99:7 c9b695ac out it asks something of authors, and nothing of who reads what they make
 features_ae#tag-cv01--cv99:8 05f359c0 out it asks something of authors, and nothing of who reads what they make
 features_ae#tag-cv01--cv99:9 ff165996 out it asks something of authors, and nothing of who reads what they make
@@ -879,6 +886,7 @@ fvar#variation-instance-selection:3 a7801d30 Fonts.VariationAxisRecord.normalize
 fvar#example 402a6c95 reader
 gasp# 0e9c0d92 Fonts.Rules.ofSizes, Fonts.Rules.broken
 gasp#:1 ffc3f247 Fonts.Rules.ofSizes, Fonts.Rules.broken
+gasp#gasp-table-formats c451d995 Fonts.Hints.behaviorAt?, Fonts.Hints.GaspHeader
 gasp#gasp-table-formats:1 71bce641 Fonts.Rules.ofSizes, Fonts.Rules.broken
 gasp#gasp-table-formats:2 2ee6eed5 Fonts.Rules.ofSizes, Fonts.Rules.broken
 gasp#gasp-table-and-opentype-font-variations 1c2371f6 Fonts.Rules.ofSizes, Fonts.Rules.broken
@@ -1217,15 +1225,18 @@ merg#table-formats:5 5fe1f3d0 Fonts.Merg.Asked.of
 merg#table-formats:6 28aef23e Fonts.Merg.Asked.of
 merg#processing:1 222d2f9b Fonts.Merg.mergeGroups, Fonts.Merg.Asked
 meta# cc5fb7a2 reader
+meta#table-formats fbc42a89 Fonts.Meta.MetaHeader, Fonts.Meta.languages
 meta#metadata-tags:1 9fee5154 Fonts.Rules.ofOthers, Fonts.Rules.broken
 meta#metadata-tags:2 5d6571eb Fonts.Rules.ofOthers, Fonts.Rules.broken
 meta#metadata-tags:3 000cfef8 Fonts.Rules.ofOthers, Fonts.Rules.broken
 meta#metadata-tags:4 7f4b0adc Fonts.Rules.registered_tags_are_not_private
 meta#dlng-and-slng-design-and-supported-languages:1 15332431 out it asks something of authors, and nothing of who reads what they make
 meta#dlng-and-slng-design-and-supported-languages:2 7c1735c8 out it asks something of authors, and nothing of who reads what they make
-meta#scriptlangtag-values:2 c41a7e76 out it asks something of authors, and nothing of who reads what they make
+meta#scriptlangtag-values 9ae2f1c1 Fonts.Meta.ScriptLangTag.ofString?, Fonts.Meta.isRegistered, Fonts.Meta.tagsOf
+meta#scriptlangtag-values:2 c41a7e76 Fonts.Meta.isRegistered, Fonts.Meta.ScriptLangTag.ofString?
+meta#scriptlangtag-values:3 575bae42 Fonts.Meta.ScriptLangTag.ofString?
 meta#scriptlangtag-values:4 2966386e out it asks something of authors, and nothing of who reads what they make
-meta#scriptlangtag-values:5 c004a790 out it asks something of authors, and nothing of who reads what they make
+meta#scriptlangtag-values:5 c004a790 Fonts.Meta.ScriptLangTag.usualScript?
 meta#scriptlangtag-values:6 c7fd935e out it asks something of authors, and nothing of who reads what they make
 meta#scriptlangtag-values:8 692d78c2 out it asks something of authors, and nothing of who reads what they make
 meta#scriptlangtag-values:12 7250ef25 out it asks something of authors, and nothing of who reads what they make
@@ -1349,8 +1360,10 @@ os2#uslastcharindex 64acdb61 Fonts.Os2Base
 os2#uslastcharindex:1 84156c8d out it asks something of authors, and nothing of who reads what they make
 os2#stypoascender d674bded Fonts.Metrics.lines
 os2#stypoascender:2 cbbe6b97 out it asks something of authors, and nothing of who reads what they make
+os2#stypoascender:3 50043656 Fonts.Base.ideographicEmBox?
 os2#stypodescender b1127427 Fonts.Metrics.lines
 os2#stypodescender:2 cbbe6b97 out it asks something of authors, and nothing of who reads what they make
+os2#stypodescender:3 d78d7e5e Fonts.Base.ideographicEmBox?
 os2#stypolinegap 7403a254 Fonts.Metrics.lines
 os2#uswinascent 309192be Fonts.Metrics.clipping, Fonts.Metrics.lines
 os2#uswinascent:2 cbb1d364 Fonts.Rules.ofOs2, Fonts.Rules.broken
@@ -1517,6 +1530,7 @@ post#header:1 301403c9 out it asks something of authors, and nothing of who read
 post#version-10 b04c0a27 Fonts.Post.namesOf
 post#version-20:1 5dad5268 Fonts.Rules.ofNames, Fonts.Rules.broken
 post#version-25 60f0c8ba Fonts.Post.namesOf
+post#version-30 539df5e7 Fonts.Post.namesOf
 post#version-30:1 8d9abdaa Fonts.Post.namesOf
 prep# 29a7f6aa Fonts.TrueType.Hinting.atSize
 recom# c68e0f8b reader
@@ -1601,6 +1615,7 @@ recom#name-strings:13 64088711 out it asks something of authors, and nothing of 
 recom#name-strings:14 11835ef3 out it asks something of authors, and nothing of who reads what they make
 recom#panose-values 27c4a793 Fonts.Rules.ofRecom, Fonts.Rules.broken
 recom#panose-values:1 10a21067 Fonts.Rules.ofRecom, Fonts.Rules.broken
+recom#stypoascender-stypodescender-and-stypolinegap 88191042 Fonts.Metrics.LineMetrics.spacing, Fonts.Font.lineMetrics
 recom#stypoascender-stypodescender-and-stypolinegap:1 cae05776 Fonts.Font.lineMetrics, Fonts.Metrics.LineMetrics
 recom#stypoascender-stypodescender-and-stypolinegap:2 00cad53d Fonts.Font.lineMetrics, Fonts.Metrics.LineMetrics
 recom#stypoascender-stypodescender-and-stypolinegap:3 7773baa0 out it asks something of authors, and nothing of who reads what they make
@@ -1628,6 +1643,7 @@ recom#drop-out-control:2 bdb96374 out it asks something of authors, and nothing 
 recom#embedded-bitmaps ae74c865 reader
 recom#embedded-bitmaps:1 300cb04e out it asks something of authors, and nothing of who reads what they make
 recom#embedded-bitmaps:2 ce8ef49e Fonts.Rules.ofRecom, Fonts.Rules.broken
+recom#opentype-cjk-font-guidelines 6d1fa42f Fonts.verticalOrigin, Fonts.Base.ideographicEmBox?
 recom#opentype-cjk-font-guidelines:1 289715ca Fonts.Rules.ofRecom, Fonts.Rules.broken
 recom#opentype-cjk-font-guidelines:2 b8a0e194 Fonts.Rules.ofRecom, Fonts.Rules.broken
 recom#stroke-reduction-in-variable-fonts 93540000 reader
@@ -2828,6 +2844,7 @@ tt_instructing_glyphs#the-single_width_value fcb99639 Fonts.TrueType.singleWidth
 tt_instructing_glyphs#managing-at-specific-sizes 0665434d Fonts.TrueType.exception?
 tt_instructing_glyphs#the-delta_base edab9b63 Fonts.TrueType.exception?
 tt_instructing_glyphs#the-delta_shift 62c226e1 Fonts.TrueType.exception?
+tt_instructing_glyphs#managing-anti-aliasing a308b7e3 Fonts.TrueType.information, Fonts.Hints.behaviorAt?
 tt_instructions/period 8adb0dd9 Fonts.TrueType.Rounding.ofByte?
 tt_instructions/phase 757dd75e Fonts.TrueType.Rounding.ofByte?
 tt_instructions/threshold 34ec7bea Fonts.TrueType.Rounding.ofByte?
@@ -3046,6 +3063,7 @@ ttochap1#opentype-layout-and-font-variations 61959cce Fonts.Layout.Choices.repla
 ttoreg# c6160b9e Fonts.Registry.features, Fonts.Registry.scripts
 ttoreg#:1 4e504056 out it asks something of authors, and nothing of who reads what they make
 ttoreg#:2 45e0c569 out it asks something of authors, and nothing of who reads what they make
+vdmx# 4d81c9b3 Fonts.Hints.groupFor?, Fonts.Hints.isRatioFor, Fonts.Hints.heightsAt?, Fonts.Hints.VdmxHeader
 vdmx#:1 0b619daa Fonts.Rules.ofSizes, Fonts.Rules.broken
 vdmx#:2 e449a2f8 Fonts.Rules.ofSizes, Fonts.Rules.broken
 vdmx#:3 c0ff75b0 Fonts.Rules.ofSizes, Fonts.Rules.broken

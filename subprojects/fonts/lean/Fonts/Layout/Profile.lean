@@ -384,19 +384,20 @@ def spaceWidth? (unitsPerEm : Nat) (own : Rat) (widthOf? : Nat → Option Rat) (
   | 0x00A0 => some own
   | _ => none
 
-/-- Which characters of a text are digits of a fraction, or its slash: the digits right before and right behind each `U+2044`. -/
-def fractionParts (isDigit : Nat → Bool) (text : Array Nat) : Array (List String) := Id.run do
+/-- Which characters of a text are digits of a fraction, or its slash: the digits right before and right behind each `U+2044`, or another one of `slashes`. The digits between two slashes are of the first fraction, and the second
+slash has nothing before it then, or with `sharesDigits` they are of both. -/
+def fractionParts (isDigit : Nat → Bool) (text : Array Nat) (slashes : List Nat := [0x2044]) (sharesDigits : Bool := false) : Array (List String) := Id.run do
   let mut out := Array.replicate text.size []
   let mut stop := 0
   for k in [0 : text.size] do
-    if text[k]? != some 0x2044 then continue
+    if !text[k]?.any slashes.contains then continue
     let before := ((List.range' stop (k - stop)).reverse.takeWhile fun i => text[i]?.any isDigit)
     let after := ((List.range' (k + 1) (text.size - k - 1)).takeWhile fun i => text[i]?.any isDigit)
     if before.isEmpty || after.isEmpty then continue
-    out := before.foldl (fun out i => out.set! i ["frac", "numr"]) out
+    out := before.foldl (fun out i => out.modify i fun own => own ++ ["frac", "numr"].filter (!own.contains ·)) out
     out := after.foldl (fun out i => out.set! i ["frac", "dnom"]) out
     out := out.set! k ["frac"]
-    stop := k + 1 + after.length
+    stop := if sharesDigits then k + 1 else k + 1 + after.length
   return out
 
 end Fonts.Layout

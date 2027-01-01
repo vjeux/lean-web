@@ -11,7 +11,7 @@ Each case has two texts or two answers: what the pages say, and what HarfBuzz 15
 
 namespace Fonts.Layout.HarfBuzzTest
 
-open Fonts.Script.Test
+open Fonts.FileTest Fonts.Script.Test
 
 /-- A text with the rules of the pages, and with HarfBuzz's. -/
 def both (script tag : String) (characters : List Nat) (more : Nat) (rules : List Script.Test.Rule) (text : List Nat) (o : TextOptions := {}) : Option (List Nat) × Option (List Nat) :=
@@ -79,6 +79,27 @@ def glyphs_that_go : Bool :=
   [true, false].all fun isMonotone => (List.range 6).all fun n => (lines n).all fun l => Shaping.withoutThose (·.1) (·.2.1) (fun (gone, _, name) number => (gone, number, name)) isMonotone l == withoutEach isMonotone l
 
 #guard glyphs_that_go
+/-- spec 064 FR6: `hasFractions`: where somebody asks for `frac`, the digits around a slash have `numr` and `dnom` by themselves (`features_ae#tag-dnom:1`, `features_ko#tag-numr:1`), and `numr` the slash too. HarfBuzz does nothing at `U+002F`, and the
+same at `U+2044` whether `frac` is asked for or not. -/
+def parts_of_a_fraction : Bool :=
+  let rules : List Script.Test.Rule := [⟨"numr", [1], [5]⟩, ⟨"numr", [2], [7]⟩, ⟨"dnom", [3], [6]⟩]
+  let of (slash : Nat) (o : TextOptions) := both "Latn" "latn" [0x31, 0x2F, 0x32, 0x2044] 3 rules [0x31, slash, 0x32] o
+  of 0x2F { features := [("frac", 1)] } = (some [5, 7, 6], some [1, 2, 3]) && of 0x2F {} = (some [1, 2, 3], some [1, 2, 3]) &&
+  of 0x2044 { features := [("frac", 1)] } = (some [5, 4, 6], some [5, 4, 6]) && of 0x2044 {} = (some [1, 4, 3], some [5, 4, 6]) &&
+  -- what somebody says of a part counts, and a part of the text alone has it
+  of 0x2F { features := [("frac", 1), ("numr", 0)] } = (some [1, 2, 6], some [1, 2, 3]) && of 0x2F { parts := [(0, 2, "frac", 1)] } = (some [5, 7, 3], some [1, 2, 3]) &&
+  -- a font without `frac` needs `numr` and `dnom` both, and one that somebody has off is none
+  (both "Latn" "latn" [0x31, 0x2F, 0x32, 0x2044] 3 [⟨"dnom", [3], [6]⟩] [0x31, 0x2044, 0x32]).2 = some [1, 4, 3] && (of 0x2044 { features := [("numr", 0)] }).2 = some [1, 4, 3] &&
+  (of 0x2044 { features := [("numr", 0)], parts := [(0, 1, "numr", 1)] }).2 = some [5, 4, 6] && (both "Latn" "latn" [0x31, 0x2F, 0x32, 0x2044] 3 (⟨"frac", [4], [7]⟩ :: rules) [0x31, 0x2044, 0x32] { features := [("numr", 0)] }).2 = some [1, 7, 6] &&
+  -- digits between two slashes are of both fractions: glyph 1 is 5 in front of a slash, and the last rule of the font has the last word
+  (both "Latn" "latn" [0x31, 0x2F, 0x32, 0x2044] 3 rules [0x32, 0x2044, 0x31, 0x2044, 0x32]).2 = some [3, 4, 5, 4, 6] &&
+  -- what somebody asks for the whole text has its first bit on here: a value of 2 is 3, the third form of the glyph, and one of 4 is the fifth, which this glyph has not
+  (let forms := words [3, 0, 1, 8] ++ words [1, 8, 1, 14] ++ covers 1 ++ words [3, 5, 6, 7]
+   let font := fontFile 0x00010000 [("GSUB", layoutTable "latn" [("frac", forms)]), ("cmap", cmap [0x31, 0x2044, 0x32]), ("head", headTable 1000 100), ("hhea", metricsHeader 8), ("hmtx", words (List.replicate 16 0)), ("maxp", words [0, 0x5000, 8])]
+   let of (value : Nat) : Option (List Nat) := shaped font { features := [("frac", value)], profile := .harfBuzz } [0x31, 0x2044, 0x32]
+   of 1 = some [5, 2, 3] && of 2 = some [7, 2, 3] && of 3 = some [7, 2, 3] && of 4 = some [1, 2, 3])
+
+#guard parts_of_a_fraction
 #guard mirrored_by_unicode
 #guard a_form_for_every_letter
 #guard what_a_user_cannot_change

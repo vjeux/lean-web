@@ -92,11 +92,11 @@ def fvar (tag : String := "wght") (values : List Int := [100, 400, 900]) (axisNa
       | [name, value, postScript] => words [name, 0, value, 0, postScript]
       | other => words other
 
-/-- `STAT` with these axes, each with its tag and its name, and these labels. -/
-def stat (axes : List (String × Int) := [("wght", 256)]) (labels : List (List Int) := [[1, 0, 2, 2, 400, 0], [1, 0, 0, 258, 700, 0]]) : List UInt8 :=
+/-- `STAT` with these axes, each with its tag and its name, and these labels. `orders` has the place of each axis in a name, 0 where it has none. -/
+def stat (axes : List (String × Int) := [("wght", 256)]) (labels : List (List Int) := [[1, 0, 2, 2, 400, 0], [1, 0, 0, 258, 700, 0]]) (orders : List Int := []) : List UInt8 :=
   let place (k : Nat) : Int := (2 * labels.length + 2 * ((labels.take k).map (·.length)).foldl (· + ·) 0 : Nat)
   words [1, 1, 8, axes.length] ++ long 20 ++ words [labels.length] ++ long (20 + 8 * axes.length) ++ words [2] ++
-    (axes.flatMap fun (tag, name) => long (Tag.of tag).code ++ words [name, 0]) ++ words ((List.range labels.length).map place) ++ (labels.flatMap words)
+    (axes.zipIdx.flatMap fun ((tag, name), k) => long (Tag.of tag).code ++ words [name, orders.getD k 0]) ++ words ((List.range labels.length).map place) ++ (labels.flatMap words)
 
 /-- A store with one region of one axis, and one row for it. -/
 def store (region : List Int := [0, 0x4000, 0x4000]) (wordCount : Int := 1) (regionCount : Int := 1) : List UInt8 :=
@@ -366,7 +366,28 @@ def compacts : List (List String × ByteArray) :=
    (["hvar#related-and-co-requisite-tables:2", "otvaroverview#variation-data-tables-and-miscellaneous-requirements:12"], compact (without := ["HVAR"])),
    (["vvar#related-and-co-requisite-tables:2", "otvaroverview#variation-data-tables-and-miscellaneous-requirements:13"], compact (others := [("vhea", Test.line (extremes := [1000, 0, 0, 700])), ("vmtx", words [1000, 0, 900, 0, 800, 0]), ("VORG", words [1, 0, 880, 0])]))]
 
-def cases : List (List String × ByteArray) := [([], file plain), ([], file varying)] ++ characters ++ headers ++ styles ++ grids ++ variations ++ compacts
+/-- `GSUB` whose features are `records`, each with its tag, its parameters and the numbers of its lookups, all of them for the script `DFLT` but for those of `others`, which no script has. Lookup 0 has three forms for glyph 1 and two for glyph 2, and lookup 1 has one for glyph 1. -/
+def features (records : List (String × List UInt8 × List Int)) (own : List Int) : List UInt8 :=
+  let scripts := words [1] ++ long (Tag.of "DFLT").code ++ words ([8, 4, 0, 0, 0xFFFF, (own.length : Int)] ++ own)
+  let tables := records.map fun (_, parameters, lookups) => words (([if parameters.isEmpty then 0 else 4 + 2 * (lookups.length : Int), (lookups.length : Int)] : List Int) ++ lookups) ++ parameters
+  let place (k : Nat) : Nat := 2 + 6 * records.length + ((tables.take k).map (·.length)).foldl (· + ·) 0
+  let list := words [records.length] ++ (records.zipIdx.flatMap fun ((tag, _), k) => long (Tag.of tag).code ++ words [place k]) ++ tables.flatten
+  let several := words [3, 0, 1, 8] ++ words [1, 10, 2, 18, 26] ++ words [1, 2, 1, 2] ++ words [3, 2, 2, 2] ++ words [2, 2, 2]
+  let single := words [1, 0, 1, 8] ++ words [1, 6, 1] ++ words [1, 1, 1]
+  let lookups := words [2, 6, 6 + several.length] ++ several ++ single
+  words [1, 0, 10, 10 + scripts.length, 10 + scripts.length + list.length] ++ scripts ++ list ++ lookups
+
+/-- The parameters of a variant of characters: how many of its forms have names, and the number of the first one. -/
+def forms (count first : Int) : List UInt8 := words [0, 0, 0, 0, count, first, 0]
+
+/-- Features: names for more forms than a glyph has, names beyond the last number that a font can give, and `rvrn` for any text in another record than the first one. -/
+def ofTexts : List (List String × ByteArray) :=
+  let of (records : List (String × List UInt8 × List Int)) (own : List Int) : ByteArray := file (plain ++ [("GSUB", features records own)])
+  [([], of [("cv01", forms 2 300, [0])] [0]), (["features_ae#tag-cv01--cv99:4"], of [("cv01", forms 3 300, [0])] [0]), (["features_ae#tag-cv01--cv99:4"], of [("cv02", forms 2 300, [1])] [0]), ([], of [("cv02", forms 1 300, [1])] [0]),
+   (["features_ae#tag-cv01--cv99:6"], of [("cv01", forms 2 32767, [0])] [0]), ([], of [("cv01", forms 2 32766, [0])] [0]), ([], of [("cv01", forms 0 32769, [0])] [0]), ([], of [("ss01", forms 9 32767, [1])] [0]), ([], of [("cv01", [], [0])] [0]),
+   (["features_pt#tag-rvrn:2"], of [("rvrn", [], [1]), ("rvrn", [], [1])] [1]), ([], of [("rvrn", [], [1]), ("rvrn", [], [1])] [0]), ([], of [("liga", [], [1]), ("rvrn", [], [1])] [0])]
+
+def cases : List (List String × ByteArray) := [([], file plain), ([], file varying)] ++ characters ++ headers ++ styles ++ grids ++ variations ++ compacts ++ ofTexts
 
 /-- The cases whose font breaks another rule, or does not break one that it should, each with what the font breaks and with what nobody can ask it. -/
 def wrong : List (List String × List String × List (String × Fault)) :=
@@ -380,7 +401,7 @@ def each_font_breaks_its_rules : Bool := wrong = []
 #guard each_font_breaks_its_rules
 
 /-- spec 064 FR1, FR2, FR3: each rule for the makers of fonts has a font that breaks it. `Cff.Test.rules_for_makers` and `Cff.Test.rules_for_names` have those of `CFF `. -/
-def each_rule_has_a_font : Bool := (all ++ ofOs2 ++ ofRecom ++ ofCff2).all fun r => cases.any fun (c : List String × ByteArray) => c.1.contains r.source
+def each_rule_has_a_font : Bool := (all ++ ofOs2 ++ ofRecom ++ ofCff2 ++ ofFeatures).all fun r => cases.any fun (c : List String × ByteArray) => c.1.contains r.source
 
 #guard each_rule_has_a_font
 

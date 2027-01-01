@@ -33,6 +33,7 @@ def charactersOf (f : Font) (request : Json) : Except String Json := do
     | .arr [c] => match c.nat? with | some c => pure (c, none) | none => throw "a character is a number"
     | .arr [c, selector] => match c.nat?, selector.nat? with | some c, some selector => pure (c, some selector) | _, _ => throw "a character is a number"
     | _ => throw "a character has at most one selector"
+  let user ← axesOf request
   -- the language of a mapping of the Macintosh platform is one of its numbers and one more
   let mappingJson (r : Cmap.EncodingRecord) : Read Json := do
     let b ← r.subtableOffset.bytes
@@ -43,6 +44,8 @@ def charactersOf (f : Font) (request : Json) : Except String Json := do
   let answer : Read Json := do
     let m ← f.mapping
     let glyphs ← all.mapM fun (c, selector?) => glyphOf m c selector?
+    -- at a place on the axes other glyphs can stand in the place of these
+    let glyphs ← if user.isEmpty then pure glyphs else f.requiredGlyphs (← f.instance (user.map fun (tag, value) => (.of tag, ofDouble value))) glyphs
     let mappings ← match ← f.known? (.of "cmap") Cmap.Header.read with
       | some (_, h) => do (← h.encodingRecords.toArray).toList.mapM mappingJson
       | none => pure []

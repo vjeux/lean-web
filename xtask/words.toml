@@ -57,6 +57,7 @@
 "Zlib (package/debian/copyright)" = "yes: an open license"
 "MIT, or Apache-2.0 with LLVM exceptions (LICENSE)" = "yes: an open license"
 "CC0-1.0 (LICENSE)" = "yes: an open license"
+"Public domain: IANA and the IETF give up their rights in the registries by CC0 1.0" = "yes: an open license"
 "CC-BY-4.0 (LICENSE.md)" = "yes: an open license"
 "CC-BY-4.0 (its first page)" = "yes: an open license"
 "CC-BY-4.0 for the text (LICENSE)" = "yes: an open license"
@@ -124,12 +125,14 @@ webtrans-http3 = "yes: its notice is the newer RFCs' word for word"
 # Files of data whose words may be here, which give names to values in the fields of their lines: a list of such names, one after the other, is that
 # file's, also where a text whose words may not be here lists the same names. Each with why it is that file's.
 [values]
+"language-subtags/language-subtag-registry" = "the subtags of IANA's registry, which `fonts-tables` reads from this file and writes to `Fonts/Gen/Subtags.lean`; UAX #42 lists those of the scripts in its grammar, too"
 "unicode/PropertyValueAliases.txt" = "the names of the values of Unicode's properties, which `unicode-tables` reads from this file and writes to `Unicode/Gen/Values.lean`; UAX #42 lists them in its grammar, too"
 
 # What anybody would write though one of the texts has the same words, each with why. A line lets the words pass wherever they stand, so it is
 # for no sentence of a text, and one that nothing needs is refused.
 [turns]
 "u u 0075 latin small letter" = "two characters by their names, one behind the other (CSS Syntax 3, 4.3.1)"
+"bda bdb bdc bdd bde bdf bdg bdh" = "codes of languages in the order of the alphabet, as IANA's registry has them"
 "hours and diff and fraction subset" = "a type of the module DefinedTimeTypes, by its name (X.680, B.2)"
 "minutes and diff and fraction subset" = "another one"
 "seconds and diff and fraction subset" = "another one"

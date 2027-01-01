@@ -437,6 +437,14 @@ end Shaping
 language of the text. Its other features come after it then. -/
 def usesKernTable (hasKern : Bool) (gposKernLookups : Option Nat) : Bool := hasKern && gposKernLookups.all (· = 0)
 
+/-- What an instance has in the place of some glyphs, for a client that does nothing else of `GSUB`: a font that varies needs that, whatever its text is (`features_pt#tag-rvrn:3,4`). -/
+def Font.requiredGlyphs (f : Font) (instance_ : Coordinates) (glyphs : List Nat) : Read (List Nat) := do
+  let d ← definitionsOf f
+  let subs ← Shaping.substitutions f d instance_ [] []
+  let some c := subs.choices? | return glyphs
+  let b ← { subs with language := ← c.withoutScripts }.applyFirst firstOfAll (fun _ => 1) false { items := (glyphs.map fun glyph => ({ glyph, class_ := d.classOf glyph false false } : Item)).toArray }
+  return b.items.toList.map (·.glyph)
+
 open Shaping in
 /-- The glyphs of a text (`ttochap1#text-processing-with-opentype-layout`), in the order in which they stand on the line: from left to right,
 or from top to bottom.
@@ -485,9 +493,23 @@ def Font.layout (f : Font) (instance_ : Coordinates) (text : List Nat) (o : Text
         (Layout.bounds occasion (o.startsLine && k = 0) (o.endsLine && k + 1 = items.length)).foldl (fun x tag => if (occasion.says? tag).isNone then x.set tag 1 else x) x
     else items
   let items := if o.profile.hasFractions then
-      let parts := fractionParts (fun c => db.generalCategory c = .Nd) (items.map (·.char)).toArray
-      items.zipIdx.map fun (x, k) => (parts.getD k []).foldl (·.set · 1) x
+      -- only in a font with rules for `frac`, or for `numr` and `dnom` both. A feature that somebody has off is none of them, unless they ask for it in a part of the text again, be that another part
+      let isThere (tag : String) : Bool := there.contains tag && ((occasion.says? tag).getD 1 ≠ 0 || o.parts.any fun (_, _, own, value) => own = tag && value ≠ 0)
+      let canBe := isThere "frac" || isThere "numr" && isThere "dnom"
+      let parts := if canBe then fractionParts (fun c => db.generalCategory c = .Nd) (items.map (·.char)).toArray (sharesDigits := true) else #[]
+      -- what somebody asks for the glyph itself counts before this, and a number for the whole text has its first bit on here
+      items.zipIdx.map fun (x, k) => { x with asked := x.asked ++ ((parts.getD k []).filter isThere).map fun tag => (Tag.of tag, (occasion.says? tag).getD 0 ||| 1) }
     else items
+  -- where somebody asks for `frac`, the digits before a slash have `numr` and those behind it `dnom` without being asked for (`features_ae#tag-dnom:1`, `features_ko#tag-numr:1`), and the slash `numr`, whose page turns it into
+  -- one for fractions. What somebody says of these two for a character counts before that
+  let items := if o.profile.default?.isSome then items else
+    let parts := fractionParts (fun c => db.generalCategory c = .Nd) (items.map (·.char)).toArray [0x2F, 0x2044]
+    items.zipIdx.map fun (x, k) =>
+      let said? (tag : String) : Option Nat := (o.parts.reverse.find? fun (first, stop, own, _) => own = tag && first ≤ x.cluster && x.cluster < stop).map (·.2.2.2) <|> occasion.says? tag
+      let own := (parts.getD k []).filter (· ≠ "frac")
+      -- the slash itself goes with what is before it
+      let own := if parts.getD k [] = ["frac"] then ["numr"] else own
+      if (said? "frac").getD 0 = 0 then x else own.foldl (fun x tag => if (said? tag).isSome then x else x.set tag 1) x
   let count ← f.numGlyphs
   let glyphOf (c : Nat) : Option Nat := match mapping.glyph c with
     | .ok glyph => if glyph = 0 ∨ glyph ≥ count then none else some glyph

@@ -18,6 +18,7 @@ mod model;
 mod notes;
 mod prose;
 mod rows;
+mod subtags;
 mod woff;
 
 use std::path::Path;
@@ -48,6 +49,9 @@ const IFT_ROWS: &str = "ift.txt";
 /// The codes of languages, by the version of Unicode's locale data.
 const CLDR: &str = "subprojects/fonts/spec-data/cldr";
 const LANGUAGES: &str = "languages.txt";
+/// The subtags of languages, by the date of IANA's registry.
+const SUBTAGS: &str = "subprojects/fonts/spec-data/language-subtags";
+const SUBTAG_ROWS: &str = "subtags.txt";
 /// The data files of the Universal Shaping Engine.
 const OVERRIDES: &str = "subprojects/fonts/spec-data/use/18.0";
 
@@ -83,6 +87,11 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
             languages::take(&text_of(&cldr, languages::METADATA)?, &text_of(&cldr, languages::LIKELY)?)?;
         Ok(Some(vec![(LANGUAGES.to_string(), rows)]))
     };
+    let subtag_rows = root.join(SUBTAGS).join(set.version("language-subtags")?);
+    let subtags_taken = || -> Result<Option<Files>> {
+        let Some(registry) = set.if_there("language-subtags")? else { return Ok(None) };
+        Ok(Some(vec![(SUBTAG_ROWS.to_string(), subtags::take(&text_of(&registry, subtags::REGISTRY)?)?)]))
+    };
     let made = || -> Result<Files> {
         let mut modules = modules(&read(&rows, STRUCTURES)?, &read(&rows, NUMBERS)?, PROSE)?;
         let of = |name: &str| read(&notes, &format!("{name}.txt"));
@@ -92,6 +101,7 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
         modules.extend(lists::modules(&lists::lists(&text)?)?);
         modules.push(lists::overrides(&root.join(OVERRIDES))?);
         modules.push(("Languages.lean".to_string(), languages::module(&text_of(&cldr_rows, LANGUAGES)?)?));
+        modules.push(("Subtags.lean".to_string(), subtags::module(&text_of(&subtag_rows, SUBTAG_ROWS)?)?));
         let woff = woff_rows.join(WOFF2_ROWS);
         let woff = std::fs::read_to_string(&woff).with_context(|| format!("reading {}", woff.display()))?;
         modules.push(("Woff.lean".to_string(), woff::module(&woff)?));
@@ -111,6 +121,9 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
             }
             if let Some(rows) = cldr_taken()? {
                 write(&cldr_rows, &rows)?;
+            }
+            if let Some(rows) = subtags_taken()? {
+                write(&subtag_rows, &rows)?;
             }
             Ok(true)
         }
@@ -134,6 +147,12 @@ fn run(root: &Path, arguments: &[&str]) -> Result<bool> {
             }
             if let Some(rows) = cldr_taken()? {
                 is_good &= is_written(&cldr_rows, &rows);
+            }
+            if let Some(rows) = subtags_taken()? {
+                is_good &= is_written(&subtag_rows, &rows);
+            } else {
+                // IANA's server has only the newest one.
+                println!("fonts-tables: NOT COMPARED: the registry of subtags is not there");
             }
             Ok(is_good)
         }
@@ -236,6 +255,7 @@ mod tests {
             (Path::new(IFT).join(set.version("ift").unwrap()), &[IFT_ROWS]),
             (Path::new(OVERRIDES).to_path_buf(), &lists::OVERRIDES.map(|(file, _)| file)),
             (Path::new(CLDR).join(set.version("cldr").unwrap()), &[LANGUAGES]),
+            (Path::new(SUBTAGS).join(set.version("language-subtags").unwrap()), &[SUBTAG_ROWS]),
         ] {
             files.iter().for_each(|file| copy(&rows.join(file)));
         }
