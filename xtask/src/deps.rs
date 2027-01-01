@@ -42,6 +42,7 @@ const GRAPH: &[(&str, &[&str])] = &[
     ("Intl", &["Host"]),
     ("Web", &["Intl", "Fonts", "Images", "Shaders", "Net", "Wasm"]),
     ("Node", &["Intl", "Fonts", "Images", "Shaders", "Net", "Wasm"]),
+    ("NodeProgram", &["Node"]),
     ("Compiled", &["Web", "Node"]),
     ("Fast", &["EcmaEngine"]),
     ("Closure", &["Compiled", "EcmaParse"]),
@@ -101,6 +102,22 @@ fn check(repo: &Repo, modules: &[Module], external: bool) -> Result<Verdict> {
     let verdict = tree::report("deps", &mut findings);
     println!("deps: {} modules checked", modules.len());
     Ok(verdict)
+}
+
+/// The libraries that no build of everything has, each with why: whoever needs one asks for it by its name, and a landing builds and checks it when the change reaches it.
+const APART: &[(&str, &str)] = &[(
+    "NodeProgram",
+    "what runs Node needs it and nothing else, and it has as much to build as all of `Node` below it",
+)];
+
+/// Whether a build of everything leaves a library out (spec 003 FR17).
+pub fn is_apart(library: &str) -> bool {
+    APART.iter().any(|(own, _)| *own == library)
+}
+
+/// The libraries that a build of everything leaves out.
+pub fn apart() -> impl Iterator<Item = &'static str> {
+    APART.iter().map(|(library, _)| *library)
 }
 
 /// The libraries of the layout.
@@ -337,7 +354,15 @@ fn check_lakefile(tree: &Tree, by_hand: &BTreeSet<String>) -> Result<Vec<Finding
             let message = format!("{library} has its modules in `srcDir = \"{directory}\"`");
             findings.push(Finding::new(path, 0, message));
         }
-        match (defaults.iter().any(|name| name == library), by_hand.contains(*library)) {
+        let is_default = defaults.iter().any(|name| name == library);
+        if let Some((_, why)) = APART.iter().find(|(own, _)| own == library) {
+            if is_default {
+                let message = format!("`defaultTargets` has {library}, which is built by its name: {why}");
+                findings.push(Finding::new(path, 0, message));
+            }
+            continue;
+        }
+        match (is_default, by_hand.contains(*library)) {
             (false, false) => {
                 findings.push(Finding::new(path, 0, format!("`defaultTargets` leaves out {library}")))
             }
@@ -446,6 +471,7 @@ mod tests {
             ("Intl", &format!("{engine} Protocol Host")),
             ("Web", &environment),
             ("Node", &environment),
+            ("NodeProgram", &format!("{environment} Node")),
             ("Compiled", &format!("{environment} Web Node")),
             ("Fast", "Ecma EcmaEngine Unicode"),
             ("Closure", &closure),
@@ -458,7 +484,12 @@ mod tests {
         ] {
             assert_eq!(allowed(library), may.split_whitespace().collect(), "for {library}");
         }
-        assert_eq!(GRAPH.len(), 31);
+        assert_eq!(GRAPH.len(), 32);
+        // What no build of everything has is imported by nothing that such a build has.
+        for library in libraries().filter(|library| !is_apart(library)) {
+            assert!(!allowed(library).iter().any(|below| is_apart(below)), "{library}");
+        }
+        assert!(apart().all(is_library));
     }
 
     /// spec 003 FR2, spec 060 FR9: what a sub-project may import is what the spec's list says, read from the spec: "`Fonts`:
@@ -684,6 +715,22 @@ mod tests {
         let found = check_lakefile(&tree, &["Ecma", "Run"].map(str::to_string).into()).unwrap();
         let has = |message: &str| found.iter().any(|f| f.message.starts_with(message));
         assert!(has("`defaultTargets` has Ecma") && !has("`defaultTargets` leaves out Run"), "{found:?}");
+        // One that is built by its name only has to be left out, and is built whole when somebody asks for it.
+        let with = |defaults: &str, globs: &str| {
+            let lakefile = format!(
+                "defaultTargets = [{defaults}]\n[[lean_lib]]\nname = \"NodeProgram\"\nsrcDir = \"lean\"\nglobs = [\"{globs}\"]\n"
+            );
+            let tree = Tree::of(&[("lakefile.toml", &lakefile), ("lean/NodeProgram/Gen/A.lean", "")]);
+            let found = check_lakefile(&tree, &BTreeSet::new()).unwrap();
+            found.into_iter().map(|finding| finding.message).collect::<Vec<_>>()
+        };
+        assert_eq!(with("", "NodeProgram.+"), [""; 0]);
+        let found = with("\"NodeProgram\"", "NodeProgram.Gen.All");
+        assert!(
+            found[0].starts_with("NodeProgram is built whole")
+                && found[1].starts_with("`defaultTargets` has NodeProgram, which is built by its name: "),
+            "{found:?}"
+        );
     }
 
     /// spec 003 FR4: no package, nothing from outside Lean's library, `Lean` only for tactics and

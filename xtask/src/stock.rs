@@ -356,17 +356,25 @@ pub fn directory(repo: &Repo) -> PathBuf {
 /// What slean has built of these libraries, for whoever only wants to know soon what stock Lean would say.
 pub fn built_by_slean(repo: &Repo, libraries: &[&str]) -> Result<Built> {
     let stock = Stock::find(repo)?;
-    let mut modules = modules::after(repo, |repo| lake::build_libraries(repo, libraries))?;
-    modules.retain(|module| libraries.is_empty() || libraries.contains(&module.library()));
+    let modules = modules::after(repo, |repo| lake::build_libraries(repo, libraries))?;
+    let modules = asked(modules, libraries);
     Ok(Built { stock, directory: repo.path(lake::BUILD).join(lake::MODULES), modules })
+}
+
+/// The modules that a build of these libraries has: one of everything, which is asked for without one, has none of a library that is built by its name only.
+fn asked(mut modules: Vec<Module>, libraries: &[&str]) -> Vec<Module> {
+    if libraries.is_empty() {
+        return modules::of_a_whole_build(modules);
+    }
+    modules.retain(|module| libraries.contains(&module.library()));
+    modules
 }
 
 /// Have stock Lean build these libraries, or all of them without one, and say what it has built.
 pub fn built(repo: &Repo, libraries: &[&str]) -> Result<Built> {
     let stock = Stock::find(repo)?;
-    let mut modules = modules::after(repo, |repo| stock.build_generated(repo, libraries))?;
-    modules.retain(|module| libraries.is_empty() || libraries.contains(&module.library()));
-    Ok(Built { stock, directory: directory(repo), modules })
+    let modules = modules::after(repo, |repo| stock.build_generated(repo, libraries))?;
+    Ok(Built { stock, directory: directory(repo), modules: asked(modules, libraries) })
 }
 
 /// How the programs of `xtask/lean/` are compiled: as the lakefile has it for the libraries.

@@ -188,6 +188,13 @@ pub struct Generates {
     pub checks: Vec<String>,
     /// How much memory it takes, as `[package.metadata.coverage]` says it.
     pub takes: Option<Needs>,
+    /// The directories of the repository that `gen` reads besides its data and its inputs, from the folder of the sub-project.
+    #[serde(default)]
+    pub sees: Vec<String>,
+    /// Whether it takes too long for a landing. Its `gen` writes nothing where what is there was made from the same, and `gen --check` holds what is committed to a number of what it was made from; only
+    /// the cycle, and whoever asks for it by its name, has it make everything again, with `gen --check --whole`.
+    #[serde(default, rename = "in-the-cycle")]
+    pub in_the_cycle: bool,
 }
 
 /// `[package.metadata.coverage]`: its program counts the units of texts, as `coverage.rs` says.

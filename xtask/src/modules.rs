@@ -8,7 +8,7 @@ use anyhow::{Context as _, Result, ensure};
 
 use crate::cli::Verdict;
 use crate::repo::Repo;
-use crate::{generate, layout, lean};
+use crate::{deps, generate, layout, lean};
 
 /// One Lean file of the workspace.
 #[derive(Clone, Debug)]
@@ -31,6 +31,12 @@ impl Module {
     pub fn library(&self) -> &str {
         self.name.split('.').next().unwrap_or(&self.name)
     }
+}
+
+/// Those of a build of everything, which has no library that is built by its name only (`deps::is_apart`).
+pub fn of_a_whole_build(mut modules: Vec<Module>) -> Vec<Module> {
+    modules.retain(|module| !deps::is_apart(module.library()));
+    modules
 }
 
 /// Every module that can be built here, once `write` has run, which writes the generated ones (`generate::write`, or a

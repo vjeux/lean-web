@@ -344,6 +344,16 @@ impl Unit {
             && self.waits.iter().all(|what| what.starts_with(SECOND_READER))
     }
 
+    /// Whether its own reader says that it is written and nothing uses it (`USER`), and then whether somebody else has read it. The Lean of a library that no build of everything has (`deps::is_apart`) is
+    /// none that `callers` looks at, so nobody else can say so.
+    fn is_used_by_nobody(&self) -> Option<bool> {
+        let others: Vec<&String> = self.waits.iter().filter(|what| *what != USER).collect();
+        let is_written = self.excluded.is_none()
+            && others.len() < self.waits.len()
+            && others.iter().all(|what| what.starts_with(SECOND_READER));
+        is_written.then_some(others.is_empty())
+    }
+
     /// Whether somebody says that it asks for nothing, and nobody else has read that yet.
     fn is_nothing_yet(&self) -> bool {
         self.excluded.is_none() && self.waits == [SECOND_OF_NOTHING]
@@ -440,9 +450,10 @@ impl Unit {
             None if self.waits.is_empty() => State::Done,
             None if self.is_nothing_yet() => State::NothingYet,
             None if self.is_read_once() => State::ReadOnce,
-            None => match self.caller() {
-                Some(caller) => State::Undecided(caller.to_string()),
-                None => State::ToWrite(self.waits.iter().cloned().collect()),
+            None => match (self.is_used_by_nobody(), self.caller()) {
+                (Some(is_read), _) => State::Unused { lacks: USER.to_string(), is_read },
+                (None, Some(caller)) => State::Undecided(caller.to_string()),
+                (None, None) => State::ToWrite(self.waits.iter().cloned().collect()),
             },
         }
     }
@@ -3188,7 +3199,7 @@ impl Counted {
                 let lacks = unused
                     .get(&(unit.text.as_str(), unit.unit.as_str()))
                     .filter(|_| unit.is_transcribed() || unit.is_read_once());
-                if let Some(lacks) = lacks {
+                if let Some(lacks) = lacks.or_else(|| unit.is_used_by_nobody().map(|_| &USER)) {
                     let untied = usize::from(lacks.starts_with(THEOREM));
                     count.add(Count { units: 1, unused: 1 - untied, untied, ..Count::default() });
                     continue;
@@ -4633,6 +4644,27 @@ mod tests {
             ),
             "{shown}"
         );
+        // A reader says it itself of Lean that no build of everything has: nothing else is known of such a unit, and what calls it isn't done either.
+        let of = |waits: &[&str]| {
+            let mut own = super::tests::counted();
+            let waits: Vec<String> = waits.iter().map(ToString::to_string).collect();
+            let unit = &mut own
+                .units
+                .iter_mut()
+                .find(|(name, unit)| name == "Shapes" && unit.is_transcribed())
+                .unwrap()
+                .1;
+            unit.waits = waits;
+            (unit.state(), shapes(&own).split(" | ").nth(4).unwrap().to_string())
+        };
+        let unused = |is_read| State::Unused { lacks: USER.to_string(), is_read };
+        assert_eq!(of(&[USER]), (unused(true), "1".to_string()));
+        assert_eq!(of(&[USER, "a second reader"]), (unused(false), "1".to_string()));
+        assert_eq!(
+            of(&[USER, "a table"]),
+            (State::ToWrite([USER, "a table"].map(str::to_string).into()), "0".to_string())
+        );
+        assert!(unused(true).is_to_do());
         assert!(what_does_nothing(counted.unused.as_ref()).contains("as it was at 012345678, for"));
         assert!(what_does_nothing(None).contains("Nobody has found here what is written and does nothing"));
     }

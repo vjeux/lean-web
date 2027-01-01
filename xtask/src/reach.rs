@@ -119,11 +119,16 @@ impl Differences {
         Ok(found)
     }
 
-    /// The generators that can write something else now: by their crates, by the inputs that they say they read, and by the data of their part of the project, but for what is said of its
+    /// The generators that can write something else now: by their crates, by the inputs and the directories that they say they read, and by the data of their part of the project, but for what is said of its
     /// units, which none of them finds (`test-knowledge`). Those whose check alone can read something else hold it: that reads all of the data, and can read any input of `gen`.
     fn add_generators(&mut self, tree: &Tree) -> Result<()> {
-        let reads = generate::reads(tree)?;
+        let (reads, sees) = (generate::reads(tree)?, generate::sees(tree)?);
+        let is_below =
+            |path: &String, seen: &String| path.strip_prefix(seen).is_some_and(|rest| rest.starts_with('/'));
         for (package, writes) in generate::packages(tree)? {
+            let has_seen_others = sees.get(&package).is_some_and(|sees| {
+                self.files.iter().any(|path| sees.iter().any(|seen| is_below(path, seen)))
+            });
             let data = |writes: &String| format!("{}spec-data/", layout::part(writes).0);
             let data: Vec<String> = writes.iter().map(data).collect();
             let own = self.files.iter().filter(|path| data.iter().any(|data| path.starts_with(data)));
@@ -131,7 +136,7 @@ impl Differences {
                 |path: &&String| path.rsplit('/').next().is_some_and(remembered::is_about_units);
             let (about_units, data): (Vec<&String>, Vec<&String>) = own.partition(is_about_units);
             let has_other_inputs = reads.get(&package).is_some_and(|reads| !reads.is_disjoint(&self.inputs));
-            if self.crates.contains(&package) || !data.is_empty() || has_other_inputs {
+            if self.crates.contains(&package) || !data.is_empty() || has_other_inputs || has_seen_others {
                 self.generators.insert(package);
             } else if !about_units.is_empty() || self.commands.contains(GENERATORS) {
                 self.holding.insert(package);
@@ -708,7 +713,7 @@ mod tests {
     #[test]
     fn generators_are_others_by_what_they_read() {
         let tables = "[package]\nname = \"tables\"\n[package.metadata.gen]\nwrites = \"lean/Net/Gen/\"\nreads = [\"ucd\"]\n\
-                      checks = [\"lean/Net/Tls*/**.lean\"]\n";
+                      checks = [\"lean/Net/Tls*/**.lean\"]\nsees = [\"lean/Net/Seen\"]\n";
         let (used_by_gen, used_by_a_suite) =
             (input("ucd", "\"gen\"", "1"), input("zlib", "\"conformance net/a\"", "2"));
         let external = format!("{used_by_gen}{used_by_a_suite}");
@@ -731,6 +736,10 @@ mod tests {
             "only the check of tables"
         );
         assert_eq!(since("subprojects/net/lean/Net/Http/Fields.lean", ""), "");
+        // What it reads of our own to write makes another one of it.
+        assert_eq!(since("subprojects/net/lean/Net/Seen/By.lean", ""), "tables");
+        assert_eq!(since("subprojects/net/lean/Net/SeenToo/By.lean", ""), "");
+        assert_eq!(since("lean/Net/Seen/By.lean", ""), "");
         assert_eq!(since("subprojects/fonts/lean/Net/Tls13/Keys.lean", ""), "");
         assert_eq!(since("spec-data/ecma262/a.txt", ""), "node-source notation unicode");
         assert_eq!(since("subprojects/net/spec-data/rfc1/a.txt", ""), "tables");

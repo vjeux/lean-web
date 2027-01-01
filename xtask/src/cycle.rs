@@ -18,7 +18,7 @@ use crate::repo::{self, Repo};
 use crate::steps::{Ended, Steps};
 use crate::suites::{self, Settings};
 use crate::tree::Tree;
-use crate::{COMMANDS, differential, generate, layout, own_comparisons, replay, second_tree};
+use crate::{COMMANDS, deps, differential, generate, layout, own_comparisons, replay, second_tree};
 
 /// A command line, so that a check is the same here and on any other commit.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -85,7 +85,7 @@ impl Check {
 }
 
 /// Every check, with the suites on a version set, those of the sub-projects too.
-fn checks(set: &str, own_suites: &[OwnSuite]) -> Vec<Check> {
+fn checks(set: &str, own_suites: &[OwnSuite], apart: &[&str]) -> Vec<Check> {
     let check = Check::new;
     let mut checks = vec![
         check(
@@ -109,6 +109,23 @@ fn checks(set: &str, own_suites: &[OwnSuite]) -> Vec<Check> {
         check("compare-builds", "lean: the same from stock Lean", Line::xtask(&["compare-builds"])),
         check("readmes", "readmes", Line::xtask(&["readmes"])),
     ];
+    // What a build of everything leaves out (`deps::is_apart`).
+    for library in apart {
+        let own = |id: &str, name: &str, words: &[&str]| {
+            check(
+                &format!("{library}-{id}"),
+                &format!("lean: {library}: {name}"),
+                Line::xtask(&[words, &[library]].concat()),
+            )
+        };
+        checks.extend([
+            own("build", "it builds", &["build"]),
+            own("stock", "stock Lean builds it", &["build", "--stock"]),
+            own("axioms", "axioms", &["axioms", "--summary"]),
+            own("replay", "replay", &["replay"]),
+            own("compare-builds", "the same from stock Lean", &["compare-builds"]),
+        ]);
+    }
     // Half a minute of new cases each time, for the cycle goes on all the time.
     let numbers = ["differential", "node", "--numbers", "--seconds", "30", "--versions", set];
     checks.push(check(&format!("numbers-{set}"), "differential node: Numbers", Line::xtask(&numbers)));
@@ -251,7 +268,14 @@ pub fn cycle(repo: &Repo, args: &Args) -> Result<Verdict> {
     let tree = Tree::load(repo)?;
     let own_suites = own_suites::all(&tree)?;
     let checks = match sub_project {
-        None => checks(set, &own_suites),
+        None => {
+            let has_begun = |library: &&str| {
+                tree.under(&format!("{}/{library}/", layout::source_directory(library)), ".lean")
+                    .next()
+                    .is_some()
+            };
+            checks(set, &own_suites, &deps::apart().filter(has_begun).collect::<Vec<_>>())
+        }
         Some(name) => {
             let known: Vec<&str> = layout::SUB_PROJECTS.iter().map(|(name, _)| *name).collect();
             ensure!(known.contains(&name), "no sub-project `{name}`: there are {}", known.join(", "));
@@ -507,11 +531,19 @@ mod tests {
     /// suite with its larger budget, and each of its command lines is one that exists.
     #[test]
     fn the_cycle_has_every_check() {
-        let checks = checks("latest", &[]);
+        let checks = checks("latest", &[], &deps::apart().collect::<Vec<_>>());
         let ids: BTreeSet<&str> = checks.iter().map(|check| check.id.as_str()).collect();
         assert_eq!(ids.len(), checks.len(), "two checks share a reference");
         for id in crate::gates::landing_checks().chain(["inputs-latest", "replay-text", "compare-builds"]) {
             assert!(ids.contains(id), "the cycle has no {id}");
+        }
+        // And everything that it does with all libraries, with those that no build of everything has.
+        for library in deps::apart() {
+            for id in ["build", "stock", "axioms", "replay", "compare-builds"] {
+                let check = checks.iter().find(|check| check.id == format!("{library}-{id}")).unwrap();
+                let Line::Xtask(words) = &check.line else { panic!("{:?}", check.line) };
+                assert_eq!(words.last().unwrap(), library);
+            }
         }
         for suite in suites::SUITES {
             assert!(ids.contains(format!("{suite}-latest").as_str()), "the cycle does not run {suite}");
@@ -528,7 +560,7 @@ mod tests {
     #[test]
     fn the_cycle_of_a_sub_project_is_its_own() {
         let own = own_suites::tests::suites(&[("codecs", "a"), ("net", "b"), ("net", "c")]);
-        let whole = checks("latest", &own);
+        let whole = checks("latest", &own, &[]);
         for (name, libraries) in layout::SUB_PROJECTS {
             let packages = ["tables", "vectors"].map(str::to_string);
             let all = checks_of(name, "latest", &packages, &own).into_iter();

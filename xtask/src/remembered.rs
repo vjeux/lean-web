@@ -38,6 +38,8 @@ pub struct Own<'a> {
     pub package: &'a str,
     pub writes: &'a [String],
     pub reads: &'a [String],
+    /// The directories of the repository that it reads.
+    pub sees: &'a [String],
 }
 
 impl Remembered {
@@ -110,7 +112,9 @@ fn number(repo: &Repo, tree: &Tree, own: Own<'_>) -> Result<Option<String>> {
         let (folder, inside) = layout::part(path);
         let is_data =
             inside.starts_with("spec-data/") && !inside.rsplit('/').next().is_some_and(is_about_units);
-        if folders.contains(&folder) && is_data {
+        let is_seen =
+            own.sees.iter().any(|seen| path.strip_prefix(seen).is_some_and(|rest| rest.starts_with('/')));
+        if folders.contains(&folder) && is_data || is_seen {
             add(path, text.as_bytes());
         }
     }
@@ -207,11 +211,14 @@ mod tests {
             ("spec-data/a/1/marks.txt", "1 reader"),
             ("subprojects/b/spec-data/b.txt", "b"),
             ("lean/A/Gen/One.lean", "def one := 1"),
+            ("lean/Seen/By.lean", "/-- one -/"),
+            ("lean/SeenToo/By.lean", "/-- one -/"),
         ] {
             write(path, text);
         }
         let (writes, reads) = (["lean/A/Gen/".to_string()], ["one".to_string()]);
-        let own = Own { package: "a-gen", writes: &writes, reads: &reads };
+        let sees = ["lean/Seen".to_string()];
+        let own = Own { package: "a-gen", writes: &writes, reads: &reads, sees: &sees };
         let has = |all: &Remembered| all.has(repo, &Tree::load(repo).unwrap(), own).unwrap();
         let mut all = Remembered::default();
         assert!(!has(&all));
@@ -229,6 +236,8 @@ mod tests {
             ("crates/a-gen/src/main.rs", "fn main() {}\n", "fn main() { run() }\n", false),
             ("crates/b/src/lib.rs", "", "fn b() {}\n", true),
             ("lean/A/Gen/One.lean", "def one := 1", "def one := 2", false),
+            ("lean/Seen/By.lean", "/-- one -/", "/-- two -/", false),
+            ("lean/SeenToo/By.lean", "/-- one -/", "/-- two -/", true),
             (
                 "versions.toml",
                 "[latest]\none = \"1\"\ntwo = \"1\"\n",

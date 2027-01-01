@@ -91,7 +91,7 @@ impl Judged {
     /// The same by a program with this text, as another commit has it.
     fn by(repo: &Repo, source: &str) -> Result<Judged> {
         let build = |repo: &Repo| lake::build_libraries(repo, &[]);
-        let modules = modules::after(repo, build)?;
+        let modules = modules::of_a_whole_build(modules::after(repo, build)?);
         let built = repo.path(lake::BUILD).join(lake::MODULES);
         let stock = Stock::find(repo)?;
         let mut parts = vec![(PROGRAM.to_string(), source.to_string())];

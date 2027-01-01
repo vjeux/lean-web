@@ -41,12 +41,24 @@ struct Generator {
     checks: Vec<String>,
     /// The memory that it takes.
     needs: Needs,
+    /// The directories of the repository that it reads to write.
+    sees: Vec<String>,
+    /// Whether only the cycle has it make everything again to check it (`layout::Generates`).
+    in_the_cycle: bool,
 }
 
 impl Generator {
     /// What has to be known of it to say whether it has written already.
     fn own(&self) -> Own<'_> {
-        Own { package: &self.package, writes: &self.writes, reads: &self.reads }
+        Own { package: &self.package, writes: &self.writes, reads: &self.reads, sees: &self.sees }
+    }
+
+    /// What it is asked with to check itself.
+    fn check(&self, which: &Which) -> &'static [&'static str] {
+        match which {
+            Which::All | Which::These(_) if self.in_the_cycle => &["gen", "--check", "--whole"],
+            _ => &["gen", "--check"],
+        }
     }
 }
 
@@ -112,15 +124,19 @@ fn generators(tree: &Tree) -> Result<Vec<Generator>> {
             .collect(),
         // It has all texts of the web at once, and makes everything twice when it checks.
         needs: if package == "notation" { Needs { megabytes: 6_500, of_each: 0 } } else { Needs::default() },
+        sees: Vec::new(),
+        in_the_cycle: false,
     });
     let of_crate = |own: layout::Crate| {
-        let layout::Generates { writes, transcribes, reads, checks, takes } = own.metadata.generates?;
+        let layout::Generates { writes, transcribes, reads, checks, takes, sees, in_the_cycle } =
+            own.metadata.generates?;
         // The main project's own folder is the root.
         let folder = layout::folder(own.sub_project);
         let writes = vec![format!("{folder}{writes}")];
         let checks = checks.iter().map(|pattern| from_the_root(&folder, pattern)).collect();
         let needs = takes.unwrap_or_default();
-        Some(Generator { package: own.name, writes, transcribes, reads, checks, needs })
+        let sees = sees.iter().map(|path| format!("{folder}{path}")).collect();
+        Some(Generator { package: own.name, writes, transcribes, reads, checks, needs, sees, in_the_cycle })
     };
     let all: Vec<Generator> =
         of_main.chain(layout::all_crates(tree)?.into_iter().filter_map(of_crate)).collect();
@@ -394,6 +410,22 @@ pub fn write_in(programs: &Programs, place: &Repo, packages: &[&str]) -> Result<
 pub fn reads(tree: &Tree) -> Result<BTreeMap<String, BTreeSet<String>>> {
     let of = |generator: Generator| (generator.package, generator.reads.into_iter().collect());
     Ok(generators(tree)?.into_iter().map(of).collect())
+}
+
+/// The directories of the repository that each generator reads to write, by its package.
+pub fn sees(tree: &Tree) -> Result<BTreeMap<String, Vec<String>>> {
+    Ok(generators(tree)?.into_iter().map(|generator| (generator.package, generator.sees)).collect())
+}
+
+/// The generators that this landing leaves to the cycle, which has them make everything again; none where no landing goes on.
+pub fn left_to_the_cycle(tree: &Tree) -> Result<BTreeSet<String>> {
+    Ok(if is_there() { in_the_cycle(tree)? } else { BTreeSet::new() })
+}
+
+/// The generators that take too long for a landing.
+fn in_the_cycle(tree: &Tree) -> Result<BTreeSet<String>> {
+    let own = generators(tree)?.into_iter().filter(|generator| generator.in_the_cycle);
+    Ok(own.map(|generator| generator.package).collect())
 }
 
 /// The library that a directory of generated modules is in.
@@ -807,7 +839,7 @@ fn write_these(
             }
         };
         let mut times = Vec::new();
-        for (own, ended) in writing.iter().zip(at_once(&programs, &writing, &["gen"], &|_| Ok(None))) {
+        for (own, ended) in writing.iter().zip(at_once(&programs, &writing, &|_| &["gen"], &|_| Ok(None))) {
             let Ended { verdict, said, time } = ended?;
             good &= verdict == Verdict::Pass;
             print!("{said}");
@@ -848,16 +880,16 @@ struct Ended {
 }
 
 /// What each of these generators finds and says, all running at the same time.
-/// `tried` says for each in which file it is kept that every change of what it reads was tried.
+/// `args` says what each is asked, and `tried` in which file it is kept that every change of what it reads was tried.
 fn at_once(
     programs: &Programs,
     generators: &[&Generator],
-    args: &[&str],
+    args: &(dyn Fn(&Generator) -> &'static [&'static str] + Sync),
     tried: &(dyn Fn(&Generator) -> Result<Option<PathBuf>> + Sync),
 ) -> Vec<Result<Ended>> {
     let ask = |generator: &&Generator| -> Result<Ended> {
         let started = Instant::now();
-        let (verdict, said) = said(programs, generator, args, tried(generator)?.as_deref())?;
+        let (verdict, said) = said(programs, generator, args(generator), tried(generator)?.as_deref())?;
         Ok(Ended { verdict, said, time: started.elapsed() })
     };
     std::thread::scope(|scope| {
@@ -893,7 +925,7 @@ fn write_unless(
         ToDo::of(repo, &tree, &generators, base.as_ref(), &Which::Changed, remembered)?;
     if !writing.is_empty() {
         let programs = programs(&writing.iter().map(|generator| generator.package.clone()).collect())?;
-        for ended in at_once(&programs, &writing, &["gen"], &|_| Ok(None)) {
+        for ended in at_once(&programs, &writing, &|_| &["gen"], &|_| Ok(None)) {
             let Ended { verdict, said, .. } = ended?;
             ensure!(verdict == Verdict::Pass, "a generator does not write:\n{said}");
         }
@@ -996,7 +1028,7 @@ pub fn check(repo: &Repo, which: &Which) -> Result<Verdict> {
             true => remembered::tried(repo, &tree, generator.own()),
             false => Ok(None),
         };
-        let ended = at_once(&Programs::build(repo)?, &asked, &["gen", "--check"], &tried);
+        let ended = at_once(&Programs::build(repo)?, &asked, &|generator| generator.check(which), &tried);
         for (generator, ended) in asked.iter().zip(ended) {
             let Ended { verdict, said, time } = ended?;
             print!("{said}");
@@ -1540,6 +1572,8 @@ mod tests {
             reads: Vec::new(),
             checks: Vec::new(),
             needs: Needs { megabytes: 1, of_each: 0 },
+            sees: Vec::new(),
+            in_the_cycle: false,
         };
         let both = of("notation", &["lean/Ecma/Gen/", "lean/Web/Gen/"]);
         assert!(write_apart(&[both, of("unicode", &["lean/EcmaEngine/Gen/Unicode/"])]).is_ok());
@@ -1660,5 +1694,33 @@ mod tests {
         let all = generators(&Tree::of(&[(own.0, &own.1)])).unwrap();
         assert_eq!(all.last().unwrap().writes, ["lean/Intl/Data/Gen/"]);
         assert!(!is_left_over("lean/Intl/Data/Gen/A.lean", &all));
+    }
+
+    /// spec 003 FR8: a landing holds what a generator has written to a number of what that was made from, where making it again takes too long; the cycle, and who asks for it by its name, have all of it
+    /// made again. What it reads of our own is known.
+    #[test]
+    fn what_takes_too_long_is_made_again_in_the_cycle() {
+        let with = |more: &str| {
+            let manifest = format!(
+                "[package]\nname = \"slow\"\n[package.metadata.gen]\nwrites = \"lean/Net/Gen/\"\n{more}"
+            );
+            let tree = Tree::of(&[("subprojects/net/crates/slow/Cargo.toml", &manifest)]);
+            let own = generators(&tree).unwrap().pop().unwrap();
+            (own, in_the_cycle(&tree).unwrap(), sees(&tree).unwrap().remove("slow").unwrap())
+        };
+        let (slow, left, seen) = with("in-the-cycle = true\nsees = [\"lean/Net/Words\"]\n");
+        assert_eq!(
+            (left, seen),
+            (["slow".to_string()].into(), vec!["subprojects/net/lean/Net/Words".to_string()])
+        );
+        let named = || Which::These(["slow".to_string()].into());
+        let whole = ["gen", "--check", "--whole"];
+        assert_eq!([slow.check(&Which::Changed).len(), slow.check(&Which::All).len()], [2, 3]);
+        assert_eq!((slow.check(&Which::All), slow.check(&named())), (&whole[..], &whole[..]));
+        let (quick, left, seen) = with("");
+        assert!(left.is_empty() && seen.is_empty());
+        for which in [Which::Changed, Which::All, named()] {
+            assert_eq!(quick.check(&which), ["gen", "--check"]);
+        }
     }
 }

@@ -20,7 +20,7 @@ use crate::steps::{self, Ended, Job, Memory, Share, Steps};
 use crate::suites::{self, Settings};
 use crate::tree::{self, Tree};
 use crate::{
-    commits, counts, coverage, cycle, fetch, files, generate, going, lake, large, layout, processes,
+    commits, counts, coverage, cycle, deps, fetch, files, generate, going, lake, large, layout, processes,
     public_check, readmes, spec_check, specs, stops, units_first,
 };
 
@@ -441,7 +441,7 @@ impl Jobs<'_> {
                 if has_room {
                     replay.arg("--while").arg(steps::word(&repo.path(LOGS), BUILDS));
                 }
-                if plan.lean != Modules::All {
+                if plan.lean != Modules::All || plan.has_apart() {
                     replay.args(reached);
                 }
                 let memory = Memory::Fills(takes::MOST_OF_REPLAY);
@@ -609,6 +609,8 @@ struct Plan {
     /// The modules that the change reaches, and the programs that it changes as the ones that they start in; nothing when everything
     /// runs.
     reached: Option<BTreeSet<String>>,
+    /// The libraries that cannot be made here.
+    gone: BTreeSet<String>,
 }
 
 /// Modules that are looked at.
@@ -643,13 +645,28 @@ impl Plan {
         if let Some(reached) = &mut self.reached {
             reached.retain(is_there);
         }
+        self.gone.clone_from(libraries);
         self
+    }
+
+    /// The libraries of the modules that the change reaches.
+    fn of_reached(&self) -> BTreeSet<&str> {
+        self.reached.iter().flatten().filter_map(|module| module.split('.').next()).collect()
+    }
+
+    /// Whether something is another one in a library that no build of everything has (`deps::is_apart`).
+    fn has_apart(&self) -> bool {
+        self.of_reached().into_iter().any(deps::is_apart)
     }
 
     /// Whether the change can make another one of a module, or what is known of it.
     fn reaches(&self, module: &str) -> bool {
         let library = module.split('.').next().unwrap_or(module);
         match &self.lean {
+            // What no build of everything has is built only when something in it is another one.
+            Modules::All if deps::is_apart(library) => {
+                self.reached.as_ref().is_some_and(|reached| reached.contains(module))
+            }
             Modules::All => true,
             Modules::Reached(whole) => {
                 whole.contains(library)
@@ -682,9 +699,19 @@ impl Plan {
 
     /// The libraries to build and to check, for Lake: none stands for all of them.
     fn libraries(&self) -> Vec<&str> {
-        let Modules::Reached(whole) = &self.lean else { return Vec::new() };
-        let reached = self.reached.iter().flatten().filter_map(|module| module.split('.').next());
-        let libraries: BTreeSet<&str> = whole.iter().map(String::as_str).chain(reached).collect();
+        let mut libraries = self.of_reached();
+        match &self.lean {
+            Modules::Reached(whole) => libraries.extend(whole.iter().map(String::as_str)),
+            Modules::All if !self.has_apart() => return Vec::new(),
+            // Lake has no name for everything, and one that it builds only by its name is another one.
+            Modules::All => {
+                for library in deps::libraries() {
+                    if !deps::is_apart(library) && !self.gone.contains(library) {
+                        libraries.insert(library);
+                    }
+                }
+            }
+        }
         libraries.into_iter().collect()
     }
 
@@ -923,6 +950,31 @@ mod tests {
         assert_eq!((everything.generators(), everything.checks.len()), (Some(None), 3));
         assert!(modules.iter().all(|module| everything.reaches(&module.name)));
         assert!(Map::read("[[rule]]\npaths = []\nchecks = [\"rusty\"]").is_err());
+    }
+
+    /// spec 003 FR17: what no build of everything has is built, judged and replayed when something in it is another one, also where everything else is; and otherwise nobody asks for it. The cycle
+    /// has each of its checks (`the_cycle_has_every_check`).
+    #[test]
+    fn what_is_built_by_its_name_has_every_check() {
+        let apart = "NodeProgram.Gen.All";
+        let of =
+            |lean: Modules, reached: &[&str]| Plan { lean, reached: Some(set(reached)), ..Plan::default() };
+        let plan = of(Modules::default(), &[apart, "Protocol.Json"]);
+        assert_eq!(plan.libraries(), ["NodeProgram", "Protocol"]);
+        assert!(plan.reaches(apart) && !plan.reaches("NodeProgram.Gen.Other"));
+        let plan = of(Modules::All, &[apart, "Protocol.Json"]);
+        assert!(deps::libraries().all(|library| plan.libraries().contains(&library)));
+        assert!(
+            plan.reaches(apart) && plan.reaches("Ecma.Anything") && !plan.reaches("NodeProgram.Gen.Other")
+        );
+        // None stands for all but these.
+        for plan in [of(Modules::All, &["Protocol.Json"]), committed_map().everything()] {
+            assert!(plan.libraries().is_empty() && plan.has_lean());
+            assert!(!plan.reaches(apart) && plan.reaches("Ecma.Anything"));
+        }
+        // Without a library that cannot be made here.
+        let plan = of(Modules::All, &[apart]).without(&set(&["Pdf"]));
+        assert!(!plan.libraries().contains(&"Pdf") && plan.libraries().contains(&"NodeProgram"));
     }
 
     /// spec 004 FR10: each step of a landing is a command that is there, whatever a change reaches, and one that looks at what is built or runs it

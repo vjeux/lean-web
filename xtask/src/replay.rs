@@ -66,7 +66,10 @@ fn beside(repo: &Repo, named: &[String], word: &Path) -> Result<Vec<String>> {
     let unknown: Vec<&str> = named.iter().filter(|name| !is_there(name)).map(String::as_str).collect();
     ensure!(unknown.is_empty(), "no module {}", unknown.join(", "));
     let asked: Vec<String> = match named.is_empty() {
-        true => sources.iter().map(|module| module.name.clone()).collect(),
+        true => {
+            let all = sources.iter().filter(|module| !deps::is_apart(module.library()));
+            all.map(|module| module.name.clone()).collect()
+        }
         false => named.to_vec(),
     };
     // What is there now counts as something of an earlier build, so this comes before the look at stock Lean, which takes seconds.

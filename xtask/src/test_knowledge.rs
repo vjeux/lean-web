@@ -449,9 +449,25 @@ fn write_without_tests(
     // One whose text is not here has written nothing.
     let lacking = generate::lacking(repo)?;
     generators.retain(|package, _| !lacking.has(package));
-    let reads = generate::reads(tree)?;
+    // And one that takes too long for a landing is asked by the cycle.
+    let left = generate::left_to_the_cycle(tree)?;
+    generators.retain(|package, _| !left.contains(package));
+    if !left.is_empty() {
+        let left: Vec<&str> = left.iter().map(String::as_str).collect();
+        println!(
+            "test-knowledge: left to the cycle, whether {} writes the same without tests",
+            left.join(", ")
+        );
+    }
+    let (reads, sees) = (generate::reads(tree)?, generate::sees(tree)?);
     let hash = |package: &str, writes: &[String], modules: &[Module]| {
-        let own = modules.iter().filter(|module| is_of(writes, module));
+        // What it writes, and what it reads of our own.
+        let is_its = |module: &&Module| {
+            let is_below =
+                |seen: &String| module.path.strip_prefix(seen).is_some_and(|rest| rest.starts_with('/'));
+            is_of(writes, module) || sees[package].iter().any(is_below)
+        };
+        let own = modules.iter().filter(is_its);
         let own = own.map(|module| format!("{} {}\n", module.path, fetch::sha256(module.text.as_bytes())));
         let says = allowed.of(&reads[package], writes).says;
         // Another one can read something else and write the same.
@@ -472,6 +488,9 @@ fn write_without_tests(
     let there = |package: &str| -> Result<(BTreeMap<String, String>, Vec<Module>)> {
         let place = Repo { root: places.join(package) };
         allowed.of(&reads[package], &generators[package]).lay_out(&place)?;
+        for seen in &sees[package] {
+            link(&repo.path(seen), &place.path(seen), &|_| true)?;
+        }
         for directory in &generators[package] {
             let left = place.path(directory).join(LEFT_OVER);
             std::fs::create_dir_all(left.parent().context("a file is in a directory")?)?;
@@ -2233,6 +2252,23 @@ mod tests {
         };
         let found = write_without_tests(&repo, &programs, &silent, &others, write).unwrap();
         assert!(found.len() == 1 && found[0].message.ends_with("no Data.txt"), "{found:?}");
+        // One finds what it says that it reads of our own, and nothing beside that.
+        let mut seeing = tree.clone();
+        let manifest = "subprojects/net/crates/tables/Cargo.toml".to_string();
+        let with = seeing.files[&manifest].replace("reads = ", "sees = [\"lean/Net/Words\"]\nreads = ");
+        seeing.files.insert(manifest, with);
+        for name in ["Words", "Others"] {
+            let directory = repo.path(format!("subprojects/net/lean/Net/{name}"));
+            std::fs::create_dir_all(&directory).unwrap();
+            std::fs::write(directory.join("A.lean"), "").unwrap();
+        }
+        let write = |place: &Repo, packages: &[&str]| -> Result<BTreeMap<String, String>> {
+            leave_nothing(place, packages);
+            let has = |name: &str| place.path(format!("subprojects/net/lean/Net/{name}/A.lean")).is_file();
+            assert!(!packages.contains(&"tables") || has("Words") && !has("Others"));
+            Ok(BTreeMap::new())
+        };
+        assert!(!write_without_tests(&repo, &programs, &seeing, &others, write).unwrap().is_empty());
         // One that writes what it has to, and leaves what is there besides.
         std::fs::remove_file(repo.path(WRITTEN)).unwrap();
         let write = |place: &Repo, packages: &[&str]| -> Result<BTreeMap<String, String>> {
