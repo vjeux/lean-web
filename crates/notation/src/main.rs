@@ -198,7 +198,7 @@ fn run(args: &[String]) -> Result<bool> {
                 let edition = Edition::new(name, &source);
                 let check = flags.contains(&"--check");
                 let all = layers::layers(&edition)?;
-                let (there, later) = layers::there(&edition, &all, &versions, !check && names.is_empty())?;
+                let later = layers::texts(&edition, &all, &versions)?;
                 let own: Vec<String> =
                     [&edition].into_iter().chain(&later).map(|text| text.name.clone()).collect();
                 known.extend(own.clone());
@@ -210,7 +210,7 @@ fn run(args: &[String]) -> Result<bool> {
                         let own = Read { named: named.clone(), ..Read::new(&edition)? };
                         let later = in_parallel(&later, Read::new).into_iter().collect::<Result<Vec<_>>>()?;
                         let made =
-                            generate(&own, &later, &there, check, flags.contains(&"--coverage"), &mut ok)?;
+                            generate(&own, &later, &all, check, flags.contains(&"--coverage"), &mut ok)?;
                         for (directory, files) in made.directories(&edition, &all)? {
                             match directory.strip_prefix(ECMA) {
                                 Ok(inside) if names.is_empty() => {
@@ -375,11 +375,11 @@ fn written(directory: &Path, files: &generated::Files, check: bool) -> Result<bo
     generated::is_right(directory, files)
 }
 
-/// What is made of an edition and of the layers whose texts are there. What is wrong with it is printed, and `ok` is not true then.
+/// What is made of an edition and of its layers. What is wrong with it is printed, and `ok` is not true then.
 fn generate(
     own: &Read,
     later: &[Read],
-    there: &[Layer],
+    layers: &[Layer],
     check: bool,
     coverage: bool,
     ok: &mut bool,
@@ -388,8 +388,8 @@ fn generate(
     // Making it a second time needs nothing of the first.
     let (made, again) = std::thread::scope(|scope| {
         let read = || Ok::<_, anyhow::Error>(Read { named: own.named.clone(), ..Read::new(&own.edition)? });
-        let again = check.then(|| scope.spawn(move || lean_of(&read()?, later, there)));
-        (lean_of(own, later, there), again.map(|made| made.join().expect("no thread ends early")))
+        let again = check.then(|| scope.spawn(move || lean_of(&read()?, later, layers)));
+        (lean_of(own, later, layers), again.map(|made| made.join().expect("no thread ends early")))
     });
     let made = made?;
     if let Some(again) = again

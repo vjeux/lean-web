@@ -343,6 +343,39 @@ impl<'a> ToDo<'a> {
     }
 }
 
+/// What is not here of what these generators read, by their packages. None of them may write then: its files are committed, and a program that goes on without a text takes away what is made of it. On Jan 1 2027 the
+/// notation's took 208 files away without a word, where a proposal had just come and nobody had fetched it, and the next commit would have had them gone.
+fn not_fetched(versions: &Versions, generators: &[&Generator]) -> Result<BTreeMap<String, Vec<String>>> {
+    let set = versions.set(DEFAULT_SET)?;
+    let gone: BTreeMap<&str, Vec<String>> =
+        set.picks().fold(BTreeMap::new(), |mut gone, (input, version, _)| {
+            let why = versions.fetched(input, version).err().map(|why| why.to_string());
+            gone.entry(input).or_insert_with(Vec::new).extend(why);
+            gone
+        });
+    let of = |own: &&Generator| -> (String, Vec<String>) {
+        let all = own.reads.iter().filter_map(|input| gone.get(input.as_str()));
+        (own.package.clone(), all.flatten().cloned().collect())
+    };
+    Ok(generators.iter().map(of).filter(|(_, gone)| !gone.is_empty()).collect())
+}
+
+/// The same for the inputs of a checkout; nothing where it pins none.
+fn not_fetched_here(repo: &Repo, generators: &[&Generator]) -> Result<BTreeMap<String, Vec<String>>> {
+    match generators.is_empty() || !repo.path("external.toml").is_file() {
+        true => Ok(BTreeMap::new()),
+        false => not_fetched(&Versions::load(&repo.root)?, generators),
+    }
+}
+
+/// What to say of a generator that lacks these.
+fn writes_nothing(package: &str, gone: &[String]) -> String {
+    format!(
+        "{package} writes nothing, and its files stay as they are, for it reads what is not here: {}",
+        gone.join("; ")
+    )
+}
+
 /// The names of generators in a line.
 fn names(generators: &[&Generator]) -> String {
     generators.iter().map(|own| own.package.as_str()).collect::<Vec<_>>().join(", ")
@@ -827,10 +860,13 @@ fn write_these(
     which: &Which,
     is_all: bool,
 ) -> Result<Verdict> {
-    let ToDo { writing, committed, written, put_back } =
+    let ToDo { mut writing, committed, written, put_back } =
         ToDo::of(repo, tree, generators, base, which, &Remembered::at(repo))?;
     say_put_back(&put_back, base);
-    let mut good = true;
+    let gone = not_fetched_here(repo, &writing)?;
+    gone.iter().for_each(|(package, gone)| println!("gen: {}", writes_nothing(package, gone)));
+    writing.retain(|own| !gone.contains_key(&own.package));
+    let mut good = gone.is_empty();
     if !writing.is_empty() {
         let programs = match is_all {
             true => Programs::build(repo)?,
@@ -839,15 +875,16 @@ fn write_these(
                 Programs::build_these(repo, &packages)?
             }
         };
-        let mut times = Vec::new();
+        let (mut times, mut have_written) = (Vec::new(), true);
         for (own, ended) in writing.iter().zip(at_once(&programs, &writing, &|_| &["gen"], &|_| Ok(None))) {
             let Ended { verdict, said, time } = ended?;
-            good &= verdict == Verdict::Pass;
+            have_written &= verdict == Verdict::Pass;
             print!("{said}");
             times.push(format!("{} {:.1} s", own.package, time.as_secs_f64()));
         }
         println!("gen: written: {}", times.join(", "));
-        if good {
+        good &= have_written;
+        if have_written {
             let mut remembered = Remembered::read(repo);
             writing.iter().try_for_each(|generator| remembered.put(repo, tree, generator.own()))?;
             remembered.keep(repo)?;
@@ -924,6 +961,9 @@ fn write_unless(
     let base = AtBase::of(repo, &tree)?;
     let ToDo { writing, .. } =
         ToDo::of(repo, &tree, &generators, base.as_ref(), &Which::Changed, remembered)?;
+    if let Some((package, gone)) = not_fetched_here(repo, &writing)?.iter().next() {
+        bail!("{}", writes_nothing(package, gone));
+    }
     if !writing.is_empty() {
         let programs = programs(&writing.iter().map(|generator| generator.package.clone()).collect())?;
         for ended in at_once(&programs, &writing, &|_| &["gen"], &|_| Ok(None)) {
@@ -1286,6 +1326,80 @@ mod tests {
         assert_eq!(started, "two-gen\n");
         assert_eq!(std::fs::read_to_string(repo.path(of_one)).unwrap(), "def a := 1\n");
         assert!(repo.is_clean().unwrap());
+    }
+
+    /// spec 003 FR8: a generator that has to write and lacks one of its inputs, whichever, is not started, whoever wants its Lean: what it wrote before stays, and the input is named with how to get it. A program
+    /// that goes on without a text takes away what is made of it, and nobody would see that before it is committed.
+    #[test]
+    fn without_an_input_nothing_is_written() {
+        let scratch = Scratch::new("not-fetched");
+        let repo = &scratch.0;
+        let programs = with_generators(&scratch);
+        let pin = |name: &str| {
+            format!(
+                "[{name}]\ntitle = \"x\"\nused-by = [\"gen\"]\nlatest = {{ fixed = \"it is one\" }}\n[{name}.versions.1]\nfiles = {{ \"a.html\" = \"https://example.com/a\" }}\n\
+                 hash = \"sha256:{}\"\nlicense = \"x\"\n",
+                "0".repeat(64)
+            )
+        };
+        let inputs = ["first", "second", "third"];
+        let manifest = format!(
+            "[package]\nname = \"one-gen\"\n[package.metadata.gen]\nwrites = \"lean/Crypto/Gen/\"\nreads = {inputs:?}\n"
+        );
+        scratch.commit(
+            &[
+                ("external.toml", Some(&inputs.map(pin).concat())),
+                ("versions.toml", Some("[latest]\nfirst = \"1\"\nsecond = \"1\"\nthird = \"1\"\n")),
+                ("subprojects/crypto/crates/one-gen/Cargo.toml", Some(&manifest)),
+                (".gitignore", Some("target/\nexternal/\n/subprojects/net/lean/Net/Gen/")),
+            ],
+            "Two",
+        );
+        scratch.git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        let of_one = "subprojects/crypto/lean/Crypto/Gen/A.lean";
+        let write = || write_unless(repo, &|_| Ok(programs.clone()), &Remembered::default());
+        let started = || {
+            let started = std::fs::read_to_string(repo.path("target/started")).unwrap_or_default();
+            let _ = std::fs::remove_file(repo.path("target/started"));
+            started
+        };
+        let fetch = |input: &str| {
+            std::fs::create_dir_all(repo.path(format!("external/{input}/1"))).unwrap();
+            let stamp = format!("sha256:{}\n", "0".repeat(64));
+            std::fs::write(repo.path(format!("external/{input}/1.sha256")), stamp).unwrap();
+        };
+        // What a commit has is there without them.
+        write().unwrap();
+        assert_eq!(started(), "two-gen\n");
+        std::fs::write(repo.path("subprojects/crypto/spec-data/a/1/table.txt"), "def a := 2\n").unwrap();
+        for missing in inputs {
+            inputs.iter().filter(|input| **input != missing).for_each(|input| fetch(input));
+            let error = write().unwrap_err().to_string();
+            assert!(
+                error.starts_with("one-gen writes nothing, and its files stay as they are")
+                    && error.ends_with(&format!(
+                        "here: {missing} 1 is not fetched; run `cargo xtask fetch {missing}`"
+                    )),
+                "{error}"
+            );
+            assert_eq!(started(), "");
+            assert_eq!(std::fs::read_to_string(repo.path(of_one)).unwrap(), "def a := 1\n");
+            std::fs::remove_dir_all(repo.path("external")).unwrap();
+        }
+        // The command that writes says it of each, has the others write, and does not pass.
+        let of = |which: &Which| {
+            let (tree, generators) =
+                (Tree::load(repo).unwrap(), generators(&Tree::load(repo).unwrap()).unwrap());
+            let own: Vec<&Generator> = generators.iter().filter(|own| which.is_for(&own.package)).collect();
+            (tree, not_fetched_here(repo, &own).unwrap())
+        };
+        let (_, gone) = of(&Which::These(["one-gen".to_string(), "two-gen".to_string()].into()));
+        assert_eq!(gone.keys().collect::<Vec<_>>(), ["one-gen"]);
+        assert_eq!(gone["one-gen"].len(), 3);
+        inputs.iter().for_each(|input| fetch(input));
+        write().unwrap();
+        assert!(started().contains("one-gen\n"));
+        assert_eq!(std::fs::read_to_string(repo.path(of_one)).unwrap(), "def a := 2\n");
     }
 
     /// spec 003 FR8: every file of a `Gen/` that git has is one that a generator writes, and of those in ignored directories nobody knows what they were at another commit.

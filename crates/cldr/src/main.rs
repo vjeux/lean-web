@@ -56,9 +56,9 @@ fn run(arguments: &[String]) -> Result<bool> {
     let latest = known.set(versions::DEFAULT_SET)?;
     let properties = grammar::Properties::of(&latest.directory("unicode")?, latest.version("unicode")?)?;
     let mut modules: Vec<(String, String)> = Vec::new();
-    // A text whose words may not be here is not in every checkout; then nothing is made of it.
+    // What is made of both is committed: who goes on without one would take that away.
     for text in [latest.version("uts35")?, latest.version_of_profiles("uts35")?] {
-        let Some(directory) = known.if_there("uts35", text)? else { continue };
+        let directory = known.fetched("uts35", text)?;
         let corrections = Path::new("spec-data/uts35").join(text).join("grammars.txt");
         let parts =
             grammar::read(&directory, &corrections).with_context(|| format!("UTS #35 for version {text}"))?;

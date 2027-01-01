@@ -490,7 +490,7 @@ impl<'a> Library<'a> {
         if self.later.get().is_none() {
             let edition =
                 Edition::new(self.versions.version("ecma262")?, &self.versions.directory("ecma262")?);
-            let texts = layers::there(&edition, &layers::layers(&edition)?, self.inputs, true)?.1;
+            let texts = layers::texts(&edition, &layers::layers(&edition)?, self.inputs)?;
             let texts = in_parallel(&texts, Read::new).into_iter().collect::<Result<Vec<_>>>()?;
             let headers = texts.iter().flat_map(|text| headers_in(&text.transcribed)).cloned().collect();
             self.later.get_or_init(|| headers);

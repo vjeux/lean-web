@@ -118,7 +118,7 @@ pub fn print(versions: &Versions, inputs: &[&str]) -> Result<bool> {
     let mut read: BTreeMap<String, BTreeMap<PathBuf, usize>> = BTreeMap::new();
     // The edition of ECMA-262, and the texts that add to it.
     let edition = Edition::new(set.version("ecma262")?, &set.directory("ecma262")?);
-    let later = layers::there(&edition, &layers::layers(&edition)?, versions, false)?.1;
+    let later = layers::texts(&edition, &layers::layers(&edition)?, versions)?;
     // That of JSON is a standard by itself. In a state of the repository that has nothing of it yet, it is a page that nobody reads.
     let json = wanted.contains_key(edition::JSON).then(|| Edition::json(versions)).transpose()?;
     let json = json.filter(|json| json.data.join("phrasebook.txt").is_file());

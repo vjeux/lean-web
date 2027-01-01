@@ -108,29 +108,6 @@ impl Part {
     }
 }
 
-/// A text that came after an edition. What is written here of one that has not been fetched can still be read, and nothing more: a release has
-/// what is made without the texts whose words must not be in it (spec 003 FR14, spec 007 FR12).
-pub enum LaterText {
-    There(Edition),
-    /// This one, or one that it adds to.
-    NotFetched {
-        title: String,
-        input: String,
-    },
-}
-
-impl LaterText {
-    /// The text, for whoever cannot do without it.
-    pub fn or_else_fetch(self) -> Result<Edition> {
-        match self {
-            LaterText::There(text) => Ok(text),
-            LaterText::NotFetched { title, input } => {
-                bail!("{title} is not fetched; run `cargo xtask fetch {input}`")
-            }
-        }
-    }
-}
-
 /// A clause that a text takes away from another one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Gone {
@@ -195,20 +172,29 @@ impl Edition {
     /// The edition or the later text with a name.
     pub fn named(versions: &Versions, name: &str) -> Result<Edition> {
         match directory_of(name).join(ABOUT).is_file() {
-            true => later_text(versions, Path::new(DATA), name)?.or_else_fetch(),
+            true => later_text(versions, Path::new(DATA), name),
             false => Ok(Edition::new(name, &versions.fetched("ecma262", name)?)),
         }
     }
 
+    /// The directory of all texts, of `spec-data/ecma262/es2026` two above.
+    fn texts(&self) -> Result<&Path> {
+        self.data.ancestors().nth(2).context("the directory of all texts")
+    }
+
+    /// The input that a text is which came after this edition, whether it is here or not.
+    pub fn input_of(&self, name: &str) -> Result<String> {
+        let path = directory_in(self.texts()?, name).join(ABOUT);
+        let text = read(&path)?;
+        let input = text.lines().find_map(|line| line.strip_prefix("input: "));
+        input.map(str::to_string).with_context(|| format!("{} does not say its input", path.display()))
+    }
+
     /// A text that came after this edition, by its name.
-    pub fn later(&self, versions: &Versions, name: &str) -> Result<LaterText> {
-        // `spec-data/ecma262/es2026`
-        let texts = self.data.ancestors().nth(2).context("the directory of all texts")?;
-        let text = later_text(versions, texts, name)?;
-        if let LaterText::There(text) = &text {
-            let of = &text.after[0].name;
-            ensure!(*of == self.name, "{name} comes after {of}, and not after {}", self.name);
-        }
+    pub fn later(&self, versions: &Versions, name: &str) -> Result<Edition> {
+        let text = later_text(versions, self.texts()?, name)?;
+        let of = &text.after[0].name;
+        ensure!(*of == self.name, "{name} comes after {of}, and not after {}", self.name);
         Ok(text)
     }
     /// Whether it is a text that comes after an edition.
@@ -804,7 +790,7 @@ fn with_clause<'a>(texts: &'a [(&'a str, Spec)], id: &str) -> Option<(&'a str, &
 /// A text that adds to an edition and changes it: a proposal, what the standard's draft has after the edition, or a standard that takes the
 /// place of some clauses. `about.txt` has its title, the input that it is, the file there, the edition, and the later texts that it also comes
 /// after, a line for each.
-fn later_text(versions: &Versions, texts: &Path, name: &str) -> Result<LaterText> {
+fn later_text(versions: &Versions, texts: &Path, name: &str) -> Result<Edition> {
     let data = directory_in(texts, name);
     let path = data.join(ABOUT);
     ensure!(path.is_file(), "there is no later text {name}: no {}", path.display());
@@ -814,9 +800,7 @@ fn later_text(versions: &Versions, texts: &Path, name: &str) -> Result<LaterText
     let input = of("input")?;
     let version = versions.set(versions::DEFAULT_SET)?.version(input)?;
     let (title, edition) = (of("title")?.to_string(), of("edition")?);
-    let Some(source) = versions.if_there(input, version)? else {
-        return Ok(LaterText::NotFetched { title, input: input.to_string() });
-    };
+    let source = versions.fetched(input, version).with_context(|| format!("reading {title}"))?;
     // It is read with the names that the texts before it declare, so they have to be there, too.
     let edition = Edition {
         data: directory_in(texts, edition),
@@ -824,10 +808,7 @@ fn later_text(versions: &Versions, texts: &Path, name: &str) -> Result<LaterText
     };
     let mut after = vec![edition.clone()];
     for other in all("after").flat_map(|names| names.split(", ")) {
-        let other = match later_text(versions, texts, other)? {
-            LaterText::There(other) => other,
-            not_fetched => return Ok(not_fetched),
-        };
+        let other = later_text(versions, texts, other)?;
         let is_there = |of: &Edition| after.iter().any(|known| known.name == of.name);
         if let Some(gap) = other.after.iter().find(|of| !is_there(of)) {
             bail!(
@@ -838,7 +819,7 @@ fn later_text(versions: &Versions, texts: &Path, name: &str) -> Result<LaterText
         }
         after.push(other);
     }
-    Ok(LaterText::There(Edition {
+    Ok(Edition {
         name: name.to_string(),
         title,
         source,
@@ -849,7 +830,7 @@ fn later_text(versions: &Versions, texts: &Path, name: &str) -> Result<LaterText
         after,
         input: input.to_string(),
         without: all("without").map(|line| line.split(' ').next().unwrap_or_default().to_string()).collect(),
-    }))
+    })
 }
 
 /// `Es2026`

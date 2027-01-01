@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 use versions::Versions;
 
-use crate::edition::{self, Edition, LaterText};
+use crate::edition::{self, Edition};
 
 /// The file of an edition that has them.
 const LAYERS: &str = "layers.txt";
@@ -54,10 +54,16 @@ pub fn of_input(edition: Edition, input: &str, versions: &Versions) -> Result<Ve
     if input == edition::JSON {
         return Ok(vec![Edition::json(versions)?]);
     }
-    let later = there(&edition, &layers(&edition)?, versions, true)?.1;
-    let of: Vec<Edition> = later.into_iter().filter(|text| text.input == input).collect();
-    ensure!(!of.is_empty(), "no text of `{input}` comes after {}, or it is not here", edition.name);
-    Ok(of)
+    // Those of other inputs need not be here.
+    let layers = layers(&edition)?;
+    let mut names: Vec<&String> = Vec::new();
+    for name in layers.iter().flat_map(|layer| &layer.texts) {
+        if !names.contains(&name) && edition.input_of(name)? == input {
+            names.push(name);
+        }
+    }
+    ensure!(!names.is_empty(), "no text of `{input}` comes after {}", edition.name);
+    names.into_iter().map(|name| edition.later(versions, name)).collect()
 }
 
 /// Read them: one on a line, `<name>: <texts> in <directory>`.
@@ -101,37 +107,15 @@ pub fn texts_of<'a>(layers: &'a [Layer], layer: &'a Layer) -> Vec<&'a str> {
     theirs.into_iter().chain(layer.texts.iter().map(String::as_str)).collect()
 }
 
-/// The texts of these layers of an edition, each once, and the layers that have all of theirs. Whoever writes everything `can_do_without` a
-/// text that is not fetched: the rest is the same without it, and what is left out is said. Whoever checks, or asks for one text, cannot.
-pub fn there(
-    edition: &Edition,
-    layers: &[Layer],
-    versions: &Versions,
-    can_do_without: bool,
-) -> Result<(Vec<Layer>, Vec<Edition>)> {
+/// The texts of these layers of an edition, each once. One that is not fetched is an error, whoever asks: what is made of it is committed, and whoever wrote the rest without it would take that away.
+pub fn texts(edition: &Edition, layers: &[Layer], versions: &Versions) -> Result<Vec<Edition>> {
     let mut texts: Vec<Edition> = Vec::new();
-    let mut gone: Vec<String> = Vec::new();
     for name in layers.iter().flat_map(|layer| &layer.texts) {
-        if gone.contains(name) || texts.iter().any(|text| text.name == *name) {
-            continue;
-        }
-        match edition.later(versions, name)? {
-            LaterText::NotFetched { title, input } if can_do_without => {
-                println!("without {name}: {title} is not fetched (`cargo xtask fetch {input}`)");
-                gone.push(name.clone());
-            }
-            text => texts.push(text.or_else_fetch()?),
+        if texts.iter().all(|text| text.name != *name) {
+            texts.push(edition.later(versions, name)?);
         }
     }
-    let mut there = Vec::new();
-    for layer in layers {
-        let all = texts_of(layers, layer);
-        match all.iter().find(|name| gone.iter().any(|gone| gone == **name)) {
-            Some(lacking) => println!("without the program {}, which has {lacking}", layer.name),
-            None => there.push(layer.clone()),
-        }
-    }
-    Ok((there, texts))
+    Ok(texts)
 }
 
 #[cfg(test)]

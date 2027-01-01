@@ -1099,10 +1099,10 @@ $n - 2
         assert!(!old.values().any(|text| text.contains("AnnexB.Later") || text.contains("Lid")), "{old:?}");
     }
 
-    /// spec 010 FR10, spec 003 FR14, spec 007 FR12: whoever writes everything can do without a text that is not fetched, and is told so.
-    /// Whoever checks what is there, or asks for the text, cannot.
+    /// spec 010 FR10, spec 003 FR8: nobody goes on without a text that is not fetched. What is made of it is committed, and whoever wrote the rest without it would take that away: on Jan 1 2027 that
+    /// were 208 files, where a proposal had just come and was not fetched yet.
     #[test]
-    fn a_text_that_is_not_fetched_is_left_out_aloud() {
+    fn a_text_that_is_not_fetched_is_asked_for() {
         let texts = Texts::new("fetched");
         let pin = |input: &str, version: &str| {
             format!(
@@ -1121,23 +1121,29 @@ $n - 2
         };
         let about = "title: Lids\ninput: lids\nfile: spec.html\nedition: small\n";
         texts.write(&texts.proposal.data.join("about.txt"), about);
-        let names = |can_do_without| -> Result<Vec<String>> {
+        let names = || -> Result<Vec<String>> {
             let all = layers::parse("Later: lids in lean/Test/Gen/AnnexB/Later")?;
-            let (there, texts) = layers::there(&texts.edition, &all, &versions, can_do_without)?;
-            assert_eq!(there.len(), texts.len(), "a program goes with its text");
+            let texts = layers::texts(&texts.edition, &all, &versions)?;
             Ok(texts.into_iter().map(|text| text.name).collect())
         };
-        // The edition is transcribed here, so what is made of it alone needs its text as little.
-        assert_eq!(names(true).expect("nothing is asked for"), Vec::<String>::new());
         there("ecma262", "small");
-        assert_eq!(names(true).expect("the rest is there"), Vec::<String>::new());
-        let error = names(false).expect_err("it is not there").to_string();
-        assert_eq!(error, "Lids is not fetched; run `cargo xtask fetch lids`");
-        there("lids", "one");
-        assert_eq!(
-            (names(true).expect("it is there"), names(false).expect("it is there")),
-            (vec!["lids".into()], vec!["lids".into()])
+        let error = format!("{:#}", names().expect_err("it is not there"));
+        assert_eq!(error, "reading Lids: lids one is not fetched; run `cargo xtask fetch lids`");
+        // Whoever asks for one of them needs the others as little.
+        texts.write(
+            &texts.edition.data.join("layers.txt"),
+            "Later: lids, caps in lean/Test/Gen/AnnexB/Later\n",
         );
+        texts.write(
+            &texts.proposal.data.with_file_name("caps").join("about.txt"),
+            "title: Caps\ninput: caps\n",
+        );
+        let of = |input: &str| layers::of_input(texts.edition.clone(), input, &versions);
+        assert!(of("lids").is_err() && of("other").is_err());
+        there("lids", "one");
+        assert_eq!(names().expect("it is there"), ["lids"]);
+        let of: Vec<String> = of("lids").expect("it is there").into_iter().map(|text| text.name).collect();
+        assert_eq!(of, ["lids"]);
     }
 
     /// spec 010 FR10: a clause with the id of one of the edition takes its place, one that leaves out what stays adds to it, and a production
