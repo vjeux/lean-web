@@ -178,7 +178,7 @@ def updates_are_encrypted : Bool :=
       let file ← (File.read bytes (password := some "u")).toOption
       let place := { file.place with objects := changed.foldl (fun all (number, value) => all.insert (number, 0) value) file.objects }
       -- What is drawn for an update is another chance than that of the file.
-      let encrypt := Encrypt.encrypted (← file.security) place fun number use => chance number (use + 50)
+      let encrypt := Encrypt.encrypted (← file.security) place (File.embeddedFiles place) fun number use => chance number (use + 50)
       Write.update? bytes file changed [12] (encrypt := encrypt)
     let after := objects.filter (fun (number, _) => number ≠ 3 && number ≠ 12) ++ changed
     opens bytes (some "u") .owner after && isClosed bytes none && bytes.any (!stands · secret)

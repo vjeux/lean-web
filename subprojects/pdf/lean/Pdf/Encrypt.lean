@@ -126,22 +126,21 @@ end Choice
 
 /-- What encrypts the objects of a file for `Pdf.Write`, with their strings and their data (7.6.2: 0x4b619b2f; 7.6.3.3: 0xf2250ab3), for a
 new file as well as for an update of one that is open. `place` has all of its objects. What a reader finds unencrypted stays as it is, and a
-stream that asks for a filter that the file does not have can't be written. -/
-def encrypted (security : Security) (place : Place) (chance : Chance) : Write.Seal :=
-  let embedded := File.embeddedFiles place
-  fun number generation object => do
-    if security.dictionary = some (number, generation) then return object
-    let (_, key) ← security.opened
-    let sealed (method : Method) (isObjectKey : Bool) (use : Nat) (data : ByteArray) : Option ByteArray :=
-      method.encrypt (if isObjectKey then method.objectKey key number generation else key) (chance number use) data
-    let one (bytes : ByteArray) : StateT Nat Option ByteArray := fun use =>
-      (sealed security.strings true use bytes).map (·, use + 1)
-    let (value, use) ← (object.eachString one).run 0
-    match value with
-    | .stream entries data =>
-      let (method, isObjectKey) ← security.streamMethod? place (embedded.contains number) number generation entries
-      return .stream entries (← sealed method isObjectKey use data)
-    | value => return value
+stream that asks for a filter that the file does not have can't be written. `embedded` are the files in it, `File.embeddedFiles place`: whoever asks
+for all objects collects them once. -/
+def encrypted (security : Security) (place : Place) (embedded : Std.TreeSet Nat) (chance : Chance) : Write.Seal := fun number generation object => do
+  if security.dictionary = some (number, generation) then return object
+  let (_, key) ← security.opened
+  let sealed (method : Method) (isObjectKey : Bool) (use : Nat) (data : ByteArray) : Option ByteArray :=
+    method.encrypt (if isObjectKey then method.objectKey key number generation else key) (chance number use) data
+  let one (bytes : ByteArray) : StateT Nat Option ByteArray := fun use =>
+    (sealed security.strings true use bytes).map (·, use + 1)
+  let (value, use) ← (object.eachString one).run 0
+  match value with
+  | .stream entries data =>
+    let (method, isObjectKey) ← security.streamMethod? place (embedded.contains number) number generation entries
+    return .stream entries (← sealed method isObjectKey use data)
+  | value => return value
 
 /-- A new encrypted file. The encryption dictionary is one more object, which `Encrypt` in the trailer leads to (table 15). `ID` has to be
 there itself, with two strings of 16 bytes or more (0x9b71178a, 0x6f1e1f4a), of which the first one is a part of what the key is made of. -/
@@ -158,7 +157,7 @@ def file (version : Version) (objects : List (Nat × Object)) (trailer : Diction
   let security : Security := {
     handler, opened := some (.owner, key), strings := choice.method, streams := choice.method
     embedded := choice.embedded.getD choice.method, named := choice.filters, dictionary := some (own, 0) }
-  let encrypt := encrypted (security.withMetadata place trailer) place chance
+  let encrypt := encrypted (security.withMetadata place trailer) place (File.embeddedFiles place) chance
   match if isCompressed then Write.compressedFile? version all trailer [own] (encrypt := encrypt)
     else Write.file? version all trailer (encrypt := encrypt) with
   | some bytes => return bytes

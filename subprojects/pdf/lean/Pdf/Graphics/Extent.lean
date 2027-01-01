@@ -15,14 +15,16 @@ open Raster (Point Transform)
 def Pen.extent? (pen : Pen) (matrix : Transform) (path : Raster.Path) : Option Rectangle := do
   let (pen, matrix, pieces) ← pen.pieces? matrix path
   let half := pen.width / 2
-  -- A circle of user space is an ellipse on the device.
-  let (rx, ry) := (half * Function.root (matrix.a * matrix.a + matrix.c * matrix.c), half * Function.root (matrix.b * matrix.b
-    + matrix.d * matrix.d))
+  let both (way : Point) : List Point := let u := Stroke.unit way; [u, ⟨-u.x, -u.y⟩]
+  -- A circle of user space is an ellipse on the device, and this is where that goes farthest to each side.
+  let sides := both ⟨matrix.a, matrix.c⟩ ++ both ⟨matrix.b, matrix.d⟩
   Rectangle.around (pieces.flatMap fun
     | .polygon corners => corners.map matrix.apply
-    | .disk center =>
-      let q := matrix.apply center
-      [⟨q.x - rx, q.y - ry⟩, ⟨q.x + rx, q.y + ry⟩])
+    | .disk center ahead =>
+      -- A part of it ends at its middle and at both ends of its arc as well.
+      let all := sides ++ ahead.flatMap fun way => both ⟨-way.y, way.x⟩
+      let left := all.filter fun u => ahead.all fun way => 0 ≤ Stroke.dot u way
+      (center :: left.map (Stroke.going center · half)).map matrix.apply)
 
 /-- The least rectangle around a path. Curves are the lines that a fill takes for them (`linesOf`). -/
 def pathExtent? (path : Raster.Path) : Option Rectangle := Rectangle.around ((linesOf path).flatMap fun line => [line.a, line.b])

@@ -1,4 +1,4 @@
-import Pdf.Interactive.Cutting
+import Pdf.Graphics.Cutting
 import Pdf.Interactive.Form
 import Pdf.Interactive.Measure
 

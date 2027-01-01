@@ -1252,7 +1252,7 @@ private theorem encrypted_roundtrip {security security' : Security} {key : ByteA
     (hstr : security'.strings = security.strings) (hstm : security'.streams = security.streams)
     (hemb : security'.embedded = security.embedded) (hnamed : security'.named = security.named)
     (hdict : security'.dictionary = security.dictionary) (hmeta : security'.metadata = security.metadata)
-    (h : Encrypt.encrypted security place chance number generation object = some sealed) :
+    (h : Encrypt.encrypted security place (File.embeddedFiles place) chance number generation object = some sealed) :
     match object, sealed with
     | .stream entries data, .stream _ sealedData =>
       security'.unlock number generation sealed = some (.stream entries sealedData) ∧
@@ -1526,7 +1526,7 @@ theorem decrypt_encrypt {choice : Encrypt.Choice} {passwords : Encrypt.Passwords
       security'.strings = security.strings → security'.streams = security.streams →
       security'.embedded = security.embedded → security'.named = security.named →
       security'.dictionary = security.dictionary → security'.metadata = security.metadata →
-      Encrypt.encrypted security place chance' number generation object = some sealed →
+      Encrypt.encrypted security place (File.embeddedFiles place) chance' number generation object = some sealed →
       (match object, sealed with
        | .stream entries data, .stream _ sealedData =>
          security'.unlock number generation sealed = some (.stream entries sealedData) ∧
@@ -1592,7 +1592,7 @@ theorem decrypt_encrypt {choice : Encrypt.Choice} {passwords : Encrypt.Passwords
         security'.strings = security.strings → security'.streams = security.streams →
         security'.embedded = security.embedded → security'.named = security.named →
         security'.dictionary = security.dictionary → security'.metadata = security.metadata →
-        Encrypt.encrypted security place chance' number generation object = some sealed →
+        Encrypt.encrypted security place (File.embeddedFiles place) chance' number generation object = some sealed →
         (match object, sealed with
          | .stream entries data, .stream _ sealedData =>
            security'.unlock number generation sealed = some (.stream entries sealedData) ∧

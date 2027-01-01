@@ -1,7 +1,7 @@
 import Pdf.Graphics.Extent
 import Pdf.Interactive.Change
 import Pdf.Interactive.Comment
-import Pdf.Interactive.Cutting
+import Pdf.Graphics.Cutting
 import Pdf.Interactive.Look
 import Pdf.Interchange.Structure
 import Pdf.Reach
@@ -477,7 +477,9 @@ def asCurves (chords : Chords) (corners : List Point) (isClosed : Bool) : Raster
 /-- Whether a pen has anything in a region with one of the pieces that it paints (`Stroke.Piece`). -/
 def hasPiece (regions : List (List Point)) (half : Rat) (pieces : List Stroke.Piece) : Bool := pieces.any fun
   | .polygon corners => isIn regions corners
-  | .disk p => regions.any fun region => Cutting.meetsDisk region p half
+  | .disk p ahead => regions.any fun region =>
+    let own := ahead.foldl (fun own way => Cutting.clipped (.ahead p way) own) region
+    !Cutting.isFlat own && Cutting.meetsDisk own p half
 
 /-- What a pen follows without what it has in the regions, in its own space and without dashes, for each of them is a line of its own here:
 nothing where no region has anything of it. Where a part of a curve is a curve of its own it has other lines than the whole curve

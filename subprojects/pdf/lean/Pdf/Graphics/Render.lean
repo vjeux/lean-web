@@ -1,3 +1,4 @@
+import Pdf.Graphics.Cutting
 import Pdf.Graphics.Inks
 
 /-!
@@ -140,7 +141,10 @@ def strokeTouches (stroked : Stroked) (p : Point) : Bool :=
   let (polygons, disks) := stroked.pieces.get
   polygons.any (fun polygon => touchesAll [polygon] p) || !disks.isEmpty &&
     let own := (pixelAround p).corners.map stroked.back.apply
-    disks.any fun center => squaredDistance own center < (stroked.pen.width / 2) ^ 2
+    let isNear (corners : List Point) (center : Point) : Bool := squaredDistance corners center < (stroked.pen.width / 2) ^ 2
+    disks.any fun (center, ahead) => isNear own center && (ahead.isEmpty ||
+      let own := ahead.foldl (fun own way => Cutting.clipped (.ahead center way) own) own
+      !Cutting.isFlat own && isNear own center)
 
 /-- Whether a clip has a point, or something of the pixel around it (0x0dc56b9d): a clip of several paths is what they have together. -/
 def clipHas (asPixels : Bool) (clip : List Region) (p : Point) : Bool :=

@@ -191,9 +191,9 @@ structure Stroked where
   /-- To that space from the device. -/
   back : Transform
   traces : List Stroke.Trace
-  /-- The pieces that it is made of, for whoever asks for whole pixels: polygons on the device, and the middles of disks in the space of the
-  pen, with half of its width as their radius. -/
-  pieces : Thunk (List Region × List Point)
+  /-- The pieces that it is made of, for whoever asks for whole pixels: polygons on the device, and parts of disks in the space of the pen
+  (`Stroke.Piece`). -/
+  pieces : Thunk (List Region × List (Point × List Point))
 
 namespace Stroked
 
@@ -203,8 +203,8 @@ def of? (pen : Pen) (matrix : Transform) (path : Raster.Path) : Option Stroked :
     { pen, back, traces
       pieces := Thunk.mk fun _ =>
         let all := traces.flatMap (·.pieces pen)
-        (all.filterMap fun | .polygon corners => some (.ofPolygon (corners.map space.apply)) | .disk _ => none,
-          all.filterMap fun | .polygon _ => none | .disk center => some center) }
+        (all.filterMap fun | .polygon corners => some (.ofPolygon (corners.map space.apply)) | .disk .. => none,
+          all.filterMap fun | .polygon _ => none | .disk center ahead => some (center, ahead)) }
 
 def has (stroked : Stroked) (p : Point) : Bool := let q := stroked.back.apply p; stroked.traces.any (·.has stroked.pen q)
 

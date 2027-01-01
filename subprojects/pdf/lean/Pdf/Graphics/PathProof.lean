@@ -799,8 +799,8 @@ theorem LineJoin.of?_invalid (n : Int) (h0 : n ≠ 0) (h1 : n ≠ 1) (h2 : n ≠
 theorem isInCap_butt (half : Rat) (p dir x : Point) :
     isInCap .butt half p dir x = false := rfl
 
-theorem isInCap_round_eq_isNear (half : Rat) (p dir x : Point) :
-    isInCap .round half p dir x = isNear half p x := rfl
+theorem isInCap_round (half : Rat) (p dir x : Point) :
+    isInCap .round half p dir x = (isNear half p x && decide (dot (minus x p) dir ≤ 0)) := rfl
 
 theorem isNear_self (half : Rat) (p : Point) : isNear half p p = true := by
   simp only [isNear, minus_self, dot, decide_eq_true_eq, Rat.mul_zero, Rat.add_zero]
@@ -833,7 +833,9 @@ theorem isInCap_mono {cap : LineCap} {h₁ h₂ : Rat} (hh₁ : 0 ≤ h₁) (hle
     (p dir x : Point) (h : isInCap cap h₁ p dir x = true) : isInCap cap h₂ p dir x = true := by
   cases cap with
   | butt => simp [isInCap] at h
-  | round => exact isNear_mono hh₁ hle p x h
+  | round =>
+    simp only [isInCap, Bool.and_eq_true] at h ⊢
+    exact ⟨isNear_mono hh₁ hle p x h.1, h.2⟩
   | square =>
     simp only [isInCap, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
     rcases h with ⟨⟨h1, h2⟩, h3⟩
@@ -907,8 +909,14 @@ theorem isAlong_degenerate (half : Rat) (p x : Point) : isAlong half p p x = tru
   rw [hd1, hd2, hc0, h0, Rat.mul_zero]
   exact ⟨⟨Rat.le_refl, Rat.le_refl⟩, Rat.le_refl⟩
 
-theorem isInJoin_round_eq_isNear (limit half : Rat) (p comes goes x : Point) :
-    isInJoin .round limit half p comes goes x = isNear half p x := rfl
+theorem isInJoin_round (limit half : Rat) (p comes goes x : Point) : isInJoin .round limit half p comes goes x =
+    (isNear half p x && decide (0 ≤ dot (minus x p) comes) && decide (dot (minus x p) goes ≤ 0)) := rfl
+
+/-- spec 070 FR12: a round corner, a slice of a disk, has nothing behind the place where the first segment ends nor ahead of where the
+second one begins, so a short line before it has nothing beside its flat end but what the line itself has there. -/
+theorem isInJoin_round_within (limit half : Rat) (p comes goes x : Point) (h : isInJoin .round limit half p comes goes x = true) :
+    isNear half p x = true ∧ 0 ≤ dot (minus x p) comes ∧ dot (minus x p) goes ≤ 0 := by
+  simpa [isInJoin_round, Bool.and_eq_true, and_assoc] using h
 
 theorem isInJoin_bevel_implies_miter (limit half : Rat) (p comes goes x : Point)
     (h : isInJoin .bevel limit half p comes goes x = true) :
@@ -1400,8 +1408,8 @@ theorem strokes_zero_width_eq_unit (pen : Pen) (matrix : Transform) (path : Rast
     simp [Pen.traced?, Pen.inOwnSpace, hd, hs, one, rat_inv_transform_id, rat_transform_id_path]
   simp only [Pen.strokes, traced?_zero_width pen matrix path hw hd, own]
 
-/-- spec 070 FR12: a line of the width 0 is as thin on every page, whatever its transformation is. Its dashes are another matter: these are lengths of user
-space. -/
+/-- spec 070 FR12: a line of the width 0 is as thin on every page, whatever its transformation is. Its dashes are another matter: these are
+lengths of user space. -/
 theorem strokes_zero_width_ignores_matrix (pen : Pen) (m₁ m₂ : Transform)
     (path : Raster.Path) (x : Point) (hw : pen.width = 0) (hd : pen.dashes = []) :
     pen.strokes m₁ path x = pen.strokes m₂ path x := by
@@ -1428,7 +1436,7 @@ theorem contourPieces_single_point_open (pen : Pen) (matrix : Transform) (p : Po
   simp [contourPieces, traces, pointsOf_no_segments]
 
 theorem contourPieces_single_point_closed_round (pen : Pen) (matrix : Transform) (p : Point) (hcap : pen.cap = .round) :
-    contourPieces pen matrix { start := p, segments := [], closed := true } = [.disk p] := by
+    contourPieces pen matrix { start := p, segments := [], closed := true } = [.disk p []] := by
   simp [contourPieces, traces, Trace.pieces, pointsOf_no_segments, hcap]
 
 theorem contourPieces_single_point_closed_nonround (pen : Pen) (matrix : Transform) (p : Point) (hcap : pen.cap ≠ .round) :
@@ -1439,13 +1447,13 @@ theorem capPieces_butt (half : Rat) (p outwards : Point) :
     capPieces .butt half p outwards = [] := rfl
 
 theorem capPieces_round (half : Rat) (p outwards : Point) :
-    capPieces .round half p outwards = [.disk p] := rfl
+    capPieces .round half p outwards = [.disk p [outwards]] := rfl
 
 theorem capPieces_square_length (half : Rat) (p outwards : Point) :
     (capPieces .square half p outwards).length = 1 := rfl
 
 theorem joinPieces_round (limit half : Rat) (p comes goes : Point) :
-    joinPieces .round limit half p comes goes = [.disk p] := rfl
+    joinPieces .round limit half p comes goes = [.disk p [comes, ⟨-goes.x, -goes.y⟩]] := rfl
 
 theorem joinPieces_collinear_nonround {join : LineJoin} (hjoin : join ≠ .round)
     (limit half : Rat) (p comes goes : Point) (hturn : cross comes goes = 0) :

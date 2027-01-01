@@ -1,0 +1,13 @@
+# A wide line with round corners that turns up right after its beginning. What is round is a slice of a disk between the outer edges of both parts (table 54), so nothing of the disk is beside the flat beginning. Both viewers paint it so. The blue square covers the one pixel that the arc crosses, where it would depend on how much of a pixel counts.
+
+page 1 0 obj <</Pages 2 0 R/Type/Catalog>> endobj 2 0 obj <</Count 1/Kids[3 0 R]/Type/Pages>> endobj 3 0 obj <</Contents 4 0 R/MediaBox[0 0 8 8]/Parent 2 0 R/Type/Page>> endobj 4 0 obj <</Length 61>> stream 1 0 0 RG 4 w 1 j 3.25 3 m 4 3 l 4 7 l S 0 0 1 rg 5 1 1 1 re f endstream endobj
+
+standard, chromium, firefox:
+........
+..rrrr..
+..rrrr..
+..rrrr..
+..rrrr..
+...rrr..
+...rrb..
+........

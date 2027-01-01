@@ -1,10 +1,9 @@
-import Pdf.Graphics.Region
-import Pdf.Graphics.Stroke
+import Pdf.Graphics.Geometry
 
 /-!
-# What is left of a shape outside of some regions (ISO 32000-2, 12.5.6.23)
+# Shapes that are cut along straight lines
 
-A redaction takes the content of its regions out of a document, and what lies beside them stays. So a filled shape loses a part, and a line
+A redaction takes the content of its regions out of a document, and what lies beside them stays (ISO 32000-2, 12.5.6.23). So a filled shape loses a part, and a line
 that is drawn ends where a region begins. Everything here is exact for straight lines, and curves are the lines that a fill takes for them
 (10.7.2).
 
@@ -24,6 +23,9 @@ structure Half where
 deriving Repr, DecidableEq
 
 def Half.at' (half : Half) (p : Point) : Rat := half.a * p.x + half.b * p.y - half.c
+
+/-- What lies ahead of a point in a direction. -/
+def Half.ahead (p way : Point) : Half := ⟨way.x, way.y, way.x * p.x + way.y * p.y⟩
 
 /-- The other side of the same line. -/
 def Half.beyond (half : Half) : Half := ⟨-half.a, -half.b, -half.c⟩

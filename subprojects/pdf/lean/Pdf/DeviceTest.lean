@@ -203,6 +203,9 @@ def shapes_paint_what_they_touch : Bool :=
     && touched "0.2 w 1 J 10.05 50.5 m 12.95 50.5 l S" [(9, 50), (13, 50)] == some [true, true]
     -- The disk around (13.05, 51.05) with a radius of 0.05 ends where the pixel (13, 51) begins.
     && touched "0.1 w 1 J 1 j 13.05 51.05 m 13.05 51.05 l S" [(13, 51), (12, 51), (12, 50)] == some [true, false, false]
+    -- A round corner right behind a flat beginning is a slice of a disk (table 54), so nothing of it is beside that.
+    && touched "4 w 1 j 13.25 53 m 14 53 l 14 57 l S" [(12, 52), (12, 54), (13, 51), (15, 51), (15, 53)] == some [false, true, true, true, true]
+    && touched "4 w 13.25 53 m 14 53 l 14 57 l S" [(12, 52), (12, 54), (13, 51), (15, 51), (15, 53)] == some [false, true, true, true, true]
     && touched "10.2 10.2 0.2 0.2 re W n 10.6 10.6 0.2 0.2 re W n 0 0 100 100 re f" [(10, 10)] == some [false]
     && touched "10.2 10.2 0.5 0.5 re W n 10.6 10.6 0.2 0.2 re W n 0 0 100 100 re f" [(10, 10)] == some [true]
 
@@ -222,6 +225,8 @@ def contents_have_a_box : Bool :=
                          others := [.dictionary [("Type", name "OCG"), ("Name", .string "a".toUTF8)]] }
   box "0 g 10 20 30 40 re f" == some (some ⟨10, 20, 40, 60⟩) && line "0 J" == some (some ⟨20, 48, 60, 52⟩)
     && line "1 J" == some (some ⟨18, 48, 62, 52⟩) && line "2 J" == some (some ⟨18, 48, 62, 52⟩)
+    -- A round corner reaches up to its arc alone, and not as far as the whole disk would.
+    && box "4 w 1 j 13 53 m 14 53 l 14 57 l S" == some (some ⟨12, 51, 16, 57⟩)
     && corner "0 j" == some (some ⟨20, 15, 55, 50⟩) && corner "1 j" == some (some ⟨20, 15, 55, 50⟩) && corner "2 j" == some (some ⟨20, 15, 55, 50⟩)
     -- A corner of 45 degrees up and down: the miter goes `√2` times half the width above it.
     && (box "10 w 10 10 m 40 40 l 70 10 l S").map (·.any fun r => (r.top - 40) * (r.top - 40) < 51 && 49 < (r.top - 40) * (r.top - 40)) == some true

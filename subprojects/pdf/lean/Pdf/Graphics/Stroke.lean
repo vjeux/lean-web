@@ -27,7 +27,7 @@ deriving Repr, DecidableEq, Inhabited
 inductive LineJoin where
   /-- The outer edges go on until they meet (0xd1894368). -/
   | miter
-  /-- A circle around the corner (0x0692861e, 0x74069979). -/
+  /-- A slice of a disk around the corner, between the outer edges of both segments (0x0692861e, 0x74069979). -/
   | round
   /-- A triangle between the ends of both segments (0xf37826cd). -/
   | bevel
@@ -99,7 +99,7 @@ def isNear (half : Rat) (p x : Point) : Bool := let v := minus x p; dot v v ≤ 
 def isInCap (cap : LineCap) (half : Rat) (p direction x : Point) : Bool :=
   match cap with
   | .butt => false
-  | .round => isNear half p x
+  | .round => isNear half p x && dot (minus x p) direction ≤ 0
   | .square =>
     let v := minus x p
     dot v direction ≤ 0 && dot v direction ^ 2 ≤ half ^ 2 * dot direction direction
@@ -124,7 +124,8 @@ def isInJoin (join : LineJoin) (limit half : Rat) (p comes goes x : Point) : Boo
       0 ≤ a && 0 ≤ b && rootsAtMost (a * a * dot u₁ u₁) (b * b * dot u₂ u₂) half
   let isBefore (u : Point) := dot v u ≤ 0 || dot v u ^ 2 ≤ half ^ 2 * dot u u
   match join with
-  | .round => isNear half p x
+  -- Ahead of the end of the first segment and behind the beginning of the second one.
+  | .round => isNear half p x && 0 ≤ dot v comes && dot v goes ≤ 0
   | .bevel => isInBevel
   | .miter =>
     isInBevel || turn ≠ 0 && hasMiter limit comes goes && 0 ≤ dot v comes && dot v goes ≤ 0 && 0 ≤ dot v u₁ + dot v u₂ && isBefore u₁
@@ -268,10 +269,11 @@ def contourHas (pen : Pen) (matrix : Transform) (contour : Contour) (x : Point) 
 
 /-! ## The pieces of a stroke, for whoever asks where it is as a whole -/
 
-/-- What a stroke is made of: pieces with straight sides that bend nowhere inwards, and disks with half of its width as their radius. -/
+/-- What a stroke is made of: pieces with straight sides that bend nowhere inwards, and what of a disk with half of its width as the radius lies
+ahead of the middle in each of some directions, which is a half at an end and a slice at a corner. -/
 inductive Piece where
   | polygon (corners : List Point)
-  | disk (center : Point)
+  | disk (center : Point) (ahead : List Point)
 deriving Repr, DecidableEq
 
 /-- A direction with the length 1, or none for two points that are one. -/
@@ -287,7 +289,7 @@ def band (half : Rat) (p q direction : Point) : Piece :=
 /-- The cap at `p` of a line that comes there in a direction (`isInCap`). -/
 def capPieces (cap : LineCap) (half : Rat) (p outwards : Point) : List Piece := match cap with
   | .butt => []
-  | .round => [.disk p]
+  | .round => [.disk p [outwards]]
   | .square => let d := unit outwards; [band half p (going p d half) d]
 
 /-- The join at `p` (`isInJoin`). -/
@@ -296,7 +298,7 @@ def joinPieces (join : LineJoin) (limit half : Rat) (p comes goes : Point) : Lis
   let side : Rat := if 0 < turn then 1 else -1
   let (a, b) := (unit ⟨side * comes.y, -(side * comes.x)⟩, unit ⟨side * goes.y, -(side * goes.x)⟩)
   let tip := if join = .miter && hasMiter limit comes goes then [going p ⟨a.x + b.x, a.y + b.y⟩ (half / (1 + dot a b))] else []
-  if join = .round then [.disk p]
+  if join = .round then [.disk p [comes, ⟨-goes.x, -goes.y⟩]]
   else if turn = 0 then []
   else [.polygon (p :: going p a half :: tip ++ [going p b half])]
 
@@ -317,7 +319,7 @@ def Line.pieces (line : Line) (pen : Pen) : List Piece :=
 /-- The pieces of what a pen follows (`Trace.has`). -/
 def Trace.pieces (pen : Pen) : Trace → List Piece
   | .line own => own.pieces pen
-  | .place p none => if pen.cap == .round then [.disk p] else []
+  | .place p none => if pen.cap == .round then [.disk p []] else []
   | .place p (some direction) =>
     capPieces pen.cap (pen.width / 2) p direction ++ capPieces pen.cap (pen.width / 2) p ⟨-direction.x, -direction.y⟩
 
