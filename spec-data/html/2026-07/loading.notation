@@ -69,11 +69,6 @@ clause completely-finish-loading: To completely finish loading a `Document` _doc
 
 # Elements that the parser is done with (§4.8.7, §4.8.11.11).
 
-clause the-object-element:queue-an-element-task: ...the user agent must queue an element task on the DOM manipulation task source given the `object` element to run the following steps to (re)determine what the `object` element represents. This task being queued or actively running must delay the load event of the element's node document.
-
-  operation DetermineWhatTheObjectElementRepresents(element)
-    untranscribed
-
 helper the-object-element:queue-an-element-task: “the element is popped off the stack of open elements of an HTML parser or XML parser”: a task is queued for the steps, and the flag says that it delays the load event
 
   operation ConsiderTheObjectElementAgain(element)

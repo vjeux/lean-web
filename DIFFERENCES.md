@@ -48,6 +48,15 @@ Each entry gives: the reference and the clause or API, what the reference does, 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`.
 
+### An async iterator without a `return` method closes (Web IDL §3.2.22.1, to close an async iterator, step 5)
+
+- **The reference**: step 5 asks whether _returnMethod_ is *undefined*, which is a Completion Record there, so it never is, and step 6 calls *undefined*.
+- **Here** ([return-method-that-is-not-there](docs/spec-issues/return-method-that-is-not-there.md)): step 5 asks for its [[Value]]. The correction is in `spec-data/webidl/2026-09/corrections.txt`, and holds in every profile.
+- **Why**: read as written, `cancel()` of a stream from such an iterable is rejected with a *TypeError*, and the step has no use.
+- **Browsers**: in Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, the promise is resolved, and WPT asserts it. Chromium 159.0.8154.112 has no `ReadableStream.from`.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `TODO suite wpt/streams`.
+
 ### The name of a setter is made of its attribute's identifier (Web IDL §3.7.6, the attribute setter, step 5)
 
 - **The reference**: the step uses _id_, an alias of the steps inside of the setter.
@@ -356,6 +365,33 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, take the parent.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/markup`, a range in a processing instruction.
+
+### Every `object` and `embed` gives its name to the document (HTML §3.1.7, _exposed_)
+
+- **The reference**: an `embed` or `object` in an exposed `object` gives none, nor does an `object` that shows its fallback content with one of them in it.
+- **Here** ([exposed-objects](docs/spec-issues/exposed-objects.md)): each of them does. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: no browser takes these words into account, and a page would lose the names that it uses.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027 with 17 pages, give every name, and WPT asks for it.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/document`, the names of a document.
+
+### An SVG document without a `title` has the empty string as its title (HTML §3.1.7, the getter of `title`, step 1)
+
+- **The reference**: the child text content of the first `title` that is a child of the `svg` element, with nothing for a document that has none.
+- **Here** ([title-of-a-drawing-that-has-none](docs/spec-issues/title-of-a-drawing-that-has-none.md)): the empty string, as step 2 says for HTML's `title`. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: read as written, the getter has no value to go on with.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, give the empty string.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/document`, the title of SVG.
+
+### A name of several elements, `anchors` and `applets` give the same collection each time (HTML §3.1.7, step 4; §16.3.3)
+
+- **The reference**: each of them returns an `HTMLCollection`, and nothing says that it is one from before.
+- **Here** ([collections-of-a-document](docs/spec-issues/collections-of-a-document.md)): it is the one that was returned before. The correction is in `spec-data/html/2026-07/corrections.txt`, and holds in every profile.
+- **Why**: a page can compare the two, and keep something in one of them.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, run on Jan 1 2027, return the same object.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md".
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `suite operations/document`, each time the same object, and a name of several.
 
 ## ECMA-262
 

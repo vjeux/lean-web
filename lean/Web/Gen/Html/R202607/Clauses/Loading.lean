@@ -129,13 +129,6 @@ def «CompletelyFinishLoading» : Alg :=
                           .return_ 0x050000 (.lit (.enum n%"unused"))]])] []],
         .return_ 0x06 (.lit (.enum n%"unused"))] }
 
-def «DetermineWhatTheObjectElementRepresents» : Alg :=
-  { id := n%"DetermineWhatTheObjectElementRepresents",
-    clause := n%"the-object-element:queue-an-element-task",
-    params := [{ name := n%"element" }],
-    quantities := true,
-    body := .untranscribed }
-
 def «ConsiderTheObjectElementAgain» : Alg :=
   { id := n%"ConsiderTheObjectElementAgain",
     clause := n%"the-object-element:queue-an-element-task",

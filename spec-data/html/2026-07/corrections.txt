@@ -315,3 +315,25 @@ correction result-of-escaping-a-string
   becomes
     if isAttributeMode is true then set string = ReplaceInString(string, <U+0022 (")>, "&quot;")
     return string
+
+correction exposed-objects
+  in exposed IsExposedInTheDocument
+  step 1
+    let ancestor = element.[[parent]]
+  becomes
+    if IsAnHTMLElementNamedOneOf(element, « "embed", "object" ») is true then return true
+    let ancestor = element.[[parent]]
+
+correction title-of-a-drawing-that-has-none
+  in document.title get Document.title
+  step 1
+    if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then let value = ChildTextContent(TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title"))
+  becomes
+    if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then let value = ChildTextContentOrTheEmptyString(TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title"))
+
+correction collections-of-a-document
+  in dom-document-nameditem determine the value of a named property of Document
+  step 4
+    else return TheNamedElementsAsACollection(document, name)
+  becomes
+    else return AnEarlierOrANewList(document, "named elements", « name », steps(return TheNamedElementsAsACollection(document, name)))

@@ -879,7 +879,7 @@ def «CloseAnAsyncIterator» : Alg :=
               (.returnIfAbrupt
                 (.call n%"APromiseRejectedWith"
                   [.field (.var n%"returnMethod") n%"Value", .prim .currentRealm []]))] [],
-        .if_ 0x05 (.is (.var n%"returnMethod") (.lit .undefined))
+        .if_ 0x05 (.is (.field (.var n%"returnMethod") n%"Value") (.lit .undefined))
           [
             .return_ 0x0500
               (.returnIfAbrupt

@@ -1,0 +1,109 @@
+# What an `object` element represents (§4.8.7): an image, its content navigable, or its children, which are its fallback content then.
+
+helper the-object-element:queue-an-element-task: “The `object` element represents its content navigable”, “the specified image” or “the element's children”
+
+  fields HTMLObjectElement
+    [[what it represents]]: anything default ~its children~
+
+helper the-object-element:queue-an-element-task: “The element's contents are not part of what the `object` element represents”, or “This is the element's fallback content”
+
+  fields HTMLObjectElement
+    [[is showing its fallback content]]: Boolean default true
+
+helper the-object-element:queue-an-element-task: “the user has indicated a preference that this `object` element's fallback content be shown”
+
+  fields HTMLObjectElement
+    [[the user prefers its fallback content]]: Boolean default false
+
+clause the-object-element:queue-an-element-task: ...the user agent must queue an element task on the DOM manipulation task source given the `object` element to run the following steps to (re)determine what the `object` element represents. This task being queued or actively running must delay the load event of the element's node document.
+
+  operation DetermineWhatTheObjectElementRepresents(element)
+    if DoesTheUserPreferTheFallbackContent(element) is true then jump to "fallback"
+    if HasAMediaElementAsAnAncestor(element) is true or HasAnObjectAncestorThatDoesNotShowItsFallback(element) is true or IsInADocument(element) is false or element.[[node document]].[[browsing context]] is null or IsFullyActive(element.[[node document]]) is false or IsOnAStackOfOpenElements(element) is true or IsBeingRendered(element) is false then jump to "fallback"
+    if AttributeValue(element, "data") is not one of (null, "") then
+      if AttributeValue(element, "type") is not null and DoesTheUserAgentSupportTheType(AttributeValue(element, "type")) is false and DoesTheUserAgentFallBackWithoutFetching(element) is true then jump to "fallback"
+      let url = EncodingParseAURL(AttributeValue(element, "data"), element.[[node document]])
+      if url is ~failure~ then perform FireAnEvent("error", element, TheInterface("Event"), Record {  }); jump to "fallback"
+      let request = new request { [[URL]]: url, [[client]]: element.[[node document]].[[Realm]].[[HostDefined]], [[destination]]: "object", [[credentials mode]]: "include", [[mode]]: "navigate", [[initiator type]]: "object", [[use-URL-credentials flag]]: true }
+      in one step
+        perform Fetch(request)
+        perform DelayTheLoadEventUntilItIsFetched(element.[[node document]], request)
+      if IsTheResourceAvailable(request) is false then perform OnceTheResourceIsAvailable(request, restFrom(3, 6)); jump to "fallback"
+      if HasTheLoadFailed(request) is true then perform FireAnEvent("error", element, TheInterface("Event"), Record {  }); jump to "fallback"
+      in parts
+        let resourceType = ~unknown~
+        if DoesTheUserAgentStrictlyObeyContentTypeHeaders(request) is true and ContentTypeMetadata(TheResponseFor(request)) is not null then set resourceType = ContentTypeMetadata(TheResponseFor(request)); jump to "handler"
+        in parts
+          if ContentTypeMetadata(TheResponseFor(request)) is not null then
+            let binary = false
+            if ContentTypeMetadata(TheResponseFor(request)) is "text/plain" and RulesForDistinguishingIfAResourceIsTextOrBinary(TheResponseFor(request)) is not "text/plain" then set binary = true
+            if ContentTypeMetadata(TheResponseFor(request)) is "application/octet-stream" then set binary = true
+            if binary is false then set resourceType = ContentTypeMetadata(TheResponseFor(request)); jump to "handler"
+            if AttributeValue(element, "type") is not one of (null, "application/octet-stream") then
+              if StartsWith(AttributeValue(element, "type"), "image/") is true and IsAnXMLMIMEType(AttributeValue(element, "type")) is false then set resourceType = AttributeValue(element, "type")
+              jump to "handler"
+          else if ContentTypeMetadata(TheResponseFor(request)) is null then
+            if AttributeValue(element, "type") is not null then let tentativeType = AttributeValue(element, "type") else let tentativeType = ComputedMIMETypeOf(TheResponseFor(request))
+            if tentativeType is not "application/octet-stream" then set resourceType = tentativeType; jump to "handler"
+        if TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]]) is not null then set resourceType = TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]])
+      [handler] in parts
+        if IsAnXMLMIMEType(resourceType) is true or StartsWith(resourceType, "image/") is false then
+          in one step
+            if element.[[content navigable]] is null then perform CreateANewChildNavigable(element)
+            let response = TheResponseFor(request)
+            if MatchesAboutBlank(response.[[URL]]) is false then perform NavigateANavigable(element.[[content navigable]], response.[[URL]], element.[[node document]], null, null, false, "replace")
+            set element.[[what it represents]] = element.[[content navigable]]
+        else if StartsWith(resourceType, "image/") is true and DoesTheUserAgentSupportImages() is true then
+          in one step
+            perform DestroyAChildNavigable(element)
+            let imageType = RulesForSniffingImagesSpecifically(TheResponseFor(request))
+            set element.[[what it represents]] = TheImageIn(TheResponseFor(request))
+            if CanTheImageBeRendered(TheResponseFor(request), imageType) is false then jump to "fallback"
+        else
+          in one step
+            set element.[[what it represents]] = ~nothing~
+            jump to "fallback"
+      set element.[[is showing its fallback content]] = false
+      if element.[[what it represents]] is not element.[[content navigable]] then perform OnceTheResourceIsLoaded(request, steps(perform QueueAnElementTask(~DOM manipulation task source~, element, steps(perform FireAnEvent("load", element, TheInterface("Event"), Record {  })))))
+      return ~unused~
+    [fallback] in one step
+      set element.[[what it represents]] = ~its children~; set element.[[is showing its fallback content]] = true
+      note "This is the element's fallback content."
+      perform DestroyAChildNavigable(element)
+
+helper the-object-element:queue-an-element-task: “If the user has indicated a preference that this `object` element's fallback content be shown instead of the element's usual behavior”: a menu would set it, and there is none here
+
+  operation DoesTheUserPreferTheFallbackContent(element)
+    return element.[[the user prefers its fallback content]]
+
+open the-object-element:queue-an-element-task#3.1: If the `type` attribute is present and its value is not a type that the user agent supports, then the user agent may jump to the step below labeled fallback without fetching the content to examine its real type.
+  chosen: it fetches the content, and the steps behind this one say what it is
+  ignores element: it is so for each of them
+
+  operation DoesTheUserAgentFallBackWithoutFetching(element)
+    return false
+
+open the-object-element:queue-an-element-task#3.8.2: If the user agent is configured to strictly obey Content-Type headers for this resource, and the resource has associated Content-Type metadata, then let the _resourceType_ be the type specified in the resource's Content-Type metadata, and jump to the step below labeled handler.
+  chosen: it is not configured so: the steps behind this one ask for what a header says, and for what contradicts it
+  ignores request: it is so for each of them
+
+  operation DoesTheUserAgentStrictlyObeyContentTypeHeaders(request)
+    return false
+
+helper the-object-element:queue-an-element-task: “an ancestor media element”
+
+  operation HasAMediaElementAsAnAncestor(element)
+    let ancestor = element.[[parent]]
+    while ancestor is not null
+      if ancestor is an Object with slot [[HTMLMediaElement]] then return true
+      set ancestor = ancestor.[[parent]]
+    return false
+
+helper the-object-element:queue-an-element-task: “an ancestor `object` element that is not showing its fallback content”
+
+  operation HasAnObjectAncestorThatDoesNotShowItsFallback(element)
+    let ancestor = element.[[parent]]
+    while ancestor is not null
+      if IsAnHTMLElementNamed(ancestor, "object") is true and ancestor.[[is showing its fallback content]] is false then return true
+      set ancestor = ancestor.[[parent]]
+    return false

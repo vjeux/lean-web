@@ -189,12 +189,35 @@ def a_task_source_need_not_be_provided (R : Ready) : Bool :=
     return r.state.page.tasks.map (·.source)
   sources .absent matches .ok [n%"JavaScript engine task source"] && sources (.enum n%"networking task source") matches .ok [n%"networking task source"]
 
+/-- spec 020 FR2, spec 002 FR7 (Web IDL §3.2.22.1, to close an async iterator, step 5: “If _returnMethod_ is undefined, return a promise resolved with `undefined`”, corrected in docs/spec-issues/return-method-that-is-not-there.md):
+closing one whose object has no `return` method, or *null*, gives a promise that is fulfilled. -/
+def an_iterator_without_a_return_method_closes (R : Ready) : Bool :=
+  let closed (object : String) : Except String (Value M) := do
+    let (object, r) ← gives R (← (Live.new R "Window").mapError (·.why)) object
+    let (record, σ) := M.alloc r.store n%"Record" [(n%"Iterator", object), (n%"NextMethod", .undefined), (n%"Done", .bool false)]
+    let (iterator, σ) := M.alloc σ n%"Record" [(n%"underlying record", .record record)]
+    let (capability, r) ← after R { r with store := σ } n%"CloseAnAsyncIterator" [.record iterator, .str (M.strLit u%"a reason")]
+    let .completion _ (.record capability) _ := capability | .error "no promise"
+    let .obj promise := M.field r.store capability n%"Promise" | .error "no promise"
+    return M.field r.store promise n%"PromiseState"
+  closed "({})" matches .ok (.enum n%"fulfilled") && closed "({ return: null })" matches .ok (.enum n%"fulfilled")
+
+/-- spec 020 FR2, spec 002 FR7 (Web IDL §3.4.7: “If the [`LegacyOverrideBuiltIns`] extended attribute is specified on a partial interface definition, it is considered to appear on the interface itself”), as HTML has it at its part of
+`Document`: an element with the name `title` comes before the attribute of the prototype, and one with the name of an interface that overrides nothing does not. -/
+def a_name_comes_before_an_attribute (R : Ready) : Bool := isTrueInAWindow R "
+  const d = document.implementation.createHTMLDocument('t'), image = d.createElement('img');
+  const before = d.title === 't' && !Object.hasOwn(d, 'title');
+  image.setAttribute('name', 'title'); d.documentElement.append(image);
+  const form = d.createElement('form'); form.setAttribute('id', 'item'); d.documentElement.append(form);
+  before && d.title === image && Object.hasOwn(d, 'title') && typeof d.forms.item === 'function' && d.forms.namedItem('item') === form" matches .ok true
+
 /-- What has to be so of a realm, each by its name. The compiled program answers them for the suite `idl` (`held/<name>`), and no `#guard` asks here: Lean would have to interpret what links every
 algorithm of ECMA-262 and of the web, which takes stock Lean four minutes and the program a second. -/
 def all : List (String × (Ready → Bool)) :=
   [("a_page_keeps_the_functions_of_a_table", a_page_keeps_the_functions_of_a_table), ("names_of_attributes_in_a_processing_instruction", names_of_attributes_in_a_processing_instruction),
     ("equal_nodes", equal_nodes), ("headers_and_responses", headers_and_responses), ("a_page_has_an_address", a_page_has_an_address), ("walkers_and_imports", walkers_and_imports), ("a_listener_that_throws_is_told", a_listener_that_throws_is_told),
     ("a_fired_event_has_its_attributes", a_fired_event_has_its_attributes), ("a_slotchange_bubbles", a_slotchange_bubbles), ("an_uncaptured_error_is_in_its_event", an_uncaptured_error_is_in_its_event),
-    ("a_task_source_need_not_be_provided", a_task_source_need_not_be_provided)]
+    ("a_task_source_need_not_be_provided", a_task_source_need_not_be_provided), ("an_iterator_without_a_return_method_closes", an_iterator_without_a_return_method_closes),
+    ("a_name_comes_before_an_attribute", a_name_comes_before_an_attribute)]
 
 end Run.InterfacesTest

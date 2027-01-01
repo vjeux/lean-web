@@ -18,4 +18,4 @@ console.log(range.createContextualFragment("<p>").ownerDocument === other);
 
 **What the transcription does** (`spec-data/html/2026-07/corrections.txt`, `node-document-of-a-range`). It takes the node document of the range's start node, which step 2 has called _node_. [DIFFERENCES.md](../../DIFFERENCES.md) lists it.
 
-**Known elsewhere.** Not reported. The living standard has the same words on Jan 1 2027.
+**Known elsewhere.** Repaired upstream since the review draft: on Jan 1 2027 the living standard makes the element “given _node_'s node document”.

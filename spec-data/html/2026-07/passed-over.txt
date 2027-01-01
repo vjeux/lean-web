@@ -129,3 +129,9 @@ Directionality: this is its first sentence, which says what it is before its ste
   if TheStateOfDir($a) is "ltr" then
 InclusiveDescendants: the link is only about the order, and children stand in it
   for each child in $a.[[children]]
+TheBodyElement: the step says what the cases in front of it have found already
+  else perform ? AppendNode(givenValue, DocumentElement(thisObject))
+IsInADocumentTreeInDom: what goes through the descendants of a `Document` finds the elements that are in this document tree
+  let $b = NamedElementsOfTheDocument(document, $a)
+Root: the same
+  let $b = NamedElementsOfTheDocument(document, $a)

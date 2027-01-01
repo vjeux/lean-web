@@ -1,4 +1,4 @@
-# What the steps on languages and directions say (§3.2.6), and those that write a tree as markup (§13.3, §8.5).
+# What these steps say: on what a document gives of its tree (§3.1.7), on languages and directions (§3.2.6), and those that write a tree as markup (§13.3, §8.5).
 
 [host]
 text-node-directionality: host operation TheBidirectionalCharacterType(codePoint)
@@ -186,3 +186,130 @@ if TheFirstStrongType(attribute.[[value]]) is one of (~AL~, ~R~) then return "rt
   Find the first character (in logical order) of the attribute's value that is of bidirectional character type L, AL, or R. If such a character is found and it is of bidirectional character type AL or R, the directionality of the attribute is 'rtl'. Otherwise, the directionality of the attribute is 'ltr'.
 return Directionality(attribute.[[element]])
   The directionality of the attribute is the same as the element's directionality.
+
+[definitions]
+dom-tree-accessors/2: operation set Document.title(thisObject, givenValue)
+
+[line]
+if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then let value = ChildTextContent(TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title"))
+  If the document element is an SVG `svg` element, then let _value_ be the child text content of the first SVG `title` element that is a child of the document element.
+else let value = ChildTextContentOrTheEmptyString(TheTitleElement(thisObject))
+  Otherwise, let _value_ be the child text content of the `title` element, or the empty string if the `title` element is null.
+if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then
+  If the document element is an SVG `svg` element:
+if TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title") is not null then let element = TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title")
+  If there is an SVG `title` element that is a child of the document element, let _element_ be the first such element.
+let element = CreateAnElement(DocumentElement(thisObject).[[node document]], "title", "http://www.w3.org/2000/svg")
+  Let _element_ be the result of creating an element given the document element's node document, *"title"*, and the SVG namespace.
+perform Insert(element, DocumentElement(thisObject), FirstChild(DocumentElement(thisObject)))
+  Insert _element_ as the first child of the document element.
+perform StringReplaceAll(givenValue, element)
+  String replace all with the given value within _element_.
+else if DocumentElement(thisObject) is not null and DocumentElement(thisObject).[[namespace]] is "http://www.w3.org/1999/xhtml" then
+  Otherwise, if the document element is in the HTML namespace:
+if TheTitleElement(thisObject) is null and TheHeadElement(thisObject) is null then return ~unused~
+  If the `title` element is null and the `head` element is null, then return.
+if TheTitleElement(thisObject) is not null then let element = TheTitleElement(thisObject)
+  If the `title` element is non-null, let _element_ be the `title` element.
+let element = CreateAnElement(DocumentElement(thisObject).[[node document]], "title", "http://www.w3.org/1999/xhtml")
+  Let _element_ be the result of creating an element given the document element's node document, *"title"*, and the HTML namespace.
+perform ! AppendNode(element, TheHeadElement(thisObject))
+  Append _element_ to the `head` element.
+if givenValue is null or IsAnHTMLElementNamedOneOf(givenValue, « "body", "frameset" ») is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If the new value is not a `body` or `frameset` element, then throw a *"HierarchyRequestError"* `DOMException`.
+else if givenValue is TheBodyElement(thisObject) then return ~unused~
+  Otherwise, if the new value is the same as the body element, return.
+else if TheBodyElement(thisObject) is not null then perform ? ReplaceInDom(TheBodyElement(thisObject), givenValue, TheBodyElement(thisObject).[[parent]]); return ~unused~
+  Otherwise, if the body element is not null, then replace the body element with the new value within the body element's parent and return.
+else if DocumentElement(thisObject) is null then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  Otherwise, if there is no document element, throw a *"HierarchyRequestError"* `DOMException`.
+else perform ? AppendNode(givenValue, DocumentElement(thisObject))
+  Otherwise, the body element is null, but there's a document element. Append the new value to the document element.
+let elements = NamedElementsOfTheDocument(document, name)
+  Let _elements_ be the list of named elements with the name _name_ that are in a document tree with the `Document` as their root.
+if #listLength(elements) is 1 and IsAnHTMLElementNamed(elements[0], "iframe") is true and elements[0].[[content navigable]] is not null then return ActiveWindowProxy(elements[0].[[content navigable]])
+  If _elements_ has only one element, and that element is an `iframe` element, and that `iframe` element's content navigable is not null, then return the active `WindowProxy` of the element's content navigable.
+else if #listLength(elements) is 1 then return elements[0]
+  Otherwise, if _elements_ has only one element, return that element.
+else return TheNamedElementsAsACollection(document, name)
+  Otherwise, return an `HTMLCollection` rooted at the `Document` node, whose filter matches only named elements with the name _name_.
+
+# What an `object` element represents (§4.8.7).
+
+[line]
+if DoesTheUserPreferTheFallbackContent(element) is true then jump to "fallback"
+  If the user has indicated a preference that this `object` element's fallback content be shown instead of the element's usual behavior, then jump to the step below labeled fallback.
+if HasAMediaElementAsAnAncestor(element) is true or HasAnObjectAncestorThatDoesNotShowItsFallback(element) is true or IsInADocument(element) is false or element.[[node document]].[[browsing context]] is null or IsFullyActive(element.[[node document]]) is false or IsOnAStackOfOpenElements(element) is true or IsBeingRendered(element) is false then jump to "fallback"
+  If the element has an ancestor media element, or has an ancestor `object` element that is not showing its fallback content, or if the element is not in a document whose browsing context is non-null, or if the element's node document is not fully active, or if the element is still in the stack of open elements of an HTML parser or XML parser, or if the element is not being rendered, then jump to the step below labeled fallback.
+if AttributeValue(element, "data") is not one of (null, "") then
+  If the `data` attribute is present and its value is not the empty string:
+if AttributeValue(element, "type") is not null and DoesTheUserAgentSupportTheType(AttributeValue(element, "type")) is false and DoesTheUserAgentFallBackWithoutFetching(element) is true then jump to "fallback"
+  If the `type` attribute is present and its value is not a type that the user agent supports, then the user agent may jump to the step below labeled fallback without fetching the content to examine its real type.
+let url = EncodingParseAURL(AttributeValue(element, "data"), element.[[node document]])
+  Let _url_ be the result of encoding-parsing a URL given the `data` attribute's value, relative to the element's node document.
+let request = new request { [[URL]]: url, [[client]]: element.[[node document]].[[Realm]].[[HostDefined]], [[destination]]: "object", [[credentials mode]]: "include", [[mode]]: "navigate", [[initiator type]]: "object", [[use-URL-credentials flag]]: true }
+  Let _request_ be a new request whose URL is _url_, client is the element's node document's relevant settings object, destination is *"object"*, credentials mode is *"include"*, mode is *"navigate"*, initiator type is *"object"*, and whose use-URL-credentials flag is set.
+perform DelayTheLoadEventUntilItIsFetched(element.[[node document]], request)
+  Fetching the resource must delay the load event of the element's node document until the task that is queued by the networking task source once the resource has been fetched (defined next) has been run.
+if HasTheLoadFailed(request) is true then perform FireAnEvent("error", element, TheInterface("Event"), Record {  }); jump to "fallback"
+  If the load failed (e.g. there was an HTTP 404 error, there was a DNS error), fire an event named `error` at the element, then jump to the step below labeled fallback.
+in parts
+  Determine the _resourceType_, as follows:
+let resourceType = ~unknown~
+  Let the _resourceType_ be unknown.
+if DoesTheUserAgentStrictlyObeyContentTypeHeaders(request) is true and ContentTypeMetadata(TheResponseFor(request)) is not null then set resourceType = ContentTypeMetadata(TheResponseFor(request)); jump to "handler"
+  If the user agent is configured to strictly obey Content-Type headers for this resource, and the resource has associated Content-Type metadata, then let the _resourceType_ be the type specified in the resource's Content-Type metadata, and jump to the step below labeled handler.
+if ContentTypeMetadata(TheResponseFor(request)) is not null then
+  If the resource has associated Content-Type metadata:
+if ContentTypeMetadata(TheResponseFor(request)) is "text/plain" and RulesForDistinguishingIfAResourceIsTextOrBinary(TheResponseFor(request)) is not "text/plain" then set binary = true
+  If the type specified in the resource's Content-Type metadata is *"text/plain"*, and the result of applying the rules for distinguishing if a resource is text or binary to the resource is that the resource is not `text/plain`, then set _binary_ to true.
+if ContentTypeMetadata(TheResponseFor(request)) is "application/octet-stream" then set binary = true
+  If the type specified in the resource's Content-Type metadata is *"application/octet-stream"*, then set _binary_ to true.
+if binary is false then set resourceType = ContentTypeMetadata(TheResponseFor(request)); jump to "handler"
+  If _binary_ is false, then let the _resourceType_ be the type specified in the resource's Content-Type metadata, and jump to the step below labeled handler.
+if AttributeValue(element, "type") is not one of (null, "application/octet-stream") then
+  If there is a `type` attribute present on the `object` element, and its value is not `application/octet-stream`:
+if StartsWith(AttributeValue(element, "type"), "image/") is true and IsAnXMLMIMEType(AttributeValue(element, "type")) is false then set resourceType = AttributeValue(element, "type")
+  If the attribute's value is a type that starts with *"image/"* that is not also an XML MIME type, then let the _resourceType_ be the type specified in that `type` attribute.
+else if ContentTypeMetadata(TheResponseFor(request)) is null then
+  Otherwise, if the resource does not have associated Content-Type metadata:
+if AttributeValue(element, "type") is not null then let tentativeType = AttributeValue(element, "type") else let tentativeType = ComputedMIMETypeOf(TheResponseFor(request))
+  If there is a `type` attribute present on the `object` element, then let the _tentativeType_ be the type specified in that `type` attribute. Otherwise, let _tentativeType_ be the computed type of the resource.
+if tentativeType is not "application/octet-stream" then set resourceType = tentativeType; jump to "handler"
+  If _tentativeType_ is not `application/octet-stream`, then let _resourceType_ be _tentativeType_ and jump to the step below labeled handler.
+if TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]]) is not null then set resourceType = TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]])
+  If applying the URL parser algorithm to the URL of the specified resource (after any redirects) results in a URL record whose path component matches a pattern that a plugin supports, then let _resourceType_ be the type that that plugin can handle.
+if IsAnXMLMIMEType(resourceType) is true or StartsWith(resourceType, "image/") is false then
+  If the _resourceType_ is an XML MIME type, or if the _resourceType_ does not start with *"image/"*:
+let response = TheResponseFor(request)
+  Let _response_ be the response from fetch.
+set element.[[what it represents]] = element.[[content navigable]]
+  The `object` element represents its content navigable.
+else if StartsWith(resourceType, "image/") is true and DoesTheUserAgentSupportImages() is true then
+  Otherwise, if the _resourceType_ starts with *"image/"*, and support for images has not been disabled:
+let imageType = RulesForSniffingImagesSpecifically(TheResponseFor(request))
+  Apply the image sniffing rules to determine the type of the image.
+set element.[[what it represents]] = TheImageIn(TheResponseFor(request))
+  The `object` element represents the specified image.
+if CanTheImageBeRendered(TheResponseFor(request), imageType) is false then jump to "fallback"
+  If the image cannot be rendered, e.g. because it is malformed or in an unsupported format, jump to the step below labeled fallback.
+set element.[[what it represents]] = ~nothing~
+  The given _resourceType_ is not supported.
+set element.[[is showing its fallback content]] = false
+  The element's contents are not part of what the `object` element represents.
+if element.[[what it represents]] is not element.[[content navigable]] then perform OnceTheResourceIsLoaded(request, steps(perform QueueAnElementTask(~DOM manipulation task source~, element, steps(perform FireAnEvent("load", element, TheInterface("Event"), Record {  })))))
+  If the `object` element does not represent its content navigable, then once the resource is completely loaded, queue an element task on the DOM manipulation task source given the `object` element to fire an event named `load` at the element.
+set element.[[what it represents]] = ~its children~; set element.[[is showing its fallback content]] = true
+  The `object` element represents the element's children.
+if IsTheResourceAvailable(request) is false then perform OnceTheResourceIsAvailable(request, restFrom(3, 6)); jump to "fallback"
+  If the resource is not yet available (e.g. because the resource was not available in the cache, so that loading the resource required making a request over the network), then jump to the step below labeled fallback. The task that is queued by the networking task source once the resource is available must restart this algorithm from this step. Resources can load incrementally; user agents may opt to consider a resource *"available"* whenever enough data has been obtained to begin processing the resource.
+if element.[[content navigable]] is null then perform CreateANewChildNavigable(element)
+  If the `object` element's content navigable is null, then create a new child navigable for the element.
+if MatchesAboutBlank(response.[[URL]]) is false then perform NavigateANavigable(element.[[content navigable]], response.[[URL]], element.[[node document]], null, null, false, "replace")
+  If _response_'s URL does not match `about:blank`, then navigate the element's content navigable to _response_'s URL using the element's node document, with historyHandling set to *"replace"*.
+perform DestroyAChildNavigable(element)
+  Destroy a child navigable given the `object` element.
+perform DestroyAChildNavigable(element)
+  Destroy a child navigable given the element.
+note "This is the element's fallback content."
+  This is the element's fallback content.

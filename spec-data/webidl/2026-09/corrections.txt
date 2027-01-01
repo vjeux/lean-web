@@ -167,3 +167,10 @@ correction keys-of-a-setlike
     let value = ! Get(target, "values")
   becomes
     let value = CreateBuiltinFunction(steps(return ? TheValuesStepsOfASetlike(this, A)), 0, "keys", « », realm)
+
+correction return-method-that-is-not-there
+  in async-iterator-close CloseAnAsyncIterator
+  step 5
+    if returnMethod is undefined then return ? APromiseResolvedWith(undefined, #currentRealm())
+  becomes
+    if returnMethod.[[Value]] is undefined then return ? APromiseResolvedWith(undefined, #currentRealm())

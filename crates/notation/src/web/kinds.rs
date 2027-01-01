@@ -763,6 +763,17 @@ mod tests {
         let sometimes = [never, "\n\nD()\n  return B(1)"].concat();
         assert_eq!(of(&sometimes), ["B: may stop: an alias without a value: x, from C"]);
         assert_eq!(of("A()\n  return ? B()\n\nB()\n  return 1"), ["A: stops: no Completion Record: ?"]);
+        // And the other way round: a Completion Record is never `true`, and a condition that asks it goes on without a word.
+        let asked = |how: &str| {
+            of(&format!(
+                "A()\n  let x = B(1)\n  if {how} then return 1 else return 2\n\nB(y): normal(Boolean) | throw\n  if y is 2 then throw TypeError\n  return true"
+            ))
+        };
+        let unread = ["A: stops: a Completion Record that nothing looks into: a comparison"];
+        assert_eq!(asked("x is true"), unread);
+        assert_eq!(asked("true is x"), unread);
+        assert_eq!(asked("x.[[Value]] is true"), [""; 0]);
+        assert_eq!(asked("x is a throw"), [""; 0]);
         assert_eq!(of("A()\n  return A()"), ["A: stops: no end: no end"]);
     }
 

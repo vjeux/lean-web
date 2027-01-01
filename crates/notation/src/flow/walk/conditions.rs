@@ -79,6 +79,14 @@ impl Walk<'_, '_> {
                 let Some(one) = self.exp(a, &mut known) else { return (None, None) };
                 self.is_of_something_unknown |= one.is_any();
                 let Some(other) = self.exp(b, &mut known) else { return (None, None) };
+                // What a closure gives in an algorithm that returns Completion Records is one, and then “if _filter_(_node_) is true” is never so, and no run stops.
+                for (value, beside) in [(&one, &other), (&other, &one)] {
+                    let is_unread = !value.is_any() && value.can_be(COMPLETION);
+                    if is_unread && beside.constant().is_some() && !beside.can_be(COMPLETION) {
+                        let what = format!("{} is compared with {}", in_words(value), in_words(beside));
+                        self.stops("a Completion Record that nothing looks into", "a comparison", what);
+                    }
+                }
                 let (is_said, is_also) = (matches!(b, Exp::Lit(_)), matches!(a, Exp::Lit(_)));
                 let (a, b) = (self.path(a), self.path(b));
                 // “_referenceChild_ is _node_” says nothing of a _node_ of which nothing is known.

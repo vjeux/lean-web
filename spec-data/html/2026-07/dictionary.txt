@@ -1271,6 +1271,8 @@ continue
   ⟦continue⟧(infra#iteration-continue)
 jump to "convert"
   jump to the step labeled convert
+jump to "fallback"
+  jump to the step below labeled fallback
 jump to "loop"
   return to the step labeled loop
 jump to "next byte"
@@ -1556,6 +1558,8 @@ else
   ↪ ⟦Otherwise⟧(=dom-domparsersupportedtype-otherwise)
 else $a
   Otherwise, $a.
+else if #listLength($a) is 1 then return $a[0]
+  Otherwise, if $a has only one element, return that element.
 else if $a is an Object with slot [[Blob]] then
   ↪ ⟦`Blob`⟧(file-api#dfn-Blob) {$a is not named}
 else if $a is an Object with slot [[HTMLVideoElement]] then
@@ -1614,6 +1618,12 @@ else if AttributeValue($a, "type") is not null then let typeString = StripLeadin
   Otherwise, if $a has a ⟦`type`⟧(#attr-script-type) attribute, then let _theScriptBlock'sTypeString_ be the value of that attribute with ⟦leading and trailing ASCII whitespace stripped⟧(infra#strip-leading-and-trailing-ascii-whitespace).
 else if CodePointAtPosition($a) is <U+002B PLUS SIGN> then
   Otherwise, if the character indicated by $a (the first character) is a U+002B PLUS SIGN character (+):
+else if ContentTypeMetadata(TheResponseFor(request)) is null then
+  ↪ Otherwise, if the resource does not have ⟦associated Content-Type metadata⟧(#content-type)
+else if DocumentElement(thisObject) is not null and DocumentElement(thisObject).[[namespace]] is "http://www.w3.org/1999/xhtml" then
+  ↪ If the ⟦document element⟧(dom#document-element) is in the ⟦HTML namespace⟧(infra#html-namespace)
+else if DocumentElement(thisObject) is null then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  Otherwise, if there is no ⟦document element⟧(dom#document-element), throw a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 else if DoesItPointTo(position, « 0x0, 0x3C, 0x0, 0x3F, 0x0, 0x78 ») is true then
   ↪ A sequence of bytes starting with: 0x0, 0x3C, 0x0, 0x3F, 0x0, 0x78 (case-sensitive UTF-16 big-endian '<?x')
 else if DoesItPointTo(position, « 0x3C, 0x21 ») is true or DoesItPointTo(position, « 0x3C, 0x2F ») is true or DoesItPointTo(position, « 0x3C, 0x3F ») is true then
@@ -1749,6 +1759,10 @@ else if ParentElement(node) is not null then
   ↪ If the node's ⟦parent element⟧(dom#parent-element) is not null
 else if SameOrigin($a, $b) is true and $a.[[domain]] is null and $b.[[domain]] is null then return true
   Otherwise, if $a and $b are ⟦same origin⟧(#same-origin) and their ⟦domains⟧(#concept-origin-domain) are both null, return true.
+else if StartsWith($a, $b) is true and DoesTheUserAgentSupportImages() is true then
+  ↪ If the $a starts with $b, and support for images has not been disabled
+else if TheBodyElement(thisObject) is not null then perform ? ReplaceInDom(TheBodyElement(thisObject), givenValue, TheBodyElement(thisObject).[[parent]]); return ~unused~
+  Otherwise, if ⟦the body element⟧(#the-body-element-2) is not null, then ⟦replace⟧(dom#concept-node-replace) ⟦the body element⟧(#the-body-element-2) with the new value within ⟦the body element⟧(#the-body-element-2)'s parent and return.
 else if TheInterfaceOfTheElementType($a) is not null then return TheInterfaceOfTheElementType($a)
   Otherwise, if this specification defines an interface appropriate for the ⟦element type⟧(#element-type) corresponding to the local name $a, then return that interface.
 else if TheNearestAncestorForm($a) is not null then perform AssociateWithAForm($a, TheNearestAncestorForm($a))
@@ -1775,6 +1789,8 @@ else if contextId is "webgpu" and IsWebGPUSupported() is true then
   ⟦*"webgpu"*⟧(=canvas-context-webgpu), if the user agent supports the WebGPU feature in its current configuration
 else if contextId is one of ("webgl", "webgl2") and IsWebGLSupported() is true then
   ⟦*"webgl"*⟧(=canvas-context-webgl) or ⟦*"webgl2"*⟧(=canvas-context-webgl2), if the user agent supports the WebGL feature in its current configuration
+else if givenValue is TheBodyElement(thisObject) then return ~unused~
+  Otherwise, if the new value is the same as ⟦the body element⟧(#the-body-element-2), return.
 else if image is an Object with slot [[HTMLCanvasElement]] or image is an Object with slot [[ImageBitmap]] or image is an Object with slot [[OffscreenCanvas]] then
   ↪ ⟦`HTMLCanvasElement`⟧(#htmlcanvaselement) ↪ ⟦`ImageBitmap`⟧(#imagebitmap) ↪ ⟦`OffscreenCanvas`⟧(#offscreencanvas)
 else if image is an Object with slot [[HTMLCanvasElement]] or image is an Object with slot [[OffscreenCanvas]] then
@@ -1803,6 +1819,8 @@ else if some it in « TheParser() » satisfies (IsAStartTagNamed(it.[[token]], �
   ↪ A start tag whose tag name is one of: $a, $b, $c, $d, $e, $f, $g, $h, $i ↪ An end tag whose tag name is $j
 else if some it in « TheParser() » satisfies (IsAStartTagNamed(it.[[token]], « $a, $b, $c, $d, $e, $f, $g, $h, $i, $j ») is true or IsAnEndTagNamed(it.[[token]], « $i ») is true) then
   ↪ A start tag whose tag name is one of: $a, $b, $c, $d, $e, $f, $g, $h, $i, $j ↪ An end tag whose tag name is $i
+else let $a = ChildTextContentOrTheEmptyString(TheTitleElement(thisObject))
+  Otherwise, let _$a_ be the ⟦child text content⟧(dom#concept-child-text-content) of ⟦the `title` element⟧(#the-title-element-2), or the empty string if ⟦the `title` element⟧(#the-title-element-2) is null.
 else let $b = $a
   Otherwise, let _$b_ be the offset $a on _L_.
 else let $b = TheRectangleWithTheCorners(« 0, 0 », « TheWidthOfTheBitmap($a), 0 », « TheWidthOfTheBitmap($a), TheHeightOfTheBitmap($a) », « 0, TheHeightOfTheBitmap($a) »)
@@ -1811,6 +1829,8 @@ else let $d = CreateATextNode($b.[[parent]].[[node document]], $c); perform Inse
   Otherwise, let $a be the result of ⟦creating a text node⟧(dom#create-a-text-node) given the ⟦node document⟧(dom#concept-node-document) of the element in which $b finds itself and $c, and insert _$d_ at $b.
 else let typeString = ConcatenationOf(« $b, AttributeValue($a, "language") »)
   Otherwise, $a has a non-empty ⟦`language`⟧(#attr-script-language) attribute; let _theScriptBlock'sTypeString_ be the concatenation of $b and the value of $a's ⟦`language`⟧(#attr-script-language) attribute.
+else perform ? AppendNode(givenValue, DocumentElement(thisObject))
+  Otherwise, ⟦the body element⟧(#the-body-element-2) is null, but there's a ⟦document element⟧(dom#document-element). ⟦Append⟧(dom#concept-node-append) the new value to the ⟦document element⟧(dom#document-element).
 else perform AddTheShortestArcBetweenTheTangentPoints(thisObject, $b, $c, $d, $e, $f, $g, $a)
   Otherwise, let _TheArc_ be the shortest arc given by circumference of the circle that has radius $a, and that has one point tangent to the half-infinite line that crosses the point ($b, $c) and ends at the point ($d, $e), and that has a different point tangent to the half-infinite line that ends at the point ($d, $e) and crosses the point ($f, $g). The points at which this circle touches these two lines are called the start and end tangent points respectively. Connect the point ($b, $c) to the start tangent point by a straight line, adding the start tangent point to the subpath, and then connect the start tangent point to the end tangent point by _TheArc_, adding the end tangent point to the subpath.
 else perform AddToSet($a, #last(reactionsStack.[[stack]]))
@@ -1833,6 +1853,8 @@ else perform SwitchTheInsertionModeTo("after after body")
   Otherwise, switch the ⟦insertion mode⟧(#insertion-mode) to ⟦*"after after body"*⟧(#the-after-after-body-insertion-mode).
 else return TheFirstBaseElementWithAnHref($a).[[frozen base URL]]
   Otherwise, return the ⟦frozen base URL⟧(#frozen-base-url) of the first ⟦`base`⟧(#the-base-element) element in $a that has an ⟦`href`⟧(#attr-base-href) attribute, in ⟦tree order⟧(dom#concept-tree-order).
+else return TheNamedElementsAsACollection(document, $a)
+  Otherwise, return an ⟦`HTMLCollection`⟧(dom#interface-htmlcollection) rooted at the ⟦`Document`⟧(#document) node, whose filter matches only ⟦named elements⟧(#dom-document-nameditem-filter) with the name $a.
 else set #target() = $a
   Otherwise, set it to $a.
 else set $a = AppendTo($a, ? ByteAt($b))
@@ -1879,6 +1901,8 @@ if #isEmpty($a.[[stack]]) then
   If $a is empty:
 if #isEmpty(TheParser().[[list of active formatting elements]]) then return ~unused~
   If there are no entries in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then there is nothing to reconstruct; stop this algorithm.
+if #listLength($a) is 1 and IsAnHTMLElementNamed($a[0], "iframe") is true and $a[0].[[content navigable]] is not null then return ActiveWindowProxy($a[0].[[content navigable]])
+  If $a has only one element, and that element is an ⟦`iframe`⟧(#the-iframe-element) element, and that ⟦`iframe`⟧(#the-iframe-element) element's ⟦content navigable⟧(#content-navigable) is not null, then return the ⟦active `WindowProxy`⟧(#nav-wp) of the element's ⟦content navigable⟧(#content-navigable).
 if #listLength($a) is 1 then set $b = $a[0]; set $c = $a[0]; set $d = $a[0]; set $e = $a[0]
   If $a's size is 1, then set $b, $c, $d, and $e to $a[0].
 if #listLength($a) is not one of (1, 2, 3, 4) then throw RangeError
@@ -1973,6 +1997,10 @@ if $a is an Object with slot [[HTMLMediaElement]] and HasContentAttribute($a, "s
   If $a is a ⟦media element⟧(#media-element) that has no ⟦`src`⟧(#attr-media-src) attribute and whose ⟦`networkState`⟧(#dom-media-networkstate) has the value ⟦`NETWORK_EMPTY`⟧(#dom-media-network_empty), then invoke that ⟦media element⟧(#media-element)'s ⟦resource selection algorithm⟧(#concept-media-load-algorithm).
 if $a is an Object with slot [[Path2D]] then perform AddTheSubpaths($b, $a); return $b
   If $a is a ⟦`Path2D`⟧(#path2d) object, then add all subpaths of $a to $b and return $b. (In other words, it returns a copy of the argument.)
+if $a is false then set $b = ContentTypeMetadata(TheResponseFor(request)); jump to "handler"
+  If $a is false, then let the $b be the type specified in ⟦the resource's Content-Type metadata⟧(#content-type), and jump to the step below labeled handler.
+if $a is not "application/octet-stream" then set $b = $a; jump to "handler"
+  If $a is not ⟦`application/octet-stream`⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.5.1), then let $b be $a and jump to the step below labeled handler.
 if $a is not "nonce" or $b is not null then return ~unused~
   If $a is not ⟦`nonce`⟧(#attr-nonce) or $b is not null, then return.
 if $a is not "open" then return ~unused~
@@ -2246,14 +2274,30 @@ if AttributeValue($a, "type") is "" or AttributeValue($a, "type") is null and At
   If any of the following are true: • $a has a ⟦`type`⟧(#attr-script-type) attribute whose value is the empty string; • $a has no ⟦`type`⟧(#attr-script-type) attribute but it has a ⟦`language`⟧(#attr-script-language) attribute and that attribute's value is the empty string; or • $a has neither a ⟦`type`⟧(#attr-script-type) attribute nor a ⟦`language`⟧(#attr-script-language) attribute, then let _theScriptBlock'sTypeString_ for this ⟦`script`⟧(#script) element be $b.
 if AttributeValue($a, "type") is not one of (null, "") and IsAnASCIICaseInsensitiveMatch(AttributeValue($a, "type"), "text/css") is false then return ~unused~
   If $a's ⟦`type`⟧(#attr-style-type) attribute is present and its value is neither the empty string nor an ⟦ASCII case-insensitive⟧(infra#ascii-case-insensitive) match for ⟦*"text/css"*⟧(#text/css), then return.
+if AttributeValue(element, "data") is not one of (null, "") then
+  If the ⟦`data`⟧(#attr-object-data) attribute is present and its value is not the empty string:
+if AttributeValue(element, "type") is not null and DoesTheUserAgentSupportTheType(AttributeValue(element, "type")) is false and DoesTheUserAgentFallBackWithoutFetching(element) is true then jump to "fallback"
+  If the ⟦`type`⟧(#attr-object-type) attribute is present and its value is not a type that the user agent supports, then the user agent may jump to the step below labeled fallback without fetching the content to examine its real type.
+if AttributeValue(element, "type") is not null then let $a = AttributeValue(element, "type") else let $a = ComputedMIMETypeOf(TheResponseFor(request))
+  If there is a ⟦`type`⟧(#attr-object-type) attribute present on the ⟦`object`⟧(#the-object-element) element, then let the _$a_ be the type specified in that ⟦`type`⟧(#attr-object-type) attribute. Otherwise, let _$a_ be the ⟦computed type of the resource⟧(mimesniff#computed-mime-type).
+if AttributeValue(element, "type") is not one of (null, "application/octet-stream") then
+  If there is a ⟦`type`⟧(#attr-object-type) attribute present on the ⟦`object`⟧(#the-object-element) element, and its value is not ⟦`application/octet-stream`⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.5.1), then run the following steps:
 if AutodetectTheEncoding(stream) is not null then return Record { [[encoding]]: AutodetectTheEncoding(stream), [[confidence]]: ~tentative~ }
   The user agent may attempt to autodetect the character encoding from applying frequency analysis or other algorithms to the data stream. Such algorithms may use information about the resource other than the resource's contents, including the address of the resource. If autodetection succeeds in determining a character encoding, and that encoding is a supported encoding, then return that encoding, with the ⟦confidence⟧(#concept-encoding-confidence) tentative.
 if ByteOrTheEnd($a) is not 0x3D then return ~failure~
   If the byte at $a is not 0x3D (=), then return failure.
 if CanTheConverterBeChangedOnTheFly(TheParser(), encoding) is true then set TheParser().[[document]].[[encoding]] = encoding; set TheParser().[[encoding]] = encoding; set TheParser().[[confidence]] = ~certain~; return ~unused~
   If all the bytes up to the last byte converted by the current decoder have the same Unicode interpretations in both the current encoding and the new encoding, and if the user agent supports changing the converter on the fly, then the user agent may change to the new converter for the encoding on the fly. Set the ⟦document's character encoding⟧(dom#concept-document-encoding) and the encoding used to convert the input stream to the new encoding, set the ⟦confidence⟧(#concept-encoding-confidence) to certain, and return.
+if CanTheImageBeRendered(TheResponseFor(request), imageType) is false then jump to "fallback"
+  If the image cannot be rendered, e.g. because it is malformed or in an unsupported format, jump to the step below labeled fallback.
 if CodePointAtPosition($a) is <U+002D HYPHEN-MINUS> then
   If the character indicated by $a (the first character) is a U+002D HYPHEN-MINUS character (-):
+if ContentTypeMetadata(TheResponseFor(request)) is "application/octet-stream" then set $a = true
+  If the type specified in ⟦the resource's Content-Type metadata⟧(#content-type) is ⟦*"application/octet-stream"*⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.5.1), then set $a to true.
+if ContentTypeMetadata(TheResponseFor(request)) is "text/plain" and RulesForDistinguishingIfAResourceIsTextOrBinary(TheResponseFor(request)) is not "text/plain" then set $a = true
+  If the type specified in ⟦the resource's Content-Type metadata⟧(#content-type) is ⟦*"text/plain"*⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.1.3), and the result of applying the ⟦rules for distinguishing if a resource is text or binary⟧(mimesniff#rules-for-text-or-binary) to the resource is that the resource is not ⟦`text/plain`⟧(https://www.rfc-editor.org/rfc/rfc2046#section-4.1.3), then set $a to true.
+if ContentTypeMetadata(TheResponseFor(request)) is not null then
+  ↪ If the resource has ⟦associated Content-Type metadata⟧(#content-type)
 if ContributesAScriptBlockingStyleSheet($a) is true then perform AddToSet($a, $a.[[node document]].[[script-blocking style sheet set]])
   If $a ⟦contributes a script-blocking style sheet⟧(#contributes-a-script-blocking-style-sheet), ⟦append⟧(infra#set-append) $a to its ⟦node document⟧(dom#concept-node-document)'s ⟦script-blocking style sheet set⟧(#script-blocking-style-sheet-set).
 if CurrentNode() is #first(TheParser().[[stack of open elements]]) then perform HTMLParseError(); return ~unused~
@@ -2270,6 +2314,10 @@ if DoesTheUserAgentFetchSpeculatively($a) is true then perform PerformASpeculati
   Optionally, perform a ⟦speculative fetch⟧(#speculative-fetch) for $a.
 if DoesTheUserAgentParseSpeculatively(parser) is false then return ~unused~
   Optionally, return.
+if DoesTheUserAgentStrictlyObeyContentTypeHeaders(request) is true and ContentTypeMetadata(TheResponseFor(request)) is not null then set $a = ContentTypeMetadata(TheResponseFor(request)); jump to "handler"
+  If the user agent is configured to strictly obey Content-Type headers for this resource, and the resource has ⟦associated Content-Type metadata⟧(#content-type), then let the $a be the type specified in ⟦the resource's Content-Type metadata⟧(#content-type), and jump to the step below labeled handler.
+if DoesTheUserPreferTheFallbackContent(element) is true then jump to "fallback"
+  If the user has indicated a preference that this ⟦`object`⟧(#the-object-element) element's ⟦fallback content⟧(#fallback-content) be shown instead of the element's usual behavior, then jump to the step below labeled fallback.
 if EndsWithASemicolon(match) is false then perform HTMLParseErrorOfCode(~missing-semicolon-after-character-reference~)
   If the last character matched is not a U+003B SEMICOLON character (;), then this is a ⟦missing-semicolon-after-character-reference⟧(#parse-error-missing-semicolon-after-character-reference) ⟦parse error⟧(#parse-errors).
 if Exists($a, "resizeWidth") is true and $a["resizeWidth"] is 0 or Exists($a, "resizeHeight") is true and $a["resizeHeight"] is 0 then return ? APromiseRejectedWith(NewDOMException("InvalidStateError"), #currentRealm())
@@ -2280,6 +2328,8 @@ if GetAnAttributeByNamespace("http://www.w3.org/2000/xmlns/", "$b", $a) is not n
   If $a has an `$b` attribute in the ⟦XMLNS namespace⟧(infra#xmlns-namespace) whose value is not exactly the same as the element's namespace, that is a ⟦parse error⟧(#parse-errors).
 if GetAnAttributeByNamespace("http://www.w3.org/2000/xmlns/", "xlink", $a) is not null and GetAnAttributeValue($a, "xlink", "http://www.w3.org/2000/xmlns/") is not "http://www.w3.org/1999/xlink" then perform HTMLParseError()
   Similarly, if $a has an `xmlns:xlink` attribute in the ⟦XMLNS namespace⟧(infra#xmlns-namespace) whose value is not the ⟦XLink Namespace⟧(infra#xlink-namespace), that is a ⟦parse error⟧(#parse-errors).
+if HasAMediaElementAsAnAncestor(element) is true or HasAnObjectAncestorThatDoesNotShowItsFallback(element) is true or IsInADocument(element) is false or element.[[node document]].[[browsing context]] is null or IsFullyActive(element.[[node document]]) is false or IsOnAStackOfOpenElements(element) is true or IsBeingRendered(element) is false then jump to "fallback"
+  If the element has an ancestor ⟦media element⟧(#media-element), or has an ancestor ⟦`object`⟧(#the-object-element) element that is not showing its ⟦fallback content⟧(#fallback-content), or if the element is not ⟦in a document⟧(dom#in-a-document) whose ⟦browsing context⟧(#concept-document-bc) is non-null, or if the element's ⟦node document⟧(dom#concept-node-document) is not ⟦fully active⟧(#fully-active), or if the element is still in the ⟦stack of open elements⟧(#stack-of-open-elements) of an ⟦HTML parser⟧(#html-parser) or ⟦XML parser⟧(#xml-parser), or if the element is not ⟦being rendered⟧(#being-rendered), then jump to the step below labeled fallback.
 if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is true or $a.[[ready to be parser-executed]] is false then perform SpinTheEventLoop(steps(if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is false and $a.[[ready to be parser-executed]] is true then return true else return false))
   If the parser's ⟦`Document`⟧(#document) ⟦has a style sheet that is blocking scripts⟧(#has-a-style-sheet-that-is-blocking-scripts) or $a's ⟦ready to be parser-executed⟧(#ready-to-be-parser-executed) is false: ⟦spin the event loop⟧(#spin-the-event-loop) until the parser's ⟦`Document`⟧(#document) ⟦has no style sheet that is blocking scripts⟧(#has-no-style-sheet-that-is-blocking-scripts) and $a's ⟦ready to be parser-executed⟧(#ready-to-be-parser-executed) becomes true.
 if HasAnElementInButtonScope(« $a ») is false then perform HTMLParseError(); perform InsertAnHTMLElement(StartTagToken($a))
@@ -2344,6 +2394,8 @@ if HasNoSubpaths($a) is true then return ~unused~
   If the ⟦`Path2D`⟧(#path2d) object $a has no subpaths, then return.
 if HasNoSubpaths(thisObject) is true then perform EnsureThereIsASubpath(thisObject, $a, $b)
   If the object's path has no subpaths, then ⟦ensure there is a subpath⟧(#ensure-there-is-a-subpath) for ($a, $b).
+if HasTheLoadFailed(request) is true then perform FireAnEvent("error", element, TheInterface("Event"), Record {  }); jump to "fallback"
+  If the load failed (e.g. there was an HTTP 404 error, there was a DNS error), ⟦fire an event⟧(dom#concept-event-fire) named ⟦`error`⟧(#event-error) at the element, then jump to the step below labeled fallback.
 if IsABlendModeOrACompositeMode(givenValue) is false then return ~unused~
   If the given value is not ⟦identical to⟧(infra#string-is) any of the values that the ⟦<blend-mode>⟧(compositing#ltblendmodegt) or the ⟦<composite-mode>⟧(compositing#compositemode) properties are defined to take, then return.
 if IsACSSColor(thisObject.[[fill style]]) is true then return SerializeAColorForHTML(thisObject.[[fill style]])
@@ -2483,6 +2535,8 @@ if IsAnOpaqueOrigin($a) is true and $a is $b then return true
   If $a and $b are the same ⟦opaque origin⟧(#concept-origin-opaque), then return true.
 if IsAnXMLDocument($a.[[node document]]) is true then return ? XMLFragmentParsingAlgorithm($a, $b)
   If $a's ⟦node document⟧(dom#concept-node-document) is an ⟦XML document⟧(dom#xml-document), then return the result of invoking the ⟦XML fragment parsing algorithm⟧(#xml-fragment-parsing-algorithm) given $a and $b.
+if IsAnXMLMIMEType($a) is true or StartsWith($a, $b) is false then
+  ↪ If the $a is an ⟦XML MIME type⟧(mimesniff#xml-mime-type), or if the $a does not start with $b
 if IsConnected($a) is true then perform EnqueueACustomElementCallbackReaction($a, $b, « »)
   If $a is ⟦connected⟧(dom#connected), then ⟦enqueue a custom element callback reaction⟧(#enqueue-a-custom-element-callback-reaction) with $a, callback name $b, and « ».
 if IsDisabled($a) is true then perform EnqueueACustomElementCallbackReaction($a, $b, « true »)
@@ -2521,8 +2575,14 @@ if IsScriptingDisabledFor($a) is true then return ~unused~
   If ⟦scripting is disabled⟧(#concept-n-noscript) for $a, then return.
 if IsScriptingDisabledFor($a) is true then set $b = ~Disabled~
   If $a's ⟦scripting is disabled⟧(#concept-n-script), then set $b to ⟦Disabled⟧(#scripting-mode-disabled).
+if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then
+  ↪ If the ⟦document element⟧(dom#document-element) is an ⟦SVG `svg`⟧(svg2#elementdef-svg) element
+if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then let $a = ChildTextContent(TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title"))
+  If the ⟦document element⟧(dom#document-element) is an ⟦SVG `svg`⟧(svg2#elementdef-svg) element, then let _$a_ be the ⟦child text content⟧(dom#concept-child-text-content) of the first ⟦SVG `title`⟧(svg2#elementdef-title) element that is a child of the ⟦document element⟧(dom#document-element).
 if IsTheFocusedAreaOf($a, $b) is true then perform MoveTheFocusToTheViewport($a)
   If $a's ⟦focused area⟧(#focused-area-of-the-document) is $b, then set $a's ⟦focused area⟧(#focused-area-of-the-document) to $a's ⟦viewport⟧(css2#viewport), and set $a's ⟦relevant global object⟧(#concept-relevant-global)'s ⟦navigation API⟧(#window-navigation-api)'s ⟦focus changed during ongoing navigation⟧(#focus-changed-during-ongoing-navigation) to false.
+if IsTheResourceAvailable(request) is false then perform OnceTheResourceIsAvailable(request, restFrom(3, 6)); jump to "fallback"
+  If the resource is not yet available (e.g. because the resource was not available in the cache, so that loading the resource required making a request over the network), then jump to the step below labeled fallback. The ⟦task⟧(#concept-task) that is ⟦queued⟧(#queue-a-task) by the ⟦networking task source⟧(#networking-task-source) once the resource is available must restart this algorithm from this step. Resources can load incrementally; user agents may opt to consider a resource *"available"* whenever enough data has been obtained to begin processing the resource.
 if IsUTF16BEOrLE($a) is true then set $a = ~UTF-8~
   If $a is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then set $a to ⟦UTF-8⟧(encoding#utf-8).
   If the $a is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then change it to ⟦UTF-8⟧(encoding#utf-8).
@@ -2532,6 +2592,8 @@ if IsUTF16BEOrLE(encoding) is true then set encoding = ~UTF-8~
   If the new encoding is ⟦UTF-16BE/LE⟧(encoding#utf-16be-le), then change it to ⟦UTF-8⟧(encoding#utf-8).
 if IsUrlPotentiallyTrustworthy($a.[[top-level creation URL]]) is $b then return true
   If the result of ⟦Is url potentially trustworthy?⟧(secure-contexts#potentially-trustworthy-url) given $a's ⟦top-level creation URL⟧(#concept-environment-top-level-creation-url) is $b, then return true.
+if MatchesAboutBlank($a.[[URL]]) is false then perform NavigateANavigable(element.[[content navigable]], $a.[[URL]], element.[[node document]], null, null, false, "replace")
+  If $a's ⟦URL⟧(fetch#concept-response-url) does not ⟦match `about:blank`⟧(#matches-about:blank), then ⟦navigate⟧(#navigate) the element's ⟦content navigable⟧(#content-navigable) to $a's ⟦URL⟧(fetch#concept-response-url) using the element's ⟦node document⟧(dom#concept-node-document), with ⟦historyHandling⟧(#navigation-hh) set to ⟦*"replace"*⟧(#navigationhistorybehavior-replace).
 if MatchesTheEnvironment(AttributeValue($a, "media")) is true and IsPotentiallyRenderBlocking($a) is true then perform BlockRendering($a)
   If $a's ⟦`media`⟧(#attr-style-media) attribute's value ⟦matches the environment⟧(#matches-the-environment) and $a is ⟦potentially render-blocking⟧(#potentially-render-blocking), then ⟦block rendering⟧(#block-rendering) on $a.
 if Root($a) is not a shadow root then set $b.[[currentScript]] = $a
@@ -2546,6 +2608,8 @@ if ShouldElementsInlineBehaviorBeBlocked(element, $b, ChildTextContent(element))
   If the ⟦Should element's inline behavior be blocked by Content Security Policy?⟧(csp#should-block-inline) algorithm returns $a when executed upon the ⟦`style`⟧(#the-style-element) element, $b, and the ⟦`style`⟧(#the-style-element) element's ⟦child text content⟧(dom#concept-child-text-content), then return.
 if StandsInAnExcludedElement($a, $b, $c) is true then continue
   If any of • $a • any ancestor element of $a that is a descendant of $b • If $c is true, $b. is one of • a ⟦`bdi`⟧(#the-bdi-element) element • a ⟦`script`⟧(#script) element • a ⟦`style`⟧(#the-style-element) element • a ⟦`textarea`⟧(#the-textarea-element) element • an element whose ⟦`dir`⟧(#attr-dir) attribute is not in the ⟦Undefined⟧(#attr-dir-undefined-state) state then ⟦continue⟧(infra#iteration-continue).
+if StartsWith(AttributeValue(element, "type"), $a) is true and IsAnXMLMIMEType(AttributeValue(element, "type")) is false then set $b = AttributeValue(element, "type")
+  If the attribute's value is a type that starts with $a that is not also an ⟦XML MIME type⟧(mimesniff#xml-mime-type), then let the $b be the type specified in that ⟦`type`⟧(#attr-object-type) attribute.
 if StateOfAValue("shadowrootslotassignment", AttributeOfToken($a, "shadowrootslotassignment")) is $c then set $b = $c
   If $a's ⟦`shadowrootslotassignment`⟧(#attr-template-shadowrootslotassignment) attribute is in the ⟦Manual⟧(#attr-shadowrootslotassignment-manual-state) state, then set $b to $c.
 if TextNodeBefore($a) is not null then perform AppendToTheDataOf(TextNodeBefore($a), $b)
@@ -2562,6 +2626,8 @@ if TheEncodingThatTheUserHasInstructed() is not null then return Record { [[enco
   If the user has explicitly instructed the user agent to override the document's character encoding with a specific encoding, optionally return that encoding with the ⟦confidence⟧(#concept-encoding-confidence) certain.
 if TheFirstBaseElementWithAnHref($a) is null then return FallbackBaseURL($a)
   If $a has no ⟦descendant⟧(dom#concept-tree-descendant) ⟦`base`⟧(#the-base-element) element that has an ⟦`href`⟧(#attr-base-href) attribute, then return $a's ⟦fallback base URL⟧(#fallback-base-url).
+if TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title") is not null then let $a = TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title")
+  If there is an ⟦SVG `title`⟧(svg2#elementdef-title) element that is a child of the ⟦document element⟧(dom#document-element), let _$a_ be the first such element.
 if TheFirstStrongType($a.[[data]]) is ~none~ then return null
   If $a's ⟦data⟧(dom#concept-cd-data) does not contain a code point whose bidirectional character type is L, AL, or R, then return null.
 if TheFirstStrongType($a.[[value]]) is one of (~AL~, ~R~) then return "rtl"
@@ -2622,6 +2688,12 @@ if TheShadowRootModeOf($a) is ~None~ or TheParser().[[allow declarative shadow r
   If any of the following are false: • $a's ⟦`shadowrootmode`⟧(#attr-template-shadowrootmode) is not in the ⟦None⟧(#attr-shadowrootmode-none-state) state; • the parser's ⟦allow declarative shadow roots⟧(#allow-declarative-shadow-roots) is true; or • the ⟦adjusted current node⟧(#adjusted-current-node) is not the topmost element in the ⟦stack of open elements⟧(#stack-of-open-elements), then ⟦insert an HTML element⟧(#insert-an-html-element) for the token.
 if TheStateOfDir($a) is "ltr" then
   The ⟦directionality⟧(=the-directionality) of an element (any element, not just an ⟦HTML element⟧(#html-elements)) is either '⟦ltr⟧(=concept-ltr)' or '⟦rtl⟧(=concept-rtl)'. To compute the ⟦directionality⟧(#the-directionality) given an element $a, switch on $a's ⟦`dir`⟧(#attr-dir) attribute state: ↪ ⟦LTR⟧(#attr-dir-ltr-state)
+if TheTitleElement(thisObject) is not null then let $a = TheTitleElement(thisObject)
+  If ⟦the `title` element⟧(#the-title-element-2) is non-null, let _$a_ be ⟦the `title` element⟧(#the-title-element-2).
+if TheTitleElement(thisObject) is null and TheHeadElement(thisObject) is null then return ~unused~
+  If ⟦the `title` element⟧(#the-title-element-2) is null and ⟦the `head` element⟧(#the-head-element-2) is null, then return.
+if TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]]) is not null then set $a = TheTypeOfAPluginForThePath(TheResponseFor(request).[[URL]].[[path]])
+  If applying the ⟦URL parser⟧(url#concept-url-parser) algorithm to the ⟦URL⟧(url#concept-url) of the specified resource (after any redirects) results in a ⟦URL record⟧(url#concept-url) whose ⟦path⟧(url#concept-url-path) component matches a pattern that a ⟦plugin⟧(#plugin) supports, then let $a be the type that that plugin can handle.
 if WasConsumedAsPartOfAnAttribute() is true and EndsWithASemicolon(match) is false and IsAnEqualsSignOrAlphanumeric(NextInputCharacter()) is true then perform FlushCodePointsConsumedAsACharacterReference(); perform SwitchTo(TheParser().[[return state]])
   If the character reference was ⟦consumed as part of an attribute⟧(#charref-in-attribute), and the last character matched is not a U+003B SEMICOLON character (;), and the ⟦next input character⟧(#next-input-character) is either a U+003D EQUALS SIGN character (=) or an ⟦ASCII alphanumeric⟧(infra#ascii-alphanumeric), then, for historical reasons, ⟦flush code points consumed as a character reference⟧(#flush-code-points-consumed-as-a-character-reference) and switch to the _returnState_.
 if attribute is null then jump to "processing"
@@ -2642,10 +2714,14 @@ if document.[[print when loaded]] is true then perform PrintingSteps(document)
   If the ⟦`Document`⟧(#document)'s ⟦print when loaded⟧(#print-when-loaded) flag is set, then run the ⟦printing steps⟧(#printing-steps).
 if el.[[from an external file]] is true or el.[[type]] is "module" then set $a.[[ignore-destructive-writes counter]] = $a.[[ignore-destructive-writes counter]] - 1
   Decrement the ⟦ignore-destructive-writes counter⟧(#ignore-destructive-writes-counter) of $a, if it was incremented in the earlier step.
+if element.[[content navigable]] is null then perform CreateANewChildNavigable(element)
+  If the ⟦`object`⟧(#the-object-element) element's ⟦content navigable⟧(#content-navigable) is null, then ⟦create a new child navigable⟧(#create-a-new-child-navigable) for the element.
 if element.[[default value override]] is not null then return element.[[default value override]]
   If this element's ⟦default value override⟧(#concept-output-default-value-override) is non-null, then return it.
 if element.[[parser inserted flag]] is true then return ~unused~
   If the ⟦form-associated element⟧(#form-associated-element)'s ⟦parser inserted flag⟧(#parser-inserted-flag) is set, then return.
+if element.[[what it represents]] is not element.[[content navigable]] then perform OnceTheResourceIsLoaded(request, steps(perform QueueAnElementTask(~DOM manipulation task source~, element, steps(perform FireAnEvent("load", element, TheInterface("Event"), Record {  })))))
+  If the ⟦`object`⟧(#the-object-element) element does not represent its ⟦content navigable⟧(#content-navigable), then once the resource is completely loaded, ⟦queue an element task⟧(#queue-an-element-task) on the ⟦DOM manipulation task source⟧(#dom-manipulation-task-source) given the ⟦`object`⟧(#the-object-element) element to ⟦fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at the element.
 if encoding is TheParser().[[encoding]] then set TheParser().[[confidence]] = ~certain~; return ~unused~
   If the new encoding is identical or equivalent to the encoding that is already being used to interpret the input stream, then set the ⟦confidence⟧(#concept-encoding-confidence) to certain and return. This happens when the encoding information found in the file matches what the ⟦encoding sniffing algorithm⟧(#encoding-sniffing-algorithm) determined to be the encoding, and in the second pass through the parser if the first pass found that the encoding sniffing algorithm described in the earlier section failed to find the right encoding.
 if encoding is ~x-user-defined~ then set encoding = ~windows-1252~
@@ -2656,6 +2732,8 @@ if formattingElement is null then perform TheEntryForAnyOtherEndTag(); return ~u
   If there is no such element, then act as described in the *"any other end tag"* entry above and return.
 if givenValue is an Object with slot [[CanvasPattern]] and givenValue.[[not origin-clean]] is true then set thisObject.[[output bitmap]].[[origin-clean]] = false
   If the given value is a ⟦`CanvasPattern`⟧(#canvaspattern) object that is marked as ⟦not origin-clean⟧(#concept-canvas-pattern-not-origin-clean), then set ⟦this⟧(webidl#this)'s ⟦origin-clean⟧(#concept-canvas-origin-clean) flag to false.
+if givenValue is null or IsAnHTMLElementNamedOneOf(givenValue, « "body", "frameset" ») is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+  If the new value is not a ⟦`body`⟧(#the-body-element) or ⟦`frameset`⟧(#frameset) element, then throw a ⟦*"HierarchyRequestError"*⟧(webidl#hierarchyrequesterror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if givenValue is one of (NaN𝔽, +∞𝔽, -∞𝔽) or not (givenValue >= 0 and givenValue <= 1) then return ~unused~
   If the given value is either infinite, NaN, or not in the range 0.0 to 1.0, then return.
 if imageData is ~read error~ then perform QueueAGlobalTask(~bitmap task source~, thisObject, steps(perform Reject($a, NewDOMException("InvalidStateError")))); return ~unused~
@@ -2742,6 +2820,8 @@ in parts
   Corner curves must not overlap. Scale all radii to prevent this:
   Create a new subpath:
   Determine the _adjustedInsertionLocation_ using the first matching steps from the following list:
+  Determine the _resourceType_, as follows:
+  Handler: Handle the content as given by the first of the following cases that matches:
   Jump to the first appropriate step:
   Let _outputHeight_ be determined as follows:
   Let _outputWidth_ be determined as follows:
@@ -2750,6 +2830,7 @@ in parts
   Prescan for UTF-16 XML declarations: If _position_ points to:
   Process each of the members of _settings_ as follows:
   Process the byte at _position_ as follows:
+  Run the appropriate set of steps from the following list:
   Run the appropriate step from the following list, if one applies:
   Run the steps in the cell of the following table whose column header matches this ⟦`OffscreenCanvas`⟧(#offscreencanvas) object's ⟦context mode⟧(#offscreencanvas-context-mode) and whose row header matches _contextId_:
   Run the steps in the cell of the following table whose column header matches this ⟦`canvas`⟧(#canvas) element's ⟦canvas context mode⟧(#concept-canvas-context-mode) and whose row header matches _contextId_:
@@ -2768,6 +2849,10 @@ jump to "dash on"
   Return to the step labeled dash on.
 jump to "done"
   Jump to the step labeled done below.
+jump to "fallback"
+  Jump to the step below labeled fallback.
+jump to "handler"
+  Jump to the step below labeled handler.
 jump to "loop"
   Return to the step labeled loop.
 jump to "quote loop"
@@ -2800,6 +2885,8 @@ let $a = CreateASpeculationRulesParseResult(ChildTextContent(descendant), descen
   Let _$a_ be the result of ⟦creating a speculation rules parse result⟧(#create-a-speculation-rules-parse-result) given _element_'s ⟦child text content⟧(dom#concept-child-text-content) and _element_'s ⟦node document⟧(dom#concept-node-document).
 let $a = CurrentNode()
   Initialize _$a_ to be the ⟦current node⟧(#current-node) (the bottommost node of the stack).
+let $a = EncodingParseAURL(AttributeValue(element, "data"), element.[[node document]])
+  Let _$a_ be the result of ⟦encoding-parsing a URL⟧(#encoding-parsing-a-url) given the ⟦`data`⟧(#attr-object-data) attribute's value, relative to the element's ⟦node document⟧(dom#concept-node-document).
 let $a = EncodingParseAURL(AttributeValue(element, "href"), element.[[node document]])
   Let _$a_ be the result of ⟦encoding-parsing a URL⟧(#encoding-parsing-a-url) given this element's ⟦`href`⟧(#attr-hyperlink-href) content attribute's value, relative to this element's ⟦node document⟧(dom#concept-node-document).
 let $a = FollowTheCanvasRenderingOfWebGPU(thisObject, options)
@@ -2848,6 +2935,8 @@ let $a = TheParser().[[token]].[[target]]
   Let _$a_ be the target given in the processing instruction token being processed.
 let $a = ThePixelsInTheRectangle(thisObject, x, y, w, h)
   Let _$a_ be the set of pixels in the specified rectangle that also intersect the current ⟦clipping region⟧(#clipping-region).
+let $a = TheResponseFor(request)
+  Let _$a_ be the ⟦response⟧(fetch#concept-response) from ⟦fetch⟧(fetch#concept-fetch).
 let $a = TheScriptLocation()
   Let _$a_ be the script location that triggered the execution of these steps.
 let $a = all textTrack in element.[[list of text tracks]] satisfying (kinds contains textTrack.[[text track kind]])
@@ -2874,6 +2963,8 @@ let $a = thisObject
   Let _$a_ be the ⟦`ImageBitmapRenderingContext`⟧(#imagebitmaprenderingcontext) object on which the ⟦`transferFromImageBitmap()`⟧(#dom-imagebitmaprenderingcontext-transferfromimagebitmap) method was called.
 let $a = ~off~
   Let _$a_ be off (the other states being on and zero-on).
+let $a = ~unknown~
+  Let the _$a_ be unknown.
 let $b = #first($a); #removeFirst($a)
   Remove the first element of $a, and let _$b_ be that element.
 let $b = $a
@@ -2930,6 +3021,10 @@ let $b = CopyOfTheSubpaths($a)
   Create a copy of all the subpaths in $a. Let _$b_ be this copy.
 let $b = CreateADocument(TheInterface("Document"), $a.[[Realm]])
   Let _$b_ be the result of ⟦creating a document⟧(dom#create-a-document) that implements ⟦`Document`⟧(#document), given $a's ⟦relevant realm⟧(#concept-relevant-realm); its ⟦browsing context⟧(#concept-document-bc) is null.
+let $b = CreateAnElement(DocumentElement(thisObject).[[node document]], $a, "http://www.w3.org/1999/xhtml")
+  Let _$b_ be the result of ⟦creating an element⟧(dom#concept-create-element) given the ⟦document element⟧(dom#document-element)'s ⟦node document⟧(dom#concept-node-document), $a, and the ⟦HTML namespace⟧(infra#html-namespace).
+let $b = CreateAnElement(DocumentElement(thisObject).[[node document]], $a, "http://www.w3.org/2000/svg")
+  Let _$b_ be the result of ⟦creating an element⟧(dom#concept-create-element) given the ⟦document element⟧(dom#document-element)'s ⟦node document⟧(dom#concept-node-document), $a, and the ⟦SVG namespace⟧(infra#svg-namespace).
 let $b = DocumentElement($a.[[associated Document]])
   Let _$b_ be the ⟦document element⟧(dom#document-element) of $a's ⟦associated `Document`⟧(#concept-document-window).
 let $b = FirstChild($a)
@@ -2940,6 +3035,8 @@ let $b = InfiniteTransparentBlackBitmapLike($a)
   Let _$b_ be an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, with a coordinate space and an origin identical to $a.
 let $b = InsertAnHTMLElement(TheTokenFor(TheParser().[[list of active formatting elements]][$a]))
   Create: ⟦Insert an HTML element⟧(#insert-an-html-element) for the token for which the element $a was created, to obtain _$b_.
+let $b = NamedElementsOfTheDocument(document, $a)
+  Let _$b_ be the list of ⟦named elements⟧(#dom-document-nameditem-filter) with the name $a that are ⟦in a document tree⟧(dom#in-a-document-tree) with the ⟦`Document`⟧(#document) as their ⟦root⟧(dom#concept-tree-root).
 let $b = NewDocumentWith($a, thisObject.[[Realm]].[[GlobalObject]].[[associated Document]].[[URL]])
   Let _$b_ be a new ⟦`Document`⟧(#document), whose ⟦content type⟧(dom#concept-document-content-type) is $a and ⟦URL⟧(dom#concept-document-url) is ⟦this⟧(webidl#this)'s ⟦relevant global object⟧(#concept-relevant-global)'s ⟦associated `Document`⟧(#concept-document-window)'s ⟦URL⟧(dom#concept-document-url).
 let $b = NewHTMLParser($a, null, $a.[[allow declarative shadow roots]])
@@ -3018,6 +3115,8 @@ let $d = ThePointAtAnAngleFromTheSemiMajorAxis($a, $b, $c)
   Let _$d_ be the point on $a's circumference at $b measured in radians clockwise from $c's semi-major axis.
 let $e = CreateAClassicScript($a, $b, $c, $d)
   Let _$e_ be the result of ⟦creating a classic script⟧(#creating-a-classic-script) using $a, $b, $c, and $d.
+let $e = new request { [[URL]]: $a, [[client]]: element.[[node document]].[[Realm]].[[HostDefined]], [[destination]]: $b, [[credentials mode]]: $c, [[mode]]: $d, [[initiator type]]: $b, [[use-URL-credentials flag]]: true }
+  Let _$e_ be a new ⟦request⟧(fetch#concept-request) whose ⟦URL⟧(fetch#concept-request-url) is $a, ⟦client⟧(fetch#concept-request-client) is the element's ⟦node document⟧(dom#concept-node-document)'s ⟦relevant settings object⟧(#relevant-settings-object), ⟦destination⟧(fetch#concept-request-destination) is $b, ⟦credentials mode⟧(fetch#concept-request-credentials-mode) is $c, ⟦mode⟧(fetch#concept-request-mode) is $d, ⟦initiator type⟧(fetch#request-initiator-type) is $b, and whose ⟦use-URL-credentials flag⟧(fetch#concept-request-use-url-credentials-flag) is set.
 let $g = #min(QuotientOf($a, $b), QuotientOf($c, $d), QuotientOf($a, $e), QuotientOf($c, $f))
   Let _$g_ be the minimum value of the ratios $a / $b, $c / $d, $a / $e, $c / $f.
 let $g = new script fetch options { [[cryptographic nonce]]: $a, [[integrity metadata]]: $b, [[parser metadata]]: $c, [[credentials mode]]: $d, [[referrer policy]]: $e, [[fetch priority]]: $f }
@@ -3067,6 +3166,8 @@ let found = ThePositionOfTheBytes(stream, « 0x65, 0x6E, 0x63, 0x6F, 0x64, 0x69,
   Set $a to the position of the first occurrence of the subsequence of bytes 0x65, 0x6E, 0x63, 0x6F, 0x64, 0x69, 0x6E, 0x67 (``encoding``) at or after the current $a. If there is no such sequence, then return failure.
 let fragment = CreateADocumentFragment($a); set fragment.[[host]] = element
   Create a ⟦`DocumentFragment`⟧(dom#interface-documentfragment) object whose ⟦node document⟧(dom#concept-node-document) is $a and ⟦host⟧(dom#concept-documentfragment-host) is the ⟦`template`⟧(#the-template-element) element.
+let imageType = RulesForSniffingImagesSpecifically(TheResponseFor(request))
+  Apply the ⟦image sniffing⟧(mimesniff#rules-for-sniffing-images-specifically) rules to determine the type of the image.
 let inlineBox = TheInlineBoxOf($a, $b, $c, $d, $e)
   Form a hypothetical infinitely-wide CSS ⟦line box⟧(css2#line-box) containing a single ⟦inline box⟧(css2#inline-box) containing the text $a, with the CSS ⟦content language⟧(css-text-4#content-language) set to $b, and with its CSS properties set as follows: ‖ Property ‖ Source ‖ | ⟦'direction'⟧(css-writing-modes-4#direction) | $c | | ⟦'font'⟧(css-fonts-4#font-prop) | $d | | ⟦'font-kerning'⟧(css-fonts-4#propdef-font-kerning) | $e's ⟦`fontKerning`⟧(#dom-context-2d-fontkerning) | | ⟦'font-stretch'⟧(css-fonts-4#propdef-font-stretch) | $e's ⟦`fontStretch`⟧(#dom-context-2d-fontstretch) | | ⟦'font-variant-caps'⟧(css-fonts-4#propdef-font-variant-caps) | $e's ⟦`fontVariantCaps`⟧(#dom-context-2d-fontvariantcaps) | | ⟦'letter-spacing'⟧(css-text-3#letter-spacing-property) | $e's ⟦letter spacing⟧(#concept-canvastextdrawingstyles-letter-spacing) | | ⟦SVG text-rendering⟧(svg2#TextRendering) | $e's ⟦`textRendering`⟧(#dom-context-2d-textrendering) | | ⟦'white-space'⟧(css-text-3#white-space-property) | 'pre' | | ⟦'word-spacing'⟧(css-text-3#propdef-word-spacing) | $e's ⟦word spacing⟧(#concept-canvastextdrawingstyles-word-spacing) | and with all other properties set to their initial values.
 let isWellFormed = ParseXML($b, $a)
@@ -3170,6 +3271,7 @@ note "nothing"
   A system identifier whose value is the empty string is not considered missing for the purposes of the conditions above.
   Do nothing with that byte.
   Do nothing, just continue to the next step.
+  Do nothing.
   For performance reasons, user agents may start fetching the classic script or module graph (as defined above) as soon as the ⟦`src`⟧(#attr-script-src) attribute is set, instead, in the hope that _el_ will become connected (and that the ⟦`crossorigin`⟧(#attr-script-crossorigin) attribute won't change value in the meantime).
   If the UA performs such prefetching, but _el_ never becomes connected, or the ⟦`src`⟧(#attr-script-src) attribute is dynamically changed, or the ⟦`crossorigin`⟧(#attr-script-crossorigin) attribute is dynamically changed, then the user agent will not execute the script so obtained, and the fetching process will have been effectively wasted.
   Ignore the character.
@@ -3178,6 +3280,8 @@ note "nothing"
   ‖ Tag name ‖ Element name ‖ | `altglyph` | `altGlyph` | | `altglyphdef` | `altGlyphDef` | | `altglyphitem` | `altGlyphItem` | | `animatecolor` | `animateColor` | | `animatemotion` | `animateMotion` | | `animatetransform` | `animateTransform` | | `clippath` | `clipPath` | | `feblend` | `feBlend` | | `fecolormatrix` | `feColorMatrix` | | `fecomponenttransfer` | `feComponentTransfer` | | `fecomposite` | `feComposite` | | `feconvolvematrix` | `feConvolveMatrix` | | `fediffuselighting` | `feDiffuseLighting` | | `fedisplacementmap` | `feDisplacementMap` | | `fedistantlight` | `feDistantLight` | | `fedropshadow` | `feDropShadow` | | `feflood` | `feFlood` | | `fefunca` | `feFuncA` | | `fefuncb` | `feFuncB` | | `fefuncg` | `feFuncG` | | `fefuncr` | `feFuncR` | | `fegaussianblur` | `feGaussianBlur` | | `feimage` | `feImage` | | `femerge` | `feMerge` | | `femergenode` | `feMergeNode` | | `femorphology` | `feMorphology` | | `feoffset` | `feOffset` | | `fepointlight` | `fePointLight` | | `fespecularlighting` | `feSpecularLighting` | | `fespotlight` | `feSpotLight` | | `fetile` | `feTile` | | `feturbulence` | `feTurbulence` | | `foreignobject` | `foreignObject` | | `glyphref` | `glyphRef` | | `lineargradient` | `linearGradient` | | `radialgradient` | `radialGradient` | | `textpath` | `textPath` | If the ⟦adjusted current node⟧(#adjusted-current-node) is an element in the ⟦SVG namespace⟧(infra#svg-namespace), ⟦adjust SVG attributes⟧(#adjust-svg-attributes) for the token.
 perform ! AppendNode($a, $b)
   ⟦Append⟧(dom#concept-node-append) $a to $b.
+perform ! AppendNode($a, TheHeadElement(thisObject))
+  ⟦Append⟧(dom#concept-node-append) $a to ⟦the `head` element⟧(#the-head-element-2).
 perform ! AppendNode($a, TheParser().[[document]])
   Then append $a to the ⟦`Document`⟧(#document) node.
 perform ! AppendNode(created, $a)
@@ -3332,8 +3436,13 @@ perform CutTheLineShortAndPlaceAPoint(path, $c, $b, $a)
   Cut the line on which $a finds itself short at $a and place a point there, cutting in two the subpath that it was in; remove all line segments, joins, points, and subpaths that are between $b and $a; and finally place a single point at $b with no lines connecting to it. The point has a directionality for the purposes of drawing line caps (see below). The directionality is the direction that the original line had at that point (i.e. when $c was defined above).
 perform CutTheLinesAndRemoveWhatIsBetween(path, L, $a, $b)
   Cut the line on which $a finds itself into two at $a and place a point there, cutting in two the subpath that it was in, and similarly cut the line on which $b finds itself short at $b and place a point there, cutting in two the subpath that it was in, and then remove all line segments, joins, points, and subpaths that are between $a and $b. If $a and $b are the same point, then this results in just the line being cut in two and two points being inserted there, with nothing being removed, unless a join also happens to be at that point, in which case the join must be removed.
+perform DelayTheLoadEventUntilItIsFetched(element.[[node document]], request)
+  Fetching the resource must ⟦delay the load event⟧(#delay-the-load-event) of the element's ⟦node document⟧(dom#concept-node-document) until the ⟦task⟧(#concept-task) that is ⟦queued⟧(#queue-a-task) by the ⟦networking task source⟧(#networking-task-source) once the resource has been fetched (defined next) has been run.
 perform DescribeTheParsingError($a, parser)
   Optionally, add attributes or children to $a to describe the nature of the parsing error.
+perform DestroyAChildNavigable(element)
+  ⟦Destroy a child navigable⟧(#destroy-a-child-navigable) given the element.
+  ⟦Destroy a child navigable⟧(#destroy-a-child-navigable) given the ⟦`object`⟧(#the-object-element) element.
 perform DrawAFocusRing(context, $a)
   Draw a focus ring of the appropriate style along $a, following platform conventions. The focus ring should not be subject to the ⟦shadow effects⟧(#shadows), the ⟦global alpha⟧(#concept-canvas-global-alpha), the ⟦current compositing and blending operator⟧(#current-compositing-and-blending-operator), the ⟦fill style⟧(#concept-canvasfillstrokestyles-fill-style), the ⟦stroke style⟧(#concept-canvasfillstrokestyles-stroke-style), or any of the members in the ⟦`CanvasPathDrawingStyles`⟧(#canvaspathdrawingstyles), ⟦`CanvasTextDrawingStyles`⟧(#canvastextdrawingstyles) interfaces, but should be subject to the ⟦clipping region⟧(#clipping-region). (The effect of transformations is described above and varies based on which path is being used.)
 perform DrawAStraightLineTo(thisObject, $a + $b - $c["x"], $d)
@@ -3391,6 +3500,8 @@ perform ExecuteTheScriptElement($a)
   ⟦Execute the script element⟧(#execute-the-script-element) $a.
 perform ExecuteTheScriptElement($a[0])
   ⟦Execute the script element⟧(#execute-the-script-element) $a[0].
+perform Fetch($a)
+  ⟦Fetch⟧(fetch#concept-fetch) $a.
 perform FetchAClassicScript($a, $b, $c, $d, $e, $f)
   ⟦Fetch a classic script⟧(#fetch-a-classic-script) given $a, $b, $c, $d, $e, and $f.
 perform FetchAnExternalModuleScriptGraph($a, $b, $c, $d)
@@ -3448,6 +3559,8 @@ perform InnerConsiderSpeculativeLoadsSteps($a)
   Run the ⟦inner consider speculative loads steps⟧(#inner-consider-speculative-loads-steps) for $a.
 perform Insert($a, $b, $c)
   ⟦Insert⟧(dom#concept-node-insert) $a into $b before $c.
+perform Insert($a, DocumentElement(thisObject), FirstChild(DocumentElement(thisObject)))
+  Insert $a as the ⟦first child⟧(dom#concept-tree-first-child) of the ⟦document element⟧(dom#document-element).
 perform Insert($a, thisObject, FirstChild(thisObject))
   ⟦Insert⟧(dom#concept-node-insert) $a into ⟦this⟧(webidl#this) before its ⟦first child⟧(dom#concept-tree-first-child).
 perform Insert($a, thisObject.[[parent]], NextSibling(thisObject))
@@ -3692,6 +3805,8 @@ perform StopTheSpeculativeHTMLParser(parser)
   ⟦Stop the speculative HTML parser⟧(#stop-the-speculative-html-parser) for this HTML parser.
 perform StringReplaceAll(TheDefaultValueOfAnOutput(element), element)
   ⟦String replace all⟧(dom#string-replace-all) with this element's ⟦default value⟧(#concept-output-default-value) within this element.
+perform StringReplaceAll(givenValue, $a)
+  ⟦String replace all⟧(dom#string-replace-all) with the given value within $a.
 perform SwitchTheInsertionModeTo("after after frameset")
   Switch the ⟦insertion mode⟧(#insertion-mode) to ⟦*"after after frameset"*⟧(#the-after-after-frameset-insertion-mode).
 perform SwitchTheInsertionModeTo("after body")
@@ -3885,6 +4000,8 @@ set $a = MovedShapes($a, $b, $c)
   Move all the shapes in $a to the right by $b ⟦CSS pixels⟧(css-values-4#px) and down by $c ⟦CSS pixels⟧(css-values-4#px).
 set $a = ScaledToTheSize($a, $b, $c, options["resizeQuality"])
   Scale $a to the size specified by $b and $c. The user agent should use the value of the ⟦`resizeQuality`⟧(=dom-imagebitmapoptions-resizequality) option to guide the choice of scaling algorithm.
+set $a = StripAndCollapseASCIIWhitespace($a)
+  ⟦Strip and collapse ASCII whitespace⟧(infra#strip-and-collapse-ascii-whitespace) in $a.
 set $a = StripLeadingAndTrailingASCIIWhitespace($a); set $b = StripLeadingAndTrailingASCIIWhitespace($b)
   ⟦Strip leading and trailing ASCII whitespace⟧(infra#strip-leading-and-trailing-ascii-whitespace) from $a and $b.
 set $a = TheElementAbove($a)
@@ -4103,10 +4220,20 @@ set element.[[default value override]] = null
   Set this element's ⟦default value override⟧(#concept-output-default-value-override) to null.
 set element.[[did-perform-automatic-track-selection]] = true
   Set the element's ⟦did-perform-automatic-track-selection⟧(#did-perform-automatic-track-selection) flag to true.
+set element.[[is showing its fallback content]] = false
+  The element's contents are not part of what the ⟦`object`⟧(#the-object-element) element represents.
 set element.[[template contents]] = fragment
   Set the ⟦`template`⟧(#the-template-element) element's ⟦template contents⟧(#template-contents) to the newly created ⟦`DocumentFragment`⟧(dom#interface-documentfragment) object.
 set element.[[url]] = null
   Set this element's ⟦url⟧(#concept-hyperlink-url) to null.
+set element.[[what it represents]] = TheImageIn(TheResponseFor(request))
+  The ⟦`object`⟧(#the-object-element) element ⟦represents⟧(#represents) the specified image.
+set element.[[what it represents]] = element.[[content navigable]]
+  The ⟦`object`⟧(#the-object-element) element ⟦represents⟧(#represents) its ⟦content navigable⟧(#content-navigable).
+set element.[[what it represents]] = ~its children~; set element.[[is showing its fallback content]] = true
+  Fallback: The ⟦`object`⟧(#the-object-element) element ⟦represents⟧(#represents) the element's children.
+set element.[[what it represents]] = ~nothing~
+  The given _resourceType_ is not supported.
 set newDocument.[[is an inert template document]] = true
   This is ⟦*"a `Document` created by this algorithm"*⟧(#document) for the purposes of the step above.
 set parser.[[at the end]] = true; perform RunTheParser(parser); perform EndToWorkWith(parser)
@@ -4243,5 +4370,6 @@ Otherwise, the byte at _position_ is the start of the attribute name.
 The list has been cleared up to the last marker.
 There might not be one.
 These substeps mutate the subpaths in _path_ in vivo.
+This is the element's fallback content.
 This might cause some script to execute, which might cause new characters to be inserted into the tokenizer, and might cause the tokenizer to output more tokens, resulting in a reentrant invocation of the parser.
 This value might be the *"undefined"* value.)

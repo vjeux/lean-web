@@ -277,7 +277,10 @@ pub fn own_names(member: &idl::Member, n: usize) -> Vec<String> {
                 arguments.first().is_some_and(|first| first.ty.kind == idl::Kind::Integer(32, false));
             let variety = if is_indexed { "indexed" } else { "named" };
             match special.as_deref() {
-                Some("getter") => vec![format!("determine the value of an {variety} property of {of}")],
+                Some("getter") => {
+                    let one = if is_indexed { "an indexed" } else { "a named" };
+                    vec![format!("determine the value of {one} property of {of}")]
+                }
                 Some("setter") => ["a new", "an existing"]
                     .map(|which| format!("set the value of {which} {variety} property of {of}"))
                     .to_vec(),
@@ -844,7 +847,7 @@ mod tests {
     fn a_member_has_a_name_for_its_steps() {
         let idl = Idl::of(
             "interface A { constructor(); constructor(long a); undefined b(); undefined b(long c); static undefined b(); getter DOMString (unsigned long i); \
-             setter undefined (DOMString n, DOMString v); deleter undefined (DOMString n); };",
+             getter DOMString (DOMString n); setter undefined (DOMString n, DOMString v); deleter undefined (DOMString n); };",
         )
         .expect("it reads");
         let part = idl.parts().next().expect("there is one");
@@ -858,6 +861,7 @@ mod tests {
                 "A.b#2",
                 "static A.b#2",
                 "determine the value of an indexed property of A",
+                "determine the value of a named property of A",
                 "set the value of a new named property of A",
                 "set the value of an existing named property of A",
                 "delete an existing named property of A",

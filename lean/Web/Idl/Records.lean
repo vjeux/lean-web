@@ -317,7 +317,7 @@ def memberRecord (D : Declared) (all : Ref) (host on : Value M) (one : Placed) (
     let name := part.identifier
     let own : Value M := match identifier, specials.any (·.is t%"deleter") with
       | [], true => of "delete an existing named property of " name
-      | [], false => of s!"determine the value of an {variety} property of " name
+      | [], false => of s!"determine the value of {if isIndexed then "an indexed" else "a named"} property of " name
       | _, _ => alg D (numbered (stepsNamed (if static then t%"static " else []) one) n)
     let setter := match identifier, specials.any (·.is t%"setter") with
       | [], true => [(n%"steps for a new property", of s!"set the value of a new {variety} property of " name),
@@ -466,6 +466,9 @@ def fillConstruct (D : Declared) (all r : Ref) (states : Text → FirstState M) 
   let unforgeable (sort : Placed.Sort_) : Make M (Value M) := list ((members.filter fun one => decide (one.1.sort = sort) && one.1.isUnforgeable).map (·.2))
   let extended := c.extended
   let has (name : Text) : List (Name × Value M) := when (Idl.has name extended) (nameOf name) (.bool true)
+  /- “If the [`LegacyOverrideBuiltIns`] extended attribute is specified on a partial interface definition, it is considered to appear on the interface itself” (§3.4.7), as HTML has it at its part of
+  `Document`. -/
+  let overridesBuiltIns := Idl.has t%"LegacyOverrideBuiltIns" (Rules.extendedOfInterface D.all c.identifier)
   let parent ← match c.part.inherits with
     | some up => recordOf D all up
     | none => pure none
@@ -483,7 +486,7 @@ def fillConstruct (D : Declared) (all r : Ref) (states : Text → FirstState M) 
     (n%"unscopable members", ← list ((members.filter fun one => Idl.has t%"Unscopable" one.1.member.extended).map (·.2))),
     (n%"legacy factory functions", ← list functions), (n%"extended attributes", ← namesOf extended)] ++
     field n%"Exposed" (← exposure extended t%"Exposed") ++ field n%"Global" (← exposure extended t%"Global") ++
-    has t%"LegacyNoInterfaceObject" ++ has t%"LegacyOverrideBuiltIns" ++ has t%"LegacyUnenumerableNamedProperties" ++
+    has t%"LegacyNoInterfaceObject" ++ when overridesBuiltIns n%"LegacyOverrideBuiltIns" (.bool true) ++ has t%"LegacyUnenumerableNamedProperties" ++
     when (!functions.isEmpty) n%"LegacyFactoryFunction" (.bool true) ++ field n%"LegacyNamespace" inNamespace ++
     aliases ++ when isInheritedByAGlobal n%"is inherited by a global interface" (.bool true) ++ first ++ (← collections D all c members)
   -- A value of a callback interface type knows its type, which is there once, with the return type of its one operation (§3.11).

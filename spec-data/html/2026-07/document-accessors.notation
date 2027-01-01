@@ -1,0 +1,232 @@
+# What a `Document` gives of its tree (§3.1.7), and the names by which it is asked for elements.
+
+prose the-html-element-2: The `html` element of a document is its document element, if it's an `html` element, and null otherwise.
+
+  operation TheHtmlElement(document)
+    let element = DocumentElement(document)
+    if element is null or IsAnHTMLElementNamed(element, "html") is false then return null
+    return element
+
+prose the-head-element-2: The `head` element of a document is the first `head` element that is a child of the `html` element, if there is one, or null otherwise.
+
+  operation TheHeadElement(document)
+    let html = TheHtmlElement(document)
+    if html is null then return null
+    return TheFirstChildNamedOrNull(html, "http://www.w3.org/1999/xhtml", "head")
+
+helper the-head-element-2: “the first `head` element that is a child of …, if there is one, or null otherwise”
+
+  operation TheFirstChildNamedOrNull(parent, namespace, localName)
+    for each child in parent.[[children]]
+      if child is an Object with slot [[Element]] and child.[[namespace]] is namespace and child.[[local name]] is localName then return child
+    return null
+
+prose the-title-element-2: The `title` element of a document is the first `title` element in the document (in tree order), if there is one, or null otherwise.
+
+  operation TheTitleElement(document)
+    for each node in Descendants(document)
+      if IsAnHTMLElementNamed(node, "title") is true then return node
+    return null
+
+prose dom-document-head: The `head` attribute, on getting, must return the `head` element of the document (a `head` element or null).
+
+  operation get Document.head(thisObject)
+    return TheHeadElement(thisObject)
+
+clause document.title: The `title` attribute must, on getting, run the following algorithm:
+
+  operation get Document.title(thisObject)
+    if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then let value = ChildTextContent(TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title"))
+    else let value = ChildTextContentOrTheEmptyString(TheTitleElement(thisObject))
+    set value = StripAndCollapseASCIIWhitespace(value)
+    return value
+
+helper dom-tree-accessors: “If the document element is an SVG `svg` element”
+
+  operation IsTheDocumentElementAnSVGSvgElement(document)
+    let element = DocumentElement(document)
+    if element is null then return false
+    return IsAnSVGElementNamed(element, "svg")
+
+helper dom-tree-accessors: “the child text content of the `title` element, or the empty string if the `title` element is null”
+
+  operation ChildTextContentOrTheEmptyString(element)
+    if element is null then return ""
+    return ChildTextContent(element)
+
+clause dom-tree-accessors/2: On setting, the steps corresponding to the first matching condition in the following list must be run:
+
+  operation set Document.title(thisObject, givenValue)
+    if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then
+      if TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title") is not null then let element = TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title")
+      else
+        let element = CreateAnElement(DocumentElement(thisObject).[[node document]], "title", "http://www.w3.org/2000/svg")
+        perform Insert(element, DocumentElement(thisObject), FirstChild(DocumentElement(thisObject)))
+      perform StringReplaceAll(givenValue, element)
+    else if DocumentElement(thisObject) is not null and DocumentElement(thisObject).[[namespace]] is "http://www.w3.org/1999/xhtml" then
+      if TheTitleElement(thisObject) is null and TheHeadElement(thisObject) is null then return ~unused~
+      if TheTitleElement(thisObject) is not null then let element = TheTitleElement(thisObject)
+      else
+        let element = CreateAnElement(DocumentElement(thisObject).[[node document]], "title", "http://www.w3.org/1999/xhtml")
+        perform ! AppendNode(element, TheHeadElement(thisObject))
+      perform StringReplaceAll(givenValue, element)
+    else
+      note "nothing"
+
+helper dom-document-body: “The `body` attribute, on getting, must return the body element of the document (either a `body` element, a `frameset` element, or null).”
+
+  operation get Document.body(thisObject)
+    return TheBodyElement(thisObject)
+
+clause dom-document-body: The `body` attribute, on getting, must return the body element of the document (either a `body` element, a `frameset` element, or null). On setting, the following algorithm must be run:
+
+  operation set Document.body(thisObject, givenValue)
+    if givenValue is null or IsAnHTMLElementNamedOneOf(givenValue, « "body", "frameset" ») is false then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    else if givenValue is TheBodyElement(thisObject) then return ~unused~
+    else if TheBodyElement(thisObject) is not null then perform ? ReplaceInDom(TheBodyElement(thisObject), givenValue, TheBodyElement(thisObject).[[parent]]); return ~unused~
+    else if DocumentElement(thisObject) is null then return ThrowCompletion(NewDOMException("HierarchyRequestError"))
+    else perform ? AppendNode(givenValue, DocumentElement(thisObject))
+
+helper dom-document-images: “an `HTMLCollection` rooted at the `Document` node, whose filter matches only” HTML's elements with one of these names and, where the text asks for one, with this content attribute. The IDL has [`SameObject`] at the members that give one, and for `anchors` and `applets` each browser gives the same object, too
+
+  operation TheCollectionOfADocument(document, member, names, attribute)
+    return AnEarlierOrANewList(document, member, « », closure())
+      return NewCollection(TheInterface("HTMLCollection"), document, closure(node))
+        if IsAnHTMLElementNamedOneOf(node, names) is false then return false
+        if attribute is null then return true else return HasContentAttribute(node, attribute)
+
+prose dom-document-images: The `images` attribute must return an `HTMLCollection` rooted at the `Document` node, whose filter matches only `img` elements.
+
+  operation get Document.images(thisObject)
+    return TheCollectionOfADocument(thisObject, "images", « "img" », null)
+
+prose dom-document-embeds: The `embeds` attribute must return an `HTMLCollection` rooted at the `Document` node, whose filter matches only `embed` elements.
+
+  operation get Document.embeds(thisObject)
+    return TheCollectionOfADocument(thisObject, "embeds", « "embed" », null)
+
+prose dom-document-plugins: The `plugins` attribute must return the same object as that returned by the `embeds` attribute.
+
+  operation get Document.plugins(thisObject)
+    return ? algorithm "get Document.embeds".(thisObject)
+
+prose dom-document-links: The `links` attribute must return an `HTMLCollection` rooted at the `Document` node, whose filter matches only `a` elements with `href` attributes and `area` elements with `href` attributes.
+
+  operation get Document.links(thisObject)
+    return TheCollectionOfADocument(thisObject, "links", « "a", "area" », "href")
+
+prose dom-document-forms: The `forms` attribute must return an `HTMLCollection` rooted at the `Document` node, whose filter matches only `form` elements.
+
+  operation get Document.forms(thisObject)
+    return TheCollectionOfADocument(thisObject, "forms", « "form" », null)
+
+prose dom-document-scripts: The `scripts` attribute must return an `HTMLCollection` rooted at the `Document` node, whose filter matches only `script` elements.
+
+  operation get Document.scripts(thisObject)
+    return TheCollectionOfADocument(thisObject, "scripts", « "script" », null)
+
+prose dom-document-anchors: The `anchors` attribute must return an `HTMLCollection` rooted at the `Document` node, whose filter matches only `a` elements with `name` attributes.
+
+  operation get Document.anchors(thisObject)
+    return TheCollectionOfADocument(thisObject, "anchors", « "a" », "name")
+
+prose dom-document-applets: The `applets` attribute must return an `HTMLCollection` rooted at the `Document` node, whose filter matches nothing. (It exists for historical reasons.)
+
+  operation get Document.applets(thisObject)
+    return TheCollectionOfADocument(thisObject, "applets", « », null)
+
+open dom-document-getelementsbyname: The `getElementsByName`(_elementName_) method steps are to return a live `NodeList` containing all the HTML elements in that document that have a `name` attribute whose value is identical to the _elementName_ argument, in tree order. When the method is invoked on a `Document` object again with the same argument, the user agent may return the same as the object returned by the earlier call.
+  chosen: the same object is returned, as Chromium, Firefox and WebKit do. A page can compare the two
+
+  operation Document.getElementsByName(thisObject, elementName)
+    return TheElementsWithTheName(thisObject, elementName)
+
+helper dom-document-getelementsbyname: “a live `NodeList` containing all the HTML elements in that document that have a `name` attribute whose value is identical to the _elementName_ argument, in tree order”
+
+  operation TheElementsWithTheName(document, name)
+    return AnEarlierOrANewList(document, "name", « name », closure())
+      return NewCollection(TheInterface("NodeList"), document, closure(node))
+        if node is not an Object with slot [[HTMLElement]] then return false
+        if AttributeValue(node, "name") is name then return true else return false
+
+prose dom-document-clear: The `clear()`, `captureEvents()`, and `releaseEvents()` methods must do nothing.
+
+  operation Document.clear(thisObject)
+    note "nothing"
+
+prose dom-document-captureevents: The `clear()`, `captureEvents()`, and `releaseEvents()` methods must do nothing.
+
+  operation Document.captureEvents(thisObject)
+    note "nothing"
+
+prose dom-document-releaseevents: The `clear()`, `captureEvents()`, and `releaseEvents()` methods must do nothing.
+
+  operation Document.releaseEvents(thisObject)
+    note "nothing"
+
+# The names (§3.1.7): which elements contribute one, and what a name gives.
+
+prose dom-tree-accessors:document-15: The `Document` interface supports named properties. The supported property names of a `Document` object _document_ at any moment consist of the following, in tree order according to the element that contributed them, ignoring later duplicates, and with values 
+
+  operation supported property names of Document(document)
+    let names = « »
+    for each node in Descendants(document)
+      if ContributesItsIdToTheDocument(node) is true and AttributeValue(node, "id") is not one of (null, "") then perform AddToSet(AttributeValue(node, "id"), names)
+      if ContributesItsNameToTheDocument(node) is true and AttributeValue(node, "name") is not one of (null, "") then perform AddToSet(AttributeValue(node, "name"), names)
+    return names
+
+prose dom-document-nameditem-filter: Named elements with the name _name_, for the purposes of the above algorithm, are those that are either: • Exposed `embed`, `form`, `iframe`, `img`, or exposed `object` elements that have a `name` content attribute whose value is _name_, or • Exposed `object` elements that have an `id` content attribute whose value is _name_, or • `img` elements that have an `id` content attribute whose value is _name_, and that have a non-empty `name` content attribute present also.
+
+  operation IsANamedElementOfTheDocument(node, name)
+    if ContributesItsNameToTheDocument(node) is true and AttributeValue(node, "name") is name then return true
+    if ContributesItsIdToTheDocument(node) is true and AttributeValue(node, "id") is name then return true
+    return false
+
+helper dom-document-nameditem-filter: “Exposed `embed`, `form`, `iframe`, `img`, or exposed `object` elements that have a `name` content attribute”
+
+  operation ContributesItsNameToTheDocument(node)
+    if IsAnHTMLElementNamedOneOf(node, « "form", "iframe", "img" ») is true then return true
+    if IsAnHTMLElementNamedOneOf(node, « "embed", "object" ») is true then return IsExposedInTheDocument(node)
+    return false
+
+helper dom-document-nameditem-filter: “Exposed `object` elements that have an `id` content attribute”, and “`img` elements that have an `id` content attribute …, and that have a non-empty `name` content attribute present also”
+
+  operation ContributesItsIdToTheDocument(node)
+    if IsAnHTMLElementNamed(node, "object") is true then return IsExposedInTheDocument(node)
+    if IsAnHTMLElementNamed(node, "img") is true and AttributeValue(node, "name") is not one of (null, "") then return true
+    return false
+
+prose exposed: An `embed` or `object` element is said to be exposed if it has no exposed `object` ancestor, and, for `object` elements, is additionally either not showing its fallback content or has no `object` or `embed` descendants.
+
+  operation IsExposedInTheDocument(element)
+    let ancestor = element.[[parent]]
+    while ancestor is not null
+      if IsAnHTMLElementNamed(ancestor, "object") is true and IsExposedInTheDocument(ancestor) is true then return false
+      set ancestor = ancestor.[[parent]]
+    if IsAnHTMLElementNamed(element, "embed") is true or HasContentAttribute(element, "data") is true and IsShowingItsFallbackContent(element) is false then return true
+    if some descendant in Descendants(element) satisfies (IsAnHTMLElementNamedOneOf(descendant, « "object", "embed" ») is true) then return false
+    return true
+
+clause dom-document-nameditem: To determine the value of a named property _name_ for a `Document`, the user agent must return the value obtained using the following steps:
+
+  operation determine the value of a named property of Document(document, name)
+    let elements = NamedElementsOfTheDocument(document, name)
+    if #listLength(elements) is 1 and IsAnHTMLElementNamed(elements[0], "iframe") is true and elements[0].[[content navigable]] is not null then return ActiveWindowProxy(elements[0].[[content navigable]])
+    else if #listLength(elements) is 1 then return elements[0]
+    else return TheNamedElementsAsACollection(document, name)
+
+helper dom-document-nameditem: “an `HTMLCollection` rooted at the `Document` node, whose filter matches only named elements with the name _name_”
+
+  operation TheNamedElementsAsACollection(document, name)
+    return NewCollection(TheInterface("HTMLCollection"), document, closure(node))
+      return IsANamedElementOfTheDocument(node, name)
+
+helper dom-document-nameditem: “the list of named elements with the name _name_ that are in a document tree with the `Document` as their root”
+
+  operation NamedElementsOfTheDocument(document, name)
+    return all node in Descendants(document) satisfying (IsANamedElementOfTheDocument(node, name) is true)
+
+prose nav-wp: A navigable's active `WindowProxy` is its active browsing context's associated `WindowProxy`.
+
+  operation ActiveWindowProxy(navigable)
+    return ActiveBrowsingContext(navigable).[[WindowProxy]]

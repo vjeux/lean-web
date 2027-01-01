@@ -30,8 +30,8 @@ const STANDARD: &str = "standard";
 
 /// What no browser is asked, and has to be so of a realm: the names in `Run.InterfacesTest` and `Run.FetchTest`. The program refuses one that they don't have.
 /// spec 013 FR5, spec 016 FR5: the functions that only a table of WebAssembly refers to, and the task source that `WebAssembly.compile` does not provide; spec 020 FR1, spec 002 FR1: what DOM and Fetch were corrected for, and Fetch's own tables; spec 020 FR1: headers and
-/// responses that a script makes.
-const HELD: [&str; 20] = [
+/// responses that a script makes; spec 020 FR2: what Web IDL was corrected for, and an extended attribute at a part of an interface.
+const HELD: [&str; 22] = [
     "a_page_keeps_the_functions_of_a_table",
     "names_of_attributes_in_a_processing_instruction",
     "equal_nodes",
@@ -43,6 +43,8 @@ const HELD: [&str; 20] = [
     "a_slotchange_bubbles",
     "an_uncaptured_error_is_in_its_event",
     "a_task_source_need_not_be_provided",
+    "an_iterator_without_a_return_method_closes",
+    "a_name_comes_before_an_attribute",
     "quoted_strings_and_lists",
     "ranges_and_encodings",
     "names_of_parts",
