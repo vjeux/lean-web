@@ -126,9 +126,9 @@ def Offered.read? {α : Type} (own : Offered) (type : ExtensionType) (codec : Co
   let one ← own.extensions.find? (·.extension_type == type)
   (codec.parse one.extension_data).toOption
 
-/-- `encrypt_then_mac` by its number (see RFC 7366, 2), for no text that is read here has its name. OpenSSL has it in each
+/-- The extension that RFC 9325, 4.2 wants beside suites in CBC mode (see RFC 7366, 2). OpenSSL has it in each
 ClientHello that offers version 1.2 (`Net.Test.OpenSslMessages`). -/
-def encryptThenMac : ExtensionType := ⟨22⟩
+def encryptThenMac : ExtensionType := .encrypt_then_mac
 
 /-- The curves of less than 224 bits, by their numbers: those of 163 and 193 bits, and those of 160 and 192. They are the first and
 the 15th to 19th of the 25 that RFC 4492 had, in whose order OpenSSL lists them (`ssl/t1_lib.c`). RFC 8422, 5.1.1 deprecates them

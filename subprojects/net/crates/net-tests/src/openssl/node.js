@@ -33,6 +33,9 @@ async function settle() {
   }
 }
 
+// What an end leaves out: tickets, and `encrypt_then_mac` (RFC 7366).
+const without = (hasTickets, macFirst) => (hasTickets ? 0 : OPTIONS.SSL_OP_NO_TICKET) | (macFirst ? OPTIONS.SSL_OP_NO_ENCRYPT_THEN_MAC : 0);
+
 const VERSIONS = { 769: "TLSv1", 770: "TLSv1.1", 771: "TLSv1.2", 772: "TLSv1.3" };
 const versions = (own) => ({ minVersion: VERSIONS[Math.min(...own)], maxVersion: VERSIONS[Math.max(...own)] });
 
@@ -74,14 +77,14 @@ function smallField() {
 
 let server;
 // `certificate` is `none`, `asked` or `needed`: whether it wants one of the client. `hasSmallField` says that its group for Diffie-Hellman is the small one.
-function serve(own) {
+function serve(own, macFirst) {
   const chosen = own.kinds.map((kind) => key(kind, "server"));
   const wants = own.certificate !== "none";
   const options = {
     key: chosen.map((one) => one.key), cert: chosen.map((one) => one.cert), ...versions(own.versions), ciphers: own.ciphers,
     ecdhCurve: own.groups, dhparam: own.hasSmallField ? smallField() : "auto", ALPNProtocols: own.protocols.length ? own.protocols : undefined,
     honorCipherOrder: own.prefers, sessionIdContext: "one", requestCert: wants, rejectUnauthorized: own.certificate === "needed",
-    ca: wants ? [pem(ANCHOR)] : undefined, secureOptions: own.hasTickets ? 0 : OPTIONS.SSL_OP_NO_TICKET,
+    ca: wants ? [pem(ANCHOR)] : undefined, secureOptions: without(own.hasTickets, macFirst),
   };
   const listener = new tls.Server(options);
   const sessions = new Map();
@@ -123,7 +126,7 @@ function client(own, end, session) {
     socket: end, ...versions(own.versions), ciphers: own.ciphers, ecdhCurve: own.groupNames, sigalgs: own.schemeNames,
     servername: own.name, ALPNProtocols: own.protocols.length ? own.protocols : undefined, rejectUnauthorized: false, session,
     requestOCSP: own.takesStatus, cert: identity.cert, key: identity.key,
-    secureOptions: own.takesTickets ? 0 : OPTIONS.SSL_OP_NO_TICKET,
+    secureOptions: without(own.takesTickets, own.macFirst),
   });
   socket.on("data", () => steps++);
   socket.on("OCSPResponse", (status) => events.push({ is: "status", status: status?.toString("hex") ?? null }));
@@ -185,7 +188,7 @@ async function answer(request) {
       return process.versions;
     case "serve":
       try {
-        return { keys: serve(request.server), own: request.own ? key(request.own, "client").said : null, why: null };
+        return { keys: serve(request.server, request.macFirst), own: request.own ? key(request.own, "client").said : null, why: null };
       } catch (error) {
         return { keys: [], own: null, why: error.code ?? error.message };
       }

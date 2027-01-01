@@ -1,8 +1,8 @@
 # A server looks at the schemes of the client before it chooses a suite (RFC 5246 §7.4.3).
 
-server 1.2 p521,rsa ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES256-SHA384 secp521r1; hello 1.2 c013,c024; supported_groups 0019; signature_algorithms 0403,0603
+server 1.2 p521,rsa ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384 secp521r1; hello 1.2 c02f,c02c; supported_groups 0019; signature_algorithms 0403,0603
 
 standard:
-TLS 1.2 with c024 and the group 0019
+TLS 1.2 with c02c and the group 0019
 node:
 alert 40

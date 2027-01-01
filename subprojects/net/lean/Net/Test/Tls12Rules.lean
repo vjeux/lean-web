@@ -281,11 +281,14 @@ def chance : Chance := {
 def begun (offer : Offer := offer) (takesTickets : Bool := true) (session : Option Session := none) :
     Option (Tls13.Connection × Bytes) := do
   let (offer, id) ← helloFor offer takesTickets session first.session
-  let (own, _, _) ← Tls13.Connection.start {} offer { first with session := id }
+  let (own, _, _) ← Tls13.Connection.start {} (askingFirst offer) { first with session := id }
   return (own, ← own.client.messages.head?)
 
 /-- What this server says in its ServerHello if nothing else is said. -/
 def usual : List Tls.Extension := [ext .renegotiation_info (hex "00"), ext .extended_master_secret]
+
+/-- And what it says beside that with a suite in CBC mode: the MAC stands behind what is encrypted (RFC 7366, 2). -/
+def usualFirst : List Tls.Extension := usual ++ [ext .encrypt_then_mac]
 
 /-- The ServerHello of this server. -/
 structure Hello where
@@ -526,6 +529,8 @@ def secrets_under_a_key : Bool :=
 structure Peer where
   messages : List Bytes
   suite : Suite
+  /-- Whether it has said that it encrypts before the MAC. -/
+  isFirst : Bool := false
   master : Bytes := .empty
   reads : Option Direction := none
   writes : Option Direction := none
@@ -551,7 +556,7 @@ where
         let rest := bytes.extract size bytes.size
         match own.server.reads with
         | none => go fuel { own with got := own.got ++ [(record.type, record.body)] } rest
-        | some direction => match direction.unseal record with
+        | some direction => match direction.openAny record with
           | .ok (direction, content) =>
             let server := { own.server with reads := some direction }
             go fuel { own with got := own.got ++ [(record.type, content)], server }
@@ -583,7 +588,7 @@ def Pair.flight (own : Pair) : List Bytes :=
   (plain.filter (·.1 == .handshake)).flatMap fun (_, content) => (Tls13.messagesOf content).1
 
 /-- The direction with keys. -/
-def Peer.direction (own : Peer) (keys : Keys) : Direction := { suite := own.suite, keys }
+def Peer.direction (own : Peer) (keys : Keys) : Direction := { suite := own.suite, keys := { keys with encryptsFirst := own.isFirst } }
 
 /-- A client that has got this ServerHello, and a server that has said it. -/
 def pairOf (hello : Hello := {}) (offer : Offer := offer) (choices : Choices := {}) (session : Option Session := none)
@@ -594,7 +599,8 @@ def pairOf (hello : Hello := {}) (offer : Offer := offer) (choices : Choices := 
     (own.received ((← Tls13.plainRecords .handshake hello.message number)))) with
   | (.tls12 client, bytes, events) =>
     let events := events.filterMap fun | .tls12 own => some own | _ => none
-    return Pair.take { client, server := { messages := [message, hello.message], suite }, events } bytes
+    let isFirst := suite.isBlock && hello.extensions.any (·.extension_type == .encrypt_then_mac)
+    return Pair.take { client, server := { messages := [message, hello.message], suite, isFirst }, events } bytes
   | _ => none
 
 /-- The server has the client's flight: its keys come from the same secret, by the client's own share, and what the client sends
@@ -614,7 +620,7 @@ def Pair.agree (own : Pair) (isExtended : Bool := true) : Option Pair := do
     messages := own.server.messages ++ flight, master, reads := some (own.server.direction reads) }
   -- The record behind the ChangeCipherSpec is there already, as it came: it is the last one.
   let (_, last) ← own.got.getLast?
-  let (_, finished) ← (own.server.direction reads |>.unseal { type := .handshake, version := number, body := last }).toOption
+  let (_, finished) ← (own.server.direction reads |>.openAny { type := .handshake, version := number, body := last }).toOption
   let isRight := finished == message .finished (.finished {
     verify_data := verifyData hash true master (handshakeHash hash server.messages) })
   return { own with
@@ -662,10 +668,11 @@ def shown (events : List Event) : List String := events.map fun
 
 /-- spec 069 FR10: a whole handshake with each way of protection and both ways to a master secret (RFC 5246, 7.3 and 8.1; RFC
 7627, 4): the client's messages are the ones that the text has, in this order, its Finished is right, and data go both ways,
-also in several records (RFC 5246, 10). -/
+also in several records (RFC 5246, 10). In CBC mode the MAC stands behind the encryption (RFC 7366, 3), and in it only where the stack
+takes that (RFC 9325, 4.2). -/
 def whole_connections : Bool :=
-  let of (hello : Hello) : Option (Bool × List String × Nat × List (Tls.ContentType × Bytes)) := do
-    let own ← connected hello
+  let of (hello : Hello) (choices : Choices := {}) : Option (Bool × List String × Nat × List (Tls.ContentType × Bytes)) := do
+    let own ← connected hello choices
     let (client, sent) ← own.client.send (body 20000)
     let own := ({ own with client }.take sent).say .application_data (body 5)
     let (client, sent) := own.client.close
@@ -674,10 +681,12 @@ def whole_connections : Bool :=
   let expected (isExtended : Bool) := some (true,
     ["accepted -", "certificate 1", "complete", s!"session 2 0 {isExtended}", "data 5"], 3,
     [(Tls.ContentType.application_data, body 2), (.application_data, (body 20000).extract 16384 16386), (.alert, hex "0100")])
+  let blocks : List Tls.CipherSuite := [.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384, .TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA]
   of { id := hex "0102" } == expected true &&
-    of { suite := .TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384, id := hex "0102" } == expected true &&
-    of { suite := .TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA, id := hex "0102" } == expected true &&
-    of { id := hex "0102", extensions := [ext .renegotiation_info (hex "00")] } == expected false
+    of { id := hex "0102", extensions := [ext .renegotiation_info (hex "00")] } == expected false &&
+    blocks.all fun suite =>
+      of { suite, id := hex "0102", extensions := usualFirst } == expected true && of { suite, id := hex "0102" } { takesMacFirst := true } == expected true &&
+        of { suite, id := hex "0102" } == none
 
 #guard whole_connections
 
@@ -808,7 +817,7 @@ def sessions_that_go_on : Bool :=
     let verify_data := verifyData own.server.suite.hash true session.master transcript
     let expected := message .finished (.finished { verify_data })
     let record ← recordOf (bytes.extract 6 bytes.size)
-    let (_, last) ← ((own.server.direction reads).unseal record).toOption
+    let (_, last) ← ((own.server.direction reads).openAny record).toOption
     let own := { own with client, events := own.events ++ events }
     return (bytes.extract 0 6 == hex "1403 03 0001 01" && last == expected, shown own.events)
   let of (session : Session) (hello : Hello) : Option (Option String) :=
@@ -834,7 +843,7 @@ def sessions_that_go_on : Bool :=
    let run (hello : Hello) (first : Pair → Pair) : Option (List String) := do
      let (offer, id) ← helloFor offer true (some nameless) (body 32) false
      guard (id.isEmpty)
-     let (own, _, _) ← Tls13.Connection.start {} offer { Tls12Rules.first with session := .empty }
+     let (own, _, _) ← Tls13.Connection.start {} (askingFirst offer) { Tls12Rules.first with session := .empty }
      let begun ← own.client.messages.head?
      let suite ← Suite.of hello.suite
      let (.tls12 client, _, events) := Tls.Connection.follow { chance, session := some nameless }
@@ -852,7 +861,7 @@ def sessions_that_go_on : Bool :=
      run {} (·.sayMessage certificate) == some ["accepted -", "certificate 1"] &&
      run {} (fun own => change (own.sayMessage certificate)) ==
        some ["accepted -", "certificate 1", "forget 1", "failed ours 10"] &&
-     run { suite := .TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA } change == some ["accepted -", "forget 1", "failed ours 47"]) &&
+     run { suite := .TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA, extensions := usualFirst } change == some ["accepted -", "forget 1", "failed ours 47"]) &&
   -- A length of fragments stays with its session (RFC 6066, 4), also in the connections that go on with it.
   (do let half := [ext .max_fragment_length (hex "01")]
       let own ← pairOf { id := hex "0102", extensions := usual ++ half } { offer with others := half }
@@ -1122,11 +1131,11 @@ def points_and_groups : Bool :=
 
 #guard points_and_groups
 
-/-- spec 069 FR10: nobody asks for a MAC behind the encryption (22) or for the OCSP responses of all certificates (17), as nobody
-here could go on with what a server says to that; and what changes nothing for this client can be asked for, such as 24. -/
+/-- spec 069 FR10: nobody asks for the OCSP responses of all certificates (17), as nobody here could go on with what a server says to that; what the
+records here follow can be asked for (22, RFC 7366), and so can what changes nothing for this client, such as 24. -/
 def answers_that_nobody_follows : Bool :=
   let asks (type : Nat) : Bool := (begun { offer with others := [ext ⟨type⟩ .empty] }).isSome
-  !asks 17 && !asks 22 && asks 24
+  !asks 17 && asks 22 && asks 24
 
 #guard answers_that_nobody_follows
 

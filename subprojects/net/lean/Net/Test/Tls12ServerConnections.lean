@@ -282,7 +282,7 @@ def fragments_at_once : Bool :=
     let own := ({ own with toClient := .empty }.withClient (own.client.received bytes)).ask ways 20 old
     return (own, sizesOf own.toServer)
   let handshakes (step : Option (Both × List (Nat × Nat))) : List Nat := ((step.map (·.2)).getD []).takeWhile (·.1 = 22) |>.map (·.2)
-  handshakes (begun half) == [512, 512, 512, 14] && handshakes (second half) == [512, 512, 201] && handshakes (begun offer) == [1545] && handshakes (second offer) == [1226] && agree (meet half service ways) &&
+  handshakes (begun half) == [512, 512, 512, 14] && handshakes (second half) == [512, 512, 203] && handshakes (begun offer) == [1545] && handshakes (second offer) == [1226] && agree (meet half service ways) &&
   -- A longer record than that, from one who doesn't keep to it.
   (do let (own, _) ← begun half
       let (told, _) ← begun offer

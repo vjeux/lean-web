@@ -93,7 +93,9 @@ number that it says itself. "In general, DTLS implementations SHOULD silently di
 invalid" (RFC 6347, 4.1.2.1), such as one that is too long. So `record_overflow` is only said of what somebody with the keys has
 written: "implementations SHOULD NOT generate record_overflow alerts unless the packet passes message authentication" (RFC 6066,
 4). And "[w]hen a receiver has reached IL, the implementation SHOULD close the connection" (RFC 9325, 4.4), for which it "MUST
-generate a bad_record_mac alert with level fatal" (RFC 6347, 4.1.2.1). `limit` is how long a content may be. -/
+generate a bad_record_mac alert with level fatal" (RFC 6347, 4.1.2.1). `limit` is how long a content may be. Where a MAC is that of what is encrypted
+it is the same: "For DTLS, the record MUST be discarded, and a fatal bad_record_mac MAY be generated" (RFC 7366, 3), and its number is that of the epoch
+and the record too (RFC 7366, 3). -/
 def Reads.take (own : Reads) (record : Record) (takesVersion : Tls13.ProtocolVersion → Bool := (· = number)) (limit : Nat :=
     largestContent) : Reads × Read :=
   let size := record.raw.body.size
@@ -104,7 +106,7 @@ def Reads.take (own : Reads) (record : Record) (takesVersion : Tls13.ProtocolVer
       else ({ own with window := own.window.add record.sequence }, .content record.raw.type record.raw.body)
     | some direction =>
       let isFull := (mostFailures direction.suite).any (· ≤ own.failures + 1)
-      match { direction with sequence := numberOf record.epoch record.sequence }.unseal record.raw limit with
+      match { direction with sequence := numberOf record.epoch record.sequence }.openAny record.raw limit with
       | .ok (_, content) => ({ own with window := own.window.add record.sequence }, .content record.raw.type content)
       | .error .record_overflow => (own, .failed .record_overflow)
       | .error _ => ({ own with failures := own.failures + 1 }, if isFull then .failed .bad_record_mac else .discarded)
@@ -145,7 +147,9 @@ def Writes.sizeOf (own : Writes) (content : Nat) : Nat :=
     | none => content
     | some direction => match direction.suite.protection with
       | .aead withKey _ explicit => explicit + content + ((withKey direction.keys.key).map (·.tagSize)).getD 0
-      | .block _ mac => Tls12.blockSize + (content + mac.outputSize + Tls12.blockSize) / Tls12.blockSize * Tls12.blockSize
+      | .block _ mac =>
+        let (inside, behind) := if direction.keys.encryptsFirst then (0, mac.outputSize) else (mac.outputSize, 0)
+        Tls12.blockSize + (content + inside + Tls12.blockSize) / Tls12.blockSize * Tls12.blockSize + behind
 
 /-- How many bytes of content the next record can have in a datagram of so many bytes: "Each DTLS record MUST fit within a
 single datagram", and clients "SHOULD attempt to size records so that they fit within any PMTU estimates" (RFC 6347, 4.1.1).
@@ -158,7 +162,9 @@ def Writes.room (own : Writes) (datagram limit : Nat) : Nat :=
     | none => min limit left
     | some direction => min limit (match direction.suite.protection with
       -- Whole blocks, and what the last one of a record without content has as its padding.
-      | .block _ mac => left / Tls12.blockSize * Tls12.blockSize + Tls12.blockSize - 1 - mac.outputSize % Tls12.blockSize
+      | .block _ mac =>
+        let inside := if direction.keys.encryptsFirst then 0 else mac.outputSize
+        left / Tls12.blockSize * Tls12.blockSize + Tls12.blockSize - 1 - inside % Tls12.blockSize
       | .aead .. => left)
 
 /-- Whether the keys are spent, for as many records as in TLS 1.2 (`Net.Tls12.Direction.isSpent`), or all numbers of the epoch

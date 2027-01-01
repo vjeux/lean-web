@@ -1,6 +1,7 @@
 //! Connections that nobody wrote: what each side is told, and what happens on them.
 
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 
 use crate::random::Random;
 
@@ -244,6 +245,14 @@ pub enum Step {
     Asked,
 }
 
+/// An end that does not have `encrypt_then_mac`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum End {
+    Here,
+    There,
+}
+
 /// A bit of what the server sends is another one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Change {
@@ -265,6 +274,13 @@ pub struct Case {
     /// The server is here, and the client is Node's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub served: Option<Served>,
+    /// The end without `encrypt_then_mac`, so that in CBC mode the MAC is encrypted with the content (RFC 7366, 2). Without one it stands behind what is encrypted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mac_first: Option<End>,
+    /// The end here takes the other way of the MAC in every other handshake of a connection, also back to the one that goes first. No stack here does that (RFC 7366, 3.1), and Node's end goes
+    /// along (`DIFFERENCES.md`, "Node").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub turns: bool,
 }
 
 fn protocols(random: &mut Random) -> Vec<String> {
@@ -298,7 +314,20 @@ impl Case {
             Change { byte: random.below(most), bit: u8::try_from(random.below(8)).unwrap_or(0) }
         });
         let connections = if change.is_none() && random.percent(40) { 2 + random.below(2) } else { 1 };
-        Case { seed: random.next(), client, server, connections, steps, change, served }
+        let mac_first = random.percent(30).then(|| random.pick(&[End::Here, End::There]));
+        // One that lacks the newer way cannot turn.
+        let turns = mac_first != Some(End::There) && random.percent(30);
+        Case { seed: random.next(), client, server, connections, steps, change, served, mac_first, turns }
+    }
+
+    /// What the end here chooses about the MAC in CBC mode. OpenSSL uses such a suite also where the MAC goes first, which RFC 9325, 4.2 has against it, so that the end here does then too.
+    pub fn choices(&self) -> Value {
+        json!({ "encryptsFirst": self.mac_first != Some(End::Here), "takesMacFirst": self.mac_first.is_some() })
+    }
+
+    /// Whether Node's end leaves out `encrypt_then_mac`.
+    pub fn is_mac_first_there(&self) -> bool {
+        self.mac_first == Some(End::There)
     }
 
     /// The same with less of something, the largest steps first.
@@ -331,6 +360,8 @@ impl Case {
             with(&|own| own.served = change(&|own| own.more_blocks = 0));
             with(&|own| own.served = change(&|own| own.hides_version = false));
         }
+        with(&|own| own.turns = false);
+        with(&|own| own.mac_first = None);
         with(&|own| own.connections = 1);
         with(&|own| own.connections = own.connections.min(2));
         with(&|own| own.steps.clear());

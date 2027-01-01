@@ -1,0 +1,8 @@
+# No byte stands in `encrypt_then_mac` (RFC 7366 §2).
+
+server 1.2 rsa AES128-SHA X25519; hello 1.2 002f; signature_algorithms 0403,0804; extension 22 0x00
+
+standard:
+alert 50
+node:
+TLS 1.2 with 002f

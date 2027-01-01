@@ -65,6 +65,9 @@ fn told(case: &Case, served: &Served, keys: &[Value], own: Option<&Value>, seed:
         "cookies": served.cookies, "provesAddress": served.proves_address,
         "exports": { "label": LABEL, "size": 32 },
     });
+    for (name, choice) in case.choices().as_object().into_iter().flatten() {
+        told["choices"][name] = choice.clone();
+    }
     if server.certificate != "none" {
         told["wish"] = wish;
     }
@@ -88,6 +91,7 @@ impl Sides {
         client["ciphers"] = json!(case.client.suite_names());
         client["groupNames"] = json!(case.client.group_names());
         client["schemeNames"] = json!(case.client.scheme_names());
+        client["macFirst"] = json!(case.is_mac_first_there());
         let mut connections = Vec::new();
         for i in 0..case.connections {
             let connection = Talk::new(self, case, served, i).run(&client)?;
@@ -199,6 +203,11 @@ impl<'a> Talk<'a> {
         self.own.crash.is_some() || is_over(&self.own.ours) || is_over(&self.own.theirs)
     }
 
+    /// The server takes the other way of the MAC in the next handshake.
+    fn turn(&mut self) -> Result<()> {
+        if self.case.turns { self.server(json!({ "ask": "turn" })) } else { Ok(()) }
+    }
+
     fn step(&mut self, step: Step, version: u16) -> Result<()> {
         match step {
             Step::Send(size) => {
@@ -224,10 +233,12 @@ impl<'a> Talk<'a> {
             }
             // Another handshake, which the client begins, or the server asks for.
             Step::Renew if version == OLD => {
+                self.turn()?;
                 self.own.handshakes += 1;
                 self.client(&json!({ "ask": "renegotiate" }))?;
             }
             Step::Asked if version == OLD => {
+                self.turn()?;
                 self.own.handshakes += 1;
                 self.server(json!({ "ask": "renew" }))?;
             }

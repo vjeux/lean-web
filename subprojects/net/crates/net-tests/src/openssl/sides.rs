@@ -240,7 +240,7 @@ impl Sides {
     /// Run a case. `None` for a server that OpenSSL does not make.
     pub fn run(&mut self, case: &Case) -> Result<Option<Ran>> {
         let Serves { keys, own, why } =
-            self.theirs.ask(&json!({ "ask": "serve", "server": case.server, "own": case.client.own }))?;
+            self.theirs.ask(&json!({ "ask": "serve", "server": case.server, "own": case.client.own, "macFirst": case.is_mac_first_there() }))?;
         if why.is_some() {
             return Ok(None);
         }
@@ -249,10 +249,11 @@ impl Sides {
         client["exports"] = exports.clone();
         client["keys"] = json!(keys);
         client["namesTicket"] = json!(!case.client.hides_ticket);
+        client["choices"] = case.choices();
         if case.client.starts_always {
-            client["choices"] = json!({ "early": {
+            client["choices"]["early"] = json!({
                 "exchanges": ["rsa", "dhe_rsa", "ec_diffie_hellman"], "leastField": 2_048, "withCertificate": true,
-            } });
+            });
         }
         if let Some(own) = own {
             client["own"] = own;
@@ -390,6 +391,11 @@ impl<'a> Talk<'a> {
         self.own.crash.is_some() || is_over(&self.own.ours) || is_over(&self.own.theirs)
     }
 
+    /// The client takes the other way of the MAC in the next handshake.
+    fn turn(&mut self) -> Result<()> {
+        if self.case.turns { self.client(json!({ "ask": "turn" })) } else { Ok(()) }
+    }
+
     fn step(&mut self, step: Step, version: u16) -> Result<()> {
         match step {
             Step::Send(size) => self.send(size)?,
@@ -406,10 +412,12 @@ impl<'a> Talk<'a> {
                 self.client(json!({ "ask": "update", "asks": asks }))?;
             }
             Step::Renew if version == OLD => {
+                self.turn()?;
                 self.own.handshakes += 1;
                 self.client(json!({ "ask": "renew" }))?;
             }
             Step::Asked if version == OLD => {
+                self.turn()?;
                 match self.case.client.renegotiates {
                     true => self.own.handshakes += 1,
                     false => self.own.is_refused = true,

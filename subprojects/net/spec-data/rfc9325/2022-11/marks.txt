@@ -332,7 +332,9 @@
   Some devices have hardware support for AES Counter Mode with CBC-MAC
 4.2/10 reader
   There are even devices that do not support public key cryptography at
-4.2/12 Net.Tls.Offered.departures
+4.2/11 Net.Tls12.Choices.takesMacFirst, Net.Tls12.encryptsFirst, Net.Tls12.Choices.OfServer.takesMacFirst, Net.Tls12.ServerConnection.serviceFor
+  A cipher suite that operates in CBC (cipher block chaining) mode (e.g.,
+4.2/12 Net.Tls12.encryptsFirst, Net.Tls12.ServerConnection.serviceFor
   This requirement applies to both client and server implementations.
 4.2/13 Net.Tls.Offered.departures
   When using ECDSA signatures for authentication of TLS peers, it is

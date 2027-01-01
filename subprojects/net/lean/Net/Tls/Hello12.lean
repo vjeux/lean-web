@@ -88,6 +88,16 @@ structure Choices where
   /-- Whether there are other handshakes once the client has said who it is. They "may alternatively offer the option to disable
   renegotiation once the client certificate has been authenticated" (RFC 5746, 5). -/
   renegotiatesIdentified : Bool := true
+  /-- Whether a ClientHello with suites in CBC mode asks for `encrypt_then_mac`: "the client includes the encrypt_then_mac extension in its
+  client_hello if it wishes to use encrypt-then-MAC" (RFC 7366, 2), and such a suite "SHOULD NOT be used unless the encrypt_then_mac extension
+  [RFC7366] is also successfully negotiated" (RFC 9325, 4.2). Browsers don't ask. -/
+  encryptsFirst : Bool := true
+  /-- Whether a suite in CBC mode is used also where the other side doesn't say `encrypt_then_mac`, and the MAC goes first. It "SHOULD NOT be used unless
+  the encrypt_then_mac extension [RFC7366] is also successfully negotiated. This requirement applies to both client and server implementations" (RFC 9325,
+  4.2). Browsers use it all the same, and OpenSSL does. A stack without `encryptsFirst` has such suites only with this. -/
+  takesMacFirst : Bool := false
+  /-- Whether another handshake of a connection can go from a MAC that goes first to encryption that goes first (`staysFirst`). -/
+  upgradesMac : Bool := false
   /-- How many blocks of padding a record has beyond those that it needs (`Channel.moreBlocks`). -/
   moreBlocks : Nat := 0
   /-- Whether a signature of RSASSA-PKCS1-v1_5 can leave out the parameters of its hash (`checkSigned`), as RFC 5246, 4.7

@@ -24,7 +24,7 @@ hexadecimal digits:
   whole handshake, whether it needs new keys, which schemes the signatures in certificates may have, the value of the early
   exporter, and with `keeps` it keeps the exporters for these labels only.
 - `update` changes the keys of the client in TLS 1.3, and with `asks` those of the server too; `renew` begins another handshake
-  in TLS 1.2.
+  in TLS 1.2. Behind `turn` the next one takes the other way of the MAC in CBC mode, for a look at how the server takes that.
 - `close` ends what the client sends, and `end` says that the transport is over.
 
 The answer has the bytes for the server, `out`, the `data` that it has sent, and `events`. A `connect` with an offer that nobody
@@ -136,7 +136,7 @@ def readChoices (r : Json) (startsEarly : Bool) : Except String Tls12.Choices :=
   let own : Tls12.Choices := {}
   let r ← r.getD "choices" some (.obj [])
   r.only ["takesOldSecret", "takesOldServer", "early", "leastField", "takesOtherCertificate", "renegotiatesIdentified",
-    "moreBlocks", "takesAbsentParameters"]
+    "encryptsFirst", "takesMacFirst", "upgradesMac", "moreBlocks", "takesAbsentParameters"]
   let early ← r.getD "early" some (.obj [])
   early.only ["exchanges", "leastField", "withCertificate", "needsProtocol"]
   let exchange : Json → Option KeyExchangeAlgorithm := fun name => name.str?.bind
@@ -147,7 +147,9 @@ def readChoices (r : Json) (startsEarly : Bool) : Except String Tls12.Choices :=
     startsEarly, leastField := ← r.getD "leastField" Json.nat? own.leastField
     takesOtherCertificate := ← r.getD "takesOtherCertificate" Json.bool? own.takesOtherCertificate
     renegotiatesIdentified := ← r.getD "renegotiatesIdentified" Json.bool? own.renegotiatesIdentified
-    moreBlocks := ← r.getD "moreBlocks" Json.nat? own.moreBlocks
+    encryptsFirst := ← r.getD "encryptsFirst" Json.bool? own.encryptsFirst
+    takesMacFirst := ← r.getD "takesMacFirst" Json.bool? own.takesMacFirst
+    upgradesMac := ← r.getD "upgradesMac" Json.bool? own.upgradesMac, moreBlocks := ← r.getD "moreBlocks" Json.nat? own.moreBlocks
     takesAbsentParameters := ← r.getD "takesAbsentParameters" Json.bool? own.takesAbsentParameters
     early := {
       exchanges := ← early.getD "exchanges" (fun own => own.arr?.bind (·.mapM exchange)) own.early.exchanges
@@ -274,6 +276,12 @@ def State.renew (own : State) (connection : Tls12.Connection) : State × Option 
   let (own, bytes, _) := own.draw
   let (own, first, chance, _) := own.chances (bytes "session" 32)
   (own, (connection.renegotiate own.told.offer first chance own.told.takesTickets).map Connection.old)
+
+/-- A connection whose next handshake has the MAC the other way in CBC mode, as if none had been before. Nobody may go back (see RFC 7366, 3.1), and no stack here does: this is for the comparison
+with OpenSSL alone, which goes along. -/
+def turned (own : Tls12.Connection) : Tls12.Connection :=
+  let choices := { own.client.choices with encryptsFirst := !own.isFirst, takesMacFirst := own.isFirst }
+  { own with way := none, client := { own.client with choices } }
 
 /-! ## Events -/
 
@@ -414,6 +422,7 @@ def respond (own : State) (request : Json) : Except String (IO (Json × State)) 
   | "renew", some (.tls12 connection) => match own.renew connection with
     | (own, some outcome) => settled own outcome
     | _ => nothing "noRenewal"
+  | "turn", some (.tls12 connection) => kept (some (.tls12 (turned connection), .empty))
   | "close", some connection => kept (some connection.close)
   | "end", some connection =>
     let (connection, isWhole) := connection.transportEnded

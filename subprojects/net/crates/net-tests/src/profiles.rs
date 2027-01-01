@@ -10,7 +10,8 @@
 //!
 //! A profile gives a line for each request of HTTP/1.1, or for each message that a server reads, and for HTTP/2 one for each stream and one for the connection. A case of TLS is an offer, `1.0 c013 ECDHE-RSA-AES128-SHA`, and says
 //! what becomes of it; with `1024` behind it, the server's group for Diffie-Hellman has so few bits. Or it is one ClientHello and the server that gets it (`openssl::Greeting`), and says what that
-//! answers: `server 1.2 rsa AES128-SHA X25519; hello 1.2 002f; signature_algorithms 0403`.
+//! answers: `server 1.2 rsa AES128-SHA X25519; hello 1.2 002f; signature_algorithms 0403`. `back 002f AES128-SHA` is a connection with this suite, in whose second handshake one end goes
+//! back to the older way of the MAC, and says what a server and a client make of that (`openssl::Back`).
 
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
@@ -44,9 +45,9 @@ const ONLY_IN_NODE: [&str; 11] = [
 ];
 
 /// The folders of `tests/profiles/` that these are in.
-const TEXTS: [&str; 12] = [
-    "rfc5246", "rfc7838", "rfc7919", "rfc8336", "rfc8422", "rfc8449", "rfc8996", "rfc9001", "rfc9112",
-    "rfc9113", "rfc9325", "rfc9846",
+const TEXTS: [&str; 13] = [
+    "rfc5246", "rfc7366", "rfc7838", "rfc7919", "rfc8336", "rfc8422", "rfc8449", "rfc8996", "rfc9001",
+    "rfc9112", "rfc9113", "rfc9325", "rfc9846",
 ];
 
 /// What a case is about.
@@ -57,6 +58,7 @@ enum Input {
     Http2(http2::Case),
     Tls(openssl::Offer),
     Hello(openssl::Greeting),
+    Back(openssl::Back),
 }
 
 /// The words of a line: strings, blocks in braces, and what is between spaces.
@@ -265,6 +267,9 @@ impl Input {
         if line.starts_with("server ") {
             return Ok(Input::Hello(openssl::Greeting::read(&statements(line)?)?));
         }
+        if line.starts_with("back ") {
+            return Ok(Input::Back(openssl::Back::read(&words(line)?)?));
+        }
         if ["rfc8996", "rfc9325"].contains(&text) {
             return Ok(Input::Tls(openssl::Offer::read(line)?));
         }
@@ -334,6 +339,9 @@ impl Nodes {
             Input::Http2(case) => http2::lines_there(&mut self.http2, case),
             Input::Tls(offer) => openssl::lines_there(&mut self.tls, offer),
             Input::Hello(own) => own.lines_there(&mut self.tls),
+            Input::Back(_) => {
+                bail!("Node never goes back by itself, so the program here has to be asked too")
+            }
         }
     }
 }
@@ -375,7 +383,8 @@ impl Suite for Profiles {
                 let input = Input::read(text, &given.input).with_context(|| id.clone())?;
                 for (profile, gives) in &given.gives {
                     ensure!([STANDARD, NODE].contains(&profile.as_str()), "{id}: no profile `{profile}`");
-                    if profile == NODE {
+                    // What Node makes of an end that goes back is asked in `converse`, where there is one.
+                    if profile == NODE && !matches!(input, Input::Back(_)) {
                         let theirs = nodes.lines(&input).with_context(|| id.clone())?;
                         ensure!(
                             theirs == *gives,
@@ -425,6 +434,10 @@ impl Suite for Profiles {
                 let mut server = self.server.lock().unwrap_or_else(PoisonError::into_inner);
                 own.lines(&mut ask, server.as_mut().context("Node was started")?)?
             }
+            Input::Back(own) => {
+                let mut server = self.server.lock().unwrap_or_else(PoisonError::into_inner);
+                own.lines(&mut ask, server.as_mut().context("Node was started")?, profile == NODE)?
+            }
         };
         Ok(match (json!(ours) == case.expected["gives"], case.expected["notYet"] == true) {
             (true, false) | (false, true) => Verdict::pass(),
@@ -445,6 +458,7 @@ pub fn given(options: &Options, whom: &str, text: &str, line: &str) -> Result<()
     let mut ours = Side::ours(&options.runner);
     let mut ask = |request: &Value| ours.ask::<Value>(request);
     let lines = match (whom, &input) {
+        (_, Input::Back(own)) => own.lines(&mut ask, &mut openssl::node(&options.node)?, whom == NODE)?,
         (NODE, _) => Nodes::new(&options.node)?.lines(&input)?,
         (_, Input::Http1(case)) => http1::lines(&mut ask, case, if whom == STANDARD { "" } else { NODE })?,
         (_, Input::Requests(case)) => {

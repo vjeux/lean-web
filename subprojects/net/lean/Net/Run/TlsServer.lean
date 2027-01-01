@@ -21,7 +21,7 @@ with bytes in hexadecimal digits:
 - `welcome` begins a connection, at `now`, for a client at some `address`.
 - `receive` has `bytes` of the client, `send` bytes for it, `update` changes the keys, and `close` and `end` are as for a client.
 - `ticket` sends one more, and `request` asks for a certificate behind the handshake, with this `context`. `renew` asks a client of TLS 1.2 for
-  another handshake, and `giveUp` ends a connection whose client hasn't followed that.
+  another handshake, and `giveUp` ends a connection whose client hasn't followed that. `turn` is as for a client.
 - `seen` says of the connection what an application gets to know, and the values of both exporters; with `keeps` it keeps the exporters for
   these labels only.
 
@@ -147,7 +147,7 @@ def readOlder (r : Json) : Except String Tls12.Choices.OfServer := do
   let own : Tls12.Choices.OfServer := {}
   let more ← r.getD "choices" some (.obj [])
   more.only ["takesOldSecret", "resumesOldSecret", "takesOldClient", "renegotiates", "renegotiatesUnbound", "takesOtherCertificate", "signsWithSha1",
-    "assumesCurves", "fields", "groupsFirst", "hidesVersion", "moreBlocks", "takesAbsentParameters"]
+    "assumesCurves", "fields", "groupsFirst", "hidesVersion", "encryptsFirst", "takesMacFirst", "upgradesMac", "moreBlocks", "takesAbsentParameters"]
   let fields ← if (more.field? "fields").isSome then some <$> numbers more "fields" else pure none
   return {
     takesOldSecret := ← flag more "takesOldSecret" own.takesOldSecret, resumesOldSecret := ← flag more "resumesOldSecret"
@@ -155,7 +155,8 @@ def readOlder (r : Json) : Except String Tls12.Choices.OfServer := do
     renegotiatesUnbound := ← flag more "renegotiatesUnbound", takesOtherCertificate := ← flag more "takesOtherCertificate" own.takesOtherCertificate
     signsWithSha1 := ← flag more "signsWithSha1", hidesVersion := ← flag more "hidesVersion", assumesCurves := ← flag more "assumesCurves"
     fields := fields.elim own.fields (·.map NamedGroup.mk), groupsFirst := ← flag more "groupsFirst" own.groupsFirst
-    moreBlocks := ← more.getD "moreBlocks" Json.nat? own.moreBlocks
+    encryptsFirst := ← flag more "encryptsFirst" own.encryptsFirst, takesMacFirst := ← flag more "takesMacFirst"
+    upgradesMac := ← flag more "upgradesMac", moreBlocks := ← more.getD "moreBlocks" Json.nat? own.moreBlocks
     takesAbsentParameters := ← flag more "takesAbsentParameters" own.takesAbsentParameters }
 
 def readToldServer (r : Json) : Except String ToldServer := do
@@ -400,6 +401,11 @@ def aboutOlder (own : Tls12.ServerConnection) (label : String) (context : Bytes)
     ("exported", (server.export label (some context) size).elim .null .ofHex), ("chain", certificatesIn server.chain),
     ("limits", .arr [.num own.theirLimit, .num own.ourLimit])]
 
+/-- The same as `turned`, for a server. -/
+def turnedServer (own : Tls12.ServerConnection) : Tls12.ServerConnection :=
+  let choices := { own.server.choices with encryptsFirst := !own.isFirst, takesMacFirst := own.isFirst }
+  { own with way := none, server := { own.server with choices } }
+
 /-- The answer to a request, and what is kept. -/
 def respondServer (own : Serving) (request : Json) : Except String (Json × Serving) := do
   let now ← request.getD "now" Json.nat? own.now
@@ -429,6 +435,7 @@ def respondServer (own : Serving) (request : Json) : Except String (Json × Serv
   | "renew", some (.tls12 connection) => match connection.askAgain with
     | some (connection, out) => kept (some (.tls12 connection, out))
     | none => nothing "noRenewal"
+  | "turn", some (.tls12 connection) => kept (some (.tls12 (turnedServer connection), .empty))
   | "giveUp", some (.tls12 connection) => settled own (ServerConnection.old connection.giveUp)
   | "ticket", some (.tls13 connection older) =>
     let (own, bytes) := own.draw

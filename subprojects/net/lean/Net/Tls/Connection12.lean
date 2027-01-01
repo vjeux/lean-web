@@ -51,6 +51,9 @@ structure Connection extends Channel where
   isEarly : Bool := false
   /-- The sessions that this connection has used or given. -/
   sessions : List Session := []
+  /-- Whether the keys of this handshake encrypt before the MAC (`encryptsFirst`), and which way the last suite in CBC mode of this connection had (`staysFirst`). -/
+  isFirst : Bool := false
+  way : Option Bool := none
 
 /-- What a step gives: the connection, the bytes for the transport, and the events. -/
 abbrev Outcome := Connection × Bytes × List Event
@@ -99,22 +102,28 @@ def Connection.limits (own : Connection) : Nat × Nat :=
   (min own.nextLimits.1 most, min own.nextLimits.2 most)
 
 /-- What the handshake asks for, one after the other. A length of fragments counts at once (`Channel.atOnce`), in what the client sends and in the messages
-behind the ServerHello. -/
+behind the ServerHello. What was agreed on for the MAC counts with the next keys: "all messages up to and including the CCS will use MAC-then-encrypt, and
+then the message that follows will continue with encrypt-then-MAC" (RFC 7366, 3.1). -/
 def Connection.perform (own : Connection) (outputs : List Output) : Outcome :=
   (if own.records.coalesces then coalesced outputs else outputs).foldl (fun now output => andThen now fun own =>
     match output with
     | .send message => match own.writeMessage message with
       | some (channel, bytes) => ({ own with toChannel := channel }, bytes, [])
       | none => own.fail .internal_error
-    | .writeWith suite keys => match own.writeWith suite keys own.limits.1 with
+    | .writeWith suite keys => match own.writeWith suite { keys with encryptsFirst := own.isFirst } own.limits.1 with
       | some (channel, bytes) => ({ own with toChannel := channel }, bytes, [])
       | none => own.fail .internal_error
-    | .readWith suite keys => match own.readWith suite keys own.limits.2 with
+    | .readWith suite keys => match own.readWith suite { keys with encryptsFirst := own.isFirst } own.limits.2 with
       | some channel => ({ own with toChannel := channel }, .empty, [])
       | none => own.fail .internal_error
-    | .accepted protocol extensions => match recordLimits own.client.offer.others extensions with
-      | .ok nextLimits => ({ own with toChannel := { own.atOnce own.client.fragment with nextLimits } }, .empty, [.handshake (.accepted protocol extensions)])
-      | .error why => own.fail why
+    | .accepted protocol extensions =>
+      match recordLimits own.client.offer.others extensions, encryptsFirst (own.way == some true) own.client.choices.takesMacFirst own.client.suite extensions with
+      | .ok nextLimits, .ok isFirst =>
+        ({ own with
+            toChannel := { own.atOnce own.client.fragment with nextLimits }, isFirst
+            way := if own.client.suite.isBlock then some isFirst else own.way }, .empty,
+          [.handshake (.accepted protocol extensions)])
+      | .error why, _ | _, .error why => own.fail why
     | .falseStart => ({ own with isEarly := true }, .empty, [.handshake .falseStart])
     | .complete =>
       ({ own with binding := some own.client.binding, isEarly := false }, .empty, [.handshake .complete])
@@ -159,11 +168,14 @@ def renegotiationOffer (own : Offer) (binding : Binding) : Option Offer := do
 order to renegotiate the security parameters in an existing connection" (RFC 5246, 7.4.1.2). It has what the first one had for
 TLS 1.2 (`helloFor`), for "[i]n all handshakes, a client implementing this document MUST send the "extended_master_secret"
 extension in its ClientHello" (RFC 7627, 5.2). The session that it offers is one of this connection from then on, so that it is
-forgotten with the others where the connection fails (`Connection.lost`). `none` where none may be done. -/
+forgotten with the others where the connection fails (`Connection.lost`). `none` where none may be done. It asks for `encrypt_then_mac` where the connection
+stays with that (`staysFirst`), and else not, whatever the offer has. -/
 def Connection.renegotiate (own : Connection) (offer : Offer) (first : Tls13.Chance) (chance : Chance)
     (takesTickets : Bool := false) (session : Option Session := none) : Option Outcome := do
   guard (!own.isOver && !own.isWriteClosed && own.canRenegotiate)
   let (offer, id) ← helloFor { offer with isCompatible := false } takesTickets session first.session
+  let offer := if staysFirst own.way own.client.choices.encryptsFirst own.client.choices.upgradesMac then askingFirst offer
+    else { offer with others := offer.others.filter (·.extension_type != .encrypt_then_mac) }
   let (greeting, outputs) ← Tls13.Client.start (← renegotiationOffer offer (← own.binding)) { first with session := id }
   let hello ← outputs.findSome? fun | .send _ message => some message | _ => none
   let (own, bytes) := own.on (← own.write .handshake hello)
@@ -231,9 +243,9 @@ def Connection.takeContent (own : Connection) (type : Tls.ContentType) (content 
   -- "If a TLS implementation receives an unexpected record type, it MUST send an unexpected_message alert" (RFC 5246, 6).
   else own.fail .unexpected_message
 
-/-- One record (`Channel.unprotect`). -/
+/-- One record (`Channel.take`). -/
 def Connection.takeRecord (own : Connection) (record : RawRecord) : Outcome :=
-  if own.isTooLong record then own.fail .record_overflow else match own.unprotect record with
+  match own.take record with
   | .error why => own.fail why
   | .ok (channel, content) => { own with toChannel := channel }.takeContent record.type content
 

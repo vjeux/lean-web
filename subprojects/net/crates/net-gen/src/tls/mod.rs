@@ -33,7 +33,7 @@ const fn source(text: &'static str, space: &'static str) -> Source {
 }
 
 /// The texts, those first whose names are used where several have one for the same number.
-pub const SOURCES: [Source; 33] = [
+pub const SOURCES: [Source; 34] = [
     Source { text: "rfc9846", space: "Tls13", examples: Some(("3.", "Examples13")) },
     source("rfc8879", "Tls13"),
     source("rfc9345", "Tls13"),
@@ -56,6 +56,7 @@ pub const SOURCES: [Source; 33] = [
     source("rfc7685", "Tls"),
     source("rfc5746", "Tls"),
     source("rfc7627", "Tls"),
+    source("rfc7366", "Tls"),
     source("rfc5764", "Tls"),
     source("rfc7714", "Tls"),
     source("rfc8449", "Tls"),
@@ -104,11 +105,18 @@ const MOVED: [(&str, &str, &str); 1] = [("rfc6066", "Handshake", "Tls12")];
 const CODES: [&str; 4] = ["CipherSuite", "SRTPProtectionProfile", "SignatureScheme", "NamedGroup"];
 
 /// Sections with definitions that nothing here uses, each with the reason.
-const LEFT_OUT: [(&str, &str, &str); 1] = [(
-    "rfc5246",
-    "§E.2",
-    "the first message of a client that also speaks SSL 2.0, which none does any more (RFC 6176)",
-)];
+const LEFT_OUT: [(&str, &str, &str); 2] = [
+    (
+        "rfc5246",
+        "§E.2",
+        "the first message of a client that also speaks SSL 2.0, which none does any more (RFC 6176)",
+    ),
+    (
+        "rfc7366",
+        "§3",
+        "the records of RFC 5246 and RFC 6347 once more, with the MAC behind what is encrypted: `Net.Tls12.Direction.protectFirst`",
+    ),
+];
 
 /// Paragraphs that define nothing, each with the reason.
 const SHOWN: [(&str, &str, &str, &str); 9] = [

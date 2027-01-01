@@ -222,12 +222,25 @@ def Server.kept (own : Server) : Kept :=
       client_identity := identityOf own.chain, timestamp := own.created }
     extensions := own.resumed.elim (own.greeting.extensions.filter (ofSession.contains ·.extension_type)) (·.extensions) }
 
-/-- The answer to `record_size_limit`, which is never more than a record of TLS 1.2 may have: an endpoint "MUST NOT send a value higher than the
-protocol-defined maximum record size unless explicitly allowed by such a future version or extension" (RFC 8449, 4). -/
-def Server.limitOut (own : Server) : Except Failure (List Tls.Extension) :=
-  if own.greeting.recordLimit.isNone then pure []
-  else (fun one => [one]) <$> sure (Tls13.extensionOf .record_size_limit Tls.RecordSizeLimit.codec
-    (min (own.service.recordLimit.getD 64) Tls13.largestContent))
+/-- The answer to `encrypt_then_mac`: "If the server is capable of meeting this requirement, it responds with an encrypt_then_mac in its server_hello" (RFC
+7366, 2), and "[i]f a server receives an encrypt-then-MAC request extension from a client and then selects a stream or Authenticated Encryption
+with Associated Data (AEAD) ciphersuite, it MUST NOT send an encrypt-then-MAC response extension back to the client" (RFC 7366, 3). It is about the
+keys of a connection, so that a session that goes on has it too. One with bytes in it is wrong with any suite. -/
+def Server.firstOut (own : Server) : Except Failure (List Tls.Extension) := do
+  let some asked := own.greeting.extensions.find? (·.extension_type == .encrypt_then_mac) | return []
+  if !asked.extension_data.isEmpty then throw .decode_error
+  match own.suite.protection with
+  | .aead .. => return []
+  | .block .. => return if own.choices.encryptsFirst then [asked] else []
+
+/-- What a ServerHello says of the records behind it: the answer to `record_size_limit`, which is never more than a record of TLS 1.2 may have, for an
+endpoint "MUST NOT send a value higher than the protocol-defined maximum record size unless explicitly allowed by such a future version or extension" (RFC
+8449, 4); and which way the MAC goes (`Server.firstOut`). -/
+def Server.limitOut (own : Server) : Except Failure (List Tls.Extension) := do
+  let first ← own.firstOut
+  if own.greeting.recordLimit.isNone then return first
+  let limit ← sure (Tls13.extensionOf .record_size_limit Tls.RecordSizeLimit.codec (min (own.service.recordLimit.getD 64) Tls13.largestContent))
+  return limit :: first
 
 /-- The answer to ALPN, "exactly one "ProtocolName"" (RFC 7301, 3.1). -/
 def Server.protocolOut (own : Server) : Except Failure (List Tls.Extension) :=

@@ -14,6 +14,7 @@ rfc5746 without 4.5: refused by node 26.15.1: SSL 3.0
 rfc6066 without 10, 11.3, 11.4, 11.5, A: it only introduces, compares or registers
 rfc6066 without 5, 6, 7: nothing that a browser or Node does reaches it: client_certificate_url, trusted_ca_keys and truncated_hmac
 rfc7301 without 1, 4, 6: it only introduces, compares or registers
+rfc7366 without 1, 2.1, 5: it only introduces, compares or registers
 rfc7627 without 1, 6.1, 6.3, 7: it only introduces, compares or registers
 rfc7685 without 1, 6: it only introduces, compares or registers
 rfc7905 without 1: it only introduces, compares or registers

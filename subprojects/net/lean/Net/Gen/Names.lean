@@ -2404,6 +2404,7 @@ private def codes3 : List (String × Nat) := [
   ("Tls.ExtensionType.SessionTicket", Net.Tls.ExtensionType.SessionTicket.value),
   ("Tls.ExtensionType.renegotiation_info", Net.Tls.ExtensionType.renegotiation_info.value),
   ("Tls.ExtensionType.extended_master_secret", Net.Tls.ExtensionType.extended_master_secret.value),
+  ("Tls.ExtensionType.encrypt_then_mac", Net.Tls.ExtensionType.encrypt_then_mac.value),
   ("Tls.ExtensionType.signed_certificate_timestamp", Net.Tls.ExtensionType.signed_certificate_timestamp.value),
   ("Tls.SignatureScheme.rsa_pkcs1_sha256", Net.Tls.SignatureScheme.rsa_pkcs1_sha256.value),
   ("Tls.SignatureScheme.rsa_pkcs1_sha384", Net.Tls.SignatureScheme.rsa_pkcs1_sha384.value),
@@ -2417,10 +2418,10 @@ private def codes3 : List (String × Nat) := [
   ("Tls.SignatureScheme.ed25519", Net.Tls.SignatureScheme.ed25519.value),
   ("Tls.SignatureScheme.ed448", Net.Tls.SignatureScheme.ed448.value),
   ("Tls.SignatureScheme.rsa_pss_pss_sha256", Net.Tls.SignatureScheme.rsa_pss_pss_sha256.value),
-  ("Tls.SignatureScheme.rsa_pss_pss_sha384", Net.Tls.SignatureScheme.rsa_pss_pss_sha384.value),
-  ("Tls.SignatureScheme.rsa_pss_pss_sha512", Net.Tls.SignatureScheme.rsa_pss_pss_sha512.value)]
+  ("Tls.SignatureScheme.rsa_pss_pss_sha384", Net.Tls.SignatureScheme.rsa_pss_pss_sha384.value)]
 
 private def codes4 : List (String × Nat) := [
+  ("Tls.SignatureScheme.rsa_pss_pss_sha512", Net.Tls.SignatureScheme.rsa_pss_pss_sha512.value),
   ("Tls.SignatureScheme.rsa_pkcs1_sha1", Net.Tls.SignatureScheme.rsa_pkcs1_sha1.value),
   ("Tls.SignatureScheme.ecdsa_sha1", Net.Tls.SignatureScheme.ecdsa_sha1.value),
   ("Tls.SignatureScheme.dsa_sha1_RESERVED", Net.Tls.SignatureScheme.dsa_sha1_RESERVED.value),
@@ -2469,10 +2470,10 @@ private def codes4 : List (String × Nat) := [
   ("Tls.ContentType.alert", Net.Tls.ContentType.alert.value),
   ("Tls.ContentType.handshake", Net.Tls.ContentType.handshake.value),
   ("Tls.ContentType.application_data", Net.Tls.ContentType.application_data.value),
-  ("Tls.ContentType.ack", Net.Tls.ContentType.ack.value),
-  ("Tls.AlertLevel.warning", Net.Tls.AlertLevel.warning.value)]
+  ("Tls.ContentType.ack", Net.Tls.ContentType.ack.value)]
 
 private def codes5 : List (String × Nat) := [
+  ("Tls.AlertLevel.warning", Net.Tls.AlertLevel.warning.value),
   ("Tls.AlertLevel.fatal", Net.Tls.AlertLevel.fatal.value),
   ("Tls.AlertDescription.close_notify", Net.Tls.AlertDescription.close_notify.value),
   ("Tls.AlertDescription.unexpected_message", Net.Tls.AlertDescription.unexpected_message.value),
@@ -2521,10 +2522,10 @@ private def codes5 : List (String × Nat) := [
   ("Tls.CertificateCompressionAlgorithm.brotli", Net.Tls.CertificateCompressionAlgorithm.brotli.value),
   ("Tls.CertificateCompressionAlgorithm.zstd", Net.Tls.CertificateCompressionAlgorithm.zstd.value),
   ("Tls.CertificatePropertyType.trust_anchor_id", Net.Tls.CertificatePropertyType.trust_anchor_id.value),
-  ("Tls.CertificatePropertyType.trust_anchor_groups", Net.Tls.CertificatePropertyType.trust_anchor_groups.value),
-  ("Tls.CompressionMethod.null", Net.Tls.CompressionMethod.null.value)]
+  ("Tls.CertificatePropertyType.trust_anchor_groups", Net.Tls.CertificatePropertyType.trust_anchor_groups.value)]
 
 private def codes6 : List (String × Nat) := [
+  ("Tls.CompressionMethod.null", Net.Tls.CompressionMethod.null.value),
   ("Tls.HashAlgorithm.none", Net.Tls.HashAlgorithm.none.value),
   ("Tls.HashAlgorithm.md5", Net.Tls.HashAlgorithm.md5.value),
   ("Tls.HashAlgorithm.sha1", Net.Tls.HashAlgorithm.sha1.value),
@@ -2573,10 +2574,10 @@ private def codes6 : List (String × Nat) := [
   ("Tls.IdentifierType.cert_sha1_hash", Net.Tls.IdentifierType.cert_sha1_hash.value),
   ("Tls.CertificateStatusType.ocsp", Net.Tls.CertificateStatusType.ocsp.value),
   ("Tls.SRTPProtectionProfile.SRTP_AES128_CM_HMAC_SHA1_80", Net.Tls.SRTPProtectionProfile.SRTP_AES128_CM_HMAC_SHA1_80.value),
-  ("Tls.SRTPProtectionProfile.SRTP_AES128_CM_HMAC_SHA1_32", Net.Tls.SRTPProtectionProfile.SRTP_AES128_CM_HMAC_SHA1_32.value),
-  ("Tls.SRTPProtectionProfile.SRTP_NULL_HMAC_SHA1_80", Net.Tls.SRTPProtectionProfile.SRTP_NULL_HMAC_SHA1_80.value)]
+  ("Tls.SRTPProtectionProfile.SRTP_AES128_CM_HMAC_SHA1_32", Net.Tls.SRTPProtectionProfile.SRTP_AES128_CM_HMAC_SHA1_32.value)]
 
 private def codes7 : List (String × Nat) := [
+  ("Tls.SRTPProtectionProfile.SRTP_NULL_HMAC_SHA1_80", Net.Tls.SRTPProtectionProfile.SRTP_NULL_HMAC_SHA1_80.value),
   ("Tls.SRTPProtectionProfile.SRTP_NULL_HMAC_SHA1_32", Net.Tls.SRTPProtectionProfile.SRTP_NULL_HMAC_SHA1_32.value),
   ("Tls.SRTPProtectionProfile.SRTP_AEAD_AES_128_GCM", Net.Tls.SRTPProtectionProfile.SRTP_AEAD_AES_128_GCM.value),
   ("Tls.SRTPProtectionProfile.SRTP_AEAD_AES_256_GCM", Net.Tls.SRTPProtectionProfile.SRTP_AEAD_AES_256_GCM.value),

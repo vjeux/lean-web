@@ -704,7 +704,7 @@ lean = ["Net.Quic", "Net.Gen.Packets.Quic", "Net.Gen.Packets.QuicInvariants", "N
 [tls]
 # Both versions and what extends them, by one client and one server. BoGo has tests of DTLS, QUIC and Encrypted Client Hello too, and of these DTLS is written last.
 texts = [
-    "rfc9846", "rfc5246", "rfc5077", "rfc5288", "rfc5289", "rfc5746", "rfc6066", "rfc7301", "rfc7627", "rfc7685", "rfc7905", "rfc7918", "rfc8422", "rfc8449", "rfc8701",
+    "rfc9846", "rfc5246", "rfc5077", "rfc5288", "rfc5289", "rfc5746", "rfc6066", "rfc7301", "rfc7366", "rfc7627", "rfc7685", "rfc7905", "rfc7918", "rfc8422", "rfc8449", "rfc8701",
     "rfc8879", "rfc8996", "rfc9325",
 ]
 lean = ["Net.Tls", "Net.Gen.Tls", "Net.Gen.Registries.Tls", "Net.Gen.Registries.Tls12", "Net.Wire"]

@@ -60,11 +60,13 @@ def Connection.old (outcome : Tls12.Outcome) : Outcome :=
 
 /-- A connection from its beginning. What is for QUIC stands in no offer of it: "Endpoints MUST NOT send this extension in a TLS
 connection that does not use QUIC (such as the use of TLS with TCP defined in [TLS13])" (RFC 9001, 8.2), which are the transport
-parameters. -/
+parameters. Where the offer has suites of TLS 1.2 in CBC mode it asks for `encrypt_then_mac` (`Tls12.askingFirst`), if the stack wants that. -/
 def Connection.start (records : RecordChoices) (offer : Offer) (chance : Tls13.Chance) (older : Older := {})
     (psks : List (Tls13.PreShared × Nat) := []) (hasEarly : Bool := false) (now : Nat := 0) : Option Outcome :=
   if offer.others.any (·.extension_type == .quic_transport_parameters) then none
-  else (Tls13.Connection.start records offer chance psks hasEarly now).map (Connection.follow older)
+  else
+    let offer := if older.choices.encryptsFirst then Tls12.askingFirst offer else offer
+    (Tls13.Connection.start records offer chance psks hasEarly now).map (Connection.follow older)
 
 /-- With more bytes of the transport. -/
 def Connection.received (own : Connection) (bytes : Bytes) (ages : List Nat := []) : Outcome :=

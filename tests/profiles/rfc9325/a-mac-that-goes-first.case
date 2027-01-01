@@ -1,0 +1,8 @@
+# A suite in CBC mode is used only with `encrypt_then_mac`, by a client and by a server (RFC 9325 §4.2).
+
+server 1.2 rsa AES128-SHA X25519; hello 1.2 002f; signature_algorithms 0403,0804
+
+standard:
+alert 71
+node:
+TLS 1.2 with 002f

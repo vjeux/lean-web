@@ -652,6 +652,9 @@ namespace ExtensionType
 /-- (see RFC 7627, 5.1) -/
 @[match_pattern] abbrev extended_master_secret : ExtensionType := ⟨0x0017⟩
 
+/-- (see RFC 7366, 5) -/
+@[match_pattern] abbrev encrypt_then_mac : ExtensionType := ⟨0x0016⟩
+
 /-- (RFC 6962, 6) -/
 @[match_pattern] abbrev signed_certificate_timestamp : ExtensionType := ⟨0x0012⟩
 
@@ -667,7 +670,7 @@ def names : List (Nat × String) := [
   (0x3a, "ticket_request"), (0xfd00, "ech_outer_extensions"), (0xfe0d, "encrypted_client_hello"), (0xca34, "trust_anchors"),
   (0xb, "ec_point_formats"), (0x1, "max_fragment_length"), (0x2, "client_certificate_url"), (0x3, "trusted_ca_keys"),
   (0x4, "truncated_hmac"), (0x23, "SessionTicket"), (0xff01, "renegotiation_info"), (0x17, "extended_master_secret"),
-  (0x12, "signed_certificate_timestamp")]
+  (0x16, "encrypt_then_mac"), (0x12, "signed_certificate_timestamp")]
 
 instance : Repr ExtensionType := ⟨fun code _ => shownCode names code.value⟩
 

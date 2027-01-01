@@ -3,6 +3,7 @@
 //! with the same settings, also the alert when it fails. And where a bit of what the server sends is changed on its way, nothing wrong may be taken as right. Half of the cases have
 //! the two the other way round (`served`): the server here, and Node's client.
 
+mod back;
 mod case;
 mod hello;
 mod offer;
@@ -13,6 +14,7 @@ use anyhow::Result;
 
 use crate::compare::{Comparison, Options};
 use crate::random::Random;
+pub use back::Back;
 use case::{Case, NEW, OLD};
 pub use case::{GROUPS, SCHEMES};
 pub use hello::Greeting;

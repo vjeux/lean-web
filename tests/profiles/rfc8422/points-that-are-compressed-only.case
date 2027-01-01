@@ -1,8 +1,8 @@
 # A client that has curves reads uncompressed points (RFC 8422 §5.1.2).
 
-server 1.2 p256 ECDHE-ECDSA-AES128-SHA secp256r1; hello 1.2 c009; signature_algorithms 0403; supported_groups 0017; extension 11 0x0101
+server 1.2 p256 ECDHE-ECDSA-AES128-GCM-SHA256 secp256r1; hello 1.2 c02b; signature_algorithms 0403; supported_groups 0017; extension 11 0x0101
 
 standard:
 alert 47
 node:
-TLS 1.2 with c009 and the group 0017
+TLS 1.2 with c02b and the group 0017

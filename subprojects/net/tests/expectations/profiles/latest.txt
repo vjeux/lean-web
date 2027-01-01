@@ -13,6 +13,7 @@
 # run says the same.
 
 run rfc5246
+run rfc7366
 run rfc7838
 run rfc7919
 run rfc8336

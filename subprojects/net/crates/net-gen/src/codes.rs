@@ -21,7 +21,7 @@ pub struct Note {
 }
 
 /// The numbers that sentences give, by the text and the section: the type, the name, and the sentence with a hole for the number.
-const SENTENCES: [(&str, &str, &str, &str, &str); 14] = [
+const SENTENCES: [(&str, &str, &str, &str, &str); 15] = [
     (
         "rfc5077",
         "7",
@@ -57,6 +57,13 @@ const SENTENCES: [(&str, &str, &str, &str, &str); 14] = [
         "ExtensionType",
         "extended_master_secret",
         "This document defines a new TLS extension, \"extended_master_secret\" (with extension type {n})",
+    ),
+    (
+        "rfc7366",
+        "5",
+        "ExtensionType",
+        "encrypt_then_mac",
+        "IANA has added the extension code point 22 ({n}) for the encrypt_then_mac extension",
     ),
     (
         "rfc8449",

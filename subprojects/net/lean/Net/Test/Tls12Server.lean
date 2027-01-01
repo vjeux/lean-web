@@ -130,9 +130,10 @@ def Both.turns (now : Both) (ways : Ways := {}) (n : Nat := 4) : Both :=
 
 /-- A client with this offer and a server of this service, as far as `turns` ways there and back. -/
 def meet (offer : Offer := offer) (service : Tls13.Service := service) (ways : Ways := {}) (choices : Choices.OfServer := {})
-    (session : Option Session := none) (takesTickets : Bool := true) (renegotiates : Bool := false) (turns : Nat := 4) : Option Both := do
+    (session : Option Session := none) (takesTickets : Bool := true) (renegotiates : Bool := false) (turns : Nat := 4) (ours : Choices := {}) :
+    Option Both := do
   let (offer, id) ← helloFor offer takesTickets session first.session
-  let (client, bytes, events) ← Tls.Connection.start {} offer { first with session := id } { chance, ivs, session, renegotiates }
+  let (client, bytes, events) ← Tls.Connection.start {} offer { first with session := id } { choices := ours, chance, ivs, session, renegotiates }
   let server ← Tls.ServerConnection.start {} service { choices, ivs }
   return ({ client, server, toServer := bytes, ours := events } : Both).turns ways turns
 

@@ -13,7 +13,7 @@ reads = [
   "layered-cookies", "rfc1035", "rfc2392", "rfc2978", "rfc3605", "rfc3611", "rfc3758", "rfc3890", "rfc3986", "rfc4145", "rfc4279", "rfc4559", "rfc4585",
   "rfc4647", "rfc5061", "rfc5077", "rfc5104", "rfc5234", "rfc5246", "rfc5288", "rfc5289", "rfc5322", "rfc5489",
   "rfc5576", "rfc5646", "rfc5746", "rfc5764", "rfc5861", "rfc5888", "rfc6066", "rfc6236", "rfc6266", "rfc6347",
-  "rfc6455", "rfc6525", "rfc6544", "rfc6750", "rfc6904", "rfc6962", "rfc7064", "rfc7065", "rfc7301", "rfc7405", "rfc7627", "rfc7541", "rfc7685",
+  "rfc6455", "rfc6525", "rfc6544", "rfc6750", "rfc6904", "rfc6962", "rfc7064", "rfc7065", "rfc7301", "rfc7366", "rfc7405", "rfc7627", "rfc7541", "rfc7685",
   "rfc7692", "rfc7714", "rfc7838", "rfc7905", "rfc7919", "rfc8122", "rfc8187", "rfc8246", "rfc8260", "rfc8285", "rfc8288",
   "rfc8422", "rfc8441", "rfc8448", "rfc8449", "rfc8470", "rfc8734", "rfc8827", "rfc8830", "rfc8832", "rfc8839", "rfc8841", "rfc8842", "rfc8851",
   "rfc8853", "rfc8866", "rfc8879", "rfc8998", "rfc8999", "rfc9000", "rfc9001", "rfc9110", "rfc9111", "rfc9112",

@@ -4,10 +4,11 @@ import Net.Tls.Datagrams12
 /-!
 # Records of DTLS 1.2, of OpenSSL and one by one
 
-Three connections between `openssl s_server` and `openssl s_client` of OpenSSL 3.5.9 (29 Sep 2026) on one machine, one for each
+Four connections between `openssl s_server` and `openssl s_client` of OpenSSL 3.5.9 (29 Sep 2026) on one machine, one for each
 way of protection, by way of a relay that wrote down their datagrams: the client says a line, the server says one, and then the
-client another one. The master secret is that of the client's `-keylogfile`, and the server has `-no_etm`, for no browser asks
-for a MAC behind the encryption (RFC 7366). Only the end of the handshake is here, which needs no more than the keys.
+client another one. The master secret is that of the client's `-keylogfile`. In the last one both ends have agreed on a MAC behind
+the encryption (RFC 7366), and in the others the server has `-no_etm`. Only the end of the handshake is here, which needs no more than
+the keys.
 -/
 
 namespace Net.Test.Datagrams12
@@ -25,6 +26,8 @@ structure Connection where
   sent : List String
   /-- Those of the server: a HelloVerifyRequest, a ticket, ChangeCipherSpec and Finished, and a line. -/
   received : List String
+  /-- Whether both hellos had `encrypt_then_mac`. -/
+  isFirst : Bool := false
 
 /-- `ECDHE-ECDSA-AES128-GCM-SHA256`. -/
 def gcm : Connection where
@@ -97,6 +100,31 @@ def cbc : Connection where
     17fefd00 01000000 00000100 40bd2f8f 510a0c7e d25ab851 a273522e 375432ff f3cf157f 872ea93d 68fac85b c7fa26a5 e5748580
     1f06ed8f 5b48ad9d bbbb1a97 a0447e95 6ad09c91 f921b048 a4"]
 
+/-- `ECDHE-ECDSA-AES128-SHA` with `encrypt_then_mac`. -/
+def encryptedFirst : Connection where
+  master := "d690f86d b89daf5e 07bc5abb 58735d77 1f918987 ccf01183 92e6eca5 4fb17de8 06012ecb 1393d78a 644f21e9 a3ec2908"
+  client := "a728418d 7395a048 b20cf728 c1a67f3f 35fb9b81 64d5d152 9d3b09c0 7bcb51a5"
+  server := "940a4bc5 0ea521f2 64bf3e06 2e5d8236 74bf68ca f7335008 02241488 0c7600f3"
+  sent := ["
+    16fefd00 00000000 00000200 2d100000 21000200 00000000 212008d5 d084e2f7 8c837bec 23c18546 35eca08f 70da43d0 4c76c1e9
+    c7ef4f54 051014fe fd000000 00000000 03000101 16fefd00 01000000 00000000 442e6a88 f184203b 66450976 b7ee434b 6e008483
+    b8f97d23 a44dc11c dab646ad ac199364 5f47915a a29d1d17 1cd86019 48f28060 2226326c 306df02e 1b0a8795 b017c5ca 0f", "
+    17fefd00 01000000 00000100 445029a6 7dda597c f24a6525 df8f8746 80e14f0b d9a2e45b 3abb1385 76a66444 a5fa8a12 9beaf682
+    5325da62 19633e0e 45af3fb3 988139c7 598ff74d 37b1d31d a825363a 8e", "
+    17fefd00 01000000 00000200 54754a9f e623f2df 8020b512 3d71c999 69dc8169 2a1603a0 523c70f9 57e8c29b c9248393 f13d43c9
+    6c56089e 4ca24413 2f9010dc f5082631 38b03522 e4e4202a 863d135a 5b3cfa92 4f31e40f 6074520f 6f2c27a6 4d"]
+  received := ["
+    16feff00 00000000 00000000 23030000 17000000 00000000 17feff14 681588e3 d5fb045e 5520fa45 2ecaf7fa 1d808175", "
+    16fefd00 00000000 00000800 c2040000 b6000500 00000000 b600001c 2000b01c 084b70a2 4c640b79 412dcb60 8d8922d5 ecfd7738
+    2d5bcab2 00d26c4d 4a9cef9a c136ddb2 36423602 44bcf591 ed952bfb dbafd2ab 2fe5b010 f7845082 12f0ac42 2af6735c 60dce8b4
+    a33b8a58 3de9de36 300a333b 2deccc9c 3da536da d7ed12a8 9c4047d6 b77d7bab debe040b cd274664 7ffc5300 0c22cc20 62146ebb
+    2a1a2d76 2c626a63 1d64b682 c60f17b9 f132ec62 42d66fa1 4b88eac8 50ee4406 617432e7 c45470f5 12c444d7 5b45d9fe 7acfc2", "
+    14fefd00 00000000 00000900 010116fe fd000100 00000000 000044d2 be8a6e2d fc451c65 e2d56256 fb2fa973 acabe0ef a332fe9b
+    81bc48fb fe310d11 5817d3ff 30645dcc 7845d553 5721446b 66cbd6e4 29630c51 23475e98 b60c43ea 4e5013", "
+    17fefd00 01000000 00000100 44efdaa4 0297de9e 7dc4659b 340ad83a 2962846e e2bae23f 42a6a605 19f8d562 a67878fa 83c40cb2
+    d9304dbd dd26ae8d 344ef0e0 750e1f2a 2a84abe5 943f5aad ab628bbd 8f"]
+  isFirst := true
+
 /-- Bytes in groups of digits. -/
 def bytesOf (digits : String) : Bytes := (Compression.hex? digits).getD .empty
 
@@ -104,12 +132,12 @@ def bytesOf (digits : String) : Bytes := (Compression.hex? digits).getD .empty
 def Connection.directions (own : Connection) (suite : String) : Option (Tls12.Direction × Tls12.Direction) := do
   let suite ← Tls12.Suite.named suite
   let (client, server) := suite.keys (bytesOf own.master) (bytesOf own.client) (bytesOf own.server)
-  return ({ suite, keys := client }, { suite, keys := server })
+  return ({ suite, keys := { client with encryptsFirst := own.isFirst } }, { suite, keys := { server with encryptsFirst := own.isFirst } })
 
-/-- The three connections with their suites. -/
+/-- The connections with their suites. -/
 def connections : List (String × Connection) :=
   [("TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", gcm), ("TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", chaCha20),
-    ("TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", cbc)]
+    ("TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", cbc), ("TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", encryptedFirst)]
 
 /-- What a side has said under its keys, in the order of these datagrams: each record is read once behind all before it, with the
 keys of the next epoch from its ChangeCipherSpec on. -/
@@ -126,7 +154,7 @@ def linesOf (all : List (Nat × Read)) : List String :=
     | _ => none
 
 /-- spec 069 FR10: records of OpenSSL open with the keys of the connection, the number of each being its epoch and its sequence
-number (RFC 6347, 4.1.2.1; RFC 7905, 2): Finished has twelve bytes behind its header of twelve, and the lines are those that
+number (RFC 6347, 4.1.2.1; RFC 7905, 2; RFC 7366, 3): Finished has twelve bytes behind its header of twelve, and the lines are those that
 were said. Nothing is thrown away. -/
 def records_of_openssl : Bool :=
   connections.all fun (suite, own) => (own.directions suite).any fun (client, server) =>

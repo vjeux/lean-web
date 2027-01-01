@@ -133,6 +133,8 @@ structure Keys where
   mac : Bytes
   key : Bytes
   iv : Bytes
+  /-- Whether the MAC is that of what is encrypted, and stands behind it (`Direction.protectFirst`), once both hellos had `encrypt_then_mac`. -/
+  encryptsFirst : Bool := false
 deriving DecidableEq
 
 /-- The keys of the client and those of the server: `key_block = PRF(SecurityParameters.master_secret, "key expansion",

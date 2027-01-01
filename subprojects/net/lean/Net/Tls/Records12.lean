@@ -70,6 +70,23 @@ def paddingFor (size more : Nat) : Nat :=
   let least := blockSize - 1 - size % blockSize
   least + blockSize * min more ((255 - least) / blockSize)
 
+/-- The MAC of RFC 7366 over what is encrypted, with the initialization vector in front of it: "This calculation is identical to the existing one, with
+the exception that the MAC calculation is run over the payload ciphertext (the TLSCipherText PDU) rather than the plaintext (the TLSCompressed
+PDU)" (RFC 7366, 3). The length in it is that of these bytes, and not the one in the header of the record, which counts the MAC too (erratum 4212). -/
+def Direction.macOfEncrypted (own : Direction) (hash : Hash) (type : Tls.ContentType) (version : Tls13.ProtocolVersion) (encrypted : Bytes) : Bytes :=
+  hmac hash own.keys.mac (own.about type version encrypted.size ++ encrypted)
+
+/-- What the next record has in CBC mode where the content is encrypted first: `encrypt( data || pad ) || MAC`, "with the MAC covering the entire packet
+up to the start of the MAC value", and "[t]he final MAC value is then appended to the encrypted data and padding" (RFC 7366, 3). Vector and padding are
+as in `Direction.protect`. An AEAD never has it: "It does not apply to GenericStreamCiphers or to GenericAEADCiphers" (RFC 7366, 3). -/
+def Direction.protectFirst (own : Direction) (type : Tls.ContentType) (content iv : Bytes) (more : Nat) (version : Tls13.ProtocolVersion) :
+    Option Bytes := do
+  let .block withKey hash := own.suite.protection | none
+  guard (iv.size = blockSize)
+  let padding := paddingFor content.size more
+  let encrypted := iv ++ (← Cbc.encrypt (← withKey own.keys.key) (Block.read iv 0) (content ++ ⟨Array.replicate (padding + 1) padding.toUInt8⟩))
+  return encrypted ++ own.macOfEncrypted hash type version encrypted
+
 /-- What the next record with this content has behind its header, protected. With an AEAD the explicit part of the nonce is the
 number of the record: "The nonce_explicit MAY be the 64-bit sequence number", so it is another one for each (RFC 5288, 3). In
 CBC mode `iv` is its initialization vector, which "SHOULD be chosen at random, and MUST be unpredictable", and "[e]ach uint8 in
@@ -80,6 +97,7 @@ ChangeCipherSpec content types" (RFC 5246, 6.2.1), and when the number of the re
 def Direction.protect (own : Direction) (type : Tls.ContentType) (content iv : Bytes) (more : Nat := 0) (version :
     Tls13.ProtocolVersion := number) : Option Bytes := do
   guard (content.size ≤ largestContent && own.sequence < 2 ^ 64 && (content.size != 0 || type == .application_data))
+  if own.keys.encryptsFirst then return ← own.protectFirst type content iv more version
   match own.suite.protection with
     | .aead withKey _ explicit =>
       let part := if explicit = 0 then .empty else ofNatBE explicit own.sequence
@@ -102,12 +120,13 @@ def Direction.seal (own : Direction) (type : Tls.ContentType) (content iv : Byte
 side takes at most `limit`: "An endpoint MUST NOT add padding to records that would cause the protected record to exceed the
 size of a protected record that contains the maximum amount of plaintext and the minimum permitted amount of padding" (RFC 8449,
 4.1), which counts "[w]hen a limit lower than the protocol-defined limit is advertised" (RFC 8449, 4.1). Else the 255 bytes of
-`paddingFor` are the end. -/
+`paddingFor` are the end. The MAC is in these blocks, or behind them (`Direction.protectFirst`), and the fewer blocks of both ways count. -/
 def Suite.mostMore (own : Suite) (limit size : Nat) : Nat :=
   match own.protection with
   | .aead .. => 0
   | .block _ hash =>
-    if limit < largestContent then (limit + hash.outputSize) / blockSize - (size + hash.outputSize) / blockSize
+    if limit < largestContent then
+      min ((limit + hash.outputSize) / blockSize - (size + hash.outputSize) / blockSize) (limit / blockSize - size / blockSize)
     else 256 / blockSize
 
 /-- How many bytes a protected record has at most behind its header, when its content has at most `limit`: "if the negotiated
@@ -152,6 +171,150 @@ def Direction.unseal (own : Direction) (record : RawRecord) (limit : Nat := larg
   let some content := opened | throw .bad_record_mac
   if min limit largestContent < content.size then throw .record_overflow
   return ({ own with sequence := own.sequence + 1 }, content)
+
+/-- What a record has that `Direction.protectFirst` has made: "Decryption reverses this processing. The MAC SHALL be evaluated before any further
+processing such as decryption is performed, and if the MAC verification fails, then processing SHALL terminate immediately. For TLS, a fatal
+bad_record_mac MUST be generated" (RFC 7366, 3). Who has the right MAC has the keys, so that padding that is wrong behind it says nothing to anybody
+else; it is the same alert (RFC 5246, 6.2.3.2). -/
+def Direction.unsealFirst (own : Direction) (record : RawRecord) (limit : Nat := largestContent) : Except Failure (Direction × Bytes) := do
+  let .block withKey hash := own.suite.protection | throw .internal_error
+  let size := record.body.size - hash.outputSize
+  let encrypted := record.body.extract 0 size
+  -- A vector and one block at least.
+  if 2 ^ 64 ≤ own.sequence || size < 2 * blockSize ||
+      own.macOfEncrypted hash record.type record.version encrypted != record.body.extract size record.body.size then throw .bad_record_mac
+  let opened : Option Bytes := do
+    let padded ← Cbc.decrypt (← withKey own.keys.key) (Block.read encrypted 0) (encrypted.extract blockSize size)
+    let said := (padded[padded.size - 1]?.getD 0).toNat
+    guard (said + 1 ≤ padded.size && (padded.extract (padded.size - said - 1) padded.size).data.all (·.toNat = said))
+    return padded.extract 0 (padded.size - said - 1)
+  let some content := opened | throw .bad_record_mac
+  if min limit largestContent < content.size then throw .record_overflow
+  return ({ own with sequence := own.sequence + 1 }, content)
+
+/-! That it opens is a theorem. -/
+
+/-- A byte can say how much padding there is. -/
+theorem paddingFor_le (size more : Nat) : paddingFor size more ≤ 255 := by
+  simp only [paddingFor, blockSize]
+  have : min more ((255 - (16 - 1 - size % 16)) / 16) ≤ (255 - (16 - 1 - size % 16)) / 16 := Nat.min_le_right ..
+  omega
+
+/-- In CBC mode nothing gets longer. -/
+theorem size_encrypted {cipher : BlockCipher} {iv : Block} {plaintext ciphertext : ByteArray} (h : Cbc.encrypt cipher iv plaintext = some ciphertext) :
+    ciphertext.size = plaintext.size ∧ plaintext.size % 16 = 0 := by
+  unfold Cbc.encrypt at h
+  split at h
+  · next whole =>
+    obtain rfl := Option.some.inj h
+    have size := Cbc.div_mul_size (B := Block) whole
+    exact ⟨by simpa using size, whole⟩
+  · simp at h
+
+theorem size_replicate (n : Nat) (b : UInt8) : (⟨Array.replicate n b⟩ : ByteArray).size = n := by
+  simp [← ByteArray.size_data]
+
+/-- What stands behind a content is its padding: the last byte says how many bytes there are before it, and each of them says so too. -/
+theorem padding_read (content : ByteArray) {n : Nat} (h : n ≤ 255) {padded : ByteArray} (is : padded = content ++ ⟨Array.replicate (n + 1) n.toUInt8⟩) :
+    (padded[padded.size - 1]?.getD 0).toNat = n ∧ padded.size = content.size + (n + 1) ∧
+      (padded.extract (padded.size - n - 1) padded.size).data.all (·.toNat = n) = true ∧ padded.extract 0 (padded.size - n - 1) = content := by
+  have size : padded.size = content.size + (n + 1) := by rw [is, ByteArray.size_append, size_replicate]
+  have number : n.toUInt8.toNat = n := by simp [UInt8.toNat_ofNat']; omega
+  have start : padded.size - n - 1 = content.size := by omega
+  have behind : padded.extract content.size padded.size = ⟨Array.replicate (n + 1) n.toUInt8⟩ := by
+    rw [is, ByteArray.extract_append_eq_right rfl (by simp)]
+  refine ⟨?_, size, ?_, ?_⟩
+  · have less : padded.size - 1 < padded.size := by omega
+    rw [getElem?_pos padded _ less, Option.getD_some]
+    have : padded[padded.size - 1]'less = n.toUInt8 := by
+      subst is
+      rw [ByteArray.getElem_append_right (by omega)]
+      simp [ByteArray.getElem_eq_getElem_data]
+    rw [this, number]
+  · rw [start, behind]
+    simp only [Array.all_eq_true]
+    intro i less
+    simpa using number
+  · rw [start, is, ByteArray.extract_append_eq_left rfl]
+
+/-- spec 069 FR10: what one end encrypts first the other one opens: every content that a record can have, with any vector and any padding (RFC 7366, 3). -/
+theorem Direction.unsealFirst_protectFirst {own : Direction} {type : Tls.ContentType} {content iv body : Bytes} {more : Nat} {version : Tls13.ProtocolVersion}
+    {limit : Nat} (h : own.protectFirst type content iv more version = some body) (isOpen : own.sequence < 2 ^ 64) (fits : content.size ≤ min limit largestContent) :
+    own.unsealFirst { type, version, body } limit = .ok ({ own with sequence := own.sequence + 1 }, content) := by
+  unfold Direction.protectFirst at h
+  split at h
+  · next withKey hash protection =>
+    simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at h
+    obtain ⟨_, vector, cipher, hasCipher, encrypted, isEncrypted, h⟩ := h
+    have vector : iv.size = 16 := by
+      unfold guard at vector
+      split at vector
+      · next is => exact is
+      · simp at vector
+    obtain rfl := Option.some.inj h
+    have ⟨same, whole⟩ := size_encrypted isEncrypted
+    have least : 16 ≤ encrypted.size := by
+      rw [same]; rw [ByteArray.size_append, size_replicate] at whole ⊢; omega
+    have size : ((iv ++ encrypted) ++ own.macOfEncrypted hash type version (iv ++ encrypted)).size - hash.outputSize = (iv ++ encrypted).size := by
+      simp [Direction.macOfEncrypted]
+    have first : Block.read (iv ++ encrypted) 0 = Block.read iv 0 := Block.read_append_left (by omega)
+    have rest : (iv ++ encrypted).extract 16 (iv ++ encrypted).size = encrypted := ByteArray.extract_append_eq_right vector.symm (by simp)
+    have ⟨last, length, all, back⟩ := padding_read content (paddingFor_le content.size more) rfl
+    have decrypted := Cbc.decrypt_encrypt isEncrypted
+    have whole : ((iv ++ encrypted) ++ own.macOfEncrypted hash type version (iv ++ encrypted)).extract 0 (iv ++ encrypted).size = iv ++ encrypted :=
+      ByteArray.extract_append_eq_left rfl
+    have behind : ((iv ++ encrypted) ++ own.macOfEncrypted hash type version (iv ++ encrypted)).extract (iv ++ encrypted).size
+        ((iv ++ encrypted) ++ own.macOfEncrypted hash type version (iv ++ encrypted)).size = own.macOfEncrypted hash type version (iv ++ encrypted) :=
+      ByteArray.extract_append_eq_right rfl (by simp)
+    unfold Direction.unsealFirst
+    simp only [protection, size, whole, behind, first, blockSize, rest, hasCipher, decrypted, Option.bind_eq_bind, Option.bind_some, last, all, back]
+    simp [Nat.not_le.mpr isOpen, guard, length, Nat.not_lt.mpr fits, bind, Except.bind, pure, Except.pure]
+    omega
+  · simp at h
+
+/-- A record, opened in the way that was agreed on. -/
+def Direction.openAny (own : Direction) (record : RawRecord) (limit : Nat := largestContent) : Except Failure (Direction × Bytes) :=
+  if own.keys.encryptsFirst then own.unsealFirst record limit else own.unseal record limit
+
+/-- How many bytes a record of `Direction.protectFirst` has at most behind its header, when its content has at most `limit`, as in
+`Suite.mostProtected`: a vector, the content with 256 bytes of padding in whole blocks, and the MAC. -/
+def Direction.mostFirst (own : Direction) (limit : Nat) : Nat :=
+  blockSize + (limit + 256) / blockSize * blockSize + own.suite.protection.macKeySize
+
+/-! ## Which way the MAC goes -/
+
+/-- Whether a suite has a cipher in CBC mode with a MAC beside it: "this only applies to standard block ciphers that have distinct encrypt and MAC operations"
+(RFC 7366, 3). -/
+def Suite.isBlock (own : Suite) : Bool :=
+  match own.protection with | .block .. => true | .aead .. => false
+
+/-- Whether the next keys encrypt first, by the extensions of the ServerHello. "The client and server MUST NOT use encrypt-then-MAC unless both sides have
+successfully exchanged encrypt_then_mac extensions", and "the "extension_data" field of this extension SHALL be empty" (RFC 7366, 2). With an AEAD
+the extension says nothing, whoever sends it there.
+
+`had` says that there was encryption first in an earlier handshake of the connection, also with an AEAD between them: "implementations MUST NOT
+renegotiate a downgrade from encrypt-then-MAC to MAC-then-encrypt" (RFC 7366, 3.1), which its table has as an error. Whether the newer way
+may follow on the older one is asked before (`staysFirst`). And without `takesMacFirst` no suite in CBC mode is used at all where the other side
+doesn't say the extension (RFC 9325, 4.2). -/
+def encryptsFirst (had takesMacFirst : Bool) (suite : Suite) (extensions : List Tls.Extension) : Except Failure Bool := do
+  let isSaid ← match extensions.find? (·.extension_type == .encrypt_then_mac) with
+    | none => pure false
+    | some one => if one.extension_data.isEmpty then pure true else throw .decode_error
+  if !suite.isBlock then return false
+  if !isSaid && (had || !takesMacFirst) then throw .handshake_failure
+  return isSaid
+
+/-- Whether one end asks for encryption first, or answers it, in the next handshake of a connection, where its stack wants that or not, and `way` says which way
+the MAC went with the suites in CBC mode before, if there was one. "Implementations SHOULD retain the current session state across all rehandshakes
+for that session. (In other words, if the mechanism for the current session is X, then the renegotiated session should also use X.)" From the older way
+to the newer one only a stack goes that has `upgrades`: "Although implementations SHOULD NOT change the state during a rehandshake, if they wish to be
+more flexible, then the following rules apply", of which the second is "Upgrade to Encrypt-then-MAC". The others "can (as a client) not request a
+mechanism change and (as a server) deny the mechanism change" (RFC 7366, 3.1). -/
+def staysFirst (way : Option Bool) (wants upgrades : Bool) : Bool :=
+  match way with
+  | none => wants
+  | some true => true
+  | some false => wants && upgrades
 
 /-- How many records one key may protect: "it is RECOMMENDED that the same limit of 2^24.5 records is used for both versions"
 with AES-GCM (RFC 9325, 4.4), and for all others "it must renegotiate instead" of wrapping a sequence number (RFC 5246, 6.1). -/

@@ -1,0 +1,10 @@
+# No handshake of a connection goes back to a MAC in what is encrypted (RFC 7366 §3.1). Both ends would have taken that in the first one.
+
+back 002f AES128-SHA
+
+standard:
+a server ends the connection with the alert 71
+a client ends the connection with the alert 40
+node:
+a server goes along
+a client goes along

@@ -131,6 +131,16 @@ def Channel.unprotect (own : Channel) (record : RawRecord) : Except Failure (Cha
     if own.ourLimit < largestContent && direction.suite.mostProtected own.ourLimit < record.body.size then .error .record_overflow
     else (direction.unseal record own.ourLimit).map fun (direction, content) => ({ own with reads := some direction }, content)
 
+/-- The same with each way that a MAC can go: a record that `Direction.protectFirst` has made is opened by `Direction.unsealFirst`, and one that is too long
+for that is not even looked at, as in `Channel.unprotect` (RFC 6066, 4). -/
+def Channel.take (own : Channel) (record : RawRecord) : Except Failure (Channel × Bytes) :=
+  if own.isTooLong record then .error .record_overflow
+  else match own.reads.filter (·.keys.encryptsFirst) with
+    | none => own.unprotect record
+    | some direction =>
+      if own.ourLimit < largestContent && direction.mostFirst own.ourLimit < record.body.size then .error .record_overflow
+      else (direction.unsealFirst record own.ourLimit).map fun (direction, content) => ({ own with reads := some direction }, content)
+
 /-- The handshake messages that a record completes, and the channel with the piece that is left. "Implementations MUST NOT send
 zero-length fragments of Handshake, Alert, or ChangeCipherSpec content types" (RFC 5246, 6.2.1). One of more than `most` bytes is
 refused as soon as its length is there. -/

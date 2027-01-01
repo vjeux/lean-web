@@ -12,6 +12,7 @@ runner = "lean-web-net"
 inputs = ["node"]
 reads = [
   "tests/profiles/rfc5246/",
+  "tests/profiles/rfc7366/",
   "tests/profiles/rfc7838/",
   "tests/profiles/rfc7919/",
   "tests/profiles/rfc8336/",

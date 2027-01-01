@@ -41,6 +41,9 @@ structure ServerConnection extends Channel where
   isAsked : Bool := false
   /-- The ID of the session of this connection in the cache. -/
   session : Option Bytes := none
+  /-- Whether the keys of this handshake encrypt before the MAC (`encryptsFirst`), and which way the last suite in CBC mode of this connection had (`staysFirst`). -/
+  isFirst : Bool := false
+  way : Option Bool := none
 
 /-- What a step gives: the connection, the bytes for the transport, and the events. -/
 abbrev Outcome.OfServer := ServerConnection × Bytes × List Event.OfServer
@@ -87,23 +90,29 @@ def Server.limits (own : Server) : Nat × Nat :=
 
 /-- What the handshake asks for, one after the other. Each ChangeCipherSpec brings the limits of this handshake with it (`Channel.writeWith`), and a length of
 fragments counts from the ServerHello on, that one too (`Channel.atOnce`): a client that has asked for it may have no room for more. In another handshake of
-the connection the client's data can be on their way that it has sent before it knows of that, so what comes is held to it behind the client's ChangeCipherSpec. -/
+the connection the client's data can be on their way that it has sent before it knows of that, so what comes is held to it behind the client's ChangeCipherSpec.
+With the next keys the MAC goes as the ServerHello says it (RFC 7366, 3.1). -/
 def ServerConnection.perform (own : ServerConnection) (outputs : List Output.OfServer) : Outcome.OfServer :=
   (if own.records.coalesces then coalescedOfServer outputs else outputs).foldl (fun now output => andThen now fun own =>
     match output with
     | .send message => match own.writeMessage message with
       | some (channel, bytes) => ({ own with toChannel := channel }, bytes, [])
       | none => own.fail .internal_error
-    | .writeWith suite keys => match own.writeWith suite keys own.server.limits.1 with
+    | .writeWith suite keys => match own.writeWith suite { keys with encryptsFirst := own.isFirst } own.server.limits.1 with
       | some (channel, bytes) => ({ own with toChannel := channel }, bytes, [])
       | none => own.fail .internal_error
-    | .readWith suite keys => match own.readWith suite keys own.server.limits.2 with
+    | .readWith suite keys => match own.readWith suite { keys with encryptsFirst := own.isFirst } own.server.limits.2 with
       | some channel => ({ own with toChannel := channel }, .empty, [])
       | none => own.fail .internal_error
-    | .accepted isResumed protocol extensions =>
-      let channel := own.atOnce own.server.fragment?
-      ({ own with toChannel := { channel with ourLimit := if own.reads.isSome then own.ourLimit else channel.ourLimit }, session := if isResumed && !own.server.id.isEmpty then some own.server.id else own.session }, .empty,
-        [.handshake (.accepted isResumed protocol extensions)])
+    | .accepted isResumed protocol extensions => match encryptsFirst (own.way == some true) own.server.choices.takesMacFirst own.server.suite extensions with
+      | .error why => own.fail why
+      | .ok isFirst =>
+        let channel := own.atOnce own.server.fragment?
+        ({ own with
+            toChannel := { channel with ourLimit := if own.reads.isSome then own.ourLimit else channel.ourLimit }, isFirst
+            way := if own.server.suite.isBlock then some isFirst else own.way
+            session := if isResumed && !own.server.id.isEmpty then some own.server.id else own.session }, .empty,
+          [.handshake (.accepted isResumed protocol extensions)])
     | .session session => ({ own with session := some session.id }, .empty, [.handshake (.session session)])
     | .complete => ({ own with binding := some own.server.binding, isAsked := false }, .empty, [.handshake .complete])
     | output => (own, .empty, [.handshake output])) (own, .empty, [])
@@ -182,9 +191,9 @@ def ServerConnection.takeContent (own : ServerConnection) (type : Tls.ContentTyp
     else (own, .empty, if content.size = 0 then [] else [.data content])
   else own.fail .unexpected_message
 
-/-- One record (`Channel.unprotect`). -/
+/-- One record (`Channel.take`). -/
 def ServerConnection.takeRecord (own : ServerConnection) (record : RawRecord) : Outcome.OfServer :=
-  if own.isTooLong record then own.fail .record_overflow else match own.unprotect record with
+  match own.take record with
   | .error why => own.fail why
   | .ok (channel, content) => { own with toChannel := channel }.takeContent record.type content
 
@@ -212,9 +221,25 @@ where
 def ServerConnection.goOn (own : ServerConnection) (step : Step.OfServer) : Outcome.OfServer :=
   if own.isOver then (own, .empty, []) else andThen (own.follow step) (·.received .empty)
 
+/-- Whether the server would answer `encrypt_then_mac` in this handshake. -/
+def ServerConnection.answersFirst (own : ServerConnection) : Bool :=
+  staysFirst own.way own.server.choices.encryptsFirst own.server.choices.upgradesMac
+
+/-- What the server has for this ClientHello: none of its suites in CBC mode, where the MAC would go first and may not: for a client that doesn't ask for
+`encrypt_then_mac` (`Choices.OfServer.takesMacFirst`), or not any more (`encryptsFirst`). They count as too weak then, so that a client without others
+hears `insufficient_security`, which goes out "when a negotiation has failed specifically because the server requires ciphers more secure than those
+supported by the client" (RFC 5246, 7.2.2). -/
+def ServerConnection.serviceFor (own : ServerConnection) : Tls13.Service :=
+  let service := own.server.service
+  let isBlock (number : Tls.CipherSuite) : Bool := (Suite.of number).any (·.isBlock)
+  if own.answersFirst && own.server.greeting.has .encrypt_then_mac || own.server.choices.takesMacFirst && own.way != some true then service
+  else { service with suites := service.suites.filter (!isBlock ·), weakSuites := service.weakSuites ++ service.suites.filter isBlock }
+
 /-- What there is for a ClientHello. -/
 def ServerConnection.answer (own : ServerConnection) (stock : Stock) (chance : Chance.OfServer) : Outcome.OfServer :=
-  own.goOn (own.server.answer stock chance)
+  let server : Server := { own.server with service := own.serviceFor, choices := { own.server.choices with encryptsFirst := own.answersFirst } }
+  own.goOn ((server.answer stock chance).map fun (server, outputs) =>
+    ({ server with service := own.server.service, choices := own.server.choices }, outputs))
 
 /-- What is said of the certificates of the client. -/
 def ServerConnection.certified (own : ServerConnection) (said : Except Problem Subject) : Outcome.OfServer :=

@@ -2002,7 +2002,7 @@ The references are RFC 1951 (DEFLATE), RFC 7932 (Brotli) and RFC 8878 (Zstandard
 
 ## Network protocols
 
-The references are the RFCs and drafts of spec 069. Each difference with a page is a correction in `subprojects/net/spec-data/<text>/<version>/corrections.txt`, by the name of that page: what is generated is from the text with these changes. An erratum that the RFC Editor verified belongs to the text and is no difference (1585, 2864, 2865, 3122, 3123, 4109 and 4912 of RFC 5246, 7306 of RFC 9110, 6811, 7365, 7861 and 8240 of RFC 9000, 7539 of RFC 9002).
+The references are the RFCs and drafts of spec 069. Each difference with a page is a correction in `subprojects/net/spec-data/<text>/<version>/corrections.txt`, by the name of that page: what is generated is from the text with these changes. An erratum that the RFC Editor verified belongs to the text and is no difference (1585, 2864, 2865, 3122, 3123, 4109 and 4912 of RFC 5246, 4212 of RFC 7366, 7306 of RFC 9110, 6811, 7365, 7861 and 8240 of RFC 9000, 7539 of RFC 9002).
 
 ### The ClientHello of DTLS 1.2 has extensions (RFC 6347 §4.2.1, §4.3.2)
 
@@ -3680,6 +3680,26 @@ Those about the network were seen with Node 26.15.1 (llhttp 9.5.0, nghttp2 1.71.
 - **Here** a client ends such a handshake with the alert `insufficient_security`. A program can ask for more bits (`leastField` of `Net.Tls12.Choices`).
 - **Node** takes a prime of 1,024 bits for a program that names suites with `@SECLEVEL=1`. At its own level, 2, it refuses that too, with the error `ERR_SSL_DH_KEY_TOO_SMALL` and the alert `handshake_failure`.
 - **Tests**: `tests/profiles/rfc9325/a-prime-of-1024-bits.case`.
+
+### A suite in CBC mode is used only with `encrypt_then_mac` (RFC 9325 §4.2)
+
+- **The standard**: “A cipher suite that operates in CBC (cipher block chaining) mode (e.g., TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256) SHOULD NOT be used unless the encrypt_then_mac extension [RFC7366] is also successfully negotiated. This requirement applies to both client and server implementations.”
+- **Here** a client asks for this extension where it offers such a suite, and a server answers it. Where the other end does not have it, and there is no other suite, a client ends the handshake with `handshake_failure` and a server with `insufficient_security`. A program can take such a suite all the same (`takesMacFirst` of `Net.Tls12.Choices` and `Net.Tls12.Choices.OfServer`).
+- **Node** has the extension on both sides, and goes on without it.
+- **Tests**: `tests/profiles/rfc9325/a-mac-that-goes-first.case`.
+
+### `encrypt_then_mac` has nothing in it (RFC 7366 §2)
+
+- **The standard**: “the "extension_data" field of this extension SHALL be empty.” Anything else is a `decode_error` (RFC 5246 §7.2.2).
+- **Node**'s server takes it with a byte in it.
+- **Tests**: `tests/profiles/rfc7366/bytes-in-the-extension.case`.
+
+### No handshake goes back to a MAC in what is encrypted (RFC 7366 §3.1)
+
+- **The standard**: “implementations MUST NOT renegotiate a downgrade from encrypt-then-MAC to MAC-then-encrypt.”
+- **Here** a connection has one way for all its handshakes, and ends where the other end wants the older one again, also behind a handshake with an AEAD between them.
+- **Node**'s client and its server take each handshake by itself, and go along.
+- **Tests**: `tests/profiles/rfc7366/a-handshake-that-goes-back.case`.
 
 ### A server's certificates are signed as the client takes it (RFC 5246 §7.4.2)
 
