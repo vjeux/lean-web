@@ -1,6 +1,7 @@
 import Compression.Brotli.Container
 import Compression.Deflate.Negotiation
 import Compression.Deflate.Send
+import Compression.Deflate.Wrapped
 import Compression.Coding
 import Compression.Decoders.Chromium
 import Compression.Decoders.Firefox
@@ -12,6 +13,7 @@ import Compression.Gzip
 import Compression.Lzw.Expand
 import Compression.XxHash.Digest
 import Compression.Zlib
+import Compression.Zstd.Compress
 import Protocol.Batch
 
 /-!
@@ -27,7 +29,8 @@ import Protocol.Batch
 * it answers `{"ended": …, "used": …, "seen": …, "size": …, "crc32": …}`: how the run ended (`done`, `needsInput`, `limit.` and
   its name, `error.` and its name), how many bytes were used, how many it takes to see that end, and the size and the CRC-32 of
   the output. With `"crc64": true` it gives the CRC-64 too, which the names of some published streams have, and with
-  `"show": <bytes>` the `"output"` itself, if it is no longer than that. Each of the images of a file has an answer of its own
+  `"show": <bytes>` the `"output"` itself, if it is no longer than that. With `"written": true` a stream of `"deflate"`, `"zlib"` or `"zstd"` says too
+  whether a compressor may write it by its text (`"written"`), and a frame of Zstandard whether it may be given to anybody then (`"public"`). Each of the images of a file has an answer of its own
   in `"images"`.
 
 What is no stream by itself has a format and an answer of its own:
@@ -92,8 +95,11 @@ def crc64 (bytes : ByteArray) : String :=
   let digits := String.ofList (Nat.toDigits 16 (crc ^^^ ((0 : UInt64) - 1)).toNat)
   "".pushn '0' (16 - digits.length) ++ digits
 
-/-- What a decoder makes of some bytes. An output of up to `shown` bytes is shown. -/
-def answer {ε : Type} [Repr ε] (decode : ByteArray → Decoded ε) (data : ByteArray) (hasCrc64 : Bool) (shown : Option Nat) :
+/-- Whether a compressor may write a stream: one of the format with only what the text lets compressors write (`Deflate.written` and its like), and nothing behind it. -/
+def isWritten {σ ε : Type} (written : Format σ ε) (stream : ByteArray) : Bool := ((written.decode stream).whole? stream).isSome
+
+/-- What a decoder makes of some bytes, with `more` that is said of them. An output of up to `shown` bytes is shown. -/
+def answer {ε : Type} [Repr ε] (decode : ByteArray → Decoded ε) (data : ByteArray) (hasCrc64 : Bool) (shown : Option Nat) (more : List (String × Json)) :
     Json :=
   let d := decode data
   let seen := match d.ended with
@@ -102,7 +108,7 @@ def answer {ε : Type} [Repr ε] (decode : ByteArray → Decoded ε) (data : Byt
     | .limit _ | .error _ => fewest decode data 64 0 data.size
   .obj ([("ended", .str (ending d.ended)), ("used", .num d.used), ("seen", .num seen), ("size", .num d.output.size),
     ("crc32", .num (Crc32.of d.output).toNat)] ++ (if hasCrc64 then [("crc64", .str (crc64 d.output))] else []) ++
-    if shown.any (d.output.size ≤ ·) then [("output", .ofHex d.output)] else [])
+    (if shown.any (d.output.size ≤ ·) then [("output", .ofHex d.output)] else []) ++ more)
 
 /-- What the images of a GIF come to, one after the other: how each ends, and its values. The table goes from one to the next, for
 Firefox has only one; whether the next image sees it is in the rules. -/
@@ -165,17 +171,11 @@ def agreement (request : Json) : Except String Deflate.Agreement := do
   return { windowBits := ← request.get "bits" Json.nat?, noTakeover := isSet "noTakeover" request }
 
 /-- The messages up to the first that is none, for nobody reads a connection that has failed, and the window after them. -/
-def messages (limits : Limits) (rules : Deflate.Rules) (a : Deflate.Agreement) :
-    (window : ByteArray) → List (List ByteArray) → List Json × ByteArray
-  | window, [] => ([], window)
-  | window, fragments :: payloads =>
-    let d := Deflate.message.ofFragments fragments limits rules a window
-    let own := .obj [("ended", .str (ending d.ended)), ("size", .num d.output.size), ("crc32", .num (Crc32.of d.output).toNat)]
-    match d.ended with
-    | .done =>
-      let (others, window) := messages limits rules a (a.next window d.output) payloads
-      (own :: others, window)
-    | _ => ([own], window)
+def messages (limits : Limits) (rules : Deflate.Rules) (a : Deflate.Agreement) (window : ByteArray) (payloads : List (List ByteArray)) : List Json × ByteArray :=
+  let all := Deflate.messagesBy (fun fragments window => Deflate.message.ofFragments fragments limits rules a window) a window payloads
+  let good := all.takeWhile (·.ended matches .done)
+  let shown (d : Decoded Deflate.Error) : Json := .obj [("ended", .str (ending d.ended)), ("size", .num d.output.size), ("crc32", .num (Crc32.of d.output).toNat)]
+  ((all.take (good.length + 1)).map shown, good.foldl (fun window d => a.next window d.output) window)
 
 /-- The fragments of a payload: a list of them, or all of it as one. -/
 def fragments? (payload : Json) : Option (List ByteArray) :=
@@ -257,11 +257,13 @@ def respond (request : Json) : Except String (IO Json) := do
   let rules : Deflate.Rules := if isReference then .zlib else .standard
   let hasCrc64 := (request.field? "crc64").isSome
   let shown ← optional "show" Json.nat? request
-  let answer {ε : Type} [Repr ε] (decode : ByteArray → Decoded ε) : Except String (IO Json) :=
-    pure (pure (answer decode data hasCrc64 shown))
+  let answer {ε : Type} [Repr ε] (decode : ByteArray → Decoded ε) (more : Unit → List (String × Json) := fun _ => []) : Except String (IO Json) :=
+    pure (pure (answer decode data hasCrc64 shown (if isSet "written" request then more () else [])))
   match format with
-  | "deflate" => answer (Deflate.decode · limits rules (dictionary.getD .empty))
-  | "zlib" => answer (Zlib.decode · limits rules dictionary.toList)
+  | "deflate" =>
+    let known := dictionary.getD .empty
+    answer (Deflate.decode · limits rules known) fun _ => [("written", .bool (isWritten (Deflate.written (fun _ _ => true) .standard known) data))]
+  | "zlib" => answer (Zlib.decode · limits rules dictionary.toList) fun _ => [("written", .bool (isWritten (Zlib.written .standard dictionary.toList) data))]
   | "gzip" => answer (Gzip.decode · limits rules)
   | "gzip-file" => answer (Gzip.decodeFile · limits rules)
   | "brotli" => answer (Brotli.decode · limits (if isReference then .reference else .standard) (dictionary.getD .empty))
@@ -353,7 +355,8 @@ def respond (request : Json) : Except String (IO Json) := do
     match known with
     | .error e => answer fun _ => ⟨.empty, 0, .error e⟩
     | .ok dictionary =>
-      if format = "zstd" then answer (Zstd.decode · limits rules dictionary)
+      if format = "zstd" then answer (Zstd.decode · limits rules dictionary) fun _ =>
+        [("written", .bool (isWritten (Zstd.written .standard dictionary) data)), ("public", .bool (Zstd.isForThePublic data))]
       else answer (Zstd.decodeFrames · limits rules dictionary)
   | _ => return pure (Protocol.unsupported format)
 

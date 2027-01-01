@@ -119,8 +119,6 @@ fn left_out(rfc: &mut Reading) -> Result<()> {
         ("§7", INTRODUCES, &["IANA has updated two"]),
         ("§7.1", INTRODUCES, &["IANA has added the following"]),
         ("§7.2", INTRODUCES, &["IANA has added the following"]),
-        ("§7.3", INTRODUCES, &["IANA has registered the following"]),
-        ("§7.3", REFERS, &["Security Considerations: See Section 8"]),
         ("§8", FUTURE, &["We expect such topics to be"]),
         (
             "§A",
@@ -1150,7 +1148,6 @@ fn registrations(rfc: &mut Reading, out: &mut Module, magic: u64) -> Result<()> 
     let about = rfc.quote("§7.1", &["The 'application/zstd' media type", "The data is a stream of bytes"])?;
     let names = "Type name: {w} Subtype name: {w} Required parameters: N/A Optional parameters: N/A Encoding considerations: binary";
     let of = rfc.says("§7.1", names)?;
-    text(out, "mediaType", &format!("{about}."), &format!("{}/{}", of[0], of[1]));
     let before = [
         "Security considerations: See Section 8 of RFC 8878.",
         "Interoperability considerations: N/A",
@@ -1158,7 +1155,8 @@ fn registrations(rfc: &mut Reading, out: &mut Module, magic: u64) -> Result<()> 
         "Applications which use this media type: anywhere data size is an issue",
     ];
     leave(rfc, "§7.1", &before)?;
-    let none = rfc.quote("§7.1", &["Fragment identifier considerations: No fragment"])?;
+    let fragments = rfc.quote("§7.1", &["Fragment identifier considerations: No fragment"])?;
+    text(out, "mediaType", &format!("{about}. {fragments}."), &format!("{}/{}", of[0], of[1]));
     leave(rfc, "§7.1", &["Additional information:"])?;
     let values = "Deprecated alias names for this type: N/A Magic number(s): 4 bytes, little-endian format. Value: {n} File extension(s): {w} \
                   Macintosh file type code(s): N/A";
@@ -1177,20 +1175,7 @@ fn registrations(rfc: &mut Reading, out: &mut Module, magic: u64) -> Result<()> 
     leave(rfc, "§7.1", &after)?;
     let coding = rfc.says("§7.2", "Name: {w} Description: A stream of bytes compressed using the Zstandard protocol Reference: RFC 8878")?;
     ensure!(coding[0] == of[1], "the content coding is `{}`", coding[0]);
-    let suffix = rfc.says(
-        "§7.3",
-        "Name: Zstandard +suffix: {w} Encoding Considerations: binary Interoperability Considerations: N/A",
-    )?;
-    let syntax = rfc.quote("§7.3", &["Fragment Identifier Considerations: The syntax"])?;
-    let about = format!(
-        "\"Structured Syntax Suffix\" (§7.3), of media types whose content is compressed. {syntax}, and that has none: {none}."
-    );
-    text(out, "suffix", &about, &suffix[0]);
-    let last = [
-        "Contact: Refer to the author for the 'application/zstd' media type.",
-        "Author/Change Controller: IETF",
-    ];
-    leave(rfc, "§7.3", &last)
+    rfc.skip_section("§7.3", "it registers a suffix of media types, which no browser and no Node knows")
 }
 
 #[cfg(test)]

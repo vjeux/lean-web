@@ -1,0 +1,3 @@
+# Which sections of the texts of the compressed formats do not count, for neither a browser nor Node does what they say and no text that counts goes to them (spec 004 FR25).
+# The suffix `+zstd` of media types: it is nowhere in the programs of the pinned Firefox (`libxul.so`, `omni.ja`), Chromium (`chrome`), WebKit (`libWPEWebKit`, `libsoup`) and Node.
+rfc8878 without 7.3: it only introduces, compares or registers: a suffix of media types

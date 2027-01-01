@@ -106,9 +106,10 @@ theorem frames_for_the_public :
     let named (id : List UInt8) : ByteArray := ⟨([0x28, 0xB5, 0x2F, 0xFD, 0x03, 0x00] ++ id ++ [0x11, 0x00, 0x00, 0x68, 0x69]).toArray⟩
     let known (id : Nat) : Zstd.Dictionary := { id }
     Zstd.dictionaryIdOf? (named [1, 0, 0, 0]) = some 1 ∧ Zstd.dictionaryIdOf? (named [0, 0x80, 0, 0]) = some 32768 ∧
-    Zstd.dictionaryIdOf? unused = some 0 ∧ (Zstd.decode (named [1, 0, 0, 0]) (dictionary := known 1)).ended = .done ∧
+    Zstd.dictionaryIdOf? unused = some 0 ∧ [named [1, 0, 0, 0], named [0, 0x80, 0, 0], unused].map Zstd.isForThePublic = [false, true, true] ∧
+    (Zstd.decode (named [1, 0, 0, 0]) (dictionary := known 1)).ended = .done ∧
     ∀ input bits, Zstd.CompressesInPublic .standard (known 1) input bits → pack bits ≠ named [1, 0, 0, 0] := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, fun input bits h e => ?_⟩
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, fun input bits h e => ?_⟩
   have := h.isFree 1 (by rw [e]; decide +kernel)
   exact absurd this (by decide +kernel)
 

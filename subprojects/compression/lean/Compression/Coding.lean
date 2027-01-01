@@ -101,7 +101,7 @@ structure Rules where
   /-- Whether a body in `gzip` or `deflate` is given as it came, as if it had not been encoded, when the first of these calls fails. -/
   givesBack : Bool := false
   /-- The largest Window_Size of a body in `zstd`: "decoders MUST support a Window_Size of up to and including 8 MB" (RFC 9659 §3). -/
-  window : Nat := Gen.Zstd.mostCodingWindow
+  window : Option Nat := Zstd.codingLimits.window
   /-- The rules of the decoder for `br` and `dcb`. -/
   brotli : Brotli.Rules := .standard
   /-- The rules by which Zstandard's reference decoder decodes a frame that comes in pieces, if the decoder is that one. It has some for a frame of which it has
@@ -329,9 +329,9 @@ def Rules.here (rules : Rules) (z : Zstd.Rules) : Zstd.Rules := { z with looseLi
 
 /-- The frame that begins at the byte `start` of a body, after `out`: decoded at once when it fits into the room and all of it is there, and in pieces
 otherwise. Then the decoder keeps the room that it has made, which is given with it. -/
-def frame (rules : Rules) (reference : Zstd.Rules) (window : Nat) (limits : Limits) (dictionary : Zstd.Dictionary) (body : ByteArray) (start : Nat)
+def frame (rules : Rules) (reference : Zstd.Rules) (limits : Limits) (dictionary : Zstd.Dictionary) (body : ByteArray) (start : Nat)
     (out : ByteArray) : Stop Zstd.State Zstd.Error × Nat :=
-  let inPieces := fun () => ((Zstd.format (rules.here reference) dictionary).runFrom { limits with window := some window } body (8 * start) out .start,
+  let inPieces := fun () => ((Zstd.format (rules.here reference) dictionary).runFrom limits body (8 * start) out .start,
     max reference.buffer (needs body (8 * start)))
   let atOnce := fun (limits : Limits) =>
     (Zstd.format (rules.here rules.atOnce) dictionary).runFrom { limits with window := some (2 ^ 32 - 1) } body (8 * start) out .start
@@ -345,23 +345,23 @@ def frame (rules : Rules) (reference : Zstd.Rules) (window : Nat) (limits : Limi
     | _ => (stop, reference.buffer)
 
 /-- The frames of a body in `zstd` from the byte `start` on, after `out`. `fuel` is more than there are. -/
-def frames (rules : Rules) (reference : Zstd.Rules) (window : Nat) (limits : Limits) (dictionary : Zstd.Dictionary) (body : ByteArray) :
+def frames (rules : Rules) (reference : Zstd.Rules) (limits : Limits) (dictionary : Zstd.Dictionary) (body : ByteArray) :
     (fuel start : Nat) → (out : ByteArray) → Decoded Zstd.Error
   | 0, start, out => ⟨out, start, .needsInput⟩
   | fuel + 1, start, out =>
-    let (stop, buffer) := frame rules reference window limits dictionary body start out
+    let (stop, buffer) := frame rules reference limits dictionary body start out
     let used := (stop.pos + 7) / 8
     match stop.why with
     | .done =>
       if body.size ≤ used then ⟨stop.out, used, .done⟩
-      else frames rules { reference with buffer } window limits dictionary body fuel used stop.out
+      else frames rules { reference with buffer } limits dictionary body fuel used stop.out
     | why => ⟨stop.out, used, why⟩
 
-/-- The frames of a body, by the text or as the reference decoder does it. -/
-def zstandard (rules : Rules) (window : Nat) (limits : Limits) (dictionary : Zstd.Dictionary) (body : ByteArray) : Decoded Zstd.Error :=
+/-- The frames of a body, by the text or as the reference decoder does it. The window of the limits is the largest that the recipient takes. -/
+def zstandard (rules : Rules) (limits : Limits) (dictionary : Zstd.Dictionary) (body : ByteArray) : Decoded Zstd.Error :=
   match rules.reference with
-  | none => Zstd.decodeFrames body { limits with window := some window } .standard dictionary
-  | some reference => frames rules reference window limits dictionary body (body.size + 1) 0 .empty
+  | none => Zstd.decodeFrames body limits .standard dictionary
+  | some reference => frames rules reference limits dictionary body (body.size + 1) 0 .empty
 
 /-- What a stream decodes to, as what a body does. `header` is how many bytes come before the stream, which a recipient may hold to another rule. -/
 def settle {ε : Type} (rules : Rules) (body : ByteArray) (error : ε → Error) (d : Decoded ε) (header : Nat := 0) : Decoded Error :=
@@ -379,7 +379,7 @@ def undo (rules : Rules) (dictionary : Option DictionaryCoding.Raw) (limits : Li
   | .gzip => settle rules body .gzip (gunzip rules body limits)
   | .deflate => settle rules body .deflate (inflate rules body limits)
   | .br => settle rules body .br (Brotli.decode body limits rules.brotli)
-  | .zstd => settle rules body .zstd (zstandard rules rules.window limits .none body)
+  | .zstd => settle rules body .zstd (zstandard rules { limits with window := rules.window } .none body)
   | .dcb => match dictionary with
     | none => ⟨.empty, 0, .error .noDictionary⟩
     | some d =>
@@ -395,7 +395,7 @@ def undo (rules : Rules) (dictionary : Option DictionaryCoding.Raw) (limits : Li
       rules body .dcz (match Zstd.Dictionary.raw d.content (rules.reference.getD .standard) with
         | .error _ => ⟨.empty, 0, .error .unusable⟩
         | .ok known =>
-          let frames := zstandard rules (rules.dczWindow d.content.size) limits known
+          let frames := zstandard rules { limits with window := some (rules.dczWindow d.content.size) } known
           if rules.readsDczHeader then DictionaryCoding.behindHeader Gen.Zstd.dczMagic d body fun stream => .ok (frames stream)
           else (frames body).asPartOf .stream)
 

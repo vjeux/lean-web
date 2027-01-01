@@ -40,7 +40,7 @@ theorem frames_of_the_standard :
 over and is not there otherwise. -/
 theorem messages_take_over_the_window :
     let hello := "Hello".toUTF8
-    let messages : List ByteArray := [⟨#[0xF2, 0x48, 0xCD, 0xC9, 0xC9, 0x07, 0x00]⟩, ⟨#[0xF2, 0x00, 0x11, 0x00, 0x00]⟩]
+    let messages : List ByteArray := [⟨#[0xF2, 0x48, 0xCD, 0xC9, 0xC9, 0x07, 0x00]⟩, Gen.Deflate.MessageExamples.again]
     read messages = [(hello, .done), (hello, .done)] ∧
     read messages { noTakeover := true } = [(hello, .done), ("H".toUTF8, .error .distanceTooFar)] := by
   decide +kernel

@@ -189,8 +189,7 @@ theorem sent_messages_are_read {agreement : Agreement} {inputs payloads : List B
   induction h with
   | nil => rfl
   | cons h _ ih =>
-    unfold messages
-    rw [compressed_messages_decode h]
+    rw [messages_cons, compressed_messages_decode h]
     exact congrArg _ ih
 
 /-- The payload for the bits that the first step gives, with the block that the second step appends. There may be none before it:

@@ -302,16 +302,11 @@ def dictionaryOffsetBytes : Nat := 4
 def leastRawDictionary : Nat := 8
 
 /-- "The 'application/zstd' media type identifies a block of data that is compressed using zstd compression. The data is
-a stream of bytes as described in this document." (§7.1). -/
+a stream of bytes as described in this document." (§7.1). "Fragment identifier considerations: No fragment
+identifiers are defined for this type." (§7.1). -/
 def mediaType : String := "application/zstd"
 
 /-- The "File extension(s)" of the media type (§7.1). -/
 def extension : String := "zst"
-
-/-- "Structured Syntax Suffix" (§7.3), of media types whose content is compressed. "Fragment Identifier Considerations:
-The syntax and semantics of fragment identifiers specified for +zstd should be as specified for 'application/zstd'."
-(§7.3), and that has none: "Fragment identifier considerations: No fragment identifiers are defined for this type."
-(§7.1). -/
-def suffix : String := "+zstd"
 
 end Compression.Gen.Zstd

@@ -135,9 +135,14 @@ impl Suite for Encoders {
         if answer["used"].as_u64() != u64::try_from(size).ok() {
             return Verdict::fail("does not use all of the stream");
         }
-        match ["size", "crc32"].iter().all(|field| answer[field] == case.expected[field]) {
-            true => Verdict::pass(),
-            false => Verdict::fail("is another output"),
+        if ["size", "crc32"].iter().any(|field| answer[field] != case.expected[field]) {
+            return Verdict::fail("is another output");
+        }
+        let is_not = |field: &str| answer[field] != json!(true);
+        let is_zstd = case.request["format"] == json!(Format::Zstd);
+        match case.request["written"] == json!(true) && (is_not("written") || is_zstd && is_not("public")) {
+            true => Verdict::fail("is no stream that a compressor may write"),
+            false => Verdict::pass(),
         }
     }
 }
@@ -158,6 +163,8 @@ impl Kit {
         }
         if job.is_by_reference {
             request["rules"] = json!("reference");
+        } else if RELATIONS.contains(&job.format) {
+            request["written"] = json!(true);
         }
         Ok(request)
     }
@@ -260,6 +267,9 @@ const FORMATS: [(Format, &str); 6] = [
     (Format::BrotliLarge, "brotli-large"),
     (Format::Zstd, "zstd"),
 ];
+
+/// The formats of which a compressor may write less than a decoder takes, and whose streams are held to that too where they are held to the text (spec 062 FR3).
+const RELATIONS: [Format; 3] = [Format::Deflate, Format::Zlib, Format::Zstd];
 
 /// What both sides know before the text.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -482,6 +492,36 @@ mod tests {
             } else if let Some(size) = size {
                 assert!((size..size + 5).contains(&bytes.len()), "{name}: {}", bytes.len());
             }
+        }
+    }
+
+    /// spec 062 FR3: a stream that decodes to the text is still wrong when no compressor may write it by the text, and a frame of Zstandard when nobody may give it to the public. An answer that doesn't say so is no answer.
+    #[test]
+    fn streams_that_nobody_writes_are_no_pass() {
+        let passes = |format: Format, more: Value| {
+            let case = Case {
+                id: "one".to_string(),
+                request: json!({ "format": format, "data": "789c0300", "written": true }),
+                expected: json!({ "size": 1, "crc32": 7 }),
+            };
+            let mut answer = json!({ "ended": "done", "used": 4, "seen": 4, "size": 1, "crc32": 7 });
+            for (field, value) in more.as_object().unwrap() {
+                answer[field] = value.clone();
+            }
+            Encoders::of("encoders", made).judge(&case, &answer) == Verdict::pass()
+        };
+        assert!(
+            passes(Format::Deflate, json!({ "written": true }))
+                && !passes(Format::Zlib, json!({ "written": false }))
+        );
+        assert!(passes(Format::Zstd, json!({ "written": true, "public": true })));
+        for wrong in [
+            json!({}),
+            json!({ "written": true }),
+            json!({ "written": true, "public": false }),
+            json!({ "written": false, "public": true }),
+        ] {
+            assert!(!passes(Format::Zstd, wrong.clone()), "{wrong}");
         }
     }
 

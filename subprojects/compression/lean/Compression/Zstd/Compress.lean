@@ -92,6 +92,9 @@ structure CompressesInPublic (rules : Rules) (dictionary : Dictionary) (input : 
   compresses : Compresses rules dictionary input bits
   isFree : ∀ id, dictionaryIdOf? (pack bits) = some id → id = 0 ∨ isReservedId id = false
 
+/-- Whether a frame names no dictionary with a reserved identifier. -/
+def isForThePublic (frame : ByteArray) : Bool := (dictionaryIdOf? frame).all fun id => id = 0 || !isReservedId id
+
 /-- What a compressor may write as a file: "Zstandard compressed data is made up of one or more frames" (§3.1). A skippable frame is one,
 and gives nothing. -/
 def CompressesFile (rules : Rules) (dictionary : Dictionary) : (input data : ByteArray) → Prop :=
@@ -121,6 +124,27 @@ theorem lawful_written : (written rules dictionary).Lawful where
 /-- spec 062 FR3: and `written` takes it, so whether some bytes are such a frame can be tried. -/
 theorem compressed_frames_are_written {input : ByteArray} {bits : List Bool} (h : Compresses rules dictionary input bits) :
     (written rules dictionary).decode (pack bits) = ⟨input, (pack bits).size, .done⟩ := h.allows lawful_written
+
+/-- spec 062 FR3: and it takes no others, so some bytes are a frame that a compressor may write for an input exactly when `written` decodes them to it. -/
+theorem written_iff_compresses {input frame : ByteArray} :
+    (written rules dictionary).decode frame = ⟨input, frame.size, .done⟩ ↔ ∃ bits, Compresses rules dictionary input bits ∧ frame = pack bits :=
+  allows_iff_pack lawful_written (fun s out => steady_holding (moves_next rules dictionary s out).1 _ _)
+    fun s out _ _ _ _ h => whole_next rules dictionary s out _ _ _ _ (holding_ok.1 h).1
+
+/-- spec 062 FR3, FR9: the same for frames that anybody can get. -/
+theorem written_iff_compresses_in_public {input frame : ByteArray} :
+    (written rules dictionary).decode frame = ⟨input, frame.size, .done⟩ ∧ isForThePublic frame = true ↔ ∃ bits, CompressesInPublic rules dictionary input bits ∧ frame = pack bits := by
+  have free (frame : ByteArray) : isForThePublic frame = true ↔ ∀ id, dictionaryIdOf? frame = some id → id = 0 ∨ isReservedId id = false := by
+    unfold isForThePublic
+    cases dictionaryIdOf? frame with
+    | none => simp
+    | some id => simp
+  rw [written_iff_compresses, free]
+  constructor
+  · rintro ⟨⟨bits, h, rfl⟩, hf⟩
+    exact ⟨bits, ⟨h, hf⟩, rfl⟩
+  · rintro ⟨bits, ⟨h, hf⟩, rfl⟩
+    exact ⟨⟨bits, h, rfl⟩, hf⟩
 
 /-- spec 062 FR3: and there are no other frames for it, but for what is asked of compressors alone. -/
 theorem frames_are_compressed {input stream : ByteArray} :

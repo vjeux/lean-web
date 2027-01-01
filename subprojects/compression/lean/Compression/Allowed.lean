@@ -227,6 +227,40 @@ theorem allows_iff (hF : F.Lawful) (hs : ∀ s out, (F.next s out).Steady) {inpu
     rw [this, h3]
     exact congrArg (Decoded.mk input · .done) h5.symm
 
+/-- There are bytes in which some bits are at some place. -/
+theorem _root_.Compression.hasBits_behind (pos : Nat) (bits : List Bool) : HasBits (pack (List.replicate pos false ++ bits)) pos bits := by
+  have := (hasBits_append.1 (hasBits_pack (List.replicate pos false ++ bits))).2
+  rwa [List.length_replicate, Nat.zero_add] at this
+
+/-- Elements that have whole bytes each have whole bytes together. -/
+theorem Goes.whole (whole : ∀ s out, (F.next s out).Whole) {pos : Nat} {out out' : ByteArray} {s s' : σ} {bits : List Bool} (h : Goes F pos out s bits out' s') :
+    pos % 8 = 0 → (pos + bits.length) % 8 = 0 := by
+  induction h with
+  | here => exact id
+  | step hn _ ih =>
+    intro h8
+    rw [List.length_append, ← Nat.add_assoc]
+    exact ih (whole _ _ _ _ _ _ (hn _ (hasBits_behind _ _)) h8)
+
+theorem Elements.whole (whole : ∀ s out, (F.next s out).Whole) {input : ByteArray} {bits : List Bool} (h : F.Elements input bits) : bits.length % 8 = 0 := by
+  obtain ⟨first, out, s, last, p, h1, h2, _, rfl⟩ := h
+  have h1 := h1.whole whole rfl
+  rw [Nat.zero_add] at h1
+  rw [List.length_append]
+  exact whole _ _ _ _ _ _ (h2 _ (hasBits_behind _ _)) h1
+
+/-- spec 062 FR3: so of such a format the streams for an input are exactly the bits of a series of elements for it, packed. -/
+theorem allows_iff_pack (hF : F.Lawful) (hs : ∀ s out, (F.next s out).Steady) (whole : ∀ s out, (F.next s out).Whole) {input stream : ByteArray} :
+    F.Allows input stream ↔ ∃ bits, F.Elements input bits ∧ stream = pack bits := by
+  rw [allows_iff hF hs]
+  constructor
+  · rintro ⟨bits, h, hb, size⟩
+    refine ⟨bits, h, ext_bits (by rw [pack_size]; exact size) fun i hi => ?_⟩
+    have := h.whole whole
+    rw [bit_pack, ← hb.same i (by omega), Nat.zero_add]
+  · rintro ⟨bits, h, rfl⟩
+    exact ⟨bits, h, hasBits_pack bits, pack_size bits⟩
+
 /-- What is written as the bits of some elements is one of these streams. -/
 theorem Elements.allows (hF : F.Lawful) {input : ByteArray} {bits : List Bool} (h : F.Elements input bits) :
     F.Allows input (pack bits) := by

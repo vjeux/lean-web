@@ -313,7 +313,7 @@ def decode (data : ByteArray) (limits : Limits := {}) (rules : Rules := .standar
 
 /-- What a file of frames decodes to, or a body with the content coding `Gen.Zstd.coding`, "A stream of bytes compressed using the
 Zstandard protocol" (§7.2). IANA registered more names for such data (§7): the media type `Gen.Zstd.mediaType` with the file
-extension `Gen.Zstd.extension`, and the suffix `Gen.Zstd.suffix` of other media types. The text before this one had no limit of
+extension `Gen.Zstd.extension`, and a suffix of other media types. The text before this one had no limit of
 the block's size for a Raw_Block; here every block has it. "The decompressed content of multiple concatenated frames is the
 concatenation of each frame's decompressed content" (§3.1). -/
 def decodeFrames (data : ByteArray) (limits : Limits := {}) (rules : Rules := .standard) (dictionary : Dictionary := .none) :

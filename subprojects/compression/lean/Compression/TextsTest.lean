@@ -1,6 +1,7 @@
 import Compression.Brotli.Stream
 import Compression.ChecksumTest
 import Compression.Gen.Brotli.Examples
+import Compression.Gen.Brotli.SharedExamples
 import Compression.Gen.Deflate.Examples
 import Compression.Gen.Gzip.Examples
 import Compression.Gen.Zlib.Examples
@@ -25,17 +26,18 @@ namespace Compression.TextsTest
 stream "stored with the MOST-significant byte first" (RFC 1950 §2.1). -/
 theorem numbers_are_stored_as_drawn :
     let little (example_ : List UInt8 × Nat) := (Reader.number 16 : Reader Unit Nat) ⟨example_.1.toArray⟩ 0 = .ok example_.2 16
-    little Gen.Deflate.Examples.stored ∧ little Gen.Gzip.Examples.stored ∧ little Gen.Brotli.Examples.stored ∧
+    little Gen.Deflate.Examples.stored ∧ little Gen.Gzip.Examples.stored ∧ little Gen.Brotli.Examples.stored ∧ little Gen.Brotli.SharedExamples.stored ∧
     (Reader.bigEndian 2 0 : Reader Unit Nat) ⟨Gen.Zlib.Examples.stored.1.toArray⟩ 0 = .ok Gen.Zlib.Examples.stored.2 16 := by
   decide +kernel
 
-/-- spec 062 FR1: RFC 7932 §1.5.1: two numbers, two prefix codes and another number are "packed into bytes" from right to left,
-prefix codes "starting with the most-significant bit of the code". -/
+/-- spec 062 FR1: RFC 7932 §1.5.1 and RFC 9841 §1.5.1: two numbers, two prefix codes and another number are "packed into bytes" from right to left,
+prefix codes "starting with the most significant bit of the code" (RFC 7932), "starting with the MSB of the code" (RFC 9841). -/
 theorem elements_are_packed_as_drawn :
-    let example_ : ByteArray := ⟨Gen.Brotli.Examples.packed.toArray⟩
-    let numbers := Gen.Brotli.Examples.integers.map fun (bits, value) => (value, bits)
-    let codes := Gen.Brotli.Examples.prefixCodes.flatten.map (·, 1)
-    Test.stream (numbers.take 2 ++ codes ++ numbers.drop 2) = example_ := by
+    let isPacked (bytes : List UInt8) (integers : List (Nat × Nat)) (prefixCodes : List (List Nat)) : Prop :=
+      let numbers := integers.map fun (bits, value) => (value, bits)
+      Test.stream (numbers.take 2 ++ prefixCodes.flatten.map (·, 1) ++ numbers.drop 2) = ⟨bytes.toArray⟩
+    (let ⟨packed, integers, codes⟩ := (Gen.Brotli.Examples.packed, Gen.Brotli.Examples.integers, Gen.Brotli.Examples.prefixCodes); isPacked packed integers codes) ∧
+    (let ⟨packed, integers, codes⟩ := (Gen.Brotli.SharedExamples.packed, Gen.Brotli.SharedExamples.integers, Gen.Brotli.SharedExamples.prefixCodes); isPacked packed integers codes) := by
   decide +kernel
 
 /-- spec 062 FR1: RFC 1950 §2.2: with every CMF and all other bits of FLG there is a FCHECK "such that CMF and FLG, when viewed as

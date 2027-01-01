@@ -108,15 +108,18 @@ def Agreement.next (a : Agreement) (window output : ByteArray) : ByteArray :=
     let past := window ++ output
     past.extract (past.size - a.window) past.size
 
-/-- What some messages of one side decode to, one after the other: the compressed ones. "Note that even if some uncompressed
+/-- What some messages of one side decode to, one after the other, when `read` decodes one of them after a window: the compressed ones. "Note that even if some uncompressed
 messages (with the RSV1 bit unset) are inserted between the two "Hello" messages, they don't affect the LZ77 sliding window"
 (§7.2.3.2). -/
-def messages (limits : Limits) (rules : Rules) (agreement : Agreement) :
-    (window : ByteArray) → (payloads : List ByteArray) → List (Decoded Error)
+def messagesBy {α : Type} (read : α → (window : ByteArray) → Decoded Error) (agreement : Agreement) : (window : ByteArray) → (payloads : List α) → List (Decoded Error)
   | _, [] => []
   | window, payload :: payloads =>
-    let d := message payload limits rules agreement window
-    d :: messages limits rules agreement (agreement.next window d.output) payloads
+    let d := read payload window
+    d :: messagesBy read agreement (agreement.next window d.output) payloads
+
+/-- The same for payloads that are there as a whole. For payloads in fragments `message.ofFragments` reads one, and gives the same (`fragments_are_one`). -/
+def messages (limits : Limits) (rules : Rules) (agreement : Agreement) : (window : ByteArray) → (payloads : List ByteArray) → List (Decoded Error) :=
+  messagesBy (fun payload window => message payload limits rules agreement window) agreement
 
 /-! ## The laws -/
 
@@ -314,13 +317,16 @@ def TakesOver (decode : Limits → Rules → Agreement → (window : ByteArray) 
   ∀ limits rules agreement payloads past, decode limits rules agreement (last agreement.window past) payloads =
     messagesWithAll limits rules agreement past payloads
 
+theorem messages_cons (limits : Limits) (rules : Rules) (agreement : Agreement) (window payload : ByteArray) (payloads : List ByteArray) :
+    messages limits rules agreement window (payload :: payloads) = message payload limits rules agreement window ::
+      messages limits rules agreement (agreement.next window (message payload limits rules agreement window).output) payloads := rfl
+
 theorem messages_with_last (limits : Limits) (rules : Rules) (agreement : Agreement) :
     ∀ (payloads : List ByteArray) (past : ByteArray), messages limits rules agreement (last agreement.window past) payloads =
       messagesWithAll limits rules agreement past payloads
   | [], _ => rfl
   | payload :: payloads, past => by
-    unfold messages messagesWithAll
-    rw [window_is_all]
+    rw [messages_cons, messagesWithAll, window_is_all]
     refine congrArg _ ?_
     unfold Agreement.next
     split
