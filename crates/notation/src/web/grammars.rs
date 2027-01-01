@@ -22,6 +22,30 @@ const NOT: &[(&str, &str, &str)] = &[
     ("'image-rendering'", "svg2", "SVG 2 says that CSS Images 3 takes its place"),
     ("<position>", "css-values-4", "CSS Values 5 writes the same in parts"),
     ("<paint>", "fill-stroke-3", "no engine paints with pictures, and SVG 2 says what each does"),
+    ("'text-decoration'", "css2", "CSS Text Decoration 3 has made a shorthand of it"),
+    ("'property-name'", "css2", "it shows what the definition of a property looks like"),
+];
+
+/// What matches where all engines read a grammar otherwise than its text, each with its page in `docs/spec-issues/`.
+const INSTEAD: &[(&str, &str, &str)] = &[
+    (
+        "<single-animation>",
+        "<'animation-duration'> || <easing-function> || <'animation-delay'> || <single-animation-iteration-count> || <single-animation-direction> || <single-animation-fill-mode> || <single-animation-play-state> || [ none | <keyframes-name> ]",
+        "shorthands-as-engines-read-them",
+    ),
+    (
+        "<single-transition>",
+        "<'transition-duration'> || <easing-function> || <'transition-delay'> || <transition-behavior-value> || [ none | <single-transition-property> ]",
+        "shorthands-as-engines-read-them",
+    ),
+    ("'scroll-timeline-name'", "[ none | <dashed-ident> ]#", "shorthands-as-engines-read-them"),
+    ("'view-timeline-name'", "[ none | <dashed-ident> ]#", "shorthands-as-engines-read-them"),
+    ("<font-family-name>", "<string> | <custom-ident> | <ident> <ident>+", "shorthands-as-engines-read-them"),
+    (
+        "'view-timeline'",
+        "[ <'view-timeline-name'> [ <'view-timeline-axis'> || <'view-timeline-inset'> ]? ]#",
+        "shorthands-as-engines-read-them",
+    ),
 ];
 
 /// The text that the table of all properties stands beside, and its name.
@@ -85,7 +109,11 @@ fn of_text(web: &Web, scope: &Scope, out: &mut BTreeMap<String, Vec<Said>>) -> R
                     false => of("Definition"),
                 };
                 // A descriptor is for its rule, and has the name of no property.
-                if grammar.is_empty() || !of("For").is_empty() || grammar.contains(" with modifications") {
+                if grammar.is_empty()
+                    || !of("For").is_empty()
+                    || of("Media") == "aural"
+                    || grammar.contains(" with modifications")
+                {
                     continue;
                 }
                 let name = if is_of_properties { format!("'{name}'") } else { name };
@@ -136,7 +164,8 @@ fn properties_of(web: &Web, scope: &Scope, out: &mut BTreeMap<String, Vec<Proper
             let of = |column: &str| {
                 table.columns.iter().position(|one| one == column).map(|i| row[i].clone()).unwrap_or_default()
             };
-            if !of("For").is_empty() || of("Initial").is_empty() {
+            // CSS 2 has properties for a medium that no engine has.
+            if !of("For").is_empty() || of("Initial").is_empty() || of("Media") == "aural" {
                 continue;
             }
             let (text, version) = (web.name.clone(), version.clone());
@@ -211,6 +240,11 @@ fn file(library: &Library) -> Result<(PathBuf, String)> {
     }
     let rows = all.iter().filter_map(|(name, said)| {
         let (grammar, text) = the_newest(name, said)?;
+        let instead = INSTEAD.iter().find(|(of, ..)| of == name);
+        let (grammar, text) = match instead {
+            Some((_, own, page)) => ((*own).to_string(), format!("{text}, {page}")),
+            None => (grammar, text),
+        };
         Some(Term::Node("row", vec![string(name), string(&grammar), string(&text)]))
     });
     let columns = ["Name", "Definition", "Texts"].map(str::to_string).to_vec();

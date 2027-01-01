@@ -1060,106 +1060,74 @@ def «TheAttributesOfTheMaskingElements» : Alg :=
 def «TheBoxesOfAMaskLayer» : Alg :=
   { id := n%"TheBoxesOfAMaskLayer",
     clause := n%"the-mask",
-    params := [{ name := n%"boxes" }, { name := n%"hasNoClip" }],
+    params := [{ name := n%"given" }, { name := n%"parts" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"HasNoItems" [.var n%"boxes"]) (.lit (.bool true)))
-          [.let_ 0x0100 n%"origin" (.lit (.enum n%"border-box"))]
-          [.let_ 0x0100 n%"origin" (.call n%"ItemAt" [.var n%"boxes", .lit (.math 0 1)])],
-        .if_ 0x02 (.is (.var n%"hasNoClip") (.lit (.bool true)))
+        .let_ 0x01 n%"boxes" (.list []),
+        .forEach 0x01 n%"part" (.var n%"parts")
           [
-            .return_ 0x0200
-              (.record n%"Record" [n%"mask-origin", n%"mask-clip"]
-                [.var n%"origin", .lit (.enum n%"no-clip")])] [],
-        .return_ 0x03
-          (.record n%"Record" [n%"mask-origin", n%"mask-clip"]
-            [.var n%"origin", .call n%"TheClipOfAMaskLayer" [.var n%"boxes", .var n%"origin"]])] }
+            .if_ 0x01 (.is (.field (.var n%"part") n%"name") (.lit (.string u%"<geometry-box>")))
+              [.act 0x01 .append [.var n%"part", .var n%"boxes"]] []],
+        .if_ 0x02 (.is (.call n%"HasNoItems" [.var n%"boxes"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .perform 0x03
+          (.call n%"SetTheValuesOf"
+            [
+              .var n%"given",
+              .lit (.string u%"mask-origin"),
+              .field (.call n%"ItemAt" [.var n%"boxes", .lit (.math 0 1)]) n%"values"]),
+        .if_ 0x04
+          (.is (.call n%"TheValuesOfAPart" [.var n%"parts", .lit (.string u%"no-clip")])
+            (.lit (.enum n%"left out")))
+          [
+            .perform 0x0400
+              (.call n%"SetTheValuesOf"
+                [
+                  .var n%"given",
+                  .lit (.string u%"mask-clip"),
+                  .call n%"TheClipOfAMaskLayer" [.var n%"boxes"]])] [],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «TheClipOfAMaskLayer» : Alg :=
   { id := n%"TheClipOfAMaskLayer",
     clause := n%"the-mask",
-    params := [{ name := n%"boxes" }, { name := n%"origin" }],
+    params := [{ name := n%"boxes" }],
     quantities := true,
     body := .steps
       [
         .if_ 0x01 (.compare .eq (.call n%"SizeOf" [.var n%"boxes"]) (.lit (.math 2 1)))
-          [.return_ 0x0100 (.call n%"ItemAt" [.var n%"boxes", .lit (.math 1 1)])]
-          [.return_ 0x0100 (.var n%"origin")],
+          [
+            .return_ 0x0100
+              (.field (.call n%"ItemAt" [.var n%"boxes", .lit (.math 1 1)]) n%"values")]
+          [
+            .return_ 0x0100
+              (.field (.call n%"ItemAt" [.var n%"boxes", .lit (.math 0 1)]) n%"values")],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
-def «TheValuesThatMaskSets» : Alg :=
-  { id := n%"TheValuesThatMaskSets",
+def «TheValuesOfMask» : Alg :=
+  { id := n%"TheValuesOfMask",
     clause := n%"the-mask",
-    params := [{ name := n%"given" }],
+    params := [{ name := n%"values" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"own"
-          (.call n%"TheGivenOrInitialValuesOf"
-            [
-              .list
-                [
-                  .lit (.string u%"mask-image"),
-                  .lit (.string u%"mask-position"),
-                  .lit (.string u%"mask-size"),
-                  .lit (.string u%"mask-repeat"),
-                  .lit (.string u%"mask-origin"),
-                  .lit (.string u%"mask-clip"),
-                  .lit (.string u%"mask-composite"),
-                  .lit (.string u%"mask-mode")],
-              .var n%"given"]),
-        .return_ 0x02
-          (.prim .listConcat
-            [.var n%"own", .call n%"TheValuesThatMaskBorderSets" [.call n%"MapOf" []]])] }
-
-set_option exponentiation.threshold 16777216 in
-def «TheValuesThatMaskBorderSets» : Alg :=
-  { id := n%"TheValuesThatMaskBorderSets",
-    clause := n%"the-mask-border",
-    params := [{ name := n%"given" }],
-    quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.call n%"TheGivenOrInitialValuesOf"
-            [
-              .list
-                [
-                  .lit (.string u%"mask-border-source"),
-                  .lit (.string u%"mask-border-slice"),
-                  .lit (.string u%"mask-border-width"),
-                  .lit (.string u%"mask-border-outset"),
-                  .lit (.string u%"mask-border-repeat"),
-                  .lit (.string u%"mask-border-mode")],
-              .var n%"given"])] }
-
-def «TheGivenOrInitialValuesOf» : Alg :=
-  { id := n%"TheGivenOrInitialValuesOf",
-    clause := n%"the-mask-border",
-    params := [{ name := n%"names" }, { name := n%"given" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"values" (.list []),
-        .forEach 0x02 n%"name" (.var n%"names")
+        .let_ 0x01 n%"layers" (.list []),
+        .forEach 0x02 n%"layer" (.call n%"ACommaSeparatedListOf" [.var n%"values"])
           [
-            .if_ 0x0201 (.is (.call n%"MapHas" [.var n%"given", .var n%"name"]) (.lit (.bool true)))
+            .let_ 0x0201 n%"parts"
+              (.call n%"ThePartsThatMatch"
+                [.var n%"layer", .call n%"TheGrammarOf" [.lit (.string u%"<mask-layer>")]]),
+            .if_ 0x0202 (.is (.var n%"parts") (.lit (.enum n%"failure")))
+              [.return_ 0x020200 (.lit (.enum n%"failure"))] [],
+            .let_ 0x0203 n%"given"
+              (.call n%"TheValuesByTheirParts" [.lit (.string u%"mask"), .var n%"parts"]),
+            .perform 0x0204 (.call n%"TheBoxesOfAMaskLayer" [.var n%"given", .var n%"parts"]),
+            .act 0x0205 .append
               [
-                .act 0x020100 .append
-                  [
-                    .list [.var n%"name", .call n%"ItemAt" [.var n%"given", .var n%"name"]],
-                    .var n%"values"]]
-              [
-                .act 0x020100 .append
-                  [
-                    .list
-                      [
-                        .var n%"name",
-                        .prim .tableValue
-                          [.lit (.enum n%"css-masking-properties:2:4"), .var n%"name"]],
-                    .var n%"values"]]],
-        .return_ 0x03 (.var n%"values")] }
+                .call n%"WithTheInitialValuesOfALayer" [.lit (.string u%"mask"), .var n%"given"],
+                .var n%"layers"]],
+        .return_ 0x03 (.call n%"TheLayersTogether" [.var n%"layers"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheValueOfTheMaskBorderAt» : Alg :=

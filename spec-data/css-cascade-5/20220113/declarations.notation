@@ -64,18 +64,22 @@ helper filtering: a declaration as those of its longhands, each with the value t
 
   operation TheLonghandDeclarationsOf(declaration)
     let property = ThePropertyWithTheName(declaration.[[name]])
+    if IsAShorthand(property) is true then
+      let expansion = ExpandAShorthand(property, declaration.[[value]])
+      if expansion is ~failure~ then return « »
+      return TheDeclarationsOfAnExpansion(expansion, declaration.[[important]])
     if StartsWith(property, "--") is true then let value = TheValueOfACustomPropertyDeclaration(declaration) else let value = TheValueOfADeclaration(property, declaration.[[value]])
     if value is ~failure~ then return « »
-    if IsAShorthand(property) is true then return TheDeclarationsOfAnExpansion(ExpandAShorthand(property, value), declaration.[[important]])
     return « expanded declaration { [[property]]: property, [[value]]: value, [[important]]: declaration.[[important]] } »
 
-prose css-legacy-value-alias: Some property values have legacy value aliases: at parse time, the legacy syntax is converted into the new syntax, resulting in a declared value different from the parsed input.
+helper filtering: the value that some component values give to a property by its grammar, or ~failure~ where they are none of its values, which a property that nobody knows has for all
 
   operation TheValueOfADeclaration(property, values)
+    if IsAPropertyWithAGrammar(property) is false then return ~failure~
     let word = TheCSSWideKeywordIn(values)
     if word is not null then return word
     if ContainsAVariable(values) is true then return TheValueWithVariables(values)
-    return TheValueWithoutLegacyAliases(property, MatchAgainstTheGrammar(values, TheGrammarOfTheValueOf(property)))
+    return MatchAgainstTheGrammar(TheValuesWithoutLegacyAliases(property, values), TheGrammarOfTheValueOf(property))
 
 helper filtering: the declarations that no style rule has: those of the `style` attribute and of animations
 

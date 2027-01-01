@@ -22,10 +22,22 @@ line-clamp/prose-3 reader
   It allows limiting the contents of a block container to the specified
 line-clamp/prose-4 head
   The values have the following meaning:
+line-clamp/prose-5 steps line-clamp
+  #44495d108f0aec1d
+line-clamp/prose-6 steps line-clamp
+  #d07cbecfcd19e7d3
 line-clamp/prose-7 reader
   See the corresponding longhand properties for details about how this
+webkit-line-clamp/requirement-1 steps line-clamp; text css-cascade-5#shorthand
+  #383968a9bdbe3116
 webkit-line-clamp/prose-1 head
   Like line-clamp, -webkit-line-clamp is a shorthand of max-lines,
+webkit-line-clamp/prose-2 steps line-clamp; text css-cascade-5#shorthand
+  #1ce3129c40c69dd7
+webkit-line-clamp/prose-3 steps line-clamp; text css-cascade-5#shorthand
+  #ea4b8c62102361b2
+webkit-line-clamp/prose-4 steps line-clamp; text css-cascade-5#shorthand
+  #2d601626e40c3642
 continue/requirement-1 reader
   The continue property gives authors the ability to turn a box into a
 continue/prose-3 head

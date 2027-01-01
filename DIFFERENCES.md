@@ -2884,6 +2884,15 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: the suite `operations`, `variables/…`: a cycle in a fallback that isn't used, and the sets of six properties.
 
+### What some shorthands set (CSS Flexbox 1 §7.1, CSS UI 4 §3.1, CSS Animations 2 §3.9, CSS Transitions 2 §2.5, Scroll-driven Animations 1, CSS Fonts 4 §2.1.1)
+
+- **The reference**: `flex: 1` has a basis of `0`, `outline: auto` a color of `auto`, `animation` takes a timeline, a negative time is no valid duration though it is the first one, `view-timeline` leaves the inset alone, `none` stands alone for the name of a timeline, and no word of a font's name is a CSS-wide keyword.
+- **Here** ([shorthands-as-engines-read-them](docs/spec-issues/shorthands-as-engines-read-them.md)): `0%`, `currentcolor`, no timeline, the delay, the inset is set, a list, and any word, in every profile.
+- **Why**: the three engines agree against the texts, and WPT with them where it asks.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked with the page of `tests/profiles/css/shorthands` on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the suite `css`, `shorthands/…`.
+
 ### `:scope` in a fragment, and `:lang()` (Selectors 4 §7.2, §8.5)
 
 - **The reference**: `:scope` stands for a fragment or a shadow root on which `querySelectorAll()` is called, as the parent of what is in it; `:lang()` compares language tags in their canonical extlang form, so that `:lang(zh)` matches `cmn`; and `:lang("")` matches what has no language.

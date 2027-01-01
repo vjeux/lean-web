@@ -1,0 +1,8 @@
+# The `page-break-*` properties of CSS 2 (CSS Fragmentation 4, 3.4).
+
+prose page-break-properties: For compatibility with CSS Level 2, UAs that conform to must alias the page-break-before, page-break-after, and page-break-inside properties to break-before, break-after, and break-inside by treating the page-break-* properties as legacy shorthands for the break-* properties with the following value mappings:
+
+  operation TheValuesOfAPageBreak(property, values)
+    if ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf(property))) is ~failure~ then return ~failure~
+    if IsTheKeyword(values[0], "always") is true then return WithTheirValues(TheSubPropertiesOf(property), « TheComponentsIn("page") »)
+    return WithTheirValues(TheSubPropertiesOf(property), « values »)

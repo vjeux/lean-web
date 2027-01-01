@@ -194,6 +194,32 @@ struct Line<'a> {
     cell: &'a Element,
 }
 
+/// CSS 2 has the names of a property in a term, `'margin-top', 'margin-bottom'`, each with its id, and the lines in a table below it, which don't close their cells and say nothing of a colon.
+///
+/// ```html
+/// <div class="propdef"><dl><dt><span class="index-def"><a name="propdef-float" class="propdef-title"><strong>'float'</strong></a></span>
+/// <dd><table class="propinfo"><tr><td><em>Value:</em><td>left | right | none | inherit …</table></dl></div>
+/// ```
+fn property_of_css2(block: &Element) -> Read<Found> {
+    let terms = every(block, &|one| one.has_class("propdef-title"));
+    let tables = every(block, &|one| one.name == "table" && one.has_class("propinfo"));
+    let [table] = tables[..] else { return Err(format!("{} tables for a property", tables.len())) };
+    let one =
+        |term: &&Element| (term.attribute("name").to_string(), said(term).trim_matches('\'').to_string());
+    let names: Vec<(String, String)> = terms.iter().map(one).collect();
+    if names.is_empty() || names.iter().any(|(id, name)| id.is_empty() || name.is_empty()) {
+        return Err("it has no name".to_string());
+    }
+    let (mut cells, mut from) =
+        (Vec::new(), vec![(pieces(&terms), vec!["Id".to_string(), "Name".to_string()])]);
+    for Line { name, head, cell } in lines(table)? {
+        from.push((pieces(&[head, cell]), vec![name.clone()]));
+        cells.push((name, Cell::Words(said(cell))));
+    }
+    let cells = in_columns(&OF_A_PROPERTY[1..], cells)?;
+    Ok(("properties", with_id(OF_A_PROPERTY), named(names, &cells), from))
+}
+
 fn lines(element: &Element) -> Read<Vec<Line<'_>>> {
     let line = |head: &'_ Element| {
         let name = said(head).trim_end_matches(':').trim_end().to_string();
@@ -707,6 +733,8 @@ impl Forms {
                 }
             } else if is_table && has(&["propdef", "descdef"]) {
                 self.take(property(child, None), child);
+            } else if child.name == "div" && has(&["propdef"]) {
+                self.take(property_of_css2(child), child);
             } else if has(&["element-summary"]) {
                 let found = element(child).and_then(|(found, groups)| self.group(groups).map(|()| found));
                 self.take(found, child);
@@ -864,6 +892,23 @@ mod tests {
             assert_eq!(forms(&wrong).others.len(), 1, "{wrong}");
         }
         assert!(forms(&page.replace("propdef", "data")).tables.is_empty());
+    }
+
+    /// spec 022 FR1: CSS 2 has the names of a property in a term and its lines in a table below it.
+    #[test]
+    fn the_table_of_a_property_of_css2_is_read() {
+        let page = "<div class=propdef><dl><dt><span><a name=pa class=propdef-title><strong>'a'</strong></a></span>, <span><a name=pb class=propdef-title><strong>'b'</strong></a></span>\
+             <dd><table class=propinfo><tr valign=baseline><td><em>Value:</em>&nbsp;&nbsp;<td>x | <a href=y>inherit</a><tr><td><em>Computed&nbsp;value:</em>&nbsp;&nbsp;<td>as specified</table></dl></div>";
+        let read = forms(page);
+        assert!(read.others.is_empty(), "{:?}", read.others);
+        assert_eq!(read.tables["properties"].columns, ["Id", "Name", "Value", "Computed value"]);
+        assert_eq!(
+            rows(&read, "properties"),
+            ["pa / a / x | inherit / as specified", "pb / b / x | inherit / as specified"]
+        );
+        for wrong in [page.replace("Value:", "Worth:"), page.replace("name=pa", "id=pa")] {
+            assert_eq!(forms(&wrong).others.len(), 1, "{wrong}");
+        }
     }
 
     /// spec 020 FR1: an attribute is a line of a table, or a term with a list in its description, which can have the value itself.

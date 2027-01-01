@@ -4,6 +4,8 @@ scroll-chaining-and-boundary-default-actions/prose-1 reader
   Operating Systems have rules for scrolling such as scroll chaining and
 overscroll-behavior-properties/requirement-1 reader
   The overscroll-behavior property specifies the overscroll behavior for a
+overscroll-behavior-properties/prose-1 text css-cascade-5#shorthand
+  #2a27ca9c7ec9bfeb
 overscroll-behavior-properties/prose-2 head
   Values have the following meanings:
 security-and-privacy/requirement-1 reader

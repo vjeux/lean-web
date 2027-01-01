@@ -1,0 +1,21 @@
+# The shorthands of CSS Borders and Box Decorations 4 whose words say more than the forms of the table `css-shorthands`: those of the radii, with a slash between the two axes.
+
+prose corner-sizing-shorthand: The border-radius shorthand sets all four border-*-radius properties. If values are given before and after the slash, then the values before the slash set the horizontal radii and the values after the slash set the vertical radii. If there is no slash, then the values set the radii in both axes equally. The four values for each radii are given in the order top-left, top-right, bottom-right, bottom-left. If bottom-left is omitted it is the same as top-right. If bottom-right is omitted it is the same as top-left. If top-right is omitted it is the same as top-left.
+
+  operation TheValuesOfTheRadii(property, values)
+    if ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf(property))) is ~failure~ then return ~failure~
+    let names = TheSubPropertiesOf(property)
+    let axes = ThePartsAroundSlashes(values)
+    let out = « »
+    for each axis in axes do #append(TheValuesForEachOf(names, axis), out)
+    return WithTheirValues(names, TheRadiiOfEachCorner(names, out))
+
+helper corner-sizing-shorthand: the horizontal radius of each corner, and the vertical one behind it where a slash sets them apart
+
+  operation TheRadiiOfEachCorner(names, axes)
+    let out = « »
+    for each at in TheExclusiveRange(0, #listLength(names))
+      let radii = « »
+      for each axis in axes do #append(axis[at], radii)
+      #append(radii, out)
+    return out

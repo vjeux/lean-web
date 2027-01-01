@@ -1400,11 +1400,10 @@ def «TheMathematicalValueOfANumericLiteral» : Alg :=
       [
         .let_ 0x01 n%"negative" (.call n%"StartsWith" [.var n%"S", .lit (.string u%"-")]),
         .let_ 0x02 n%"literal"
-          (.prim .parse
+          (.call n%"ParseText"
             [
-              .call n%"StringToCodePoints"
-                [.call n%"WithoutASingleLeading" [.var n%"S", .lit (.string u%"-")]],
-              .child n%"NumericLiteral" 0]),
+              .call n%"WithoutASingleLeading" [.var n%"S", .lit (.string u%"-")],
+              .lit (.nonterminal n%"NumericLiteral")]),
         .let_ 0x03 n%"value" (.sdo n%"MV" (.var n%"literal") []),
         .if_ 0x04 (.is (.var n%"negative") (.lit (.bool true)))
           [.return_ 0x0400 (.prim .mul [.prim .neg [.lit (.math 1 1)], .var n%"value"])] [],

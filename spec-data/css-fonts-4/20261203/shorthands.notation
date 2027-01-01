@@ -1,0 +1,45 @@
+# The shorthands of CSS Fonts 4: `font`, `font-synthesis` and `font-variant`.
+
+prose font-prop: Then, those properties the Set Explicitly group that are given explicit values in the font shorthand are set to those values. For a definition of allowed and initial values, see the individual longhand property definitions.
+
+  operation TheValuesOfFont(values)
+    let parts = ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf("font")))
+    if parts is ~failure~ then return ~failure~
+    let given = TheValuesByTheirParts("font", parts)
+    for each part in parts
+      if part.[[name]] is "font-family" then
+        perform SetTheValuesOf(given, "font-family", #drop(values, part.[[begin]]))
+        return given
+    return TheValuesOfASystemFont(given)
+
+open font-prop: System fonts can only be set as a whole; that is, the font family, size, weight, style, etc. are all set at the same time. These values can then be altered individually if desired. If no font with the indicated characteristics exists on a given platform, the user agent should either intelligently substitute (e.g., a smaller version of the caption font might be used for the small-caption font), or substitute a user agent default font. As for regular fonts, if, for a system font, any of the individual properties are not part of the operating system's available user preferences, those properties should be set to their initial values.
+  chosen: no system font has any preferences here, so each property has its initial value, as the three engines have it on a machine without a desktop
+
+  operation TheValuesOfASystemFont(given)
+    return given
+
+prose font-synthesis: This property is a shorthand for the font-synthesis-weight, font-synthesis-style, font-synthesis-small-caps, and font-synthesis-position properties. Values are mapped as following:
+
+  operation TheValuesOfFontSynthesis(values)
+    let parts = ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf("font-synthesis")))
+    if parts is ~failure~ then return ~failure~
+    let given = TheValuesByTheirParts("font-synthesis", parts)
+    for each one in given
+      if one.[[values]] is ~left out~ then set one.[[values]] = TheComponentsIn("none")
+      else if IsTheKeyword(one.[[values]][0], "oblique-only") is false then set one.[[values]] = TheComponentsIn("auto")
+    return given
+
+prose font-variant-prop: The value normal resets all subproperties of font-variant to their initial value. The none value sets font-variant-ligatures to 'font-variant-ligatures/none' and resets all other font feature properties to their initial value. Like other shorthands, using font-variant resets unspecified font-variant subproperties to their initial values.
+
+  operation TheValuesOfFontVariant(values)
+    if ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf("font-variant"))) is ~failure~ then return ~failure~
+    let given = AllOfThemLeftOut("font-variant")
+    if IsTheKeyword(values[0], "normal") is true then return given
+    if IsTheKeyword(values[0], "none") is true then
+      perform SetTheValuesOf(given, "font-variant-ligatures", values)
+      return given
+    for each one in values
+      for each longhand in given
+        if TheValueOfADeclaration(longhand.[[property]], « one ») is not ~failure~ then
+          if longhand.[[values]] is ~left out~ then set longhand.[[values]] = « one » else set longhand.[[values]] = #listConcat(longhand.[[values]], « one »)
+    return given

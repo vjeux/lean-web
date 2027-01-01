@@ -1,0 +1,11 @@
+# The shorthand `list-style` (CSS Lists and Counters 3, 3.5).
+
+prose list-style-property: Using a value of none in the shorthand is potentially ambiguous, as none is a valid value for both list-style-image and list-style-type. To resolve this ambiguity, a value of none in the shorthand must be applied to whichever of the two properties aren't otherwise set by the shorthand.
+
+  operation TheValuesOfListStyle(values)
+    note "The grammar gives a none to the image first. It is that of the type too, when nothing else sets the type."
+    let given = TheValuesOfTheParts("list-style", values)
+    if given is ~failure~ then return ~failure~
+    let (position, image, type) = given
+    if type.[[values]] is ~left out~ and image.[[values]] is not ~left out~ and IsTheKeyword(image.[[values]][0], "none") is true then set type.[[values]] = image.[[values]]
+    return given

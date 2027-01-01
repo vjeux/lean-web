@@ -1,0 +1,61 @@
+# The shorthands of CSS Gap Decorations 1 whose words say more than the forms of the table `css-shorthands`.
+
+prose gap-decoration-shorthands: These shorthand properties set values for the column-rule-width, column-rule-style, and column-rule-color properties, or the row-rule-width, row-rule-style, and row-rule-color properties, respectively.
+
+  operation TheValuesOfAGapRule(property, values)
+    if ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf(property))) is ~failure~ then return ~failure~
+    let layers = « »
+    for each item in ACommaSeparatedListOf(values)
+      if item[0].[[type]] is "CSS function" and IsAnASCIICaseInsensitiveMatch(item[0].[[name]], "repeat") is true then #append(TheValuesOfARepeatedRule(property, item[0]), layers)
+      else #append(TheValuesOfOneRule(property, item), layers)
+    return TheLayersTogether(layers)
+
+helper gap-decoration-shorthands: a rule as the width, the style and the color of a gap, with the initial value of what it leaves out
+
+  operation TheValuesOfOneRule(property, values)
+    return WithTheInitialValuesOfALayer(property, TheValuesByTheirParts(property, ThePartsThatMatch(values, TheGrammarOf("<gap-rule>"))))
+
+helper gap-decoration-shorthands: a `repeat()` of rules as one for each of the three: `repeat(2, 1px solid)` is `repeat(2, 1px)` and `repeat(2, solid)`
+
+  operation TheValuesOfARepeatedRule(property, function)
+    let items = ACommaSeparatedListOf(function.[[value]])
+    let rules = « »
+    for each item in #drop(items, 1) do #append(TheValuesOfOneRule(property, item), rules)
+    let out = TheLayersTogether(rules)
+    for each one in out
+      let inside = #listConcat(#listConcat(items[0], « ANewToken("comma-token") »), one.[[values]])
+      set one.[[values]] = « AFunctionWithTheValues(function, inside) »
+    return out
+
+helper insets-universal: an inset with its two values in front of the slash and the two behind it
+
+  operation TheValuesOfAnInset(property, values)
+    if ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf(property))) is ~failure~ then return ~failure~
+    let insets = « »
+    for each side in ThePartsAroundSlashes(values)
+      #append(« side[0] », insets)
+      if #listLength(side) = 2 then #append(« side[1] », insets) else #append(~left out~, insets)
+    if #listLength(insets) = 2 then set insets = #listConcat(insets, « ~left out~, ~left out~ »)
+    perform FillInTheOmittedInsets(insets)
+    return WithTheirValues(TheLonghandsOf(property), insets)
+
+clause insets-universal: Omitted values are filled in as follows:
+
+  operation FillInTheOmittedInsets(insets)
+    perform CopyTheJunctionValuesFromTheCap(insets)
+    perform CopyTheEndValuesFromTheStart(insets)
+
+helper insets-universal: the third and the fourth inset, where nothing stands behind a slash, are the first and the second one
+
+  operation CopyTheJunctionValuesFromTheCap(insets)
+    if insets[2] is ~left out~ then
+      set insets[2] = insets[0]
+      set insets[3] = insets[1]
+    return ~unused~
+
+helper insets-universal: an end that is left out is as its start
+
+  operation CopyTheEndValuesFromTheStart(insets)
+    if insets[1] is ~left out~ then set insets[1] = insets[0]
+    if insets[3] is ~left out~ then set insets[3] = insets[2]
+    return ~unused~

@@ -865,4 +865,39 @@ def «css-text-4-properties:2:10» : List (Lit × Lit) :=
     (.string u%"text-indent", .string u%"by computed value type"),
     (.string u%"hanging-punctuation", .string u%"discrete")]
 
+def «white-space-property/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"normal", .string u%"collapse"),
+    (.string u%"pre", .string u%"preserve"),
+    (.string u%"pre-wrap", .string u%"preserve"),
+    (.string u%"pre-line", .string u%"preserve-breaks")]
+
+def «white-space-property/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"normal", .string u%"collapse"),
+    (.string u%"pre", .string u%"preserve"),
+    (.string u%"pre-wrap", .string u%"preserve"),
+    (.string u%"pre-line", .string u%"preserve-breaks")]
+
+def «white-space-property/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"normal", .string u%"collapse"),
+    (.string u%"pre", .string u%"preserve"),
+    (.string u%"pre-wrap", .string u%"preserve"),
+    (.string u%"pre-line", .string u%"preserve-breaks")]
+
+def «white-space-property/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"normal", .string u%"wrap"),
+    (.string u%"pre", .string u%"nowrap"),
+    (.string u%"pre-wrap", .string u%"wrap"),
+    (.string u%"pre-line", .string u%"wrap")]
+
+def «white-space-property/table-1:1:4» : List (Lit × Lit) :=
+  [
+    (.string u%"normal", .string u%"none"),
+    (.string u%"pre", .string u%"none"),
+    (.string u%"pre-wrap", .string u%"none"),
+    (.string u%"pre-line", .string u%"none")]
+
 end Web.Gen.CssText4.R20260814

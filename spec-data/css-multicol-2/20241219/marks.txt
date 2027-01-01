@@ -22,12 +22,16 @@ cw/prose-3 reader
   To ensure that column-width can be used with vertical text, column width
 cc/prose-1 reader
   This property describes the number of columns of a multicol container.
+columns/prose-1 text css-cascade-5#shorthand
+  #67c0f598edb8c842
 pseudo-algorithm/prose-3 head
   And:
 column-pseudo/prose-3 head
   The::column pseudo-element accepts only a very limited set of properties:
 cg/prose-1 reader
   The column-gap property is defined in.
+cr/prose-1 text css-gaps-1#gap-decoration-shorthands
+  #fb90a0e63196525a
 column-breaks/prose-1 reader
   Three new properties are introduced to allow column breaks to be
 break-before-break-after-break-inside/prose-1 reader

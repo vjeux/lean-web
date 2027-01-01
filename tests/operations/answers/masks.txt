@@ -76,7 +76,6 @@
 = 2*2 1 3
 [SVGMaskElement]
 = 2 1 -10% 3 120%*2
-[the clip of a layer]
 [a clipPath that is clipped by a circle]
 = -*8 255,0,0,255*3 -*2 255,0,0,255*4 -*2 255,0,0,255*4 -*3 255,0,0,255*2 -*8  (chromium)
 = -*7 255,0,0,255*4 -*2 255,0,0,255*4 -*2 255,0,0,255*4 -*2 255,0,0,255*4 -*7  (firefox, webkit)

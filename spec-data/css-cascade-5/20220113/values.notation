@@ -21,7 +21,7 @@ helper specified-value: the specified value by a sorted list of declared values,
     let declared = TheCascadedValueIn(output)
     if declared is ~none~ then return TheDefaultValueFor(element, property)
     let value = declared.[[value]]
-    if value is ~initial~ then return TheInitialValueFor(property, element)
+    if value is ~initial~ or value is ~left out~ then return TheInitialValueFor(property, element)
     if value is ~inherit~ then return TheInheritedValueOf(element, property)
     if value is ~unset~ or value is ~revert~ and declared.[[origin]] is ~user agent~ then return TheDefaultValueFor(element, property)
     if value is ~revert~ then return TheSpecifiedValueOfTheOutput(TheOutputWithoutTheOriginOf(output, declared), element, property)
@@ -101,7 +101,7 @@ helper computed-value: the specified value with each `var()` in it replaced (CSS
 helper computed-value: what a CSS-wide keyword stands for that came by substitution; the keywords that take a declaration away find none below it
 
   operation TheSpecifiedValueOfAKeyword(value, element, property)
-    if value is ~initial~ then return TheInitialValueFor(property, element)
+    if value is ~initial~ or value is ~left out~ then return TheInitialValueFor(property, element)
     if value is ~inherit~ then return TheInheritedValueOf(element, property)
     if value is one of (~unset~, ~revert~, ~revert-layer~) then return TheDefaultValueFor(element, property)
     return value

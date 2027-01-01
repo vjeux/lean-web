@@ -344,38 +344,33 @@ helper MaskElement: the attributes that this text defines, with the lines of the
   operation TheAttributesOfTheMaskingElements()
     return #tableRows(~css-masking-attributes~)
 
-# The shorthands.
+# The shorthand `mask`, and what it resets. That `mask-border` leaves out is set by the table `css-shorthands`.
 
 prose the-mask: If one <geometry-box> value and the no-clip keyword are present then <geometry-box> sets mask-origin and no-clip sets mask-clip to that value.
 
-  operation TheBoxesOfAMaskLayer(boxes, hasNoClip)
-    if #isEmpty(boxes) then let origin = ~border-box~ else let origin = boxes[0]
-    if hasNoClip is true then return Record { [[mask-origin]]: origin, [[mask-clip]]: ~no-clip~ }
-    return Record { [[mask-origin]]: origin, [[mask-clip]]: TheClipOfAMaskLayer(boxes, origin) }
+  operation TheBoxesOfAMaskLayer(given, parts)
+    let boxes = all part in parts satisfying (part.[[name]] is "<geometry-box>")
+    if #isEmpty(boxes) then return ~unused~
+    perform SetTheValuesOf(given, "mask-origin", boxes[0].[[values]])
+    if TheValuesOfAPart(parts, "no-clip") is ~left out~ then perform SetTheValuesOf(given, "mask-clip", TheClipOfAMaskLayer(boxes))
+    return ~unused~
 
 prose the-mask: If two <geometry-box> values are present, then the first sets mask-origin and the second mask-clip.
 
-  operation TheClipOfAMaskLayer(boxes, origin)
-    if #listLength(boxes) = 2 then return boxes[1] else return origin
+  operation TheClipOfAMaskLayer(boxes)
+    if #listLength(boxes) = 2 then return boxes[1].[[values]] else return boxes[0].[[values]]
 
 prose the-mask: The mask shorthand also resets mask-border to its initial value. It is therefore recommended that authors use the mask shorthand, rather than other shorthands or the individual properties, to override any mask settings earlier in the cascade. This will ensure that mask-border has also been reset to allow the new styles to take effect.
 
-  operation TheValuesThatMaskSets(given)
-    let own = TheGivenOrInitialValuesOf(« "mask-image", "mask-position", "mask-size", "mask-repeat", "mask-origin", "mask-clip", "mask-composite", "mask-mode" », given)
-    return #listConcat(own, TheValuesThatMaskBorderSets(MapOf()))
-
-prose the-mask-border: This is a shorthand property for setting mask-border-source, mask-border-slice, mask-border-width, mask-border-outset, mask-border-repeat and mask-border-mode. Omitted values are set to their initial values.
-
-  operation TheValuesThatMaskBorderSets(given)
-    return TheGivenOrInitialValuesOf(« "mask-border-source", "mask-border-slice", "mask-border-width", "mask-border-outset", "mask-border-repeat", "mask-border-mode" », given)
-
-helper the-mask-border: “Omitted values are set to their initial values.” Each property with its value
-
-  operation TheGivenOrInitialValuesOf(names, given)
-    let values = « »
-    for each name in names
-      if MapHas(given, name) is true then #append(« name, given[name] », values) else #append(« name, #tableValue(~css-masking-properties~, "Name", name, "Initial") », values)
-    return values
+  operation TheValuesOfMask(values)
+    let layers = « »
+    for each layer in ACommaSeparatedListOf(values)
+      let parts = ThePartsThatMatch(layer, TheGrammarOf("<mask-layer>"))
+      if parts is ~failure~ then return ~failure~
+      let given = TheValuesByTheirParts("mask", parts)
+      perform TheBoxesOfAMaskLayer(given, parts)
+      #append(WithTheInitialValuesOfALayer("mask", given), layers)
+    return TheLayersTogether(layers)
 
 # Mask borders.
 

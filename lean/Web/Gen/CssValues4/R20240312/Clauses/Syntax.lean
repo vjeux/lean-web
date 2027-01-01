@@ -216,18 +216,33 @@ def «HowManyATermHas» : Alg :=
       [
         .if_ 0x01
           (.is
+            (.call n%"IsABracketThatIsWritten"
+              [.call n%"ItemAt" [.var n%"values", .var n%"i"], .lit (.string u%"[")])
+            (.lit (.bool true)))
+          [
+            .let_ 0x0101 n%"n" (.lit (.math 1 1)),
+            .while_ 0x0102
+              (.is
+                (.call n%"IsABracketThatIsWritten"
+                  [
+                    .call n%"ItemAt" [.var n%"values", .prim .add [.var n%"i", .var n%"n"]],
+                    .lit (.string u%"]")]) (.lit (.bool false)))
+              [.set 0x010200 (.var n%"n") (.prim .add [.var n%"n", .lit (.math 1 1)])],
+            .return_ 0x0103 (.prim .add [.var n%"n", .lit (.math 1 1)])] [],
+        .if_ 0x02
+          (.is
             (.call n%"IsTheSign"
               [.call n%"ItemAt" [.var n%"values", .var n%"i"], .lit (.codePoint 0x003C)])
-            (.lit (.bool false))) [.return_ 0x0100 (.lit (.math 1 1))] [],
-        .let_ 0x02 n%"n" (.lit (.math 1 1)),
-        .while_ 0x03
+            (.lit (.bool false))) [.return_ 0x0200 (.lit (.math 1 1))] [],
+        .let_ 0x03 n%"n" (.lit (.math 1 1)),
+        .while_ 0x04
           (.is
             (.call n%"IsTheSign"
               [
                 .call n%"ItemAt" [.var n%"values", .prim .add [.var n%"i", .var n%"n"]],
                 .lit (.codePoint 0x003E)]) (.lit (.bool false)))
-          [.set 0x0300 (.var n%"n") (.prim .add [.var n%"n", .lit (.math 1 1)])],
-        .return_ 0x04 (.prim .add [.var n%"n", .lit (.math 1 1)])] }
+          [.set 0x0400 (.var n%"n") (.prim .add [.var n%"n", .lit (.math 1 1)])],
+        .return_ 0x05 (.prim .add [.var n%"n", .lit (.math 1 1)])] }
 
 def «TheTermIn» : Alg :=
   { id := n%"TheTermIn",
@@ -237,56 +252,74 @@ def «TheTermIn» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"first" (.call n%"ItemAt" [.var n%"values", .var n%"i"]),
-        .if_ 0x02 (.compare .gt (.var n%"count") (.lit (.math 1 1)))
+        .if_ 0x02
+          (.is (.call n%"IsABracketThatIsWritten" [.var n%"first", .lit (.string u%"[")])
+            (.lit (.bool true)))
           [
             .return_ 0x0200
+              (.call n%"AGrammar"
+                [
+                  .lit (.enum n%"block"),
+                  .lit (.string u%"[-token"),
+                  .list
+                    [
+                      .call n%"TheGrammarIn"
+                        [
+                          .prim .take
+                            [
+                              .prim .drop
+                                [.var n%"values", .prim .add [.var n%"i", .lit (.math 1 1)]],
+                              .prim .sub [.var n%"count", .lit (.math 2 1)]]]]])] [],
+        .if_ 0x03 (.compare .gt (.var n%"count") (.lit (.math 1 1)))
+          [
+            .return_ 0x0300
               (.call n%"TheTypeIn"
                 [
                   .var n%"values",
                   .prim .add [.var n%"i", .lit (.math 1 1)],
                   .prim .sub [.var n%"count", .lit (.math 2 1)]])] [],
-        .if_ 0x03 (.is (.field (.var n%"first") n%"type") (.lit (.string u%"ident-token")))
+        .if_ 0x04 (.is (.field (.var n%"first") n%"type") (.lit (.string u%"ident-token")))
           [
-            .return_ 0x0300
+            .return_ 0x0400
               (.call n%"AGrammar"
                 [
                   .lit (.enum n%"keyword"),
                   .call n%"AsciiLowercase" [.field (.var n%"first") n%"value"],
                   .list []])] [],
-        .if_ 0x04 (.is (.field (.var n%"first") n%"type") (.lit (.string u%"CSS function")))
+        .if_ 0x05 (.is (.field (.var n%"first") n%"type") (.lit (.string u%"CSS function")))
           [
-            .return_ 0x0400
+            .return_ 0x0500
               (.call n%"AGrammar"
                 [
                   .lit (.enum n%"function"),
                   .call n%"AsciiLowercase" [.field (.var n%"first") n%"name"],
                   .list [.call n%"TheGrammarIn" [.field (.var n%"first") n%"value"]]])] [],
-        .if_ 0x05
+        .if_ 0x06
           (.and
             [
               .is (.field (.var n%"first") n%"type") (.lit (.string u%"simple block")),
               .is (.field (.var n%"first") n%"associated token") (.lit (.string u%"[-token"))])
-          [.return_ 0x0500 (.call n%"TheGrammarIn" [.field (.var n%"first") n%"value"])] [],
-        .if_ 0x06 (.is (.field (.var n%"first") n%"type") (.lit (.string u%"simple block")))
+          [.return_ 0x0600 (.call n%"TheGrammarIn" [.field (.var n%"first") n%"value"])] [],
+        .if_ 0x07 (.is (.field (.var n%"first") n%"type") (.lit (.string u%"simple block")))
           [
-            .return_ 0x0600
+            .return_ 0x0700
               (.call n%"AGrammar"
                 [
                   .lit (.enum n%"block"),
                   .field (.var n%"first") n%"associated token",
                   .list [.call n%"TheGrammarIn" [.field (.var n%"first") n%"value"]]])] [],
-        .if_ 0x07 (.is (.field (.var n%"first") n%"type") (.lit (.string u%"comma-token")))
+        .if_ 0x08 (.is (.field (.var n%"first") n%"type") (.lit (.string u%"comma-token")))
           [
-            .return_ 0x0700
+            .return_ 0x0800
               (.call n%"AGrammar" [.lit (.enum n%"comma"), .lit (.string u%""), .list []])] [],
-        .let_ 0x08 n%"literal"
+        .let_ 0x09 n%"literal"
           (.call n%"AGrammar" [.lit (.enum n%"literal"), .lit (.string u%""), .list []]),
-        .set 0x09 (.field (.var n%"literal") n%"token") (.var n%"first"),
-        .if_ 0x0A (.is (.field (.var n%"first") n%"type") (.lit (.string u%"string-token")))
+        .set 0x0A (.field (.var n%"literal") n%"token") (.var n%"first"),
+        .if_ 0x0B (.is (.field (.var n%"first") n%"type") (.lit (.string u%"string-token")))
           [
-            .set 0x0A00 (.field (.var n%"literal") n%"token")
+            .set 0x0B00 (.field (.var n%"literal") n%"token")
               (.call n%"ParseAComponentValue" [.field (.var n%"first") n%"value"])] [],
-        .return_ 0x0B (.var n%"literal")] }
+        .return_ 0x0C (.var n%"literal")] }
 
 def «TheTypeIn» : Alg :=
   { id := n%"TheTypeIn",
@@ -333,6 +366,21 @@ def «TheTypeIn» : Alg :=
                     (.call n%"ItemAt" [.var n%"values", .prim .add [.var n%"i", .lit (.math 1 1)]])
                     n%"value"])] [],
         .return_ 0x06 (.var n%"type")] }
+
+def «IsABracketThatIsWritten» : Alg :=
+  { id := n%"IsABracketThatIsWritten",
+    clause := n%"component-types",
+    params := [{ name := n%"value" }, { name := n%"bracket" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.field (.var n%"value") n%"type") (.lit (.string u%"string-token")),
+              .is (.field (.var n%"value") n%"value") (.var n%"bracket")])
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «TheRangeIn» : Alg :=
   { id := n%"TheRangeIn",

@@ -32,6 +32,11 @@ helper component-types: what the definition of a property says of its value, by 
   operation TheGrammarOfTheValueOf(property)
     return #tableValue(~css-grammars~, "Name", ConcatenationOf(« "'", property, "'" »), "Definition")
 
+helper component-types: whether any text defines a property of a name
+
+  operation IsAPropertyWithAGrammar(property)
+    if #isInTable(~css-grammars~, "Name", ConcatenationOf(« "'", property, "'" »)) then return true else return false
+
 # Types that take several component values.
 
 helper component-types: whether a type takes more than one component value, as many as there are

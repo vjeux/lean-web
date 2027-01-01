@@ -1120,7 +1120,7 @@ What the browsers do otherwise than the standards of `external.toml`, or than ea
 | `webidl/keys-of-an-iterator-result` | An iterator's result has `value` before `done` (Web IDL §3.7.9.2 with ECMA-262 §7.4.16) | `done` first | `done` first | as the text says | `chromium`, `firefox` |
 | `webidl/null-for-a-buffer` | `null` is no buffer source, so `new TextDecoder().decode(null)` is a *TypeError* (Encoding §7.2 with Web IDL §3.2.25) | as the text says | as the text says | the empty String | `webkit` |
 | `webidl/quota-exceeded-error` | `QuotaExceededError` is an interface that inherits from `DOMException` (Web IDL §4.4) | as the text says | has no such interface, only a `DOMException` with this name | as the text says | `firefox` |
-| `webidl/members-that-no-browser-has` | `MessagePort` has `onclose` (HTML §9.4.4), `HTMLImageElement` has `controls` (HTML §4.8.3), the root of a `use` element's shadow tree is an `SVGUseElementShadowRoot` (SVG 2 §5.13.10), `SVGSVGElement` has the event handlers of a window, such as `onafterprint` (SVG 2 §5.13.2), and `WebAssembly` has `namespaceInstance` (WebAssembly's proposal for ECMAScript modules, `document/js-api/index.bs`, The WebAssembly Namespace) | has none of these | the same | the same | `chromium`, `firefox`, `webkit` |
+| `webidl/members-that-no-browser-has` | `MessagePort` has `onclose` (HTML §9.4.4), `HTMLImageElement` has `controls` (HTML §4.8.3), the root of a `use` element's shadow tree is an `SVGUseElementShadowRoot` (SVG 2 §5.13.10), the values of a rule `@font-feature-values` are a `CSSFontFeatureValuesMap` (CSS Fonts 4 §12.2), `AnimationTrigger` has `timeline` (CSS Animation Triggers 1 §5), `SVGSVGElement` has the event handlers of a window, such as `onafterprint` (SVG 2 §5.13.2), and `WebAssembly` has `namespaceInstance` (WebAssembly's proposal for ECMAScript modules, `document/js-api/index.bs`, The WebAssembly Namespace) | has none of these | the same | the same | `chromium`, `firefox`, `webkit` |
 | `webidl/members-of-the-first-svg` | `getPathSegAtLength` takes a distance, so its `length` is 1 (SVG 1.1 §8.5.23), and an `SVGViewSpec` has `viewTarget` and `viewTargetString` (SVG 1.1 §4.5.30). SVG 2 has neither the method nor the interface | has neither | has neither | the method with a `length` of 0, and the interface without these two members | `chromium`, `firefox`, `webkit` |
 | `webidl/iterators-that-are-inherited` | An interface has `@@iterator` of its own when it declares an indexed getter (Web IDL §3.7.9, define the iteration methods), so of these three only `HTMLCollection` has it, and `HTMLOptionsCollection` and `HTMLFormControlsCollection` inherit it, as `RadioNodeList` inherits that of `NodeList` | all have their own | the same | only `HTMLCollection` and `HTMLOptionsCollection` | `chromium`, `firefox`, `webkit` |
 | `webidl/cross-origin-of-an-fe-image` | `crossOrigin` of `SVGFEImageElement` is a read-only `SVGAnimatedString` (Filter Effects 1, appendix B) | is not there | a string or *null*, which can be set | is not there | `chromium`, `firefox`, `webkit` |
@@ -1570,6 +1570,23 @@ What the browsers do otherwise than the Candidate Recommendation Snapshot of Jun
 | – | Between two tokens that would be read as one there is a comment, and nowhere else (§4; a comment) | as the text says | also at the end of a value with a comment at its end | as the text says | `firefox` |
 | – | A fallback in braces stays in them (§3; “{a}” as a fallback) | as the text says | the braces go | the braces go, and a space stays where they were | `firefox`, `webkit` |
 | – | Which properties are in a cycle doesn't depend on which one is asked for first (§2.3; the 22 cases that differ whose names are six declarations) | 21 of 200 have a value more than in Firefox, by the order in which they are computed | as the text says | 4 of 200 have one more | `chromium`, `webkit` |
+
+## Shorthands of CSS
+
+What the browsers do otherwise than the texts of `css-shorthands`, or otherwise than each other. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 ran the page of `tests/profiles/css/shorthands` on Jan 1 2027: 792 declarations of 92 properties, and the longhands have the values of at least one of the three in 786.
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | `place-content: first baseline`: `align-content` has it, and `justify-content` is `start` (CSS Align 3 §5.3) | takes `first baseline` and not `last baseline` | as the text says | takes neither of them | `chromium`, `webkit` |
+| – | `columns: 10px`: sets `column-width` and `column-count` (CSS Multicol 2 §4.4) | sets `column-height` and `column-wrap` as well | as the text says | as the text says | `chromium` |
+| – | `line-clamp: 2`: `block-ellipsis` is `auto` and `continue` is `discard` (CSS Overflow 4 §5.3) | hasn't got it | hasn't got it | has the newer names `ellipsis` and `collapse`, and takes no `2 none` | `webkit` |
+| – | `-webkit-line-clamp: 2`: a shorthand of the same three (§5.4) | a property of its own | a property of its own | as the text says | `chromium`, `firefox` |
+| – | `vertical-align: top`: a shorthand of `baseline-source`, `alignment-baseline` and `baseline-shift` (CSS Inline 3 §4.2) | a property of its own | as the text says | a property of its own | `chromium`, `webkit` |
+| – | `background: text`: `background-origin` is `border-box` (CSS Backgrounds 4 §3.10) | it stays `padding-box` | as the text says | it stays `padding-box` | `chromium`, `webkit` |
+| – | `mask`: sets and resets `mask-border` too (CSS Masking 1 §7.10) | has no `mask-border` | has no `mask-border` | as the text says | |
+| – | `white-space: pre`: sets `white-space-trim` too (CSS Text 4 §3.1) | hasn't got that one | hasn't got that one | as the text says | |
+| – | `view-timeline: --a x y`: invalid | as the text says | as the text says | takes it with the axis `x` | `webkit` |
+| – | `column-rule: 1px solid, 2px dotted red`: a list with an item for each gap (CSS Gaps 1 §3.5) | as the text says | takes one rule | takes one rule | `firefox`, `webkit` |
 
 ## CSS Color 4
 

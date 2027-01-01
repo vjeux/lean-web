@@ -48,6 +48,8 @@ print-color-adjust/prose-1 reader
   For example, if the document is being printed, a user agent might ignore
 print-color-adjust/prose-2 reader
   For example, a mapping website offering printed directions might
+color-adjust/prose-1 text css-cascade-5#shorthand
+  #c8b52d666bc312f1
 color-adjust/requirement-1 out it asks something of authors, and nothing of who reads what they make
   The color-adjust shorthand is currently deprecated. Authors should use
 color-adjust-emulation/prose-1 head

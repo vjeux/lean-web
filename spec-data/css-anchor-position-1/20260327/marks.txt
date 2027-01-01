@@ -60,6 +60,8 @@ position-try-fallbacks/prose-2 head
   Values have the following meanings:
 position-try-order-property/prose-1 reader
   This property allows an element to sort its position options by the
+position-try-prop/prose-1 text css-cascade-5#shorthand
+  #623318c969d0b75c
 fallback-rule/prose-1 head
   The syntax of the @position-try rule is:
 last-successful-recording/prose-1 head

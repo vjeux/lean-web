@@ -44,3 +44,11 @@ data css-text-4-properties: what the text says of each in its table
     "propdef-text-spacing" => "text-spacing" => "none | auto | <spacing-trim> || <autospace>" => "see individual properties" => "text" => "yes" => "N/A" => "specified keyword(s)" => "per grammar" => "discrete"
     "propdef-text-indent" => "text-indent" => "[ <length-percentage> ] && hanging? && each-line?" => "0" => "block containers" => "yes" => "refers to block container’s own inline-axis inner size" => "computed <length-percentage> value, plus any specified keywords" => "per grammar" => "by computed value type"
     "propdef-hanging-punctuation" => "hanging-punctuation" => "none | [ first || [ force-end | allow-end ] || last ]" => "none" => "text" => "yes" => "n/a" => "specified keyword(s)" => "per grammar" => "discrete"
+
+data white-space-property/table-1: what the text says of each in its table
+
+  table white-space-property/table-1 ("white-space", "white-space-collapse", "text-wrap-mode", "white-space-trim")
+    "normal" => "collapse" => "wrap" => "none"
+    "pre" => "preserve" => "nowrap" => "none"
+    "pre-wrap" => "preserve" => "wrap" => "none"
+    "pre-line" => "preserve-breaks" => "wrap" => "none"

@@ -1,0 +1,16 @@
+# The shorthand `animation-range` (Scroll-driven Animations 1, Appendix A), and those of CSS Animation Triggers 1 with the same syntax.
+
+prose animation-range: If <'animation-range-end'> is omitted and <'animation-range-start'> includes a <timeline-range-name> component, then animation-range-end is set to that same <timeline-range-name> and 100%. Otherwise, any omitted longhand is set to its initial value.
+
+  operation TheValuesOfARange(property, values)
+    note "An end that is only a name is at 100% of its range."
+    let layers = « »
+    for each layer in ACommaSeparatedListOf(values)
+      let parts = ThePartsThatMatch(layer, TheGrammarOf(TheGrammarOfTheValueOf(property)))
+      if parts is ~failure~ then return ~failure~
+      let given = TheValuesByTheirParts(property, parts)
+      let (start, behind) = given
+      let name = start.[[values]][0]
+      if behind.[[values]] is ~left out~ and name.[[type]] is "ident-token" and IsOneOfTheKeywords(name, « "normal", "auto" ») is false then set behind.[[values]] = « name »
+      #append(WithTheInitialValuesOfALayer(property, given), layers)
+    return TheLayersTogether(layers)

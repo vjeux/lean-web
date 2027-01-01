@@ -1,0 +1,83 @@
+# The shorthands of CSS Grid Layout 2: `grid-template`, `grid`, `grid-row`, `grid-column` and `grid-area`.
+
+prose explicit-grid-shorthand: Sets grid-template-rows and grid-template-columns to the specified values, respectively, and sets grid-template-areas to none.
+
+  operation TheValuesOfGridTemplate(values)
+    let parts = ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf("grid-template")))
+    if parts is ~failure~ then return ~failure~
+    let names = TheSubPropertiesOf("grid-template")
+    let strings = all part in parts satisfying (part.[[name]] is "<string>")
+    if #isEmpty(strings) then return WithTheirValues(names, « TheValuesOfAPart(parts, "grid-template-rows"), TheValuesOfAPart(parts, "grid-template-columns"), ~left out~ »)
+    return WithTheirValues(names, « TheRowsOfTheStrings(parts), TheValuesOfAPart(parts, "<explicit-track-list>"), TheComponentsOfParts(strings) »)
+
+helper explicit-grid-shorthand: the component values of some parts, one behind the other
+
+  operation TheComponentsOfParts(parts)
+    let out = « »
+    for each part in parts do set out = #listConcat(out, part.[[values]])
+    return out
+
+prose explicit-grid-shorthand: Sets grid-template-rows to the <track-size>s following each string (filling in auto for any missing sizes), and splicing in the named lines defined before/after each size.
+
+  operation TheRowsOfTheStrings(parts)
+    let out = « »
+    let isMissing = false
+    for each part in parts
+      if part.[[name]] is "<string>" then
+        if isMissing is true then set out = #listConcat(out, TheComponentsIn("auto"))
+        set isMissing = true
+      else if part.[[name]] is "<track-size>" then
+        set out = #listConcat(out, part.[[values]])
+        set isMissing = false
+      else if part.[[name]] is "<line-names>" then
+        if isMissing is true then set out = #listConcat(out, TheComponentsIn("auto"))
+        set isMissing = false
+        set out = WithMoreLineNames(out, part.[[values]][0])
+    if isMissing is true then return #listConcat(out, TheComponentsIn("auto"))
+    return out
+
+helper explicit-grid-shorthand: the names of a line, with those that stand right in front of them in one pair of brackets
+
+  operation WithMoreLineNames(tracks, names)
+    if #isEmpty(tracks) or #last(tracks).[[type]] is not "simple block" then return #listConcat(tracks, « names »)
+    let both = #copy(#last(tracks))
+    set both.[[value]] = #listConcat(both.[[value]], names.[[value]])
+    return #listConcat(#take(tracks, #listLength(tracks) - 1), « both »)
+
+prose grid-shorthand: Sets up auto-flow, by setting the tracks in one axis explicitly (setting either grid-template-rows or grid-template-columns as specified, and setting the other to none), and specifying how to auto-repeat the tracks in the other axis (setting either grid-auto-rows or grid-auto-columns as specified, and setting the other to auto). grid-auto-flow is also set to either row or column accordingly, with dense if it's specified.
+
+  operation TheValuesOfGrid(values)
+    let parts = ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf("grid")))
+    if parts is ~failure~ then return ~failure~
+    let given = AllOfThemLeftOut("grid")
+    let template = TheValuesOfAPart(parts, "grid-template")
+    if template is not ~left out~ then return #listConcat(TheValuesOfGridTemplate(template), #drop(given, 3))
+    for each one in given do set one.[[values]] = TheValuesOfAPart(parts, one.[[property]])
+    perform SetTheValuesOf(given, "grid-auto-flow", TheFlowOfAnAutoFlowGrid(parts))
+    return given
+
+helper grid-shorthand: “grid-auto-flow is also set to either row or column accordingly, with dense if it's specified.” The tracks that are given are those of the other axis
+
+  operation TheFlowOfAnAutoFlowGrid(parts)
+    if TheValuesOfAPart(parts, "grid-template-rows") is ~left out~ then let flow = TheComponentsIn("row") else let flow = TheComponentsIn("column")
+    let dense = TheValuesOfAPart(parts, "dense")
+    if dense is ~left out~ then return flow
+    if IsTheKeyword(flow[0], "row") is true then return dense
+    return #listConcat(flow, dense)
+
+prose placement-shorthands: If four <grid-line> values are specified, grid-row-start is set to the first value, grid-column-start is set to the second value, grid-row-end is set to the third value, and grid-column-end is set to the fourth value.
+
+  operation TheValuesOfAPlacement(property, values)
+    if ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf(property))) is ~failure~ then return ~failure~
+    let names = TheSubPropertiesOf(property)
+    let lines = ThePartsAroundSlashes(values)
+    while #listLength(lines) < #listLength(names) do #append(TheLineForAnOmittedOne(lines), lines)
+    return WithTheirValues(names, lines)
+
+prose placement-shorthands: When the second value is omitted, if the first value is a <custom-ident>, the grid-row-end/grid-column-end longhand is also set to that <custom-ident>; otherwise, it is set to auto.
+
+  operation TheLineForAnOmittedOne(lines)
+    note "The fourth line belongs to the second one, and the others to the first one."
+    if #listLength(lines) = 3 then let line = lines[1] else let line = lines[0]
+    if #listLength(line) = 1 and line[0].[[type]] is "ident-token" then return line
+    return TheComponentsIn("auto")

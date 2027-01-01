@@ -1,0 +1,10 @@
+# The shorthand `transition` (CSS Transitions 1, 2.5), with what CSS Transitions 2 adds to it.
+
+prose transition-shorthand-property: If there is more than one <single-transition> in the shorthand, and any of the transitions has none as the <single-transition-property>, then the declaration is invalid.
+
+  operation TheValuesOfTransition(values)
+    let layers = ACommaSeparatedListOf(values)
+    let given = TheValuesInLayers("transition", layers, TheGrammarOfTheValueOf("transition"))
+    if given is ~failure~ or #listLength(layers) = 1 then return given
+    if some one in given[0].[[values]] satisfies (IsTheKeyword(one, "none") is true) then return ~failure~
+    return given

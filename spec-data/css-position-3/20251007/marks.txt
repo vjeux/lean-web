@@ -6,6 +6,10 @@ stacking/prose-4 reader
   See CSS2 § 9.9 Layered presentation and Appendix E: Elaborate
 coords/prose-1 head
   The interpretation of these inset properties varies by positioning
+inset-shorthands/prose-1 text css-cascade-5#shorthand
+  #77ee000b2adb1487
+inset-shorthands/prose-2 text css-cascade-5#shorthand
+  #0f6f1d7eae41444f
 stickypos-insets/prose-1 reader
   Sticky positioning is similar to relative positioning except the offsets
 privacy/prose-1 reader

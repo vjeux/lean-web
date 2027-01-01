@@ -94,7 +94,7 @@ The CSS Working Group's specifications, each at its latest published version (sp
 | FR2 | `Web.CssSyntax.nothing_is_wrong` (the tokenizer and the parser on texts with errors); `suite operations/cascade` (nested rules, scopes and namespaces beside three browsers); `TODO suite wpt/css/css-syntax`; `TODO suite wpt/css/css-nesting`, `TODO suite wpt/css/css-namespaces` | conformance |
 | FR3 | `TODO suite wpt/css/cssom`; `TODO suite wpt/css/css-typed-om`, `TODO suite wpt/css/css-properties-values-api` | conformance |
 | FR4 | `suite operations/selectors` (what selectors match, beside three browsers); `TODO suite wpt/css/selectors`; `TODO suite wpt/css/css-pseudo` | conformance |
-| FR5 | `Web.CssCascade.nothing_is_wrong`, `suite css`, `suite operations/cascade` and `suite operations/variables` (what three browsers answer to our own pages); `TODO suite wpt/css/css-cascade`, `TODO suite wpt/css/css-variables`; `TODO suite wpt/css/css-values`; `TODO theorem Css.cascade_order` | conformance, proof |
+| FR5 | `Web.CssCascade.nothing_is_wrong`, `suite css`, `suite operations/cascade`, `suite operations/variables` and `suite css/shorthands` (what three browsers answer to our own pages); `TODO suite wpt/css/css-cascade`, `TODO suite wpt/css/css-variables`; `TODO suite wpt/css/css-values`; `TODO theorem Css.cascade_order` | conformance, proof |
 | FR6 | `TODO only_layout_reads_after_writes_force_layout`; `TODO theorem Css.invalidation_sound` | unit, proof |
 | FR7 | `TODO suite wpt/css/css-display`, `TODO suite wpt/css/css-lists`, `TODO suite wpt/css/css-content` | conformance |
 | FR8 | `TODO suite wpt/css/css-flexbox`, `TODO suite wpt/css/css-grid`, `TODO suite wpt/css/css-position`, `TODO suite wpt/css/CSS2`; `TODO suite wpt/mathml` | conformance |

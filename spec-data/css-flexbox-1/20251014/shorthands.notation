@@ -1,0 +1,29 @@
+# The shorthand `flex` (CSS Flexible Box Layout 1, 7.1).
+
+prose flex-property: When omitted from the flex shorthand, its specified value is 0.
+
+  operation TheValuesOfFlex(values)
+    note "0% and not 0, as all engines and WPT have it (docs/spec-issues/shorthands-as-engines-read-them.md)."
+    let parts = ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf("flex")))
+    if parts is ~failure~ or IsAZeroTakenForTheBasis(parts) is true then return ~failure~
+    if IsTheKeyword(values[0], "none") is true then return TheValuesOfFlexWithNone()
+    let given = TheValuesByTheirParts("flex", parts)
+    let (grow, shrink, basis) = given
+    if grow.[[values]] is ~left out~ then set grow.[[values]] = TheComponentsIn("1")
+    if shrink.[[values]] is ~left out~ then set shrink.[[values]] = TheComponentsIn("1")
+    if basis.[[values]] is ~left out~ then set basis.[[values]] = TheComponentsIn("0%")
+    return given
+
+prose flex-property: The keyword none expands to 0 0 auto.
+
+  operation TheValuesOfFlexWithNone()
+    return WithTheirValues(TheSubPropertiesOf("flex"), « TheComponentsIn("0"), TheComponentsIn("0"), TheComponentsIn("auto") »)
+
+prose flex-property: A unitless zero that is not already preceded by two flex factors must be interpreted as a flex factor. To avoid misinterpretation or invalid declarations, authors must specify a zero <'flex-basis'> component with a unit or precede it by two flex factors.
+
+  operation IsAZeroTakenForTheBasis(parts)
+    let behind = 0
+    for each part in parts
+      if part.[[name]] is "flex-basis" and part.[[values]][0].[[type]] is "number-token" and behind < 2 then return true
+      set behind = behind + 1
+    return false

@@ -1,0 +1,3 @@
+# What the longhands have after a declaration of a shorthand
+
+`ask.html` declares 92 shorthands in the `style` of an element, 792 declarations, of which 286 are those of WPT's `test_shorthand_value()`, and says what each longhand has: “”, where the declaration is invalid, and null, where the browser hasn't got the property. `chromium-159.0.8154.112.json`, `firefox-162.0.2.json` and `webkit-2413.json` have the answers of Jan 1 2027. The suite `css` holds our steps to them (`shorthands/…`): it compares the values of the longhands, and not how a browser writes them. § Shorthands of CSS of `docs/disagreements.md` says where they differ.

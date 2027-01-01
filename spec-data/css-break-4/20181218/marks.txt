@@ -6,6 +6,10 @@ breaking-controls/prose-1 reader
   See the section on rules for breaking for the exact rules on how these
 break-within/prose-1 head
   This property specifies page/column/region break behavior within the
+page-break-properties/requirement-1 steps page-break-properties; text css-cascade-5#shorthand
+  #2146bfeca224061b
+page-break-properties/table-1 steps page-break-properties
+  #fcf803059c3e5ce3
 possible-breaks/requirement-1 head
   Fragmentation splits boxes in the block flow dimension. In
 break-types/prose-1 head

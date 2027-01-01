@@ -26,6 +26,10 @@ dominant-baseline-property/prose-2 head
   Values have the following meanings:
 dominant-baseline-property/prose-13 reader
   See for an introduction to dominant baselines.
+transverse-alignment/prose-1 text css-cascade-5#shorthand
+  #89d981c49b5b6955
+transverse-alignment/prose-2 text css-cascade-5#shorthand
+  #0c49aba92d1ac6e4
 transverse-alignment/requirement-1 out it asks something of authors, and nothing of who reads what they make
   Authors should use this shorthand (vertical-align) instead of its
 baseline-source/prose-4 reader
@@ -46,6 +50,10 @@ leading-trim/prose-1 reader
   To ensure consistent spacing in the basic case of running text, CSS line
 leading-trim/prose-2 reader
   The text-box property allows trimming this additional space above and
+text-box-shorthand/prose-1 steps valdef-text-box-normal; text css-cascade-5#shorthand
+  #4b0f4bba6d7b28e7
+valdef-text-box-normal steps valdef-text-box-normal; text css-cascade-5#shorthand
+  #3b5ef9cb5a1d5a73
 text-box-trim/prose-3 head
   Values have the following meanings:
 sizing-drop-initials/prose-1 reader

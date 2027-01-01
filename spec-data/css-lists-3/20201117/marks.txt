@@ -20,6 +20,8 @@ list-style-position-property/prose-1 head
   This property dictates whether the::marker is rendered inline, or
 list-style-property/prose-1 reader
   The list-style property is a shorthand notation for setting the three
+list-style-property/requirement-1 steps list-style-property
+  #cd370ad03aae10cc
 auto-numbering/prose-1 head
   Resolving counter values on a given element is a multi-step process:
 auto-numbering/prose-2 reader

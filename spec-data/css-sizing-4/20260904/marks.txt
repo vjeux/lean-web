@@ -14,6 +14,10 @@ ratios/prose-1 reader
   Images often have a natural aspect ratio, which the CSS layout algorithms
 ratios/prose-2 reader
   The aspect-ratio property allows specifying this behavior for
+intrinsic-size-override/prose-5 text css-cascade-5#shorthand
+  #1f54989182721e3e
+intrinsic-size-override/prose-6 text css-cascade-5#shorthand
+  #b4ee34e327e4486f
 last-remembered/prose-1 reader
   Size containment is very valuable for ensuring a page can render
 last-remembered/prose-2 reader

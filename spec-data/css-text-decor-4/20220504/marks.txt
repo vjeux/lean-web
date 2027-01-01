@@ -4,6 +4,8 @@ text-decoration-line-property/prose-2 head
   Values have the following meanings:
 text-decoration-thickness-property/prose-2 head
   Values have the following meanings:
+text-decoration-property/prose-1 text css-cascade-5#shorthand
+  #06c11248168567f6
 underline-offset/prose-2 head
   Values have the following meanings:
 text-line-constancy/prose-1 reader
@@ -14,6 +16,8 @@ emphasis-marks/prose-1 reader
   East Asian documents traditionally use small symbols next to each glyph
 emphasis-marks/prose-3 reader
   The text-emphasis shorthand, and its text-emphasis-style and
+text-emphasis-property/prose-1 text css-cascade-5#shorthand
+  #2ed7876bd452f4ba
 painting-order/prose-1 head
   As in, text decorations are drawn immediately over/under the text they
 acknowledgements/prose-1 reader

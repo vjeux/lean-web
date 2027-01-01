@@ -52,14 +52,34 @@ grid-template-areas-property/prose-1 head
   Values have the following meanings:
 grid-template-areas-property/prose-4 head
   Tokenize the string into a list of the following tokens, using
+explicit-grid-shorthand/prose-1 steps explicit-grid-shorthand; text css-cascade-5#shorthand
+  #311f520799810695
+explicit-grid-shorthand/prose-2 steps explicit-grid-shorthand; text css-cascade-5#shorthand
+  #683b68932eecea9c
+explicit-grid-shorthand/prose-3 steps explicit-grid-shorthand; text css-cascade-5#shorthand
+  #499e5326944b4bfb
+explicit-grid-shorthand/prose-4 steps explicit-grid-shorthand; text css-cascade-5#shorthand
+  #f2e32aa6a3500997
+explicit-grid-shorthand/prose-5 steps explicit-grid-shorthand; text css-cascade-5#shorthand
+  #e695f71bb8969c8a
+explicit-grid-shorthand/prose-6 steps explicit-grid-shorthand; text css-cascade-5#shorthand
+  #0a12a33c193bced0
 explicit-grid-shorthand/prose-7 reader
   This syntax allows the author to align track names and sizes inline with
 implicit-grids/prose-1 reader
   The grid-auto-flow property controls auto-placement of grid items without
 grid-auto-flow-property/prose-1 reader
   Grid items that aren't explicitly placed are automatically placed into an
+grid-shorthand/prose-1 steps grid-shorthand; text css-cascade-5#shorthand
+  #9d2ed88c0151ca61
 grid-shorthand/prose-2 head
   Its syntax matches grid-template, plus an additional syntax form for
+grid-shorthand/prose-4 steps grid-shorthand; text css-cascade-5#shorthand
+  #6bf46579edf8af9e
+grid-shorthand/prose-5 steps grid-shorthand; text css-cascade-5#shorthand
+  #ef7c273354469784
+grid-shorthand/prose-6 steps grid-shorthand; text css-cascade-5#shorthand
+  #eb094897d483575c
 placement-a11y/prose-1 reader
   “With great power comes great responsibility.”
 placement-a11y/prose-2 reader
@@ -70,6 +90,22 @@ line-placement/prose-1 reader
   The grid-row-start, grid-column-start, grid-row-end, and grid-column-end
 line-placement/prose-2 head
   Values have the following meanings:
+placement-shorthands/prose-1 steps placement-shorthands; text css-cascade-5#shorthand
+  #59fabb0a95328d2f
+placement-shorthands/prose-2 steps placement-shorthands; text css-cascade-5#shorthand
+  #78775500bbf5defd
+placement-shorthands/prose-3 steps placement-shorthands; text css-cascade-5#shorthand
+  #6e780b83fd2954cf
+placement-shorthands/prose-4 steps placement-shorthands; text css-cascade-5#shorthand
+  #3b02792ee8ee7b03
+placement-shorthands/prose-5 steps placement-shorthands; text css-cascade-5#shorthand
+  #a992eb8d9cb98489
+placement-shorthands/prose-6 steps placement-shorthands; text css-cascade-5#shorthand
+  #91da6ba2cf392a6d
+placement-shorthands/prose-7 steps placement-shorthands; text css-cascade-5#shorthand
+  #87f16aa7477bb939
+placement-shorthands/prose-8 steps placement-shorthands; text css-cascade-5#shorthand
+  #5202a40d858a40cc
 grid-item-placement-algorithm head
   The following grid item placement algorithm resolves automatic positions
 subgrids/prose-1 head

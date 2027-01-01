@@ -446,7 +446,7 @@ helper decimal-token-value: “the Mathematical Value that would be obtained if 
 
   operation TheMathematicalValueOfANumericLiteral(S)
     let negative = StartsWith(S, "-")
-    let literal = #parse(StringToCodePoints(WithoutASingleLeading(S, "-")), |NumericLiteral|)
+    let literal = ParseText(WithoutASingleLeading(S, "-"), symbol |NumericLiteral|)
     let value = MV of literal
     if negative is true then return - 1 * value
     return value

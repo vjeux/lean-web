@@ -10,28 +10,31 @@ open Ecma Ecma.Notation
 def «ExpandAShorthand» : Alg :=
   { id := n%"ExpandAShorthand",
     clause := n%"shorthand-property",
-    params := [{ name := n%"property" }, { name := n%"value" }],
+    params := [{ name := n%"property" }, { name := n%"values" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.and
-            [
-              .isA (.var n%"value") (.record n%"Enum"),
-              .is (.call n%"IsACSSWideKeyword" [.call n%"TheNameOfAnEnum" [.var n%"value"]])
-                (.lit (.bool true))])
-          [
-            .return_ 0x0100
-              (.call n%"TheSameValueForAll"
-                [.call n%"TheLonghandsOf" [.var n%"property"], .var n%"value"])] [],
-        .if_ 0x02 (.isA (.var n%"value") (.record n%"unsubstituted value"))
+        .let_ 0x01 n%"word" (.call n%"TheCSSWideKeywordIn" [.var n%"values"]),
+        .if_ 0x02 (.not (.is (.var n%"word") (.lit .null)))
           [
             .return_ 0x0200
+              (.call n%"TheSameValueForAll"
+                [.call n%"TheLonghandsOf" [.var n%"property"], .var n%"word"])] [],
+        .if_ 0x03 (.is (.call n%"ContainsAVariable" [.var n%"values"]) (.lit (.bool true)))
+          [
+            .let_ 0x0301 n%"value" (.call n%"TheValueWithVariables" [.var n%"values"]),
+            .if_ 0x0302 (.is (.var n%"value") (.lit (.enum n%"failure")))
+              [.return_ 0x030200 (.lit (.enum n%"failure"))] [],
+            .return_ 0x0303
               (.call n%"TheSameValueForAll"
                 [
                   .call n%"TheLonghandsOf" [.var n%"property"],
                   .call n%"ThePendingSubstitutionValue" [.var n%"property", .var n%"value"]])] [],
-        .return_ 0x03 (.call n%"TheExpansionOfAShorthand" [.var n%"property", .var n%"value"])] }
+        .return_ 0x04
+          (.call n%"TheExpansionOfAShorthand"
+            [
+              .var n%"property",
+              .call n%"TheValuesWithoutLegacyAliases" [.var n%"property", .var n%"values"]])] }
 
 def «TheSameValueForAll» : Alg :=
   { id := n%"TheSameValueForAll",
@@ -50,27 +53,1566 @@ def «TheSameValueForAll» : Alg :=
                 .var n%"out"]],
         .return_ 0x03 (.var n%"out")] }
 
-def «WithTheInitialValues» : Alg :=
-  { id := n%"WithTheInitialValues",
+def «TheExpansionOfAShorthand» : Alg :=
+  { id := n%"TheExpansionOfAShorthand",
     clause := n%"shorthand",
-    params := [{ name := n%"longhands" }, { name := n%"given" }],
+    params := [{ name := n%"property" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"property") (.lit (.string u%"all")))
+          [.return_ 0x0100 (.lit (.enum n%"failure"))] [],
+        .let_ 0x02 n%"given"
+          (.call n%"TheValuesOfTheLonghands"
+            [
+              .var n%"property",
+              .mustBeNormal
+                (.apply
+                  (.closure true [] [n%"values"]
+                    [
+                      .let_ 0x00 n%"the one there are" (.list []),
+                      .forEach 0x00 n%"one" (.var n%"values")
+                        [
+                          .if_ 0x00
+                            (.not
+                              (.is (.field (.var n%"one") n%"type")
+                                (.lit (.string u%"whitespace-token"))))
+                            [.act 0x00 .append [.var n%"one", .var n%"the one there are"]] []],
+                      .return_ 0x00 (.var n%"the one there are")]) [])]),
+        .if_ 0x03 (.is (.var n%"given") (.lit (.enum n%"failure")))
+          [.return_ 0x0300 (.lit (.enum n%"failure"))] [],
+        .let_ 0x04 n%"out" (.list []),
+        .forEach 0x05 n%"one" (.var n%"given")
+          [
+            .let_ 0x0501 n%"value" (.field (.var n%"one") n%"values"),
+            .if_ 0x0502 (.not (.is (.var n%"value") (.lit (.enum n%"left out"))))
+              [
+                .set 0x050200 (.var n%"value")
+                  (.call n%"TheValueOfADeclaration"
+                    [.field (.var n%"one") n%"property", .var n%"value"])] [],
+            .if_ 0x0503 (.is (.var n%"value") (.lit (.enum n%"failure")))
+              [.return_ 0x050300 (.lit (.enum n%"failure"))] [],
+            .act 0x0504 .append
+              [
+                .record n%"expanded declaration" [n%"property", n%"value"]
+                  [.field (.var n%"one") n%"property", .var n%"value"],
+                .var n%"out"]],
+        .return_ 0x06 (.var n%"out")] }
+
+def «TheValuesOfTheLonghands» : Alg :=
+  { id := n%"TheValuesOfTheLonghands",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAShorthand" [.var n%"property"]) (.lit (.bool false)))
+          [
+            .return_ 0x0100
+              (.list
+                [
+                  .record n%"longhand values" [n%"property", n%"values"]
+                    [.var n%"property", .var n%"values"]])] [],
+        .let_ 0x02 n%"form" (.field (.call n%"TheRowOfAShorthand" [.var n%"property"]) n%"Form"),
+        .if_ 0x03 (.is (.var n%"form") (.lit (.string u%"layers")))
+          [
+            .return_ 0x0300
+              (.call n%"TheValuesInLayers"
+                [
+                  .var n%"property",
+                  .call n%"ACommaSeparatedListOf" [.var n%"values"],
+                  .call n%"TheGrammarOfTheValueOf" [.var n%"property"]])] [],
+        .if_ 0x04 (.is (.var n%"form") (.lit (.string u%"sides")))
+          [
+            .return_ 0x0400
+              (.call n%"WithTheLonghandsOfEach"
+                [.call n%"TheValuesOfTheSides" [.var n%"property", .var n%"values"]])] [],
+        .if_ 0x05 (.is (.var n%"form") (.lit (.string u%"same")))
+          [
+            .return_ 0x0500
+              (.call n%"WithTheLonghandsOfEach"
+                [.call n%"TheSameValuesForEach" [.var n%"property", .var n%"values"]])] [],
+        .if_ 0x06 (.is (.var n%"form") (.lit (.string u%"parts")))
+          [
+            .return_ 0x0600
+              (.call n%"WithTheLonghandsOfEach"
+                [.call n%"TheValuesOfTheParts" [.var n%"property", .var n%"values"]])] [],
+        .if_ 0x07 (.is (.var n%"form") (.lit (.string u%"copied")))
+          [
+            .return_ 0x0700
+              (.call n%"WithTheLonghandsOfEach"
+                [.call n%"TheValuesWithTheFirstCopied" [.var n%"property", .var n%"values"]])] [],
+        .return_ 0x08 (.call n%"TheValuesByTheWordsOfItsText" [.var n%"property", .var n%"values"])] }
+
+def «WithTheLonghandsOfEach» : Alg :=
+  { id := n%"WithTheLonghandsOfEach",
+    clause := n%"shorthand",
+    params := [{ name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"given") (.lit (.enum n%"failure")))
+          [.return_ 0x0100 (.lit (.enum n%"failure"))] [],
+        .let_ 0x02 n%"out" (.list []),
+        .forEach 0x03 n%"one" (.var n%"given")
+          [
+            .if_ 0x0301
+              (.is (.call n%"IsAShorthand" [.field (.var n%"one") n%"property"])
+                (.lit (.bool false))) [.act 0x030100 .append [.var n%"one", .var n%"out"]]
+              [
+                .if_ 0x0302 (.is (.field (.var n%"one") n%"values") (.lit (.enum n%"left out")))
+                  [
+                    .forEach 0x030201 n%"name"
+                      (.call n%"TheLonghandsOf" [.field (.var n%"one") n%"property"])
+                      [
+                        .act 0x03020100 .append
+                          [
+                            .record n%"longhand values" [n%"property", n%"values"]
+                              [.var n%"name", .lit (.enum n%"left out")],
+                            .var n%"out"]]]
+                  [
+                    .let_ 0x030301 n%"further"
+                      (.call n%"TheValuesOfTheLonghands"
+                        [.field (.var n%"one") n%"property", .field (.var n%"one") n%"values"]),
+                    .if_ 0x030302 (.is (.var n%"further") (.lit (.enum n%"failure")))
+                      [.return_ 0x03030200 (.lit (.enum n%"failure"))] [],
+                    .set 0x030303 (.var n%"out")
+                      (.prim .listConcat [.var n%"out", .var n%"further"])]]],
+        .return_ 0x04 (.var n%"out")] }
+
+def «WithTheirValues» : Alg :=
+  { id := n%"WithTheirValues",
+    clause := n%"shorthand",
+    params := [{ name := n%"names" }, { name := n%"values" }],
     quantities := true,
     body := .steps
       [
         .let_ 0x01 n%"out" (.list []),
-        .forEach 0x02 n%"name" (.var n%"longhands")
+        .forEach 0x02 n%"at"
+          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"names"]])
           [
-            .let_ 0x0201 n%"value" (.lit (.enum n%"initial")),
-            .forEach 0x0202 n%"one" (.var n%"given")
+            .act 0x0200 .append
               [
-                .if_ 0x020201 (.is (.field (.var n%"one") n%"property") (.var n%"name"))
-                  [.set 0x02020100 (.var n%"value") (.field (.var n%"one") n%"value")] []],
-            .act 0x0203 .append
-              [
-                .record n%"expanded declaration" [n%"property", n%"value"]
-                  [.var n%"name", .var n%"value"],
+                .record n%"longhand values" [n%"property", n%"values"]
+                  [
+                    .call n%"ItemAt" [.var n%"names", .var n%"at"],
+                    .call n%"ItemAt" [.var n%"values", .var n%"at"]],
                 .var n%"out"]],
         .return_ 0x03 (.var n%"out")] }
+
+set_option exponentiation.threshold 16777216 in
+set_option maxRecDepth 100000 in
+def «TheRowOfAShorthand» : Alg :=
+  { id := n%"TheRowOfAShorthand",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.find n%"one"
+            (.list
+              [
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"-webkit-line-clamp"),
+                    .list
+                      [
+                        .lit (.string u%"max-lines"),
+                        .lit (.string u%"block-ellipsis"),
+                        .lit (.string u%"continue")],
+                    .lit (.string u%"own"),
+                    .list [.lit (.string u%"<integer>"), .lit (.string u%""), .lit (.string u%"")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"-webkit-text-stroke"),
+                    .list
+                      [
+                        .lit (.string u%"-webkit-text-stroke-width"),
+                        .lit (.string u%"-webkit-text-stroke-color")],
+                    .lit (.string u%"parts"),
+                    .list [.lit (.string u%"<line-width>"), .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"animation"),
+                    .list
+                      [
+                        .lit (.string u%"animation-duration"),
+                        .lit (.string u%"animation-timing-function"),
+                        .lit (.string u%"animation-delay"),
+                        .lit (.string u%"animation-iteration-count"),
+                        .lit (.string u%"animation-direction"),
+                        .lit (.string u%"animation-fill-mode"),
+                        .lit (.string u%"animation-play-state"),
+                        .lit (.string u%"animation-name"),
+                        .lit (.string u%"animation-timeline"),
+                        .lit (.string u%"animation-range-start"),
+                        .lit (.string u%"animation-range-end")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"animation-duration"),
+                        .lit (.string u%"<easing-function>"),
+                        .lit (.string u%"animation-delay"),
+                        .lit (.string u%"<single-animation-iteration-count>"),
+                        .lit (.string u%"<single-animation-direction>"),
+                        .lit (.string u%"<single-animation-fill-mode>"),
+                        .lit (.string u%"<single-animation-play-state>"),
+                        .list [.lit (.string u%"none"), .lit (.string u%"<keyframes-name>")],
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%"")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"animation-range"),
+                    .list
+                      [
+                        .lit (.string u%"animation-range-start"),
+                        .lit (.string u%"animation-range-end")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"animation-range-start"),
+                        .lit (.string u%"animation-range-end")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"background"),
+                    .list
+                      [
+                        .lit (.string u%"background-image"),
+                        .lit (.string u%"background-position"),
+                        .lit (.string u%"background-size"),
+                        .lit (.string u%"background-repeat"),
+                        .lit (.string u%"background-attachment"),
+                        .lit (.string u%"background-origin"),
+                        .lit (.string u%"background-clip"),
+                        .lit (.string u%"background-color")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"<bg-image>"),
+                        .lit (.string u%"<bg-position>"),
+                        .lit (.string u%"<bg-size>"),
+                        .lit (.string u%"<repeat-style>"),
+                        .lit (.string u%"<attachment>"),
+                        .lit (.string u%"<visual-box>"),
+                        .lit (.string u%"<bg-clip>"),
+                        .lit (.string u%"background-color")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"background-position"),
+                    .list
+                      [
+                        .lit (.string u%"background-position-x"),
+                        .lit (.string u%"background-position-y")],
+                    .lit (.string u%"own"),
+                    .list [.lit (.string u%""), .lit (.string u%"")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border"),
+                    .list
+                      [
+                        .lit (.string u%"border-width"),
+                        .lit (.string u%"border-style"),
+                        .lit (.string u%"border-color"),
+                        .lit (.string u%"border-image")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>"),
+                        .lit (.string u%"")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-block"),
+                    .list
+                      [.lit (.string u%"border-block-start"), .lit (.string u%"border-block-end")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-block-color"),
+                    .list
+                      [
+                        .lit (.string u%"border-block-start-color"),
+                        .lit (.string u%"border-block-end-color")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-block-end"),
+                    .list
+                      [
+                        .lit (.string u%"border-block-end-width"),
+                        .lit (.string u%"border-block-end-style"),
+                        .lit (.string u%"border-block-end-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-block-end-radius"),
+                    .list
+                      [
+                        .lit (.string u%"border-end-start-radius"),
+                        .lit (.string u%"border-end-end-radius")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-block-start"),
+                    .list
+                      [
+                        .lit (.string u%"border-block-start-width"),
+                        .lit (.string u%"border-block-start-style"),
+                        .lit (.string u%"border-block-start-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-block-start-radius"),
+                    .list
+                      [
+                        .lit (.string u%"border-start-start-radius"),
+                        .lit (.string u%"border-start-end-radius")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-block-style"),
+                    .list
+                      [
+                        .lit (.string u%"border-block-start-style"),
+                        .lit (.string u%"border-block-end-style")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-block-width"),
+                    .list
+                      [
+                        .lit (.string u%"border-block-start-width"),
+                        .lit (.string u%"border-block-end-width")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-bottom"),
+                    .list
+                      [
+                        .lit (.string u%"border-bottom-width"),
+                        .lit (.string u%"border-bottom-style"),
+                        .lit (.string u%"border-bottom-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-bottom-radius"),
+                    .list
+                      [
+                        .lit (.string u%"border-bottom-left-radius"),
+                        .lit (.string u%"border-bottom-right-radius")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-color"),
+                    .list
+                      [
+                        .lit (.string u%"border-top-color"),
+                        .lit (.string u%"border-right-color"),
+                        .lit (.string u%"border-bottom-color"),
+                        .lit (.string u%"border-left-color")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-image"),
+                    .list
+                      [
+                        .lit (.string u%"border-image-source"),
+                        .lit (.string u%"border-image-slice"),
+                        .lit (.string u%"border-image-width"),
+                        .lit (.string u%"border-image-outset"),
+                        .lit (.string u%"border-image-repeat")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"border-image-source"),
+                        .lit (.string u%"border-image-slice"),
+                        .lit (.string u%"border-image-width"),
+                        .lit (.string u%"border-image-outset"),
+                        .lit (.string u%"border-image-repeat")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-inline"),
+                    .list
+                      [.lit (.string u%"border-inline-start"), .lit (.string u%"border-inline-end")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-inline-color"),
+                    .list
+                      [
+                        .lit (.string u%"border-inline-start-color"),
+                        .lit (.string u%"border-inline-end-color")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-inline-end"),
+                    .list
+                      [
+                        .lit (.string u%"border-inline-end-width"),
+                        .lit (.string u%"border-inline-end-style"),
+                        .lit (.string u%"border-inline-end-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-inline-end-radius"),
+                    .list
+                      [
+                        .lit (.string u%"border-start-end-radius"),
+                        .lit (.string u%"border-end-end-radius")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-inline-start"),
+                    .list
+                      [
+                        .lit (.string u%"border-inline-start-width"),
+                        .lit (.string u%"border-inline-start-style"),
+                        .lit (.string u%"border-inline-start-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-inline-start-radius"),
+                    .list
+                      [
+                        .lit (.string u%"border-start-start-radius"),
+                        .lit (.string u%"border-end-start-radius")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-inline-style"),
+                    .list
+                      [
+                        .lit (.string u%"border-inline-start-style"),
+                        .lit (.string u%"border-inline-end-style")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-inline-width"),
+                    .list
+                      [
+                        .lit (.string u%"border-inline-start-width"),
+                        .lit (.string u%"border-inline-end-width")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-left"),
+                    .list
+                      [
+                        .lit (.string u%"border-left-width"),
+                        .lit (.string u%"border-left-style"),
+                        .lit (.string u%"border-left-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-left-radius"),
+                    .list
+                      [
+                        .lit (.string u%"border-top-left-radius"),
+                        .lit (.string u%"border-bottom-left-radius")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-radius"),
+                    .list
+                      [
+                        .lit (.string u%"border-top-left-radius"),
+                        .lit (.string u%"border-top-right-radius"),
+                        .lit (.string u%"border-bottom-right-radius"),
+                        .lit (.string u%"border-bottom-left-radius")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-right"),
+                    .list
+                      [
+                        .lit (.string u%"border-right-width"),
+                        .lit (.string u%"border-right-style"),
+                        .lit (.string u%"border-right-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-right-radius"),
+                    .list
+                      [
+                        .lit (.string u%"border-top-right-radius"),
+                        .lit (.string u%"border-bottom-right-radius")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-style"),
+                    .list
+                      [
+                        .lit (.string u%"border-top-style"),
+                        .lit (.string u%"border-right-style"),
+                        .lit (.string u%"border-bottom-style"),
+                        .lit (.string u%"border-left-style")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-top"),
+                    .list
+                      [
+                        .lit (.string u%"border-top-width"),
+                        .lit (.string u%"border-top-style"),
+                        .lit (.string u%"border-top-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-top-radius"),
+                    .list
+                      [
+                        .lit (.string u%"border-top-left-radius"),
+                        .lit (.string u%"border-top-right-radius")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"border-width"),
+                    .list
+                      [
+                        .lit (.string u%"border-top-width"),
+                        .lit (.string u%"border-right-width"),
+                        .lit (.string u%"border-bottom-width"),
+                        .lit (.string u%"border-left-width")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"color-adjust"),
+                    .list [.lit (.string u%"print-color-adjust")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"column-rule"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-width"),
+                        .lit (.string u%"column-rule-style"),
+                        .lit (.string u%"column-rule-color")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"column-rule-inset"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-inset-cap"),
+                        .lit (.string u%"column-rule-inset-junction")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"column-rule-inset-cap"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-inset-cap-start"),
+                        .lit (.string u%"column-rule-inset-cap-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"column-rule-inset-end"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-inset-cap-end"),
+                        .lit (.string u%"column-rule-inset-junction-end")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"column-rule-inset-junction"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-inset-junction-start"),
+                        .lit (.string u%"column-rule-inset-junction-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"column-rule-inset-start"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-inset-cap-start"),
+                        .lit (.string u%"column-rule-inset-junction-start")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"columns"),
+                    .list [.lit (.string u%"column-width"), .lit (.string u%"column-count")],
+                    .lit (.string u%"parts"),
+                    .list [.lit (.string u%"column-width"), .lit (.string u%"column-count")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"contain-intrinsic-size"),
+                    .list
+                      [
+                        .lit (.string u%"contain-intrinsic-width"),
+                        .lit (.string u%"contain-intrinsic-height")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"container"),
+                    .list [.lit (.string u%"container-name"), .lit (.string u%"container-type")],
+                    .lit (.string u%"parts"),
+                    .list [.lit (.string u%"container-name"), .lit (.string u%"container-type")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"corner-block-end-shape"),
+                    .list
+                      [
+                        .lit (.string u%"corner-end-start-shape"),
+                        .lit (.string u%"corner-end-end-shape")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"corner-block-start-shape"),
+                    .list
+                      [
+                        .lit (.string u%"corner-start-start-shape"),
+                        .lit (.string u%"corner-start-end-shape")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"corner-bottom-shape"),
+                    .list
+                      [
+                        .lit (.string u%"corner-bottom-left-shape"),
+                        .lit (.string u%"corner-bottom-right-shape")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"corner-inline-end-shape"),
+                    .list
+                      [
+                        .lit (.string u%"corner-start-end-shape"),
+                        .lit (.string u%"corner-end-end-shape")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"corner-inline-start-shape"),
+                    .list
+                      [
+                        .lit (.string u%"corner-start-start-shape"),
+                        .lit (.string u%"corner-end-start-shape")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"corner-left-shape"),
+                    .list
+                      [
+                        .lit (.string u%"corner-top-left-shape"),
+                        .lit (.string u%"corner-bottom-left-shape")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"corner-right-shape"),
+                    .list
+                      [
+                        .lit (.string u%"corner-top-right-shape"),
+                        .lit (.string u%"corner-bottom-right-shape")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"corner-shape"),
+                    .list
+                      [
+                        .lit (.string u%"corner-top-left-shape"),
+                        .lit (.string u%"corner-top-right-shape"),
+                        .lit (.string u%"corner-bottom-right-shape"),
+                        .lit (.string u%"corner-bottom-left-shape")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"corner-top-shape"),
+                    .list
+                      [
+                        .lit (.string u%"corner-top-left-shape"),
+                        .lit (.string u%"corner-top-right-shape")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"flex"),
+                    .list
+                      [
+                        .lit (.string u%"flex-grow"),
+                        .lit (.string u%"flex-shrink"),
+                        .lit (.string u%"flex-basis")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"flex-grow"),
+                        .lit (.string u%"flex-shrink"),
+                        .lit (.string u%"flex-basis")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"flex-flow"),
+                    .list [.lit (.string u%"flex-direction"), .lit (.string u%"flex-wrap")],
+                    .lit (.string u%"parts"),
+                    .list [.lit (.string u%"flex-direction"), .lit (.string u%"flex-wrap")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"font"),
+                    .list
+                      [
+                        .lit (.string u%"font-style"),
+                        .lit (.string u%"font-variant-caps"),
+                        .lit (.string u%"font-weight"),
+                        .lit (.string u%"font-width"),
+                        .lit (.string u%"font-size"),
+                        .lit (.string u%"line-height"),
+                        .lit (.string u%"font-family"),
+                        .lit (.string u%"font-variant-ligatures"),
+                        .lit (.string u%"font-variant-position"),
+                        .lit (.string u%"font-variant-numeric"),
+                        .lit (.string u%"font-variant-alternates"),
+                        .lit (.string u%"font-variant-east-asian"),
+                        .lit (.string u%"font-variant-emoji"),
+                        .lit (.string u%"font-size-adjust"),
+                        .lit (.string u%"font-kerning"),
+                        .lit (.string u%"font-optical-sizing"),
+                        .lit (.string u%"font-feature-settings"),
+                        .lit (.string u%"font-variation-settings"),
+                        .lit (.string u%"font-language-override")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"font-style"),
+                        .lit (.string u%"<font-variant-css2>"),
+                        .lit (.string u%"font-weight"),
+                        .lit (.string u%"<font-width-css3>"),
+                        .lit (.string u%"font-size"),
+                        .lit (.string u%"line-height"),
+                        .lit (.string u%"font-family"),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%""),
+                        .lit (.string u%"")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"font-synthesis"),
+                    .list
+                      [
+                        .lit (.string u%"font-synthesis-weight"),
+                        .lit (.string u%"font-synthesis-style"),
+                        .lit (.string u%"font-synthesis-small-caps"),
+                        .lit (.string u%"font-synthesis-position")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"weight"),
+                        .list [.lit (.string u%"style"), .lit (.string u%"oblique-only")],
+                        .lit (.string u%"small-caps"),
+                        .lit (.string u%"position")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"font-variant"),
+                    .list
+                      [
+                        .lit (.string u%"font-variant-ligatures"),
+                        .lit (.string u%"font-variant-caps"),
+                        .lit (.string u%"font-variant-alternates"),
+                        .lit (.string u%"font-variant-numeric"),
+                        .lit (.string u%"font-variant-east-asian"),
+                        .lit (.string u%"font-variant-position"),
+                        .lit (.string u%"font-variant-emoji")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"gap"),
+                    .list [.lit (.string u%"row-gap"), .lit (.string u%"column-gap")],
+                    .lit (.string u%"copied"),
+                    .list [.lit (.string u%"row-gap"), .lit (.string u%"column-gap")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"grid"),
+                    .list
+                      [
+                        .lit (.string u%"grid-template-rows"),
+                        .lit (.string u%"grid-template-columns"),
+                        .lit (.string u%"grid-template-areas"),
+                        .lit (.string u%"grid-auto-flow"),
+                        .lit (.string u%"grid-auto-rows"),
+                        .lit (.string u%"grid-auto-columns")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"grid-area"),
+                    .list
+                      [
+                        .lit (.string u%"grid-row-start"),
+                        .lit (.string u%"grid-column-start"),
+                        .lit (.string u%"grid-row-end"),
+                        .lit (.string u%"grid-column-end")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"grid-column"),
+                    .list [.lit (.string u%"grid-column-start"), .lit (.string u%"grid-column-end")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"grid-row"),
+                    .list [.lit (.string u%"grid-row-start"), .lit (.string u%"grid-row-end")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"grid-template"),
+                    .list
+                      [
+                        .lit (.string u%"grid-template-rows"),
+                        .lit (.string u%"grid-template-columns"),
+                        .lit (.string u%"grid-template-areas")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"inset"),
+                    .list
+                      [
+                        .lit (.string u%"top"),
+                        .lit (.string u%"right"),
+                        .lit (.string u%"bottom"),
+                        .lit (.string u%"left")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"inset-block"),
+                    .list [.lit (.string u%"inset-block-start"), .lit (.string u%"inset-block-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"inset-inline"),
+                    .list
+                      [.lit (.string u%"inset-inline-start"), .lit (.string u%"inset-inline-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"interest-delay"),
+                    .list
+                      [
+                        .lit (.string u%"interest-delay-start"),
+                        .lit (.string u%"interest-delay-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"line-clamp"),
+                    .list
+                      [
+                        .lit (.string u%"max-lines"),
+                        .lit (.string u%"block-ellipsis"),
+                        .lit (.string u%"continue")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"<integer>"),
+                        .lit (.string u%"block-ellipsis"),
+                        .lit (.string u%"")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"list-style"),
+                    .list
+                      [
+                        .lit (.string u%"list-style-position"),
+                        .lit (.string u%"list-style-image"),
+                        .lit (.string u%"list-style-type")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"list-style-position"),
+                        .lit (.string u%"list-style-image"),
+                        .lit (.string u%"list-style-type")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"margin"),
+                    .list
+                      [
+                        .lit (.string u%"margin-top"),
+                        .lit (.string u%"margin-right"),
+                        .lit (.string u%"margin-bottom"),
+                        .lit (.string u%"margin-left")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"margin-block"),
+                    .list
+                      [.lit (.string u%"margin-block-start"), .lit (.string u%"margin-block-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"margin-inline"),
+                    .list
+                      [.lit (.string u%"margin-inline-start"), .lit (.string u%"margin-inline-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"marker"),
+                    .list
+                      [
+                        .lit (.string u%"marker-start"),
+                        .lit (.string u%"marker-mid"),
+                        .lit (.string u%"marker-end")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"mask"),
+                    .list
+                      [
+                        .lit (.string u%"mask-image"),
+                        .lit (.string u%"mask-position"),
+                        .lit (.string u%"mask-size"),
+                        .lit (.string u%"mask-repeat"),
+                        .lit (.string u%"mask-origin"),
+                        .lit (.string u%"mask-clip"),
+                        .lit (.string u%"mask-composite"),
+                        .lit (.string u%"mask-mode"),
+                        .lit (.string u%"mask-border")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"<mask-reference>"),
+                        .lit (.string u%"<position>"),
+                        .lit (.string u%"<bg-size>"),
+                        .lit (.string u%"<repeat-style>"),
+                        .lit (.string u%"<geometry-box>"),
+                        .lit (.string u%"no-clip"),
+                        .lit (.string u%"<compositing-operator>"),
+                        .lit (.string u%"<masking-mode>"),
+                        .lit (.string u%"")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"mask-border"),
+                    .list
+                      [
+                        .lit (.string u%"mask-border-source"),
+                        .lit (.string u%"mask-border-slice"),
+                        .lit (.string u%"mask-border-width"),
+                        .lit (.string u%"mask-border-outset"),
+                        .lit (.string u%"mask-border-repeat"),
+                        .lit (.string u%"mask-border-mode")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"mask-border-source"),
+                        .lit (.string u%"mask-border-slice"),
+                        .lit (.string u%"mask-border-width"),
+                        .lit (.string u%"mask-border-outset"),
+                        .lit (.string u%"mask-border-repeat"),
+                        .lit (.string u%"mask-border-mode")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"offset"),
+                    .list
+                      [
+                        .lit (.string u%"offset-position"),
+                        .lit (.string u%"offset-path"),
+                        .lit (.string u%"offset-distance"),
+                        .lit (.string u%"offset-rotate"),
+                        .lit (.string u%"offset-anchor")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"offset-position"),
+                        .lit (.string u%"offset-path"),
+                        .lit (.string u%"offset-distance"),
+                        .lit (.string u%"offset-rotate"),
+                        .lit (.string u%"offset-anchor")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"outline"),
+                    .list
+                      [
+                        .lit (.string u%"outline-width"),
+                        .lit (.string u%"outline-style"),
+                        .lit (.string u%"outline-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"outline-width"),
+                        .lit (.string u%"outline-style"),
+                        .lit (.string u%"outline-color")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"overflow"),
+                    .list [.lit (.string u%"overflow-x"), .lit (.string u%"overflow-y")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"overscroll-behavior"),
+                    .list
+                      [
+                        .lit (.string u%"overscroll-behavior-x"),
+                        .lit (.string u%"overscroll-behavior-y")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"padding"),
+                    .list
+                      [
+                        .lit (.string u%"padding-top"),
+                        .lit (.string u%"padding-right"),
+                        .lit (.string u%"padding-bottom"),
+                        .lit (.string u%"padding-left")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"padding-block"),
+                    .list
+                      [.lit (.string u%"padding-block-start"), .lit (.string u%"padding-block-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"padding-inline"),
+                    .list
+                      [
+                        .lit (.string u%"padding-inline-start"),
+                        .lit (.string u%"padding-inline-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"page-break-after"),
+                    .list [.lit (.string u%"break-after")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"page-break-before"),
+                    .list [.lit (.string u%"break-before")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"page-break-inside"),
+                    .list [.lit (.string u%"break-inside")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"place-content"),
+                    .list [.lit (.string u%"align-content"), .lit (.string u%"justify-content")],
+                    .lit (.string u%"own"),
+                    .list [.lit (.string u%"align-content"), .lit (.string u%"justify-content")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"place-items"),
+                    .list [.lit (.string u%"align-items"), .lit (.string u%"justify-items")],
+                    .lit (.string u%"copied"),
+                    .list [.lit (.string u%"align-items"), .lit (.string u%"justify-items")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"place-self"),
+                    .list [.lit (.string u%"align-self"), .lit (.string u%"justify-self")],
+                    .lit (.string u%"copied"),
+                    .list [.lit (.string u%"align-self"), .lit (.string u%"justify-self")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"position-try"),
+                    .list
+                      [
+                        .lit (.string u%"position-try-order"),
+                        .lit (.string u%"position-try-fallbacks")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"position-try-order"),
+                        .lit (.string u%"position-try-fallbacks")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"row-rule"),
+                    .list
+                      [
+                        .lit (.string u%"row-rule-width"),
+                        .lit (.string u%"row-rule-style"),
+                        .lit (.string u%"row-rule-color")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"<line-width>"),
+                        .lit (.string u%"<line-style>"),
+                        .lit (.string u%"<color>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"row-rule-inset"),
+                    .list
+                      [
+                        .lit (.string u%"row-rule-inset-cap"),
+                        .lit (.string u%"row-rule-inset-junction")],
+                    .lit (.string u%"own"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"row-rule-inset-cap"),
+                    .list
+                      [
+                        .lit (.string u%"row-rule-inset-cap-start"),
+                        .lit (.string u%"row-rule-inset-cap-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"row-rule-inset-end"),
+                    .list
+                      [
+                        .lit (.string u%"row-rule-inset-cap-end"),
+                        .lit (.string u%"row-rule-inset-junction-end")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"row-rule-inset-junction"),
+                    .list
+                      [
+                        .lit (.string u%"row-rule-inset-junction-start"),
+                        .lit (.string u%"row-rule-inset-junction-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"row-rule-inset-start"),
+                    .list
+                      [
+                        .lit (.string u%"row-rule-inset-cap-start"),
+                        .lit (.string u%"row-rule-inset-junction-start")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule"),
+                    .list [.lit (.string u%"column-rule"), .lit (.string u%"row-rule")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-break"),
+                    .list [.lit (.string u%"column-rule-break"), .lit (.string u%"row-rule-break")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-color"),
+                    .list [.lit (.string u%"column-rule-color"), .lit (.string u%"row-rule-color")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-inset"),
+                    .list [.lit (.string u%"column-rule-inset"), .lit (.string u%"row-rule-inset")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-inset-cap"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-inset-cap"),
+                        .lit (.string u%"row-rule-inset-cap")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-inset-end"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-inset-end"),
+                        .lit (.string u%"row-rule-inset-end")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-inset-junction"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-inset-junction"),
+                        .lit (.string u%"row-rule-inset-junction")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-inset-start"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-inset-start"),
+                        .lit (.string u%"row-rule-inset-start")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-style"),
+                    .list [.lit (.string u%"column-rule-style"), .lit (.string u%"row-rule-style")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-visibility-items"),
+                    .list
+                      [
+                        .lit (.string u%"column-rule-visibility-items"),
+                        .lit (.string u%"row-rule-visibility-items")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"rule-width"),
+                    .list [.lit (.string u%"column-rule-width"), .lit (.string u%"row-rule-width")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"scroll-margin"),
+                    .list
+                      [
+                        .lit (.string u%"scroll-margin-top"),
+                        .lit (.string u%"scroll-margin-right"),
+                        .lit (.string u%"scroll-margin-bottom"),
+                        .lit (.string u%"scroll-margin-left")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"scroll-margin-block"),
+                    .list
+                      [
+                        .lit (.string u%"scroll-margin-block-start"),
+                        .lit (.string u%"scroll-margin-block-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"scroll-margin-inline"),
+                    .list
+                      [
+                        .lit (.string u%"scroll-margin-inline-start"),
+                        .lit (.string u%"scroll-margin-inline-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"scroll-padding"),
+                    .list
+                      [
+                        .lit (.string u%"scroll-padding-top"),
+                        .lit (.string u%"scroll-padding-right"),
+                        .lit (.string u%"scroll-padding-bottom"),
+                        .lit (.string u%"scroll-padding-left")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"scroll-padding-block"),
+                    .list
+                      [
+                        .lit (.string u%"scroll-padding-block-start"),
+                        .lit (.string u%"scroll-padding-block-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"scroll-padding-inline"),
+                    .list
+                      [
+                        .lit (.string u%"scroll-padding-inline-start"),
+                        .lit (.string u%"scroll-padding-inline-end")],
+                    .lit (.string u%"sides"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"scroll-timeline"),
+                    .list
+                      [
+                        .lit (.string u%"scroll-timeline-name"),
+                        .lit (.string u%"scroll-timeline-axis")],
+                    .lit (.string u%"layers"),
+                    .list
+                      [
+                        .lit (.string u%"scroll-timeline-name"),
+                        .lit (.string u%"scroll-timeline-axis")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"text-box"),
+                    .list [.lit (.string u%"text-box-trim"), .lit (.string u%"text-box-edge")],
+                    .lit (.string u%"own"),
+                    .list [.lit (.string u%"text-box-trim"), .lit (.string u%"text-box-edge")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"text-decoration"),
+                    .list
+                      [
+                        .lit (.string u%"text-decoration-line"),
+                        .lit (.string u%"text-decoration-thickness"),
+                        .lit (.string u%"text-decoration-style"),
+                        .lit (.string u%"text-decoration-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"text-decoration-line"),
+                        .lit (.string u%"text-decoration-thickness"),
+                        .lit (.string u%"text-decoration-style"),
+                        .lit (.string u%"text-decoration-color")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"text-decoration-skip"),
+                    .list [.lit (.string u%"text-decoration-skip-ink")],
+                    .lit (.string u%"same"),
+                    .list []],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"text-emphasis"),
+                    .list
+                      [
+                        .lit (.string u%"text-emphasis-style"),
+                        .lit (.string u%"text-emphasis-color")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .lit (.string u%"text-emphasis-style"),
+                        .lit (.string u%"text-emphasis-color")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"text-wrap"),
+                    .list [.lit (.string u%"text-wrap-mode"), .lit (.string u%"text-wrap-style")],
+                    .lit (.string u%"parts"),
+                    .list [.lit (.string u%"text-wrap-mode"), .lit (.string u%"text-wrap-style")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"timeline-trigger"),
+                    .list
+                      [
+                        .lit (.string u%"timeline-trigger-name"),
+                        .lit (.string u%"timeline-trigger-source"),
+                        .lit (.string u%"timeline-trigger-activation-range"),
+                        .lit (.string u%"timeline-trigger-active-range")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .list [.lit (.string u%"none"), .lit (.string u%"timeline-trigger-name")],
+                        .lit (.string u%"timeline-trigger-source"),
+                        .lit (.string u%"timeline-trigger-range"),
+                        .lit (.string u%"timeline-trigger-range")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"timeline-trigger-activation-range"),
+                    .list
+                      [
+                        .lit (.string u%"timeline-trigger-activation-range-start"),
+                        .lit (.string u%"timeline-trigger-activation-range-end")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"timeline-trigger-activation-range-start"),
+                        .lit (.string u%"timeline-trigger-activation-range-end")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"timeline-trigger-active-range"),
+                    .list
+                      [
+                        .lit (.string u%"timeline-trigger-active-range-start"),
+                        .lit (.string u%"timeline-trigger-active-range-end")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"timeline-trigger-active-range-start"),
+                        .lit (.string u%"timeline-trigger-active-range-end")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"transition"),
+                    .list
+                      [
+                        .lit (.string u%"transition-property"),
+                        .lit (.string u%"transition-duration"),
+                        .lit (.string u%"transition-timing-function"),
+                        .lit (.string u%"transition-delay"),
+                        .lit (.string u%"transition-behavior")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .list
+                          [.lit (.string u%"none"), .lit (.string u%"<single-transition-property>")],
+                        .lit (.string u%"transition-duration"),
+                        .lit (.string u%"<easing-function>"),
+                        .lit (.string u%"transition-delay"),
+                        .lit (.string u%"<transition-behavior-value>")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"vertical-align"),
+                    .list
+                      [
+                        .lit (.string u%"baseline-source"),
+                        .lit (.string u%"alignment-baseline"),
+                        .lit (.string u%"baseline-shift")],
+                    .lit (.string u%"parts"),
+                    .list
+                      [
+                        .list [.lit (.string u%"first"), .lit (.string u%"last")],
+                        .lit (.string u%"alignment-baseline"),
+                        .lit (.string u%"baseline-shift")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"view-timeline"),
+                    .list
+                      [
+                        .lit (.string u%"view-timeline-name"),
+                        .lit (.string u%"view-timeline-axis"),
+                        .lit (.string u%"view-timeline-inset")],
+                    .lit (.string u%"layers"),
+                    .list
+                      [
+                        .lit (.string u%"view-timeline-name"),
+                        .lit (.string u%"view-timeline-axis"),
+                        .lit (.string u%"view-timeline-inset")]],
+                .record n%"Record" [n%"Name", n%"Longhands", n%"Form", n%"Parts"]
+                  [
+                    .lit (.string u%"white-space"),
+                    .list
+                      [
+                        .lit (.string u%"white-space-collapse"),
+                        .lit (.string u%"text-wrap-mode"),
+                        .lit (.string u%"white-space-trim")],
+                    .lit (.string u%"own"),
+                    .list
+                      [
+                        .lit (.string u%"white-space-collapse"),
+                        .lit (.string u%"text-wrap-mode"),
+                        .lit (.string u%"white-space-trim")]]])
+            (.is (.field (.var n%"one") n%"Name") (.var n%"property")))] }
+
+def «TheSubPropertiesOf» : Alg :=
+  { id := n%"TheSubPropertiesOf",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.call n%"TheRowOfAShorthand" [.var n%"property"]) n%"Longhands")] }
+
+def «TheValuesOfTheSides» : Alg :=
+  { id := n%"TheValuesOfTheSides",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"items"
+          (.call n%"TheItemsThatMatch"
+            [
+              .var n%"values",
+              .call n%"TheGrammarOf" [.call n%"TheGrammarOfTheValueOf" [.var n%"property"]]]),
+        .if_ 0x02 (.is (.var n%"items") (.lit (.enum n%"failure")))
+          [.return_ 0x0200 (.lit (.enum n%"failure"))] [],
+        .let_ 0x03 n%"names" (.call n%"TheSubPropertiesOf" [.var n%"property"]),
+        .return_ 0x04
+          (.call n%"WithTheirValues"
+            [.var n%"names", .call n%"TheValuesForEachOf" [.var n%"names", .var n%"items"]])] }
+
+def «TheValuesForEachOf» : Alg :=
+  { id := n%"TheValuesForEachOf",
+    clause := n%"shorthand",
+    params := [{ name := n%"names" }, { name := n%"items" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.compare .eq (.call n%"SizeOf" [.var n%"names"]) (.lit (.math 2 1)))
+          [.return_ 0x0100 (.call n%"TheTwoValuesOf" [.var n%"items"])] [],
+        .return_ 0x02 (.call n%"TheFourSidesOf" [.var n%"items"])] }
 
 def «TheFourSidesOf» : Alg :=
   { id := n%"TheFourSidesOf",
@@ -109,6 +1651,407 @@ def «TheTwoValuesOf» : Alg :=
           [.return_ 0x0100 (.var n%"values")],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
+def «TheSameValuesForEach» : Alg :=
+  { id := n%"TheSameValuesForEach",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is
+            (.call n%"ThePartsThatMatch"
+              [
+                .var n%"values",
+                .call n%"TheGrammarOf" [.call n%"TheGrammarOfTheValueOf" [.var n%"property"]]])
+            (.lit (.enum n%"failure"))) [.return_ 0x0100 (.lit (.enum n%"failure"))] [],
+        .let_ 0x02 n%"out" (.list []),
+        .forEach 0x03 n%"name" (.call n%"TheSubPropertiesOf" [.var n%"property"])
+          [
+            .act 0x0300 .append
+              [
+                .record n%"longhand values" [n%"property", n%"values"]
+                  [.var n%"name", .var n%"values"],
+                .var n%"out"]],
+        .return_ 0x04 (.var n%"out")] }
+
+def «TheValuesOfTheParts» : Alg :=
+  { id := n%"TheValuesOfTheParts",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"parts"
+          (.call n%"ThePartsThatMatch"
+            [
+              .var n%"values",
+              .call n%"TheGrammarOf" [.call n%"TheGrammarOfTheValueOf" [.var n%"property"]]]),
+        .if_ 0x02 (.is (.var n%"parts") (.lit (.enum n%"failure")))
+          [.return_ 0x0200 (.lit (.enum n%"failure"))] [],
+        .return_ 0x03 (.call n%"TheValuesByTheirParts" [.var n%"property", .var n%"parts"])] }
+
+def «TheValuesByTheirParts» : Alg :=
+  { id := n%"TheValuesByTheirParts",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }, { name := n%"parts" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"names" (.call n%"TheSubPropertiesOf" [.var n%"property"]),
+        .let_ 0x02 n%"wanted" (.field (.call n%"TheRowOfAShorthand" [.var n%"property"]) n%"Parts"),
+        .let_ 0x03 n%"out" (.list []),
+        .forEach 0x04 n%"at"
+          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"names"]])
+          [
+            .act 0x0400 .append
+              [
+                .record n%"longhand values" [n%"property", n%"values"]
+                  [
+                    .call n%"ItemAt" [.var n%"names", .var n%"at"],
+                    .call n%"TheValuesOfAPart"
+                      [.var n%"parts", .call n%"ItemAt" [.var n%"wanted", .var n%"at"]]],
+                .var n%"out"]],
+        .return_ 0x05 (.var n%"out")] }
+
+def «TheValuesOfAPart» : Alg :=
+  { id := n%"TheValuesOfAPart",
+    clause := n%"shorthand",
+    params := [{ name := n%"parts" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"part" (.var n%"parts")
+          [
+            .if_ 0x0101 (.isA (.var n%"name") (.kind .list))
+              [
+                .if_ 0x010101
+                  (.is (.call n%"IsAnItemOf" [.field (.var n%"part") n%"name", .var n%"name"])
+                    (.lit (.bool true))) [.return_ 0x01010100 (.field (.var n%"part") n%"values")]
+                  []]
+              [
+                .if_ 0x0102 (.is (.field (.var n%"part") n%"name") (.var n%"name"))
+                  [.return_ 0x010200 (.field (.var n%"part") n%"values")] []]],
+        .return_ 0x02 (.lit (.enum n%"left out"))] }
+
+def «TheValuesWithTheFirstCopied» : Alg :=
+  { id := n%"TheValuesWithTheFirstCopied",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"given" (.call n%"TheValuesOfTheParts" [.var n%"property", .var n%"values"]),
+        .if_ 0x02 (.is (.var n%"given") (.lit (.enum n%"failure")))
+          [.return_ 0x0200 (.lit (.enum n%"failure"))] [],
+        .if_ 0x03
+          (.is (.field (.call n%"ItemAt" [.var n%"given", .lit (.math 1 1)]) n%"values")
+            (.lit (.enum n%"left out")))
+          [
+            .set 0x0300 (.field (.call n%"ItemAt" [.var n%"given", .lit (.math 1 1)]) n%"values")
+              (.field (.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)]) n%"values")] [],
+        .return_ 0x04 (.var n%"given")] }
+
+def «TheValuesInLayers» : Alg :=
+  { id := n%"TheValuesInLayers",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }, { name := n%"layers" }, { name := n%"grammar" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"tree" (.call n%"TheGrammarOf" [.var n%"grammar"]),
+        .if_ 0x02 (.is (.field (.var n%"tree") n%"kind") (.lit (.enum n%"repeated")))
+          [
+            .set 0x0200 (.var n%"tree")
+              (.call n%"ItemAt" [.field (.var n%"tree") n%"items", .lit (.math 0 1)])] [],
+        .let_ 0x03 n%"out" (.list []),
+        .forEach 0x04 n%"layer" (.var n%"layers")
+          [
+            .let_ 0x0401 n%"parts" (.call n%"ThePartsThatMatch" [.var n%"layer", .var n%"tree"]),
+            .if_ 0x0402 (.is (.var n%"parts") (.lit (.enum n%"failure")))
+              [.return_ 0x040200 (.lit (.enum n%"failure"))] [],
+            .let_ 0x0403 n%"given"
+              (.call n%"WithTheInitialValuesOfALayer"
+                [
+                  .var n%"property",
+                  .call n%"TheValuesByTheirParts" [.var n%"property", .var n%"parts"]]),
+            .if_ 0x0404 (.is (.var n%"given") (.lit (.enum n%"failure")))
+              [.return_ 0x040400 (.lit (.enum n%"failure"))] [],
+            .act 0x0405 .append [.var n%"given", .var n%"out"]],
+        .return_ 0x05 (.call n%"TheLayersTogether" [.var n%"out"])] }
+
+def «WithTheInitialValuesOfALayer» : Alg :=
+  { id := n%"WithTheInitialValuesOfALayer",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }, { name := n%"given" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"wanted" (.field (.call n%"TheRowOfAShorthand" [.var n%"property"]) n%"Parts"),
+        .let_ 0x02 n%"out" (.list []),
+        .forEach 0x03 n%"at"
+          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"given"]])
+          [
+            .let_ 0x0301 n%"one" (.call n%"ItemAt" [.var n%"given", .var n%"at"]),
+            .if_ 0x0302
+              (.and
+                [
+                  .is (.field (.var n%"one") n%"values") (.lit (.enum n%"left out")),
+                  .not (.is (.call n%"ItemAt" [.var n%"wanted", .var n%"at"]) (.lit (.string u%"")))])
+              [
+                .forEach 0x030201 n%"name"
+                  (.call n%"TheLonghandsOrItself" [.field (.var n%"one") n%"property"])
+                  [
+                    .act 0x03020100 .append
+                      [
+                        .record n%"longhand values" [n%"property", n%"values"]
+                          [
+                            .var n%"name",
+                            .call n%"TheComponentsOfTheInitialValueOf" [.var n%"name"]],
+                        .var n%"out"]]] [.act 0x030300 .append [.var n%"one", .var n%"out"]]],
+        .return_ 0x04 (.call n%"WithTheLonghandsOfEach" [.var n%"out"])] }
+
+def «TheLonghandsOrItself» : Alg :=
+  { id := n%"TheLonghandsOrItself",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAShorthand" [.var n%"property"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.call n%"TheLonghandsOf" [.var n%"property"])] [],
+        .return_ 0x02 (.list [.var n%"property"])] }
+
+def «TheComponentsOfTheInitialValueOf» : Alg :=
+  { id := n%"TheComponentsOfTheInitialValueOf",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"TheComponentsIn"
+            [.prim .tableValue [.lit (.enum n%"css-properties:1:2"), .var n%"property"]])] }
+
+def «TheComponentsIn» : Alg :=
+  { id := n%"TheComponentsIn",
+    clause := n%"shorthand",
+    params := [{ name := n%"text" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.mustBeNormal
+            (.apply
+              (.closure true [] [n%"text"]
+                [
+                  .let_ 0x00 n%"the one there are" (.list []),
+                  .forEach 0x00 n%"one" (.call n%"ParseAListOfComponentValues" [.var n%"text"])
+                    [
+                      .if_ 0x00
+                        (.not
+                          (.is (.field (.var n%"one") n%"type")
+                            (.lit (.string u%"whitespace-token"))))
+                        [.act 0x00 .append [.var n%"one", .var n%"the one there are"]] []],
+                  .return_ 0x00 (.var n%"the one there are")]) []))] }
+
+def «TheLayersTogether» : Alg :=
+  { id := n%"TheLayersTogether",
+    clause := n%"shorthand",
+    params := [{ name := n%"layers" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out" (.list []),
+        .forEach 0x02 n%"at"
+          (.call n%"TheExclusiveRange"
+            [
+              .lit (.math 0 1),
+              .call n%"SizeOf" [.call n%"ItemAt" [.var n%"layers", .lit (.math 0 1)]]])
+          [
+            .let_ 0x0201 n%"values" (.list []),
+            .forEach 0x0202 n%"layer" (.var n%"layers")
+              [
+                .if_ 0x020201
+                  (.is (.field (.call n%"ItemAt" [.var n%"layer", .var n%"at"]) n%"values")
+                    (.lit (.enum n%"left out")))
+                  [.set 0x02020100 (.var n%"values") (.lit (.enum n%"left out"))]
+                  [
+                    .if_ 0x02020201
+                      (.not (.is (.call n%"HasNoItems" [.var n%"values"]) (.lit (.bool true))))
+                      [
+                        .act 0x0202020100 .append
+                          [.call n%"ANewToken" [.lit (.string u%"comma-token")], .var n%"values"]]
+                      [],
+                    .set 0x02020202 (.var n%"values")
+                      (.prim .listConcat
+                        [
+                          .var n%"values",
+                          .field (.call n%"ItemAt" [.var n%"layer", .var n%"at"]) n%"values"])]],
+            .act 0x0203 .append
+              [
+                .record n%"longhand values" [n%"property", n%"values"]
+                  [
+                    .field
+                      (.call n%"ItemAt"
+                        [.call n%"ItemAt" [.var n%"layers", .lit (.math 0 1)], .var n%"at"])
+                      n%"property",
+                    .var n%"values"],
+                .var n%"out"]],
+        .return_ 0x03 (.var n%"out")] }
+
+def «AllOfThemLeftOut» : Alg :=
+  { id := n%"AllOfThemLeftOut",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out" (.list []),
+        .forEach 0x02 n%"name" (.call n%"TheSubPropertiesOf" [.var n%"property"])
+          [
+            .act 0x0200 .append
+              [
+                .record n%"longhand values" [n%"property", n%"values"]
+                  [.var n%"name", .lit (.enum n%"left out")],
+                .var n%"out"]],
+        .return_ 0x03 (.var n%"out")] }
+
+def «SetTheValuesOf» : Alg :=
+  { id := n%"SetTheValuesOf",
+    clause := n%"shorthand",
+    params := [{ name := n%"given" }, { name := n%"property" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"one" (.var n%"given")
+          [
+            .if_ 0x01 (.not (.is (.field (.var n%"one") n%"property") (.var n%"property")))
+              [.continue_ 0x01] [],
+            .set 0x0101 (.field (.var n%"one") n%"values") (.var n%"values")],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «ContainsTheKeyword» : Alg :=
+  { id := n%"ContainsTheKeyword",
+    clause := n%"shorthand",
+    params := [{ name := n%"values" }, { name := n%"keyword" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.exists_ n%"one" (.var n%"values")
+            (.is (.call n%"IsTheKeyword" [.var n%"one", .var n%"keyword"]) (.lit (.bool true))))
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «IsOneOfTheKeywords» : Alg :=
+  { id := n%"IsOneOfTheKeywords",
+    clause := n%"shorthand",
+    params := [{ name := n%"value" }, { name := n%"keywords" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.field (.var n%"value") n%"type") (.lit (.string u%"ident-token")),
+              .is
+                (.call n%"IsAnItemOf"
+                  [.call n%"AsciiLowercase" [.field (.var n%"value") n%"value"], .var n%"keywords"])
+                (.lit (.bool true))]) [.return_ 0x0100 (.lit (.bool true))]
+          [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «ThePartsAroundSlashes» : Alg :=
+  { id := n%"ThePartsAroundSlashes",
+    clause := n%"shorthand",
+    params := [{ name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"ThePartsBetween" [.var n%"values", .lit (.codePoint 0x002F), .lit (.math 1 1)])] }
+
+set_option exponentiation.threshold 16777216 in
+def «TheValuesByTheWordsOfItsText» : Alg :=
+  { id := n%"TheValuesByTheWordsOfItsText",
+    clause := n%"shorthand",
+    params := [{ name := n%"property" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"property") (.lit (.string u%"animation")))
+          [.return_ 0x0100 (.call n%"TheValuesOfAnimation" [.var n%"values"])] [],
+        .if_ 0x02
+          (.isOneOf (.var n%"property")
+            [
+              .lit (.string u%"animation-range"),
+              .lit (.string u%"timeline-trigger-activation-range"),
+              .lit (.string u%"timeline-trigger-active-range")])
+          [.return_ 0x0200 (.call n%"TheValuesOfARange" [.var n%"property", .var n%"values"])] [],
+        .if_ 0x03 (.is (.var n%"property") (.lit (.string u%"timeline-trigger")))
+          [.return_ 0x0300 (.call n%"TheValuesOfATimelineTrigger" [.var n%"values"])] [],
+        .if_ 0x04 (.is (.var n%"property") (.lit (.string u%"background")))
+          [.return_ 0x0400 (.call n%"TheValuesOfBackground" [.var n%"values"])] [],
+        .if_ 0x05 (.is (.var n%"property") (.lit (.string u%"background-position")))
+          [.return_ 0x0500 (.call n%"TheValuesOfBackgroundPosition" [.var n%"values"])] [],
+        .if_ 0x06
+          (.is (.call n%"EndsWith" [.var n%"property", .lit (.string u%"-radius")])
+            (.lit (.bool true)))
+          [.return_ 0x0600 (.call n%"TheValuesOfTheRadii" [.var n%"property", .var n%"values"])] [],
+        .if_ 0x07
+          (.isOneOf (.var n%"property")
+            [.lit (.string u%"column-rule"), .lit (.string u%"row-rule")])
+          [.return_ 0x0700 (.call n%"TheValuesOfAGapRule" [.var n%"property", .var n%"values"])] [],
+        .if_ 0x08
+          (.isOneOf (.var n%"property")
+            [.lit (.string u%"column-rule-inset"), .lit (.string u%"row-rule-inset")])
+          [.return_ 0x0800 (.call n%"TheValuesOfAnInset" [.var n%"property", .var n%"values"])] [],
+        .if_ 0x09 (.is (.var n%"property") (.lit (.string u%"flex")))
+          [.return_ 0x0900 (.call n%"TheValuesOfFlex" [.var n%"values"])] [],
+        .if_ 0x0A (.is (.var n%"property") (.lit (.string u%"font")))
+          [.return_ 0x0A00 (.call n%"TheValuesOfFont" [.var n%"values"])] [],
+        .if_ 0x0B (.is (.var n%"property") (.lit (.string u%"font-synthesis")))
+          [.return_ 0x0B00 (.call n%"TheValuesOfFontSynthesis" [.var n%"values"])] [],
+        .if_ 0x0C (.is (.var n%"property") (.lit (.string u%"font-variant")))
+          [.return_ 0x0C00 (.call n%"TheValuesOfFontVariant" [.var n%"values"])] [],
+        .if_ 0x0D (.is (.var n%"property") (.lit (.string u%"grid")))
+          [.return_ 0x0D00 (.call n%"TheValuesOfGrid" [.var n%"values"])] [],
+        .if_ 0x0E (.is (.var n%"property") (.lit (.string u%"grid-template")))
+          [.return_ 0x0E00 (.call n%"TheValuesOfGridTemplate" [.var n%"values"])] [],
+        .if_ 0x0F
+          (.isOneOf (.var n%"property")
+            [
+              .lit (.string u%"grid-row"),
+              .lit (.string u%"grid-column"),
+              .lit (.string u%"grid-area")])
+          [.return_ 0x0F00 (.call n%"TheValuesOfAPlacement" [.var n%"property", .var n%"values"])]
+          [],
+        .if_ 0x10
+          (.isOneOf (.var n%"property")
+            [.lit (.string u%"line-clamp"), .lit (.string u%"-webkit-line-clamp")])
+          [.return_ 0x1000 (.call n%"TheValuesOfLineClamp" [.var n%"property", .var n%"values"])] [],
+        .if_ 0x11 (.is (.var n%"property") (.lit (.string u%"list-style")))
+          [.return_ 0x1100 (.call n%"TheValuesOfListStyle" [.var n%"values"])] [],
+        .if_ 0x12 (.is (.var n%"property") (.lit (.string u%"mask")))
+          [.return_ 0x1200 (.call n%"TheValuesOfMask" [.var n%"values"])] [],
+        .if_ 0x13
+          (.isOneOf (.var n%"property")
+            [
+              .lit (.string u%"page-break-before"),
+              .lit (.string u%"page-break-after"),
+              .lit (.string u%"page-break-inside")])
+          [.return_ 0x1300 (.call n%"TheValuesOfAPageBreak" [.var n%"property", .var n%"values"])]
+          [],
+        .if_ 0x14 (.is (.var n%"property") (.lit (.string u%"place-content")))
+          [.return_ 0x1400 (.call n%"TheValuesOfPlaceContent" [.var n%"values"])] [],
+        .if_ 0x15 (.is (.var n%"property") (.lit (.string u%"text-box")))
+          [.return_ 0x1500 (.call n%"TheValuesOfTextBox" [.var n%"values"])] [],
+        .if_ 0x16 (.is (.var n%"property") (.lit (.string u%"transition")))
+          [.return_ 0x1600 (.call n%"TheValuesOfTransition" [.var n%"values"])] [],
+        .assert 0x17 (.is (.var n%"property") (.lit (.string u%"white-space"))),
+        .return_ 0x18 (.call n%"TheValuesOfWhiteSpace" [.var n%"values"])] }
+
 def «TheDeclarationsOfAnExpansion» : Alg :=
   { id := n%"TheDeclarationsOfAnExpansion",
     clause := n%"shorthand",
@@ -128,6 +2071,306 @@ def «TheDeclarationsOfAnExpansion» : Alg :=
                     .var n%"important"],
                 .var n%"out"]],
         .return_ 0x03 (.var n%"out")] }
+
+set_option exponentiation.threshold 16777216 in
+def «css-shorthands:1» : List (Lit × Lit) :=
+  [
+    (.string u%"-webkit-line-clamp", .string u%"own"),
+    (.string u%"-webkit-text-stroke", .string u%"parts"),
+    (.string u%"animation", .string u%"own"),
+    (.string u%"animation-range", .string u%"own"),
+    (.string u%"background", .string u%"own"),
+    (.string u%"background-position", .string u%"own"),
+    (.string u%"border", .string u%"parts"),
+    (.string u%"border-block", .string u%"same"),
+    (.string u%"border-block-color", .string u%"sides"),
+    (.string u%"border-block-end", .string u%"parts"),
+    (.string u%"border-block-end-radius", .string u%"own"),
+    (.string u%"border-block-start", .string u%"parts"),
+    (.string u%"border-block-start-radius", .string u%"own"),
+    (.string u%"border-block-style", .string u%"sides"),
+    (.string u%"border-block-width", .string u%"sides"),
+    (.string u%"border-bottom", .string u%"parts"),
+    (.string u%"border-bottom-radius", .string u%"own"),
+    (.string u%"border-color", .string u%"sides"),
+    (.string u%"border-image", .string u%"parts"),
+    (.string u%"border-inline", .string u%"same"),
+    (.string u%"border-inline-color", .string u%"sides"),
+    (.string u%"border-inline-end", .string u%"parts"),
+    (.string u%"border-inline-end-radius", .string u%"own"),
+    (.string u%"border-inline-start", .string u%"parts"),
+    (.string u%"border-inline-start-radius", .string u%"own"),
+    (.string u%"border-inline-style", .string u%"sides"),
+    (.string u%"border-inline-width", .string u%"sides"),
+    (.string u%"border-left", .string u%"parts"),
+    (.string u%"border-left-radius", .string u%"own"),
+    (.string u%"border-radius", .string u%"own"),
+    (.string u%"border-right", .string u%"parts"),
+    (.string u%"border-right-radius", .string u%"own"),
+    (.string u%"border-style", .string u%"sides"),
+    (.string u%"border-top", .string u%"parts"),
+    (.string u%"border-top-radius", .string u%"own"),
+    (.string u%"border-width", .string u%"sides"),
+    (.string u%"color-adjust", .string u%"same"),
+    (.string u%"column-rule", .string u%"own"),
+    (.string u%"column-rule-inset", .string u%"own"),
+    (.string u%"column-rule-inset-cap", .string u%"sides"),
+    (.string u%"column-rule-inset-end", .string u%"same"),
+    (.string u%"column-rule-inset-junction", .string u%"sides"),
+    (.string u%"column-rule-inset-start", .string u%"same"),
+    (.string u%"columns", .string u%"parts"),
+    (.string u%"contain-intrinsic-size", .string u%"sides"),
+    (.string u%"container", .string u%"parts"),
+    (.string u%"corner-block-end-shape", .string u%"sides"),
+    (.string u%"corner-block-start-shape", .string u%"sides"),
+    (.string u%"corner-bottom-shape", .string u%"sides"),
+    (.string u%"corner-inline-end-shape", .string u%"sides"),
+    (.string u%"corner-inline-start-shape", .string u%"sides"),
+    (.string u%"corner-left-shape", .string u%"sides"),
+    (.string u%"corner-right-shape", .string u%"sides"),
+    (.string u%"corner-shape", .string u%"sides"),
+    (.string u%"corner-top-shape", .string u%"sides"),
+    (.string u%"flex", .string u%"own"),
+    (.string u%"flex-flow", .string u%"parts"),
+    (.string u%"font", .string u%"own"),
+    (.string u%"font-synthesis", .string u%"own"),
+    (.string u%"font-variant", .string u%"own"),
+    (.string u%"gap", .string u%"copied"),
+    (.string u%"grid", .string u%"own"),
+    (.string u%"grid-area", .string u%"own"),
+    (.string u%"grid-column", .string u%"own"),
+    (.string u%"grid-row", .string u%"own"),
+    (.string u%"grid-template", .string u%"own"),
+    (.string u%"inset", .string u%"sides"),
+    (.string u%"inset-block", .string u%"sides"),
+    (.string u%"inset-inline", .string u%"sides"),
+    (.string u%"interest-delay", .string u%"sides"),
+    (.string u%"line-clamp", .string u%"own"),
+    (.string u%"list-style", .string u%"own"),
+    (.string u%"margin", .string u%"sides"),
+    (.string u%"margin-block", .string u%"sides"),
+    (.string u%"margin-inline", .string u%"sides"),
+    (.string u%"marker", .string u%"same"),
+    (.string u%"mask", .string u%"own"),
+    (.string u%"mask-border", .string u%"parts"),
+    (.string u%"offset", .string u%"parts"),
+    (.string u%"outline", .string u%"parts"),
+    (.string u%"overflow", .string u%"sides"),
+    (.string u%"overscroll-behavior", .string u%"sides"),
+    (.string u%"padding", .string u%"sides"),
+    (.string u%"padding-block", .string u%"sides"),
+    (.string u%"padding-inline", .string u%"sides"),
+    (.string u%"page-break-after", .string u%"own"),
+    (.string u%"page-break-before", .string u%"own"),
+    (.string u%"page-break-inside", .string u%"own"),
+    (.string u%"place-content", .string u%"own"),
+    (.string u%"place-items", .string u%"copied"),
+    (.string u%"place-self", .string u%"copied"),
+    (.string u%"position-try", .string u%"parts"),
+    (.string u%"row-rule", .string u%"own"),
+    (.string u%"row-rule-inset", .string u%"own"),
+    (.string u%"row-rule-inset-cap", .string u%"sides"),
+    (.string u%"row-rule-inset-end", .string u%"same"),
+    (.string u%"row-rule-inset-junction", .string u%"sides"),
+    (.string u%"row-rule-inset-start", .string u%"same"),
+    (.string u%"rule", .string u%"same"),
+    (.string u%"rule-break", .string u%"same"),
+    (.string u%"rule-color", .string u%"same"),
+    (.string u%"rule-inset", .string u%"same"),
+    (.string u%"rule-inset-cap", .string u%"same"),
+    (.string u%"rule-inset-end", .string u%"same"),
+    (.string u%"rule-inset-junction", .string u%"same"),
+    (.string u%"rule-inset-start", .string u%"same"),
+    (.string u%"rule-style", .string u%"same"),
+    (.string u%"rule-visibility-items", .string u%"same"),
+    (.string u%"rule-width", .string u%"same"),
+    (.string u%"scroll-margin", .string u%"sides"),
+    (.string u%"scroll-margin-block", .string u%"sides"),
+    (.string u%"scroll-margin-inline", .string u%"sides"),
+    (.string u%"scroll-padding", .string u%"sides"),
+    (.string u%"scroll-padding-block", .string u%"sides"),
+    (.string u%"scroll-padding-inline", .string u%"sides"),
+    (.string u%"scroll-timeline", .string u%"layers"),
+    (.string u%"text-box", .string u%"own"),
+    (.string u%"text-decoration", .string u%"parts"),
+    (.string u%"text-decoration-skip", .string u%"same"),
+    (.string u%"text-emphasis", .string u%"parts"),
+    (.string u%"text-wrap", .string u%"parts"),
+    (.string u%"timeline-trigger", .string u%"own"),
+    (.string u%"timeline-trigger-activation-range", .string u%"own"),
+    (.string u%"timeline-trigger-active-range", .string u%"own"),
+    (.string u%"transition", .string u%"own"),
+    (.string u%"vertical-align", .string u%"parts"),
+    (.string u%"view-timeline", .string u%"layers"),
+    (.string u%"white-space", .string u%"own")]
+
+set_option exponentiation.threshold 16777216 in
+def «css-shorthands:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"-webkit-line-clamp", .string u%"own"),
+    (.string u%"-webkit-text-stroke", .string u%"parts"),
+    (.string u%"animation", .string u%"own"),
+    (.string u%"animation-range", .string u%"own"),
+    (.string u%"background", .string u%"own"),
+    (.string u%"background-position", .string u%"own"),
+    (.string u%"border", .string u%"parts"),
+    (.string u%"border-block", .string u%"same"),
+    (.string u%"border-block-color", .string u%"sides"),
+    (.string u%"border-block-end", .string u%"parts"),
+    (.string u%"border-block-end-radius", .string u%"own"),
+    (.string u%"border-block-start", .string u%"parts"),
+    (.string u%"border-block-start-radius", .string u%"own"),
+    (.string u%"border-block-style", .string u%"sides"),
+    (.string u%"border-block-width", .string u%"sides"),
+    (.string u%"border-bottom", .string u%"parts"),
+    (.string u%"border-bottom-radius", .string u%"own"),
+    (.string u%"border-color", .string u%"sides"),
+    (.string u%"border-image", .string u%"parts"),
+    (.string u%"border-inline", .string u%"same"),
+    (.string u%"border-inline-color", .string u%"sides"),
+    (.string u%"border-inline-end", .string u%"parts"),
+    (.string u%"border-inline-end-radius", .string u%"own"),
+    (.string u%"border-inline-start", .string u%"parts"),
+    (.string u%"border-inline-start-radius", .string u%"own"),
+    (.string u%"border-inline-style", .string u%"sides"),
+    (.string u%"border-inline-width", .string u%"sides"),
+    (.string u%"border-left", .string u%"parts"),
+    (.string u%"border-left-radius", .string u%"own"),
+    (.string u%"border-radius", .string u%"own"),
+    (.string u%"border-right", .string u%"parts"),
+    (.string u%"border-right-radius", .string u%"own"),
+    (.string u%"border-style", .string u%"sides"),
+    (.string u%"border-top", .string u%"parts"),
+    (.string u%"border-top-radius", .string u%"own"),
+    (.string u%"border-width", .string u%"sides"),
+    (.string u%"color-adjust", .string u%"same"),
+    (.string u%"column-rule", .string u%"own"),
+    (.string u%"column-rule-inset", .string u%"own"),
+    (.string u%"column-rule-inset-cap", .string u%"sides"),
+    (.string u%"column-rule-inset-end", .string u%"same"),
+    (.string u%"column-rule-inset-junction", .string u%"sides"),
+    (.string u%"column-rule-inset-start", .string u%"same"),
+    (.string u%"columns", .string u%"parts"),
+    (.string u%"contain-intrinsic-size", .string u%"sides"),
+    (.string u%"container", .string u%"parts"),
+    (.string u%"corner-block-end-shape", .string u%"sides"),
+    (.string u%"corner-block-start-shape", .string u%"sides"),
+    (.string u%"corner-bottom-shape", .string u%"sides"),
+    (.string u%"corner-inline-end-shape", .string u%"sides"),
+    (.string u%"corner-inline-start-shape", .string u%"sides"),
+    (.string u%"corner-left-shape", .string u%"sides"),
+    (.string u%"corner-right-shape", .string u%"sides"),
+    (.string u%"corner-shape", .string u%"sides"),
+    (.string u%"corner-top-shape", .string u%"sides"),
+    (.string u%"flex", .string u%"own"),
+    (.string u%"flex-flow", .string u%"parts"),
+    (.string u%"font", .string u%"own"),
+    (.string u%"font-synthesis", .string u%"own"),
+    (.string u%"font-variant", .string u%"own"),
+    (.string u%"gap", .string u%"copied"),
+    (.string u%"grid", .string u%"own"),
+    (.string u%"grid-area", .string u%"own"),
+    (.string u%"grid-column", .string u%"own"),
+    (.string u%"grid-row", .string u%"own"),
+    (.string u%"grid-template", .string u%"own"),
+    (.string u%"inset", .string u%"sides"),
+    (.string u%"inset-block", .string u%"sides"),
+    (.string u%"inset-inline", .string u%"sides"),
+    (.string u%"interest-delay", .string u%"sides"),
+    (.string u%"line-clamp", .string u%"own"),
+    (.string u%"list-style", .string u%"own"),
+    (.string u%"margin", .string u%"sides"),
+    (.string u%"margin-block", .string u%"sides"),
+    (.string u%"margin-inline", .string u%"sides"),
+    (.string u%"marker", .string u%"same"),
+    (.string u%"mask", .string u%"own"),
+    (.string u%"mask-border", .string u%"parts"),
+    (.string u%"offset", .string u%"parts"),
+    (.string u%"outline", .string u%"parts"),
+    (.string u%"overflow", .string u%"sides"),
+    (.string u%"overscroll-behavior", .string u%"sides"),
+    (.string u%"padding", .string u%"sides"),
+    (.string u%"padding-block", .string u%"sides"),
+    (.string u%"padding-inline", .string u%"sides"),
+    (.string u%"page-break-after", .string u%"own"),
+    (.string u%"page-break-before", .string u%"own"),
+    (.string u%"page-break-inside", .string u%"own"),
+    (.string u%"place-content", .string u%"own"),
+    (.string u%"place-items", .string u%"copied"),
+    (.string u%"place-self", .string u%"copied"),
+    (.string u%"position-try", .string u%"parts"),
+    (.string u%"row-rule", .string u%"own"),
+    (.string u%"row-rule-inset", .string u%"own"),
+    (.string u%"row-rule-inset-cap", .string u%"sides"),
+    (.string u%"row-rule-inset-end", .string u%"same"),
+    (.string u%"row-rule-inset-junction", .string u%"sides"),
+    (.string u%"row-rule-inset-start", .string u%"same"),
+    (.string u%"rule", .string u%"same"),
+    (.string u%"rule-break", .string u%"same"),
+    (.string u%"rule-color", .string u%"same"),
+    (.string u%"rule-inset", .string u%"same"),
+    (.string u%"rule-inset-cap", .string u%"same"),
+    (.string u%"rule-inset-end", .string u%"same"),
+    (.string u%"rule-inset-junction", .string u%"same"),
+    (.string u%"rule-inset-start", .string u%"same"),
+    (.string u%"rule-style", .string u%"same"),
+    (.string u%"rule-visibility-items", .string u%"same"),
+    (.string u%"rule-width", .string u%"same"),
+    (.string u%"scroll-margin", .string u%"sides"),
+    (.string u%"scroll-margin-block", .string u%"sides"),
+    (.string u%"scroll-margin-inline", .string u%"sides"),
+    (.string u%"scroll-padding", .string u%"sides"),
+    (.string u%"scroll-padding-block", .string u%"sides"),
+    (.string u%"scroll-padding-inline", .string u%"sides"),
+    (.string u%"scroll-timeline", .string u%"layers"),
+    (.string u%"text-box", .string u%"own"),
+    (.string u%"text-decoration", .string u%"parts"),
+    (.string u%"text-decoration-skip", .string u%"same"),
+    (.string u%"text-emphasis", .string u%"parts"),
+    (.string u%"text-wrap", .string u%"parts"),
+    (.string u%"timeline-trigger", .string u%"own"),
+    (.string u%"timeline-trigger-activation-range", .string u%"own"),
+    (.string u%"timeline-trigger-active-range", .string u%"own"),
+    (.string u%"transition", .string u%"own"),
+    (.string u%"vertical-align", .string u%"parts"),
+    (.string u%"view-timeline", .string u%"layers"),
+    (.string u%"white-space", .string u%"own")]
+
+def «TheLonghandsOf» : Alg :=
+  { id := n%"TheLonghandsOf",
+    clause := n%"shorthand-property",
+    params := [{ name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"property") (.lit (.string u%"all")))
+          [.return_ 0x0100 (.call n%"TheLonghandsOfAll" [])] [],
+        .let_ 0x02 n%"out" (.list []),
+        .if_ 0x03 (.is (.call n%"IsAShorthand" [.var n%"property"]) (.lit (.bool false)))
+          [.return_ 0x0300 (.var n%"out")] [],
+        .forEach 0x04 n%"name" (.call n%"TheSubPropertiesOf" [.var n%"property"])
+          [
+            .if_ 0x0401 (.is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool true)))
+              [
+                .set 0x040100 (.var n%"out")
+                  (.prim .listConcat [.var n%"out", .call n%"TheLonghandsOf" [.var n%"name"]])]
+              [.act 0x040100 .append [.var n%"name", .var n%"out"]]],
+        .return_ 0x05 (.var n%"out")] }
+
+def «IsAShorthand» : Alg :=
+  { id := n%"IsAShorthand",
+    clause := n%"shorthand-property",
+    params := [{ name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.var n%"property") (.lit (.string u%"all")),
+              .pred .isInTable [.lit (.enum n%"css-shorthands:1"), .var n%"property"]])
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «TheLonghandsOfAll» : Alg :=
   { id := n%"TheLonghandsOfAll",
@@ -150,6 +2393,53 @@ def «TheLonghandsOfAll» : Alg :=
                   .is (.call n%"IsAShorthand" [.var n%"name"]) (.lit (.bool false))])
               [.act 0x020100 .append [.var n%"name", .var n%"out"]] []],
         .return_ 0x03 (.var n%"out")] }
+
+def «TheValuesWithoutLegacyAliases» : Alg :=
+  { id := n%"TheValuesWithoutLegacyAliases",
+    clause := n%"css-legacy-value-alias",
+    params := [{ name := n%"property" }, { name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out" (.list []),
+        .forEach 0x02 n%"one" (.var n%"values")
+          [
+            .let_ 0x0201 n%"word" (.lit .null),
+            .if_ 0x0202 (.is (.field (.var n%"one") n%"type") (.lit (.string u%"ident-token")))
+              [
+                .set 0x020200 (.var n%"word")
+                  (.call n%"TheKeywordForALegacyOne"
+                    [.var n%"property", .call n%"AsciiLowercase" [.field (.var n%"one") n%"value"]])]
+              [],
+            .if_ 0x0203 (.is (.var n%"word") (.lit .null))
+              [.act 0x020300 .append [.var n%"one", .var n%"out"]]
+              [
+                .act 0x020300 .append
+                  [
+                    .call n%"ANewTokenWithTheValue" [.lit (.string u%"ident-token"), .var n%"word"],
+                    .var n%"out"]]],
+        .return_ 0x03 (.var n%"out")] }
+
+def «TheKeywordForALegacyOne» : Alg :=
+  { id := n%"TheKeywordForALegacyOne",
+    clause := n%"css-legacy-value-alias",
+    params := [{ name := n%"property" }, { name := n%"keyword" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.var n%"keyword") (.lit (.string u%"overlay")),
+              .is (.call n%"StartsWith" [.var n%"property", .lit (.string u%"overflow")])
+                (.lit (.bool true))]) [.return_ 0x0100 (.lit (.string u%"auto"))] [],
+        .if_ 0x02
+          (.and
+            [
+              .is (.var n%"keyword") (.lit (.string u%"distribute")),
+              .is (.var n%"property") (.lit (.string u%"text-justify"))])
+          [.return_ 0x0200 (.lit (.string u%"inter-character"))] [],
+        .return_ 0x03 (.lit .null)] }
 
 def «ThePropertyWithTheName» : Alg :=
   { id := n%"ThePropertyWithTheName",
@@ -2970,6 +5260,23 @@ def «TheNamesOfAllProperties» : Alg :=
                   n%"Animation type",
                   n%"Text"]
                 [
+                  .lit (.string u%"clear"),
+                  .lit (.string u%"none"),
+                  .lit (.string u%"no"),
+                  .lit (.string u%"as specified"),
+                  .lit (.string u%"N/A"),
+                  .lit (.string u%""),
+                  .lit (.string u%"css2")],
+              .record n%"Record"
+                [
+                  n%"Name",
+                  n%"Initial",
+                  n%"Inherited",
+                  n%"Computed value",
+                  n%"Percentages",
+                  n%"Animation type",
+                  n%"Text"]
+                [
                   .lit (.string u%"clip"),
                   .lit (.string u%"auto"),
                   .lit (.string u%"no"),
@@ -4867,6 +7174,23 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
                   .lit (.string u%"css-flexbox-1")],
+              .record n%"Record"
+                [
+                  n%"Name",
+                  n%"Initial",
+                  n%"Inherited",
+                  n%"Computed value",
+                  n%"Percentages",
+                  n%"Animation type",
+                  n%"Text"]
+                [
+                  .lit (.string u%"float"),
+                  .lit (.string u%"none"),
+                  .lit (.string u%"no"),
+                  .lit (.string u%"as specified"),
+                  .lit (.string u%"N/A"),
+                  .lit (.string u%""),
+                  .lit (.string u%"css2")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -8419,6 +10743,57 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"n/a"),
                   .lit (.string u%"discrete"),
                   .lit (.string u%"css-page-3")],
+              .record n%"Record"
+                [
+                  n%"Name",
+                  n%"Initial",
+                  n%"Inherited",
+                  n%"Computed value",
+                  n%"Percentages",
+                  n%"Animation type",
+                  n%"Text"]
+                [
+                  .lit (.string u%"page-break-after"),
+                  .lit (.string u%"auto"),
+                  .lit (.string u%"no"),
+                  .lit (.string u%"as specified"),
+                  .lit (.string u%"N/A"),
+                  .lit (.string u%""),
+                  .lit (.string u%"css2")],
+              .record n%"Record"
+                [
+                  n%"Name",
+                  n%"Initial",
+                  n%"Inherited",
+                  n%"Computed value",
+                  n%"Percentages",
+                  n%"Animation type",
+                  n%"Text"]
+                [
+                  .lit (.string u%"page-break-before"),
+                  .lit (.string u%"auto"),
+                  .lit (.string u%"no"),
+                  .lit (.string u%"as specified"),
+                  .lit (.string u%"N/A"),
+                  .lit (.string u%""),
+                  .lit (.string u%"css2")],
+              .record n%"Record"
+                [
+                  n%"Name",
+                  n%"Initial",
+                  n%"Inherited",
+                  n%"Computed value",
+                  n%"Percentages",
+                  n%"Animation type",
+                  n%"Text"]
+                [
+                  .lit (.string u%"page-break-inside"),
+                  .lit (.string u%"auto"),
+                  .lit (.string u%"no"),
+                  .lit (.string u%"as specified"),
+                  .lit (.string u%"N/A"),
+                  .lit (.string u%""),
+                  .lit (.string u%"css2")],
               .record n%"Record"
                 [
                   n%"Name",
@@ -12410,24 +14785,26 @@ def «TheNamesOfAllProperties» : Alg :=
                   .lit (.string u%"an absolute length or percentage"),
                   .lit (.string u%"refer to the height of the current SVG viewport (see Units)"),
                   .lit (.string u%"by computed value"),
-                  .lit (.string u%"svg2")]])
+                  .lit (.string u%"svg2")],
+              .record n%"Record"
+                [
+                  n%"Name",
+                  n%"Initial",
+                  n%"Inherited",
+                  n%"Computed value",
+                  n%"Percentages",
+                  n%"Animation type",
+                  n%"Text"]
+                [
+                  .lit (.string u%"z-index"),
+                  .lit (.string u%"auto"),
+                  .lit (.string u%"no"),
+                  .lit (.string u%"as specified"),
+                  .lit (.string u%"N/A"),
+                  .lit (.string u%""),
+                  .lit (.string u%"css2")]])
           [.act 0x0200 .append [.field (.var n%"row") n%"Name", .var n%"out"]],
         .return_ 0x03 (.var n%"out")] }
-
-def «IsAShorthand» : Alg :=
-  { id := n%"IsAShorthand",
-    clause := n%"shorthand-property",
-    params := [{ name := n%"property" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01 (.not (.pred .isInTable [.lit (.enum n%"css-properties:1"), .var n%"property"]))
-          [.return_ 0x0100 (.lit (.bool false))] [],
-        .if_ 0x02
-          (.is (.call n%"HasNoItems" [.call n%"TheLonghandsOf" [.var n%"property"]])
-            (.lit (.bool true))) [.return_ 0x0200 (.lit (.bool false))]
-          [.return_ 0x0200 (.lit (.bool true))],
-        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheLegacyNameAliasOf» : Alg :=

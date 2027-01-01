@@ -12,5 +12,3 @@ return luminance * color[3]
 
 [callers]
 TheRequestForAMaskOrAClip: css-values-4#urls
-TheBoxesOfAMaskLayer: css-cascade-5#shorthand-property
-TheValuesThatMaskSets: css-cascade-5#shorthand-property

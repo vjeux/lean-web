@@ -13,12 +13,12 @@ open Ecma Web.InfraTest
 
 def grammars : List (String × String × String) := [
   -- §2.1 to §2.5
-  ("auto | <length>{2}", "1em 2PX", "[1em, 2px]"), ("<'margin-top'>", "AUTO", "~auto~"), ("[ a | b ] && c", "c b", "[~c~, ~b~]"), ("a || b || c", "c a", "[~c~, ~a~]"), ("a || b", "a a", "~failure~"),
+  ("auto | <length>{2}", "1em 2PX", "[1em, 2px]"), ("<'margin-top'>", "AUTO", "~auto~"), ("[ a | b ] && c", "c b", "[~b~, ~c~]"), ("a || b || c", "c a", "[~a~, ~c~]"), ("a || b", "a a", "~failure~"),
   ("a b? , c", "a, c", "[~a~, ~c~]"), ("a? , b", "b", "[~b~]"), ("a? , b?, c", "a, c", "[~a~, ~c~]"), ("a? , b?, c", "a,, c", "~failure~"), ("a , b?", "a,", "~failure~"),
   ("<integer>#{1,2}", "1, 2", "[1, 2]"), ("<integer>#{1,2}", "1, 2, 3", "~failure~"), ("<integer>{2,}", "1 2 3", "[1, 2, 3]"), ("<integer>{2,}", "1", "~failure~"), ("a*", "", "[]"),
-  ("[ a? b? ]!", "", "~failure~"), ("[ a? b? ]!", "b", "[~b~]"), ("a b | c && d || e", "e d c", "[~e~, ~d~, ~c~]"), ("'+' a", "+ a", "[~a~]"), ("<number>? / <number>", "/ 2", "[2]"),
+  ("[ a? b? ]!", "", "~failure~"), ("[ a? b? ]!", "b", "[~b~]"), ("a b | c && d || e", "e d c", "[~c~, ~d~, ~e~]"), ("'+' a", "+ a", "[~a~]"), ("'[' <custom-ident>* ']' a", "[b c] a", "[[\"b\", \"c\"], ~a~]"), ("<number>? / <number>", "/ 2", "[2]"),
   ("<bg-size>", "50% auto", "[50%, ~auto~]"), ("<'border-width'>", "1px thin 2px", "[1px, ~thin~, 2px]"), ("<'background-size'>", "cover", "[~cover~]"), ("translate( <length> , <length>? )", "translate(1px)", "translate(1px)"),
-  ("f( a? )", "F( )", "f()"), ("( <number> )", "(3)", "[3]"), ("<position>", "right 10px top 20%", "[~right~, 10px, ~top~, 20%]"), ("<position>", "top left", "[~top~, ~left~]"), ("<position>", "1px left", "~failure~"),
+  ("f( a? )", "F( )", "f()"), ("( <number> )", "(3)", "[3]"), ("<position>", "right 10px top 20%", "[~right~, 10px, ~top~, 20%]"), ("<position>", "top left", "[~left~, ~top~]"), ("<position>", "1px left", "~failure~"),
   -- §4 and §5
   ("<custom-ident>", "inherit", "~failure~"), ("<custom-ident>", "Default", "~failure~"), ("<custom-ident>", "Ab", "\"Ab\""), ("<dashed-ident>", "--x", "\"--x\""), ("<dashed-ident>", "x", "~failure~"),
   ("<string>", "'a b'", "\"a b\""), ("<url>", "URL('a b' c)", "url(a b)"), ("<url>", "url(a)", "url(a)"), ("<url>", "src('a')", "src(a)"), ("<url>", "src(a)", "~failure~"),

@@ -1,0 +1,17 @@
+# The shorthands `line-clamp` and `-webkit-line-clamp` (CSS Overflow 4, 5.3 and 5.4).
+
+prose line-clamp: Sets max-lines to the specified <integer>, continue to discard, and the block-ellipsis property to second component of the value or to auto if omitted.
+
+  operation TheValuesOfLineClamp(property, values)
+    let parts = ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf(property)))
+    if parts is ~failure~ then return ~failure~
+    if IsTheKeyword(values[0], "none") is true then return WithTheirValues(TheSubPropertiesOf(property), TheValuesOfNoClamp())
+    if property is "line-clamp" then let word = "discard" else let word = "-webkit-discard"
+    let ellipsis = TheValuesOfAPart(parts, "block-ellipsis")
+    if ellipsis is ~left out~ then set ellipsis = TheComponentsIn("auto")
+    return WithTheirValues(TheSubPropertiesOf(property), « TheValuesOfAPart(parts, "<integer>"), ellipsis, TheComponentsIn(word) »)
+
+prose line-clamp: Sets max-lines to none, continue to auto, and block-ellipsis to none.
+
+  operation TheValuesOfNoClamp()
+    return « TheComponentsIn("none"), TheComponentsIn("none"), TheComponentsIn("auto") »

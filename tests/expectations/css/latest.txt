@@ -13,6 +13,7 @@
 # run says the same.
 
 run cascade
+run shorthands
 run values
 
 fail: “between ¦ textIndent: 10px to calc(infinity * 1px) at 0.25” gives "8.38861e+06px" and not "3.35544e+07px" (chromium), "8.50706e37px" (firefox), "8388614px" (webkit)
@@ -21,8 +22,26 @@ fail: “between ¦ textIndent: 10px to calc(infinity * 1px) at 0.25” gives "8
 fail: “between ¦ textIndent: 10px to calc(infinity * 1px) at 0.5” gives "1.67772e+07px" and not "3.35544e+07px" (chromium), "1.70141e38px" (firefox), "16777220px" (webkit)
   values/31
 
+fail: “line-clamp: 2 "x"” gives "continue: ~discard~" and not null (chromium), null (firefox), "block-ellipsis: \"x\"; continue: collapse; max-lines: 2" (webkit)
+  shorthands/488
+
+fail: “line-clamp: 2 none” gives "max-lines: 2; block-ellipsis: ~none~; continue: ~discard~" and not null (chromium), null (firefox), "" (webkit)
+  shorthands/489
+
+fail: “line-clamp: 2” gives "block-ellipsis: ~auto~; continue: ~discard~" and not null (chromium), null (firefox), "block-ellipsis: ellipsis; continue: collapse; max-lines: 2" (webkit)
+  shorthands/487
+
+fail: “line-clamp: none” gives "block-ellipsis: ~none~; continue: ~auto~; max-lines: ~none~" and not null (chromium), null (firefox), "block-ellipsis: no-ellipsis; continue: normal; max-lines: auto" (webkit…
+  shorthands/490
+
 fail: “numbers ¦ calc(1e30) ¦ 3” gives "1000000000000000019884624838656" and not "1e+30" (chromium), "1e30" (firefox), "1000000015047466219876688855040" (webkit)
   values/263
+
+fail: “outline-color: auto” gives "outline-color: ~auto~" and not "" (chromium), "" (firefox), "" (webkit)
+  shorthands/574
+
+skip: unsupported: the functions of CSS Values 5
+  shorthands/318
 
 skip: unsupported: the measures of a font
   values/81

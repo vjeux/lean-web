@@ -1,0 +1,10 @@
+# The shorthand `text-box` (CSS Inline Layout 3, 5.4.1).
+
+prose valdef-text-box-normal: If the single keyword normal is specified, it sets text-box-trim to none and text-box-edge to auto. Otherwise, omitting the text-box-trim value sets it to both (not the initial value), while omitting the text-box-edge value sets it to auto (the initial value).
+
+  operation TheValuesOfTextBox(values)
+    let given = TheValuesOfTheParts("text-box", values)
+    if given is ~failure~ then return ~failure~
+    if IsTheKeyword(values[0], "normal") is true then return WithTheirValues(TheSubPropertiesOf("text-box"), « TheComponentsIn("none"), TheComponentsIn("auto") »)
+    if given[0].[[values]] is ~left out~ then set given[0].[[values]] = TheComponentsIn("trim-both")
+    return given

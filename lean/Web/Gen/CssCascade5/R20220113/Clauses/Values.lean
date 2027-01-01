@@ -65,7 +65,11 @@ def «TheSpecifiedValueOfTheOutput» : Alg :=
         .if_ 0x02 (.is (.var n%"declared") (.lit (.enum n%"none")))
           [.return_ 0x0200 (.call n%"TheDefaultValueFor" [.var n%"element", .var n%"property"])] [],
         .let_ 0x03 n%"value" (.field (.var n%"declared") n%"value"),
-        .if_ 0x04 (.is (.var n%"value") (.lit (.enum n%"initial")))
+        .if_ 0x04
+          (.or
+            [
+              .is (.var n%"value") (.lit (.enum n%"initial")),
+              .is (.var n%"value") (.lit (.enum n%"left out"))])
           [.return_ 0x0400 (.call n%"TheInitialValueFor" [.var n%"property", .var n%"element"])] [],
         .if_ 0x05 (.is (.var n%"value") (.lit (.enum n%"inherit")))
           [.return_ 0x0500 (.call n%"TheInheritedValueOf" [.var n%"element", .var n%"property"])] [],
@@ -267,7 +271,11 @@ def «TheSpecifiedValueOfAKeyword» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.var n%"value") (.lit (.enum n%"initial")))
+        .if_ 0x01
+          (.or
+            [
+              .is (.var n%"value") (.lit (.enum n%"initial")),
+              .is (.var n%"value") (.lit (.enum n%"left out"))])
           [.return_ 0x0100 (.call n%"TheInitialValueFor" [.var n%"property", .var n%"element"])] [],
         .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"inherit")))
           [.return_ 0x0200 (.call n%"TheInheritedValueOf" [.var n%"element", .var n%"property"])] [],

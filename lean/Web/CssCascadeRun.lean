@@ -3,6 +3,23 @@ import Web.Gen.CssCascade5.R20220113.Program
 import Web.Gen.CssCascade6.R20240906.Program
 import Web.Gen.Compat.R202612.Program
 import Web.Gen.CssVariables1.R20220616.Program
+import Web.Gen.AnimationTriggers1.R20261020.Program
+import Web.Gen.CssAlign3.R20261008.Program
+import Web.Gen.CssAnimations1.R20230302.Program
+import Web.Gen.CssBackgrounds4.R20251125.Program
+import Web.Gen.CssBorders.R20251216.Program
+import Web.Gen.CssBreak4.R20181218.Program
+import Web.Gen.CssFlexbox1.R20251014.Program
+import Web.Gen.CssFonts4.R20261203.Program
+import Web.Gen.CssGaps1.R20260624.Program
+import Web.Gen.CssGrid2.R20250326.Program
+import Web.Gen.CssInline3.R20241218.Program
+import Web.Gen.CssLists3.R20201117.Program
+import Web.Gen.CssMasking.R20210805.Program
+import Web.Gen.CssOverflow4.R20230321.Program
+import Web.Gen.CssText4.R20260814.Program
+import Web.Gen.CssTransitions1.R20260108.Program
+import Web.Gen.ScrollAnimations1.R20230606.Program
 
 /-!
 # Running the cascade of CSS Cascade 5 and 6
@@ -37,8 +54,6 @@ def stand : List Alg := [
   alg n%"TheElementToInheritFrom" [n%"element"] [.return_ 1 (.lit .null)],
   alg n%"TheInheritedValueOf" [n%"element", n%"name"] [
     .if_ 1 (.is (v n%"name") (str u%"padding-left")) [.return_ 0x0100 (made n%"dimension" [(n%"value", .lit (.math 77 1)), (n%"unit", str u%"px")])] [], .return_ 2 (.lit (.enum n%"square"))],
-  alg n%"IsAShorthand" [n%"property"] [.return_ 1 (.lit (.bool false))],
-  alg n%"TheValueWithoutLegacyAliases" [n%"property", n%"value"] [.return_ 1 (v n%"value")],
   -- The specificity of a selector with its tokens: `#x` has an id, `.x`, `:host` and what stands in its parentheses a class, and a name alone a type.
   alg n%"SpecificityOf" [n%"tokens"] [
     .let_ 1 n%"ids" (.lit (.math 0 1)), .let_ 2 n%"classes" (.lit (.math 0 1)), .let_ 3 n%"types" (.lit (.math 0 1)), .let_ 4 n%"behind" (.lit (.bool false)),
@@ -70,18 +85,23 @@ def stand : List Alg := [
     .let_ 7 n%"element" (made n%"case" [(n%"sheets", v n%"sheets"), (n%"style", .call n%"DeclarationsOfARule" [.call n%"ParseABlocksContents" [v n%"style"]]), (n%"animated", v n%"animations")]),
     .return_ 8 (.call n%"TheSpecifiedValueFor" [v n%"element", v n%"property"])]]
 
-/-- The text with those below it and the algorithms above. -/
-def program : Machine.Program :=
+/-- The texts that say what the longhands of their shorthands have. -/
+def ofShorthands : List Notation.Program := [Web.Gen.AnimationTriggers1.R20261020.program, Web.Gen.CssAlign3.R20261008.program, Web.Gen.CssAnimations1.R20230302.program, Web.Gen.CssBackgrounds4.R20251125.program, Web.Gen.CssBorders.R20251216.program, Web.Gen.CssBreak4.R20181218.program, Web.Gen.CssFlexbox1.R20251014.program, Web.Gen.CssFonts4.R20261203.program, Web.Gen.CssGaps1.R20260624.program, Web.Gen.CssGrid2.R20250326.program, Web.Gen.CssInline3.R20241218.program, Web.Gen.CssLists3.R20201117.program, Web.Gen.CssMasking.R20210805.program, Web.Gen.CssOverflow4.R20230321.program, Web.Gen.CssText4.R20260814.program, Web.Gen.CssTransitions1.R20260108.program, Web.Gen.ScrollAnimations1.R20230606.program]
+
+/-- The text with those below it, and algorithms in the place of others or beside them. -/
+def programWith (stand : List Alg) : Machine.Program :=
   let isStand (id : Name) : Bool := stand.any fun a => Nat.beq a.id id
   let language := [Ecma.Gen.Es2026.«StringToCodePoints», Ecma.Gen.Es2026.«CodePointsToString», Ecma.Gen.Es2026.«CodePointAt», Ecma.Gen.Es2026.«UTF16EncodeCodePoint», Ecma.Gen.Es2026.«UTF16SurrogatePairToCodePoint»]
   let text := Web.Gen.CssCascade5.R20220113.program
-  let others := [Web.Gen.CssCascade6.R20240906.program, Web.Gen.CssVariables1.R20220616.program, Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, Web.Gen.CssSyntax3.R20261001.program, Web.Gen.CssValues4.R20240312.program, Web.Gen.CssColor.R20261217.program]
+  let others := [Web.Gen.Svg2.R20261006.program, Web.Gen.Webidl.R202609.program, Web.Gen.CssCascade6.R20240906.program, Web.Gen.CssVariables1.R20220616.program, Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, Web.Gen.CssSyntax3.R20261001.program, Web.Gen.CssValues4.R20240312.program, Web.Gen.CssColor.R20261217.program] ++ ofShorthands
   let real := Web.RealsRun.ofTheHost.map fun a => (a.id, a)
   let isReal (a : Name × Alg) : Bool := real.any fun one => Nat.beq one.1 a.1
   let below := others.flatMap fun p => p.algs.toList.filter (!isReal ·)
   let tables := .ofEntries ((text :: others ++ [Web.Gen.Compat.R202612.program]).flatMap (·.tables.toList))
   let algs := language.map (fun a => (a.id, a)) ++ below ++ real ++ text.algs.toList.filter (fun a => !isStand a.1) ++ stand.map (fun a => (a.id, a))
   lower { text with tables := tables, algs := .ofEntries algs } { parse := fun _ _ _ _ => .error .limit }
+
+def program : Machine.Program := programWith stand
 
 /-- The value of a property for the element of a case, as a browser writes it. -/
 def computed (args : List String) : String :=

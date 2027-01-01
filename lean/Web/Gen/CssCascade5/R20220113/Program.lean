@@ -17,72 +17,103 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheLegacyNameAliasOf" «TheLegacyNameAliasOf»
-    (.node n%"ThePlaceOfALayer" «ThePlaceOfALayer»
-      (.node n%"AddADeclaration" «AddADeclaration»
-        (.node n%"IsTheSameLayer" «IsTheSameLayer»
+  .node n%"TheDeclaredValuesFor" «TheDeclaredValuesFor»
+    (.node n%"IsAValidLayerRule" «IsAValidLayerRule»
+      (.node n%"IsOfTheOriginOf" «IsOfTheOriginOf»
+        (.node n%"SetTheValuesOf" «SetTheValuesOf»
           (.node n%"IsAShorthand" «IsAShorthand»
             (.node n%"TheRulesIn" «TheRulesIn» (.node n%"HasValues" «HasValues» .leaf .leaf) .leaf)
-            (.node n%"DeclareALayer" «DeclareALayer» .leaf .leaf))
-          (.node n%"TheLayerNameIn" «TheLayerNameIn»
-            (.node n%"TheFourSidesOf" «TheFourSidesOf» .leaf .leaf)
-            (.node n%"TheTwoValuesOf" «TheTwoValuesOf» .leaf .leaf)))
+            (.node n%"IsTheSameLayer" «IsTheSameLayer»
+              (.node n%"DeclareALayer" «DeclareALayer» .leaf .leaf) .leaf))
+          (.node n%"TheLonghandsOf" «TheLonghandsOf»
+            (.node n%"TheLayerNameIn" «TheLayerNameIn»
+              (.node n%"TheFourSidesOf" «TheFourSidesOf» .leaf .leaf) .leaf)
+            (.node n%"AddADeclaration" «AddADeclaration»
+              (.node n%"TheTwoValuesOf" «TheTwoValuesOf» .leaf .leaf) .leaf)))
         (.node n%"ExpandAShorthand" «ExpandAShorthand»
-          (.node n%"TheLayerOrderOf" «TheLayerOrderOf»
-            (.node n%"IsOfTheOriginOf" «IsOfTheOriginOf» .leaf .leaf)
-            (.node n%"TheUsedValueFor" «TheUsedValueFor» .leaf .leaf))
-          (.node n%"IsInTheSameLayer" «IsInTheSameLayer»
-            (.node n%"IsDefinedInProse" «IsDefinedInProse» .leaf .leaf)
-            (.node n%"TheNormalLevelOf" «TheNormalLevelOf» .leaf .leaf))))
+          (.node n%"TheUsedValueFor" «TheUsedValueFor»
+            (.node n%"TheLayerOrderOf" «TheLayerOrderOf»
+              (.node n%"TheComponentsIn" «TheComponentsIn» .leaf .leaf) .leaf)
+            (.node n%"AllOfThemLeftOut" «AllOfThemLeftOut»
+              (.node n%"WithTheirValues" «WithTheirValues» .leaf .leaf) .leaf))
+          (.node n%"TheNormalLevelOf" «TheNormalLevelOf»
+            (.node n%"IsInTheSameLayer" «IsInTheSameLayer»
+              (.node n%"IsDefinedInProse" «IsDefinedInProse» .leaf .leaf) .leaf)
+            (.node n%"TheValuesOfAPart" «TheValuesOfAPart»
+              (.node n%"ThePlaceOfALayer" «ThePlaceOfALayer» .leaf .leaf) .leaf))))
       (.node n%"TheInitialValueFor" «TheInitialValueFor»
-        (.node n%"TheCascadedValueIn" «TheCascadedValueIn»
-          (.node n%"DeclareTheLayersOf" «DeclareTheLayersOf»
+        (.node n%"IsBetweenItsLevels" «IsBetweenItsLevels»
+          (.node n%"TheValuesInLayers" «TheValuesInLayers»
             (.node n%"TheLonghandsOfAll" «TheLonghandsOfAll»
-              (.node n%"IsAValidLayerRule" «IsAValidLayerRule» .leaf .leaf) .leaf)
-            (.node n%"IsBetweenItsLevels" «IsBetweenItsLevels» .leaf .leaf))
-          (.node n%"TheComputedValueOf" «TheComputedValueOf»
-            (.node n%"TheComputedStyleOf" «TheComputedStyleOf» .leaf .leaf)
-            (.node n%"TheDefaultValueFor" «TheDefaultValueFor» .leaf .leaf)))
-        (.node n%"CollectFromTheRules" «CollectFromTheRules»
+              (.node n%"TheLayersTogether" «TheLayersTogether» .leaf .leaf) .leaf)
+            (.node n%"DeclareTheLayersOf" «DeclareTheLayersOf»
+              (.node n%"ContainsTheKeyword" «ContainsTheKeyword» .leaf .leaf) .leaf))
+          (.node n%"TheComputedStyleOf" «TheComputedStyleOf»
+            (.node n%"TheCascadedValueIn" «TheCascadedValueIn»
+              (.node n%"IsOneOfTheKeywords" «IsOneOfTheKeywords» .leaf .leaf) .leaf)
+            (.node n%"TheDefaultValueFor" «TheDefaultValueFor»
+              (.node n%"TheComputedValueOf" «TheComputedValueOf» .leaf .leaf) .leaf)))
+        (.node n%"CollectFromAnImport" «CollectFromAnImport»
           (.node n%"TheSameValueForAll" «TheSameValueForAll»
-            (.node n%"TheLayerNameWithin" «TheLayerNameWithin» .leaf .leaf)
-            (.node n%"CollectFromAnImport" «CollectFromAnImport» .leaf .leaf))
-          (.node n%"TheAddressOfAnImport" «TheAddressOfAnImport»
-            (.node n%"TheInheritedValueOf" «TheInheritedValueOf» .leaf .leaf)
-            (.node n%"TheDeclaredValuesFor" «TheDeclaredValuesFor» .leaf .leaf)))))
-    (.node n%"TheDeclarationThatWinsFor" «TheDeclarationThatWinsFor»
-      (.node n%"MayStandBeforeAnImport" «MayStandBeforeAnImport»
-        (.node n%"CollectFromTheElement" «CollectFromTheElement»
-          (.node n%"WithTheInitialValues" «WithTheInitialValues»
+            (.node n%"TheRowOfAShorthand" «TheRowOfAShorthand»
+              (.node n%"TheLayerNameWithin" «TheLayerNameWithin» .leaf .leaf) .leaf)
+            (.node n%"TheValuesForEachOf" «TheValuesForEachOf»
+              (.node n%"TheSubPropertiesOf" «TheSubPropertiesOf» .leaf .leaf) .leaf))
+          (.node n%"TheValuesOfTheParts" «TheValuesOfTheParts»
+            (.node n%"TheInheritedValueOf" «TheInheritedValueOf»
+              (.node n%"CollectFromTheRules" «CollectFromTheRules» .leaf .leaf) .leaf)
+            (.node n%"TheAddressOfAnImport" «TheAddressOfAnImport»
+              (.node n%"TheValuesOfTheSides" «TheValuesOfTheSides» .leaf .leaf) .leaf)))))
+    (.node n%"TheLayerNameOfABlockRule" «TheLayerNameOfABlockRule»
+      (.node n%"MayAnImportStandBehind" «MayAnImportStandBehind»
+        (.node n%"CollectFromAStyleRule" «CollectFromAStyleRule»
+          (.node n%"ThePlaceForANewLayer" «ThePlaceForANewLayer»
+            (.node n%"TheLonghandsOrItself" «TheLonghandsOrItself»
+              (.node n%"TheLegacyNameAliasOf" «TheLegacyNameAliasOf» .leaf .leaf) .leaf)
             (.node n%"TheSpecifiedValueFor" «TheSpecifiedValueFor»
-              (.node n%"ThePlaceForANewLayer" «ThePlaceForANewLayer» .leaf .leaf) .leaf)
-            (.node n%"CollectFromAStyleRule" «CollectFromAStyleRule» .leaf .leaf))
+              (.node n%"TheSameValuesForEach" «TheSameValuesForEach» .leaf .leaf) .leaf))
           (.node n%"TheImportConditionsOf" «TheImportConditionsOf»
-            (.node n%"IsAnInheritedProperty" «IsAnInheritedProperty» .leaf .leaf)
-            (.node n%"MayAnImportStandBehind" «MayAnImportStandBehind» .leaf .leaf)))
+            (.node n%"IsAnInheritedProperty" «IsAnInheritedProperty»
+              (.node n%"CollectFromTheElement" «CollectFromTheElement» .leaf .leaf) .leaf)
+            (.node n%"TheValuesByTheirParts" «TheValuesByTheirParts»
+              (.node n%"ThePartsAroundSlashes" «ThePartsAroundSlashes» .leaf .leaf) .leaf)))
         (.node n%"DeclareTheLayersOfARule" «DeclareTheLayersOfARule»
           (.node n%"ThePropertyWithTheName" «ThePropertyWithTheName»
-            (.node n%"TheLayerNameOfAnImport" «TheLayerNameOfAnImport» .leaf .leaf)
-            (.node n%"TheValueOfADeclaration" «TheValueOfADeclaration» .leaf .leaf))
-          (.node n%"WithoutWhitespaceAround" «WithoutWhitespaceAround»
-            (.node n%"TheNamesOfAllProperties" «TheNamesOfAllProperties» .leaf .leaf)
-            (.node n%"TheLayerNameOfABlockRule" «TheLayerNameOfABlockRule» .leaf .leaf))))
-      (.node n%"TheDeclarationsOfAnExpansion" «TheDeclarationsOfAnExpansion»
+            (.node n%"TheLayerNameOfAnImport" «TheLayerNameOfAnImport»
+              (.node n%"MayStandBeforeAnImport" «MayStandBeforeAnImport» .leaf .leaf) .leaf)
+            (.node n%"WithTheLonghandsOfEach" «WithTheLonghandsOfEach»
+              (.node n%"TheValueOfADeclaration" «TheValueOfADeclaration» .leaf .leaf) .leaf))
+          (.node n%"TheValuesOfTheLonghands" «TheValuesOfTheLonghands»
+            (.node n%"TheNamesOfAllProperties" «TheNamesOfAllProperties»
+              (.node n%"TheKeywordForALegacyOne" «TheKeywordForALegacyOne» .leaf .leaf) .leaf)
+            (.node n%"TheExpansionOfAShorthand" «TheExpansionOfAShorthand»
+              (.node n%"WithoutWhitespaceAround" «WithoutWhitespaceAround» .leaf .leaf) .leaf))))
+      (.node n%"TheSpecifiedValueOfTheOutput" «TheSpecifiedValueOfTheOutput»
         (.node n%"TheOutputWithoutTheLayerOf" «TheOutputWithoutTheLayerOf»
-          (.node n%"DoTheImportConditionsMatch" «DoTheImportConditionsMatch»
-            (.node n%"DeclareTheLayersOfAnImport" «DeclareTheLayersOfAnImport»
-              (.node n%"TheLonghandDeclarationsOf" «TheLonghandDeclarationsOf» .leaf .leaf) .leaf)
-            (.node n%"TheDeclarationsThatApplyTo" «TheDeclarationsThatApplyTo» .leaf .leaf))
-          (.node n%"TheSpecifiedValueOfAKeyword" «TheSpecifiedValueOfAKeyword»
-            (.node n%"TheOutputWithoutTheOriginOf" «TheOutputWithoutTheOriginOf» .leaf .leaf)
-            (.node n%"IsALinkedResourceAStyleSheet" «IsALinkedResourceAStyleSheet» .leaf .leaf)))
-        (.node n%"TheLayerNamesOfAStatementRule" «TheLayerNamesOfAStatementRule»
-          (.node n%"CollectThePresentationalHints" «CollectThePresentationalHints»
-            (.node n%"TheSpecifiedValueOfTheOutput" «TheSpecifiedValueOfTheOutput» .leaf .leaf)
-            (.node n%"TheImportConditionsAndLayerIn" «TheImportConditionsAndLayerIn» .leaf .leaf))
-          (.node n%"TheSpecifiedValueWithoutVariables" «TheSpecifiedValueWithoutVariables»
-            (.node n%"TheComputedValueOfASpecifiedValue" «TheComputedValueOfASpecifiedValue» .leaf
+          (.node n%"DeclareTheLayersOfAnImport" «DeclareTheLayersOfAnImport»
+            (.node n%"TheLonghandDeclarationsOf" «TheLonghandDeclarationsOf»
+              (.node n%"TheDeclarationThatWinsFor" «TheDeclarationThatWinsFor» .leaf .leaf) .leaf)
+            (.node n%"TheDeclarationsThatApplyTo" «TheDeclarationsThatApplyTo»
+              (.node n%"DoTheImportConditionsMatch" «DoTheImportConditionsMatch» .leaf .leaf) .leaf))
+          (.node n%"TheValuesWithTheFirstCopied" «TheValuesWithTheFirstCopied»
+            (.node n%"TheSpecifiedValueOfAKeyword" «TheSpecifiedValueOfAKeyword»
+              (.node n%"TheOutputWithoutTheOriginOf" «TheOutputWithoutTheOriginOf» .leaf .leaf)
               .leaf)
+            (.node n%"TheDeclarationsOfAnExpansion" «TheDeclarationsOfAnExpansion»
+              (.node n%"IsALinkedResourceAStyleSheet" «IsALinkedResourceAStyleSheet» .leaf .leaf)
+              .leaf)))
+        (.node n%"TheValuesWithoutLegacyAliases" «TheValuesWithoutLegacyAliases»
+          (.node n%"CollectThePresentationalHints" «CollectThePresentationalHints»
+            (.node n%"WithTheInitialValuesOfALayer" «WithTheInitialValuesOfALayer»
+              (.node n%"TheValuesByTheWordsOfItsText" «TheValuesByTheWordsOfItsText» .leaf .leaf)
+              .leaf)
+            (.node n%"TheLayerNamesOfAStatementRule" «TheLayerNamesOfAStatementRule»
+              (.node n%"TheImportConditionsAndLayerIn" «TheImportConditionsAndLayerIn» .leaf .leaf)
+              .leaf))
+          (.node n%"TheSpecifiedValueWithoutVariables" «TheSpecifiedValueWithoutVariables»
+            (.node n%"TheComputedValueOfASpecifiedValue" «TheComputedValueOfASpecifiedValue»
+              (.node n%"TheComponentsOfTheInitialValueOf" «TheComponentsOfTheInitialValueOf» .leaf
+                .leaf) .leaf)
             (.node n%"IsTheSupportsConditionOfAnImportTrue" «IsTheSupportsConditionOfAnImportTrue»
               .leaf .leaf)))))
 
@@ -104,86 +135,87 @@ def objects : NameMap (List (Name × Name)) :=
 
 /-- The tables that algorithms look something up in, by their ids. -/
 def tables : NameMap (List (Lit × Lit)) :=
-  .node n%"css-cascade-5-properties:5:6" «css-cascade-5-properties:5:6»
-    (.node n%"css-cascade-5-properties:1:8" «css-cascade-5-properties:1:8»
-      (.node n%"css-cascade-5-properties:5" «css-cascade-5-properties:5»
-        (.node n%"css-properties:1:7" «css-properties:1:7»
-          (.node n%"css-properties:1:3" «css-properties:1:3»
+  .node n%"css-cascade-5-properties:5:4" «css-cascade-5-properties:5:4»
+    (.node n%"css-cascade-5-properties:1:7" «css-cascade-5-properties:1:7»
+      (.node n%"css-cascade-5-properties:4" «css-cascade-5-properties:4»
+        (.node n%"css-properties:1:6" «css-properties:1:6»
+          (.node n%"css-properties:1:2" «css-properties:1:2»
             (.node n%"css-properties:1" «css-properties:1»
               (.node n%"css-properties" «css-properties» .leaf .leaf)
-              (.node n%"css-properties:1:2" «css-properties:1:2» .leaf .leaf))
-            (.node n%"css-properties:1:5" «css-properties:1:5»
-              (.node n%"css-properties:1:4" «css-properties:1:4» .leaf .leaf)
-              (.node n%"css-properties:1:6" «css-properties:1:6» .leaf .leaf)))
-          (.node n%"css-cascade-5-properties:2" «css-cascade-5-properties:2»
-            (.node n%"css-cascade-5-productions" «css-cascade-5-productions»
-              (.node n%"css-cascade-5-properties" «css-cascade-5-properties» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:1" «css-cascade-5-properties:1» .leaf .leaf))
-            (.node n%"css-cascade-5-properties:4" «css-cascade-5-properties:4»
-              (.node n%"css-cascade-5-properties:3" «css-cascade-5-properties:3» .leaf .leaf) .leaf)))
-        (.node n%"css-cascade-5-properties:10" «css-cascade-5-properties:10»
-          (.node n%"css-cascade-5-properties:9" «css-cascade-5-properties:9»
-            (.node n%"css-cascade-5-properties:7" «css-cascade-5-properties:7»
-              (.node n%"css-cascade-5-properties:6" «css-cascade-5-properties:6» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:8" «css-cascade-5-properties:8» .leaf .leaf))
-            (.node n%"css-cascade-5-productions:2" «css-cascade-5-productions:2»
-              (.node n%"css-cascade-5-productions:1" «css-cascade-5-productions:1» .leaf .leaf)
-              (.node n%"css-cascade-5-productions:3" «css-cascade-5-productions:3» .leaf .leaf)))
-          (.node n%"css-cascade-5-properties:1:5" «css-cascade-5-properties:1:5»
-            (.node n%"css-cascade-5-properties:1:3" «css-cascade-5-properties:1:3»
-              (.node n%"css-cascade-5-properties:1:2" «css-cascade-5-properties:1:2» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:1:4" «css-cascade-5-properties:1:4» .leaf .leaf))
-            (.node n%"css-cascade-5-properties:1:7" «css-cascade-5-properties:1:7»
-              (.node n%"css-cascade-5-properties:1:6" «css-cascade-5-properties:1:6» .leaf .leaf)
+              (.node n%"css-shorthands:1" «css-shorthands:1» .leaf .leaf))
+            (.node n%"css-properties:1:4" «css-properties:1:4»
+              (.node n%"css-properties:1:3" «css-properties:1:3» .leaf .leaf)
+              (.node n%"css-properties:1:5" «css-properties:1:5» .leaf .leaf)))
+          (.node n%"css-cascade-5-productions" «css-cascade-5-productions»
+            (.node n%"css-shorthands:1:3" «css-shorthands:1:3»
+              (.node n%"css-properties:1:7" «css-properties:1:7» .leaf .leaf)
+              (.node n%"css-cascade-5-properties" «css-cascade-5-properties» .leaf .leaf))
+            (.node n%"css-cascade-5-properties:2" «css-cascade-5-properties:2»
+              (.node n%"css-cascade-5-properties:1" «css-cascade-5-properties:1» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:3" «css-cascade-5-properties:3» .leaf .leaf))))
+        (.node n%"css-cascade-5-productions:3" «css-cascade-5-productions:3»
+          (.node n%"css-cascade-5-properties:8" «css-cascade-5-properties:8»
+            (.node n%"css-cascade-5-properties:6" «css-cascade-5-properties:6»
+              (.node n%"css-cascade-5-properties:5" «css-cascade-5-properties:5» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:7" «css-cascade-5-properties:7» .leaf .leaf))
+            (.node n%"css-cascade-5-productions:1" «css-cascade-5-productions:1»
+              (.node n%"css-cascade-5-properties:9" «css-cascade-5-properties:9» .leaf .leaf)
+              (.node n%"css-cascade-5-productions:2" «css-cascade-5-productions:2» .leaf .leaf)))
+          (.node n%"css-cascade-5-properties:1:4" «css-cascade-5-properties:1:4»
+            (.node n%"css-cascade-5-properties:1:2" «css-cascade-5-properties:1:2»
+              (.node n%"css-cascade-5-properties:10" «css-cascade-5-properties:10» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:1:3" «css-cascade-5-properties:1:3» .leaf .leaf))
+            (.node n%"css-cascade-5-properties:1:6" «css-cascade-5-properties:1:6»
+              (.node n%"css-cascade-5-properties:1:5" «css-cascade-5-properties:1:5» .leaf .leaf)
               .leaf))))
-      (.node n%"css-cascade-5-properties:3:7" «css-cascade-5-properties:3:7»
-        (.node n%"css-cascade-5-properties:2:8" «css-cascade-5-properties:2:8»
-          (.node n%"css-cascade-5-properties:2:4" «css-cascade-5-properties:2:4»
-            (.node n%"css-cascade-5-properties:2:1" «css-cascade-5-properties:2:1»
-              (.node n%"css-cascade-5-properties:1:9" «css-cascade-5-properties:1:9» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:2:3" «css-cascade-5-properties:2:3» .leaf .leaf))
-            (.node n%"css-cascade-5-properties:2:6" «css-cascade-5-properties:2:6»
-              (.node n%"css-cascade-5-properties:2:5" «css-cascade-5-properties:2:5» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:2:7" «css-cascade-5-properties:2:7» .leaf .leaf)))
-          (.node n%"css-cascade-5-properties:3:4" «css-cascade-5-properties:3:4»
-            (.node n%"css-cascade-5-properties:3:1" «css-cascade-5-properties:3:1»
-              (.node n%"css-cascade-5-properties:2:9" «css-cascade-5-properties:2:9» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:3:2" «css-cascade-5-properties:3:2» .leaf .leaf))
-            (.node n%"css-cascade-5-properties:3:6" «css-cascade-5-properties:3:6»
-              (.node n%"css-cascade-5-properties:3:5" «css-cascade-5-properties:3:5» .leaf .leaf)
+      (.node n%"css-cascade-5-properties:3:6" «css-cascade-5-properties:3:6»
+        (.node n%"css-cascade-5-properties:2:7" «css-cascade-5-properties:2:7»
+          (.node n%"css-cascade-5-properties:2:3" «css-cascade-5-properties:2:3»
+            (.node n%"css-cascade-5-properties:1:9" «css-cascade-5-properties:1:9»
+              (.node n%"css-cascade-5-properties:1:8" «css-cascade-5-properties:1:8» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:2:1" «css-cascade-5-properties:2:1» .leaf .leaf))
+            (.node n%"css-cascade-5-properties:2:5" «css-cascade-5-properties:2:5»
+              (.node n%"css-cascade-5-properties:2:4" «css-cascade-5-properties:2:4» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:2:6" «css-cascade-5-properties:2:6» .leaf .leaf)))
+          (.node n%"css-cascade-5-properties:3:2" «css-cascade-5-properties:3:2»
+            (.node n%"css-cascade-5-properties:2:9" «css-cascade-5-properties:2:9»
+              (.node n%"css-cascade-5-properties:2:8" «css-cascade-5-properties:2:8» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:3:1" «css-cascade-5-properties:3:1» .leaf .leaf))
+            (.node n%"css-cascade-5-properties:3:5" «css-cascade-5-properties:3:5»
+              (.node n%"css-cascade-5-properties:3:4" «css-cascade-5-properties:3:4» .leaf .leaf)
               .leaf)))
-        (.node n%"css-cascade-5-properties:4:7" «css-cascade-5-properties:4:7»
-          (.node n%"css-cascade-5-properties:4:2" «css-cascade-5-properties:4:2»
-            (.node n%"css-cascade-5-properties:3:9" «css-cascade-5-properties:3:9»
-              (.node n%"css-cascade-5-properties:3:8" «css-cascade-5-properties:3:8» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:4:1" «css-cascade-5-properties:4:1» .leaf .leaf))
-            (.node n%"css-cascade-5-properties:4:5" «css-cascade-5-properties:4:5»
-              (.node n%"css-cascade-5-properties:4:3" «css-cascade-5-properties:4:3» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:4:6" «css-cascade-5-properties:4:6» .leaf .leaf)))
-          (.node n%"css-cascade-5-properties:5:2" «css-cascade-5-properties:5:2»
-            (.node n%"css-cascade-5-properties:4:9" «css-cascade-5-properties:4:9»
-              (.node n%"css-cascade-5-properties:4:8" «css-cascade-5-properties:4:8» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:5:1" «css-cascade-5-properties:5:1» .leaf .leaf))
-            (.node n%"css-cascade-5-properties:5:4" «css-cascade-5-properties:5:4»
-              (.node n%"css-cascade-5-properties:5:3" «css-cascade-5-properties:5:3» .leaf .leaf)
+        (.node n%"css-cascade-5-properties:4:6" «css-cascade-5-properties:4:6»
+          (.node n%"css-cascade-5-properties:4:1" «css-cascade-5-properties:4:1»
+            (.node n%"css-cascade-5-properties:3:8" «css-cascade-5-properties:3:8»
+              (.node n%"css-cascade-5-properties:3:7" «css-cascade-5-properties:3:7» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:3:9" «css-cascade-5-properties:3:9» .leaf .leaf))
+            (.node n%"css-cascade-5-properties:4:3" «css-cascade-5-properties:4:3»
+              (.node n%"css-cascade-5-properties:4:2" «css-cascade-5-properties:4:2» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:4:5" «css-cascade-5-properties:4:5» .leaf .leaf)))
+          (.node n%"css-cascade-5-properties:5:1" «css-cascade-5-properties:5:1»
+            (.node n%"css-cascade-5-properties:4:8" «css-cascade-5-properties:4:8»
+              (.node n%"css-cascade-5-properties:4:7" «css-cascade-5-properties:4:7» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:4:9" «css-cascade-5-properties:4:9» .leaf .leaf))
+            (.node n%"css-cascade-5-properties:5:3" «css-cascade-5-properties:5:3»
+              (.node n%"css-cascade-5-properties:5:2" «css-cascade-5-properties:5:2» .leaf .leaf)
               .leaf)))))
     (.node n%"css-cascade-5-properties:9:3" «css-cascade-5-properties:9:3»
       (.node n%"css-cascade-5-properties:7:4" «css-cascade-5-properties:7:4»
-        (.node n%"css-cascade-5-properties:6:5" «css-cascade-5-properties:6:5»
-          (.node n%"css-cascade-5-properties:6:1" «css-cascade-5-properties:6:1»
-            (.node n%"css-cascade-5-properties:5:8" «css-cascade-5-properties:5:8»
-              (.node n%"css-cascade-5-properties:5:7" «css-cascade-5-properties:5:7» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:5:9" «css-cascade-5-properties:5:9» .leaf .leaf))
-            (.node n%"css-cascade-5-properties:6:3" «css-cascade-5-properties:6:3»
-              (.node n%"css-cascade-5-properties:6:2" «css-cascade-5-properties:6:2» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:6:4" «css-cascade-5-properties:6:4» .leaf .leaf)))
-          (.node n%"css-cascade-5-properties:7:1" «css-cascade-5-properties:7:1»
-            (.node n%"css-cascade-5-properties:6:8" «css-cascade-5-properties:6:8»
-              (.node n%"css-cascade-5-properties:6:7" «css-cascade-5-properties:6:7» .leaf .leaf)
-              (.node n%"css-cascade-5-properties:6:9" «css-cascade-5-properties:6:9» .leaf .leaf))
-            (.node n%"css-cascade-5-properties:7:3" «css-cascade-5-properties:7:3»
-              (.node n%"css-cascade-5-properties:7:2" «css-cascade-5-properties:7:2» .leaf .leaf)
-              .leaf)))
+        (.node n%"css-cascade-5-properties:6:4" «css-cascade-5-properties:6:4»
+          (.node n%"css-cascade-5-properties:5:9" «css-cascade-5-properties:5:9»
+            (.node n%"css-cascade-5-properties:5:7" «css-cascade-5-properties:5:7»
+              (.node n%"css-cascade-5-properties:5:6" «css-cascade-5-properties:5:6» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:5:8" «css-cascade-5-properties:5:8» .leaf .leaf))
+            (.node n%"css-cascade-5-properties:6:2" «css-cascade-5-properties:6:2»
+              (.node n%"css-cascade-5-properties:6:1" «css-cascade-5-properties:6:1» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:6:3" «css-cascade-5-properties:6:3» .leaf .leaf)))
+          (.node n%"css-cascade-5-properties:6:9" «css-cascade-5-properties:6:9»
+            (.node n%"css-cascade-5-properties:6:7" «css-cascade-5-properties:6:7»
+              (.node n%"css-cascade-5-properties:6:5" «css-cascade-5-properties:6:5» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:6:8" «css-cascade-5-properties:6:8» .leaf .leaf))
+            (.node n%"css-cascade-5-properties:7:2" «css-cascade-5-properties:7:2»
+              (.node n%"css-cascade-5-properties:7:1" «css-cascade-5-properties:7:1» .leaf .leaf)
+              (.node n%"css-cascade-5-properties:7:3" «css-cascade-5-properties:7:3» .leaf .leaf))))
         (.node n%"css-cascade-5-properties:8:4" «css-cascade-5-properties:8:4»
           (.node n%"css-cascade-5-properties:7:9" «css-cascade-5-properties:7:9»
             (.node n%"css-cascade-5-properties:7:6" «css-cascade-5-properties:7:6»

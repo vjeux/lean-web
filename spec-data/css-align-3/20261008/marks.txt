@@ -60,6 +60,8 @@ distribution-flex/prose-1 reader
   See for details.
 distribution-grid/prose-1 reader
   See for details.
+place-content/prose-1 steps place-content; text css-cascade-5#shorthand
+  #65206cabc8f15c0a
 baseline-align-content/prose-2 head
   The set of boxes that participate in baseline content-alignment depends
 baseline-align-content/prose-9 reader
@@ -94,6 +96,8 @@ align-flex/prose-1 reader
   See for details.
 align-grid/prose-1 reader
   See for details.
+place-self-property/prose-1 text css-cascade-5#shorthand
+  #c8b3bec4881d15ed
 baseline-align-self/prose-1 head
   The set of boxes that participate in baseline self-alignment depends on
 baseline-align-self/prose-6 reader
@@ -104,6 +108,8 @@ justify-items-property/prose-5 reader
   Other values have no special handling and are merely referenced by
 align-items-property/prose-2 reader
   Values have no special handling and are merely referenced by align-self.
+place-items-property/prose-1 text css-cascade-5#shorthand
+  #8d3f1a8a1a366a7d
 gaps/prose-1 reader
   This section has been moved to CSS Gaps 1 § 2 Gaps Between Boxes.
 baseline-export/prose-1 head

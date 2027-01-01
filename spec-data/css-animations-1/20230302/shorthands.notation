@@ -1,0 +1,19 @@
+# The shorthand `animation` (CSS Animations 1, 3.10), with what CSS Animations 2 and Scroll-driven Animations 1 add to it.
+
+prose animation: Note that order is important within each animation definition: the first value in each <single-animation> that can be parsed as a <time> is assigned to the animation-duration, and the second value in each <single-animation> that can be parsed as a <time> is assigned to animation-delay.
+
+  operation TheValuesOfAnimation(values)
+    let layers = ACommaSeparatedListOf(values)
+    for each layer in layers
+      let parts = ThePartsThatMatch(layer, TheGrammarOf("<single-animation>"))
+      if parts is ~failure~ or IsATimeTakenForTheDelayFirst(parts) is true then return ~failure~
+    return TheValuesInLayers("animation", layers, TheGrammarOfTheValueOf("animation"))
+
+helper animation: whether the first time, which could be the duration, is the delay and a later keyword the duration: `1s auto`
+
+  operation IsATimeTakenForTheDelayFirst(parts)
+    let isDelayThere = false
+    for each part in parts
+      if part.[[name]] is "animation-delay" and MatchAgainstTheGrammar(part.[[values]], "<time [0s,∞]>") is not ~failure~ then set isDelayThere = true
+      if part.[[name]] is "animation-duration" then return isDelayThere
+    return false

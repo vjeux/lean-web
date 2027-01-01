@@ -29,7 +29,7 @@ fail (docs/disagreements.md, webidl/cross-origin-of-an-fe-image): `.prototype.cr
 fail (docs/disagreements.md, webidl/members-of-the-first-svg): `.prototype.getPathSegAtLength` is "getPathSegAtLength"/1 wec, and "getPathSegAtLength"/0 wec in webkit
   window/SVGPathElement
 
-fail: it gives "false,false,false,false,true,true", and "true,true,true,true,true,true" in every browser
+fail: it gives "true,true,false,false,true,true", and "true,true,true,true,true,true" in every browser
   expressions/windows/35
 
 fail: it gives "undefined", and "function" in every browser
@@ -44,8 +44,6 @@ fail: it gives throws ReferenceError, and "Enter" in every browser
 
 fail: it gives throws ReferenceError, and "a" in every browser
   expressions/events/18
-  expressions/events/23
-  expressions/events/24
 
 fail: it gives throws ReferenceError, and "insertText" in every browser
   expressions/events/22
@@ -97,16 +95,19 @@ fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has
   window/MessagePort
   worker/MessagePort
 
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.timeline`, get "get timeline"/0, set "set timeline"/1 ec
+  window/AnimationTrigger
+
 fail (docs/disagreements.md, webidl/members-of-the-first-svg): no browser has `.prototype.viewTarget`, get "get viewTarget"/0 ec
   window/SVGViewSpec
 
-fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `SVGUseElementShadowRoot`
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `CSSFontFeatureValuesMap`, `SVGUseElementShadowRoot`
   names/window
 
 skip: no text here declares `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `side`
   window/SVGTextPathElement
 
-skip: no text here declares `activeViewTransition`, `adoptedStyleSheets`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock` and 39…
+skip: no text here declares `activeViewTransition`, `adoptedStyleSheets`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock` and 31…
   window/Document
 
 skip: no text here declares `adoptedStyleSheets`, `elementFromPoint`, `elementsFromPoint`, `fullscreenElement`, `getAnimations`, `pointerLockElement`, `styleSheets`
@@ -115,16 +116,20 @@ skip: no text here declares `adoptedStyleSheets`, `elementFromPoint`, `elementsF
 skip: no text here declares `animate`, `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAutoComplete`, `ariaBrailleLabel`, `ariaBrailleRoleDescription`, `ariaBusy`, `ariaChecked` and 69 more
   window/Element
 
+skip: no text here declares `animation`
+  window/AnimationEvent
+  window/TransitionEvent
+
 skip: no text here declares `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAutoComplete`, `ariaBrailleLabel`, `ariaBrailleRoleDescription`, `ariaBusy`, `ariaChecked`, `ariaColCount` and 40 more
   window/ElementInternals
 
 skip: no text here declares `async`
   window/SVGScriptElement
 
-skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `offsetParent`, `offsetTop`, `offsetWidth`, `onanimationcancel`, `onanimationend` and 20 more
+skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `offsetParent`, `offsetTop`, `offsetWidth`, `oncontentvisibilityautostatechange`, `ongotpointercapture` and 12 more
   window/HTMLElement
 
-skip: no text here declares `attributeStyleMap`, `onanimationcancel`, `onanimationend`, `onanimationiteration`, `onanimationstart`, `oncontentvisibilityautostatechange`, `ongotpointercapture`, `onlostpointe…
+skip: no text here declares `attributeStyleMap`, `oncontentvisibilityautostatechange`, `ongotpointercapture`, `onlostpointercapture`, `onpointercancel`, `onpointerdown`, `onpointerenter`, `onpointerleave` a…
   window/MathMLElement
   window/SVGElement
 
@@ -206,10 +211,8 @@ skip: no text here declares it yet
   window/AnalyserNode
   window/Animation
   window/AnimationEffect
-  window/AnimationEvent
   window/AnimationPlaybackEvent
   window/AnimationTimeline
-  window/AnimationTrigger
   window/AudioBuffer
   window/AudioBufferSourceNode
   window/AudioContext
@@ -248,18 +251,12 @@ skip: no text here declares it yet
   window/CSSConditionRule
   window/CSSContainerRule
   window/CSSCounterStyleRule
-  window/CSSFontFaceDescriptors
-  window/CSSFontFaceRule
-  window/CSSFontFeatureValuesRule
-  window/CSSFontPaletteValuesRule
   window/CSSFunctionDeclarations
   window/CSSFunctionDescriptors
   window/CSSFunctionRule
   window/CSSGroupingRule
   window/CSSImageValue
   window/CSSImportRule
-  window/CSSKeyframeRule
-  window/CSSKeyframesRule
   window/CSSKeywordValue
   window/CSSMarginRule
   window/CSSMathClamp
@@ -615,7 +612,6 @@ skip: no text here declares it yet
   window/ScreenOrientation
   window/ScriptProcessorNode
   window/ScrollAreaEvent
-  window/ScrollTimeline
   window/SecurityPolicyViolationEvent
   window/Selection
   window/Sensor
@@ -667,7 +663,6 @@ skip: no text here declares it yet
   window/Touch
   window/TouchEvent
   window/TouchList
-  window/TransitionEvent
   window/Translator
   window/TrustedHTML
   window/TrustedHTMLParserOptions
@@ -700,7 +695,6 @@ skip: no text here declares it yet
   window/VideoFrame
   window/VideoPlaybackQuality
   window/VideoTrackConfiguration
-  window/ViewTimeline
   window/ViewTransition
   window/Viewport
   window/VirtualKeyboard
@@ -1008,14 +1002,26 @@ skip: unsupported: AnimationFrameProvider.requestAnimationFrame
   expressions/windows/21
   expressions/windows/22
 
+skip: unsupported: AnimationTimeline, which it inherits from
+  window/ScrollTimeline
+  window/ViewTimeline
+
 skip: unsupported: CSSGroupingRule, which it inherits from
   window/CSSLayerBlockRule
   window/CSSScopeRule
 
 skip: unsupported: CSSRule, which it inherits from
+  window/CSSFontFaceRule
+  window/CSSFontFeatureValuesRule
+  window/CSSFontPaletteValuesRule
+  window/CSSKeyframeRule
+  window/CSSKeyframesRule
   window/CSSLayerStatementRule
   window/CSSNestedDeclarations
   window/CSSViewTransitionRule
+
+skip: unsupported: CSSStyleDeclaration, which it inherits from
+  window/CSSFontFaceDescriptors
 
 skip: unsupported: HTMLElement.click
   expressions/controls/10
@@ -1037,6 +1043,10 @@ skip: unsupported: InParallel
 
 skip: unsupported: MouseEvent, which it inherits from
   window/DragEvent
+
+skip: unsupported: NumericLiteral
+  expressions/events/23
+  expressions/events/24
 
 skip: unsupported: PerformanceEntry, which it inherits from
   window/VisibilityStateEntry

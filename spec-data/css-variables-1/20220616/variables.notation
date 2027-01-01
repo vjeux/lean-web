@@ -234,10 +234,10 @@ prose using-variables: var() functions are substituted at computed-value time. I
 prose variables-in-shorthands: This value must then be cascaded as normal, and at computed-value time, after var() functions are finally substituted in, the shorthand must be parsed and the longhands must be given their appropriate values at that point.
 
   operation TheLonghandAfterSubstitution(shorthand, values, element, property)
-    let given = TheValueOfADeclaration(shorthand, values)
-    if given is ~failure~ or given is an unsubstituted value then return TheValueOfAnInvalidDeclaration(element, property)
-    for each one in ExpandAShorthand(shorthand, given)
-      if one.[[property]] is property then return one.[[value]]
+    let given = ExpandAShorthand(shorthand, values)
+    if given is ~failure~ then return TheValueOfAnInvalidDeclaration(element, property)
+    for each one in given
+      if one.[[property]] is property and one.[[value]] is not an unsubstituted value then return one.[[value]]
     return TheValueOfAnInvalidDeclaration(element, property)
 
 prose pending-substitution-value: If a shorthand property contains a var() function in its value, the longhand properties it's associated with must instead be filled in with a special, unobservable-to-authors pending-substitution value that indicates the shorthand contains a variable, and thus the longhand's value can't be determined until variables are substituted.

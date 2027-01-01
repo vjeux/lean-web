@@ -16,6 +16,8 @@ container-type/prose-1 head
   The container-type property establishes the element as a query container
 container-type/prose-2 head
   Values have the following meanings:
+container-shorthand/prose-1 text css-cascade-5#shorthand
+  #a71cde6d1cd8e1d2
 container-rule/prose-1 head
   The syntax of the @container rule is:
 container-rule/prose-2 head

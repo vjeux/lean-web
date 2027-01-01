@@ -1,0 +1,7 @@
+# What the words of CSS Gap Decorations 1's algorithms mean in the steps (docs/notation.md, "Web standards").
+
+[line]
+perform CopyTheJunctionValuesFromTheCap(insets)
+  If the junction values are omitted, they are copied from the cap values.
+perform CopyTheEndValuesFromTheStart(insets)
+  Any omitted end value is copied from the corresponding start value.

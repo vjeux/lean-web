@@ -1,0 +1,11 @@
+# The shorthand `white-space` (CSS Text 4, 3.1).
+
+prose white-space-property: Unless otherwise specified, any omitted longhand is set to its initial value.
+
+  operation TheValuesOfWhiteSpace(values)
+    let given = TheValuesOfTheParts("white-space", values)
+    if given is ~failure~ then return ~failure~
+    let keyword = TheKeywordOfAnArgument(values)
+    if keyword is null or not #isInTable(~white-space-property/table-1~, "white-space", AsciiLowercase(keyword)) then return given
+    let row = the one in #tableRows(~white-space-property/table-1~) satisfying (one.[[white-space]] is AsciiLowercase(keyword))
+    return WithTheirValues(TheSubPropertiesOf("white-space"), « TheComponentsIn(row.[[white-space-collapse]]), TheComponentsIn(row.[[text-wrap-mode]]), TheComponentsIn(row.[[white-space-trim]]) »)

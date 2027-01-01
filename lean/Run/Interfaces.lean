@@ -366,6 +366,10 @@ def globals : List (String × String) := [
 
 def textOfString (s : String) : Web.Idl.Text := s.toList.map Char.toNat
 
+/-- The type of strings that the texts of CSS use, which each implementation chooses (CSSOM §3, `CSSOMString`): `DOMString`, as the three browsers have it, which keep half of a surrogate pair in the name of an
+`AnimationEvent` and in `CSS.escape()`. CSSOM has no IDL here yet. -/
+def stringsOfCSS : String × String := ("CSSOMString", "typedef DOMString CSSOMString;")
+
 /-- The entries of tables that several programs have, those of the same name in one list. -/
 def together {α : Type} (tables : List (NameMap (List α))) : NameMap (List α) :=
   let entries := Web.Bindings.byName (tables.flatMap (·.toList))
@@ -379,7 +383,8 @@ def together {α : Type} (tables : List (NameMap (List α))) : NameMap (List α)
 def sourceOf (algs : NameMap Alg) (more : Web.Idl.Fragments := []) (slots : NameMap (List Member) := .ofSorted []) : Except String Web.Bindings.Source := do
   let others := NameMap.ofSorted (Web.Bindings.sorted (Web.Gen.Latest.otherNames.flatten))
   let whole := Web.Bindings.whatIsWhole (more ++ ofTheTexts)
-  let own ← (globals.filter fun one => !Web.Idl.isDefined whole .interface (textOfString one.1)).mapM fun one => match Web.Idl.definitions (textOfString one.2) with
+  let missing := globals.filter (fun one => !Web.Idl.isDefined whole .interface (textOfString one.1)) ++ [stringsOfCSS]
+  let own ← missing.mapM fun one => match Web.Idl.definitions (textOfString one.2) with
     | .ok all => .ok all
     | .error _ => .error s!"the shell's own IDL of {one.1} is none"
   let ofWindows : List (Name × Name × List Name) := if haveDocuments then [(n%"Window", n%"initial Window of the shell", [n%"associated Document"])] else []

@@ -1,0 +1,11 @@
+# The shorthands of CSS Box Alignment 3 whose words say more than the forms of the table `css-shorthands`.
+
+prose place-content: This shorthand property sets both the align-content and justify-content properties in one declaration. The first value is assigned to align-content. The second value is assigned to justify-content; if omitted, it is copied from the first value, unless that value is a <baseline-position> in which case it is defaulted to start.
+
+  operation TheValuesOfPlaceContent(values)
+    let given = TheValuesOfTheParts("place-content", values)
+    if given is ~failure~ then return ~failure~
+    let (first, second) = given
+    if second.[[values]] is ~left out~ then
+      if ContainsTheKeyword(first.[[values]], "baseline") is true then set second.[[values]] = TheComponentsIn("start") else set second.[[values]] = first.[[values]]
+    return given

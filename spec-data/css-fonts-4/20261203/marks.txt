@@ -114,18 +114,86 @@ font-size-prop/prose-4 head
   Possible values are:
 font-prop/prose-1 reader
   The syntax of this property is based on a traditional typographical
+font-prop/prose-2 steps font-prop; text css-cascade-5#shorthand
+  #5e9780f1230c06ff
+font-prop/prose-3 text css-values-4#production-blocks
+  #e25693f6270ebc13
+font-prop/prose-4 text css-values-4#production-blocks
+  #d30b767624a21e01
 font-prop/prose-5 head
   Therefore we have the following classification of font-related properties
 font-prop/requirement-1 head
   These longhand properties may also be set using the font shorthand
+font-prop/prose-7 steps font-prop; text css-cascade-5#shorthand
+  #ebe840646123d03f
+font-prop/prose-8 steps font-prop; text css-cascade-5#shorthand
+  #f084490718f64b3e
+font-prop/prose-9 steps font-prop; text css-cascade-5#shorthand
+  #65936cbfb422f289
+font-prop/prose-10 steps font-prop; text css-cascade-5#shorthand
+  #f697ed49f6046ac3
+font-prop/prose-11 steps font-prop; text css-cascade-5#shorthand
+  #b7978aa3b668b978
+font-prop/prose-12 steps font-prop; text css-cascade-5#shorthand
+  #7746577180edd9e8
+font-prop/prose-13 steps font-prop; text css-cascade-5#shorthand
+  #c4a166d13c212ba3
+font-prop/prose-14 steps font-prop; text css-cascade-5#shorthand
+  #594920bb82288195
 font-prop/requirement-2 head
   These properties are a reset-only sub-property of the font property and
+font-prop/prose-16 steps font-prop; text css-cascade-5#shorthand
+  #0bc85be256b59447
+font-prop/prose-17 steps font-prop; text css-cascade-5#shorthand
+  #ce9830e9572b1811
+font-prop/prose-18 steps font-prop; text css-cascade-5#shorthand
+  #c6be06ab0c2ff1f4
+font-prop/prose-19 steps font-prop; text css-cascade-5#shorthand
+  #421ba0dfafc16466
+font-prop/prose-20 steps font-prop; text css-cascade-5#shorthand
+  #4ba5e42ae76d07fa
+font-prop/prose-21 steps font-prop; text css-cascade-5#shorthand
+  #22ae7fcec6fe57b8
+font-prop/prose-22 steps font-prop; text css-cascade-5#shorthand
+  #11340c56285180bd
+font-prop/prose-23 steps font-prop; text css-cascade-5#shorthand
+  #ba984a251eb8738b
+font-prop/prose-24 steps font-prop; text css-cascade-5#shorthand
+  #1320482f9dec4fc3
+font-prop/prose-25 steps font-prop; text css-cascade-5#shorthand
+  #5032c049812b6757
+font-prop/prose-26 steps font-prop; text css-cascade-5#shorthand
+  #b8775ebe70f3b532
+font-prop/prose-27 steps font-prop; text css-cascade-5#shorthand
+  #7a50eb3b7b2e10bc
+font-prop/prose-28 steps font-prop; text css-cascade-5#shorthand
+  #95f0711c4381ac86
 font-prop/prose-30 head
   These (despite the property name starting with *"font-"*) are not
+font-prop/prose-31 steps font-prop; text css-cascade-5#shorthand
+  #0b133e0d025e051e
+font-prop/prose-32 steps font-prop; text css-cascade-5#shorthand
+  #b0c86bf43fb70122
+font-prop/prose-33 steps font-prop; text css-cascade-5#shorthand
+  #ab05a2f2357fc7cf
+font-prop/prose-34 steps font-prop; text css-cascade-5#shorthand
+  #734e06d5e2a361ed
+font-prop/prose-35 steps font-prop; text css-cascade-5#shorthand
+  #ca663ae4b39ec745
+font-prop/prose-36 steps font-prop; text css-cascade-5#shorthand
+  #a4e4387d659a94d8
+font-prop/prose-37 steps font-prop; text css-cascade-5#shorthand
+  #c625531feb8b80e1
 font-prop/requirement-3 out it asks something of authors, and nothing of who reads what they make
   Since the font-width property was not defined in CSS 2.1, when using
 font-prop/data-1 reader
   #ab8caaf285bde9ea
+font-prop/requirement-4 choice font-prop
+  #bec510f3829e8c8c
+font-prop/prose-38 steps font-prop
+  #9a31ba52d399e4d9
+font-prop/prose-39 steps font-prop
+  #c33d297a08a31bb4
 font-prop/data-2 reader
   #f596c81789125ae5
 font-synthesis-intro/prose-1 reader
@@ -140,6 +208,12 @@ font-synthesis-small-caps/prose-1 reader
   This property controls whether user agents are allowed to synthesize
 font-synthesis-position/requirement-1 reader
   This property controls whether user agents are required to synthesize
+font-synthesis/prose-1 steps font-synthesis
+  #60de200caef19899
+font-synthesis/table-1 steps font-synthesis
+  #057238d1b9f3ce79
+font-synthesis/prose-2 steps font-synthesis
+  #f08bad66e124783e
 font-rendering-controls-introduction/prose-1 reader
   When using downloadable Web Fonts via @font-face, the user agent needs to
 font-rendering-controls-introduction/prose-2 reader
@@ -292,6 +366,26 @@ font-variant-east-asian-prop/prose-15 reader
   The red ruby text below is shown with default glyphs (top) and with ruby
 font-variant-prop/prose-1 head
   The font-variant property is a shorthand for all font-variant
+font-variant-prop/prose-2 steps font-variant-prop; text css-cascade-5#shorthand
+  #5032c049812b6757
+font-variant-prop/prose-3 steps font-variant-prop; text css-cascade-5#shorthand
+  #7a50eb3b7b2e10bc
+font-variant-prop/prose-4 steps font-variant-prop; text css-cascade-5#shorthand
+  #38c5b5b896db4ffa
+font-variant-prop/prose-5 steps font-variant-prop; text css-cascade-5#shorthand
+  #b8775ebe70f3b532
+font-variant-prop/prose-6 steps font-variant-prop; text css-cascade-5#shorthand
+  #22ae7fcec6fe57b8
+font-variant-prop/prose-7 steps font-variant-prop; text css-cascade-5#shorthand
+  #ba984a251eb8738b
+font-variant-prop/prose-8 steps font-variant-prop; text css-cascade-5#shorthand
+  #1320482f9dec4fc3
+font-variant-normal-value steps font-variant-prop; text css-cascade-5#shorthand
+  #ae1332f5f6ce7021
+font-variant-none-value steps font-variant-prop; text css-cascade-5#shorthand
+  #ae1332f5f6ce7021
+font-variant-prop/prose-9 steps font-variant-prop; text css-cascade-5#shorthand
+  #5f9b38517ae759e6
 font-feature-settings-prop/prose-1 reader
   This property provides low-level control over OpenType font features. It
 font-feature-settings-prop/requirement-1 out it asks something of authors, and nothing of who reads what they make

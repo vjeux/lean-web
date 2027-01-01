@@ -1,0 +1,19 @@
+# The shorthand `timeline-trigger` (CSS Animation Triggers 1).
+
+prose timeline-trigger-shorthand: The timeline-trigger shorthand property sets all of timeline-trigger-name, timeline-trigger-source, and optionally the timeline-trigger-range shorthand (which, in turn, sets timeline-trigger-activation-range and timeline-trigger-active-range) at once.
+
+  operation TheValuesOfATimelineTrigger(values)
+    let tree = TheGrammarOf(TheGrammarOfTheValueOf("timeline-trigger"))
+    if ThePartsThatMatch(values, tree) is ~failure~ then return ~failure~
+    let layers = « »
+    for each layer in ACommaSeparatedListOf(values)
+      let parts = ThePartsThatMatch(layer, tree)
+      if parts is ~failure~ then return ~failure~
+      let given = TheValuesByTheirParts("timeline-trigger", parts)
+      let range = TheValuesOfAPart(parts, "timeline-trigger-range")
+      if range is not ~left out~ then
+        let ranges = ThePartsAroundSlashes(range)
+        perform SetTheValuesOf(given, "timeline-trigger-activation-range", ranges[0])
+        if #listLength(ranges) = 1 then perform SetTheValuesOf(given, "timeline-trigger-active-range", ~left out~) else perform SetTheValuesOf(given, "timeline-trigger-active-range", ranges[1])
+      #append(WithTheInitialValuesOfALayer("timeline-trigger", given), layers)
+    return TheLayersTogether(layers)

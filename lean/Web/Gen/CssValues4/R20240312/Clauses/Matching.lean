@@ -14,8 +14,8 @@ def «AFirstPlace» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.record n%"place" [n%"at", n%"comma", n%"begun", n%"found"]
-            [.lit (.math 0 1), .lit (.bool false), .lit (.bool false), .list []])] }
+          (.record n%"place" [n%"at", n%"comma", n%"begun", n%"found", n%"parts"]
+            [.lit (.math 0 1), .lit (.bool false), .lit (.bool false), .list [], .list []])] }
 
 def «APlaceBehind» : Alg :=
   { id := n%"APlaceBehind",
@@ -25,12 +25,13 @@ def «APlaceBehind» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.record n%"place" [n%"at", n%"comma", n%"begun", n%"found"]
+          (.record n%"place" [n%"at", n%"comma", n%"begun", n%"found", n%"parts"]
             [
               .prim .add [.field (.var n%"place") n%"at", .var n%"count"],
               .lit (.bool false),
               .lit (.bool true),
-              .prim .listConcat [.field (.var n%"place") n%"found", .var n%"found"]])] }
+              .prim .listConcat [.field (.var n%"place") n%"found", .var n%"found"],
+              .field (.var n%"place") n%"parts"])] }
 
 def «MatchAgainstTheGrammar» : Alg :=
   { id := n%"MatchAgainstTheGrammar",
@@ -148,6 +149,7 @@ def «MatchedAt» : Alg :=
                 [
                   .var n%"values",
                   .field (.var n%"grammar") n%"items",
+                  .call n%"NothingForEachOf" [.field (.var n%"grammar") n%"items"],
                   .var n%"place",
                   .lit (.bool true)])] [],
         .if_ 0x03 (.is (.field (.var n%"grammar") n%"kind") (.lit (.enum n%"one or more of them")))
@@ -157,6 +159,7 @@ def «MatchedAt» : Alg :=
                 [
                   .var n%"values",
                   .field (.var n%"grammar") n%"items",
+                  .call n%"NothingForEachOf" [.field (.var n%"grammar") n%"items"],
                   .var n%"place",
                   .lit (.bool false)])] [],
         .if_ 0x04 (.is (.field (.var n%"grammar") n%"kind") (.lit (.enum n%"one of them")))
@@ -190,8 +193,7 @@ def «MatchedAt» : Alg :=
                       .return_ 0x00 (.var n%"the end there are")]) []))] [],
         .if_ 0x07 (.is (.field (.var n%"grammar") n%"kind") (.lit (.enum n%"comma")))
           [.return_ 0x0700 (.call n%"MatchedByAComma" [.var n%"place"])] [],
-        .return_ 0x08
-          (.call n%"MatchedByOneValue" [.var n%"values", .var n%"grammar", .var n%"place"])] }
+        .return_ 0x08 (.call n%"MatchedByAPart" [.var n%"values", .var n%"grammar", .var n%"place"])] }
 
 def «MatchedInTheirOrder» : Alg :=
   { id := n%"MatchedInTheirOrder",
@@ -228,42 +230,93 @@ def «MatchedInAnyOrder» : Alg :=
     params := [
       { name := n%"values" },
       { name := n%"items" },
+      { name := n%"taken" },
       { name := n%"place" },
       { name := n%"areAllOfThem" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"ends" (.list []),
-        .forEach 0x02 n%"item" (.var n%"items")
+        .note 0x01,
+        .let_ 0x02 n%"ends" (.list []),
+        .forEach 0x03 n%"at"
+          (.call n%"TheExclusiveRange" [.lit (.math 0 1), .call n%"SizeOf" [.var n%"items"]])
           [
-            .let_ 0x0201 n%"others" (.list []),
-            .forEach 0x0201 n%"other" (.var n%"items")
+            .if_ 0x03 (.not (.is (.call n%"ItemAt" [.var n%"taken", .var n%"at"]) (.lit .null)))
+              [.continue_ 0x03] [],
+            .forEach 0x0301 n%"end"
+              (.call n%"MatchedAt"
+                [
+                  .var n%"values",
+                  .call n%"ItemAt" [.var n%"items", .var n%"at"],
+                  .call n%"APlaceWithoutValues" [.var n%"place"]])
               [
-                .if_ 0x0201 (.not (.is (.var n%"other") (.var n%"item")))
-                  [.act 0x0201 .append [.var n%"other", .var n%"others"]] []],
-            .forEach 0x0202 n%"end"
-              (.call n%"MatchedAt" [.var n%"values", .var n%"item", .var n%"place"])
-              [
-                .if_ 0x020201
-                  (.not (.is (.call n%"HasNoItems" [.var n%"others"]) (.lit (.bool true))))
+                .let_ 0x030101 n%"now"
+                  (.prim .listConcat
+                    [
+                      .prim .listConcat
+                        [
+                          .prim .take [.var n%"taken", .var n%"at"],
+                          .list [.field (.var n%"end") n%"found"]],
+                      .prim .drop [.var n%"taken", .prim .add [.var n%"at", .lit (.math 1 1)]]]),
+                .if_ 0x030102 (.exists_ n%"one" (.var n%"now") (.is (.var n%"one") (.lit .null)))
+                  [.let_ 0x03010200 n%"isMissing" (.lit (.bool true))]
+                  [.let_ 0x03010200 n%"isMissing" (.lit (.bool false))],
+                .let_ 0x030103 n%"behind" (.call n%"CloneOf" [.var n%"end"]),
+                .set 0x030104 (.field (.var n%"behind") n%"found")
+                  (.field (.var n%"place") n%"found"),
+                .if_ 0x030105 (.is (.var n%"isMissing") (.lit (.bool true)))
                   [
-                    .forEach 0x02020101 n%"further"
+                    .forEach 0x03010501 n%"further"
                       (.call n%"MatchedInAnyOrder"
-                        [.var n%"values", .var n%"others", .var n%"end", .var n%"areAllOfThem"])
+                        [
+                          .var n%"values",
+                          .var n%"items",
+                          .var n%"now",
+                          .var n%"behind",
+                          .var n%"areAllOfThem"])
                       [
-                        .perform 0x0202010100
+                        .perform 0x0301050100
                           (.call n%"AddAPlace" [.var n%"further", .var n%"ends"])]] [],
-                .if_ 0x020202
+                .if_ 0x030106
                   (.or
                     [
+                      .is (.var n%"isMissing") (.lit (.bool false)),
                       .and
                         [
                           .is (.var n%"areAllOfThem") (.lit (.bool false)),
                           .compare .gt (.field (.var n%"end") n%"at")
-                            (.field (.var n%"place") n%"at")],
-                      .is (.call n%"HasNoItems" [.var n%"others"]) (.lit (.bool true))])
-                  [.perform 0x02020200 (.call n%"AddAPlace" [.var n%"end", .var n%"ends"])] []]],
-        .return_ 0x03 (.var n%"ends")] }
+                            (.field (.var n%"place") n%"at")]])
+                  [
+                    .forEach 0x03010601 n%"one" (.var n%"now")
+                      [
+                        .if_ 0x03010601 (.not (.not (.is (.var n%"one") (.lit .null))))
+                          [.continue_ 0x03010601] [],
+                        .set 0x0301060101 (.field (.var n%"behind") n%"found")
+                          (.prim .listConcat [.field (.var n%"behind") n%"found", .var n%"one"])],
+                    .perform 0x03010602 (.call n%"AddAPlace" [.var n%"behind", .var n%"ends"])] []]],
+        .return_ 0x04 (.var n%"ends")] }
+
+def «NothingForEachOf» : Alg :=
+  { id := n%"NothingForEachOf",
+    clause := n%"comb-all",
+    params := [{ name := n%"items" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out" (.list []),
+        .forEach 0x02 n%"item" (.var n%"items") [.act 0x0200 .append [.lit .null, .var n%"out"]],
+        .return_ 0x03 (.var n%"out")] }
+
+def «APlaceWithoutValues» : Alg :=
+  { id := n%"APlaceWithoutValues",
+    clause := n%"comb-all",
+    params := [{ name := n%"place" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"begin" (.call n%"CloneOf" [.var n%"place"]),
+        .set 0x02 (.field (.var n%"begin") n%"found") (.list []),
+        .return_ 0x03 (.var n%"begin")] }
 
 def «MatchedRepeatedly» : Alg :=
   { id := n%"MatchedRepeatedly",
@@ -272,11 +325,11 @@ def «MatchedRepeatedly» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"ends" (.list []),
+        .let_ 0x01 n%"counted" (.list []),
         .let_ 0x02 n%"places" (.list [.var n%"place"]),
         .let_ 0x03 n%"count" (.lit (.math 0 1)),
         .if_ 0x04 (.compare .eq (.field (.var n%"grammar") n%"least") (.lit (.math 0 1)))
-          [.perform 0x0400 (.call n%"AddAPlace" [.var n%"place", .var n%"ends"])] [],
+          [.act 0x0400 .append [.list [.var n%"place"], .var n%"counted"]] [],
         .while_ 0x05
           (.and
             [
@@ -301,11 +354,7 @@ def «MatchedRepeatedly» : Alg :=
                 .if_ 0x050203 (.not (.is (.var n%"begin") (.lit .null)))
                   [
                     .forEach 0x05020301 n%"end"
-                      (.call n%"MatchedAt"
-                        [
-                          .var n%"values",
-                          .call n%"ItemAt" [.field (.var n%"grammar") n%"items", .lit (.math 0 1)],
-                          .var n%"begin"])
+                      (.call n%"MatchedAsAnItem" [.var n%"values", .var n%"grammar", .var n%"begin"])
                       [
                         .if_ 0x0502030101
                           (.compare .gt (.field (.var n%"end") n%"at")
@@ -315,11 +364,34 @@ def «MatchedRepeatedly» : Alg :=
                               (.call n%"AddAPlace" [.var n%"end", .var n%"next"])] []]] []],
             .set 0x0503 (.var n%"count") (.prim .add [.var n%"count", .lit (.math 1 1)]),
             .if_ 0x0504 (.compare .ge (.var n%"count") (.field (.var n%"grammar") n%"least"))
-              [
-                .forEach 0x050401 n%"one" (.var n%"next")
-                  [.perform 0x05040100 (.call n%"AddAPlace" [.var n%"one", .var n%"ends"])]] [],
+              [.act 0x050400 .prepend [.var n%"next", .var n%"counted"]] [],
             .set 0x0505 (.var n%"places") (.var n%"next")],
-        .return_ 0x06 (.var n%"ends")] }
+        .note 0x06,
+        .let_ 0x07 n%"ends" (.list []),
+        .forEach 0x08 n%"some" (.var n%"counted")
+          [
+            .forEach 0x0801 n%"one" (.var n%"some")
+              [.perform 0x080100 (.call n%"AddAPlace" [.var n%"one", .var n%"ends"])]],
+        .return_ 0x09 (.var n%"ends")] }
+
+def «MatchedAsAnItem» : Alg :=
+  { id := n%"MatchedAsAnItem",
+    clause := n%"mult-comma",
+    params := [{ name := n%"values" }, { name := n%"grammar" }, { name := n%"place" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"item"
+          (.call n%"ItemAt" [.field (.var n%"grammar") n%"items", .lit (.math 0 1)]),
+        .if_ 0x02
+          (.and
+            [
+              .is (.field (.var n%"grammar") n%"commas") (.lit (.bool true)),
+              .is (.call n%"CanHaveSeveralValues" [.var n%"item"]) (.lit (.bool true))])
+          [
+            .return_ 0x0200
+              (.call n%"MatchedAsOneValue" [.var n%"values", .var n%"item", .var n%"place"])] [],
+        .return_ 0x03 (.call n%"MatchedAt" [.var n%"values", .var n%"item", .var n%"place"])] }
 
 def «ThePlaceBehindAComma» : Alg :=
   { id := n%"ThePlaceBehindAComma",
@@ -355,12 +427,13 @@ def «MatchedByAComma» : Alg :=
         .return_ 0x03
           (.list
             [
-              .record n%"place" [n%"at", n%"comma", n%"begun", n%"found"]
+              .record n%"place" [n%"at", n%"comma", n%"begun", n%"found", n%"parts"]
                 [
                   .field (.var n%"place") n%"at",
                   .lit (.bool true),
                   .lit (.bool true),
-                  .field (.var n%"place") n%"found"]])] }
+                  .field (.var n%"place") n%"found",
+                  .field (.var n%"place") n%"parts"]])] }
 
 def «ThePlaceOfTheValue» : Alg :=
   { id := n%"ThePlaceOfTheValue",
@@ -381,30 +454,136 @@ def «MatchedAsOneValue» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"ends" (.list []),
-        .let_ 0x02 n%"begin"
-          (.record n%"place" [n%"at", n%"comma", n%"begun", n%"found"]
-            [
-              .field (.var n%"place") n%"at",
-              .field (.var n%"place") n%"comma",
-              .field (.var n%"place") n%"begun",
-              .list []]),
-        .forEach 0x03 n%"end"
-          (.call n%"MatchedAt" [.var n%"values", .var n%"grammar", .var n%"begin"])
+        .forEach 0x02 n%"end"
+          (.call n%"MatchedAt"
+            [.var n%"values", .var n%"grammar", .call n%"APlaceWithoutValues" [.var n%"place"]])
           [
-            .let_ 0x0301 n%"found" (.field (.var n%"end") n%"found"),
-            .if_ 0x0302
+            .let_ 0x0201 n%"found" (.field (.var n%"end") n%"found"),
+            .if_ 0x0202
               (.is (.call n%"CanHaveSeveralValues" [.var n%"grammar"]) (.lit (.bool true)))
-              [.set 0x030200 (.var n%"found") (.list [.var n%"found"])] [],
-            .act 0x0303 .append
+              [.set 0x020200 (.var n%"found") (.list [.var n%"found"])] [],
+            .act 0x0203 .append
               [
-                .record n%"place" [n%"at", n%"comma", n%"begun", n%"found"]
+                .record n%"place" [n%"at", n%"comma", n%"begun", n%"found", n%"parts"]
                   [
                     .field (.var n%"end") n%"at",
                     .field (.var n%"end") n%"comma",
                     .field (.var n%"end") n%"begun",
-                    .prim .listConcat [.field (.var n%"place") n%"found", .var n%"found"]],
+                    .prim .listConcat [.field (.var n%"place") n%"found", .var n%"found"],
+                    .field (.var n%"end") n%"parts"],
                 .var n%"ends"]],
-        .return_ 0x04 (.var n%"ends")] }
+        .return_ 0x03 (.var n%"ends")] }
+
+def «MatchedByAPart» : Alg :=
+  { id := n%"MatchedByAPart",
+    clause := n%"component-types",
+    params := [{ name := n%"values" }, { name := n%"grammar" }, { name := n%"place" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"ends"
+          (.call n%"MatchedByOneValue" [.var n%"values", .var n%"grammar", .var n%"place"]),
+        .if_ 0x02
+          (.not
+            (.isOneOf (.field (.var n%"grammar") n%"kind")
+              [.lit (.enum n%"keyword"), .lit (.enum n%"type"), .lit (.enum n%"property")]))
+          [.return_ 0x0200 (.var n%"ends")] [],
+        .let_ 0x03 n%"begin" (.field (.var n%"place") n%"at"),
+        .if_ 0x04 (.is (.field (.var n%"place") n%"comma") (.lit (.bool true)))
+          [.set 0x0400 (.var n%"begin") (.prim .add [.var n%"begin", .lit (.math 1 1)])] [],
+        .forEach 0x05 n%"end" (.var n%"ends")
+          [
+            .let_ 0x0501 n%"part"
+              (.record n%"part" [n%"name", n%"begin", n%"values"]
+                [
+                  .field (.var n%"grammar") n%"name",
+                  .var n%"begin",
+                  .prim .take
+                    [
+                      .prim .drop [.var n%"values", .var n%"begin"],
+                      .prim .sub [.field (.var n%"end") n%"at", .var n%"begin"]]]),
+            .set 0x0502 (.field (.var n%"end") n%"parts")
+              (.prim .listConcat [.field (.var n%"place") n%"parts", .list [.var n%"part"]])],
+        .return_ 0x06 (.var n%"ends")] }
+
+def «TheItemsThatMatch» : Alg :=
+  { id := n%"TheItemsThatMatch",
+    clause := n%"component-types",
+    params := [{ name := n%"values" }, { name := n%"grammar" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out" (.list []),
+        .if_ 0x02 (.not (.is (.field (.var n%"grammar") n%"kind") (.lit (.enum n%"repeated"))))
+          [
+            .let_ 0x0201 n%"parts" (.call n%"ThePartsThatMatch" [.var n%"values", .var n%"grammar"]),
+            .if_ 0x0202 (.is (.var n%"parts") (.lit (.enum n%"failure")))
+              [.return_ 0x020200 (.lit (.enum n%"failure"))] [],
+            .forEach 0x0203 n%"part" (.var n%"parts")
+              [.act 0x020300 .append [.field (.var n%"part") n%"values", .var n%"out"]],
+            .return_ 0x0204 (.var n%"out")] [],
+        .let_ 0x03 n%"rest" (.list []),
+        .forEach 0x03 n%"one" (.var n%"values")
+          [
+            .if_ 0x03
+              (.not (.is (.field (.var n%"one") n%"type") (.lit (.string u%"whitespace-token"))))
+              [.act 0x03 .append [.var n%"one", .var n%"rest"]] []],
+        .while_ 0x04 (.not (.is (.call n%"HasNoItems" [.var n%"rest"]) (.lit (.bool true))))
+          [
+            .let_ 0x0401 n%"count" (.lit (.math 0 1)),
+            .forEach 0x0402 n%"end"
+              (.call n%"MatchedFrom"
+                [
+                  .var n%"rest",
+                  .call n%"ItemAt" [.field (.var n%"grammar") n%"items", .lit (.math 0 1)],
+                  .list [.call n%"AFirstPlace" []]])
+              [
+                .if_ 0x040201 (.compare .gt (.field (.var n%"end") n%"at") (.var n%"count"))
+                  [.set 0x04020100 (.var n%"count") (.field (.var n%"end") n%"at")] []],
+            .if_ 0x0403
+              (.or
+                [
+                  .compare .eq (.var n%"count") (.lit (.math 0 1)),
+                  .compare .eq (.call n%"SizeOf" [.var n%"out"])
+                    (.field (.var n%"grammar") n%"most")])
+              [.return_ 0x040300 (.lit (.enum n%"failure"))] [],
+            .act 0x0404 .append [.prim .take [.var n%"rest", .var n%"count"], .var n%"out"],
+            .set 0x0405 (.var n%"rest") (.prim .drop [.var n%"rest", .var n%"count"])],
+        .if_ 0x05 (.is (.call n%"HasNoItems" [.var n%"out"]) (.lit (.bool true)))
+          [.return_ 0x0500 (.lit (.enum n%"failure"))] [],
+        .return_ 0x06 (.var n%"out")] }
+
+def «ThePartsThatMatch» : Alg :=
+  { id := n%"ThePartsThatMatch",
+    clause := n%"component-types",
+    params := [{ name := n%"values" }, { name := n%"grammar" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"given" (.list []),
+        .forEach 0x01 n%"one" (.var n%"values")
+          [
+            .if_ 0x01
+              (.not (.is (.field (.var n%"one") n%"type") (.lit (.string u%"whitespace-token"))))
+              [.act 0x01 .append [.var n%"one", .var n%"given"]] []],
+        .let_ 0x02 n%"tree" (.var n%"grammar"),
+        .if_ 0x03
+          (.and
+            [
+              .is (.field (.var n%"tree") n%"kind") (.lit (.enum n%"type")),
+              .is (.call n%"IsDefinedByAGrammar" [.field (.var n%"tree") n%"name"])
+                (.lit (.bool true))])
+          [
+            .set 0x0300 (.var n%"tree")
+              (.call n%"TheGrammarOf" [.call n%"TheDefinitionOf" [.field (.var n%"tree") n%"name"]])]
+          [],
+        .forEach 0x04 n%"place"
+          (.call n%"MatchedFrom" [.var n%"given", .var n%"tree", .list [.call n%"AFirstPlace" []]])
+          [
+            .if_ 0x0401
+              (.compare .eq (.field (.var n%"place") n%"at") (.call n%"SizeOf" [.var n%"given"]))
+              [.return_ 0x040100 (.field (.var n%"place") n%"parts")] []],
+        .return_ 0x05 (.lit (.enum n%"failure"))] }
 
 def «MatchedByOneValue» : Alg :=
   { id := n%"MatchedByOneValue",

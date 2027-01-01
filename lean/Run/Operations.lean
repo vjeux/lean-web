@@ -209,7 +209,6 @@ def ownSteps : List Alg := [
   step n%"IsAConditionalGroupRule" [n%"rule"] [.return_ 1 (.call n%"IsAnASCIICaseInsensitiveMatch" [at_ n%"rule" n%"name", str u%"media"])],
   step n%"IsAnElementSensitiveRule" [n%"rule"] [.return_ 1 no],
   step n%"IsTheConditionOfARuleTrue" [n%"rule", n%"element"] [.return_ 1 yes],
-  step n%"TheValueWithoutLegacyAliases" [n%"property", n%"value"] [.return_ 1 (var n%"value")],
   step n%"TheLonghandsOf" [n%"property"] [.return_ 1 (.list [])],
   /- `style(element, name)`: the text of a computed value. -/
   Host.Test.function n%"Operations.style" [n%"element", n%"name"] [

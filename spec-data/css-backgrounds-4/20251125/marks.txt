@@ -32,6 +32,8 @@ background-position-longhands/prose-13 reader
   See § 3 Layering Multiple Background Images for how background-position
 background-position/prose-1 reader
   If background images have been specified, this property specifies their
+background-position/prose-2 steps background-position; text css-cascade-5#shorthand
+  #4f14364c579b2c23
 background-clip/prose-5 reader
   See CSS Borders and Box Decorations 4 § 3.3 Corner Shaping: the
 background-clip/prose-6 reader
@@ -50,8 +52,12 @@ background-layers/prose-2 reader
   This section is not yet ready for implementation. It exists in this
 background-layers/prose-3 out it says how standards are to be written
   Before attempting to implement anything of this section, please contact
+background/prose-1 steps background; text css-cascade-5#shorthand
+  #9836972982b9891e
 background/prose-2 head
   This property's value is given as a comma-separated list of values where
+background/prose-3 steps background
+  #4da056caaa973fc9
 privacy/prose-1 reader
   No new privacy considerations have been reported on this specification.
 security/prose-1 reader

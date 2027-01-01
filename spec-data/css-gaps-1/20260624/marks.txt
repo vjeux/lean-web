@@ -8,6 +8,8 @@ gaps/requirement-1 reader
   Gutters effect a minimum spacing between items: additional spacing may be
 column-row-gap/prose-1 head
   Values have the following meanings:
+gap-shorthand/prose-1 text css-cascade-5#shorthand
+  #84fc00a8de01b889
 gap-percent/requirement-1 reader
   In general, gaps introduced by the gap properties are intended to act
 gap-decoration reader
@@ -22,24 +24,52 @@ segments-definitions/prose-1 reader
   In this section, we represent a gap decoration segment _s_ as `_s_ =
 break/prose-1 head
   These properties set the behavior for breaking decorations within a given
+break/prose-11 text css-cascade-5#shorthand
+  #39216c8c06b76340
 break/prose-12 reader
   The following examples illustrate various settings for the *-rule-break
 insets-start-end/prose-1 reader
   These shorthands allow authors to achieve uniform asymmetric decorations.
+insets-start-end/prose-2 text css-cascade-5#shorthand
+  #938e67ea2ab8b3e2
+insets-start-end/prose-3 text css-cascade-5#shorthand
+  #c8a229847570d0a6
+insets-start-end/prose-4 text css-cascade-5#shorthand
+  #2406d292e303aac0
 insets-cap-junction/prose-1 reader
   These shorthands allow authors to achieve different treatments at cap
+insets-cap-junction/prose-2 text css-cascade-5#shorthand
+  #0cfc373be6c5ab4c
+insets-cap-junction/prose-3 text css-cascade-5#shorthand
+  #e02ab0e72b72e736
+insets-cap-junction/prose-4 text css-cascade-5#shorthand
+  #131c4f7ce350e720
 insets-universal/prose-1 reader
   These shorthands allow authors to achieve uniform treatments throughout a
 insets-universal/prose-2 head
   These shorthands set the corresponding cap and junction start and end
+insets-universal/prose-3 text css-cascade-5#shorthand
+  #64f8336100bd86e0
 visibility/prose-1 reader
   These properties control whether a gap decoration segment is painted in
+visibility/prose-10 text css-cascade-5#shorthand
+  #c612667f9d130dd8
 overlap/prose-1 reader
   This property sets the paint order for overlapping gap decorations.
 color-style-width/prose-1 reader
   Property definitions in this section supersede the definitions of
 column-row-rule-color/prose-1 reader
   These properties set the color of gap decorations.
+column-row-rule-color/prose-2 text css-cascade-5#shorthand
+  #bdec9d828e34b78c
+column-row-rule-style/prose-2 text css-cascade-5#shorthand
+  #dd987d3a51ee3cd0
+column-row-rule-width/prose-2 text css-cascade-5#shorthand
+  #e3a5f61a03f7997a
+gap-decoration-shorthands/prose-1 steps gap-decoration-shorthands
+  #d4f031986f627d5d
+gap-decoration-shorthands/prose-2 text css-cascade-5#shorthand
+  #33608e9059a86c5b
 lists-repeat/prose-1 reader
   Each of the properties in this section accepts a comma-separated list of
 lists-repeat/prose-2 head

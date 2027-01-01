@@ -4,7 +4,7 @@
 # with its [[kind]]: ~keyword~, ~type~, ~property~, ~function~, ~block~, ~literal~, ~comma~, or one that puts others together, ~in this order~, ~all of them~, ~one or more of them~, ~one of them~, ~repeated~, ~not nothing~.
 #
 # What is matched is a list of component values. A Record `place` says how far somebody is in it: how many of them are taken, [[at]]; whether the grammar has a comma that nothing stands behind yet, [[comma]]; whether
-# something stands in front, [[begun]]; and the values so far, [[found]]. A part of a grammar takes the places where it can begin and gives those where it can end, each once, the one of the earlier alternative first.
+# something stands in front, [[begun]]; the values so far, [[found]]; and which property took which of the component values, [[parts]]. A part of a grammar takes the places where it can begin and gives those where it can end, each once, the one of the earlier alternative first.
 
 helper component-types: a part of a grammar
 
@@ -93,6 +93,10 @@ prose component-multipliers: Every type, keyword, or bracketed group may be foll
 helper component-types: how many values the term has that begins at a place: a type has all up to its `>`
 
   operation HowManyATermHas(values, i)
+    if IsABracketThatIsWritten(values[i], "[") is true then
+      let n = 1
+      while IsABracketThatIsWritten(values[i + n], "]") is false do set n = n + 1
+      return n + 1
     if IsTheSign(values[i], <U+003C LESS-THAN SIGN>) is false then return 1
     let n = 1
     while IsTheSign(values[i + n], <U+003E GREATER-THAN SIGN>) is false do set n = n + 1
@@ -102,6 +106,7 @@ prose component-types: Some property value definitions also include the slash (/
 
   operation TheTermIn(values, i, count)
     let first = values[i]
+    if IsABracketThatIsWritten(first, "[") is true then return AGrammar(~block~, "[-token", « TheGrammarIn(#take(#drop(values, i + 1), count - 2)) »)
     if count > 1 then return TheTypeIn(values, i + 1, count - 2)
     if first.[[type]] is "ident-token" then return AGrammar(~keyword~, AsciiLowercase(first.[[value]]), « »)
     if first.[[type]] is "CSS function" then return AGrammar(~function~, AsciiLowercase(first.[[name]]), « TheGrammarIn(first.[[value]]) »)
@@ -122,6 +127,11 @@ prose component-types: Basic data types, which appear between < and > (e.g., <le
     let type = AGrammar(~type~, #stringConcat("<", first.[[value]], ">"), « »)
     if count > 1 and values[i + 1].[[type]] is "simple block" then set type.[[range]] = TheRangeIn(values[i + 1].[[value]])
     return type
+
+helper component-types: whether a square bracket stands in quotes, and so is a part of the value: `'[' <custom-ident>* ']'`
+
+  operation IsABracketThatIsWritten(value, bracket)
+    if value.[[type]] is "string-token" and value.[[value]] is bracket then return true else return false
 
 prose css-bracketed-range-notation: Range restrictions can be annotated in the numeric type notation using CSS bracketed range notation—​`[`_min_`,`_max_`]`—​within the angle brackets, after the identifying keyword, indicating a closed range between (and including) _min_ and _max_.
 

@@ -354,6 +354,8 @@ the-mask-border-repeat/prose-2 text css-backgrounds#border-image-repeat
   See the border-image-repeat property for the definitions of the property
 the-mask-border-repeat/prose-3 reader
   The exact process for scaling and tiling the mask border image parts is
+the-mask-border/prose-1 text css-cascade-5#shorthand
+  #06c1a12b5ba88838
 masking-with-the-mask-border-image/prose-1 steps the-mask-border-source/prose-4
   #31928122da29a9a8
 masking-with-the-mask-border-image/prose-2 steps the-clip-path/prose-17

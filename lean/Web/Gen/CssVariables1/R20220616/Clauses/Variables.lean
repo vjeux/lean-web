@@ -628,19 +628,18 @@ def «TheLonghandAfterSubstitution» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"given"
-          (.call n%"TheValueOfADeclaration" [.var n%"shorthand", .var n%"values"]),
-        .if_ 0x02
-          (.or
-            [
-              .is (.var n%"given") (.lit (.enum n%"failure")),
-              .isA (.var n%"given") (.record n%"unsubstituted value")])
+        .let_ 0x01 n%"given" (.call n%"ExpandAShorthand" [.var n%"shorthand", .var n%"values"]),
+        .if_ 0x02 (.is (.var n%"given") (.lit (.enum n%"failure")))
           [
             .return_ 0x0200
               (.call n%"TheValueOfAnInvalidDeclaration" [.var n%"element", .var n%"property"])] [],
-        .forEach 0x03 n%"one" (.call n%"ExpandAShorthand" [.var n%"shorthand", .var n%"given"])
+        .forEach 0x03 n%"one" (.var n%"given")
           [
-            .if_ 0x0301 (.is (.field (.var n%"one") n%"property") (.var n%"property"))
+            .if_ 0x0301
+              (.and
+                [
+                  .is (.field (.var n%"one") n%"property") (.var n%"property"),
+                  .not (.isA (.field (.var n%"one") n%"value") (.record n%"unsubstituted value"))])
               [.return_ 0x030100 (.field (.var n%"one") n%"value")] []],
         .return_ 0x04
           (.call n%"TheValueOfAnInvalidDeclaration" [.var n%"element", .var n%"property"])] }

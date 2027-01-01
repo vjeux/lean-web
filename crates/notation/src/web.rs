@@ -3222,6 +3222,10 @@ fn check_entry(language: Language, page: Option<&Standard>, entry: &Entry) -> Re
         // Its whole file is compared with the page (`tables::file`).
         return Ok(Found::default());
     }
+    // A table of ours, from sentences of many places: which longhands each shorthand has.
+    if entry.source == Source::Helper && matches!(entry.clause.items.as_slice(), [Item::Table(_)]) {
+        return Ok(Found::default());
+    }
     // What the objects of an interface have, where no definition says it: “Each `Module` object has the following internal slots:”.
     if entry.source == Source::Helper && matches!(entry.clause.items.as_slice(), [Item::Members(_)]) {
         return Ok(Found::default());

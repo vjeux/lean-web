@@ -4,6 +4,10 @@ scroll-snap-position reader
   This module defines controls for scroll snap positions, which are scroll
 snap-strictness/requirement-4 out it asks something of authors, and nothing of who reads what they make
   Authors should use mandatory snap positions with consideration of
+scroll-padding/prose-1 text css-cascade-5#shorthand
+  #45cb697a0971be0b
+scroll-margin/prose-1 text css-cascade-5#shorthand
+  #77c26ed8f8c58a35
 scroll-snap-align/prose-2 head
   Values are defined as follows:
 scroll-snap-stop/prose-2 head
@@ -18,6 +22,10 @@ choosing/requirement-1 head
   A scroll container can have many snap areas scattered throughout its
 longhands/prose-1 reader
   The physical and logical longhands (and their shorthands) interact as
+padding-longhands-logical/prose-2 text css-cascade-5#shorthand
+  #83314e6ef941f87e
+margin-longhands-logical/prose-2 text css-cascade-5#shorthand
+  #f883019073723a12
 priv-sec/prose-1 reader
   This specification does not expose any information whatsoever that is not
 w3c-conformance-classes/prose-1 head

@@ -245,23 +245,26 @@ def «TheLonghandDeclarationsOf» : Alg :=
       [
         .let_ 0x01 n%"property"
           (.call n%"ThePropertyWithTheName" [.field (.var n%"declaration") n%"name"]),
-        .if_ 0x02
+        .if_ 0x02 (.is (.call n%"IsAShorthand" [.var n%"property"]) (.lit (.bool true)))
+          [
+            .let_ 0x0201 n%"expansion"
+              (.call n%"ExpandAShorthand"
+                [.var n%"property", .field (.var n%"declaration") n%"value"]),
+            .if_ 0x0202 (.is (.var n%"expansion") (.lit (.enum n%"failure")))
+              [.return_ 0x020200 (.list [])] [],
+            .return_ 0x0203
+              (.call n%"TheDeclarationsOfAnExpansion"
+                [.var n%"expansion", .field (.var n%"declaration") n%"important"])] [],
+        .if_ 0x03
           (.is (.call n%"StartsWith" [.var n%"property", .lit (.string u%"--")]) (.lit (.bool true)))
           [
-            .let_ 0x0200 n%"value"
+            .let_ 0x0300 n%"value"
               (.call n%"TheValueOfACustomPropertyDeclaration" [.var n%"declaration"])]
           [
-            .let_ 0x0200 n%"value"
+            .let_ 0x0300 n%"value"
               (.call n%"TheValueOfADeclaration"
                 [.var n%"property", .field (.var n%"declaration") n%"value"])],
-        .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"failure"))) [.return_ 0x0300 (.list [])] [],
-        .if_ 0x04 (.is (.call n%"IsAShorthand" [.var n%"property"]) (.lit (.bool true)))
-          [
-            .return_ 0x0400
-              (.call n%"TheDeclarationsOfAnExpansion"
-                [
-                  .call n%"ExpandAShorthand" [.var n%"property", .var n%"value"],
-                  .field (.var n%"declaration") n%"important"])] [],
+        .if_ 0x04 (.is (.var n%"value") (.lit (.enum n%"failure"))) [.return_ 0x0400 (.list [])] [],
         .return_ 0x05
           (.list
             [
@@ -270,21 +273,22 @@ def «TheLonghandDeclarationsOf» : Alg :=
 
 def «TheValueOfADeclaration» : Alg :=
   { id := n%"TheValueOfADeclaration",
-    clause := n%"css-legacy-value-alias",
+    clause := n%"filtering",
     params := [{ name := n%"property" }, { name := n%"values" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"word" (.call n%"TheCSSWideKeywordIn" [.var n%"values"]),
-        .if_ 0x02 (.not (.is (.var n%"word") (.lit .null))) [.return_ 0x0200 (.var n%"word")] [],
-        .if_ 0x03 (.is (.call n%"ContainsAVariable" [.var n%"values"]) (.lit (.bool true)))
-          [.return_ 0x0300 (.call n%"TheValueWithVariables" [.var n%"values"])] [],
-        .return_ 0x04
-          (.call n%"TheValueWithoutLegacyAliases"
+        .if_ 0x01 (.is (.call n%"IsAPropertyWithAGrammar" [.var n%"property"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.enum n%"failure"))] [],
+        .let_ 0x02 n%"word" (.call n%"TheCSSWideKeywordIn" [.var n%"values"]),
+        .if_ 0x03 (.not (.is (.var n%"word") (.lit .null))) [.return_ 0x0300 (.var n%"word")] [],
+        .if_ 0x04 (.is (.call n%"ContainsAVariable" [.var n%"values"]) (.lit (.bool true)))
+          [.return_ 0x0400 (.call n%"TheValueWithVariables" [.var n%"values"])] [],
+        .return_ 0x05
+          (.call n%"MatchAgainstTheGrammar"
             [
-              .var n%"property",
-              .call n%"MatchAgainstTheGrammar"
-                [.var n%"values", .call n%"TheGrammarOfTheValueOf" [.var n%"property"]]])] }
+              .call n%"TheValuesWithoutLegacyAliases" [.var n%"property", .var n%"values"],
+              .call n%"TheGrammarOfTheValueOf" [.var n%"property"]])] }
 
 def «CollectFromTheElement» : Alg :=
   { id := n%"CollectFromTheElement",

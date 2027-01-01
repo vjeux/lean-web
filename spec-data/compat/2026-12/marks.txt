@@ -1,0 +1,4 @@
+# What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
+# (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+the-webkit-text-stroke/prose-1 text css-cascade-5#shorthand
+  #72da1a65f8c952e2

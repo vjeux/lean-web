@@ -1,12 +1,18 @@
 # Shorthands (CSS Cascade 5, 3). A shorthand sets its longhands as if it were expanded in place. What a shorthand expands to is a List of Records `expanded declaration` { [[property]], [[value]] }, where a
-# value is ~initial~ for what was left out. Each text says it for its shorthands; what many have in common stands here, by their grammars.
+# value is ~left out~ when its author didn't write one. The table `css-shorthands` has the shorthands of all texts, and a text whose words say more than a form has steps of its own.
+#
+# The steps give component values to the longhands, as Records `longhand values` { [[property]], [[values]] }, and each longhand reads its own.
 
 prose shorthand-property: Some properties are shorthand properties, meaning that they allow authors to specify the values of several properties with a single property. A shorthand property sets all of its longhand sub-properties, exactly as if expanded in place.
 
-  operation ExpandAShorthand(property, value)
-    if value is an Enum and IsACSSWideKeyword(TheNameOfAnEnum(value)) is true then return TheSameValueForAll(TheLonghandsOf(property), value)
-    if value is an unsubstituted value then return TheSameValueForAll(TheLonghandsOf(property), ThePendingSubstitutionValue(property, value))
-    return TheExpansionOfAShorthand(property, value)
+  operation ExpandAShorthand(property, values)
+    let word = TheCSSWideKeywordIn(values)
+    if word is not null then return TheSameValueForAll(TheLonghandsOf(property), word)
+    if ContainsAVariable(values) is true then
+      let value = TheValueWithVariables(values)
+      if value is ~failure~ then return ~failure~
+      return TheSameValueForAll(TheLonghandsOf(property), ThePendingSubstitutionValue(property, value))
+    return TheExpansionOfAShorthand(property, TheValuesWithoutLegacyAliases(property, values))
 
 prose shorthand: If a shorthand is specified as one of the CSS-wide keywords, it sets all of its sub-properties to that keyword, including any that are reset-only sub-properties.
 
@@ -15,16 +21,79 @@ prose shorthand: If a shorthand is specified as one of the CSS-wide keywords, it
     for each name in longhands do #append(expanded declaration { [[property]]: name, [[value]]: value }, out)
     return out
 
-prose shorthand: When values are omitted from a shorthand form, unless otherwise defined, each “missing” sub-property is assigned its initial value.
+helper shorthand: the longhands of a shorthand, each with the value that its own grammar gives; or ~failure~, where the shorthand is no valid one
 
-  operation WithTheInitialValues(longhands, given)
+  operation TheExpansionOfAShorthand(property, values)
+    if property is "all" then return ~failure~
+    let given = TheValuesOfTheLonghands(property, all one in values satisfying (one.[[type]] is not "whitespace-token"))
+    if given is ~failure~ then return ~failure~
     let out = « »
-    for each name in longhands
-      let value = ~initial~
-      for each one in given
-        if one.[[property]] is name then set value = one.[[value]]
-      #append(expanded declaration { [[property]]: name, [[value]]: value }, out)
+    for each one in given
+      let value = one.[[values]]
+      if value is not ~left out~ then set value = TheValueOfADeclaration(one.[[property]], value)
+      if value is ~failure~ then return ~failure~
+      #append(expanded declaration { [[property]]: one.[[property]], [[value]]: value }, out)
     return out
+
+helper shorthand: the component values that a shorthand gives to each longhand, by its form
+
+  operation TheValuesOfTheLonghands(property, values)
+    if IsAShorthand(property) is false then return « longhand values { [[property]]: property, [[values]]: values } »
+    let form = TheRowOfAShorthand(property).[[Form]]
+    if form is "layers" then return TheValuesInLayers(property, ACommaSeparatedListOf(values), TheGrammarOfTheValueOf(property))
+    if form is "sides" then return WithTheLonghandsOfEach(TheValuesOfTheSides(property, values))
+    if form is "same" then return WithTheLonghandsOfEach(TheSameValuesForEach(property, values))
+    if form is "parts" then return WithTheLonghandsOfEach(TheValuesOfTheParts(property, values))
+    if form is "copied" then return WithTheLonghandsOfEach(TheValuesWithTheFirstCopied(property, values))
+    return TheValuesByTheWordsOfItsText(property, values)
+
+helper shorthand: what shorthands give that stand between a shorthand and its longhands, such as `border-width` in `border`
+
+  operation WithTheLonghandsOfEach(given)
+    if given is ~failure~ then return ~failure~
+    let out = « »
+    for each one in given
+      if IsAShorthand(one.[[property]]) is false then #append(one, out)
+      else if one.[[values]] is ~left out~ then
+        for each name in TheLonghandsOf(one.[[property]]) do #append(longhand values { [[property]]: name, [[values]]: ~left out~ }, out)
+      else
+        let further = TheValuesOfTheLonghands(one.[[property]], one.[[values]])
+        if further is ~failure~ then return ~failure~
+        set out = #listConcat(out, further)
+    return out
+
+# The forms.
+
+helper shorthand: a List of component values for each name, in their order
+
+  operation WithTheirValues(names, values)
+    let out = « »
+    for each at in TheExclusiveRange(0, #listLength(names)) do #append(longhand values { [[property]]: names[at], [[values]]: values[at] }, out)
+    return out
+
+helper shorthand: what the table says of a shorthand
+
+  operation TheRowOfAShorthand(property)
+    return the one in #tableRows(~css-shorthands~) satisfying (one.[[Name]] is property)
+
+helper shorthand: the longhands of a shorthand as the table has them, where some can be shorthands themselves
+
+  operation TheSubPropertiesOf(property)
+    return TheRowOfAShorthand(property).[[Longhands]]
+
+helper shorthand: “sides”: one value for each side, where the grammar says how many of them there can be: `<'margin-top'>{1,4}`
+
+  operation TheValuesOfTheSides(property, values)
+    let items = TheItemsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf(property)))
+    if items is ~failure~ then return ~failure~
+    let names = TheSubPropertiesOf(property)
+    return WithTheirValues(names, TheValuesForEachOf(names, items))
+
+helper shorthand: two or four values for as many names
+
+  operation TheValuesForEachOf(names, items)
+    if #listLength(names) = 2 then return TheTwoValuesOf(items)
+    return TheFourSidesOf(items)
 
 helper shorthand: four values for the sides of a box, where less than four are given: the second one stands for the fourth, and the first one for those that are missing
 
@@ -41,12 +110,315 @@ helper shorthand: two values, where the first one stands for both if it is alone
   operation TheTwoValuesOf(values)
     if #listLength(values) = 1 then return « values[0], values[0] » else return values
 
+helper shorthand: “same”: what is written counts for each of them
+
+  operation TheSameValuesForEach(property, values)
+    if ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf(property))) is ~failure~ then return ~failure~
+    let out = « »
+    for each name in TheSubPropertiesOf(property) do #append(longhand values { [[property]]: name, [[values]]: values }, out)
+    return out
+
+prose shorthand: When values are omitted from a shorthand form, unless otherwise defined, each “missing” sub-property is assigned its initial value.
+
+  operation TheValuesOfTheParts(property, values)
+    let parts = ThePartsThatMatch(values, TheGrammarOf(TheGrammarOfTheValueOf(property)))
+    if parts is ~failure~ then return ~failure~
+    return TheValuesByTheirParts(property, parts)
+
+helper shorthand: each longhand with the component values of its part, and ~left out~ without one
+
+  operation TheValuesByTheirParts(property, parts)
+    let names = TheSubPropertiesOf(property)
+    let wanted = TheRowOfAShorthand(property).[[Parts]]
+    let out = « »
+    for each at in TheExclusiveRange(0, #listLength(names)) do #append(longhand values { [[property]]: names[at], [[values]]: TheValuesOfAPart(parts, wanted[at]) }, out)
+    return out
+
+helper shorthand: the component values of the part with a name, or with one of some names
+
+  operation TheValuesOfAPart(parts, name)
+    for each part in parts
+      if name is a List then
+        if name contains part.[[name]] then return part.[[values]]
+      else if part.[[name]] is name then return part.[[values]]
+    return ~left out~
+
+helper shorthand: “copied”: the second one is the first one where it is left out
+
+  operation TheValuesWithTheFirstCopied(property, values)
+    let given = TheValuesOfTheParts(property, values)
+    if given is ~failure~ then return ~failure~
+    if given[1].[[values]] is ~left out~ then set given[1].[[values]] = given[0].[[values]]
+    return given
+
+helper shorthand: “layers”: a list with commas, each item of which gives one to the list of each longhand
+
+  operation TheValuesInLayers(property, layers, grammar)
+    let tree = TheGrammarOf(grammar)
+    if tree.[[kind]] is ~repeated~ then set tree = tree.[[items]][0]
+    let out = « »
+    for each layer in layers
+      let parts = ThePartsThatMatch(layer, tree)
+      if parts is ~failure~ then return ~failure~
+      let given = WithTheInitialValuesOfALayer(property, TheValuesByTheirParts(property, parts))
+      if given is ~failure~ then return ~failure~
+      #append(given, out)
+    return TheLayersTogether(out)
+
+helper shorthand: what a layer leaves out has its initial value there, and what the shorthand only resets stays ~left out~
+
+  operation WithTheInitialValuesOfALayer(property, given)
+    let wanted = TheRowOfAShorthand(property).[[Parts]]
+    let out = « »
+    for each at in TheExclusiveRange(0, #listLength(given))
+      let one = given[at]
+      if one.[[values]] is ~left out~ and wanted[at] is not "" then
+        for each name in TheLonghandsOrItself(one.[[property]]) do #append(longhand values { [[property]]: name, [[values]]: TheComponentsOfTheInitialValueOf(name) }, out)
+      else #append(one, out)
+    return WithTheLonghandsOfEach(out)
+
+helper shorthand: the longhands of a shorthand, and any other property alone
+
+  operation TheLonghandsOrItself(property)
+    if IsAShorthand(property) is true then return TheLonghandsOf(property)
+    return « property »
+
+helper shorthand: the initial value of a longhand as component values
+
+  operation TheComponentsOfTheInitialValueOf(property)
+    return TheComponentsIn(#tableValue(~css-properties~, "Name", property, "Initial"))
+
+helper shorthand: a text as component values, without white space
+
+  operation TheComponentsIn(text)
+    return all one in ParseAListOfComponentValues(text) satisfying (one.[[type]] is not "whitespace-token")
+
+helper shorthand: the layers, longhand by longhand, with a comma between two
+
+  operation TheLayersTogether(layers)
+    let out = « »
+    for each at in TheExclusiveRange(0, #listLength(layers[0]))
+      let values = « »
+      for each layer in layers
+        if layer[at].[[values]] is ~left out~ then set values = ~left out~
+        else
+          if not #isEmpty(values) then #append(ANewToken("comma-token"), values)
+          set values = #listConcat(values, layer[at].[[values]])
+      #append(longhand values { [[property]]: layers[0][at].[[property]], [[values]]: values }, out)
+    return out
+
+helper shorthand: all longhands of a shorthand without a value
+
+  operation AllOfThemLeftOut(property)
+    let out = « »
+    for each name in TheSubPropertiesOf(property) do #append(longhand values { [[property]]: name, [[values]]: ~left out~ }, out)
+    return out
+
+helper shorthand: gives a longhand its component values among those of all
+
+  operation SetTheValuesOf(given, property, values)
+    for each one in given satisfying (one.[[property]] is property)
+      set one.[[values]] = values
+    return ~unused~
+
+helper shorthand: whether a keyword is among some component values
+
+  operation ContainsTheKeyword(values, keyword)
+    if some one in values satisfies (IsTheKeyword(one, keyword) is true) then return true else return false
+
+helper shorthand: whether a component value is one of some keywords
+
+  operation IsOneOfTheKeywords(value, keywords)
+    if value.[[type]] is "ident-token" and keywords contains AsciiLowercase(value.[[value]]) then return true else return false
+
+helper shorthand: the parts between the slashes of a value
+
+  operation ThePartsAroundSlashes(values)
+    return ThePartsBetween(values, <U+002F SOLIDUS>, 1)
+
+helper shorthand: the shorthands whose texts say more than a form
+
+  operation TheValuesByTheWordsOfItsText(property, values)
+    if property is "animation" then return TheValuesOfAnimation(values)
+    if property is one of ("animation-range", "timeline-trigger-activation-range", "timeline-trigger-active-range") then return TheValuesOfARange(property, values)
+    if property is "timeline-trigger" then return TheValuesOfATimelineTrigger(values)
+    if property is "background" then return TheValuesOfBackground(values)
+    if property is "background-position" then return TheValuesOfBackgroundPosition(values)
+    if EndsWith(property, "-radius") is true then return TheValuesOfTheRadii(property, values)
+    if property is one of ("column-rule", "row-rule") then return TheValuesOfAGapRule(property, values)
+    if property is one of ("column-rule-inset", "row-rule-inset") then return TheValuesOfAnInset(property, values)
+    if property is "flex" then return TheValuesOfFlex(values)
+    if property is "font" then return TheValuesOfFont(values)
+    if property is "font-synthesis" then return TheValuesOfFontSynthesis(values)
+    if property is "font-variant" then return TheValuesOfFontVariant(values)
+    if property is "grid" then return TheValuesOfGrid(values)
+    if property is "grid-template" then return TheValuesOfGridTemplate(values)
+    if property is one of ("grid-row", "grid-column", "grid-area") then return TheValuesOfAPlacement(property, values)
+    if property is one of ("line-clamp", "-webkit-line-clamp") then return TheValuesOfLineClamp(property, values)
+    if property is "list-style" then return TheValuesOfListStyle(values)
+    if property is "mask" then return TheValuesOfMask(values)
+    if property is one of ("page-break-before", "page-break-after", "page-break-inside") then return TheValuesOfAPageBreak(property, values)
+    if property is "place-content" then return TheValuesOfPlaceContent(values)
+    if property is "text-box" then return TheValuesOfTextBox(values)
+    if property is "transition" then return TheValuesOfTransition(values)
+    assert property is "white-space"
+    return TheValuesOfWhiteSpace(values)
+
 prose shorthand: Declaring a shorthand property to be !important is equivalent to declaring all of its sub-properties to be !important.
 
   operation TheDeclarationsOfAnExpansion(expansion, important)
     let out = « »
     for each one in expansion do #append(expanded declaration { [[property]]: one.[[property]], [[value]]: one.[[value]], [[important]]: important }, out)
     return out
+
+# All shorthands.
+
+helper shorthand: the shorthands of all texts, each with its longhands in their canonical order, where some are shorthands themselves. “Form” says how a value is spread over them: one for each side (“sides”), the same for each (“same”), by the parts of the grammar in any order (“parts”), by its parts, where the second is the first if it is left out (“copied”), item by item of a list (“layers”), or by steps of its own text (“own”). “Parts” has the part of the grammar that gives each longhand its value, and "" for one that is only reset
+
+  table css-shorthands ("Name", "Longhands", "Form", "Parts")
+    "-webkit-line-clamp" => « "max-lines", "block-ellipsis", "continue" » => "own" => « "<integer>", "", "" »
+    "-webkit-text-stroke" => « "-webkit-text-stroke-width", "-webkit-text-stroke-color" » => "parts" => « "<line-width>", "<color>" »
+    "animation" => « "animation-duration", "animation-timing-function", "animation-delay", "animation-iteration-count", "animation-direction", "animation-fill-mode", "animation-play-state", "animation-name", "animation-timeline", "animation-range-start", "animation-range-end" » => "own" => « "animation-duration", "<easing-function>", "animation-delay", "<single-animation-iteration-count>", "<single-animation-direction>", "<single-animation-fill-mode>", "<single-animation-play-state>", « "none", "<keyframes-name>" », "", "", "" »
+    "animation-range" => « "animation-range-start", "animation-range-end" » => "own" => « "animation-range-start", "animation-range-end" »
+    "background" => « "background-image", "background-position", "background-size", "background-repeat", "background-attachment", "background-origin", "background-clip", "background-color" » => "own" => « "<bg-image>", "<bg-position>", "<bg-size>", "<repeat-style>", "<attachment>", "<visual-box>", "<bg-clip>", "background-color" »
+    "background-position" => « "background-position-x", "background-position-y" » => "own" => « "", "" »
+    "border" => « "border-width", "border-style", "border-color", "border-image" » => "parts" => « "<line-width>", "<line-style>", "<color>", "" »
+    "border-block" => « "border-block-start", "border-block-end" » => "same" => « »
+    "border-block-color" => « "border-block-start-color", "border-block-end-color" » => "sides" => « »
+    "border-block-end" => « "border-block-end-width", "border-block-end-style", "border-block-end-color" » => "parts" => « "<line-width>", "<line-style>", "<color>" »
+    "border-block-end-radius" => « "border-end-start-radius", "border-end-end-radius" » => "own" => « »
+    "border-block-start" => « "border-block-start-width", "border-block-start-style", "border-block-start-color" » => "parts" => « "<line-width>", "<line-style>", "<color>" »
+    "border-block-start-radius" => « "border-start-start-radius", "border-start-end-radius" » => "own" => « »
+    "border-block-style" => « "border-block-start-style", "border-block-end-style" » => "sides" => « »
+    "border-block-width" => « "border-block-start-width", "border-block-end-width" » => "sides" => « »
+    "border-bottom" => « "border-bottom-width", "border-bottom-style", "border-bottom-color" » => "parts" => « "<line-width>", "<line-style>", "<color>" »
+    "border-bottom-radius" => « "border-bottom-left-radius", "border-bottom-right-radius" » => "own" => « »
+    "border-color" => « "border-top-color", "border-right-color", "border-bottom-color", "border-left-color" » => "sides" => « »
+    "border-image" => « "border-image-source", "border-image-slice", "border-image-width", "border-image-outset", "border-image-repeat" » => "parts" => « "border-image-source", "border-image-slice", "border-image-width", "border-image-outset", "border-image-repeat" »
+    "border-inline" => « "border-inline-start", "border-inline-end" » => "same" => « »
+    "border-inline-color" => « "border-inline-start-color", "border-inline-end-color" » => "sides" => « »
+    "border-inline-end" => « "border-inline-end-width", "border-inline-end-style", "border-inline-end-color" » => "parts" => « "<line-width>", "<line-style>", "<color>" »
+    "border-inline-end-radius" => « "border-start-end-radius", "border-end-end-radius" » => "own" => « »
+    "border-inline-start" => « "border-inline-start-width", "border-inline-start-style", "border-inline-start-color" » => "parts" => « "<line-width>", "<line-style>", "<color>" »
+    "border-inline-start-radius" => « "border-start-start-radius", "border-end-start-radius" » => "own" => « »
+    "border-inline-style" => « "border-inline-start-style", "border-inline-end-style" » => "sides" => « »
+    "border-inline-width" => « "border-inline-start-width", "border-inline-end-width" » => "sides" => « »
+    "border-left" => « "border-left-width", "border-left-style", "border-left-color" » => "parts" => « "<line-width>", "<line-style>", "<color>" »
+    "border-left-radius" => « "border-top-left-radius", "border-bottom-left-radius" » => "own" => « »
+    "border-radius" => « "border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius" » => "own" => « »
+    "border-right" => « "border-right-width", "border-right-style", "border-right-color" » => "parts" => « "<line-width>", "<line-style>", "<color>" »
+    "border-right-radius" => « "border-top-right-radius", "border-bottom-right-radius" » => "own" => « »
+    "border-style" => « "border-top-style", "border-right-style", "border-bottom-style", "border-left-style" » => "sides" => « »
+    "border-top" => « "border-top-width", "border-top-style", "border-top-color" » => "parts" => « "<line-width>", "<line-style>", "<color>" »
+    "border-top-radius" => « "border-top-left-radius", "border-top-right-radius" » => "own" => « »
+    "border-width" => « "border-top-width", "border-right-width", "border-bottom-width", "border-left-width" » => "sides" => « »
+    "color-adjust" => « "print-color-adjust" » => "same" => « »
+    "column-rule" => « "column-rule-width", "column-rule-style", "column-rule-color" » => "own" => « "<line-width>", "<line-style>", "<color>" »
+    "column-rule-inset" => « "column-rule-inset-cap", "column-rule-inset-junction" » => "own" => « »
+    "column-rule-inset-cap" => « "column-rule-inset-cap-start", "column-rule-inset-cap-end" » => "sides" => « »
+    "column-rule-inset-end" => « "column-rule-inset-cap-end", "column-rule-inset-junction-end" » => "same" => « »
+    "column-rule-inset-junction" => « "column-rule-inset-junction-start", "column-rule-inset-junction-end" » => "sides" => « »
+    "column-rule-inset-start" => « "column-rule-inset-cap-start", "column-rule-inset-junction-start" » => "same" => « »
+    "columns" => « "column-width", "column-count" » => "parts" => « "column-width", "column-count" »
+    "contain-intrinsic-size" => « "contain-intrinsic-width", "contain-intrinsic-height" » => "sides" => « »
+    "container" => « "container-name", "container-type" » => "parts" => « "container-name", "container-type" »
+    "corner-block-end-shape" => « "corner-end-start-shape", "corner-end-end-shape" » => "sides" => « »
+    "corner-block-start-shape" => « "corner-start-start-shape", "corner-start-end-shape" » => "sides" => « »
+    "corner-bottom-shape" => « "corner-bottom-left-shape", "corner-bottom-right-shape" » => "sides" => « »
+    "corner-inline-end-shape" => « "corner-start-end-shape", "corner-end-end-shape" » => "sides" => « »
+    "corner-inline-start-shape" => « "corner-start-start-shape", "corner-end-start-shape" » => "sides" => « »
+    "corner-left-shape" => « "corner-top-left-shape", "corner-bottom-left-shape" » => "sides" => « »
+    "corner-right-shape" => « "corner-top-right-shape", "corner-bottom-right-shape" » => "sides" => « »
+    "corner-shape" => « "corner-top-left-shape", "corner-top-right-shape", "corner-bottom-right-shape", "corner-bottom-left-shape" » => "sides" => « »
+    "corner-top-shape" => « "corner-top-left-shape", "corner-top-right-shape" » => "sides" => « »
+    "flex" => « "flex-grow", "flex-shrink", "flex-basis" » => "own" => « "flex-grow", "flex-shrink", "flex-basis" »
+    "flex-flow" => « "flex-direction", "flex-wrap" » => "parts" => « "flex-direction", "flex-wrap" »
+    "font" => « "font-style", "font-variant-caps", "font-weight", "font-width", "font-size", "line-height", "font-family", "font-variant-ligatures", "font-variant-position", "font-variant-numeric", "font-variant-alternates", "font-variant-east-asian", "font-variant-emoji", "font-size-adjust", "font-kerning", "font-optical-sizing", "font-feature-settings", "font-variation-settings", "font-language-override" » => "own" => « "font-style", "<font-variant-css2>", "font-weight", "<font-width-css3>", "font-size", "line-height", "font-family", "", "", "", "", "", "", "", "", "", "", "", "" »
+    "font-synthesis" => « "font-synthesis-weight", "font-synthesis-style", "font-synthesis-small-caps", "font-synthesis-position" » => "own" => « "weight", « "style", "oblique-only" », "small-caps", "position" »
+    "font-variant" => « "font-variant-ligatures", "font-variant-caps", "font-variant-alternates", "font-variant-numeric", "font-variant-east-asian", "font-variant-position", "font-variant-emoji" » => "own" => « »
+    "gap" => « "row-gap", "column-gap" » => "copied" => « "row-gap", "column-gap" »
+    "grid" => « "grid-template-rows", "grid-template-columns", "grid-template-areas", "grid-auto-flow", "grid-auto-rows", "grid-auto-columns" » => "own" => « »
+    "grid-area" => « "grid-row-start", "grid-column-start", "grid-row-end", "grid-column-end" » => "own" => « »
+    "grid-column" => « "grid-column-start", "grid-column-end" » => "own" => « »
+    "grid-row" => « "grid-row-start", "grid-row-end" » => "own" => « »
+    "grid-template" => « "grid-template-rows", "grid-template-columns", "grid-template-areas" » => "own" => « »
+    "inset" => « "top", "right", "bottom", "left" » => "sides" => « »
+    "inset-block" => « "inset-block-start", "inset-block-end" » => "sides" => « »
+    "inset-inline" => « "inset-inline-start", "inset-inline-end" » => "sides" => « »
+    "interest-delay" => « "interest-delay-start", "interest-delay-end" » => "sides" => « »
+    "line-clamp" => « "max-lines", "block-ellipsis", "continue" » => "own" => « "<integer>", "block-ellipsis", "" »
+    "list-style" => « "list-style-position", "list-style-image", "list-style-type" » => "own" => « "list-style-position", "list-style-image", "list-style-type" »
+    "margin" => « "margin-top", "margin-right", "margin-bottom", "margin-left" » => "sides" => « »
+    "margin-block" => « "margin-block-start", "margin-block-end" » => "sides" => « »
+    "margin-inline" => « "margin-inline-start", "margin-inline-end" » => "sides" => « »
+    "marker" => « "marker-start", "marker-mid", "marker-end" » => "same" => « »
+    "mask" => « "mask-image", "mask-position", "mask-size", "mask-repeat", "mask-origin", "mask-clip", "mask-composite", "mask-mode", "mask-border" » => "own" => « "<mask-reference>", "<position>", "<bg-size>", "<repeat-style>", "<geometry-box>", "no-clip", "<compositing-operator>", "<masking-mode>", "" »
+    "mask-border" => « "mask-border-source", "mask-border-slice", "mask-border-width", "mask-border-outset", "mask-border-repeat", "mask-border-mode" » => "parts" => « "mask-border-source", "mask-border-slice", "mask-border-width", "mask-border-outset", "mask-border-repeat", "mask-border-mode" »
+    "offset" => « "offset-position", "offset-path", "offset-distance", "offset-rotate", "offset-anchor" » => "parts" => « "offset-position", "offset-path", "offset-distance", "offset-rotate", "offset-anchor" »
+    "outline" => « "outline-width", "outline-style", "outline-color" » => "parts" => « "outline-width", "outline-style", "outline-color" »
+    "overflow" => « "overflow-x", "overflow-y" » => "sides" => « »
+    "overscroll-behavior" => « "overscroll-behavior-x", "overscroll-behavior-y" » => "sides" => « »
+    "padding" => « "padding-top", "padding-right", "padding-bottom", "padding-left" » => "sides" => « »
+    "padding-block" => « "padding-block-start", "padding-block-end" » => "sides" => « »
+    "padding-inline" => « "padding-inline-start", "padding-inline-end" » => "sides" => « »
+    "page-break-after" => « "break-after" » => "own" => « »
+    "page-break-before" => « "break-before" » => "own" => « »
+    "page-break-inside" => « "break-inside" » => "own" => « »
+    "place-content" => « "align-content", "justify-content" » => "own" => « "align-content", "justify-content" »
+    "place-items" => « "align-items", "justify-items" » => "copied" => « "align-items", "justify-items" »
+    "place-self" => « "align-self", "justify-self" » => "copied" => « "align-self", "justify-self" »
+    "position-try" => « "position-try-order", "position-try-fallbacks" » => "parts" => « "position-try-order", "position-try-fallbacks" »
+    "row-rule" => « "row-rule-width", "row-rule-style", "row-rule-color" » => "own" => « "<line-width>", "<line-style>", "<color>" »
+    "row-rule-inset" => « "row-rule-inset-cap", "row-rule-inset-junction" » => "own" => « »
+    "row-rule-inset-cap" => « "row-rule-inset-cap-start", "row-rule-inset-cap-end" » => "sides" => « »
+    "row-rule-inset-end" => « "row-rule-inset-cap-end", "row-rule-inset-junction-end" » => "same" => « »
+    "row-rule-inset-junction" => « "row-rule-inset-junction-start", "row-rule-inset-junction-end" » => "sides" => « »
+    "row-rule-inset-start" => « "row-rule-inset-cap-start", "row-rule-inset-junction-start" » => "same" => « »
+    "rule" => « "column-rule", "row-rule" » => "same" => « »
+    "rule-break" => « "column-rule-break", "row-rule-break" » => "same" => « »
+    "rule-color" => « "column-rule-color", "row-rule-color" » => "same" => « »
+    "rule-inset" => « "column-rule-inset", "row-rule-inset" » => "same" => « »
+    "rule-inset-cap" => « "column-rule-inset-cap", "row-rule-inset-cap" » => "same" => « »
+    "rule-inset-end" => « "column-rule-inset-end", "row-rule-inset-end" » => "same" => « »
+    "rule-inset-junction" => « "column-rule-inset-junction", "row-rule-inset-junction" » => "same" => « »
+    "rule-inset-start" => « "column-rule-inset-start", "row-rule-inset-start" » => "same" => « »
+    "rule-style" => « "column-rule-style", "row-rule-style" » => "same" => « »
+    "rule-visibility-items" => « "column-rule-visibility-items", "row-rule-visibility-items" » => "same" => « »
+    "rule-width" => « "column-rule-width", "row-rule-width" » => "same" => « »
+    "scroll-margin" => « "scroll-margin-top", "scroll-margin-right", "scroll-margin-bottom", "scroll-margin-left" » => "sides" => « »
+    "scroll-margin-block" => « "scroll-margin-block-start", "scroll-margin-block-end" » => "sides" => « »
+    "scroll-margin-inline" => « "scroll-margin-inline-start", "scroll-margin-inline-end" » => "sides" => « »
+    "scroll-padding" => « "scroll-padding-top", "scroll-padding-right", "scroll-padding-bottom", "scroll-padding-left" » => "sides" => « »
+    "scroll-padding-block" => « "scroll-padding-block-start", "scroll-padding-block-end" » => "sides" => « »
+    "scroll-padding-inline" => « "scroll-padding-inline-start", "scroll-padding-inline-end" » => "sides" => « »
+    "scroll-timeline" => « "scroll-timeline-name", "scroll-timeline-axis" » => "layers" => « "scroll-timeline-name", "scroll-timeline-axis" »
+    "text-box" => « "text-box-trim", "text-box-edge" » => "own" => « "text-box-trim", "text-box-edge" »
+    "text-decoration" => « "text-decoration-line", "text-decoration-thickness", "text-decoration-style", "text-decoration-color" » => "parts" => « "text-decoration-line", "text-decoration-thickness", "text-decoration-style", "text-decoration-color" »
+    "text-decoration-skip" => « "text-decoration-skip-ink" » => "same" => « »
+    "text-emphasis" => « "text-emphasis-style", "text-emphasis-color" » => "parts" => « "text-emphasis-style", "text-emphasis-color" »
+    "text-wrap" => « "text-wrap-mode", "text-wrap-style" » => "parts" => « "text-wrap-mode", "text-wrap-style" »
+    "timeline-trigger" => « "timeline-trigger-name", "timeline-trigger-source", "timeline-trigger-activation-range", "timeline-trigger-active-range" » => "own" => « « "none", "timeline-trigger-name" », "timeline-trigger-source", "timeline-trigger-range", "timeline-trigger-range" »
+    "timeline-trigger-activation-range" => « "timeline-trigger-activation-range-start", "timeline-trigger-activation-range-end" » => "own" => « "timeline-trigger-activation-range-start", "timeline-trigger-activation-range-end" »
+    "timeline-trigger-active-range" => « "timeline-trigger-active-range-start", "timeline-trigger-active-range-end" » => "own" => « "timeline-trigger-active-range-start", "timeline-trigger-active-range-end" »
+    "transition" => « "transition-property", "transition-duration", "transition-timing-function", "transition-delay", "transition-behavior" » => "own" => « « "none", "<single-transition-property>" », "transition-duration", "<easing-function>", "transition-delay", "<transition-behavior-value>" »
+    "vertical-align" => « "baseline-source", "alignment-baseline", "baseline-shift" » => "parts" => « « "first", "last" », "alignment-baseline", "baseline-shift" »
+    "view-timeline" => « "view-timeline-name", "view-timeline-axis", "view-timeline-inset" » => "layers" => « "view-timeline-name", "view-timeline-axis", "view-timeline-inset" »
+    "white-space" => « "white-space-collapse", "text-wrap-mode", "white-space-trim" » => "own" => « "white-space-collapse", "text-wrap-mode", "white-space-trim" »
+
+helper shorthand-property: the longhands of a shorthand, and none for any other property
+
+  operation TheLonghandsOf(property)
+    if property is "all" then return TheLonghandsOfAll()
+    let out = « »
+    if IsAShorthand(property) is false then return out
+    for each name in TheSubPropertiesOf(property)
+      if IsAShorthand(name) is true then set out = #listConcat(out, TheLonghandsOf(name)) else #append(name, out)
+    return out
+
+helper shorthand-property: whether a property is a shorthand
+
+  operation IsAShorthand(property)
+    if property is "all" or #isInTable(~css-shorthands~, "Name", property) then return true else return false
 
 # The all shorthand (3.2).
 
@@ -59,6 +431,23 @@ prose all-shorthand: The all property is a shorthand that resets all CSS propert
     return out
 
 # Other names and syntaxes (3.1).
+
+prose css-legacy-value-alias: Some property values have legacy value aliases: at parse time, the legacy syntax is converted into the new syntax, resulting in a declared value different from the parsed input.
+
+  operation TheValuesWithoutLegacyAliases(property, values)
+    let out = « »
+    for each one in values
+      let word = null
+      if one.[[type]] is "ident-token" then set word = TheKeywordForALegacyOne(property, AsciiLowercase(one.[[value]]))
+      if word is null then #append(one, out) else #append(ANewTokenWithTheValue("ident-token", word), out)
+    return out
+
+helper css-legacy-value-alias: the keyword that an old one stands for in a property, by the texts that say so: CSS Overflow 3 (3.1) and CSS Text 4 (7.5); null for any other
+
+  operation TheKeywordForALegacyOne(property, keyword)
+    if keyword is "overlay" and StartsWith(property, "overflow") is true then return "auto"
+    if keyword is "distribute" and property is "text-justify" then return "inter-character"
+    return null
 
 prose aliasing: When the old property's value syntax is identical to that of the new property, the two names are aliased with an operation on par with case-mapping: at parse time, the old property is converted into the new property.
 
@@ -74,12 +463,6 @@ helper all-shorthand: the names of all properties
     let out = « »
     for each row in #tableRows(~css-properties~) do #append(row.[[Name]], out)
     return out
-
-helper shorthand-property: whether a property is a shorthand: the table says of its value or its inheritance that the individual properties have it
-
-  operation IsAShorthand(property)
-    if not #isInTable(~css-properties~, "Name", property) then return false
-    if #isEmpty(TheLonghandsOf(property)) then return false else return true
 
 helper legacy-name-alias: the property that a legacy name stands for, by the texts that say so: Compatibility (3.4.1), CSS Flexible Box Layout 1 (Appendix B), CSS Fonts 4 (2.3.1), CSS Gap Decorations 1, CSS Text 3 (5.4) and CSS Basic User Interface 4 (7.2); null for any other name
 

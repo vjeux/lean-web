@@ -14,10 +14,24 @@ flex-direction-property/prose-1 reader
   The flex-direction property specifies how flex items are placed in the
 flex-wrap-property/prose-1 reader
   The flex-wrap property controls whether the flex container is single-line
+flex-flow-property/prose-1 text css-cascade-5#shorthand
+  #cc56b05ba17ec5d8
 order-property/requirement-1 out it asks something of authors, and nothing of who reads what they make
   Authors must use order only for visual, not logical, reordering of
 flexibility/prose-1 reader
   The defining aspect of flex layout is the ability to make the flex items
+flex-flex-grow-factor steps flex-property
+  #c327cbdde0d1430a
+flex-flex-shrink-factor steps flex-property
+  #56f19f70cf35313c
+flex-flex-basis steps flex-property
+  #a8705a109fd82f2b
+flex-property/prose-6 steps flex-property; issue shorthands-as-engines-read-them
+  #0f39ac8a69393d09
+flex-property/prose-7 steps flex-property
+  #e90cc373a05faf64
+flex-property/requirement-1 steps flex-property
+  #538fc1bad28df927
 flex-components/prose-1 reader
   Individual components of flexibility can be controlled by independent
 flex-components/prose-2 out it asks something of authors, and nothing of who reads what they make

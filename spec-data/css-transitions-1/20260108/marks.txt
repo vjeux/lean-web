@@ -8,6 +8,12 @@ transitions/prose-5 reader
   The transition for a property is defined using a number of new
 transitions/prose-7 out it asks something of authors, and nothing of who reads what they make
   While authors can use transitions to create dynamically changing content,
+transition-shorthand-property/prose-1 steps transition-shorthand-property; text css-cascade-5#shorthand
+  #0e396743815237bb
+transition-shorthand-property/prose-2 steps transition-shorthand-property; text css-cascade-5#shorthand
+  #d9a340fb13e18323
+transition-shorthand-property/prose-3 steps transition-shorthand-property
+  #dea3c1a8b60c8cf2
 starting/requirement-2 out it asks something of authors, and nothing of who reads what they make
   Since this specification does not define when a style change event
 interface-transitionevent/prose-1 reader

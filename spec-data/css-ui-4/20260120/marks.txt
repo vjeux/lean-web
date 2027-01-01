@@ -34,6 +34,8 @@ outline-props/prose-4 reader
   The outline properties control the style of these dynamic outlines.
 outline-props/requirement-3 out it asks something of authors, and nothing of who reads what they make
   Keyboard users, in particular people with disabilities who may not be
+outline/prose-1 issue shorthands-as-engines-read-them
+  #6b1a8e05cc18dc1c
 resizing/prose-1 reader
   CSS2.1 provides a mechanism for controlling the appearance of a scrolling
 resize/prose-14 reader
@@ -74,6 +76,8 @@ pointer-events-control/prose-1 head
   The pointer-events property defines whether an element's boxes can be
 interest/prose-1 reader
   Some host language features can be activated when a user *"shows
+interest/prose-4 text css-cascade-5#shorthand
+  #7b834016d873035b
 widget-accent/prose-1 head
   The accent-color CSS property allows the author to specify the accent
 appearance-switching/prose-1 reader

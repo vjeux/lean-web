@@ -170,6 +170,7 @@ def «css-properties» : List (Lit × Lit) :=
     (.string u%"caret-animation", .string u%"auto"),
     (.string u%"caret-color", .string u%"auto"),
     (.string u%"caret-shape", .string u%"auto"),
+    (.string u%"clear", .string u%"none"),
     (.string u%"clip", .string u%"auto"),
     (.string u%"clip-path", .string u%"none"),
     (.string u%"clip-rule", .string u%"nonzero"),
@@ -281,6 +282,7 @@ def «css-properties» : List (Lit × Lit) :=
     (.string u%"flex-grow", .string u%"0"),
     (.string u%"flex-shrink", .string u%"1"),
     (.string u%"flex-wrap", .string u%"nowrap"),
+    (.string u%"float", .string u%"none"),
     (.string u%"flood-color", .string u%"black"),
     (.string u%"flood-opacity", .string u%"1"),
     (.string u%"flow-tolerance", .string u%"normal"),
@@ -487,6 +489,9 @@ def «css-properties» : List (Lit × Lit) :=
     (.string u%"padding-right", .string u%"0"),
     (.string u%"padding-top", .string u%"0"),
     (.string u%"page", .string u%"auto"),
+    (.string u%"page-break-after", .string u%"auto"),
+    (.string u%"page-break-before", .string u%"auto"),
+    (.string u%"page-break-inside", .string u%"auto"),
     (.string u%"paint-order", .string u%"normal"),
     (.string u%"path-length", .string u%"none"),
     (.string u%"pause", .string u%"N/A (see individual properties)"),
@@ -716,7 +721,8 @@ def «css-properties» : List (Lit × Lit) :=
     (.string u%"wrap-inside", .string u%"auto"),
     (.string u%"writing-mode", .string u%"horizontal-tb"),
     (.string u%"x", .string u%"0"),
-    (.string u%"y", .string u%"0")]
+    (.string u%"y", .string u%"0"),
+    (.string u%"z-index", .string u%"auto")]
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
@@ -881,6 +887,7 @@ def «css-properties:1» : List (Lit × Lit) :=
     (.string u%"caret-animation", .string u%"auto"),
     (.string u%"caret-color", .string u%"auto"),
     (.string u%"caret-shape", .string u%"auto"),
+    (.string u%"clear", .string u%"none"),
     (.string u%"clip", .string u%"auto"),
     (.string u%"clip-path", .string u%"none"),
     (.string u%"clip-rule", .string u%"nonzero"),
@@ -992,6 +999,7 @@ def «css-properties:1» : List (Lit × Lit) :=
     (.string u%"flex-grow", .string u%"0"),
     (.string u%"flex-shrink", .string u%"1"),
     (.string u%"flex-wrap", .string u%"nowrap"),
+    (.string u%"float", .string u%"none"),
     (.string u%"flood-color", .string u%"black"),
     (.string u%"flood-opacity", .string u%"1"),
     (.string u%"flow-tolerance", .string u%"normal"),
@@ -1198,6 +1206,9 @@ def «css-properties:1» : List (Lit × Lit) :=
     (.string u%"padding-right", .string u%"0"),
     (.string u%"padding-top", .string u%"0"),
     (.string u%"page", .string u%"auto"),
+    (.string u%"page-break-after", .string u%"auto"),
+    (.string u%"page-break-before", .string u%"auto"),
+    (.string u%"page-break-inside", .string u%"auto"),
     (.string u%"paint-order", .string u%"normal"),
     (.string u%"path-length", .string u%"none"),
     (.string u%"pause", .string u%"N/A (see individual properties)"),
@@ -1427,7 +1438,8 @@ def «css-properties:1» : List (Lit × Lit) :=
     (.string u%"wrap-inside", .string u%"auto"),
     (.string u%"writing-mode", .string u%"horizontal-tb"),
     (.string u%"x", .string u%"0"),
-    (.string u%"y", .string u%"0")]
+    (.string u%"y", .string u%"0"),
+    (.string u%"z-index", .string u%"auto")]
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
@@ -1592,6 +1604,7 @@ def «css-properties:1:2» : List (Lit × Lit) :=
     (.string u%"caret-animation", .string u%"auto"),
     (.string u%"caret-color", .string u%"auto"),
     (.string u%"caret-shape", .string u%"auto"),
+    (.string u%"clear", .string u%"none"),
     (.string u%"clip", .string u%"auto"),
     (.string u%"clip-path", .string u%"none"),
     (.string u%"clip-rule", .string u%"nonzero"),
@@ -1703,6 +1716,7 @@ def «css-properties:1:2» : List (Lit × Lit) :=
     (.string u%"flex-grow", .string u%"0"),
     (.string u%"flex-shrink", .string u%"1"),
     (.string u%"flex-wrap", .string u%"nowrap"),
+    (.string u%"float", .string u%"none"),
     (.string u%"flood-color", .string u%"black"),
     (.string u%"flood-opacity", .string u%"1"),
     (.string u%"flow-tolerance", .string u%"normal"),
@@ -1909,6 +1923,9 @@ def «css-properties:1:2» : List (Lit × Lit) :=
     (.string u%"padding-right", .string u%"0"),
     (.string u%"padding-top", .string u%"0"),
     (.string u%"page", .string u%"auto"),
+    (.string u%"page-break-after", .string u%"auto"),
+    (.string u%"page-break-before", .string u%"auto"),
+    (.string u%"page-break-inside", .string u%"auto"),
     (.string u%"paint-order", .string u%"normal"),
     (.string u%"path-length", .string u%"none"),
     (.string u%"pause", .string u%"N/A (see individual properties)"),
@@ -2138,7 +2155,8 @@ def «css-properties:1:2» : List (Lit × Lit) :=
     (.string u%"wrap-inside", .string u%"auto"),
     (.string u%"writing-mode", .string u%"horizontal-tb"),
     (.string u%"x", .string u%"0"),
-    (.string u%"y", .string u%"0")]
+    (.string u%"y", .string u%"0"),
+    (.string u%"z-index", .string u%"auto")]
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
@@ -2303,6 +2321,7 @@ def «css-properties:1:3» : List (Lit × Lit) :=
     (.string u%"caret-animation", .string u%"yes"),
     (.string u%"caret-color", .string u%"yes"),
     (.string u%"caret-shape", .string u%"yes"),
+    (.string u%"clear", .string u%"no"),
     (.string u%"clip", .string u%"no"),
     (.string u%"clip-path", .string u%"no"),
     (.string u%"clip-rule", .string u%"yes"),
@@ -2414,6 +2433,7 @@ def «css-properties:1:3» : List (Lit × Lit) :=
     (.string u%"flex-grow", .string u%"no"),
     (.string u%"flex-shrink", .string u%"no"),
     (.string u%"flex-wrap", .string u%"no"),
+    (.string u%"float", .string u%"no"),
     (.string u%"flood-color", .string u%"no"),
     (.string u%"flood-opacity", .string u%"no"),
     (.string u%"flow-tolerance", .string u%"no"),
@@ -2620,6 +2640,9 @@ def «css-properties:1:3» : List (Lit × Lit) :=
     (.string u%"padding-right", .string u%"no"),
     (.string u%"padding-top", .string u%"no"),
     (.string u%"page", .string u%"no (but see prose)"),
+    (.string u%"page-break-after", .string u%"no"),
+    (.string u%"page-break-before", .string u%"no"),
+    (.string u%"page-break-inside", .string u%"no"),
     (.string u%"paint-order", .string u%"yes"),
     (.string u%"path-length", .string u%"no"),
     (.string u%"pause", .string u%"no"),
@@ -2849,7 +2872,8 @@ def «css-properties:1:3» : List (Lit × Lit) :=
     (.string u%"wrap-inside", .string u%"no"),
     (.string u%"writing-mode", .string u%"yes"),
     (.string u%"x", .string u%"no"),
-    (.string u%"y", .string u%"no")]
+    (.string u%"y", .string u%"no"),
+    (.string u%"z-index", .string u%"no")]
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
@@ -3014,6 +3038,7 @@ def «css-properties:1:4» : List (Lit × Lit) :=
     (.string u%"caret-animation", .string u%"specified keyword"),
     (.string u%"caret-color", .string u%"The computed value for auto is auto. For <color> values, see CSS Color 4 § 14. Resolving <color> Values."),
     (.string u%"caret-shape", .string u%"specified keyword"),
+    (.string u%"clear", .string u%"as specified"),
     (.string u%"clip", .string u%"as specified"),
     (.string u%"clip-path", .string u%"as specified, but with <url> values made absolute"),
     (.string u%"clip-rule", .string u%"as specified"),
@@ -3125,6 +3150,7 @@ def «css-properties:1:4» : List (Lit × Lit) :=
     (.string u%"flex-grow", .string u%"specified number"),
     (.string u%"flex-shrink", .string u%"specified value"),
     (.string u%"flex-wrap", .string u%"specified keyword"),
+    (.string u%"float", .string u%"as specified"),
     (.string u%"flood-color", .string u%"as specified"),
     (.string u%"flood-opacity", .string u%"the specified value converted to a number, clamped to the range [0,1]"),
     (.string u%"flow-tolerance", .string u%"a computed <length-percentage> value"),
@@ -3331,6 +3357,9 @@ def «css-properties:1:4» : List (Lit × Lit) :=
     (.string u%"padding-right", .string u%"a computed <length-percentage> value"),
     (.string u%"padding-top", .string u%"a computed <length-percentage> value"),
     (.string u%"page", .string u%"specified value"),
+    (.string u%"page-break-after", .string u%"as specified"),
+    (.string u%"page-break-before", .string u%"as specified"),
+    (.string u%"page-break-inside", .string u%"as specified"),
     (.string u%"paint-order", .string u%"as specified"),
     (.string u%"path-length", .string u%"the keyword none, or an absolute length"),
     (.string u%"pause", .string u%"N/A (see individual properties)"),
@@ -3560,7 +3589,8 @@ def «css-properties:1:4» : List (Lit × Lit) :=
     (.string u%"wrap-inside", .string u%"specified keyword"),
     (.string u%"writing-mode", .string u%"specified value"),
     (.string u%"x", .string u%"an absolute length or percentage"),
-    (.string u%"y", .string u%"an absolute length or percentage")]
+    (.string u%"y", .string u%"an absolute length or percentage"),
+    (.string u%"z-index", .string u%"as specified")]
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
@@ -3725,6 +3755,7 @@ def «css-properties:1:5» : List (Lit × Lit) :=
     (.string u%"caret-animation", .string u%"N/A"),
     (.string u%"caret-color", .string u%"N/A"),
     (.string u%"caret-shape", .string u%"N/A"),
+    (.string u%"clear", .string u%"N/A"),
     (.string u%"clip", .string u%"n/a"),
     (.string u%"clip-path", .string u%"n/a"),
     (.string u%"clip-rule", .string u%"n/a"),
@@ -3836,6 +3867,7 @@ def «css-properties:1:5» : List (Lit × Lit) :=
     (.string u%"flex-grow", .string u%"n/a"),
     (.string u%"flex-shrink", .string u%"n/a"),
     (.string u%"flex-wrap", .string u%"n/a"),
+    (.string u%"float", .string u%"N/A"),
     (.string u%"flood-color", .string u%"n/a"),
     (.string u%"flood-opacity", .string u%"n/a"),
     (.string u%"flow-tolerance", .string u%"relative to the grid-axis content box size of the grid lanes container"),
@@ -4042,6 +4074,9 @@ def «css-properties:1:5» : List (Lit × Lit) :=
     (.string u%"padding-right", .string u%"refer to logical width of containing block"),
     (.string u%"padding-top", .string u%"refer to logical width of containing block"),
     (.string u%"page", .string u%"n/a"),
+    (.string u%"page-break-after", .string u%"N/A"),
+    (.string u%"page-break-before", .string u%"N/A"),
+    (.string u%"page-break-inside", .string u%"N/A"),
     (.string u%"paint-order", .string u%"N/A"),
     (.string u%"path-length", .string u%"N/A"),
     (.string u%"pause", .string u%"N/A"),
@@ -4271,7 +4306,8 @@ def «css-properties:1:5» : List (Lit × Lit) :=
     (.string u%"wrap-inside", .string u%"n/a"),
     (.string u%"writing-mode", .string u%"n/a"),
     (.string u%"x", .string u%"refer to the width of the current SVG viewport (see Units)"),
-    (.string u%"y", .string u%"refer to the height of the current SVG viewport (see Units)")]
+    (.string u%"y", .string u%"refer to the height of the current SVG viewport (see Units)"),
+    (.string u%"z-index", .string u%"N/A")]
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
@@ -4436,6 +4472,7 @@ def «css-properties:1:6» : List (Lit × Lit) :=
     (.string u%"caret-animation", .string u%"discrete"),
     (.string u%"caret-color", .string u%"by computed value"),
     (.string u%"caret-shape", .string u%"by computed value"),
+    (.string u%"clear", .string u%""),
     (.string u%"clip", .string u%"by computed value"),
     (.string u%"clip-path", .string u%"by computed value"),
     (.string u%"clip-rule", .string u%"discrete"),
@@ -4547,6 +4584,7 @@ def «css-properties:1:6» : List (Lit × Lit) :=
     (.string u%"flex-grow", .string u%"by computed value type"),
     (.string u%"flex-shrink", .string u%"number"),
     (.string u%"flex-wrap", .string u%"discrete"),
+    (.string u%"float", .string u%""),
     (.string u%"flood-color", .string u%""),
     (.string u%"flood-opacity", .string u%""),
     (.string u%"flow-tolerance", .string u%"as length"),
@@ -4753,6 +4791,9 @@ def «css-properties:1:6» : List (Lit × Lit) :=
     (.string u%"padding-right", .string u%"by computed value type"),
     (.string u%"padding-top", .string u%"by computed value type"),
     (.string u%"page", .string u%"discrete"),
+    (.string u%"page-break-after", .string u%""),
+    (.string u%"page-break-before", .string u%""),
+    (.string u%"page-break-inside", .string u%""),
     (.string u%"paint-order", .string u%"discrete"),
     (.string u%"path-length", .string u%"by computed value"),
     (.string u%"pause", .string u%""),
@@ -4982,7 +5023,8 @@ def «css-properties:1:6» : List (Lit × Lit) :=
     (.string u%"wrap-inside", .string u%"discrete"),
     (.string u%"writing-mode", .string u%"not animatable"),
     (.string u%"x", .string u%"by computed value"),
-    (.string u%"y", .string u%"by computed value")]
+    (.string u%"y", .string u%"by computed value"),
+    (.string u%"z-index", .string u%"")]
 
 set_option exponentiation.threshold 16777216 in
 set_option maxRecDepth 100000 in
@@ -5147,6 +5189,7 @@ def «css-properties:1:7» : List (Lit × Lit) :=
     (.string u%"caret-animation", .string u%"css-ui-4"),
     (.string u%"caret-color", .string u%"css-ui-4"),
     (.string u%"caret-shape", .string u%"css-ui-4"),
+    (.string u%"clear", .string u%"css2"),
     (.string u%"clip", .string u%"css-masking"),
     (.string u%"clip-path", .string u%"css-masking"),
     (.string u%"clip-rule", .string u%"css-masking"),
@@ -5258,6 +5301,7 @@ def «css-properties:1:7» : List (Lit × Lit) :=
     (.string u%"flex-grow", .string u%"css-flexbox-1"),
     (.string u%"flex-shrink", .string u%"css-flexbox-1"),
     (.string u%"flex-wrap", .string u%"css-flexbox-1"),
+    (.string u%"float", .string u%"css2"),
     (.string u%"flood-color", .string u%"filter-effects"),
     (.string u%"flood-opacity", .string u%"filter-effects"),
     (.string u%"flow-tolerance", .string u%"css-grid-3"),
@@ -5464,6 +5508,9 @@ def «css-properties:1:7» : List (Lit × Lit) :=
     (.string u%"padding-right", .string u%"css-box-4"),
     (.string u%"padding-top", .string u%"css-box-4"),
     (.string u%"page", .string u%"css-page-3"),
+    (.string u%"page-break-after", .string u%"css2"),
+    (.string u%"page-break-before", .string u%"css2"),
+    (.string u%"page-break-inside", .string u%"css2"),
     (.string u%"paint-order", .string u%"svg2"),
     (.string u%"path-length", .string u%"svg2"),
     (.string u%"pause", .string u%"css-speech-1"),
@@ -5693,6 +5740,7 @@ def «css-properties:1:7» : List (Lit × Lit) :=
     (.string u%"wrap-inside", .string u%"css-text-4"),
     (.string u%"writing-mode", .string u%"css-writing-modes-4"),
     (.string u%"x", .string u%"svg2"),
-    (.string u%"y", .string u%"svg2")]
+    (.string u%"y", .string u%"svg2"),
+    (.string u%"z-index", .string u%"css2")]
 
 end Web.Gen.CssCascade5.R20220113

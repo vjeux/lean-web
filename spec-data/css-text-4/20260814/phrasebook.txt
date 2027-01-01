@@ -1,0 +1,4 @@
+# The tables of CSS Text 4 that steps look something up in, with their columns.
+
+[tables]
+white-space-property/table-1: 1 2 3 4

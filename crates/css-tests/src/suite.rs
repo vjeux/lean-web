@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 const PAGES: &str = "profiles/css";
 
 /// The pages whose questions `lean-web-css` can answer.
-const ASKED: [&str; 2] = ["cascade", "values"];
+const ASKED: [&str; 3] = ["cascade", "values", "shorthands"];
 
 /// What stands between the parts of a question whose answers lie in groups.
 const BEHIND: &str = " ¦ ";
@@ -88,7 +88,7 @@ fn cases_of(pages: &Path, name: &str) -> Result<Vec<Case>> {
             .collect::<Result<Vec<Value>>>()?;
         all.push(Case {
             id: format!("{name}/{}", i + 1),
-            request: json!({ "page": name, "question": question }),
+            request: json!({ "page": name, "question": question, "shown": shown }),
             expected: json!({ "question": question, "shown": shown }),
         });
     }

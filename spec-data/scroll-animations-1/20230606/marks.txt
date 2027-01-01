@@ -22,6 +22,8 @@ scrolltimeline-interface/prose-4 head
   Inherited attributes:
 scroll-timelines-named/prose-1 reader
   Scroll progress timelines can also be defined on the scroll container
+scroll-timeline-shorthand/prose-1 text css-cascade-5#shorthand
+  #4d2a6db9af567ca8
 view-timelines/prose-1 reader
   View progress timelines can be referenced anonymously using the view()
 view-timelines-ranges/prose-1 head
@@ -36,6 +38,8 @@ viewtimeline-interface/prose-5 head
   Inherited attributes:
 view-timelines-named/prose-1 reader
   View progress timelines can also be defined declaratively and then
+view-timeline-shorthand/prose-1 issue shorthands-as-engines-read-them
+  #2fd3901176505cc2
 scroll-driven-attachment/prose-1 reader
   Animations can be attached to scroll-driven timelines using the
 timeline-scoping/prose-1 head
@@ -52,6 +56,12 @@ named-range-keyframes/prose-1 head
   Named timeline range names and percentages can be used to attach
 named-range-animation-declaration/data-1 reader
   #830f3501e87a4de4
+named-range-animation-declaration/prose-2 text css-cascade-5#shorthand
+  #852b700b9ffe50ba
+animation-range/prose-1 steps animation-range; text css-cascade-5#shorthand
+  #a582437eedbb954e
+animation-range/prose-2 steps animation-range; text css-cascade-5#shorthand
+  #3f84f38df19ec6b0
 animation-range-start/prose-2 head
   Values have the following meanings:
 animation-range-end/prose-2 head

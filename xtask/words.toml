@@ -136,6 +136,7 @@ webtrans-http3 = "yes: its notice is the newer RFCs' word for word"
 # What anybody would write though one of the texts has the same words, each with why. A line lets the words pass wherever they stand, so it is
 # for no sentence of a text, and one that nothing needs is refused, in the cycle.
 [turns]
+"background color transparent background image none" = "what a browser lists for `background`, property by property"
 "c red c green c blue" = "the three parts of a color `c`, as a program reads them"
 "u u 0075 latin small letter" = "two characters by their names, one behind the other (CSS Syntax 3, 4.3.1)"
 "fs class rec dir itr general" = "the label of a clause of C++ (ISO/IEC 14882:2024, [fs.class.rec.dir.itr.general])"

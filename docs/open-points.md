@@ -477,6 +477,12 @@ What the Candidate Recommendation Snapshot of Jun 16 2022 leaves open, and what 
 |---|---|---|---|
 | §3.3, `long-variables`, how long a value can get by substitution | “UAs must impose a UA-defined limit on the allowed length of the token stream that a `var()` function expands into” | Not asked | 2,097,152 component values |
 
+## CSS Fonts Module Level 4
+
+| Where | What the text leaves open | What we chose |
+|---|---|---|
+| [§2.7](https://www.w3.org/TR/2026/WD-css-fonts-4-20261203/#font-prop) `font-prop` | What `font: caption` and the other names of system fonts stand for, where the system has no preferences | each property has its initial value: in the three engines on a machine without a desktop the size, the weight and the style are those of the initial values, and the family is the one that the engine takes for no family |
+
 ## CSS Color 4
 
 What the Candidate Recommendation Draft of Dec 17 2026 leaves open, and what holds here, the same everywhere (spec 065). The same three were asked with `tests/profiles/svg/colors` and `colors-2`.

@@ -170,12 +170,17 @@ import Web.Gen.Storage.R202602.Declared
 import Web.Gen.ReferrerPolicy.R20170126.Declared
 import Web.Gen.CssCascade5.R20220113.Declared
 import Web.Gen.Geometry.R20251204.Declared
+import Web.Gen.AnimationTriggers1.R20261020.Declared
+import Web.Gen.CssAnimations1.R20230302.Declared
 import Web.Gen.CssCascade6.R20240906.Declared
+import Web.Gen.CssFonts4.R20261203.Declared
 import Web.Gen.CssMasking.R20210805.Declared
 import Web.Gen.CssNesting1.R20260122.Declared
+import Web.Gen.CssTransitions1.R20260108.Declared
 import Web.Gen.CssViewTransitions2.R20241113.Declared
 import Web.Gen.FilterEffects.R20181218.Declared
 import Web.Gen.MathmlCore.R20250624.Declared
+import Web.Gen.ScrollAnimations1.R20230606.Declared
 import Web.Gen.SvgAnimations.R20261214.Declared
 import Web.Gen.SvgPaths.R20150709.Declared
 import Web.Gen.Svg11.R20110816.Declared
@@ -368,12 +373,17 @@ def declared : List (List Web.Idl.Definition) :=
     Web.Gen.ReferrerPolicy.R20170126.Declared.declarations,
     Web.Gen.CssCascade5.R20220113.Declared.declarations,
     Web.Gen.Geometry.R20251204.Declared.declarations,
+    Web.Gen.AnimationTriggers1.R20261020.Declared.declarations,
+    Web.Gen.CssAnimations1.R20230302.Declared.declarations,
     Web.Gen.CssCascade6.R20240906.Declared.declarations,
+    Web.Gen.CssFonts4.R20261203.Declared.declarations,
     Web.Gen.CssMasking.R20210805.Declared.declarations,
     Web.Gen.CssNesting1.R20260122.Declared.declarations,
+    Web.Gen.CssTransitions1.R20260108.Declared.declarations,
     Web.Gen.CssViewTransitions2.R20241113.Declared.declarations,
     Web.Gen.FilterEffects.R20181218.Declared.declarations,
     Web.Gen.MathmlCore.R20250624.Declared.declarations,
+    Web.Gen.ScrollAnimations1.R20230606.Declared.declarations,
     Web.Gen.SvgAnimations.R20261214.Declared.declarations,
     Web.Gen.SvgPaths.R20150709.Declared.declarations,
     Web.Gen.Svg11.R20110816.Declared.declarations,
@@ -396,12 +406,17 @@ def otherNames : List (List (Name × Name)) :=
     Web.Gen.ReferrerPolicy.R20170126.Declared.otherNames,
     Web.Gen.CssCascade5.R20220113.Declared.otherNames,
     Web.Gen.Geometry.R20251204.Declared.otherNames,
+    Web.Gen.AnimationTriggers1.R20261020.Declared.otherNames,
+    Web.Gen.CssAnimations1.R20230302.Declared.otherNames,
     Web.Gen.CssCascade6.R20240906.Declared.otherNames,
+    Web.Gen.CssFonts4.R20261203.Declared.otherNames,
     Web.Gen.CssMasking.R20210805.Declared.otherNames,
     Web.Gen.CssNesting1.R20260122.Declared.otherNames,
+    Web.Gen.CssTransitions1.R20260108.Declared.otherNames,
     Web.Gen.CssViewTransitions2.R20241113.Declared.otherNames,
     Web.Gen.FilterEffects.R20181218.Declared.otherNames,
     Web.Gen.MathmlCore.R20250624.Declared.otherNames,
+    Web.Gen.ScrollAnimations1.R20230606.Declared.otherNames,
     Web.Gen.SvgAnimations.R20261214.Declared.otherNames,
     Web.Gen.SvgPaths.R20150709.Declared.otherNames,
     Web.Gen.Svg11.R20110816.Declared.otherNames,
@@ -424,12 +439,17 @@ def firstStates : List (List (Name × Name × List Name)) :=
     Web.Gen.ReferrerPolicy.R20170126.Declared.firstStates,
     Web.Gen.CssCascade5.R20220113.Declared.firstStates,
     Web.Gen.Geometry.R20251204.Declared.firstStates,
+    Web.Gen.AnimationTriggers1.R20261020.Declared.firstStates,
+    Web.Gen.CssAnimations1.R20230302.Declared.firstStates,
     Web.Gen.CssCascade6.R20240906.Declared.firstStates,
+    Web.Gen.CssFonts4.R20261203.Declared.firstStates,
     Web.Gen.CssMasking.R20210805.Declared.firstStates,
     Web.Gen.CssNesting1.R20260122.Declared.firstStates,
+    Web.Gen.CssTransitions1.R20260108.Declared.firstStates,
     Web.Gen.CssViewTransitions2.R20241113.Declared.firstStates,
     Web.Gen.FilterEffects.R20181218.Declared.firstStates,
     Web.Gen.MathmlCore.R20250624.Declared.firstStates,
+    Web.Gen.ScrollAnimations1.R20230606.Declared.firstStates,
     Web.Gen.SvgAnimations.R20261214.Declared.firstStates,
     Web.Gen.SvgPaths.R20150709.Declared.firstStates,
     Web.Gen.Svg11.R20110816.Declared.firstStates,

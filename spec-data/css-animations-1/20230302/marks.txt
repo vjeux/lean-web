@@ -22,6 +22,12 @@ animation-delay/prose-1 reader
   The animation-delay property defines when the animation will start. It
 animation-fill-mode/prose-1 reader
   The animation-fill-mode property defines what values are applied by the
+animation/prose-1 steps animation; text css-cascade-5#shorthand
+  #2f2a30e502fd98c1
+animation/prose-2 steps animation; text css-cascade-5#shorthand
+  #ea5742e48472d602
+animation/requirement-1 steps animation; text css-values-4#component-combinators
+  #b0cf629215f9fd70
 events/prose-1 reader
   Several animation-related events are available through the DOM Event
 interface-animationevent/prose-1 reader

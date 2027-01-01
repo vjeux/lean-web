@@ -16,6 +16,18 @@ caption-side/prose-1 reader
   These two values are added only for implementations that support left and
 text-align/prose-1 reader
   These values are normatively defined in.
+margin-properties/prose-2 text css-cascade-5#shorthand
+  #096602ff9fe13252
+padding-properties/prose-2 text css-cascade-5#shorthand
+  #70d2eae8a716f4dc
+border-width/prose-2 text css-cascade-5#shorthand
+  #fb7c161820dca69c
+border-style/prose-2 text css-cascade-5#shorthand
+  #e1640f9a39f8be76
+border-color/prose-2 text css-cascade-5#shorthand
+  #36c8e4fae2dadffa
+border-shorthands/prose-2 text css-cascade-5#shorthand
+  #1439431e7fe54687
 privacy/prose-1 reader
   No new privacy considerations have been reported on this specification.
 security/prose-1 reader

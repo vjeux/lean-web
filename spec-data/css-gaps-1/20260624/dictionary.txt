@@ -5,3 +5,9 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[line]
+perform CopyTheEndValuesFromTheStart(insets)
+  Any omitted end value is copied from the corresponding start value.
+perform CopyTheJunctionValuesFromTheCap(insets)
+  If the junction values are omitted, they are copied from the cap values.

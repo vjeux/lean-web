@@ -40,8 +40,12 @@ white-space-property/prose-2 reader
   whether and how white space is collapsed; see White Space Processing
 white-space-property/requirement-1 reader
   whether lines may wrap at unforced soft wrap opportunities; see § 5 Text
+white-space-property/prose-3 steps white-space-property; text css-cascade-5#shorthand
+  #fb8d3e0d6e996694
 white-space-property/prose-4 head
   The following table gives the normative mapping of the values of the
+white-space-property/table-1 steps white-space-property; text css-cascade-5#shorthand
+  #d556ace9773fb233
 white-space-property/prose-5 head
   The following informative table summarizes the behavior of various
 white-space-processing/prose-1 reader
@@ -58,6 +62,8 @@ text-wrap-style/prose-1 reader
   When wrapping is allowed (see text-wrap-mode), this property selects
 text-wrap-style/requirement-7 out it asks something of authors, and nothing of who reads what they make
   The necessary computations may be expensive, especially when applied to
+text-wrap-shorthand/prose-1 text css-cascade-5#shorthand
+  #20f29e75371fb687
 line-breaking/prose-1 reader
   In most writing systems, in the absence of hyphenation a soft wrap
 line-breaking/prose-2 reader

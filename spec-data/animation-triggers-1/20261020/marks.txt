@@ -26,12 +26,20 @@ trigger-scope/prose-2 reader
   The trigger-scope property can limit the scope of a name to a subtree of
 trigger-scope/prose-3 head
   This property scopes trigger names to the subtree of the matching
+timeline-trigger-activation-range-prop/prose-1 text scroll-animations-1#animation-range; text css-cascade-5#shorthand
+  #b6825faf0a0f8ce8
 timeline-trigger-activation-range-prop/prose-2 reader
   The behavior of timeline-trigger-activation-range is defined in § 3.1
+timeline-trigger-active-range-prop/prose-1 text scroll-animations-1#animation-range; text css-cascade-5#shorthand
+  #189fd0c4224344b2
 timeline-trigger-active-range-prop/prose-2 reader
   The behavior of timeline-trigger-active-range is defined in § 3.1
+timeline-trigger-shorthand/prose-1 steps timeline-trigger-shorthand
+  #864571a17ebccc49
 triggered-animations-concept/prose-1 reader
   While CSS animations are, by default, automatically run as soon as the
+animation-trigger-shorthand/prose-1 text css-cascade-5#shorthand
+  #a3219a361aba9d4c
 typedef-animation-action head
   The possible <animation-action> values, and what effect they have in each
 the-animationtrigger-interface/prose-2 reader

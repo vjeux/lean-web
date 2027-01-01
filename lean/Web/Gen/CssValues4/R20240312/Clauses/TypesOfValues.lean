@@ -103,6 +103,22 @@ def «TheGrammarOfTheValueOf» : Alg :=
               .call n%"ConcatenationOf"
                 [.list [.lit (.string u%"'"), .var n%"property", .lit (.string u%"'")]]])] }
 
+def «IsAPropertyWithAGrammar» : Alg :=
+  { id := n%"IsAPropertyWithAGrammar",
+    clause := n%"component-types",
+    params := [{ name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.pred .isInTable
+            [
+              .lit (.enum n%"css-grammars:1"),
+              .call n%"ConcatenationOf"
+                [.list [.lit (.string u%"'"), .var n%"property", .lit (.string u%"'")]]])
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
 set_option exponentiation.threshold 16777216 in
 def «CanHaveMoreThanOneComponent» : Alg :=
   { id := n%"CanHaveMoreThanOneComponent",

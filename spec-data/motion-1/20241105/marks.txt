@@ -18,6 +18,8 @@ offset-anchor-property/prose-1 head
   Values have the following meanings:
 offset-rotate-property/prose-1 head
   Defines a rotation component of the offset transform, possibly based on
+offset-shorthand/prose-1 text css-cascade-5#shorthand
+  #18f087cf1b602a18
 transform/prose-1 head
   The offset transform is a 2d transform, a translation followed by a
 paths/prose-1 reader

@@ -12,60 +12,58 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheValueOfAMaskLayerAt" «TheValueOfAMaskLayerAt»
-    (.node n%"TheClippingPathOf" «TheClippingPathOf»
+  .node n%"TheSystemInUnitsOfABox" «TheSystemInUnitsOfABox»
+    (.node n%"HasAClipRectangle" «HasAClipRectangle»
       (.node n%"TheMaskValueAt" «TheMaskValueAt»
         (.node n%"TheBoxForUnits" «TheBoxForUnits»
           (.node n%"TheClipPathOf" «TheClipPathOf» (.node n%"IsMasked" «IsMasked» .leaf .leaf)
             (.node n%"UsesLuminance" «UsesLuminance» .leaf .leaf))
           (.node n%"TheLuminanceOf" «TheLuminanceOf»
             (.node n%"TheEdgeOfAClip" «TheEdgeOfAClip» .leaf .leaf) .leaf))
-        (.node n%"TheBoxOfCSSNamed" «TheBoxOfCSSNamed»
+        (.node n%"TheValuesOfMask" «TheValuesOfMask»
           (.node n%"CompositedMasks" «CompositedMasks»
             (.node n%"TheMaskValueOf" «TheMaskValueOf» .leaf .leaf)
             (.node n%"TheMaskLayersOf" «TheMaskLayersOf» .leaf .leaf))
-          (.node n%"HasAClipRectangle" «HasAClipRectangle»
-            (.node n%"TheRegionOfAMask" «TheRegionOfAMask» .leaf .leaf) .leaf)))
-      (.node n%"TheBoxesOfAMaskLayer" «TheBoxesOfAMaskLayer»
-        (.node n%"TheListOfAProperty" «TheListOfAProperty»
-          (.node n%"TheValueForALayer" «TheValueForALayer»
-            (.node n%"TheReferenceBoxOf" «TheReferenceBoxOf» .leaf .leaf)
-            (.node n%"TheClipRectangleOf" «TheClipRectangleOf» .leaf .leaf))
-          (.node n%"TheShapeOfAClipPath" «TheShapeOfAClipPath»
-            (.node n%"TheClipOfAMaskLayer" «TheClipOfAMaskLayer» .leaf .leaf) .leaf))
-        (.node n%"TheMaskElementOrImage" «TheMaskElementOrImage»
-          (.node n%"get SVGMaskElement.y" «get SVGMaskElement.y»
-            (.node n%"get SVGMaskElement.x" «get SVGMaskElement.x» .leaf .leaf)
-            (.node n%"IsAnIndirectReference" «IsAnIndirectReference» .leaf .leaf))
-          (.node n%"TheSystemInUnitsOfABox" «TheSystemInUnitsOfABox»
-            (.node n%"TheValuesThatMaskSets" «TheValuesThatMaskSets» .leaf .leaf) .leaf))))
+          (.node n%"TheRegionOfAMask" «TheRegionOfAMask»
+            (.node n%"TheBoxOfCSSNamed" «TheBoxOfCSSNamed» .leaf .leaf) .leaf)))
+      (.node n%"TheShapeOfAClipPath" «TheShapeOfAClipPath»
+        (.node n%"TheClipRectangleOf" «TheClipRectangleOf»
+          (.node n%"TheReferenceBoxOf" «TheReferenceBoxOf»
+            (.node n%"TheClippingPathOf" «TheClippingPathOf» .leaf .leaf)
+            (.node n%"TheValueForALayer" «TheValueForALayer» .leaf .leaf))
+          (.node n%"TheClipOfAMaskLayer" «TheClipOfAMaskLayer»
+            (.node n%"TheListOfAProperty" «TheListOfAProperty» .leaf .leaf) .leaf))
+        (.node n%"get SVGMaskElement.y" «get SVGMaskElement.y»
+          (.node n%"get SVGMaskElement.x" «get SVGMaskElement.x»
+            (.node n%"TheBoxesOfAMaskLayer" «TheBoxesOfAMaskLayer» .leaf .leaf) .leaf)
+          (.node n%"TheMaskElementOrImage" «TheMaskElementOrImage»
+            (.node n%"IsAnIndirectReference" «IsAnIndirectReference» .leaf .leaf) .leaf))))
     (.node n%"TheValueOfTheMaskLayersAt" «TheValueOfTheMaskLayersAt»
-      (.node n%"TheMaskPositioningAreaOf" «TheMaskPositioningAreaOf»
-        (.node n%"TheClippingPathOfAShape" «TheClippingPathOfAShape»
-          (.node n%"IsAMaskReferenceIgnored" «IsAMaskReferenceIgnored»
-            (.node n%"ClippedByItsOwnClipPath" «ClippedByItsOwnClipPath» .leaf .leaf)
-            (.node n%"IsInTheMaskPaintingArea" «IsInTheMaskPaintingArea» .leaf .leaf))
-          (.node n%"TheShapeOfAReferenceBox" «TheShapeOfAReferenceBox»
-            (.node n%"TheLuminanceMaskValueOf" «TheLuminanceMaskValueOf» .leaf .leaf) .leaf))
-        (.node n%"TheGivenOrInitialValuesOf" «TheGivenOrInitialValuesOf»
-          (.node n%"get SVGMaskElement.width" «get SVGMaskElement.width»
-            (.node n%"TheValueOfAMaskElementAt" «TheValueOfAMaskElementAt» .leaf .leaf)
-            (.node n%"TheClipOfAPartOfAClipPath" «TheClipOfAPartOfAClipPath» .leaf .leaf))
+      (.node n%"TheShapeOfAReferenceBox" «TheShapeOfAReferenceBox»
+        (.node n%"IsInTheMaskPaintingArea" «IsInTheMaskPaintingArea»
+          (.node n%"ClippedByItsOwnClipPath" «ClippedByItsOwnClipPath»
+            (.node n%"TheValueOfAMaskLayerAt" «TheValueOfAMaskLayerAt» .leaf .leaf)
+            (.node n%"IsAMaskReferenceIgnored" «IsAMaskReferenceIgnored» .leaf .leaf))
+          (.node n%"TheLuminanceMaskValueOf" «TheLuminanceMaskValueOf»
+            (.node n%"TheClippingPathOfAShape" «TheClippingPathOfAShape» .leaf .leaf) .leaf))
+        (.node n%"TheClipOfAPartOfAClipPath" «TheClipOfAPartOfAClipPath»
+          (.node n%"TheValueOfAMaskElementAt" «TheValueOfAMaskElementAt»
+            (.node n%"TheMaskPositioningAreaOf" «TheMaskPositioningAreaOf» .leaf .leaf)
+            (.node n%"get SVGMaskElement.width" «get SVGMaskElement.width» .leaf .leaf))
           (.node n%"TheValueOfTheMaskBorderAt" «TheValueOfTheMaskBorderAt»
             (.node n%"TheRequestForAMaskOrAClip" «TheRequestForAMaskOrAClip» .leaf .leaf) .leaf)))
-      (.node n%"get SVGClipPathElement.transform" «get SVGClipPathElement.transform»
+      (.node n%"IntersectedWithTheClipOfAClipPath" «IntersectedWithTheClipOfAClipPath»
         (.node n%"TheShapeOfAChildOfAClipPath" «TheShapeOfAChildOfAClipPath»
           (.node n%"get SVGMaskElement.height" «get SVGMaskElement.height»
             (.node n%"TheViewBoxAsAReferenceBox" «TheViewBoxAsAReferenceBox» .leaf .leaf)
             (.node n%"TheShapeOfATextInAClipPath" «TheShapeOfATextInAClipPath» .leaf .leaf))
-          (.node n%"get SVGMaskElement.maskUnits" «get SVGMaskElement.maskUnits»
-            (.node n%"TheValuesThatMaskBorderSets" «TheValuesThatMaskBorderSets» .leaf .leaf) .leaf))
+          (.node n%"get SVGClipPathElement.transform" «get SVGClipPathElement.transform»
+            (.node n%"get SVGMaskElement.maskUnits" «get SVGMaskElement.maskUnits» .leaf .leaf)
+            .leaf))
         (.node n%"get SVGMaskElement.maskContentUnits" «get SVGMaskElement.maskContentUnits»
-          (.node n%"TheAttributesOfTheMaskingElements" «TheAttributesOfTheMaskingElements»
-            (.node n%"IntersectedWithTheClipOfAClipPath" «IntersectedWithTheClipOfAClipPath» .leaf
-              .leaf)
-            (.node n%"TheInitialValueOfAMaskingAttribute" «TheInitialValueOfAMaskingAttribute» .leaf
-              .leaf))
+          (.node n%"TheInitialValueOfAMaskingAttribute" «TheInitialValueOfAMaskingAttribute»
+            (.node n%"TheAttributesOfTheMaskingElements" «TheAttributesOfTheMaskingElements» .leaf
+              .leaf) .leaf)
           (.node n%"get SVGClipPathElement.clipPathUnits" «get SVGClipPathElement.clipPathUnits»
             (.node n%"DoesMaskingEstablishAStackingContext" «DoesMaskingEstablishAStackingContext»
               .leaf .leaf) .leaf))))
